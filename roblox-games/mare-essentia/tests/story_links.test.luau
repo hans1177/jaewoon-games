@@ -275,6 +275,19 @@ do
 	end
 	local nL = 0
 	for _ in chains do nL += 1 end
+	-- 학자 의뢰 × 생활: 실존 카드 보고로 끝나고 life 분류
+	local KCs = require("./Shared/KnowledgeCards")
+	local badS, nS = {}, 0
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "sc_" then
+			if q.strand ~= "life" then table.insert(badS, q.id .. " strand") end
+			if q.kind == "understand_card" then
+				nS += 1
+				if not (q.cardId and KCs.ById[q.cardId]) then table.insert(badS, q.id .. " card") end
+			end
+		end
+	end
+	check("학자 의뢰 8사슬: 실존 지식카드 보고", nS == 8 and #badS == 0, table.concat(badS, ", "))
 	check("생활 순환 사슬 90개 이상 + 직접 활동 시작 + 실존 상품·항구", nL >= 90 and #badL == 0, nL .. " " .. table.concat(badL, ", "))
 end
 

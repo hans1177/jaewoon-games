@@ -2911,6 +2911,61 @@ lifecycle("lacquer_edo", "생산 순환 · 에도의 칠기, 베네치아 공화
 })
 
 
+-- ── 학자 의뢰 × 생활 (2026-12-24 오너 "학자 생활 연계") — 직접 생활 활동 → 학자에게 카드 보고(understand_card). 실존 과학사 소재.
+local function scholarLife(key: string, title: string, guide: string, steps: { any })
+	story(key, title, guide, "adventure", steps, "sc_", nil)
+	for _, row in Q do
+		if string.sub(row.id, 1, 4 + #key) == "sc_" .. key .. "_" then row.originId = "scholar" end
+	end
+end
+
+scholarLife("herbarium", "학자 의뢰 · 식물학자의 약초 표본", "카롤루스(식물학자)", {
+	{ name = "약초 표본 모으기", goal = "직접 수확 3회", kind = "harvest", port = "antwerp", amount = 3, problem = "식물학자 카롤루스가 플랑드르 약초 표본이 모자라다고 한다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "잎과 뿌리가 상하지 않게 종이에 눌러 담았다..", speaker = "카롤루스", role = "학자", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "식물학자 카롤루스가 플랑드르 약초 표본이 모자라다고 한다. 직접 약초를 거둬 오자.", finish = "잎과 뿌리가 상하지 않게 종이에 눌러 담았다." },
+	{ name = "표본집 보고", goal = "「식물 표본집」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "bot_herbarium", problem = "눌러 말린 표본을 학자에게 보고하자(「식물 표본집」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "카롤루스가 표본에 학명을 적었다.", speaker = "카롤루스", role = "학자", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "눌러 말린 표본을 학자에게 보고하자(「식물 표본집」 카드 보고).", finish = "카롤루스가 표본에 학명을 적었다. '당신 밭이 내 책의 한 장이 됐소.'" },
+})
+
+scholarLife("simples", "학자 의뢰 · 수도원 약초원", "수도사 안셀모(약제사)", {
+	{ name = "약초원 가꾸기", goal = "직접 수확 4회", kind = "harvest", port = "genoa", amount = 4, problem = "수도원 약초원이 비었다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "세이지·라벤더·쑥이 바구니를 채웠다..", speaker = "수도사 안셀모", role = "약제사", line = "직접 본 것만 기록하시오.", coins = 410, fame = 10, xp = 100, start = "수도원 약초원이 비었다. 직접 약초를 길러 거두자.", finish = "세이지·라벤더·쑥이 바구니를 채웠다." },
+	{ name = "약차 달이기", goal = "직접 요리 2회", kind = "cook", port = "genoa", amount = 2, problem = "거둔 약초로 열을 내리는 약차를 달이자..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "쓴 향이 수도원 복도에 퍼졌다..", speaker = "수도사 안셀모", role = "약제사", line = "직접 본 것만 기록하시오.", coins = 330, fame = 8, xp = 80, start = "거둔 약초로 열을 내리는 약차를 달이자.", finish = "쓴 향이 수도원 복도에 퍼졌다." },
+	{ name = "약초원 기록 보고", goal = "「약초원」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "med_herb_garden", problem = "약초원 기록을 학자에게 보고하자(「약초원」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "안셀모가 약효를 장부에 적었다.", speaker = "수도사 안셀모", role = "약제사", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "약초원 기록을 학자에게 보고하자(「약초원」 카드 보고).", finish = "안셀모가 약효를 장부에 적었다. 다음 역병 때 쓸 처방이 생겼다." },
+})
+
+scholarLife("scurvy", "학자 의뢰 · 괴혈병과 신 과일", "의사 마르틴(선의)", {
+	{ name = "감귤 거두기", goal = "직접 수확 4회", kind = "harvest", port = "valencia", amount = 4, problem = "긴 항해 선원들의 잇몸이 붓고 피가 난다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "새콤한 열매가 상자에 가득 찼다..", speaker = "의사 마르틴", role = "선의", line = "직접 본 것만 기록하시오.", coins = 410, fame = 10, xp = 100, start = "긴 항해 선원들의 잇몸이 붓고 피가 난다. 의사 마르틴은 신 과일이 답일지 모른다고 한다. 직접 과일을 거두자.", finish = "새콤한 열매가 상자에 가득 찼다." },
+	{ name = "선원 식단 실험", goal = "직접 요리 2회", kind = "cook", port = "lisbon", amount = 2, problem = "선원 두 무리에게 다른 식단을 먹여 비교하자..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "신 과일을 먹은 무리만 잇몸이 가라앉았다..", speaker = "의사 마르틴", role = "선의", line = "직접 본 것만 기록하시오.", coins = 330, fame = 8, xp = 80, start = "선원 두 무리에게 다른 식단을 먹여 비교하자.", finish = "신 과일을 먹은 무리만 잇몸이 가라앉았다." },
+	{ name = "실험 결과 보고", goal = "「괴혈병과 라임」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "med_lime_scurvy", problem = "비교 결과를 학자에게 보고하자(「괴혈병과 라임」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "마르틴이 떨리는 손으로 기록했다.", speaker = "의사 마르틴", role = "선의", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "비교 결과를 학자에게 보고하자(「괴혈병과 라임」 카드 보고).", finish = "마르틴이 떨리는 손으로 기록했다. 실제로도 감귤 비교 실험이 괴혈병 예방의 길을 열었다." },
+})
+
+scholarLife("dye", "학자 의뢰 · 바래지 않는 푸른색", "화학자 요한(염색 장인)", {
+	{ name = "쪽 거두기", goal = "직접 수확 3회", kind = "harvest", port = "antwerp", amount = 3, problem = "왕실 제복의 푸른색이 금방 바랜다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "잎을 물에 담그자 초록 물이 우러났다..", speaker = "화학자 요한", role = "화학자", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "왕실 제복의 푸른색이 금방 바랜다. 직접 쪽을 거두자.", finish = "잎을 물에 담그자 초록 물이 우러났다." },
+	{ name = "발효와 매염", goal = "직접 공방 가공 3회", kind = "craft", port = "antwerp", amount = 3, problem = "공방에서 쪽물을 발효시키고 매염제로 실험하자..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "공기에 닿은 천이 초록에서 푸르게 변했다..", speaker = "화학자 요한", role = "화학자", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "공방에서 쪽물을 발효시키고 매염제로 실험하자.", finish = "공기에 닿은 천이 초록에서 푸르게 변했다." },
+	{ name = "염색 실험 보고", goal = "「쪽빛 염료」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "chem_indigo", problem = "실험을 학자에게 보고하자(「쪽빛 염료」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "요한이 색 견본에 날짜를 적었다.", speaker = "화학자 요한", role = "화학자", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "실험을 학자에게 보고하자(「쪽빛 염료」 카드 보고).", finish = "요한이 색 견본에 날짜를 적었다. '빛에 열흘을 둬도 그대로요!'" },
+})
+
+scholarLife("soap", "학자 의뢰 · 재와 기름의 비밀", "화학자 요한(염색 장인)", {
+	{ name = "기름 얻기", goal = "직접 사냥 3회", kind = "hunt", port = "hamburg", amount = 3, problem = "비누를 만들 동물 기름이 필요하다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "기름 덩어리를 얻었다..", speaker = "화학자 요한", role = "화학자", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "비누를 만들 동물 기름이 필요하다. 직접 사냥하자.", finish = "기름 덩어리를 얻었다." },
+	{ name = "잿물 끓이기", goal = "직접 공방 가공 3회", kind = "craft", port = "hamburg", amount = 3, problem = "공방에서 재를 우린 잿물과 기름을 끓이자..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "미끈한 비누가 굳었다..", speaker = "화학자 요한", role = "화학자", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "공방에서 재를 우린 잿물과 기름을 끓이자.", finish = "미끈한 비누가 굳었다." },
+	{ name = "비누 제법 보고", goal = "「마르세유 비누」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "chem_soap", problem = "제법을 학자에게 보고하자(「마르세유 비누」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "요한이 비율을 기록했다.", speaker = "화학자 요한", role = "화학자", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "제법을 학자에게 보고하자(「마르세유 비누」 카드 보고).", finish = "요한이 비율을 기록했다. 선원 병이 줄어들 것이다." },
+})
+
+scholarLife("distill", "학자 의뢰 · 증류기의 이슬", "연금술사 파라(증류 학자)", {
+	{ name = "장미 꽃잎", goal = "직접 수확 3회", kind = "harvest", port = "istanbul", amount = 3, problem = "장미수를 얻으려 한다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "향기로운 꽃잎이 바구니를 채웠다..", speaker = "연금술사 파라", role = "연금술사", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "장미수를 얻으려 한다. 직접 꽃잎을 거두자.", finish = "향기로운 꽃잎이 바구니를 채웠다." },
+	{ name = "증류", goal = "직접 공방 가공 3회", kind = "craft", port = "istanbul", amount = 3, problem = "공방의 증류기로 꽃잎을 끓여 이슬을 받자..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "차가운 관 끝에서 장미 향 이슬이 떨어졌다..", speaker = "연금술사 파라", role = "연금술사", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "공방의 증류기로 꽃잎을 끓여 이슬을 받자.", finish = "차가운 관 끝에서 장미 향 이슬이 떨어졌다." },
+	{ name = "증류 보고", goal = "「증류」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "chem_distillation", problem = "증류법을 학자에게 보고하자(「증류」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "파라가 미소 지었다.", speaker = "연금술사 파라", role = "연금술사", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "증류법을 학자에게 보고하자(「증류」 카드 보고).", finish = "파라가 미소 지었다. 같은 장치로 약도 향수도 만들 수 있다." },
+})
+
+scholarLife("fly", "학자 의뢰 · 구더기는 어디서 오나", "자연학자 레디(의사·자연학자)", {
+	{ name = "고기 준비", goal = "직접 사냥 3회", kind = "hunt", port = "genoa", amount = 3, problem = "썩은 고기에서 구더기가 저절로 생긴다는 믿음을 시험하려 한다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "신선한 고기 세 덩이를 얻었다..", speaker = "자연학자 레디", role = "자연학자", line = "직접 본 것만 기록하시오.", coins = 370, fame = 9, xp = 90, start = "썩은 고기에서 구더기가 저절로 생긴다는 믿음을 시험하려 한다. 직접 사냥해 고기를 구하자.", finish = "신선한 고기 세 덩이를 얻었다." },
+	{ name = "천을 덮은 병", goal = "직접 공방 가공 2회", kind = "craft", port = "genoa", amount = 2, problem = "공방에서 병 하나는 열고, 하나는 천으로 덮자..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "며칠 뒤 열린 병에만 구더기가 생겼다..", speaker = "자연학자 레디", role = "자연학자", line = "직접 본 것만 기록하시오.", coins = 330, fame = 8, xp = 80, start = "공방에서 병 하나는 열고, 하나는 천으로 덮자.", finish = "며칠 뒤 열린 병에만 구더기가 생겼다." },
+	{ name = "실험 보고", goal = "「레디의 구더기 실험」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "zoo_redi_experiment", problem = "결과를 학자에게 보고하자(「레디의 구더기 실험」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "파리가 알을 낳아야 구더기가 생긴다.", speaker = "자연학자 레디", role = "자연학자", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "결과를 학자에게 보고하자(「레디의 구더기 실험」 카드 보고).", finish = "파리가 알을 낳아야 구더기가 생긴다. 저절로 생겨나는 생명은 없었다." },
+})
+
+scholarLife("rare_beast", "학자 의뢰 · 동물학자의 해부 스케치", "자연학자 게스너(동물학자)", {
+	{ name = "북방 사냥 기록", goal = "직접 사냥 4회", kind = "hunt", port = "bergen", amount = 4, problem = "동물학자가 북방 동물 스케치를 원한다.", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "발자국·뿔·털 견본이 모였다..", speaker = "자연학자 게스너", role = "동물학자", line = "직접 본 것만 기록하시오.", coins = 410, fame = 10, xp = 100, start = "동물학자가 북방 동물 스케치를 원한다. 직접 사냥해 기록을 모으자.", finish = "발자국·뿔·털 견본이 모였다." },
+	{ name = "말코손바닥사슴 보고", goal = "「엘크」 카드를 학자에게 보고", kind = "understand_card", amount = 1, cardId = "zoo_elk", problem = "기록을 학자에게 보고하자(「엘크」 카드 보고)..", cause = "학자는 직접 얻은 표본과 기록만 믿는다.", result = "게스너가 뿔의 크기를 재며 감탄했다.", speaker = "자연학자 게스너", role = "동물학자", line = "직접 본 것만 기록하시오.", coins = 290, fame = 7, xp = 70, start = "기록을 학자에게 보고하자(「엘크」 카드 보고).", finish = "게스너가 뿔의 크기를 재며 감탄했다. 도감의 빈 칸이 채워졌다." },
+})
+
+
 -- ── 흐름 잠금 (2026-12-24 오너: "서막부터 중막으로 신대륙 발견까지 · 중막 이후 북극·남극·아틀란티스 등 예정")
 -- 신대륙(아메리카) 항구가 들어간 이야기 줄기는 신대륙 항구를 처음 밟은 뒤(needNewWorld) 열린다.
 local NEW_WORLD: { [string]: boolean } = {}
@@ -2926,7 +2981,7 @@ end
 -- origin = 출신 이야기(og·om·ol·oi) / legend = 세계 전설(wl) / sea = 바다 전설·해적(sl) / monster = 괴물 이야기(mn)
 -- discovery = 발견·보물(dc) / career = 직업 과업(jb) / history = 역사의 현장(hx)
 do
-	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main", hm_ = "home", pt_ = "patron", gp_ = "patron", lf_ = "life" }
+	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main", hm_ = "home", pt_ = "patron", gp_ = "patron", lf_ = "life", sc_ = "life" }
 	local BossDefs = require(script.Parent.Bosses)
 	for _, row in Q do
 		local k = BY[string.sub(row.id, 1, 3)]
@@ -2937,7 +2992,7 @@ do
 		if row.kind == "quests_done" then row.loreCardId = "art_oil_painting" end
 		-- 생활 순환 단계의 관련 카드(종류별 검증된 지식카드)
 		local LIFE_CARD = { catch = "zoo_herring", hunt = "zoo_elk", harvest = "bot_herbarium", craft = "industry_watermill", cook = "food_sourdough" }
-		if string.sub(row.id, 1, 3) == "lf_" and LIFE_CARD[row.kind] then row.loreCardId = LIFE_CARD[row.kind] end -- 집 퀘스트 관련 카드: 운하 가옥
+		if (string.sub(row.id, 1, 3) == "lf_" or string.sub(row.id, 1, 3) == "sc_") and LIFE_CARD[row.kind] then row.loreCardId = LIFE_CARD[row.kind] end -- 집 퀘스트 관련 카드: 운하 가옥
 	end
 end
 
