@@ -21326,7 +21326,7 @@ do
 					value.TextScaled = true
 					local amountLimit = Instance.new("UITextSizeConstraint")
 					amountLimit.MinTextSize = 16
-					amountLimit.MaxTextSize = 25
+					amountLimit.MaxTextSize = 28
 					amountLimit.Parent = value
 					if not reduced and amount ~= 0 then
 						value.Text = sign .. "0"
