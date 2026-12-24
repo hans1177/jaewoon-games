@@ -457,6 +457,36 @@ local function applyCaptainShoePair(character, human, nationId, garment)
 end
 
 local queueCaptainAppearanceLater -- 아래에서 정의(착용품 선반 미도착 시 재시도)
+-- The actual low_bun one-piece source contains a face/portrait mesh (Studio 51522854347).
+-- The exact source rejection is shared with residents; saved choices remain untouched.
+local function resolveCaptainHairFallback(character, roomHair)
+	if not roomHair or roomHair.key ~= "hair_low_bun" then return roomHair, false, false end
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = library and library:FindFirstChild("People")
+	local source, id = D.MareWardrobe.roomSource(people, D.AssetIds, roomHair.key)
+	local old = character:FindFirstChild("CaptainHair")
+	local bad = D.MareWardrobe.knownWrongLowBunImport(source, id)
+		or (old and old:GetAttribute("MareCaptainSlot") == true
+			and D.MareWardrobe.knownWrongLowBunImport(old, old:GetAttribute("RegisteredAssetId")))
+	if not bad then return roomHair, false, false end
+	-- Never use an unverified female head-shaped hair model as a replacement.
+	-- For men the existing short hair was actually worn with the same block head.
+	if character:GetAttribute("CaptainResolvedGender") ~= "male" then return nil, true, false end
+	local fallback, fallbackId = D.MareWardrobe.roomSource(people, D.AssetIds, "hair_buzzed")
+	if fallbackId ~= 86707391410311 then return nil, true, false end
+	if not fallback then return nil, true, true end
+	local count = 0
+	for _, mesh in fallback:GetDescendants() do
+		if mesh:IsA("MeshPart") and mesh.MeshId ~= "" and mesh.Transparency < .95 then
+			local meshId = tostring(mesh.MeshId):match("^rbxassetid://(%d+)$") or tostring(mesh.MeshId):match("[?&]id=(%d+)")
+			if meshId ~= "89823394556030" or mesh.TextureID ~= "" or mesh:FindFirstChildOfClass("SurfaceAppearance") then return nil, true, false end
+			count += 1
+		end
+	end
+	if count ~= 1 then return nil, true, false end
+	return D.MareWardrobe.roomChoice("hair", "hair_buzzed"), true, false
+end
+
 local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
 	local slotMissing = false
 	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
@@ -475,6 +505,16 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				malabar = true, wafrica = true, seasia = true, iberia = true, italy = true }
 			wardrobe = table.clone(wardrobe or {})
 			wardrobe.roomHairColor = if dark[culture or ""] then "dye_ebony" else "dye_umber"
+		end
+	end
+	local blockedLowBun, fallbackPending
+	roomHair, blockedLowBun, fallbackPending = resolveCaptainHairFallback(character, roomHair)
+	if blockedLowBun then
+		defaultHair = true -- a temporary fallback must not suppress the nation's existing hat
+		if fallbackPending and not accessoryOnly then slotMissing = true end
+		if roomHair and not (wardrobe and wardrobe.roomHairColor) then
+			wardrobe = table.clone(wardrobe or {})
+			wardrobe.roomHairColor = "dye_ebony"
 		end
 	end
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
@@ -498,6 +538,11 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			continue
 		end
 		local isHair = slot.suffix == "hair"
+		if isHair and old and D.MareWardrobe.knownWrongLowBunImport(old, old:GetAttribute("RegisteredAssetId")) then
+			-- A proven wrong whole face mesh must not be retained when new hair is unavailable.
+			old:Destroy()
+			old = nil
+		end
 		-- Reuse the original resident model; don't remove the old piece before the new welds are verified.
 		local room = if isHair then roomHair elseif slot.suffix == "beard" then roomBeard
 			elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory
@@ -529,7 +574,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				if old and old ~= fitted then old:Destroy() end
 				if isHair then
 					-- 직접 고른 헤어만 모자를 대신한다. 기본 헤어는 나라 모자와 함께 쓴다.
-					sharedHairMounted = not defaultHair or ((koreanGender == "female" or mingGender ~= nil) and not explicitHat)
+					sharedHairMounted = not blockedLowBun and (not defaultHair or ((koreanGender == "female" or mingGender ~= nil) and not explicitHat))
 					character:SetAttribute("MareSharedHairKey", room.key)
 				end
 				continue
@@ -541,6 +586,12 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if not (shelf and shelf:FindFirstChild(room.key)) then slotMissing = true end
 		end
 		if slot.suffix == "beard" then continue end -- preserve the previous beard if the replacement is unavailable
+		if isHair and blockedLowBun then
+			-- Keep any previously safe mounted style; otherwise leave the basic head/hat visible.
+			-- Do not allow the generic regional fallback to reintroduce an unverified face mesh.
+			character:SetAttribute("MareSharedHairKey", old and old:GetAttribute("CaptainSlotKey") or nil)
+			continue
+		end
 		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		if not key then
 			-- Keep a previously mounted hairstyle while the requested room source is still arriving.

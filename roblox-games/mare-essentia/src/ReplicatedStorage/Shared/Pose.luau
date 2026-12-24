@@ -3391,6 +3391,19 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	end
 	local emittedOfficialBoots = {}
 
+	-- The actual registered low-bun import contains an unwanted baked face overlay.
+	-- Remove only that exact local hair slot; the existing resident fallback reconciliation
+	-- restores Hair/Scalp, never the Head or a real face decal.
+	if citizenResident then
+		model:SetAttribute("NpcLowBunImportStatus", nil)
+		local wrong = model:FindFirstChild("R15Asset_hair_low_bun_Head")
+		if wrong and require(script.Parent.MareWardrobe).knownWrongLowBunImport(wrong, AssetIds["People/hair_low_bun"]) then
+			wrong:Destroy()
+			merged += 1
+			model:SetAttribute("NpcLowBunImportStatus", "known_wrong_import_removed")
+		end
+	end
+
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
 		local beardFit = NPC_BEARD_FIT[assetName]
@@ -3507,6 +3520,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 			-- [실제 헤어 슬롯] 교체 확정된 메시 이름으로 슬롯을 찾고 중복 머리 장착을 방지한다.
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
+		end
+		if citizenResident and boneName == "Head" and assetName == "hair_low_bun"
+			and require(script.Parent.MareWardrobe).knownWrongLowBunImport(people and people:FindFirstChild(assetName), AssetIds["People/" .. assetName]) then
+			model:SetAttribute("NpcLowBunImportStatus", "known_wrong_import_fallback")
+			table.insert(missing, assetName .. ":known_wrong_import")
+			continue
 		end
 		local equipped = model:FindFirstChild(slotName)
 		if equipped and sevilleTrouserAsset and sevilleTrouserMesh and assetName == sevilleTrouserAsset then
