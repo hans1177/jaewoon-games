@@ -1592,6 +1592,16 @@ do
 	for _, row in Q do if hit[chainOf(row.id)] then row.needNewWorld = true end end
 end
 
+-- [분류 정리 2026-12-24 오너 "퀘스트 정리 잘해 분류별"] 저널 탭 분류(strand):
+-- origin = 출신 이야기(og·om·ol·oi) / legend = 세계 전설(wl) / sea = 바다 전설·해적(sl) / history = 역사의 현장(hx)
+do
+	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", hx_ = "history" }
+	for _, row in Q do
+		local k = BY[string.sub(row.id, 1, 3)]
+		if k then row.strand = k end
+	end
+end
+
 -- 같은 도입 문장이 두 번 나오지 않게(사연 중복 금지 검사) 겹치면 장 제목을 앞에 붙인다.
 do
 	local seen: { [string]: boolean } = {}
