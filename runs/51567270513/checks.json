@@ -1,42 +1,46 @@
 {
-  "runId": "51559642058",
+  "runId": "51567270513",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptSha256": "f8df30ffbc1ef3c7f19ac5f5b048a95a35a0229998893645f438367896503aa4",
   "portBatch": null,
-  "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
-  "result": "PASS",
+  "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51559642058",
+    "name": "studio-frames-51567270513",
     "retentionDays": 1,
-    "runId": "51559642058"
+    "runId": "51567270513"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "d01ffd74aa3762897af6b9ba1870ab4e22382431",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "050af8a8b4202467d12b56a833808cde61d7eb25",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 23,
-    "completedSteps": 23,
+    "plannedSteps": 10,
+    "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 2,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [],
+  "errors": [
+    "NO_STUDIO"
+  ],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 10,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "NO_STUDIO"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
+    "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,294 +410,81 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_chameleon",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_chameleon",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
       "type": "capture",
-      "name": "home_a",
-      "status": "PASS",
-      "screenshots": [
-        "home_a-0.jpg"
-      ]
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "name": "animal_rework_Animals_zoo_chameleon_side",
+      "status": "NOT_RUN",
       "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "capture",
-      "name": "home_b",
-      "status": "PASS",
-      "screenshots": [
-        "home_b-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "home_c",
-      "status": "PASS",
-      "screenshots": [
-        "home_c-0.jpg"
-      ]
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "capture",
-      "name": "home_d",
-      "status": "PASS",
-      "screenshots": [
-        "home_d-0.jpg"
-      ]
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "patron_journal",
-      "status": "PASS",
-      "screenshots": [
-        "patron_journal-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "home_journal",
-      "status": "PASS",
-      "screenshots": [
-        "home_journal-0.jpg"
-      ]
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "home_a-0.jpg",
-      "sha256": "579c1f57cbb7ebe1efb3d478f6e596db64dbded7f0e84ccb7dc1fb325283e189",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
-    },
-    {
-      "name": "home_b-0.jpg",
-      "sha256": "074e0eb41239703bca649ce54fd9253839398faae70d897cf173a40fca060f7c",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
-    },
-    {
-      "name": "home_c-0.jpg",
-      "sha256": "d82d6e5e7191db309b84688426eda6b3c48919065e426cddca5089962633dd2c",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
-    },
-    {
-      "name": "home_d-0.jpg",
-      "sha256": "e112a2ab034cc0b4db8d2c4251eb38ea2b68295c1db422179063583eb37e8920",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
-    },
-    {
-      "name": "home_journal-0.jpg",
-      "sha256": "277ef3968481e4404ec0d6b3d1cb30575e025aee97d9f67665e045736f4d8635",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
-    },
-    {
-      "name": "patron_journal-0.jpg",
-      "sha256": "9c6c138691994947b3f2c9ba061cb94a6a37691b458252405aa2216a4af7145f",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "home_a-0.jpg",
-        "bytes": 228036,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "home_b-0.jpg",
-        "bytes": 222941,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "home_c-0.jpg",
-        "bytes": 222965,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "home_d-0.jpg",
-        "bytes": 222926,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "home_journal-0.jpg",
-        "bytes": 187372,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "patron_journal-0.jpg",
-        "bytes": 186843,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",

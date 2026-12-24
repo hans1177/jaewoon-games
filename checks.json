@@ -1,39 +1,43 @@
 {
-  "runId": "51566159827",
+  "runId": "51567270513",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-05.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-05.json",
-  "scriptSha256": "816b7ff4fd487289f6721cd3674d72b8a08864765b99845267a3c94ffb0b101d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptSha256": "f8df30ffbc1ef3c7f19ac5f5b048a95a35a0229998893645f438367896503aa4",
   "portBatch": null,
   "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
-  "result": "PASS",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51566159827",
+    "name": "studio-frames-51567270513",
     "retentionDays": 1,
-    "runId": "51566159827"
+    "runId": "51567270513"
   },
   "mainFreshness": "CURRENT",
   "mainShaAtArchive": "050af8a8b4202467d12b56a833808cde61d7eb25",
-  "failureStage": null,
-  "failureSignature": null,
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 10,
-    "completedSteps": 10,
+    "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 2,
-    "capturedFrames": 2,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [],
+  "errors": [
+    "NO_STUDIO"
+  ],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 10,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "NO_STUDIO"
+    ]
   },
   "directiveCoverage": {
     "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
@@ -406,123 +410,81 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 2,
       "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_octopus",
-      "status": "PASS",
+      "name": "robloxai_animal_rework_Animals_zoo_chameleon",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_octopus",
-      "status": "PASS",
-      "screenshots": [
-        "animal_rework_Animals_zoo_octopus-0.jpg"
-      ]
+      "name": "animal_rework_Animals_zoo_chameleon",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_octopus_side",
-      "status": "PASS",
-      "screenshots": [
-        "animal_rework_Animals_zoo_octopus_side-0.jpg"
-      ]
+      "name": "animal_rework_Animals_zoo_chameleon_side",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "animal_rework_Animals_zoo_octopus-0.jpg",
-      "sha256": "5046bfcdb455800b1df198eda7283eaa9b8a4060735b1dba6710dabfd08577fd",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51566159827"
-    },
-    {
-      "name": "animal_rework_Animals_zoo_octopus_side-0.jpg",
-      "sha256": "724a40667a373a1540d137772dec256b74aeb9ea286bbfa7aa0943676e3ece7f",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51566159827"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "animal_rework_Animals_zoo_octopus-0.jpg",
-        "bytes": 150575,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "animal_rework_Animals_zoo_octopus_side-0.jpg",
-        "bytes": 163759,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
