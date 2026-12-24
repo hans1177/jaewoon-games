@@ -183,6 +183,23 @@
   {
     "type": "click_from_luau",
     "ctx": "Client",
+    "name": "japan-confirm-exact-native-portrait-reveal",
+    "label": "japan-confirm-exact-native-portrait-reveal",
+    "optional": true,
+    "timeoutMs": 15000,
+    "code": "\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA('GuiObject') and not node.Visible then return false end\n  if node:IsA('LayerCollector') and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal function visibleClick(button,expected)\n if not(button and button:IsA('TextButton') and button.Text==expected and button.Active and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8) then return nil end\n local Run=game:GetService('RunService')\n Run.RenderStepped:Wait() Run.RenderStepped:Wait()\n if not(button.Parent and shown(button) and button.Text==expected) then return nil end\n local point=button.AbsolutePosition+button.AbsoluteSize/2\n local vp=workspace.CurrentCamera.ViewportSize\n local x,y=math.floor(point.X),math.floor(point.Y)\n if x<0 or y<0 or x>=vp.X or y>=vp.Y then return nil end\n local hits=pg:GetGuiObjectsAtPosition(x,y)\n local first=hits[1]\n if not(first and (first==button or first:IsDescendantOf(button))) then return nil end\n return string.format('%d,%d CLICK=%s',x,y,expected)\nend\n\n\n-- Actual #5010 t151.0: the already-submitted native portrait reveal is still\n-- above the cabin. Only its exact \"새 선장\" caption and ready confirm may be used.\nlocal deadline=os.clock()+5\nrepeat\n local reveal=pg:FindFirstChild('PortraitReveal')\n if not reveal then return 'NONE' end\n if not (reveal:IsA('ScreenGui') and reveal.Parent==pg and reveal.Enabled\n  and reveal.DisplayOrder==59 and reveal:GetAttribute('MareOverlay')==true) then return 'NONE' end\n local caption,button,nButtons=false,nil,0\n for _,x in reveal:GetChildren() do\n  if x:IsA('TextLabel') and x.Text=='새 선장' and shown(x) then caption=true end\n  if x:IsA('TextButton') and x.Text=='확인' and shown(x) then button=x; nButtons+=1 end\n end\n if caption and nButtons==1 and button then\n  local point=visibleClick(button,'확인')\n  if point then return point end\n end\n task.wait(.15)\nuntil os.clock()>=deadline\nreturn 'NONE'\n"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "name": "japan-await-native-portrait-reveal-close",
+    "label": "japan-await-native-portrait-reveal-close",
+    "timeoutMs": 8000,
+    "code": "\n-- The native callback transitions the completed portrait to the HUD and then\n-- destroys its own layer. Do not bypass animation or close any other overlay.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+6\nrepeat\n if not pg:FindFirstChild('PortraitReveal') then return 'QA_OSAKA_PORTRAIT_REVEAL_CLEAR' end\n task.wait(.15)\nuntil os.clock()>=deadline\nerror('QA_OSAKA_HAIR_NOT_OBSERVED native_portrait_reveal_still_open',0)\n"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
     "label": "japan-dismiss-exact-companion-receipt",
     "name": "japan-dismiss-exact-companion-receipt",
     "optional": true,
