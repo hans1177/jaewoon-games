@@ -681551,11 +681551,172 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_a866078c09d12b14afadd4bb",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21280",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f5d2d0b823348577d834613269bf1d9d08b8c3d0",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21280,
+        "baseBranch": "main",
+        "headBranch": "claude/robloxai-harvest-51472978541",
+        "baseSha": "f5d2d0b823348577d834613269bf1d9d08b8c3d0",
+        "headSha": "b73a90f26e12174c094aac13cd2943722b428f86",
+        "mergeCommitSha": "5a2e06a6821e35fd464767816b2ef03604446f9e",
+        "mergedAt": "2026-12-24T00:48:51Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "955096fbc44003e983a67f43e0b0691acd39911ef4be694f3027a03965777a5d",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/robloxai-harvest-51472978541",
+        "candidateSha": "b73a90f26e12174c094aac13cd2943722b428f86"
+      },
+      "changeStats": {
+        "changedFileCount": 25,
+        "codingRelevantFileCount": 22,
+        "addedLineCount": 3173,
+        "deletedLineCount": 39,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "roblox-games/mare-essentia/docs/PORT_BLUEPRINT_RULES.md",
+          "roblox-games/mare-essentia/docs/POST_PROLOGUE_SKELETON.md",
+          "roblox-games/mare-essentia/docs/READ_FIRST.md",
+          "roblox-games/mare-essentia/docs/assets/robloxai-wanted-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-blueprint-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-03.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-04.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-05.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-07.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-08.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-10.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-11.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-12.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-13.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-14.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-15.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-16.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-17.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-18.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-wanted-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-blueprint-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-03.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-04.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-05.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-07.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-08.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-10.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-11.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-12.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-13.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-14.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-15.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-16.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-17.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-18.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21280",
+        "merge-commit:5a2e06a6821e35fd464767816b2ef03604446f9e",
+        "base-main:f5d2d0b823348577d834613269bf1d9d08b8c3d0"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4910
+    "total": 4911
   }
 }
