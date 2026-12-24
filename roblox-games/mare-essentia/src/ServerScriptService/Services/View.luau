@@ -521,12 +521,13 @@ return function(D, S)
 			local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
 			for _, k in AC.KINDS do
 				local ok, why = AC.canAdopt(k, kennel, hunted, culture)
-				table.insert(av.kinds, { id = k.id, name = k.name, group = k.group, desc = k.desc, ok = ok and not have[k.id], owned = have[k.id] == true, why = why })
+				table.insert(av.kinds, { id = k.id, name = k.name, group = k.group, desc = k.desc, ok = ok and not have[k.id], owned = have[k.id] == true, why = why, model = AC.modelAsset(k.id) })
 			end
 			for _, a in an.list do
 				local k = AC.ById[a.kind]
 				table.insert(av.list, { id = a.id, kind = a.kind, kindName = AC.breedName(a), name = a.name, stats = a.stats, gen = a.gen, bond = a.bond,
-					active = an.active == a.id, bredToday = a.bredDay == state.day, role = k and k.role, group = k and k.group, mix = a.mix ~= nil, parents = a.parents })
+					active = an.active == a.id, bredToday = a.bredDay == state.day, role = k and k.role, group = k and k.group, mix = a.mix ~= nil, parents = a.parents,
+					model = AC.modelAsset(a.kind) })
 			end
 			view.animals = av
 		end
