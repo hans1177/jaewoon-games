@@ -101,12 +101,50 @@ function M.run(opts)
 		if lo == nil then return u end
 		return lo + (hi - lo) * u
 	end }
+	-- [트라키아 숲 실물 환경] 이미 등록된 CC0 Terrain 원본을 시각 장식으로만 쓴다.
+	-- 기존 장면의 위치/크기/난수/상호작용 프록시는 유지한다. 다른 지역은 원래 배치를 사용한다.
+	local thraceScenery = opts.ground == "트라키아 숲"
+	local terrainLib = thraceScenery and ReplicatedStorage:FindFirstChild("MareAssets")
+	local terrainGroup = terrainLib and terrainLib:FindFirstChild("Terrain")
+	local function sceneryClone(key, pos, desiredHeight, maxWidth, yaw)
+		local src = terrainGroup and terrainGroup:FindFirstChild(key)
+		if not src or not src:IsA("Model") then return nil end
+		local cloned
+		local ok = pcall(function()
+			assert(not src:FindFirstChildWhichIsA("LuaSourceContainer", true))
+			cloned = src:Clone()
+			local visibleMesh = false
+			for _, part in cloned:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
+					part.CastShadow = false
+					if part.Transparency < 0.98 and ((part:IsA("MeshPart") and part.MeshId ~= "")
+						or part:FindFirstChildWhichIsA("SpecialMesh")) then visibleMesh = true end
+				end
+			end
+			assert(visibleMesh)
+			local _, ext = cloned:GetBoundingBox()
+			assert(ext.Y > 0.05 and ext.Y < 10000 and math.max(ext.X, ext.Z) > 0.05)
+			local scale = math.min(desiredHeight / ext.Y, maxWidth / math.max(ext.X, ext.Z))
+			assert(scale > 0 and scale < math.huge)
+			cloned:ScaleTo(cloned:GetScale() * scale)
+			cloned:PivotTo(CFrame.new(pos) * CFrame.Angles(0, yaw, 0))
+			local box, size = cloned:GetBoundingBox()
+			local bottom = box.Position - Vector3.new(0, size.Y / 2, 0)
+			cloned:PivotTo(cloned:GetPivot() + pos - bottom)
+			cloned:SetAttribute("HuntScenerySource", key)
+			cloned.Parent = world
+		end)
+		if not ok then if cloned then cloned:Destroy() end; return nil end
+		return cloned
+	end
 	local coverBushes = {}
 	local inCover = false
 	local coverL = nil
 	local ground = newPart(world, Vector3.new(700, 2, 700), CFrame.new(0, -1, 0), Color3.fromRGB(92, 118, 64), nil, Enum.Material.Grass)
 	ground.CanQuery = false
-	for _ = 1, 70 do
+	local detailedTrees = 0
+	for i = 1, 70 do
 		local a, r = rng:NextNumber(-math.pi, math.pi), rng:NextNumber(25, 240)
 		local x, z = math.sin(a) * r, -math.cos(a) * r
 		local h = rng:NextNumber(10, 22)
@@ -114,6 +152,15 @@ function M.run(opts)
 		trunk.CanQuery = true
 		local crown = newPart(world, Vector3.new(h * 0.55, h * 0.55, h * 0.55), CFrame.new(x, h, z), Color3.fromRGB(52, 92, 46):Lerp(Color3.fromRGB(80, 110, 50), rng:NextNumber()), Enum.PartType.Ball, Enum.Material.Grass)
 		crown.CanQuery = true
+		-- 원경 기존 수목 최대 20개만 실제 승인 모델로 교체하고 원형 프록시는 그대로 둔다.
+		if thraceScenery and r >= 125 and detailedTrees < 20 then
+			local key = if i % 3 == 0 then "tree-detailed" elseif i % 2 == 0 then "tree-oak-dark" else "kenney_tree_defaultDark"
+			local tree = sceneryClone(key, Vector3.new(x, 0, z), h * 1.25, h * 0.8, i * 1.37)
+			if tree then
+				trunk.Transparency, crown.Transparency = 1, 1
+				detailedTrees += 1
+			end
+		end
 	end
 	for _ = 1, 50 do
 		local a, r = rng:NextNumber(-math.pi, math.pi), rng:NextNumber(12, 160)
@@ -144,6 +191,16 @@ function M.run(opts)
 		local wedge = Instance.new("WedgePart") wedge.Anchored = true wedge.CanCollide = false wedge.CanQuery = false
 		wedge.Size = Vector3.new(m.Size.X, h * 0.6, 40) wedge.CFrame = m.CFrame * CFrame.new(0, h * 0.8, 0) wedge.Color = m.Color wedge.Material = Enum.Material.Slate wedge.Parent = world
 		m.CanQuery = false
+		-- 트라키아의 보이는 산선만 기존 직육면체를 완만한 둥근 능선으로 조정.
+		-- 원래 RNG/방위/기본 배치와 비상호작용 상태는 그대로 유지한다.
+		if thraceScenery then
+			m.Shape = Enum.PartType.Ball
+			wedge.Transparency = 1
+			local lower = newPart(world, Vector3.new(m.Size.X * 0.78, h * 0.66, 68),
+				m.CFrame * CFrame.new(m.Size.X * 0.25, -h * 0.18, 9), m.Color:Lerp(Color3.fromRGB(111, 135, 127), 0.22),
+				Enum.PartType.Ball, Enum.Material.Slate)
+			lower.CanQuery = false
+		end
 	end
 	do -- 연못 + 모래 물가 + 갈대 (짐승이 물 마시러 오는 곳)
 		local px, pz = ring(45, 80)
@@ -160,13 +217,22 @@ function M.run(opts)
 			reed.CanQuery = false
 		end
 	end
-	for _ = 1, 26 do -- 바위
+	local scenicRocks = 0
+	for i = 1, 26 do -- 바위
 		local x, z = ring(14, 210)
 		local s = tr:NextNumber(1.5, 6)
 		local rock = newPart(world, Vector3.new(s * tr:NextNumber(1, 1.8), s * tr:NextNumber(0.6, 1), s * tr:NextNumber(1, 1.6)), CFrame.new(x, s * 0.2, z) * CFrame.Angles(tr:NextNumber(-0.3, 0.3), tr:NextNumber(0, 3), tr:NextNumber(-0.3, 0.3)),
 			Color3.fromRGB(118, 116, 108):Lerp(Color3.fromRGB(90, 92, 88), tr:NextNumber()), nil, Enum.Material.Slate)
 		rock.CanQuery = true
 		if s > 3.5 then table.insert(coverBushes, { pos = rock.Position, r = s * 0.8 + 1 }) end
+		-- 원경 바위의 기존 위치와 원형 객체를 유지하는 가벼운 승인 메시 장식.
+		if thraceScenery and Vector3.new(x, 0, z).Magnitude >= 125 and scenicRocks < 8 then
+			local key = if i % 2 == 0 then "kenney_rock_largeB" else "kenney_rock_largeD"
+			if sceneryClone(key, Vector3.new(x, 0, z), rock.Size.Y, math.max(rock.Size.X, rock.Size.Z), i * 1.23) then
+				rock.Transparency = 1
+				scenicRocks += 1
+			end
+		end
 	end
 	for _ = 1, 10 do -- 쓰러진 통나무
 		local x, z = ring(18, 170)
@@ -174,15 +240,27 @@ function M.run(opts)
 		local log = newPart(world, Vector3.new(l, 1.3, 1.3), CFrame.new(x, 0.6, z) * CFrame.Angles(0, tr:NextNumber(0, 3), 0), Color3.fromRGB(96, 70, 46), Enum.PartType.Cylinder, Enum.Material.Wood)
 		log.CanQuery = true
 	end
-	for _ = 1, 34 do -- 키 큰 풀숲 덩어리(잠행 엄폐)
+	local fernCount = 0
+	for i = 1, 34 do -- 키 큰 풀숲 덩어리
 		local x, z = ring(10, 150)
 		local cx = Vector3.new(x, 0, z)
+		local blades = {}
 		for _ = 1, 6 do
 			local o = Vector3.new(tr:NextNumber(-1.6, 1.6), 0, tr:NextNumber(-1.6, 1.6))
 			local h = tr:NextNumber(1.4, 2.6)
 			local g = newPart(world, Vector3.new(0.5, h, 0.12), CFrame.new(cx + o + Vector3.new(0, h / 2, 0)) * CFrame.Angles(tr:NextNumber(-0.25, 0.25), tr:NextNumber(0, 3), tr:NextNumber(-0.25, 0.25)),
 				Color3.fromRGB(104, 136, 62):Lerp(Color3.fromRGB(150, 150, 80), tr:NextNumber()), nil, Enum.Material.Grass)
 			g.CanQuery = false
+			table.insert(blades, g)
+		end
+		-- 기존 풀숲 위치/접촉 및 난수는 보존; 실제 모델이 있으면 판 모양만 숨긴다.
+		if thraceScenery then
+			local fern = cx.Magnitude <= 75 and fernCount < 8
+			local key = if fern then "veg_fern" elseif i % 3 == 0 then "veg_woodland_understory" else "grass-leafs"
+			if sceneryClone(key, cx, 2.4, 5.0, i * 1.71) then
+				for _, g in blades do g.Transparency = 1 end
+				if fern then fernCount += 1 end
+			end
 		end
 		table.insert(coverBushes, { pos = cx, r = 2.6 })
 	end
