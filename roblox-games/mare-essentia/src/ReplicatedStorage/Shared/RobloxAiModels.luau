@@ -79,6 +79,10 @@ return {
 	["People/hair_shoulder_waves"] = { parts = { { mesh = "rbxassetid://110105466001090", tex = "rbxassetid://134191454309894", size = { 1.1458, 1.4295, 1.0518 }, pos = { 0.0019, -0.0017, -0.0036 }, rot = { 0, 0, 0 } } } },
 	["People/hair_side_braid"] = { parts = { { mesh = "rbxassetid://92299907564847", tex = "rbxassetid://130196008912371", size = { 1.274, 1.4972, 1.1027 }, pos = { 0.0016, -0.0036, 0.0088 }, rot = { 0, 0, 0 } } } },
 	["People/outfit_britain_vest_male"] = { parts = { { mesh = "rbxassetid://126042833728061", tex = "rbxassetid://90839632986269", size = { 1.3164, 1.446, 0.7424 }, pos = { 0.0017, -0.0019, 0.0018 }, rot = { 0, 0, 0 } } } },
+	-- [개인 장비 2차 2026-12-24] 오너 눈 확인 후 등록(자석 바늘·아스트롤라베·상인 저울). 망원경은 재생성.
+	["Relics/lodestone-needle"] = { parts = { { mesh = "rbxassetid://115457322644043", tex = "rbxassetid://113140767928907", size = { 4.5796, 4.0, 4.5568 }, pos = { 0.0087, -0.0052, 0.0028 }, rot = { 0, 0, 0 } } } },
+	["Relics/mariner-astrolabe"] = { parts = { { mesh = "rbxassetid://139216087665904", tex = "rbxassetid://118797072696700", size = { 20.5333, 23.1253, 4.0004 }, pos = { 0.0225, -0.0551, 0.0354 }, rot = { 0, 0, 0 } } } },
+	["Relics/merchant-scale"] = { parts = { { mesh = "rbxassetid://83530812553658", tex = "rbxassetid://79633669488907", size = { 10.9774, 10.6154, 4.0004 }, pos = { 0.0092, 0.2339, 0.0134 }, rot = { 0, 0, 0 } } } },
 	["Relics/hourglass"] = { parts = { { mesh = "rbxassetid://131416705256729", tex = "rbxassetid://134595985177455", size = { 4.0204, 5.4759, 4.0001 }, pos = { 0.0041, -0.0059, 0.0063 }, rot = { 0, 0, 0 } } } },
 	["Relics/pocket-compass"] = { parts = { { mesh = "rbxassetid://138139358079096", tex = "rbxassetid://126723820149677", size = { 4.4062, 4, 4.3924 }, pos = { 0.0068, -0.0097, 0.01 }, rot = { 0, 0, 0 } } } },
 	["Relics/st-christopher"] = { parts = { { mesh = "rbxassetid://116165182282538", tex = "rbxassetid://90866524133776", size = { 4.4016, 6.9014, 4 }, pos = { 0.002, 0.0017, -0.0006 }, rot = { 0, 0, 0 } } } },
