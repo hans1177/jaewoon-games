@@ -15950,12 +15950,16 @@ function PortScene.build(info, onFacility)
 		if people then
 			local official = require(script.Parent:WaitForChild("OfficialAdvancedRig"))
 			local queued, refreshReady = false, false
+			local refreshSubjobs = {}
 			local outfitThread
-			local function refreshOutfits(includeReady)
+			local function refreshOutfits(includeReady, scheduledSubjob)
+				-- These optional job upgrades are selected only when their exact source is ready.
+				-- Refresh matching completed residents as well as the existing partial population.
 				-- [자산 지연 입고] 원래 완성된 주민도 승인된 신규 머리/장신구 도착 때 재선택한다.
 				-- 기존 0.08초 배치와 원본 R15 착용 함수를 재사용한다.
 				if folder:GetAttribute("PortSceneActive") ~= true then return end
 				if includeReady == true then refreshReady = true end
+				if scheduledSubjob then refreshSubjobs[scheduledSubjob] = true end
 				if queued then return end
 				queued = true
 				outfitThread = task.delay(0.08, function()
@@ -15963,10 +15967,13 @@ function PortScene.build(info, onFacility)
 					queued = false
 					if not folder.Parent or folder:GetAttribute("PortSceneActive") ~= true then return end
 					local includeCompleted = refreshReady
+					local scheduled = refreshSubjobs
 					refreshReady = false
+					refreshSubjobs = {}
 					for _, subject in folder:GetDescendants() do
 						if subject:IsA("Model") and subject:GetAttribute("NpcAssetProfile")
-						and (includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready") then
+						and (includeCompleted or scheduled[subject:GetAttribute("ResidentSubjobId") or ""]
+							or subject:GetAttribute("NpcAppearanceState") ~= "ready") then
 							Pose.applyRegisteredMobOutfit(subject)
 						end
 					end
@@ -16019,13 +16026,32 @@ function PortScene.build(info, onFacility)
 				end
 			end)
 			-- [직업용 장비] Cargo·Relics 원본이 늦게 도착해도 기존 주민에게 다시 장착한다.
+			local function maritimeSubjob(name)
+				local id = AssetIds["Relics/" .. name]
+				if name == "rope-bundle-a" and id == 81930740990671 then return "deckhand" end
+				if name == "compass-base" and id == 88297083920014 then return "navigator" end
+				if name == "map-rolled" and id == 77152238638834 then return "cartographer" end
+				return nil
+			end
 			local gearConns = {}
 			for kind in { Cargo = true, Relics = true } do
 				local group = shelf:FindFirstChild(kind)
 				if group then
 					table.insert(gearConns, group.ChildAdded:Connect(function(asset)
-						if asset:IsA("Model") and AssetIds[kind .. "/" .. asset.Name] then refreshOutfits() end
+						if asset:IsA("Model") and AssetIds[kind .. "/" .. asset.Name] then
+							refreshOutfits(false, if kind == "Relics" then maritimeSubjob(asset.Name) else nil)
+						end
 					end))
+					if kind == "Relics" then
+						-- The registered model shell may replicate before its actual geometry.
+						table.insert(gearConns, group.DescendantAdded:Connect(function(piece)
+							if not piece:IsA("BasePart") then return end
+							local asset = piece.Parent
+							while asset and asset.Parent ~= group do asset = asset.Parent end
+							local subjob = asset and asset:IsA("Model") and maritimeSubjob(asset.Name)
+							if subjob then refreshOutfits(false, subjob) end
+						end))
+					end
 				end
 			end
 			local readyConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsReady"):Connect(function()
