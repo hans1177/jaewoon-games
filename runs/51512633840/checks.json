@@ -1,29 +1,29 @@
 {
-  "runId": "51491095755",
+  "runId": "51512633840",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-  "scriptSha256": "2698ddda4227cbe61e166d33301c413352aecc367e76d66ff9b9dcd5afb55805",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-title-polish-manual.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
-  "result": "PASS",
+  "sourceRevision": "5ea71209bdc268230d67df489fc5cbf9260c9a65",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51491095755",
+    "name": "studio-frames-51512633840",
     "retentionDays": 1,
-    "runId": "51491095755"
+    "runId": "51512633840"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "e8eb7d862180548bab0151cdebd114809a9d93a3",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 16,
-    "completedSteps": 16,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
-    "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedSteps": 25,
+    "completedSteps": 25,
+    "plannedClicks": 6,
+    "successfulClicks": 5,
+    "skippedOptionalClicks": 1,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,11 +32,17 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
+    "sourceRevision": "5ea71209bdc268230d67df489fc5cbf9260c9a65",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,16 +405,18 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "c00_start",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "c00_start-0.jpg"
+      ]
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "savedVoyageNewVoyage",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -427,42 +435,44 @@
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "title01",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
-      "name": "",
+      "name": "history_cards",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "history_country_grid",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "history_country_grid-0.jpg"
+      ]
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "history_select_england",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -470,98 +480,233 @@
     {
       "step": 11,
       "type": "luau",
-      "name": "",
+      "name": "history_visible_england",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
       "type": "capture",
-      "name": "england-f-front",
+      "name": "history_england",
       "status": "PASS",
       "screenshots": [
-        "england-f-front-0.jpg"
+        "history_england-0.jpg"
       ]
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "history_back_england",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "capture",
-      "name": "england-f-side",
-      "status": "PASS",
-      "screenshots": [
-        "england-f-side-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "click_from_luau",
+      "name": "history_select_korea",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "history_visible_korea",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "capture",
+      "name": "history_korea",
+      "status": "PASS",
+      "screenshots": [
+        "history_korea-0.jpg"
+      ]
+    },
+    {
+      "step": 19,
+      "type": "click_from_luau",
+      "name": "title_korea_title02",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "capture",
+      "name": "title_korea_origin_selected",
+      "status": "PASS",
+      "screenshots": [
+        "title_korea_origin_selected-0.jpg"
+      ]
+    },
+    {
+      "step": 22,
+      "type": "click_from_luau",
+      "name": "title_korea_titleOriginNext",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "capture",
+      "name": "title_korea_departure_confirm_no_submit",
+      "status": "PASS",
+      "screenshots": [
+        "title_korea_departure_confirm_no_submit-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "england-f-front-0.jpg",
-      "sha256": "86b5252c0266f77810bf66c35f5e756cf9009c1308c678123ac8128f40413112",
-      "comparison": "CHANGED_BYTES",
+      "name": "c00_start-0.jpg",
+      "sha256": "578cec1050ff801678e553b5fc816d62219ef5b0149bf883c0c760cb394bc8f5",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51481962924",
-        "name": "england-f-front-0.jpg",
-        "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51491095755"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51512633840"
     },
     {
-      "name": "england-f-side-0.jpg",
-      "sha256": "da38b68244d22cf584ee5293dca37f2e4d2936c77415c0721d1b0747e670640d",
-      "comparison": "CHANGED_BYTES",
+      "name": "history_country_grid-0.jpg",
+      "sha256": "578cec1050ff801678e553b5fc816d62219ef5b0149bf883c0c760cb394bc8f5",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51481962924",
-        "name": "england-f-side-0.jpg",
-        "sha256": "6abacf7678b2e82bebaf6a50482e487b81dc5871dd5c19c08beabc58961c43dd",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51491095755"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51512633840"
+    },
+    {
+      "name": "history_england-0.jpg",
+      "sha256": "6d460ee49a26270cfe05cdae2996dd5f5e8093a0a70ee32ec96cd7b9f1f6bc43",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51512633840"
+    },
+    {
+      "name": "history_korea-0.jpg",
+      "sha256": "c0dde27734360e92c625d8173a4b8fcfc12e248466f3d1b19395950750318030",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51512633840"
+    },
+    {
+      "name": "title_korea_departure_confirm_no_submit-0.jpg",
+      "sha256": "b593999fca3e969682a2689df9345e6d4044a003ca8cbc289ee5f95e01e800be",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51512633840"
+    },
+    {
+      "name": "title_korea_origin_selected-0.jpg",
+      "sha256": "656e6b981e2aeb987ddfbfdfebcf3a082ea2e9a858bfd884f44bcec6f00052bc",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51512633840"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 5,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [],
+    "duplicateGroups": [
+      {
+        "sha256": "578cec1050ff801678e553b5fc816d62219ef5b0149bf883c0c760cb394bc8f5",
+        "names": [
+          "c00_start-0.jpg",
+          "history_country_grid-0.jpg"
+        ],
+        "scenes": [],
+        "conflicting": false
+      }
+    ],
     "images": [
       {
-        "name": "england-f-front-0.jpg",
-        "bytes": 302237,
+        "name": "c00_start-0.jpg",
+        "bytes": 235386,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "england-f-side-0.jpg",
-        "bytes": 353467,
+        "name": "history_country_grid-0.jpg",
+        "bytes": 235386,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "history_england-0.jpg",
+        "bytes": 196324,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "history_korea-0.jpg",
+        "bytes": 199816,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "title_korea_departure_confirm_no_submit-0.jpg",
+        "bytes": 206404,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "title_korea_origin_selected-0.jpg",
+        "bytes": 195179,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -570,5 +715,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51481962924"
+  "previousRunId": null
 }

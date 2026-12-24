@@ -58,6 +58,33 @@
       "path": "runs/51509426230"
     },
     {
+      "runId": "51512633840",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-title-polish-manual.json",
+      "portBatch": null,
+      "at": "2026-12-24T04:56:46.143Z",
+      "sourceRevision": "5ea71209bdc268230d67df489fc5cbf9260c9a65",
+      "captureArtifact": {
+        "name": "studio-frames-51512633840",
+        "retentionDays": 1,
+        "runId": "51512633840"
+      },
+      "result": "FAIL",
+      "frames": 6,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 25,
+        "completedSteps": 25,
+        "plannedClicks": 6,
+        "successfulClicks": 5,
+        "skippedOptionalClicks": 1,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": false
+      },
+      "path": "runs/51512633840"
+    },
+    {
       "runId": "51511778730",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51509451738"
-    },
-    {
-      "runId": "51491095755",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-      "portBatch": null,
-      "at": "2026-12-24T02:27:49.936Z",
-      "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
-      "captureArtifact": {
-        "name": "studio-frames-51491095755",
-        "retentionDays": 1,
-        "runId": "51491095755"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 2,
-      "summary": {
-        "plannedSteps": 16,
-        "completedSteps": 16,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/51491095755"
     },
     {
       "runId": "50194232188",
