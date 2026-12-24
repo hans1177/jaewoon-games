@@ -11892,6 +11892,51 @@ function RENDERERS.status()
 			end
 		end
 	end
+	-- [요리 개발 2026-12-24] 기본 레시피에서 내 변형 개발 · 요리책(계보) · 귀한 사냥 기록
+	local rv = view.recipes
+	if rv then
+		add(function() return mkHeader(content, string.format("요리 개발 · 내 요리책 %d개", #rv.book)) end)
+		add(function()
+			local sub = string.format("뼈대 %d개 · 재료 %d종 · 재료 %d칸 · 집 부엌 %d단계", #rv.bases, #rv.ings, rv.maxIngs, rv.kitchen)
+			if (rv.fails or 0) > 0 then sub ..= string.format("\n실패 노트 %d번 · 마지막: %s", rv.fails, rv.lastFail or "") end
+			return mkRow(content, "솥에 올려 새 레시피 만들기", sub, {
+				{ text = "개발하기", color = COLORS.gold, onClick = function() if H.openRecipeLab then H.openRecipeLab() end end },
+			}, 84)
+		end)
+		-- 요리책: 기본 레시피를 줄기로, 내 변형을 가지로(들여쓰기 = 세대)
+		local byKey, depthOf = {}, {}
+		for _, r in rv.book do byKey[r.key] = r end
+		local function depth(r, guard)
+			if depthOf[r.key] then return depthOf[r.key] end
+			local p = r.parent and byKey[r.parent]
+			local d = if p and (guard or 0) < 12 then depth(p, (guard or 0) + 1) + 1 else 1
+			depthOf[r.key] = d
+			return d
+		end
+		for _, r in rv.book do
+			add(function()
+				local d = depth(r)
+				local mark = if r.rare then "◆ " else ""
+				return mkRow(content, string.rep("  ", d - 1) .. "└ " .. mark .. r.name .. "  " .. string.rep("★", r.stars or 1),
+					table.concat(r.ingNames, " · ") .. (if r.portName then " · " .. r.portName .. "에서 개발" else ""), nil, 60)
+			end)
+		end
+		if rv.legends then
+			add(function() return mkLabel(content, "숨은 전설 레시피 — 소문만 듣고 조합을 맞혀 보자", 15, INK_SOFT, true) end)
+			for _, l in rv.legends do
+				add(function() return mkRow(content, (if l.found then "✦ " else "? ") .. l.name, "소문: " .. l.rumor, nil, 60) end)
+			end
+		end
+		if #rv.records > 0 then
+			add(function() return mkLabel(content, "귀한 사냥 기록 — 특별 레시피는 그 고기로만 만들 수 있어요", 15, INK_SOFT, true) end)
+			for _, rec in rv.records do
+				add(function()
+					return mkRow(content, "◆ " .. rec.name .. string.format("  %d마리", rec.count),
+						if rec.special then "특별 레시피: " .. rec.special elseif rec.cookable then "요리 재료" else "관상·맹수 — 박제·깃털 기록으로만 남김", nil, 56)
+				end)
+			end
+		end
+	end
 	add(function()
 		local names = {}
 		for _, item in view.gear.list do if item.equipped then table.insert(names, item.name) end end
@@ -16353,6 +16398,199 @@ function H.cookThen(dishName, ids, payload)
 		local stranded = player.PlayerGui:FindFirstChild("CookPotScene")
 		if stranded then stranded:Destroy() end
 	end
+end
+
+-- [요리 개발 2026-12-24] 뼈대 고르기 → 변형 하나 → 기존 3D 솥 미니게임(솜씨) → 서버 판정(반응 성공·실패) → 결과 연출
+function H.recipeResultFx(ok, text)
+	local g = overlayGui("RecipeResult", 96)
+	g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	local card = Instance.new("Frame")
+	card.AnchorPoint, card.Position, card.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45), UDim2.fromOffset(340, 190)
+	card.BackgroundColor3 = if ok then Color3.fromRGB(244, 228, 190) else Color3.fromRGB(38, 34, 32)
+	card.Parent = g
+	corner(card, 12)
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness, stroke.Color, stroke.Parent = 3, if ok then Color3.fromRGB(205, 159, 79) else Color3.fromRGB(90, 80, 72), card
+	local head = mkLabel(card, if ok then "새 레시피가 요리책에 꽂혔다!" else "검은 연기가 피어올랐다…", 22, if ok then Color3.fromRGB(122, 74, 20) else Color3.fromRGB(230, 220, 205), true)
+	head.Position = UDim2.fromOffset(14, 14)
+	head.TextXAlignment = Enum.TextXAlignment.Center
+	local body = mkLabel(card, text or "", 17, if ok then COLORS.text else Color3.fromRGB(230, 220, 205), false)
+	body.Position = UDim2.fromOffset(14, 62)
+	body.TextXAlignment = Enum.TextXAlignment.Center
+	-- 김·연기 입자(가벼운 2D 연출): 성공은 황금빛, 실패는 검은 연기
+	local TS = game:GetService("TweenService")
+	local reduced = game:GetService("GuiService").ReducedMotionEnabled
+	for i = 1, (if reduced then 0 else 9) do
+		local puff = Instance.new("Frame")
+		puff.Size = UDim2.fromOffset(26, 26)
+		puff.Position = UDim2.new(0.5, math.random(-120, 120), 0.62, 0)
+		puff.BackgroundColor3 = if ok then Color3.fromRGB(255, 214, 110) else Color3.fromRGB(30, 28, 26)
+		puff.BackgroundTransparency = 0.3
+		puff.Parent = g
+		corner(puff, 13)
+		TS:Create(puff, TweenInfo.new(1.4 + i * 0.08, Enum.EasingStyle.Quad), { Position = puff.Position - UDim2.fromOffset(0, 160), BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 60) }):Play()
+	end
+	if not reduced then
+		card.Size = UDim2.fromOffset(300, 160)
+		TS:Create(card, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(340, 190) }):Play()
+	end
+	local close = mkButton(card, "확인", COLORS.leather, UDim2.fromOffset(90, 36), function() g:Destroy() end, true)
+	close.Position = UDim2.new(0.5, -45, 1, -46)
+	task.delay(8, function() if g.Parent then g:Destroy() end end)
+end
+
+function H.openRecipeLab()
+	local rv = view and view.recipes
+	if not rv then return end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("RecipeLab") or pg:FindFirstChild("CookPotScene") then return end
+	local RL = require(Shared:WaitForChild("RecipeLab"))
+	local goods = require(Shared:WaitForChild("Ports")).Goods
+	local sel = { base = nil, op = nil, slot = nil, ing = nil, method = nil }
+	local g = overlayGui("RecipeLab", 66)
+	g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	local panel = Instance.new("Frame")
+	panel.AnchorPoint, panel.Position, panel.Size = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.92, 0.9)
+	panel.BackgroundColor3 = Color3.fromRGB(244, 232, 205)
+	panel.Parent = g
+	corner(panel, 12)
+	local cap = Instance.new("UISizeConstraint")
+	cap.MaxSize, cap.Parent = Vector2.new(720, 560), panel
+	local title = mkLabel(panel, "요리 개발 — 뼈대 하나에 변형 하나", 20, COLORS.text, true)
+	title.Position, title.Size = UDim2.fromOffset(14, 10), UDim2.new(1, -230, 0, 30)
+	local closeB = mkButton(panel, "닫기", COLORS.leather, UDim2.fromOffset(80, 38), function() g:Destroy() end, true)
+	closeB.Position = UDim2.new(1, -90, 0, 8)
+	local cookB
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Position, scroll.Size = UDim2.fromOffset(10, 54), UDim2.new(1, -20, 1, -64)
+	scroll.BackgroundTransparency, scroll.BorderSizePixel, scroll.ScrollBarThickness = 1, 0, 6
+	scroll.AutomaticCanvasSize, scroll.CanvasSize = Enum.AutomaticSize.Y, UDim2.new()
+	scroll.Parent = panel
+	local list = Instance.new("UIListLayout")
+	list.Padding, list.SortOrder, list.Parent = UDim.new(0, 6), Enum.SortOrder.LayoutOrder, scroll
+	local function baseOf(key)
+		for _, b in rv.bases do if b.key == key then return b end end
+		for _, b in rv.book do if b.key == key then return b end end
+		return nil
+	end
+	local function preview()
+		local b = sel.base and baseOf(sel.base)
+		if not b or not sel.op then return nil end
+		local ings, method, accent = RL.apply(b.ings, b.method, sel.op, sel.slot, sel.ing, sel.method)
+		if not ings then return nil end
+		return ings, method, accent, RL.nameFor(ings, method, accent, goods)
+	end
+	local render
+	local function chipRow(order, label, items)
+		local holder = Instance.new("Frame")
+		holder.BackgroundTransparency, holder.Size, holder.AutomaticSize, holder.LayoutOrder = 1, UDim2.new(1, -8, 0, 0), Enum.AutomaticSize.Y, order
+		holder.Parent = scroll
+		local l = mkLabel(holder, label, 16, INK_SOFT, true)
+		l.Size = UDim2.new(1, 0, 0, 24)
+		local grid = Instance.new("Frame")
+		grid.BackgroundTransparency, grid.Position, grid.Size, grid.AutomaticSize = 1, UDim2.fromOffset(0, 26), UDim2.new(1, 0, 0, 0), Enum.AutomaticSize.Y
+		grid.Parent = holder
+		local gl = Instance.new("UIGridLayout")
+		gl.CellSize, gl.CellPadding, gl.SortOrder, gl.Parent = UDim2.fromOffset(150, 44), UDim2.fromOffset(6, 6), Enum.SortOrder.LayoutOrder, grid
+		for i, it in items do
+			local b = mkButton(grid, it.text, if it.selected then COLORS.gold else COLORS.blue, UDim2.fromOffset(150, 44), it.onClick, it.enabled ~= false, it.selected)
+			b.LayoutOrder = i
+			b.TextWrapped = true
+		end
+	end
+	render = function()
+		for _, c in scroll:GetChildren() do if not c:IsA("UIListLayout") then c:Destroy() end end
+		local bases = {}
+		for _, b in rv.bases do table.insert(bases, { text = b.name, selected = sel.base == b.key, onClick = function() sel.base, sel.slot, sel.ing = b.key, nil, nil; render() end }) end
+		for _, b in rv.book do table.insert(bases, { text = "내 " .. b.name, selected = sel.base == b.key, onClick = function() sel.base, sel.slot, sel.ing = b.key, nil, nil; render() end }) end
+		chipRow(1, "① 뼈대 레시피", bases)
+		local b = sel.base and baseOf(sel.base)
+		if b then
+			chipRow(2, "② 변형 하나 — 지금: " .. table.concat(b.ingNames, " · ") .. " / " .. ((RL.MethodById[b.method] or {}).name or ""), {
+				{ text = "재료 바꾸기", selected = sel.op == "swap", onClick = function() sel.op = "swap"; render() end },
+				{ text = "하나 더하기", selected = sel.op == "add", enabled = #b.ings < rv.maxIngs, onClick = function() sel.op = "add"; render() end },
+				{ text = "조리법 바꾸기", selected = sel.op == "method", onClick = function() sel.op = "method"; render() end },
+			})
+			if sel.op == "swap" then
+				local slots = {}
+				for i, nm in b.ingNames do table.insert(slots, { text = "뺄 재료: " .. nm, selected = sel.slot == i, onClick = function() sel.slot = i; render() end }) end
+				chipRow(3, "③ 뺄 재료", slots)
+			end
+			if sel.op == "swap" or sel.op == "add" then
+				local ings = {}
+				for _, it in rv.ings do
+					if not table.find(b.ings, it.id) then
+						table.insert(ings, { text = (if it.rare then "◆ " else "") .. it.name, selected = sel.ing == it.id, onClick = function() sel.ing = it.id; render() end })
+					end
+				end
+				chipRow(4, if #ings > 0 then "④ 넣을 재료 (화물·직접 얻은 것)" else "④ 넣을 재료가 없어요 — 화물을 싣거나 사냥·조업·수확해 오세요", ings)
+			elseif sel.op == "method" then
+				local ms = {}
+				for _, m in rv.methods do
+					table.insert(ms, { text = m.name .. (if m.open then "" else string.format(" (부엌 %d)", m.kitchen)), selected = sel.method == m.id, enabled = m.open and m.id ~= b.method,
+						onClick = function() sel.method = m.id; render() end })
+				end
+				chipRow(4, "④ 조리법", ms)
+			end
+		end
+		local ings, method, _, name = preview()
+		local dup = nil
+		if ings then
+			local k = RL.keyOf(ings, method)
+			for _, r0 in rv.book do if r0.key == k then dup = r0.name end end
+			if dup then ings = nil end
+		end
+		local pv = mkLabel(scroll, if dup then "이미 요리책에 있는 조합이에요: " .. dup elseif name then "예상 요리: " .. name .. " (" .. (RL.MethodById[method] or {}).name .. ") — 결과는 솥에서!" else "뼈대와 변형을 고르면 솥에 올릴 수 있어요", 16, COLORS.text, true)
+		pv.LayoutOrder = 9
+		if cookB then cookB:Destroy() end
+		cookB = mkButton(panel, "솥에 올리기", COLORS.gold, UDim2.fromOffset(120, 38), function()
+			if not ings then return end
+			local payload = { baseKey = sel.base, op = sel.op, slot = sel.slot, ing = sel.ing, method = sel.method }
+			local items = {}
+			for _, id in ings do table.insert(items, { id = id, name = RL.ingName(id, goods) }) end
+			g:Destroy()
+			local mainGui = player.PlayerGui:FindFirstChild("MareEssentiaGui")
+			local wasOn = mainGui and mainGui.Enabled
+			if mainGui then mainGui.Enabled = false end
+			local done = false
+			local function settle(success)
+				if done then return end
+				done = true
+				if mainGui and wasOn then mainGui.Enabled = true end
+				if not success then H.recipeResultFx(false, "솜씨 실패 — 불 조절과 젓기를 다시 해 보자. 재료는 그대로야."); return end
+				local firstOfBase = true
+				for _, r0 in rv.book do if r0.parent == payload.baseKey then firstOfBase = false break end end
+				local r = call("RecipeDevelop", payload)
+				local okR = r ~= nil and r.ok == true
+				local _, stars = RL.evaluate(ings, method)
+				local legend = RL.legendFor(RL.keyOf(ings, method))
+				local hit = RL.palateHit(ings, rv.culture)
+				if type(stars) == "number" then stars = math.min(3, stars + (if hit then 1 else 0) + (if legend then 1 else 0)) end
+				if legend then name = legend.name end
+				local names = {}
+				for _, it in items do table.insert(names, it.name) end
+				local played = pcall(function()
+					require(Shared:WaitForChild("RecipeRevealFx")).play(player.PlayerGui, {
+						ok = okR, name = name, stars = if okR and type(stars) == "number" then stars else 1,
+						reason = if okR then nil else string.gsub((r and r.message) or "요리 기록을 확인하지 못했어요", "^실패! ", ""),
+						ings = names, rare = RL.isRareGame(ings) ~= nil, Sfx = Sfx, firstOfBase = firstOfBase, legend = legend ~= nil, localHit = hit,
+					})
+				end)
+				if not played then H.recipeResultFx(okR, r and r.message or "요리 기록을 확인하지 못했어요") end
+			end
+			local ok, err = pcall(function()
+				require(Shared:WaitForChild("CookPotScene")).run({ playerGui = player.PlayerGui, Sfx = Sfx, dishName = name, ingredients = items, onFinish = function(success) settle(success) end })
+			end)
+			if not ok then
+				warn("[RecipeLab]", err)
+				local stranded = player.PlayerGui:FindFirstChild("CookPotScene")
+				if stranded then stranded:Destroy() end
+				settle(true) -- 미니게임을 못 열면 판정만 진행
+			end
+		end, ings ~= nil)
+		cookB.Position = UDim2.new(1, -220, 0, 8)
+	end
+	render()
 end
 
 -- [조업 갑판] 부두 어선을 타고 그물질. 서버 토큰 → 미니게임 → 그물질 보고.

@@ -503,6 +503,56 @@ return function(D, S)
 			end
 			view.homes = hv
 		end
+		-- [요리 개발] 쓸 수 있는 뼈대·재료·조리법과 내 요리책(서버 판정 결과만)
+		if D.RecipeLab then
+			local RL = D.RecipeLab
+			local rec = state.recipes or { book = {}, fails = 0 }
+			local home = state.homes and state.homes[state.portId]
+			local kitchen = if home and home.facilities then (home.facilities.kitchen or 0) else 0
+			local rv = { bases = {}, ings = {}, methods = {}, book = {}, fails = rec.fails or 0, lastFail = rec.lastFail, kitchen = kitchen, maxIngs = RL.maxIngs(kitchen), records = {} }
+			local function nm(id) return RL.ingName(id, D.Ports.Goods) end
+			for _, b in RL.BASES do
+				local known = b.starter or state.discovered["recipe_tavern_" .. b.port] == true
+				if known then
+					local names = {}
+					for _, id in b.ings do table.insert(names, nm(id)) end
+					table.insert(rv.bases, { key = b.key, name = b.name, ings = b.ings, ingNames = names, method = b.method, base = true })
+				end
+			end
+			local seenIng = {}
+			local function addIng(id)
+				if seenIng[id] or not RL.tagsOf(id) then return end
+				seenIng[id] = true
+				table.insert(rv.ings, { id = id, name = nm(id), rare = (string.match(id, "^game:(.+)$") and RL.SPECIAL[string.match(id, "^game:(.+)$")]) ~= nil })
+			end
+			for id, n in state.cargo do if (n or 0) >= 1 then addIng(id) end end
+			local life = (state.stats :: any).life
+			if type(life) == "table" then for _, row in life do if type(row) == "table" then for id in row do if id ~= "*" then addIng(id) end end end end end
+			local hunted = (state.stats :: any).hunted or {}
+			for sp, n in hunted do
+				if (n or 0) > 0 then
+					addIng("game:" .. sp)
+					if RL.TROPHY[sp] and D.LifeHunt.Species[sp] then
+						table.insert(rv.records, { id = sp, name = D.LifeHunt.Species[sp].name, count = n, special = RL.SPECIAL[sp] and RL.SPECIAL[sp].name or nil, cookable = not RL.NO_COOK[sp] })
+					end
+				end
+			end
+			table.sort(rv.ings, function(a, b) return a.name < b.name end)
+			for _, m in RL.METHODS do table.insert(rv.methods, { id = m.id, name = m.name, open = kitchen >= m.kitchen, kitchen = m.kitchen }) end
+			for _, r in rec.book do
+				local names = {}
+				for _, id in r.ings do table.insert(names, nm(id)) end
+				table.insert(rv.book, { key = r.key, name = r.name, parent = r.parent, ings = r.ings, ingNames = names, method = r.method, stars = r.stars, rare = r.rare,
+					portName = r.port and D.Ports.Ports[r.port] and D.Ports.Ports[r.port].name or nil })
+			end
+			local got = {}
+			for _, r in rec.book do got[r.key] = true end
+			rv.legends = {}
+			for _, l in RL.LEGENDS do table.insert(rv.legends, { name = if got[l.key] then l.name else "???", rumor = l.rumor, found = got[l.key] == true }) end
+			local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+			rv.culture = culture
+			view.recipes = rv
+		end
 		view.maps = {}
 		for _, m in state.maps do
 			table.insert(view.maps, { toName = D.Ports.Ports[m.to].name })

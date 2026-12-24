@@ -45,6 +45,7 @@ return function(D)
 			fleet = {},
 			rep = {},
 			gear = { owned = {}, equipped = {} },
+			recipes = { book = {}, fails = 0 }, -- [요리 개발] 내가 개발한 레시피(재료·조리법·별)
 			homes = {}, -- [집 L-HOME] 항구 id → { type, facilities = { [시설]=단계 }, decor = { 진열품 id } }
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
 			storySeen = {},
@@ -926,6 +927,27 @@ return function(D)
 			end
 			-- [연타 기록 마이그레이션] 이전 저장은 0으로 복원하고, 개인 최고 기록은 보상과 독립해 보관한다.
 			s.stats.fieldStreakBest = math.floor(num(saved.stats.fieldStreakBest, 0, 0, 500))
+			-- [생활 기록 복원] 직접 활동 누적(life)과 직접 잡은 종(hunted). 저장 후에도 생활 퀘스트 진행이 이어진다.
+			if type(saved.stats.life) == "table" then
+				local life = {}
+				for kind, row in saved.stats.life do
+					if D.LifeLog and D.LifeLog.KINDS[kind] and type(row) == "table" then
+						local out, n = {}, 0
+						for gid, v in row do
+							if type(gid) == "string" and #gid <= 40 and n < 400 then out[gid] = math.floor(num(v, 0, 0, 1e9)); n += 1 end
+						end
+						life[kind] = out
+					end
+				end
+				(s.stats :: any).life = life
+			end
+			if type(saved.stats.hunted) == "table" and D.LifeHunt then
+				local hunted = {}
+				for sp, v in saved.stats.hunted do
+					if type(sp) == "string" and D.LifeHunt.Species[sp] then hunted[sp] = math.floor(num(v, 0, 0, 1e6)) end
+				end
+				(s.stats :: any).hunted = hunted
+			end
 			-- [기존 저장 호환] 구역 진행 기록이 없는 옛 세이브는 그대로 읽는다.
 			-- 완료 구역과 단서만 복원한다. 보스 중간 체력·기술 단계 등 전투 임시 상태는 읽지 않는다.
 			local cp = saved.stats.fieldCheckpoint
@@ -1120,6 +1142,26 @@ return function(D)
 					end
 				end
 			end
+		end
+		if type(saved.recipes) == "table" and D.RecipeLab then
+			local RL = D.RecipeLab
+			local book, seen = {}, {}
+			for _, r in (if type(saved.recipes.book) == "table" then saved.recipes.book else {}) do
+				if #book >= RL.MAX_BOOK then break end
+				if type(r) == "table" and type(r.key) == "string" and not seen[r.key] and type(r.ings) == "table" and type(r.method) == "string" and RL.MethodById[r.method] then
+					local ings, okI = {}, #r.ings >= 1 and #r.ings <= 5
+					for _, id in r.ings do if type(id) == "string" and RL.tagsOf(id) then table.insert(ings, id) else okI = false end end
+					if okI and RL.keyOf(ings, r.method) == r.key then
+						seen[r.key] = true
+						table.insert(book, { key = r.key, name = if type(r.name) == "string" and #r.name <= 60 then r.name else r.key,
+							parent = if type(r.parent) == "string" and #r.parent <= 200 then r.parent else nil, ings = ings, method = r.method,
+							stars = math.clamp(math.floor(num(r.stars, 1, 1, 3)), 1, 3), rare = if type(r.rare) == "string" then r.rare else nil,
+							port = if type(r.port) == "string" and D.Ports.Ports[r.port] then r.port else nil, day = math.floor(num(r.day, 0, 0, 1e9)) })
+					end
+				end
+			end
+			s.recipes = { book = book, fails = math.floor(num(saved.recipes.fails, 0, 0, 1e6)),
+				lastFail = if type(saved.recipes.lastFail) == "string" and #saved.recipes.lastFail <= 120 then saved.recipes.lastFail else nil }
 		end
 		if type(saved.homes) == "table" and D.Gear and D.Gear.Homes then
 			local H = D.Gear.Homes
@@ -1416,6 +1458,7 @@ return function(D)
 			portTech = state.portTech,
 			landmarks = state.landmarks,
 			homes = state.homes,
+			recipes = state.recipes,
 			chron = state.chron,
 			history = state.history,
 			stocks = state.stocks,

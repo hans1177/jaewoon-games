@@ -278,5 +278,48 @@ do
 	check("생활 순환 사슬 90개 이상 + 직접 활동 시작 + 실존 상품·항구", nL >= 90 and #badL == 0, nL .. " " .. table.concat(badL, ", "))
 end
 
+-- [요리 개발] 기본 레시피·변형·반응 실패·전설 레시피·항구 입맛
+do
+	local RL = require("./Shared/RecipeLab")
+	local Ports = require("./Shared/Ports")
+	local bad = {}
+	for _, b in RL.BASES do
+		local ok = RL.evaluate(b.ings, b.method)
+		if not ok then table.insert(bad, b.name) end
+		for _, id in b.ings do if not Ports.Goods[id] then table.insert(bad, b.name .. ":" .. id) end end
+	end
+	check("기본 레시피 15종은 모두 성공 판정 + 실존 상품", #bad == 0 and #RL.BASES == 15, table.concat(bad, ", "))
+	for id in RL.TAGS do if not Ports.Goods[id] then table.insert(bad, id) end end
+	check("성분 태그 재료는 실존 상품", #bad == 0, table.concat(bad, ", "))
+	-- 변형 규칙
+	local ings, m, accent = RL.apply({ "fish", "milk" }, "boil", "swap", 1, "game:deer")
+	check("재료 바꾸기", ings and ings[1] == "game:deer" and m == "boil" and accent == "game:deer")
+	check("같은 재료 중복 금지", RL.apply({ "fish", "milk" }, "boil", "add", nil, "fish") == nil)
+	check("같은 조리법으로 바꾸기 금지", RL.apply({ "fish" }, "boil", "method", nil, nil, "boil") == nil)
+	check("키는 재료 순서와 무관", RL.keyOf({ "milk", "fish" }, "boil") == RL.keyOf({ "fish", "milk" }, "boil"))
+	-- 반응 실패
+	local ok1, k1 = RL.evaluate({ "milk", "wine" }, "boil")
+	check("상극: 우유+신맛", ok1 == false and k1 == "clash")
+	local ok2, k2 = RL.evaluate({ "rice", "fish", "salt", "cheese" }, "boil")
+	check("과다: 짠맛 3", ok2 == false and k2 == "excess")
+	local ok3, k3 = RL.evaluate({ "milk" }, "roast")
+	check("조리법 실수: 우유 굽기", ok3 == false and k3 == "method")
+	local ok4, k4 = RL.evaluate({ "rice", "apple" }, "cure")
+	check("조리법 실수: 소금 없는 절임", ok4 == false and k4 == "method")
+	check("관상용 새는 요리 불가", RL.tagsOf("game:flamingo") == nil and RL.tagsOf("game:deer") ~= nil)
+	-- 귀한 사냥 특별 레시피
+	check("귀한 사냥 특별 레시피 이름", RL.nameFor({ "game:bear", "milk" }, "boil", nil, Ports.Goods) == RL.SPECIAL.bear.name and RL.isRareGame({ "game:bear" }) == "bear")
+	-- 전설 레시피: 실존 재료·성공 판정·키 등록
+	local badL = {}
+	for _, l in RL.LEGENDS do
+		if not RL.evaluate(l.ings, l.method) then table.insert(badL, l.id .. " eval") end
+		if RL.legendFor(RL.keyOf(l.ings, l.method)) ~= l then table.insert(badL, l.id .. " key") end
+		for _, id in l.ings do if not RL.tagsOf(id) then table.insert(badL, l.id .. ":" .. id) end end
+	end
+	check("전설 레시피 5종 성공 판정 + 키 조회", #badL == 0 and #RL.LEGENDS == 5, table.concat(badL, ", "))
+	-- 항구 입맛
+	check("북해 입맛: 짠맛+감칠맛", RL.palateHit({ "fish", "salt" }, "north_sea") == true and RL.palateHit({ "sugar" }, "north_sea") == false)
+end
+
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
 if failed > 0 then error("이야기 연결 테스트 실패") end

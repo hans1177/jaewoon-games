@@ -820,6 +820,65 @@ return function(D, S)
 	end
 
 
+	-- [요리 개발 2026-12-24] 뼈대 레시피 + 변형 하나(바꾸기·더하기·조리법) → 새 레시피. 재료는 소모하지 않는다(보유·직접 생산 재료만).
+	local function recipeKitchen(state)
+		local home = state.homes and state.homes[state.portId]
+		return if home and home.facilities then (home.facilities.kitchen or 0) else 0
+	end
+	local function recipeHasIng(state, id)
+		local RL = D.RecipeLab
+		if not RL.tagsOf(id) then return false end
+		local sp = string.match(id, "^game:(.+)$")
+		if sp then local h = (state.stats :: any).hunted; return h ~= nil and (h[sp] or 0) > 0 end
+		if (state.cargo[id] or 0) >= 1 then return true end
+		local life = (state.stats :: any).life
+		if type(life) == "table" then
+			for _, row in life do if type(row) == "table" and (row[id] or 0) > 0 then return true end end
+		end
+		return false
+	end
+	function handlers.RecipeDevelop(state, p)
+		local RL = D.RecipeLab
+		if not RL or type(p) ~= "table" then return false, "요리 개발을 열 수 없어요" end
+		state.recipes = state.recipes or { book = {}, fails = 0 }
+		local book = state.recipes.book
+		local baseIngs, baseMethod
+		local b = type(p.baseKey) == "string" and RL.BaseByKey[p.baseKey]
+		if b then
+			if not (b.starter or state.discovered["recipe_tavern_" .. b.port]) then return false, "이 기본 레시피는 그 항구 주점에서 먼저 배워야 해요" end
+			baseIngs, baseMethod = b.ings, b.method
+		else
+			for _, r in book do if r.key == p.baseKey then baseIngs, baseMethod = r.ings, r.method break end end
+		end
+		if not baseIngs then return false, "뼈대 레시피를 고르세요" end
+		local ings, method, accent = RL.apply(baseIngs, baseMethod, p.op, tonumber(p.slot), p.ing, p.method)
+		if not ings then return false, "바꿀 재료나 조리법을 고르세요" end
+		local kitchen = recipeKitchen(state)
+		if #ings > RL.maxIngs(kitchen) then return false, string.format("재료는 %d개까지예요(집 부엌을 키우면 늘어나요)", RL.maxIngs(kitchen)) end
+		local m = RL.MethodById[method]
+		if kitchen < m.kitchen then return false, string.format("%s은(는) 이 항구 집 부엌 %d단계부터 할 수 있어요", m.name, m.kitchen) end
+		if accent and not recipeHasIng(state, accent) then return false, "가진 재료(화물·직접 얻은 것)만 쓸 수 있어요" end
+		local key = RL.keyOf(ings, method)
+		for _, r in book do if r.key == key then return false, "이미 요리책에 있는 레시피예요: " .. r.name end end
+		local ok, starsOrKind, line = RL.evaluate(ings, method)
+		if not ok then
+			state.recipes.fails = (state.recipes.fails or 0) + 1
+			state.recipes.lastFail = line
+			return false, "실패! " .. line
+		end
+		if #book >= RL.MAX_BOOK then return false, "요리책이 가득 찼어요" end
+		local legend = RL.legendFor(key)
+		local name = if legend then legend.name else RL.nameFor(ings, method, accent, D.Ports.Goods)
+		local rare = RL.isRareGame(ings)
+		local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+		local local_ = RL.palateHit(ings, culture)
+		local stars = math.min(3, starsOrKind + (if local_ then 1 else 0) + (if legend then 1 else 0))
+		table.insert(book, { key = key, name = name, parent = p.baseKey, ings = ings, method = method, stars = stars, rare = rare, port = state.portId, day = state.day })
+		-- 새 레시피 개발 = 직접 요리 1회(생활 퀘스트 진행). 이미 있는 조합·실패는 세지 않는다.
+		if D.LifeLog then D.LifeLog.record(state.stats, "cook", "dish", 1) end
+		return true, string.format("%s %s %s — %s%s", if legend then "전설의 레시피 발견!" else "새 레시피!", name, string.rep("★", stars), line, if local_ then " 현지인이 반했다!" else "")
+	end
+
 	function handlers.BuyGear(state, p)
 		local g = type(p.gearId) == "string" and D.Gear.ById[p.gearId]
 		if not g then
