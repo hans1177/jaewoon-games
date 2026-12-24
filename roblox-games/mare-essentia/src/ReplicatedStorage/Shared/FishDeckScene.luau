@@ -4,6 +4,7 @@
 --      → 당기기 막대가 초록 칸에 올 때 [당기기] (완벽 = 전부, 어긋남 = 절반) → 갑판에 퍼덕이는 생선
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -288,7 +289,13 @@ function M.run(opts)
 		end
 	end)
 	local charge, chargeStart = 0, 0
+	local castInput = nil
 	local net = nil
+	local netVisual = nil
+	local function clearNet()
+		if net then net:Destroy(); net = nil end
+		if netVisual then netVisual:Destroy(); netVisual = nil end
+	end
 	local target = nil
 	local reelT, reelDir = 0, 1
 	local t = 0
@@ -319,7 +326,7 @@ function M.run(opts)
 	end
 	table.insert(conns, pad.InputChanged:Connect(function(io)
 		if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseMovement then
-			if io.UserInputType == Enum.UserInputType.MouseMovement and not game:GetService("UserInputService"):IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then return end
+			if io.UserInputType == Enum.UserInputType.MouseMovement and not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then return end
 			yaw = math.clamp(yaw - io.Delta.X * 0.005, -1.1, 1.1)
 			pitch = math.clamp(pitch - io.Delta.Y * 0.004, -0.55, 0.18)
 		end
@@ -327,13 +334,20 @@ function M.run(opts)
 	table.insert(conns, castB.InputBegan:Connect(function(io)
 		if phase ~= "aim" then return end
 		if io.UserInputType == Enum.UserInputType.Touch or io.UserInputType == Enum.UserInputType.MouseButton1 then
-			phase, chargeStart = "charge", os.clock()
+			phase, chargeStart, charge, castInput = "charge", os.clock(), 0, io
+			powerFill.Size = UDim2.fromScale(0, 1)
 			powerBg.Visible = true
 		end
 	end))
-	table.insert(conns, castB.InputEnded:Connect(function()
-		if phase ~= "charge" then return end
+	-- Release anywhere (including outside the button), and ignore a different finger.
+	table.insert(conns, UserInputService.InputEnded:Connect(function(io)
+		if finished or phase ~= "charge" or not castInput then return end
+		if io.UserInputType ~= castInput.UserInputType then return end
+		if io.UserInputType == Enum.UserInputType.Touch and io ~= castInput then return end
+		castInput = nil
 		powerBg.Visible = false
+		-- RenderStepped may not have run since the press/release on a slow device.
+		charge = math.clamp((os.clock() - chargeStart) / 1.4, 0, 1)
 		local dist = 18 + charge * 48
 		local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 		local land = Vector3.new(0, 0, 3) + look * dist
@@ -348,10 +362,11 @@ function M.run(opts)
 			for _, d in nm:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = false end end
 			pcall(function() local e = nm:GetExtentsSize(); nm:ScaleTo(nm:GetScale() * 6.5 / math.max(e.X, e.Z, 0.1)) end)
 			nm.Parent = world
+			netVisual = nm
 			local from, to = Vector3.new(0, 4, 2), land + Vector3.new(0, 0.3, 0)
 			task.spawn(function()
 				local t0 = os.clock()
-				while nm.Parent do
+				while nm.Parent and not nm:GetAttribute("MareNetSinking") do
 					local u = math.min(1, (os.clock() - t0) / 0.9)
 					local p = from:Lerp(to, u) + Vector3.new(0, 7 * u * (1 - u), 0)
 					local open = 0.25 + 0.75 * math.min(1, u * 1.6)
@@ -361,7 +376,6 @@ function M.run(opts)
 					if u >= 1 then break end
 					task.wait()
 				end
-				task.delay(2.2, function() if nm.Parent then nm:Destroy() end end)
 			end)
 		end
 		TweenService:Create(net, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(land + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2) }):Play()
@@ -376,12 +390,30 @@ function M.run(opts)
 			for _, g in groups do
 				if not g.caught and (g.pos - land).Magnitude < 4 + g.size then target = g; break end
 			end
-			if net then TweenService:Create(net, TweenInfo.new(1.4), { Transparency = 0.7, CFrame = net.CFrame - Vector3.new(0, 0.6, 0) }):Play() end
+			-- Keep the real net visible during the soak; its proxy stays hidden.
+			if net then
+				TweenService:Create(net, TweenInfo.new(1.4), { Transparency = if netVisual then 1 else 0.7, CFrame = net.CFrame - Vector3.new(0, 0.6, 0) }):Play()
+			end
+			local soakingNet = netVisual
+			if soakingNet and soakingNet.Parent then
+				soakingNet:SetAttribute("MareNetSinking", true)
+				local origin = CFrame.new(land + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 2.5, 0)
+				soakingNet:PivotTo(origin)
+				task.spawn(function()
+					local began = os.clock()
+					while soakingNet.Parent do
+						local a = math.min(1, (os.clock() - began) / 1.4)
+						soakingNet:PivotTo(origin - Vector3.new(0, 0.6 * a, 0))
+						if a >= 1 then break end
+						task.wait()
+					end
+				end)
+			end
 			task.delay(1.5, function()
 				if finished then return end
 				if not target then
 					say("빈 그물…", Color3.fromRGB(220, 220, 220))
-					if net then net:Destroy(); net = nil end
+					clearNet()
 					phase = "aim"
 					return
 				end
@@ -399,6 +431,12 @@ function M.run(opts)
 				if Sfx then Sfx.play("sfx_rope_pull", 0.6) end
 			end)
 		end)
+	end))
+	table.insert(conns, UserInputService.WindowFocusReleased:Connect(function()
+		if phase == "charge" then
+			phase, castInput, charge = "aim", nil, 0
+			powerBg.Visible = false
+		end
 	end))
 	local function doReel()
 		if phase ~= "reel" or not target then return end
@@ -467,7 +505,7 @@ function M.run(opts)
 		local linkLine=if okLink and type(link)=="string" and link~="" then "\n"..link else ""
 		pcall(Visual.preview,gui,target.visualKey,"생선 (어종 예시: "..target.visualName..")",opts.sea,
 			tostring(n).."마리 · "..(if perfect then "★★★" else "★★").." · 서버 정산 전"..linkLine)
-		if net then net:Destroy(); net = nil end
+		clearNet()
 		reelBg.Visible, reelB.Visible, castB.Visible = false, false, true
 		phase = "aim"
 		target = nil
