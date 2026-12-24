@@ -1549,7 +1549,8 @@ function NavalBattle.play(opts)
 			and not AssetIds["Monsters/" .. id] then
 			print("[QA] ASSET_SOURCE_DEMAND Monsters/" .. id)
 		end
-		if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then
+		-- [바다 전설 확장] 등록된 괴수 원본이 있는 모든 보스(유령선 제외). 해적 두목은 원본이 없어 배 외형 그대로.
+		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and AssetIds["Monsters/" .. id] then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
 			local source = monsters and monsters:FindFirstChild(id)

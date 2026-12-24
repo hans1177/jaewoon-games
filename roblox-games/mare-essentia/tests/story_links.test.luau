@@ -185,6 +185,16 @@ do
 	local nwOk = false
 	for _, q in OS.Quests do if q.id == "wl_montezuma_1" then nwOk = q.needNewWorld == true end end
 	check("신대륙 이야기는 신대륙 발견 뒤 열림", nwOk)
+	local BossDefs = require("./Shared/Bosses")
+	local badB, slN = {}, 0
+	for _, q in OS.Quests do
+		if q.kind == "sea_boss" then
+			slN += 1
+			if not (q.bossId and BossDefs.ById[q.bossId]) then table.insert(badB, q.id) end
+		end
+	end
+	check("바다 전설·해적: 실제 보스 격파 단계 15개 이상", #badB == 0 and slN >= 15, table.concat(badB, ", ") .. " n=" .. slN)
+	check("바다 보스 19종 이상(괴수·해적)", #BossDefs.Bosses >= 19, tostring(#BossDefs.Bosses))
 	local KC = require("./Shared/KnowledgeCards")
 	local cardIds = KC.ById
 	local badW = {}
