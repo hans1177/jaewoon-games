@@ -1,0 +1,42 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/animals/donkey-rig.glb",
+      "gitBlobSha1": "6b1b3367e6786eddfd00de63f4c261f294d6692c",
+      "sha256": "efdb4fe44c1be4aec162e35427b50d0b5b67aac4a2a34f5e7f34273a72acbd84"
+    }
+  ],
+  "sourceGitBlobSha1": "6b1b3367e6786eddfd00de63f4c261f294d6692c",
+  "sourceDerivedSha256": "efdb4fe44c1be4aec162e35427b50d0b5b67aac4a2a34f5e7f34273a72acbd84",
+  "sourceSha256": "8cf8a9ca590d60f0ded4215e5e5d18f5d8320cac38be285f2810a25447184049",
+  "bytes": 1309080,
+  "triangles": 2000,
+  "skinCount": 1,
+  "boneCount": 12,
+  "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "graze",
+    "drink",
+    "shake",
+    "idle_look",
+    "alert",
+    "flee_start",
+    "tail_swish"
+  ],
+  "modification": "Direct derivative: angle-limited smooth normals on coincident vertices, generated RGB 1024x1024 fiber albedo and projected UV coordinates on coat/mane, material-specific roughness. Original positions, indices, skin weights, skeleton and animation data preserved.; Added joint-keyframed idle_look, alert, flee_start and tail_swish clips without changing existing binary buffers or animations. Playback, visual quality and native runtime not verified.",
+  "texture": "1024x1024 RGB PNG, procedural fine-fiber albedo; not palette-indexed",
+  "originalGeometryPreserved": true,
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "runtimeVerified": false,
+  "registration": "PENDING_VISUAL_AND_NATIVE_RUNTIME_REVIEW",
+  "derivedGitBlobSha1": "ef3e4470a37b055f7e8462f1fa89ef248ac8eba6",
+  "previousDerivedSha256": "0af9bd7c6aecca7363e43d4ef22ea28233e306ff30c6230ee4a1d2f8f8041b82",
+  "previousDerivedGitBlobSha1": "3b62aee38cce345a75ff1f52598801b9ff87e638"
+}
