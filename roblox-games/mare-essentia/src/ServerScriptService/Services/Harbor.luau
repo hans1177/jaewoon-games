@@ -267,7 +267,8 @@ return function(D, S)
 		local techSum = S.Knowledge.techSum(state, portId)
 		-- 가격지수: 이 항구 품목들의 국면 물가 평균 (100 = 평시)
 		local sum, n = 0, 0
-		for id in D.Ports.Goods do
+		for id, good in D.Ports.Goods do
+			if good.captureOnly then continue end
 			sum += H.priceMult(regime, region, id)
 			n += 1
 		end
@@ -337,8 +338,8 @@ return function(D, S)
 	-- 길드 의뢰 보드
 	local function sortedGoods()
 		local ids = {}
-		for id in D.Ports.Goods do
-			table.insert(ids, id)
+		for id, good in D.Ports.Goods do
+			if not good.captureOnly then table.insert(ids, id) end
 		end
 		table.sort(ids)
 		return ids
@@ -461,6 +462,7 @@ return function(D, S)
 		local rate = S.Trade.sellRateFor(state)
 		local deals = {}
 		for goodId, good in D.Ports.Goods do
+			if good.captureOnly then continue end
 			local buy = T.getPrice(here, goodId, ctx.market:get(here, goodId), (ctx.market:eventMult(here, goodId) * S.History.mult(state, here, goodId)) * S.Knowledge.supplyMult(state, here, goodId))
 			for portId, port in D.Ports.Ports do
 				if portId ~= here then
