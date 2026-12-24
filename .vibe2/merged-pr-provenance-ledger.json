@@ -693322,11 +693322,141 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_563f12098f1f809854c6a5f8",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21437",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "a103158cea0b7f7e3a0014e0579ad9acf196bad1",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21437,
+        "baseBranch": "main",
+        "headBranch": "gpt/japan-real-wear-fit-1224",
+        "baseSha": "a103158cea0b7f7e3a0014e0579ad9acf196bad1",
+        "headSha": "199fa2f4760209a07b50756a9c10e97b02ba6c9e",
+        "mergeCommitSha": "8495154adca607647d3330313771534be733a855",
+        "mergedAt": "2026-12-24T05:39:22Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4c1a23788585c1976002e3977f461dd848c51a782baa1dc75ffa76809b3e4a44",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/japan-real-wear-fit-1224",
+        "candidateSha": "199fa2f4760209a07b50756a9c10e97b02ba6c9e"
+      },
+      "changeStats": {
+        "changedFileCount": 8,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 1514,
+        "deletedLineCount": 107,
+        "changedFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainNeutralGarmentFit.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/ResidentSkinGarment.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-hud-manual.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-story-layout-manual.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-japan-ottoman-manual.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainNeutralGarmentFit.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/ResidentSkinGarment.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-hud-manual.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-story-layout-manual.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-japan-ottoman-manual.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21437",
+        "merge-commit:8495154adca607647d3330313771534be733a855",
+        "base-main:a103158cea0b7f7e3a0014e0579ad9acf196bad1"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4987
+    "total": 4988
   }
 }
