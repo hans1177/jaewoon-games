@@ -133,16 +133,24 @@ local ctx = {
 			if D.AssetIds[key] ~= id then return false end
 			local name = key:match("^Animals/([%w_%-]+)$")
 			local receipt = D.AnimalRegisteredProof[key]
-			local approval = name and D.SeaLifeCaptureApprovals[name]
+			local approval
+			for cardId in D.SeaLifeCaptureApprovals do
+				local candidate = S.SeaLifeCaptureReceipts.approved(D, cardId)
+				if candidate and candidate.modelAssetKey == key and candidate.assetId == id then
+					if approval then return false end -- ambiguous assignment
+					approval = candidate
+				end
+			end
 			if not receipt or not approval or receipt.assetId ~= id or receipt.usePermissionGranted ~= true
 				or receipt.sourceSha256 ~= approval.sourceSha256 then return false end
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local animals = library and library:FindFirstChild("Animals")
 			local model = name and animals and animals:FindFirstChild(name)
-			return not not (model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true))
+			local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+			return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
 		end,
-		-- Leave resolveEncounter, canShoot and commitCatch absent until there is real
-		-- encounter evidence, approved game equipment and a durable capture receipt owner.
+		resolveEncounter = S.Sailing.resolveCaptureEncounter,
+		-- No bird/equipment approval yet. commitCatch is installed below on the same snapshot owner.
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
 	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
@@ -1243,6 +1251,7 @@ end
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
 	if session.state and session.state._landHuntReceiptsInvalid then return nil,"hunt_invalid" end
+	if session.state and session.state._seaLifeCaptureReceiptsInvalid then return nil,"capture_invalid" end
 	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
@@ -1270,6 +1279,39 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 		if session.state then session.state._marketOperatorReady = session.marketSaveStamp ~= nil and not session.state._marketOperatorInvalid end
 	end
 	return stored, decision
+end
+
+-- Called only by the server-owned SeaLifeCapture record after its terminal success.
+-- Hold the immutable candidate across a lost UpdateAsync acknowledgement.
+ctx.seaLifeCapture.commitCatch = function(state, plan)
+	local player, session
+	for p, current in sessions do
+		if current.state == state then player, session = p, current; break end
+	end
+	if not player or not session or not store or not session.canSave or session.saveSuperseded
+		or session.saving or session.closing or session.inFlight ~= 1 or session.savedCampaign ~= state.campaignId
+		or not session.marketSaveStamp or state._seaLifeCaptureReceiptsInvalid then return nil end
+	local pending = session.pendingSeaLifeCaptureSettlement
+	if not pending then
+		if D.PlayerSnapshotGuard.hasUnfinishedReceipt(session) then return nil end
+		local snapshot, entry = S.SeaLifeCaptureReceipts.prepare(D, S, state, plan)
+		if not snapshot then return if entry then "replay" else "rejected" end
+		pending = {snapshot=snapshot,entry=entry}
+		session.pendingSeaLifeCaptureSettlement = pending
+	elseif pending.entry.opId ~= plan.opId or pending.entry.campaignId ~= plan.campaignId
+		or pending.entry.voyageRoute ~= plan.voyageRoute or pending.entry.cardId ~= plan.cardId
+		or pending.entry.goodId ~= plan.goodId or pending.entry.kind ~= plan.kind or pending.entry.quantity ~= plan.quantity then return nil end
+	session.saving = true
+	local written, stored, decision = pcall(writePlayerSnapshot, player, session, pending.snapshot, nil, nil, nil, nil, nil,
+		{seaLifeCapture=pending.entry})
+	session.saving = false
+	local receipt = written and S.SeaLifeCaptureReceipts.confirm(D, stored, pending.entry)
+	if not receipt or sessions[player] ~= session or session.state ~= state then return nil end
+	state.cargo, state.basis = table.clone(stored.cargo), table.clone(stored.basis)
+	state.stats.seaLifeCaptureReceipts = S.SeaLifeCaptureReceipts.restore(D, stored.stats.seaLifeCaptureReceipts, state.campaignId)
+	session.pendingSeaLifeCaptureSettlement = nil
+	session.dirty = false
+	return if decision == "replay" then "replay" else "committed"
 end
 
 -- [자동저장·종료 저장] 같은 플레이어의 저장 요청은 한 번에 하나만 실행한다.
@@ -1918,6 +1960,12 @@ local function onInvoke(player, action, payload)
 	if session.state and session.state._landHuntReceiptsInvalid then
 		return {ok=false,message="사냥 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
 	end
+	if session.state and session.state._seaLifeCaptureReceiptsInvalid then
+		return {ok=false,message="포획 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.pendingSeaLifeCaptureSettlement and action ~= "SeaLifeCaptureFinish" then
+		return {ok=false,message="포획 장부 확인 중이에요. 같은 정산을 다시 확인해 주세요."}
+	end
 	if session.pendingLandHuntSettlement and action ~= "LandHunt" then
 		return {ok=false,message="사냥 재료 장부 확인 중이에요. 직전 정산을 다시 확인해 주세요."}
 	end
@@ -2034,6 +2082,8 @@ local function onInvoke(player, action, payload)
 		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 	if captureHandler then
 		local canWrite = store ~= nil and session.canSave and not session.saving and not session.closing and session.inFlight == 1
+			and session.savedCampaign == state.campaignId and session.marketSaveStamp ~= nil
+			and (session.pendingSeaLifeCaptureSettlement ~= nil or not D.PlayerSnapshotGuard.hasUnfinishedReceipt(session))
 		if not S.FisheryTracks.allowsOrdinary(state) then
 			return { ok = false, message = "이 항로의 포획 흔적을 발견한 뒤 조업을 골라 주세요." }
 		end

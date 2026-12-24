@@ -266,6 +266,19 @@ return function(D, S)
 	-- A single ephemeral server receipt bound to the original successful voyage.
 	-- View already projects the itinerary's voyageEvent, with no extra save keys.
 	local rareRecords = setmetatable({}, { __mode = "k" })
+	-- Fresh server roll evidence never leaves this connection nor becomes a saved discovery.
+	local captureEvidence = setmetatable({}, { __mode = "k" })
+	local function resolveCaptureEncounter(state, route, event)
+		local proof = captureEvidence[state]
+		captureEvidence[state] = nil -- one successful Sail can seed at most one offer
+		if not proof or proof.route ~= route or proof.event ~= event or state.voyageEvent ~= event
+			or state.voyageRoute ~= route or state.campaignId ~= proof.campaign or state.portId ~= proof.to
+			or event.school or event.kind == "school" or state._voyageSchool or event.rareObservation
+			or state.pendingBattle or state.seaBoss or state.war then return nil end
+		local approval = S.SeaLifeCaptureReceipts and S.SeaLifeCaptureReceipts.approved(D, proof.cardId)
+		if not approval then return nil end
+		return {cardId=proof.cardId, lifeStage=approval.lifeStage, route=route, event=event}
+	end
 	local rareRules = D.RareSeaObservation
 	local function rareHostReady(ctx, key, assetId)
 		if type(ctx.rareSeaModelReady) ~= "function" then return false end
@@ -409,6 +422,7 @@ return function(D, S)
 		-- 거절된 출항은 이전 항해의 미처리 기록을 변경하지 않는다.
 		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		rareRecords[state] = nil
+		captureEvidence[state] = nil
 		state.voyageChoice = nil
 		state.voyageBonusDays = nil
 		state.seaBoss = nil
@@ -776,6 +790,7 @@ return function(D, S)
 		end
 
 		-- 바다에서 만난 생물·현상·전설 (해상 도감 카드)
+		local observedSeaCard
 		do
 			-- A voluntary synthetic school is not an observed wildlife card. Preserve the
 			-- normal voyage roll's category until actual fishing interaction settles.
@@ -783,6 +798,7 @@ return function(D, S)
 			-- 실제 유령선 전투가 시작될 경우 같은 항해에서 먼저 도감을 주지 않는다.
 			-- 싸우지 않은 기존 안개 조사 및 다른 해상 발견 확률은 그대로다.
 			if seaCard and not (state.seaBoss == "ghost_ship" and seaCard == D.Bosses.ById.ghost_ship.cardId) then
+				observedSeaCard = seaCard
 				table.insert(msgs, "바다에서 특별한 것을 보았다!")
 				S.Discovery.grantCard(state, seaCard, msgs)
 			end
@@ -852,6 +868,10 @@ return function(D, S)
 		S.Quest.autoDeliver(state, msgs)
 		local trackedRare = offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight, pursuit)
 		if S.FisheryTracks then S.FisheryTracks.beginVoyage(state, pursuit, ctx, schoolRun and schoolRun.largeSide, trackedRare) end
+		if p.fishSchool == true and observedSeaCard and state.voyageEvent and not schoolRun then
+			captureEvidence[state] = { cardId=observedSeaCard, route=state.voyageRoute, event=state.voyageEvent,
+				campaign=state.campaignId, to=toId }
+		end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -995,5 +1015,5 @@ return function(D, S)
 	end
 
 	return { handlers = handlers, preview = preview, regionBlock = regionBlock, activateTrackedSchool = activateTrackedSchool,
-		closeTrackedSchool = closeTrackedSchool, activateTrackedRare = activateTrackedRare }
+		closeTrackedSchool = closeTrackedSchool, activateTrackedRare = activateTrackedRare, resolveCaptureEncounter = resolveCaptureEncounter }
 end

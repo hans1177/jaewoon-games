@@ -26,6 +26,10 @@ return function(D: any): { S: ServiceMap, handlers: ActionMap }
 	S.Sailing = require(script.Parent.Sailing)(D, S)
 	-- Capture requests have a compact Core path, not the world/quest mutation handler loop.
 	S.SeaLifeCapture = require(script.Parent.SeaLifeCapture)(D, S)
+	S.SeaLifeCaptureReceipts = require(script.Parent.SeaLifeCaptureReceipts)
+	S.seaLifeCaptureWrite = function(previous, data, stamp, entry, reset)
+		return S.SeaLifeCaptureReceipts.writeDecision(D, previous, data, stamp, entry, reset)
+	end
 	S.FisheryTracks = require(script.Parent.FisheryTracks)(D, S)
 	S.FieldWildlifeTracks = require(script.Parent.FieldWildlifeTracks)(D)
 	S.LandHuntOperations = require(script.Parent.LandHuntOperations).new(D, S.State.year)
