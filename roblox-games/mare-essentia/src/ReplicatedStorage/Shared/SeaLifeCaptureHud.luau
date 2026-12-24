@@ -43,6 +43,39 @@ local cues = {
 	surface = "수면에 올라왔어요.", steady = "줄의 장력을 살피며 다가가세요.",
 }
 local terminal = { caught = true, escaped = true, line_broke = true }
+-- Only these immutable, audited GLB keyframes may drive capture motion.
+local sourceClips = {
+	["Animals/zoo_mahi"] = {species="zoo_mahi", sourceSha256="196ea1d9fad55ee677e4e46dca9c287b60eb96e804508136d0281662a4767637"},
+	["Animals/zoo_swordfish"] = {species="zoo_swordfish", sourceSha256="739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f"},
+}
+local cueClips = { burst="burst", port="turnleft", starboard="turnright", surface="surfaceglide" }
+local exactClips = {"cruise", "burst", "turnleft", "turnright", "surfaceglide"}
+
+local function nativeActor(model, key, assetId)
+	local mesh = model:FindFirstChildWhichIsA("MeshPart", true)
+	return mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true)
+		and model:GetAttribute("ImportedAsset") == key
+		and model:GetAttribute("RobloxAiReplacement") ~= true
+		and model:GetAttribute("MareNativeSourceAssetKey") == key
+		and model:GetAttribute("MareNativeSourceAssetId") == assetId
+end
+
+local function bindExactMotion(model, key, assetId)
+	local source = sourceClips[key]
+	if not source or not nativeActor(model,key,assetId) then return nil end
+	local ok, player = pcall(function()
+		local proof = require(script.Parent.AnimalRegisteredProof)[key]
+		if not proof or proof.assetId ~= assetId or proof.sourceSha256 ~= source.sourceSha256
+			or proof.usePermissionGranted ~= true then return nil end
+		local animator = require(script.Parent.AnimalAnimator).attach(model,source.species)
+		if not animator then return nil end
+		for _, clip in exactClips do
+			if not animator.data[clip] then animator.stop(); return nil end
+		end
+		return animator
+	end)
+	return ok and player or nil
+end
 
 function HUD.mount(api, opts, offered)
 	if not opts.gui or not opts.scene or not opts.render or type(opts.assets) ~= "table" or type(opts.place) ~= "function"
@@ -56,6 +89,7 @@ function HUD.mount(api, opts, offered)
 
 	local closed, busy, armed, steering = false, false, false, 0
 	local snapshot, fish, bird, shownBirdKey = offered, nil, nil, nil
+	local fishMotion
 	local panel = Instance.new("Frame")
 	panel.Name = "SeaLifeCapturePanel"
 	panel.Size, panel.BackgroundTransparency = UDim2.fromScale(1,1), 1
@@ -115,7 +149,10 @@ function HUD.mount(api, opts, offered)
 		local anchor = opts.anchor()
 		if not anchor or not kind or not asset then return nil end
 		local ok, model = pcall(opts.place, opts.scene, kind, asset, anchor.Position, scale)
-		if ok and model and model:IsA("Model") then return model end
+		if ok and model and model:IsA("Model") then
+			if nativeActor(model,key,opts.assets[key]) then return model end
+			model:Destroy() -- a revision alias, AI substitute or missing native mesh is not this encounter
+		end
 		return nil
 	end
 
@@ -163,6 +200,7 @@ function HUD.mount(api, opts, offered)
 		if connection then connection:Disconnect() end
 		if sizeConnection then sizeConnection:Disconnect() end
 		if tether then tether:Destroy() end
+		if fishMotion then fishMotion.stop(); fishMotion = nil end
 		if fish then fish:Destroy() end
 		if bird then bird:Destroy() end
 		if panel.Parent then panel:Destroy() end
@@ -186,7 +224,13 @@ function HUD.mount(api, opts, offered)
 					snapshot = nextSnapshot
 					if snapshot.status == "active" and not fish then
 						fish = updateActor(fish, snapshot.modelAssetKey, 19)
+						if closed then if fish then fish:Destroy() end; return end
 						if not fish then close("model_missing"); return end
+						if sourceClips[snapshot.modelAssetKey] then
+							fishMotion = bindExactMotion(fish,snapshot.modelAssetKey,opts.assets[snapshot.modelAssetKey])
+							if closed then if fishMotion then fishMotion.stop(); fishMotion = nil end; return end
+							if not fishMotion then close("motion_missing"); return end
+						end
 					end
 				end
 			end
@@ -263,6 +307,12 @@ function HUD.mount(api, opts, offered)
 				+ anchor.RightVector * lateral + Vector3.new(0, level, 0)
 			smoothPosition = (smoothPosition or desired):Lerp(desired, math.min(1, dt * 4))
 			fish:PivotTo(CFrame.lookAt(smoothPosition, smoothPosition + anchor.LookVector))
+			if fishMotion then
+				fishMotion.play(cueClips[st.cue] or "cruise",1,false)
+				fishMotion.step(dt)
+			end
+		elseif fishMotion then
+			fishMotion.stop(); fishMotion = nil
 		end
 		updateTether(anchor)
 		if st.status == "active" and st.bird == "warning" and type(st.birdModelAssetKey) == "string" then
