@@ -829,6 +829,55 @@ jobs:
               }
             }
             Write-Host "STUDIO_ROBLOX_CACHE_OLD_FREED_MB=$([math]::Round($cacheFreed/1MB,1))"
+            # [오너 "삭제해 필요없는거" 2026-12-25] 여전히 2GB 미만이면 다시 받으면 되는 캐시만 전부 비운다(Studio 종료 상태에서):
+            # Roblox rbx-storage(자산 캐시)·Downloads(설치 파일)·1시간 넘은 logs, Windows 업데이트 다운로드 7일+.
+            # 설치 프로그램·Android·Ollama·MYBOX·VS Code·Playwright 등 다른 도구 데이터는 지우지 않는다.
+            if (([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))).AvailableFreeSpace -lt 2GB -and -not @(Get-Process RobloxStudioBeta, RobloxPlayerBeta -ErrorAction SilentlyContinue).Count) {
+              $fullFreed = 0
+              foreach ($pair in @(@((Join-Path $rbx 'rbx-storage'), 0), @((Join-Path $rbx 'Downloads'), 0), @((Join-Path $rbx 'logs'), 1), @('C:\Windows\SoftwareDistribution\Download', 168))) {
+                $dirPath = $pair[0]; $minAgeH = $pair[1]
+                if (Test-Path -LiteralPath $dirPath -PathType Container) {
+                  foreach ($f in @(Get-ChildItem -LiteralPath $dirPath -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$minAgeH) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                    try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $fullFreed += $len } catch { }
+                  }
+                }
+              }
+              Write-Host "STUDIO_CACHE_FULL_FREED_MB=$([math]::Round($fullFreed/1MB,1))"
+            }
+            # [오너 "유저 폴더 쓰레기·오래된 파일 제거" 2026-12-25] 다시 생기는 캐시·쓰레기만: 휴지통, 크래시 덤프, 임시(1일+),
+            # npm·pip 캐시, VS Code 캐시·로그, 크롬 캐시, IE/Edge 캐시, DirectX 셰이더 캐시, 다운로드 폴더의 90일 넘은 설치 파일(.exe .msi .zip .7z .rar .iso).
+            $junkFreed = 0
+            try { Clear-RecycleBin -DriveLetter C -Force -ErrorAction Stop; Write-Host 'STUDIO_RECYCLE_BIN_C_CLEARED=YES' } catch { }
+            $junkDirs = @(
+              @((Join-Path $env:LOCALAPPDATA 'CrashDumps'), 0), @((Join-Path $env:LOCALAPPDATA 'Temp'), 24),
+              @((Join-Path $env:LOCALAPPDATA 'npm-cache'), 0), @((Join-Path $env:APPDATA 'npm-cache'), 0), @((Join-Path $env:LOCALAPPDATA 'pip\Cache'), 0),
+              @((Join-Path $env:APPDATA 'Code\Cache'), 0), @((Join-Path $env:APPDATA 'Code\CachedData'), 0), @((Join-Path $env:APPDATA 'Code\CachedExtensionVSIXs'), 0), @((Join-Path $env:APPDATA 'Code\logs'), 24),
+              @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Cache'), 0), @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Code Cache'), 0),
+              @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\INetCache'), 0), @((Join-Path $env:LOCALAPPDATA 'D3DSCache'), 0), @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER'), 0))
+            foreach ($pair in $junkDirs) {
+              $dirPath = $pair[0]; $minAgeH = $pair[1]
+              if (Test-Path -LiteralPath $dirPath -PathType Container) {
+                foreach ($f in @(Get-ChildItem -LiteralPath $dirPath -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$minAgeH) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                  try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $junkFreed += $len } catch { }
+                }
+              }
+            }
+            $dl = Join-Path $env:USERPROFILE 'Downloads'
+            if (Test-Path -LiteralPath $dl -PathType Container) {
+              foreach ($f in @(Get-ChildItem -LiteralPath $dl -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) -and $_.Extension -in @('.exe','.msi','.zip','.7z','.rar','.iso') })) {
+                try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $junkFreed += $len } catch { }
+              }
+            }
+            Write-Host "STUDIO_USER_JUNK_FREED_MB=$([math]::Round($junkFreed/1MB,1))"
+            # [오너 "지워 안드로이드" 2026-12-25] 안드로이드 SDK(AppData\Local\Android, 약 3.9GB) 삭제 — 오너가 명시적으로 지시. 폴더가 없으면 아무것도 안 한다.
+            $androidDir = Join-Path $env:LOCALAPPDATA 'Android'
+            if (Test-Path -LiteralPath $androidDir -PathType Container) {
+              $ai = Get-Item -LiteralPath $androidDir -Force
+              if (-not ($ai.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                Get-Process adb, emulator, qemu-system-x86_64 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                try { Remove-Item -LiteralPath $androidDir -Recurse -Force -ErrorAction Stop; Write-Host 'STUDIO_ANDROID_SDK_REMOVED=YES' } catch { Write-Warning ('STUDIO_ANDROID_SDK_REMOVE_PARTIAL ' + $_.Exception.Message) }
+              }
+            }
             # 진단: Roblox 하위 폴더·C 최상위 큰 폴더 크기(삭제 없음)
             foreach ($sub in @(Get-ChildItem -LiteralPath $rbx -Directory -Force -ErrorAction SilentlyContinue)) {
               $sz = (Get-ChildItem -LiteralPath $sub.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
