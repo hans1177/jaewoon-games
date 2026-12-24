@@ -1,44 +1,57 @@
 {
-  "runId": "51535127876",
+  "runId": "51552586723",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptSha256": "dd222fbd959978d10248e1f9feb2e9cde53558bb8fbef54f76f333ca9d50eb93",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
-  "result": "PASS",
+  "sourceRevision": "e5cbd63fe67489d9edd5fa201b47ea449738caff",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51535127876",
+    "name": "studio-frames-51552586723",
     "retentionDays": 1,
-    "runId": "51535127876"
+    "runId": "51552586723"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "f388ee27b97e734f398a495fac522ed0becfb07c",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 24,
+    "plannedSteps": 23,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 7,
-    "capturedFrames": 7,
-    "abortedEarly": false
+    "capturedFrames": 0,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:MCP timeout: tools/call"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 20,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
+    "sourceRevision": "e5cbd63fe67489d9edd5fa201b47ea449738caff",
     "exactScript": false,
-    "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
+    "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -198,6 +211,10 @@
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
+        "document": "roblox-games/mare-essentia/docs/PRODUCTION_CHECKLIST_2026_12.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
         "status": "PARTIAL_MAPPING_ONLY"
       },
@@ -314,6 +331,14 @@
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
+        "document": "roblox-games/mare-essentia/docs/ANIMAL_COMPANION_BREEDS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DOMESTIC_ANIMAL_PRODUCTION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
         "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
@@ -408,373 +433,163 @@
       "step": 2,
       "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "journal_home",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "capture",
-      "name": "journal_home",
-      "status": "PASS",
-      "screenshots": [
-        "journal_home-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "journal_og_merchant",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "journal_og_merchant",
-      "status": "PASS",
-      "screenshots": [
-        "journal_og_merchant-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "journal_wl_kraken",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "journal_wl_kraken",
-      "status": "PASS",
-      "screenshots": [
-        "journal_wl_kraken-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "journal_sl_barbarossa",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "journal_sl_barbarossa",
-      "status": "PASS",
-      "screenshots": [
-        "journal_sl_barbarossa-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "journal_mn_manticore",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "journal_mn_manticore",
-      "status": "PASS",
-      "screenshots": [
-        "journal_mn_manticore-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "journal_oi_soldier",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 21,
-      "type": "capture",
-      "name": "journal_oi_soldier",
-      "status": "PASS",
-      "screenshots": [
-        "journal_oi_soldier-0.jpg"
-      ]
-    },
-    {
-      "step": 22,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 23,
+      "step": 22,
       "type": "capture",
       "name": "journal_il6",
-      "status": "PASS",
-      "screenshots": [
-        "journal_il6-0.jpg"
-      ]
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "journal_home-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_home-0.jpg",
-        "sha256": "74238dfcf4df01216ee3146b1e529ab30c18d821833f3a78fe0a838224c122d8",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    },
-    {
-      "name": "journal_il6-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_il6-0.jpg",
-        "sha256": "5bb7f26e79d39d8bac766f9b86d7582f73deb8b99a1491289d1e2477b81e7618",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    },
-    {
-      "name": "journal_mn_manticore-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_mn_manticore-0.jpg",
-        "sha256": "685609dc4a96d816dbede186c5417348f6b08493b968b7bd963236322e9ca86d",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    },
-    {
-      "name": "journal_og_merchant-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_og_merchant-0.jpg",
-        "sha256": "9e70be88b0498b12b2ed81d680d149e362e89da7727f4a4536961891ed150749",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    },
-    {
-      "name": "journal_oi_soldier-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_oi_soldier-0.jpg",
-        "sha256": "1d1c35920d78ac3c6c66d62686336700bdc25d9e6dd2e56ba5184683e09fd612",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    },
-    {
-      "name": "journal_sl_barbarossa-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_sl_barbarossa-0.jpg",
-        "sha256": "93c16710b3b5e1b175f28ec1e2be441b6898a03f0b598dd211f67cf6b5a7189d",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    },
-    {
-      "name": "journal_wl_kraken-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51531467701",
-        "name": "journal_wl_kraken-0.jpg",
-        "sha256": "61f245f495256029df6d3f8b52ecc1ace11f9124f2f4227677122b0736bfbe95",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535127876"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 7,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [
-      {
-        "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-        "names": [
-          "journal_home-0.jpg",
-          "journal_il6-0.jpg",
-          "journal_mn_manticore-0.jpg",
-          "journal_og_merchant-0.jpg",
-          "journal_oi_soldier-0.jpg",
-          "journal_sl_barbarossa-0.jpg",
-          "journal_wl_kraken-0.jpg"
-        ],
-        "scenes": [],
-        "conflicting": false
-      }
-    ],
-    "images": [
-      {
-        "name": "journal_home-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_il6-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_mn_manticore-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_og_merchant-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_oi_soldier-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_sl_barbarossa-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_wl_kraken-0.jpg",
-        "bytes": 237971,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "duplicateGroups": [],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51531467701"
+  "previousRunId": "51535127876"
 }
