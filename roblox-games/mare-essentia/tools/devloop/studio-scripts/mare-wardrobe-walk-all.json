@@ -6,12 +6,136 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "code": "workspace:SetAttribute('QAAutoIntro', true) return 'QAAutoIntro on'",
+  "label": "wardrobeAutoIntro"
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:japan:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "code": "-- [시작 화면 실제 경로] 통합된 표지의 국가 선택 버튼을 확인한다.\nlocal PG=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nlocal ready=false\nlocal loading=false\nfor _=1,100 do\n  local title=PG:FindFirstChild('TitleBackdrop')\n  local panel=title and title:FindFirstChild('TitlePanel')\n  local root=PG:FindFirstChild('MareEssentiaGui')\n  loading=root and root:FindFirstChild('StartLoading')~=nil\n  if title and title.Enabled and panel and panel.Visible and not loading then\n    for _,button in ipairs(panel:GetDescendants()) do\n      if button:IsA('TextButton') and button.Visible and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then\n        for _,caption in ipairs(button:GetDescendants()) do\n          if caption:IsA('TextLabel') and caption.Text=='일본' then ready=true break end\n        end\n      end\n      if ready then break end\n    end\n  end\n  if ready then break end\n  task.wait(0.5)\nend\nif ready then return 'MARE_TITLE_READY:TitleBackdrop:일본' end\nlocal ui=PG:FindFirstChild('MareEssentiaGui')\nreturn 'MARE_TITLE_NOT_READY_AFTER_50S;LOADING='..tostring(loading)..';CORE='..tostring(RS:GetAttribute('MareCoreStartStage'))..';REMOTE='..tostring(RS:FindFirstChild('GameAction')~=nil)..';CLIENT='..tostring(ui and ui:GetAttribute('StartupStage'))..';ASSETS='..tostring(RS:GetAttribute('MareAssetsReady'))..';PORT='..tostring(RS:GetAttribute('MarePortSceneStage'))..';SCENE='..tostring(ui and ui:GetAttribute('PortSceneLoadState'))",
+  "timeoutMs": 85000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobe_title01",
+  "code": "-- The current native title enters country selection directly.\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal grid=assert(panel:FindFirstChild(\"TitleNationGrid\",true),\"QA_TITLE_NATION_GRID_NOT_READY\")\nassert(grid:IsA(\"GuiObject\") and grid.Visible and grid.AbsoluteSize.X>8,\"QA_TITLE_NATION_GRID_NOT_READY\")\nreturn \"QA_TITLE_NATION_GRID_READY\""
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"일본\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+  "label": "wardrobe_titleNationNext"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "wardrobe_title02",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"상인 집안\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local candidate=panel:FindFirstChild(\"OriginChoice_merchant\",true)\n  if candidate and candidate:IsA(\"TextButton\") then\n   for _,label in candidate:GetDescendants() do\n    if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"일본\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"다음 · 출항 확인\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and candidate.Text==caption then button=candidate end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"일본\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+  "label": "wardrobe_titleOriginNext"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "wardrobe_title03",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"출항 확인\"\nlocal caption=\"출항하기\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and candidate.Text==caption then button=candidate end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"일본\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeAwaitTitleDeparture",
+  "timeoutMs": 85000,
+  "code": "-- Wait on the native departure callback, never issue NewGame through a duplicate RPC.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nlocal deadline=os.clock()+55\nrepeat\n local title=pg:FindFirstChild('TitleBackdrop')\n local main=pg:FindFirstChild('MareEssentiaGui')\n if not (title and title.Enabled) and main and main.Enabled then return 'WARDROBE_NATIVE_DEPARTURE_READY' end\n task.wait(.5)\nuntil os.clock()>deadline\nerror('WARDROBE_NATIVE_DEPARTURE_TIMEOUT:'..tostring(RS:GetAttribute('MareCoreStartStage'))..':'..tostring(RS:GetAttribute('MareAssetsReady')))"
+ },
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeAutoIntroStop",
+  "timeoutMs": 10000,
+  "code": "workspace:SetAttribute('QAAutoIntro', false) return 'QA_AUTO_INTRO_OFF'"
+ },
+ {
+  "type": "wait",
+  "ms": 5500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeFirstTitleState",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"japan\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_STILL_VISIBLE')\nlocal c=remember(r:InvokeServer('State',{}))\nreturn 'TITLE_VOYAGE japan step='..tostring(c.step)..' portrait='..tostring(c.portrait)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeName_japan",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"japan\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_japan",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"japan\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_japan",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"japan\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:japan:02\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_japan",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"japan\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:japan:02\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_japan",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"japan\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "luau",
@@ -131,12 +255,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_korea",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"korea\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_korea",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"korea\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_korea",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"korea\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_korea",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"korea\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:korea:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_korea",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"korea\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:korea:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_korea",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"korea\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -251,12 +423,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='china',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='china'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME china ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_china",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"china\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:china:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_china",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"china\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_china",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"china\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_china",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"china\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:china:02\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_china",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"china\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:china:02\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_china",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"china\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -371,12 +591,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='england',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='england'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME england ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:england:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:england:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:england:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_england",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"england\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -491,12 +759,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='netherlands',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='netherlands'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME netherlands ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_netherlands",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"netherlands\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:netherlands:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_netherlands",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"netherlands\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_netherlands",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"netherlands\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_netherlands",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"netherlands\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:netherlands:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_netherlands",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"netherlands\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:netherlands:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_netherlands",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"netherlands\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -611,12 +927,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='france',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='france'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME france ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_france",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"france\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:france:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_france",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"france\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_france",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"france\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_france",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"france\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:france:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_france",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"france\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:france:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_france",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"france\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -731,12 +1095,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='portugal',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='portugal'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME portugal ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_portugal",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"portugal\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:portugal:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_portugal",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"portugal\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_portugal",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"portugal\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_portugal",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"portugal\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:portugal:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_portugal",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"portugal\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:portugal:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_portugal",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"portugal\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -851,12 +1263,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='spain',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='spain'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME spain ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:spain:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:spain:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:spain:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_spain",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"spain\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -971,12 +1431,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='venice',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='venice'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME venice ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_venice",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"venice\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:venice:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_venice",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"venice\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_venice",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"venice\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_venice",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"venice\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:venice:02\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_venice",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"venice\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:venice:02\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_venice",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"venice\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -1091,12 +1599,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='denmark',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='denmark'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME denmark ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_denmark",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"denmark\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:denmark:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_denmark",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"denmark\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_denmark",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"denmark\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_denmark",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"denmark\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:denmark:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_denmark",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"denmark\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:denmark:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_denmark",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"denmark\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -1211,12 +1767,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='sweden',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='sweden'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME sweden ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_sweden",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"sweden\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:sweden:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_sweden",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"sweden\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_sweden",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"sweden\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_sweden",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"sweden\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:sweden:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_sweden",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"sweden\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:sweden:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_sweden",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"sweden\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -1331,12 +1935,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='ottoman',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='ottoman'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME ottoman ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_ottoman",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"ottoman\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:ottoman:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_ottoman",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"ottoman\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_ottoman",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"ottoman\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_ottoman",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"ottoman\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:ottoman:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_ottoman",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"ottoman\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:ottoman:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_ottoman",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"ottoman\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -1451,12 +2103,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='swahili',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='swahili'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME swahili ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_swahili",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"swahili\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:swahili:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_swahili",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"swahili\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_swahili",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"swahili\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_swahili",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"swahili\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:swahili:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_swahili",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"swahili\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:swahili:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_swahili",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"swahili\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -1571,12 +2271,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='malabar',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='malabar'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME malabar ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_malabar",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"malabar\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:malabar:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_malabar",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"malabar\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_malabar",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"malabar\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_malabar",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"malabar\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:malabar:02\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_malabar",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"malabar\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:malabar:02\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_malabar",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"malabar\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
@@ -1691,12 +2439,60 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='new_spain',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='new_spain'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME new_spain ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  "label": "wardrobeRestart_new_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"new_spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nworkspace:SetAttribute('QAAutoIntro',false)\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','WARDROBE_RESTART_WRONG_STAGE:'..tostring(c.step))\nreturn 'NEWGAME '..nation..' port='..expectedPort..' step='..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
  },
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:new_spain:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+  "label": "wardrobeName_new_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"new_spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeCompanion_new_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"new_spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortrait_new_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"new_spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:new_spain:04\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','WARDROBE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'WARDROBE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobeState_new_spain",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"new_spain\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:new_spain:04\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'WARDROBE_READY '..nation..' '..target..' port='..expectedPort"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "wardrobePortReady_new_spain",
+  "timeoutMs": 85000,
+  "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"new_spain\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
  },
  {
   "type": "wait",
