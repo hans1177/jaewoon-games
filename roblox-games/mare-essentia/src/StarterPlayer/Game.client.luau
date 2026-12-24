@@ -30398,6 +30398,18 @@ H.devCalls.CallStats = function()
 end
 -- 개발 캡처용(바이브 엔진 v5 · 묶음 촬영 사이 정리): 촬영 중 연 창·이야기책·대화·팝업을 모두 닫고 시각 고정을 푼다.
 -- 2026-11-29 묶음 촬영에서 앞 스크립트의 이야기책이 열린 채 다음 대화 장면이 찍혀 겹쳤다.
+-- [촬영 입문 2026-12-24] 녹화가 서버 원격으로 새 게임·입문을 끝낸 뒤 국가 선택 화면에 머무는 문제: '이어하기'와 같은 방법으로 제목 화면을 닫는다(Studio 전용).
+H.devCalls.ExitTitle = function()
+	if not game:GetService("RunService"):IsStudio() then return "studio-only" end
+	local r = call("State", {})
+	H.titleMenuOpen = false
+	H.titleSetupOpen = false
+	H.titleConfirmRestart = false
+	newGameMode = false
+	if H.setTitleMode then pcall(H.setTitleMode, false) end
+	render()
+	return "exit-title view=" .. tostring(view ~= nil) .. " ok=" .. tostring(r and r.ok)
+end
 H.devCalls.ResetUI = function()
 	local pg = player:WaitForChild("PlayerGui")
 	local closed = 0
