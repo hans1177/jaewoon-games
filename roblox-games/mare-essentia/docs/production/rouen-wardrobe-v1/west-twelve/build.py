@@ -165,19 +165,40 @@ PALETTE = {
 }
 # 나라별 디테일(1500년대 초 고증 범위의 게임 해석)
 STYLE = {
- 'england':    dict(guards=3, rolls=True, fur=(.36, .25, .16), girdle=True),
- 'netherlands':dict(guards=0, rolls=False, fur=None, apron=True),
- 'france':     dict(frogs=5, rolls=True, guards=2, fur=None),
+ 'england':    dict(guards=3, rolls=True, fur=(.36, .25, .16), girdle=True, forepart=(.80, .64, .30), puffs=True),
+ 'netherlands':dict(guards=0, rolls=False, fur=None, apron=True, ruff=True),
+ 'france':     dict(frogs=5, rolls=True, guards=2, fur=None, forepart=(.86, .80, .66), puffs=True),
  'denmark':    dict(guards=2, fur=(.82, .78, .70), hemband=True),
  'sweden':     dict(guards=2, fur=(.42, .34, .26), hemband=True),
- 'venice':     dict(stole=True, guards=0, fur=(.55, .12, .14)),
- 'spain':      dict(guards=4, rolls=True, peascod=True),
- 'portugal':   dict(guards=3, rolls=True, peascod=True),
+ 'venice':     dict(stole=True, guards=0, fur=(.55, .12, .14), forepart=(.84, .68, .30), opencoat=True),
+ 'spain':      dict(guards=4, rolls=True, peascod=True, ruff=True, forepart=(.36, .08, .10), puffs=True),
+ 'portugal':   dict(guards=3, rolls=True, peascod=True, forepart=(.84, .68, .28)),
  'new_spain':  dict(guards=3, rolls=True, hemband=True),
- 'ottoman':    dict(frogs=7, sash=True, hemband=True),
- 'swahili':    dict(stripes=3, sash=True),
- 'malabar':    dict(stripes=2, sash=True, diagonal=True),
+ 'ottoman':    dict(frogs=7, sash=True, hemband=True, opencoat=True, forepart=(.86, .70, .28)),
+ 'swahili':    dict(stripes=3, sash=True, collar=True),
+ 'malabar':    dict(stripes=2, sash=True, diagonal=True, border=True),
 }
+
+def skirt_panel(n, profile, a0, a1, c, rig, out=.006, kind='skirt'):
+ # 치마·옷자락 앞면의 다른 색 판(포어파트·앞섶 판). profile 링을 따라 a0~a1 각도 부분만 만든다(앞=-Y → 각 pi/2 기준).
+ R = 16; vs = []; groups = {}
+ for z, rx, ry in profile:
+  for i in range(R + 1):
+   a = a0 + (a1 - a0) * i / R
+   x = (rx + out) * math.cos(a); y = -(ry + out) * math.sin(a)
+   vs.append((x, y, z)); vi = len(vs) - 1
+   if kind == 'body': groups.setdefault('UpperTorso' if z > .86 else 'LowerTorso', []).append((vi, 1.0))
+   else:
+    t = max(0.0, min(1.0, (.72 - z) / .80)); t = t * t * (3 - 2 * t); leg = .45 * t
+    side = ('Left' if x > 0 else 'Right') + ('UpperLeg' if z > .22 else 'LowerLeg')
+    groups.setdefault('LowerTorso', []).append((vi, 1 - leg)); groups.setdefault(side, []).append((vi, leg))
+ W = R + 1
+ fs = [(k * W + i, k * W + i + 1, (k + 1) * W + i + 1, (k + 1) * W + i) for k in range(len(profile) - 1) for i in range(R)]
+ return mesh(n, vs, fs, mat(n, c), rig, groups)
+
+def ruff(n, c, rig, z=1.445, rx=.17, ry=.15, h=.05):
+ # 주름 깃(러프): 목둘레의 촘촘한 물결 고리
+ return tube(n, [(z - h / 2, rx * .78, ry * .78), (z, rx, ry), (z + h / 2, rx * .80, ry * .80)], c, rig, 24, 'body')
 
 def build(nation, gender):
  coat, gown = N[nation]
@@ -220,6 +241,16 @@ def build(nation, gender):
    detail(line('Peascod front', [(-.17, -.17, 1.38), (-.06, -.205, 1.05), (0, -.215, .90), (.06, -.205, 1.05), (.17, -.17, 1.38)], .007, trim, rig))
   if st.get('rolls'):  # 어깨 롤(윙)
    for sd in (-1, 1): arm_ring('Shoulder roll', sd, .10, .155, trim, rig, .03)
+  if st.get('ruff'): ruff('Ruff collar ' + key, (.94, .93, .90), rig)
+  if st.get('puffs'):  # 트임 소매: 안감색 부풂 고리
+   for sd in (-1, 1):
+    for t in (.35, .55): arm_ring('Slashed puff', sd, t, .128, st.get('forepart') or trim, rig, .022)
+  if st.get('opencoat'):  # 앞이 열린 긴 겉옷: 앞섶 단 장식 + 안쪽 판
+   skirt_panel('Coat inner panel ' + key, COAT[coat], math.pi / 2 - .30, math.pi / 2 + .30, st.get('forepart') or trim, rig)
+   for sx in (-.075, .075): detail(line('Coat front edge', [(sx, -.20, 1.40), (sx * 1.15, -.21, .86), (sx * 1.5, -.25, COAT[coat][-1][0] + .02)], .010, trim, rig, 'LowerTorso'))
+  if st.get('collar'):  # 스와힐리 칸주 자수 깃
+   detail(line('Embroidered collar', [(-.10, -.12, 1.44), (0, -.17, 1.36), (.10, -.12, 1.44)], .012, trim, rig))
+   detail(line('Collar tassel', [(.02, -.19, 1.34), (.03, -.205, 1.20)], .007, trim, rig))
   hem = COAT[coat][-1]
   if st.get('hemband') or st.get('fur'):  # 단 장식/모피 단
    fc = st.get('fur') or trim
@@ -242,6 +273,14 @@ def build(nation, gender):
   for k in range(5):
    z = 1.25 - k * .075
    detail(line('Lacing cross', [(-.025, -.190, z), (.025, -.192, z - .03)], .005, trim, rig))
+  if st.get('forepart') and gown in ('gown', 'robe'):  # 치마 앞 다른 색 판(포어파트)
+   skirt_panel('Forepart ' + key, GOWN[gown], math.pi / 2 - .42, math.pi / 2 + .42, st['forepart'], rig)
+  if st.get('ruff'): ruff('Ruff collar ' + key, (.94, .93, .90), rig, 1.44, .15, .13, .04)
+  if st.get('puffs'):
+   for sd in (-1, 1): arm_ring('Slashed puff', sd, .40, .122, st.get('forepart') or trim, rig, .02)
+  if st.get('border'):  # 말라바르 금테 감은 치마 단
+   last = GOWN[gown][-1]
+   tube('Gold border ' + key, [(last[0] + .07, last[1] + .006, last[2] + .006), (last[0] + .02, last[1] + .010, last[2] + .010)], (.86, .70, .28), rig, 0, 'skirt')
   if st.get('girdle'):  # 허리에서 늘어진 장식 사슬(거들)
    detail(line('Girdle chain', [(.0, -.275, .84), (.01, -.30, .62), (.0, -.33, .40)], .010, (.75, .62, .30), rig, 'LowerTorso'))
   if st.get('apron'):  # 네덜란드식 앞치마
@@ -266,7 +305,7 @@ def build(nation, gender):
    elif ln.startswith(('sleeve facing', 'standing collar', 'separate doublet shoulder wing')): o.data.materials[0] = mat(o.name, trim)
    elif 'breeches' in ln or 'trouser' in ln: o.data.materials[0] = mat(o.name, lower)
  join_details()
- out = OUT / f'{nation}-skin-{gender}.glb'
+ out = OUT / f'{nation}-skin2-{gender}.glb'
  bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_yup=True)
  meshes = sum(1 for o in bpy.context.scene.objects if o.type == 'MESH')
  print('BUILT', key, 'meshes', meshes)

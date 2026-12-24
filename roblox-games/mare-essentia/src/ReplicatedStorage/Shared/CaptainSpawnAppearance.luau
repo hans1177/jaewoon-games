@@ -452,7 +452,7 @@ local sources={
 }
 function Appearance.restoreFlatColor(part,key,id,fromRGB)
 	local src=sources[key]
-	local gen=if src then nil else Generated[key]
+	local gen=if src then nil else (Generated[key] or Generated[(string.gsub(key,"_skin_","_skin2_"))])
 	if gen then
 		-- 등록 번호는 호출 쪽(AssetIds 일치 검사)에서 확인한다. 가져오기 기본 회색/흰색인 조각만 원색으로.
 		if not part:IsA("MeshPart") or part.MeshId=="" or part.Transparency>=0.95 then return false end

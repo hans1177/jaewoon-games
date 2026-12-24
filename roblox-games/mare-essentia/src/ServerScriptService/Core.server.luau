@@ -608,10 +608,14 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- 등록돼 있으면 공용 조끼 대신 그 옷을 입힌다(클라이언트 CaptainEdoNativeGarment 가 스킨 의상으로 교체). 미등록이면 기존 그대로.
 	local westSkinName = nil
 	if not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
-		local candidate = nationId .. "_skin_" .. (if gender == "female" then "f" else "m")
-		if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
-			westSkinName = candidate
-			nativeEdo = true
+		local g = if gender == "female" then "f" else "m"
+		for _, ver in { "skin2", "skin" } do -- 디테일판(skin2) 우선, 없으면 첫 판
+			local candidate = nationId .. "_" .. ver .. "_" .. g
+			if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
+				westSkinName = candidate
+				nativeEdo = true
+				break
+			end
 		end
 	end
 	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
