@@ -1,121 +1,48 @@
 {
-  "runId": "51511778730",
+  "runId": "51516978800",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+  "scriptSha256": "084abaa26bef07914b157384ed0031ce92e34e5082dce4958b30555625dfeaaf",
   "portBatch": null,
-  "sourceRevision": "1479705fddde49d46a80f816ba248f5aab26f063",
+  "sourceRevision": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51511778730",
+    "name": "studio-frames-51516978800",
     "retentionDays": 1,
-    "runId": "51511778730"
+    "runId": "51516978800"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "5ea71209bdc268230d67df489fc5cbf9260c9a65",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_PLAYCLIENT_UNREACHABLE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
     "plannedSteps": 13,
-    "completedSteps": 5,
+    "completedSteps": 13,
     "plannedClicks": 1,
-    "successfulClicks": 0,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
     "plannedFrames": 3,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "capturedFrames": 3,
+    "abortedEarly": false
   },
-  "errors": [
-    "step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          4
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 8,
+    "remainingSteps": 0,
     "consoleErrors": [
       {
         "type": "studio-console-error",
         "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborTimber - ColorMap 'rbxassetid://127447931729796' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborPlaster - NormalMap 'rbxassetid://85947366554414' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborTimber - NormalMap 'rbxassetid://71440097098133' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborCobble - ColorMap 'rbxassetid://135621559112020' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborCobble - NormalMap 'rbxassetid://138783316843682' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborPlaster - ColorMap 'rbxassetid://94571177676406' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborPlaster - RoughnessMap 'rbxassetid://114572812282210' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Unable to generate 'MaterialService.MarePortMaterials.MareHarborPlaster' due to some of the textures being unavailable. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborTimber - RoughnessMap 'rbxassetid://133118986308891' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Unable to generate 'MaterialService.MarePortMaterials.MareHarborTimber' due to some of the textures being unavailable. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-asset-load-error",
-        "actionId": null,
-        "signature": "Unable to load MaterialService.MarePortMaterials.MareHarborCobble - RoughnessMap 'rbxassetid://111390493775992' (Error: Requester does not have permission for Asset.)."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Unable to generate 'MaterialService.MarePortMaterials.MareHarborCobble' due to some of the textures being unavailable. Change a TextureId property to retry."
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin2_f 92168994141939 captain_source_england_skin2_f [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin_f 117254445346358 captain_source_england_skin_f [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin_m 87231757137303 captain_source_england_skin_m [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin3_m 83464791700372 captain_source_england_skin3_m [Captai"
       }
     ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "1479705fddde49d46a80f816ba248f5aab26f063",
+    "sourceRevision": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -501,79 +428,138 @@
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "capture",
       "name": "origin_journal_a",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "origin_journal_a-0.jpg"
+      ]
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "capture",
       "name": "origin_journal_b",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "origin_journal_b-0.jpg"
+      ]
     },
     {
       "step": 10,
       "type": "click_from_luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
       "type": "capture",
       "name": "origin_journal_detail",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "PASS",
+      "screenshots": [
+        "origin_journal_detail-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "origin_journal_a-0.jpg",
+      "sha256": "1437d8eb0cd3230662e3100d578a3325a8c97711d2b047c3b7fec7d11365044d",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51516978800"
+    },
+    {
+      "name": "origin_journal_b-0.jpg",
+      "sha256": "ca22ae024de5492aeab7e68502463c12b57d2e92802fe9a3ddea105415593326",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51516978800"
+    },
+    {
+      "name": "origin_journal_detail-0.jpg",
+      "sha256": "8fb015acbb1f0fc988017bb5dbd559e66059f063ff6cdff5d9af2a469ba32af2",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51516978800"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 3,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 3,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "origin_journal_a-0.jpg",
+        "bytes": 268009,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "origin_journal_b-0.jpg",
+        "bytes": 282664,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "origin_journal_detail-0.jpg",
+        "bytes": 282711,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51510101331"
+  "previousRunId": "51513641457"
 }
