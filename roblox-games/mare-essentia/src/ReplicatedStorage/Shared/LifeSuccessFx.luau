@@ -128,4 +128,72 @@ function M.success(gui, title, sub, opts)
 	return M.banner(gui, title, sub, opts.color, opts.hold)
 end
 
+-- 조준점에 X 히트마커(급소면 빨강·크게).
+function M.hitMarker(gui, head)
+	local root = Instance.new("Frame")
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.5)
+	root.Size = UDim2.fromOffset(head and 46 or 34, head and 46 or 34)
+	root.BackgroundTransparency = 1
+	root.ZIndex = 22
+	root.Parent = gui
+	local col = if head then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(255, 255, 255)
+	for _, r in { 45, -45 } do
+		local f = Instance.new("Frame")
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromScale(0.5, 0.5)
+		f.Size = UDim2.new(1, 0, 0, head and 5 or 3)
+		f.Rotation = r
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = col
+		f.ZIndex = 22
+		f.Parent = root
+		TweenService:Create(f, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
+	end
+	local sc = Instance.new("UIScale") sc.Scale = 1.5 sc.Parent = root
+	TweenService:Create(sc, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(0.5, function() root:Destroy() end)
+end
+
+-- 종료 정산 카드(표시만). 장면 GUI가 사라진 뒤에도 잠깐 남도록 PlayerGui 에 별도 화면으로 띄운다.
+function M.summary(playerGui, title, rows, seconds)
+	if not playerGui then return end
+	local sg = Instance.new("ScreenGui")
+	sg.Name = "LifeSummaryCard"
+	sg.IgnoreGuiInset = true
+	sg.DisplayOrder = 60
+	sg.ResetOnSpawn = false
+	local card = Instance.new("Frame")
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.45)
+	card.Size = UDim2.fromOffset(420, 90 + 34 * #rows)
+	card.BackgroundColor3 = Color3.fromRGB(46, 32, 22)
+	card.BackgroundTransparency = 0.05
+	local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 16) c.Parent = card
+	local st = Instance.new("UIStroke") st.Color = Color3.fromRGB(230, 190, 110) st.Thickness = 3 st.Parent = card
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.new(1, -24, 0, 48) t.Position = UDim2.fromOffset(12, 10)
+	t.BackgroundTransparency = 1 t.Font = Enum.Font.GothamBlack t.TextScaled = true
+	t.TextColor3 = Color3.fromRGB(255, 214, 110) t.Text = title t.Parent = card
+	for i, row in rows do
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.new(1, -40, 0, 28) l.Position = UDim2.fromOffset(20, 60 + (i - 1) * 34)
+		l.BackgroundTransparency = 1 l.Font = Enum.Font.GothamBold l.TextSize = 20
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextColor3 = Color3.fromRGB(250, 240, 220) l.Text = row
+		l.TextTransparency = 1 l.Parent = card
+		task.delay(0.15 * i, function() if l.Parent then TweenService:Create(l, TweenInfo.new(0.25), { TextTransparency = 0 }):Play() end end)
+	end
+	local sc = Instance.new("UIScale") sc.Scale = 0.6 sc.Parent = card
+	card.Parent = sg
+	sg.Parent = playerGui
+	TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(seconds or 4, function()
+		if not sg.Parent then return end
+		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0.8 }):Play()
+		task.delay(0.26, function() sg:Destroy() end)
+	end)
+	return sg
+end
+
 return M
