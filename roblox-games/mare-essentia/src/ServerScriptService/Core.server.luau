@@ -41,6 +41,7 @@ local D = {
 	Quests = require(Shared:WaitForChild("Quests")),
 	LifeLog = require(Shared:WaitForChild("LifeLog")),
 	RecipeLab = require(Shared:WaitForChild("RecipeLab")),
+	AnimalCompanions = require(Shared:WaitForChild("AnimalCompanions")),
 	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
 	LifeHunt = require(Shared:WaitForChild("LifeHunt")),
 	LifeFish = require(Shared:WaitForChild("LifeFish")),

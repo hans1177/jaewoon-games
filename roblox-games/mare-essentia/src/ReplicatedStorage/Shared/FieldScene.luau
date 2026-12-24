@@ -6851,7 +6851,7 @@ function FieldScene.start(opts)
 		local companionRows = {}
 		for _, row in (if type(opts.allies) == "table" then opts.allies else {}) do
 			if type(row) == "table" and type(row.id) == "string" and row.id ~= "" and type(row.name) == "string"
-				and not companionRows[row.id] and #companionRows < 2 then
+				and row.animal ~= true and not companionRows[row.id] and #companionRows < 2 then
 				companionRows[row.id] = row
 				table.insert(companionRows, row)
 			end
@@ -13629,7 +13629,7 @@ function FieldScene.start(opts)
 			ultimate:SetAttribute("UltimateLinkedCount", linked)
 		end)
 		for _, member in party do
-			if count >= 2 then break end
+			if count >= (if type(member) == "table" and member.animal == true then 3 else 2) then break end
 			if type(member) == "table" and type(member.id) == "string" and type(member.name) == "string"
 				and member.id ~= "" and not seen[member.id] then
 				seen[member.id] = true

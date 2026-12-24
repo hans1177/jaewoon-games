@@ -45,6 +45,7 @@ return function(D)
 			fleet = {},
 			rep = {},
 			gear = { owned = {}, equipped = {} },
+			animals = { list = {}, seq = 0 }, -- [동물 동료] 기르는 동물(종·이름·능력치·세대)·탐험 동행
 			recipes = { book = {}, fails = 0 }, -- [요리 개발] 내가 개발한 레시피(재료·조리법·별)
 			homes = {}, -- [집 L-HOME] 항구 id → { type, facilities = { [시설]=단계 }, decor = { 진열품 id } }
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
@@ -1143,6 +1144,22 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.animals) == "table" and D.AnimalCompanions then
+			local AC = D.AnimalCompanions
+			local list, ids = {}, {}
+			for _, a in (if type(saved.animals.list) == "table" then saved.animals.list else {}) do
+				if #list >= AC.MAX then break end
+				if type(a) == "table" and type(a.id) == "string" and #a.id <= 12 and not ids[a.id] and type(a.kind) == "string" and AC.ById[a.kind] and type(a.stats) == "table" then
+					local st = {}
+					for _, k in AC.STATS do st[k] = math.clamp(math.floor(num(a.stats[k], 5, 1, 10)), 1, 10) end
+					ids[a.id] = true
+					table.insert(list, { id = a.id, kind = a.kind, name = if type(a.name) == "string" and #a.name <= 30 then a.name else AC.ById[a.kind].name,
+						stats = st, gen = math.floor(num(a.gen, 1, 1, 99)), bond = math.floor(num(a.bond, 0, 0, 100)), bredDay = math.floor(num(a.bredDay, -1, -1, 1e9)) })
+				end
+			end
+			s.animals = { list = list, seq = math.floor(num(saved.animals.seq, 0, 0, 1e6)),
+				active = if type(saved.animals.active) == "string" and ids[saved.animals.active] then saved.animals.active else nil }
+		end
 		if type(saved.recipes) == "table" and D.RecipeLab then
 			local RL = D.RecipeLab
 			local book, seen = {}, {}
@@ -1459,6 +1476,7 @@ return function(D)
 			landmarks = state.landmarks,
 			homes = state.homes,
 			recipes = state.recipes,
+			animals = state.animals,
 			chron = state.chron,
 			history = state.history,
 			stocks = state.stocks,
