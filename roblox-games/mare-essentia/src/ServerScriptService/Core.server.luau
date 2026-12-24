@@ -246,9 +246,72 @@ local DEFAULT_CAPTAIN_HAIR = {
 -- [모자 높이 자동 보정 2026-12-23 Studio 착용 검사 run 51258581029: 15국 선장 모자가 눈까지 내려와 얼굴을 덮음]
 -- 모자 자산마다 부착 기준점이 달라 높이가 제각각이다. 씌운 뒤 실제 모자 아래 끝을 재서
 -- 눈썹 위(머리 중심 + 머리 높이의 15%)보다 낮으면 올리고, 머리 꼭대기보다 0.25 이상 뜨면 내린다. 머리 접합(Weld)의 머리 쪽 값만 옮긴다.
+local CAPTAIN_WRAP_WORDS = { "turban", "kofia", "bonnet", "fez", "kerchief", "veil", "hood", "wrap", "coif", "scarf" }
+local function captainIsWrap(hat)
+	if not hat then return false end
+	local key = string.lower(tostring(hat:GetAttribute("CaptainVisualSourceKey") or hat:GetAttribute("CaptainSlotKey") or ""))
+	-- The national default wrapped headwear uses a generic key; detect its actual model too.
+	if key:match("captain_source_captain_ottoman_hat") or key:match("captain_source_captain_malabar_hat")
+		or key:match("captain_source_captain_swahili_hat") then return true end
+	for _, word in CAPTAIN_WRAP_WORDS do if key:find(word,1,true) then return true end end
+	for _, piece in hat:GetDescendants() do
+		if piece:IsA("BasePart") and piece.Transparency < .95 then
+			local name=piece.Name:lower()
+			for _, word in CAPTAIN_WRAP_WORDS do if name:find(word,1,true) then return true end end
+		end
+	end
+	return false
+end
+local function captainTopInHead(head, piece)
+	local top=-math.huge
+	local half=piece.Size/2
+	for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do
+		top=math.max(top,head.CFrame:PointToObjectSpace(piece.CFrame*Vector3.new(x*half.X,y*half.Y,z*half.Z)).Y)
+	end end end
+	return top
+end
+local function captainHatAttached(hat,head)
+	if not (hat and head and hat.Parent==head.Parent and hat:GetAttribute("MareCaptainSlot")==true) then return false end
+	for _,j in hat:GetDescendants() do
+		if j:IsA("Weld") or j:IsA("ManualWeld") or j:IsA("Motor6D") or j:IsA("WeldConstraint") then
+			local other=if j.Part0==head then j.Part1 elseif j.Part1==head then j.Part0 else nil
+			if other and other:IsDescendantOf(hat) and j.Enabled then return true end
+		end
+	end
+	return false
+end
+-- Exactly the mounted CaptainHair slot; never hide a beard, a face or an unrelated rig piece.
+-- Server Transparency is reversible for every viewer. A different writer's later value is preserved.
+local function coverCaptainHairUnderWrap(character)
+	local head=character:FindFirstChild("Head")
+	local hair=character:FindFirstChild("CaptainHair")
+	local hat=character:FindFirstChild("CaptainHat")
+	if not (hair and hair:GetAttribute("MareCaptainSlot")==true and head and head:IsA("BasePart")) then return end
+	local top=-math.huge
+	if captainHatAttached(hat,head) and captainIsWrap(hat) then
+		for _,piece in hat:GetDescendants() do
+			if piece:IsA("MeshPart") and piece.MeshId~="" and piece.Transparency<.95 then
+				top=math.max(top,captainTopInHead(head,piece))
+			end
+		end
+	end
+	for _,piece in hair:GetDescendants() do
+		if piece:IsA("BasePart") then
+			local prev=piece:GetAttribute("MareCaptainBeforeWrap")
+			local over=top>-math.huge and captainTopInHead(head,piece)>top+.1
+			if over and prev==nil and piece.Transparency<.95 then
+				piece:SetAttribute("MareCaptainBeforeWrap",piece.Transparency);piece.Transparency=1
+			elseif not over and type(prev)=="number" then
+				if piece.Transparency==1 then piece.Transparency=prev end
+				piece:SetAttribute("MareCaptainBeforeWrap",nil)
+			end
+		end
+	end
+end
+
 local function fitCaptainHatHeight(character, hat)
 	local head = character:FindFirstChild("Head")
-	if not (head and head:IsA("BasePart")) then return end
+	if not (head and head:IsA("BasePart")) or hat:GetAttribute("MareCaptainHatSeat")==true or captainIsWrap(hat) then return end
 	local lo = math.huge
 	for _, p in hat:GetDescendants() do
 		if p:IsA("BasePart") and p.Transparency < 0.95 then
@@ -362,7 +425,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		if slot.suffix == "beard" then continue end -- preserve the previous beard if the replacement is unavailable
 		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		if not key then
-			if isHair and old then old:Destroy() end
+			-- Keep a previously mounted hairstyle while the requested room source is still arriving.
+			if isHair and old and not roomHair then old:Destroy() end
 			continue
 		end
 		if slot.suffix == "accessory" and character:GetAttribute("MareHiddenBundledAccessory") == key then
@@ -403,42 +467,59 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			end
 		end
 		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
-		local visualKey = if isHair then nil else "captain_source_" .. key
-		-- [장신구 v2 2026-12-24 오너 '헤어도 악세도 신발도'] 시대 디테일 v2(모자·신발·장신구), 여성은 머리쓰개 v2 우선. 미등록이면 기존 그대로.
-		if visualKey then
-			local femaleHood = if slot.suffix == "hat" and character:GetAttribute("CaptainResolvedGender") == "female" then visualKey .. "_f_v2" else nil
-			if femaleHood and type(D.AssetIds["People/" .. femaleHood]) == "number" then
-				visualKey = femaleHood
-			elseif type(D.AssetIds["People/" .. visualKey .. "_v2"]) == "number" then
-				visualKey = visualKey .. "_v2"
-			end
+		local baseVisualKey = if isHair then nil else "captain_source_" .. key
+		local visualCandidates = {}
+		local jobVisualKey
+		local function addVisualCandidate(candidate)
+			local id = candidate and D.AssetIds["People/" .. candidate]
+			if type(id) == "number" and id > 0 then table.insert(visualCandidates,candidate); return true end
+			return false
+		end
+		if baseVisualKey then
 			if slot.suffix == "accessory" then
 				local origin = character:GetAttribute("CaptainOrigin")
-				if type(origin) == "string" and string.match(origin, "^[a-z]+$") then
+				if type(origin) == "string" and D.Specialties.OriginById[origin] then
 					local jobKey = "captain_source_captain_job_" .. origin
 					if origin == "clergy" then
-						-- 성직자는 그 지역 종교 도구(가톨릭 묵주·이슬람 타스비흐·불교 염주·힌두 루드락샤)
 						local nationRow = D.Ports.Nations[nationId or ""]
 						local culture = nationRow and D.PortCultures.REGION[nationRow.startPort]
-						local faith = if culture == "ottoman" or culture == "desert" or culture == "swahili" or culture == "wafrica" then "islam"
+						-- 1517 New Spain indigenous communities: do not assign an anachronistic Christian rosary.
+						-- These are plausible default clergy tools, not claims of one religion for all residents.
+						local faith = if nationId == "new_spain" then nil
+							elseif culture == "ottoman" or culture == "desert" or culture == "swahili" then "islam"
 							elseif culture == "malabar" then "hindu"
 							elseif culture == "korea" or culture == "china" or culture == "japan" or culture == "seasia" then "buddhist"
-							else "christian"
-						jobKey ..= "_" .. faith
+							elseif nationId == "england" or nationId == "netherlands" or nationId == "france" or nationId == "portugal" or nationId == "spain" or nationId == "venice" or nationId == "sweden" or nationId == "denmark" then "christian"
+							else nil
+						jobKey = if faith then jobKey .. "_" .. faith else nil
 					end
-					if type(D.AssetIds["People/" .. jobKey]) == "number" then visualKey = jobKey end
+					if addVisualCandidate(jobKey) then jobVisualKey = jobKey end
 				end
 			end
+			if slot.suffix == "hat" and character:GetAttribute("CaptainResolvedGender") == "female" then
+				addVisualCandidate(baseVisualKey .. "_f_v2")
+			end
+			addVisualCandidate(baseVisualKey .. "_v2")
+			addVisualCandidate(baseVisualKey)
 		end
+		local visualKey = visualCandidates[1]
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
-		local activeId = if valid then registered else visualId
+		local activeId = if jobVisualKey then visualId elseif valid then registered else visualId
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
 			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
 		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId
 			and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
-			and (valid or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
+			and ((valid and not jobVisualKey) or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
 		local fitted
-		if valid then
+		-- Explicit room accessory was handled above. For default accessories prefer a valid job tool,
+		-- then the nation's native/registered fallback, never remove a mounted item before fit works.
+		if jobVisualKey then
+			fitted = fitCaptainSource(character, jobVisualKey, slot.name, "LowerTorso", nil, garment)
+			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
+		end
+		if not fitted and valid then
+			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == registered
+				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character)) then continue end
 			local copy = template:Clone()
 			copy.Name = slot.name
 			copy:SetAttribute("RegisteredAssetId", registered)
@@ -453,10 +534,22 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
 				elseif slot.suffix == "shoe_right" then "RightFoot"
 				elseif CAPTAIN_CHEST_CHARMS[nationId] then "UpperTorso" else "LowerTorso"
-			fitted = fitCaptainSource(character, visualKey, slot.name, target, nil, garment)
+			for _, candidate in visualCandidates do
+				if candidate == jobVisualKey then continue end
+				local candidateId = D.AssetIds["People/" .. candidate]
+				if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == candidateId
+					and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
+					and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then
+					fitted = old
+					break
+				end
+				fitted = fitCaptainSource(character, candidate, slot.name, target, nil, garment)
+				if fitted then fitted:SetAttribute("CaptainVisualSourceKey",candidate); break end
+			end
+			if fitted == old and fitted then continue end
 			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
 		end
-		if not fitted and visualKey and type(D.AssetIds["People/" .. visualKey]) == "number" then
+		if visualKey and type(D.AssetIds["People/" .. visualKey]) == "number" then
 			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 			local shelf = lib and lib:FindFirstChild("People")
 			if not (shelf and shelf:FindFirstChild(visualKey)) then slotMissing = true end
@@ -471,6 +564,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			old:Destroy()
 		end
 	end
+	coverCaptainHairUnderWrap(character)
 	if slotMissing and queueCaptainAppearanceLater then queueCaptainAppearanceLater(character) end
 end
 
@@ -640,24 +734,23 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- [안전 2026-12-24 Studio run 51488715848] 스킨 교체가 실패하면 흰 맨몸이 된다 → Studio 검증 통과 전까지 실서버는 기존 공용 복장 유지.
 	local westSkinLive = game:GetService("RunService"):IsStudio()
 	if westSkinLive and not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
+		local okProfiles, westProfiles = pcall(require, ReplicatedStorage.Shared.CaptainGarmentSkin)
 		local g = if gender == "female" then "f" else "m"
-		-- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판. 막 등록돼 아직 선반에 안 온 판은 건너뛰고 이미 온 판을 먼저 입힌다
-		-- (Studio run 51495102020: skin3 SOURCE_NOT_READY 로 옷 없이 대기). 나중에 새 판이 오면 다음 재착용 때 바뀐다.
-		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-		local shelf = lib and lib:FindFirstChild("People")
-		local firstRegistered
-		for _, ver in { "skin3", "skin2", "skin" } do
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local people = library and library:FindFirstChild("People")
+		for _, ver in { "skin3", "skin2", "skin" } do -- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판
 			local candidate = nationId .. "_" .. ver .. "_" .. g
-			if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
-				firstRegistered = firstRegistered or candidate
-				if shelf and shelf:FindFirstChild("captain_source_" .. candidate) then
-					westSkinName = candidate
-					break
-				end
+			local candidateKey = "captain_source_" .. candidate
+			local candidateId = D.AssetIds["People/" .. candidateKey]
+			local sourceModel = people and people:FindFirstChild(candidateKey)
+			local profile = okProfiles and type(candidateId) == "number" and candidateId > 0 and westProfiles.westProfile(candidateKey, candidateId)
+			-- Keep the available previous verified source/common outfit if this registered model has not arrived or is incomplete.
+			if profile and westProfiles.westSourceReady(sourceModel, profile) then
+				westSkinName = candidate
+				nativeEdo = true
+				break
 			end
 		end
-		westSkinName = westSkinName or firstRegistered
-		if westSkinName then nativeEdo = true end
 	end
 	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
 	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
@@ -793,7 +886,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local fallback = if oldMounted then old else nil
 	captainWearLog(character,if fallback then "FALLBACK" else "PENDING",portrait,sourceKey,sourceId,fallback,reason)
 	-- [원본 장착 실패 대비 2026-12-23 ChatGPT 검수] 나라 원본 의상을 못 입혔고 이전 옷도 없으면 맨몸 대신 공용 복장으로 돌린다.
-	if not fallback and not nativeEdo and (gender == "male" or gender == "female") then
+	if not fallback and (not nativeEdo or westSkinName ~= nil) and (gender == "male" or gender == "female") then
 		character:SetAttribute("MareCommonCaptainGender", gender)
 	end
 	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe)
@@ -2429,7 +2522,8 @@ do
 	people.ChildAdded:Connect(function(asset)
 		local assetName = asset.Name
 		if not D.AssetIds["People/" .. assetName] then return end
-		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_") or assetName:match("^hair_")) then return end
+		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_") or assetName:match("^hair_")
+			or assetName:match("^acc_") or assetName:match("^cc0_")) then return end
 		for player, session in sessions do
 			local state = session.state
 			local nation = state and state.nationId
@@ -2439,6 +2533,11 @@ do
 				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomBeard == assetName or state.wardrobe.roomAccessory == assetName))
 				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
+				or assetName == "captain_source_" .. nation .. "_skin_m" or assetName == "captain_source_" .. nation .. "_skin_f"
+				or assetName == "captain_source_" .. nation .. "_skin2_m" or assetName == "captain_source_" .. nation .. "_skin2_f"
+				or assetName == "captain_source_" .. nation .. "_skin3_m" or assetName == "captain_source_" .. nation .. "_skin3_f"
+				or (type(state.origin) == "string" and assetName == "captain_source_captain_job_" .. state.origin)
+				or (state.origin == "clergy" and assetName:find("captain_source_captain_job_clergy_",1,true)==1)
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
 				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then

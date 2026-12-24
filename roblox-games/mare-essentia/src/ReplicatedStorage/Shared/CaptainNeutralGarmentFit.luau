@@ -27,6 +27,43 @@ local function captainSourceFront(Vector3, anchor, garment, x, y, front)
 	end
 	return front
 end
+-- Exact 12 registered female headwear GLBs: the low veil/tie is not the fitted cap rim.
+-- Source geometry and SHA matched against the current register. Seat only known actual meshes.
+local FEMALE_HAT_SEAT = {
+ [71296845024151]={ key="captain_source_captain_venice_hat_f_v2", seat="Hood cap", meshes=12, rim=0.3 }, -- SHA256 f391d2afc3a18e0e62a3614892bb4a8c3a932fd688d595f9c149a80eda4a0054
+ [84446960629885]={ key="captain_source_captain_sweden_hat_f_v2", seat="Linen coif", meshes=3, rim=0.14 }, -- SHA256 f88aba4341f40b4ea518ce564686fd97f8622681a8d4c60e74bb85bba62c9e70
+ [77406765638502]={ key="captain_source_captain_swahili_hat_f_v2", seat="Head scarf", meshes=3, rim=0.14 }, -- SHA256 acfe65e483f77909f7b11690d85674b60e338f5753c58f30c46604abb31c328d
+ [104527853724306]={ key="captain_source_captain_spain_hat_f_v2", seat="Hood cap", meshes=12, rim=0.3 }, -- SHA256 ba3c7c147c374533b8832cfc67e7cfaebc88692a57a925d23268e3f980baac8e
+ [92302894934339]={ key="captain_source_captain_ottoman_hat_f_v2", seat="Head scarf", meshes=3, rim=0.14 }, -- SHA256 66e6c2d42c06fd012f03c6d05e9523ab03c07a931398856bf9d502dc2453f301
+ [85956576682362]={ key="captain_source_captain_portugal_hat_f_v2", seat="Hood cap", meshes=12, rim=0.3 }, -- SHA256 f60f7e6d793f5762f13b7d7209d823e530fd93ee34e616f53a759cf1f612e20d
+ [125995071205590]={ key="captain_source_captain_new_spain_hat_f_v2", seat="Head scarf", meshes=3, rim=0.14 }, -- SHA256 6809088837ea6f1f37b941c946cc87748fcdeff23cd85eae1b8294f6f5a35e62
+ [122184117624519]={ key="captain_source_captain_netherlands_hat_f_v2", seat="Linen coif", meshes=3, rim=0.14 }, -- SHA256 ffeec491fd168c802847de97d32078b709aca3c0bbb1b743d80c4f9c83245abe
+ [140087320237304]={ key="captain_source_captain_malabar_hat_f_v2", seat="Head scarf", meshes=3, rim=0.14 }, -- SHA256 bffcacdea848e505f7364d490607063795696fa737fa88a00ba555693fcfa163
+ [96833784555142]={ key="captain_source_captain_france_hat_f_v2", seat="Hood cap", meshes=12, rim=0.3 }, -- SHA256 e350c3e7a18eb60b07cda7256615ca9b68b2864acafc1cd2fbf42eec4c6aec71
+ [87532293820392]={ key="captain_source_captain_england_hat_f_v2", seat="Hood cap", meshes=3, rim=0.32 }, -- SHA256 dc7afe72602fb5f681aecac0ba00c8bee7b55599f64dd7df6126781b145955f6
+ [98416776629204]={ key="captain_source_captain_denmark_hat_f_v2", seat="Linen coif", meshes=3, rim=0.14 }, -- SHA256 47035b9956f8d2b588f4c7c1e8a511b5ac6cd80c7e4174cb929262ffffa5d3cb
+}
+function Fit.femaleHatSeat(key,id,parts,head)
+ local rule=FEMALE_HAT_SEAT[id]
+ if not rule or rule.key~=key then return nil,false end
+ local seat, count=nil,0
+ for _,part in parts do
+  if part:IsA("MeshPart") and part.MeshId~="" and part.Transparency<.95 then
+   count+=1
+   if part.Name==rule.seat then
+    if seat then return nil,true end
+    seat=part
+   end
+  end
+ end
+ if not seat or count~=rule.meshes then return nil,true end
+ local cf=head.CFrame:ToObjectSpace(seat.CFrame)
+ local extent=(math.abs(cf.RightVector.Y)*seat.Size.X+math.abs(cf.UpVector.Y)*seat.Size.Y+math.abs(cf.LookVector.Y)*seat.Size.Z)*.5
+ local offset=head.Size.Y*rule.rim-(cf.Position.Y-extent)
+ if offset~=offset or math.abs(offset)>head.Size.Y*1.6 then return nil,true end
+ return offset,true
+end
+
 function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character, key, name, bodyName, wardrobeSpec, garment)
 	local CFrame, Vector3, Color3, Enum, Instance = rt.CFrame, rt.Vector3, rt.Color3, rt.Enum, rt.Instance
 	local id = D.AssetIds["People/" .. key]
@@ -239,6 +276,15 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 			if delta == delta and math.abs(delta) <= 0.35 then
 				copy:PivotTo(copy:GetPivot() + anchor.CFrame.UpVector * delta)
 			end
+		end
+	end
+	-- Move the actual cap/coif/scarf rim to the crown, not the low veil or chin tie.
+	if bodyName=="Head" then
+		local delta,known=Fit.femaleHatSeat(key,id,parts,head)
+		if known then
+			if delta==nil then copy:Destroy();return nil end
+			copy:PivotTo(copy:GetPivot()+head.CFrame.UpVector*delta)
+			copy:SetAttribute("MareCaptainHatSeat",true)
 		end
 	end
 	for _, part in parts do
