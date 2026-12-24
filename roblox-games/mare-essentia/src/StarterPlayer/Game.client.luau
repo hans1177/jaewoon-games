@@ -12048,6 +12048,21 @@ function RENDERERS.status()
 				excavation_brush = { "excavation-brush", "Relics", "journal-closed" },
 				bestiary_codex = { "bestiary-codex", "Relics", "journal-closed" },
 				polyglot_lexicon = { "polyglot-lexicon", "Relics", "journal-closed" },
+				relic_seventh_ledger = { "relic-seventh-ledger", "Relics", "journal-closed" },
+				relic_ice_route_chart = { "relic-ice-route-chart", "Relics", "journal-closed" },
+				relic_malta_sword = { "relic-malta-sword", "Relics", "journal-closed" },
+				relic_heliocentric_draft = { "relic-heliocentric-draft", "Relics", "journal-closed" },
+				relic_prester_letter = { "relic-prester-letter", "Relics", "journal-closed" },
+				relic_family_signet = { "relic-family-signet", "Relics", "journal-closed" },
+				relic_seven_spice_book = { "relic-seven-spice-book", "Relics", "journal-closed" },
+				relic_black_sail_manual = { "relic-black-sail-manual", "Relics", "journal-closed" },
+				relic_mason_compass = { "relic-mason-compass", "Relics", "journal-closed" },
+				relic_golden_seed_pouch = { "relic-golden-seed-pouch", "Relics", "journal-closed" },
+				relic_blackbeard_compass = { "relic-blackbeard-compass", "Relics", "journal-closed" },
+				relic_kraken_sucker = { "relic-kraken-sucker", "Relics", "journal-closed" },
+				relic_narwhal_staff = { "relic-narwhal-staff", "Relics", "journal-closed" },
+				relic_zhenghe_star_board = { "relic-zhenghe-star-board", "Relics", "journal-closed" },
+				relic_pirate_treasure_map = { "relic-pirate-treasure-map", "Relics", "journal-closed" },
 			})[g.id]
 			if art then
 				local registeredId = AssetIds["Relics/" .. art[1]]
