@@ -102,16 +102,58 @@ local BODY = {}
 for k in REST do BODY[k] = true end
 local KEEP_WORDS = { "hair", "hat", "beard", "helmet", "turban", "bonnet", "acc_", "gat", "hood", "veil", "scarf", "kofia",
  "shoe", "boot", "sandal", "geta", "zori", "belt", "sash", "apron", "cc0_" }
-local function hideLegacy(name)
+local function hideLegacy(name, nativeWaist)
  local key, limb = name:match("^R15Asset_(.+)_(%w+)$")
  if not key or limb == "Head" or limb == "LeftFoot" or limb == "RightFoot" or limb == "LeftHand" or limb == "RightHand" then return false end
  key = key:lower()
+ -- Existing neutral accessory/gear stays. Only an exact duplicate waist cloth may be hidden
+ -- when the loaded native Ottoman garment already supplies its own belt/sash at LowerTorso.
+ if nativeWaist and limb == "LowerTorso" and (key == "outfit_belt" or key == "outfit_sash") then return true end
  for _, w in KEEP_WORDS do if key:find(w, 1, true) then return false end end
  -- Only the existing replaceable clothing slots, never every R15Asset_* prop.
  return key:match("^outfit_") ~= nil or key:match("^%a+_peasant_.*body$") ~= nil
   or key:match("^%a+_ranger_body$") ~= nil or key:match("^%a+_peasant_arms$") ~= nil
   or key:match("^%a+_ranger_arms$") ~= nil or key:match("^%a+_peasant_legs$") ~= nil
   or key:match("^%a+_ranger_legs$") ~= nil
+end
+
+-- Recover the real pose-independent rest relation of the resident. Motor6D.C0/C1
+-- or the official AnimationConstraint attachments are measured from this model,
+-- not a guessed global ScaleTo value. Never alter the rig or the joints themselves.
+local REST_LINKS = {
+ {"Root","HumanoidRootPart","LowerTorso"},{"Waist","LowerTorso","UpperTorso"},{"Neck","UpperTorso","Head"},
+ {"LeftShoulder","UpperTorso","LeftUpperArm"},{"LeftElbow","LeftUpperArm","LeftLowerArm"},{"LeftWrist","LeftLowerArm","LeftHand"},
+ {"RightShoulder","UpperTorso","RightUpperArm"},{"RightElbow","RightUpperArm","RightLowerArm"},{"RightWrist","RightLowerArm","RightHand"},
+ {"LeftHip","LowerTorso","LeftUpperLeg"},{"LeftKnee","LeftUpperLeg","LeftLowerLeg"},{"LeftAnkle","LeftLowerLeg","LeftFoot"},
+ {"RightHip","LowerTorso","RightUpperLeg"},{"RightKnee","RightUpperLeg","RightLowerLeg"},{"RightAnkle","RightLowerLeg","RightFoot"},
+}
+local function residentNeutral(model, root)
+ local byName, wanted = {}, {}
+ for _, link in REST_LINKS do wanted[link[1]] = link end
+ for _, joint in model:GetDescendants() do
+  local link = wanted[joint.Name]
+  if link and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) and joint.Part0 and joint.Part1
+   and joint.Part0.Parent == model and joint.Part1.Parent == model
+   and joint.Part0.Name == link[2] and joint.Part1.Name == link[3] then
+   if byName[joint.Name] then return nil end
+   byName[joint.Name] = joint
+  end
+ end
+ local neutral = {[root]=root.CFrame:ToObjectSpace(root.CFrame)}
+ for _, link in REST_LINKS do
+  local joint = byName[link[1]]
+  local p0,p1 = model:FindFirstChild(link[2]),model:FindFirstChild(link[3])
+  if not (joint and p0 and p1 and joint.Part0==p0 and joint.Part1==p1 and neutral[p0]) then return nil end
+  local c0,c1
+  if joint:IsA("Motor6D") then c0,c1=joint.C0,joint.C1
+  else
+   local a0,a1=joint.Attachment0,joint.Attachment1
+   if not (a0 and a1 and a0.Parent==p0 and a1.Parent==p1) then return nil end
+   c0,c1=a0.CFrame,a1.CFrame
+  end
+  neutral[p1]=neutral[p0]*c0*c1:Inverse()
+ end
+ return neutral
 end
 
 local function wear(model)
@@ -134,6 +176,9 @@ local function wear(model)
  if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or carrierSrc.Name ~= "RootPart" then return nil end
  local m = owner:Clone()
  local cloth, carrier = {}, nil
+ local ottomanSkin3 = (key == "captain_source_ottoman_skin3_m" and AssetIds["People/"..key] == 114464367942426)
+  or (key == "captain_source_ottoman_skin3_f" and AssetIds["People/"..key] == 78171995593794)
+ local nativeWaist = false
  -- All scheduled models have Name="Villager"; never hash that constant for outfit colors.
  -- The same national/job palette selected at spawn feeds the existing registered skinned cloth.
  local tint = model:GetAttribute("NpcNationCloth")
@@ -148,8 +193,9 @@ local function wear(model)
    node.CanCollide, node.CanTouch, node.CanQuery, node.Massless = false, false, false, true
    if node:IsA("MeshPart") and node.MeshId ~= "" and node.Transparency < 0.99 then
     Appearance.restoreFlatColor(node, key, AssetIds["People/" .. key], Color3.fromRGB)
+    local name = node.Name:lower()
+    if ottomanSkin3 and (name == "waist belt ottoman-m" or name == "wide sash ottoman-m" or name == "waist sash ottoman-f") then nativeWaist = true end
     if tint then
-     local name = node.Name:lower()
      local lower = name:find("breeches", 1, true) or name:find("trouser", 1, true)
       or name:find("skirt", 1, true) or name:find("chima", 1, true) or name:find("baji", 1, true)
      local decor = name:find("trim", 1, true) or name:find("collar", 1, true)
@@ -159,7 +205,10 @@ local function wear(model)
      local outer = name:find("garment body", 1, true) or name:find("cut sleeve", 1, true)
       or name:find("coat", 1, true) or name:find("jeogori", 1, true) or name:find("kosode", 1, true)
      if not decor and (outer or lower) then
-      node.Color = node.Color:Lerp(if lower and not name:find("coat", 1, true) then lowerTint else tint, 0.44)
+      local lowerCloth = lower and not name:find("coat", 1, true)
+      -- The registered Ottoman lower cloth is ivory by default; let the actual national/job dye
+      -- dominate this underlayer while keeping source color contrast and decoration untouched.
+      node.Color = node.Color:Lerp(if lowerCloth then lowerTint else tint, if ottomanSkin3 and lowerCloth then 0.72 else 0.44)
      end
     end
     table.insert(cloth, node)
@@ -198,19 +247,44 @@ local function wear(model)
  local pvt = m:GetPivot()
  local post = bounds({ torso })
  local relative = CFrame.new(pvt.Position - Vector3.new(post.X, tc.Y, post.Z)) * pvt.Rotation
- local bodyTorso = REST.UpperTorso * bodyScale
- local neutral = {}
- for name, pos in REST do
-  local part = model:FindFirstChild(name)
-  if part and part:IsA("BasePart") then neutral[part] = CFrame.new(pos * bodyScale) end
+ local measured
+ if ottomanSkin3 then
+  local ok, rest = pcall(residentNeutral, model, root)
+  if ok then measured = rest end
+ end
+ local directTorsoFit = measured ~= nil
+ local bodyTorso = if measured then measured[upper].Position else REST.UpperTorso * bodyScale
+ local neutral = measured or {}
+ if not measured then
+  for name, pos in REST do
+   local part = model:FindFirstChild(name)
+   if part and part:IsA("BasePart") then neutral[part] = CFrame.new(pos * bodyScale) end
+  end
  end
  m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
  local rows = Skin.capture(m, model, neutral, true)
  if not rows or #rows ~= 11 then m:Destroy() return nil end
+ if directTorsoFit then
+  local torsoRows = 0
+  for _, row in rows do
+   -- Native shoulder/elbow/hip/knee pivots remain exact. Torso rows have no such
+   -- pivot and formerly discarded translation, dragging the entire garment with the
+   -- chest to compensate. Each torso now follows its own measured rest delta instead.
+   if row.bone.Name == "LowerTorso" or row.bone.Name == "UpperTorso" then
+    row.useNativePivots = false
+    torsoRows += 1
+   end
+  end
+  if torsoRows ~= 2 then
+   m:Destroy()
+   return nil
+  end
+ end
  local weld = Skin.attachNativeImport(m, root, expectedMeshes, Instance.new)
  if not weld then m:Destroy() return nil end
  local st = { model=model, garment=m, rows=rows, weld=weld, base=weld.C0, root=root, upper=upper,
-  bodyTorso=bodyTorso, hidden={}, tinted={}, cloth=cloth, key=key, torsoName=torsoName, gender=g, readyFrames=0 }
+  bodyTorso=bodyTorso, hidden={}, tinted={}, cloth=cloth, key=key, torsoName=torsoName, gender=g, readyFrames=0,
+  directTorsoFit=directTorsoFit, nativeWaist=nativeWaist }
  local attached=pcall(function()
   Skin.apply(rows, CFrame.new)
   m.Name = "ResidentSkinGarment"
@@ -223,6 +297,10 @@ end
 -- Wait through two valid simulation frames before replacing the visible old layers.
 local function mask(st)
  local model, m, cloth, g = st.model, st.garment, st.cloth, st.gender
+ local function hide(p)
+  if st.hidden[p] == nil then st.hidden[p] = p.LocalTransparencyModifier end
+  p.LocalTransparencyModifier = 1
+ end
  -- 기존 딱딱한 주민 옷(몸통·바지 조각)과 블록 몸을 숨긴다. 머리·모자·신발·직업 장식은 남긴다.
  local covered = { UpperTorso = true, LowerTorso = true, LeftUpperArm = true, RightUpperArm = true, LeftLowerArm = true, RightLowerArm = true }
  if g == "m" then
@@ -241,13 +319,15 @@ local function mask(st)
  end
  for _, child in model:GetChildren() do
   if child:IsA("BasePart") and covered[child.Name] then
-   st.hidden[child] = child.LocalTransparencyModifier
-   child.LocalTransparencyModifier = 1
+   hide(child)
   elseif child:IsA("BasePart") and skirtTone and (child.Name == "LeftUpperLeg" or child.Name == "RightUpperLeg" or child.Name == "LeftLowerLeg" or child.Name == "RightLowerLeg") then
-   if child.Color ~= skirtTone then st.tinted[child] = { prior=child.Color, applied=skirtTone }; child.Color=skirtTone end
-  elseif (child:IsA("Model") or child:IsA("Accessory")) and child ~= m and hideLegacy(child.Name) then
+   if child.Color ~= skirtTone then
+    if not st.tinted[child] then st.tinted[child] = { prior=child.Color, applied=skirtTone } end
+    child.Color=skirtTone
+   end
+  elseif (child:IsA("Model") or child:IsA("Accessory")) and child ~= m and hideLegacy(child.Name, st.nativeWaist) then
    for _, p in child:GetDescendants() do
-    if p:IsA("BasePart") then st.hidden[p] = p.LocalTransparencyModifier; p.LocalTransparencyModifier = 1 end
+    if p:IsA("BasePart") then hide(p) end
    end
   end
  end
@@ -285,6 +365,11 @@ RunService.PostSimulation:Connect(function()
    local r = st.root
    if not model.Parent or not r.Parent or not cam or (r.Position - cam.CFrame.Position).Magnitude > FAR then
     restore(st); active[model] = nil; count -= 1
+   elseif st.masked and st.nativeWaist and st.garment.Parent == model then
+    -- Reapply only the proven replaceable clothing mask at the existing one-second scan.
+    -- Late-loaded legacy pieces must not overlap an already fitted native garment.
+    local ok = pcall(mask, st)
+    if not ok then restore(st); active[model] = nil; count -= 1; failed[model] = now + 5 end
    end
   end
   local attempted = 0
@@ -307,8 +392,12 @@ RunService.PostSimulation:Connect(function()
    for _, row in st.rows do
     if row.body.Parent ~= model or not row.bone:IsDescendantOf(st.garment) or not row.mesh:IsDescendantOf(st.garment) then error("lost bone graph") end
    end
-   local delta = st.root.CFrame:PointToObjectSpace(st.upper.Position) - st.bodyTorso
-   st.weld.C0 = CFrame.new(math.clamp(delta.X, -0.75, 0.75), math.clamp(delta.Y, -0.75, 0.75), math.clamp(delta.Z, -0.75, 0.75)) * st.base
+   if st.directTorsoFit then
+    st.weld.C0 = st.base -- root stays fixed; the independently translated torso bones carry the coat and waist
+   else
+    local delta = st.root.CFrame:PointToObjectSpace(st.upper.Position) - st.bodyTorso
+    st.weld.C0 = CFrame.new(math.clamp(delta.X, -0.75, 0.75), math.clamp(delta.Y, -0.75, 0.75), math.clamp(delta.Z, -0.75, 0.75)) * st.base
+   end
    Skin.apply(st.rows, CFrame.new)
    if not st.masked then
     st.readyFrames += 1
