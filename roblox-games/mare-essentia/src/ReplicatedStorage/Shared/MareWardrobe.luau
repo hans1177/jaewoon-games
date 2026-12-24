@@ -262,17 +262,19 @@ function Wardrobe.ponyTailRibbonPart(parts)
 	for _, part in parts do
 		local size = part.Size
 		local shape, magnitude = normalizedDimensions(size.X, size.Y, size.Z)
-		if not shape then return nil end
-		local matchIndex, matchScale = nil, nil
+		if not shape or type(magnitude) ~= "number" then return nil end
+		local matchIndex = nil
+		local matchScale: number = 0
 		for index, dims in PONYTAIL_PART_DIMENSIONS do
 			local expected, sourceMagnitude = normalizedDimensions(dims[1], dims[2], dims[3])
+			if not expected or type(sourceMagnitude) ~= "number" then return nil end
 			local errorSquared = (shape[1]-expected[1])^2 + (shape[2]-expected[2])^2 + (shape[3]-expected[3])^2
 			if errorSquared < 0.001 then
 				if matchIndex or matched[index] then return nil end
 				matchIndex, matchScale = index, magnitude/sourceMagnitude
 			end
 		end
-		if not matchIndex then return nil end
+		if not matchIndex or not (matchScale > 0 and matchScale < math.huge) then return nil end
 		matched[matchIndex] = part
 		minScale, maxScale = math.min(minScale, matchScale), math.max(maxScale, matchScale)
 	end

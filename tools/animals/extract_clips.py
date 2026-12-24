@@ -5,6 +5,9 @@ import json, struct, sys, os, math
 import numpy as np
 WANT = {"Fly_Flap":"fly","Fly":"fly","Waddle":"walk","Peck":"eat","Swim":"swim","Swim_Slow":"swim","Idle":"idle","Walk":"walk","Trot":"trot","Gallop":"run","Run":"run","Graze":"eat","Feed":"eat","Sniff":"eat",
         "Alert":"alert","Death":"death","Attack":"attack","Hit":"hit","Flee_Start":"flee"}
+# Imported source clips may use lowercase names (e.g. the registered donkey-rig GLB).
+WANT_CASEFOLD = {name.casefold(): key for name,key in WANT.items()}
+WANT_CASEFOLD.update({"drink":"drink","shake":"shake"})
 CT = {5126:('<f4',4),5122:('<i2',2),5123:('<u2',2),5121:('B',1),5120:('b',1)}
 NC = {'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
 def load(path):
@@ -42,7 +45,7 @@ def main():
         rest={i:np.array(j['nodes'][i].get('rotation',[0,0,0,1]),float) for i in joints}
         clips={}
         for a in j['animations']:
-            key=WANT.get(a.get('name'))
+            key=WANT_CASEFOLD.get(str(a.get('name') or '').casefold())
             if not key or key in clips: continue
             chans={}
             for c in a['channels']:
