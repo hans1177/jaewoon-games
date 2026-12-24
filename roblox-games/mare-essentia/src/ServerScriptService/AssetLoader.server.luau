@@ -548,6 +548,8 @@ if core and #queue > 0 then
 					activeTiers[portTiers[portId]] = true
 					local nation = portData.Ports[portId].country
 					if nation then activeNations[nation] = true end
+					-- Portugal shares its exact national shoes and garment sources with its islands.
+					if nation == "madeira" or nation == "azores" then activeNations.portugal = true end
 					local culture = cultures.REGION[portId]
 					if culture then
 						activeCultures[culture] = true
@@ -575,8 +577,13 @@ if core and #queue > 0 then
 				local item = queue[index]
 				item.priority = if item.startup then 0
 					elseif item.kind == "People" and (item.name == OfficialAdvancedRig.woodlandTop or item.name == OfficialAdvancedRig.workBoots) then 0.45
-					elseif not active then 1
+					-- While the authoritative port is unresolved, leave country-specific
+					-- wearables behind the neutral startup/common queue; do not reserve or cancel in-flight work.
+					elseif not active then (if item.id ~= 0 and (item.captainNation or (item.captainGarment and not earlyMobParts[item.key])) then 2 else 1)
 					elseif item.captainNation and activeNations[item.captainNation] and item.captainGarment then 0.5
+					-- Port visual culture and country need not have the same key (Istanbul: desert/ottoman).
+					elseif item.id ~= 0 and item.kind == "People" and item.culture and (activeCultures[item.culture] or activeNations[item.culture]) then 0.75
+					elseif item.id ~= 0 and item.kind == "People" and not item.captainNation and earlyMobParts[item.key] then 0.8
 					elseif item.id == 0 then 0.95
 					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
