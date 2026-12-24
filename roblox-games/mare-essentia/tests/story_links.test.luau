@@ -115,5 +115,40 @@ do
 		and other.fame==9 and next(here.quests.done)==nil and next(other.stats)==nil)
 end
 
+-- [출신 이야기·역사 대사건 2026-12-24] 연결·사연·종류별 값·실제 상품/항구·출신 전용 선택지
+do
+	local OS = require("./Shared/OriginStories")
+	local PortsData = require("./Shared/Ports")
+	local origins = { farmer = true, noble = true, merchant = true, sailor = true, soldier = true, scholar = true, cook = true, doctor = true, craftsman = true, clergy = true }
+	local ob = {}
+	for _, q in OS.Quests do ob[q.id] = q end
+	local bad = {}
+	for _, q in OS.Quests do
+		if q.after and not ob[q.after] then table.insert(bad, q.id .. " after") end
+		local h = OS.Hand[q.id]
+		if not (h and type(h[1]) == "string" and #h[1] > 20 and type(h[2]) == "string" and #h[2] > 20) then table.insert(bad, q.id .. " hand") end
+		if not origins[q.originId] then table.insert(bad, q.id .. " origin") end
+		if not q.afterPrologue then table.insert(bad, q.id .. " afterPrologue") end
+		if q.goodId and not PortsData.Goods[q.goodId] then table.insert(bad, q.id .. " good " .. q.goodId) end
+		if q.portId and not PortsData.Ports[q.portId] then table.insert(bad, q.id .. " port " .. q.portId) end
+		if q.kind == "deliver" and not (q.goodId and q.portId and q.amount) then table.insert(bad, q.id .. " deliver") end
+		if q.kind == "visit" and not q.portId then table.insert(bad, q.id .. " visit") end
+		if q.kind == "choice" then
+			local open = 0
+			for _, c in q.choices or {} do
+				if not c.originOnly then open += 1 elseif not origins[c.originOnly] then table.insert(bad, q.id .. " originOnly") end
+			end
+			if open < 2 then table.insert(bad, q.id .. " choices") end
+		end
+		if not (q.problem and q.cause and q.result and q.chapter and q.guide) then table.insert(bad, q.id .. " causal") end
+	end
+	check("출신 이야기: 연결·사연·실제 상품/항구·선택지(누구나 2개 이상)", #bad == 0, table.concat(bad, ", "))
+	local perOrigin = {}
+	for _, q in OS.Quests do if string.sub(q.id, 1, 3) == "og_" then perOrigin[q.originId] = (perOrigin[q.originId] or 0) + 1 end end
+	local short = {}
+	for o in origins do if (perOrigin[o] or 0) < 5 then table.insert(short, o) end end
+	check("출신 10종 모두 5장 이상", #short == 0, table.concat(short, ", "))
+end
+
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
 if failed > 0 then error("이야기 연결 테스트 실패") end

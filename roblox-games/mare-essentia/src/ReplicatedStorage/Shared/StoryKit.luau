@@ -53,6 +53,10 @@ function K.choose(state: any, quest: any, value: any): (boolean, string)
 	if not pick then
 		return false, "알 수 없는 선택이에요"
 	end
+	-- [출신 전용 선택지] 그 출신 플레이어만 고를 수 있다(다른 출신에게는 보이지도 않는다).
+	if pick.originOnly and (type(state) ~= "table" or state.origin ~= pick.originOnly) then
+		return false, "이 출신만 고를 수 있는 선택이에요"
+	end
 	local st = stats(state)
 	st.storyChoices = st.storyChoices or {}
 	local n = 0
@@ -237,8 +241,11 @@ end
 function K.questExtras(state: any, quest: any): any
 	if quest.kind == "choice" and type(quest.choices) == "table" then
 		local opts = {}
+		local origin = type(state) == "table" and state.origin or nil
 		for _, o in quest.choices do
-			table.insert(opts, { value = o.value, label = o.label })
+			if not o.originOnly or o.originOnly == origin then
+				table.insert(opts, { value = o.value, label = o.label, mine = o.originOnly ~= nil })
+			end
 		end
 		return { choices = opts, picked = K.choice(state, quest.choiceKey or quest.id) }
 	elseif quest.kind == "duel_leader" then
@@ -246,7 +253,9 @@ function K.questExtras(state: any, quest: any): any
 	elseif quest.kind == "war_clear" and quest.warId then
 		return { warId = quest.warId }
 	elseif quest.speaker and quest.line then
-		return { speaker = quest.speaker, line = quest.line }
+		-- [출신 이야기] 같은 출신이면 '내 이야기' 대사
+		local mine = quest.originId and quest.originLine and type(state) == "table" and state.origin == quest.originId
+		return { speaker = quest.speaker, line = if mine then quest.originLine else quest.line, mine = mine or nil }
 	end
 	return nil
 end
