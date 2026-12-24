@@ -896,7 +896,8 @@ return function(D, S)
 		local an = animalsOf(state)
 		if #an.list >= AC.MAX then return false, string.format("사육장이 가득 찼어요(%d마리)", AC.MAX) end
 		for _, a in an.list do if a.kind == k.id and a.gen == 1 then return false, "이 종의 첫 동물은 이미 들였어요. 새끼를 얻어 늘려 보세요" end end
-		local ok, why = AC.canAdopt(k, kennelLevel(state), (state.stats :: any).hunted)
+		local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+		local ok, why = AC.canAdopt(k, kennelLevel(state), (state.stats :: any).hunted, culture)
 		if not ok then return false, why end
 		an.seq += 1
 		local id = "a" .. an.seq
@@ -912,23 +913,44 @@ return function(D, S)
 		if not a then return false, "동물을 고르세요" end
 		if #an.list >= AC.MAX then return false, string.format("사육장이 가득 찼어요(%d마리)", AC.MAX) end
 		if a.bredDay == state.day then return false, "오늘은 이미 짝을 지었어요. 다음 날 다시" end
-		-- 짝: 같은 종 중 능력치 합이 가장 높은 다른 개체
-		local b, bs = nil, -1
-		for _, x in an.list do if x ~= a and x.kind == a.kind and AC.score(x.stats) > bs then b, bs = x, AC.score(x.stats) end end
+		-- 짝: 고른 개체(같은 무리면 다른 품종도 가능 → 믹스), 안 고르면 같은 품종 중 능력치 합이 가장 높은 개체
+		local b
+		local ka = AC.ById[a.kind]
+		if type(p.partnerId) == "string" then
+			for _, x in an.list do if x ~= a and x.id == p.partnerId then b = x end end
+			if not b then return false, "짝을 찾을 수 없어요" end
+			local kb = AC.ById[b.kind]
+			if not (kb and ka and kb.group == ka.group) then return false, "같은 무리(개·맹금류·맹수)끼리만 짝을 지을 수 있어요" end
+			if b.bredDay == state.day then return false, "짝도 오늘은 쉬어야 해요" end
+		else
+			local bs = -1
+			for _, x in an.list do if x ~= a and x.kind == a.kind and AC.score(x.stats) > bs then b, bs = x, AC.score(x.stats) end end
+		end
 		if not b then
-			-- 짝이 없으면 같은 종 첫 개체와 같은 혈통의 짝을 사육장에서 들인다(첫 개체만 직접 들인다)
-			local k = AC.ById[a.kind]
-			b = { stats = k.base, gen = 1 }
+			-- 짝이 없으면 같은 품종 기본 혈통의 짝을 사육장에서 들인다(첫 개체만 직접 들인다)
+			b = { stats = ka.base, gen = 1 }
 		end
 		local stats, gen = AC.breed(a, b, state.day * 131 + an.seq * 17 + #an.list)
 		an.seq += 1
-		local k = AC.ById[a.kind]
+		-- 품종: 능력치 합이 높은 부모 쪽 품종을 잇고, 다른 품종이면 믹스 표시(부모 품종 둘)
+		local kind = if b.kind and AC.score(b.stats) > AC.score(a.stats) then b.kind else a.kind
+		local mix = nil
+		if b.kind and b.kind ~= a.kind then
+			mix = { a.kind, b.kind }
+		elseif type(a.mix) == "table" then
+			mix = a.mix
+		elseif type(b.mix) == "table" then
+			mix = b.mix
+		end
+		local k = AC.ById[kind]
 		local name = k.names[1 + (an.seq - 1) % #k.names] .. " " .. gen .. "세"
-		table.insert(an.list, { id = "a" .. an.seq, kind = a.kind, name = name, stats = stats, gen = gen, bond = 0, bredDay = state.day })
+		table.insert(an.list, { id = "a" .. an.seq, kind = kind, name = name, stats = stats, gen = gen, bond = 0, bredDay = state.day, mix = mix,
+			parents = { a.name, b.name or "사육장 기본 혈통" } })
 		a.bredDay = state.day
+		if b.id then b.bredDay = state.day end
 		local parts = {}
 		for _, s in AC.STATS do table.insert(parts, AC.STAT_NAMES[s] .. " " .. stats[s]) end
-		return true, string.format("새끼 %s 탄생! %s", name, table.concat(parts, " · "))
+		return true, string.format("새끼 %s(%s) 탄생! %s", name, AC.breedName({ kind = kind, mix = mix, gen = gen }), table.concat(parts, " · "))
 	end
 	function handlers.SetActiveAnimal(state, p)
 		local an = animalsOf(state)

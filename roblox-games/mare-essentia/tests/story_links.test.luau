@@ -331,7 +331,11 @@ do
 		if not (k.role == "warrior" or k.role == "scholar") then table.insert(badA, k.id .. " role") end
 		for _, s in AC.STATS do if not (k.base[s] and k.base[s] >= 1 and k.base[s] <= 10) then table.insert(badA, k.id .. " " .. s) end end
 	end
-	check("동물 동료 7종: 실존 사냥 종·전투 역할·능력치 범위", #badA == 0 and #AC.KINDS == 7, table.concat(badA, ", "))
+	check("동물 동료 20품종: 실존 사냥 종·전투 역할·능력치 범위", #badA == 0 and #AC.KINDS == 20, table.concat(badA, ", "))
+	check("지역 품종은 그 문화권에서만", (AC.canAdopt(AC.ById.jindo, 1, { deer = 20 }, "north_sea")) == false and (AC.canAdopt(AC.ById.jindo, 1, { deer = 20 }, "east_asia")) == true)
+	local mixS = AC.breed({ kind = "greyhound", stats = { power = 5, speed = 5, sense = 5, loyalty = 5 }, gen = 1 }, { kind = "saluki", stats = { power = 5, speed = 5, sense = 5, loyalty = 5 }, gen = 1 }, 11)
+	check("믹스: 충성 불안정(최대 부모 평균)", mixS.loyalty <= 5)
+	check("믹스 이름", AC.breedName({ kind = "greyhound", mix = { "greyhound", "saluki" }, gen = 2 }) == "그레이하운드×살루키 믹스" and AC.breedName({ kind = "greyhound", mix = { "greyhound", "saluki" }, gen = 3 }) == "그레이하운드×살루키 새 혈통")
 	local hound = AC.ById.hound
 	check("사육장 없으면 못 들임", (AC.canAdopt(hound, 0, { deer = 20 })) == false)
 	check("개집 + 사냥 8 이면 사냥개", (AC.canAdopt(hound, 1, { deer = 8 })) == true)

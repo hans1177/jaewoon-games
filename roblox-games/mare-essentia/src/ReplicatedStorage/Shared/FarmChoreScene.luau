@@ -52,10 +52,10 @@ function M.run(opts)
 	local safe = new("Frame", root, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
 	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	local title = label(safe, info[1], 26)
-	title.Position, title.Size = UDim2.fromOffset(16, 10), UDim2.new(1, -140, 0, 34)
+	title.Position, title.Size = UDim2.fromOffset(120, 10), UDim2.new(1, -250, 0, 34) -- 왼쪽 위 로블록스 버튼(약 110px) 피함
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local hint = label(safe, info[2], 15, Color3.fromRGB(230, 225, 200))
-	hint.Position, hint.Size = UDim2.fromOffset(16, 44), UDim2.new(1, -140, 0, 36)
+	hint.Position, hint.Size = UDim2.fromOffset(120, 44), UDim2.new(1, -250, 0, 36)
 	hint.TextXAlignment = Enum.TextXAlignment.Left
 	local quit = new("TextButton", safe, { Text = "그만두기", TextSize = 16, Font = Enum.Font.GothamBold, TextColor3 = PAPER, BackgroundColor3 = Color3.fromRGB(91, 67, 47),
 		Position = UDim2.new(1, -116, 0, 12), Size = UDim2.fromOffset(104, 42) })
@@ -118,6 +118,7 @@ function M.run(opts)
 	if mode == "shear" then
 		-- 양 몸통 위 털 뭉치(격자). 누른 채 지나가면 털이 뭉텅 떨어진다.
 		local body = new("Frame", area, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromScale(0.62, 0.62), BackgroundColor3 = Color3.fromRGB(236, 196, 180) })
+		new("UIAspectRatioConstraint", body, { AspectRatio = 1.6 }) -- 화면이 넓어도 양 몸통 비율 유지
 		round(body, 80)
 		local head = new("Frame", area, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.16, 0.42), Size = UDim2.fromScale(0.13, 0.22), BackgroundColor3 = Color3.fromRGB(70, 56, 48) })
 		round(head, 30)
