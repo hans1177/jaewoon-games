@@ -39,8 +39,12 @@ function Hud.compute(width,height,fish)
   result.hp=rect(edge,hpY,math.min(infoW,120),if compact then 18 else 22)
   result.info=rect(edge,infoY,infoW,if compact then 24 else 28)
   result.wind=rect(edge,windY,infoW,if compact then 18 else 22)
-  result.cover=rect(edge,coverY,infoW,if compact then 18 else 22)
-  result.track=rect(edge,trackY,infoW,if compact then 18 else 22)
+  -- Clue/cover notices stay compact in the same legal centered hint region.
+  -- A translucent track plaque must never span the entire view on wide displays.
+  local coverW=math.min(infoW,if compact then 240 else 280)
+  local trackW=math.min(infoW,if compact then 260 else 300)
+  result.cover=rect(edge+math.floor((infoW-coverW)/2),coverY,coverW,if compact then 18 else 22)
+  result.track=rect(edge+math.floor((infoW-trackW)/2),trackY,trackW,if compact then 18 else 22)
   result.toast=rect(edge,toastY,infoW,if compact then 16 else 36)
  end
  return result
