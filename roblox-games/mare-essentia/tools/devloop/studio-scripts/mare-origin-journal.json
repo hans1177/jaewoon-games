@@ -34,7 +34,17 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local x=r:InvokeServer('IntroPortrait',{portrait='hero:england'}) task.wait(1) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _,b in pg:GetDescendants() do if b:IsA('TextButton') and b.Text:find('이 얼굴로',1,true) then local f=b:FindFirstAncestorWhichIsA('Frame') while f and f.Parent and not f.Parent:IsA('ScreenGui') do f=f.Parent end if f then f.Visible=false n+=1 end end end return 'PORTRAIT '..tostring(x and x.ok)..' hidden='..n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "workspace:SetAttribute('DevCall','Tab:quest') task.wait(2.5) local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and (g.Name:find('Title') or g.Name:find('Nation') or g.Name:find('Create')) then g.Enabled=false n+=1 end end return 'TITLE_CLOSED '..n..' '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "luau",
@@ -48,7 +58,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:og_merchant') task.wait(3) return 'SJ series:og_merchant '..tostring(workspace:GetAttribute('DevResult'))"
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:og_merchant_1') task.wait(3) return 'SJ series:og_merchant '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -57,7 +67,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:wl_kraken') task.wait(3) return 'SJ series:wl_kraken '..tostring(workspace:GetAttribute('DevResult'))"
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:wl_kraken_1') task.wait(3) return 'SJ series:wl_kraken '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -66,7 +76,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:sl_barbarossa') task.wait(3) return 'SJ series:sl_barbarossa '..tostring(workspace:GetAttribute('DevResult'))"
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:sl_barbarossa_1') task.wait(3) return 'SJ series:sl_barbarossa '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -75,7 +85,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:mn_manticore') task.wait(3) return 'SJ series:mn_manticore '..tostring(workspace:GetAttribute('DevResult'))"
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:mn_manticore_1') task.wait(3) return 'SJ series:mn_manticore '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -84,7 +94,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:oi_soldier') task.wait(3) return 'SJ series:oi_soldier '..tostring(workspace:GetAttribute('DevResult'))"
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:oi_soldier_1') task.wait(3) return 'SJ series:oi_soldier '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
@@ -93,7 +103,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:il_il6') task.wait(3) return 'SJ il6 '..tostring(workspace:GetAttribute('DevResult'))"
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:il_il6_1') task.wait(3) return 'SJ il6 '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
