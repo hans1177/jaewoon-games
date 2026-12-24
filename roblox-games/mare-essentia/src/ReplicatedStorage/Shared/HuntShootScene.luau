@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local AnimalAnimator = require(script.Parent:WaitForChild("AnimalAnimator"))
 local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
@@ -14,6 +15,10 @@ local LifeActionHud = require(script.Parent:WaitForChild("LifeActionHud")).using
 	Instance=Instance, Vector2=Vector2, UDim2=UDim2, UDim=UDim, Enum=Enum,
 })
 local M = {}
+-- Exact CC0 permission-proven source GLBs; only optional far silhouettes, never query geometry.
+-- One generic mixed broadleaf clump (645 tris), one rare birch (1704 tris) at most.
+local THRACE_RICH_FAR = { veg_forest_edge = { id = 127038959576482, maxParts = 6 },
+	veg_birch_green = { id = 97994378298794, maxParts = 4 } }
 -- 놀라면 날아오르는 새(꿩·자고새·오리·기러기·칠면조·뿔닭·공작)
 local BIRD_KEYS = { ["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
 	["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
@@ -223,6 +228,8 @@ function M.run(opts)
 		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 		local terrain = lib and lib:FindFirstChild("Terrain")
 		local src = terrain and terrain:FindFirstChild(key)
+		local rich = THRACE_RICH_FAR[key]
+		if rich and (AssetIds["Terrain/" .. key] ~= rich.id or not src or src:GetAttribute("RobloxAiReplacement") == true) then return nil end
 		return if src and src:IsA("Model") then src else nil
 	end
 	local function sceneryClone(src, key, pos, desiredHeight, maxWidth, yaw)
@@ -232,19 +239,37 @@ function M.run(opts)
 			assert(not src:FindFirstChildWhichIsA("LuaSourceContainer", true))
 			cloned = src:Clone()
 			local visibleMesh = false
+			local rich = THRACE_RICH_FAR[key]
+			local count, leafColor, barkColor, textured = 0, false, false, false
 			for _, part in cloned:GetDescendants() do
 				if part:IsA("BasePart") then
 					part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
 					part.CastShadow = false
 					if part.Transparency < 0.98 and ((part:IsA("MeshPart") and part.MeshId ~= "")
-						or part:FindFirstChildWhichIsA("SpecialMesh")) then visibleMesh = true end
+						or part:FindFirstChildWhichIsA("SpecialMesh")) then
+						visibleMesh = true
+						if rich then
+							local special = part:FindFirstChildWhichIsA("SpecialMesh")
+							assert((part:IsA("MeshPart") and part.MeshId ~= "") or (special and special.MeshId ~= ""))
+							count += 1
+							local c = part.Color
+							leafColor = leafColor or (c.G > c.R + 0.035 and c.G > c.B + 0.035)
+							barkColor = barkColor or (c.R > c.G + 0.015 and c.G > c.B + 0.015)
+								or (key == "veg_birch_green" and c.R > 0.35 and c.G > 0.35 and c.B > 0.35
+									and math.max(c.R,c.G,c.B) - math.min(c.R,c.G,c.B) < 0.25)
+							textured = textured or (part:IsA("MeshPart") and part.TextureID ~= "") or (special and special.TextureId ~= "")
+						end
+					end
 				end
 			end
 			assert(visibleMesh)
+			-- A white/missing-material import does not earn the richer silhouette slot.
+			if rich then assert(count <= rich.maxParts and (textured or (leafColor and barkColor))) end
 			local _, ext = cloned:GetBoundingBox()
 			assert(ext.Y > 0.05 and ext.Y < 10000 and math.max(ext.X, ext.Z) > 0.05)
 			local scale = math.min(desiredHeight / ext.Y, maxWidth / math.max(ext.X, ext.Z))
 			assert(scale > 0 and scale < math.huge)
+			if rich then assert(ext.Y * scale >= desiredHeight * 0.5) end
 			cloned:ScaleTo(cloned:GetScale() * scale)
 			cloned:PivotTo(CFrame.new(pos) * CFrame.Angles(0, yaw, 0))
 			local box, size = cloned:GetBoundingBox()
@@ -304,9 +329,9 @@ function M.run(opts)
 		end)
 		return nil
 	end
-	local function requestScenery(key, pos, height, width, yaw, originals, queryProxy)
+	local function requestScenery(key, pos, height, width, yaw, originals, queryProxy, fallbackKey)
 		table.insert(sceneryQueue, { key = key, pos = pos, height = height, width = width,
-			yaw = yaw, originals = originals, queryProxy = queryProxy })
+			yaw = yaw, originals = originals, queryProxy = queryProxy, fallbackKey = fallbackKey })
 	end
 	local function refreshFarVisual(entry)
 		-- 사냥터 진입점이 아닌 현재 카메라로 원경을 판정한다. 가까워지면 원형을 즉시 되돌린다.
@@ -330,6 +355,7 @@ function M.run(opts)
 	local ground = newPart(world, Vector3.new(if thraceScenery then 1300 else 700, 2, if thraceScenery then 1300 else 700), CFrame.new(0, -1, 0), Color3.fromRGB(92, 118, 64), nil, Enum.Material.Grass)
 	ground.CanQuery = false
 	local detailedTrees = 0
+	local richForest, richBirch = false, false
 	for i = 1, 70 do
 		local a, r = rng:NextNumber(-math.pi, math.pi), rng:NextNumber(25, 240)
 		local x, z = math.sin(a) * r, -math.cos(a) * r
@@ -341,7 +367,14 @@ function M.run(opts)
 		-- 원경 기존 수목 최대 20개만 실제 승인 모델로 교체하고 원형 프록시는 그대로 둔다.
 		if thraceScenery and r >= 125 and detailedTrees < 20 then
 			local key = if i % 3 == 0 then "tree-detailed" elseif i % 2 == 0 then "tree-oak-dark" else "kenney_tree_defaultDark"
-			requestScenery(key, Vector3.new(x, 0, z), h * 1.25, h * 0.8, i * 1.37, { trunk, crown }, true)
+			local fallbackKey
+			-- Thrace broadleaf woodland, one accent clump and one rare birch only. No extra slots or RNG.
+			if r >= 180 and h >= 18 and not richForest and AssetIds["Terrain/veg_forest_edge"] == THRACE_RICH_FAR.veg_forest_edge.id then
+				fallbackKey, key, richForest = key, "veg_forest_edge", true
+			elseif r >= 155 and h >= 14 and not richBirch and AssetIds["Terrain/veg_birch_green"] == THRACE_RICH_FAR.veg_birch_green.id then
+				fallbackKey, key, richBirch = key, "veg_birch_green", true
+			end
+			requestScenery(key, Vector3.new(x, 0, z), h * 1.25, h * 0.8, i * 1.37, { trunk, crown }, true, fallbackKey)
 			detailedTrees += 1
 		end
 	end
@@ -460,6 +493,7 @@ function M.run(opts)
 		if RunService:IsStudio() then gui:SetAttribute("HuntSceneryPlanned", #sceneryQueue) end
 		task.spawn(function()
 			local start, applied, cloneFailures = os.clock(), 0, 0
+			local richFallbacks = 0
 			local retryDeadline = start + 15
 			local visibilityDeadline = start + duration + 3
 			local function diagnostics(final)
@@ -477,6 +511,7 @@ function M.run(opts)
 				gui:SetAttribute("HuntSceneryApplied", applied)
 				gui:SetAttribute("HuntSceneryFallback", #sceneryQueue - applied)
 				gui:SetAttribute("HuntSceneryCloneFailures", cloneFailures)
+				gui:SetAttribute("HuntSceneryRichFallbacks", richFallbacks)
 				local farVisible = 0
 				for _, entry in farScenery do if entry.far then farVisible += 1 end end
 				gui:SetAttribute("HuntSceneryFarVisible", farVisible)
@@ -488,7 +523,7 @@ function M.run(opts)
 					print("[HuntScenery] applied=" .. applied .. "/" .. #sceneryQueue
 						.. " missing=" .. table.concat(missing, ",") .. " loading=" .. table.concat(loading, ",")
 						.. " failed=" .. table.concat(failed, ",") .. " ready=" .. table.concat(ready, ",")
-						.. " loader=" .. tostring(ReplicatedStorage:GetAttribute("MareAssetsProgress")))
+						.. " richFallbacks=" .. richFallbacks .. " loader=" .. tostring(ReplicatedStorage:GetAttribute("MareAssetsProgress")))
 				end
 			end
 			-- 카메라와 원형 배치가 완료된 다음 프레임에만 시작.
@@ -498,8 +533,21 @@ function M.run(opts)
 				for _, entry in sceneryQueue do
 					if entry.done then continue end
 					local src = sourceReady(entry.key)
+					local state = sceneryStates[entry.key]
+					if not src and entry.fallbackKey and ((state and state.status == "failed") or os.clock() - start >= 8) then
+						entry.key, entry.fallbackKey = entry.fallbackKey, nil
+						richFallbacks += 1
+						src = sourceReady(entry.key)
+					end
 					if src then
 						local model = sceneryClone(src, entry.key, entry.pos, entry.height, entry.width, entry.yaw)
+						if not model and entry.fallbackKey then
+							entry.key, entry.fallbackKey = entry.fallbackKey, nil
+							richFallbacks += 1
+							count += 1
+							if count >= 4 then break end
+							continue
+						end
 						entry.done = true
 						if model then
 							entry.model = model
