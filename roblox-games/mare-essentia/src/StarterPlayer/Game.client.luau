@@ -3060,6 +3060,45 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		button.Font = Enum.Font.GothamBlack
 		button.TextColor3 = Color3.fromRGB(255, 240, 204)
 	end
+	-- Roblox Creator Hub 공식 설정 아이콘. 기술/잠금과 공유하던 원화는
+	-- 공식 이미지가 실제 로드되기 전까지 유지하며 클릭 영역·캡션은 바꾸지 않는다.
+	-- https://create.roblox.com/docs/tutorials/use-case-tutorials/ui/interactive-ui
+	if key == "gear" then
+		local fallbackArt = button:FindFirstChild("MenuArt")
+		local useAtlas = fallbackArt and fallbackArt:IsA("ImageLabel")
+		local official = Instance.new("ImageLabel")
+		official.Name = if useAtlas then "OfficialGear" else "MenuArt"
+		official.BackgroundTransparency = 1
+		official.Image = "rbxassetid://104919049969988"
+		official.ImageColor3 = HUD_BRONZE
+		official.ImageTransparency = 1
+		official.ScaleType = Enum.ScaleType.Fit
+		official.Active = false
+		official.ZIndex = 2
+		if useAtlas then
+			official.Size = UDim2.fromScale(1, 1)
+			official.Parent = fallbackArt
+		else
+			official.AnchorPoint = Vector2.new(0.5, 0)
+			official.Position = UDim2.new(0.5, 0, 0, artTop)
+			official.Size = UDim2.fromOffset(artSize, artSize)
+			official.Parent = button
+		end
+		local function revealOfficial()
+			if not official.IsLoaded then return end
+			if useAtlas then fallbackArt.ImageTransparency = 1 end
+			button.Text = ""
+			official.ImageTransparency = 0
+		end
+		official:GetPropertyChangedSignal("IsLoaded"):Connect(revealOfficial)
+		revealOfficial()
+		if not official.IsLoaded then
+			task.spawn(function()
+				pcall(function() game:GetService("ContentProvider"):PreloadAsync({ official }) end)
+				if official.Parent then revealOfficial() end
+			end)
+		end
+	end
 	if dockItem then
 		local caption = Instance.new("TextLabel")
 		caption.Name = "MenuName"
