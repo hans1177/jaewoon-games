@@ -2,6 +2,8 @@
 -- Existing registered captain appearance: bounded spawn readiness and exact flat-color recovery.
 -- Pure runtime adapter; the caller provides Roblox values so the same logic runs headless.
 local Appearance={}
+-- [2026-12-24] 12국 스킨 의상·장신구 v2 원색 표(자동 생성). 고정 번호 표(sources)에 없는 키만 쓴다.
+local Generated=require(script.Parent.CaptainGeneratedPalettes)
 local function palette(rows)
 	local colors={}
 	for _,row in rows do
@@ -450,6 +452,19 @@ local sources={
 }
 function Appearance.restoreFlatColor(part,key,id,fromRGB)
 	local src=sources[key]
+	local gen=if src then nil else (Generated[key] or Generated[(string.gsub(key,"_skin_","_skin2_"))])
+	if gen then
+		-- 등록 번호는 호출 쪽(AssetIds 일치 검사)에서 확인한다. 가져오기 기본 회색/흰색인 조각만 원색으로.
+		if not part:IsA("MeshPart") or part.MeshId=="" or part.Transparency>=0.95 then return false end
+		local rgb=gen[part.Name:lower()] or gen[(part.Name:lower():gsub("%.%d+$",""))]
+		if not rgb or part.TextureID~="" or part.MaterialVariant~="" or part:FindFirstChildOfClass("SurfaceAppearance") then return false end
+		local c=part.Color
+		local gray=math.abs(c.R-163/255)<0.002 and math.abs(c.G-162/255)<0.002 and math.abs(c.B-165/255)<0.002
+		local white=c.R>0.998 and c.G>0.998 and c.B>0.998
+		if not (gray or white) then return false end
+		part.Color=fromRGB(rgb[1],rgb[2],rgb[3])
+		return true
+	end
 	if not src or id~=src.id or not part:IsA("MeshPart") or part.MeshId=="" or part.Transparency>=0.95 then return false end
 	local rgb=src.colors[part.Name:lower()]
 	if not rgb or part.TextureID~="" or part.MaterialVariant~="" or part:FindFirstChildOfClass("SurfaceAppearance") then return false end

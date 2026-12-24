@@ -38,7 +38,7 @@ for (const w of wanted) {
   const en = m[2].replace(/_/g, ' ');
   orders.push({ key, kind: m[1], height: HEIGHT[m[1]] || 4,
     // [공식 규칙] docs/ROBLOX_AI_USAGE.md — 정면·접지·삼각형 상한·질감 1장 자동 부착
-    prompt: `${en} (${what}), ${ERA}, ${TAIL[m[1]] || 'game-ready prop'}, realistic proportions, ${officialTail(m[1])}` });
+    prompt: `${en} (${what}), ${ERA}, ${TAIL[m[1]] || 'game-ready prop'}, realistic proportions, ${officialTail(m[1], '', null, null, key)}` });
 }
 fs.writeFileSync(ORDERS, JSON.stringify({ schema: 1, note: '부족 자산 장부의 이름 있는 3D 빈자리 → 로블록스 AI 주문. 하베스트가 먼저 돌린다.', orders }, null, 1) + '\n');
 for (const f of fs.readdirSync(SCRIPTS).filter(f => /^mare-robloxai-wanted-\d+\.json$/.test(f))) fs.unlinkSync(path.join(SCRIPTS, f));

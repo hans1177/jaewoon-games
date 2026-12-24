@@ -1993,7 +1993,7 @@ end
 -- 공용 원본과 다른 헤어를 건드리지 않고 주민 착용 좌표에서만 반전한다.
 local RESIDENT_BACK_HAIR_YAW = {
 	hair_sailor_ponytail = math.pi,
-	hair_low_bun = math.pi,
+	-- hair_low_bun: 회전하면 얼굴 앞에 붙음(2026-12-24 실기기·Studio run 51478776093) → 회전 없음
 }
 
 local function residentOuterLayer(assetName)

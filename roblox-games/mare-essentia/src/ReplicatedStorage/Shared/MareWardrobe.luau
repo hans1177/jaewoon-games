@@ -109,7 +109,24 @@ Wardrobe.Presets = {
 		hair = "hair_long", beard = "hair_beard_long", hairColor = "dye_snow" },
 	{ id = "sailor", name = "갑판 선장", detail = "묶은 머리 · 선원 머리띠 · 적갈색",
 		hair = "hair_sailor_ponytail", hairColor = "dye_auburn", beard = "default" },
+	-- [2026-12-24 오너: 여자 주인공에 수염] 여성 선장용 조합. 수염 조합은 여성에게 보이지 않는다(presetsFor).
+	{ id = "lady_captain", name = "여선장", detail = "옆 땋은 머리 · 밤색", hair = "hair_side_braid", hairColor = "dye_chestnut", beard = "default", female = true },
+	{ id = "lady_noble", name = "귀부인", detail = "낮게 올린 머리 · 흑단", hair = "hair_low_bun", hairColor = "dye_ebony", beard = "default", female = true },
+	{ id = "lady_scholar", name = "여학자", detail = "긴 생머리 · 구릿빛", hair = "hair_long", hairColor = "dye_copper", beard = "default", female = true },
 }
+-- 성별에 맞는 조합만. 여성: 수염 없는 조합만, 남성: 여성 전용 조합 제외.
+function Wardrobe.presetsFor(gender)
+	local out = {}
+	for _, preset in Wardrobe.Presets do
+		local hasBeard = preset.beard ~= nil and preset.beard ~= "default"
+		if gender == "female" then
+			if not hasBeard then table.insert(out, preset) end
+		elseif not preset.female then
+			table.insert(out, preset)
+		end
+	end
+	return out
+end
 -- 조합을 요청 순서로 펼친다: {category, key} 또는 {"outfit", id}.
 function Wardrobe.presetSteps(preset, wardrobe)
 	local steps = {}
@@ -170,7 +187,7 @@ local roomFit = {
 	hair_goatee = {.43,.32,.22,0,-.135,-.48,"beard",84104904492221,"128111933571340",{57,38,27}},
 	hair_beard_long = {.68,.43,.28,0,.02,-.375,"beard",129160896219392,"126684571945710",{123,110,95}},
 	hair_simpleparted = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
-	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun", back = true},
+	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun"}, -- [2026-12-24 Studio run 51478776093] 180° 회전 시 쪽머리가 얼굴 앞(콧수염처럼)에 붙음 → 회전 제거
 	hair_sailor_ponytail = {1.15, 2.20, 1.18, 0, 0.67, 0, "long", back = true},
 	acc_sailor_headband = {1.12, 1.12, 1.13, 0, 0.38, 0, "band"},
 	acc_pearl_hairpin = {0.36, 0.39, 0.40, 0.32, 0.36, -0.12, "pin"},
@@ -293,6 +310,10 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 		-- 주민 모자와 같은 균일 배율: 챙·늘어진 천을 유지하고 얕은 R15 머리 깊이에 눌리지 않게 한다.
 		ratio = math.min(size.X * (hat[4] - hat[1]) * 1.04 / extent.X, size.Y * (hat[5] - hat[2]) * 1.10 / extent.Y,
 			size.Z * (hat[6] - hat[3]) * 1.10 / extent.Z)
+	elseif item.slot == "hair" and (spec[7] == "bun" or spec[7] == "long") then
+		-- [2026-12-24 Studio run 51481962924] 쪽머리·긴 머리는 뒤로 튀어나온 부분 때문에 깊이(Z)로 배율이 정해져
+		-- 머리 덮개 전체가 두상 안으로 작아져 묻혔다(앞머리 조각만 얼굴에 삐죽). 폭·높이로만 배율을 정하고 뒤로 민다(아래).
+		ratio = math.min(size.X * spec[1] / extent.X, size.Y * spec[2] / extent.Y)
 	else
 		ratio = math.min(size.X * spec[1] / extent.X, size.Y * spec[2] / extent.Y, size.Z * spec[3] / extent.Z)
 	end
@@ -305,6 +326,10 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 		y -= fitted.Y * 0.5
 		if spec[7] == "short" and spec[5] * size.Y - fitted.Y < size.Y * 0.20 then
 			z += math.clamp(fitted.Z * 0.5 - z - size.Z * 0.42, 0, size.Z * 0.18)
+		elseif spec[7] == "bun" or spec[7] == "long" then
+			-- 앞선(이마)은 두상 앞면에 맞추고 남는 깊이는 뒤(+Z)로 보낸다.
+			z += math.max(0, fitted.Z - size.Z * spec[3]) * 0.5
+			if spec.back then yaw = math.pi end
 		elseif spec.back then
 			-- 원본이 뒤를 보고 수입된 두 헤어만(주민 RESIDENT_BACK_HAIR_YAW와 같은 목록).
 			yaw = math.pi

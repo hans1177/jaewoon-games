@@ -196,4 +196,76 @@ function M.summary(playerGui, title, rows, seconds)
 	return sg
 end
 
+-- [타격감 2026-12-24 오너 "사냥 조업 타격감이 없다"] 맞은 자리 충격 고리 + 불꽃 + 피해 숫자(월드). 표시만.
+function M.impact(world, pos, color, big)
+	color = color or Color3.fromRGB(255, 230, 170)
+	local size = if big then 1.6 else 1
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanTouch, ring.CanQuery = true, false, false, false
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Material = Enum.Material.Neon
+	ring.Color = color
+	ring.Size = Vector3.new(0.08, 0.6 * size, 0.6 * size)
+	ring.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
+	ring.Transparency = 0.15
+	ring.Parent = world
+	TweenService:Create(ring, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Size = Vector3.new(0.02, 4.5 * size, 4.5 * size), Transparency = 1 }):Play()
+	task.delay(0.34, function() ring:Destroy() end)
+	local core = Instance.new("Part")
+	core.Anchored, core.CanCollide, core.CanTouch, core.CanQuery = true, false, false, false
+	core.Shape = Enum.PartType.Ball
+	core.Material = Enum.Material.Neon
+	core.Color = Color3.fromRGB(255, 255, 240)
+	core.Size = Vector3.new(0.9, 0.9, 0.9) * size
+	core.CFrame = CFrame.new(pos)
+	core.Parent = world
+	TweenService:Create(core, TweenInfo.new(0.12), { Size = Vector3.new(2.2, 2.2, 2.2) * size, Transparency = 1 }):Play()
+	task.delay(0.14, function() core:Destroy() end)
+	for k = 1, (if big then 14 else 8) do
+		local a = k * 2.399
+		local sp = Instance.new("Part")
+		sp.Anchored, sp.CanCollide, sp.CanTouch, sp.CanQuery = true, false, false, false
+		sp.Material = Enum.Material.Neon
+		sp.Color = color
+		sp.Size = Vector3.new(0.08, 0.08, 0.7)
+		local dir = Vector3.new(math.cos(a), 0.4 + (k % 4) * 0.25, math.sin(a)).Unit
+		sp.CFrame = CFrame.lookAt(pos, pos + dir)
+		sp.Parent = world
+		TweenService:Create(sp, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ CFrame = CFrame.lookAt(pos + dir * 2.6 * size, pos + dir * 3.6 * size), Transparency = 1, Size = Vector3.new(0.03, 0.03, 0.2) }):Play()
+		task.delay(0.3, function() sp:Destroy() end)
+	end
+end
+
+function M.pop(world, pos, text, color)
+	local anchor = Instance.new("Part")
+	anchor.Anchored, anchor.CanCollide, anchor.CanTouch, anchor.CanQuery = true, false, false, false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.1, 0.1, 0.1)
+	anchor.CFrame = CFrame.new(pos)
+	anchor.Parent = world
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(180, 54)
+	bb.AlwaysOnTop = true
+	bb.Adornee = anchor
+	bb.Parent = anchor
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.Text = text
+	t.TextColor3 = color or Color3.fromRGB(255, 236, 170)
+	t.TextStrokeTransparency = 0.2
+	t.Parent = bb
+	local sc = Instance.new("UIScale")
+	sc.Scale = 1.8
+	sc.Parent = t
+	TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	TweenService:Create(anchor, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(pos + Vector3.new(0, 3, 0)) }):Play()
+	task.delay(0.55, function() TweenService:Create(t, TweenInfo.new(0.35), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play() end)
+	task.delay(0.95, function() anchor:Destroy() end)
+end
+
 return M

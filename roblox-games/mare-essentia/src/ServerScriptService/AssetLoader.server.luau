@@ -491,6 +491,9 @@ if core and #queue > 0 then
 			["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
 			["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
 			["Animals/zoo_gull"] = true,
+			["Animals/pigeon"] = true, ["Animals/zoo_sea_eagle"] = true, ["Animals/zoo_flamingo"] = true, ["Animals/am_flamingo_carib"] = true,
+			["Animals/zoo_pelican"] = true, ["Animals/am_macaw"] = true, ["Animals/am_toucan"] = true, ["Animals/zoo_ostrich"] = true,
+			["Animals/lion"] = true, ["Animals/hyena"] = true, ["Animals/cheetah"] = true, ["Animals/am_bison"] = true,
 		}
 		-- Keep the approved pieces of the same facade kit close together for the
 		-- active port. This reorders the existing tail; it never extends startup waiting.
@@ -911,6 +914,8 @@ for _ = 1, 12 do
 						-- [명 원본 스킨 의상] Studio 남녀 SWAP_DONE 확인 → 원본 그래프 유지
 						or (item.key == "People/captain_source_ming_m" and item.id == 81093976476253)
 						or (item.key == "People/captain_source_ming_f" and item.id == 138723677109704)
+						-- [12국 스킨 의상] west-twelve 남녀 24벌도 원본 그래프(뼈·스킨) 유지
+						or (string.match(item.key, "^People/captain_source_[%a_]+_skin2?_[mf]$") ~= nil and type(item.id) == "number")
 					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
 						and item.id == 126144350055639
 					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then

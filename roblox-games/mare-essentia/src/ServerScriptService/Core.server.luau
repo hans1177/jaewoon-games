@@ -296,6 +296,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 	end
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
+	-- [2026-12-24 오너 실기기: 여자 주인공에 콧수염] 여성 선장은 저장된 수염이 있어도 붙이지 않는다(기존 부착물은 아래에서 제거).
+	if character:GetAttribute("CaptainResolvedGender") == "female" then roomBeard = nil end
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
 	local koreanGender = if nationId == "korea" then character:GetAttribute("CaptainResolvedGender") else nil
 	-- [명] 기본 모자(베이지 둥근 모자)는 1517 명 복식과 맞지 않는다 → 기본 헤어(상투·쪽)가 장착되면 모자를 쓰지 않는다.
@@ -395,6 +397,32 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
 		local visualKey = if isHair then nil else "captain_source_" .. key
+		-- [장신구 v2 2026-12-24 오너 '헤어도 악세도 신발도'] 시대 디테일 v2(모자·신발·장신구), 여성은 머리쓰개 v2 우선. 미등록이면 기존 그대로.
+		if visualKey then
+			local femaleHood = if slot.suffix == "hat" and character:GetAttribute("CaptainResolvedGender") == "female" then visualKey .. "_f_v2" else nil
+			if femaleHood and type(D.AssetIds["People/" .. femaleHood]) == "number" then
+				visualKey = femaleHood
+			elseif type(D.AssetIds["People/" .. visualKey .. "_v2"]) == "number" then
+				visualKey = visualKey .. "_v2"
+			end
+			if slot.suffix == "accessory" then
+				local origin = character:GetAttribute("CaptainOrigin")
+				if type(origin) == "string" and string.match(origin, "^[a-z]+$") then
+					local jobKey = "captain_source_captain_job_" .. origin
+					if origin == "clergy" then
+						-- 성직자는 그 지역 종교 도구(가톨릭 묵주·이슬람 타스비흐·불교 염주·힌두 루드락샤)
+						local nationRow = D.Ports.Nations[nationId or ""]
+						local culture = nationRow and D.PortCultures.REGION[nationRow.startPort]
+						local faith = if culture == "ottoman" or culture == "desert" or culture == "swahili" or culture == "wafrica" then "islam"
+							elseif culture == "malabar" then "hindu"
+							elseif culture == "korea" or culture == "china" or culture == "japan" or culture == "seasia" then "buddhist"
+							else "christian"
+						jobKey ..= "_" .. faith
+					end
+					if type(D.AssetIds["People/" .. jobKey]) == "number" then visualKey = jobKey end
+				end
+			end
+		end
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if valid then registered else visualId
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
@@ -593,6 +621,20 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		and type(D.AssetIds["People/captain_source_ming_" .. (if gender == "female" then "f" else "m")]) == "number" then
 		nativeEdo = true
 	end
+	-- [12국 스킨 의상 2026-12-24 오너 '복장 몇번을 강조'] 서양·기타 12국 남녀 스킨 의상(west-twelve, 에도와 같은 구조)이
+	-- 등록돼 있으면 공용 조끼 대신 그 옷을 입힌다(클라이언트 CaptainEdoNativeGarment 가 스킨 의상으로 교체). 미등록이면 기존 그대로.
+	local westSkinName = nil
+	if not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
+		local g = if gender == "female" then "f" else "m"
+		for _, ver in { "skin2", "skin" } do -- 디테일판(skin2) 우선, 없으면 첫 판
+			local candidate = nationId .. "_" .. ver .. "_" .. g
+			if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
+				westSkinName = candidate
+				nativeEdo = true
+				break
+			end
+		end
+	end
 	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
 	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
 	local eastKey = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
@@ -604,6 +646,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local _ = nativeSource
 	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
 	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
+	-- [직업 장신구 2026-12-24 오너 '악세 직업별로 구분'] 출신(직업)을 캐릭터에 기록 → 허리 장신구를 직업 도구로.
+	character:SetAttribute("CaptainOrigin", if type(state.origin) == "string" then state.origin else nil)
 	-- [선장 얼굴] 나라 문화권·성별 기본 얼굴 데칼(등록 전이면 기존 얼굴 유지).
 	do
 		local okF, Faces = pcall(require, ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MareFaces"))
@@ -639,7 +683,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		then "hair_" .. culture .. "_" .. gender else nil
 	character:SetAttribute("MareSharedHairKey", if sharedHair and D.AssetIds["People/" .. sharedHair] then sharedHair else nil)
 	local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
-	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
+	local sourceName = if westSkinName then westSkinName elseif east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local sourceId = D.AssetIds["People/" .. sourceKey]
@@ -1717,6 +1761,9 @@ local function onInvoke(player, action, payload)
 		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15
 			or character:GetAttribute("MareOfficialRigJoints") ~= 52 then
 			return roomReply(false, "선장의 블록 몸체가 준비된 뒤 선택해 주세요.")
+		end
+		if category == "beard" and key ~= "default" and character:GetAttribute("CaptainResolvedGender") == "female" then
+			return roomReply(false, "여성 선장은 수염을 고를 수 없어요.")
 		end
 		local wardrobe = state.wardrobe or { owned = {} }
 		if category == "outfit" then

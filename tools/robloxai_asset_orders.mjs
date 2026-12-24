@@ -70,7 +70,7 @@ function promptFor(key, kind, stats) {
   const base = regional ? `${regional}, ${slot}${size}${budget}, game-ready, realistic proportions`
     : `${culture} ${desc}, Age of Sail era (1500-1700), ${slot}${size}${budget}, game-ready, realistic proportions`;
   // [공식 규칙] docs/ROBLOX_AI_USAGE.md — Auto Setup 입력 규격·크기·삼각형 상한 자동 부착
-  return `${base}, ${officialTail(kind, base, null, stats?.tris || null)}`;
+  return `${base}, ${officialTail(kind, base, null, stats?.tris || null, key)}`;
 }
 
 // [모든 3D 자산 2026-12-23 오너 "교역품 무기 등 기존 모든 3D 자산"] 원화(2D 그림: CardArt·Portraits·Menu·Goods 아이콘·Materials)는 제외.
