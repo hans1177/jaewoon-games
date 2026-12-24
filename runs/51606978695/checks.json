@@ -1,28 +1,28 @@
 {
-  "runId": "51572887914",
+  "runId": "51606978695",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptSha256": "8fbd8b10a51ecd56a0857003953f84a4a304d2099d7c553bf33e9cbc21369b6a",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
+  "scriptSha256": "a7d8ae4d19747a6c3fa6c01e0f8fcf15893ef609be8b94252f0938fbebbfa2aa",
   "portBatch": null,
-  "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+  "sourceRevision": "f453fb46dd58731aa659e99e6ff42218e9784ce2",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51572887914",
+    "name": "studio-frames-51606978695",
     "retentionDays": 1,
-    "runId": "51572887914"
+    "runId": "51606978695"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+  "mainShaAtArchive": "f453fb46dd58731aa659e99e6ff42218e9784ce2",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 29,
+    "plannedSteps": 21,
     "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
+    "plannedFrames": 4,
     "capturedFrames": 0,
     "abortedEarly": false
   },
@@ -33,14 +33,14 @@
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 29,
+    "remainingSteps": 21,
     "consoleErrors": [],
     "otherErrors": [
       "NO_STUDIO"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+    "sourceRevision": "f453fb46dd58731aa659e99e6ff42218e9784ce2",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -415,49 +415,49 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_sea_serpent",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "robloxai_sea_serpent",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "mcp_tool",
+      "name": "robloxai_sea_dragon_king",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
@@ -471,63 +471,63 @@
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "robloxai_sea_dragon_king",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_charybdis",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "home_a",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "robloxai_charybdis",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "capture",
-      "name": "home_b",
+      "type": "mcp_tool",
+      "name": "robloxai_sea_monk",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
@@ -541,71 +541,15 @@
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "home_c",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
       "type": "capture",
-      "name": "home_d",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "patron_journal",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "capture",
-      "name": "home_journal",
+      "name": "robloxai_sea_monk",
       "status": "NOT_RUN",
       "screenshots": []
     }
@@ -621,5 +565,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51602680987"
 }
