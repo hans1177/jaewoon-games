@@ -276,7 +276,9 @@ local function fitCaptainHatHeight(character, hat)
 	if moved then hat:SetAttribute("CaptainHatLift", math.floor(delta * 100 + 0.5) / 100) end
 end
 
+local queueCaptainAppearanceLater -- 아래에서 정의(착용품 선반 미도착 시 재시도)
 local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
+	local slotMissing = false
 	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
 	local defaultHair = false
 	if not roomHair then
@@ -351,6 +353,11 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				end
 				continue
 			end
+		end
+		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
+			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+			local shelf = lib and lib:FindFirstChild("People")
+			if not (shelf and shelf:FindFirstChild(room.key)) then slotMissing = true end
 		end
 		if slot.suffix == "beard" then continue end -- preserve the previous beard if the replacement is unavailable
 		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
@@ -449,6 +456,11 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			fitted = fitCaptainSource(character, visualKey, slot.name, target, nil, garment)
 			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
 		end
+		if not fitted and visualKey and type(D.AssetIds["People/" .. visualKey]) == "number" then
+			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+			local shelf = lib and lib:FindFirstChild("People")
+			if not (shelf and shelf:FindFirstChild(visualKey)) then slotMissing = true end
+		end
 		if fitted and slot.suffix == "hat" then fitCaptainHatHeight(character, fitted) end
 		if fitted then
 			fitted:SetAttribute("MareCaptainSlot", true)
@@ -459,6 +471,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			old:Destroy()
 		end
 	end
+	if slotMissing and queueCaptainAppearanceLater then queueCaptainAppearanceLater(character) end
 end
 
 -- [주인공 복장] 등록된 실물 의상만 착용한다. 원화 번호는 기존 저장값 그대로 사용한다.
@@ -785,6 +798,16 @@ local captainAppearanceQueue = CaptainSpawnAppearance.newQueue(task.defer,task.d
 end,applyCaptainAppearance)
 local function queueCaptainAppearance(player,character)
 	captainAppearanceQueue.request(player,character)
+end
+queueCaptainAppearanceLater = function(character)
+	-- 착용품(헤어·모자·신발·장신구) 원본이 아직 선반에 없으면 3초 뒤 다시 입힌다(최대 8번).
+	local n = character:GetAttribute("CaptainSlotRetry") or 0
+	if n >= 8 then return end
+	character:SetAttribute("CaptainSlotRetry", n + 1)
+	task.delay(3, function()
+		local p = Players:GetPlayerFromCharacter(character)
+		if p and p.Character == character and character.Parent then queueCaptainAppearance(p, character) end
+	end)
 end
 
 local store = nil
