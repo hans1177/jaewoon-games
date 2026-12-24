@@ -139,29 +139,78 @@ local REST_LINKS = {
  {"RightHip","LowerTorso","RightUpperLeg"},{"RightKnee","RightUpperLeg","RightLowerLeg"},{"RightAnkle","RightLowerLeg","RightFoot"},
 }
 local function residentNeutral(model, root)
- local byName, wanted = {}, {}
- for _, link in REST_LINKS do wanted[link[1]] = link end
- for _, joint in model:GetDescendants() do
-  local link = wanted[joint.Name]
-  if link and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) and joint.Part0 and joint.Part1
-   and joint.Part0.Parent == model and joint.Part1.Parent == model
-   and joint.Part0.Name == link[2] and joint.Part1.Name == link[3] then
-   if byName[joint.Name] then return nil end
-   byName[joint.Name] = joint
+ -- Same actual authored-rest attachment composition already used by
+ -- CaptainNeutralGarmentFit. The official avatar has 52 joints; R15 endpoint
+ -- attachments may sit under Spine/Chest bones. Never read animated Transform.
+ local function authoredAttachment(attachment)
+  if not attachment or not attachment:IsA("Attachment") then return nil,nil end
+  local frame,parent=attachment.CFrame,attachment.Parent
+  while parent and parent:IsA("Bone") do
+   frame=parent.CFrame*frame
+   parent=parent.Parent
+  end
+  if parent and parent:IsA("BasePart") and parent.Parent==model then return parent,frame end
+  return nil,nil
+ end
+ local function validKind(joint)
+  return joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) and joint:IsDescendantOf(model)
+ end
+ local function endpoints(joint,p0,p1)
+  return validKind(joint) and ((joint.Part0==p0 and joint.Part1==p1) or (joint.Part0==p1 and joint.Part1==p0))
+ end
+ local function endpointLabel(joint)
+  if not joint then return "nil" end
+  return joint.Name..":"..tostring(joint.Part0 and joint.Part0.Name)..">"..tostring(joint.Part1 and joint.Part1.Name)
+ end
+ local named, wanted = {}, {}
+ for _,link in REST_LINKS do wanted[link[1]]=true end
+ for _,joint in model:GetDescendants() do
+  if wanted[joint.Name] and validKind(joint) then
+   named[joint.Name]=named[joint.Name] or {}
+   table.insert(named[joint.Name],joint)
   end
  end
+ -- Pose already uses this authoritative map for the resident's animated
+ -- channels; OfficialAdvancedRig verifies all 15 mapped standard joints.
+ local map=model:FindFirstChildWhichIsA("HumanoidRigDescription",true)
  local neutral = {[root]=root.CFrame:ToObjectSpace(root.CFrame)}
- for _, link in REST_LINKS do
-  local joint = byName[link[1]]
-  local p0,p1 = model:FindFirstChild(link[2]),model:FindFirstChild(link[3])
-  if not (joint and p0 and p1 and joint.Part0==p0 and joint.Part1==p1 and neutral[p0]) then return nil end
-  local c0,c1
-  if joint:IsA("Motor6D") then c0,c1=joint.C0,joint.C1
-  else
-   local a0,a1=joint.Attachment0,joint.Attachment1
-   if not (a0 and a1 and a0.Parent==p0 and a1.Parent==p1) then return nil end
-   c0,c1=a0.CFrame,a1.CFrame
+ local used={}
+ for _,link in REST_LINKS do
+  local name=link[1]
+  local p0,p1=model:FindFirstChild(link[2]),model:FindFirstChild(link[3])
+  if not (p0 and p0:IsA("BasePart") and p1 and p1:IsA("BasePart") and neutral[p0]) then return nil,name..":BODY_OR_PARENT" end
+  local joint
+  if map then
+   local mapped=map:GetJointFromName(name)
+   if mapped then
+    if not endpoints(mapped,p0,p1) then return nil,name..":MAPPED_ENDPOINT:"..(validKind(mapped) and endpointLabel(mapped) or mapped.Name) end
+    joint=mapped
+   end
   end
+  local foundWrong
+  for _,candidate in named[name] or {} do
+   if endpoints(candidate,p0,p1) then
+    if joint and joint~=candidate then return nil,name..":DUPLICATE_CONNECTION" end
+    joint=candidate
+   else foundWrong=endpointLabel(candidate) end
+  end
+  if not joint then return nil,name..":NO_EXACT_CONNECTION:"..(foundWrong or "none") end
+  if used[joint] then return nil,name..":REUSED_JOINT" end
+  used[joint]=true
+  local c0,c1
+  if joint:IsA("Motor6D") then
+   c0,c1=joint.C0,joint.C1
+  else
+   local owner0,frame0=authoredAttachment(joint.Attachment0)
+   local owner1,frame1=authoredAttachment(joint.Attachment1)
+   if owner0~=joint.Part0 or owner1~=joint.Part1 or not frame0 or not frame1 then
+    return nil,name..":ATTACHMENT_OWNER:"..tostring(owner0 and owner0.Name)..">"..tostring(owner1 and owner1.Name)
+   end
+   c0,c1=frame0,frame1
+  end
+  -- Some legal mapped constraints can store the same verified edge in
+  -- reversed order; invert only that exact connection, never infer a new link.
+  if joint.Part0==p1 then c0,c1=c1,c0 end
   neutral[p1]=neutral[p0]*c0*c1:Inverse()
  end
  return neutral
@@ -329,12 +378,13 @@ local function wear(model)
  local pvt = m:GetPivot()
  local post = bounds({ torso })
  local relative = CFrame.new(pvt.Position - Vector3.new(post.X, tc.Y, post.Z)) * pvt.Rotation
- local measured
+ local measured, neutralReason
  if ottomanSkin3 or edoFemale then
-  local ok, rest = pcall(residentNeutral, model, root)
-  if ok then measured = rest end
+  local ok, rest, reason = pcall(residentNeutral, model, root)
+  if ok then measured,neutralReason=rest,reason
+  else neutralReason="READ_ERROR:"..tostring(rest):sub(1,110) end
  end
- if edoFemale and not measured then edoStage(model,"NEUTRAL_GRAPH_NOT_READY"); m:Destroy(); return nil end
+ if edoFemale and not measured then edoStage(model,"NEUTRAL_GRAPH_NOT_READY:"..tostring(neutralReason)); m:Destroy(); return nil end
  local directTorsoFit = measured ~= nil
  local bodyTorso = if measured then measured[upper].Position else REST.UpperTorso * bodyScale
  local neutral = measured or {}
