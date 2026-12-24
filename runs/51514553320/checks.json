@@ -1,61 +1,48 @@
 {
-  "runId": "51510101331",
+  "runId": "51514553320",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-existing-wear-closeup.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-existing-wear-closeup.json",
+  "scriptSha256": "c18afb887a1a407352b05f5f975fea14ffb93344b6f3adf061c9a7b6bf8376fd",
   "portBatch": null,
-  "sourceRevision": "7e75a8f8607ea1b7be54a2c3a922938d3e96d0d1",
+  "sourceRevision": "886b21bd94fe7e09883b282fe1cc802a924ccdb9",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51510101331",
+    "name": "studio-frames-51514553320",
     "retentionDays": 1,
-    "runId": "51510101331"
+    "runId": "51514553320"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "2b911b9158cd0f0a133e2e4abdb4a47375671532",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_PLAYCLIENT_UNREACHABLE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "f0bf0a592d73f8a572191a2d6ea5b7f426d0ad4b",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 13,
-    "completedSteps": 5,
+    "plannedSteps": 35,
+    "completedSteps": 35,
     "plannedClicks": 1,
     "successfulClicks": 0,
-    "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "skippedOptionalClicks": 1,
+    "plannedFrames": 8,
+    "capturedFrames": 8,
+    "abortedEarly": false
   },
-  "errors": [
-    "step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          4
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 8,
+    "remainingSteps": 0,
     "consoleErrors": [
       {
         "type": "studio-console-error",
         "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassethash://d2edc61f9414c5c0ba6defc94d103c5a failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://79d59bc0865b0d17d9ea8d711b838311 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://8ba70f18293f2a78c5e20a92177d29aa failed due to: Game server must be running in a universe with a valid place. Place un"
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat 78033879507618 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat_f_v2 85956576682362 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat_v2 98652499792900 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_shoe_left 74564427094516 LoadAsset pending [CaptainWe"
       }
     ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "7e75a8f8607ea1b7be54a2c3a922938d3e96d0d1",
+    "sourceRevision": "886b21bd94fe7e09883b282fe1cc802a924ccdb9",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -419,15 +406,15 @@
     {
       "step": 1,
       "type": "luau",
-      "name": "",
+      "name": "existing_authoritative_state",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "click_from_luau",
+      "name": "existing_resume_only",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -440,78 +427,391 @@
     {
       "step": 4,
       "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "name": "existing_state_sync",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "name": "existing_capture_ui_only",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "origin_journal_a",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "existing_port_and_captain",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "name": "existing_walk_view",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "origin_journal_b",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "existing_captain_front",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "click_from_luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "existing_captain_front",
+      "status": "PASS",
+      "screenshots": [
+        "existing_captain_front-0.jpg"
+      ]
     },
     {
       "step": 12,
+      "type": "luau",
+      "name": "existing_captain_side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
       "type": "capture",
-      "name": "origin_journal_detail",
-      "status": "NOT_RUN",
+      "name": "existing_captain_side",
+      "status": "PASS",
+      "screenshots": [
+        "existing_captain_side-0.jpg"
+      ]
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "existing_captain_rear",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "capture",
+      "name": "existing_captain_rear",
+      "status": "PASS",
+      "screenshots": [
+        "existing_captain_rear-0.jpg"
+      ]
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "existing_male_resident_front",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "existing_male_resident_front",
+      "status": "PASS",
+      "screenshots": [
+        "existing_male_resident_front-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "existing_male_resident_side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "existing_male_resident_side",
+      "status": "PASS",
+      "screenshots": [
+        "existing_male_resident_side-0.jpg"
+      ]
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "existing_female_resident_front",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "capture",
+      "name": "existing_female_resident_front",
+      "status": "PASS",
+      "screenshots": [
+        "existing_female_resident_front-0.jpg"
+      ]
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "existing_female_resident_side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "capture",
+      "name": "existing_female_resident_side",
+      "status": "PASS",
+      "screenshots": [
+        "existing_female_resident_side-0.jpg"
+      ]
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "existing_captain_walk_start",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "existing_walk_capture_motion",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "capture",
+      "name": "existing_captain_actual_walk",
+      "status": "PASS",
+      "screenshots": [
+        "existing_captain_actual_walk-0.jpg"
+      ]
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "existing_walk_stop",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "existing_wear_restore_visual_only",
+      "status": "PASS",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "existing_captain_actual_walk-0.jpg",
+      "sha256": "7ed332d740bd920744153267eaa714bbc7597094036ec08a4c5712f4dfbb2182",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_captain_front-0.jpg",
+      "sha256": "9a402d8017dda0aae584ba721d88de73f376aaebe653df9cd4fc2a1319a192f0",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_captain_rear-0.jpg",
+      "sha256": "259374e7d31ccc10e7b33a8a90f7d20f8e76a3cef5503ed77fa570716fcfa59c",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_captain_side-0.jpg",
+      "sha256": "577ccdff9b40b63a694a0dfa0e2d6fdd4e73c5a55b356ce94ad0c21b0c86eb21",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_female_resident_front-0.jpg",
+      "sha256": "1de00dfa74ba1dde740923e68de606cac8b3c7fe1cbba994d592a06b5e18bef5",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_female_resident_side-0.jpg",
+      "sha256": "f36dd845f27cb71738ce0d207387d08cc356b786a9db2ce88f9239aac82b60be",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_male_resident_front-0.jpg",
+      "sha256": "2631be755825254c521ca4b02c6a1b97e10495261f03724e8e289a55b1128d82",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    },
+    {
+      "name": "existing_male_resident_side-0.jpg",
+      "sha256": "324e2d276a9221bf193f7c52a3d001dfb052a76b10a0a36a919d426467858427",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51514553320"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "existing_captain_actual_walk-0.jpg",
+        "bytes": 288250,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_captain_front-0.jpg",
+        "bytes": 267118,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_captain_rear-0.jpg",
+        "bytes": 267064,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_captain_side-0.jpg",
+        "bytes": 237781,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_female_resident_front-0.jpg",
+        "bytes": 221739,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_female_resident_side-0.jpg",
+        "bytes": 287134,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_male_resident_front-0.jpg",
+        "bytes": 261587,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "existing_male_resident_side-0.jpg",
+        "bytes": 274311,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",

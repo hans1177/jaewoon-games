@@ -1,194 +1,588 @@
 {
- "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
+ "sourceRevision": "886b21bd94fe7e09883b282fe1cc802a924ccdb9",
  "log": [
   {
    "step": 1,
-   "capture": "c00_start",
-   "files": 1
+   "ctx": "Client",
+   "out": "VISUAL_ONLY_EXISTING_PORT istanbul nation=오스만 제국 savedPortrait=nil captain=nil captainStage=name completed=false\ntext"
   },
   {
    "step": 2,
-   "ctx": "Client",
-   "out": "MARE_TITLE_NOT_READY_AFTER_50S;LOADING=false;CORE=session-ready;REMOTE=true;CLIENT=title-ready;ASSETS=true;PORT=ready;SCENE=ready\ntext"
-  }
- ],
- "errors": [
-  "step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:5: QA_TITLE_NATION_GRID_NOT_READY | text"
- ],
- "stepFailures": [
+   "click": "existing_resume_only",
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
+  },
   {
    "step": 4,
-   "type": "luau",
-   "context": "Client",
-   "signature": "QA_TITLE_NATION_GRID_NOT_READY",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:5: QA_TITLE_NATION_GRID_NOT_READY | text",
-   "nextScreenshot": null,
-   "continuation": "ABORT_REQUIRED",
-   "sessionProbeError": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+   "ctx": "Client",
+   "out": "VISUAL_ONLY_EXISTING_PORT:STATE_HANDOFF\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "VISUAL_ONLY_EXISTING_PORT:HUD_ONLY\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "VISUAL_ONLY_EXISTING_PORT_SCENE istanbul\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "VISUAL_ONLY_EXISTING_PORT:WALK_VIEW\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR captain front model=unless1987 name=nil gender=nil desired=nil actual=nil status=nil garment=none job=nil parts=Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 11,
+   "capture": "existing_captain_front",
+   "files": 1
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR captain side model=unless1987 name=nil gender=nil desired=nil actual=nil status=nil garment=none job=nil parts=Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "existing_captain_side",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR captain rear model=unless1987 name=nil gender=nil desired=nil actual=nil status=nil garment=none job=nil parts=Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 17,
+   "capture": "existing_captain_rear",
+   "files": 1
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR male front model=Villager name=nil gender=male desired=nil actual=nil status=nil garment=ResidentSkinGarment/nil job=fish parts=Hair,HairScalp,HairScalpSide,HairScalpSide,Hat,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_ottoman_shoe_left_v2_LeftLowerLeg,R15Asset_captain_source_captain_ottoman_shoe_right_v2_RightLowerLeg,R15Asset_hair_ottoman_male_Head,ResidentSkinGarment,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "existing_male_resident_front",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR male side model=Villager name=nil gender=male desired=nil actual=nil status=nil garment=ResidentSkinGarment/nil job=fish parts=Hair,HairScalp,HairScalpSide,HairScalpSide,Hat,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_ottoman_shoe_left_v2_LeftLowerLeg,R15Asset_captain_source_captain_ottoman_shoe_right_v2_RightLowerLeg,R15Asset_hair_ottoman_male_Head,ResidentSkinGarment,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "existing_male_resident_side",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR female front model=Villager name=nil gender=female desired=nil actual=nil status=nil garment=ResidentSkinGarment/nil job=talk parts=HairBack,HairBack,HairBack,HairScalp,HairScalpSide,HairScalpSide,Hat,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_ottoman_shoe_left_v2_LeftLowerLeg,R15Asset_captain_source_captain_ottoman_shoe_right_v2_RightLowerLeg,R15Asset_hair_ottoman_female_Head,ResidentSkinGarment,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "existing_female_resident_front",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "EXISTING_WEAR female side model=Villager name=nil gender=female desired=nil actual=nil status=nil garment=ResidentSkinGarment/nil job=talk parts=HairBack,HairBack,HairBack,HairScalp,HairScalpSide,HairScalpSide,Hat,Head,HumanoidRootPart,LeftFoot,LeftHand,LeftLowerArm,LeftLowerLeg,LeftUpperArm,LeftUpperLeg,LowerTorso,R15Asset_captain_source_captain_ottoman_shoe_left_v2_LeftLowerLeg,R15Asset_captain_source_captain_ottoman_shoe_right_v2_RightLowerLeg,R15Asset_hair_ottoman_female_Head,ResidentSkinGarment,RightFoot,RightHand,RightLowerArm,RightLowerLeg,RightUpperArm,RightUpperLeg,UpperTorso\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "existing_female_resident_side",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "EXISTING_WALK_DISTANCE=2.73\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "EXISTING_WALK_ACTIVE delta=5.20\ntext"
+  },
+  {
+   "step": 32,
+   "capture": "existing_captain_actual_walk",
+   "files": 1
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "EXISTING_WALK_STOPPED\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "VISUAL_ONLY_EXISTING_PORT_DONE port=istanbul eight real shots; no save writes\ntext"
   }
  ],
+ "errors": [],
+ "stepFailures": [],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28027
+   "elapsedMs": 28013
   },
   {
    "step": 1,
-   "type": "capture",
-   "elapsedMs": 3739
+   "type": "luau",
+   "elapsedMs": 7672
   },
   {
    "step": 2,
-   "type": "luau",
-   "elapsedMs": 54098
+   "type": "click_from_luau",
+   "elapsedMs": 138
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 402
+   "elapsedMs": 813
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 4932
+   "elapsedMs": 87
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 1213
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 371
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 28314
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2379
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 249
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 858
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 2030
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 117
+  },
+  {
+   "step": 13,
+   "type": "wait",
+   "elapsedMs": 860
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1809
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 127
+  },
+  {
+   "step": 16,
+   "type": "wait",
+   "elapsedMs": 855
+  },
+  {
+   "step": 17,
+   "type": "capture",
+   "elapsedMs": 1920
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 124
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 856
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 2487
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 107
+  },
+  {
+   "step": 22,
+   "type": "wait",
+   "elapsedMs": 855
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 1822
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 72
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 853
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 1853
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 93
+  },
+  {
+   "step": 28,
+   "type": "wait",
+   "elapsedMs": 852
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 2199
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 349
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 450
+  },
+  {
+   "step": 32,
+   "type": "capture",
+   "elapsedMs": 1850
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 100
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 150
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "errorCount": 0,
+  "errorCount": 1,
   "warningCount": 0,
-  "errors": []
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat 78033879507618 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat_f_v2 85956576682362 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat_v2 98652499792900 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_shoe_left 74564427094516 LoadAsset pending [CaptainWe"
+   }
+  ]
  },
  "summary": {
-  "plannedSteps": 206,
-  "completedSteps": 5,
-  "plannedClicks": 54,
+  "plannedSteps": 35,
+  "completedSteps": 35,
+  "plannedClicks": 1,
   "successfulClicks": 0,
-  "skippedOptionalClicks": 0,
-  "plannedFrames": 34,
-  "capturedFrames": 1,
-  "abortedEarly": true
- },
- "visualSamples": [
-  {
-   "name": "c00_start",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 207813,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "scene": {
-    "camera": true,
-    "sky": false,
-    "departing": false,
-    "atmosphere": true,
-    "brightness": 2.0039238929748535,
-    "voyageScene": false,
-    "voyageHud": false
-   }
-  }
- ],
- "abortDiagnostics": {
-  "step": 4,
-  "type": "luau",
-  "elapsedMs": 2300,
-  "context": "Client",
-  "lastScreenshot": "c00_start",
-  "lastClick": null,
-  "probes": {
-   "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
-   },
-   "Server": {
-    "reachable": false,
-    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
-   }
-  },
-  "transportUnavailable": false
+  "skippedOptionalClicks": 1,
+  "plannedFrames": 8,
+  "capturedFrames": 8,
+  "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-16416",
-  "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
-  "startedAt": "2026-12-24T04:30:32.850Z",
-  "endedAt": "2026-12-24T04:32:04.808Z",
-  "durationSeconds": 91.9,
+  "recordingId": "studio-window-17916",
+  "sourceRevision": "886b21bd94fe7e09883b282fe1cc802a924ccdb9",
+  "startedAt": "2026-12-24T05:06:22.525Z",
+  "endedAt": "2026-12-24T05:07:56.181Z",
+  "durationSeconds": 93.35,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "17760/919",
-  "bytes": 1127995,
-  "sha256": "ac8864953a309e03f587fc839363715ae4959281145c2a75b96816b7f35d27a4",
+  "frameRate": "35660/1867",
+  "bytes": 8692431,
+  "sha256": "11b2d622762ea085a8ea3a6dc67190097a9fee7688a9717f3c80babaf44662c6",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.759
+    "seconds": 0.752
    },
    {
     "step": 1,
-    "type": "capture",
-    "name": "c00_start",
-    "seconds": 28.786
+    "type": "luau",
+    "name": "",
+    "seconds": 28.765
    },
    {
     "step": 2,
-    "type": "luau",
+    "type": "click_from_luau",
     "name": "",
-    "seconds": 32.525
+    "seconds": 36.437
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 86.623
+    "seconds": 36.575
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 87.025
+    "seconds": 37.388
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 37.475
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 38.688
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 39.059
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 67.378
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 69.757
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 70.006
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "existing_captain_front",
+    "seconds": 70.864
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.894
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 73.011
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "existing_captain_side",
+    "seconds": 73.871
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 75.68
+   },
+   {
+    "step": 16,
+    "type": "wait",
+    "name": "",
+    "seconds": 75.807
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "existing_captain_rear",
+    "seconds": 76.662
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.582
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 78.706
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "existing_male_resident_front",
+    "seconds": 79.562
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 82.049
+   },
+   {
+    "step": 22,
+    "type": "wait",
+    "name": "",
+    "seconds": 82.156
+   },
+   {
+    "step": 23,
+    "type": "capture",
+    "name": "existing_male_resident_side",
+    "seconds": 83.012
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 84.834
+   },
+   {
+    "step": 25,
+    "type": "wait",
+    "name": "",
+    "seconds": 84.906
+   },
+   {
+    "step": 26,
+    "type": "capture",
+    "name": "existing_female_resident_front",
+    "seconds": 85.759
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.612
+   },
+   {
+    "step": 28,
+    "type": "wait",
+    "name": "",
+    "seconds": 87.705
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "existing_female_resident_side",
+    "seconds": 88.557
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.756
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.105
+   },
+   {
+    "step": 32,
+    "type": "capture",
+    "name": "existing_captain_actual_walk",
+    "seconds": 91.555
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.405
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.505
    }
   ],
   "backend": "studio-window-only",
   "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
- "visualEvidence": {
-  "framesChecked": 1,
-  "framesWithInvalidSize": 0,
-  "voyageSceneObserved": false,
-  "departureObserved": false,
-  "voyageDiagnostics": [],
-  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
- },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=22 sceneryExpected=9 sceneryFailed=9 missingLandmark=istanbul_landmark_base"
+ ],
  "compositeErrors": {
-  "groups": [
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [
    {
-    "signature": "QA_TITLE_NATION_GRID_NOT_READY",
-    "count": 1,
-    "steps": [
-     4
-    ],
-    "screenshots": [],
-    "screenshotFiles": [],
-    "recoveries": []
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat 78033879507618 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat_f_v2 85956576682362 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat_v2 98652499792900 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_shoe_left 74564427094516 LoadAsset pending [CaptainWe"
    }
   ],
-  "failedSteps": 1,
-  "continuedFailures": 0,
-  "remainingSteps": 201,
-  "consoleErrors": [],
   "otherErrors": []
  }
 }
