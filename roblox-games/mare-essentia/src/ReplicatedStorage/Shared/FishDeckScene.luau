@@ -10,11 +10,63 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local LifeFish = require(script.Parent:WaitForChild("LifeFish"))
+local AnimalAnimator = require(script.Parent:WaitForChild("AnimalAnimator"))
+local AnimalProof = require(script.Parent:WaitForChild("AnimalRegisteredProof"))
+local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local GuiService = game:GetService("GuiService")
 local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local LifeActionHud = require(script.Parent:WaitForChild("LifeActionHud")).using({
 	Instance=Instance, Vector2=Vector2, UDim2=UDim2, UDim=UDim, Enum=Enum,
 })
 local M = {}
+-- Exact approved original Swim_Slow clips only. Source skinning/rotation samples
+-- stay within the original vertical bounds even at the existing ±.025 roll.
+-- A different imported axis, rig, texture-only fallback or revision remains static.
+local NATIVE_SWIM = {
+ ["Animals/zoo_herring"] = {id=106273015730832,sha="5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99",x=.198,y=.296,tail=.1304,bones=16,frames=22,duration=1.4},
+ ["Animals/zoo_tuna"] = {id=115808312211849,sha="8124c0d2f4abe43fadf6e5790aecfc473716b535e2be56cfd4197a0d2f804836",x=.455,y=.476,tail=.3853,bones=8,frames=20,duration=1.233},
+}
+local function nativeSwimmer(visual,key)
+ local spec=NATIVE_SWIM[key]
+ local m,size=visual.model,visual.boundsSize
+ if not spec or not m.Parent then return nil end
+ local proof=AnimalProof[key]
+ if AssetIds[key]~=spec.id or not proof or proof.assetId~=spec.id or proof.sourceSha256~=spec.sha
+  or proof.usePermissionGranted~=true or m:GetAttribute("RobloxAiReplacement")==true
+  or m:GetAttribute("MareNativeSourceAssetKey")~=key or m:GetAttribute("MareNativeSourceAssetId")~=spec.id then return nil end
+ -- These exact source GLBs have the head-tail axis along Z. Verify the actual
+ -- imported proportions before trusting the source vertical motion budget.
+ if not (size.Z>size.X*1.15 and size.Z>size.Y*1.15)
+  or math.abs(size.X/size.Z-spec.x)>.045 or math.abs(size.Y/size.Z-spec.y)>.045 then return nil end
+ local ok,anim=pcall(function()
+  local a=AnimalAnimator.attach(m,key:match("^Animals/(.+)$"))
+  if not a then return nil end
+  local clip=a.data.swim
+  assert(clip and #clip.bones==spec.bones and #clip.frames==spec.frames and clip.fps==15 and math.abs(clip.dur-spec.duration)<.001)
+  local body,body2=a.bones.Body1,a.bones.Body2
+  local tail,tail2,tail3,fin=a.bones.Tail1,a.bones.Tail2,a.bones.Tail3,a.bones.TailFin
+  assert(body and body2 and tail and tail2 and tail3 and fin)
+  assert(body2.Parent==body and tail2.Parent==tail and tail3.Parent==tail2 and fin.Parent==tail3)
+  for _,name in clip.bones do
+   local bone=a.bones[name]
+   local _,angle=bone.Transform:ToAxisAngle()
+   assert(bone.Transform.Position.Magnitude<.001 and math.abs(angle)<.001)
+  end
+  local pivot=m:GetPivot()
+  local bc,tc,fc=pivot:ToObjectSpace(body.WorldCFrame),pivot:ToObjectSpace(tail.WorldCFrame),pivot:ToObjectSpace(fin.WorldCFrame)
+  local span=fc.Position-tc.Position
+  assert(math.abs(span.Z/size.Z-spec.tail)<.05 and math.abs(span.X)<size.Z*.03 and math.abs(span.Y)<size.Z*.03)
+  assert(bc.RightVector.X>.95)
+  if key=="Animals/zoo_herring" then
+   assert(bc.UpVector.Y>.95 and tc.RightVector.X>.95 and tc.UpVector.Y>.95)
+  else
+   assert(bc.UpVector.Z<-.95 and bc.LookVector.Y<-.95 and tc.RightVector.X<-.95 and tc.UpVector.Z>.95 and tc.LookVector.Y<-.95)
+  end
+  if not a.play("swim",1) then return nil end
+  return a
+ end)
+ return if ok then anim else nil
+end
 -- Shared by the input release, preview, and landing check. This does not predict
 -- moving schools at impact or change the original distance/quality rules.
 local function castPoint(yaw, charge)
@@ -484,6 +536,76 @@ function M.run(opts)
 	local reelT, reelDir = 0, 1
 	local t = 0
 	local conns = {}
+	-- Do not add work to every school fish. Six nearest available native
+	-- swimmers at 15 Hz, retaining slots until out of range/caught, and no RNG.
+	local activeSwims, swimElapsed, swimLastScan = {}, 0, -math.huge
+	local function stopSwim(v)
+		local record=activeSwims[v]
+		if not record then return end
+		activeSwims[v]=nil
+		pcall(record.anim.stop)
+		if RunService:IsStudio() and v.model.Parent then v.model:SetAttribute("FishNativeSwimClip",nil) end
+	end
+	local function stopAllSwims()
+		for v in activeSwims do stopSwim(v) end
+		if RunService:IsStudio() and world.Parent then world:SetAttribute("FishNativeSwimActive",0) end
+	end
+	table.insert(conns,gui.Destroying:Connect(stopAllSwims))
+	local function updateSwims(dt)
+		swimElapsed+=dt
+		if swimElapsed<1/15 then return end
+		local elapsed=math.min(swimElapsed,.15)
+		swimElapsed=0
+		local accessible,reduced=pcall(function() return GuiService.ReducedMotionEnabled end)
+		if not accessible or reduced~=false or not world.Parent then
+			if next(activeSwims) then stopAllSwims() end
+			return
+		end
+		local cameraPos=cam.CFrame.Position
+		local count=0
+		for v,record in activeSwims do
+			if not v.model.Parent or record.group.caught or (record.group.pos-cameraPos).Magnitude>42 then stopSwim(v)
+			else count+=1 end
+		end
+		if count<6 and t-swimLastScan>=.25 then
+			swimLastScan=t
+			local candidates={}
+			for _,g in groups do
+				local distance=(g.pos-cameraPos).Magnitude
+				if not g.caught and NATIVE_SWIM[g.visualKey] and distance<=36 then
+					for k,v in g.fishVisuals do
+						if v.model.Parent and not activeSwims[v] and not v.swimRejected then
+							table.insert(candidates,{visual=v,group=g,distance=distance,index=k})
+						end
+					end
+				end
+			end
+			table.sort(candidates,function(a,b)
+				if a.distance~=b.distance then return a.distance<b.distance end
+				if a.group.i~=b.group.i then return a.group.i<b.group.i end
+				return a.index<b.index
+			end)
+			for _,row in candidates do
+				if count>=6 then break end
+				local v,g=row.visual,row.group
+				local anim=nativeSwimmer(v,g.visualKey)
+				if anim then
+					activeSwims[v]={anim=anim,group=g}
+					count+=1
+					-- Offset phase deterministically so siblings don't flap in sync.
+					if not pcall(anim.step,(g.i*.13+row.index*.17)%anim.clip.dur) then
+						stopSwim(v);v.swimRejected=true;count-=1
+					elseif RunService:IsStudio() then
+						v.model:SetAttribute("FishNativeSwimClip","SOURCE_SWIM")
+					end
+				else v.swimRejected=true end
+			end
+		end
+		for v,record in activeSwims do
+			if not pcall(record.anim.step,elapsed) then stopSwim(v);v.swimRejected=true;count-=1 end
+		end
+		if RunService:IsStudio() and world:GetAttribute("FishNativeSwimActive")~=count then world:SetAttribute("FishNativeSwimActive",count) end
+	end
 	-- Same lower-right circle for mutually exclusive cast/reel phases. Gauges stay in the clear bottom band to its left.
 	local function layoutActions()
 		local size = vp.AbsoluteSize
@@ -515,6 +637,7 @@ function M.run(opts)
 	local function finish(reason)
 		if finished then return end
 		finished = true
+		stopAllSwims()
 		for _, c in conns do c:Disconnect() end
 		say(reason or "조업 끝")
 		landGuide.Visible=false; powerBg.Visible=false; reelBg.Visible=false
@@ -660,6 +783,7 @@ function M.run(opts)
 		local lo, hi = zone:GetAttribute("lo"), zone:GetAttribute("hi")
 		local perfect = reelT >= lo and reelT <= hi
 		target.caught = true
+		for _,visual in target.fishVisuals do stopSwim(visual) end
 		table.insert(hauls, { i = target.i, q = if perfect then 1 else 0.5 })
 		local n = math.max(1, math.floor(target.size * (if perfect then 1 else 0.5) + 0.5))
 		provisionalFish+=n
@@ -846,6 +970,7 @@ function M.run(opts)
 			reelB.Text=if ready then "지금 당겨!\n만선" else "당기기\n절반 포획"
 			reelB.BackgroundColor3=if ready then Color3.fromRGB(42,123,83) else Color3.fromRGB(150,70,30)
 		end
+		updateSwims(dt)
 		for _, g in groups do
 			if not g.caught then
 				-- [헤엄 2026-12-24 오너 "고기가 제자리"] 떼가 눈에 보이게 헤엄친다: 굽이치며 방향 바꾸고, 가끔 확 내달림.
