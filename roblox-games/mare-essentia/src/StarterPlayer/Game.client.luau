@@ -18266,7 +18266,7 @@ local GAIN_COLOR = {
 	Rare = Color3.fromRGB(90, 150, 230), Epic = Color3.fromRGB(180, 110, 230),
 	Legendary = Color3.fromRGB(245, 200, 80),
 }
-local GAIN_RARITY = { Common = "흔함", Uncommon = "보통", Rare = "희귀", Epic = "영웅급", Legendary = "전설" }
+local GAIN_RARITY = RARITY_NAMES
 
 -- 카드 표시 전용: 승인된 동일 카드 원화를 획득·묶음·보상 영수증에서 공유한다.
 function H.rewardCardImage(card)

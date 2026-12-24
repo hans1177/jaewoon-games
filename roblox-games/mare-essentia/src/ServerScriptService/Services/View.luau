@@ -1766,7 +1766,7 @@ return function(D, S)
 				end
 			local recruitment = S.Perk.recruitmentInfo(state, c)
 			local assigned = D.Specialties.CompanionRecruitment[c.id]
-			local rank = if c.nation then "ordinary" elseif assigned then assigned.rank else nil
+			local rank = if c.nation then "ordinary" elseif assigned then assigned.rank else D.Specialties.CompanionGradeById[c.id]
 			table.insert(view.companions.list, {
 				id = c.id,
 				name = c.name,
