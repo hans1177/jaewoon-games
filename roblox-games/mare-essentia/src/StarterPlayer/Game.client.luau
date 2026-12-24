@@ -2384,7 +2384,7 @@ do
 		ottoman = { "red_sea", 2 }, swahili = { "east_africa", 19 },
 		malabar = { "south_asia", 2 }, japan = { "east_asia", 7 },
 		china = { "east_asia", 13 }, korea = { "east_asia", 4 },
-		new_spain = { "americas", 15 },
+		new_spain = { "americas", 15 }, cuba = { "americas", 15 }, -- 1517 Veracruz -> Havana start fallback
 	}
 	function H.guildEntryPortraitAsset(portId)
 		local port = portId and PortData.Ports[portId]
