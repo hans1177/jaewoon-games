@@ -3094,7 +3094,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			{ "acc_europe_bonnet", "Head", 1.65, 1.35, 1.65, 0.35 },
 		} else {
 			{ "male_peasant_body", "UpperTorso", 1.18, 1.52, 1.25, -0.08 },
-			{ "captain_source_captain_spain_hat", "Head", 1.38, 1.10, 1.38, 0.25 },
+			{ "captain_source_captain_spain_hat", "Head", 1.38, 1.10, 1.38,
+				if model:GetAttribute("CaptainDesiredPortrait") == "hv2:japan:02" then 0.47 else 0.25 },
 		}
 	end
 	if not specs then return false end
