@@ -595,6 +595,16 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		and type(D.AssetIds["People/captain_source_ming_" .. (if gender == "female" then "f" else "m")]) == "number" then
 		nativeEdo = true
 	end
+	-- [12국 스킨 의상 2026-12-24 오너 '복장 몇번을 강조'] 서양·기타 12국 남녀 스킨 의상(west-twelve, 에도와 같은 구조)이
+	-- 등록돼 있으면 공용 조끼 대신 그 옷을 입힌다(클라이언트 CaptainEdoNativeGarment 가 스킨 의상으로 교체). 미등록이면 기존 그대로.
+	local westSkinName = nil
+	if not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
+		local candidate = nationId .. "_skin_" .. (if gender == "female" then "f" else "m")
+		if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
+			westSkinName = candidate
+			nativeEdo = true
+		end
+	end
 	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
 	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
 	local eastKey = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
@@ -641,7 +651,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		then "hair_" .. culture .. "_" .. gender else nil
 	character:SetAttribute("MareSharedHairKey", if sharedHair and D.AssetIds["People/" .. sharedHair] then sharedHair else nil)
 	local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
-	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
+	local sourceName = if westSkinName then westSkinName elseif east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local sourceId = D.AssetIds["People/" .. sourceKey]

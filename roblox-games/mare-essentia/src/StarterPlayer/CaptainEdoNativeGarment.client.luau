@@ -38,6 +38,23 @@ local profiles = {
  captain_source_ming_m = { id = 81093976476253, meshes = 9, torso = "cut garment body ming-m" },
  captain_source_ming_f = { id = 138723677109704, meshes = 10, torso = "cut garment body ming-f", skirt = true },
 }
+-- [12국 스킨 의상 2026-12-24] west-twelve/build.py 산출(몸판 이름 'Cut garment body <나라>-<m|f>', 조각 수 고정).
+-- 등록 번호가 생긴 것만 켠다(번호는 AssetIds 에서 읽어 위 고정 번호들과 같은 검증을 받는다).
+do
+ local fewer = { netherlands = true, spain = true, new_spain = true }
+ local robe = { ottoman = true, swahili = true, malabar = true }
+ for _, nation in { "england", "netherlands", "france", "denmark", "sweden", "venice", "spain", "portugal", "new_spain", "ottoman", "swahili", "malabar" } do
+  for _, g in { "m", "f" } do
+   local key = "captain_source_" .. nation .. "_skin_" .. g
+   local id = AssetIds["People/" .. key]
+   if type(id) == "number" then
+    local meshes = if g == "m" then (if fewer[nation] or robe[nation] then 14 else 15)
+     else (if robe[nation] then 8 elseif fewer[nation] then 10 else 11)
+    profiles[key] = { id = id, meshes = meshes, torso = "cut garment body " .. nation .. "-" .. g, skirt = g == "f" or nil }
+   end
+  end
+ end
+end
 local people=child(child(rs,"MareAssets"),"People")
 local player=Players.LocalPlayer
 script:SetAttribute("MareEdoBoot", "READY")
