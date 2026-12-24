@@ -4138,7 +4138,7 @@ do
 		local function esc(t)
 			return (string.gsub(string.gsub(string.gsub(tostring(t or ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
 		end
-		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", home = "내 집", patron = "후원", mystery = "미스터리" }
+		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", home = "내 집", patron = "후원", life = "생활 순환", mystery = "미스터리" }
 		local groups, byTitle = {}, {}
 		for _, d in view.quests.done or {} do
 			local q = QD.ById[d.id]
@@ -26795,7 +26795,7 @@ function RENDERERS.quest()
 		end
 	end
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
-	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", home = "내 집", patron = "후원", mystery = "미스터리" }
+	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", home = "내 집", patron = "후원", life = "생활 순환", mystery = "미스터리" }
 	local GRADE = { "입문", "일반", "숙련", "위험", "전설" }
 	local function strandText(q)
 		local grade = math.clamp(math.floor(tonumber(q.grade) or 1), 1, 5)
