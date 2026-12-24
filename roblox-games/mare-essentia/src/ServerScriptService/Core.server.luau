@@ -2506,6 +2506,13 @@ if game:GetService("RunService"):IsStudio() then
 		return invokeTracked(player, action, payload)
 	end
 	qa.Parent = game:GetService("ServerStorage")
+	-- Studio 녹화가 플레이 서버에 직접 닿지 않을 때(PLAYSERVER unreachable)도 클라이언트에서 QA 준비를 부를 수 있게 한다(Studio 전용).
+	remote.OnServerInvoke = function(player, action, payload)
+		if type(action) == "string" and string.sub(action, 1, 2) == "QA" then
+			return qa.OnInvoke(player, action, payload)
+		end
+		return invokeTracked(player, action, payload)
+	end
 end
 
 local function startPlayerSession(player)
