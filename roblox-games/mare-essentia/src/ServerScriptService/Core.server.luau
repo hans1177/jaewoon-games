@@ -147,7 +147,10 @@ local ctx = {
 			local animals = library and library:FindFirstChild("Animals")
 			local model = name and animals and animals:FindFirstChild(name)
 			local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
-			return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
+			return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true)
+				and model:GetAttribute("RobloxAiReplacement") ~= true
+				and model:GetAttribute("MareNativeSourceAssetKey") == key
+				and model:GetAttribute("MareNativeSourceAssetId") == id)
 		end,
 		resolveEncounter = S.Sailing.resolveCaptureEncounter,
 		-- No bird/equipment approval yet. commitCatch is installed below on the same snapshot owner.

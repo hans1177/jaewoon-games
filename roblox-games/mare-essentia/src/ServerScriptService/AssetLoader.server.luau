@@ -680,6 +680,7 @@ for _ = 1, 12 do
 				end)
 			end
 			local good, container
+			local nativeLoaded = false -- only an actual successful InsertService load may establish source identity
 			local aiSpec = AiModels[item.key]
 			local malaccaAudit = studioAudit and item.key == "Town/malacca_landmark_full"
 			if malaccaAudit then ReplicatedStorage:SetAttribute("MareAiMalaccaState", "BUILDING") end
@@ -688,7 +689,10 @@ for _ = 1, 12 do
 				if not good then warn("[MareEssentia] 로블록스 AI 교체본 조립 실패 → 원래 자산", item.key, container) end
 			end
 			-- 등록 번호 없는 AI 전용(id 0)은 원래 자산이 없으므로 LoadAsset 을 부르지 않고 실패로 둔다.
-			if not good and item.id > 0 then good, container = pcall(InsertService.LoadAsset, InsertService, item.id) end
+			if not good and item.id > 0 then
+				good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+				nativeLoaded = good == true
+			end
 			if item.captainGarment and (not good or container == nil) then
 				local errorText = string.lower(tostring(container))
 				local denied = errorText:find("permission",1,true) or errorText:find("forbidden",1,true)
@@ -702,6 +706,7 @@ for _ = 1, 12 do
 					warn("[CaptainWear][Server] LOAD_RETRY", game.PlaceVersion, item.key, item.id, tostring(container))
 					task.wait(0.75)
 					good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
+					nativeLoaded = good == true
 				end
 			end
 			captainLoadFinished = true
@@ -975,6 +980,12 @@ for _ = 1, 12 do
 							local current = group:FindFirstChild(item.name)
 							if current and current:GetAttribute("MareAssetRevision") then model.Name = item.name .. "__prev" end
 						end
+					end
+					-- Server-observed platform identity, not a hash or a claim about capture motion.
+					-- A revision renamed onto a base shelf keeps the actual source key.
+					if item.kind == "Animals" then
+						model:SetAttribute("MareNativeSourceAssetKey", if nativeLoaded then item.key else nil)
+						model:SetAttribute("MareNativeSourceAssetId", if nativeLoaded then item.id else nil)
 					end
 					model.Parent = group
 					if malaccaAudit then
