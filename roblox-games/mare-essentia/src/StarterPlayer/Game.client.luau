@@ -2752,6 +2752,14 @@ function H.layoutBook()
     H.tabStrip.CanvasPosition = Vector2.new(0, offset)
     H.lastTabLayoutId, H.lastTabViewport = currentTab, signature
   end
+  -- Selected physical door visit: reserve its own touch-safe row, never cover the service body or sidebar.
+  local roomExplore = H.facilityRoomExploreButton
+  if live and main.Visible and roomExplore and roomExplore.Visible then
+    local roomH = math.max(44, H.mobileUI.TouchMin)
+    roomExplore.Position = UDim2.fromOffset(bodyX, bodyY)
+    roomExplore.Size = UDim2.new(1, -bodyX - 6, 0, roomH)
+    bodyY += roomH + 4
+  end
   content.Position = UDim2.fromOffset(bodyX, bodyY)
   content.Size = UDim2.new(1, -bodyX - 6, 1, -bodyY - bottomInset)
   content.Visible = not facilityDetail
@@ -28796,6 +28804,7 @@ corner(H.closeX, 8)
 hudStroke(H.closeX, 1.5)
 H.closeX.Activated:Connect(function()
 	Sfx.play("sfx_click")
+	if H.clearFacilityRoomOffer then H.clearFacilityRoomOffer() end
 	main.Visible = false
 	H.facilityFullscreenGroup = nil
 	if H.applyMainScreenFit then H.applyMainScreenFit() end
@@ -28803,7 +28812,7 @@ H.closeX.Activated:Connect(function()
 end)
 
 -- Explicit interior entry, kept separate from the default full-screen facility service.
-function H.enterFacilityRoom(tab, label, visit, openService)
+function H.enterFacilityRoom(tab, label, visit, openService, restoreService)
 	if H.facilityRoom then return true end
 	local function canReturn()
 		return visit.scene == workspace:FindFirstChild("PortScene") and visit.door.Parent == visit.scene
@@ -28830,6 +28839,11 @@ function H.enterFacilityRoom(tab, label, visit, openService)
 				overview = previousOverview
 				if why == "door" then
 					main.Visible, menuToggle.Visible = false, true
+					if returned and restoreService then
+						task.defer(function()
+							if isCurrent() and not H.facilityRoom then restoreService() end
+						end)
+					end
 				end
 				if not returned and not inField and not sailingNow then
 					local scene = workspace:FindFirstChild("PortScene")
@@ -28851,6 +28865,84 @@ function H.enterFacilityRoom(tab, label, visit, openService)
 	main.Visible, menuToggle.Visible = false, true
 	return true
 end
+
+-- Explicit walkable room option. The existing service opens first; only this button may enter a room.
+function H.clearFacilityRoomOffer()
+	H.facilityRoomOffer = nil
+	local button = H.facilityRoomExploreButton
+	if button and button.Visible then
+		button.Visible = false
+		H.layoutBook()
+	end
+end
+
+function H.facilityRoomOfferValid(tab, visit)
+	if not visit or not visit.door or not visit.scene or type(visit.culture) ~= "string"
+		or not (view and view.player and view.player.portId == visit.port)
+		or newGameMode or inField or sailingNow or sceneHold or H.titleMenuOpen or H.facilityRoom then return false end
+	if visit.scene ~= workspace:FindFirstChild("PortScene") or visit.door.Parent ~= visit.scene
+		or visit.scene:GetAttribute("PortSceneActive") ~= true
+		or visit.scene:GetAttribute("CityPortVisualIdentity") ~= visit.port then return false end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not (root and humanoid and humanoid.Health > 0 and (root.Position - visit.door.Position).Magnitude <= 13.5) then return false end
+	local module = Shared:FindFirstChild("PortVisitRoom")
+	if not module then return false end
+	local ok, plan, wallKey, archKey = pcall(function() return require(module).plan(tab, visit.culture) end)
+	if not ok or not plan then return false end
+	-- Only already-registered and currently loaded interior templates are offered.
+	local library = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+	for _, key in { "Town/floor_base", wallKey, archKey, plan.counter } do
+		local id = AssetIds[key]
+		local kind, name = string.match(key, "^(%w+)/(.+)$")
+		local group = library and library:FindFirstChild(kind)
+		local template = group and group:FindFirstChild(name)
+		if type(id) ~= "number" or id <= 0 or not template or not template:IsA("Model")
+			or not template:FindFirstChildWhichIsA("BasePart", true) then return false end
+	end
+	return true
+end
+
+function H.offerFacilityRoom(tab, label, visit)
+	H.clearFacilityRoomOffer()
+	if not main.Visible or not H.facilityRoomOfferValid(tab, visit) then return end
+	-- Keep the original role: board becomes quest and tech becomes scholar in openTab().
+	H.facilityRoomOffer = { tab = tab, label = label, visit = visit, displayTab = currentTab }
+	H.facilityRoomExploreButton.Visible = true
+	H.layoutBook()
+end
+
+H.facilityRoomExploreButton = mkButton(mainInner, "실내 둘러보기", COLORS.paper,
+	UDim2.fromOffset(180, 44), function()
+		local offer = H.facilityRoomOffer
+		if H.facilityRoomExploreBusy then return end
+		if not offer or currentTab ~= offer.displayTab or not main.Visible
+			or not H.facilityRoomOfferValid(offer.tab, offer.visit) then
+			H.clearFacilityRoomOffer()
+			message, messageOk = "실내에 들어가려면 시설 입구와 준비된 원본이 필요해요. 시설 메뉴는 계속 이용할 수 있어요.", false
+			render()
+			return
+		end
+		H.facilityRoomExploreBusy = true
+		local function openService()
+			openTab(offer.tab, nil, offer.label, nil, nil, true)
+		end
+		local function restoreService()
+			openService()
+			H.offerFacilityRoom(offer.tab, offer.label, offer.visit)
+		end
+		local ok = pcall(H.enterFacilityRoom, offer.tab, offer.label, offer.visit, openService, restoreService)
+		H.facilityRoomExploreBusy = false
+		H.clearFacilityRoomOffer()
+		if not ok or not H.facilityRoom then
+			message, messageOk = "시설 내부를 준비하지 못했어요. 시설 메뉴는 바로 이용할 수 있어요.", false
+			render()
+		end
+	end, true)
+H.facilityRoomExploreButton.Name = "FacilityRoomExplore"
+H.facilityRoomExploreButton.Visible = false
+H.facilityRoomExploreButton.ZIndex = 28
 
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
 syncScene = function()
@@ -29095,6 +29187,8 @@ syncScene = function()
 		elseif TAB_NAME[tab] then
 			-- The dock's map prompt is navigation, not a visitable facility window.
 			openTab(tab, nil, facility, nil, nil, tab ~= "map")
+			-- The direct service remains the default; a supported physical door may additionally offer a room.
+			if visit then H.offerFacilityRoom(tab, facility, visit) end
 		end
 	end)
 	H.portBuilding = false
@@ -32091,6 +32185,8 @@ function H.goAdvice(tab, step)
 end
 
 openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacility)
+	-- A new navigation is not a physical door visit; clear the old room offer.
+	if H.clearFacilityRoomOffer then H.clearFacilityRoomOffer() end
 	-- Ordinary quest navigation opens the one journal; explicit activity/claim destinations stay intact.
 	if tabId == "quest" and not mapPage and not facility and not sectionPage and not enteredFacility
 		and H.openStoryJournal and H.openStoryJournal() then return end
@@ -32245,6 +32341,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop, enteredFacil
 end
 
 menuToggle.Activated:Connect(function()
+	if H.clearFacilityRoomOffer then H.clearFacilityRoomOffer() end
 	H.facilityFullscreenGroup = nil
 	main.Visible = true
 	H.applyMainScreenFit()
