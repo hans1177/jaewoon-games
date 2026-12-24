@@ -983,7 +983,7 @@ for _ = 1, 12 do
 					end
 					-- Server-observed platform identity, not a hash or a claim about capture motion.
 					-- A revision renamed onto a base shelf keeps the actual source key.
-					if item.kind == "Animals" then
+					if item.kind == "Animals" or item.kind == "Monsters" then
 						model:SetAttribute("MareNativeSourceAssetKey", if nativeLoaded then item.key else nil)
 						model:SetAttribute("MareNativeSourceAssetId", if nativeLoaded then item.id else nil)
 					end
