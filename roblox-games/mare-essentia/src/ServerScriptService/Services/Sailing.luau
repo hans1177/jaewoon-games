@@ -1,6 +1,8 @@
 --!nonstrict
 -- 항해: 목적지까지의 거리·소요일·보급품·석탄을 계산하고 항해 사건을 처리한다.
 
+local CaptureEncounter = require(script.Parent.SeaLifeCaptureEncounter)
+
 return function(D, S)
 	local handlers = {}
 
@@ -273,11 +275,10 @@ return function(D, S)
 		captureEvidence[state] = nil -- one successful Sail can seed at most one offer
 		if not proof or proof.route ~= route or proof.event ~= event or state.voyageEvent ~= event
 			or state.voyageRoute ~= route or state.campaignId ~= proof.campaign or state.portId ~= proof.to
-			or event.school or event.kind == "school" or state._voyageSchool or event.rareObservation
-			or state.pendingBattle or state.seaBoss or state.war then return nil end
+			or not CaptureEncounter.safeEvent(state, event) then return nil end
 		local approval = S.SeaLifeCaptureReceipts and S.SeaLifeCaptureReceipts.approved(D, proof.cardId)
 		if not approval then return nil end
-		return {cardId=proof.cardId, lifeStage=approval.lifeStage, route=route, event=event}
+		return {cardId=proof.cardId, lifeStage=approval.lifeStage, route=route, event=event, seed=proof.seed}
 	end
 	local rareRules = D.RareSeaObservation
 	local function rareHostReady(ctx, key, assetId)
@@ -886,9 +887,14 @@ return function(D, S)
 		end
 		local trackedRare = offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight, pursuit)
 		if S.FisheryTracks then S.FisheryTracks.beginVoyage(state, pursuit, ctx, schoolRun and schoolRun.largeSide, trackedRare) end
-		if p.fishSchool == true and observedSeaCard and state.voyageEvent and not schoolRun then
-			captureEvidence[state] = { cardId=observedSeaCard, route=state.voyageRoute, event=state.voyageEvent,
-				campaign=state.campaignId, to=toId }
+		-- Independent capture roll never changes the completed Sail, original discovery, or rewards.
+		if not schoolRun then
+			local captureOk, encounter = pcall(CaptureEncounter.select, D, S, state, ctx.seaLifeCapture, p, pursuit,
+				from, to, days, departureDay, observedSeaCard, trackedRare)
+			if captureOk and encounter then
+				captureEvidence[state] = { cardId=encounter.cardId, route=state.voyageRoute, event=state.voyageEvent,
+					campaign=state.campaignId, to=toId, seed=encounter.seed }
+			end
 		end
 		return true, table.concat(msgs, "\n")
 	end
