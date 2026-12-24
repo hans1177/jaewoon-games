@@ -1,19 +1,19 @@
 {
-  "runId": "51493471462",
+  "runId": "51495147398",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-18.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-21.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "f86b410511f0e2be892f89f4dd5e26d6ba445a0a",
+  "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51493471462",
+    "name": "studio-frames-51495147398",
     "retentionDays": 1,
-    "runId": "51493471462"
+    "runId": "51495147398"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "9d21d081bd78cfa47b286e57fdd15f1bad29fc93",
+  "mainShaAtArchive": "39857c3f220dbe1fd96437d72a2ac70ae6113c85",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f86b410511f0e2be892f89f4dd5e26d6ba445a0a",
+    "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Town_tropic_bld_mill",
+      "name": "robloxai_wanted_Animals_zoo_blue_whale",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "wanted_Town_tropic_bld_mill",
+      "name": "wanted_Animals_zoo_blue_whale",
       "status": "PASS",
       "screenshots": [
-        "wanted_Town_tropic_bld_mill-0.jpg"
+        "wanted_Animals_zoo_blue_whale-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_puffin",
+      "name": "robloxai_wanted_Animals_zoo_tern",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "wanted_Animals_zoo_puffin",
+      "name": "wanted_Animals_zoo_tern",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_puffin-0.jpg"
+        "wanted_Animals_zoo_tern-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_stork",
+      "name": "robloxai_wanted_Animals_zoo_manta",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "wanted_Animals_zoo_stork",
+      "name": "wanted_Animals_zoo_manta",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_stork-0.jpg"
+        "wanted_Animals_zoo_manta-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_eider",
+      "name": "robloxai_wanted_Animals_zoo_giant_clam",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "wanted_Animals_zoo_eider",
+      "name": "wanted_Animals_zoo_giant_clam",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_eider-0.jpg"
+        "wanted_Animals_zoo_giant_clam-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_octopus",
+      "name": "robloxai_wanted_Animals_zoo_cuttlefish",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "wanted_Animals_zoo_octopus",
+      "name": "wanted_Animals_zoo_cuttlefish",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_octopus-0.jpg"
+        "wanted_Animals_zoo_cuttlefish-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_sea_lion",
+      "name": "robloxai_wanted_Animals_zoo_sea_cucumber",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "wanted_Animals_zoo_sea_lion",
+      "name": "wanted_Animals_zoo_sea_cucumber",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_sea_lion-0.jpg"
+        "wanted_Animals_zoo_sea_cucumber-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "wanted_Animals_zoo_eider-0.jpg",
-      "sha256": "0d76e9ec8746cf416e3110ee062a72ccde497025275ac7bed9dfcbd11c97f3ed",
+      "name": "wanted_Animals_zoo_blue_whale-0.jpg",
+      "sha256": "08f8ea7084b2696ca9780d179571a40757a092b5a16ad25733be56ec5ec37923",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493471462"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495147398"
     },
     {
-      "name": "wanted_Animals_zoo_octopus-0.jpg",
-      "sha256": "0383c09c56d07c98848b923cd2e723255b78f258e8afd71481bf191230a9fcdd",
+      "name": "wanted_Animals_zoo_cuttlefish-0.jpg",
+      "sha256": "2f1a0a6d10719302c32e89933acf1d97421a7c528816bad62fdb03245c47a6e0",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493471462"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495147398"
     },
     {
-      "name": "wanted_Animals_zoo_puffin-0.jpg",
-      "sha256": "47e864ef1664792e59e3fad30ebf9126c0d417dfc3b2f2f30196196732b8fc8c",
+      "name": "wanted_Animals_zoo_giant_clam-0.jpg",
+      "sha256": "bd3f29318f71805bb951ac0c7c6ff18d5cd58add806fc664fedbb31cc4eb085d",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493471462"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495147398"
     },
     {
-      "name": "wanted_Animals_zoo_sea_lion-0.jpg",
-      "sha256": "af853e0812fc53a69321dbcc0e1a0f228cb4f9e61923f0a1aa62be7638cdca3d",
+      "name": "wanted_Animals_zoo_manta-0.jpg",
+      "sha256": "1ee2862a40183a20b3206b5c23e499f56bcca916dd967d763f45f12ad8a2bcc4",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493471462"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495147398"
     },
     {
-      "name": "wanted_Animals_zoo_stork-0.jpg",
-      "sha256": "a2938842748f0f5286c8c67151b29e77405994841b418793d189a760a0b50f86",
+      "name": "wanted_Animals_zoo_sea_cucumber-0.jpg",
+      "sha256": "b29364e3af757d757b3ebfedeffb9b815b696be9c1f599dd2dbc229c5d80337c",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493471462"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495147398"
     },
     {
-      "name": "wanted_Town_tropic_bld_mill-0.jpg",
-      "sha256": "4bc5ecaaea5ac99aec5163f7bdf8bded09f3ee6b4efaa4a9a42dc1a56b6e445e",
+      "name": "wanted_Animals_zoo_tern-0.jpg",
+      "sha256": "89711946fb16417feff4602b20747b84c9aee8ecd48ab0532d291d62c8f79af3",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493471462"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495147398"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "wanted_Animals_zoo_eider-0.jpg",
-        "bytes": 123801,
+        "name": "wanted_Animals_zoo_blue_whale-0.jpg",
+        "bytes": 132857,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_octopus-0.jpg",
-        "bytes": 139109,
+        "name": "wanted_Animals_zoo_cuttlefish-0.jpg",
+        "bytes": 135008,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_puffin-0.jpg",
-        "bytes": 129774,
+        "name": "wanted_Animals_zoo_giant_clam-0.jpg",
+        "bytes": 136972,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_sea_lion-0.jpg",
-        "bytes": 126233,
+        "name": "wanted_Animals_zoo_manta-0.jpg",
+        "bytes": 134075,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_stork-0.jpg",
-        "bytes": 123887,
+        "name": "wanted_Animals_zoo_sea_cucumber-0.jpg",
+        "bytes": 127450,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Town_tropic_bld_mill-0.jpg",
-        "bytes": 143401,
+        "name": "wanted_Animals_zoo_tern-0.jpg",
+        "bytes": 121307,
         "width": 1666,
         "height": 685,
         "status": "PASS"
