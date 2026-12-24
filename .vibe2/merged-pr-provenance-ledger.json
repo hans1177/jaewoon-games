@@ -690587,11 +690587,153 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_a1dfcedd9a9973865120f66b",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21397",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f2863be8b96a6287ead13aa4772b159a036a39f5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21397,
+        "baseBranch": "main",
+        "headBranch": "gpt/acting-guild-capture-route-1224",
+        "baseSha": "f2863be8b96a6287ead13aa4772b159a036a39f5",
+        "headSha": "0e4eb87f603fcab1d17dfcba23c003a8bb5407ff",
+        "mergeCommitSha": "e370ac05e8baefba16ea9e0025ec9f5b70b21d77",
+        "mergedAt": "2026-12-24T04:28:08Z",
+        "authorLogin": "hans1177",
+        "titleHash": "728cb5dbb7553816ca16cc8d77113c9bbf2542a80219f1a24f7d8905ede411ef",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/acting-guild-capture-route-1224",
+        "candidateSha": "0e4eb87f603fcab1d17dfcba23c003a8bb5407ff"
+      },
+      "changeStats": {
+        "changedFileCount": 14,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 7633,
+        "deletedLineCount": 7057,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentLife.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/ResidentSkinGarment.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-national-intro-capture-1517.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-28.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-29.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-30.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-31.json",
+          "tools/robloxai_harvest.mjs",
+          "tools/robloxai_wanted_orders.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentLife.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/ResidentSkinGarment.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-national-intro-capture-1517.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-28.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-29.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-30.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-31.json",
+          "tools/robloxai_harvest.mjs",
+          "tools/robloxai_wanted_orders.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21397",
+        "merge-commit:e370ac05e8baefba16ea9e0025ec9f5b70b21d77",
+        "base-main:f2863be8b96a6287ead13aa4772b159a036a39f5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4967
+    "total": 4968
   }
 }
