@@ -402,7 +402,7 @@ function J.collect(ctx,view)
 		add({key="study:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="research",nodes=ns,teaser=arc.opening,openKind="scholar"})
 	end
 
-	for _, id in {"kraken","sea_serpent","siren","ghost_ship"} do
+	for _, id in (function() local t={} for _, b in ctx.Bosses.Bosses do table.insert(t,b.id) end return t end)() do
 		local r=(view.seaLegends or {})[id]
 		if not r then continue end
 		local inRegion=not r.atSea and r.ports and table.find(r.ports,here)

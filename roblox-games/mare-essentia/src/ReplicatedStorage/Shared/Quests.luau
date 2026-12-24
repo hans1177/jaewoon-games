@@ -64,6 +64,7 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	bossId: string?, -- [sea_boss] 격파해야 하는 바다 보스(Bosses id)
 	needNewWorld: boolean?, -- [흐름 잠금] 신대륙 항구를 한 곳이라도 밟아야 열림(OriginStories.NewWorld)
 	originId: string?, -- [출신 이야기] 이 출신(Specialties.Origins id)의 이야기. 누구나 진행 가능, 같은 출신이면 originLine 대사
 	originLine: string?, -- 같은 출신 플레이어에게 보이는 '내 이야기' 대사

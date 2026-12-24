@@ -1549,14 +1549,19 @@ function NavalBattle.play(opts)
 			and not AssetIds["Monsters/" .. id] then
 			print("[QA] ASSET_SOURCE_DEMAND Monsters/" .. id)
 		end
-		if opts.isBoss and (id == "kraken" or id == "sea_serpent" or id == "siren") and AssetIds["Monsters/" .. id] then
+		-- [바다 전설 확장] 등록된 괴수 원본이 있는 모든 보스(유령선 제외). 해적 두목은 원본이 없어 배 외형 그대로.
+		-- 보스 정의의 monster(원본 이름 별칭)를 우선한다. 기존 3종만 스킨 뼈대를 요구하고, 새 괴수는 메시만 있어도 된다.
+		local bossDef = type(id) == "string" and BossDefs.ById and BossDefs.ById[id] or nil
+		local monsterKey = (bossDef and bossDef.monster) or id
+		local needBone = id == "siren" -- 이미 스킨 뼈대 원본이 있는 보스만 뼈대 요구
+		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and AssetIds["Monsters/" .. monsterKey] then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
-			local source = monsters and monsters:FindFirstChild(id)
+			local source = monsters and monsters:FindFirstChild(monsterKey)
 			if source and source:IsA("Model") and source:FindFirstChildWhichIsA("MeshPart", true)
-				and source:FindFirstChildWhichIsA("Bone", true) then
-				local creature = newShip(id, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
-				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and creature.model:FindFirstChildWhichIsA("Bone", true) then
+				and (not needBone or source:FindFirstChildWhichIsA("Bone", true)) then
+				local creature = newShip(monsterKey, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
+				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and (not needBone or creature.model:FindFirstChildWhichIsA("Bone", true)) then
 					creature.isSeaCreature = true
 					foe = creature
 				else

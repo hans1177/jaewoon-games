@@ -23,10 +23,10 @@ return function(D, S)
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
-	local AUTO_KINDS = { discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
+	local AUTO_KINDS = { sea_boss = true, discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
 
 	-- [연출씬] 장면 분위기·길이·목적지 정보(클라이언트 연출 전용, 저장 안 함)
-	local MOOD = { win = "war", war_clear = "war", duel_leader = "war", order_patrol = "war",
+	local MOOD = { sea_boss = "war", win = "war", war_clear = "war", duel_leader = "war", order_patrol = "war",
 		research = "scholar", understand = "scholar", understand_card = "scholar", field = "scholar", present = "scholar", expo = "scholar", discover_card = "scholar",
 		deliver = "commerce", stock = "commerce", dividend = "commerce", joint = "commerce" }
 	local function sceneMeta(scene, quest)
@@ -160,6 +160,10 @@ return function(D, S)
 					or (quest.fieldBossRoom and origin.questId~=quest.id) then return 0 end
 			end
 			return if quest.cardId and state.discovered[quest.cardId] then 1 else 0
+		elseif quest.kind == "sea_boss" then
+			-- [바다 전설 연계] 해당 바다 보스를 한 번이라도 실제로 격파했는가(state.bosses 기록)
+			local rec = state.bosses and quest.bossId and state.bosses[quest.bossId]
+			return if rec and (rec.defeated or 0) >= 1 then 1 else 0
 		elseif quest.kind == "win" then
 			return state.stats.battlesWon - a.baseWins
 		elseif quest.kind == "war_clear" or quest.kind == "duel_leader" or quest.kind == "choice" then
