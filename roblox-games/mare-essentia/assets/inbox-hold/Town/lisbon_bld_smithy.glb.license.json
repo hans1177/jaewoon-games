@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_smithy.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_smithy.glb",
+      "sha256": "546de4730d61c7897b75fcfebbc4a9da7c06350043225fc767ec9f00b492e403",
+      "gitBlobSha1": "40fb7a652201be481f6228e1260d1e6283bd8beb",
+      "assetId": "101287938936026",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius; Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-blacksmith.glb",
+      "sha256": "264fc6abe5be8c091a1c6f293dce9e8ae79b96b50ccec45f0a7fb12201db1d7c",
+      "gitBlobSha1": "83917c55b132d8e51e6c2b969911e14c857956a8",
+      "assetId": "135916545784351",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/workbench-anvil.glb",
+      "sha256": "b92fb534e0f6db92565529a8cc15753fb0ddbf35c3f5bcc718aaabb7d31e4a07",
+      "gitBlobSha1": "2790fb835872f96514c66c882b29f7096442d0b8",
+      "assetId": "72094044297354",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f",
+      "assetId": "104171152057384",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Removed flat roof and four parapets of registered Veracruz smithy; added approved four-sided terracotta roof; retained original forge, chimney, anvil, hammer, underlying geometry and source materials; adjusted plaster and stone tones and positioned anvil in front with verified AABB clearance. Ground-centered. No new primitive meshes.",
+  "sha256": "7d01747fe290bd9af9f296f0f1fbcec2bcc4a678dae00aa2eb6e3578e80d668b",
+  "sourceSha256": "7d01747fe290bd9af9f296f0f1fbcec2bcc4a678dae00aa2eb6e3578e80d668b",
+  "sourceGitBlobSha1": "f1ccdb83de2d1446f30fe767ee8c0cddb79f3983",
+  "bytes": 745852,
+  "sourceSizeBytes": 745852,
+  "triangles": 7029,
+  "sceneTriangles": 7029,
+  "staticBounds": {
+    "min": [
+      -4.279026845470072,
+      0,
+      -4.142307907225311
+    ],
+    "max": [
+      4.279026845470072,
+      6.613616345067194,
+      4.142307907225311
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "smithy",
+  "stage": 2,
+  "sourceRevision": "51dae21262d488d984769d572f1339269cc24cae",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_SOURCE_HASH_GROUND_PIVOT_ANVIL_AABB_CLEARANCE_CHECKED",
+  "missingRequiredDetails": [
+    "Verified bellows source, azulejo accents, iron grilles, actual forge visual identification and access, chimney/roof interface, full PBR and Studio visual/mobile runtime"
+  ]
+}
