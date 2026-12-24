@@ -81,6 +81,7 @@ return {
 	["People/hair_sailor_ponytail"] = { parts = { { mesh = "rbxassetid://112220992118732", tex = "rbxassetid://87515644586053", size = { 0.8303, 1.3287, 0.9498 }, pos = { 0.0013, 0.0009, 0.0073 }, rot = { 0, 0, 0 } } } },
 	["People/hair_shoulder_waves"] = { parts = { { mesh = "rbxassetid://110105466001090", tex = "rbxassetid://134191454309894", size = { 1.1458, 1.4295, 1.0518 }, pos = { 0.0019, -0.0017, -0.0036 }, rot = { 0, 0, 0 } } } },
 	["People/hair_side_braid"] = { parts = { { mesh = "rbxassetid://92299907564847", tex = "rbxassetid://130196008912371", size = { 1.274, 1.4972, 1.1027 }, pos = { 0.0016, -0.0036, 0.0088 }, rot = { 0, 0, 0 } } } },
+	["People/outfit_britain_vest_male"] = { parts = { { mesh = "rbxassetid://126042833728061", tex = "rbxassetid://90839632986269", size = { 1.3164, 1.446, 0.7424 }, pos = { 0.0017, -0.0019, 0.0018 }, rot = { 0, 0, 0 } } } },
 	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
 	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
 	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
