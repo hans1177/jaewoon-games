@@ -54,6 +54,40 @@ const revisedPrompts = new Map(fs.existsSync(REWORK_ORDERS)
   ? JSON.parse(fs.readFileSync(REWORK_ORDERS, 'utf8')).orders.filter(o => KOREA_REWORK.has(o.key)
     && typeof o.prompt === 'string' && o.prompt.startsWith('Early Joseon Korea circa 1517')).map(o=>[o.key,o.prompt]) : []);
 const validVec = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+const ANIMAL_REWORK_HOLDS = {
+  'Animals/zoo_puffin': 'WRONG_SPECIES_PIRATE_COSTUME',
+  'Animals/zoo_stork': 'WRONG_SPECIES_PIRATE_COSTUME',
+  'Animals/zoo_sea_lion': 'PIRATE_COSTUME',
+  'Animals/zoo_eider': 'SPECIES_PLUMAGE_UNVERIFIED',
+  'Animals/zoo_octopus': 'ANIMAL_RIG_AND_ANATOMY_UNVERIFIED',
+  'Animals/zoo_chameleon': 'NON_ANIMAL_SHIP_PROPS',
+  'Animals/zoo_crane': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_sea_snake': 'NON_ANIMAL_SHIP_PROPS',
+  'Animals/zoo_parrot': 'WRONG_SPECIES_PIRATE_COSTUME',
+  'Animals/zoo_indian_elephant': 'SPECIES_PLUMAGE_UNVERIFIED',
+  'Animals/zoo_pearl_oyster': 'ANIMAL_RIG_AND_ANATOMY_UNVERIFIED',
+
+};
+const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
+const wantedOrders = fs.existsSync(WANTED) ? JSON.parse(fs.readFileSync(WANTED,'utf8')).orders : [];
+const animalReworkPrompts=new Map(wantedOrders.filter(o => ANIMAL_REWORK_HOLDS[o.key] &&
+  typeof o.prompt === 'string' && o.prompt.includes('no clothing, hats') && !o.prompt.includes('Age of Sail')).map(o=>[o.key,o.prompt]));
+const SECOND_REWORK = new Set(['Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake',
+  'Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster']);
+const animalReworkReady=(key,old)=> Boolean(animalReworkPrompts.has(key) && old?.wanted===true &&
+  Number(old.run)===(SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key]);
+function exactAnimalRework(m,run,report,row,old) {
+  if (!animalReworkReady(m.key,old) || !Number.isSafeInteger(Number(run.id)) || Number(run.id)<=Number(old.run) ||
+    !Number.isInteger(row.step) || !validVec(m.size) || m.size.some(v=>v<=0) || !Array.isArray(m.parts) || !m.parts.length ||
+    !m.parts.every(p=>/^rbxassetid:\/\/\d+$/.test(p.mesh||'')&&/^rbxassetid:\/\/\d+$/.test(p.tex||'')&&
+      validVec(p.pos)&&validVec(p.rot)&&validVec(p.size)&&p.size.every(v=>v>0))) return false;
+  const suffix=m.key.replace('/','_');
+  const expected=animalReworkPrompts.get(m.key);
+  return report.log.some(g=>g.step===row.step-3 && String(g.out||'').split(/\r?\n/)[0].trim()==='MareAiReworkBefore='+m.key) &&
+    report.log.some(g=>g.step===row.step-2 && g.mcpTool==='generate_mesh' && g.label==='robloxai_animal_rework_'+suffix &&
+      g.isError===false && g.args?.textPrompt===expected) &&
+    report.log.some(c=>c.step===row.step+2 && c.capture==='animal_rework_'+suffix && Number(c.files)>0);
+}
 function exactKoreaRework(m,run,report,row,old) {
   const expected=revisedPrompts.get(m.key);
   if(!expected||!Number.isSafeInteger(Number(run.id))||Number(run.id)<=Number(old?.run||0)||
@@ -67,7 +101,7 @@ function exactKoreaRework(m,run,report,row,old) {
     && report.log.some(c=>c.step===row.step+2&&c.capture===label&&Number(c.files)>0);
 }
 
-for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters|life|wanted|korea)-\d+\.json/.test(r.display_title || ''))) {
+for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(wardrobe|town|naval|terrain|cargo|animals|relics|castle|interior|monsters|life|wanted|korea|animal-rework)-\d+\.json/.test(r.display_title || ''))) {
   let report;
   try {
     const file = gh(`repos/${REPO}/contents/runs/${run.id}/report.json?ref=mare-essentia-studio-frames`);
@@ -78,6 +112,15 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
     if (!raw) continue;
     try {
       const m = JSON.parse(raw);
+      if (/mare-robloxai-animal-rework-\d+\.json/.test(run.display_title||'')) {
+        const old=cand.models[m.key];
+        if (m.key && exactAnimalRework(m,run,report,row,old)) {
+          // Keep the original bad receipt and hold the new mesh for actual visual/rig review.
+          cand.models[m.key]={...m, run:run.id, wanted:true, reviewHold:'ANIMAL_REWORK_VISUAL_PENDING',
+            previousReceipt:old, reworkPrompt:animalReworkPrompts.get(m.key)};
+        }
+        continue;
+      }
       if (m.key && exactKoreaRework(m,run,report,row,cand.models[m.key])) {
         cand.models[m.key] = {...m, run:run.id, reviewHold:'KOREA_REWORK_FIT_PENDING'};
         continue;
@@ -88,7 +131,11 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
       if (m.key && Array.isArray(m.parts) && m.parts.length && !cand.models[m.key]) {
         const fromWanted = /mare-robloxai-wanted-\d+\.json/.test(run.display_title || '');
         // [부족분 자동 연결] 부족 자산 주문에서 나온 후보는 표시를 남겨, 수확 창을 벗어나도 승인·연결이 끊기지 않게 한다.
-        cand.models[m.key] = fromWanted ? {...m, run: run.id, wanted: true} : {...m, run: run.id};
+        cand.models[m.key] = fromWanted
+          ? {...m, run:run.id, wanted:true, ...(m.key.startsWith('Animals/') ? {reviewHold:'ANIMAL_GENERATION_VISUAL_PENDING'} : {})}
+          : {...m, run:run.id};
+        // Animal mesh+texture presence is not proof of species, anatomy or a usable skeleton.
+        // Existing reviewHold mechanism prevents approval until actual images are inspected.
         if (fromWanted) newWantedReceipts.add(m.key);
       }
     } catch {}
@@ -103,8 +150,7 @@ const AI_MODELS = path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiModels.l
 const FISH_KEYS = new Set(['sardine','anchovy','skipjack','eel','carp','sea_bream','sea_bass','yellow_croaker','herring','cod','mackerel','salmon','tuna','mahi','swordfish','flying_fish'].map(n => 'Animals/zoo_' + n));
 const STATIC = new Set(['Cargo', 'Terrain', 'Town', 'Relics', 'Interior', 'Castle']);
 const approved = {};
-const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
-const wantedKeys = new Set(fs.existsSync(WANTED) ? JSON.parse(fs.readFileSync(WANTED, 'utf8')).orders.map(o => o.key) : []);
+const wantedKeys = new Set(wantedOrders.map(o => o.key));
 const prevAi = fs.readFileSync(AI_MODELS, 'utf8');
 const prevAiRows = new Set(prevAi.split(/\r?\n/).map(line => line.trim()));
 const fmt = v => Number(v).toFixed(4).replace(/\.?0+$/, '');
@@ -164,7 +210,15 @@ const pending = orders.filter(id => !current[id]);
 let next = null; // 미등록 자산 빈자리 먼저 → 동작 → 나머지 3D 묶음
 // 같은 묶음을 두 번 돌려도 못 채우면(생성 실패 등) 건너뛰어 다음으로 넘어간다.
 const triedTwice = f => runs.filter(r => r.status === 'completed' && (r.display_title || '').includes(f)).length >= 2;
-{
+for (const f of fs.readdirSync(path.join(ROOT,SCRIPTS)).filter(f=>/^mare-robloxai-animal-rework-\d+\.json$/.test(f)).sort()) {
+  const steps=JSON.parse(fs.readFileSync(path.join(ROOT,SCRIPTS,f),'utf8'));
+  const generation=steps.find(s=>s.tool==='generate_mesh' && typeof s.label==='string');
+  const marker=steps.find(s=>String(s.code||'').includes('MareAiReworkBefore'));
+  const key=String(marker?.code||'').match(/local KEY="([^"]+)"/)?.[1];
+  if (key && animalReworkReady(key,cand.models[key]) && generation?.prompt===animalReworkPrompts.get(key) &&
+      !triedTwice(f)) { next=f; break; }
+}
+if (!next) {
   const done = new Set(Object.keys(cand.models));
   for (const f of fs.readdirSync(path.join(ROOT, SCRIPTS)).filter(f => /^mare-robloxai-wanted-\d+\.json$/.test(f)).sort()) {
     const keys = JSON.parse(fs.readFileSync(path.join(ROOT, SCRIPTS, f), 'utf8')).map(s => String(s.code || '').match(/local KEY="([^"]+)"/)?.[1]).filter(Boolean);

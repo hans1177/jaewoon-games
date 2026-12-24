@@ -246,7 +246,7 @@ local DEFAULT_CAPTAIN_HAIR = {
 -- [모자 높이 자동 보정 2026-12-23 Studio 착용 검사 run 51258581029: 15국 선장 모자가 눈까지 내려와 얼굴을 덮음]
 -- 모자 자산마다 부착 기준점이 달라 높이가 제각각이다. 씌운 뒤 실제 모자 아래 끝을 재서
 -- 눈썹 위(머리 중심 + 머리 높이의 15%)보다 낮으면 올리고, 머리 꼭대기보다 0.25 이상 뜨면 내린다. 머리 접합(Weld)의 머리 쪽 값만 옮긴다.
-local CAPTAIN_WRAP_WORDS = { "turban", "kofia", "bonnet", "fez", "kerchief", "veil", "hood", "wrap" }
+local CAPTAIN_WRAP_WORDS = { "turban", "kofia", "bonnet", "fez", "kerchief", "veil", "hood", "wrap", "coif", "scarf" }
 local function captainIsWrap(hat)
 	if not hat then return false end
 	local key = string.lower(tostring(hat:GetAttribute("CaptainVisualSourceKey") or hat:GetAttribute("CaptainSlotKey") or ""))
@@ -311,7 +311,7 @@ end
 
 local function fitCaptainHatHeight(character, hat)
 	local head = character:FindFirstChild("Head")
-	if not (head and head:IsA("BasePart")) or captainIsWrap(hat) then return end
+	if not (head and head:IsA("BasePart")) or hat:GetAttribute("MareCaptainHatSeat")==true or captainIsWrap(hat) then return end
 	local lo = math.huge
 	for _, p in hat:GetDescendants() do
 		if p:IsA("BasePart") and p.Transparency < 0.95 then
