@@ -236,6 +236,33 @@ function M.run(opts)
 		local m = src:Clone()
 		for _, d in m:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = false end end
 		pcall(function() m:PivotTo(cf) end)
+		-- Exact existing single-mesh net bundle: the AI shelf pivot is near the
+		-- model center, so Y1.6 otherwise leaves half of the bundle in the deck.
+		-- The measured support adjustment does not move its X/Z or change its
+		-- size; other decor remains as before (raising those can obscure fish).
+		if name == "fishing_net_bundle" and m:GetAttribute("RobloxAiReplacement") == true then
+			pcall(function()
+				local mesh
+				for _, d in m:GetDescendants() do
+					if d:IsA("BasePart") then
+						if mesh or not d:IsA("MeshPart") then return end
+						mesh = d
+					end
+				end
+				if not mesh or mesh.MeshId ~= "rbxassetid://73524251877365"
+					or mesh.TextureID ~= "rbxassetid://95390831681162" or not mesh.Anchored
+					or mesh.CanCollide or mesh.CanQuery then return end
+				local box, size = m:GetBoundingBox()
+				local expected = Vector3.new(.7752, 1.2, .7657)
+				if (mesh.Size-expected).Magnitude > .005 or (size-expected).Magnitude > .005
+					or box.RightVector.X < .9999 or box.UpVector.Y < .9999
+					or box.LookVector.Z > -.9999
+					or math.abs(box.Position.X+2) > .02 or math.abs(box.Position.Z-6) > .02 then return end
+				local rise = deck.Position.Y+deck.Size.Y*.5+.02-(box.Position.Y-size.Y*.5)
+				if rise < .45 or rise > .59 then return end
+				m:PivotTo(m:GetPivot()+Vector3.new(0,rise,0))
+			end)
+		end
 		if deferTexture then
 			local textures, targets = {}, {}
 			for _, d in m:GetDescendants() do
