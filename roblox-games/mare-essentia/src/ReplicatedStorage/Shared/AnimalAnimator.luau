@@ -33,29 +33,55 @@ local FALLBACK = {
 
 local function frameCF(frame, k)
 	local b = (k - 1) * 4
-	return CFrame.new(0, 0, 0, frame[b + 1], frame[b + 2], frame[b + 3], frame[b + 4])
+	local x,y,z,w = frame[b + 1], frame[b + 2], frame[b + 3], frame[b + 4]
+	local n = math.sqrt(x*x+y*y+z*z+w*w)
+	if n < 1e-6 then return CFrame.identity end
+	return CFrame.new(0, 0, 0, x/n,y/n,z/n,w/n)
 end
 
 -- species: 등록 이름(예: "deer"). 모델 안 Bone 이름이 데이터와 맞아야 동작한다.
 function M.attach(model, species)
 	local data = clipsFor(species)
 	if not (model and data) then return nil end
-	local bones = {}
+	local bones, duplicates, initial = {}, {}, {}
 	for _, d in model:GetDescendants() do
-		if d:IsA("Bone") then bones[d.Name] = d end
+		if d:IsA("Bone") then
+			if bones[d.Name] then duplicates[d.Name] = true end
+			bones[d.Name] = d
+		end
 	end
-	if next(bones) == nil then return nil end
-	local self = { data = data, bones = bones, key = nil, clip = nil, t = 0, speed = 1, once = false, done = false }
+	local usable = {}
+	for key, clip in data do
+		if type(clip.bones) ~= "table" or #clip.bones == 0 or type(clip.frames) ~= "table" or #clip.frames < 2 then continue end
+		local ok = true
+		for _, name in clip.bones do
+			if not bones[name] or duplicates[name] then ok = false; break end
+		end
+		if ok then
+			usable[key] = clip
+			for _, name in clip.bones do initial[name] = bones[name].Transform end
+		end
+	end
+	if next(usable) == nil then return nil end
+	local self = { data = usable, bones = bones, key = nil, clip = nil, t = 0, speed = 1, once = false, done = false }
+	local function resetClip()
+		if not self.clip then return end
+		for _, name in self.clip.bones do
+			local bone = bones[name]
+			if bone and bone.Parent then bone.Transform = initial[name] end
+		end
+	end
 
 	function self.play(key, speed, once)
 		local list = FALLBACK[key] or { key }
 		local pick, picked = nil, nil
 		for _, k in list do
-			if data[k] then pick, picked = data[k], k break end
+			if usable[k] then pick, picked = usable[k], k break end
 		end
-		if not pick then return false end
+		if not pick then self.stop(); return false end
 		self.speed = speed or 1
-		if picked == self.key then return true end
+		if picked == self.key and self.once == (once == true) then return true end
+		resetClip()
 		self.key, self.clip, self.t, self.once, self.done = picked, pick, 0, once == true, false
 		return true
 	end
@@ -69,20 +95,26 @@ function M.attach(model, species)
 			if self.once then self.t = dur; self.done = true else self.t %= dur end
 		end
 		local n = #clip.frames
-		local f = self.t * clip.fps
+		local f = math.min(self.t * clip.fps, n-1)
+		if self.once and self.done then f = n-1 end
 		local i0 = math.clamp(math.floor(f) + 1, 1, n)
-		local i1 = if i0 >= n then (if self.once then n else 1) else i0 + 1
+		local i1 = math.min(i0 + 1, n)
+		-- Last stored sample may be closer than 1/fps to the previous sample.
 		local u = f - math.floor(f)
+		if i0 == n-1 and clip.dur < (n-1)/clip.fps then
+			local span = clip.dur-(n-2)/clip.fps
+			if span>0 then u=math.clamp((self.t-(n-2)/clip.fps)/span,0,1) end
+		end
 		local a, b = clip.frames[i0], clip.frames[i1]
 		for k, name in clip.bones do
 			local bone = bones[name]
-			if bone then bone.Transform = frameCF(a, k):Lerp(frameCF(b, k), u) end
+			if bone and bone.Parent then bone.Transform = frameCF(a, k):Lerp(frameCF(b, k), u) end
 		end
 	end
 
 	function self.stop()
-		for _, bone in bones do bone.Transform = CFrame.identity end
-		self.clip, self.key = nil, nil
+		resetClip()
+		self.clip, self.key, self.done = nil, nil, false
 	end
 	return self
 end
@@ -92,3 +124,4 @@ function M.has(species)
 end
 
 return M
+
