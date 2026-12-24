@@ -220,6 +220,18 @@ do
 		end
 	end
 	check("발견·보물 12편 이상 + 직업 과업 10종", dcN >= 12 and jbN >= 10 and #badJ == 0, table.concat(badJ, ", ") .. " dc=" .. dcN .. " jb=" .. jbN)
+	local il, badI2 = {}, {}
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "il_" then
+			il[q.id] = q
+			if q.needNewWorld then table.insert(badI2, q.id .. " locked") end
+		end
+	end
+	for n = 1, 7 do
+		local f = il["il_il" .. n .. "_1"]
+		if not (f and f.afterAny and f.afterAny[1] == "ch" .. n .. "_5a") then table.insert(badI2, "il" .. n) end
+	end
+	check("본편 막간 1~7: 장 끝에 이어지고 신대륙 잠금 없음", #badI2 == 0, table.concat(badI2, ", "))
 	local KC = require("./Shared/KnowledgeCards")
 	local cardIds = KC.ById
 	local badW = {}
