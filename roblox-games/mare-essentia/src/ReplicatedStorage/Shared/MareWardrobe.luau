@@ -109,7 +109,24 @@ Wardrobe.Presets = {
 		hair = "hair_long", beard = "hair_beard_long", hairColor = "dye_snow" },
 	{ id = "sailor", name = "갑판 선장", detail = "묶은 머리 · 선원 머리띠 · 적갈색",
 		hair = "hair_sailor_ponytail", hairColor = "dye_auburn", beard = "default" },
+	-- [2026-12-24 오너: 여자 주인공에 수염] 여성 선장용 조합. 수염 조합은 여성에게 보이지 않는다(presetsFor).
+	{ id = "lady_captain", name = "여선장", detail = "옆 땋은 머리 · 밤색", hair = "hair_side_braid", hairColor = "dye_chestnut", beard = "default", female = true },
+	{ id = "lady_noble", name = "귀부인", detail = "낮게 올린 머리 · 흑단", hair = "hair_low_bun", hairColor = "dye_ebony", beard = "default", female = true },
+	{ id = "lady_scholar", name = "여학자", detail = "긴 생머리 · 구릿빛", hair = "hair_long", hairColor = "dye_copper", beard = "default", female = true },
 }
+-- 성별에 맞는 조합만. 여성: 수염 없는 조합만, 남성: 여성 전용 조합 제외.
+function Wardrobe.presetsFor(gender)
+	local out = {}
+	for _, preset in Wardrobe.Presets do
+		local hasBeard = preset.beard ~= nil and preset.beard ~= "default"
+		if gender == "female" then
+			if not hasBeard then table.insert(out, preset) end
+		elseif not preset.female then
+			table.insert(out, preset)
+		end
+	end
+	return out
+end
 -- 조합을 요청 순서로 펼친다: {category, key} 또는 {"outfit", id}.
 function Wardrobe.presetSteps(preset, wardrobe)
 	local steps = {}

@@ -296,6 +296,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 	end
 	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
+	-- [2026-12-24 오너 실기기: 여자 주인공에 콧수염] 여성 선장은 저장된 수염이 있어도 붙이지 않는다(기존 부착물은 아래에서 제거).
+	if character:GetAttribute("CaptainResolvedGender") == "female" then roomBeard = nil end
 	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
 	local koreanGender = if nationId == "korea" then character:GetAttribute("CaptainResolvedGender") else nil
 	-- [명] 기본 모자(베이지 둥근 모자)는 1517 명 복식과 맞지 않는다 → 기본 헤어(상투·쪽)가 장착되면 모자를 쓰지 않는다.
@@ -1717,6 +1719,9 @@ local function onInvoke(player, action, payload)
 		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15
 			or character:GetAttribute("MareOfficialRigJoints") ~= 52 then
 			return roomReply(false, "선장의 블록 몸체가 준비된 뒤 선택해 주세요.")
+		end
+		if category == "beard" and key ~= "default" and character:GetAttribute("CaptainResolvedGender") == "female" then
+			return roomReply(false, "여성 선장은 수염을 고를 수 없어요.")
 		end
 		local wardrobe = state.wardrobe or { owned = {} }
 		if category == "outfit" then
