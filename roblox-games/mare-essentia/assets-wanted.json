@@ -7791,22 +7791,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "7eb165c0e1eeb2f35c8edec38d83ee1f8409949fb8741f2310241116858f1f6f",
+       "sha256": "75f4d25a7719140de67ecca448c55636f4fe76d28a1bf1b45fc20d874b4b3f51",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "84ef0e88bf01b10e379a1e06f48c1d6470039b98512de02561792e07407bf12f",
+       "sha256": "babfb82712e54b07c40f80316be8f6d03a302f00856a76ffaab8a56c81b2aeaf",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "2dac8ebdb0e77d25bba02a040f4db52aca021bc326fc743e8a3c309d00788ae7",
+       "sha256": "066ef3b5af188969be66f4d15f90a639ca50d52718f4be73f38af00b0a36bc63",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51498379896",
+     "runId": "51499630882",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7817,7 +7817,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51498379896",
+     "runId": "51499630882",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7825,7 +7825,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "7efdc5ba65b9da6524f8d017cd78d57d79841492",
+     "sourceRevision": "12794927ff0ac2ccfb4ae96ee92dfadfc7d2c69b",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7834,17 +7834,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "75f4d25a7719140de67ecca448c55636f4fe76d28a1bf1b45fc20d874b4b3f51",
-       "babfb82712e54b07c40f80316be8f6d03a302f00856a76ffaab8a56c81b2aeaf",
-       "066ef3b5af188969be66f4d15f90a639ca50d52718f4be73f38af00b0a36bc63"
+       "fe61b920cfe5887c43c0f34391f43fd27239e4097654b08ffdb3ee2defd1e0ce",
+       "3673d7d433cbf4ef28eeeecedf386c8299de6ba1abca65e76e6b26fd005327c7",
+       "762e7113bc136ce5ede35746989d536cd1a215feceda01f3daeddb0c2bdcd12c"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "75f4d25a7719140de67ecca448c55636f4fe76d28a1bf1b45fc20d874b4b3f51",
-      "babfb82712e54b07c40f80316be8f6d03a302f00856a76ffaab8a56c81b2aeaf",
-      "066ef3b5af188969be66f4d15f90a639ca50d52718f4be73f38af00b0a36bc63"
+      "fe61b920cfe5887c43c0f34391f43fd27239e4097654b08ffdb3ee2defd1e0ce",
+      "3673d7d433cbf4ef28eeeecedf386c8299de6ba1abca65e76e6b26fd005327c7",
+      "762e7113bc136ce5ede35746989d536cd1a215feceda01f3daeddb0c2bdcd12c"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7862,17 +7862,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "75f4d25a7719140de67ecca448c55636f4fe76d28a1bf1b45fc20d874b4b3f51",
+       "sha256": "fe61b920cfe5887c43c0f34391f43fd27239e4097654b08ffdb3ee2defd1e0ce",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "babfb82712e54b07c40f80316be8f6d03a302f00856a76ffaab8a56c81b2aeaf",
+       "sha256": "3673d7d433cbf4ef28eeeecedf386c8299de6ba1abca65e76e6b26fd005327c7",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "066ef3b5af188969be66f4d15f90a639ca50d52718f4be73f38af00b0a36bc63",
+       "sha256": "762e7113bc136ce5ede35746989d536cd1a215feceda01f3daeddb0c2bdcd12c",
        "bytes": 277258
       }
      ],
@@ -140224,7 +140224,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51499630882",
+   "runId": "51500826883",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "51491095755",
