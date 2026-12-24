@@ -1,16 +1,16 @@
 {
-  "runId": "51550244165",
+  "runId": "51550753204",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-03.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-03.json",
-  "scriptSha256": "a0c879aad9263c780eeb68f5d0a314f965bf0567d347cabdd7a89c77db79dff8",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-04.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-04.json",
+  "scriptSha256": "a7d2d23745c8c9b9e76c781b908a20791a3b5f53cbab798b58edc819ef05c676",
   "portBatch": null,
   "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51550244165",
+    "name": "studio-frames-51550753204",
     "retentionDays": 1,
-    "runId": "51550244165"
+    "runId": "51550753204"
   },
   "mainFreshness": "CURRENT",
   "mainShaAtArchive": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
@@ -419,7 +419,7 @@
     {
       "step": 2,
       "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_sea_lion",
+      "name": "robloxai_animal_rework_Animals_zoo_eider",
       "status": "PASS",
       "screenshots": []
     },
@@ -447,10 +447,10 @@
     {
       "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_sea_lion",
+      "name": "animal_rework_Animals_zoo_eider",
       "status": "PASS",
       "screenshots": [
-        "animal_rework_Animals_zoo_sea_lion-0.jpg"
+        "animal_rework_Animals_zoo_eider-0.jpg"
       ]
     },
     {
@@ -470,35 +470,35 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_sea_lion_side",
+      "name": "animal_rework_Animals_zoo_eider_side",
       "status": "PASS",
       "screenshots": [
-        "animal_rework_Animals_zoo_sea_lion_side-0.jpg"
+        "animal_rework_Animals_zoo_eider_side-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "animal_rework_Animals_zoo_sea_lion-0.jpg",
-      "sha256": "39f871b91a6fb3b3be7be76149291a597424c3af841752237b5fedb5801799a5",
+      "name": "animal_rework_Animals_zoo_eider-0.jpg",
+      "sha256": "52970bf30aa09365604f036c4caa8194a46b637d77140c84b2ae427e0b259f8f",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550244165"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550753204"
     },
     {
-      "name": "animal_rework_Animals_zoo_sea_lion_side-0.jpg",
-      "sha256": "9723e0a811e6a89c9250e4f68cda38c669ae34e0c37644639970af0b583d8665",
+      "name": "animal_rework_Animals_zoo_eider_side-0.jpg",
+      "sha256": "03c436307ea2d78379cb869c0ddcb94462230e99b79fd73f3bb91825081573b6",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550244165"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550753204"
     }
   ],
   "screenshotFrameAudit": {
@@ -509,15 +509,15 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "animal_rework_Animals_zoo_sea_lion-0.jpg",
-        "bytes": 122167,
+        "name": "animal_rework_Animals_zoo_eider-0.jpg",
+        "bytes": 122978,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "animal_rework_Animals_zoo_sea_lion_side-0.jpg",
-        "bytes": 139733,
+        "name": "animal_rework_Animals_zoo_eider_side-0.jpg",
+        "bytes": 136792,
         "width": 1666,
         "height": 685,
         "status": "PASS"
