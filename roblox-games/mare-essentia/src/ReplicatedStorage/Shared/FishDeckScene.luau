@@ -82,7 +82,7 @@ function M.run(opts)
 	vp.CurrentCamera = cam
 
 	-- 바다와 갑판
-	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(29, 91, 119), nil, Enum.Material.Glass, 0.42)
+	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(29, 91, 119), nil, Enum.Material.Glass, 0.64)
 	-- The Viewport sea has no terrain wave shader. Subtle horizontal crests give
 	-- visible surface depth without opaque water concealing the registered fish.
 	local seaRipples = {}
@@ -91,8 +91,8 @@ function M.run(opts)
 		local dx=(col-3)*11+math.sin(i*2.17)*3.4
 		local dz=-7-row*18+math.cos(i*1.91)*3
 		local stretch=3.1+row*.9+math.sin(i*1.4)*1.2
-		local crest=part(world,Vector3.new(stretch,.018,.08+row*.025),CFrame.new(dx,-.48,dz),
-			Color3.fromRGB(155,211,225),nil,Enum.Material.SmoothPlastic,.68)
+		local crest=part(world,Vector3.new(stretch,.024,.14+row*.035),CFrame.new(dx,-.475,dz),
+			Color3.fromRGB(172,213,222),nil,Enum.Material.SmoothPlastic,.56)
 		table.insert(seaRipples,{part=crest,x=dx,z=dz,phase=i*1.73})
 	end
 	local function schoolVisualSize(key)
@@ -107,6 +107,14 @@ function M.run(opts)
 			return CFrame.Angles(0,math.pi/2,0),size.Y
 		end
 		return CFrame.new(),size.Y
+	end
+	-- The scaled source bounding box is centered by Visual.place. Project its
+	-- rotated half-extents onto world up so even a rolled fish stays underwater.
+	local function shallowSchoolCenterY(surface,orientation,size,phase)
+		local halfY=.5*(math.abs(orientation.RightVector.Y)*size.X
+			+math.abs(orientation.UpVector.Y)*size.Y+math.abs(orientation.LookVector.Y)*size.Z)
+		local clearance=.025+.025*(1+math.sin(phase))
+		return surface-halfY-clearance
 	end
 	local deck = part(world, Vector3.new(10, 0.6, 7), CFrame.new(0, 1.2, 4), Color3.fromRGB(122, 84, 52), nil, Enum.Material.WoodPlanks)
 	for _, x in { -5, 5 } do part(world, Vector3.new(0.5, 1.2, 7), CFrame.new(x, 2, 4), Color3.fromRGB(96, 64, 40), nil, Enum.Material.Wood) end
@@ -208,7 +216,7 @@ function M.run(opts)
 		-- 첫 물고기 떼는 갑판 가까이(실물 물고기가 보이게). 난수 호출 수는 그대로.
 		if i == 1 then a, r = a * 0.15, 10 + (r - 22) * (3 / 38) end
 		local pos = Vector3.new(math.sin(a) * r, -0.2, -math.cos(a) * r)
-		local shadow = part(world, Vector3.new(0.1, 3 + size, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 0.35)
+		local shadow = part(world, Vector3.new(0.1, 3 + size, 2 + size * 0.6), CFrame.new(pos), Color3.fromRGB(14, 40, 60), Enum.PartType.Cylinder, nil, 1)
 		shadow.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
 		local birds = {}
 		-- [갈매기 2026-12-24 오너 "갈매기 제대로 자산 연결"] 등록 갈매기 실물 모델을 우선, 없으면 흰 조각.
@@ -220,11 +228,11 @@ function M.run(opts)
 			birds[b] = fb
 			if gm then birdModels[fb] = { model = gm, offset = goff } end
 		end
-		local glint = part(world, Vector3.new(1.4, 0.05, 1.4), CFrame.new(pos + Vector3.new(0, 0.6, 0)), Color3.fromRGB(255, 250, 220), Enum.PartType.Ball, Enum.Material.Neon, 0.4)
+		local glint = part(world, Vector3.new(.16,.018,1.35), CFrame.new(pos.X,sea.Position.Y+sea.Size.Y*.5+.035,pos.Z), Color3.fromRGB(207,239,244), nil, Enum.Material.SmoothPlastic,.60)
 		-- Two lightweight water streaks are a location cue, not fish models.
 		local wake={}
 		for k=1,2 do
-			wake[k]=part(world,Vector3.new(.10,.025,2.1),CFrame.new(pos),Color3.fromRGB(199,229,238),nil,Enum.Material.SmoothPlastic,.48)
+			wake[k]=part(world,Vector3.new(.14,.025,2.1),CFrame.new(pos),Color3.fromRGB(199,229,238),nil,Enum.Material.SmoothPlastic,.48)
 		end
 		local name,key=LifeFish.visualKind(opts.kinds or {},i)
 		local fishVisuals={}
@@ -233,8 +241,8 @@ function M.run(opts)
 			local model,offset,modelSize=Visual.clone(key,world,schoolVisualSize(key),"max")
 			if model then
 				local rotation,height=schoolVisualPose(modelSize)
-				Visual.place(model,offset,CFrame.new(pos.X,sea.Position.Y+sea.Size.Y/2-height*.41,pos.Z)*rotation)
-				table.insert(fishVisuals,{model=model,offset=offset,rotation=rotation,height=height})
+				Visual.place(model,offset,CFrame.new(pos.X,shallowSchoolCenterY(sea.Position.Y+sea.Size.Y*.5,rotation,modelSize,0),pos.Z)*rotation)
+				table.insert(fishVisuals,{model=model,offset=offset,rotation=rotation,height=height,boundsSize=modelSize})
 			end
 		end
 		world:SetAttribute("FishVisual"..i, tostring(name)..":"..#fishVisuals)
@@ -356,8 +364,8 @@ function M.run(opts)
 						local model,offset,size=Visual.clone(g.visualKey,world,schoolVisualSize(g.visualKey),"max")
 						if not model then waiting=true;break end
 						local rotation,height=schoolVisualPose(size)
-						Visual.place(model,offset,CFrame.new(g.pos.X,sea.Position.Y+sea.Size.Y/2-height*.41,g.pos.Z)*rotation)
-						table.insert(g.fishVisuals,{model=model,offset=offset,rotation=rotation,height=height})
+						Visual.place(model,offset,CFrame.new(g.pos.X,shallowSchoolCenterY(sea.Position.Y+sea.Size.Y*.5,rotation,size,0),g.pos.Z)*rotation)
+						table.insert(g.fishVisuals,{model=model,offset=offset,rotation=rotation,height=height,boundsSize=size})
 					end
 					world:SetAttribute("FishVisual"..g.i, tostring(g.visualName)..":"..#g.fishVisuals)
 				end
@@ -725,11 +733,11 @@ function M.run(opts)
 		end
 		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
 		sea.CFrame = CFrame.new(0, -1 + math.sin(t * 0.7) * 0.15, -200)
-		local crestY=sea.Position.Y+sea.Size.Y*.5+.02
+		local crestY=sea.Position.Y+sea.Size.Y*.5+.025
 		for _,r in seaRipples do
 			local w=math.sin(t*.82+r.phase)
-			r.part.CFrame=CFrame.new(r.x+math.sin(t*.4+r.phase)*.55,crestY,r.z+w*.8)*CFrame.Angles(0,math.sin(r.phase)*.13,0)
-			r.part.Transparency=.72+w*.11
+			r.part.CFrame=CFrame.new(r.x+math.sin(t*.4+r.phase)*.55,crestY,r.z+w*.8)*CFrame.Angles(0,math.sin(r.phase)*.20,0)
+			r.part.Transparency=.56+w*.10
 		end
 		if netRope then ropeTo(netRope, if netVisual and netVisual.Parent then netVisual:GetPivot().Position elseif net then net.Position else Vector3.new(0,3.1,2)) end
 		if phase == "charge" then
@@ -784,24 +792,24 @@ function M.run(opts)
 				g.shadow.CFrame = CFrame.new(g.pos) * CFrame.Angles(0, g.dir, math.pi / 2)
 				-- Keep the collection position unchanged. Spread exact registered fish to read as a school.
 				local count = #g.fishVisuals
-				-- 실물 물고기가 하나라도 있으면 그림자 원반은 옅게(물고기가 주인공)
-				g.shadow.Transparency = if count >= g.visualTarget then 0.92 elseif count > 0 then 0.75 else 0.35
+				-- A missing model is shown only by the existing moving wake cue, not a dark disk.
+				g.shadow.Transparency = 1
 				for k,v in g.fishVisuals do
 					if v.model.Parent then
 						local a = t*1.7 + (k-1)*2*math.pi/math.max(1,count) + g.i
 						local sin,cos = math.sin(a),math.cos(a)
 						local surface = sea.Position.Y + sea.Size.Y/2
-						-- A school stays submerged; only the existing separate splash/jump
-						-- effect rises above water. Leave the dorsal silhouette near surface.
-						local y = surface - v.height*.41 + math.sin(a*2)*.045
+						-- A school stays just below the current surface, including rolled fins.
+						-- Only the existing separate splash/jump effect rises above water.
 						-- 떼 진행 방향으로 대형(앞뒤·좌우로 흩어짐)을 이루고 꼬리치며 헤엄.
 						local fwd = Vector3.new(math.cos(g.dir),0,math.sin(g.dir))
 						local side = Vector3.new(-fwd.Z,0,fwd.X)
 						local lane = ((k-1)%3-1)*1.6 + sin*.5
 						local back = -math.floor((k-1)/3)*1.9 + cos*.6
-						local p = Vector3.new(g.pos.X,y,g.pos.Z) + side*lane + fwd*back
-						local cf = CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.sin(t*9 + k*1.3)*.12, math.sin(a*4)*.025) * v.rotation
-						Visual.place(v.model,v.offset,cf)
+						local orientation=CFrame.lookAt(Vector3.zero,fwd)*CFrame.Angles(0,math.sin(t*9+k*1.3)*.12,math.sin(a*4)*.025)*v.rotation
+						local y=shallowSchoolCenterY(surface,orientation,v.boundsSize,a*2)
+						local p=Vector3.new(g.pos.X,y,g.pos.Z)+side*lane+fwd*back
+						Visual.place(v.model,v.offset,CFrame.new(p)*orientation)
 					end
 				end
 				local wakeForward=Vector3.new(math.cos(g.dir),0,math.sin(g.dir))
@@ -812,10 +820,12 @@ function M.run(opts)
 					local pos=Vector3.new(g.pos.X,waterY,g.pos.Z)-wakeForward*(2.8+math.sin(t*2+g.i)*.3)+wakeSide*(1.15*sign)
 					local tangent=-wakeForward+wakeSide*.42*sign
 					w.CFrame=CFrame.lookAt(pos,pos+tangent)
-					w.Transparency=.32+.22*math.abs(math.sin(t*3+g.i+k))
+					w.Transparency=(if count==0 then .25 else .40)+.18*math.abs(math.sin(t*3+g.i+k))
 				end
-				g.glint.Transparency = 0.35 + math.abs(math.sin(t * 4 + g.i)) * 0.5
-				g.glint.CFrame = CFrame.new(g.pos + Vector3.new(math.sin(t * 2 + g.i) * 1.5, 0.6, 0))
+				-- An elongated reflection follows the water surface, never floats over it.
+				g.glint.Transparency=.55+.22*math.abs(math.sin(t*4+g.i))
+				local glintPos=Vector3.new(g.pos.X,waterY-.025,g.pos.Z)+wakeSide*math.sin(t*2+g.i)*.7
+				g.glint.CFrame=CFrame.lookAt(glintPos,glintPos+wakeForward)
 				for b, bird in g.birds do
 					local a = t * 1.6 + b * 2.1 + g.i
 					local bcf = CFrame.new(g.pos + Vector3.new(math.cos(a) * 3.5, 6 + math.sin(a * 2) * 0.6, math.sin(a) * 3.5)) * CFrame.Angles(0, -a, math.sin(t * 10 + b) * 0.4)
