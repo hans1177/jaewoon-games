@@ -425,7 +425,7 @@ end
 -- [AI 전용 자산 우선 2026-12-23 Studio run 51278633214: 18초 안에 0/33 적재] 원본 번호 없는 AI 자산(id 0)은 메시 생성만 하므로 큰 원본들보다 먼저 만든다(정렬 0.95).
 -- [미등록 자산 자동 채우기 2026-12-23] 부족 자산 장부의 빈자리(Town/Animals/… 이름 그대로)도 같은 방식으로 조립해
 -- MareAssets/<종류>/<이름> 에 둔다. 게임은 이름으로 찾으므로 등록 번호 없이도 자동 배치된다.
-local AI_NEW_KINDS = { Life = true, Town = true, Animals = true, Relics = true, Naval = true, Cargo = true, Terrain = true, Interior = true, Castle = true }
+local AI_NEW_KINDS = { Life = true, Town = true, Animals = true, Relics = true, Naval = true, Cargo = true, Terrain = true, Interior = true, Castle = true, Monsters = true } -- Monsters: 오너 확인 후 등록한 AI 괴수(2026-12-24)
 for key, _ in AiModels do
 	local kind, name
 	if type(key) == "string" then kind, name = string.match(key, "^(%w+)/(.+)$") end
