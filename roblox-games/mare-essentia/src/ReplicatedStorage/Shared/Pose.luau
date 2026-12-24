@@ -2371,6 +2371,51 @@ function Pose.residentSectionFit(skin, model, section, registeredId)
 	return nil, "modular " .. section .. (if foundPair then " source orientation invalid" else " source joint pair missing")
 end
 
+-- Studio Osaka/Istanbul showed the same exact common skinned trouser cutting through
+-- the dyed R15 trousers (run 51532906352). The complete dyed base is a safer fallback
+-- until the native national garment is ready. Do not touch skirts or other sources.
+function Pose.osakaIstanbulFallbackTrouser(model)
+	local port = model:GetAttribute("AppearancePortId")
+	local year, age = model:GetAttribute("AppearanceYear"), model:GetAttribute("Age")
+	if (port ~= "osaka" and port ~= "istanbul") or type(year) ~= "number" or year < 1500 or year >= 1800
+		or age == "child" or AssetIds["People/male_peasant_legs"] ~= 82904893362507 then return nil end
+	if model:FindFirstChild("ResidentSkinGarment") then return nil end
+	local layer = model:FindFirstChild("R15Asset_male_peasant_legs_UpperTorso")
+	if not layer then return nil end
+	local mesh
+	for _, piece in layer:GetDescendants() do
+		if piece:IsA("MeshPart") and piece.MeshId ~= "" then
+			if mesh or piece.Name ~= "Male_Peasant_Legs" then return nil end
+			mesh = piece
+		end
+	end
+	return if mesh and mesh:FindFirstChildWhichIsA("Bone", true) then mesh else nil
+end
+
+function Pose.restoreOsakaIstanbulTrouser(model)
+	local mesh = Pose.osakaIstanbulFallbackTrouser(model)
+	local previous = mesh and mesh:GetAttribute("MareBeforeOsakaIstanbulTrouser")
+	if mesh and type(previous) == "number" then
+		if mesh.LocalTransparencyModifier == 1 then mesh.LocalTransparencyModifier = previous end
+		mesh:SetAttribute("MareBeforeOsakaIstanbulTrouser", nil)
+	end
+end
+
+function Pose.suppressOsakaIstanbulTrouser(model)
+	local mesh = Pose.osakaIstanbulFallbackTrouser(model)
+	if not mesh or mesh.Transparency >= 0.95 or mesh.LocalTransparencyModifier >= 0.95 then return end
+	local tint = model:GetAttribute("NpcTrouserTint")
+	if typeof(tint) ~= "Color3" then return end
+	for _, name in { "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg", "LowerTorso" } do
+		local limb = model:FindFirstChild(name)
+		local expected = if name == "LowerTorso" then tint:Lerp(Color3.fromRGB(70, 41, 24), 0.68) else tint
+		if not limb or not limb:IsA("MeshPart") or limb.MeshId == "" or limb.Color ~= expected
+			or limb.Transparency >= 0.95 or limb.LocalTransparencyModifier >= 0.95 then return end
+	end
+	mesh:SetAttribute("MareBeforeOsakaIstanbulTrouser", mesh.LocalTransparencyModifier)
+	mesh.LocalTransparencyModifier = 1
+end
+
 -- [등록 원본 확인] 이 네 바지의 calf에는 실제 가중치가 있지만 foot에는 없다.
 -- 원본의 좌우 foot 오프셋은 모두 calf 로컬 +Y다. 수입에서 쓰지 않는 foot만
 -- 빠진 경우에 한해, 실제 thigh→calf 방향과도 맞는 동일한 축을 사용한다.
@@ -2760,6 +2805,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local culture = if captainGender then nil else model:GetAttribute("AppearanceCulture")
 	local citizenResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
 	if npcOutfit then Pose.suppressUnsafeCommonSleeves(model) end
+	if citizenResident then Pose.restoreOsakaIstanbulTrouser(model) end
 	-- Preserve the fallback through the ordinary fit/LOD pass; suppress only after
 	-- the exact replacement layers have been confirmed below.
 	local sevilleTorso = if not captainGender and citizenResident and model:GetAttribute("AppearancePortId") == "seville"
@@ -5064,6 +5110,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	end
 	if sevilleTorso then Pose.coverSevilleBonnetHair(model, true) end
 	if citizenResident then Pose.coverHairUnderWrap(model) end
+	if citizenResident then Pose.suppressOsakaIstanbulTrouser(model) end
 	-- Leave the dyed block trousers visible when the exact duplicate lower-body layer cuts through them.
 	if sevilleTrouserAsset and sevilleTrouserMesh then
 		local layer = model:FindFirstChild("R15Asset_" .. sevilleTrouserAsset .. "_UpperTorso")
