@@ -172,7 +172,27 @@ do
 	for _, q in OS.Quests do if string.sub(q.id, 1, 3) == "wl_" then worldN[string.match(q.id, "^wl_(.-)_%d+$") or "?"] = true end end
 	local wc = 0
 	for _ in worldN do wc += 1 end
-	check("세계의 전설 12편 이상", wc >= 12, tostring(wc))
+	check("세계의 전설 30편 이상", wc >= 30, tostring(wc))
+	local inl, badI = {}, {}
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "oi_" then
+			inl[q.originId] = (inl[q.originId] or 0) + 1
+			if q.kind == "discover_card" and not (q.exploreSite and q.portId and q.cardId) then table.insert(badI, q.id) end
+		end
+	end
+	for o in origins do if (inl[o] or 0) < 5 then table.insert(badI, o) end end
+	check("출신 4부 오지: 10종 × 5장 + 내륙 탐험지 카드", #badI == 0, table.concat(badI, ", "))
+	local nwOk = false
+	for _, q in OS.Quests do if q.id == "wl_montezuma_1" then nwOk = q.needNewWorld == true end end
+	check("신대륙 이야기는 신대륙 발견 뒤 열림", nwOk)
+	local KC = require("./Shared/KnowledgeCards")
+	local cardIds = KC.ById
+	local badW = {}
+	for _, q in OS.Quests do
+		if q.kind == "discover_card" and string.sub(q.id, 1, 3) == "wl_" and not (q.cardId and cardIds[q.cardId]) then table.insert(badW, q.id) end
+		if q.kind == "understand" and not q.disc then table.insert(badW, q.id .. " disc") end
+	end
+	check("세계의 전설: 실물 단서 카드 실존 + 학문 연계", #badW == 0, table.concat(badW, ", "))
 end
 
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
