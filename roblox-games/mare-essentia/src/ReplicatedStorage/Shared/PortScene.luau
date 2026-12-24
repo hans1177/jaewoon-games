@@ -5478,6 +5478,23 @@ local function placeSignature(folder, info)
 	local layoutWidth = 0.90 + layoutRng:NextInteger(0, 20) / 100
 	local layoutCos, layoutSin = math.cos(layoutAngle), math.sin(layoutAngle)
 	if list then
+		-- Osaka's legacy register is a foundation/flat plate, not a complete tiled roof.
+		-- Do not use the generic size*0.9 stack spacing for these thin original components.
+		local osakaStackTop = {}
+		local function visibleStackRange(model)
+			local lo, hi = math.huge, -math.huge
+			for _, piece in model:GetDescendants() do
+				if piece:IsA("BasePart") and piece.Transparency < 0.98 then
+					local half, pose = piece.Size * 0.5, piece.CFrame
+					local dy = math.abs(pose.RightVector.Y) * half.X + math.abs(pose.UpVector.Y) * half.Y
+						+ math.abs(pose.LookVector.Y) * half.Z
+					lo = math.min(lo, pose.Position.Y - dy)
+					hi = math.max(hi, pose.Position.Y + dy)
+				end
+			end
+			if lo < hi and lo > -math.huge and hi < math.huge then return lo, hi end
+			return nil, nil
+		end
 		for index, e in list do
 			if sceneLevel < 3 and index > 1 then break end
 			-- 3단계에는 종탑 몸체만 보이고, 4단계부터 첨탑을 올린다.
@@ -5512,6 +5529,17 @@ local function placeSignature(folder, info)
 					e.y * variation.scale,
 					(e.dx * layoutSin + e.dz * layoutCos) * layoutWidth * span + variation.shiftZ)
 			local size = (if early then math.min(16, e.size * 0.58) else e.size) * variation.scale
+			local osakaStack = info.portId == "osaka" and e.kind == "Town"
+				and (e.asset == "eastasia-base" or e.asset == "eastasia-roof")
+			if osakaStack and e.y ~= 0 then
+				local supportTop = osakaStackTop[groupKey]
+				if not supportTop then
+					sceneryExpected += 1
+					if sceneryFailed then sceneryFailed[e.kind .. "/" .. e.asset] = true end
+					continue -- missing support must not leave an upper plate in the sky
+				end
+				at = Vector3.new(at.X, supportTop, at.Z)
+			end
 			local civicDome = info.portId == "istanbul" and e.asset == "observatory-dome-source"
 			if civicDome then
 				local hall = signatureNodes[1]
@@ -5522,6 +5550,25 @@ local function placeSignature(folder, info)
 			end
 			sceneryExpected += 1
 			local m = importSignature(folder, e.kind, e.asset, at, size, not early and not civicDome and not e.waterfront and not e.decorative, e.tint)
+			if osakaStack then
+				osakaStackTop[groupKey] = nil
+				if m then
+					local bottom = visibleStackRange(m)
+					if bottom then m:PivotTo(CFrame.new(0, at.Y - bottom, 0) * m:GetPivot()) end
+					local alignedBottom, alignedTop = visibleStackRange(m)
+					if not alignedBottom or not alignedTop or math.abs(alignedBottom - at.Y) > 0.05 then
+						m:Destroy()
+						m = nil
+					else
+						osakaStackTop[groupKey] = alignedTop
+						if RunService:IsStudio() then
+							m:SetAttribute("PortSceneryStackBottomY", alignedBottom)
+							m:SetAttribute("PortSceneryStackTopY", alignedTop)
+							m:SetAttribute("PortSceneryStackGap", alignedBottom - at.Y)
+						end
+					end
+				end
+			end
 			if not m and sceneryFailed then sceneryFailed[e.kind .. "/" .. e.asset] = true end
 			if m then
 				m.Name = if early then "EarlyRegionalScenery" else "RegionalScenery_" .. tostring(index)
