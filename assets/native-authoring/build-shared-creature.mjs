@@ -234,11 +234,47 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
  }
    function loft(mat,sections,axis,sides=10,camber=0){
      sides=radial(sides);
-     const g=groups[mat],rows=[],u=norm(axis);
-     const frames=sections.map(([c,rx,ry],i)=>{
-       const dir=norm(diff(sections[Math.min(i+1,sections.length-1)][0],sections[Math.max(i-1,0)][0])),v=norm(cross(dir,u)),basis=norm(cross(v,dir));
-       return {c,rx,ry,v,basis};
-     });
+     const g=groups[mat],rows=[],u=norm(axis),dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+     const frames=[],arc=[0];
+     for(let i=1;i<sections.length;i++){
+       const [c,rx,ry]=sections[i],[prev,px,py]=sections[i-1];
+       arc.push(arc[i-1]+Math.hypot(...diff(c,prev),rx-px,ry-py));
+     }
+     const totalArc=arc[arc.length-1];
+     if(!Number.isFinite(totalArc)||totalArc<=1e-10)throw Error('CREATURE_LOFT_DEGENERATE_AXIS');
+     // [연속 곡면] 목·꼬리·지느러미처럼 축이 크게 휘는 구간의
+     // 단면 방향이 0벡터가 되거나 갑자기 뒤집히지 않게 한다.
+     for(let i=0;i<sections.length;i++){
+       const [c,rx,ry]=sections[i];
+       let left=i-1,right=i+1;
+       while(left>=0&&Math.hypot(...diff(c,sections[left][0]))<1e-10)left--;
+       while(right<sections.length&&Math.hypot(...diff(sections[right][0],c))<1e-10)right++;
+       const incoming=left>=0?diff(c,sections[left][0]):[0,0,0],outgoing=right<sections.length?diff(sections[right][0],c):[0,0,0];
+       let direction=add(incoming,outgoing);
+       if(Math.hypot(...direction)<1e-10)direction=Math.hypot(...outgoing)>1e-10?outgoing:incoming;
+       if(Math.hypot(...direction)<1e-10)throw Error('CREATURE_LOFT_DEGENERATE_SECTION');
+       const dir=norm(direction),project=a=>diff(a,mul(dir,dot(a,dir)));
+       const prior=frames[i-1],transported=prior?project(prior.basis):null;
+       let basis=project(u);
+       if(Math.hypot(...basis)<1e-7){
+         if(transported&&Math.hypot(...transported)>=1e-7)basis=transported;
+         else{
+           const fallback=[0,1,2].sort((a,b)=>Math.abs(dir[a])-Math.abs(dir[b]))[0],reference=[0,0,0];
+           reference[fallback]=1;basis=project(reference);
+         }
+       }
+       basis=norm(basis);
+       if(transported&&Math.hypot(...transported)>=1e-7){
+         const stable=norm(transported);
+         if(dot(basis,stable)<0)basis=mul(basis,-1);
+         // Keep the intended section axis for anatomy, with continuity only
+         // near the axis singularity instead of arbitrary twisting.
+         const mix=Math.max(0,Math.min(1,(.25-Math.hypot(...project(u)))/.25));
+         if(mix>0)basis=norm(add(mul(basis,1-mix),mul(stable,mix)));
+       }
+       const v=norm(cross(dir,basis));
+       frames.push({c,rx,ry,v,basis,dir});
+     }
      // 곡률은 기존 단면 두께 안에서 깃대의 볼록한 중앙과 낮은 가장자리를 만든다.
      const point=(i,theta)=>{
        const {c,rx,ry,v,basis}=frames[i],cs=Math.cos(theta),sn=Math.sin(theta);
@@ -253,14 +289,16 @@ export function buildSharedCreature(species='wolf',{extended=false,textured=fals
          const radialNormal=add(mul(basis,cs/rx),mul(v,sn/ry)),normal=cross(tangent,longitudinal);
          const length=Math.hypot(...normal),alignment=normal.reduce((sum,x,j)=>sum+x*radialNormal[j],0);
          const surfaceNormal=length>1e-12&&Math.abs(alignment)>1e-12?mul(normal,alignment<0?-1:1):radialNormal;
-         row.push(vertex(mat,a,point(i,theta),surfaceNormal,k/sides,i/(sections.length-1),b,w));
+         // Use physical section travel and radius change so dense sections
+         // do not stretch the same UV interval as long body segments.
+         row.push(vertex(mat,a,point(i,theta),surfaceNormal,k/sides,arc[i]/totalArc,b,w));
        }
        rows.push(row);
      }
      function face(a,b,c){const p=[a,b,c].map(i=>g.p.slice(i*3,i*3+3)),n=cross(diff(p[1],p[0]),diff(p[2],p[0])),ref=[0,1,2].map(k=>g.n[a*3+k]+g.n[b*3+k]+g.n[c*3+k]);if(n.reduce((v,x,k)=>v+x*ref[k],0)<0)g.indices.push(a,c,b);else g.indices.push(a,b,c);}
      for(let i=0;i<rows.length-1;i++)for(let k=0;k<sides;k++){const a=rows[i][k],b=rows[i+1][k];face(a,a+1,b);face(a+1,b+1,b);}
      for(const last of [false,true]){
-       const i=last?sections.length-1:0,[c,,,a,b=a,w=0]=sections[i],d=norm(diff(sections[sections.length-1][0],sections[0][0])),center=vertex(mat,a,c,mul(d,last?1:-1),.5,last?1:0,b,w);
+       const i=last?sections.length-1:0,[c,,,a,b=a,w=0]=sections[i],d=frames[i].dir,center=vertex(mat,a,c,mul(d,last?1:-1),.5,last?1:0,b,w);
        for(let k=0;k<sides;k++)face(center,rows[i][k],rows[i][k+1]);
      }
    }
