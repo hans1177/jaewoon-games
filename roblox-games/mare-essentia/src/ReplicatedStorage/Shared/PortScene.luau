@@ -600,16 +600,51 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		local dx, dz = bottomPosition.X + 6, bottomPosition.Z
 		if dx * dx + dz * dz < CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS then return nil end
 	end
+	-- [오사카 실측 #4997] 도심·부두의 열대 야자 실루엣을 기존 등록 침엽수로 교체.
+	-- 흑송은 혼슈 해안의 자연 식생이다(수종 실물 원본이라 사칭하지 않음):
+	-- https://repository.ffpri.go.jp/record/2002692/files/FR2023-01-01A.pdf
+	-- 이 항구의 비충돌 장식만, 동일 슬롯/좌표/난수/수량. 다른 항구 및 낚시 복장 규칙 불변.
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local osakaPalmSource
+	if scenePortId == "osaka" and solid == false
+		and (parent.Name == "PortScene" or parent:FindFirstAncestor("PortScene"))
+		and ((kind == "Naval" and asset == "palm-detailed-straight")
+			or (kind == "Terrain" and (asset == "tropical-palm-short" or asset == "tree-palmbend" or asset == "tree-palmdetailedtall"))) then
+		local trees = { "tree-pinetalla-detailed", "tree-pinetallb-detailed", "tree-pinetallc-detailed" }
+		local first = math.abs(math.floor(bottomPosition.X + bottomPosition.Z)) % #trees + 1
+		local terrain = library and library:FindFirstChild("Terrain")
+		for offset = 0, #trees - 1 do
+			local candidate = trees[(first + offset - 1) % #trees + 1]
+			local registered = terrain and terrain:FindFirstChild(candidate)
+			local key = "Terrain/" .. candidate
+			local id = AssetIds[key]
+			if type(id) ~= "number" or id <= 0 or not (registered and registered:IsA("Model"))
+				or registered:GetAttribute("RobloxAiReplacement") == true then continue end
+			-- AssetLoader stamps native IDs for Animals/Monsters only today; if stamps exist, require exact match.
+			local revision = registered:GetAttribute("MareAssetRevisionKey")
+			local nativeKey = registered:GetAttribute("MareNativeSourceAssetKey")
+			local nativeId = registered:GetAttribute("MareNativeSourceAssetId")
+			if (revision and revision ~= key) or ((nativeKey ~= nil or nativeId ~= nil) and (nativeKey ~= key or nativeId ~= id)) then continue end
+			local mesh = registered:FindFirstChildWhichIsA("MeshPart", true)
+			local special = registered:FindFirstChildWhichIsA("SpecialMesh", true)
+			if (mesh and mesh.MeshId ~= "") or (special and special.MeshId ~= "") then
+				osakaPalmSource = tostring(kind) .. "/" .. tostring(asset)
+				kind, asset = "Terrain", candidate
+				break
+			end
+		end
+		if not osakaPalmSource then return nil end -- 해당 등록 원본이 없으면 열대 야자로 대체하지 않는다.
+	end
 	local authoredCrop = kind == "Terrain" and string.sub(asset, 1, 9) == "veg_crop_"
 	local legacyTree = kind == "Town" and SOLID_TREES[asset] ~= nil
 	local assemblyTint = tint
-	tint = if authoredCrop then nil else tint or assetTint(kind, asset)
-	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	tint = if authoredCrop or osakaPalmSource then nil else tint or assetTint(kind, asset)
 	local group = library and library:FindFirstChild(kind)
 	local template = group and group:FindFirstChild(asset)
 	if not template or not template:IsA("Model") then return nil end
 	local m = template:Clone()
 	m:SetAttribute("ImportedAsset", tostring(kind) .. "/" .. tostring(asset)) -- [같은 소품 개수 제한] 종류 판별용
+	if osakaPalmSource then m:SetAttribute("PortSceneryReplacement", osakaPalmSource) end
 	local distantHills = kind == "Castle" and asset == "ground-hills" and not solid and desiredSize >= 80
 	-- [흰색 건물 수정] 등록된 건물의 텍스처 없는 흰 메시만 지역별 벽·지붕·목재·석조로 복원한다.
 	local architecture = (kind == "Town" and (asset:find("house", 1, true)
@@ -625,7 +660,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		or (kind == "Naval" and (asset:find("dock", 1, true) or asset:find("platform", 1, true)))
 		or kind == "Town" or kind == "Terrain" or kind == "Interior"
 	-- 작물의 흰 면화·열매·녹색 잎은 승인된 원본 재질을 유지한다.
-	architecture = architecture and not authoredCrop and not legacyTree
+	architecture = architecture and not authoredCrop and not legacyTree and not osakaPalmSource
 	local east = currentKey == "japan" or currentKey == "china" or currentKey == "korea" or currentKey == "seasia"
 	local sandy = currentKey == "desert" or currentKey == "ottoman"
 		or currentKey == "swahili" or currentKey == "wafrica" or currentKey == "malabar"
@@ -979,12 +1014,13 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		local isPalm = string.find(asset, "palm", 1, true) ~= nil
 		local isAnimal = kind == "Animals"
 		-- FBX 가축은 가져온 단위·축이 다른 경우가 있다. 기존 야외 장면처럼 세 축의 최대 크기로 맞춘다.
-		local axis = if kind == "People" or asset == "chimney" or isPalm then ext.Y
+		local axis = if osakaPalmSource then math.max(ext.X, ext.Y, ext.Z)
+			elseif kind == "People" or asset == "chimney" or isPalm then ext.Y
 			elseif isAnimal then math.max(ext.X, ext.Y, ext.Z)
 			else math.max(ext.X, ext.Z)
 		if axis < 0.01 then error("빈 모델") end
 		-- 야자나무는 잎이 넓어 가로 기준으로 줄이면 줄기가 뒤틀려 보인다: 높이 기준으로 맞춘다.
-		local ratio = desiredSize * (if isPalm then 1.5 else 1) / axis
+		local ratio = desiredSize * (if isPalm or osakaPalmSource then 1.5 else 1) / axis
 		-- [바이브 도시 소품 실측] 생성기 원본은 지시서(port_asset_prompts.csv) 스터드 크기로 만든다.
 		-- 가는 가로등을 바닥 폭으로 맞추면 수십 스터드로 커지므로 이 세 종류만 원래 비율의 목표 크기로 맞춘다.
 		if kind == "Town" then
@@ -14645,7 +14681,9 @@ function PortScene.build(info, onFacility)
 				and not child:FindFirstChildOfClass("AnimationController") and not child:FindFirstChildWhichIsA("ProximityPrompt", true)
 				and not child:GetAttribute("FacilityIdentity") and not child:GetAttribute("BuildPlotId")
 				and not skipName(child.Name) then
-				local key = tostring(child:GetAttribute("ImportedAsset") or "")
+				-- Keep original scenery slot eligibility so a Naval palm swap cannot move into the free-prop nudge policy.
+				local originalScenery = info.portId == "osaka" and child:GetAttribute("PortSceneryReplacement")
+				local key = tostring(originalScenery or child:GetAttribute("ImportedAsset") or "")
 				local kind = key:match("^([^/]+)/")
 				local okBox, cf, size = pcall(child.GetBoundingBox, child)
 				if okBox and kind ~= "People" and kind ~= "Animals" and kind ~= "Naval" and kind ~= "Interior" then
@@ -14732,6 +14770,10 @@ function PortScene.build(info, onFacility)
 		local byAsset = {}
 		for _, child in folder:GetChildren() do
 			local key = child:IsA("Model") and child:GetAttribute("ImportedAsset")
+			-- Count a replacement against its original requested slot, not three separate conifer IDs.
+			if info.portId == "osaka" and type(key) == "string" then
+				key = child:GetAttribute("PortSceneryReplacement") or key
+			end
 			if type(key) == "string" then
 				local kind = string.match(key, "^([^/]+)/")
 				if kind ~= "Town" and kind ~= "Castle" and kind ~= "People" and kind ~= "Animals" and kind ~= "Naval"
