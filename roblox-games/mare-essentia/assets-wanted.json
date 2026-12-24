@@ -3915,21 +3915,45 @@
      "People/captain_source_captain_venice_shoe_left",
      "People/captain_source_captain_venice_shoe_right",
      "People/captain_source_denmark",
+     "People/captain_source_denmark_skin_f",
+     "People/captain_source_denmark_skin_m",
      "People/captain_source_england",
+     "People/captain_source_england_skin_f",
+     "People/captain_source_england_skin_m",
      "People/captain_source_france",
+     "People/captain_source_france_skin_f",
+     "People/captain_source_france_skin_m",
      "People/captain_source_itembox_admiral_dress",
      "People/captain_source_itembox_explorer_cloak",
      "People/captain_source_itembox_harbor_evening",
      "People/captain_source_malabar",
+     "People/captain_source_malabar_skin_f",
+     "People/captain_source_malabar_skin_m",
      "People/captain_source_netherlands",
+     "People/captain_source_netherlands_skin_f",
+     "People/captain_source_netherlands_skin_m",
      "People/captain_source_new_spain",
+     "People/captain_source_new_spain_skin_f",
+     "People/captain_source_new_spain_skin_m",
      "People/captain_source_ottoman",
+     "People/captain_source_ottoman_skin_f",
+     "People/captain_source_ottoman_skin_m",
      "People/captain_source_portugal",
+     "People/captain_source_portugal_skin_f",
+     "People/captain_source_portugal_skin_m",
      "People/captain_source_spain",
+     "People/captain_source_spain_skin_f",
+     "People/captain_source_spain_skin_m",
      "People/captain_source_spain_v33",
      "People/captain_source_swahili",
+     "People/captain_source_swahili_skin_f",
+     "People/captain_source_swahili_skin_m",
      "People/captain_source_sweden",
+     "People/captain_source_sweden_skin_f",
+     "People/captain_source_sweden_skin_m",
      "People/captain_source_venice",
+     "People/captain_source_venice_skin_f",
+     "People/captain_source_venice_skin_m",
      "People/cc0_black_armor",
      "People/cc0_book_1",
      "People/cc0_book_2",
@@ -5108,13 +5132,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2583,
+    "RESOLVE_DYNAMIC_SLOT": 2607,
     "STATIC_REFERENCE_FOUND": 960
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2583,
+   "dynamicPrefixCandidateCount": 2607,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -5201,7 +5225,7 @@
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 271,
+     "dynamicPrefixCandidateCount": 295,
      "literalOrPlacementReferenceCount": 70,
      "unresolvedReferenceCount": 0
     },
@@ -5258,8 +5282,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3566,
-  "unused": 3175
+  "registered": 3590,
+  "unused": 3199
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -7166,22 +7190,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "36b8f95b337d0f7a8dd268cf1081ca34169e567b4e3d17595e4941c68986a8c7",
+       "sha256": "14173d86273e36c95f1566e17daba6f8e0e381c720d8ce476a7a60356e46f1a9",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "07df443e6070faec1b2ec2a2cbb716bda0f85170a39c419984409520705519a5",
+       "sha256": "00da463dd03a08118d796d5160220847bdc92abe35b34002ccc938d94ba6b4aa",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "9c1cb8924c21577ef29d9762b012e46ca7e300f5f3bb60b81a93742e31d05c85",
+       "sha256": "084bca1c63e271ddbef04958c68eee113a6d4122e7a95d31c366f1178e6eba0c",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51479482390",
+     "runId": "51481358843",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7192,7 +7216,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51479482390",
+     "runId": "51481358843",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7200,7 +7224,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "63e52317b587f8a159abc306a90a7e87fa1f551c",
+     "sourceRevision": "ef3e499e70b9a53444673120e279024d22d4c235",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7209,17 +7233,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "14173d86273e36c95f1566e17daba6f8e0e381c720d8ce476a7a60356e46f1a9",
-       "00da463dd03a08118d796d5160220847bdc92abe35b34002ccc938d94ba6b4aa",
-       "084bca1c63e271ddbef04958c68eee113a6d4122e7a95d31c366f1178e6eba0c"
+       "9742fe1a984bcdada0bf3a0b7ac8fa7155fbb54dab8ab2862ad09a673881386c",
+       "171ab0eab80daf2f92290ffe89786681ec6e38e8f768bdf1960619d7d79e1a42",
+       "b1f63390af6e8b6dc21d3493c8640c4aba399a28f91cfe91bc30361317807ab0"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "14173d86273e36c95f1566e17daba6f8e0e381c720d8ce476a7a60356e46f1a9",
-      "00da463dd03a08118d796d5160220847bdc92abe35b34002ccc938d94ba6b4aa",
-      "084bca1c63e271ddbef04958c68eee113a6d4122e7a95d31c366f1178e6eba0c"
+      "9742fe1a984bcdada0bf3a0b7ac8fa7155fbb54dab8ab2862ad09a673881386c",
+      "171ab0eab80daf2f92290ffe89786681ec6e38e8f768bdf1960619d7d79e1a42",
+      "b1f63390af6e8b6dc21d3493c8640c4aba399a28f91cfe91bc30361317807ab0"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7237,17 +7261,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "14173d86273e36c95f1566e17daba6f8e0e381c720d8ce476a7a60356e46f1a9",
+       "sha256": "9742fe1a984bcdada0bf3a0b7ac8fa7155fbb54dab8ab2862ad09a673881386c",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "00da463dd03a08118d796d5160220847bdc92abe35b34002ccc938d94ba6b4aa",
+       "sha256": "171ab0eab80daf2f92290ffe89786681ec6e38e8f768bdf1960619d7d79e1a42",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "084bca1c63e271ddbef04958c68eee113a6d4122e7a95d31c366f1178e6eba0c",
+       "sha256": "b1f63390af6e8b6dc21d3493c8640c4aba399a28f91cfe91bc30361317807ab0",
        "bytes": 277258
       }
      ],
@@ -126381,8 +126405,8 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "51458282837",
-   "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
+   "runId": "51481962924",
+   "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
    "missingLandmarkKeys": [],
    "missingAssetKeys": [],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
@@ -132721,11 +132745,11 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51481358843",
+   "runId": "51484079785",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
-    "runId": "51458282837",
-    "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
+    "runId": "51481962924",
+    "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
     "missingLandmarkKeys": [],
     "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
