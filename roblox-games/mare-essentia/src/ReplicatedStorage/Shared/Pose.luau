@@ -2461,6 +2461,51 @@ function Pose.residentRigidNationalShoeReady(source, foot)
 	return realMesh
 end
 
+-- Exact approved Japanese sandal GLBs (four unique source slots per foot).
+-- Their material factors are warm brown; the Studio import lost them to engine grey.
+-- Do not reclassify other shoes or recolor authored maps/variants.
+function Pose.restoreResidentJapaneseShoeColors(assetName, registeredId, boneName, parts)
+	local left = assetName == "captain_source_captain_japan_shoe_left" and registeredId == 94496862499408 and boneName == "LeftLowerLeg"
+	local right = assetName == "captain_source_captain_japan_shoe_right" and registeredId == 88174656520582 and boneName == "RightLowerLeg"
+	if not (left or right) then return end
+	local slots = {
+		{ node = "Footwear sole", mesh = if left then "Footwear sole.022" else "Footwear sole.023", rgb = {143, 121, 86} },
+		{ node = "Footwear upper", mesh = if left then "Footwear upper.022" else "Footwear upper.023", rgb = {177, 151, 108} },
+		{ node = "Woven instep binding", mesh = if left then "Woven instep binding.026" else "Woven instep binding.028", rgb = {189, 162, 116} },
+		{ node = "Woven instep binding.001", mesh = if left then "Woven instep binding.027" else "Woven instep binding.029", rgb = {143, 121, 86} },
+	}
+	local identified = {}
+	for _, piece in parts do
+		if not (piece:IsA("MeshPart") and piece.MeshId ~= "") then continue end
+		local found = false
+		for i, slot in slots do
+			if piece.Name == slot.node or piece.Name == slot.mesh then
+				if identified[i] then return end
+				identified[i], found = piece, true
+				break
+			end
+		end
+		if not found then return end
+	end
+	for i = 1, #slots do if not identified[i] then return end end
+	for i, piece in identified do
+		local raw = piece.Color
+		local gray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
+		local white = raw.R >= .94 and raw.G >= .94 and raw.B >= .94
+		if not (gray or white) or piece.TextureID ~= "" or piece.MaterialVariant ~= ""
+			or piece:FindFirstChildOfClass("SurfaceAppearance") then continue end
+		local textured = false
+		for _, child in piece:GetChildren() do
+			if (child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "" then textured = true; break end
+			if child:IsA("SpecialMesh") and child.TextureId ~= "" then textured = true; break end
+		end
+		if not textured then
+			local rgb = slots[i].rgb
+			piece.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+		end
+	end
+end
+
 -- Keep a rigid common boot in the same foot-local frame even when a template arrives mid-stride.
 -- The two authored ankle attachments give the neutral shin frame without moving the rig.
 function Pose.residentBootRestLegFrame(lowerLeg, foot)
@@ -4063,6 +4108,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 					local shift = if axisX then Vector3.new(direction * displacement, 0, 0) else Vector3.new(0, 0, direction * displacement)
 					skin:PivotTo(skin:GetPivot() + target.CFrame:VectorToWorldSpace(shift))
 				end
+			end
+			if citizenResident and residentBoot and residentShoeNation == "japan" then
+				Pose.restoreResidentJapaneseShoeColors(assetName, registeredId, boneName, parts)
 			end
 			for _, part in parts do
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
