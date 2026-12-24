@@ -1,29 +1,29 @@
 {
-  "runId": "51529610008",
+  "runId": "51534486391",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-02.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "2dfcbaf10ee84b9719775d592f38d17742c7e8ec",
+  "sourceRevision": "d405584dbe7aed29b7f69ba666e5cc027cb57c2f",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51529610008",
+    "name": "studio-frames-51534486391",
     "retentionDays": 1,
-    "runId": "51529610008"
+    "runId": "51534486391"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "8b371e3269a55e68027a172cf084870c86f4b5e1",
+  "mainShaAtArchive": "0ecd47b0b4e605c87976a30fb5b9115ef963df1b",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 24,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
-    "capturedFrames": 7,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2dfcbaf10ee84b9719775d592f38d17742c7e8ec",
+    "sourceRevision": "d405584dbe7aed29b7f69ba666e5cc027cb57c2f",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,8 +406,8 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_stork",
       "status": "PASS",
       "screenshots": []
     },
@@ -434,10 +434,12 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_stork",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "animal_rework_Animals_zoo_stork-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -448,311 +450,62 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
       "type": "capture",
-      "name": "journal_home",
+      "name": "animal_rework_Animals_zoo_stork_side",
       "status": "PASS",
       "screenshots": [
-        "journal_home-0.jpg"
-      ]
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "journal_og_merchant",
-      "status": "PASS",
-      "screenshots": [
-        "journal_og_merchant-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "journal_wl_kraken",
-      "status": "PASS",
-      "screenshots": [
-        "journal_wl_kraken-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "capture",
-      "name": "journal_sl_barbarossa",
-      "status": "PASS",
-      "screenshots": [
-        "journal_sl_barbarossa-0.jpg"
-      ]
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "journal_mn_manticore",
-      "status": "PASS",
-      "screenshots": [
-        "journal_mn_manticore-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "capture",
-      "name": "journal_oi_soldier",
-      "status": "PASS",
-      "screenshots": [
-        "journal_oi_soldier-0.jpg"
-      ]
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "capture",
-      "name": "journal_il6",
-      "status": "PASS",
-      "screenshots": [
-        "journal_il6-0.jpg"
+        "animal_rework_Animals_zoo_stork_side-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "journal_home-0.jpg",
-      "sha256": "3a0adc1a5f24e587e5d47ffba0545eab716c7aee181ed079b293481bc7ff27b4",
-      "comparison": "CHANGED_BYTES",
+      "name": "animal_rework_Animals_zoo_stork-0.jpg",
+      "sha256": "f5bb745ad7e344a8353b07ffdbd3b783f3d05be016a554bb558bdba267bb2c2f",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_home-0.jpg",
-        "sha256": "d39142a0cf70a55f8b21523732de19ca96d7d7d07063677171311f8a097158cd",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51534486391"
     },
     {
-      "name": "journal_il6-0.jpg",
-      "sha256": "e6bbb0a330e2807db257c0b1fc1f476797f931c69da234ac72fe195cba3c1923",
-      "comparison": "CHANGED_BYTES",
+      "name": "animal_rework_Animals_zoo_stork_side-0.jpg",
+      "sha256": "16ff8671c448f600cbc376a38d82aec54d017cb2f3a5fb031937ec716ee9c067",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_il6-0.jpg",
-        "sha256": "3f952396e67bf3eb95a7445a485c580494712f54955a64fc39974dc5f275e788",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-    },
-    {
-      "name": "journal_mn_manticore-0.jpg",
-      "sha256": "8b8065ff2549cdc14a4f16eb611a5abcce1d82bf7c7ff4e7b4d2ae0c276c05f3",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_mn_manticore-0.jpg",
-        "sha256": "fdfdc724bbb8313a8af0b231e8b754878862edc353dbd522e76260d28b3434a1",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-    },
-    {
-      "name": "journal_og_merchant-0.jpg",
-      "sha256": "c35d1a751b9486a7b46c3e8e213711cb3a5c3b8cc56172ed3735efd32d06a861",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_og_merchant-0.jpg",
-        "sha256": "0c3d892b627dcf125c782d70caae5d34871ddd0bdf029521d9ccf6f09461ada5",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-    },
-    {
-      "name": "journal_oi_soldier-0.jpg",
-      "sha256": "506c53d21379d54cd326445fc191cbc0892005bd8b94672870f3ba09d68ed846",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_oi_soldier-0.jpg",
-        "sha256": "56c3e705f4a858576c3daa08b2bb4aa8c13be9d4579738951a9dbee113bb008b",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-    },
-    {
-      "name": "journal_sl_barbarossa-0.jpg",
-      "sha256": "63d85ca8050b13bca27fc1659f8eaf29623f4a6669cc20e74ea0a580216b9e53",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_sl_barbarossa-0.jpg",
-        "sha256": "46e55fb2716ab91f77cfbed0db785bc61d13e3239ab2c3bf359ef3e36dc46be0",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-    },
-    {
-      "name": "journal_wl_kraken-0.jpg",
-      "sha256": "99d16d5f32725da5041a5ffe856122a96eeda43e7af927f8e2b3bd2327f19b5b",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51526926010",
-        "name": "journal_wl_kraken-0.jpg",
-        "sha256": "02ee57196e5d5907979bb8b32c47fe34efc3b9a42e9849bd664fb24d3b41a97c",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51534486391"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 7,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 7,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "journal_home-0.jpg",
-        "bytes": 354516,
+        "name": "animal_rework_Animals_zoo_stork-0.jpg",
+        "bytes": 124738,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_il6-0.jpg",
-        "bytes": 344702,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_mn_manticore-0.jpg",
-        "bytes": 352864,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_og_merchant-0.jpg",
-        "bytes": 343957,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_oi_soldier-0.jpg",
-        "bytes": 355699,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_sl_barbarossa-0.jpg",
-        "bytes": 341304,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_wl_kraken-0.jpg",
-        "bytes": 334722,
+        "name": "animal_rework_Animals_zoo_stork_side-0.jpg",
+        "bytes": 137131,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -761,5 +514,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51526926010"
+  "previousRunId": null
 }

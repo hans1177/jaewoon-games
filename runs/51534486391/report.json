@@ -1,0 +1,122 @@
+{
+ "sourceRevision": "d405584dbe7aed29b7f69ba666e5cc027cb57c2f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Edit",
+   "out": "MareAiReworkBefore=Animals/zoo_stork\ntext"
+  },
+  {
+   "step": 2,
+   "mcpTool": "generate_mesh",
+   "label": "robloxai_animal_rework_Animals_zoo_stork",
+   "args": {
+    "segmentation": "none",
+    "textPrompt": "white stork, long red beak and legs, black wing tips, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+   },
+   "ms": 43232,
+   "isError": false,
+   "out": "{\"generationName\":\"white stork, long red beak and legs, black wing tips, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-d6eb275c-06ba-4820-adcc-b4f84579de61\"}\ntext",
+   "images": 0
+  },
+  {
+   "step": 4,
+   "ctx": "Edit",
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0010512769222259522,-0.0011584758758544922,0.002247558208182454],\"tex\":\"rbxassetid://102630204292310\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://117290815170533\",\"size\":[2.669894218444824,3.0000734329223635,2.1903977394104006]}],\"key\":\"Animals/zoo_stork\",\"size\":[2.6698758602142336,3,2.1903538703918459]}\ntext"
+  },
+  {
+   "step": 6,
+   "capture": "animal_rework_Animals_zoo_stork",
+   "files": 1
+  },
+  {
+   "step": 7,
+   "ctx": "Edit",
+   "out": "MareAiReworkSide=Animals/zoo_stork\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "animal_rework_Animals_zoo_stork_side",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 10014
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 86
+  },
+  {
+   "step": 2,
+   "type": "mcp_tool",
+   "elapsedMs": 43234
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 2015
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 6013
+  },
+  {
+   "step": 6,
+   "type": "capture",
+   "elapsedMs": 640
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 615
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 10,
+  "completedSteps": 10,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "NOT_RECORDED"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
