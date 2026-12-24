@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51567270513",
-    "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+    "runId": "51568513305",
+    "kind": "autopilot",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
     "portBatch": null,
-    "at": "2026-12-24T10:41:49.319Z",
-    "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
+    "at": "2026-12-24T10:49:32.458Z",
+    "sourceRevision": "b0e70a367b3ae01825df86b2d33cac1e9162a2fc",
     "captureArtifact": {
-      "name": "studio-frames-51567270513",
+      "name": "studio-frames-51568513305",
       "retentionDays": 1,
-      "runId": "51567270513"
+      "runId": "51568513305"
     },
     "result": "FAIL",
     "frames": 0,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 10,
+      "plannedSteps": 5,
       "completedSteps": 0,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 2,
+      "plannedFrames": 1,
       "capturedFrames": 0,
       "abortedEarly": false
     },
-    "path": "runs/51567270513"
+    "path": "runs/51568513305"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51568513305",
+      "kind": "autopilot",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+      "portBatch": null,
+      "at": "2026-12-24T10:49:32.458Z",
+      "sourceRevision": "b0e70a367b3ae01825df86b2d33cac1e9162a2fc",
+      "captureArtifact": {
+        "name": "studio-frames-51568513305",
+        "retentionDays": 1,
+        "runId": "51568513305"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 5,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 1,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/51568513305"
+    },
     {
       "runId": "51567270513",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51563751360"
-    },
-    {
-      "runId": "51563298683",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T10:19:05.567Z",
-      "sourceRevision": "d01ffd74aa3762897af6b9ba1870ab4e22382431",
-      "captureArtifact": {
-        "name": "studio-frames-51563298683",
-        "retentionDays": 1,
-        "runId": "51563298683"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 29,
-        "completedSteps": 2,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 8,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51563298683"
     },
     {
       "runId": "50194232188",
