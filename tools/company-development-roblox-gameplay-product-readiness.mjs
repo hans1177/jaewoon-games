@@ -337,8 +337,10 @@ export function evaluateRobloxGameplayProductReadiness({gameId='',baseline={},co
   const content=baselineContent(baseline);
   const text=gameplayContractText(baseline);
   const ctx=sourceContext({config,server,client,project});
+  const expectedPlayMode=inferDesignPlayMode(baseline);
   const required=[];
   for(const rule of CAPABILITY_RULES){
+    if(rule.id==='MULTIPLAYER'&&expectedPlayMode==='SINGLE')continue;
     if(rule.always||rule.design.test(text))required.push(rule.id);
   }
   if(multiplayerRequiredByDesign(baseline)&&!required.includes('MULTIPLAYER'))required.push('MULTIPLAYER');
@@ -367,7 +369,6 @@ export function evaluateRobloxGameplayProductReadiness({gameId='',baseline={},co
   const blockers=[];
   const expectedGenre=inferDesignGenre(baseline);
   const actualGenre=field(config,'Genre');
-  const expectedPlayMode=inferDesignPlayMode(baseline);
   const actualPlayMode=upper(field(config,'PlayMode'));
   // 게임 장르(A/B 시스템 분류)와 C의 주·보조 작품 장르는 다른 계약이다.
   // 보존된 실제 B 게임이 엄격한 네이티브 장르 근거 검사에 통과한 경우만
