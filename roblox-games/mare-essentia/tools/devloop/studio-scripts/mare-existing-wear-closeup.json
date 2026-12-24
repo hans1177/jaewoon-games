@@ -1,0 +1,194 @@
+[
+ {
+  "type": "wait",
+  "ms": 28000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_authoritative_state",
+  "timeoutMs": 85000,
+  "code": "-- VISUAL ONLY: no NewGame, portrait changes, intro completion, inventory or save writes.\nassert(game:GetService('RunService'):IsStudio(),'EXISTING_WEAR_STUDIO_ONLY')\nlocal r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal a=r:InvokeServer('State',{})\nassert(a and a.ok and a.view and a.view.player and a.view.captain,'EXISTING_WEAR_NO_SAVED_SESSION:'..tostring(a and a.message))\nlocal p,c=a.view.player,a.view.captain\nassert(type(p.portId)=='string' and p.portId~='' ,'EXISTING_WEAR_NO_SAVED_PORT:'..tostring(c.step))\nworkspace:SetAttribute('ExistingWearPort',p.portId)\nworkspace:SetAttribute('ExistingWearPortrait',c.portrait)\nworkspace:SetAttribute('ExistingWearCaptainStage',tostring(c.step))\nworkspace:SetAttribute('ExistingWearNation',p.nation)\nreturn 'VISUAL_ONLY_EXISTING_PORT '..p.portId..' nation='..tostring(p.nation)..' savedPortrait='..tostring(c.portrait)..' captain='..tostring(c.name)..' captainStage='..tostring(c.step)..' completed='..tostring(c.step=='done')"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "existing_resume_only",
+  "timeoutMs": 20000,
+  "optional": true,
+  "code": "local pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nassert(type(workspace:GetAttribute('ExistingWearPort'))=='string','NO_SAVED_SESSION')\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA('GuiObject') and not d.Visible then return false end\n  if d:IsA('LayerCollector') and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal title=pg:FindFirstChild('TitleBackdrop')\nif not title or not title.Enabled then return 'NONE' end\nlocal panel=title:FindFirstChild('TitlePanel')\nlocal quick=panel and panel:FindFirstChild('TitleQuickActions',true)\nif not quick then return 'NONE' end -- a stale country grid is not an invitation to start another game\nfor _,b in quick:GetChildren() do\n if b:IsA('TextButton') and b.Text=='이어하기' and shown(b) and b.AbsoluteSize.X>8 then\n  local sf=b:FindFirstAncestorWhichIsA('ScrollingFrame')\n  if sf then\n   local y=b.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-b.AbsoluteSize.Y)/2\n   sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y))\n  end\n  local run=game:GetService('RunService');run.RenderStepped:Wait();run.RenderStepped:Wait()\n  assert(b.Parent and shown(b) and b.Text=='이어하기','EXISTING_RESUME_CHANGED')\n  local c=b.AbsolutePosition+b.AbsoluteSize/2;local vp=workspace.CurrentCamera.ViewportSize\n  assert(c.X>=0 and c.X<vp.X and c.Y>=0 and c.Y<vp.Y,'EXISTING_RESUME_OFFSCREEN')\n  return string.format('%d,%d CLICK=이어하기',math.floor(c.X),math.floor(c.Y))\n end\nend\nreturn 'NONE'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_state_sync",
+  "timeoutMs": 30000,
+  "code": "assert(type(workspace:GetAttribute('ExistingWearPort'))=='string','NO_SAVED_SESSION')\nworkspace:SetAttribute('DevCall','State')\nreturn 'VISUAL_ONLY_EXISTING_PORT:STATE_HANDOFF'"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_capture_ui_only",
+  "timeoutMs": 50000,
+  "code": "local deadline=os.clock()+30\nrepeat task.wait(.2) until workspace:GetAttribute('DevCall')~='State' or os.clock()>deadline\nassert(workspace:GetAttribute('DevCall')~='State','EXISTING_STATE_HANDOFF_TIMEOUT')\nworkspace:SetAttribute('DevCall','HudOnly')\nreturn 'VISUAL_ONLY_EXISTING_PORT:HUD_ONLY'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_port_and_captain",
+  "timeoutMs": 85000,
+  "code": "local pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal expected=assert(workspace:GetAttribute('ExistingWearPort'))\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n local c=game:GetService('Players').LocalPlayer.Character\n if workspace:GetAttribute('DevCall')~='HudOnly' and scene and scene:GetAttribute('PortSceneActive')==true\n  and scene:GetAttribute('CityPortVisualIdentity')==expected and not(title and title.Enabled)\n  and c and c:FindFirstChildOfClass('Humanoid') and c:FindFirstChild('HumanoidRootPart') then\n  return 'VISUAL_ONLY_EXISTING_PORT_SCENE '..expected\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('EXISTING_PORT_NOT_READY expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity')))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_walk_view",
+  "timeoutMs": 40000,
+  "code": "local deadline=os.clock()+20\nworkspace:SetAttribute('DevResult',nil)\nworkspace:SetAttribute('DevCall','WalkView')\nrepeat task.wait(.25) until (workspace:GetAttribute('DevCall')~='WalkView' and workspace.CurrentCamera.CameraType==Enum.CameraType.Custom) or os.clock()>deadline\nassert(workspace:GetAttribute('DevCall')~='WalkView' and workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'EXISTING_WALK_VIEW_NOT_READY:'..tostring(workspace:GetAttribute('DevResult')))\ntask.wait(1)\nreturn 'VISUAL_ONLY_EXISTING_PORT:WALK_VIEW'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_captain_front",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"captain\";local SIDE=\"front\"\nlocal lp=game:GetService('Players').LocalPlayer\nlocal pg=lp:WaitForChild('PlayerGui')\nlocal Run=game:GetService('RunService')\nlocal L=game:GetService('Lighting')\nlocal CS=game:GetService('CollectionService')\nlocal cam=workspace.CurrentCamera\nassert(not pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_ALREADY_PRESENT')\nlocal f=Instance.new('Folder');f.Name='ExistingWearRefs';f.Parent=pg\nlocal function remember(name,obj)\n local v=Instance.new('ObjectValue');v.Name=name;v.Value=obj;v.Parent=f\nend\nlocal captain=assert(lp.Character,'EXISTING_CAPTAIN_MISSING')\nlocal cp=assert(captain:FindFirstChild('HumanoidRootPart'),'EXISTING_CAPTAIN_ROOT_MISSING')\nremember('captain',captain)\nlocal scene=assert(workspace:FindFirstChild('PortScene'),'EXISTING_PORT_SCENE_MISSING')\nassert(scene:GetAttribute('PortSceneActive')==true and scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nlocal candidates={}\nfor _,m in scene:GetDescendants() do\n if not m:IsA('Model') or m==captain or game:GetService('Players'):GetPlayerFromCharacter(m) or m:GetAttribute('AnimalSpecies') then continue end\n if not (m:GetAttribute('NpcAssetProfile') or CS:HasTag(m,'MareResident')) then continue end\n local h=m:FindFirstChildOfClass('Humanoid');local r=m:FindFirstChild('HumanoidRootPart');local head=m:FindFirstChild('Head')\n local sex=m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender')\n local age=m:GetAttribute('Age') or m:GetAttribute('AppearanceAge')\n if not(h and r and head and h.Health>0 and age~='child' and (sex=='male' or sex=='female')) then continue end\n local d=(r.Position-cp.Position).Magnitude\n if d<=160 then table.insert(candidates,{m=m,sex=sex,d=d}) end\nend\ntable.sort(candidates,function(a,b) if a.d~=b.d then return a.d<b.d end return a.m:GetFullName()<b.m:GetFullName() end)\nlocal chosen={}\nfor _,x in candidates do if not chosen[x.sex] then chosen[x.sex]=x.m;remember(x.sex,x.m) end end\n-- Restore exactly the local visual state we change.\nf:SetAttribute('oldCameraType',cam.CameraType.Name);f:SetAttribute('oldFov',cam.FieldOfView);f:SetAttribute('oldCamCF',cam.CFrame);f:SetAttribute('oldFocus',cam.Focus)\nremember('oldSubject',cam.CameraSubject)\nf:SetAttribute('oldClock',L.ClockTime);f:SetAttribute('oldBrightness',L.Brightness)\nfor _,g in pg:GetChildren() do\n if g:IsA('ScreenGui') then\n  local v=Instance.new('ObjectValue');v.Name='Gui';v.Value=g;v:SetAttribute('WasEnabled',g.Enabled);v.Parent=f;g.Enabled=false\n end\nend\nRun:BindToRenderStep('ExistingWearDaylight',Enum.RenderPriority.Last.Value+6,function()L.ClockTime=13;L.Brightness=math.max(L.Brightness,2)end)\nlocal function summary(m)\n if not m then return 'MISSING' end\n return m.Name..'/'..tostring(m:GetAttribute('ResidentName'))..' profession='..tostring(m:GetAttribute('AppearanceProfession'))..' profile='..tostring(m:GetAttribute('NpcAssetProfile'))\nend\nprint('EXISTING_RESIDENT_SELECTED male='..summary(chosen.male)..' female='..summary(chosen.female)..' count='..#candidates)\n\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_captain_front"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_captain_side",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"captain\";local SIDE=\"side\"\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_captain_side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_captain_rear",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"captain\";local SIDE=\"rear\"\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_captain_rear"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_male_resident_front",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"male\";local SIDE=\"front\"\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_male_resident_front"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_male_resident_side",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"male\";local SIDE=\"side\"\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_male_resident_side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_female_resident_front",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"female\";local SIDE=\"front\"\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_female_resident_front"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_female_resident_side",
+  "timeoutMs": 30000,
+  "code": "local TARGET=\"female\";local SIDE=\"side\"\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'),'EXISTING_WEAR_REFERENCES_MISSING')\nlocal ref=assert(f:FindFirstChild(TARGET),'EXISTING_WEAR_REAL_SUBJECT_MISSING:'..TARGET)\nlocal m=assert(ref.Value,'EXISTING_WEAR_SUBJECT_DESTROYED:'..TARGET)\nlocal scene=assert(workspace:FindFirstChild('PortScene'))\nassert(scene:GetAttribute('CityPortVisualIdentity')==workspace:GetAttribute('ExistingWearPort'),'EXISTING_SCENE_CHANGED')\nif TARGET~='captain' then\n assert(m:IsDescendantOf(scene),'EXISTING_RESIDENT_LEFT_PORT')\n assert((m:GetAttribute('AppearanceGender') or m:GetAttribute('Gender') or m:GetAttribute('NpcGender'))==TARGET,'EXISTING_RESIDENT_GENDER_MISMATCH')\nend\nlocal Run=game:GetService('RunService');local cam=workspace.CurrentCamera\nlocal root=assert(m:FindFirstChild('HumanoidRootPart'),'EXISTING_SUBJECT_ROOT_MISSING')\nlocal head=assert(m:FindFirstChild('Head'),'EXISTING_SUBJECT_HEAD_MISSING')\nlocal scale=m:GetScale()\nlocal function frame()\n if not m.Parent or not root.Parent or not head.Parent then return end\n local bottom=root.Position.Y-2.8*scale\n local top=head.Position.Y+head.Size.Y*.5+.45*scale\n for _,n in {'LeftFoot','RightFoot','LeftLowerLeg','RightLowerLeg'} do\n  local v=m:FindFirstChild(n);if v and v:IsA('BasePart') then bottom=math.min(bottom,v.Position.Y-v.Size.Y*.5) end\n end\n local center=Vector3.new(root.Position.X,(bottom+top)*.5,root.Position.Z)\n local height=math.max(top-bottom,4*scale)\n local dist=height/(2*math.tan(math.rad(40/2)))*1.27\n local flat=Vector3.new(root.CFrame.LookVector.X,0,root.CFrame.LookVector.Z)\n if flat.Magnitude<.01 then flat=Vector3.new(0,0,-1) end\n flat=flat.Unit\n local right=flat:Cross(Vector3.yAxis)\n local dir=if SIDE=='front' then flat elseif SIDE=='side' then right else -flat\n local pos=center+dir*dist+Vector3.new(0,.35*scale,0)\n cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(pos,center)\nend\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,frame);frame()\nlocal parts={}\nfor _,c in m:GetChildren() do\n if c:IsA('Accessory') or c:IsA('Model') or c:IsA('BasePart') then table.insert(parts,c.Name) end\nend\ntable.sort(parts)\nlocal outfit=m:FindFirstChild('CaptainOutfit') or m:FindFirstChild('ResidentSkinGarment') or m:FindFirstChild('CaptainEdoNativeGarment')\nlocal wear='none'\nif outfit then wear=outfit.Name..'/'..tostring(outfit:GetAttribute('CaptainSourceKey') or outfit:GetAttribute('RegisteredAssetId') or outfit:GetAttribute('SourceKey')) end\nreturn 'EXISTING_WEAR '..TARGET..' '..SIDE..' model='..m.Name..' name='..tostring(m:GetAttribute('ResidentName'))..' gender='..tostring(m:GetAttribute('AppearanceGender') or m:GetAttribute('CaptainResolvedGender'))..' desired='..tostring(m:GetAttribute('CaptainDesiredPortrait'))..' actual='..tostring(m:GetAttribute('CaptainPortraitLook'))..' status='..tostring(m:GetAttribute('CaptainWearableStatus'))..' garment='..wear..' job='..tostring(m:GetAttribute('ResidentJob') or m:GetAttribute('AppearanceProfession'))..' parts='..table.concat(parts,','):sub(1,900)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 850
+ },
+ {
+  "type": "capture",
+  "name": "existing_female_resident_side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_captain_walk_start",
+  "timeoutMs": 30000,
+  "code": "-- Real Humanoid walk on the existing port, not a mannequin, pose, warp or cloned outfit.\nlocal lp=game:GetService('Players').LocalPlayer;local pg=lp:WaitForChild('PlayerGui')\nlocal f=assert(pg:FindFirstChild('ExistingWearRefs'));local c=assert(f.captain.Value)\nlocal hum=assert(c:FindFirstChildOfClass('Humanoid'));local root=assert(c:FindFirstChild('HumanoidRootPart'))\nassert(not root.Anchored and not hum.PlatformStand and hum.WalkSpeed>0,'EXISTING_WALK_NOT_MOBILE')\nlocal cam=workspace.CurrentCamera;local Run=game:GetService('RunService')\nlocal dir=root.CFrame.LookVector;dir=Vector3.new(dir.X,0,dir.Z).Unit\nlocal params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude;params.FilterDescendantsInstances={c};params.IgnoreWater=true\nlocal options={dir,root.CFrame.RightVector,-root.CFrame.RightVector,-dir}\nlocal chosen\nfor _,v in options do\n local d=Vector3.new(v.X,0,v.Z).Unit\n if not workspace:Raycast(root.Position,d*8,params) and workspace:Raycast(root.Position+d*8+Vector3.new(0,2,0),Vector3.new(0,-12,0),params) then chosen=d;break end\nend\nassert(chosen,'EXISTING_WALK_NO_CLEAR_GROUND')\nlocal start=root.Position;f:SetAttribute('WalkStart',start);f:SetAttribute('WalkEndTime',os.clock()+4.2)\nlocal ctl\npcall(function()ctl=require(lp.PlayerScripts:WaitForChild('PlayerModule',2)):GetControls();ctl:Disable()end)\nf:SetAttribute('ControlsDisabled',ctl~=nil)\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end)\nRun:BindToRenderStep('ExistingWearCam',Enum.RenderPriority.Last.Value+5,function()\n if root.Parent then local r=root.CFrame;local s=c:GetScale();cam.CameraType=Enum.CameraType.Scriptable;cam.FieldOfView=40;cam.CFrame=CFrame.lookAt(r.Position+r.RightVector*8*s+r.LookVector*1.5*s+Vector3.new(0,.8*s,0),r.Position+Vector3.new(0,.35*s,0)) end\nend)\ntask.spawn(function()\n while root.Parent and f.Parent and os.clock()<(f:GetAttribute('WalkEndTime') or 0) do\n  local goal=root.Position+chosen*5\n  if workspace:Raycast(root.Position,chosen*5,params) or not workspace:Raycast(goal+Vector3.new(0,2,0),Vector3.new(0,-12,0),params) then break end\n  hum:MoveTo(goal);task.wait(.2)\n end\n if hum.Parent then hum:Move(Vector3.zero,false);if root.Parent then hum:MoveTo(root.Position) end end\nend)\nlocal d=os.clock()+2.5\nrepeat task.wait(.1) until (root.Position-start).Magnitude>.55 or os.clock()>d\nassert((root.Position-start).Magnitude>.55,'EXISTING_REAL_WALK_DID_NOT_MOVE')\nreturn 'EXISTING_WALK_DISTANCE='..string.format('%.2f',(root.Position-start).Magnitude)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_walk_capture_motion",
+  "timeoutMs": 10000,
+  "code": "local lp=game:GetService('Players').LocalPlayer;local f=assert(lp.PlayerGui:FindFirstChild('ExistingWearRefs'))\nlocal root=assert(f.captain.Value:FindFirstChild('HumanoidRootPart'))\nlocal before=root.Position;task.wait(.32)\nlocal delta=(root.Position-before).Magnitude\nassert(delta>.15,'EXISTING_WALK_STOPPED_BEFORE_CAPTURE')\nreturn 'EXISTING_WALK_ACTIVE delta='..string.format('%.2f',delta)"
+ },
+ {
+  "type": "capture",
+  "name": "existing_captain_actual_walk"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_walk_stop",
+  "timeoutMs": 30000,
+  "code": "local lp=game:GetService('Players').LocalPlayer\nlocal f=assert(lp.PlayerGui:FindFirstChild('ExistingWearRefs'));local c=f.captain.Value\nf:SetAttribute('WalkEndTime',0)\nlocal hum=c and c:FindFirstChildOfClass('Humanoid');local root=c and c:FindFirstChild('HumanoidRootPart')\nif hum then hum:Move(Vector3.zero,false);if root then hum:MoveTo(root.Position) end end\nif f:GetAttribute('ControlsDisabled') then pcall(function()require(lp.PlayerScripts:WaitForChild('PlayerModule',2)):GetControls():Enable()end);f:SetAttribute('ControlsDisabled',false) end\nreturn 'EXISTING_WALK_STOPPED'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "existing_wear_restore_visual_only",
+  "timeoutMs": 30000,
+  "code": "local lp=game:GetService('Players').LocalPlayer\nlocal f=assert(lp.PlayerGui:FindFirstChild('ExistingWearRefs'));local cam=workspace.CurrentCamera\nlocal Run=game:GetService('RunService');local L=game:GetService('Lighting')\npcall(function()Run:UnbindFromRenderStep('ExistingWearCam')end);pcall(function()Run:UnbindFromRenderStep('ExistingWearDaylight')end)\nfor _,r in f:GetChildren() do if r:IsA('ObjectValue') and r.Name=='Gui' and r.Value and r.Value.Parent then r.Value.Enabled=r:GetAttribute('WasEnabled')==true end end\nL.ClockTime=f:GetAttribute('oldClock');L.Brightness=f:GetAttribute('oldBrightness')\ncam.FieldOfView=f:GetAttribute('oldFov');cam.CFrame=f:GetAttribute('oldCamCF');cam.Focus=f:GetAttribute('oldFocus')\nif f.oldSubject.Value and f.oldSubject.Value.Parent then cam.CameraSubject=f.oldSubject.Value end\ncam.CameraType=Enum.CameraType[f:GetAttribute('oldCameraType')]\nf:Destroy()\nreturn 'VISUAL_ONLY_EXISTING_PORT_DONE port='..tostring(workspace:GetAttribute('ExistingWearPort'))..' eight real shots; no save writes'"
+ }
+]
