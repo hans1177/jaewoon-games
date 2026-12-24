@@ -11,6 +11,9 @@ local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local AnimalAnimator = require(script.Parent:WaitForChild("AnimalAnimator"))
 local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
+-- 놀라면 날아오르는 새(꿩·자고새·오리·기러기·칠면조·뿔닭·공작)
+local BIRD_KEYS = { ["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
+	["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true }
 
 local function newPart(parent, size, cf, color, shape, material)
 	local p = Instance.new("Part")
@@ -205,7 +208,8 @@ function M.run(opts)
 			local pos = Vector3.new(math.sin(a) * r, 0, -math.cos(a) * r)
 			local m = animalModel(world, sp)
 			local okAnim, anim = pcall(AnimalAnimator.attach, m, string.match(sp.key, "/(.+)$"))
-			table.insert(animals, { i = i, id = id, sp = sp, model = m, anim = if okAnim then anim else nil, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
+			local isBird = BIRD_KEYS[sp.key] == true
+			table.insert(animals, { i = i, id = id, sp = sp, model = m, anim = if okAnim then anim else nil, bird = isBird, pos = pos, yaw = rng:NextNumber(0, math.pi * 2),
 				hp = sp.hp, state = "graze", t = rng:NextNumber(0, 3), dead = false, cool = 0,
 				calm = if first then 8 else 0 })
 		end
@@ -288,6 +292,7 @@ function M.run(opts)
 	-- 바람: 이 방향으로 분다. 사냥꾼 냄새가 바람을 타고 가면 짐승이 눈치챈다.
 	local windAngle = rng:NextNumber(-math.pi, math.pi)
 	local wind = Vector3.new(math.sin(windAngle), 0, -math.cos(windAngle))
+	local windPower = 0.6 + (#spawns % 5) * 0.2 -- 바람 세기(탄도 흔들림)
 
 	-- HUD
 	local function label(text, size, pos, anchor, ts)
@@ -543,12 +548,31 @@ function M.run(opts)
 		-- 연기
 		local smoke = newPart(world, Vector3.new(1.5, 1.5, 1.5), cf * CFrame.new(0.6, -0.6, -3), Color3.fromRGB(230, 230, 230), Enum.PartType.Ball)
 		smoke.Transparency = 0.3
-		TweenService:Create(smoke, TweenInfo.new(1.2), { Size = Vector3.new(6, 6, 6), Transparency = 1, CFrame = smoke.CFrame + Vector3.new(0, 2, 0) }):Play()
+		TweenService:Create(smoke, TweenInfo.new(1.2), { Size = Vector3.new(6, 6, 6), Transparency = 1, CFrame = smoke.CFrame + Vector3.new(0, 2, 0) + wind * 4 * windPower }):Play()
 		task.delay(1.3, function() smoke:Destroy() end)
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude
 		params.FilterDescendantsInstances = { ground, smoke }
-		local hit = world:Raycast(cf.Position, cf.LookVector * 400, params)
+		-- [바람 탄도] 바람은 탄환·화살만 옆으로 민다: 거리 100마다 바람 방향으로 약 2.4스터드 + 약간 낙하.
+		local probe = world:Raycast(cf.Position, cf.LookVector * 400, params)
+		local dist0 = if probe then (probe.Position - cf.Position).Magnitude else 200
+		local aimPoint = cf.Position + cf.LookVector * dist0
+		local drift = wind * (dist0 / 100) * 2.4 * windPower - Vector3.new(0, (dist0 / 100) ^ 2 * 0.6, 0)
+		local shotDir = ((aimPoint + drift) - cf.Position).Unit
+		local hit = world:Raycast(cf.Position, shotDir * 400, params)
+		-- 탄도선(바람에 휘는 궤적)
+		do
+			local prev = cf.Position + cf.LookVector * 2 - Vector3.new(0, 0.4, 0)
+			for k = 1, 6 do
+				local u = k / 6
+				local pt = cf.Position:Lerp(aimPoint, u) + drift * (u * u)
+				local seg = newPart(world, Vector3.new(0.07, 0.07, math.max(0.1, (pt - prev).Magnitude)), CFrame.lookAt((prev + pt) / 2, pt), Color3.fromRGB(255, 236, 180), nil, Enum.Material.Neon)
+				seg.Transparency = 0.2
+				TweenService:Create(seg, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+				task.delay(0.36, function() seg:Destroy() end)
+				prev = pt
+			end
+		end
 		local target
 		if hit then
 			for _, an in animals do
@@ -674,7 +698,7 @@ function M.run(opts)
 		-- 바람 표시 (화면 기준 방향)
 		local rel = math.deg(math.atan2(wind.X, -wind.Z) + yaw)
 		local arrows = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" }
-		windL.Text = "바람 " .. arrows[(math.floor(((rel % 360) + 22.5) / 45) % 8) + 1]
+		windL.Text = "바람 " .. arrows[(math.floor(((rel % 360) + 22.5) / 45) % 8) + 1] .. string.rep("·", math.floor(windPower * 3)) .. "  (탄이 바람 쪽으로 흐름)"
 		-- 엄폐: 덤불·풀숲·큰 바위 곁이면 짐승이 눈치채는 거리 절반
 		inCover = false
 		for _, c in coverBushes do
@@ -700,9 +724,23 @@ function M.run(opts)
 					-- 냄새: 사냥꾼 → 짐승 방향으로 바람이 불면 눈치챈다. 너무 가까워도.
 					local dirTo = (an.pos - camPos).Unit
 					-- 첫 짐승은 처음 8초 동안 냄새·거리로는 눈치채지 않는다(쏘면 반응).
+					-- [오너 2026-12-24] 바람은 화살·총탄에만 쓴다. 짐승은 눈(거리)·발소리로만 눈치챈다.
 					local hide = if inCover then 0.5 else 1
-					if an.calm <= 0 and ((dist < 45 * hide and dirTo:Dot(wind) > 0.6) or dist < 14 * hide) then alert(an, true) end
+					if an.calm <= 0 and dist < 22 * hide then alert(an, true) end
 					place(an, 0, if an.eating then "eat" else "walk", dt)
+				elseif an.state == "flee" and an.bird then
+					-- [조류 2026-12-24 오너 "조류는 왜 안 나와?"] 놀라면 날갯짓하며 솟아올라 멀리 날아간다(날아가는 새도 쏠 수 있음).
+					local away = Vector3.new(-to.X, 0, -to.Z)
+					if away.Magnitude < 0.01 then away = Vector3.new(0, 0, -1) end
+					away = away.Unit
+					an.alt = math.min((an.alt or 0) + dt * (if (an.alt or 0) < 6 then 9 else 3.5), 22)
+					an.pos += (away * an.sp.speed * 0.9 + Vector3.new(math.sin(swayT * 3 + an.i) * 2, 0, 0)) * dt
+					an.yaw = math.atan2(-away.X, -away.Z)
+					if an.anim then an.anim.play("fly", 1.2) an.anim.step(dt) end
+					local okb, extb = pcall(function() return an.model:GetExtentsSize() end)
+					local liftb = an.lift or (if okb then extb.Y / 2 else an.sp.h / 2)
+					pcall(function() an.model:PivotTo(CFrame.new(an.pos + Vector3.new(0, liftb + an.alt + math.sin(swayT * 14) * 0.15, 0)) * CFrame.Angles(0, an.yaw, 0) * CFrame.Angles(-0.25, 0, math.sin(swayT * 2) * 0.2)) end)
+					if (an.pos - camPos).Magnitude > 220 then an.dead = true; pcall(function() an.model:Destroy() end) end
 				elseif an.state == "flee" then
 					local away = Vector3.new(-to.X, 0, -to.Z).Unit
 					an.pos += away * an.sp.speed * dt
