@@ -1,0 +1,215 @@
+{
+ "sourceRevision": "00343cd6b5e106c29f197382c7232a384d6d2c19",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "ANIM deer:missing wolf:missing brown_bear:missing reindeer:missing leopard:missing water_buffalo:missing\ntext"
+  },
+  {
+   "step": 7,
+   "capture": "anim-walk-a",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "capture": "anim-walk-b",
+   "files": 1
+  },
+  {
+   "step": 11,
+   "capture": "anim-walk-c",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35004
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 9201
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 39204
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14006
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 25005
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 94
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 812
+  },
+  {
+   "step": 7,
+   "type": "capture",
+   "elapsedMs": 1794
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 315
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 1765
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 300
+  },
+  {
+   "step": 11,
+   "type": "capture",
+   "elapsedMs": 1673
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 12,
+  "completedSteps": 12,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 3,
+  "capturedFrames": 3,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-23192",
+  "sourceRevision": "00343cd6b5e106c29f197382c7232a384d6d2c19",
+  "startedAt": "2026-12-24T00:00:02.311Z",
+  "endedAt": "2026-12-24T00:02:12.234Z",
+  "durationSeconds": 129.95,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "51800/2599",
+  "bytes": 4744878,
+  "sha256": "0f6feb95c252adbe7a8a628faed54a5a879704d9de15f51d775883fdc500ac71",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.743
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.747
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 44.948
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 84.152
+   },
+   {
+    "step": 4,
+    "type": "wait",
+    "name": "",
+    "seconds": 98.159
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.164
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 123.258
+   },
+   {
+    "step": 7,
+    "type": "capture",
+    "name": "anim-walk-a",
+    "seconds": 124.07
+   },
+   {
+    "step": 8,
+    "type": "wait",
+    "name": "",
+    "seconds": 125.868
+   },
+   {
+    "step": 9,
+    "type": "capture",
+    "name": "anim-walk-b",
+    "seconds": 126.183
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.948
+   },
+   {
+    "step": 11,
+    "type": "capture",
+    "name": "anim-walk-c",
+    "seconds": 128.248
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
