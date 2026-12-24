@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
 local RS = game:GetService("ReplicatedStorage")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
 local COLORS = {
 	bg=Color3.fromRGB(34,26,20), panel=Color3.fromRGB(51,40,29),
@@ -126,6 +127,9 @@ function M.run(opts)
 			if finished then return end
 			local stars=math.clamp(3-mistakes-(if burnPeak>1 then 1 else 0),1,3)
 			sfx("sfx_card_place",0.5)
+			-- [성공 연출 2026-12-24 오너 "생활 미니겜 시각 재미·중독성"] 별점 카드(표시만)
+			pcall(SuccessFx.summary, gui.Parent, "요리 완성! " .. string.rep("★", stars) .. string.rep("☆", 3 - stars),
+				{ if stars == 3 then "완벽한 불 조절!" elseif stars == 2 then "조금 아쉬운 맛" else "탄 냄새가 난다…", "실수 " .. mistakes .. "번" }, 3)
 			finish(true,stars,false)
 		end,true)
 	end
