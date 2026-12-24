@@ -624,7 +624,9 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- [12국 스킨 의상 2026-12-24 오너 '복장 몇번을 강조'] 서양·기타 12국 남녀 스킨 의상(west-twelve, 에도와 같은 구조)이
 	-- 등록돼 있으면 공용 조끼 대신 그 옷을 입힌다(클라이언트 CaptainEdoNativeGarment 가 스킨 의상으로 교체). 미등록이면 기존 그대로.
 	local westSkinName = nil
-	if not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
+	-- [안전 2026-12-24 Studio run 51488715848] 스킨 교체가 실패하면 흰 맨몸이 된다 → Studio 검증 통과 전까지 실서버는 기존 공용 복장 유지.
+	local westSkinLive = game:GetService("RunService"):IsStudio()
+	if westSkinLive and not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
 		local g = if gender == "female" then "f" else "m"
 		for _, ver in { "skin2", "skin" } do -- 디테일판(skin2) 우선, 없으면 첫 판
 			local candidate = nationId .. "_" .. ver .. "_" .. g
