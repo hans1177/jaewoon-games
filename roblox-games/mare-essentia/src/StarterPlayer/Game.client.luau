@@ -21232,7 +21232,7 @@ do
 			end
 		end
 		if grade > 0 and not d.field then
-			local seal = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 46), Color3.fromRGB(55, 37, 25))
+			local seal = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 34), Color3.fromRGB(55, 37, 25))
 			seal.Name = "QuestRewardRank"
 			seal.LayoutOrder = 2
 			corner(seal, 8)
@@ -21240,10 +21240,10 @@ do
 			edge.Color = tone
 			edge.Thickness = 2
 			edge.Parent = seal
-			local caption = mkLabel(seal, if d.boss then "신화 보스 격파" else string.format("%s 의뢰 · 난이도 %d단계", rankName, grade), 23, tone, true)
+			local caption = mkLabel(seal, if d.boss then "신화 보스 격파" else string.format("%s 의뢰 · 난이도 %d단계", rankName, grade), 20, tone, true)
 			caption.AutomaticSize = Enum.AutomaticSize.None
 			caption.Size = UDim2.fromScale(1, 1)
-			caption.TextXAlignment = Enum.TextXAlignment.Center
+			caption.TextXAlignment, caption.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
 			if grade >= 3 and not reduced then
 				local shine = Instance.new("UIGradient")
 				shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, tone), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 246, 210)), ColorSequenceKeypoint.new(1, tone) })
@@ -21281,14 +21281,18 @@ do
 				{ "명성", if d.naval then d.naval.fameDelta else receipt and receipt.fame or d.rewardFame, "fame" },
 				{ career .. (if receipt then " 경험치" else " 기본 경험치"), receipt and receipt.xp or d.rewardXp, "growth" },
 			}
+			local rewardGrid = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 0), Color3.new(), 1)
+			rewardGrid.Name, rewardGrid.LayoutOrder = "QuestRewardSummary", 5
+			local rewardRows = {}
 			for i, reward in rewards do
 				local amount = tonumber(reward[2])
 				if amount and (amount > 0 or (d.naval and i <= 2)) then
 					local sign = if amount < 0 then "-" elseif amount > 0 then "+" else ""
 					local magnitude = math.abs(amount)
-					local row = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 64), Color3.fromRGB(224, 198, 146))
+					local row = mkBox(rewardGrid, UDim2.new(), UDim2.new(1, 0, 0, 52), Color3.fromRGB(224, 198, 146))
 					row.Name = "QuestReward_" .. tostring(reward[3])
 					row.LayoutOrder = 4 + i
+					table.insert(rewardRows, row)
 					corner(row, 8)
 					-- 양수로 실제 지급된 보상만 등록된 금화 원화를 쓴다. 영수증 없는 기본값·0·손실은 기존 표기를 유지한다.
 					local actualCoin = if i ~= 1 then nil elseif d.naval then d.naval.coinsDelta else (receipt and receipt.coins)
@@ -21301,21 +21305,24 @@ do
 						icon.BackgroundTransparency, icon.Active = 1, false
 						icon.ScaleType = Enum.ScaleType.Fit
 						icon.Image = "rbxassetid://" .. tostring(coinArt)
-						icon.Position, icon.Size = UDim2.fromOffset(8, 10), UDim2.fromOffset(44, 44)
+						icon.Position, icon.Size = UDim2.fromOffset(8, 8), UDim2.fromOffset(36, 36)
 						icon.Parent = row
 					elseif hasArt then
-						local icon = modelIcon(row, "FacilityArt", reward[3], COLORS.gold, 44)
-						icon.Position = UDim2.fromOffset(8, 10)
+						local icon = modelIcon(row, "FacilityArt", reward[3], COLORS.gold, 36)
+						icon.Position = UDim2.fromOffset(8, 8)
 					end
 					local caption = mkLabel(row, tostring(reward[1]), 18, Color3.fromRGB(100, 65, 30), true)
 					caption.AutomaticSize = Enum.AutomaticSize.None
-					caption.Position = UDim2.fromOffset(if hasArt then 60 else 12, 4)
-					caption.Size = UDim2.new(1, if hasArt then -70 else -24, 0, 24)
+					caption.Position = UDim2.fromOffset(if hasArt then 50 else 12, 4)
+					caption.Size = UDim2.new(1, if hasArt then -58 else -24, 0, 18)
+					caption.TextScaled, caption.TextWrapped = true, false
+					local labelLimit = Instance.new("UITextSizeConstraint")
+					labelLimit.MinTextSize, labelLimit.MaxTextSize, labelLimit.Parent = 13, 15, caption
 					local value = mkLabel(row, sign .. H.commas(magnitude), 28, if amount < 0 then Color3.fromRGB(145, 48, 38) else Color3.fromRGB(80, 48, 12), true)
 					value.Name = "QuestRewardValue"
 					value.AutomaticSize = Enum.AutomaticSize.None
-					value.Position = UDim2.fromOffset(if hasArt then 60 else 12, 28)
-					value.Size = UDim2.new(1, if hasArt then -70 else -24, 0, 32)
+					value.Position = UDim2.fromOffset(if hasArt then 50 else 12, 22)
+					value.Size = UDim2.new(1, if hasArt then -58 else -24, 0, 26)
 					value.TextScaled = true
 					local amountLimit = Instance.new("UITextSizeConstraint")
 					amountLimit.MinTextSize = 16
@@ -21336,6 +21343,31 @@ do
 						end)
 					end
 				end
+			end
+			-- Keep the story and confirm control visible: reward values share one responsive ledger row on wide screens.
+			-- On compact phones, retain full-width cells rather than compressing digits or Korean captions.
+			if #rewardRows == 0 then
+				rewardGrid:Destroy()
+			else
+				local previousWidth = -1
+				local function layoutRewards()
+					local width = rewardGrid.AbsoluteSize.X
+					if width == previousWidth then return end
+					previousWidth = width
+					local gap, height = 8, 52
+					local columns = if width >= 204 * #rewardRows + gap * (#rewardRows - 1) then #rewardRows else 1
+					local rows = math.ceil(#rewardRows / columns)
+					local desiredSize = UDim2.new(1, 0, 0, rows * height + (rows - 1) * gap)
+					if rewardGrid.Size ~= desiredSize then rewardGrid.Size = desiredSize end
+					for index, row in rewardRows do
+						local column = (index - 1) % columns
+						row.Size = UDim2.new(1 / columns, -gap * (columns - 1) / columns, 0, height)
+						row.Position = UDim2.new(column / columns, gap * column / columns, 0, math.floor((index - 1) / columns) * (height + gap))
+					end
+				end
+				-- Respond to orientation and viewport changes, without changing the reward receipt or its animations.
+				rewardGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutRewards)
+				layoutRewards()
 			end
 			if receipt and receipt.afterLevel then
 				local raised = receipt.afterLevel > receipt.beforeLevel
