@@ -57,11 +57,11 @@
     },
     "mare-essentia:combat": {
       "lastAt": 1798150513345,
-      "pending": true,
+      "pending": false,
       "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
-      "runs": 2,
-      "ema": 0.245,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.471,
+      "failStreak": 3,
       "lastResult": "FAILED"
     },
     "mare-essentia:voyage": {
@@ -192,9 +192,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:regions": {
-      "lastAt": 1798122240132,
+      "lastAt": 1798151505856,
       "pending": true,
-      "lastSha": "bbd363747b53b23df4f94e51dfdcd0dc1ee9c409",
+      "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
       "runs": 1,
       "ema": 0.35,
       "failStreak": 1,
@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51671393278:112dc3dcf28cce6da6d3a8a3a31cedfe272d9398"
+    "mare-essentia": "studio:51676610667:112dc3dcf28cce6da6d3a8a3a31cedfe272d9398"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -307,12 +307,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 2건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this",
+      "text": "콘솔 오류 1건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detai",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798150513345,
-      "seen": 22
+      "lastAt": 1798151505856,
+      "seen": 23
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -720,7 +720,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:ships",
     "mare-essentia:europe",
     "mare-essentia:assetsizes",
@@ -731,10 +730,11 @@
     "mare-essentia:ports",
     "mare-essentia:weapons",
     "mare-essentia:health",
-    "mare-essentia:combat"
+    "mare-essentia:combat",
+    "mare-essentia:regions"
   ],
-  "lastDispatchAt": 1798150513345,
-  "lastDecisionAt": 1798150513345,
+  "lastDispatchAt": 1798151505856,
+  "lastDecisionAt": 1798151505856,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
