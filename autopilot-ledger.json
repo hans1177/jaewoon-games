@@ -156,9 +156,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:poselab": {
-      "lastAt": 1796800343417,
-      "pending": false,
-      "lastSha": "0a33a30d2df9fbe9fec1a0cdf69917b844386f3c",
+      "lastAt": 1798111852114,
+      "pending": true,
+      "lastSha": "658cfd65b46b747831e505cdfbbf14b4188a3f93",
       "runs": 2,
       "ema": 0.245,
       "failStreak": 2,
@@ -709,7 +709,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:facilities",
     "mare-essentia:holes",
     "mare-essentia:weapons",
@@ -720,10 +719,11 @@
     "mare-essentia:holes",
     "mare-essentia:weapons",
     "mare-essentia:health",
-    "mare-essentia:ui2"
+    "mare-essentia:ui2",
+    "mare-essentia:poselab"
   ],
-  "lastDispatchAt": 1798111351613,
-  "lastDecisionAt": 1798111351613,
+  "lastDispatchAt": 1798111852114,
+  "lastDecisionAt": 1798111852114,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
