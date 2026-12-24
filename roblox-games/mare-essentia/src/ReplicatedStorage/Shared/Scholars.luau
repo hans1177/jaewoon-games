@@ -14,6 +14,11 @@ export type Scholar = {
 }
 
 local Scholars: { Scholar } = {
+	-- 연구 활동 항구는 정본 연구지. 인물 카드와 연구 자료는 별개다.
+	{ id = "taqi_al_din", name = "타키 앗딘", portId = "istanbul", fromYear = 1575, toYear = 1580, minFame = 0,
+		cardId = "ast_taqi_quadrant_notes", line = "밤하늘의 각도를 기록한 관측 장부를 펼쳐 봅시다. 예언과 실제로 잰 값은 같은 말이 아니오." },
+	{ id = "ino_tadataka", name = "이노 다다타카", portId = "edo", fromYear = 1800, toYear = 1816, minFame = 0,
+		cardId = "geo_ino_measurement_notes", line = "해안선을 그대로 옮기려면, 길을 걸어서 잰 거리와 방향을 먼저 따로 기록해야 합니다." },
 	-- [16세기 약초서] 1554년 약초도감 저자, 안트베르펜에서 학문 보고를 받는다.
 	{ id = "dodoens", name = "렘베르트 도도엔스", portId = "antwerp", fromYear = 1554, toYear = 1570, minFame = 20,
 		cardId = "med_herb_garden", line = "강가에서 캔 잎과 껍질을 따로 말려 보게. 서로 닮은 약초도 기록으로 구별할 수 있다네." },
