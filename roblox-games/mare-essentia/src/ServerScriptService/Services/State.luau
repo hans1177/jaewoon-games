@@ -9,6 +9,7 @@ local WorkshopResearchProof = require(script.Parent.WorkshopResearchProof)
 local FarmOperations = require(script.Parent.FarmOperations)
 local TavernKitchen = require(script.Parent.TavernKitchen)
 local LandHuntMaterials = require(script.Parent.LandHuntMaterials)
+local SeaLifeCaptureReceipts = require(script.Parent.SeaLifeCaptureReceipts)
 
 return function(D)
 	local State = {}
@@ -851,6 +852,10 @@ return function(D)
 				local receipts = LandHuntMaterials.restore(D, saved.stats.landHuntReceipts, s.campaignId)
 				if receipts then s.stats.landHuntReceipts = receipts else s._landHuntReceiptsInvalid = true end
 			end
+			if saved.stats.seaLifeCaptureReceipts ~= nil then
+				local receipts = SeaLifeCaptureReceipts.restore(D, saved.stats.seaLifeCaptureReceipts, s.campaignId)
+				if receipts then s.stats.seaLifeCaptureReceipts = receipts else s._seaLifeCaptureReceiptsInvalid = true end
+			end
 			local firstBasicFisherySupplies = saved.stats.firstBasicFisherySupplies
 			if type(firstBasicFisherySupplies) == "number" and firstBasicFisherySupplies >= 1
 				and firstBasicFisherySupplies <= 25 and firstBasicFisherySupplies % 1 == 0 then
@@ -1407,6 +1412,7 @@ return function(D)
 		-- captured coin balance, charged receipt, choices, order and ownership together.
 		local stats = table.clone(state.stats)
 		if stats.landHuntReceipts then stats.landHuntReceipts = LandHuntMaterials.restore(D, stats.landHuntReceipts, state.campaignId) end
+		if stats.seaLifeCaptureReceipts ~= nil then stats.seaLifeCaptureReceipts = SeaLifeCaptureReceipts.restore(D, stats.seaLifeCaptureReceipts, state.campaignId) end
 		stats.workshopResearchReceipts = WorkshopResearchProof.restore(state, stats.workshopResearchReceipts)
 		if stats.buildProjects then stats.buildProjects = D.PortBuildings.Projects.sanitize(stats.buildProjects) end
 		local portStages = {}
