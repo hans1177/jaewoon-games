@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51491095755:3077991e17e5849e37572cccc6dc53eeffa19a2f"
+    "mare-essentia": "studio:51509426230:7196a207d49158d4fa66728adf5f9e58721ef9f7"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -329,12 +329,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step18:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] .AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAP",
+      "text": "Studio 점검이 중간에 멈춤: step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798034855263,
-      "seen": 92
+      "lastAt": 1798087501514,
+      "seen": 93
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -723,7 +723,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1798086163500,
+  "lastDecisionAt": 1798087501514,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
