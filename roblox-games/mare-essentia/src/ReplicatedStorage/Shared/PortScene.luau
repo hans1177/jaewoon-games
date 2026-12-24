@@ -24,6 +24,9 @@ local function hexColor(h: string): Color3
 end
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-AssetIds")
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
+-- [AI 건물 연결 2026-12-24] 로블록스 AI 로 만든 문화권 공용 건물(Town/<문화권>_<슬롯>)은 등록 번호 없이 MareAssets 선반에 조립된다 → 슬롯 대체에서도 인정.
+local TownAi = (function() local ok, t = pcall(require, script.Parent:WaitForChild("RobloxAiModels", 5)) return if ok and type(t) == "table" then t else {} end)()
+local function townHas(name) return AssetIds["Town/" .. name] ~= nil or TownAi["Town/" .. name] ~= nil end
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortBuildings")
 local PortBuildings = require(script.Parent:WaitForChild("PortBuildings"))
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-ProductionChains")
@@ -1164,20 +1167,20 @@ end
 PortScene.workshopFamily = workshopFamily
 
 function PortScene.cultureSlot(name: string?): string?
-	if not name or AssetIds["Town/" .. name] or not scenePortId then return name end
+	if not name or townHas(name) or not scenePortId then return name end
 	local prefix = scenePortId .. "_"
 	if string.sub(name, 1, #prefix) ~= prefix then return name end
 	local slot = string.sub(name, #prefix + 1)
 	if string.find(slot, "landmark", 1, true) then return name end
 	local alt = tostring(currentKey) .. "_" .. slot
-	if AssetIds["Town/" .. alt] then return alt end
+	if townHas(alt) then return alt end
 	local group = Cultures.PROP_GROUP[tostring(currentKey)]
 	if group then
 		local groupSlot = if string.sub(slot, 1, 6) == "stall_" then "stall_" .. stallFamily(string.sub(slot, 7))
 			elseif string.sub(slot, 1, 9) == "workshop_" then "workshop_" .. workshopFamily(string.sub(slot, 10))
 			else slot
 		local shared = group .. "_" .. groupSlot
-		if AssetIds["Town/" .. shared] then return shared end
+		if townHas(shared) then return shared end
 	end
 	-- 기존 문화권 대체도 없을 때만 원본 수급 대상. 게임 배치 동작은 그대로 유지한다.
 	if RunService:IsStudio() then sceneMissingTownSlots[name] = true end
