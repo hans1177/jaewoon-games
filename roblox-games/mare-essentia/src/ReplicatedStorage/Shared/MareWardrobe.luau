@@ -234,12 +234,71 @@ function Wardrobe.roomSource(people, ids, key)
 	return if source and (source:IsA("Model") or source:IsA("Accessory")) then source else nil, id
 end
 
+-- Exact registered sailor ponytail: four material primitives; the smallest near-cube is
+-- a burgundy ribbon, not hair. The original color/texture must survive the selected hair dye.
+-- Source GLB ed1ef33671206856855faa889609066538de7c58 / registered 82767649781463.
+local PONYTAIL_RIBBON_ASSET = 82767649781463
+local PONYTAIL_PART_DIMENSIONS = {
+	{ 0.96416054, 0.09815178, 0.90175297 },
+	{ 0.91713914, 1.32865226, 1.11716880 },
+	{ 0.48536833, 0.74641447, 0.26328471 },
+	{ 0.24, 0.20, 0.24 }, -- source material-7, ribbon; retain imported material unmodified
+}
+local function normalizedDimensions(x, y, z)
+	if type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number"
+		or not (x > 0 and y > 0 and z > 0) then return nil end
+	local d = { x, y, z }
+	table.sort(d) -- import may permute the local part axes
+	local magnitude = math.sqrt(x*x + y*y + z*z)
+	if not (magnitude > 0 and magnitude < math.huge) then return nil end
+	return { d[1]/magnitude, d[2]/magnitude, d[3]/magnitude }, magnitude
+end
+-- Match every source primitive uniquely, within a shared import scale. Unknown or
+-- merged imports retain the existing dye/mount path, but never claim ribbon preservation.
+function Wardrobe.ponyTailRibbonPart(parts)
+	if type(parts) ~= "table" or #parts ~= #PONYTAIL_PART_DIMENSIONS then return nil end
+	local matched = {}
+	local minScale, maxScale = math.huge, 0
+	for _, part in parts do
+		local size = part.Size
+		local shape, magnitude = normalizedDimensions(size.X, size.Y, size.Z)
+		if not shape then return nil end
+		local matchIndex, matchScale = nil, nil
+		for index, dims in PONYTAIL_PART_DIMENSIONS do
+			local expected, sourceMagnitude = normalizedDimensions(dims[1], dims[2], dims[3])
+			local errorSquared = (shape[1]-expected[1])^2 + (shape[2]-expected[2])^2 + (shape[3]-expected[3])^2
+			if errorSquared < 0.001 then
+				if matchIndex or matched[index] then return nil end
+				matchIndex, matchScale = index, magnitude/sourceMagnitude
+			end
+		end
+		if not matchIndex then return nil end
+		matched[matchIndex] = part
+		minScale, maxScale = math.min(minScale, matchScale), math.max(maxScale, matchScale)
+	end
+	if maxScale / minScale > 1.15 then return nil end
+	return matched[4]
+end
 function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 	local spec = item and roomFit[item.key]
 	if not spec or not character or character:GetAttribute("MareOfficialRigJoints") ~= 52 then return nil end
 	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
 	local source, id = Wardrobe.roomSource(people, ids, item.key)
 	if not anchor or not anchor:IsA("BasePart") or not source then return nil end
+	local ribbonPart, ribbonStatus = nil, nil
+	if item.key == "hair_sailor_ponytail" and runtime.dye then
+		ribbonStatus = "unverified"
+		if id == PONYTAIL_RIBBON_ASSET then
+			local candidates = {}
+			for _, part in source:GetDescendants() do
+				if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 and part.Archivable then
+					table.insert(candidates, part)
+				end
+			end
+			ribbonPart = Wardrobe.ponyTailRibbonPart(candidates)
+			if ribbonPart then ribbonStatus = "preserved" end
+		end
+	end
 	local output = runtime.make("Model")
 	output.Name = slotName
 	local meshes = {}
@@ -251,7 +310,7 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 			if #meshes ~= 0 or meshId ~= spec[9] then output:Destroy(); return nil end
 		end
 		local mesh = part:Clone()
-		local dyeRgb = if item.slot == "hair" or item.slot == "beard" then runtime.dye else nil
+		local dyeRgb = if (item.slot == "hair" or item.slot == "beard") and part ~= ribbonPart then runtime.dye else nil
 		local tintRgb = dyeRgb or spec[10]
 		if tintRgb then
 			local tint = runtime.color(tintRgb[1], tintRgb[2], tintRgb[3])
@@ -362,6 +421,7 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 	output:SetAttribute("MareCaptainSlot", true)
 	output:SetAttribute("CaptainSlotKey", item.key)
 	output:SetAttribute("CaptainSlotDye", if (item.slot == "hair" or item.slot == "beard") and runtime.dyeKey then runtime.dyeKey else "")
+	if ribbonStatus then output:SetAttribute("MarePonytailRibbonStatus", ribbonStatus) end
 	return output
 end
 
