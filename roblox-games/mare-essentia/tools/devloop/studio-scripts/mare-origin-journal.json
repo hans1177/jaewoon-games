@@ -19,8 +19,8 @@
  },
  {
   "type": "luau",
-  "ctx": "Server",
-  "code": "local f=game:GetService('ServerStorage'):FindFirstChild('StudioQAInvoke') local pl=game.Players:GetPlayers()[1] if not f or not pl then return 'STAGE no hook' end local r=f:Invoke(pl,'QAOriginStage',{origin='merchant'}) return 'STAGE '..tostring(r and r.message)"
+  "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction'):InvokeServer('QAOriginStage',{origin='merchant'}) return 'STAGE '..tostring(r and r.message)"
  },
  {
   "type": "luau",
