@@ -22,11 +22,32 @@ const PEOPLE = {
 // kind: 'hair'|'acc'|'outfit'|'Town'|'Animals'|...  size: [x,y,z] 스터드(선택) tris: 원본 삼각형 수(선택)
 // Species-specific rest poses prevent fish/insects being generated as upright humanoids.
 // Canonical key only: do not infer from translated descriptions.
-const AQUATIC = new Set(['sardine','anchovy','skipjack','eel','carp','sea_bream','sea_bass','yellow_croaker','herring','cod','cod_grand','mackerel','salmon','tuna','mahi','swordfish','flying_fish']);
+const AQUATIC = new Set(['sardine','anchovy','skipjack','eel','carp','sea_bream','sea_bass','yellow_croaker','herring','cod','cod_grand','mackerel','salmon','tuna','mahi','swordfish','flying_fish','koi','piranha']);
+const MARINE_MAMMALS = new Set(['blue_whale','humpback','manatee_carib','manatee','narwhal','whale','dolphin']);
+const RAYS = new Set(['skate','manta','ray','stingray']);
+const BIRDS = new Set(['puffin','stork','eider','parrot','crane','bird_paradise','cormorant','tern']);
+const BIVALVES = new Set(['pearl_oyster','giant_clam']);
+const LOBSTERS = new Set(['lobster_blue','lobster_spiny','lobster']);
 function animalPose(kind, key) {
   if (kind !== 'Animals') return null;
   const species = String(key || '').split('/').pop().replace(/^(zoo|am|pac)_/, '');
   if (AQUATIC.has(species)) return ['single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane', 'tail straight behind body, fins separated and visible, no legs, no boat or other props'];
+  if (MARINE_MAMMALS.has(species)) return ['single animal, horizontal neutral swimming pose, dorsal side up, head facing -Z', 'pectoral flippers separated from body, no legs, tail fluke or paddle free, no water plane, boat or props'];
+  if (RAYS.has(species)) return ['single ray, flat horizontal neutral swimming pose, dorsal side up, head facing -Z', 'broad pectoral fins spread, long tail free, no legs, no water plane, boat or props'];
+  if (species === 'seahorse') return ['single seahorse in natural upright swimming posture, head facing -Z, armored ringed trunk', 'free curved prehensile tail, small visible fins, no legs, no water plane or props'];
+  if (species === 'sea_snake') return ['single connected sea krait, horizontal swimming pose, gentle uncoiled curvature, head facing -Z', 'flattened paddle tail free, no legs, no water plane, boat or props'];
+  if (species === 'sea_lion') return ['single sea lion in neutral belly-down resting pose, natural raised head facing -Z', 'four distinct flippers visible, no feet or legs, no rock, water plane or props'];
+  if (species === 'octopus') return ['single octopus, mantle upright naturally with arm bases below, front facing -Z', 'eight sucker-lined arms gently spread without crossings, tips free, no legs, no water plane, rock or props'];
+  if (species === 'cuttlefish') return ['single cuttlefish, horizontal neutral swimming pose, mantle behind head, head facing -Z', 'eight short arms and two distinct longer feeding tentacles, lateral mantle fins, no legs, no water plane or props'];
+  if (species === 'nautilus') return ['single chambered nautilus, natural vertical spiral shell in neutral swimming pose, opening facing -Z', 'fine tentacles distinct at shell opening, no legs, no stand, water plane or props'];
+  if (BIVALVES.has(species)) return ['single bivalve in natural resting orientation, partly open hinged shell and visible mantle', 'paired valves distinct for later articulation, no legs, no separate display base or props'];
+  if (LOBSTERS.has(species)) return ['single lobster, horizontal anatomical resting pose, head facing -Z', 'walking legs, swimmerets, antennae and tail distinct; preserve species-specific claw anatomy, no water plane or props'];
+  if (species === 'sea_cucumber') return ['single sea cucumber, natural horizontal elongated body, oral end facing -Z', 'tube feet and surface papillae, no paired legs, no stand, water plane or props'];
+  if (species === 'manowar_jelly') return ['single man-of-war colony, gas float above, natural suspended orientation', 'long trailing tentacles separated without knots, no legs, no water plane, ship, stand or props'];
+  if (BIRDS.has(species)) return ['single identifiable bird, natural upright resting pose, head facing -Z', 'both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props'];
+  if (species === 'birdwing') return ['single birdwing butterfly, horizontal body, head facing -Z, four separated wings spread symmetrically in neutral flight pose', 'six distinct legs and two antennae, no flower, stand or props'];
+  if (species === 'chameleon' || species === 'iguana') return ['single reptile in natural low quadrupedal rest pose, head facing -Z', 'four distinct feet, tail gently curved and free with no crossings, no branch, rock or props'];
+  if (species === 'giant_tortoise') return ['single tortoise grounded naturally, shell dorsal side up, head facing -Z', 'four distinct feet, extended visible neck, tail free, no pedestal or props'];
   if (species === 'anaconda' || species === 'python' || species === 'snake') return ['single connected snake body, horizontal uncoiled neutral pose with gentle curvature, head facing -Z, belly grounded', 'tail free, no legs, no pedestal or props'];
   if (species === 'honeybee') return ['single bee, natural horizontal body, head facing -Z, six distinct legs and four separated wings in neutral flight pose', 'three body segments, two antennae, no hive or props'];
   if (species === 'silkworm') return ['single silkworm larva, pale segmented cylindrical body on a horizontal belly, head facing -Z', 'short true legs and abdominal prolegs, straight or gently curved neutral crawling pose, no leaf or pedestal'];

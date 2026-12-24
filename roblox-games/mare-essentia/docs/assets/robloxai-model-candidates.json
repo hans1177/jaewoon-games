@@ -5500,7 +5500,8 @@
     2.882153034210205
    ],
    "run": 51493471462,
-   "wanted": true
+   "wanted": true,
+   "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
   },
   "Animals/zoo_stork": {
    "parts": [
@@ -5531,7 +5532,8 @@
     1.6028006076812744
    ],
    "run": 51493471462,
-   "wanted": true
+   "wanted": true,
+   "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
   },
   "Animals/zoo_eider": {
    "parts": [
@@ -5562,7 +5564,8 @@
     2.975811719894409
    ],
    "run": 51493471462,
-   "wanted": true
+   "wanted": true,
+   "reviewHold": "SPECIES_PLUMAGE_UNVERIFIED"
   },
   "Animals/zoo_octopus": {
    "parts": [
@@ -5593,7 +5596,8 @@
     3.4993090629577637
    ],
    "run": 51493471462,
-   "wanted": true
+   "wanted": true,
+   "reviewHold": "ANIMAL_RIG_AND_ANATOMY_UNVERIFIED"
   },
   "Animals/zoo_sea_lion": {
    "parts": [
@@ -5624,7 +5628,200 @@
     2.2243525981903076
    ],
    "run": 51493471462,
-   "wanted": true
+   "wanted": true,
+   "reviewHold": "PIRATE_COSTUME"
+  },
+  "Animals/zoo_chameleon": {
+   "parts": [
+    {
+     "pos": [
+      0.0019755009561777115,
+      -0.0009299516677856445,
+      0.008559814654290676
+     ],
+     "tex": "rbxassetid://133084340351685",
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mesh": "rbxassetid://106025353883219",
+     "size": [
+      1.7563947439193726,
+      3.000000238418579,
+      2.962103843688965
+     ]
+    }
+   ],
+   "key": "Animals/zoo_chameleon",
+   "size": [
+    1.7563947439193726,
+    3.000000238418579,
+    2.9619951248168945
+   ],
+   "run": 51493488141,
+   "wanted": true,
+   "reviewHold": "NON_ANIMAL_SHIP_PROPS"
+  },
+  "Animals/zoo_parrot": {
+   "parts": [
+    {
+     "pos": [
+      0.0033693888690322638,
+      -0.004485726356506348,
+      0.0031391961965709925
+     ],
+     "tex": "rbxassetid://108890067576549",
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mesh": "rbxassetid://114900655884687",
+     "size": [
+      1.5127601623535156,
+      2.9999992847442627,
+      2.0075111389160156
+     ]
+    }
+   ],
+   "key": "Animals/zoo_parrot",
+   "size": [
+    1.512723445892334,
+    3.0000007152557373,
+    2.007511615753174
+   ],
+   "run": 51493488141,
+   "wanted": true,
+   "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
+  },
+  "Animals/zoo_indian_elephant": {
+   "parts": [
+    {
+     "pos": [
+      0.003897787304595113,
+      -0.005087733268737793,
+      0.0020249304361641407
+     ],
+     "tex": "rbxassetid://133239524059981",
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mesh": "rbxassetid://80137171392394",
+     "size": [
+      2.980584144592285,
+      3.0000739097595215,
+      3.4545528888702393
+     ]
+    }
+   ],
+   "key": "Animals/zoo_indian_elephant",
+   "size": [
+    2.9805848598480225,
+    3.000000476837158,
+    3.4544677734375
+   ],
+   "run": 51493488141,
+   "wanted": true,
+   "reviewHold": "SPECIES_PLUMAGE_UNVERIFIED"
+  },
+  "Animals/zoo_sea_snake": {
+   "parts": [
+    {
+     "pos": [
+      0.0018648956902325153,
+      -0.00008094310760498047,
+      0.002254632767289877
+     ],
+     "tex": "rbxassetid://123703215966959",
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mesh": "rbxassetid://71209185418166",
+     "size": [
+      3.029947280883789,
+      3.000112771987915,
+      3.117812395095825
+     ]
+    }
+   ],
+   "key": "Animals/zoo_sea_snake",
+   "size": [
+    3.029947280883789,
+    3.000000238418579,
+    3.117794990539551
+   ],
+   "run": 51493488141,
+   "wanted": true,
+   "reviewHold": "NON_ANIMAL_SHIP_PROPS"
+  },
+  "Animals/zoo_pearl_oyster": {
+   "parts": [
+    {
+     "pos": [
+      0.0014580069109797478,
+      0.00034439563751220703,
+      0.002426379593089223
+     ],
+     "tex": "rbxassetid://126182730076414",
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mesh": "rbxassetid://100840947509459",
+     "size": [
+      2.9705162048339844,
+      3,
+      2.5381131172180176
+     ]
+    }
+   ],
+   "key": "Animals/zoo_pearl_oyster",
+   "size": [
+    2.9705162048339844,
+    3,
+    2.5380656719207764
+   ],
+   "run": 51493488141,
+   "wanted": true,
+   "reviewHold": "ANIMAL_RIG_AND_ANATOMY_UNVERIFIED"
+  },
+  "Animals/zoo_crane": {
+   "parts": [
+    {
+     "pos": [
+      0.006160312797874212,
+      0.0005577802658081055,
+      0.00461374269798398
+     ],
+     "tex": "rbxassetid://121336208317451",
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mesh": "rbxassetid://77952347356074",
+     "size": [
+      1.701449990272522,
+      2.999999761581421,
+      2.7232463359832764
+     ]
+    }
+   ],
+   "key": "Animals/zoo_crane",
+   "size": [
+    1.7014505863189697,
+    2.999999761581421,
+    2.723219871520996
+   ],
+   "run": 51493488141,
+   "wanted": true,
+   "reviewHold": "WRONG_SPECIES_SHIP"
   }
  }
 }
