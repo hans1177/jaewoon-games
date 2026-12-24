@@ -9967,7 +9967,35 @@ function H.renderCropStudy(study)
 	add(function() return mkRow(content, study.title .. " · 현지 재배 연구", text, actions, 100) end)
 end
 
+-- [농사·목장·과수 미니게임 2026-12-24] 돌보기·수확은 손맛 미니게임을 먼저 하고, 성공하면 기존 농장 행동을 그대로 제출한다.
+-- 실패·중단은 제출하지 않는다(재료·수확량·보상 불변). 추후 동료 배치 시 이 단계를 동료가 대신한다.
 function H.submitFarmTask(action, revision, siteId)
+	if action ~= "FarmTend" and action ~= "FarmHarvest" then return H.submitFarmTaskDirect(action, revision, siteId) end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("FarmChoreScene") then return end
+	local current = view and (if siteId:match("^potato:") then view.farmPotatoOperator
+		elseif siteId:match("^maize:") then view.farmMaizeOperator elseif siteId:match("^apple:") then view.farmAppleOrchard else view.farmOperator)
+	if not current then return end
+	local Scene = require(Shared:WaitForChild("FarmChoreScene"))
+	local mode = Scene.modeFor(action, current.specialty, current.orchard == true or siteId:match("^apple:") ~= nil, current.product)
+	local mainGui = pg:FindFirstChild("MareEssentiaGui")
+	local wasOn = mainGui and mainGui.Enabled
+	if mainGui then mainGui.Enabled = false end
+	local ok = pcall(function()
+		Scene.run({ playerGui = pg, mode = mode, Sfx = Sfx, onFinish = function(success)
+			if mainGui and wasOn then mainGui.Enabled = true end
+			if success then H.submitFarmTaskDirect(action, revision, siteId) end
+		end })
+	end)
+	if not ok then
+		if mainGui and wasOn then mainGui.Enabled = true end
+		local stranded = pg:FindFirstChild("FarmChoreScene")
+		if stranded then stranded:Destroy() end
+		H.submitFarmTaskDirect(action, revision, siteId)
+	end
+end
+
+function H.submitFarmTaskDirect(action, revision, siteId)
 	local current = view and (if siteId:match("^potato:") then view.farmPotatoOperator
 		elseif siteId:match("^maize:") then view.farmMaizeOperator elseif siteId:match("^apple:") then view.farmAppleOrchard else view.farmOperator)
 	if not current or current.actionReady ~= true or current.siteId ~= siteId or current.revision ~= revision then return end
