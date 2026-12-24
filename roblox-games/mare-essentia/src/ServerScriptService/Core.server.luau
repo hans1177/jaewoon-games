@@ -2488,6 +2488,15 @@ if game:GetService("RunService"):IsStudio() then
 				st.cargo.indigo = 6
 				return { ok = true, message = "knowledge staged" }
 			end
+			if action == "QAOriginStage" and session.state then
+				-- 개발 캡처용: 서막을 마친 상태 + 출신 지정(출신 이야기·저널 촬영, Studio 전용)
+				local st = session.state
+				local origin = type(payload) == "table" and payload.origin or "merchant"
+				st.origin = origin
+				for i = 1, 4 do st.quests.done["pr_" .. tostring(st.nationId) .. "_" .. i] = true end
+				st.coins = math.max(st.coins or 0, 50000)
+				return { ok = true, message = "origin staged " .. tostring(origin) }
+			end
 			if action == "QAGrant" and session.state then
 				session.state.coins = 1e9
 				session.state.fame = math.max(session.state.fame or 0, 1000)

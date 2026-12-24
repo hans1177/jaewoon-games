@@ -48,7 +48,7 @@ export type Quest = {
 	leaderId: string?, -- kind "duel_leader": 이 지도자 덱을 카드 대결에서 이긴 횟수
 	duelFaction: string?, -- kind "duel_leader": 상대 진영(없으면 지도자 진영)
 	choiceKey: string?, -- kind "choice": 선택 결과 저장 키(없으면 퀘스트 id)
-	choices: { { value: string, label: string, result: string? } }?, -- kind "choice": 고를 수 있는 선택지
+	choices: { { value: string, label: string, result: string?, originOnly: string? } }?, -- kind "choice": 고를 수 있는 선택지
 	needChoice: string?, -- "key=value": 이 선택을 한 플레이어에게만 보인다(분기)
 	loreCardId: string?, -- 완료하면 이 카드 상세에 이야기 단락이 열린다
 	loreText: string?,
@@ -64,6 +64,8 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	originId: string?, -- [출신 이야기] 이 출신(Specialties.Origins id)의 이야기. 누구나 진행 가능, 같은 출신이면 originLine 대사
+	originLine: string?, -- 같은 출신 플레이어에게 보이는 '내 이야기' 대사
 	starterGiver: string?, -- 입문 의뢰를 제공하는 기존 시설 메뉴
 	starterTab: string?, -- 실제 목표를 수행하는 기존 메뉴
 	starterPage: string?, -- 기존 메뉴 내부의 목표 구역
@@ -849,6 +851,11 @@ local Chapters = require(script.Parent.StoryChapters)
 for _, cq in Chapters.Quests do
 	table.insert(Quests, cq :: Quest)
 end
+-- [출신 이야기·역사 대사건 · 2026-12-24 오너] 서막 이후 출신 10종 × 6장 + 역사 사건. 누구나 진행 가능.
+local OriginStories = require(script.Parent.OriginStories)
+for _, oq in OriginStories.Quests do
+	table.insert(Quests, oq :: Quest)
+end
 
 -- [길드 허가증 의뢰 · 2026-11-28 오너 지시] 항구마다: 그 항구가 필요로 하는 물건을 가져다주면 길드가 믿고 특산품·명품을 판다.
 -- (특산품 잠금 규칙: Services/Trade.luau lockOf). 주점 게시판에서 그 항구에 있을 때 보인다.
@@ -1086,6 +1093,9 @@ for hid, hand in ScholarQ.Hand do
 	HAND[hid] = hand
 end
 for hid, hand in Chapters.Hand do
+	HAND[hid] = hand
+end
+for hid, hand in OriginStories.Hand do
 	HAND[hid] = hand
 end
 -- 퀘스트마다 따로 쓴 이야기 (납품·방문·전투·지식·지역 대장정)
