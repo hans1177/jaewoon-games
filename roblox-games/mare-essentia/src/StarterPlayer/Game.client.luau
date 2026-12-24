@@ -21315,6 +21315,9 @@ do
 					caption.AutomaticSize = Enum.AutomaticSize.None
 					caption.Position = UDim2.fromOffset(if hasArt then 50 else 12, 4)
 					caption.Size = UDim2.new(1, if hasArt then -58 else -24, 0, 18)
+					caption.TextScaled, caption.TextWrapped = true, false
+					local labelLimit = Instance.new("UITextSizeConstraint")
+					labelLimit.MinTextSize, labelLimit.MaxTextSize, labelLimit.Parent = 13, 15, caption
 					local value = mkLabel(row, sign .. H.commas(magnitude), 28, if amount < 0 then Color3.fromRGB(145, 48, 38) else Color3.fromRGB(80, 48, 12), true)
 					value.Name = "QuestRewardValue"
 					value.AutomaticSize = Enum.AutomaticSize.None
@@ -21346,11 +21349,16 @@ do
 			if #rewardRows == 0 then
 				rewardGrid:Destroy()
 			else
+				local previousWidth = -1
 				local function layoutRewards()
+					local width = rewardGrid.AbsoluteSize.X
+					if width == previousWidth then return end
+					previousWidth = width
 					local gap, height = 8, 52
-					local columns = if rewardGrid.AbsoluteSize.X >= 180 * #rewardRows + gap * (#rewardRows - 1) then #rewardRows else 1
+					local columns = if width >= 204 * #rewardRows + gap * (#rewardRows - 1) then #rewardRows else 1
 					local rows = math.ceil(#rewardRows / columns)
-					rewardGrid.Size = UDim2.new(1, 0, 0, rows * height + (rows - 1) * gap)
+					local desiredSize = UDim2.new(1, 0, 0, rows * height + (rows - 1) * gap)
+					if rewardGrid.Size ~= desiredSize then rewardGrid.Size = desiredSize end
 					for index, row in rewardRows do
 						local column = (index - 1) % columns
 						row.Size = UDim2.new(1 / columns, -gap * (columns - 1) / columns, 0, height)
