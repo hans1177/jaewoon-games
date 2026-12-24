@@ -2845,6 +2845,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			extra.visualProfession = visual.profession
 			extra.paletteProfession = visual.paletteProfession
 			extra.tradeDye = visual.dye
+			extra.residentSubjobId = visual.subjobId or "" -- visible accessories at the original first mount
 		end
 		local female = if type(spec.female) == "boolean" then spec.female else rng:NextNumber() < 0.47
 		extra.female = female

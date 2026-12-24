@@ -918,6 +918,8 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		if type(outfit.nationAttire) == "string" then model:SetAttribute("NpcNationAttire", outfit.nationAttire) end
 		if outfit.suppressHeadwear == true then model:SetAttribute("NpcSuppressHeadwear", true) end
 		if type(outfit.profession) == "string" then model:SetAttribute("AppearanceProfession", outfit.profession) end
+		-- Scheduled subjob is available before the first outfit mount, not only after villager() returns.
+		if type(outfit.residentSubjobId) == "string" then model:SetAttribute("ResidentSubjobId", outfit.residentSubjobId) end
 		if outfit.weatherLayer == "outer_coat" then model:SetAttribute("NpcWeatherLayer", "outer_coat") end
 		if outfit.gender == "female" or outfit.gender == "male" then model:SetAttribute("AppearanceGender", outfit.gender) end
 		-- [머리 종류 확장] 해당 시대·문화권의 일부 선원은 묶은 머리, 주민은 짧은 머리도 선택한다.
@@ -1897,6 +1899,22 @@ local NPC_PROFESSION_GEAR = {
 	royal_servant = { "Cargo/plate", "LeftHand", 0.68, 0.62, 0.70, -0.08, 0, -0.55, 0 },
 	royal_messenger = { "Relics/map-rolled", "LowerTorso", 0.42, 0.58, 0.40, -0.28, 0.47, -0.30, 0 },
 }
+
+-- Live scheduled subjobs, not new economic roles. Stage 1 deckhands carry rope;
+-- stage 3 navigators carry their compass and stage 4 cartographers a rolled map.
+-- Reuse the already approved waist fits and keep both hands free for actual phase props.
+local NPC_NAVAL_SUBJOB_GEAR = {
+	deckhand = { profession = "sailor", id = 81930740990671, gear = NPC_PROFESSION_GEAR.boatswain },
+	navigator = { profession = "boatswain", id = 88297083920014, gear = NPC_PROFESSION_GEAR.sailor },
+	cartographer = { profession = "clerk", id = 77152238638834, gear = NPC_PROFESSION_GEAR.royal_messenger },
+}
+local function navalSubjobGear(subjob, profession, ids, ready)
+	local row = NPC_NAVAL_SUBJOB_GEAR[subjob]
+	if row and profession == row.profession and ids[row.gear[1]] == row.id and ready(row.gear) then
+		return row.gear
+	end
+	return nil
+end
 
 -- [원본 GLB 재질] 복식 9종의 glTF 원색과 금속·가죽 구분을 유지한다.
 -- [의상 표면 보정] 텍스처 없는 직물에만 과한 기본 Fabric 반복 무늬 대신 균일한 무광 표면을 쓴다.
@@ -3117,12 +3135,30 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	-- Veracruz construction roles already carry dedicated PortScene props.
 	local gearRole = ({ shopkeeper="merchant", artisan="craftsman", scholar="royal_scholar" })[profession] or profession
 	local jobGear = detailAllowed and profession and (NPC_PROFESSION_GEAR[profession] or NPC_PROFESSION_GEAR[gearRole])
+	local previousJobGear = jobGear
+	local function readyJobGear(item)
+		if not item or not AssetIds[item[1]] then return false end
+		local slot = "R15Asset_" .. string.gsub(item[1], "/", "_") .. "_" .. item[2]
+		if residentWearableReady(model:FindFirstChild(slot)) then return true end
+		local group,name = item[1]:match("^(%w+)/(.+)$")
+		local folder = group and shelfNow and shelfNow:FindFirstChild(group)
+		return folder ~= nil and residentWearableReady(folder:FindFirstChild(name))
+	end
+	-- Rope, compass and rolled charts are portable maritime tools in the existing
+	-- 1500–1800 setting; do not apply European-only clothing/armor rules to them.
+	local scheduledGear
+	if citizenResident and type(year) == "number" and year >= 1500 and year < 1800
+		and model:GetAttribute("Age") ~= "child" then
+		scheduledGear = navalSubjobGear(model:GetAttribute("ResidentSubjobId"), profession, AssetIds, readyJobGear)
+	end
+	if scheduledGear then jobGear = scheduledGear end
 	local jobGearBone
 	if jobGear and AssetIds[jobGear[1]] and shelfNow then
 		local group,name = jobGear[1]:match("^(%w+)/(.+)$")
 		local folder = group and shelfNow:FindFirstChild(group)
 		if folder and residentWearableReady(folder:FindFirstChild(name)) then jobGearBone = jobGear[2] end
 	end
+	if scheduledGear and readyJobGear(scheduledGear) then jobGearBone = scheduledGear[2] end
 	local function accessorySlotFree(item)
 		return item and (not jobGearBone or item[2] ~= jobGearBone)
 	end
@@ -4659,12 +4695,29 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		if jobGearBone and jobGear then
 			local gearSlot = "R15Asset_" .. string.gsub(jobGear[1], "/", "_") .. "_" .. jobGearBone
 			if residentWearableReady(model:FindFirstChild(gearSlot)) then
+				-- Replace only the exact old persistent prop after the new one is actually visible.
+				-- ResidentLife's separate work-phase hand props and every other gear slot are untouched.
+				if scheduledGear == jobGear and previousJobGear and previousJobGear ~= jobGear then
+					local oldSlot = "R15Asset_" .. string.gsub(previousJobGear[1], "/", "_") .. "_" .. previousJobGear[2]
+					local old = model:FindFirstChild(oldSlot)
+					if old and oldSlot ~= gearSlot and (old:IsA("Model") or old:IsA("Accessory")) then
+						old:Destroy(); merged += 1
+					end
+				end
+				if scheduledGear == jobGear and model:GetAttribute("NpcVisibleSubjobGear") ~= jobGear[1] then
+					model:SetAttribute("NpcVisibleSubjobGear", jobGear[1])
+				end
 				for _, worn in model:GetChildren() do
 					local bone = worn.Name:match("^R15Asset_acc_.+_(%w+)$") or worn.Name:match("^R15Asset_cc0_.+_(%w+)$")
 					if bone == jobGearBone and (worn:IsA("Model") or worn:IsA("Accessory")) then worn:Destroy(); merged += 1 end
 				end
 			end
 		end
+	end
+	if citizenResident then
+		local visible = scheduledGear and jobGear == scheduledGear and residentWearableReady(
+			model:FindFirstChild("R15Asset_" .. string.gsub(scheduledGear[1], "/", "_") .. "_" .. scheduledGear[2]))
+		if not visible and model:GetAttribute("NpcVisibleSubjobGear") ~= nil then model:SetAttribute("NpcVisibleSubjobGear", nil) end
 	end
 	if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then
 		for _, worn in model:GetChildren() do
