@@ -2970,10 +2970,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		end
 		if previous ~= detailLimit then model:SetAttribute("NpcOutfitDetailLimit", detailLimit) end
 	end
-	local gearRole = ({ construction_foreman="construction_worker", construction_carpenter="carpenter",
-		construction_mason="construction_worker", construction_porter="laborer",
-		shopkeeper="merchant", artisan="craftsman", scholar="royal_scholar" })[profession] or profession
-	local jobGear = detailAllowed and gearRole and NPC_PROFESSION_GEAR[gearRole]
+	-- Veracruz construction roles already carry dedicated PortScene props.
+	local gearRole = ({ shopkeeper="merchant", artisan="craftsman", scholar="royal_scholar" })[profession] or profession
+	local jobGear = detailAllowed and profession and (NPC_PROFESSION_GEAR[profession] or NPC_PROFESSION_GEAR[gearRole])
 	local jobGearBone
 	if jobGear and AssetIds[jobGear[1]] and shelfNow then
 		local group,name = jobGear[1]:match("^(%w+)/(.+)$")
@@ -3006,7 +3005,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	end
 	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
 	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
-	local cc0Choices = accessoryAllowed and gearRole and NPC_CC0_WARDROBE[gearRole]
+	local cc0Choices = accessoryAllowed and profession and (NPC_CC0_WARDROBE[profession] or NPC_CC0_WARDROBE[gearRole])
 	if cc0Choices and #cc0Choices > 0 and detailLimit > 3 then
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		for offset = 0, #cc0Choices - 1 do
@@ -3116,6 +3115,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	local beardEligible = npcOutfit and not noBeard and type(year) == "number" and year >= 1500 and year < 1800
 		and (beardPersona == 3 or (citizenResident and model:GetAttribute("Age") == "elder" and beardPersona == 2))
 		and string.sub(profile, -5) == "_male"
+		and model:GetAttribute("Age") ~= "child"
 		and profession ~= "clergy" and string.find(profile, "clergy", 1, true) == nil
 	if npcOutfit and (noBeard or (citizenResident and not captainGender and not beardEligible)) then
 		-- A recycled resident must not retain the previous adult man's beard.
@@ -3138,11 +3138,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				break
 			end
 		end
-		if not selected and detailAllowed and AssetIds["People/hair_beard"]
-			and residentWearableReady(people and people:FindFirstChild("hair_beard"), true) then selected = "hair_beard" end
-		if selected then
+		-- 기존 공용 등록 수염은 지역 후보가 아직 로드되지 않을 때 대체 후보로 유지한다.
+		if not selected and detailAllowed and AssetIds["People/hair_beard"] then selected = "hair_beard" end
+		if selected and residentWearableReady(people and people:FindFirstChild(selected), true) then
 			specs = table.clone(specs)
 			table.insert(specs, { selected, "Head", 1.14, 1.25, 1.15, 0.18 })
+		elseif selected then
+			-- 등록/로드를 구분하고 기존 정상 수염은 교체 성공 전까지 보존한다.
+			table.insert(missing, selected .. ":pending")
 		end
 	end
 
