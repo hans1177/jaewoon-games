@@ -1154,7 +1154,9 @@ return function(D)
 					for _, k in AC.STATS do st[k] = math.clamp(math.floor(num(a.stats[k], 5, 1, 10)), 1, 10) end
 					ids[a.id] = true
 					table.insert(list, { id = a.id, kind = a.kind, name = if type(a.name) == "string" and #a.name <= 30 then a.name else AC.ById[a.kind].name,
-						stats = st, gen = math.floor(num(a.gen, 1, 1, 99)), bond = math.floor(num(a.bond, 0, 0, 100)), bredDay = math.floor(num(a.bredDay, -1, -1, 1e9)) })
+						stats = st, gen = math.floor(num(a.gen, 1, 1, 99)), bond = math.floor(num(a.bond, 0, 0, 100)), bredDay = math.floor(num(a.bredDay, -1, -1, 1e9)),
+						mix = if type(a.mix) == "table" and type(a.mix[1]) == "string" and AC.ById[a.mix[1]] and type(a.mix[2]) == "string" and AC.ById[a.mix[2]] then { a.mix[1], a.mix[2] } else nil,
+						parents = if type(a.parents) == "table" and type(a.parents[1]) == "string" and #a.parents[1] <= 40 and type(a.parents[2]) == "string" and #a.parents[2] <= 40 then { a.parents[1], a.parents[2] } else nil })
 				end
 			end
 			s.animals = { list = list, seq = math.floor(num(saved.animals.seq, 0, 0, 1e6)),

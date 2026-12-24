@@ -11978,13 +11978,27 @@ function RENDERERS.status()
 					local n = (a.stats and a.stats[k]) or 0
 					table.insert(parts, ({ power = "힘", speed = "속도", sense = "감각", loyalty = "충성" })[k] .. " " .. string.rep("■", n) .. string.rep("□", 10 - n))
 				end
-				local buttons = {
-					{ text = if a.active then "쉬게 하기" else "데려가기", color = if a.active then COLORS.grey else COLORS.gold,
-						onClick = function() call("SetActiveAnimal", { id = if a.active then false else a.id }) end },
-					{ text = if a.bredToday then "내일 다시" else "새끼 얻기", color = COLORS.green, enabled = not a.bredToday, onClick = function() call("BreedAnimal", { id = a.id }) end },
-				}
-				return mkRow(content, (if a.active then "▶ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
-					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세"), buttons, 132)
+				-- 짝 고르기: 한 마리를 고르면 같은 무리의 다른 개체에 '이 개체와 짝' 버튼이 뜬다(다른 품종이면 믹스).
+				local pick = H.animalBreedPick
+				local picked
+				for _, x in av.list do if x.id == pick then picked = x end end
+				local buttons
+				if picked and picked.id ~= a.id then
+					buttons = { { text = if picked.kind ~= a.kind then "이 개체와 믹스" else "이 개체와 짝", color = COLORS.green,
+						enabled = picked.group == a.group and not a.bredToday,
+						onClick = function() H.animalBreedPick = nil; call("BreedAnimal", { id = picked.id, partnerId = a.id }) end } }
+				else
+					buttons = {
+						{ text = if a.active then "쉬게 하기" else "데려가기", color = if a.active then COLORS.grey else COLORS.gold,
+							onClick = function() call("SetActiveAnimal", { id = if a.active then false else a.id }) end },
+						{ text = if picked then "짝 고르기 취소" elseif a.bredToday then "내일 다시" else "짝 고르기", color = COLORS.green, enabled = picked ~= nil or not a.bredToday,
+							onClick = function() H.animalBreedPick = if picked then nil else a.id; render() end },
+						{ text = "같은 품종 새끼", color = COLORS.blue, enabled = not a.bredToday and not picked, onClick = function() call("BreedAnimal", { id = a.id }) end },
+					}
+				end
+				local pedigree = if a.parents then "\n혈통: " .. a.parents[1] .. " × " .. a.parents[2] else ""
+				return mkRow(content, (if a.active then "▶ " else "") .. (if a.mix then "✦ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
+					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세") .. pedigree, buttons, 150)
 			end)
 		end
 		for _, k in av.kinds do
