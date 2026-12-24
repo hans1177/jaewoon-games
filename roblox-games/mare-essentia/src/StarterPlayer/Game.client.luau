@@ -3201,6 +3201,8 @@ hudTopGui = Instance.new("ScreenGui")
 hudTopGui.Name = "MareEssentiaHudTop"
 hudTopGui.ResetOnSpawn = false
 hudTopGui.IgnoreGuiInset = true
+-- World shortcuts stay in the device-safe area even on notched landscape screens.
+hudTopGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 hudTopGui.DisplayOrder = gui.DisplayOrder
 hudTopGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 hudTopGui.Enabled = hud.Visible
@@ -3257,7 +3259,16 @@ dock.ScrollBarThickness = 3
 dock.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 99)
 dock.ScrollingDirection = Enum.ScrollingDirection.Y
 dock.Parent = hudTop
--- [메뉴 도크] 주 메뉴 5개와 보조 도구 4개를 두 줄로 구분한다.
+-- The world dock and full-screen facility book are separate interaction layers.
+-- When a book opens its own header/close controls take priority; closing restores the same world shortcuts.
+do
+	local function syncWorldDock()
+		dock.Visible = not main.Visible
+	end
+	main:GetPropertyChangedSignal("Visible"):Connect(syncWorldDock)
+	syncWorldDock()
+end
+-- [메뉴 도크] 주 메뉴 5개와 보조 도구 5개를 두 줄로 구분한다.
 local dockGrid = Instance.new("UIGridLayout")
 dockGrid.FillDirection = Enum.FillDirection.Horizontal
 dockGrid.FillDirectionMaxCells = 5
@@ -3279,6 +3290,7 @@ H.DOCK = {
 	-- 새 청동 시트(ui_menu_icons_3)가 등록되면 묶음 전용 아이콘, 없으면 기존 시설 아이콘을 쓴다.
 	{ "route", "항해", if H.reserveIconAtlas[3] then "nav" else "route" },
 	{ "trade", "교역", if H.reserveIconAtlas[3] then "tradeg" else "trade" },
+	{ "status", "선장실", "status" },
 	{ "codex", "지식", "codex" },
 	{ "battle", "전투", "battle" },
 }
@@ -3326,6 +3338,13 @@ for i, d in H.DOCK do
 		corner(count, 7)
 	end
 	b.Activated:Connect(function()
+		-- Captain room is the primary personal hub; card operations remain a separate auxiliary shortcut.
+		if d[1] == "status" then
+			if view and not newGameMode and not H.titleMenuOpen and not inField and not sailingNow then
+				openTab("status")
+			end
+			return
+		end
 		-- 기록 아이콘에서 발견·보유한 원화의 기존 백과 도판 목차를 직접 연다.
 		if d[1] == "codex" then
 			openTab("encyclopedia", nil, nil, "knowledge-index", true)
@@ -5257,7 +5276,7 @@ do
 	local BC = nil -- [시작 속도] 내 카드가 열릴 때만 기존 카드 규칙 모듈 로드
 	local KIND = { crew = "🃏 인물", relic = "💎 유물", animal = "🐾 동물", book = "📖 지식", friend = "🤝 우군", ship = "⚓ 배" }
 	local deckBtn = H.hudShortcut(hudTop, "DeckButton", "deck", "내 카드", true)
-	H.mountDockNotice(deckBtn, "status")
+	-- Ship status/crew alerts now belong to the actual captain-room shortcut, not the card hub.
 	deckBtn.AnchorPoint = Vector2.new(1, 0)
 	deckBtn.Position = UDim2.new(1, -120, 0, SYS_Y)
 	H.yardShortcut = H.hudShortcut(hudTop, "ShipyardButton", "shipyard", "조선소", true)
@@ -6318,9 +6337,10 @@ end
 -- 동료 제안 모달은 만들지 않는다. 직접 누른 동료 초상 대화와 다음 할 일만 유지.
 do
 	local function layoutBubble()
-		local width = math.max(320, hud.AbsoluteSize.X)
+		local safeWidth = hudTop.AbsoluteSize.X
+		local width = math.max(320, if safeWidth > 0 then math.min(hud.AbsoluteSize.X, safeWidth) else hud.AbsoluteSize.X)
 		local compact = width < 500
-		-- [5개 주 메뉴 / 4개 도구] 기능 묶음과 보조 도구를 서로 다른 줄에 정렬한다.
+		-- [5개 주 메뉴 / 5개 도구] Primary navigation first, support tools second.
 		local GAP = H.mobileUI.Gap
 		local CW = math.clamp(math.floor((width - 16 - GAP * 4) / 5), H.mobileUI.TouchMin, H.mobileUI.DockMax)
 		local CH = H.mobileUI.DockHeight
@@ -6328,9 +6348,10 @@ do
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
-		-- 주 메뉴는 유지하고, 두 번째 줄에서 전경/걷기와 전투의 자리만 교체한다.
-		for i, name in { "Menu_route", "Menu_trade", "JournalButton", "DeckButton", "Menu_codex",
-			"ViewToggle", "ShipyardButton", "Menu_battle", "OptionsButton" } do
+		-- Same 5×2 footprint: story and captain room first, navigation/trade/knowledge next.
+		-- Cards, battle, shipyard, camera and settings are auxiliary, below the primary row.
+		for i, name in { "JournalButton", "Menu_status", "Menu_route", "Menu_trade", "Menu_codex",
+			"DeckButton", "Menu_battle", "ShipyardButton", "ViewToggle", "OptionsButton" } do
 			local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 			if b then
 				if b.Parent ~= dock then b.Parent = dock end
@@ -6384,6 +6405,7 @@ do
 	end
 	H.layoutDock = layoutBubble
 	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
+	hudTop:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
 	layoutBubble()
 end
 do
@@ -6426,7 +6448,7 @@ for _, g in GROUPS do
 	for _, t in g.tabs do GUIDE_BTN[t] = "Menu_" .. g.tabs[1] end -- [5묶음] 탭 → 그 묶음 하단 버튼
 end
 GUIDE_BTN.quest, GUIDE_BTN.board = "JournalButton", "JournalButton"
-GUIDE_BTN.status, GUIDE_BTN.crew, GUIDE_BTN.recruit = "DeckButton", "DeckButton", "DeckButton"
+GUIDE_BTN.status, GUIDE_BTN.crew, GUIDE_BTN.recruit = "Menu_status", "Menu_status", "Menu_status"
 -- [시설 안내] 버튼 외곽 사각 테두리·30fps 흔들림 대신 원화 중심에만 금빛을 맥동시킨다.
 function H.setGuidePulse(tab)
 	-- [튜토리얼 안내] 반짝이 대신 해당 아이콘만 맥동(GuideAlert)시킨다.
@@ -8272,8 +8294,14 @@ function H.contextualQuestCutaway(parent, visual, reduced, profile)
 	local inset = Instance.new("Frame")
 	inset.Name = "ContextualQuestArt"
 	inset.AnchorPoint = Vector2.new(1, 0)
-	inset.Position = UDim2.fromScale(0.962, 0.13)
-	inset.Size = UDim2.fromScale(0.32, 0.72)
+	-- Context comes second to the live scene: cap the inset at 300px and avoid the centered chapter heading.
+	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+	local insetWidth = math.clamp(math.floor(viewport.X * 0.27), 132, 300)
+	inset.Position = UDim2.new(1, -12, 0, 42)
+	inset.Size = UDim2.new(0, insetWidth, 1, -50)
+	local insetLimit = Instance.new("UISizeConstraint")
+	insetLimit.MaxSize = Vector2.new(300, 160)
+	insetLimit.Parent = inset
 	inset.BackgroundColor3 = profile.panelBottom
 	inset.BackgroundTransparency = 0.10
 	inset.BorderSizePixel, inset.ZIndex, inset.Parent = 0, 4, parent
@@ -8688,7 +8716,9 @@ function playStory(ev)
 	local profile = H.storyPresentationProfile(ev)
 	local compact = storyViewport.Y < 460 or storyViewport.X < 520
 	local portraitWidth = math.min(256, math.max(64, math.floor(math.min(storyViewport.X * 0.19, storyViewport.Y * 0.27))))
-	local panelHeight = math.min(math.floor(storyViewport.Y * 0.58), math.max(154, math.floor(storyViewport.Y * 0.39)))
+	-- Separate the scrolling story from a persistent bottom action row, including on short landscape devices.
+	local panelHeight = if compact then math.min(math.floor(storyViewport.Y * 0.65), math.max(206, math.floor(storyViewport.Y * 0.43)))
+		else math.min(math.floor(storyViewport.Y * 0.49), math.max(206, math.floor(storyViewport.Y * 0.36)))
 	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.new(1, 0, 1, -panelHeight), Color3.new(0, 0, 0))
 	picture.ClipsDescendants = true
 	-- [연출씬 · 2026-11-24 오너] 퀘스트 장면은 일러스트 없이 실제 3D 세계를 카메라가 훑고,
@@ -8790,7 +8820,8 @@ function playStory(ev)
 			end
 		end
 	end
-	local portraitHeight = math.min(panelHeight - 24, math.floor(portraitWidth * 336 / 256))
+	-- Portrait stays above the action gutter and never covers buttons or footer hints.
+	local portraitHeight = math.min(panelHeight - 76, math.floor(portraitWidth * 336 / 256))
 	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.fromOffset(portraitWidth, portraitHeight), Color3.fromRGB(36, 42, 52))
 	portraitSlot.Name = "StorySpeakerFrame"
 	portraitSlot.Visible = not narration
@@ -8976,8 +9007,16 @@ function playStory(ev)
 
 	-- 대화창
 	local left = if portraitSlot.Visible then portraitWidth + 18 else 12
-	local nextWidth = if storyViewport.X < 520 then 82 else 112
+	local nextWidth = if storyViewport.X < 520 then 108 else 128
 	local textRight = nextWidth + 22
+	local actionHeight = 60
+	local dialogueWidthInset = 12
+	local dialogueBottomInset = 38 + actionHeight
+	-- Keep the story body full width, with action controls in a dedicated horizontal footer.
+	local actionRule = mkBox(box, UDim2.new(0, 12, 1, -actionHeight), UDim2.new(1, -24, 0, 1), profile.metalLight, 0.45)
+	actionRule.Name = "StoryActionFooterRule"
+	actionRule.Active = false
+	actionRule.ZIndex = 64
 	local nameTag = Instance.new("TextLabel")
 	nameTag.BackgroundTransparency = 1
 	nameTag.Name = "StorySpeakerName"
@@ -9016,7 +9055,7 @@ function playStory(ev)
 	dialogue.BackgroundTransparency = 1
 	dialogue.BorderSizePixel = 0
 	dialogue.Position = UDim2.fromOffset(left, 38)
-	dialogue.Size = UDim2.new(1, -left - textRight, 1, -52)
+	dialogue.Size = UDim2.new(1, -left - dialogueWidthInset, 1, -dialogueBottomInset)
 	dialogue.ZIndex = 63
 	dialogue.CanvasSize = UDim2.new()
 	dialogue.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -9042,8 +9081,8 @@ function playStory(ev)
 	next.BorderSizePixel = 0
 	next.Font = Enum.Font.GothamBold
 	next.AnchorPoint = Vector2.new(1, 1)
-	next.Position = UDim2.new(1, -10, 1, -10)
-	next.Size = UDim2.fromOffset(nextWidth, 44)
+	next.Position = UDim2.new(1, -12, 1, -6)
+	next.Size = UDim2.fromOffset(nextWidth, 48)
 	next.Text = "다음 ▶"
 	next.TextSize = 20
 	next.TextColor3 = INK
@@ -9063,8 +9102,9 @@ function playStory(ev)
 	end
 	local hint = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
-	hint.Position = UDim2.new(0, left, 1, -22)
-	hint.Size = UDim2.new(1, -left - textRight, 0, 20)
+	hint.Position = UDim2.new(0, 12, 1, -52)
+	hint.Size = UDim2.new(1, -12 - textRight, 0, 42)
+	hint.TextWrapped = true
 	hint.ZIndex = 65
 	hint.Font = Enum.Font.Gotham
 	hint.TextSize = 18
@@ -9083,8 +9123,7 @@ function playStory(ev)
 		left=if showPortrait then portraitWidth+18 else 12
 		nameTag.Position,nameTag.Size=UDim2.fromOffset(left,6),UDim2.new(1,-left-48,0,28)
 		nameRule.Position,nameRule.Size=UDim2.fromOffset(left,35),UDim2.new(1,-left-48,0,1)
-		dialogue.Position,dialogue.Size=UDim2.fromOffset(left,38),UDim2.new(1,-left-textRight,1,-52)
-		hint.Position,hint.Size=UDim2.new(0,left,1,-22),UDim2.new(1,-left-textRight,0,20)
+		dialogue.Position,dialogue.Size=UDim2.fromOffset(left,38),UDim2.new(1,-left-dialogueWidthInset,1,-dialogueBottomInset)
 	end
 	local function typeLine(line)
 		dialogue.CanvasPosition = Vector2.zero
@@ -9112,7 +9151,9 @@ function playStory(ev)
 	local function showChoices()
 		showSpeaker(#ev.lines)
 		next:Destroy()
+		actionRule.Visible = false
 		hint.Text = ""
+		hint.Position = UDim2.new(0, left, 1, -22)
 		hint.Size = UDim2.new(1, -left - 12, 0, 20)
 		-- 선택 단계에서만 대화 영역을 확장해 작은 가로 화면에서도 선택지를 읽을 수 있게 한다.
 		box.Position = UDim2.new(0, 10, 0.40, 0)

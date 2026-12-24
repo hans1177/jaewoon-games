@@ -211,44 +211,51 @@ local function signModel(text)
 	return "Relics", "compass-base"
 end
 
--- 방문시설 간판 움직임: 3D 아이콘이 천천히 돌고(카메라가 모델 둘레를 돈다), 위아래로 떠다니고, 가까이 가면 커진다.
--- 연결은 하나만 둔다. 간판이 사라지면(항구를 떠나면) 목록에서 빠지고, 카메라와 멀리 있는 간판은 건드리지 않는다.
+-- [시설 표식] 이름과 기존 아이콘을 한 줄 카드에 배치한다. 화면 픽셀 기준이므로
+-- 가까운 카메라에서 아이콘이 인물보다 커지지 않고, 멀리서는 글자 최소 크기를 보존한다.
+function PortScene.facilityMarkerMetrics(text, distance, mobile)
+	local length = utf8.len(text) or #text
+	local t = math.clamp(((distance or 26) - 22) / 88, 0, 1)
+	local scale = 1 - t * (if mobile then 0.24 else 0.36)
+	local width = math.clamp(46 + length * 14, 116, 250)
+	return {
+		width = math.round(width * scale), height = math.round((if mobile then 36 else 34) * scale),
+		icon = math.round(24 * scale), text = math.max(if mobile then 14 else 12, math.round(16 * scale)),
+	}
+end
+
+-- 카메라 기준 크기만 갱신한다. 기존 3D 자산은 작은 정지 뷰포트로 읽히게 두고,
+-- 간판 회전·위아래 움직임과 근접 확대는 제거한다. 네이티브 시설 입장 프롬프트에는 관여하지 않는다.
 local signAnims = {}
 local signLoop = nil
-local SIGN_NEAR, SIGN_ACTIVE = 26, 140
+local SIGN_ACTIVE = 130
 local function animateSign(rec)
 	table.insert(signAnims, rec)
 	if signLoop then return end
-	-- [모바일 간판] 장식용 3D 뷰포트 갱신만 최대 30Hz로 제한한다. 실제 시설 입력은 그대로다.
-	local signElapsed, lastSignUpdate = 0, os.clock()
+	local elapsed = 0
 	signLoop = RunService.Heartbeat:Connect(function(dt)
-		local mobile = UserInputService.TouchEnabled
-		if mobile then
-			signElapsed += dt
-			if signElapsed < 1 / 30 then return end
-			signElapsed %= 1 / 30
-		end
+		elapsed += dt
+		if elapsed < 0.1 then return end
+		elapsed %= 0.1
 		local camera = workspace.CurrentCamera
-		if not camera then return end
-		local t = os.clock()
-		local scaleBlend = if mobile then 1 - 0.88 ^ (math.max(0, t - lastSignUpdate) * 60) else 0.12
-		lastSignUpdate = t
-		local eye = camera.CFrame.Position
+		local mobile = UserInputService.TouchEnabled
 		local sailing = workspace:GetAttribute("VoyageActive") == true
 		for i = #signAnims, 1, -1 do
 			local a = signAnims[i]
 			if not a.bb.Parent then
 				table.remove(signAnims, i)
-			elseif not sailing then
-				local d = (a.base - eye).Magnitude
-				if d < SIGN_ACTIVE then
-					local ang = t * 0.9 + a.phase
-					local dir = Vector3.new(math.sin(ang) * 0.95, 0.6, math.cos(ang) * 1.1).Unit
-					a.cam.CFrame = CFrame.lookAt(a.center + dir * a.reach, a.center)
-					a.bb.StudsOffset = Vector3.new(0, a.height + math.sin(t * 1.8 + a.phase) * 0.35, 0)
-					local want = if d < SIGN_NEAR then 1.18 else 1
-					a.scale += (want - a.scale) * scaleBlend
-					a.bb.Size = UDim2.fromScale(a.w * a.scale, a.h * a.scale)
+			elseif camera and not sailing then
+				local d = (a.base - camera.CFrame.Position).Magnitude
+				if d <= SIGN_ACTIVE then
+					local m = PortScene.facilityMarkerMetrics(a.label.Text, d, mobile)
+					if a.width ~= m.width or a.height ~= m.height or a.iconSize ~= m.icon or a.textSize ~= m.text then
+						a.width, a.height, a.iconSize, a.textSize = m.width, m.height, m.icon, m.text
+						a.bb.Size = UDim2.fromOffset(m.width, m.height)
+						a.icon.Size = UDim2.fromOffset(m.icon, m.icon)
+						a.label.Position = UDim2.new(0, m.icon + 12, 0, 0)
+						a.label.Size = UDim2.new(1, -(m.icon + 20), 1, 0)
+						a.label.TextSize = m.text
+					end
 				end
 			end
 		end
@@ -259,7 +266,7 @@ local function animateSign(rec)
 	end)
 end
 
--- 방문시설 간판: 큰 3D 아이콘 + 아래 작은 이름표 (멀리서도 무슨 건물인지 보이게)
+-- 방문시설 간판: 기존 아이콘과 시설명을 같은 카드 안에 둔다. NPC 소형 표식은 아래 기존 규약 유지.
 local function sign(parent, adornee, text, color, height, compact, iconModel)
 	if compact then
 		-- [모바일 NPC 표식] 화면을 가리던 7스터드 이름판 대신 근접 시에만 보이는 투명 소형 표식.
@@ -286,58 +293,110 @@ local function sign(parent, adornee, text, color, height, compact, iconModel)
 		return nb
 	end
 	local bb = Instance.new("BillboardGui")
+	bb.Name = "FacilityMarker"
 	bb.Adornee = adornee
-	bb.Size = UDim2.fromScale(9, 9.5) -- 스터드 단위: 멀수록 자연스럽게 작아진다
-	bb.StudsOffset = Vector3.new(0, (height or 4) + 5, 0)
 	bb.AlwaysOnTop = false
 	bb.LightInfluence = 0
-	bb.MaxDistance = 130
-	-- 3D 아이콘 (위쪽 80%)
+	bb.MaxDistance = SIGN_ACTIVE
+	local elevation = (height or 4) + 1.3
+	bb.StudsOffsetWorldSpace = Vector3.new(0, elevation, 0)
+	local at = if adornee:IsA("BasePart") then adornee.Position else adornee:GetPivot().Position
+	local base = at + Vector3.new(0, elevation, 0)
+	local camera = workspace.CurrentCamera
+	local distance = if camera then (base - camera.CFrame.Position).Magnitude else 26
+	local m = PortScene.facilityMarkerMetrics(text, distance, UserInputService.TouchEnabled)
+	bb.Size = UDim2.fromOffset(m.width, m.height)
+
+	-- 항구 정보 갱신은 기존처럼 첫 Frame의 직계 TextLabel 하나를 찾는다.
+	local plate = Instance.new("Frame")
+	plate.Name = "FacilityMarkerPlate"
+	plate.Size = UDim2.fromScale(1, 1)
+	plate.BackgroundColor3 = Color3.fromRGB(35, 31, 26)
+	plate.BackgroundTransparency = 0.10
+	plate.BorderSizePixel = 0
+	plate.ClipsDescendants = true
+	local st = Instance.new("UIStroke")
+	st.Color = color and color:Lerp(Color3.fromRGB(206, 172, 99), 0.5) or Color3.fromRGB(182, 150, 85)
+	st.Thickness = 1
+	st.Parent = plate
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = plate
+	plate.Parent = bb
+
+	-- 기존 아이콘 자산과 이모지 대체는 모두 동일한 제한된 슬롯에만 표시한다.
+	local icon = Instance.new("Frame")
+	icon.Name = "FacilityIcon"
+	icon.Size = UDim2.fromOffset(m.icon, m.icon)
+	icon.Position = UDim2.new(0, 6, 0.5, 0)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.BackgroundColor3 = Color3.fromRGB(68, 54, 38)
+	icon.BackgroundTransparency = 0.25
+	icon.BorderSizePixel = 0
+	icon.ClipsDescendants = true
+	local iconCorner = Instance.new("UICorner")
+	iconCorner.CornerRadius = UDim.new(0, 4)
+	iconCorner.Parent = icon
+	icon.Parent = plate
 	local kind, asset = signModel(text)
 	if iconModel then kind, asset = iconModel[1], iconModel[2] end
 	local vf = Instance.new("ViewportFrame")
-	vf.Size = UDim2.fromScale(1, 0.78)
+	vf.Size = UDim2.fromScale(1, 1)
 	vf.BackgroundTransparency = 1
 	vf.Ambient = Color3.fromRGB(205, 198, 184)
 	vf.LightColor = Color3.fromRGB(255, 247, 224)
 	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
+	vf.Visible = false
 	local cam = Instance.new("Camera")
 	cam.FieldOfView = 32
 	cam.Parent = vf
 	vf.CurrentCamera = cam
-	vf.Parent = bb
+	vf.Parent = icon
 	local world = Instance.new("WorldModel")
 	world.Parent = vf
-	-- 모델은 서버가 늦게 올릴 수 있어서 뜰 때까지 기다린다. 그동안은 이모지가 자리를 채운다.
 	local em = Instance.new("TextLabel")
-	em.Size = UDim2.fromScale(1, 0.78)
+	em.Size = UDim2.fromScale(1, 1)
 	em.BackgroundTransparency = 1
 	em.Text = signIcon(text)
 	em.TextScaled = true
 	em.Font = Enum.Font.GothamBold
-	em.TextColor3 = Color3.new(1, 1, 1)
-	em.Parent = bb
+	em.TextColor3 = Color3.fromRGB(243, 224, 184)
+	em.Parent = icon
+
+	local l = Instance.new("TextLabel")
+	l.Name = "FacilityMarkerName"
+	l.Position = UDim2.new(0, m.icon + 12, 0, 0)
+	l.Size = UDim2.new(1, -(m.icon + 20), 1, 0)
+	l.BackgroundTransparency = 1
+	l.TextColor3 = Color3.fromRGB(255, 244, 214)
+	l.Font = Enum.Font.GothamBold
+	l.TextScaled = false
+	l.TextSize = m.text
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextTruncate = Enum.TextTruncate.AtEnd
+	l.Text = text
+	l.Parent = plate
+
 	local function tryShow()
+		if not AssetIds[kind .. "/" .. asset] then return false end
 		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
 		local group = lib and lib:FindFirstChild(kind)
 		local template = group and group:FindFirstChild(asset)
 		if not (template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true)) then return false end
-		local m = template:Clone()
-		for _, p in m:GetDescendants() do
-			if p:IsA("BasePart") then p.Anchored = true end
+		local model = template:Clone()
+		for _, item in model:GetDescendants() do
+			if item:IsA("BasePart") then item.Anchored = true end
 		end
-		m.Parent = world
-		local cf, size = m:GetBoundingBox()
+		model.Parent = world
+		local cf, size = model:GetBoundingBox()
 		local reach = math.max(size.Magnitude * 0.5, 0.1) / math.sin(math.rad(cam.FieldOfView * 0.5)) * 1.05
 		cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0.85, 0.65, 1.2).Unit * reach, cf.Position)
 		em:Destroy()
-		local at = if adornee:IsA("BasePart") then adornee.Position else adornee:GetPivot().Position
-		animateSign({ bb = bb, cam = cam, center = cf.Position, reach = reach, phase = (at.X * 0.37 + at.Z * 0.23) % 6.28,
-			base = at + Vector3.new(0, (height or 4) + 5, 0), height = (height or 4) + 5, w = 9, h = 9.5, scale = 1 })
+		vf.Visible = true
 		return true
 	end
-	if not tryShow() then
-		-- [간판 로딩] 제거된 간판의 재시도 스레드와 모델 참조를 즉시 정리한다.
+	if AssetIds[kind .. "/" .. asset] and not tryShow() then
+		-- 기존 등록본 지연 로딩만 재시도하고 간판과 함께 정리한다.
 		local signCleanup
 		local signThread = task.defer(function()
 			for _ = 1, 40 do
@@ -351,36 +410,10 @@ local function sign(parent, adornee, text, color, height, compact, iconModel)
 			if coroutine.status(signThread) == "suspended" then task.cancel(signThread) end
 		end)
 	end
-	-- 작은 이름표 (아래쪽)
-	local plate = Instance.new("Frame")
-	plate.AnchorPoint = Vector2.new(0.5, 1)
-	plate.Position = UDim2.fromScale(0.5, 1)
-	plate.Size = UDim2.fromScale(1, 0.2)
-	plate.BackgroundColor3 = Color3.fromRGB(62, 42, 30)
-	plate.BorderSizePixel = 0
-	local st = Instance.new("UIStroke")
-	st.Color = color and color:Lerp(Color3.fromRGB(232, 190, 96), 0.5) or Color3.fromRGB(232, 190, 96)
-	st.Thickness = 2
-	st.Parent = plate
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 8)
-	c.Parent = plate
-	local l = Instance.new("TextLabel")
-	l.Size = UDim2.fromScale(0.94, 0.8)
-	l.Position = UDim2.fromScale(0.03, 0.1)
-	l.BackgroundTransparency = 1
-	l.TextColor3 = Color3.fromRGB(255, 244, 214)
-	l.Font = Enum.Font.GothamBold
-	l.TextScaled = true
-	l.Text = text
-	local lim = Instance.new("UITextSizeConstraint")
-	lim.MaxTextSize = 40
-	lim.MinTextSize = 6
-	lim.Parent = l
-	l.Parent = plate
-	plate.Parent = bb
-	-- 간판은 건물(Adornee) 자신의 자식으로 둔다: 폴더 아래에 두면 화면에 안 뜰 수 있고, 건물이 지워질 때 함께 사라진다
+	-- 기존 소유권/생명주기 유지. 아이콘 모델이 없어도 크기 관리에는 포함한다.
 	bb.Parent = if adornee:IsA("BasePart") then adornee else parent
+	animateSign({ bb = bb, base = base, label = l, icon = icon,
+		width = m.width, height = m.height, iconSize = m.icon, textSize = m.text })
 	return bb
 end
 
