@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Kay Lousberg; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_smithy.glb",
+      "sha256": "4882f99c29cbe511937f9d06063b0db7d096bf2d8e094183ca56097b338a42cd",
+      "gitBlobSha1": "c1dbc230fdefa2f0cbebd573309128e46c54a5f8",
+      "assetId": "91912042400409",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius; Kenney (where indicated)",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/copper-bars.glb",
+      "sha256": "65468366a31b1549c154fd31597d8198a39d0fb1c151fb91ee951ae0afa9bca4",
+      "gitBlobSha1": "a98e4c34792b200e820638410ae96837d2240e3b",
+      "assetId": "80213114346721",
+      "originalUrl": "https://kaylousberg.itch.io/resource-bits",
+      "author": "Kay Lousberg",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/cannon.glb",
+      "sha256": "85fab96d972249d0081bbd9151612981b2362f3529fdeed7cb6aea8a2577fd10",
+      "gitBlobSha1": "4129833976d2958f6cc527a9ba1dbff934cfbea8",
+      "assetId": "121709443982780",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Existing registered London smithy with documented furnace building and anvil, existing copper stock and existing cast artillery display sample. Original meshes, texture and material preserved, no claim of verified bronze alloy. Candidate requires casting-specific equipment and tin input detail review; no operational manufacturing model.",
+  "sha256": "3814ff5971be8d0d1f19ed328fbf87279172bb8e46b4dc5bb44e62821ef8e094",
+  "sourceSha256": "3814ff5971be8d0d1f19ed328fbf87279172bb8e46b4dc5bb44e62821ef8e094",
+  "sourceGitBlobSha1": "ec31e7acc6be41d21a6930e90160e02b54096009",
+  "bytes": 802632,
+  "sourceSizeBytes": 802632,
+  "triangles": 9125,
+  "sceneTriangles": 9125,
+  "portId": "london",
+  "modelRole": "workshop_p_smelt_copper",
+  "stage": 3,
+  "sourceRevision": "c94b904d6075a1fec1d36d56606575ab9f35231c",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Exact bronze casting equipment and tin stock, verified alloy appearance, source visual historical fit and native collision/mobile review"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -9.683115774206813,
+      0,
+      -9.535343020109606
+    ],
+    "max": [
+      9.683115774206813,
+      13.515363893132974,
+      9.535343020109606
+    ]
+  },
+  "validation": "REGISTERED_SOURCE_RIGHTS_GLB_HEADER_HIERARCHY_CONSERVATIVE_ACCESSOR_BOUNDS_VERIFIED"
+}
