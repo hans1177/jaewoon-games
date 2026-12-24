@@ -30905,7 +30905,8 @@ renderTitle = function()
 	local gl = Instance.new("UIGridLayout")
 	local function sizeCountryGrid()
 		local width = grid.AbsoluteSize.X
-		local columns = if width >= 560 then 3 elseif width >= 320 then 2 else 1
+		-- Keep the 52px flag gutter plus at least 130px of text area per card.
+		local columns = if width >= 576 then 3 elseif width >= 384 then 2 else 1
 		gl.FillDirectionMaxCells = columns
 		gl.CellSize = UDim2.new(1 / columns, -6, 0, if chosenYear == 1517 then 77 else 60)
 	end
@@ -30954,6 +30955,10 @@ renderTitle = function()
 		nm.Position = UDim2.fromOffset(48, 5)
 		nm.Size = UDim2.new(1, -52, 0, 26)
 		nm.AutomaticSize = Enum.AutomaticSize.None
+		nm.TextWrapped, nm.TextScaled = false, true
+		local nameLimit = Instance.new("UITextSizeConstraint")
+		nameLimit.MinTextSize, nameLimit.MaxTextSize, nameLimit.Parent = 13, 15, nm
+		nm.TextYAlignment = Enum.TextYAlignment.Center
 		nm.ZIndex = 14
 		local sub = mkLabel(card, "⚓ " .. PortData.Ports[PortEras.startPortFor(n, chosenYear)].name, 15, INK_SOFT, false)
 		sub.Position = UDim2.fromOffset(48, 31)
@@ -30967,8 +30972,10 @@ renderTitle = function()
 			era.Position = UDim2.fromOffset(48, 52)
 			era.Size = UDim2.new(1, -52, 0, 18)
 			era.AutomaticSize = Enum.AutomaticSize.None
-			era.TextWrapped = false
-			era.TextTruncate = Enum.TextTruncate.AtEnd
+			era.TextWrapped, era.TextScaled = false, true
+			local eraLimit = Instance.new("UITextSizeConstraint")
+			eraLimit.MinTextSize, eraLimit.MaxTextSize, eraLimit.Parent = 13, 14, era
+			era.TextYAlignment = Enum.TextYAlignment.Center
 			era.ZIndex = 14
 		end
 		card.Activated:Connect(function()
