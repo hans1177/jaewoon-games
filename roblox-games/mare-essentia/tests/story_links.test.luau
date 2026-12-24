@@ -321,5 +321,28 @@ do
 	check("북해 입맛: 짠맛+감칠맛", RL.palateHit({ "fish", "salt" }, "north_sea") == true and RL.palateHit({ "sugar" }, "north_sea") == false)
 end
 
+-- [동물 동료] 들이기 조건·품종 개량·탐험 동행 형식
+do
+	local AC = require("./Shared/AnimalCompanions")
+	local Hunt = require("./Shared/LifeHunt")
+	local badA = {}
+	for _, k in AC.KINDS do
+		if k.species and not Hunt.Species[k.species] then table.insert(badA, k.id .. " species") end
+		if not (k.role == "warrior" or k.role == "scholar") then table.insert(badA, k.id .. " role") end
+		for _, s in AC.STATS do if not (k.base[s] and k.base[s] >= 1 and k.base[s] <= 10) then table.insert(badA, k.id .. " " .. s) end end
+	end
+	check("동물 동료 7종: 실존 사냥 종·전투 역할·능력치 범위", #badA == 0 and #AC.KINDS == 7, table.concat(badA, ", "))
+	local hound = AC.ById.hound
+	check("사육장 없으면 못 들임", (AC.canAdopt(hound, 0, { deer = 20 })) == false)
+	check("개집 + 사냥 8 이면 사냥개", (AC.canAdopt(hound, 1, { deer = 8 })) == true)
+	check("치타는 치타 사냥 기록 필요", (AC.canAdopt(AC.ById.cheetah, 3, { deer = 40 })) == false and (AC.canAdopt(AC.ById.cheetah, 3, { deer = 40, cheetah = 1 })) == true)
+	local st, gen = AC.breed({ stats = { power = 10, speed = 10, sense = 10, loyalty = 10 }, gen = 2 }, { stats = { power = 10, speed = 10, sense = 10, loyalty = 10 }, gen = 1 }, 7)
+	local okS = true
+	for _, s in AC.STATS do if st[s] < 9 or st[s] > 10 then okS = false end end
+	check("품종 개량: 부모 평균 ±1, 최고 10, 세대 +1", okS and gen == 3)
+	local ally = AC.allyOf({ id = "a1", kind = "falcon", name = "세이커" })
+	check("탐험 동행 형식(맹금류=학자)", ally and ally.role == "scholar" and ally.animal == true and ally.id == "animal:a1")
+end
+
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
 if failed > 0 then error("이야기 연결 테스트 실패") end

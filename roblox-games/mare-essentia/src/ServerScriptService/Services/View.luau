@@ -503,6 +503,28 @@ return function(D, S)
 			end
 			view.homes = hv
 		end
+		-- [동물 동료] 들일 수 있는 종·기르는 동물·탐험 동행(서버 판정 결과만)
+		if D.AnimalCompanions then
+			local AC = D.AnimalCompanions
+			local an = state.animals or { list = {} }
+			local kennel = 0
+			for _, h in state.homes or {} do kennel = math.max(kennel, (h.facilities and h.facilities.kennel) or 0) end
+			local hunted = (state.stats :: any).hunted
+			local total, birds = AC.huntCounts(hunted)
+			local av = { kinds = {}, list = {}, active = an.active, kennel = kennel, hunt = total, birds = birds, max = AC.MAX }
+			local have = {}
+			for _, a in an.list do have[a.kind] = true end
+			for _, k in AC.KINDS do
+				local ok, why = AC.canAdopt(k, kennel, hunted)
+				table.insert(av.kinds, { id = k.id, name = k.name, group = k.group, desc = k.desc, ok = ok and not have[k.id], owned = have[k.id] == true, why = why })
+			end
+			for _, a in an.list do
+				local k = AC.ById[a.kind]
+				table.insert(av.list, { id = a.id, kind = a.kind, kindName = k and k.name or a.kind, name = a.name, stats = a.stats, gen = a.gen, bond = a.bond,
+					active = an.active == a.id, bredToday = a.bredDay == state.day, role = k and k.role })
+			end
+			view.animals = av
+		end
 		-- [요리 개발] 쓸 수 있는 뼈대·재료·조리법과 내 요리책(서버 판정 결과만)
 		if D.RecipeLab then
 			local RL = D.RecipeLab

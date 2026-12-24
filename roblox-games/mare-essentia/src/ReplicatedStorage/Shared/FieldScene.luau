@@ -6851,7 +6851,7 @@ function FieldScene.start(opts)
 		local companionRows = {}
 		for _, row in (if type(opts.allies) == "table" then opts.allies else {}) do
 			if type(row) == "table" and type(row.id) == "string" and row.id ~= "" and type(row.name) == "string"
-				and not companionRows[row.id] and #companionRows < 2 then
+				and row.animal ~= true and not companionRows[row.id] and #companionRows < 2 then
 				companionRows[row.id] = row
 				table.insert(companionRows, row)
 			end

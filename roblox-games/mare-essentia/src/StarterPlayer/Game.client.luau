@@ -11965,6 +11965,37 @@ function RENDERERS.status()
 			end
 		end
 	end
+	-- [동물 동료 2026-12-24] 사육장 단계 + 직접 사냥 기록으로 들이고, 새끼로 품종 개량, 한 마리를 탐험에 데려간다.
+	local av = view.animals
+	if av then
+		add(function() return mkHeader(content, string.format("동물 동료 · %d/%d마리 · 사육장 %d단계", #av.list, av.max, av.kennel)) end)
+		add(function() return mkLabel(content, string.format("직접 사냥 %d · 잡은 새 %d — 사육장은 '내 집' 시설에서 짓고 키워요. 데려간 동물은 탐험 전투에서 자동으로 함께 싸워요.", av.hunt, av.birds), 15, INK_SOFT, false) end)
+		local GROUP = { dog = "개", raptor = "맹금류", beast = "맹수" }
+		for _, a in av.list do
+			add(function()
+				local parts = {}
+				for _, k in { "power", "speed", "sense", "loyalty" } do
+					local n = (a.stats and a.stats[k]) or 0
+					table.insert(parts, ({ power = "힘", speed = "속도", sense = "감각", loyalty = "충성" })[k] .. " " .. string.rep("■", n) .. string.rep("□", 10 - n))
+				end
+				local buttons = {
+					{ text = if a.active then "쉬게 하기" else "데려가기", color = if a.active then COLORS.grey else COLORS.gold,
+						onClick = function() call("SetActiveAnimal", { id = if a.active then false else a.id }) end },
+					{ text = if a.bredToday then "내일 다시" else "새끼 얻기", color = COLORS.green, enabled = not a.bredToday, onClick = function() call("BreedAnimal", { id = a.id }) end },
+				}
+				return mkRow(content, (if a.active then "▶ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
+					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세"), buttons, 132)
+			end)
+		end
+		for _, k in av.kinds do
+			if not k.owned then
+				add(function()
+					return mkRow(content, (if k.ok then "" else "🔒 ") .. k.name .. " (" .. (GROUP[k.group] or "") .. ")", k.desc .. (if k.why then "\n조건: " .. k.why else ""),
+						if k.ok then { { text = "들이기", color = COLORS.gold, onClick = function() call("AdoptAnimal", { kind = k.id }) end } } else nil, 72)
+				end)
+			end
+		end
+	end
 	add(function()
 		local names = {}
 		for _, item in view.gear.list do if item.equipped then table.insert(names, item.name) end end
@@ -15684,6 +15715,21 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 		if c.joined and #allyNames < 2 then
 			table.insert(allyNames, { id = c.id, name = c.name, role = c.role, displayName = c.name,
 				originId = H.originEmblems.forRole(c.role) }) -- 기존 영입 ID로 실제 동료만 한 번 소환
+		end
+	end
+	-- [동물 동료] 데려간 동물 한 마리가 파티 두 자리 중 하나로 함께 싸운다(동료가 둘이면 두 번째 자리를 맡는다). 기존 직업 기술: 개·맹수=무인, 맹금류=학자.
+	do
+		local av = view and view.animals
+		if av and av.active then
+			local AC = require(Shared:WaitForChild("AnimalCompanions"))
+			for _, a in av.list do
+				if a.id == av.active then
+					local ally = AC.allyOf(a)
+					if ally then
+						if #allyNames >= 2 then allyNames[2] = ally else table.insert(allyNames, ally) end
+					end
+				end
+			end
 		end
 	end
 	local cardSkills = {}

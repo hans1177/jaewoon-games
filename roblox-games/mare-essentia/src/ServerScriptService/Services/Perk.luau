@@ -879,6 +879,77 @@ return function(D, S)
 		return true, string.format("%s %s %s — %s%s", if legend then "전설의 레시피 발견!" else "새 레시피!", name, string.rep("★", stars), line, if local_ then " 현지인이 반했다!" else "")
 	end
 
+	-- [동물 동료 2026-12-24] 사육장 단계 + 직접 사냥 기록으로 들이고, 같은 종 둘로 새끼(능력치 개량)를 얻는다. 코인 소모 없음.
+	local function kennelLevel(state)
+		local best = 0
+		for _, h in state.homes or {} do best = math.max(best, (h.facilities and h.facilities.kennel) or 0) end
+		return best
+	end
+	local function animalsOf(state)
+		state.animals = state.animals or { list = {}, seq = 0 }
+		return state.animals
+	end
+	function handlers.AdoptAnimal(state, p)
+		local AC = D.AnimalCompanions
+		local k = AC and type(p) == "table" and type(p.kind) == "string" and AC.ById[p.kind]
+		if not k then return false, "알 수 없는 동물이에요" end
+		local an = animalsOf(state)
+		if #an.list >= AC.MAX then return false, string.format("사육장이 가득 찼어요(%d마리)", AC.MAX) end
+		for _, a in an.list do if a.kind == k.id and a.gen == 1 then return false, "이 종의 첫 동물은 이미 들였어요. 새끼를 얻어 늘려 보세요" end end
+		local ok, why = AC.canAdopt(k, kennelLevel(state), (state.stats :: any).hunted)
+		if not ok then return false, why end
+		an.seq += 1
+		local id = "a" .. an.seq
+		table.insert(an.list, { id = id, kind = k.id, name = k.names[1 + (an.seq - 1) % #k.names], stats = table.clone(k.base), gen = 1, bond = 0, bredDay = -1 })
+		if not an.active then an.active = id end
+		return true, string.format("%s %s을(를) 들였다", k.name, k.names[1 + (an.seq - 1) % #k.names])
+	end
+	function handlers.BreedAnimal(state, p)
+		local AC = D.AnimalCompanions
+		local an = animalsOf(state)
+		local a
+		for _, x in an.list do if type(p) == "table" and x.id == p.id then a = x end end
+		if not a then return false, "동물을 고르세요" end
+		if #an.list >= AC.MAX then return false, string.format("사육장이 가득 찼어요(%d마리)", AC.MAX) end
+		if a.bredDay == state.day then return false, "오늘은 이미 짝을 지었어요. 다음 날 다시" end
+		-- 짝: 같은 종 중 능력치 합이 가장 높은 다른 개체
+		local b, bs = nil, -1
+		for _, x in an.list do if x ~= a and x.kind == a.kind and AC.score(x.stats) > bs then b, bs = x, AC.score(x.stats) end end
+		if not b then
+			-- 짝이 없으면 같은 종 첫 개체와 같은 혈통의 짝을 사육장에서 들인다(첫 개체만 직접 들인다)
+			local k = AC.ById[a.kind]
+			b = { stats = k.base, gen = 1 }
+		end
+		local stats, gen = AC.breed(a, b, state.day * 131 + an.seq * 17 + #an.list)
+		an.seq += 1
+		local k = AC.ById[a.kind]
+		local name = k.names[1 + (an.seq - 1) % #k.names] .. " " .. gen .. "세"
+		table.insert(an.list, { id = "a" .. an.seq, kind = a.kind, name = name, stats = stats, gen = gen, bond = 0, bredDay = state.day })
+		a.bredDay = state.day
+		local parts = {}
+		for _, s in AC.STATS do table.insert(parts, AC.STAT_NAMES[s] .. " " .. stats[s]) end
+		return true, string.format("새끼 %s 탄생! %s", name, table.concat(parts, " · "))
+	end
+	function handlers.SetActiveAnimal(state, p)
+		local an = animalsOf(state)
+		if type(p) == "table" and p.id == false then an.active = nil; return true, "동물 동료를 사육장에서 쉬게 했다" end
+		for _, x in an.list do
+			if type(p) == "table" and x.id == p.id then an.active = x.id; return true, x.name .. "을(를) 탐험에 데려간다" end
+		end
+		return false, "동물을 고르세요"
+	end
+	function handlers.ReleaseAnimal(state, p)
+		local an = animalsOf(state)
+		for i, x in an.list do
+			if type(p) == "table" and x.id == p.id then
+				table.remove(an.list, i)
+				if an.active == x.id then an.active = nil end
+				return true, x.name .. "을(를) 좋은 주인에게 보냈다"
+			end
+		end
+		return false, "동물을 고르세요"
+	end
+
 	function handlers.BuyGear(state, p)
 		local g = type(p.gearId) == "string" and D.Gear.ById[p.gearId]
 		if not g then

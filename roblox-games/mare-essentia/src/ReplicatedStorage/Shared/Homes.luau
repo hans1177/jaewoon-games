@@ -43,6 +43,7 @@ local Facilities: { Facility } = {
 	{ id = "mulberry", name = "뽕나무와 누에 선반", price = 900, link = "양잠", summary = "누에를 친다(양잠 연결)" , tiers = { "뽕나무 한 그루", "누에 선반", "양잠실" }, field = "Botany", need = { 0, 5, 15 } },
 	{ id = "study_desk", name = "서재 책상", price = 1000, link = "학자 보고", summary = "집에서 발견 기록을 정리한다(학자 보고 연결)" , tiers = { "필기대", "서재 책상", "학자의 서재" }, field = "Site", need = { 0, 5, 15 } },
 	{ id = "map_table", name = "지도 탁자", price = 1200, link = "항로", summary = "항로 계획을 펼쳐 둔다(항로 연결)" , tiers = { "지도 탁자", "해도 탁자", "항해 지도실" }, field = "Geography", need = { 0, 6, 18 } },
+	{ id = "kennel", name = "사육장", price = 1000, link = "동물 동료", summary = "개·매·맹수를 기르고 훈련한다(동물 동료·품종 개량 연결)", tiers = { "개집", "매 횃대", "맹수 우리" }, field = "Zoology", need = { 0, 6, 18 } },
 	{ id = "display_case", name = "수집 진열장", price = 1100, link = "수집 진열", summary = "직접 얻은 박제·표본·유물을 진열한다(백과 연결)" , tiers = { "진열 선반", "유리 진열장", "개인 박물관" }, field = "Zoology", need = { 0, 6, 18 } },
 }
 
