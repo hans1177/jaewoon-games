@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51514553320",
+    "runId": "51515662060",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-existing-wear-closeup.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json",
     "portBatch": null,
-    "at": "2026-12-24T05:08:07.903Z",
-    "sourceRevision": "886b21bd94fe7e09883b282fe1cc802a924ccdb9",
+    "at": "2026-12-24T05:18:22.638Z",
+    "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
     "captureArtifact": {
-      "name": "studio-frames-51514553320",
+      "name": "studio-frames-51515662060",
       "retentionDays": 1,
-      "runId": "51514553320"
+      "runId": "51515662060"
     },
     "result": "FAIL",
-    "frames": 8,
+    "frames": 6,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 35,
-      "completedSteps": 35,
-      "plannedClicks": 1,
-      "successfulClicks": 0,
+      "plannedSteps": 546,
+      "completedSteps": 69,
+      "plannedClicks": 5,
+      "successfulClicks": 4,
       "skippedOptionalClicks": 1,
-      "plannedFrames": 8,
-      "capturedFrames": 8,
-      "abortedEarly": false
+      "plannedFrames": 90,
+      "capturedFrames": 6,
+      "abortedEarly": true
     },
-    "path": "runs/51514553320"
+    "path": "runs/51515662060"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51515662060",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json",
+      "portBatch": null,
+      "at": "2026-12-24T05:18:22.638Z",
+      "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
+      "captureArtifact": {
+        "name": "studio-frames-51515662060",
+        "retentionDays": 1,
+        "runId": "51515662060"
+      },
+      "result": "FAIL",
+      "frames": 6,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 546,
+        "completedSteps": 69,
+        "plannedClicks": 5,
+        "successfulClicks": 4,
+        "skippedOptionalClicks": 1,
+        "plannedFrames": 90,
+        "capturedFrames": 6,
+        "abortedEarly": true
+      },
+      "path": "runs/51515662060"
+    },
     {
       "runId": "51514553320",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51511778730"
-    },
-    {
-      "runId": "51511259138",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json",
-      "portBatch": null,
-      "at": "2026-12-24T04:47:13.931Z",
-      "sourceRevision": "2b911b9158cd0f0a133e2e4abdb4a47375671532",
-      "captureArtifact": {
-        "name": "studio-frames-51511259138",
-        "retentionDays": 1,
-        "runId": "51511259138"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 543,
-        "completedSteps": 18,
-        "plannedClicks": 5,
-        "successfulClicks": 4,
-        "skippedOptionalClicks": 1,
-        "plannedFrames": 90,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51511259138"
     },
     {
       "runId": "50194232188",

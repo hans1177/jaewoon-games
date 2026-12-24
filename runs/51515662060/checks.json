@@ -1,41 +1,41 @@
 {
-  "runId": "51511259138",
+  "runId": "51515662060",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json",
+  "scriptSha256": "2c0058e6131d46e7a7f270e92b8a5d74d1d94b1c4cf91e4a275183e4767cfced",
   "portBatch": null,
-  "sourceRevision": "2b911b9158cd0f0a133e2e4abdb4a47375671532",
+  "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51511259138",
+    "name": "studio-frames-51515662060",
     "retentionDays": 1,
-    "runId": "51511259138"
+    "runId": "51515662060"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "1479705fddde49d46a80f816ba248f5aab26f063",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 543,
-    "completedSteps": 18,
+    "plannedSteps": 546,
+    "completedSteps": 69,
     "plannedClicks": 5,
     "successfulClicks": 4,
     "skippedOptionalClicks": 1,
     "plannedFrames": 90,
-    "capturedFrames": 0,
+    "capturedFrames": 6,
     "abortedEarly": true
   },
   "errors": [
-    "step17:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략]  sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:10: WARDROBE_WRONG_PORT:istanbul:오스만 제국 | text"
+    "step68:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] .AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: CAPTAIN_WALK_VIEW_FAILED:WalkView true overview=false camera=Enum.CameraType.Scriptable | text"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "WARDROBE_WRONG_PORT",
+        "signature": "CAPTAIN_WALK_VIEW_FAILED",
         "count": 1,
         "steps": [
-          17
+          68
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,18 +44,18 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 525,
+    "remainingSteps": 477,
     "consoleErrors": [
       {
         "type": "studio-console-error",
         "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://114572812282210 failed due to: Requester does not have permission for Asset. ContentId: rbxassetid://127447931729796 failed due to: Requester does not have permission for Asset. ContentId: rbxassetid://71440097098133 failed due to: Requester does not have permission for Asset. ContentId: rbxassetid://133118986308891 failed due to: Requester does not have permission for Asset. ContentId: rbxassetid://138783316843682 failed due to: Requester "
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://139168221656138 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true. ContentId: rbxassetid://139168221656138 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true. ContentId: rbxassetid://139168221656138 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true. ContentId: rbxassetid://139168221656138"
       }
     ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2b911b9158cd0f0a133e2e4abdb4a47375671532",
+    "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -532,368 +532,380 @@
       "step": 17,
       "type": "luau",
       "name": "wardrobeFirstTitleState",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 18,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
       "type": "luau",
-      "name": "wardrobeName_japan",
-      "status": "NOT_RUN",
+      "name": "wardrobeFirstRecovery",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 21,
       "type": "luau",
-      "name": "wardrobeCompanion_japan",
-      "status": "NOT_RUN",
+      "name": "wardrobeName_japan",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
       "type": "luau",
-      "name": "wardrobePortrait_japan",
-      "status": "NOT_RUN",
+      "name": "wardrobeCompanion_japan",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 24,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
       "type": "luau",
-      "name": "wardrobeState_japan",
-      "status": "NOT_RUN",
+      "name": "wardrobePortrait_japan",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 26,
-      "type": "luau",
-      "name": "wardrobePortReady_japan",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "name": "wardrobeState_japan",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "wardrobeClearRejectedTitle",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 29,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "name": "wardrobePortReady_japan",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 30,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 31,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 32,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 33,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 34,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 35,
-      "type": "capture",
-      "name": "japan-fit",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 36,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 37,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 38,
       "type": "capture",
-      "name": "japan-walk-a",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "japan-fit",
+      "status": "PASS",
+      "screenshots": [
+        "japan-fit-0.jpg"
+      ]
     },
     {
       "step": 39,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 40,
-      "type": "capture",
-      "name": "japan-walk-b",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 41,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "japan-walk-a",
+      "status": "PASS",
+      "screenshots": [
+        "japan-walk-a-0.jpg"
+      ]
     },
     {
       "step": 42,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 43,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "japan-walk-b",
+      "status": "PASS",
+      "screenshots": [
+        "japan-walk-b-0.jpg"
+      ]
     },
     {
       "step": 44,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 45,
-      "type": "capture",
-      "name": "japan-resident-1",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 46,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 47,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 48,
       "type": "capture",
-      "name": "japan-resident-2",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "japan-resident-1",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-1-0.jpg"
+      ]
     },
     {
       "step": 49,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 50,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 51,
       "type": "capture",
-      "name": "japan-resident-3",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "japan-resident-2",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-2-0.jpg"
+      ]
     },
     {
       "step": 52,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 53,
-      "type": "luau",
-      "name": "wardrobeRestart_korea",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 54,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "japan-resident-3",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-3-0.jpg"
+      ]
     },
     {
       "step": 55,
       "type": "luau",
-      "name": "wardrobeName_korea",
-      "status": "NOT_RUN",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 56,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "wardrobeRestart_korea",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 57,
-      "type": "luau",
-      "name": "wardrobeCompanion_korea",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 58,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "wardrobeName_korea",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 59,
-      "type": "luau",
-      "name": "wardrobePortrait_korea",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 60,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "wardrobeCompanion_korea",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 61,
-      "type": "luau",
-      "name": "wardrobeState_korea",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 62,
       "type": "luau",
-      "name": "wardrobePortReady_korea",
-      "status": "NOT_RUN",
+      "name": "wardrobePortrait_korea",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 63,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 64,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "name": "wardrobeState_korea",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 65,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "name": "wardrobePortReady_korea",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 66,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 67,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 68,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 69,
@@ -904,8 +916,8 @@
     },
     {
       "step": 70,
-      "type": "capture",
-      "name": "korea-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -926,42 +938,42 @@
     {
       "step": 73,
       "type": "capture",
-      "name": "korea-walk-a",
+      "name": "korea-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 74,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 75,
-      "type": "capture",
-      "name": "korea-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 76,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 76,
+      "type": "capture",
+      "name": "korea-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 77,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 78,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "korea-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -974,8 +986,8 @@
     },
     {
       "step": 80,
-      "type": "capture",
-      "name": "korea-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -996,7 +1008,7 @@
     {
       "step": 83,
       "type": "capture",
-      "name": "korea-resident-2",
+      "name": "korea-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1017,7 +1029,7 @@
     {
       "step": 86,
       "type": "capture",
-      "name": "korea-resident-3",
+      "name": "korea-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1030,71 +1042,71 @@
     },
     {
       "step": 88,
-      "type": "luau",
-      "name": "wardrobeRestart_china",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 89,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "korea-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 90,
       "type": "luau",
-      "name": "wardrobeName_china",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 91,
+      "type": "luau",
+      "name": "wardrobeRestart_china",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 92,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 92,
+      "step": 93,
+      "type": "luau",
+      "name": "wardrobeName_china",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 94,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 95,
       "type": "luau",
       "name": "wardrobeCompanion_china",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 93,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 94,
-      "type": "luau",
-      "name": "wardrobePortrait_china",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 95,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 96,
-      "type": "luau",
-      "name": "wardrobeState_china",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 97,
       "type": "luau",
-      "name": "wardrobePortReady_china",
+      "name": "wardrobePortrait_china",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1108,14 +1120,14 @@
     {
       "step": 99,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_china",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 100,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_china",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1149,8 +1161,8 @@
     },
     {
       "step": 105,
-      "type": "capture",
-      "name": "china-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1171,42 +1183,42 @@
     {
       "step": 108,
       "type": "capture",
-      "name": "china-walk-a",
+      "name": "china-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 109,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 110,
-      "type": "capture",
-      "name": "china-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 111,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 111,
+      "type": "capture",
+      "name": "china-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 112,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 113,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "china-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1219,8 +1231,8 @@
     },
     {
       "step": 115,
-      "type": "capture",
-      "name": "china-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1241,7 +1253,7 @@
     {
       "step": 118,
       "type": "capture",
-      "name": "china-resident-2",
+      "name": "china-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1262,7 +1274,7 @@
     {
       "step": 121,
       "type": "capture",
-      "name": "china-resident-3",
+      "name": "china-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1275,71 +1287,71 @@
     },
     {
       "step": 123,
-      "type": "luau",
-      "name": "wardrobeRestart_england",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 124,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "china-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 125,
       "type": "luau",
-      "name": "wardrobeName_england",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 126,
+      "type": "luau",
+      "name": "wardrobeRestart_england",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 127,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 127,
+      "step": 128,
+      "type": "luau",
+      "name": "wardrobeName_england",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 129,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 130,
       "type": "luau",
       "name": "wardrobeCompanion_england",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 128,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 129,
-      "type": "luau",
-      "name": "wardrobePortrait_england",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 130,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 131,
-      "type": "luau",
-      "name": "wardrobeState_england",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 132,
       "type": "luau",
-      "name": "wardrobePortReady_england",
+      "name": "wardrobePortrait_england",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1353,14 +1365,14 @@
     {
       "step": 134,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_england",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 135,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_england",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1394,8 +1406,8 @@
     },
     {
       "step": 140,
-      "type": "capture",
-      "name": "england-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1416,42 +1428,42 @@
     {
       "step": 143,
       "type": "capture",
-      "name": "england-walk-a",
+      "name": "england-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 144,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 145,
-      "type": "capture",
-      "name": "england-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 146,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 146,
+      "type": "capture",
+      "name": "england-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 147,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 148,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "england-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1464,8 +1476,8 @@
     },
     {
       "step": 150,
-      "type": "capture",
-      "name": "england-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1486,7 +1498,7 @@
     {
       "step": 153,
       "type": "capture",
-      "name": "england-resident-2",
+      "name": "england-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1507,7 +1519,7 @@
     {
       "step": 156,
       "type": "capture",
-      "name": "england-resident-3",
+      "name": "england-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1520,71 +1532,71 @@
     },
     {
       "step": 158,
-      "type": "luau",
-      "name": "wardrobeRestart_netherlands",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 159,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "england-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 160,
       "type": "luau",
-      "name": "wardrobeName_netherlands",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 161,
+      "type": "luau",
+      "name": "wardrobeRestart_netherlands",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 162,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 162,
+      "step": 163,
+      "type": "luau",
+      "name": "wardrobeName_netherlands",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 164,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 165,
       "type": "luau",
       "name": "wardrobeCompanion_netherlands",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 163,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 164,
-      "type": "luau",
-      "name": "wardrobePortrait_netherlands",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 165,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 166,
-      "type": "luau",
-      "name": "wardrobeState_netherlands",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 167,
       "type": "luau",
-      "name": "wardrobePortReady_netherlands",
+      "name": "wardrobePortrait_netherlands",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1598,14 +1610,14 @@
     {
       "step": 169,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_netherlands",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 170,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_netherlands",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1639,8 +1651,8 @@
     },
     {
       "step": 175,
-      "type": "capture",
-      "name": "netherlands-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1661,42 +1673,42 @@
     {
       "step": 178,
       "type": "capture",
-      "name": "netherlands-walk-a",
+      "name": "netherlands-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 179,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 180,
-      "type": "capture",
-      "name": "netherlands-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 181,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 181,
+      "type": "capture",
+      "name": "netherlands-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 182,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 183,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "netherlands-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1709,8 +1721,8 @@
     },
     {
       "step": 185,
-      "type": "capture",
-      "name": "netherlands-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1731,7 +1743,7 @@
     {
       "step": 188,
       "type": "capture",
-      "name": "netherlands-resident-2",
+      "name": "netherlands-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1752,7 +1764,7 @@
     {
       "step": 191,
       "type": "capture",
-      "name": "netherlands-resident-3",
+      "name": "netherlands-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1765,71 +1777,71 @@
     },
     {
       "step": 193,
-      "type": "luau",
-      "name": "wardrobeRestart_france",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 194,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "netherlands-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 195,
       "type": "luau",
-      "name": "wardrobeName_france",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 196,
+      "type": "luau",
+      "name": "wardrobeRestart_france",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 197,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 197,
+      "step": 198,
+      "type": "luau",
+      "name": "wardrobeName_france",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 199,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 200,
       "type": "luau",
       "name": "wardrobeCompanion_france",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 198,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 199,
-      "type": "luau",
-      "name": "wardrobePortrait_france",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 200,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 201,
-      "type": "luau",
-      "name": "wardrobeState_france",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 202,
       "type": "luau",
-      "name": "wardrobePortReady_france",
+      "name": "wardrobePortrait_france",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1843,14 +1855,14 @@
     {
       "step": 204,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_france",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 205,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_france",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1884,8 +1896,8 @@
     },
     {
       "step": 210,
-      "type": "capture",
-      "name": "france-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1906,42 +1918,42 @@
     {
       "step": 213,
       "type": "capture",
-      "name": "france-walk-a",
+      "name": "france-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 214,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 215,
-      "type": "capture",
-      "name": "france-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 216,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 216,
+      "type": "capture",
+      "name": "france-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 217,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 218,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "france-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1954,8 +1966,8 @@
     },
     {
       "step": 220,
-      "type": "capture",
-      "name": "france-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1976,7 +1988,7 @@
     {
       "step": 223,
       "type": "capture",
-      "name": "france-resident-2",
+      "name": "france-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -1997,7 +2009,7 @@
     {
       "step": 226,
       "type": "capture",
-      "name": "france-resident-3",
+      "name": "france-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2010,71 +2022,71 @@
     },
     {
       "step": 228,
-      "type": "luau",
-      "name": "wardrobeRestart_portugal",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 229,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "france-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 230,
       "type": "luau",
-      "name": "wardrobeName_portugal",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 231,
+      "type": "luau",
+      "name": "wardrobeRestart_portugal",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 232,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 232,
+      "step": 233,
+      "type": "luau",
+      "name": "wardrobeName_portugal",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 234,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 235,
       "type": "luau",
       "name": "wardrobeCompanion_portugal",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 233,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 234,
-      "type": "luau",
-      "name": "wardrobePortrait_portugal",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 235,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 236,
-      "type": "luau",
-      "name": "wardrobeState_portugal",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 237,
       "type": "luau",
-      "name": "wardrobePortReady_portugal",
+      "name": "wardrobePortrait_portugal",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2088,14 +2100,14 @@
     {
       "step": 239,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_portugal",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 240,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_portugal",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2129,8 +2141,8 @@
     },
     {
       "step": 245,
-      "type": "capture",
-      "name": "portugal-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2151,42 +2163,42 @@
     {
       "step": 248,
       "type": "capture",
-      "name": "portugal-walk-a",
+      "name": "portugal-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 249,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 250,
-      "type": "capture",
-      "name": "portugal-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 251,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 251,
+      "type": "capture",
+      "name": "portugal-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 252,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 253,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "portugal-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2199,8 +2211,8 @@
     },
     {
       "step": 255,
-      "type": "capture",
-      "name": "portugal-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2221,7 +2233,7 @@
     {
       "step": 258,
       "type": "capture",
-      "name": "portugal-resident-2",
+      "name": "portugal-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2242,7 +2254,7 @@
     {
       "step": 261,
       "type": "capture",
-      "name": "portugal-resident-3",
+      "name": "portugal-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2255,71 +2267,71 @@
     },
     {
       "step": 263,
-      "type": "luau",
-      "name": "wardrobeRestart_spain",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 264,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "portugal-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 265,
       "type": "luau",
-      "name": "wardrobeName_spain",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 266,
+      "type": "luau",
+      "name": "wardrobeRestart_spain",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 267,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 267,
+      "step": 268,
+      "type": "luau",
+      "name": "wardrobeName_spain",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 269,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 270,
       "type": "luau",
       "name": "wardrobeCompanion_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 268,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 269,
-      "type": "luau",
-      "name": "wardrobePortrait_spain",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 270,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 271,
-      "type": "luau",
-      "name": "wardrobeState_spain",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 272,
       "type": "luau",
-      "name": "wardrobePortReady_spain",
+      "name": "wardrobePortrait_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2333,14 +2345,14 @@
     {
       "step": 274,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 275,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2374,8 +2386,8 @@
     },
     {
       "step": 280,
-      "type": "capture",
-      "name": "spain-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2396,42 +2408,42 @@
     {
       "step": 283,
       "type": "capture",
-      "name": "spain-walk-a",
+      "name": "spain-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 284,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 285,
-      "type": "capture",
-      "name": "spain-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 286,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 286,
+      "type": "capture",
+      "name": "spain-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 287,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 288,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "spain-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2444,8 +2456,8 @@
     },
     {
       "step": 290,
-      "type": "capture",
-      "name": "spain-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2466,7 +2478,7 @@
     {
       "step": 293,
       "type": "capture",
-      "name": "spain-resident-2",
+      "name": "spain-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2487,7 +2499,7 @@
     {
       "step": 296,
       "type": "capture",
-      "name": "spain-resident-3",
+      "name": "spain-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2500,71 +2512,71 @@
     },
     {
       "step": 298,
-      "type": "luau",
-      "name": "wardrobeRestart_venice",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 299,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "spain-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 300,
       "type": "luau",
-      "name": "wardrobeName_venice",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 301,
+      "type": "luau",
+      "name": "wardrobeRestart_venice",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 302,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 302,
+      "step": 303,
+      "type": "luau",
+      "name": "wardrobeName_venice",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 304,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 305,
       "type": "luau",
       "name": "wardrobeCompanion_venice",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 303,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 304,
-      "type": "luau",
-      "name": "wardrobePortrait_venice",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 305,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 306,
-      "type": "luau",
-      "name": "wardrobeState_venice",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 307,
       "type": "luau",
-      "name": "wardrobePortReady_venice",
+      "name": "wardrobePortrait_venice",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2578,14 +2590,14 @@
     {
       "step": 309,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_venice",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 310,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_venice",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2619,8 +2631,8 @@
     },
     {
       "step": 315,
-      "type": "capture",
-      "name": "venice-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2641,42 +2653,42 @@
     {
       "step": 318,
       "type": "capture",
-      "name": "venice-walk-a",
+      "name": "venice-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 319,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 320,
-      "type": "capture",
-      "name": "venice-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 321,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 321,
+      "type": "capture",
+      "name": "venice-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 322,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 323,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "venice-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2689,8 +2701,8 @@
     },
     {
       "step": 325,
-      "type": "capture",
-      "name": "venice-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2711,7 +2723,7 @@
     {
       "step": 328,
       "type": "capture",
-      "name": "venice-resident-2",
+      "name": "venice-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2732,7 +2744,7 @@
     {
       "step": 331,
       "type": "capture",
-      "name": "venice-resident-3",
+      "name": "venice-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2745,71 +2757,71 @@
     },
     {
       "step": 333,
-      "type": "luau",
-      "name": "wardrobeRestart_denmark",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 334,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "venice-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 335,
       "type": "luau",
-      "name": "wardrobeName_denmark",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 336,
+      "type": "luau",
+      "name": "wardrobeRestart_denmark",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 337,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 337,
+      "step": 338,
+      "type": "luau",
+      "name": "wardrobeName_denmark",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 339,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 340,
       "type": "luau",
       "name": "wardrobeCompanion_denmark",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 338,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 339,
-      "type": "luau",
-      "name": "wardrobePortrait_denmark",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 340,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 341,
-      "type": "luau",
-      "name": "wardrobeState_denmark",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 342,
       "type": "luau",
-      "name": "wardrobePortReady_denmark",
+      "name": "wardrobePortrait_denmark",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2823,14 +2835,14 @@
     {
       "step": 344,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_denmark",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 345,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_denmark",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2864,8 +2876,8 @@
     },
     {
       "step": 350,
-      "type": "capture",
-      "name": "denmark-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2886,42 +2898,42 @@
     {
       "step": 353,
       "type": "capture",
-      "name": "denmark-walk-a",
+      "name": "denmark-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 354,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 355,
-      "type": "capture",
-      "name": "denmark-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 356,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 356,
+      "type": "capture",
+      "name": "denmark-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 357,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 358,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "denmark-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2934,8 +2946,8 @@
     },
     {
       "step": 360,
-      "type": "capture",
-      "name": "denmark-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2956,7 +2968,7 @@
     {
       "step": 363,
       "type": "capture",
-      "name": "denmark-resident-2",
+      "name": "denmark-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2977,7 +2989,7 @@
     {
       "step": 366,
       "type": "capture",
-      "name": "denmark-resident-3",
+      "name": "denmark-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -2990,71 +3002,71 @@
     },
     {
       "step": 368,
-      "type": "luau",
-      "name": "wardrobeRestart_sweden",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 369,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "denmark-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 370,
       "type": "luau",
-      "name": "wardrobeName_sweden",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 371,
+      "type": "luau",
+      "name": "wardrobeRestart_sweden",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 372,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 372,
+      "step": 373,
+      "type": "luau",
+      "name": "wardrobeName_sweden",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 374,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 375,
       "type": "luau",
       "name": "wardrobeCompanion_sweden",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 373,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 374,
-      "type": "luau",
-      "name": "wardrobePortrait_sweden",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 375,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 376,
-      "type": "luau",
-      "name": "wardrobeState_sweden",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 377,
       "type": "luau",
-      "name": "wardrobePortReady_sweden",
+      "name": "wardrobePortrait_sweden",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3068,14 +3080,14 @@
     {
       "step": 379,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_sweden",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 380,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_sweden",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3109,8 +3121,8 @@
     },
     {
       "step": 385,
-      "type": "capture",
-      "name": "sweden-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3131,42 +3143,42 @@
     {
       "step": 388,
       "type": "capture",
-      "name": "sweden-walk-a",
+      "name": "sweden-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 389,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 390,
-      "type": "capture",
-      "name": "sweden-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 391,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 391,
+      "type": "capture",
+      "name": "sweden-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 392,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 393,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sweden-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3179,8 +3191,8 @@
     },
     {
       "step": 395,
-      "type": "capture",
-      "name": "sweden-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3201,7 +3213,7 @@
     {
       "step": 398,
       "type": "capture",
-      "name": "sweden-resident-2",
+      "name": "sweden-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3222,7 +3234,7 @@
     {
       "step": 401,
       "type": "capture",
-      "name": "sweden-resident-3",
+      "name": "sweden-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3235,71 +3247,71 @@
     },
     {
       "step": 403,
-      "type": "luau",
-      "name": "wardrobeRestart_ottoman",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 404,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "sweden-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 405,
       "type": "luau",
-      "name": "wardrobeName_ottoman",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 406,
+      "type": "luau",
+      "name": "wardrobeRestart_ottoman",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 407,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 407,
+      "step": 408,
+      "type": "luau",
+      "name": "wardrobeName_ottoman",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 409,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 410,
       "type": "luau",
       "name": "wardrobeCompanion_ottoman",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 408,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 409,
-      "type": "luau",
-      "name": "wardrobePortrait_ottoman",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 410,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 411,
-      "type": "luau",
-      "name": "wardrobeState_ottoman",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 412,
       "type": "luau",
-      "name": "wardrobePortReady_ottoman",
+      "name": "wardrobePortrait_ottoman",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3313,14 +3325,14 @@
     {
       "step": 414,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_ottoman",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 415,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_ottoman",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3354,8 +3366,8 @@
     },
     {
       "step": 420,
-      "type": "capture",
-      "name": "ottoman-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3376,42 +3388,42 @@
     {
       "step": 423,
       "type": "capture",
-      "name": "ottoman-walk-a",
+      "name": "ottoman-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 424,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 425,
-      "type": "capture",
-      "name": "ottoman-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 426,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 426,
+      "type": "capture",
+      "name": "ottoman-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 427,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 428,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "ottoman-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3424,8 +3436,8 @@
     },
     {
       "step": 430,
-      "type": "capture",
-      "name": "ottoman-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3446,7 +3458,7 @@
     {
       "step": 433,
       "type": "capture",
-      "name": "ottoman-resident-2",
+      "name": "ottoman-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3467,7 +3479,7 @@
     {
       "step": 436,
       "type": "capture",
-      "name": "ottoman-resident-3",
+      "name": "ottoman-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3480,71 +3492,71 @@
     },
     {
       "step": 438,
-      "type": "luau",
-      "name": "wardrobeRestart_swahili",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 439,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "ottoman-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 440,
       "type": "luau",
-      "name": "wardrobeName_swahili",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 441,
+      "type": "luau",
+      "name": "wardrobeRestart_swahili",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 442,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 442,
+      "step": 443,
+      "type": "luau",
+      "name": "wardrobeName_swahili",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 444,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 445,
       "type": "luau",
       "name": "wardrobeCompanion_swahili",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 443,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 444,
-      "type": "luau",
-      "name": "wardrobePortrait_swahili",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 445,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 446,
-      "type": "luau",
-      "name": "wardrobeState_swahili",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 447,
       "type": "luau",
-      "name": "wardrobePortReady_swahili",
+      "name": "wardrobePortrait_swahili",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3558,14 +3570,14 @@
     {
       "step": 449,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_swahili",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 450,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_swahili",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3599,8 +3611,8 @@
     },
     {
       "step": 455,
-      "type": "capture",
-      "name": "swahili-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3621,42 +3633,42 @@
     {
       "step": 458,
       "type": "capture",
-      "name": "swahili-walk-a",
+      "name": "swahili-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 459,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 460,
-      "type": "capture",
-      "name": "swahili-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 461,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 461,
+      "type": "capture",
+      "name": "swahili-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 462,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 463,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "swahili-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3669,8 +3681,8 @@
     },
     {
       "step": 465,
-      "type": "capture",
-      "name": "swahili-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3691,7 +3703,7 @@
     {
       "step": 468,
       "type": "capture",
-      "name": "swahili-resident-2",
+      "name": "swahili-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3712,7 +3724,7 @@
     {
       "step": 471,
       "type": "capture",
-      "name": "swahili-resident-3",
+      "name": "swahili-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3725,71 +3737,71 @@
     },
     {
       "step": 473,
-      "type": "luau",
-      "name": "wardrobeRestart_malabar",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 474,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "swahili-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 475,
       "type": "luau",
-      "name": "wardrobeName_malabar",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 476,
+      "type": "luau",
+      "name": "wardrobeRestart_malabar",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 477,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 477,
+      "step": 478,
+      "type": "luau",
+      "name": "wardrobeName_malabar",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 479,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 480,
       "type": "luau",
       "name": "wardrobeCompanion_malabar",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 478,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 479,
-      "type": "luau",
-      "name": "wardrobePortrait_malabar",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 480,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 481,
-      "type": "luau",
-      "name": "wardrobeState_malabar",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 482,
       "type": "luau",
-      "name": "wardrobePortReady_malabar",
+      "name": "wardrobePortrait_malabar",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3803,14 +3815,14 @@
     {
       "step": 484,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_malabar",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 485,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_malabar",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3844,8 +3856,8 @@
     },
     {
       "step": 490,
-      "type": "capture",
-      "name": "malabar-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3866,42 +3878,42 @@
     {
       "step": 493,
       "type": "capture",
-      "name": "malabar-walk-a",
+      "name": "malabar-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 494,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 495,
-      "type": "capture",
-      "name": "malabar-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 496,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 496,
+      "type": "capture",
+      "name": "malabar-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 497,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 498,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "malabar-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3914,8 +3926,8 @@
     },
     {
       "step": 500,
-      "type": "capture",
-      "name": "malabar-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3936,7 +3948,7 @@
     {
       "step": 503,
       "type": "capture",
-      "name": "malabar-resident-2",
+      "name": "malabar-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3957,7 +3969,7 @@
     {
       "step": 506,
       "type": "capture",
-      "name": "malabar-resident-3",
+      "name": "malabar-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -3970,71 +3982,71 @@
     },
     {
       "step": 508,
-      "type": "luau",
-      "name": "wardrobeRestart_new_spain",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 509,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "malabar-resident-3",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 510,
       "type": "luau",
-      "name": "wardrobeName_new_spain",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 511,
+      "type": "luau",
+      "name": "wardrobeRestart_new_spain",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 512,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 512,
+      "step": 513,
+      "type": "luau",
+      "name": "wardrobeName_new_spain",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 514,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 515,
       "type": "luau",
       "name": "wardrobeCompanion_new_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 513,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 514,
-      "type": "luau",
-      "name": "wardrobePortrait_new_spain",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 515,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
       "step": 516,
-      "type": "luau",
-      "name": "wardrobeState_new_spain",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 517,
       "type": "luau",
-      "name": "wardrobePortReady_new_spain",
+      "name": "wardrobePortrait_new_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4048,14 +4060,14 @@
     {
       "step": 519,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_new_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 520,
       "type": "luau",
-      "name": "",
+      "name": "wardrobePortReady_new_spain",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4089,8 +4101,8 @@
     },
     {
       "step": 525,
-      "type": "capture",
-      "name": "new_spain-fit",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4111,42 +4123,42 @@
     {
       "step": 528,
       "type": "capture",
-      "name": "new_spain-walk-a",
+      "name": "new_spain-fit",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 529,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 530,
-      "type": "capture",
-      "name": "new_spain-walk-b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 531,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
+      "step": 531,
+      "type": "capture",
+      "name": "new_spain-walk-a",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
       "step": 532,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 533,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "new_spain-walk-b",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4159,8 +4171,8 @@
     },
     {
       "step": 535,
-      "type": "capture",
-      "name": "new_spain-resident-1",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4181,7 +4193,7 @@
     {
       "step": 538,
       "type": "capture",
-      "name": "new_spain-resident-2",
+      "name": "new_spain-resident-1",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4202,7 +4214,7 @@
     {
       "step": 541,
       "type": "capture",
-      "name": "new_spain-resident-3",
+      "name": "new_spain-resident-2",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -4212,18 +4224,149 @@
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
+    },
+    {
+      "step": 543,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 544,
+      "type": "capture",
+      "name": "new_spain-resident-3",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 545,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "japan-fit-0.jpg",
+      "sha256": "36af9123680a82c76ed54273c7c6c9837776c84e18472a06ec5ecb57b10ca70b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51515662060"
+    },
+    {
+      "name": "japan-resident-1-0.jpg",
+      "sha256": "83aad47cf5fbf62037c614c868795378949f3f401005d8c6f772a701e2ffea40",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51515662060"
+    },
+    {
+      "name": "japan-resident-2-0.jpg",
+      "sha256": "14561d5d6c4d4e376e4c7a3dd0438c224f262e9d162885718979e9678439e625",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51515662060"
+    },
+    {
+      "name": "japan-resident-3-0.jpg",
+      "sha256": "731ad5e61f28b6aeb8bccf7c0ec7a366641a37e587891ce80db338bfcea59a3a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51515662060"
+    },
+    {
+      "name": "japan-walk-a-0.jpg",
+      "sha256": "dcd82d7f6dcba72ac58a7b4f6bc688656d50650b4f9097040defa6f595be8f1e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51515662060"
+    },
+    {
+      "name": "japan-walk-b-0.jpg",
+      "sha256": "bac6002fba11f0222489191e7cee5194346f3a43f7efcae40be8662cee18a50d",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51515662060"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "japan-fit-0.jpg",
+        "bytes": 393574,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-1-0.jpg",
+        "bytes": 393848,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-2-0.jpg",
+        "bytes": 345630,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-3-0.jpg",
+        "bytes": 217502,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-walk-a-0.jpg",
+        "bytes": 345362,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-walk-b-0.jpg",
+        "bytes": 367962,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51508601163"
+  "previousRunId": "51511259138"
 }
