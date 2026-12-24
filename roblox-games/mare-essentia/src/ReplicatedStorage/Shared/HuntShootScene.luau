@@ -21,6 +21,21 @@ local THRACE_RICH_FAR = { veg_forest_edge = { id = 127038959576482, maxParts = 6
 	veg_birch_green = { id = 97994378298794, maxParts = 4 } }
 -- Existing textured CC0 fern, already observed green in #5006. Only small non-query brush accents.
 local THRACE_NEAR_FERN_ID = 85080052674631
+-- Exact existing untextured CC0 ground-cover originals: grass-leafs (36 tris),
+-- woodland understory (5 instances,160 tris). Tint only their scene clones.
+local THRACE_LEAF_TINT = {
+	["grass-leafs"] = { id = 119548404992738, parts = 1 },
+	veg_woodland_understory = { id = 115666814864385, parts = 5 },
+}
+local function leafTintNeeded(key, c)
+	if key == "grass-leafs" then return true end
+	-- Preserve a naturally green authored material; repair neutral-white/cyan imports only.
+	return not (c.G > c.R + 0.035 and c.G > c.B + 0.04 and c.B < c.G * 0.75)
+end
+local function leafTint(index)
+	local leaves = { Color3.fromRGB(87, 117, 52), Color3.fromRGB(107, 139, 64), Color3.fromRGB(73, 102, 43) }
+	return leaves[(index - 1) % #leaves + 1]
+end
 -- 놀라면 날아오르는 새(꿩·자고새·오리·기러기·칠면조·뿔닭·공작)
 local BIRD_KEYS = { ["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
 	["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
@@ -232,6 +247,8 @@ function M.run(opts)
 		local src = terrain and terrain:FindFirstChild(key)
 		local rich = THRACE_RICH_FAR[key]
 		if rich and (AssetIds["Terrain/" .. key] ~= rich.id or not src or src:GetAttribute("RobloxAiReplacement") == true) then return nil end
+		local leaf = THRACE_LEAF_TINT[key]
+		if leaf and (AssetIds["Terrain/" .. key] ~= leaf.id or not src or src:GetAttribute("RobloxAiReplacement") == true) then return nil end
 		return if src and src:IsA("Model") then src else nil
 	end
 	local function sceneryClone(src, key, pos, desiredHeight, maxWidth, yaw, nearBrush)
@@ -245,6 +262,8 @@ function M.run(opts)
 			local visibleMesh = false
 			local rich = THRACE_RICH_FAR[key]
 			local count, leafColor, barkColor, textured = 0, false, false, false
+			local leaf = THRACE_LEAF_TINT[key]
+			local leafParts = {}
 			for _, part in cloned:GetDescendants() do
 				if part:IsA("BasePart") then
 					part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
@@ -252,6 +271,17 @@ function M.run(opts)
 					if part.Transparency < 0.98 and ((part:IsA("MeshPart") and part.MeshId ~= "")
 						or part:FindFirstChildWhichIsA("SpecialMesh")) then
 						visibleMesh = true
+						if leaf then
+							assert(part.LocalTransparencyModifier < 0.98 and part.MaterialVariant == "")
+							local special = part:FindFirstChildWhichIsA("SpecialMesh")
+							if part:IsA("MeshPart") then
+								assert(part.MeshId ~= "" and part.TextureID == "")
+							else
+								assert(special and special.MeshId ~= "" and special.TextureId == "")
+							end
+							assert(not part:FindFirstChildWhichIsA("SurfaceAppearance") and not part:FindFirstChildWhichIsA("Decal") and not part:FindFirstChildWhichIsA("Texture"))
+							table.insert(leafParts, part)
+						end
 						if rich or nearBrush then
 							local special = part:FindFirstChildWhichIsA("SpecialMesh")
 							assert((part:IsA("MeshPart") and part.MeshId ~= "") or (special and special.MeshId ~= ""))
@@ -263,10 +293,26 @@ function M.run(opts)
 									and math.max(c.R,c.G,c.B) - math.min(c.R,c.G,c.B) < 0.25)
 							textured = textured or (part:IsA("MeshPart") and part.TextureID ~= "") or (special and special.TextureId ~= "")
 						end
+					elseif leaf and part.Transparency < 0.98 then
+						-- No visible unverified proxy may pass as the expected leaf mesh.
+						error("Unexpected visible leaf source part")
 					end
 				end
 			end
 			assert(visibleMesh)
+			if leaf then
+				-- Failed identity/layout leaves the original green procedural blades visible.
+				assert(AssetIds["Terrain/" .. key] == leaf.id and src:GetAttribute("RobloxAiReplacement") ~= true)
+				assert(#leafParts == leaf.parts)
+				local changed = 0
+				for index, part in leafParts do
+					if leafTintNeeded(key, part.Color) then
+						part.Color = leafTint(index)
+						changed += 1
+					end
+				end
+				cloned:SetAttribute("HuntSceneryMaterialTinted", changed)
+			end
 			-- A white/missing-material import does not earn the richer silhouette slot.
 			if rich then assert(count <= rich.maxParts and (textured or (leafColor and barkColor))) end
 			-- One actual textured fern primitive, not a white/untextured or unrelated shelf model.
