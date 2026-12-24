@@ -58,6 +58,33 @@
       "path": "runs/51550753204"
     },
     {
+      "runId": "51552251126",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05b.json",
+      "portBatch": null,
+      "at": "2026-12-24T09:22:11.329Z",
+      "sourceRevision": "d2b546745fcf16810a6785da05c437b46d978710",
+      "captureArtifact": {
+        "name": "studio-frames-51552251126",
+        "retentionDays": 1,
+        "runId": "51552251126"
+      },
+      "result": "FAIL",
+      "frames": 3,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 31,
+        "completedSteps": 17,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 3,
+        "abortedEarly": true
+      },
+      "path": "runs/51552251126"
+    },
+    {
       "runId": "51551997501",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51535127876"
-    },
-    {
-      "runId": "51548369344",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T08:55:36.576Z",
-      "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
-      "captureArtifact": {
-        "name": "studio-frames-51548369344",
-        "retentionDays": 1,
-        "runId": "51548369344"
-      },
-      "result": "PASS",
-      "frames": 8,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 26,
-        "completedSteps": 26,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 8,
-        "capturedFrames": 8,
-        "abortedEarly": false
-      },
-      "path": "runs/51548369344"
     },
     {
       "runId": "50194232188",
