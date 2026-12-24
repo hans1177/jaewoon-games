@@ -4,6 +4,9 @@
 -- mode: shear(양털 깎기) / milk(젖 짜기 리듬) / scythe(낫 베기 콤보) / pick(익은 과일만 따기) / crows(까마귀 쫓기)
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
+local RS = game:GetService("ReplicatedStorage")
+local AssetIds = require(script.Parent.AssetIds)
+local Visual = require(script.Parent.LifeCatchPresentation)
 local Fx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
 
@@ -21,6 +24,86 @@ end
 local function round(x, r) new("UICorner", x, { CornerRadius = UDim.new(0, r or 8) }) end
 local function label(parent, s, size, color)
 	return new("TextLabel", parent, { BackgroundTransparency = 1, Text = s, TextSize = size, TextColor3 = color or PAPER, Font = Enum.Font.GothamBold, TextWrapped = true, TextStrokeTransparency = 0.5 })
+end
+
+-- One read-only contextual model at a time, not one ViewportFrame per hit target.
+-- A missing/late model never blocks the existing interaction or impersonates an actual sheep/crop.
+local function chorePreview(area, key, pos, size)
+	local host = new("Frame", area, { Position = pos, Size = size, BackgroundTransparency = 1, Active = false })
+	local vp = new("ViewportFrame", host, { Size = UDim2.fromScale(1, .82), BackgroundTransparency = 1, Active = false,
+		Ambient = Color3.fromRGB(155, 155, 145), LightColor = Color3.fromRGB(255, 239, 213), LightDirection = Vector3.new(-.5, -1, -.5) })
+	local world = new("WorldModel", vp, {})
+	local cam = new("Camera", vp, { FieldOfView = 42 })
+	vp.CurrentCamera = cam
+	local status = label(host, "등록 원본 로딩 중", 12)
+	status.Position, status.Size = UDim2.fromScale(0,.82), UDim2.fromScale(1,.18)
+	status.TextScaled = true
+	new("UITextSizeConstraint", status, { MaxTextSize = 13, MinTextSize = 9 })
+	task.spawn(function()
+		for attempt = 1, 4 do
+			if not host.Parent then return end
+			local model, offset, extent
+			if key == "Animals/sheep" and AssetIds[key] then
+				model, offset, extent = Visual.clone(key, world, 2, "max")
+				if model then
+					local visible = false
+					for _, part in model:GetDescendants() do
+						if part:IsA("BasePart") and part.Transparency < .98 and ((part:IsA("MeshPart") and part.MeshId ~= "") or part:FindFirstChildWhichIsA("SpecialMesh")) then visible = true; break end
+					end
+					if not visible then model:Destroy(); model = nil end
+				end
+			elseif key == "Terrain/veg_farm_wheat" and AssetIds[key] then
+				local shelf = RS:FindFirstChild("MareAssets")
+				local terrain = shelf and shelf:FindFirstChild("Terrain")
+				local source = terrain and terrain:FindFirstChild("veg_farm_wheat")
+				if source and source:IsA("Model") and not source:FindFirstChildWhichIsA("LuaSourceContainer", true) then
+					local ok = pcall(function()
+						assert(#source:GetDescendants() <= 500)
+						model = source:Clone()
+						local visible = false
+						for _, d in model:GetDescendants() do
+							if d:IsA("Sound") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("ProximityPrompt") or d:IsA("ClickDetector") then d:Destroy()
+							elseif d:IsA("BasePart") then
+								d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
+								if d.Transparency < .98 and ((d:IsA("MeshPart") and d.MeshId ~= "") or d:FindFirstChildWhichIsA("SpecialMesh")) then visible = true end
+							end
+						end
+						assert(visible)
+						model:PivotTo(CFrame.new())
+						local _, before = model:GetBoundingBox()
+						local longest = math.max(before.X, before.Y, before.Z)
+						assert(longest > .05 and longest < 10000)
+						model:ScaleTo(model:GetScale() * 2 / longest)
+						local box
+						box, extent = model:GetBoundingBox()
+						offset = model:GetPivot():PointToObjectSpace(box.Position)
+						model.Parent = world
+					end)
+					if not ok then if model then model:Destroy() end; model = nil end
+				end
+			end
+			if model and extent and host.Parent then
+				Visual.place(model, offset, CFrame.new())
+				local d = math.max(4, extent.Magnitude * 1.8)
+				-- View the sheep perpendicular to its longest horizontal axis (side silhouette).
+				if key == "Animals/sheep" and extent.Z > extent.X then
+					cam.CFrame = CFrame.lookAt(Vector3.new(d, d*.22, -d*.25), Vector3.zero)
+				else
+					cam.CFrame = CFrame.lookAt(Vector3.new(d*.25, d*.30, -d), Vector3.zero)
+				end
+				status.Text = "등록 원본 미리보기"
+				return
+			end
+			task.wait(.75)
+		end
+		if host.Parent then status.Text = "등록 모델 미표시" end
+	end)
+end
+
+local function detail(parent, pos, size, color, radius, rotation)
+	local d = new("Frame", parent, { Position = pos, Size = size, BackgroundColor3 = color, BorderSizePixel = 0, Rotation = rotation or 0, Active = false })
+	round(d, radius)
+	return d
 end
 
 M.TITLES = {
@@ -117,14 +200,31 @@ function M.run(opts)
 
 	if mode == "shear" then
 		-- 양 몸통 위 털 뭉치(격자). 누른 채 지나가면 털이 뭉텅 떨어진다.
+		-- One actual registered sheep in the empty right strip, clearly separated from the wool interaction diagram.
+		chorePreview(area, "Animals/sheep", UDim2.fromScale(.835,.30), UDim2.fromScale(.155,.48))
+		-- Decorative legs are outside the wool hit grid and do not receive pointer input.
+		for _, x in { .28, .37, .64, .73 } do
+			local leg = detail(area, UDim2.fromScale(x,.77), UDim2.fromScale(.035,.16), Color3.fromRGB(126,99,83), 10)
+			detail(leg, UDim2.fromScale(0,.72), UDim2.fromScale(1,.28), Color3.fromRGB(64,48,39), 5)
+		end
 		local body = new("Frame", area, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Size = UDim2.fromScale(0.62, 0.62), BackgroundColor3 = Color3.fromRGB(236, 196, 180) })
 		round(body, 80)
+		new("UIStroke", body, { Color = Color3.fromRGB(185,143,125), Thickness = 2 })
 		local head = new("Frame", area, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.16, 0.42), Size = UDim2.fromScale(0.13, 0.22), BackgroundColor3 = Color3.fromRGB(70, 56, 48) })
 		round(head, 30)
+		-- Distinct ear, muzzle and eye; the raw rectangular game target is unchanged.
+		detail(head, UDim2.fromScale(.57,-.25), UDim2.fromScale(.34,.53), Color3.fromRGB(98,76,62), 25, -24)
+		detail(head, UDim2.fromScale(-.03,.52), UDim2.fromScale(.48,.43), Color3.fromRGB(154,118,99), 18)
+		detail(head, UDim2.fromScale(.22,.28), UDim2.fromScale(.10,.12), Color3.fromRGB(25,22,20), 10)
+		detail(head, UDim2.fromScale(.25,.29), UDim2.fromScale(.035,.035), PAPER, 6)
 		local tufts, left = {}, 0
 		for gx = 1, 7 do for gy = 1, 5 do
-			local t = new("Frame", body, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((gx - 0.5) / 7, (gy - 0.5) / 5), Size = UDim2.fromScale(0.2, 0.3), BackgroundColor3 = Color3.fromRGB(248, 246, 236) })
-			round(t, 40)
+			local t = new("Frame", body, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((gx - 0.5) / 7, (gy - 0.5) / 5), Size = UDim2.fromScale(0.2, 0.3), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false })
+			-- Art is inset in the original invisible hit frame so adjoining tufts remain individually legible.
+			local fleece = detail(t, UDim2.fromScale(.18,.16), UDim2.fromScale(.69,.65),
+				if (gx+gy)%2 == 0 then Color3.fromRGB(245,237,216) else Color3.fromRGB(231,220,193), 40)
+			new("UIStroke", fleece, { Color = Color3.fromRGB(190,177,150), Thickness = 1.5 })
+			detail(fleece, UDim2.fromScale(.19,.14), UDim2.fromScale(.63,.27), Color3.fromRGB(255,249,232), 25, -8)
 			table.insert(tufts, t); left += 1
 		end end
 		local total = left
@@ -142,6 +242,10 @@ function M.run(opts)
 				if (c - p).Magnitude < math.max(t.AbsoluteSize.X, t.AbsoluteSize.Y) * 0.6 then
 					table.remove(tufts, i); left -= 1
 					TS:Create(t, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Position = t.Position + UDim2.fromScale(0, 0.9), Rotation = math.random(-90, 90), BackgroundTransparency = 1 }):Play()
+					for _, d in t:GetDescendants() do
+						if d:IsA("Frame") then TS:Create(d, TweenInfo.new(.5), {BackgroundTransparency=1}):Play()
+						elseif d:IsA("UIStroke") then TS:Create(d, TweenInfo.new(.5), {Transparency=1}):Play() end
+					end
 					task.delay(0.5, function() t:Destroy() end)
 					if os.clock() - lastCut > 0.08 then sfx("sfx_sail_fabric", 0.35); lastCut = os.clock() end
 					bumpCombo()
@@ -186,10 +290,17 @@ function M.run(opts)
 		task.delay(0.6, function() spawnBeat(1) end)
 	elseif mode == "scythe" then
 		-- 이삭 줄. 누른 채 스와이프로 베기, 한 번의 스와이프로 많이 벨수록 콤보.
+		-- Exact registered wheat is context only; one preview instead of 36 3-D clones.
+		chorePreview(area, "Terrain/veg_farm_wheat", UDim2.fromScale(.40,.01), UDim2.fromScale(.20,.26))
 		local stalks, total = {}, 0
 		for row = 1, 3 do for i = 1, 12 do
-			local s = new("Frame", area, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale((i - 0.5) / 12, 0.32 + row * 0.2), Size = UDim2.fromOffset(14, 70), BackgroundColor3 = Color3.fromRGB(226, 190, 90) })
-			round(s, 6)
+			local s = new("Frame", area, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale((i - 0.5) / 12, 0.32 + row * 0.2), Size = UDim2.fromOffset(14, 70), BackgroundTransparency = 1, BorderSizePixel = 0, Active = false })
+			detail(s, UDim2.fromScale(.41,.22), UDim2.fromScale(.21,.78), Color3.fromRGB(179,141,61), 3)
+			for grain = 0, 2 do
+				local y = .04 + grain*.16
+				detail(s, UDim2.fromScale(.10,y), UDim2.fromScale(.40,.17), Color3.fromRGB(233,196,94), 5, -25)
+				detail(s, UDim2.fromScale(.50,y), UDim2.fromScale(.40,.17), Color3.fromRGB(250,216,120), 5, 25)
+			end
 			table.insert(stalks, s); total += 1
 		end end
 		local left, down = total, false
@@ -205,6 +316,9 @@ function M.run(opts)
 				if p.X > a.X - 14 and p.X < a.X + sz.X + 14 and p.Y > a.Y and p.Y < a.Y + sz.Y then
 					table.remove(stalks, i); left -= 1
 					TS:Create(s, TweenInfo.new(0.35), { Rotation = 80, BackgroundTransparency = 1, Size = UDim2.fromOffset(14, 30) }):Play()
+					for _, d in s:GetDescendants() do
+						if d:IsA("Frame") then TS:Create(d, TweenInfo.new(.35), {BackgroundTransparency=1}):Play() end
+					end
 					task.delay(0.4, function() s:Destroy() end)
 					sfx("sfx_workshop_chop", 0.3)
 					bumpCombo()
