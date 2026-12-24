@@ -23,7 +23,7 @@ local function story(originId: string, title: string, guide: string, career: str
 		local row: any = {
 			id = id, name = s.name, chapter = title, guide = guide, originId = originId,
 			summary = title .. " — " .. s.goal, kind = s.kind, amount = s.amount or 1,
-			goodId = s.good, portId = s.port, disc = s.disc, cardId = s.cardId, exploreSite = s.site, bossId = s.boss, fieldId = s.fieldId, after = prev,
+			goodId = s.good, portId = s.port, disc = s.disc, cardId = s.cardId, exploreSite = s.site, bossId = s.boss, fieldId = s.fieldId, questIds = s.questIds, after = prev,
 			problem = s.problem, cause = s.cause, result = s.result,
 			speaker = s.speaker, speakerRole = s.role, line = s.line, originLine = s.mine,
 			choiceKey = if s.kind == "choice" then id else nil, choices = s.choices,
@@ -2113,6 +2113,32 @@ patron("yi_hwang", "후원 · 사상 · 이황", "이황(1501~1570)", {
 	{ name = "대작 의뢰", goal = "철학 지식 2개 이해", kind = "understand", amount = 2, disc = "philosophy", problem = "대작을 의뢰하려면 후원자도 안목이 있어야 한다.", cause = "작품을 이해하는 후원자가 대작을 끌어낸다.", result = "「「성학십도」 병풍」이(가) 완성됐다.", speaker = "이황", role = "사상가", line = "후원자님 덕분입니다.", coins = 600, fame = 25, xp = 150, start = "이황에게 대작을 의뢰하자. 작품을 알아보는 안목을 기르기 위해 학자에게 보고해 지식 2개를 이해하자.", finish = "걸작 「「성학십도」 병풍」이(가) 완성됐다. 배움의 길을 열 폭 그림으로 풀어낸 병풍. 집 진열장에 걸작을 진열할 수 있다." },
 })
 
+
+-- ── 세계 학예 대상 (L-GRANDPRIZE 2026-12-24) — 부문별 후원 걸작 3점 → 개최지 방문 → 출품작 선택 → 대상 트로피(집 진열). 은화·능력치 보상 없음, 명성만.
+story("noble", "세계 학예 대상 · 미술 부문", "학예 대상 심사위원회", "trade", {
+	{ name = "추천장 모으기", goal = "미술 부문 후원 걸작 3점 완성", kind = "quests_done", amount = 3, questIds = { "pt_titian_3", "pt_durer_3", "pt_holbein_3", "pt_bruegel_3", "pt_rembrandt_3", "pt_el_greco_3", "pt_sinan_3", "pt_eitoku_3" }, problem = "학예 대상에 나가려면 후원한 걸작이 필요하다.", cause = "심사위원회는 후원자의 안목을 걸작으로 판단한다.", result = "추천장이 모였다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "걸작 셋이면 추천장을 드리지요.", coins = 0, fame = 20, xp = 120, start = "티치아노의 도시에서 열리는 미술 부문 학예 대상. 각국 후원자가 걸작을 들고 모인다. 먼저 미술 부문 후원 걸작 3점을 완성하자.", finish = "걸작 세 점의 추천장이 모였다. 이제 베네치아으로 가자." },
+	{ name = "베네치아의 시상식장", goal = "베네치아 방문", kind = "visit", port = "venice", problem = "시상식이 베네치아에서 열린다.", cause = "후원자가 직접 참석해야 한다.", result = "시상식장에 도착했다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "자리가 마련돼 있습니다.", coins = 0, fame = 20, xp = 120, start = "베네치아 시상식장으로 가자. 각국 후원자와 작품이 모여 있다.", finish = "시상식장 촛불 아래 각국의 걸작이 걸렸다. 경쟁작들이 만만치 않다." },
+	{ name = "출품작 선택", goal = "어떤 작품을 낼지 선택", kind = "choice", choices = { { value = "bold", label = "대담한 신작을 낸다", result = "심사위원들이 술렁였다. 대상은 대담한 신작에게 돌아갔다." }, { value = "classic", label = "가장 완성도 높은 작품을 낸다", result = "흠잡을 데 없는 완성도로 대상을 받았다." } }, problem = "한 작품만 출품할 수 있다.", cause = "심사는 한 작품으로 겨룬다.", result = "세계 학예 대상을 받았다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "어느 작품을 내시겠습니까?", coins = 0, fame = 60, xp = 300, start = "세 걸작 중 하나를 출품하자.", finish = "\"세계 학예 대상, 미술 부문!\" 박수 속에 트로피를 받았다. 집 진열장에 대상 트로피를 진열할 수 있다." },
+}, "gp_art_", nil)
+
+story("noble", "세계 학예 대상 · 음악 부문", "학예 대상 심사위원회", "trade", {
+	{ name = "추천장 모으기", goal = "음악 부문 후원 걸작 3점 완성", kind = "quests_done", amount = 3, questIds = { "pt_monteverdi_3", "pt_byrd_3", "pt_dowland_3", "pt_vivaldi_3", "pt_handel_3", "pt_bach_3" }, problem = "학예 대상에 나가려면 후원한 걸작이 필요하다.", cause = "심사위원회는 후원자의 안목을 걸작으로 판단한다.", result = "추천장이 모였다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "걸작 셋이면 추천장을 드리지요.", coins = 0, fame = 20, xp = 120, start = "헨델이 활동한 런던에서 열리는 음악 부문 학예 대상. 궁정 악단 앞에서 작품을 연주한다. 먼저 음악 부문 후원 걸작 3점을 완성하자.", finish = "걸작 세 점의 추천장이 모였다. 이제 런던으로 가자." },
+	{ name = "런던의 시상식장", goal = "런던 방문", kind = "visit", port = "london", problem = "시상식이 런던에서 열린다.", cause = "후원자가 직접 참석해야 한다.", result = "시상식장에 도착했다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "자리가 마련돼 있습니다.", coins = 0, fame = 20, xp = 120, start = "런던 시상식장으로 가자. 각국 후원자와 작품이 모여 있다.", finish = "시상식장 촛불 아래 각국의 걸작이 걸렸다. 경쟁작들이 만만치 않다." },
+	{ name = "출품작 선택", goal = "어떤 작품을 낼지 선택", kind = "choice", choices = { { value = "bold", label = "대담한 신작을 낸다", result = "심사위원들이 술렁였다. 대상은 대담한 신작에게 돌아갔다." }, { value = "classic", label = "가장 완성도 높은 작품을 낸다", result = "흠잡을 데 없는 완성도로 대상을 받았다." } }, problem = "한 작품만 출품할 수 있다.", cause = "심사는 한 작품으로 겨룬다.", result = "세계 학예 대상을 받았다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "어느 작품을 내시겠습니까?", coins = 0, fame = 60, xp = 300, start = "세 걸작 중 하나를 출품하자.", finish = "\"세계 학예 대상, 음악 부문!\" 박수 속에 트로피를 받았다. 집 진열장에 대상 트로피를 진열할 수 있다." },
+}, "gp_music_", nil)
+
+story("noble", "세계 학예 대상 · 문학 부문", "학예 대상 심사위원회", "trade", {
+	{ name = "추천장 모으기", goal = "문학 부문 후원 걸작 3점 완성", kind = "quests_done", amount = 3, questIds = { "pt_shakespeare_3", "pt_cervantes_3", "pt_camoes_3", "pt_montaigne_3", "pt_erasmus_3", "pt_basho_3" }, problem = "학예 대상에 나가려면 후원한 걸작이 필요하다.", cause = "심사위원회는 후원자의 안목을 걸작으로 판단한다.", result = "추천장이 모였다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "걸작 셋이면 추천장을 드리지요.", coins = 0, fame = 20, xp = 120, start = "카몽이스의 도시 리스본에서 열리는 문학 부문 학예 대상. 낭독회장에 사람들이 몰린다. 먼저 문학 부문 후원 걸작 3점을 완성하자.", finish = "걸작 세 점의 추천장이 모였다. 이제 리스본으로 가자." },
+	{ name = "리스본의 시상식장", goal = "리스본 방문", kind = "visit", port = "lisbon", problem = "시상식이 리스본에서 열린다.", cause = "후원자가 직접 참석해야 한다.", result = "시상식장에 도착했다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "자리가 마련돼 있습니다.", coins = 0, fame = 20, xp = 120, start = "리스본 시상식장으로 가자. 각국 후원자와 작품이 모여 있다.", finish = "시상식장 촛불 아래 각국의 걸작이 걸렸다. 경쟁작들이 만만치 않다." },
+	{ name = "출품작 선택", goal = "어떤 작품을 낼지 선택", kind = "choice", choices = { { value = "bold", label = "대담한 신작을 낸다", result = "심사위원들이 술렁였다. 대상은 대담한 신작에게 돌아갔다." }, { value = "classic", label = "가장 완성도 높은 작품을 낸다", result = "흠잡을 데 없는 완성도로 대상을 받았다." } }, problem = "한 작품만 출품할 수 있다.", cause = "심사는 한 작품으로 겨룬다.", result = "세계 학예 대상을 받았다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "어느 작품을 내시겠습니까?", coins = 0, fame = 60, xp = 300, start = "세 걸작 중 하나를 출품하자.", finish = "\"세계 학예 대상, 문학 부문!\" 박수 속에 트로피를 받았다. 집 진열장에 대상 트로피를 진열할 수 있다." },
+}, "gp_letters_", nil)
+
+story("noble", "세계 학예 대상 · 사상 부문", "학예 대상 심사위원회", "trade", {
+	{ name = "추천장 모으기", goal = "사상 부문 후원 걸작 3점 완성", kind = "quests_done", amount = 3, questIds = { "pt_machiavelli_3", "pt_galileo_3", "pt_bacon_3", "pt_descartes_3", "pt_spinoza_3", "pt_campanella_3", "pt_wang_yangming_3", "pt_yi_hwang_3" }, problem = "학예 대상에 나가려면 후원한 걸작이 필요하다.", cause = "심사위원회는 후원자의 안목을 걸작으로 판단한다.", result = "추천장이 모였다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "걸작 셋이면 추천장을 드리지요.", coins = 0, fame = 20, xp = 120, start = "출판의 자유로 이름난 암스테르담에서 열리는 사상 부문 학예 대상. 학자들이 토론으로 겨룬다. 먼저 사상 부문 후원 걸작 3점을 완성하자.", finish = "걸작 세 점의 추천장이 모였다. 이제 암스테르담으로 가자." },
+	{ name = "암스테르담의 시상식장", goal = "암스테르담 방문", kind = "visit", port = "amsterdam", problem = "시상식이 암스테르담에서 열린다.", cause = "후원자가 직접 참석해야 한다.", result = "시상식장에 도착했다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "자리가 마련돼 있습니다.", coins = 0, fame = 20, xp = 120, start = "암스테르담 시상식장으로 가자. 각국 후원자와 작품이 모여 있다.", finish = "시상식장 촛불 아래 각국의 걸작이 걸렸다. 경쟁작들이 만만치 않다." },
+	{ name = "출품작 선택", goal = "어떤 작품을 낼지 선택", kind = "choice", choices = { { value = "bold", label = "대담한 신작을 낸다", result = "심사위원들이 술렁였다. 대상은 대담한 신작에게 돌아갔다." }, { value = "classic", label = "가장 완성도 높은 작품을 낸다", result = "흠잡을 데 없는 완성도로 대상을 받았다." } }, problem = "한 작품만 출품할 수 있다.", cause = "심사는 한 작품으로 겨룬다.", result = "세계 학예 대상을 받았다.", speaker = "심사위원", role = "학예 대상 심사위원회", line = "어느 작품을 내시겠습니까?", coins = 0, fame = 60, xp = 300, start = "세 걸작 중 하나를 출품하자.", finish = "\"세계 학예 대상, 사상 부문!\" 박수 속에 트로피를 받았다. 집 진열장에 대상 트로피를 진열할 수 있다." },
+}, "gp_thought_", nil)
+
 -- 역사 대사건 (L-HISTORY) — 연도 제한 없음(오너). 출신과 무관하게 진행, 출신이 맞으면 대사만 바뀐다.
 local function event(id: string, title: string, originId: string, steps: { any })
 	local prev: string? = nil
@@ -2120,7 +2146,7 @@ local function event(id: string, title: string, originId: string, steps: { any }
 		local qid = "hx_" .. id .. "_" .. i
 		local row: any = {
 			id = qid, name = s.name, chapter = title, guide = s.guide, originId = originId,
-			summary = title .. " — " .. s.goal, kind = s.kind, amount = s.amount or 1, goodId = s.good, portId = s.port, disc = s.disc, cardId = s.cardId, exploreSite = s.site, bossId = s.boss, fieldId = s.fieldId, after = prev,
+			summary = title .. " — " .. s.goal, kind = s.kind, amount = s.amount or 1, goodId = s.good, portId = s.port, disc = s.disc, cardId = s.cardId, exploreSite = s.site, bossId = s.boss, fieldId = s.fieldId, questIds = s.questIds, after = prev,
 			problem = s.problem, cause = s.cause, result = s.result,
 			speaker = s.speaker, speakerRole = s.role, line = s.line, originLine = s.mine,
 			choiceKey = if s.kind == "choice" then qid else nil, choices = s.choices,
@@ -2234,14 +2260,15 @@ end
 -- origin = 출신 이야기(og·om·ol·oi) / legend = 세계 전설(wl) / sea = 바다 전설·해적(sl) / monster = 괴물 이야기(mn)
 -- discovery = 발견·보물(dc) / career = 직업 과업(jb) / history = 역사의 현장(hx)
 do
-	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main", hm_ = "home", pt_ = "patron" }
+	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main", hm_ = "home", pt_ = "patron", gp_ = "patron" }
 	local BossDefs = require(script.Parent.Bosses)
 	for _, row in Q do
 		local k = BY[string.sub(row.id, 1, 3)]
 		if k then row.strand = k end
 		-- 바다 보스 단계의 관련 지식카드 = 그 보스의 도감 카드
 		if row.kind == "sea_boss" and row.bossId and BossDefs.ById[row.bossId] then row.loreCardId = BossDefs.ById[row.bossId].cardId end
-		if string.sub(row.kind, 1, 4) == "home" then row.loreCardId = "site_canal_house" end -- 집 퀘스트 관련 카드: 운하 가옥
+		if string.sub(row.kind, 1, 4) == "home" then row.loreCardId = "site_canal_house" end
+		if row.kind == "quests_done" then row.loreCardId = "art_oil_painting" end -- 집 퀘스트 관련 카드: 운하 가옥
 	end
 end
 
