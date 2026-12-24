@@ -74,11 +74,11 @@ D.Nations = {
 		emblemFlash = "카테리나의 가면 뒤에 붉은 닻 자수.",
 		keeper = "마르코", keeperLine = "스승님이 쓰던 갤리선이에요. 노는 우리가 저을게요.", debt = 3000, days = 30 },
 	sweden = { mentor = "올로프 에릭손", mentorRole = "아버지이자 조선공", ship = "노르스트렘", keepsake = "아버지가 깎던 미완성 키 손잡이",
-		promise = "왕실에 납품할 배를 끝내면 빚도 끝이다. 그다음 배는 네 손으로 깎아라.",
+		promise = "약속한 선박 납품을 마치면 빚도 끝이다. 그다음 배는 네 손으로 깎아라.",
 		omen = "조선소에서 누군가 노르스트렘호 용골에 몰래 톱질을 해 두었다.",
-		disaster = "괴타강 어귀에서 노르스트렘호가 두 동강 나며 불이 붙는다.",
+		disaster = "{port} 앞바다에서 노르스트렘호가 두 동강 나며 불이 붙는다.",
 		clue = "부서진 용골 조각에 새로 새긴 표식, 붉은 닻.",
-		creditor = "구스타프 렌", creditorTitle = "왕실 선박 납품 감독관", rival = "카린 렌",
+		creditor = "구스타프 렌", creditorTitle = "선박 납품 계약 대리인", rival = "카린 렌",
 		demand = "선수금 금화 3,000. 30일 안에 배를 다시 들이지 못하면 조선소를 압류한다.",
 		rivalTaunt = "망가진 배를 만든 집 아들이 배를 몰겠다고?",
 		emblemFlash = "카린의 장갑 단추가 붉은 닻이다.",
@@ -153,16 +153,20 @@ D.Nations = {
 		rivalTaunt = "주인 잃은 낭인이 무역선을?",
 		emblemFlash = "신자에몬의 부채에 붉은 닻 문장.",
 		keeper = "겐지", keeperLine = "주군의 작은 배요. 칼은 내려놓고 노를 잡으시오.", debt = 3000, days = 30 },
-	new_spain = { mentor = "마테오 루이스", mentorRole = "광산 감독이자 아버지", ship = "산 크리스토발", keepsake = "점 네 개가 새겨진 광차 쐐기",
-		promise = "이번 은 수송만 마치면 광산 빚을 털고 너를 바다로 보내 주마.",
-		omen = "빈 광차 밑에 누군가 점 네 개를 새겨 두었다.",
-		disaster = "베라크루스 앞바다에서 산 크리스토발호가 해적에게 불타 가라앉는다.",
-		clue = "광차 쐐기 반쪽에 붉은 닻 낙인. 해적 깃발과 같은 문양이다.",
-		creditor = "돈 페르난도", creditorTitle = "부왕청 은 감독관", rival = "이사벨 페르난도",
-		demand = "잃은 은 금화 3,000어치. 30일 안에 메우지 못하면 광산 일꾼 모두를 빚노예로 삼겠소.",
-		rivalTaunt = "광부의 아들이 은 대신 바다를 캐겠다고?",
+	-- [1517 고증] Veracruz 창설 전에는 PortEras의 Havana 대체 항구. 현재 구시가지/부왕청은 아직 없었다.
+	-- INAH: 1517 칸 페치의 마야 교역지와 유카탄 연안 카카오·직물·소금 교역; 첫 부왕은 1535년.
+	-- https://revistas.inah.gob.mx/index.php/glifos/article/download/13055/14178/26109
+	-- https://lugares.inah.gob.mx/en/pagina-de-elemento/2062
+	new_spain = { mentor = "마테오 루이스", mentorRole = "연안 교역 상인이자 아버지", ship = "산 크리스토발", keepsake = "점 네 개가 새겨진 나무 짐표 반쪽",
+		promise = "이번 카카오와 직물 주문만 마치면 항해 밑천의 빚을 갚을 수 있단다. 돌아오면 네게 배를 맡기마.",
+		omen = "{port}의 화물 정박지에서 낯선 사람이 카카오 꾸러미에 달린 네 점의 짐표를 베껴 적고 사라진다.",
+		disaster = "{port} 부근의 바닷길에서 산 크리스토발호에 불이 붙고, 함께 실었던 꾸러미들이 파도에 흩어진다.",
+		clue = "물가의 빈 꾸러미에서 붉은 닻이 새겨진 나무 조각이 발견된다. 아버지가 가진 짐표의 나머지 반쪽은 보이지 않는다.",
+		creditor = "돈 페르난도", creditorTitle = "연안 교역 출자 상인", rival = "이사벨 페르난도",
+		demand = "잃은 화물의 약정 채무 3,000. 30일 안에 갚지 못하면 담보로 약정한 집과 남은 배 지분을 넘기시오.",
+		rivalTaunt = "꾸러미 하나도 지키지 못한 상인의 자식이 바다에 다시 나가겠다고?",
 		emblemFlash = "이사벨의 목걸이가 붉은 닻 모양이다.",
-		keeper = "이츠엘", keeperLine = "아버지가 숨겨 둔 연안선이야. 광부들이 함께 노를 젓겠대.", debt = 3000, days = 30 },
+		keeper = "이츠엘", keeperLine = "아버지가 따로 마련해 둔 연안선이야. 함께 거래하던 선원들이 도와주겠대.", debt = 3000, days = 30 },
 }
 
 -- 장면 연출: 각 장면은 화면 효과·음악·효과음과 대사로 이뤄진다.
