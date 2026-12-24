@@ -289,6 +289,41 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 		end
 		if seatPart and not duplicateSeat and meshCount == (if edoShoe then 4 else 1) then
 			if edoShoe then
+				-- Exact source GLBs have untextured warm brown material factors.
+				-- Roblox can import them as default grey/white; restore only a complete
+				-- identified four-piece matching source, and preserve any real texture or variant.
+				local slots = {
+					{ node="Footwear sole", mesh=if edoLeft then "Footwear sole.022" else "Footwear sole.023", rgb={143,121,86} },
+					{ node="Footwear upper", mesh=if edoLeft then "Footwear upper.022" else "Footwear upper.023", rgb={177,151,108} },
+					{ node="Woven instep binding", mesh=if edoLeft then "Woven instep binding.026" else "Woven instep binding.028", rgb={189,162,116} },
+					{ node="Woven instep binding.001", mesh=if edoLeft then "Woven instep binding.027" else "Woven instep binding.029", rgb={143,121,86} },
+				}
+				local identified, valid = {}, true
+				for _, piece in parts do
+					if not (piece:IsA("MeshPart") and piece.MeshId ~= "") then continue end
+					local found
+					for i, slot in slots do
+						if piece.Name == slot.node or piece.Name == slot.mesh then
+							if identified[i] then valid = false end
+							identified[i] = piece; found = true; break
+						end
+					end
+					if not found then valid = false end
+				end
+				if valid then
+					for i = 1, #slots do if not identified[i] then valid = false; break end end
+				end
+				if valid then
+					for i, piece in identified do
+						local raw = piece.Color
+						local gray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
+						local white = raw.R >= .94 and raw.G >= .94 and raw.B >= .94
+						if (gray or white) and piece.TextureID == "" and piece.MaterialVariant == "" and not piece:FindFirstChildOfClass("SurfaceAppearance") then
+							local rgb = slots[i].rgb
+							piece.Color = Color3.fromRGB(rgb[1],rgb[2],rgb[3])
+						end
+					end
+				end
 				local soleFrame=anchor.CFrame:ToObjectSpace(seatPart.CFrame)
 				local function axisAligned(v)
 					return math.max(math.abs(v.X),math.abs(v.Y),math.abs(v.Z))>=.999
