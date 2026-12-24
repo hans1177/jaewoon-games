@@ -1,0 +1,256 @@
+{
+  "author": "Mare Essentia project / Kenney CC0 derivatives",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "targetAssetKey": "Terrain/field_calicut_vasco",
+  "sourceBrief": "docs/battle_backdrops/field/calicut.md",
+  "sourceRevision": "a7aa68d9b6f55e9c98f7ebdd991b91c0da69586e",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/platform-beach.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "022004611a07e047b651e1ce2834961a9a5ba54d",
+      "sha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
+      "assetId": "96014457185133"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-palmbend.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "f1ce81e92c48c980fca2de9f0605702e415efb30",
+      "sha256": "565ab969b5d73ed06221d8b2efefd341bd73094eba2b776b51ee8e3949c76835",
+      "assetId": "134820854129535"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-palmdetailedtall.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "4b8a5138d0cad20ae512c914caa9854df3954b5a",
+      "sha256": "4f87e715713e0eef6ae1f9f52d2c1cd4a326027877e7639cdadfb7716b692c4f",
+      "assetId": "86981800082376"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/cliff-large-rock.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "0961d9bfdd7b952d152b8280f7d8d81b95828362",
+      "sha256": "9dceb47bc523b8eda9aa20d5b554885bc5a874f060716255470387b6f2485e73",
+      "assetId": "115356360639954"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/ground-pathstraight.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "1c36a69223256e06d23f10a3790aa457cd1ce6f5",
+      "sha256": "86a1e88aaa028ccdfb98b6653c282c6aadb0fbccf9c4de00a834516b9bf79d37",
+      "assetId": "113383490461369"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/boat-row-small.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "8164b08fda04179d638ebd1840daf33f4fb212f2",
+      "sha256": "c7f1521885d7a4a54092349de394770af77d1bfeba7456de23dcf4126091eafd",
+      "assetId": "108173721963591"
+    }
+  ],
+  "modification": "Coastal landing backdrop: asymmetrical laterite headlands, sand shore, two palm silhouettes, inland trail and a generic rowboat. Existing mesh topology, embedded boat texture, normals and UVs preserved; nature material palette adjusted, approved meshes placed and scaled. Scene composition only, not an exact historical reconstruction or playable collision surface.",
+  "sourceSha256": "a1e7589021f87d52a1cba286480060a4b66638d6ded75e0f5421473c2758a1c6",
+  "bytes": 95992,
+  "triangles": 2268,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "validation": "Layered source repair: detached obsolete duplicate parent edges in the preceding exact revision; then transform-only placement updates for three existing sand and two existing trail roots. GLB BIN, geometry, materials, textures, original rights and all other live world transforms unchanged. Blender 4.3.2 reimported both exact revisions with the same two cameras and 2,268 triangles / 20 mesh instances each. Source visual comparison only; not a visual registration, runtime or intake approval.",
+  "sourceGitBlobSha1": "8fab442a94433daf37a68e0d86ade4bafb64e83d",
+  "sourceGraphRepair": {
+    "originalCommit": "44a688a7400263930f110c9aa52839853f53fd5d",
+    "originalSourcePath": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_vasco.glb",
+    "originalSha256": "be6aa2ef059a5855d755767ece3482d5c932308d0c197b92031ce802f94d729d",
+    "originalGitBlobSha1": "44564ef33a568d8aab7c812a065cbf5698a435fb",
+    "originalBytes": 96140,
+    "removedOrphanParentEdges": [
+      {
+        "parent": 0,
+        "child": 1,
+        "preservedSceneParent": 2
+      },
+      {
+        "parent": 3,
+        "child": 4,
+        "preservedSceneParent": 5
+      },
+      {
+        "parent": 6,
+        "child": 7,
+        "preservedSceneParent": 8
+      },
+      {
+        "parent": 9,
+        "child": 10,
+        "preservedSceneParent": 11
+      },
+      {
+        "parent": 12,
+        "child": 13,
+        "preservedSceneParent": 14
+      },
+      {
+        "parent": 15,
+        "child": 16,
+        "preservedSceneParent": 17
+      },
+      {
+        "parent": 18,
+        "child": 19,
+        "preservedSceneParent": 22
+      },
+      {
+        "parent": 23,
+        "child": 24,
+        "preservedSceneParent": 27
+      },
+      {
+        "parent": 28,
+        "child": 29,
+        "preservedSceneParent": 30
+      },
+      {
+        "parent": 31,
+        "child": 32,
+        "preservedSceneParent": 33
+      },
+      {
+        "parent": 34,
+        "child": 35,
+        "preservedSceneParent": 36
+      },
+      {
+        "parent": 37,
+        "child": 38,
+        "preservedSceneParent": 39
+      },
+      {
+        "parent": 40,
+        "child": 41,
+        "preservedSceneParent": 42
+      },
+      {
+        "parent": 43,
+        "child": 44,
+        "preservedSceneParent": 45
+      }
+    ],
+    "retainedLivePlacementNodes": 35,
+    "unchangedBinChunkSha256": "ba07f3337393e2e938aa16813c900cd78a65710db2b3c0089136a424e84c54b4",
+    "reimportTool": "Blender 4.3.2",
+    "reimportTriangleCount": 2268,
+    "reimportMeshInstances": 20,
+    "dimensionsWorld": [
+      31.886,
+      19.289,
+      6.558
+    ],
+    "verifiedCC0ParentCount": 6,
+    "sourceRenderObservations": [
+      "Palms, pale sand and small rowboat make a tropical landing readable as a concept.",
+      "Disconnected-looking sand edges, the center trail appearing raised/disjoint and overly blocky headland faces remain in the original geometry. Registration-grade composition not verified."
+    ],
+    "views": [
+      {
+        "view": "elevated oblique from shoreward front",
+        "bytes": 37453,
+        "sha256": "87bbc1670cc3bec5742ab6908ec0927e7435c180fd95a8eb691a5f73a113ef23"
+      },
+      {
+        "view": "low straight-on shoreline approach",
+        "bytes": 36751,
+        "sha256": "0ce8ce7df676b20b80cc14931eacc0265bd8e321c780c82dbd8e55eaef7e36ee"
+      }
+    ]
+  },
+  "sourcePlacementRepair": {
+    "previousCommit": "03067ae95e9eea3733028acef216789e2a69bf2e",
+    "previousSha256": "a4c45d9672c3ce161b253a251c524f00f092c78f75714509f695391a055905f5",
+    "previousGitBlobSha1": "7a19e767ad4ee396822ef10bc4afbce82530a133",
+    "previousBytes": 95924,
+    "changedLiveRootNodeIndices": [
+      2,
+      5,
+      8,
+      42,
+      45
+    ],
+    "changedWorldMeshInstances": [
+      "platform_beach",
+      "platform_beach.001",
+      "platform_beach.002",
+      "ground_pathStraight",
+      "ground_pathStraight.001"
+    ],
+    "unchangedWorldMeshInstances": 15,
+    "unchangedBinChunkSha256": "ba07f3337393e2e938aa16813c900cd78a65710db2b3c0089136a424e84c54b4",
+    "comparisonTool": "Blender 4.3.2, fixed independent native cameras, equal lighting and dimensions, preview ground not part of GLB",
+    "meshInstances": 20,
+    "triangles": 2268,
+    "worldBounds": [
+      [
+        -16.137,
+        -1.075,
+        -0.19
+      ],
+      [
+        15.843,
+        20.036,
+        6.368
+      ]
+    ],
+    "projections": {
+      "modelUnitsPerPathSample": 0.1,
+      "beforeTrailSamples": 5090,
+      "beforeWithoutSand": 1446,
+      "afterTrailSamples": 3994,
+      "afterWithoutSand": 0,
+      "note": "Local source mesh projection, not collision surface, a coverage grid rather than a proof of continuous pixel-by-pixel or game behavior."
+    },
+    "observations": [
+      "Central detached/gapped sand becomes one connected-looking strand in both source views; corresponding dark center void removed.",
+      "Both trail segments follow the same heading and their existing profile has been flattened toward the sand; the dirt center remains visible with no suspended slab in these views.",
+      "An exterior left cut/inlet and angular block headlands remain; no change to the rock or vegetation silhouette, no historical reconstruction or release-quality approval."
+    ],
+    "comparisonViews": [
+      {
+        "view": "elevated oblique from shoreward front",
+        "before": {
+          "bytes": 37453,
+          "sha256": "33b91b59e9cceab8ec6108b4ea93911de3d00591c70e72f76f6ca30923bff024"
+        },
+        "after": {
+          "bytes": 35975,
+          "sha256": "2996cd010b06a562f8652de0762fad607adb113cfe891d927322370a15556d75"
+        }
+      },
+      {
+        "view": "low straight-on shoreline approach",
+        "before": {
+          "bytes": 36751,
+          "sha256": "d71097fda61c215bce47baf18122559defb88de80e268b3634a2452a98a165e6"
+        },
+        "after": {
+          "bytes": 35986,
+          "sha256": "95d717e5034fc4d11031817c4ad9296594312945ab6f8a9ee38e6d4c9f094c86"
+        }
+      }
+    ]
+  }
+}
