@@ -468,6 +468,10 @@ local pending, loaded, failed = #queue, 0, 0
 -- [현재 항구 우선] 기존 서버 전용 세션 속성으로 아직 요청하지 않은 모델의 순서만 조정한다.
 -- 플레이어 여러 명의 항구를 함께 반영하며, 시작 필수 모델과 이미 실행 중인 요청은 건드리지 않는다.
 local portPriorityConnection
+-- Optional unpublished Studio fish preflight: server-only deadline, no new queue/workers/startup assets.
+local qaFishPriorityKey = "MareQaNativeSeaFishPreflight"
+local qaFishPriorityAllowed = RunService:IsStudio() and game.GameId == 0 and game.PlaceId == 0
+local qaFishIds = { ["Animals/zoo_mahi"] = 131871434859998, ["Animals/zoo_swordfish"] = 111358340954968 }
 local core = script.Parent:FindFirstChild("Core")
 if core and #queue > 0 then
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
@@ -539,8 +543,12 @@ if core and #queue > 0 then
 					or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
 			end
 		end
+		local qaFishLastDeadline
 		local function reorderPending()
 			if cursor > #queue then return end
+			local qaDeadline = if qaFishPriorityAllowed then core:GetAttribute(qaFishPriorityKey) else nil
+			local qaFish = type(qaDeadline) == "number" and qaDeadline > os.clock() and qaDeadline <= os.clock() + 120
+			local qaPrioritized = {}
 			local activePorts, activeTiers, activeCultures, activeNations = {}, {}, {}, {}
 			for key, portId in core:GetAttributes() do
 				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
@@ -575,7 +583,10 @@ if core and #queue > 0 then
 			local tail = {}
 			for index = cursor, #queue do
 				local item = queue[index]
+				local exactQaFish = qaFish and qaFishIds[item.key] == item.id and item.id > 0
+				if exactQaFish then table.insert(qaPrioritized, item.key) end
 				item.priority = if item.startup then 0
+					elseif exactQaFish then 0.44
 					elseif item.kind == "People" and (item.name == OfficialAdvancedRig.woodlandTop or item.name == OfficialAdvancedRig.workBoots) then 0.45
 					-- While the authoritative port is unresolved, leave country-specific
 					-- wearables behind the neutral startup/common queue; do not reserve or cancel in-flight work.
@@ -603,9 +614,14 @@ if core and #queue > 0 then
 				return a.originalOrder < b.originalOrder
 			end)
 			for offset, item in tail do queue[cursor + offset - 1] = item end
+			if qaFish and qaDeadline ~= qaFishLastDeadline then
+				qaFishLastDeadline = qaDeadline
+				table.sort(qaPrioritized)
+				print("[QA] SEA_NATIVE_FISH_PENDING_PRIORITY", #qaPrioritized, table.concat(qaPrioritized, ","), "cursor", cursor)
+			elseif not qaFish then qaFishLastDeadline = nil end
 		end
 		portPriorityConnection = core.AttributeChanged:Connect(function(key)
-			if string.sub(key, 1, 14) == "MareAssetPort_" then reorderPending() end
+			if string.sub(key, 1, 14) == "MareAssetPort_" or (qaFishPriorityAllowed and key == qaFishPriorityKey) then reorderPending() end
 		end)
 		reorderPending()
 	else
