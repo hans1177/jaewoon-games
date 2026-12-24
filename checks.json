@@ -1,28 +1,28 @@
 {
-  "runId": "51572887914",
+  "runId": "51601688883",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptSha256": "8fbd8b10a51ecd56a0857003953f84a4a304d2099d7c553bf33e9cbc21369b6a",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptSha256": "f8df30ffbc1ef3c7f19ac5f5b048a95a35a0229998893645f438367896503aa4",
   "portBatch": null,
-  "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+  "sourceRevision": "bbd363747b53b23df4f94e51dfdcd0dc1ee9c409",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51572887914",
+    "name": "studio-frames-51601688883",
     "retentionDays": 1,
-    "runId": "51572887914"
+    "runId": "51601688883"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+  "mainShaAtArchive": "bbd363747b53b23df4f94e51dfdcd0dc1ee9c409",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 29,
+    "plannedSteps": 10,
     "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
+    "plannedFrames": 2,
     "capturedFrames": 0,
     "abortedEarly": false
   },
@@ -33,14 +33,14 @@
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 29,
+    "remainingSteps": 10,
     "consoleErrors": [],
     "otherErrors": [
       "NO_STUDIO"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+    "sourceRevision": "bbd363747b53b23df4f94e51dfdcd0dc1ee9c409",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -422,8 +422,8 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_chameleon",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -443,15 +443,15 @@
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_chameleon",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -464,148 +464,15 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
       "type": "capture",
-      "name": "home_a",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "home_b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "home_c",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "home_d",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "patron_journal",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "capture",
-      "name": "home_journal",
+      "name": "animal_rework_Animals_zoo_chameleon_side",
       "status": "NOT_RUN",
       "screenshots": []
     }
