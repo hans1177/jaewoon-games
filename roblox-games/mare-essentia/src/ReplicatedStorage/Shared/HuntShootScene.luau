@@ -220,8 +220,8 @@ function M.run(opts)
 	local function place(an, bob, gait, dt)
 		local h = an.sp.h
 		-- 뼈대 있는 동물은 원본 걸음/뜀/풀뜯기 동작을 재생하고 몸 흔들기 연출은 끈다.
-		if an.anim then
-			an.anim.play(if gait == "run" then "run" elseif gait == "walk" then "walk" elseif gait == "eat" then "eat" else "idle")
+		-- [수석코치 #8013379700] 동작 재생이 실제 성공할 때만 몸 흔들기 억제(없는 동작·뼈 불일치면 기존 리듬 유지).
+		if an.anim and an.anim.play(if gait == "run" then "run" elseif gait == "walk" then "walk" elseif gait == "eat" then "eat" else "idle") then
 			-- 발 미끄럼 방지: 실제 이동 속도에 맞춰 재생 속도 조절(한 주기 보폭 ≈ 몸높이×1.1(걷기)/×2.2(뛰기)).
 			local clip = an.anim.clip
 			if clip and (gait == "walk" or gait == "run") then

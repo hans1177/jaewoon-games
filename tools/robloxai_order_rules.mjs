@@ -20,13 +20,29 @@ const PEOPLE = {
 };
 
 // kind: 'hair'|'acc'|'outfit'|'Town'|'Animals'|...  size: [x,y,z] 스터드(선택) tris: 원본 삼각형 수(선택)
-export function officialTail(kind, prompt = '', size = null, tris = null) {
+// Species-specific rest poses prevent fish/insects being generated as upright humanoids.
+// Canonical key only: do not infer from translated descriptions.
+const AQUATIC = new Set(['sardine','anchovy','skipjack','eel','carp','sea_bream','sea_bass','yellow_croaker','herring','cod','cod_grand','mackerel','salmon','tuna','mahi','swordfish','flying_fish']);
+function animalPose(kind, key) {
+  if (kind !== 'Animals') return null;
+  const species = String(key || '').split('/').pop().replace(/^(zoo|am|pac)_/, '');
+  if (AQUATIC.has(species)) return ['single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane', 'tail straight behind body, fins separated and visible, no legs, no boat or other props'];
+  if (species === 'anaconda' || species === 'python' || species === 'snake') return ['single connected snake body, horizontal uncoiled neutral pose with gentle curvature, head facing -Z, belly grounded', 'tail free, no legs, no pedestal or props'];
+  if (species === 'honeybee') return ['single bee, natural horizontal body, head facing -Z, six distinct legs and four separated wings in neutral flight pose', 'three body segments, two antennae, no hive or props'];
+  if (species === 'silkworm') return ['single silkworm larva, pale segmented cylindrical body on a horizontal belly, head facing -Z', 'short true legs and abdominal prolegs, straight or gently curved neutral crawling pose, no leaf or pedestal'];
+  if (species === 'cochineal') return ['single cochineal scale insect, flattened oval segmented body, natural low horizontal pose', 'short legs, no giant wings, no cactus or pedestal'];
+  return null;
+}
+
+export function officialTail(kind, prompt = '', size = null, tris = null, key = '') {
   const p = String(prompt).toLowerCase();
   const bits = [];
   const people = PEOPLE[kind];
-  bits.push(people || 'single connected model, front facing -Z, upright, grounded at the base');
+  const pose = animalPose(kind, key);
+  bits.push(people || (pose ? pose[0] : 'single connected model, front facing -Z, upright, grounded at the base'));
   // [뼈대 기본 2026-12-24 오너 "동물·몬스터는 뼈대 기본"] 자동 리그(템플릿 뼈대 맞춤)가 되도록 자세를 고정한다.
-  if (kind === 'Animals' || kind === 'Monsters') bits.push('neutral standing pose for auto-rigging: legs straight and separated, tail and limbs not touching the body, mouth closed, no base or ground plate');
+  if (pose) bits.push(pose[1]);
+  else if (kind === 'Animals' || kind === 'Monsters') bits.push('neutral standing pose for auto-rigging: legs straight and separated, tail and limbs not touching the body, mouth closed, no base or ground plate');
   if (size && !/\bunits\b|\bstuds\b/.test(p)) bits.push(`about ${size.map(v => Number(v).toFixed(2)).join(' x ')} studs`);
   if (!/triangles/.test(p)) {
     const cap = tris ? Math.max(800, Math.round(tris * 1.2 / 100) * 100) : (TRI_CAP[kind] || 4000);
