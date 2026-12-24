@@ -3201,6 +3201,8 @@ hudTopGui = Instance.new("ScreenGui")
 hudTopGui.Name = "MareEssentiaHudTop"
 hudTopGui.ResetOnSpawn = false
 hudTopGui.IgnoreGuiInset = true
+-- World shortcuts stay in the device-safe area even on notched landscape screens.
+hudTopGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 hudTopGui.DisplayOrder = gui.DisplayOrder
 hudTopGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 hudTopGui.Enabled = hud.Visible
@@ -3257,7 +3259,14 @@ dock.ScrollBarThickness = 3
 dock.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 99)
 dock.ScrollingDirection = Enum.ScrollingDirection.Y
 dock.Parent = hudTop
--- [메뉴 도크] 주 메뉴 5개와 보조 도구 4개를 두 줄로 구분한다.
+-- The world dock and full-screen facility book are separate interaction layers.
+-- When a book opens its own header/close controls take priority; closing restores the same world shortcuts.
+local function syncWorldDock()
+	dock.Visible = not main.Visible
+end
+main:GetPropertyChangedSignal("Visible"):Connect(syncWorldDock)
+syncWorldDock()
+-- [메뉴 도크] 주 메뉴 5개와 보조 도구 5개를 두 줄로 구분한다.
 local dockGrid = Instance.new("UIGridLayout")
 dockGrid.FillDirection = Enum.FillDirection.Horizontal
 dockGrid.FillDirectionMaxCells = 5
@@ -3279,6 +3288,7 @@ H.DOCK = {
 	-- 새 청동 시트(ui_menu_icons_3)가 등록되면 묶음 전용 아이콘, 없으면 기존 시설 아이콘을 쓴다.
 	{ "route", "항해", if H.reserveIconAtlas[3] then "nav" else "route" },
 	{ "trade", "교역", if H.reserveIconAtlas[3] then "tradeg" else "trade" },
+	{ "status", "선장실", "status" },
 	{ "codex", "지식", "codex" },
 	{ "battle", "전투", "battle" },
 }
@@ -3326,6 +3336,13 @@ for i, d in H.DOCK do
 		corner(count, 7)
 	end
 	b.Activated:Connect(function()
+		-- Captain room is the primary personal hub; card operations remain a separate auxiliary shortcut.
+		if d[1] == "status" then
+			if view and not newGameMode and not H.titleMenuOpen and not inField and not sailingNow then
+				openTab("status")
+			end
+			return
+		end
 		-- 기록 아이콘에서 발견·보유한 원화의 기존 백과 도판 목차를 직접 연다.
 		if d[1] == "codex" then
 			openTab("encyclopedia", nil, nil, "knowledge-index", true)
@@ -5257,7 +5274,7 @@ do
 	local BC = nil -- [시작 속도] 내 카드가 열릴 때만 기존 카드 규칙 모듈 로드
 	local KIND = { crew = "🃏 인물", relic = "💎 유물", animal = "🐾 동물", book = "📖 지식", friend = "🤝 우군", ship = "⚓ 배" }
 	local deckBtn = H.hudShortcut(hudTop, "DeckButton", "deck", "내 카드", true)
-	H.mountDockNotice(deckBtn, "status")
+	-- Ship status/crew alerts now belong to the actual captain-room shortcut, not the card hub.
 	deckBtn.AnchorPoint = Vector2.new(1, 0)
 	deckBtn.Position = UDim2.new(1, -120, 0, SYS_Y)
 	H.yardShortcut = H.hudShortcut(hudTop, "ShipyardButton", "shipyard", "조선소", true)
@@ -6318,9 +6335,10 @@ end
 -- 동료 제안 모달은 만들지 않는다. 직접 누른 동료 초상 대화와 다음 할 일만 유지.
 do
 	local function layoutBubble()
-		local width = math.max(320, hud.AbsoluteSize.X)
+		local safeWidth = hudTop.AbsoluteSize.X
+		local width = math.max(320, if safeWidth > 0 then math.min(hud.AbsoluteSize.X, safeWidth) else hud.AbsoluteSize.X)
 		local compact = width < 500
-		-- [5개 주 메뉴 / 4개 도구] 기능 묶음과 보조 도구를 서로 다른 줄에 정렬한다.
+		-- [5개 주 메뉴 / 5개 도구] Primary navigation first, support tools second.
 		local GAP = H.mobileUI.Gap
 		local CW = math.clamp(math.floor((width - 16 - GAP * 4) / 5), H.mobileUI.TouchMin, H.mobileUI.DockMax)
 		local CH = H.mobileUI.DockHeight
@@ -6328,9 +6346,10 @@ do
 		local dockH = CH * 2 + GAP
 		dockGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 		dockGrid.CellSize = UDim2.fromOffset(CW, CH)
-		-- 주 메뉴는 유지하고, 두 번째 줄에서 전경/걷기와 전투의 자리만 교체한다.
-		for i, name in { "Menu_route", "Menu_trade", "JournalButton", "DeckButton", "Menu_codex",
-			"ViewToggle", "ShipyardButton", "Menu_battle", "OptionsButton" } do
+		-- Same 5×2 footprint: story and captain room first, navigation/trade/knowledge next.
+		-- Cards, battle, shipyard, camera and settings are auxiliary, below the primary row.
+		for i, name in { "JournalButton", "Menu_status", "Menu_route", "Menu_trade", "Menu_codex",
+			"DeckButton", "Menu_battle", "ShipyardButton", "ViewToggle", "OptionsButton" } do
 			local b = dock:FindFirstChild(name) or hudTop:FindFirstChild(name)
 			if b then
 				if b.Parent ~= dock then b.Parent = dock end
@@ -6384,6 +6403,7 @@ do
 	end
 	H.layoutDock = layoutBubble
 	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
+	hudTop:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutBubble)
 	layoutBubble()
 end
 do
@@ -6426,7 +6446,7 @@ for _, g in GROUPS do
 	for _, t in g.tabs do GUIDE_BTN[t] = "Menu_" .. g.tabs[1] end -- [5묶음] 탭 → 그 묶음 하단 버튼
 end
 GUIDE_BTN.quest, GUIDE_BTN.board = "JournalButton", "JournalButton"
-GUIDE_BTN.status, GUIDE_BTN.crew, GUIDE_BTN.recruit = "DeckButton", "DeckButton", "DeckButton"
+GUIDE_BTN.status, GUIDE_BTN.crew, GUIDE_BTN.recruit = "Menu_status", "Menu_status", "Menu_status"
 -- [시설 안내] 버튼 외곽 사각 테두리·30fps 흔들림 대신 원화 중심에만 금빛을 맥동시킨다.
 function H.setGuidePulse(tab)
 	-- [튜토리얼 안내] 반짝이 대신 해당 아이콘만 맥동(GuideAlert)시킨다.
