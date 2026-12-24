@@ -1,29 +1,29 @@
 {
-  "runId": "51540951821",
+  "runId": "51548369344",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "cf709648383a23dea836bfc716a265f186bd63c5",
+  "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51540951821",
+    "name": "studio-frames-51548369344",
     "retentionDays": 1,
-    "runId": "51540951821"
+    "runId": "51548369344"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "66f0699f44b81a17951084d2abeb7a5066bcdb1e",
+  "mainShaAtArchive": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 46,
-    "completedSteps": 46,
+    "plannedSteps": 26,
+    "completedSteps": 26,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 9,
-    "capturedFrames": 9,
+    "plannedFrames": 8,
+    "capturedFrames": 8,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "cf709648383a23dea836bfc716a265f186bd63c5",
+    "sourceRevision": "06a2dbaba66a0c1241a1dac429f9ad61843fea0c",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -411,8 +411,8 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_greyhound",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -440,16 +440,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "robloxai_companion_greyhound",
+      "name": "sea_native_zoo_mahi_side",
       "status": "PASS",
       "screenshots": [
-        "robloxai_companion_greyhound-0.jpg"
+        "sea_native_zoo_mahi_side-0.jpg"
       ]
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_bloodhound",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -462,114 +462,120 @@
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sea_native_zoo_mahi_end_a",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sea_native_zoo_mahi_end_a-0.jpg"
+      ]
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_companion_bloodhound",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_bloodhound-0.jpg"
-      ]
-    },
-    {
-      "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_mastiff",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 11,
+      "type": "capture",
+      "name": "sea_native_zoo_mahi_end_b",
+      "status": "PASS",
+      "screenshots": [
+        "sea_native_zoo_mahi_end_b-0.jpg"
+      ]
+    },
+    {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "sea_native_zoo_mahi_motion_status",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sea_native_zoo_mahi_motion_status-0.jpg"
+      ]
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "robloxai_companion_mastiff",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_mastiff-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_pointer",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 16,
+      "type": "capture",
+      "name": "sea_native_zoo_swordfish_side",
+      "status": "PASS",
+      "screenshots": [
+        "sea_native_zoo_swordfish_side-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 18,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 20,
+      "step": 19,
       "type": "capture",
-      "name": "robloxai_companion_pointer",
+      "name": "sea_native_zoo_swordfish_end_a",
       "status": "PASS",
       "screenshots": [
-        "robloxai_companion_pointer-0.jpg"
+        "sea_native_zoo_swordfish_end_a-0.jpg"
       ]
     },
     {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_spaniel",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "sea_native_zoo_swordfish_end_b",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sea_native_zoo_swordfish_end_b-0.jpg"
+      ]
     },
     {
       "step": 23,
@@ -580,336 +586,170 @@
     },
     {
       "step": 24,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "sea_native_zoo_swordfish_motion_status",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "sea_native_zoo_swordfish_motion_status-0.jpg"
+      ]
     },
     {
       "step": 25,
-      "type": "capture",
-      "name": "robloxai_companion_spaniel",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_spaniel-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_saluki",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "robloxai_companion_saluki",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_saluki-0.jpg"
-      ]
-    },
-    {
-      "step": 31,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_borzoi",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "capture",
-      "name": "robloxai_companion_borzoi",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_borzoi-0.jpg"
-      ]
-    },
-    {
-      "step": 36,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_jindo",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "capture",
-      "name": "robloxai_companion_jindo",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_jindo-0.jpg"
-      ]
-    },
-    {
-      "step": 41,
-      "type": "mcp_tool",
-      "name": "robloxai_companion_akita",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 42,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 43,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 44,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 45,
-      "type": "capture",
-      "name": "robloxai_companion_akita",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_companion_akita-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_companion_akita-0.jpg",
-      "sha256": "8793a0962b000130d9629e304626fa603fde7127c786bff243a60300827861ef",
+      "name": "sea_native_zoo_mahi_end_a-0.jpg",
+      "sha256": "ab920d45c4cfc336d7f1a547918df8e2d8cc3b8415a4273cb62aa03a8bb01f17",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_bloodhound-0.jpg",
-      "sha256": "3db68a2f006acea01de9c9baff5bd70608906b2d5b1f2b20accdcebce84f322e",
+      "name": "sea_native_zoo_mahi_end_b-0.jpg",
+      "sha256": "4c82fc0600dbfe5f68609afb3d74d83d61a0f179d02f6ecdc2be307ca23554cd",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_borzoi-0.jpg",
-      "sha256": "f714b883862e60bc257c656fa898e8d5f86a6716a552ef547049fb0bb1460902",
+      "name": "sea_native_zoo_mahi_motion_status-0.jpg",
+      "sha256": "42f9cdc70a413c962dd321065728a462218b867ef281fb23b6c5fff9effa2852",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_greyhound-0.jpg",
-      "sha256": "2125a97a9b7f1e31bb1bbbc2077a799f4d6e9ba524a5bd2807ca91ad38cf0b77",
+      "name": "sea_native_zoo_mahi_side-0.jpg",
+      "sha256": "e2276eda319992a9a91124ea1a8cb9e0bec3a6dd35a4618d973860514a593355",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_jindo-0.jpg",
-      "sha256": "fe6d96b018d50dcfc52cd807ea8dc41f5883c9b20ed7f3274b40c98f1ba6bcd0",
+      "name": "sea_native_zoo_swordfish_end_a-0.jpg",
+      "sha256": "12c47e82e44f5109e502975f061158cca6ad626f93ce79393784118ba8a5a457",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_mastiff-0.jpg",
-      "sha256": "06b20f1921af540c85cfdd1a9bb9411dcc1c7e1ec0947c87b02fa5cc2bdfa410",
+      "name": "sea_native_zoo_swordfish_end_b-0.jpg",
+      "sha256": "0587e52e6012ed11cdf66f5da6491aa0e8e3967643cde6646eae4a7b770b179f",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_pointer-0.jpg",
-      "sha256": "617ca786f28f750e4197803931fc1c6b97a0d0aead6d18ac08149b0978b4d20b",
+      "name": "sea_native_zoo_swordfish_motion_status-0.jpg",
+      "sha256": "c8731ae26c3141350e136bd6c3d860ad500400fd21a61287e49a17a6f1281b21",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     },
     {
-      "name": "robloxai_companion_saluki-0.jpg",
-      "sha256": "5fca0411f3765fb672efad796b9edb82be4a34e6e59d7875b3ea0040a0f014b8",
+      "name": "sea_native_zoo_swordfish_side-0.jpg",
+      "sha256": "ccf1236dff81285f8f1a2e4cdd788d473c9065b53a0090f9757157e828466e92",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
-    },
-    {
-      "name": "robloxai_companion_spaniel-0.jpg",
-      "sha256": "769a6506ee62e4021556bd50ba09285086b77b7e91f82ab70651f7f21e72b53c",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51548369344"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 9,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 9,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_companion_akita-0.jpg",
-        "bytes": 115784,
+        "name": "sea_native_zoo_mahi_end_a-0.jpg",
+        "bytes": 142350,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_bloodhound-0.jpg",
-        "bytes": 122146,
+        "name": "sea_native_zoo_mahi_end_b-0.jpg",
+        "bytes": 142154,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_borzoi-0.jpg",
-        "bytes": 118747,
+        "name": "sea_native_zoo_mahi_motion_status-0.jpg",
+        "bytes": 142116,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_greyhound-0.jpg",
-        "bytes": 123957,
+        "name": "sea_native_zoo_mahi_side-0.jpg",
+        "bytes": 142471,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_jindo-0.jpg",
-        "bytes": 115244,
+        "name": "sea_native_zoo_swordfish_end_a-0.jpg",
+        "bytes": 143135,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_mastiff-0.jpg",
-        "bytes": 122055,
+        "name": "sea_native_zoo_swordfish_end_b-0.jpg",
+        "bytes": 142894,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_pointer-0.jpg",
-        "bytes": 120489,
+        "name": "sea_native_zoo_swordfish_motion_status-0.jpg",
+        "bytes": 142902,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_companion_saluki-0.jpg",
-        "bytes": 115169,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "robloxai_companion_spaniel-0.jpg",
-        "bytes": 120518,
+        "name": "sea_native_zoo_swordfish_side-0.jpg",
+        "bytes": 143415,
         "width": 1666,
         "height": 685,
         "status": "PASS"
