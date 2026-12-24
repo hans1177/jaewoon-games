@@ -30267,13 +30267,15 @@ renderTitle = function()
 			flag.LayoutOrder, flag.ZIndex = 1, 13
 			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
 			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
+			-- 국가 카드가 바로 집안 선택으로 이동하므로 선택한 국가의 특성도 유지한다.
+			if cur.summary and cur.summary ~= "" then info(cur.summary, 15, false, 3) end
 			local mark = stampOrigin(summary, cur2.id, 48)
-			if mark then mark.LayoutOrder = 3 end
-			info(cur2.name, 23, true, 4)
-			info(cur2.story, 15, false, 5)
-			info(cur2.perkText, 17, true, 6)
+			if mark then mark.LayoutOrder = 4 end
+			info(cur2.name, 23, true, 5)
+			info(cur2.story, 15, false, 6)
+			info(cur2.perkText, 17, true, 7)
 			local initial = Weapons.originWeapon(cur2.id, chosenYear)
-			info("탐험 장비 · " .. initial.name .. " / " .. Weapons.originSidearm(cur2.id, chosenYear).name, 14, false, 7)
+			info("탐험 장비 · " .. initial.name .. " / " .. Weapons.originSidearm(cur2.id, chosenYear).name, 14, false, 8)
 		end
 		local function fit()
 			local w = block.AbsoluteSize.X
@@ -30326,12 +30328,13 @@ renderTitle = function()
 		end
 		tLabel(selection, "출항지", 17, INK_EDGE, true, 2)
 		tLabel(selection, cur.name .. " · " .. portName, 27, INK, true, 3)
-		tLabel(selection, "집안", 17, INK_EDGE, true, 4)
+		if cur.summary and cur.summary ~= "" then tLabel(selection, cur.summary, 16, INK_SOFT, false, 4) end
+		tLabel(selection, "집안", 17, INK_EDGE, true, 5)
 		if origin then
 			local emblem = stampOrigin(selection, origin.id, 40)
-			if emblem then emblem.LayoutOrder = 5 end
-			tLabel(selection, origin.name, 24, INK, true, 6)
-			tLabel(selection, origin.perkText, 20, INK_SOFT, true, 7)
+			if emblem then emblem.LayoutOrder = 6 end
+			tLabel(selection, origin.name, 24, INK, true, 7)
+			tLabel(selection, origin.perkText, 20, INK_SOFT, true, 8)
 		end
 		local context = panel("TitleDepartureContext", Color3.fromRGB(25, 37, 53), 2)
 		local ivory = Color3.fromRGB(255, 242, 216)
@@ -30392,13 +30395,16 @@ renderTitle = function()
 	footer.Name = "TitleActionFooter"
 	footer.AnchorPoint = Vector2.new(0, 1)
 	footer.Position = UDim2.new(0, 12, 1, -9)
-	footer.Size = UDim2.new(1, -24, 0, 83)
+	-- 2단계부터 스크롤 위치와 관계없이 선택한 집안을 출항 직전까지 고정 표시.
+	local showOriginSummary = not chooseNation
+	local footerExtra = if showOriginSummary then 24 else 0
+	footer.Size = UDim2.new(1, -24, 0, 83 + footerExtra)
 	footer.BackgroundColor3 = Color3.fromRGB(242, 222, 183)
 	footer.BorderSizePixel = 0
 	footer.ZIndex = 14
 	footer.Parent = titlePanel
 	corner(footer, 5)
-	titleScroll.Size = UDim2.new(1, -8, 1, -100)
+	titleScroll.Size = UDim2.new(1, -8, 1, -100 - footerExtra)
 	local selectedSummary = mkLabel(footer,
 		if H.titleConfirmRestart then "기존 저장 기록을 교체합니다 · " .. cur.name
 			else cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name,
@@ -30410,6 +30416,24 @@ renderTitle = function()
 	selectedSummary.TextWrapped = false
 	selectedSummary.TextTruncate = Enum.TextTruncate.AtEnd
 	selectedSummary.ZIndex = 15
+	if showOriginSummary then
+		local Sp = require(Shared:WaitForChild("Specialties"))
+		local origin = Sp.OriginById[H.chosenOrigin or "merchant"]
+		if origin then
+			local originText = "집안 · " .. origin.name
+			if H.titleConfirmRestart then
+				originText ..= " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name
+			end
+			local selectedOrigin = mkLabel(footer, originText, 17, INK, true)
+			selectedOrigin.Name = "TitleSelectedOrigin"
+			selectedOrigin.Position = UDim2.fromOffset(8, 28)
+			selectedOrigin.Size = UDim2.new(1, -16, 0, 23)
+			selectedOrigin.AutomaticSize = Enum.AutomaticSize.None
+			selectedOrigin.TextWrapped = false
+			selectedOrigin.TextTruncate = Enum.TextTruncate.AtEnd
+			selectedOrigin.ZIndex = 15
+		end
+	end
 	local go = mkButton(footer, primaryCaption,
 		if view and H.titleConfirmRestart then COLORS.red else COLORS.gold,
 		UDim2.new(1, -16, 0, 48), function()
@@ -30433,7 +30457,7 @@ renderTitle = function()
 			H.startNewGame()
 		end, true)
 	go.Name = "TitlePrimaryAction"
-	go.Position = UDim2.fromOffset(8, 29)
+	go.Position = UDim2.fromOffset(8, 29 + footerExtra)
 	go.ZIndex = 16
 	go.TextSize = 20
 	go.TextColor3 = if H.titleConfirmRestart then Color3.fromRGB(94, 25, 23) else INK
