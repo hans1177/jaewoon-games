@@ -683615,11 +683615,142 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_9f8aded5dcc17a32b0f79b37",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21298",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d298bad50b83d50adc6247aee632318b85865e34",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21298,
+        "baseBranch": "main",
+        "headBranch": "claude/robloxai-harvest-51479358447",
+        "baseSha": "d298bad50b83d50adc6247aee632318b85865e34",
+        "headSha": "3b6d2e9bbae698f8d973ed9be4eaeab8081bab41",
+        "mergeCommitSha": "b9d586b506333058a1a0d65fd23d7431ab226c2f",
+        "mergedAt": "2026-12-24T01:26:41Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "e3e2efbacb212b4c053c43fc20e3e5785f0dd968bbb1c08759b8b4eb56fea484",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/robloxai-harvest-51479358447",
+        "candidateSha": "3b6d2e9bbae698f8d973ed9be4eaeab8081bab41"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 425,
+        "deletedLineCount": 45,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/POST_PROLOGUE_SKELETON.md",
+          "roblox-games/mare-essentia/docs/assets/robloxai-wanted-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareFaces.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-gallery-animals.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-wanted-orders.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareFaces.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareWardrobe.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-gallery-animals.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-all.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21298",
+        "merge-commit:b9d586b506333058a1a0d65fd23d7431ab226c2f",
+        "base-main:d298bad50b83d50adc6247aee632318b85865e34"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4926
+    "total": 4927
   }
 }
