@@ -817,6 +817,34 @@ jobs:
               }
               Write-Host "STUDIO_USER_TEMP_OLD_FREED_MB=$([math]::Round($freed/1MB,1))"
             }
+            # Roblox 캐시(http·rbx-storage 등 다운로드 캐시, 7일 넘은 파일)만 비운다 — 버전·설정·로그인 파일은 제외.
+            $rbx = Join-Path $env:LOCALAPPDATA 'Roblox'
+            $cacheFreed = 0
+            foreach ($cacheName in @('http','rbx-storage','ClientSettings\cache','Downloads')) {
+              $cdir = Join-Path $rbx $cacheName
+              if (Test-Path -LiteralPath $cdir -PathType Container) {
+                foreach ($f in @(Get-ChildItem -LiteralPath $cdir -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) })) {
+                  try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $cacheFreed += $len } catch { }
+                }
+              }
+            }
+            Write-Host "STUDIO_ROBLOX_CACHE_OLD_FREED_MB=$([math]::Round($cacheFreed/1MB,1))"
+            # 진단: Roblox 하위 폴더·C 최상위 큰 폴더 크기(삭제 없음)
+            foreach ($sub in @(Get-ChildItem -LiteralPath $rbx -Directory -Force -ErrorAction SilentlyContinue)) {
+              $sz = (Get-ChildItem -LiteralPath $sub.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+              if ($sz -gt 100MB) { Write-Host ("STUDIO_C_USAGE_ROBLOX " + $sub.Name + " MB=" + [math]::Round($sz/1MB,0)) }
+            }
+            foreach ($top in @('C:\ProgramData','C:\Windows\Temp','C:\Windows\SoftwareDistribution\Download','C:\Program Files','C:\Program Files (x86)','C:\Users')) {
+              if (Test-Path -LiteralPath $top) {
+                $sz = (Get-ChildItem -LiteralPath $top -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                Write-Host ("STUDIO_C_USAGE_TOP " + $top + " MB=" + [math]::Round($sz/1MB,0))
+              }
+            }
+            foreach ($sysFile in @('C:\hiberfil.sys','C:\pagefile.sys','C:\swapfile.sys')) {
+              $fi = Get-Item -LiteralPath $sysFile -Force -ErrorAction SilentlyContinue
+              if ($fi) { Write-Host ("STUDIO_C_USAGE_SYS " + $sysFile + " MB=" + [math]::Round($fi.Length/1MB,0)) }
+            }
+            Write-Host ("STUDIO_N_DRIVE_FREE_MB=" + [math]::Round(([IO.DriveInfo]::new('N:\')).AvailableFreeSpace/1MB,0))
             # 진단: C: 큰 폴더(사용자 영역) 크기 기록 — 오너가 추가로 옮길 곳 판단용
             foreach ($probe in @((Join-Path $env:LOCALAPPDATA 'Roblox'), (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:USERPROFILE 'Downloads'), (Join-Path $env:USERPROFILE 'Documents'), (Join-Path $env:LOCALAPPDATA 'npm-cache'), (Join-Path $env:APPDATA 'npm-cache'))) {
               if (Test-Path -LiteralPath $probe) {
