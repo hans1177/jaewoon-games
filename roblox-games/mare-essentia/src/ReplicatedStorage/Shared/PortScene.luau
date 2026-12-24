@@ -2874,7 +2874,8 @@ end
 local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	local year = info.year or currentYear
 	local o = OUTFIT[key] or OUTFIT.north or {}
-	local function person(pos, facing, spec, profession)
+	local function person(pos, facing, spec, profession, stageParent, stageRng)
+		local rng = stageRng or rng
 		local extra = { year = year, age = spec.age or "adult", profession = spec.profession or profession or spec.role or "villager" }
 		local visual = spec.jobAppearance
 		if visual then
@@ -2915,7 +2916,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			extra.noHat = true
 		end
 		-- villager() 는 지역 복식표의 모자를 기본으로 쓰므로 hat=nil 이면 모자 없이 만들도록 표시
-		local fig = villager(folder, pos, facing, spec.coat, rng, (visual and visual.role) or spec.role or "Rogue", spec.coat ~= nil, extra)
+		local fig = villager(stageParent or folder, pos, facing, spec.coat, rng, (visual and visual.role) or spec.role or "Rogue", spec.coat ~= nil, extra)
 		if fig then
 			fig:SetAttribute("Female", female)
 			if visual then
@@ -2924,9 +2925,10 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				fig:SetAttribute("ResidentWardrobeProfession", visual.profession)
 			end
 		end
-		return fig
+		return fig, extra.height
 	end
-	local function addTask(fig, t)
+	local function addTask(fig, t, stageRng)
+		local rng = stageRng or rng
 		if not fig then return end
 		t.model = fig
 		t.elder = fig:GetAttribute("Age") == "elder"
@@ -3061,7 +3063,34 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	do
 		local scheduledPeople = {}
 		local lastSettled
-		info.refreshScheduledResidents = function(nextSim)
+		local nextStageRefresh = 0
+		local pendingStageModel, pendingStageHolder
+		local function stageOffscreen(position)
+			local player = Players.LocalPlayer
+			local character = player and player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local camera = workspace.CurrentCamera
+			if not root or not camera or (root.Position - position).Magnitude < 60
+				or (camera.CFrame.Position - position).Magnitude < 60 then return false end
+			local projected, visible = camera:WorldToViewportPoint(position)
+			local size = camera.ViewportSize
+			return not visible and (projected.Z <= 0 or projected.X < -64 or projected.Y < -64
+				or projected.X > size.X + 64 or projected.Y > size.Y + 64)
+		end
+		local function stageQuiet(entry)
+			return entry.model.Parent ~= nil and not entry.wasWalking and not entry.lifeVisitActive
+				and not entry.lifeSocialIntent and (entry.bubbleUntil or 0) <= os.clock()
+				and stageOffscreen(entry.model:GetPivot().Position) and stageOffscreen(entry.lifeSpawn.work)
+		end
+		local function discardCandidate(fig)
+			if not fig then return end
+			if pendingStageModel == fig then pendingStageModel = nil end
+			for index = #walkers, 1, -1 do
+				if walkers[index].model == fig then table.remove(walkers, index); break end
+			end
+			if fig.Parent then fig:Destroy() end
+		end
+		local function refreshScheduledResidents(nextSim)
 			local character = Players.LocalPlayer and Players.LocalPlayer.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 20 + lvl * 12
@@ -3133,8 +3162,27 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					scheduledPeople[i] = nil
 				end
 			end
+			-- 같은 기본 직업도 발전도에 따라 세부 직무가 달라질 수 있다. 기존 증원이 있으면 새 교체를 유보한다.
+			local stageSlot, stageSubjob
+			local stageBudget = settled and info.auditResidents ~= nil and os.clock() >= nextStageRefresh
+			for i in wanted do
+				if scheduledPeople[i] == nil or (scheduledPeople[i] == false and settled and lastSettled == false) then stageBudget = false; break end
+			end
 			for i, duty in wanted do
-				if scheduledPeople[i] == nil or (scheduledPeople[i] == false and settled and lastSettled == false) then
+				local entry = scheduledPeople[i]
+				if not entry or not entry.model.Parent or not entry.life or entry.job ~= duty.job or entry.life.lvl == lifeStage then continue end
+				local nextSub = ResidentLife.subjobForWorksites(duty.job, lifeStage, entry.life.seed, worksiteRoles())
+				if (nextSub and nextSub.id) == (entry.life.sub and entry.life.sub.id) then
+					entry.life.lvl = lifeStage -- 이름·복장·시간표 변경 없음
+					entry.model:SetAttribute("ResidentProfessionStage", lifeStage)
+				elseif stageBudget and not stageSlot and entry.lifeSpawn and stageQuiet(entry) then
+					stageSlot, stageSubjob = i, nextSub
+					nextStageRefresh = os.clock() + 5 -- 기존 부분 갱신에서 한 명만 시도
+				end
+			end
+			for i, duty in wanted do
+				local stageOld = if i == stageSlot then scheduledPeople[i] else nil
+				if scheduledPeople[i] == nil or (scheduledPeople[i] == false and settled and lastSettled == false) or stageOld then
 					local side = if i % 2 == 0 then 1 else -1
 					local work = Vector3.new(-56 - i * 5, 0, side * 22)
 					local market = Vector3.new(-44 - i * 4, 0, side * 12)
@@ -3146,7 +3194,10 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					-- 예전엔 모든 주민의 일터·시장·저녁·집이 광장 옆 좁은 칸(x -18~-116, z ±24)에 몰렸다.
 					-- 이제 집 = 실제 지어진 집 앞 골목, 일터 = 직업별 실제 장소(부두·교역소·항만청·길드·서재·마을 가장자리 밭),
 					-- 저녁 = 주점 앞, 시장 = 광장 가장자리 원 위 각자 다른 자리. 같은 장소도 사람마다 몇 걸음씩 다르게.
-					do
+					if stageOld then
+						local saved = stageOld.lifeSpawn
+						work, market, evening, home = saved.work, saved.market, saved.evening, saved.home
+					else
 						local function fac(tab: string): Vector3?
 							local v = folder:GetAttribute("CityFacilityPosition_" .. tab)
 							return if typeof(v) == "Vector3" then v else nil
@@ -3173,13 +3224,13 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							home = Vector3.new(spot.pos.X + rng:NextNumber(-3, 3), 0, doorZ)
 						end
 					end
-					local shift = rng:NextNumber(-0.32, 0.32)
+					local shift = if stageOld then stageOld.lifeSpawn.shift else rng:NextNumber(-0.32, 0.32)
 					local marketAt = duty.market + shift
 					local marketEnd = duty.leave + shift
 					local homeAt = duty.home + shift
 					-- [복장 다양화] 일괄 선원모를 제거하고 지역 전통모자·직업별 모자·장년층 머리색을 활용한다.
-					local lifeSeed = math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or "")
-					local subjob = ResidentLife.subjobForWorksites(duty.job, lifeStage, lifeSeed, worksiteRoles())
+					local lifeSeed = if stageOld then stageOld.life.seed else math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or "")
+					local subjob = if stageOld then stageSubjob else ResidentLife.subjobForWorksites(duty.job, lifeStage, lifeSeed, worksiteRoles())
 					local visual = ResidentLife.jobAppearance(duty.job, subjob)
 					local attire = { role = duty.role, profession = duty.job, jobAppearance = visual }
 					if duty.job == "farmer" or duty.job == "fisher" then
@@ -3192,33 +3243,74 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					if (duty.job == "merchant" or duty.job == "official" or duty.job == "clergy") and i % 5 == 0 then
 						attire.age = "elder"
 					end
-					local fig = person(work, faceTo(work, market), attire, duty.job)
-					addTask(fig, { mode = "schedule", morning = work, market = market, evening = evening, home = home,
+					local fig, bodyHeight, stageRng
+					if stageOld then
+						if not stageQuiet(stageOld) then continue end
+						attire.female = stageOld.model:GetAttribute("Female") == true
+						attire.height = stageOld.lifeSpawn.height
+						stageRng = Random.new(lifeSeed + lifeStage * 997)
+						-- 새 모델의 중간 실패도 원래 주민을 건드리지 않는다. 실제 장면 하위 임시 폴더로 Pose의 부모 계약 유지.
+						local holder = Instance.new("Folder")
+						holder.Name = "ResidentStageCandidate"
+						pendingStageHolder = holder
+						holder:SetAttribute("PortVisualWeather", folder:GetAttribute("PortVisualWeather"))
+						holder:SetAttribute("CitySeasonIndex", folder:GetAttribute("CitySeasonIndex"))
+						holder.Parent = folder
+						local ok, model, height = pcall(person, work, faceTo(work, market), attire, duty.job, holder, stageRng)
+						if not ok or not model or not model.Parent or not stageQuiet(stageOld)
+							or not stageOffscreen(model:GetPivot().Position) then holder:Destroy(); pendingStageHolder = nil; continue end
+						local physicalSafe = true
+						for _, part in model:GetDescendants() do
+							if part:IsA("BasePart") and (part.CanCollide or part.CanTouch) then physicalSafe = false; break end
+						end
+						if not physicalSafe then holder:Destroy(); pendingStageHolder = nil; continue end
+						fig, bodyHeight = model, height
+						pendingStageModel = fig
+						fig.Parent = folder
+						holder:Destroy(); pendingStageHolder = nil
+					else
+						fig, bodyHeight = person(work, faceTo(work, market), attire, duty.job)
+					end
+					local taskSpec = if stageOld then table.clone(stageOld.lifeSpawn.task) else { mode = "schedule", morning = work, market = market, evening = evening, home = home,
 						job = duty.job, workKinds = duty.work, tradeKinds = duty.trade, leisureKinds = duty.rest,
 						phase = rng:NextNumber(0, 10), socialKind = duty.rest[(i - 1) % #duty.rest + 1],
 						wakeAt = duty.wake + shift, marketAt = marketAt, marketEnd = marketEnd, homeAt = homeAt,
 						breakAt = math.min(marketEnd - 1.3, marketAt + 1.8 + rng:NextNumber(0.4, 1.2)),
 						breakSpan = rng:NextNumber(0.5, 0.9),
-						travelPace = rng:NextNumber(0.83, 1.12), travelOffset = rng:NextNumber(-1.3, 1.3) })
+						travelPace = rng:NextNumber(0.83, 1.12), travelOffset = rng:NextNumber(-1.3, 1.3) }
+					local rawTask = table.clone(taskSpec)
+					if stageOld then
+						local added = pcall(addTask, fig, taskSpec, stageRng)
+						if not added then discardCandidate(fig); continue end
+					else addTask(fig, taskSpec) end
 					if fig then
 						fig:SetAttribute("Job", duty.job)
 						fig:SetAttribute("DailyRoutine", "work")
 					end
 					local this = fig and walkers[#walkers]
 					if this and this.model == fig then
-						scheduledPeople[i] = this
+						if not stageOld then scheduledPeople[i] = this end
 						-- [개인 생활 · 2026-11-29 오너: "주민들 심즈수준으로 모션 일거리 개인일정 디테일 강화"]
 						-- 이름·성격 두 개·오늘의 목표·요일별 일정(평일/장날/쉬는 날)·욕구(배고픔·기운·어울림·재미). 연출 전용.
 						local life = ResidentLife.profile(lifeSeed, duty.job, key, fig:GetAttribute("Female") == true, lifeStage, subjob, true)
 						this.life = life
-						this.lifeHomeAssigned = #(houseSpots or {}) > 0
+						this.lifeSpawn = { work = work, market = market, evening = evening, home = home, shift = shift, height = bodyHeight, task = rawTask }
+						this.lifeHomeAssigned = if stageOld then stageOld.lifeHomeAssigned else #(houseSpots or {}) > 0
+						if stageOld then
+							this.lifeFriends = stageOld.lifeFriends
+							this.personality, this.activitySpan, this.socialSpan = stageOld.personality, stageOld.activitySpan, stageOld.socialSpan
+							fig:SetAttribute("LivingTempo", this.activitySpan)
+						end
+						fig:SetAttribute("ResidentProfessionStage", lifeStage)
 						-- [세부 직업 · 마을 발전도] 1단계 13가지 → 5단계 56가지(빵집·대장간 … 은행가·인쇄공·지도 제작자)
 						fig:SetAttribute("ResidentJob", life.subName or duty.job)
 						this.lifeTimes = { wake = duty.wake + shift, market = marketAt, leave = marketEnd, home = homeAt }
 						fig:SetAttribute("ResidentName", life.name)
-						game:GetService("CollectionService"):AddTag(fig, "MareResident") -- 촬영 단계가 장면 전체를 뒤지지 않게(MCP 시간 초과 방지)
 						fig:SetAttribute("ResidentTraits", life.traitText)
 						fig:SetAttribute("ResidentGoal", life.goal)
+						-- 후보는 교체 확정 전 태그·클릭을 노출하지 않는다.
+						local function activateResident()
+						game:GetService("CollectionService"):AddTag(fig, "MareResident") -- 기존 실제 촬영 대상
 						-- 누르면(마우스·터치) 10초 동안 이 사람의 말풍선을 띄운다
 						local body = fig:FindFirstChild("UpperTorso", true) or fig:FindFirstChild("HumanoidRootPart", true)
 						if body and body:IsA("BasePart") then
@@ -3238,9 +3330,22 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 								if opened and this.bubble and this.bubble.Parent then this.bubble.Enabled = false end
 							end)
 						end
+						end
+						if not stageOld then activateResident() end
 						if info.auditResidents then
-							local ok, err = info.auditResidents({ this })
-							if not ok then
+							local ok, err = info.auditResidents({ this }, stageOld)
+							if stageOld then
+								-- Audit may return true after destroying an unsafe actor. Require actual alive+bound successor.
+								local expected = subjob and subjob.id or ""
+								if not ok or not fig.Parent or fig:GetAttribute("ResidentSubjobId") ~= expected
+									or fig:GetAttribute("Female") ~= stageOld.model:GetAttribute("Female")
+									or fig:GetAttribute("ResidentName") ~= stageOld.life.name or this.life.seed ~= stageOld.life.seed
+									or fig:GetAttribute("RigType") ~= "R15" or not fig:FindFirstChild("Head") or not fig:FindFirstChild("UpperTorso")
+									or (subjob and subjob.lvl > 1 and fig:GetAttribute("ResidentWorkplaceState") ~= "ROUTE_BOUND")
+									or not stageQuiet(stageOld) or not stageOffscreen(fig:GetPivot().Position) then
+									discardCandidate(fig); continue
+								end
+							elseif not ok then
 								local index = table.find(walkers, this)
 								if index then table.remove(walkers, index) end
 								if this.model.Parent then this.model:Destroy() end
@@ -3248,8 +3353,18 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 								error(err)
 							end
 						end
+						if stageOld then
+							local partner = stageOld.socialPartner
+							if partner and partner.socialPartner == stageOld then partner.socialPartner, partner.socialLead = nil, nil end
+							local lifePartner = stageOld.lifePartner
+							if lifePartner and lifePartner.lifePartner == stageOld then lifePartner.lifePartner, lifePartner.lifePartnerIndex = nil, nil end
+							discardCandidate(stageOld.model)
+							scheduledPeople[i] = this
+							pendingStageModel = nil
+							activateResident()
+						end
 					else
-						scheduledPeople[i] = false
+						if stageOld then discardCandidate(fig) else scheduledPeople[i] = false end
 					end
 				end
 			end
@@ -3267,6 +3382,13 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			end
 			lastSettled = settled
 			folder:SetAttribute("PortScheduledResidentCount", visible)
+		end
+		info.refreshScheduledResidents = function(nextSim)
+			local ok, err = pcall(refreshScheduledResidents, nextSim)
+			-- Any unexpected exception before commit rolls back the new model, never the old actor.
+			if pendingStageHolder then pendingStageHolder:Destroy(); pendingStageHolder = nil end
+			if pendingStageModel then discardCandidate(pendingStageModel) end
+			if not ok then error(err) end
 		end
 		info.refreshScheduledResidents(info.sim)
 	end
@@ -15128,7 +15250,7 @@ function PortScene.build(info, onFacility)
 	folder:SetAttribute("PortNationAudit", if nationOk then "PASS" else "FAIL:" .. tostring(nationError))
 	-- [마을 주민·건축물 간섭] 완성된 마을에서 초기 위치와 실제 이동 궤적을 확인한다.
 	-- 이동형·고정형·일과형 모두 생성 직후 한 번만 검사한다(프레임별 공간 질의 금지).
-	info.auditResidents = function(candidates)
+	info.auditResidents = function(candidates, replacingResident)
 	local routeOk, routeError = pcall(function()
 		local params = OverlapParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
@@ -15199,7 +15321,7 @@ function PortScene.build(info, onFacility)
 		local claimed, destinationClaims = {}, {}
 		-- 최초 검사와 부분 증원 모두에서 먼저 확정한 시장·여가 자리를 유지한다.
 		for _, existing in walkers do
-			if existing.model.Parent and (not candidates or not table.find(candidates, existing)) then
+			if existing ~= replacingResident and existing.model.Parent and (not candidates or not table.find(candidates, existing)) then
 				if existing.mode == "stay" then
 					if candidates then table.insert(claimed, existing.base.Position) end
 					table.insert(destinationClaims, existing.base.Position)
