@@ -393,7 +393,7 @@ for key, assetId in ids do
 					captainGarment = true
 					slotName = slotName:gsub("_f_v2$", ""):gsub("_v2$", "")
 				elseif sourceName then
-					sourceName = sourceName:gsub("_skin2?_([mf])$", "")
+					sourceName = sourceName:gsub("_skin[23]?_([mf])$", "")
 				elseif name:match("^hair_") or name:match("^acc_") then
 					captainGarment = true
 				end
@@ -406,7 +406,7 @@ for key, assetId in ids do
 					end
 				elseif sourceName then
 					local east = { joseon = "korea", ming = "china", edo = "japan" }
-					local family = sourceName:match("^([a-z]+)_[mf]$")
+					local family = sourceName:match("^([a-z]+)_[mf]$") or sourceName
 					captainNation = east[family] or sourceName
 					captainGarment = true
 				end

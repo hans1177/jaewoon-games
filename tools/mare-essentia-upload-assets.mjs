@@ -4527,6 +4527,11 @@ async function registerPlannedItem(item) {
   const id = item.kind + '/' + item.name;
   if (isExcludedCompanionPortrait(id, {source: item.file})) return;
   if (modelOriginalRunHolds.has(id)) return;
+  // Legacy revision receipts without exact registered-source proof are preserved, not re-uploaded or auto-bound.
+  if (Object.hasOwn(registry.heldAnimalRevisionReceipts || {}, id)) {
+    console.log('MARE_ANIMAL_REVISION_HELD', id);
+    return;
+  }
   let storedBytes;
   if (item.officialNativeRig) {
     try {
