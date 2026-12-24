@@ -10,6 +10,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local AnimalAnimator = require(script.Parent:WaitForChild("AnimalAnimator"))
 local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
+local LifeActionHud = require(script.Parent:WaitForChild("LifeActionHud")).using({
+	Instance=Instance, Vector2=Vector2, UDim2=UDim2, UDim=UDim, Enum=Enum,
+})
 local M = {}
 -- 놀라면 날아오르는 새(꿩·자고새·오리·기러기·칠면조·뿔닭·공작)
 local BIRD_KEYS = { ["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
@@ -71,6 +74,7 @@ function M.run(opts)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "HuntShootScene"
 	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 70
 	gui.Parent = pg
@@ -549,6 +553,38 @@ function M.run(opts)
 	local quitB = button("돌아가기", UDim2.new(1, -16, 0, 104), Color3.fromRGB(60, 50, 44), UDim2.fromOffset(96, 40))
 	quitB.AnchorPoint = Vector2.new(1, 0)
 	quitB.TextSize = 15
+
+	-- Match the field/naval right-side action arc. The left side keeps only the actual movement stick.
+	local function layoutActions()
+		local size = vp.AbsoluteSize
+		if size.X <= 0 or size.Y <= 0 then size = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800,360) end
+		local r = LifeActionHud.compute(size.X,size.Y,false)
+		LifeActionHud.circle(shootB,r.primary,14,20)
+		LifeActionHud.circle(dodgeB,r.dodge,12,16)
+		LifeActionHud.circle(breathB,r.breath,11,16)
+		LifeActionHud.place(stick,r.stick)
+		knob.Size=UDim2.fromOffset(r.knob,r.knob)
+		LifeActionHud.place(quitB,r.quit)
+		LifeActionHud.fitText(quitB,13,16,false)
+		LifeActionHud.place(title,r.title)
+		LifeActionHud.fitText(title,12,20,false)
+		LifeActionHud.place(timerL,r.timer)
+		LifeActionHud.fitText(timerL,11,20,false)
+		LifeActionHud.place(hpL,r.hp)
+		LifeActionHud.fitText(hpL,12,22,false)
+		LifeActionHud.place(infoL,r.info)
+		LifeActionHud.fitText(infoL,11,16,true)
+		LifeActionHud.place(windL,r.wind)
+		LifeActionHud.fitText(windL,11,16,false)
+		LifeActionHud.place(coverL,r.cover)
+		LifeActionHud.fitText(coverL,11,15,false)
+		LifeActionHud.place(trackL,r.track)
+		LifeActionHud.fitText(trackL,11,15,false)
+		LifeActionHud.place(toast,r.toast)
+		LifeActionHud.fitText(toast,11,if r.compact then 16 else 26,true)
+	end
+	table.insert(conns,vp:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutActions))
+	layoutActions()
 
 	-- 상태
 	local camPos = Vector3.new(0, 5, 0)
