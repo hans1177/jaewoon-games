@@ -159,6 +159,15 @@ do
 	end
 	for o in origins do if (myst[o] or 0) < 5 or not disc[o] then table.insert(badM, o) end end
 	check("출신 미스터리 2부: 10종 × 5장 이상 + 학문 이해 연계", #badM == 0, table.concat(badM, ", "))
+	local leg, badL = {}, {}
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "ol_" then
+			leg[q.originId] = (leg[q.originId] or 0) + 1
+			if string.sub(q.id, -2) == "_1" and q.after ~= "om_" .. q.originId .. "_5" then table.insert(badL, q.id .. " after") end
+		end
+	end
+	for o in origins do if (leg[o] or 0) < 5 then table.insert(badL, o) end end
+	check("출신 전설 3부: 10종 × 5장 + 2부 뒤 연결", #badL == 0, table.concat(badL, ", "))
 end
 
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
