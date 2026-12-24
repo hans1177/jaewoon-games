@@ -138,6 +138,11 @@ def join_details(prefix='Trim details'):
  # 장식 선들을 한 메시로 묶는다(조각 수 고정 · 뼈 그룹 유지)
  obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.get('detail')]
  if not obs: return
+ # 로블록스 가져오기는 재질이 여럿인 메시를 쪼갤 수 있다 → 장식 메시는 장식색 한 재질로 통일(조각 수 고정)
+ pick = next((o for o in obs if o.name.startswith(('Front closure', 'Bodice lacing'))), obs[0])
+ m0 = pick.data.materials[0]
+ for o in obs:
+  o.data.materials.clear(); o.data.materials.append(m0)
  bpy.ops.object.select_all(action='DESELECT')
  for o in obs: o.select_set(True)
  bpy.context.view_layer.objects.active = obs[0]
