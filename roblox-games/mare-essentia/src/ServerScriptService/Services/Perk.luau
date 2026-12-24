@@ -736,6 +736,9 @@ return function(D, S)
 		if table.find(state.gear.owned, g.id) then
 			return false, "이미 가지고 있어요"
 		end
+		if g.rewardOnly then
+			return false, "이야기 보상으로만 얻는 유물이에요"
+		end
 		if state.fame < g.minFame then
 			return false, string.format("명성 %d 이상이 필요해요", g.minFame)
 		end
@@ -765,7 +768,7 @@ return function(D, S)
 		end
 		local pool = {}
 		for _, item in D.Gear.Items do
-			if not table.find(gear.owned, item.id) then table.insert(pool, item) end
+			if not item.rewardOnly and not table.find(gear.owned, item.id) then table.insert(pool, item) end
 		end
 		if #pool == 0 then return false, "구매할 새 개인물품이 없어요" end
 		table.sort(pool, function(a, b)

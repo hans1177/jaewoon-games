@@ -799,6 +799,14 @@ return function(D, S)
 				receipt.discovery = { id = quest.rewardCardId, name = card.name }
 			end
 		end
+		if quest.rewardGearId and D.Gear.ById[quest.rewardGearId] and not table.find(state.gear.owned, quest.rewardGearId) then
+			-- [이야기 보상 유물] 상점에서 팔지 않는 희귀 유물. 장착 칸이 비어 있으면 바로 장착.
+			local g = D.Gear.ById[quest.rewardGearId]
+			table.insert(state.gear.owned, g.id)
+			if #state.gear.equipped < D.Gear.SLOTS then table.insert(state.gear.equipped, g.id) end
+			table.insert(msgs, string.format("🏺 이야기 유물 「%s」을(를) 얻었다! %s", g.name, g.summary))
+			receipt.gear = { id = g.id, name = g.name }
+		end
 		if quest.rewardPermit then
 			-- [길드 허가증] 이 항구 특산품·명품 거래가 열린다
 			state.stats.permits = state.stats.permits or {}

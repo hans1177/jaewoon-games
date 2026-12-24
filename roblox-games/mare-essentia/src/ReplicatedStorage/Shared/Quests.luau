@@ -64,6 +64,7 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	rewardGearId: string?, -- [이야기 보상 유물] 완료 시 지급(Gear rewardOnly)
 	bossId: string?, -- [sea_boss] 격파해야 하는 바다 보스(Bosses id)
 	needNewWorld: boolean?, -- [흐름 잠금] 신대륙 항구를 한 곳이라도 밟아야 열림(OriginStories.NewWorld)
 	originId: string?, -- [출신 이야기] 이 출신(Specialties.Origins id)의 이야기. 누구나 진행 가능, 같은 출신이면 originLine 대사
@@ -857,6 +858,17 @@ end
 local OriginStories = require(script.Parent.OriginStories)
 for _, oq in OriginStories.Quests do
 	table.insert(Quests, oq :: Quest)
+end
+-- [이야기 보상 유물] 줄기 마지막 장에 희귀 유물(Gear.StoryRewards, 상점 판매 없음)을 단다.
+do
+	local rewards = require(script.Parent.Gear).StoryRewards
+	local last: { [string]: any } = {}
+	for _, oq in OriginStories.Quests do
+		local key = string.gsub(oq.id, "_%d+$", "")
+		local n = tonumber(string.match(oq.id, "_(%d+)$")) or 0
+		if rewards[key] and (not last[key] or n > (tonumber(string.match(last[key].id, "_(%d+)$")) or 0)) then last[key] = oq end
+	end
+	for key, oq in last do oq.rewardGearId = rewards[key] end
 end
 
 -- [길드 허가증 의뢰 · 2026-11-28 오너 지시] 항구마다: 그 항구가 필요로 하는 물건을 가져다주면 길드가 믿고 특산품·명품을 판다.
