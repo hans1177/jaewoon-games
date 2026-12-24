@@ -845,6 +845,16 @@ jobs:
               if ($fi) { Write-Host ("STUDIO_C_USAGE_SYS " + $sysFile + " MB=" + [math]::Round($fi.Length/1MB,0)) }
             }
             Write-Host ("STUDIO_N_DRIVE_FREE_MB=" + [math]::Round(([IO.DriveInfo]::new('N:\')).AvailableFreeSpace/1MB,0))
+            # 진단 2: C:\Users(48GB) 안에서 큰 폴더(1GB 이상)를 찾는다 — 사용자 폴더 바로 아래·AppData\Local·AppData\Roaming·다른 사용자 폴더
+            foreach ($parent in @('C:\Users', $env:USERPROFILE, $env:LOCALAPPDATA, $env:APPDATA)) {
+              foreach ($child in @(Get-ChildItem -LiteralPath $parent -Directory -Force -ErrorAction SilentlyContinue | Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                if ($parent -eq 'C:\Users' -and $child.FullName -eq $env:USERPROFILE) { continue }
+                if ($parent -eq $env:USERPROFILE -and $child.Name -eq 'AppData') { continue }
+                $sz = (Get-ChildItem -LiteralPath $child.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                if ($sz -gt 1GB) { Write-Host ("STUDIO_C_USAGE_BIG " + $child.FullName + " MB=" + [math]::Round($sz/1MB,0)) }
+              }
+            }
+
             # 진단: C: 큰 폴더(사용자 영역) 크기 기록 — 오너가 추가로 옮길 곳 판단용
             foreach ($probe in @((Join-Path $env:LOCALAPPDATA 'Roblox'), (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:USERPROFILE 'Downloads'), (Join-Path $env:USERPROFILE 'Documents'), (Join-Path $env:LOCALAPPDATA 'npm-cache'), (Join-Path $env:APPDATA 'npm-cache'))) {
               if (Test-Path -LiteralPath $probe) {
