@@ -58,6 +58,33 @@
       "path": "runs/51458282837"
     },
     {
+      "runId": "51471879934",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-voyage-manual.json",
+      "portBatch": null,
+      "at": "2026-12-24T00:58:45.026Z",
+      "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+      "captureArtifact": {
+        "name": "studio-frames-51471879934",
+        "retentionDays": 1,
+        "runId": "51471879934"
+      },
+      "result": "PASS",
+      "frames": 3,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 11,
+        "completedSteps": 11,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 3,
+        "capturedFrames": 3,
+        "abortedEarly": false
+      },
+      "path": "runs/51471879934"
+    },
+    {
       "runId": "51471814649",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-appearance-screen.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51469979983"
-    },
-    {
-      "runId": "51468123933",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
-      "portBatch": null,
-      "at": "2026-12-24T00:10:11.730Z",
-      "sourceRevision": "00343cd6b5e106c29f197382c7232a384d6d2c19",
-      "captureArtifact": {
-        "name": "studio-frames-51468123933",
-        "retentionDays": 1,
-        "runId": "51468123933"
-      },
-      "result": "FAIL",
-      "frames": 6,
-      "changedFrames": 6,
-      "summary": {
-        "plannedSteps": 33,
-        "completedSteps": 33,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 6,
-        "capturedFrames": 6,
-        "abortedEarly": false
-      },
-      "path": "runs/51468123933"
     },
     {
       "runId": "50194232188",
