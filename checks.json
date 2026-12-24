@@ -1,19 +1,19 @@
 {
-  "runId": "51608813936",
+  "runId": "51610642852",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
   "scriptSha256": "a7d8ae4d19747a6c3fa6c01e0f8fcf15893ef609be8b94252f0938fbebbfa2aa",
   "portBatch": null,
-  "sourceRevision": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
+  "sourceRevision": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51608813936",
+    "name": "studio-frames-51610642852",
     "retentionDays": 1,
-    "runId": "51608813936"
+    "runId": "51610642852"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
+  "mainShaAtArchive": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
@@ -40,7 +40,7 @@
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
+    "sourceRevision": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -565,5 +565,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51606978695"
+  "previousRunId": "51608813936"
 }
