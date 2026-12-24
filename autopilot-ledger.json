@@ -201,9 +201,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:weapons": {
-      "lastAt": 1797471352610,
-      "pending": false,
-      "lastSha": "76b7d512e2f4df9c81d248705ef8ebe8755e361b",
+      "lastAt": 1798135113043,
+      "pending": true,
+      "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
       "runs": 2,
       "ema": 0.755,
       "failStreak": 2,
@@ -709,7 +709,6 @@
     }
   },
   "history": [
-    "mare-essentia:poselab",
     "mare-essentia:holes",
     "mare-essentia:regions",
     "mare-essentia:health",
@@ -720,10 +719,11 @@
     "mare-essentia:cards",
     "mare-essentia:health",
     "mare-essentia:town",
-    "mare-essentia:ports"
+    "mare-essentia:ports",
+    "mare-essentia:weapons"
   ],
-  "lastDispatchAt": 1798133627534,
-  "lastDecisionAt": 1798134313987,
+  "lastDispatchAt": 1798135113043,
+  "lastDecisionAt": 1798135113043,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
