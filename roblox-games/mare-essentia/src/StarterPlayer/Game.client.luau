@@ -30960,7 +30960,7 @@ renderTitle = function()
 	tLabel(box, cur.name, 21, INK, true, 2)
 	local port = PortData.Ports[PortEras.startPortFor(cur, chosenYear)]
 	tLabel(box, "첫 출항지 · " .. port.name, 17, INK, true, 3)
-	tLabel(box, cur.summary, 16, INK_SOFT, false, 4)
+	tLabel(box, (historical and historical.bonusSummary) or cur.summary, 16, INK_SOFT, false, 4)
 	if historical then
 		tLabel(box, "1517년 · " .. historical.title, 17, INK, true, 5)
 		tLabel(box, historical.text, 16, INK_SOFT, false, 6)
@@ -31073,7 +31073,7 @@ renderTitle = function()
 			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
 			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
 			-- 국가 카드가 바로 집안 선택으로 이동하므로 선택한 국가의 특성도 유지한다.
-			if cur.summary and cur.summary ~= "" then info(cur.summary, 15, false, 3) end
+			if cur.summary and cur.summary ~= "" then info((historical and historical.bonusSummary) or cur.summary, 15, false, 3) end
 			local mark = stampOrigin(summary, cur2.id, 48)
 			if mark then mark.LayoutOrder = 4 end
 			info(cur2.name, 23, true, 5)
@@ -31137,7 +31137,7 @@ renderTitle = function()
 		end
 		tLabel(selection, "출항지", 17, INK_EDGE, true, 2)
 		tLabel(selection, cur.name .. " · " .. portName, 27, INK, true, 3)
-		if cur.summary and cur.summary ~= "" then tLabel(selection, cur.summary, 16, INK_SOFT, false, 4) end
+		if cur.summary and cur.summary ~= "" then tLabel(selection, (historical and historical.bonusSummary) or cur.summary, 16, INK_SOFT, false, 4) end
 		tLabel(selection, "집안", 17, INK_EDGE, true, 5)
 		if origin then
 			local emblem = stampOrigin(selection, origin.id, 40)

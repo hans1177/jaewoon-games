@@ -3,7 +3,7 @@
 -- ownership, or port-availability changes. "route" describes period trade links,
 -- not an unlocked in-game route. Sources are retained for editorial verification.
 local History = {}
-export type Entry = { short: string, title: string, text: string, route: string, source: string }
+export type Entry = { short: string, title: string, text: string, route: string, source: string, bonusSummary: string? }
 History.By1517 = {
 	england = {
 		short = "튜더 왕조", title = "헨리 8세 시대 · 템스강",
@@ -22,6 +22,7 @@ History.By1517 = {
 	},
 	spain = {
 		short = "카를과 후아나", title = "카스티야·아라곤 왕권 · 세비야",
+		bonusSummary = "인디아스 항해 교역 (시작 코인 +150, 전투 경험 +10%)",
 		text = "후아나와 카를이 군주인 시대예요. 과달키비르강의 세비야에는 아메리카 항해와 무역을 관장하는 인디아스 무역 관리소가 자리하고 있어요.",
 		route = "세비야 · 카나리아 제도 · 카리브해", source = "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/46426/imprimir",
 	},
@@ -67,6 +68,7 @@ History.By1517 = {
 	},
 	korea = {
 		short = "조선 중종", title = "조선 중종 시대 · 부산포",
+		bonusSummary = "남해 수군과 항해 (전투 경험 +15%, 항해 속도 +2%) · 극동 시작",
 		text = "조선 중종의 시대예요. 1510년 삼포왜란 이후 조선과 일본의 왕래에는 새로운 제한이 생겼어요. 부산포는 제한된 교류와 해안 방어가 중요한 곳이었어요.",
 		route = "부산포 · 대한해협 · 쓰시마", source = "https://contents.history.go.kr/mobile/tg/view.do?levelId=tg_003_0770",
 	},
