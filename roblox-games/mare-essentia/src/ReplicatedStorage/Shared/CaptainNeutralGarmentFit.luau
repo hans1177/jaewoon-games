@@ -78,6 +78,24 @@ function Fit.edoSoleFootprint(soleWidth, soleDepth, footWidth, footDepth, center
  return fitX,fitZ,math.clamp(centerX,-maxX,maxX),math.clamp(centerZ,-maxZ,maxZ)
 end
 
+-- Exact Edo original binding meshes are thin instep pads. After the measured sole
+-- seat, their tops can be buried below the native foot's upper plane.
+-- Keep half of each pad embedded, never suspend it above the foot, and do not move
+-- an already visible pad or resize/hide the native body.
+function Fit.edoInstepLift(footWidth, footHeight, footDepth, x, y, z, width, height, depth)
+ for _, n in {footWidth,footHeight,footDepth,x,y,z,width,height,depth} do
+  if type(n)~="number" or n~=n or math.abs(n)==math.huge then return nil end
+ end
+ if math.min(footWidth,footHeight,footDepth,width,height,depth)<=0
+  or height>footHeight*.45 or width<footWidth*.45 or width>footWidth
+  or math.abs(x)+width*.5>footWidth*.5+.01
+  or math.abs(z)+depth*.5>footDepth*.5+.01 then return nil end
+ local top=footHeight*.5
+ if y+height*.5>=top then return nil end
+ local lift=top-y
+ return if lift>0 and lift<=footHeight*.60 then lift else nil
+end
+
 function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character, key, name, bodyName, wardrobeSpec, garment)
 	local CFrame, Vector3, Color3, Enum, Instance = rt.CFrame, rt.Vector3, rt.Color3, rt.Enum, rt.Instance
 	local id = D.AssetIds["People/" .. key]
@@ -277,6 +295,7 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 		-- Roblox import may retain either name; do not accept an arbitrary suffix or other source.
 		local meshAlias = if edoLeft then "Footwear sole.022" elseif edoRight then "Footwear sole.023" else nil
 		local seatPart
+		local instepParts
 		local duplicateSeat = false
 		local meshCount = 0
 		for _, part in parts do
@@ -344,6 +363,7 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 					end
 				end
 				if #frames==4 then
+					if valid then instepParts={identified[3],identified[4]} end
 					local function factor(v) return math.abs(v.X)*sx+math.abs(v.Y)+math.abs(v.Z)*sz end
 					for _,row in frames do
 						local piece,frame=row.piece,row.frame
@@ -362,6 +382,23 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 				else anchor.Size.Y * 0.5 - 0.02 - (cf.Position.Y - extentY)
 			if delta == delta and math.abs(delta) <= 0.35 then
 				copy:PivotTo(copy:GetPivot() + anchor.CFrame.UpVector * delta)
+				if instepParts and anchor:IsA("MeshPart") and anchor.MeshId~="" then
+					-- Both original binding pads must have a measured in-foot footprint
+					-- and bounded burial depth. Move them together or retain the prior fit.
+					local lifts={}
+					for i,piece in instepParts do
+						local frame=anchor.CFrame:ToObjectSpace(piece.CFrame)
+						local function localExtent(axis)
+							return math.abs(frame.RightVector[axis])*piece.Size.X+math.abs(frame.UpVector[axis])*piece.Size.Y+math.abs(frame.LookVector[axis])*piece.Size.Z
+						end
+						lifts[i]=Fit.edoInstepLift(anchor.Size.X,anchor.Size.Y,anchor.Size.Z,frame.X,frame.Y,frame.Z,
+							localExtent("X"),localExtent("Y"),localExtent("Z"))
+					end
+					if lifts[1] and lifts[2] then
+						for i,piece in instepParts do piece.CFrame+=anchor.CFrame.UpVector*lifts[i] end
+						copy:SetAttribute("MareEdoInstepLift",string.format("%.3f/%.3f",lifts[1],lifts[2]))
+					end
+				end
 			end
 		end
 	end
