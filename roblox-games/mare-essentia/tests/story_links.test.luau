@@ -348,5 +348,13 @@ do
 	check("탐험 동행 형식(맹금류=학자)", ally and ally.role == "scholar" and ally.animal == true and ally.id == "animal:a1")
 end
 
+-- [생활 숙련] 칭호 경계
+do
+	local LM = require("./Shared/LifeMastery")
+	check("숙련 칭호 경계", select(2, LM.rankOf(0)) == "견습" and select(2, LM.rankOf(20)) == "숙련" and select(2, LM.rankOf(60)) == "장인" and select(2, LM.rankOf(150)) == "명장")
+	local sm = LM.summary({ life = { hunt = { ["*"] = 65 } } })
+	check("숙련 요약: 사냥 장인 · 품질 하한 상품", sm[1].rankName == "장인" and LM.gradeFloor(sm[1].rank) == 2 and sm[2].rankName == "견습")
+end
+
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
 if failed > 0 then error("이야기 연결 테스트 실패") end

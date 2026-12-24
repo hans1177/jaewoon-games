@@ -503,6 +503,8 @@ return function(D, S)
 			end
 			view.homes = hv
 		end
+		-- [생활 숙련] 직접 활동 누적으로 분야별 칭호(읽기 전용)
+		if D.LifeMastery then view.lifeMastery = D.LifeMastery.summary(state.stats) end
 		-- [동물 동료] 들일 수 있는 종·기르는 동물·탐험 동행(서버 판정 결과만)
 		if D.AnimalCompanions then
 			local AC = D.AnimalCompanions
