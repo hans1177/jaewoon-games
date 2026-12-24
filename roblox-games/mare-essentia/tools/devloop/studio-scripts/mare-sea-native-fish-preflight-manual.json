@@ -1,5 +1,11 @@
 [
   {
+    "type": "luau",
+    "ctx": "Server",
+    "label": "sea-native-fish-priority-request",
+    "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_ONLY\")\nlocal core=game:GetService(\"ServerScriptService\"):WaitForChild(\"Core\",10)\nassert(core,\"SEA_NATIVE_PRIORITY_CORE_MISSING\")\nlocal key=\"MareQaNativeSeaFishPreflight\"\nlocal deadline=os.clock()+120\ncore:SetAttribute(key,deadline)\n-- Fail-safe cleanup even if a Studio step aborts before normal cleanup.\ntask.delay(120,function() if core.Parent and core:GetAttribute(key)==deadline then core:SetAttribute(key,nil) end end)\nreturn \"SEA_NATIVE_FISH_PENDING_PRIORITY_REQUEST exact two registered assets; existing loader only\""
+  },
+  {
     "type": "wait",
     "ms": 35000
   },
@@ -112,5 +118,11 @@
     "type": "luau",
     "ctx": "Client",
     "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_ONLY\")\nlocal f=workspace:FindFirstChild(\"QaNativeSeaFish\") local pg=game.Players.LocalPlayer.PlayerGui\nRun:UnbindFromRenderStep(\"QaNativeSeaFishCamera\")\nif f then\n local old=f:FindFirstChild(\"OldCamera\") if old and old.Value and old.Value.Parent then workspace.CurrentCamera=old.Value end\n local states=f:FindFirstChild(\"GuiStates\") if states then for _,ref in states:GetChildren() do if ref:IsA(\"ObjectValue\") and ref.Value and ref.Value.Parent then ref.Value.Enabled=ref:GetAttribute(\"WasEnabled\")==true end end end\n f:Destroy()\nend\nlocal overlay=pg:FindFirstChild(\"QaNativeSeaFishOverlay\") if overlay then overlay:Destroy() end\nreturn \"SEA_NATIVE_PREFLIGHT_END_NO_GAME_STATE_OR_CAPTURE_APPROVAL_CHANGED\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Server",
+    "label": "sea-native-fish-priority-clear",
+    "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_ONLY\")\nlocal core=game:GetService(\"ServerScriptService\"):FindFirstChild(\"Core\")\nif core then core:SetAttribute(\"MareQaNativeSeaFishPreflight\",nil) end\nreturn \"SEA_NATIVE_FISH_PENDING_PRIORITY_CLEARED\""
   }
 ]
