@@ -94,17 +94,47 @@ def base_color(o):
 # 몸판(상체) — 남: 어깨·가슴, 허리까지. 여: 코르셋 없는 곧은 보디스(가슴 돌출 금지: ry 를 가슴에서 키우지 않는다)
 BODY_M = [(.80, .272, .178), (.95, .283, .186), (1.19, .300, .190), (1.36, .360, .156), (1.43, .245, .121), (1.452, .103, .085)]
 BODY_F = [(.84, .258, .170), (.95, .262, .176), (1.19, .272, .180), (1.36, .338, .150), (1.43, .236, .116), (1.452, .101, .084)]
+# [v4 2026-12-24 Studio run 51491095755] 게임 블록 몸은 다리 두 개 폭이 넓어(허리 폭 ≈ 가슴 폭) 치마·옷자락이 좁으면 다리가 뚫고 나온다.
+# 허리에서 곧바로 블록 다리 폭(rx≥.47, ry≥.25)까지 벌어지게 한다.
 COAT = {  # 남 아랫단(허리→단)
- 'doublet': [(.86, .283, .190), (.78, .300, .200), (.66, .318, .212)],
- 'jerkin':  [(.86, .285, .190), (.70, .306, .203), (.48, .332, .220)],
- 'long':    [(.86, .288, .192), (.62, .318, .208), (.30, .352, .226), (.10, .368, .232)],
- 'robe':    [(.86, .290, .194), (.58, .322, .210), (.20, .360, .228), (-.12, .382, .238)],
+ 'doublet': [(.86, .300, .200), (.78, .470, .262), (.62, .490, .272)],
+ 'jerkin':  [(.86, .300, .200), (.76, .470, .262), (.46, .505, .280)],
+ 'long':    [(.86, .300, .200), (.76, .470, .262), (.30, .520, .292), (.08, .535, .300)],
+ 'robe':    [(.86, .300, .202), (.76, .475, .265), (.20, .535, .298), (-.14, .555, .308)],
 }
 GOWN = {  # 여 치마(허리→발목)
- 'gown': [(.86, .262, .178), (.74, .300, .205), (.48, .360, .240), (.18, .405, .262), (-.24, .455, .286)],
- 'robe': [(.86, .266, .180), (.62, .300, .200), (.22, .345, .222), (-.23, .372, .236)],
- 'wrap': [(.86, .262, .176), (.62, .282, .190), (.22, .305, .200), (-.22, .318, .206)],
+ 'gown': [(.86, .280, .186), (.76, .480, .268), (.48, .520, .290), (.18, .560, .310), (-.24, .610, .335)],
+ 'robe': [(.86, .282, .188), (.76, .475, .265), (.22, .520, .292), (-.23, .550, .305)],
+ 'wrap': [(.86, .278, .184), (.76, .470, .262), (.22, .490, .272), (-.22, .505, .280)],
 }
+
+def widen_limbs(scale_arm=1.45, scale_leg=1.55):
+ # 소매·바지(맞춤본 조각)와 팔 장식 고리를 블록 팔다리 굵기에 맞게 축 기준으로 부풀린다.
+ arm = lambda sd: [Vector((sd * .34, 0, 1.43)), Vector((sd * .46, 0, 1.02)), Vector((sd * .50, 0, .68))]
+ leg = lambda sd: [Vector((sd * .15, 0, .61)), Vector((sd * .17, 0, .15)), Vector((sd * .17, 0, -.30))]
+ def nearest(p, poly):
+  best = None
+  for a, b in zip(poly, poly[1:]):
+   ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared)); q = a + ab * t
+   if best is None or (p - q).length < (p - best).length: best = q
+  return best
+ for o in bpy.context.scene.objects:
+  if o.type != 'MESH': continue
+  n = o.name.lower()
+  isarm = n.startswith(('cut sleeve', 'sleeve facing', 'shoulder roll', 'slashed puff', 'fur cuff', 'sleeve puff'))
+  isleg = 'breeches' in n or 'trouser' in n
+  if not (isarm or isleg): continue
+  M = o.matrix_world.copy(); inv = M.inverted()
+  for v in o.data.vertices:
+   p = M @ v.co; sd = 1 if p.x >= 0 else -1
+   if isarm:
+    q = nearest(p, arm(sd)); k = scale_arm
+    # 어깨 이음새(몸통 쪽)는 덜 부풀려 몸판과 벌어지지 않게
+    if p.z > 1.30: k = 1 + (scale_arm - 1) * max(0.0, min(1.0, (1.48 - p.z) / .18))
+   else:
+    q = nearest(p, leg(sd)); k = scale_leg
+    if p.z > .55: k = 1 + (scale_leg - 1) * max(0.0, min(1.0, (.70 - p.z) / .15))
+   v.co = inv @ (q + (p - q) * k)
 
 
 def radius_at(profile, z):
@@ -304,8 +334,9 @@ def build(nation, gender):
    if ln.startswith('cut sleeve'): o.data.materials[0] = mat(o.name, upper)
    elif ln.startswith(('sleeve facing', 'standing collar', 'separate doublet shoulder wing')): o.data.materials[0] = mat(o.name, trim)
    elif 'breeches' in ln or 'trouser' in ln: o.data.materials[0] = mat(o.name, lower)
+ widen_limbs()
  join_details()
- out = OUT / f'{nation}-skin2-{gender}.glb'
+ out = OUT / f'{nation}-skin3-{gender}.glb'
  bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_yup=True)
  meshes = sum(1 for o in bpy.context.scene.objects if o.type == 'MESH')
  print('BUILT', key, 'meshes', meshes)
