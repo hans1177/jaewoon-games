@@ -4882,6 +4882,7 @@
      "Portraits/heroes_new",
      "Portraits/heroes_period",
      "Portraits/market_varied",
+     "Portraits/merchant",
      "Portraits/npc_americas",
      "Portraits/npc_atlantic_europe",
      "Portraits/npc_east_africa",
@@ -4892,6 +4893,7 @@
      "Portraits/npc_keeper_harbor",
      "Portraits/npc_keeper_scholar",
      "Portraits/npc_keeper_tavern",
+     "Portraits/npc_keeper_trade",
      "Portraits/npc_keeper_yard",
      "Portraits/npc_mediterranean",
      "Portraits/npc_merchant_mediterranean_01",
@@ -5673,13 +5675,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2763,
-    "STATIC_REFERENCE_FOUND": 964
+    "RESOLVE_DYNAMIC_SLOT": 2765,
+    "STATIC_REFERENCE_FOUND": 962
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2763,
+   "dynamicPrefixCandidateCount": 2765,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -5703,6 +5705,7 @@
     "People/captain_source_joseon_",
     "People/captain_source_ming_",
     "Portraits/",
+    "Portraits/comp_",
     "Portraits/companions_",
     "Portraits/hero_",
     "Portraits/npc_",
@@ -5771,8 +5774,8 @@
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
-     "dynamicPrefixCandidateCount": 305,
-     "literalOrPlacementReferenceCount": 6,
+     "dynamicPrefixCandidateCount": 307,
+     "literalOrPlacementReferenceCount": 4,
      "unresolvedReferenceCount": 0
     },
     "Relics": {
@@ -5791,7 +5794,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 964,
+   "literalOrPlacementReferenceCount": 962,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -6018,12 +6021,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33282",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33344",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33046",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33108",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -6038,7 +6041,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:32919",
+    "staticReference": "src/StarterPlayer/Game.client.luau:32981",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -6088,7 +6091,7 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6510",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6533",
     "explicitDemand": false
    },
    "sfx_cannon": {
@@ -6213,7 +6216,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29186",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29209",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -6343,7 +6346,7 @@
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6517",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6540",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
@@ -6368,12 +6371,12 @@
    },
    "sfx_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33446",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33508",
     "explicitDemand": false
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:8491",
+    "staticReference": "src/StarterPlayer/Game.client.luau:8514",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -6393,7 +6396,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33262",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33324",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -7731,22 +7734,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "03ece4a6e7b36b18008d7b6af3fae2b45e50b99c202adff1d24d7c7c13a70073",
+       "sha256": "7d638506f242c90fbc2800c5f655cbd8032aec751dde5c9d75ddfe2a3ffadea5",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "f45e52237410a90e05a19f40d14a1a16e0290972d854d7d3f99702ac87932a00",
+       "sha256": "3321b92bb54bbfe8e2b578293bf1af093729bc8187290c541ba4ca0a7cbcd046",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "a624e6f18b1dacca15f22bb104f1808789fa3e5021b5deaad95f65e844567986",
+       "sha256": "e9b36d6350bc9723514035370e2286596c207b79653e2e055ad9912eea36ae72",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51504278691",
+     "runId": "51505696703",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7757,7 +7760,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51504278691",
+     "runId": "51505696703",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7765,7 +7768,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "308681f536a0396ff5797e147d391e343303eee9",
+     "sourceRevision": "eee2f9fe18cd083183bdc09fe7ed2b6d1b0d7e4b",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -7774,17 +7777,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "7d638506f242c90fbc2800c5f655cbd8032aec751dde5c9d75ddfe2a3ffadea5",
-       "3321b92bb54bbfe8e2b578293bf1af093729bc8187290c541ba4ca0a7cbcd046",
-       "e9b36d6350bc9723514035370e2286596c207b79653e2e055ad9912eea36ae72"
+       "dd1d4f11042dd005305d0bda5d9014260d028b111d5015ee30d8a12b2dba3f69",
+       "ec702ecd75354d5789e1552177e363ed31542d176722e98950c153bc8d74af04",
+       "7cb21c1c1e3ce560c2f81622c07908459f629640c1b4b60b80d9ddebd6cb93fe"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "7d638506f242c90fbc2800c5f655cbd8032aec751dde5c9d75ddfe2a3ffadea5",
-      "3321b92bb54bbfe8e2b578293bf1af093729bc8187290c541ba4ca0a7cbcd046",
-      "e9b36d6350bc9723514035370e2286596c207b79653e2e055ad9912eea36ae72"
+      "dd1d4f11042dd005305d0bda5d9014260d028b111d5015ee30d8a12b2dba3f69",
+      "ec702ecd75354d5789e1552177e363ed31542d176722e98950c153bc8d74af04",
+      "7cb21c1c1e3ce560c2f81622c07908459f629640c1b4b60b80d9ddebd6cb93fe"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -7802,17 +7805,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "7d638506f242c90fbc2800c5f655cbd8032aec751dde5c9d75ddfe2a3ffadea5",
+       "sha256": "dd1d4f11042dd005305d0bda5d9014260d028b111d5015ee30d8a12b2dba3f69",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "3321b92bb54bbfe8e2b578293bf1af093729bc8187290c541ba4ca0a7cbcd046",
+       "sha256": "ec702ecd75354d5789e1552177e363ed31542d176722e98950c153bc8d74af04",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "e9b36d6350bc9723514035370e2286596c207b79653e2e055ad9912eea36ae72",
+       "sha256": "7cb21c1c1e3ce560c2f81622c07908459f629640c1b4b60b80d9ddebd6cb93fe",
        "bytes": 277258
       }
      ],
@@ -136111,7 +136114,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51505696703",
+   "runId": "51506753374",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "51491095755",
