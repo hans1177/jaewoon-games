@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (registered-source adaptation); Jaewoon Games (roof adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_scholar_1.glb",
+      "sha256": "31654d42a253866d3fc4780b8f027b10ee6764b8014b4c79c3609e36a8630151",
+      "gitBlobSha1": "4cbce758d16f8bf5399af5ad35bd8ef4f56486cb",
+      "assetId": "100447162340596",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (registered-source adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_scholar_1.glb",
+      "sha256": "cadbe5ff7a3269e76d8f2042a8541cccd13e6d4918f0ad311f0bd9ef47eaa369",
+      "gitBlobSha1": "48d48c83fb9d4786e324ba06e0bf27eeea64101c",
+      "assetId": "80241691845534",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney"
+    }
+  ],
+  "modification": "Reuse registered scribe-room with bookcase, desk, book, doorway, shutters, and yard. Replace four flat-roof parapets by existing red hip roof and retain ceiling slab, adjust whitewashed wall tint. Existing exact port visit facility slot requires local exterior; no duplicate individual furniture uploads. Ground-center pivot.",
+  "sha256": "12644c941a5ac97dbaf8e2332071331a1ea7680686fc85a7b8985ce0d088cf71",
+  "sourceSha256": "12644c941a5ac97dbaf8e2332071331a1ea7680686fc85a7b8985ce0d088cf71",
+  "bytes": 414952,
+  "sourceSizeBytes": 414952,
+  "triangles": 2078,
+  "sceneTriangles": 2078,
+  "staticBounds": {
+    "min": [
+      -6.8,
+      0,
+      -9.750000211809835
+    ],
+    "max": [
+      6.8,
+      8.746248585738405,
+      9.750000211809835
+    ]
+  },
+  "roofBounds": {
+    "min": [
+      -4.920000150218279,
+      6.0800000349333025,
+      -1.8900013441287893
+    ],
+    "max": [
+      4.919999843020132,
+      8.746248585738405,
+      9.750000211809835
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "scholar_1",
+  "stage": 2,
+  "sourceRevision": "9cdd3ab6860a570bef0b54cef1d2ff4b11f043ad",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_FURNITURE_RETENTION_CHECKED",
+  "missingRequiredDetails": [
+    "Azulejo, iron grille/balcony as appropriate, pictogram and night lighting, globe/telescope/specimen case, actual interior layout/entry/navigation/collision, full PBR maps, historical fit, native/mobile visual/performance QA and registration"
+  ],
+  "sourceGitBlobSha1": "52a7cbaf48dc83ab07ef36b1c7d40cc1a03b90d1"
+}
