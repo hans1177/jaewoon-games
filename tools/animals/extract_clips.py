@@ -3,7 +3,7 @@
 사용: extract_clips.py <out_dir> <glb>...  (종마다 <out_dir>/<종>.luau, 필요할 때만 require)   런타임: ReplicatedStorage/Shared/AnimalAnimator.luau"""
 import json, struct, sys, os, math
 import numpy as np
-WANT = {"Idle":"idle","Walk":"walk","Trot":"trot","Gallop":"run","Run":"run","Graze":"eat","Feed":"eat","Sniff":"eat",
+WANT = {"Fly_Flap":"fly","Fly":"fly","Waddle":"walk","Peck":"eat","Swim":"swim","Swim_Slow":"swim","Idle":"idle","Walk":"walk","Trot":"trot","Gallop":"run","Run":"run","Graze":"eat","Feed":"eat","Sniff":"eat",
         "Alert":"alert","Death":"death","Attack":"attack","Hit":"hit","Flee_Start":"flee"}
 CT = {5126:('<f4',4),5122:('<i2',2),5123:('<u2',2),5121:('B',1),5120:('b',1)}
 NC = {'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
