@@ -33,7 +33,7 @@ local CULTURE_NATION = {
  ottoman = "ottoman", desert = "ottoman", swahili = "swahili", wafrica = "swahili", malabar = "malabar", seasia = "malabar",
 }
 local EAST = { korea = "joseon", china = "ming", japan = "edo" }
-local EAST_COUNTS = { joseon_m=12,joseon_f=9,ming_m=9,ming_f=10,edo_m=10 }
+local EAST_COUNTS = { joseon_m=12,joseon_f=9,ming_m=9,ming_f=10,edo_m=10,edo_f=11 }
 
 local function shelf()
  local lib = rs:FindFirstChild("MareAssets")
@@ -65,11 +65,12 @@ local function sourceFor(model)
  local nation = exactNation(model, culture)
  local east = nation and EAST[nation]
  if east then
-  if east == "edo" and g == "f" then return nil end -- 겹 고소데는 선장 전용 보정이 필요해 주민은 제외
   local key = "captain_source_" .. east .. "_" .. g
   local count=EAST_COUNTS[east.."_"..g]
   local id=AssetIds["People/"..key]
   local source=people:FindFirstChild(key)
+  -- Exact registered female overlapping kosode only; still Studio-only. No alternate gender/source.
+  if key == "captain_source_edo_f" and id ~= 74431032609272 then return nil end
   if count and type(id)=="number" and Skin.westSourceReady(source,{meshes=count}) then
    return key, "cut garment body "..east.."-"..g, g, count
   end
@@ -178,6 +179,8 @@ local function wear(model)
  local cloth, carrier = {}, nil
  local ottomanSkin3 = (key == "captain_source_ottoman_skin3_m" and AssetIds["People/"..key] == 114464367942426)
   or (key == "captain_source_ottoman_skin3_f" and AssetIds["People/"..key] == 78171995593794)
+ local edoFemale = key == "captain_source_edo_f" and AssetIds["People/"..key] == 74431032609272
+ local edoMale = key == "captain_source_edo_m" and AssetIds["People/"..key] == 122527791720580
  local nativeWaist = false
  -- All scheduled models have Name="Villager"; never hash that constant for outfit colors.
  -- The same national/job palette selected at spawn feeds the existing registered skinned cloth.
@@ -198,10 +201,12 @@ local function wear(model)
     if tint then
      local lower = name:find("breeches", 1, true) or name:find("trouser", 1, true)
       or name:find("skirt", 1, true) or name:find("chima", 1, true) or name:find("baji", 1, true)
+      or (edoMale and (name == "hakama divided pleats" or name == "hakama divided pleats.001"))
      local decor = name:find("trim", 1, true) or name:find("collar", 1, true)
       or name:find("facing", 1, true) or name:find("cuff", 1, true) or name:find("belt", 1, true)
       or name:find("sash", 1, true) or name:find("roll", 1, true) or name:find("puff", 1, true)
       or name:find("closure", 1, true) or name:find("button", 1, true) or name:find("lining", 1, true)
+      or (edoFemale and (name == "woven obi broad sash" or name == "obi back knot" or name == "kosode front overlap"))
      local outer = name:find("garment body", 1, true) or name:find("cut sleeve", 1, true)
       or name:find("coat", 1, true) or name:find("jeogori", 1, true) or name:find("kosode", 1, true)
      if not decor and (outer or lower) then
@@ -237,21 +242,51 @@ local function wear(model)
  if scale < 0.05 or scale > 30 then m:Destroy() return nil end
  m:ScaleTo(m:GetScale() * scale)
  local tc, ts = bounds({ torso })
- local fitX, fitZ = math.clamp((upper.Size.X + 0.08) / ts.X, 1, 1.3), math.clamp((upper.Size.Z + 0.08) / ts.Z, 1, 1.9)
+ local rawX, rawZ = (upper.Size.X + 0.08) / ts.X, (upper.Size.Z + 0.08) / ts.Z
+ -- The female pilot uses the same fail-closed torso limits as the captain.
+ if edoFemale and (rawX < 1 or rawX > 1.30 or rawZ < 1 or rawZ > 1.90) then m:Destroy(); return nil end
+ local fitX, fitZ = math.clamp(rawX, 1, 1.3), math.clamp(rawZ, 1, 1.9)
  local cf = torso.CFrame
  local function lf(d)
   local x, y, z = math.abs(d.X), math.abs(d.Y), math.abs(d.Z)
   return x * fitX + y + z * fitZ
  end
  torso.Size = torso.Size * Vector3.new(lf(cf.RightVector), lf(cf.UpVector), lf(cf.LookVector))
+ local cuffs = {}
+ if edoFemale then
+  local robe, overlap
+  for _, piece in cloth do
+   local name = piece.Name:lower()
+   if name == "straight overlapping kosode" then robe=piece
+   elseif name == "kosode front overlap" then overlap=piece
+   elseif name == "sleeve facing -1.002" or name == "sleeve facing 1.002" then
+    table.insert(cuffs,piece)
+    local frame = piece.CFrame
+    local function across(v) return 1 + 0.13*(math.abs(v.X)^2 + math.abs(v.Z)^2) end
+    piece.Size=piece.Size*Vector3.new(across(frame.RightVector),across(frame.UpVector),across(frame.LookVector))
+   end
+  end
+  if not robe or not overlap or #cuffs~=2 then m:Destroy(); return nil end
+  -- Exact captain kosode shell clearance: no rig, authored height, or mesh-count changes.
+  -- Keep the underlying legs and tint them to the robe; moving skirt openings remain opaque.
+  local robeCenter=bounds({robe})
+  for _,piece in {robe,overlap} do
+   local frame=piece.CFrame
+   local function factor(v) return 1+0.15*math.abs(v.X)^2+0.13*math.abs(v.Z)^2 end
+   local offset=frame.Position-robeCenter
+   piece.Size=piece.Size*Vector3.new(factor(frame.RightVector),factor(frame.UpVector),factor(frame.LookVector))
+   piece.CFrame=CFrame.new(robeCenter+offset*Vector3.new(1.15,1,1.13))*frame.Rotation
+  end
+ end
  local pvt = m:GetPivot()
  local post = bounds({ torso })
  local relative = CFrame.new(pvt.Position - Vector3.new(post.X, tc.Y, post.Z)) * pvt.Rotation
  local measured
- if ottomanSkin3 then
+ if ottomanSkin3 or edoFemale then
   local ok, rest = pcall(residentNeutral, model, root)
   if ok then measured = rest end
  end
+ if edoFemale and not measured then m:Destroy(); return nil end
  local directTorsoFit = measured ~= nil
  local bodyTorso = if measured then measured[upper].Position else REST.UpperTorso * bodyScale
  local neutral = measured or {}
@@ -280,11 +315,37 @@ local function wear(model)
    return nil
   end
  end
+ if edoFemale then
+  -- Pair the two real source sleeve-opening meshes to the measured R15 wrists, not sides by name.
+  -- Same per-frame bounded cuff target in CaptainGarmentSkin as the existing captain kosode.
+  local left,right
+  for _,row in rows do
+   if row.body.Name=="LeftLowerArm" then left=row elseif row.body.Name=="RightLowerArm" then right=row end
+  end
+  if not left or not right then m:Destroy(); return nil end
+  local lw=left.body:FindFirstChild("LeftWristRigAttachment")
+  local rw=right.body:FindFirstChild("RightWristRigAttachment")
+  if not lw or not lw:IsA("Attachment") or not rw or not rw:IsA("Attachment") then m:Destroy(); return nil end
+  local function worldBind(row)
+   local frame=row.bone.CFrame
+   local parent=row.bone.Parent
+   while parent and parent:IsA("Bone") do frame=parent.CFrame*frame; parent=parent.Parent end
+   return row.mesh.CFrame*frame
+  end
+  local lRest=root.CFrame*neutral[left.body]*lw.CFrame
+  local rRest=root.CFrame*neutral[right.body]*rw.CFrame
+  local first,second=cuffs[1],cuffs[2]
+  local function cost(x,y) return (lRest.Position-x.Position).Magnitude+(rRest.Position-y.Position).Magnitude end
+  if cost(second,first)<cost(first,second) then first,second=second,first end
+  left.cuffLocal=worldBind(left):PointToObjectSpace(first.Position)
+  right.cuffLocal=worldBind(right):PointToObjectSpace(second.Position)
+  left.wrist,right.wrist=lw,rw
+ end
  local weld = Skin.attachNativeImport(m, root, expectedMeshes, Instance.new)
  if not weld then m:Destroy() return nil end
  local st = { model=model, garment=m, rows=rows, weld=weld, base=weld.C0, root=root, upper=upper,
   bodyTorso=bodyTorso, hidden={}, tinted={}, cloth=cloth, key=key, torsoName=torsoName, gender=g, readyFrames=0,
-  directTorsoFit=directTorsoFit, nativeWaist=nativeWaist }
+  directTorsoFit=directTorsoFit, nativeWaist=nativeWaist, edoFemale=edoFemale }
  local attached=pcall(function()
   Skin.apply(rows, CFrame.new)
   m.Name = "ResidentSkinGarment"
@@ -313,7 +374,7 @@ local function mask(st)
   if not skirtTone then
    for _, p in cloth do
     local n=p.Name:lower()
-    if n:find("chima",1,true) or n:find("skirt",1,true) then skirtTone=p.Color; break end
+    if n:find("chima",1,true) or n:find("skirt",1,true) or (st.edoFemale and n=="straight overlapping kosode") then skirtTone=p.Color; break end
    end
   end
  end
@@ -365,7 +426,7 @@ RunService.PostSimulation:Connect(function()
    local r = st.root
    if not model.Parent or not r.Parent or not cam or (r.Position - cam.CFrame.Position).Magnitude > FAR then
     restore(st); active[model] = nil; count -= 1
-   elseif st.masked and st.nativeWaist and st.garment.Parent == model then
+   elseif st.masked and (st.nativeWaist or st.edoFemale) and st.garment.Parent == model then
     -- Reapply only the proven replaceable clothing mask at the existing one-second scan.
     -- Late-loaded legacy pieces must not overlap an already fitted native garment.
     local ok = pcall(mask, st)
