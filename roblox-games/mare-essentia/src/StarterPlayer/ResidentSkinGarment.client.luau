@@ -271,6 +271,9 @@ local function wear(model)
       or name:find("facing", 1, true) or name:find("cuff", 1, true) or name:find("belt", 1, true)
       or name:find("sash", 1, true) or name:find("roll", 1, true) or name:find("puff", 1, true)
       or name:find("closure", 1, true) or name:find("button", 1, true) or name:find("lining", 1, true)
+      -- Exact male skin3 GLB: the gold inner panel is an authored lining, not green outer cloth.
+      -- Both registered node/mesh names are "Coat inner panel ottoman-m" (239,218,144 sRGB).
+      or (ottomanSkin3 and key == "captain_source_ottoman_skin3_m" and name == "coat inner panel ottoman-m")
       or (edoFemale and (name == "woven obi broad sash" or name == "obi back knot" or name == "kosode front overlap"))
      local outer = name:find("garment body", 1, true) or name:find("cut sleeve", 1, true)
       or name:find("coat", 1, true) or name:find("jeogori", 1, true) or name:find("kosode", 1, true)
