@@ -13629,7 +13629,7 @@ function FieldScene.start(opts)
 			ultimate:SetAttribute("UltimateLinkedCount", linked)
 		end)
 		for _, member in party do
-			if count >= (if type(member) == "table" and member.animal == true then 3 else 2) then break end
+			if count >= 2 then break end
 			if type(member) == "table" and type(member.id) == "string" and type(member.name) == "string"
 				and member.id ~= "" and not seen[member.id] then
 				seen[member.id] = true

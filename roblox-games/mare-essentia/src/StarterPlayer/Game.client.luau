@@ -15689,7 +15689,7 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 				originId = H.originEmblems.forRole(c.role) }) -- 기존 영입 ID로 실제 동료만 한 번 소환
 		end
 	end
-	-- [동물 동료] 데려간 동물 한 마리가 세 번째 자동 지원 자리로 함께 싸운다(기존 직업 기술: 개·맹수=무인, 맹금류=학자).
+	-- [동물 동료] 데려간 동물 한 마리가 파티 두 자리 중 하나로 함께 싸운다(동료가 둘이면 두 번째 자리를 맡는다). 기존 직업 기술: 개·맹수=무인, 맹금류=학자.
 	do
 		local av = view and view.animals
 		if av and av.active then
@@ -15697,7 +15697,9 @@ function H.startField(s, acquisition, storyReturn, court, resurvey)
 			for _, a in av.list do
 				if a.id == av.active then
 					local ally = AC.allyOf(a)
-					if ally then table.insert(allyNames, ally) end
+					if ally then
+						if #allyNames >= 2 then allyNames[2] = ally else table.insert(allyNames, ally) end
+					end
 				end
 			end
 		end
