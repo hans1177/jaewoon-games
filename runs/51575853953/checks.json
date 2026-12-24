@@ -1,23 +1,23 @@
 {
-  "runId": "51567270513",
+  "runId": "51575853953",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
-  "scriptSha256": "f8df30ffbc1ef3c7f19ac5f5b048a95a35a0229998893645f438367896503aa4",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
+  "sourceRevision": "10a957f80fc77011469a7f42345002b5edc001a1",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51567270513",
+    "name": "studio-frames-51575853953",
     "retentionDays": 1,
-    "runId": "51567270513"
+    "runId": "51575853953"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "050af8a8b4202467d12b56a833808cde61d7eb25",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "5084887a88533a04604a56edfa5f4a890d276dc7",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 10,
+    "plannedSteps": 6,
     "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
@@ -33,14 +33,14 @@
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 10,
+    "remainingSteps": 6,
     "consoleErrors": [],
     "otherErrors": [
       "NO_STUDIO"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
+    "sourceRevision": "10a957f80fc77011469a7f42345002b5edc001a1",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -422,15 +422,15 @@
     },
     {
       "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_chameleon",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "poselab_stage",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -443,36 +443,8 @@
     },
     {
       "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_chameleon",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_chameleon_side",
+      "name": "poselab_probe",
       "status": "NOT_RUN",
       "screenshots": []
     }
