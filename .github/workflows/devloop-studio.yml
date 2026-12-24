@@ -789,6 +789,42 @@ jobs:
               }
             }
           }
+          # [C 드라이브 정리 2026-12-24 오너 "정리해 N드라이브 옮기던지"] C: 여유가 4GB 미만이면:
+          #  1) 쓰지 않는 옛 Roblox 버전 폴더(현재 Studio·Player 폴더 제외, 2일 이상)를 N:\개인\JaewoonRunnerArchive\RobloxVersions 로 '옮긴다'(삭제 아님, 되돌릴 수 있음).
+          #  2) 사용자 임시 폴더(LOCALAPPDATA\Temp)의 3일 넘은 파일만 지운다. 계정·저장·설치 중인 버전은 건드리지 않는다.
+          $studioVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))
+          if ($studioVolume.AvailableFreeSpace -lt 4GB) {
+            $verRoot = Join-Path $env:LOCALAPPDATA 'Roblox\Versions'
+            if ((Test-Path -LiteralPath $verRoot -PathType Container) -and (Test-Path -LiteralPath 'N:\')) {
+              $keep = @{}
+              foreach ($exe in @('RobloxStudioBeta.exe','RobloxPlayerBeta.exe')) {
+                $newest = Get-ChildItem -LiteralPath $verRoot -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName $exe) } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                if ($newest) { $keep[$newest.FullName] = $true }
+              }
+              $archive = Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'JaewoonRunnerArchive\RobloxVersions'
+              New-Item -ItemType Directory -Force -Path $archive | Out-Null
+              $moved = 0
+              foreach ($dir in @(Get-ChildItem -LiteralPath $verRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'version-*' -and -not $keep[$_.FullName] -and $_.LastWriteTime -lt (Get-Date).AddDays(-2) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                try { Move-Item -LiteralPath $dir.FullName -Destination (Join-Path $archive $dir.Name) -Force -ErrorAction Stop; $moved++ } catch { Write-Warning ('STUDIO_OLD_VERSION_MOVE_FAILED ' + $dir.Name) }
+              }
+              Write-Host "STUDIO_OLD_ROBLOX_VERSIONS_MOVED_TO_N=$moved KEPT=$($keep.Count)"
+            }
+            $userTemp = Join-Path $env:LOCALAPPDATA 'Temp'
+            if (Test-Path -LiteralPath $userTemp -PathType Container) {
+              $cut = (Get-Date).AddDays(-3); $freed = 0
+              foreach ($f in @(Get-ChildItem -LiteralPath $userTemp -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $cut -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $freed += $len } catch { }
+              }
+              Write-Host "STUDIO_USER_TEMP_OLD_FREED_MB=$([math]::Round($freed/1MB,1))"
+            }
+            # 진단: C: 큰 폴더(사용자 영역) 크기 기록 — 오너가 추가로 옮길 곳 판단용
+            foreach ($probe in @((Join-Path $env:LOCALAPPDATA 'Roblox'), (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:USERPROFILE 'Downloads'), (Join-Path $env:USERPROFILE 'Documents'), (Join-Path $env:LOCALAPPDATA 'npm-cache'), (Join-Path $env:APPDATA 'npm-cache'))) {
+              if (Test-Path -LiteralPath $probe) {
+                $sz = (Get-ChildItem -LiteralPath $probe -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                Write-Host ("STUDIO_C_USAGE " + $probe + " MB=" + [math]::Round(($sz)/1MB,0))
+              }
+            }
+          }
           $studioVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))
           Write-Host "STUDIO_SYSTEM_DISK_FREE_MB_AFTER=$([math]::Round($studioVolume.AvailableFreeSpace/1MB,1))"
           if ($studioVolume.AvailableFreeSpace -lt 32MB) { throw 'STUDIO_SYSTEM_DISK_SPACE_REQUIRED' }
