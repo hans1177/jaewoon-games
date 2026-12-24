@@ -1,55 +1,42 @@
 {
-  "runId": "51632533561",
+  "runId": "51639110127",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-07.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-07.json",
+  "scriptSha256": "ac1d9618aa947c121c709b7b50f7065b48464d90611dfbc4e50ae26da7ad714f",
   "portBatch": null,
-  "sourceRevision": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
-  "result": "FAIL",
+  "sourceRevision": "112dc3dcf28cce6da6d3a8a3a31cedfe272d9398",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51632533561",
+    "name": "studio-frames-51639110127",
     "retentionDays": 1,
-    "runId": "51632533561"
+    "runId": "51639110127"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "deefe70ddee7ef275d0954e0177a02070954a46c",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "112dc3dcf28cce6da6d3a8a3a31cedfe272d9398",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 30,
-    "completedSteps": 3,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 2,
+    "capturedFrames": 2,
+    "abortedEarly": false
   },
-  "errors": [
-    "step2:MCP timeout: tools/call"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          2
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 27,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
+    "sourceRevision": "112dc3dcf28cce6da6d3a8a3a31cedfe272d9398",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -431,214 +418,113 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_crane",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_crane",
+      "status": "PASS",
+      "screenshots": [
+        "animal_rework_Animals_zoo_crane-0.jpg"
+      ]
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
       "type": "capture",
-      "name": "home_a",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "capture",
-      "name": "home_b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "home_c",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "capture",
-      "name": "home_d",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "capture",
-      "name": "patron_journal",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "capture",
-      "name": "home_journal",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "animal_rework_Animals_zoo_crane_side",
+      "status": "PASS",
+      "screenshots": [
+        "animal_rework_Animals_zoo_crane_side-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "animal_rework_Animals_zoo_crane-0.jpg",
+      "sha256": "0d173e743544e6b0490d95036d8aaf283de2ada8b6c55a9bf06cd1c814b05862",
+      "comparison": "NO_BASELINE",
+      "width": 1616,
+      "height": 606,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51639110127"
+    },
+    {
+      "name": "animal_rework_Animals_zoo_crane_side-0.jpg",
+      "sha256": "67dbf17554f4fed2bbeb29827f6c99f4e25c9e6b7092c7a545b5df3c8dd44b1f",
+      "comparison": "NO_BASELINE",
+      "width": 1616,
+      "height": 606,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51639110127"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "animal_rework_Animals_zoo_crane-0.jpg",
+        "bytes": 108194,
+        "width": 1616,
+        "height": 606,
+        "status": "PASS"
+      },
+      {
+        "name": "animal_rework_Animals_zoo_crane_side-0.jpg",
+        "bytes": 117894,
+        "width": 1616,
+        "height": 606,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51628922058"
+  "previousRunId": null
 }
