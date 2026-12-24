@@ -13,7 +13,9 @@ local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
 -- 놀라면 날아오르는 새(꿩·자고새·오리·기러기·칠면조·뿔닭·공작)
 local BIRD_KEYS = { ["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
-	["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true }
+	["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
+	["Animals/pigeon"] = true, ["Animals/zoo_sea_eagle"] = true, ["Animals/zoo_flamingo"] = true, ["Animals/am_flamingo_carib"] = true,
+	["Animals/zoo_pelican"] = true, ["Animals/am_macaw"] = true, ["Animals/am_toucan"] = true }
 
 local function newPart(parent, size, cf, color, shape, material)
 	local p = Instance.new("Part")
@@ -431,12 +433,14 @@ function M.run(opts)
 	local dodgeUntil, dodgeDir = 0, 1
 	-- [손맛] 화면 흔들림·조준 확대 반동. 시스템 '모션 줄이기'면 끈다.
 	local shakeT, shakeMag, fovKick = 0, 0, 0
+	local hitStopUntil = 0 -- [타격감] 명중 순간 아주 짧게 멈칫(짐승·화면 시간만 느리게)
 	local guiService = game:GetService("GuiService")
 	local reducedMotion = true
 	local visualRng = Random.new()
 	local function refreshMotion()
 		local ok, value = pcall(function() return guiService.ReducedMotionEnabled end)
-		reducedMotion = not ok or value == true
+		-- 속성을 못 읽으면 기본(움직임 연출 켬). 예전에는 못 읽으면 흔들림·반동이 모두 꺼져 타격감이 없었다.
+		reducedMotion = ok and value == true
 		if reducedMotion then shakeT, shakeMag, fovKick = 0, 0, 0 end
 	end
 	refreshMotion()
@@ -601,7 +605,13 @@ function M.run(opts)
 		local ok, cfb, size = pcall(function() local c, s = target.model:GetBoundingBox() return c, s end)
 		local head = ok and hit.Position.Y > cfb.Position.Y + size.Y * 0.2
 		target.hp -= if head then 99 else 1
-		shake(if head then 0.35 else 0.18, if head then 0.3 else 0.15); kick(if head then 6 else 3) -- 명중 반동
+		shake(if head then 0.55 else 0.3, if head then 0.35 else 0.2); kick(if head then 9 else 5) -- 명중 반동
+		-- [타격감] 멈칫(히트스톱) + 충격 고리·불꽃 + 피해 숫자 + 화면 테두리 번쩍 + 큰 짐승은 묵직한 소리
+		if not reducedMotion then hitStopUntil = os.clock() + (if head then 0.14 else 0.07) end
+		pcall(SuccessFx.impact, world, hit.Position, if head then Color3.fromRGB(255, 120, 80) else Color3.fromRGB(255, 226, 160), head or (target.sp.h or 0) > 4)
+		pcall(SuccessFx.pop, world, hit.Position + Vector3.new(0, 1, 0), if head then "급소!" elseif target.hp <= 0 then "명중!" else ("-1  (남은 " .. math.max(0, target.hp) .. ")"), if head then Color3.fromRGB(255, 130, 90) else nil)
+		pcall(SuccessFx.edge, gui, if head then Color3.fromRGB(255, 110, 70) else Color3.fromRGB(255, 220, 150))
+		if Sfx and (target.sp.h or 0) > 4 then Sfx.play("sfx_naval_hull_hit", 0.45, 0.7) end
 		-- [타격감] 조준점 X 히트마커 + 맞은 자리에서 깃털(새)/흙먼지(짐승) 튐 + 짐승 움찔
 		pcall(SuccessFx.hitMarker, gui, head)
 		do
@@ -614,7 +624,7 @@ function M.run(opts)
 				task.delay(0.56, function() bit:Destroy() end)
 			end
 			local basePv = target.model:GetPivot()
-			pcall(function() target.model:PivotTo(basePv * CFrame.new(0, 0, 0.3) * CFrame.Angles(0.12, 0, 0)) end)
+			pcall(function() target.model:PivotTo(basePv * CFrame.new(0, 0, if head then 1.0 else 0.6) * CFrame.Angles(if head then 0.35 else 0.2, 0, 0)) end)
 		end
 		if Sfx then Sfx.play("sfx_hit", 0.6) end
 		if target.hp <= 0 then
@@ -661,6 +671,7 @@ function M.run(opts)
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		if finished then return end
 		dt = math.min(dt, 0.05)
+		if os.clock() < hitStopUntil then dt *= 0.06 end
 		swayT += dt
 		local left = duration - (os.clock() - started)
 		timerL.Text = string.format("⏱ %d초  ·  사냥 %d", math.max(0, math.ceil(left)), #kills)
@@ -758,10 +769,12 @@ function M.run(opts)
 					local away = Vector3.new(-to.X, 0, -to.Z)
 					if away.Magnitude < 0.01 then away = Vector3.new(0, 0, -1) end
 					away = away.Unit
-					an.alt = math.min((an.alt or 0) + dt * (if (an.alt or 0) < 6 then 9 else 3.5), 22)
+					-- 종마다 솟는 속도·날갯짓이 다르다(작은 새 빠른 날갯짓, 수리·사다새는 느린 활공)
+					local climb = an.sp.climb or 9
+					an.alt = math.min((an.alt or 0) + dt * (if (an.alt or 0) < 6 then climb else climb * 0.4), 22 + (an.sp.h or 1) * 2)
 					an.pos += (away * an.sp.speed * 0.9 + Vector3.new(math.sin(swayT * 3 + an.i) * 2, 0, 0)) * dt
 					an.yaw = math.atan2(-away.X, -away.Z)
-					if an.anim then an.anim.play("fly", 1.2) an.anim.step(dt) end
+					if an.anim then an.anim.play("fly", an.sp.flap or 1.2) an.anim.step(dt) end
 					local okb, extb = pcall(function() return an.model:GetExtentsSize() end)
 					local liftb = an.lift or (if okb then extb.Y / 2 else an.sp.h / 2)
 					pcall(function() an.model:PivotTo(CFrame.new(an.pos + Vector3.new(0, liftb + an.alt + math.sin(swayT * 14) * 0.15, 0)) * CFrame.Angles(0, an.yaw, 0) * CFrame.Angles(-0.25, 0, math.sin(swayT * 2) * 0.2)) end)
