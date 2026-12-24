@@ -5960,33 +5960,66 @@
    "parts": [
     {
      "pos": [
-      0.006160312797874212,
-      0.0005577802658081055,
-      0.00461374269798398
+      0.001999372849240899,
+      -0.004998564720153809,
+      0.004633530043065548
      ],
-     "tex": "rbxassetid://121336208317451",
+     "tex": "rbxassetid://111421746406308",
      "rot": [
       0,
       0,
       0
      ],
-     "mesh": "rbxassetid://77952347356074",
+     "mesh": "rbxassetid://77797700803004",
      "size": [
-      1.701449990272522,
-      2.999999761581421,
-      2.7232463359832764
+      2.9410605430603027,
+      3.0000364780426025,
+      1.8822695016860962
      ]
     }
    ],
    "key": "Animals/zoo_crane",
    "size": [
-    1.7014505863189697,
+    2.940988540649414,
     2.999999761581421,
-    2.723219871520996
+    1.8822695016860962
    ],
-   "run": 51493488141,
+   "run": 51639110127,
    "wanted": true,
-   "reviewHold": "WRONG_SPECIES_SHIP"
+   "reviewHold": "ANIMAL_REWORK_VISUAL_PENDING",
+   "previousReceipt": {
+    "parts": [
+     {
+      "pos": [
+       0.006160312797874212,
+       0.0005577802658081055,
+       0.00461374269798398
+      ],
+      "tex": "rbxassetid://121336208317451",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "mesh": "rbxassetid://77952347356074",
+      "size": [
+       1.701449990272522,
+       2.999999761581421,
+       2.7232463359832764
+      ]
+     }
+    ],
+    "key": "Animals/zoo_crane",
+    "size": [
+     1.7014505863189697,
+     2.999999761581421,
+     2.723219871520996
+    ],
+    "run": 51493488141,
+    "wanted": true,
+    "reviewHold": "WRONG_SPECIES_SHIP"
+   },
+   "reworkPrompt": "red-crowned crane, white body, black neck, red crown, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
   },
   "Animals/zoo_blue_whale": {
    "parts": [
