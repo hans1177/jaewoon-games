@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_e2755ecf12e639f7d2b3056d",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "ASSISTANT_OR_AUTOMATION_CODING",
-      "task": {
-        "taskId": "merged-pr-2166",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "9ec42c8d5719a0180dbcdbf79bce87040ebea197",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 2166,
-        "baseBranch": "main",
-        "headBranch": "assistant/fantasy-survival-unity-sourcebind-admission-v1",
-        "baseSha": "9ec42c8d5719a0180dbcdbf79bce87040ebea197",
-        "headSha": "3ccf82c5c669ea32f0a8a39104f7e56c78d7773b",
-        "mergeCommitSha": "9ea4c6253b44f40e1f5dcd9a75dd863b8dad9856",
-        "mergedAt": "2026-09-20T16:15:34Z",
-        "authorLogin": "hans1177",
-        "titleHash": "ca2211e41b21931f6703ebb831c63d6b92b25f1595fdf7aaf93bcdab1ac2bf61",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "assistant/fantasy-survival-unity-sourcebind-admission-v1",
-        "candidateSha": "3ccf82c5c669ea32f0a8a39104f7e56c78d7773b"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 9,
-        "deletedLineCount": 2,
-        "changedFiles": [
-          ".github/workflows/company-development-unity-runtime.yml",
-          "qa/company-development-unity-runtime.test.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/company-development-unity-runtime.yml",
-          "qa/company-development-unity-runtime.test.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:2166",
-        "merge-commit:9ea4c6253b44f40e1f5dcd9a75dd863b8dad9856",
-        "base-main:9ec42c8d5719a0180dbcdbf79bce87040ebea197"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_a126d6c455c90c640f2257d2",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -696439,6 +696321,149 @@
         "pull-request:21540",
         "merge-commit:dd9d9e3334ed16635380fad8e9e320a8fe814466",
         "base-main:e64a0bb8a114209ef647fbd8c2ad7bf14ddb3083"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_0e8c1a48449ca54bea69ad41",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21526",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "66f0699f44b81a17951084d2abeb7a5066bcdb1e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21526,
+        "baseBranch": "main",
+        "headBranch": "gpt/sea-capture-repeat-encounters-1224",
+        "baseSha": "66f0699f44b81a17951084d2abeb7a5066bcdb1e",
+        "headSha": "ed50227c15c66f79024ed139063dc38d39274d48",
+        "mergeCommitSha": "d6fd5177766aa5b6bc8a17e234e331a88eeda678",
+        "mergedAt": "2026-12-24T08:36:43Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ddf8db21a975b4ef07b0a7d2f860d35ab34440e38280f91e5cbf38d142684677",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/sea-capture-repeat-encounters-1224",
+        "candidateSha": "ed50227c15c66f79024ed139063dc38d39274d48"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 1977,
+        "deletedLineCount": 44,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/PRODUCTION_CHECKLIST_2026_12.md",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCapture.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCaptureEncounter.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05b.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-07.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-08.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-10.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-11.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Sailing.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCapture.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/SeaLifeCaptureEncounter.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05b.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-06.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-07.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-08.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-09.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-10.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-11.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21526",
+        "merge-commit:d6fd5177766aa5b6bc8a17e234e331a88eeda678",
+        "base-main:66f0699f44b81a17951084d2abeb7a5066bcdb1e"
       ],
       "capabilityDomains": [],
       "safety": {
