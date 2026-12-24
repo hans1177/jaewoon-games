@@ -1,0 +1,1608 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tiny Treats; Tim Steer / The Base Mesh; M3-org conversion; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/architrave_heritage/architrave_heritage.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "floor_base.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/floor_base.glb",
+      "assetId": "72603219290318",
+      "originalUrl": "https://github.com/TinyTreats-Game-Assets/Tiny-Treats-Homely-House-1.0",
+      "author": "Tiny Treats",
+      "license": "CC0-1.0",
+      "sha256": "af0ff4b7b2f7f66695e7b3c381c44a3904a989bb5a8352fc4eba80f0a15b7219",
+      "gitBlobSha1": "f20fb6727eb545377aa44f844342c48eea246a0b",
+      "placements": [
+        {
+          "part": "cathedral stone plinth",
+          "translation": [
+            0,
+            0.6,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.8,
+            1.2,
+            4.75
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -19,
+              0,
+              -19
+            ],
+            "max": [
+              19,
+              0.6,
+              19
+            ]
+          }
+        },
+        {
+          "part": "facade cornice",
+          "translation": [
+            0,
+            19.450000000000003,
+            -14.1
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.2399999999999998,
+            1.7,
+            0.3125
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -11.2,
+              18.6,
+              -15.35
+            ],
+            "max": [
+              11.2,
+              19.450000000000003,
+              -12.85
+            ]
+          }
+        },
+        {
+          "part": "bell tower cornice -1",
+          "translation": [
+            -14.1,
+            31.300000000000004,
+            -12.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.9099999999999999,
+            1.4,
+            1.1375
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -18.65,
+              30.6,
+              -17.35
+            ],
+            "max": [
+              -9.55,
+              31.3,
+              -8.25
+            ]
+          }
+        },
+        {
+          "part": "upper tower cornice -1",
+          "translation": [
+            -14.1,
+            40.099999999999994,
+            -12.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.9199999999999999,
+            1.6,
+            1.15
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -18.7,
+              39.3,
+              -17.4
+            ],
+            "max": [
+              -9.5,
+              40.099999999999994,
+              -8.200000000000001
+            ]
+          }
+        },
+        {
+          "part": "bell tower cornice 1",
+          "translation": [
+            14.1,
+            31.300000000000004,
+            -12.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.9099999999999999,
+            1.4,
+            1.1375
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              9.55,
+              30.6,
+              -17.35
+            ],
+            "max": [
+              18.65,
+              31.3,
+              -8.25
+            ]
+          }
+        },
+        {
+          "part": "upper tower cornice 1",
+          "translation": [
+            14.1,
+            40.099999999999994,
+            -12.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.9199999999999999,
+            1.6,
+            1.15
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              9.5,
+              39.3,
+              -17.4
+            ],
+            "max": [
+              18.7,
+              40.099999999999994,
+              -8.200000000000001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_wall_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_wall_01.glb",
+      "assetId": "105429716294792",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "80f02dd08c88395cb8af2d28b5719c815cd8ae011e72bc136fe2c650ca824b2e",
+      "gitBlobSha1": "572f05119437287f370beaea56a0926484120d78",
+      "placements": [
+        {
+          "part": "rear masonry 0",
+          "translation": [
+            -3.5,
+            0.5999999999999996,
+            15.7
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            8.181818004482052,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -10.5,
+              0.6,
+              14.5
+            ],
+            "max": [
+              -3.5,
+              18.6,
+              15.7
+            ]
+          }
+        },
+        {
+          "part": "rear masonry 1",
+          "translation": [
+            3.5,
+            0.5999999999999996,
+            15.7
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            8.181818004482052,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -3.5,
+              0.6,
+              14.5
+            ],
+            "max": [
+              3.5,
+              18.6,
+              15.7
+            ]
+          }
+        },
+        {
+          "part": "rear masonry 2",
+          "translation": [
+            10.5,
+            0.5999999999999996,
+            15.7
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            8.181818004482052,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              3.5,
+              0.6,
+              14.5
+            ],
+            "max": [
+              10.5,
+              18.6,
+              15.7
+            ]
+          }
+        },
+        {
+          "part": "lower front facade bay 0",
+          "translation": [
+            -3.5,
+            0.5999999999999996,
+            -13.5
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.545454446934474,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -10.5,
+              0.6,
+              -14.7
+            ],
+            "max": [
+              -3.5,
+              10.6,
+              -13.5
+            ]
+          }
+        },
+        {
+          "part": "lower front facade bay 2",
+          "translation": [
+            10.5,
+            0.5999999999999996,
+            -13.5
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.545454446934474,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              3.5,
+              0.6,
+              -14.7
+            ],
+            "max": [
+              10.5,
+              10.6,
+              -13.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_window_round_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_window_round_01.glb",
+      "assetId": "109903439426875",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f35f2589bbcc918535558cdadf1b543b89a33532cdc27c26f880c8c5c0345d73",
+      "gitBlobSha1": "54305150244440307a8b2f8a3278dfe76cd15fa4",
+      "placements": [
+        {
+          "part": "nave window bay -1 0",
+          "translation": [
+            -11.075,
+            0.5999999999999996,
+            -6.65
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -11.075,
+              0.6,
+              -13.85
+            ],
+            "max": [
+              -9.925,
+              18.6,
+              -6.65
+            ]
+          }
+        },
+        {
+          "part": "nave window bay -1 1",
+          "translation": [
+            -11.075,
+            0.5999999999999996,
+            0.5499999999999998
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -11.075,
+              0.6,
+              -6.65
+            ],
+            "max": [
+              -9.925,
+              18.6,
+              0.5500000000000003
+            ]
+          }
+        },
+        {
+          "part": "nave window bay -1 2",
+          "translation": [
+            -11.075,
+            0.5999999999999996,
+            7.75
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -11.075,
+              0.6,
+              0.5500000000000003
+            ],
+            "max": [
+              -9.925,
+              18.6,
+              7.75
+            ]
+          }
+        },
+        {
+          "part": "nave window bay -1 3",
+          "translation": [
+            -11.075,
+            0.5999999999999996,
+            14.950000000000001
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -11.075,
+              0.6,
+              7.750000000000002
+            ],
+            "max": [
+              -9.925,
+              18.6,
+              14.950000000000001
+            ]
+          }
+        },
+        {
+          "part": "nave window bay 1 0",
+          "translation": [
+            9.925,
+            0.5999999999999996,
+            -6.65
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.925,
+              0.6,
+              -13.85
+            ],
+            "max": [
+              11.075,
+              18.6,
+              -6.65
+            ]
+          }
+        },
+        {
+          "part": "nave window bay 1 1",
+          "translation": [
+            9.925,
+            0.5999999999999996,
+            0.5499999999999998
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.925,
+              0.6,
+              -6.65
+            ],
+            "max": [
+              11.075,
+              18.6,
+              0.5500000000000003
+            ]
+          }
+        },
+        {
+          "part": "nave window bay 1 2",
+          "translation": [
+            9.925,
+            0.5999999999999996,
+            7.75
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.925,
+              0.6,
+              0.5500000000000003
+            ],
+            "max": [
+              11.075,
+              18.6,
+              7.75
+            ]
+          }
+        },
+        {
+          "part": "nave window bay 1 3",
+          "translation": [
+            9.925,
+            0.5999999999999996,
+            14.950000000000001
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            8.181818004482052,
+            2.4
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.925,
+              0.6,
+              7.750000000000002
+            ],
+            "max": [
+              11.075,
+              18.6,
+              14.950000000000001
+            ]
+          }
+        },
+        {
+          "part": "upper round window facade bay 0",
+          "translation": [
+            -3.5,
+            10.6,
+            -13.5
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -10.5,
+              10.6,
+              -14.7
+            ],
+            "max": [
+              -3.5,
+              18.6,
+              -13.5
+            ]
+          }
+        },
+        {
+          "part": "upper round window facade bay 1",
+          "translation": [
+            3.5,
+            10.6,
+            -13.5
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -3.5,
+              10.6,
+              -14.7
+            ],
+            "max": [
+              3.5,
+              18.6,
+              -13.5
+            ]
+          }
+        },
+        {
+          "part": "upper round window facade bay 2",
+          "translation": [
+            10.5,
+            10.6,
+            -13.5
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.3333333333333335
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              3.5,
+              10.6,
+              -14.7
+            ],
+            "max": [
+              10.5,
+              18.6,
+              -13.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_arch_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "placements": [
+        {
+          "part": "lower front facade bay 1",
+          "translation": [
+            3.499999999999973,
+            0.5999999999999996,
+            -13.5
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.545454446934474,
+            2.333333333333324
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -3.5,
+              0.6,
+              -14.7
+            ],
+            "max": [
+              3.5,
+              10.6,
+              -13.5
+            ]
+          }
+        },
+        {
+          "part": "open belfry front back -1 -1",
+          "translation": [
+            -9.850000000000033,
+            31.299999999999997,
+            -15.85
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -18.35,
+              31.3,
+              -17.05
+            ],
+            "max": [
+              -9.85,
+              39.3,
+              -15.85
+            ]
+          }
+        },
+        {
+          "part": "open belfry side -1 -1",
+          "translation": [
+            -18.35,
+            31.299999999999997,
+            -8.550000000000033
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -18.35,
+              31.3,
+              -17.05
+            ],
+            "max": [
+              -17.15,
+              39.3,
+              -8.55
+            ]
+          }
+        },
+        {
+          "part": "open belfry front back -1 1",
+          "translation": [
+            -9.850000000000033,
+            31.299999999999997,
+            -8.55
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -18.35,
+              31.3,
+              -9.75
+            ],
+            "max": [
+              -9.85,
+              39.3,
+              -8.55
+            ]
+          }
+        },
+        {
+          "part": "open belfry side -1 1",
+          "translation": [
+            -11.049999999999999,
+            31.299999999999997,
+            -8.550000000000033
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -11.049999999999999,
+              31.3,
+              -17.05
+            ],
+            "max": [
+              -9.85,
+              39.3,
+              -8.55
+            ]
+          }
+        },
+        {
+          "part": "open belfry front back 1 -1",
+          "translation": [
+            18.349999999999966,
+            31.299999999999997,
+            -15.85
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.85,
+              31.3,
+              -17.05
+            ],
+            "max": [
+              18.35,
+              39.3,
+              -15.85
+            ]
+          }
+        },
+        {
+          "part": "open belfry side 1 -1",
+          "translation": [
+            9.85,
+            31.299999999999997,
+            -8.550000000000033
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.85,
+              31.3,
+              -17.05
+            ],
+            "max": [
+              11.049999999999999,
+              39.3,
+              -8.55
+            ]
+          }
+        },
+        {
+          "part": "open belfry front back 1 1",
+          "translation": [
+            18.349999999999966,
+            31.299999999999997,
+            -8.55
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.85,
+              31.3,
+              -9.75
+            ],
+            "max": [
+              18.35,
+              39.3,
+              -8.55
+            ]
+          }
+        },
+        {
+          "part": "open belfry side 1 1",
+          "translation": [
+            17.15,
+            31.299999999999997,
+            -8.550000000000033
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              17.15,
+              31.3,
+              -17.05
+            ],
+            "max": [
+              18.35,
+              39.3,
+              -8.55
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_large_square_tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_large_square_tower.glb",
+      "assetId": "114158949691717",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "927700924cd8b93568d8586e866420ac996d660617e0f6d5bbea3f21fa386ba2",
+      "gitBlobSha1": "f5b8a9d4803dee63157f17570f556038670a38ad",
+      "placements": [
+        {
+          "part": "symmetrical white bell tower shaft -1",
+          "translation": [
+            -14.079741819611419,
+            0.5443557396690437,
+            -12.784343411723649
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            6.678112707709707,
+            7.2031405744206385,
+            6.273859829354768
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -18.4,
+              0.6,
+              -17.1
+            ],
+            "max": [
+              -9.8,
+              30.6,
+              -8.5
+            ]
+          }
+        },
+        {
+          "part": "symmetrical white bell tower shaft 1",
+          "translation": [
+            14.12025818038858,
+            0.5443557396690437,
+            -12.784343411723649
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            6.678112707709707,
+            7.2031405744206385,
+            6.273859829354768
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.8,
+              0.6,
+              -17.1
+            ],
+            "max": [
+              18.4,
+              30.6,
+              -8.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "observatory-dome-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "assetId": "95801711528954",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091",
+      "placements": [
+        {
+          "part": "tower cupola -1",
+          "translation": [
+            -14.1,
+            40.1,
+            -12.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1640.0000366568543,
+            2600.0000581145255,
+            1640.0000366568543
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -18.2,
+              40.1,
+              -16.9
+            ],
+            "max": [
+              -10,
+              46.6,
+              -8.700000000000001
+            ]
+          }
+        },
+        {
+          "part": "tower cupola 1",
+          "translation": [
+            14.1,
+            40.1,
+            -12.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1640.0000366568543,
+            2600.0000581145255,
+            1640.0000366568543
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              10,
+              40.1,
+              -16.9
+            ],
+            "max": [
+              18.2,
+              46.6,
+              -8.700000000000001
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "village-bell-tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-bell-tower.glb",
+      "assetId": "78089201967913",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "44a78a23ea0a70d3fdcc216fe6d95189214fe7077a106c7571daa324c2cbf6b0",
+      "gitBlobSha1": "8b3941789f75e5a8e9a960f57b921fe1f7935950",
+      "placements": [
+        {
+          "part": "original bronze bell -1",
+          "translation": [
+            -14.152798846836902,
+            10.8630359078576,
+            -12.800116167987664
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            710.7374755721777,
+            778.143230784133,
+            710.7374755721788
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -16.35,
+              32.4,
+              -15.05
+            ],
+            "max": [
+              -11.85,
+              38.1,
+              -10.55
+            ]
+          }
+        },
+        {
+          "part": "original bronze bell 1",
+          "translation": [
+            14.047201153163098,
+            10.8630359078576,
+            -12.800116167987664
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            710.7374755721777,
+            778.143230784133,
+            710.7374755721788
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              11.85,
+              32.4,
+              -15.05
+            ],
+            "max": [
+              16.35,
+              38.1,
+              -10.55
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_roof_straight_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_straight_red_01.glb",
+      "assetId": "126290761459585",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "e5b10e6ccc22607602293457e5f9b6b40e25ce7f01d156fd9cc6a60b5c038e21",
+      "gitBlobSha1": "64c212fd5642baf94a4c474d1b579bf198c57294",
+      "placements": [
+        {
+          "part": "terracotta nave roof",
+          "translation": [
+            9.828938321719363,
+            18.60000000000003,
+            14.326470588235294
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            9.117646922960002,
+            2.4518130644322875,
+            6.552632122362627
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -11.650000000000002,
+              18.6,
+              -14.85
+            ],
+            "max": [
+              11.650000000000002,
+              25.6,
+              16.15
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "london-architrave-heritage-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-architrave-heritage-source.glb",
+      "assetId": "76530103006644",
+      "originalUrl": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/architrave_heritage/architrave_heritage.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "5381a521edb83879752f82d11fbdb4d5ac68dbfeb1dd20695496bc8e1b38957d",
+      "gitBlobSha1": "b8cd2d691b714cee92f9637fb5149ebe33b9d35c",
+      "placements": [
+        {
+          "part": "central entrance moulded stone architrave",
+          "translation": [
+            -1.2687829736446726e-7,
+            0.6000000423886567,
+            -14.959999608226388
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            8.514658513402104,
+            4.9561870313549,
+            15.248450445350471
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -3.9,
+              0.6,
+              -14.96
+            ],
+            "max": [
+              3.9,
+              10.799999999999999,
+              -14.64
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "modification": "Colonial Baroque cathedral structural candidate with pale masonry, ochre trim, central moulded entrance, terracotta nave roof, twin symmetrical bell towers with bronze bells and cupolas. Registered original geometry and UVs reused. Not a historical replica.",
+  "sha256": "42f099849a5d31bcc3e6e9547d0d2149fbd5ea0c07fc6508266101760ec00710",
+  "sourceSha256": "42f099849a5d31bcc3e6e9547d0d2149fbd5ea0c07fc6508266101760ec00710",
+  "bytes": 112880,
+  "sourceSizeBytes": 112880,
+  "triangles": 6280,
+  "sceneTriangles": 6280,
+  "portId": "belem",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "0b0c1648d04c428daa421d9f202621fd606bcad5",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "INBOX_HOLD_PENDING_REQUIRED_SUBJECT_DETAILS",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Period-specific Belem Baroque curved pediment, scroll ornament, tower finials and historical review",
+    "Bell suspension, entry architrave alignment, roof and tower joints, actual window apertures",
+    "PBR maps, Studio visuals, collision, mobile and registration"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -19,
+      0,
+      -19
+    ],
+    "max": [
+      19,
+      46.6,
+      19
+    ]
+  },
+  "validation": {
+    "sourceRegistryRights": true,
+    "sourceSha256Computed": true,
+    "sourceHashMatchesKnownFour": true,
+    "sourcePrimitiveIndices": true,
+    "glbHeaderAndBufferLengths": true,
+    "sceneTriangleBudget": true,
+    "visualReview": "PENDING"
+  },
+  "sourceGitBlobSha1": "3e8cc5bf49cd5d1c53805cb70323c83ce1716e43"
+}
