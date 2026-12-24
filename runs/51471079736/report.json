@@ -1,5 +1,5 @@
 {
- "sourceRevision": "98deb953274d8adc3cc366ae6e81321f6728c866",
+ "sourceRevision": "10b09439b353aaaf44a311b8038fb99f1bb99778",
  "log": [
   {
    "step": 1,
@@ -9,22 +9,22 @@
   {
    "step": 3,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=88 matched=84 settled=false progress=490/2115 fail=0 pending=1625 t=74 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=84 reused=0 boundUri=84 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=85 matched=80 settled=false progress=486/2111 fail=0 pending=1625 t=71 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=80 reused=0 boundUri=80 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=88 matched=84 settled=false progress=739/2115 fail=1 pending=1375 t=94 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=84 reused=0 boundUri=84 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=85 matched=80 settled=false progress=611/2111 fail=0 pending=1500 t=94 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=80 reused=0 boundUri=80 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 5,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=88 matched=84 settled=false progress=938/2115 fail=2 pending=1175 t=111 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=84 reused=0 boundUri=84 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=85 matched=80 settled=false progress=884/2111 fail=2 pending=1225 t=113 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=80 reused=0 boundUri=80 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=88 matched=84 settled=false progress=1161/2115 fail=4 pending=950 t=130 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=84 reused=0 boundUri=84 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=85 matched=80 settled=false progress=1132/2111 fail=4 pending=975 t=132 issues=People/acc_desert_headscarf=NOT_READY,People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=80 reused=0 boundUri=80 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 7,
@@ -34,7 +34,7 @@
   {
    "step": 9,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(6/6,parts=6);Animals/zoo_sea_bream=CLONE_MATCH(7/7,parts=7);Animals/zoo_tuna=CLONE_MATCH(9/9,parts=9);Life/fish_crate=CLONE_MISSING_OR_FALLBACK(0/1,parts=0);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MISSING_OR_FALLBACK(0/1,parts=0) | screenshot required for actual on-screen visibility\ntext"
+   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(9/9,parts=9);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/6,parts=0);Animals/zoo_tuna=CLONE_MATCH(8/8,parts=8);Life/fish_crate=CLONE_MISSING_OR_FALLBACK(0/1,parts=0);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MISSING_OR_FALLBACK(0/1,parts=0) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 10,
@@ -44,7 +44,7 @@
   {
    "step": 12,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(6/6,parts=6);Animals/zoo_sea_bream=CLONE_COUNT_MISMATCH(8/7,parts=8);Animals/zoo_tuna=CLONE_MATCH(9/9,parts=9);Life/fish_crate=CLONE_MATCH(1/1,parts=1);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
+   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(9/9,parts=9);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/6,parts=0);Animals/zoo_tuna=CLONE_MATCH(8/8,parts=8);Life/fish_crate=CLONE_MATCH(1/1,parts=1);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 13,
@@ -79,7 +79,7 @@
   {
    "step": 24,
    "ctx": "Client",
-   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/deer=CLONE_MATCH(2/2,parts=2);Animals/duck_v2=CLONE_MATCH(1/1,parts=1);Animals/pig=CLONE_MATCH(2/2,parts=2);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
+   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/brown_bear=CLONE_MATCH(1/1,parts=1);Animals/deer=CLONE_MATCH(1/1,parts=1);Animals/duck_v2=CLONE_MATCH(4/4,parts=4);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 25,
@@ -89,7 +89,7 @@
   {
    "step": 27,
    "ctx": "Client",
-   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/deer=CLONE_MATCH(2/2,parts=2);Animals/duck_v2=CLONE_MATCH(1/1,parts=1);Animals/pig=CLONE_MATCH(2/2,parts=2);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
+   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/brown_bear=CLONE_MATCH(1/1,parts=1);Animals/deer=CLONE_MATCH(1/1,parts=1);Animals/duck_v2=CLONE_MATCH(4/4,parts=4);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 28,
@@ -108,167 +108,167 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35002
+   "elapsedMs": 35015
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 4146
+   "elapsedMs": 6102
   },
   {
    "step": 2,
    "type": "wait",
-   "elapsedMs": 12009
+   "elapsedMs": 12010
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 18307
+   "elapsedMs": 18251
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 18249
+   "elapsedMs": 18181
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 18233
+   "elapsedMs": 18234
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 18232
+   "elapsedMs": 18198
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 1690
+   "elapsedMs": 2266
   },
   {
    "step": 8,
    "type": "wait",
-   "elapsedMs": 1010
+   "elapsedMs": 1013
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 114
+   "elapsedMs": 102
   },
   {
    "step": 10,
    "type": "capture",
-   "elapsedMs": 1245
+   "elapsedMs": 2697
   },
   {
    "step": 11,
    "type": "wait",
-   "elapsedMs": 4002
+   "elapsedMs": 4008
   },
   {
    "step": 12,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 127
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 890
+   "elapsedMs": 1208
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 1444
+   "elapsedMs": 1511
   },
   {
    "step": 15,
    "type": "capture",
-   "elapsedMs": 894
+   "elapsedMs": 1283
   },
   {
    "step": 16,
    "type": "wait",
-   "elapsedMs": 1503
+   "elapsedMs": 1509
   },
   {
    "step": 17,
    "type": "capture",
-   "elapsedMs": 912
+   "elapsedMs": 1159
   },
   {
    "step": 18,
    "type": "wait",
-   "elapsedMs": 40013
+   "elapsedMs": 40004
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 40015
+   "elapsedMs": 40006
   },
   {
    "step": 20,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 86
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 2001
+   "elapsedMs": 2012
   },
   {
    "step": 22,
    "type": "luau",
-   "elapsedMs": 749
+   "elapsedMs": 1786
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 1008
+   "elapsedMs": 1005
   },
   {
    "step": 24,
    "type": "luau",
-   "elapsedMs": 230
+   "elapsedMs": 95
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 2667
+   "elapsedMs": 4544
   },
   {
    "step": 26,
    "type": "wait",
-   "elapsedMs": 4009
+   "elapsedMs": 4002
   },
   {
    "step": 27,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 72
   },
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 1364
+   "elapsedMs": 1578
   },
   {
    "step": 29,
    "type": "wait",
-   "elapsedMs": 40015
+   "elapsedMs": 40009
   },
   {
    "step": 30,
    "type": "wait",
-   "elapsedMs": 40015
+   "elapsedMs": 40004
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 68
+   "elapsedMs": 72
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2015
+   "elapsedMs": 2009
   }
  ],
  "consoleCapture": {
@@ -278,7 +278,7 @@
    "Server"
   ],
   "errorCount": 3,
-  "warningCount": 26,
+  "warningCount": 24,
   "errors": [
    {
     "type": "studio-console-error",
@@ -288,7 +288,7 @@
    {
     "type": "studio-console-error",
     "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 23:50:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:23:02Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
    },
    {
     "type": "studio-console-error",
@@ -309,216 +309,216 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-8668",
-  "sourceRevision": "98deb953274d8adc3cc366ae6e81321f6728c866",
-  "startedAt": "2026-12-23T23:46:34.502Z",
-  "endedAt": "2026-12-23T23:51:47.906Z",
-  "durationSeconds": 312.8,
+  "recordingId": "studio-window-14980",
+  "sourceRevision": "10b09439b353aaaf44a311b8038fb99f1bb99778",
+  "startedAt": "2026-12-24T00:19:35.819Z",
+  "endedAt": "2026-12-24T00:24:56.721Z",
+  "durationSeconds": 321.1,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "31225/1564",
-  "bytes": 16876441,
-  "sha256": "ab117fc94dc46d05c41cefe188db7ed35de56f4190b2c1f367c161076c264344",
+  "frameRate": "63980/3211",
+  "bytes": 18257780,
+  "sha256": "574d0515fd72ccc2c11e53dd33131a2a436180f346138e245dd8f1b50d833401",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.998
+    "seconds": 0.74
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 36
+    "seconds": 35.755
    },
    {
     "step": 2,
     "type": "wait",
     "name": "",
-    "seconds": 40.146
+    "seconds": 41.857
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 52.155
+    "seconds": 53.867
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 70.462
+    "seconds": 72.118
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 88.711
+    "seconds": 90.299
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 106.944
+    "seconds": 108.533
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 125.176
+    "seconds": 126.731
    },
    {
     "step": 8,
     "type": "wait",
     "name": "",
-    "seconds": 126.869
+    "seconds": 129
    },
    {
     "step": 9,
     "type": "luau",
     "name": "",
-    "seconds": 127.879
+    "seconds": 130.013
    },
    {
     "step": 10,
     "type": "capture",
     "name": "fish-deck-1",
-    "seconds": 127.993
+    "seconds": 130.115
    },
    {
     "step": 11,
     "type": "wait",
     "name": "",
-    "seconds": 129.238
+    "seconds": 132.812
    },
    {
     "step": 12,
     "type": "luau",
     "name": "",
-    "seconds": 133.24
+    "seconds": 136.82
    },
    {
     "step": 13,
     "type": "capture",
     "name": "fish-deck-2",
-    "seconds": 133.325
+    "seconds": 136.947
    },
    {
     "step": 14,
     "type": "luau",
     "name": "",
-    "seconds": 134.215
+    "seconds": 138.155
    },
    {
     "step": 15,
     "type": "capture",
     "name": "fish-catch-1",
-    "seconds": 135.659
+    "seconds": 139.666
    },
    {
     "step": 16,
     "type": "wait",
     "name": "",
-    "seconds": 136.553
+    "seconds": 140.949
    },
    {
     "step": 17,
     "type": "capture",
     "name": "fish-catch-2",
-    "seconds": 138.056
+    "seconds": 142.458
    },
    {
     "step": 18,
     "type": "wait",
     "name": "",
-    "seconds": 138.968
+    "seconds": 143.617
    },
    {
     "step": 19,
     "type": "wait",
     "name": "",
-    "seconds": 178.981
+    "seconds": 183.621
    },
    {
     "step": 20,
     "type": "luau",
     "name": "",
-    "seconds": 218.996
+    "seconds": 223.627
    },
    {
     "step": 21,
     "type": "wait",
     "name": "",
-    "seconds": 219.073
+    "seconds": 223.713
    },
    {
     "step": 22,
     "type": "luau",
     "name": "",
-    "seconds": 221.074
+    "seconds": 225.725
    },
    {
     "step": 23,
     "type": "wait",
     "name": "",
-    "seconds": 221.823
+    "seconds": 227.511
    },
    {
     "step": 24,
     "type": "luau",
     "name": "",
-    "seconds": 222.831
+    "seconds": 228.516
    },
    {
     "step": 25,
     "type": "capture",
     "name": "hunt-shoot-1",
-    "seconds": 223.061
+    "seconds": 228.611
    },
    {
     "step": 26,
     "type": "wait",
     "name": "",
-    "seconds": 225.728
+    "seconds": 233.155
    },
    {
     "step": 27,
     "type": "luau",
     "name": "",
-    "seconds": 229.737
+    "seconds": 237.157
    },
    {
     "step": 28,
     "type": "capture",
     "name": "hunt-shoot-2",
-    "seconds": 229.925
+    "seconds": 237.229
    },
    {
     "step": 29,
     "type": "wait",
     "name": "",
-    "seconds": 231.289
+    "seconds": 238.807
    },
    {
     "step": 30,
     "type": "wait",
     "name": "",
-    "seconds": 271.304
+    "seconds": 278.816
    },
    {
     "step": 31,
     "type": "luau",
     "name": "",
-    "seconds": 311.32
+    "seconds": 318.82
    },
    {
     "step": 32,
     "type": "wait",
     "name": "",
-    "seconds": 311.388
+    "seconds": 318.892
    }
   ],
   "backend": "studio-window-only",
@@ -539,7 +539,7 @@
    {
     "type": "studio-console-error",
     "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-23 23:50:20Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:23:02Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
    },
    {
     "type": "studio-console-error",
