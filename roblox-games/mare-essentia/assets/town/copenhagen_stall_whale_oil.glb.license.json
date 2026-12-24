@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/copenhagen_stall_whale_oil",
+  "bytes": 135536,
+  "triangles": 443,
+  "sourceSha256": "58be68d97c0a3e520e044a9e82da3997eb521b6db39739ee0070b8906fe5335c",
+  "sha256": "58be68d97c0a3e520e044a9e82da3997eb521b6db39739ee0070b8906fe5335c",
+  "sourceGitBlobSha1": "c506da19358ecce5ffe899b94719bc7675ca2ac8",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "copenhagen",
+    "style": "north",
+    "good": "whale_oil"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 443,
+    "bytes": 135536
+  }
+}

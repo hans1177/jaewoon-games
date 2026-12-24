@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/istanbul_stall_saffron",
+  "bytes": 142216,
+  "triangles": 761,
+  "sourceSha256": "341c169571c73b0f3326729f739e3aab2176da82a710095896b722be5857f1bb",
+  "sha256": "341c169571c73b0f3326729f739e3aab2176da82a710095896b722be5857f1bb",
+  "sourceGitBlobSha1": "ec34785668d25a0900ed1c3a509f9f861dc8969e",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "istanbul",
+    "style": "ottoman",
+    "good": "saffron"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 761,
+    "bytes": 142216
+  }
+}

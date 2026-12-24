@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_zanzibar_dhow",
+  "bytes": 26368,
+  "triangles": 1016,
+  "sourceSha256": "288236f03a80e499de9e5e2fe70eddbbd59ad8543d941468538a0400ddccc903",
+  "sha256": "288236f03a80e499de9e5e2fe70eddbbd59ad8543d941468538a0400ddccc903",
+  "sourceGitBlobSha1": "f8f6dfdd262e30cbcc5e72047d35b5ab44fefb53",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "zanzibar_dhow",
+    "parent": "roblox-games/mare-essentia/assets/naval/zanzibar_dhow-v5.glb",
+    "parentSha256": "0d4eece17ff6e8d1dbc033f9558837368e63c6a16ee2f10c299ab1cf604b3213"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1016,
+    "bytes": 26368
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/zanzibar_dhow-v5.glb",
+      "sha256": "0d4eece17ff6e8d1dbc033f9558837368e63c6a16ee2f10c299ab1cf604b3213",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "targetAssetKey": "Animals/zoo_dugong",
+  "taxon": "Dugong dugon",
+  "scientificIdentity": "Dugong dugon",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "author": "Mare Essentia project — original model authored by the OpenAI assistant",
+  "date": "2026-12-22",
+  "tool": "Blender 5.3 with reusable project Python authoring methods; newly drawn Dugong profile and flukes; newly placed rig, painted weights, keyed motion; original procedural 1024 texture atlas",
+  "projectOriginal": true,
+  "derived": false,
+  "originalFiles": [],
+  "externalInputs": [],
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "referenceOnly": [
+    "https://www.dcceew.gov.au/sites/default/files/documents/protected-marine-species-identification-guide.pdf#page=20"
+  ],
+  "supersedesPrivateCandidateOnly": {
+    "sha256": "6a3c108f4fdfc3cef0d977580d17f314f564c9ecc833e3e5ca36cf71e03f00d1",
+    "usedAsInput": false
+  },
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "archiveApproved": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "notes": "Direct fresh authored replacement. Earlier dugong and older narwhal are not geometry, animation, skeleton, texture or binary inputs. Shared modeling/export algorithms were reused from own manatee script, but species profile, flukes, mouth and key pose values were newly authored. No third-party assets. Local Blender and exact canonical geometry tests only; no trusted ledger, Roblox or Studio approval. The same skin primitive has three embedded 1024 maps: color, normal and new physically non-metallic metallic/roughness. Original BIN prefix and all earlier textures, geometry, joint and motion bytes are unchanged. The exact checked-in project-original GLB geometry rule passes; intake and Roblox import were not executed.",
+  "triangles": 2816,
+  "jointCount": 12,
+  "animationCount": 11,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Glide",
+    "Surface",
+    "Dive",
+    "Turn_L",
+    "Turn_R",
+    "Body_Roll",
+    "Graze_Seagrass"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "sourceSha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
+  "sha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
+  "sourceGitBlobSha1": "cb8be9ea757b9a5bbed83004905a8dbf56937db1",
+  "bytes": 2990624,
+  "previousCandidateSha256": "3eac22b796f17d125d7013665c287c23cba415aafcf91cdf0ddaeab6ae1a23e4",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20"
+}

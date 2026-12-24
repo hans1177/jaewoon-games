@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_manila_galleon",
+  "bytes": 17964,
+  "triangles": 596,
+  "sourceSha256": "e26605524638aa3fde72de90cc1d1758fadcdd4a6824ad44979d22d61c89a70d",
+  "sha256": "e26605524638aa3fde72de90cc1d1758fadcdd4a6824ad44979d22d61c89a70d",
+  "sourceGitBlobSha1": "1512096471188a47d95012e3d10010a175907e25",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "manila_galleon",
+    "parent": "roblox-games/mare-essentia/assets/naval/manila_galleon-v5.glb",
+    "parentSha256": "62efc81d5394e6b9a2839f9edaf101bf4133fc16695141bad507258f068c8be2"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 596,
+    "bytes": 17964
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/manila_galleon-v5.glb",
+      "sha256": "62efc81d5394e6b9a2839f9edaf101bf4133fc16695141bad507258f068c8be2",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

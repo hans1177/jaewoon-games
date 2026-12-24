@@ -1,0 +1,73 @@
+{
+  "targetAssetKey": "Animals/pac_kiwi",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python species-specific closed anatomical contour loft, textured skin weights and glTF animation export",
+  "derived": false,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "4983570df722c35b5164d990d88ffbf25e1d3ab20a3d81b0e1884cc79b88da48",
+  "sha256": "4983570df722c35b5164d990d88ffbf25e1d3ab20a3d81b0e1884cc79b88da48",
+  "sourceGitBlobSha1": "ae6550aae4011b7f5bb392fae35b6ac0960fd47c",
+  "bytes": 2721072,
+  "triangles": 2552,
+  "rigBones": 24,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Peck",
+    "Walk",
+    "Run",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Sniff",
+    "Drink",
+    "Groom",
+    "Sleep"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "referenceDocs": [
+    "https://create.roblox.com/docs/art/modeling/specifications",
+    "https://create.roblox.com/docs/art/modeling/rigging",
+    "https://create.roblox.com/docs/studio/importer"
+  ],
+  "notes": "North Island brown kiwi (Apteryx mantelli) draft selected for generic kiwi. Flightless; no flight clips. Pear-shaped continuous torso/head loft, hairlike plumage, tip nostrils, concealed vestigial wings, stout feet. Closed separate components, not a fully fused surface. Reused local contour/export routines; authored geometry and animation channels. Toe planting, mesh intersections, skin deformation, Studio import and runtime event markers unverified. Individual GLB clips are not registered Roblox assets. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "c4e88e7adc760a616be60e092889a80760f50768742ec2429c7e14fbd7e1416d",
+    "previousSourceGitBlobSha1": "ea348abbe0c24875faa060e29a1f0fba76f1835e",
+    "previousRevision": "07f2bef625bb8b237adb1892575b8e222018ac2f",
+    "scalarBoundsConverted": 30,
+    "binaryChunkSha256": "1c9a17ab540ece828392bfdaadad2514bee535061dd295229ee6c40fe31c6d99",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  }
+}

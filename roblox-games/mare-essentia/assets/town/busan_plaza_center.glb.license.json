@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/busan_plaza_center",
+  "bytes": 162076,
+  "triangles": 620,
+  "sourceSha256": "87a259aa6c12669ef4d12965f75e081072b137ba17dbf734bf6f9235e91471fc",
+  "sha256": "87a259aa6c12669ef4d12965f75e081072b137ba17dbf734bf6f9235e91471fc",
+  "sourceGitBlobSha1": "b511ca420f5916561db1d2a576189f04556e8206",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "busan",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 620,
+    "bytes": 162076
+  }
+}

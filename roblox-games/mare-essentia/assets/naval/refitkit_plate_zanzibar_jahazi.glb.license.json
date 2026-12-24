@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_zanzibar_jahazi",
+  "bytes": 25816,
+  "triangles": 970,
+  "sourceSha256": "3ee8226efccdd1a7a11d02e35affa27b9073703d866cb426950423f8bd9cb0d5",
+  "sha256": "3ee8226efccdd1a7a11d02e35affa27b9073703d866cb426950423f8bd9cb0d5",
+  "sourceGitBlobSha1": "efac557f4577215727702816c2fa2d77d63166c7",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "zanzibar_jahazi",
+    "parent": "roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-v5.glb",
+    "parentSha256": "f3b46f725fed78440d5f88bc650ce512196522a99e7e3630968a595e312918f3"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 970,
+    "bytes": 25816
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-v5.glb",
+      "sha256": "f3b46f725fed78440d5f88bc650ce512196522a99e7e3630968a595e312918f3",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

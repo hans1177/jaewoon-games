@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 132876,
+  "triangles": 2400,
+  "sourceSha256": "efda650548515c8baa715786af926048af54f695cb0baf4cf7818abb7d0cc305",
+  "sha256": "efda650548515c8baa715786af926048af54f695cb0baf4cf7818abb7d0cc305",
+  "sourceGitBlobSha1": "d003636384a6c4f61c20d895fb991508c850ffb4",
+  "targetAssetKey": "Terrain/field_elmina_goldfields",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "tropical",
+    "crop": null,
+    "coast": "low",
+    "seed": 6069
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 132876,
+    "autofix": ""
+  },
+  "externalSources": []
+}

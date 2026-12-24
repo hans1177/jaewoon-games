@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 149188,
+  "triangles": 2399,
+  "sourceSha256": "a948c86f8ef9d781d6795a0286343856f232bc36689200fcdaf0e9300557861f",
+  "sha256": "a948c86f8ef9d781d6795a0286343856f232bc36689200fcdaf0e9300557861f",
+  "sourceGitBlobSha1": "2b74694e7e7586ce8808d44f6f97ffef285a4e23",
+  "targetAssetKey": "Terrain/field_canton_tea_winter",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "03c4382b8c447e8cdf47c83a753ecbda9d0bfe72",
+  "workflowRun": "50890292393",
+  "params": {
+    "archetype": "fields",
+    "palette": "winter",
+    "crop": null,
+    "coast": null,
+    "seed": 6473
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 149188,
+    "autofix": ""
+  },
+  "externalSources": []
+}

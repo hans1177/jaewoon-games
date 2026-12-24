@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_atlantic_brigantine",
+  "bytes": 80612,
+  "triangles": 2274,
+  "sourceSha256": "26715fb43ee84ad4921dc4318a67eb3255864c2fddc851a1a7b14ece7497507f",
+  "sha256": "26715fb43ee84ad4921dc4318a67eb3255864c2fddc851a1a7b14ece7497507f",
+  "sourceGitBlobSha1": "9cad13fc4ff9b5afe46d13f8614e19e2ce291949",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "atlantic_brigantine",
+    "parent": "roblox-games/mare-essentia/assets/naval/atlantic_brigantine-v5.glb",
+    "parentSha256": "07845aa8fc960990b4b88e41889679f0885b1f97db7db72c281e942adbc11ce3",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2274,
+    "bytes": 80612
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/atlantic_brigantine-v5.glb",
+      "sha256": "07845aa8fc960990b4b88e41889679f0885b1f97db7db72c281e942adbc11ce3",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

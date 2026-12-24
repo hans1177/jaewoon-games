@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/veracruz_stall_silver",
+  "bytes": 149584,
+  "triangles": 586,
+  "sourceSha256": "9a9cf4388c317ea4284a8d98991212be482ca890705939040fc85e45a4087d69",
+  "sha256": "9a9cf4388c317ea4284a8d98991212be482ca890705939040fc85e45a4087d69",
+  "sourceGitBlobSha1": "2ac385554b0e5960a0c273dcc3760d43035d9f77",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "veracruz",
+    "style": "colonial",
+    "good": "silver"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 586,
+    "bytes": 149584
+  }
+}

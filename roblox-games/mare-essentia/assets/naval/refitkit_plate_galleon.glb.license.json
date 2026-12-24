@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_galleon",
+  "bytes": 25816,
+  "triangles": 970,
+  "sourceSha256": "afee840469379156a983cd7c79566e011a4c0825c7cce1e0bfb3c0afefa8820f",
+  "sha256": "afee840469379156a983cd7c79566e011a4c0825c7cce1e0bfb3c0afefa8820f",
+  "sourceGitBlobSha1": "b93f6588c20d8e9cdad72b92c730a9b8b056100d",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "galleon",
+    "parent": "roblox-games/mare-essentia/assets/naval/galleon-v5.glb",
+    "parentSha256": "da8d325f12a68d2f5f7fbb88a63639dda48488e10e00b962bd6b120219b4f1d8"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 970,
+    "bytes": 25816
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/galleon-v5.glb",
+      "sha256": "da8d325f12a68d2f5f7fbb88a63639dda48488e10e00b962bd6b120219b4f1d8",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

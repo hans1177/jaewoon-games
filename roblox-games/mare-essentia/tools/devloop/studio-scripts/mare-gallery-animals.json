@@ -1,0 +1,245 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "wait",
+  "ms": 60000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'alpaca','am_bald_eagle','am_beaver','am_bison','am_condor','am_flamingo_carib','am_hummingbird','am_jaguar','am_macaw','am_moose'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-00"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'am_sloth','am_toucan','am_turtle_green','brown_bear','camel','cat','cat_v2','cheetah','deer','discovery_bald_eagle'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-01"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'discovery_panda','discovery_seagull','discovery_whale','donkey-rig','donkey','duck_v2','elephant','giraffe','goat_v2','goose'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-02"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'guinea_fowl','guinea_pig','hyena','leopard','lion','muscovy_duck','pac_emu','pac_kangaroo','pac_kiwi','pac_koala'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-03"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'pac_marine_iguana','pac_platypus','pac_sea_otter','pac_tasmanian_devil','pheasant','pigeon','quail','reindeer','rhino','turkey'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-04"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'water_buffalo','wolf','yak','zebra','zoo_albatross','zoo_arctic_fox','zoo_barbary_ape','zoo_barracuda','zoo_beaver','zoo_bengal_tiger'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-05"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'zoo_cod','zoo_crab_hermit','zoo_dolphin','zoo_dugong','zoo_elk','zoo_flamingo','zoo_flying_fish','zoo_frigatebird','zoo_gannet','zoo_giant_panda'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-06"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'zoo_gull','zoo_herring','zoo_hippo','zoo_komodo','zoo_lobster','zoo_macaque','zoo_mackerel','zoo_mahi','zoo_manatee','zoo_narwhal'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-07"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'zoo_orangutan','zoo_orca','zoo_oryx','zoo_ostrich','zoo_oyster','zoo_peacock','zoo_pelican','zoo_penguin','zoo_polar_bear','zoo_salmon'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-08"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Animals')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'zoo_sea_eagle','zoo_seal','zoo_sperm_whale','zoo_squid_giant','zoo_stingray','zoo_swordfish','zoo_tuna','zoo_walrus','zoo_whale','zoo_whale_shark'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-09"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Monsters')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'boss_g16','boss_g27','boss_g32','boss_g42','boss_g47','boss_g48','demon','ghost','giant_chief','jungle_beast'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-mon-0"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "gal-mon-0-b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Monsters')\nif not g then return 'GAL no shelf' end\nlocal old=workspace:FindFirstChild('QaGallery') if old then old:Destroy() end\nlocal st=Instance.new('Folder') st.Name='QaGallery' st.Parent=workspace\nlocal fl=Instance.new('Part') fl.Anchored=true fl.Size=Vector3.new(140,1,30) fl.CFrame=CFrame.new(0,299.5,0) fl.Color=Color3.fromRGB(90,120,70) fl.Material=Enum.Material.Grass fl.Parent=st\nfor _,gu in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gu:IsA('ScreenGui') then gu.Enabled=false end end\nlocal names0={'ruin_guardian','siren','skeleton-mage','skeleton-warrior','umibozu_apparition','official_goblin_goblincharacter_4bb1ffc2','official_fish_person_fish_person_252444db','official_creature_creaturemodel_9409cf5e'} local names=names0 local t0w=os.clock() repeat local miss=0 for _,n in names do if not g:FindFirstChild(n) then miss+=1 end end if miss==0 then break end task.wait(1) until os.clock()-t0w>20\nlocal list={} local out={} local x=-60\nfor _,n in names do\n local src=g:FindFirstChild(n)\n if src and src:IsA('Model') then\n  local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end if d:IsA('LuaSourceContainer') then d:Destroy() end end\n  local ok=pcall(function() local e=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/math.max(e.Y,0.1)) end)\n  local _,sz=m:GetBoundingBox() m:PivotTo(CFrame.new(x,300+sz.Y/2,0)*CFrame.Angles(0,math.pi/2,0)) m.Parent=st\n  local a=A.attach(m,n) local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  if a then a.play('walk') table.insert(list,a) end\n  local lab=Instance.new('BillboardGui') lab.Size=UDim2.fromOffset(120,24) lab.StudsOffset=Vector3.new(0,3,0) lab.AlwaysOnTop=true local t=Instance.new('TextLabel') t.Size=UDim2.fromScale(1,1) t.BackgroundTransparency=1 t.TextScaled=true t.TextColor3=Color3.new(1,1,1) t.Text=n t.Parent=lab lab.Adornee=m.PrimaryPart or m:FindFirstChildWhichIsA('BasePart',true) lab.Parent=st\n  table.insert(out,n..':'..nb..':'..(if a then 'A' else '-')) x+=12\n else table.insert(out,n..':MISSING') end\nend\nlocal cam=workspace:FindFirstChild('QaGalCam') or Instance.new('Camera') cam.Name='QaGalCam' cam.Parent=workspace workspace.CurrentCamera=cam cam.FieldOfView=50\npcall(function() Run:UnbindFromRenderStep('QaGal') end)\nlocal t0=os.clock()\nRun:BindToRenderStep('QaGal',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable\n local px=-60+((os.clock()-t0)/5)*x-60*((os.clock()-t0)/5) px=math.clamp(-60+(os.clock()-t0)*24,-60,x-12)\n cam.CFrame=CFrame.lookAt(Vector3.new(px,305,-24),Vector3.new(px,301.5,0)) for _,a in list do a.step(dt) end end)\nreturn 'GAL '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "gal-mon-1"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "capture",
+  "name": "gal-mon-1-b"
+ }
+]

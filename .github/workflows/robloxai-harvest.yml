@@ -1,0 +1,67 @@
+# [로블록스 AI 자동 수확 2026-12-23 오너 "자동 구현 안 돼? 너가 없어도"]
+# 매시 17분: 끝난 로블록스 AI 동작 묶음의 번호를 게임 모듈에 기록(PR → 병합기 자동 병합 → 정시 배포),
+# 남은 동작이 있으면 Studio 실행기가 비었을 때 다음 묶음 하나를 실행한다.
+name: Roblox AI Harvest
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  # 묶음 하나가 끝나면 바로 수확하고 다음 묶음을 건다 (정시 일정이 밀려도 자동 제작이 이어지게)
+  workflow_run:
+    workflows: ['Devloop Studio Capture']
+    types: [completed]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: robloxai-harvest
+  cancel-in-progress: false
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            roblox-games/mare-essentia/docs/assets
+            roblox-games/mare-essentia/tools/devloop/studio-scripts
+            company-learning
+      - name: Harvest motions and queue next batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          # 부족 자산 장부의 이름 있는 3D 빈자리 → 로블 AI 주문 묶음(우선 처리). 새 묶음은 기록 PR로 main 에 들어간 뒤 실행된다.
+          node tools/robloxai_wanted_orders.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/robloxai_harvest.mjs --dispatch | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: App token
+        id: app
+        if: always()
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Propose recorded motions
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiMotionIds.luau roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/RobloxAiModels.luau roblox-games/mare-essentia/docs/assets/robloxai-wanted-orders.json)
+          for f in roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-*.json; do [ -f "$f" ] && files+=("$f"); done
+          changed=(); for f in "${files[@]}"; do [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] && changed+=("$f"); done
+          if [ ${#changed[@]} -eq 0 ]; then echo "ROBLOXAI_HARVEST_NO_CHANGE"; exit 0; fi
+          head=$(git rev-parse HEAD)
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
+          python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":p,"mode":"100644","type":"blob","content":open(p,encoding="utf-8").read()} for p in sys.argv[3:]]},open(sys.argv[2],"w"))' "$tree" "$RUNNER_TEMP/tree.json" "${changed[@]}"
+          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)
+          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Roblox AI harvest: record generated motion IDs and 3D candidates (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          branch="claude/robloxai-harvest-$GITHUB_RUN_ID"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
+          h(){ sha256sum "company-learning/$1.json" | cut -c1-12; }
+          printf '## 요약\n로블록스 AI 동작 자동 수확: 끝난 Studio 동작 묶음의 생성 번호를 RobloxAiMotionIds.luau 에 기록.\n\n- main: %s\n- platform-release-roadmap: %s\n- company-log-map: %s\n- company-architecture-map: %s\n- security-immune-system: %s\n\nfinalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- Studio generate_animation publishedAssetId(검사 기록 report.json)\n\n## 미검증\n- 게임 화면 재생\n' "$head" "$(h platform-release-roadmap)" "$(h company-log-map)" "$(h company-architecture-map)" "$(h security-immune-system)" > "$RUNNER_TEMP/body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="로블록스 AI 동작 번호 자동 기록 (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url

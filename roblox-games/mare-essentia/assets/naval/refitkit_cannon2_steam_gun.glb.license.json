@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship cannon v2)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_cannon2_steam_gun",
+  "bytes": 130504,
+  "triangles": 1044,
+  "sourceSha256": "d2056febcde578ecd87c0e08d1a8e4c714615c34fa23616123ea3f5c7260e3a0",
+  "sha256": "d2056febcde578ecd87c0e08d1a8e4c714615c34fa23616123ea3f5c7260e3a0",
+  "sourceGitBlobSha1": "f6a16b144db13dfe4d28a23bd6737c0e9a4620b4",
+  "sourceScript": "tools/vibe_ship_cannon.py",
+  "params": {
+    "kind": "cannon",
+    "boundsMin": [
+      -0.3105,
+      -0.1755,
+      -0.12
+    ],
+    "boundsMax": [
+      0.3105,
+      0.2314,
+      1.002
+    ]
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1044,
+    "bytes": 130504
+  }
+}

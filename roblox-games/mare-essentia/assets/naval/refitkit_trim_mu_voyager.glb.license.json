@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_mu_voyager",
+  "bytes": 2108,
+  "triangles": 33,
+  "sourceSha256": "39c1481a95141348c3eb90c0f069adda771fc443fa48310c9611171124a824bb",
+  "sha256": "39c1481a95141348c3eb90c0f069adda771fc443fa48310c9611171124a824bb",
+  "sourceGitBlobSha1": "968dc93c03b3951507171508d24642e7d52c9675",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "mu_voyager",
+    "parent": "roblox-games/mare-essentia/assets/naval/mu_voyager-v5.glb",
+    "parentSha256": "81f38d2fcad21db295b79f30b6e8ac11c5d80ffb97af050c2074620f596386df",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 33,
+    "bytes": 2108
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/mu_voyager-v5.glb",
+      "sha256": "81f38d2fcad21db295b79f30b6e8ac11c5d80ffb97af050c2074620f596386df",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/amsterdam_stall_spice",
+  "bytes": 154284,
+  "triangles": 868,
+  "sourceSha256": "94f3c2c39c2d1055a51da2e0acdd4638d6b9b18b77ff93941726edfd9346f711",
+  "sha256": "94f3c2c39c2d1055a51da2e0acdd4638d6b9b18b77ff93941726edfd9346f711",
+  "sourceGitBlobSha1": "7e05722993c07eaf4b53dea8cc86caca0a3f687c",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "amsterdam",
+    "style": "north",
+    "good": "spice"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 868,
+    "bytes": 154284
+  }
+}

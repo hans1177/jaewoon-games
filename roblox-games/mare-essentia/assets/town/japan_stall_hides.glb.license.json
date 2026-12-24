@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/japan_stall_hides",
+  "bytes": 136900,
+  "triangles": 402,
+  "sourceSha256": "45e8be2185f9418651db4770754d4fafab3519a7f39993b1ad70cce5220c52c0",
+  "sha256": "45e8be2185f9418651db4770754d4fafab3519a7f39993b1ad70cce5220c52c0",
+  "sourceGitBlobSha1": "b38e76238f8b09bdd8b1e931cdc3044e9d5575d2",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "japan",
+    "style": "japan",
+    "good": "hides"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 402,
+    "bytes": 136900
+  }
+}

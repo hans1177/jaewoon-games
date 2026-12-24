@@ -1,0 +1,78 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_sword_thrust",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a rapier lunge thrust forward and recover to guard"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_block",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "raising a sword and buckler to block an overhead strike"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_dodge",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a quick side-step dodge and recover"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_hit_react",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "staggering backward after being hit in the chest, then recovering"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_death",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "collapsing to the ground after a fatal wound"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_musket_fire",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "shouldering a matchlock musket, aiming and firing with recoil"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]

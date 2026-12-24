@@ -21,7 +21,7 @@ test('마레 지역 부족 장부를 기존 제작 인계로 연결하고 등록
  fs.mkdirSync(shared,{recursive:true});
  for(const file of ['PortScene','FieldScene','NavalBattle'])fs.writeFileSync(path.join(shared,file+'.luau'),'return {}');
  fs.writeFileSync(path.join(root,'game-catalog.json'),JSON.stringify({games:[{id:'mare-essentia',lifecycleState:'ACTIVE'}],ownerStoppedGameIds:[]}));
- fs.writeFileSync(path.join(game,'assets-registered.json'),JSON.stringify({universeId:'10775310508',assets:{'Town/london_house_1':{assetId:'123'}}}));
+ fs.writeFileSync(path.join(game,'assets-registered.json'),JSON.stringify({universeId:'10792746752',assets:{'Town/london_house_1':{assetId:'123'}}}));
  fs.writeFileSync(path.join(game,'assets-wanted.json'),JSON.stringify({game:'mare-essentia',animalSourcePractice:{
   portImplementation:{state:'BRIEF_SOURCE_COVERAGE_ONLY',ports:[{portId:'london',nextMissing:[{assetKey:'Town/london_house_1'},{assetKey:'Town/london_house_2'},{assetKey:'Town/london_house_3'},{assetKey:'Town/london_house_4'},{assetKey:'Town/other_house_1'}]}]},
   battleImplementation:{state:'BRIEF_SOURCE_COVERAGE_ONLY',seas:[{layers:{far:{assetKey:'Naval/sea_biscay_far',state:'MISSING_ORIGINAL'}}}],sites:[{assetKey:'Terrain/field_london_fields',state:'MISSING_ORIGINAL'}]},

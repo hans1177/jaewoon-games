@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/calicut_plaza_center",
+  "bytes": 157208,
+  "triangles": 402,
+  "sourceSha256": "9081a3c33b7041e796aa5d83f00f540eb0372206d7c7a490edaa54101e9d89f8",
+  "sha256": "9081a3c33b7041e796aa5d83f00f540eb0372206d7c7a490edaa54101e9d89f8",
+  "sourceGitBlobSha1": "a0b27ac7c08efa359ae1b47b4ffe31f220dd9720",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "calicut",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 402,
+    "bytes": 157208
+  }
+}
