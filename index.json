@@ -2,16 +2,16 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51481962924",
+    "runId": "51491095755",
     "kind": "studio",
     "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
     "portBatch": null,
-    "at": "2026-12-24T01:26:39.843Z",
-    "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+    "at": "2026-12-24T02:27:49.936Z",
+    "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
     "captureArtifact": {
-      "name": "studio-frames-51481962924",
+      "name": "studio-frames-51491095755",
       "retentionDays": 1,
-      "runId": "51481962924"
+      "runId": "51491095755"
     },
     "result": "PASS",
     "frames": 2,
@@ -26,10 +26,37 @@
       "capturedFrames": 2,
       "abortedEarly": false
     },
-    "path": "runs/51481962924"
+    "path": "runs/51491095755"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51491095755",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
+      "portBatch": null,
+      "at": "2026-12-24T02:27:49.936Z",
+      "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
+      "captureArtifact": {
+        "name": "studio-frames-51491095755",
+        "retentionDays": 1,
+        "runId": "51491095755"
+      },
+      "result": "PASS",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 16,
+        "completedSteps": 16,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/51491095755"
+    },
     {
       "runId": "51481962924",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51484138598"
-    },
-    {
-      "runId": "51483190023",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-gallery-animals.json",
-      "portBatch": null,
-      "at": "2026-12-24T01:53:59.822Z",
-      "sourceRevision": "c3c30ab309d202bd843382575ca997520ad24279",
-      "captureArtifact": {
-        "name": "studio-frames-51483190023",
-        "retentionDays": 1,
-        "runId": "51483190023"
-      },
-      "result": "PASS",
-      "frames": 14,
-      "changedFrames": 14,
-      "summary": {
-        "plannedSteps": 57,
-        "completedSteps": 57,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 14,
-        "capturedFrames": 14,
-        "abortedEarly": false
-      },
-      "path": "runs/51483190023"
     },
     {
       "runId": "50194232188",

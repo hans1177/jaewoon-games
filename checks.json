@@ -1,19 +1,19 @@
 {
-  "runId": "51481962924",
+  "runId": "51491095755",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
   "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-  "scriptSha256": "c6d197d95bde5f8d95451ecc03d61aceedde4501bdf99199272e0ceb6ce1cd6a",
+  "scriptSha256": "2698ddda4227cbe61e166d33301c413352aecc367e76d66ff9b9dcd5afb55805",
   "portBatch": null,
-  "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+  "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51481962924",
+    "name": "studio-frames-51491095755",
     "retentionDays": 1,
-    "runId": "51481962924"
+    "runId": "51491095755"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+  "mainShaAtArchive": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+    "sourceRevision": "3077991e17e5849e37572cccc6dc53eeffa19a2f",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -510,39 +510,39 @@
   "screenshotComparison": [
     {
       "name": "england-f-front-0.jpg",
-      "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
+      "sha256": "86b5252c0266f77810bf66c35f5e756cf9009c1308c678123ac8128f40413112",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51478776093",
+        "runId": "51481962924",
         "name": "england-f-front-0.jpg",
-        "sha256": "ddc66a82d9a1a6a61ec50fd5085e1e323be48c445ea8ea21dde460e6ab13fdb6",
+        "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51491095755"
     },
     {
       "name": "england-f-side-0.jpg",
-      "sha256": "6abacf7678b2e82bebaf6a50482e487b81dc5871dd5c19c08beabc58961c43dd",
+      "sha256": "da38b68244d22cf584ee5293dca37f2e4d2936c77415c0721d1b0747e670640d",
       "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
       "baseline": {
-        "runId": "51478776093",
+        "runId": "51481962924",
         "name": "england-f-side-0.jpg",
-        "sha256": "603c2805e0c6c558fbc82530be1122eda8e0b9e2e5ac14c467fe33bf68b821c2",
+        "sha256": "6abacf7678b2e82bebaf6a50482e487b81dc5871dd5c19c08beabc58961c43dd",
         "width": 1666,
         "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
       },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51491095755"
     }
   ],
   "screenshotFrameAudit": {
@@ -554,14 +554,14 @@
     "images": [
       {
         "name": "england-f-front-0.jpg",
-        "bytes": 302724,
+        "bytes": 302237,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "england-f-side-0.jpg",
-        "bytes": 348583,
+        "bytes": 353467,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -570,5 +570,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51478776093"
+  "previousRunId": "51481962924"
 }
