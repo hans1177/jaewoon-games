@@ -2101,6 +2101,8 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	end
 	if shipMesh then
 		shipMesh.Name = "Ship"
+		-- [선박 지역색] 배 종류의 지역(북해·지중해·다우·정크·조선 등) 목재·돛 색과 재질감.
+		pcall(function() require(script.Parent:WaitForChild("ShipRegionStyle")).apply(shipMesh, shipId) end)
 		if upgraded then
 			shipMesh:SetAttribute("MareShipV5Model", preferredName)
 			if refitName and preferredName == refitName then shipMesh:SetAttribute("MareShipRefitModel", refitName) end
