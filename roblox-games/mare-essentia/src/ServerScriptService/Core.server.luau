@@ -405,6 +405,23 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			elseif type(D.AssetIds["People/" .. visualKey .. "_v2"]) == "number" then
 				visualKey = visualKey .. "_v2"
 			end
+			if slot.suffix == "accessory" then
+				local origin = character:GetAttribute("CaptainOrigin")
+				if type(origin) == "string" and string.match(origin, "^[a-z]+$") then
+					local jobKey = "captain_source_captain_job_" .. origin
+					if origin == "clergy" then
+						-- 성직자는 그 지역 종교 도구(가톨릭 묵주·이슬람 타스비흐·불교 염주·힌두 루드락샤)
+						local nationRow = D.Ports.Nations[nationId or ""]
+						local culture = nationRow and D.PortCultures.REGION[nationRow.startPort]
+						local faith = if culture == "ottoman" or culture == "desert" or culture == "swahili" or culture == "wafrica" then "islam"
+							elseif culture == "malabar" then "hindu"
+							elseif culture == "korea" or culture == "china" or culture == "japan" or culture == "seasia" then "buddhist"
+							else "christian"
+						jobKey ..= "_" .. faith
+					end
+					if type(D.AssetIds["People/" .. jobKey]) == "number" then visualKey = jobKey end
+				end
+			end
 		end
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if valid then registered else visualId
@@ -629,6 +646,8 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local _ = nativeSource
 	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
 	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
+	-- [직업 장신구 2026-12-24 오너 '악세 직업별로 구분'] 출신(직업)을 캐릭터에 기록 → 허리 장신구를 직업 도구로.
+	character:SetAttribute("CaptainOrigin", if type(state.origin) == "string" then state.origin else nil)
 	-- [선장 얼굴] 나라 문화권·성별 기본 얼굴 데칼(등록 전이면 기존 얼굴 유지).
 	do
 		local okF, Faces = pcall(require, ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MareFaces"))
