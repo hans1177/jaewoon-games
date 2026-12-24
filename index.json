@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51535127876",
+    "runId": "51550244165",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-03.json",
     "portBatch": null,
-    "at": "2026-12-24T07:27:56.575Z",
-    "sourceRevision": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
+    "at": "2026-12-24T08:58:31.112Z",
+    "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
     "captureArtifact": {
-      "name": "studio-frames-51535127876",
+      "name": "studio-frames-51550244165",
       "retentionDays": 1,
-      "runId": "51535127876"
+      "runId": "51550244165"
     },
     "result": "PASS",
-    "frames": 7,
-    "changedFrames": 7,
+    "frames": 2,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 24,
-      "completedSteps": 24,
+      "plannedSteps": 10,
+      "completedSteps": 10,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 7,
-      "capturedFrames": 7,
+      "plannedFrames": 2,
+      "capturedFrames": 2,
       "abortedEarly": false
     },
-    "path": "runs/51535127876"
+    "path": "runs/51550244165"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51550244165",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-03.json",
+      "portBatch": null,
+      "at": "2026-12-24T08:58:31.112Z",
+      "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+      "captureArtifact": {
+        "name": "studio-frames-51550244165",
+        "retentionDays": 1,
+        "runId": "51550244165"
+      },
+      "result": "PASS",
+      "frames": 2,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 10,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/51550244165"
+    },
     {
       "runId": "51535127876",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51544058785"
-    },
-    {
-      "runId": "51543980406",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T08:31:08.015Z",
-      "sourceRevision": "da7f86ecd83806603f927af5eccf34db2cf3d06a",
-      "captureArtifact": {
-        "name": "studio-frames-51543980406",
-        "retentionDays": 1,
-        "runId": "51543980406"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 94,
-        "completedSteps": 40,
-        "plannedClicks": 9,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 1,
-        "plannedFrames": 12,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51543980406"
     },
     {
       "runId": "50194232188",
