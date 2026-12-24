@@ -5896,33 +5896,66 @@
    "parts": [
     {
      "pos": [
-      0.0018648956902325153,
-      -0.00008094310760498047,
-      0.002254632767289877
+      0.02693718858063221,
+      -0.023627161979675293,
+      0.033620238304138184
      ],
-     "tex": "rbxassetid://123703215966959",
+     "tex": "rbxassetid://71476638166085",
      "rot": [
       0,
       0,
       0
      ],
-     "mesh": "rbxassetid://71209185418166",
+     "mesh": "rbxassetid://116775179221375",
      "size": [
-      3.029947280883789,
-      3.000112771987915,
-      3.117812395095825
+      20.069419860839844,
+      3.000270366668701,
+      25.83783531188965
      ]
     }
    ],
    "key": "Animals/zoo_sea_snake",
    "size": [
-    3.029947280883789,
+    20.06866455078125,
     3.000000238418579,
-    3.117794990539551
+    25.83783531188965
    ],
-   "run": 51493488141,
+   "run": 51681372255,
    "wanted": true,
-   "reviewHold": "NON_ANIMAL_SHIP_PROPS"
+   "reviewHold": "ANIMAL_REWORK_VISUAL_PENDING",
+   "previousReceipt": {
+    "parts": [
+     {
+      "pos": [
+       0.0018648956902325153,
+       -0.00008094310760498047,
+       0.002254632767289877
+      ],
+      "tex": "rbxassetid://123703215966959",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "mesh": "rbxassetid://71209185418166",
+      "size": [
+       3.029947280883789,
+       3.000112771987915,
+       3.117812395095825
+      ]
+     }
+    ],
+    "key": "Animals/zoo_sea_snake",
+    "size": [
+     3.029947280883789,
+     3.000000238418579,
+     3.117794990539551
+    ],
+    "run": 51493488141,
+    "wanted": true,
+    "reviewHold": "NON_ANIMAL_SHIP_PROPS"
+   },
+   "reworkPrompt": "banded sea krait, black and pale blue bands and flattened paddle tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected sea krait, horizontal swimming pose, gentle uncoiled curvature, head facing -Z, flattened paddle tail free, no legs, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
   },
   "Animals/zoo_pearl_oyster": {
    "parts": [
