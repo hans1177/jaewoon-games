@@ -1596,9 +1596,12 @@ end
 -- origin = 출신 이야기(og·om·ol·oi) / legend = 세계 전설(wl) / sea = 바다 전설·해적(sl) / history = 역사의 현장(hx)
 do
 	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", hx_ = "history" }
+	local BossDefs = require(script.Parent.Bosses)
 	for _, row in Q do
 		local k = BY[string.sub(row.id, 1, 3)]
 		if k then row.strand = k end
+		-- 바다 보스 단계의 관련 지식카드 = 그 보스의 도감 카드
+		if row.kind == "sea_boss" and row.bossId and BossDefs.ById[row.bossId] then row.loreCardId = BossDefs.ById[row.bossId].cardId end
 	end
 end
 
