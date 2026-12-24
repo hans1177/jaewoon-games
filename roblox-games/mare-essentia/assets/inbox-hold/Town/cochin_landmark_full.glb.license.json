@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "author": "Tim Steer / The Base Mesh; M3-org; Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+  "sourcePage": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/LICENSE",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091",
+      "assetId": "95801711528954",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_plate_pavement_01.glb",
+      "sha256": "cb721f0126180464552a532133826efe86477095eb88b1ef93bbf0f04c07b731",
+      "gitBlobSha1": "14777da785227f7187b5f50a4cd53fbccbc746d7",
+      "assetId": "112376136332346",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Cochin brief's Indo-Islamic domed tomb option: square laterite-tinted chamber, four axial arches, raised plinth, four carved corner pilasters, four small domed columned canopies, central raised elongated dome, central cenotaph. Approved source geometry and UV retained. Not a historical replica. Actual regional fit, entrance clearance, dome profile, support and physical connections require review.",
+  "sha256": "7d328f0fbb94d41372dd98e7fce926d61fdb260ae810277750b47d1ca19d4fba",
+  "sourceSha256": "7d328f0fbb94d41372dd98e7fce926d61fdb260ae810277750b47d1ca19d4fba",
+  "sourceGitBlobSha1": "3aa75c9b7cd2ee2123d23ebcc5a8219b8adb0294",
+  "bytes": 70136,
+  "sourceSizeBytes": 70136,
+  "triangles": 4284,
+  "sceneTriangles": 4284,
+  "staticBounds": {
+    "min": [
+      -8.5,
+      0,
+      -8.5
+    ],
+    "max": [
+      8.5,
+      13.9,
+      8.5
+    ]
+  },
+  "portId": "cochin",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "e11b53fb94c8af6f2ee57b501aee6dd7688889fd",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_CENTRAL_DOME_DRUM_BOUNDS_CHECKED",
+  "missingRequiredDetails": [
+    "Indo-Islamic regional and era fit, refined dome and arch profiles, carved lattice and authentic PBR stone textures, corner canopy supports, collision and physical access, native/mobile visual QA and registration."
+  ]
+}
