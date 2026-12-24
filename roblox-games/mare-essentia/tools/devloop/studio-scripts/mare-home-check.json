@@ -57,6 +57,11 @@
   "code": "workspace:SetAttribute('DevCall','CaptainPage:gear') task.wait(3) return 'GEARPAGE '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "home_a"
  },
@@ -64,6 +69,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('ScrollingFrame') and d.Visible and d.AbsoluteSize.Y>200 and (not best or d.AbsoluteSize.Y>best.AbsoluteSize.Y) then best=d end end if best then best.CanvasPosition=Vector2.new(0,700) end task.wait(0.8) return 'SCROLL1'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
@@ -75,6 +85,11 @@
   "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('ScrollingFrame') and d.Visible and d.AbsoluteSize.Y>200 and (not best or d.AbsoluteSize.Y>best.AbsoluteSize.Y) then best=d end end if best then best.CanvasPosition=Vector2.new(0,1500) end task.wait(0.8) return 'SCROLL2'"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "home_c"
  },
@@ -82,6 +97,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('ScrollingFrame') and d.Visible and d.AbsoluteSize.Y>200 and (not best or d.AbsoluteSize.Y>best.AbsoluteSize.Y) then best=d end end if best then best.CanvasPosition=Vector2.new(0,99999) end task.wait(0.8) return 'SCROLL3'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
@@ -93,6 +113,11 @@
   "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) workspace:SetAttribute('DevCall','StoryJournal:pt_titian_1') task.wait(3) return 'SJ patron '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "patron_journal"
  },
@@ -100,6 +125,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) workspace:SetAttribute('DevCall','StoryJournal:hm_noble_1') task.wait(3) return 'SJ home '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
