@@ -64,6 +64,20 @@ function Fit.femaleHatSeat(key,id,parts,head)
  return offset,true
 end
 
+-- Source-specific footprint fit, not a new shoe shape. Keep sole Y seat/height.
+-- Studio 51519960567: foot .79 x .26 x 1.27, sole .61 x .08 x 1.10.
+function Fit.edoSoleFootprint(soleWidth, soleDepth, footWidth, footDepth, centerX, centerZ)
+ if soleWidth<=0 or soleDepth<=0 or footWidth<=0 or footDepth<=0 then return nil end
+ local fitX=math.max(1,footWidth*1.02/soleWidth)
+ local fitZ=math.max(1,footDepth*1.02/soleDepth)
+ if fitX~=fitX or fitZ~=fitZ or fitX>1.40 or fitZ>1.30 then return nil end
+ -- Minimum measured center correction: preserve existing offset whenever the
+ -- fitted sole can still contain the foot. Never shift the sole vertically here.
+ local maxX=math.max(0,(soleWidth*fitX-footWidth)*.5)
+ local maxZ=math.max(0,(soleDepth*fitZ-footDepth)*.5)
+ return fitX,fitZ,math.clamp(centerX,-maxX,maxX),math.clamp(centerZ,-maxZ,maxZ)
+end
+
 function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character, key, name, bodyName, wardrobeSpec, garment)
 	local CFrame, Vector3, Color3, Enum, Instance = rt.CFrame, rt.Vector3, rt.Color3, rt.Enum, rt.Instance
 	local id = D.AssetIds["People/" .. key]
@@ -274,6 +288,37 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 			end
 		end
 		if seatPart and not duplicateSeat and meshCount == (if edoShoe then 4 else 1) then
+			if edoShoe then
+				local soleFrame=anchor.CFrame:ToObjectSpace(seatPart.CFrame)
+				local function axisAligned(v)
+					return math.max(math.abs(v.X),math.abs(v.Y),math.abs(v.Z))>=.999
+				end
+				local function extent(frame, size, axis)
+					return math.abs(frame.RightVector[axis])*size.X+math.abs(frame.UpVector[axis])*size.Y+math.abs(frame.LookVector[axis])*size.Z
+				end
+				local sx,sz,newX,newZ=Fit.edoSoleFootprint(extent(soleFrame,seatPart.Size,"X"),extent(soleFrame,seatPart.Size,"Z"),
+					anchor.Size.X,anchor.Size.Z,soleFrame.X,soleFrame.Z)
+				local frames={}
+				if sx then
+					for _,piece in parts do
+						if piece:IsA("MeshPart") and piece.MeshId~="" then
+							local frame=anchor.CFrame:ToObjectSpace(piece.CFrame)
+							if not (axisAligned(frame.RightVector) and axisAligned(frame.UpVector) and axisAligned(frame.LookVector)) then table.clear(frames); break end
+							table.insert(frames,{piece=piece,frame=frame})
+						end
+					end
+				end
+				if #frames==4 then
+					local function factor(v) return math.abs(v.X)*sx+math.abs(v.Y)+math.abs(v.Z)*sz end
+					for _,row in frames do
+						local piece,frame=row.piece,row.frame
+						piece.Size=piece.Size*Vector3.new(factor(frame.RightVector),factor(frame.UpVector),factor(frame.LookVector))
+						local x=newX+(frame.X-soleFrame.X)*sx
+						local z=newZ+(frame.Z-soleFrame.Z)*sz
+						piece.CFrame=anchor.CFrame*CFrame.new(x,frame.Y,z)*frame.Rotation
+					end
+				end
+			end
 			local cf = anchor.CFrame:ToObjectSpace(seatPart.CFrame)
 			local extentY = (math.abs(cf.RightVector.Y) * seatPart.Size.X
 				+ math.abs(cf.UpVector.Y) * seatPart.Size.Y

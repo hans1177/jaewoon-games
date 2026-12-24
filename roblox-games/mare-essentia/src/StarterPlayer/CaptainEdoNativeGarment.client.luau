@@ -265,8 +265,35 @@ local function prepare(char, old, source, sourceKey, profile)
   return direction.Magnitude>0 and (x*fitX+y+z*fitZ) or nil
  end
  local pvt=m:GetPivot()
- -- Expand the cut torso only. Preserve the imported mesh-to-bone coordinate space for limbs.
- for _,a in {torso} do
+ -- Expand the cut torso. Exact Edo collar pieces are 100% UpperTorso-weighted,
+ -- just like this torso. Leaving them at the old depth buries both collar strips
+ -- when torso clearance expands. Apply the identical affine fit, never to limbs/sash.
+ local torsoFitParts = {torso}
+ local edoMale = sourceKey == "captain_source_edo_m" and registeredId == 122527791720580
+ local edoFemale = sourceKey == "captain_source_edo_f" and registeredId == 74431032609272
+ if edoMale or edoFemale then
+  local outer, inner
+  local duplicate = false
+  for _,piece in cloth do
+   local name=piece.Name:lower()
+   if name=="cloth collar line" or (edoFemale and name=="cloth collar line.001") then
+    if outer then duplicate=true else outer=piece end
+   elseif name=="inner collar" or (edoFemale and name=="inner collar.001") then
+    if inner then duplicate=true else inner=piece end
+   end
+  end
+  if outer and inner and not duplicate then
+   local function aligned(piece)
+    local cf=piece.CFrame
+    return localFactor(cf.RightVector) and localFactor(cf.UpVector) and localFactor(cf.LookVector)
+   end
+   if aligned(outer) and aligned(inner) then
+    table.insert(torsoFitParts,outer)
+    table.insert(torsoFitParts,inner)
+   end
+  end
+ end
+ for _,a in torsoFitParts do
   local cf=a.CFrame
   local sx,sy,sz=localFactor(cf.RightVector),localFactor(cf.UpVector),localFactor(cf.LookVector)
   if not sx or not sy or not sz then warn("[CaptainEdoNativeGarment] unexpected torso axes", a.Name) m:Destroy() return end
