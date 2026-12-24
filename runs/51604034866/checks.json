@@ -1,28 +1,28 @@
 {
-  "runId": "51600384912",
+  "runId": "51604034866",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-regions.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-regions.json",
+  "scriptSha256": "dc34bd5855f7cf83a1f9bc62b481d870ead140d3cb99cb2496989cc39f1a1d97",
   "portBatch": null,
-  "sourceRevision": "35487a5a5e2914b9b693afd53e623a4d72b748da",
+  "sourceRevision": "00d74f2866678e6e74f6762a81fce7d00ccb156d",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51600384912",
+    "name": "studio-frames-51604034866",
     "retentionDays": 1,
-    "runId": "51600384912"
+    "runId": "51604034866"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "9c8474aff4ce1c4db4f74ca96c2e568c96e32dd0",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "00d74f2866678e6e74f6762a81fce7d00ccb156d",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 21,
+    "plannedSteps": 99,
     "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
+    "plannedFrames": 24,
     "capturedFrames": 0,
     "abortedEarly": false
   },
@@ -33,14 +33,14 @@
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 21,
+    "remainingSteps": 99,
     "consoleErrors": [],
     "otherErrors": [
       "NO_STUDIO"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "35487a5a5e2914b9b693afd53e623a4d72b748da",
+    "sourceRevision": "00d74f2866678e6e74f6762a81fce7d00ccb156d",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -415,28 +415,28 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_serpent",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
@@ -444,14 +444,14 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "robloxai_sea_serpent",
+      "name": "region_00_london",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_dragon_king",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -471,64 +471,64 @@
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "region_01_bergen",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_sea_dragon_king",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_charybdis",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 14,
+      "step": 11,
       "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "region_02_naples",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "robloxai_charybdis",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_monk",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "region_03_aden",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -548,8 +548,554 @@
     },
     {
       "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
       "type": "capture",
-      "name": "robloxai_sea_monk",
+      "name": "region_04_malacca",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "region_05_nagasaki",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "capture",
+      "name": "region_06_havana",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "capture",
+      "name": "region_07_mombasa",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "capture",
+      "name": "region_08_canton",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "capture",
+      "name": "region_09_stockholm",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "capture",
+      "name": "region_10_sydney",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 46,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 47,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 48,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "capture",
+      "name": "region_11_seville",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 50,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 51,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "capture",
+      "name": "region_12_rouen",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 55,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 56,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "capture",
+      "name": "region_13_hamburg",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 58,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 59,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 60,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 61,
+      "type": "capture",
+      "name": "region_14_st_petersburg",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 62,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 63,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "capture",
+      "name": "region_15_rhodes",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 66,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 67,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 68,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "capture",
+      "name": "region_16_santo_domingo",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 70,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 71,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 72,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "capture",
+      "name": "region_17_busan",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 74,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 75,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 76,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "capture",
+      "name": "region_18_hoi_an",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 78,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 79,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 80,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 81,
+      "type": "capture",
+      "name": "region_19_tangier",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 82,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 83,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 84,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 85,
+      "type": "capture",
+      "name": "region_20_port_louis",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 86,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 87,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 88,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 89,
+      "type": "capture",
+      "name": "region_21_praia",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 90,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 91,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 92,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 93,
+      "type": "capture",
+      "name": "region_22_algiers",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 94,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 95,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 96,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 97,
+      "type": "capture",
+      "name": "region_23_amsterdam",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 98,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     }
@@ -565,5 +1111,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51572923156"
+  "previousRunId": null
 }
