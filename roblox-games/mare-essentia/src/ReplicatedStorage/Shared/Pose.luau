@@ -2124,6 +2124,16 @@ function Pose.osakaMaleHairApplicable(model, assetName, assetId)
 		and model:GetAttribute("AppearanceGender") == "male" and (age == "adult" or age == "elder")
 		and model:GetAttribute("MareOfficialRigJoints") == 52
 end
+-- PortScene.villager also creates ordinary male residents with no Age attribute.
+-- The exact wrong import is invalid on either rig: its ID/mesh/texture identity does
+-- not depend on body scale. Keep the four-part authored geometry fit above restricted
+-- to known adult/elder 52-joint residents; only rejection gets the missing-age scope.
+function Pose.osakaWrongHairScope(model, assetName, assetId)
+	local age = model:GetAttribute("Age")
+	return assetName == "hair_japan_male" and assetId == 104774819832100
+		and model:GetAttribute("AppearancePortId") == "osaka" and model:GetAttribute("AppearanceCulture") == "japan"
+		and model:GetAttribute("AppearanceGender") == "male" and (age == nil or age == "adult" or age == "elder")
+end
 -- Studio run 51519960567 step 61: an imported single white wrap, not the authored four-part chonmage.
 -- Reject only the observed exact mesh/texture pair, never a corrected import carrying the same model ID.
 function Pose.osakaWrongHairImport(candidate)
@@ -3620,7 +3630,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		local previousHead = nil
 		-- The exact observed wrong upload must not conceal the already attached backup scalp.
 		-- Retry normally when the registered import has been corrected, preserving the transactional path.
-		if citizenResident and Pose.osakaMaleHairApplicable(model, assetName, AssetIds["People/" .. assetName]) then
+		if citizenResident and Pose.osakaWrongHairScope(model, assetName, AssetIds["People/" .. assetName]) then
 			local source = people and people:FindFirstChild(assetName)
 			local badSource = Pose.osakaWrongHairImport(source)
 			local badWorn = Pose.osakaWrongHairImport(equipped)
