@@ -141,7 +141,7 @@ function P.using(rt)
 		end
 		local mounted=block(root,"StoryJournalExistingPane",UDim2.new(),UDim2.fromScale(1,1),NAVY)
 		mounted.ClipsDescendants=true
-		local redraw,wasWide,wasFilterMode
+		local redraw,wasWide,wasFilterMode,wasCompactSummary
 		local shownList,shownDetail
 		local function update(change,transition)
 			if not mounted.Parent then return end
@@ -186,7 +186,9 @@ function P.using(rt)
 		local function layoutMode(w,h)
 			local wide=w>=480 and w>h
 			local railWidth=if wide then w*LEFT else w
-			return wide,if railWidth>=700 then 4 elseif railWidth>=430 then 3 elseif railWidth>=300 then 2 else 1
+			-- The short landscape journal needs room for the story list/details, not stacked status chrome.
+			return wide,if railWidth>=700 then 4 elseif railWidth>=430 then 3 elseif railWidth>=300 then 2 else 1,
+				wide and w>=640 and h<=420
 		end
 		local short={
 			region={southeast_asia="남동남아",pacific="대양주",shared="공통"},
@@ -403,7 +405,7 @@ function P.using(rt)
 		redraw=function(transition)
 			local w=mounted.AbsoluteSize.X
 			if not mounted.Parent or w<=0 or mounted.AbsoluteSize.Y<=0 then return end
-			wasWide,wasFilterMode=layoutMode(w,mounted.AbsoluteSize.Y)
+			wasWide,wasFilterMode,wasCompactSummary=layoutMode(w,mounted.AbsoluteSize.Y)
 			local entering=not state.journalPresented
 			state.journalPresented=true
 			local function scrollByName(name)
@@ -586,13 +588,19 @@ function P.using(rt)
 				line1="지금 이야기 · 빚 기록 미확인"
 				line2=chapterSummary
 			end
-			local card=block(mounted,"StoryNowCard",UDim2.fromOffset(6,51+receiptHeight),UDim2.new(1,-12,0,44),Color3.fromRGB(70,34,26))
+			-- Compact landscape: current objective and status record share one responsive summary row.
+			-- Both remain visible and all text/state is the existing authoritative content.
+			local summaryY=51+receiptHeight
+			local summaryHeight=if wasCompactSummary then 74 else 44
+			local nowWidth=math.floor((w-18)*0.48)
+			local card=block(mounted,"StoryNowCard",UDim2.fromOffset(6,summaryY),
+				if wasCompactSummary then UDim2.fromOffset(nowWidth,summaryHeight) else UDim2.new(1,-12,0,44),Color3.fromRGB(70,34,26))
 			border(card,GOLD)
-			for _,x in {txt(card,"StoryNowLine1",line1,14,true,GOLD,UDim2.fromOffset(10,3),UDim2.new(1,-20,0,20)),
-				txt(card,"StoryNowLine2",line2,13,false,INK,UDim2.fromOffset(10,22),UDim2.new(1,-20,0,19))} do
-				x.TextWrapped,x.TextTruncate=false,Enum.TextTruncate.AtEnd
+			for _,x in {txt(card,"StoryNowLine1",line1,14,true,GOLD,UDim2.fromOffset(10,3),UDim2.new(1,-20,0,if wasCompactSummary then 34 else 20)),
+				txt(card,"StoryNowLine2",line2,13,false,INK,UDim2.fromOffset(10,if wasCompactSummary then 37 else 22),UDim2.new(1,-20,0,if wasCompactSummary then 34 else 19))} do
+				x.TextWrapped,x.TextTruncate=wasCompactSummary,Enum.TextTruncate.AtEnd
 			end
-			receiptHeight+=48
+			if not wasCompactSummary then receiptHeight+=48 end
 
 			-- 실제 생활 퀘스트의 완료 건수/단일 진행량만 표시. 서로 다른 목표의 진행량은 합산하지 않는다.
 			local byId=ctx.Quests and ctx.Quests.ById
@@ -639,7 +647,9 @@ function P.using(rt)
 			end
 			-- 3줄, 58px 증가. 모든 상태는 서버가 제공한 근거 또는 미확인.
 			-- 익숙한 좁은 화면에서도 전체 가로폭을 사용하고 새 버튼・탭・원격 호출 없음.
-			local progress=block(mounted,"StoryNowProgress",UDim2.fromOffset(6,51+receiptHeight),UDim2.new(1,-12,0,54),PANEL)
+			local progressX=if wasCompactSummary then nowWidth+12 else 6
+			local progress=block(mounted,"StoryNowProgress",UDim2.fromOffset(progressX,51+receiptHeight),
+				if wasCompactSummary then UDim2.new(1,-progressX-6,0,summaryHeight) else UDim2.new(1,-12,0,54),PANEL)
 			border(progress,BRASS)
 			local function progressText(name,copy,color,pos,size)
 				local t=txt(progress,name,copy,12,false,color,pos,size)
@@ -650,19 +660,20 @@ function P.using(rt)
 			for i,pair in stageOrder do
 				local st=stageById[pair[1]]
 				local status=if not st then "미확인" elseif st.done then "완료" else "미달"
-				local label=if pair[1]=="make" and w<410 then "제작" else pair[2]
+				local progressWidth=if wasCompactSummary then w-progressX-6 else w
+				local label=if pair[1]=="make" and progressWidth<410 then "제작" else pair[2]
 				progressText("DebtStage_"..pair[1],label.." "..status,if st and st.done then GOLD else INK,
-					UDim2.new((i-1)/4,4,0,1),UDim2.new(1/4,-8,0,16))
+					UDim2.new((i-1)/4,4,0,if wasCompactSummary then 5 else 1),UDim2.new(1/4,-8,0,if wasCompactSummary then 20 else 16))
 			end
 			local chapterLine=progressText("CurrentPrologueProgress",chapterSummary,PALE,
-				UDim2.fromOffset(8,18),UDim2.new(1,-16,0,17))
+				UDim2.fromOffset(8,if wasCompactSummary then 27 else 18),UDim2.new(1,-16,0,if wasCompactSummary then 20 else 17))
 			chapterLine.TextXAlignment=Enum.TextXAlignment.Left
 			local lifeRows={{"catch","조업",fishText},{"hunt","사냥",huntText},{"cook","요리",cookText}}
 			for i,pair in lifeRows do
 				progressText("LifeRecord_"..pair[1],pair[2].." "..(pair[3] or "미확인"),if pair[3] then INK else PALE,
-					UDim2.new((i-1)/3,4,0,36),UDim2.new(1/3,-8,0,16))
+					UDim2.new((i-1)/3,4,0,if wasCompactSummary then 50 else 36),UDim2.new(1/3,-8,0,if wasCompactSummary then 20 else 16))
 			end
-			receiptHeight+=58
+			receiptHeight+=if wasCompactSummary then summaryHeight+4 else 58
 
 			if not row then
 				shownDetail=nil
@@ -1061,8 +1072,8 @@ function P.using(rt)
 			queued=true
 			task.defer(function()
 				queued=false
-				local wide,mode=layoutMode(mounted.AbsoluteSize.X,mounted.AbsoluteSize.Y)
-				if mounted.Parent and (wide~=wasWide or mode~=wasFilterMode) then redraw() end
+				local wide,mode,compactSummary=layoutMode(mounted.AbsoluteSize.X,mounted.AbsoluteSize.Y)
+				if mounted.Parent and (wide~=wasWide or mode~=wasFilterMode or compactSummary~=wasCompactSummary) then redraw() end
 			end)
 		end
 		mounted:GetPropertyChangedSignal("AbsoluteSize"):Connect(queueLayout)

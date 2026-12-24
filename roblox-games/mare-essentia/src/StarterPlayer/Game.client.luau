@@ -12240,23 +12240,33 @@ local function openTradeHall()
 					if root:FindFirstChild("TradeCreditPopup") then return end
 					local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(19, 24, 33))
 					shade.Name, shade.ZIndex, shade.Active, shade.BackgroundTransparency = "TradeCreditPopup", 38, true, 0.30
-					local popup = mkBox(shade, UDim2.fromScale(0.5, 0.5), UDim2.new(0.94, 0, 0, 218), COLORS.paper)
+					-- The facility body clips its descendants. Fit to its real available height instead of a fixed 218px.
+					local popup = mkBox(shade, UDim2.fromScale(0.5, 0.5), UDim2.new(0.94, 0, 1, -12), COLORS.paper)
 					popup.AnchorPoint, popup.ZIndex = Vector2.new(0.5, 0.5), 39
 					corner(popup, 8)
 					local cap = Instance.new("UISizeConstraint")
-					cap.MaxSize = Vector2.new(430, 218)
+					cap.MaxSize = Vector2.new(430, 250)
 					cap.Parent = popup
 					local title = mkLabel(popup, "항구 교역 신용도", 23, INK, true)
 					title.Position, title.Size, title.AutomaticSize, title.ZIndex = UDim2.fromOffset(13, 9), UDim2.new(1, -75, 0, 30), Enum.AutomaticSize.None, 40
-					local close = mkButton(popup, "닫기", COLORS.leather, UDim2.fromOffset(54, 39), function() shade:Destroy() end, true)
+					local close = mkButton(popup, "닫기", COLORS.leather, UDim2.fromOffset(54, 44), function() shade:Destroy() end, true)
 					close.Position, close.ZIndex = UDim2.new(1, -62, 0, 6), 40
 					local portName = tostring(p.portName or "")
 					local creditPts = math.floor((credit.credit or 0) / 10)
 					local summary = string.format("%s · 신용도 %d/150 (+%d%%p)\n직접 투자 %s · +%d%%p\n%s", portName, credit.credit or 0, creditPts,
 						H.commas(credit.invested or 0), credit.investmentPoints or 0,
 						if credit.auto then string.format("교역 스킬 발동 확률 %d%%", credit.chance or 0) else "교역 스킬이 없어서 발동하지 않아요.")
-					local body = mkLabel(popup, summary .. "\n\n정식 거래 10개마다 +1%p (최대 +15%p)\n직접 투자 1,000마다 +2%p (최대 +10%p)\n수동 흥정 미니게임과는 별개예요.", 18, INK, false)
-					body.Position, body.Size, body.AutomaticSize, body.ZIndex = UDim2.fromOffset(13, 49), UDim2.new(1, -26, 1, -56), Enum.AutomaticSize.None, 40
+					-- The header/close remain fixed while the entire exact explanation scrolls on short screens.
+					local scroll = Instance.new("ScrollingFrame")
+					scroll.Name = "TradeCreditBody"
+					scroll.Position, scroll.Size = UDim2.fromOffset(13, 56), UDim2.new(1, -26, 1, -64)
+					scroll.BackgroundTransparency, scroll.BorderSizePixel = 1, 0
+					scroll.CanvasSize, scroll.AutomaticCanvasSize = UDim2.new(), Enum.AutomaticSize.Y
+					scroll.ScrollingDirection, scroll.ScrollBarThickness = Enum.ScrollingDirection.Y, 5
+					scroll.ClipsDescendants, scroll.ZIndex, scroll.Parent = true, 40, popup
+					local body = mkLabel(scroll, summary .. "\n\n정식 거래 10개마다 +1%p (최대 +15%p)\n직접 투자 1,000마다 +2%p (최대 +10%p)\n수동 흥정 미니게임과는 별개예요.", 18, INK, false)
+					body.Position, body.Size, body.AutomaticSize, body.ZIndex = UDim2.new(), UDim2.new(1, -8, 0, 0), Enum.AutomaticSize.Y, 41
+					body.TextWrapped, body.TextTruncate, body.TextYAlignment = true, Enum.TextTruncate.None, Enum.TextYAlignment.Top
 				end, true)
 			button.Name, button.Position, button.TextSize = "TradeCreditButton", UDim2.new(1, -48, 0, 0), 23
 			button:SetAttribute("HelpLabel", "항구 교역 신용도 설명")
