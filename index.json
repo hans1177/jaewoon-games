@@ -58,6 +58,33 @@
       "path": "runs/51535127876"
     },
     {
+      "runId": "51543980406",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
+      "portBatch": null,
+      "at": "2026-12-24T08:31:08.015Z",
+      "sourceRevision": "da7f86ecd83806603f927af5eccf34db2cf3d06a",
+      "captureArtifact": {
+        "name": "studio-frames-51543980406",
+        "retentionDays": 1,
+        "runId": "51543980406"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 94,
+        "completedSteps": 40,
+        "plannedClicks": 9,
+        "successfulClicks": 6,
+        "skippedOptionalClicks": 1,
+        "plannedFrames": 12,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51543980406"
+    },
+    {
       "runId": "51540951821",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51538372023"
-    },
-    {
-      "runId": "51538237340",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T07:49:23.033Z",
-      "sourceRevision": "b8fbabed60abfcd06cc1f26db994565c3663e117",
-      "captureArtifact": {
-        "name": "studio-frames-51538237340",
-        "retentionDays": 1,
-        "runId": "51538237340"
-      },
-      "result": "PASS",
-      "frames": 12,
-      "changedFrames": 12,
-      "summary": {
-        "plannedSteps": 94,
-        "completedSteps": 94,
-        "plannedClicks": 9,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 3,
-        "plannedFrames": 12,
-        "capturedFrames": 12,
-        "abortedEarly": false
-      },
-      "path": "runs/51538237340"
     },
     {
       "runId": "50194232188",
