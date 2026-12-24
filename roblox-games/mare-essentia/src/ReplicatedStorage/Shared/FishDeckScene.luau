@@ -11,6 +11,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local LifeFish = require(script.Parent:WaitForChild("LifeFish"))
 local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
+local LifeActionHud = require(script.Parent:WaitForChild("LifeActionHud")).using({
+	Instance=Instance, Vector2=Vector2, UDim2=UDim2, UDim=UDim, Enum=Enum,
+})
 local M = {}
 -- Shared by the input release, preview, and landing check. This does not predict
 -- moving schools at impact or change the original distance/quality rules.
@@ -56,6 +59,7 @@ function M.run(opts)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FishDeckScene"
 	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 70
 	gui.Parent = opts.playerGui
@@ -411,6 +415,28 @@ function M.run(opts)
 	local reelT, reelDir = 0, 1
 	local t = 0
 	local conns = {}
+	-- Same lower-right circle for mutually exclusive cast/reel phases. Gauges stay in the clear bottom band to its left.
+	local function layoutActions()
+		local size = vp.AbsoluteSize
+		if size.X <= 0 or size.Y <= 0 then size = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800,360) end
+		local r = LifeActionHud.compute(size.X,size.Y,true)
+		LifeActionHud.circle(castB,r.primary,12,16)
+		LifeActionHud.circle(reelB,r.primary,12,16)
+		LifeActionHud.place(quitB,r.quit)
+		LifeActionHud.fitText(quitB,13,16,false)
+		LifeActionHud.place(title,r.title)
+		LifeActionHud.fitText(title,12,19,false)
+		LifeActionHud.place(timerL,r.timer)
+		LifeActionHud.fitText(timerL,11,19,false)
+		LifeActionHud.place(hint,r.hint)
+		LifeActionHud.fitText(hint,11,15,true)
+		LifeActionHud.place(toast,r.toast)
+		LifeActionHud.fitText(toast,12,if r.compact then 18 else 26,true)
+		LifeActionHud.place(powerBg,r.power)
+		LifeActionHud.place(reelBg,r.reel)
+	end
+	table.insert(conns,vp:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutActions))
+	layoutActions()
 	local function say(text, color)
 		toast.Text = text
 		toast.TextColor3 = color or Color3.fromRGB(255, 222, 120)
