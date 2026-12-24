@@ -23,39 +23,66 @@
   "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction'):InvokeServer('QAOriginStage',{origin='merchant'}) return 'STAGE '..tostring(r and r.message)"
  },
  {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','State') task.wait(2) local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction'):InvokeServer('State',{}) local n,mine=0,0 local names={} for _,q in (r and r.view and r.view.quests and r.view.quests.available or {}) do if type(q.id)=='string' and (q.id:sub(1,3)=='og_' or q.id:sub(1,3)=='hx_') then n+=1 table.insert(names,q.id) if q.story2 and q.story2.mine then mine+=1 end end end return 'ORIGIN_QUESTS n='..n..' mine='..mine..' '..table.concat(names,',',1,math.min(#names,14))"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','Tab:quest') task.wait(2.5) return 'JOURNAL '..tostring(workspace:GetAttribute('DevResult'))"
- },
- {
-  "type": "capture",
-  "name": "origin_journal_a"
- },
- {
-  "type": "luau",
-  "ctx": "Client",
-  "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('TextLabel') or d:IsA('TextButton') then local t=d.Text if t:find('상인의 길',1,true) or t:find('일곱 번째 장부',1,true) then best=d break end end end if best then local sc=best:FindFirstAncestorOfClass('ScrollingFrame') if sc then local y=best.AbsolutePosition.Y-sc.AbsolutePosition.Y+sc.CanvasPosition.Y-40 sc.CanvasPosition=Vector2.new(0,math.max(0,y)) end end task.wait(1) return 'FOUND '..tostring(best and best.Text:sub(1,60))"
- },
- {
-  "type": "capture",
-  "name": "origin_journal_b"
- },
- {
-  "type": "click_from_luau",
-  "ctx": "Client",
-  "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if (d:IsA('TextButton') or d:IsA('ImageButton')) and d.Visible then local t=(d:IsA('TextButton') and d.Text) or '' if t:find('첫 대상단',1,true) or t:find('일곱 번째',1,true) then best=d break end end end if not best then return '0,0 CLICK=none' end local p=best.AbsolutePosition+best.AbsoluteSize/2 local inset=game:GetService('GuiService'):GetGuiInset() return string.format('%d,%d CLICK=%s',p.X,p.Y+inset.Y,best.Name)"
- },
- {
   "type": "wait",
-  "ms": 2000
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _,x in pg:GetDescendants() do if x:IsA('TextButton') and (x.Text:find('이 얼굴로',1,true)) then local g=x:FindFirstAncestorOfClass('ScreenGui') if g then g.Enabled=false n+=1 end end end task.wait(0.5) return 'POPUP_CLOSED '..n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal') task.wait(3) return 'SJ '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
   "type": "capture",
-  "name": "origin_journal_detail"
+  "name": "journal_home"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:og_merchant') task.wait(3) return 'SJ series:og_merchant '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "journal_og_merchant"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:wl_kraken') task.wait(3) return 'SJ series:wl_kraken '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "journal_wl_kraken"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:sl_barbarossa') task.wait(3) return 'SJ series:sl_barbarossa '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "journal_sl_barbarossa"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:mn_manticore') task.wait(3) return 'SJ series:mn_manticore '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "journal_mn_manticore"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:oi_soldier') task.wait(3) return 'SJ series:oi_soldier '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "journal_oi_soldier"
  }
 ]

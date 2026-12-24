@@ -29832,6 +29832,10 @@ end
 local titleGui = overlayGui("TitleBackdrop", 1)
 -- 개발 캡처용: 타이틀 메뉴와 열린 창을 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
 -- (2026-11-29 촬영에서 '성장' 창이 열린 채 HUD 를 가려 확인 실패 → 열린 창도 닫는다)
+-- 개발 캡처용: 내 저널을 이야기 줄기(series:<키>)나 기본 화면으로 연다(저장 변경 없음)
+H.devCalls.StoryJournal = function(arg)
+	if H.openStoryJournal then H.openStoryJournal(if arg and arg ~= "" then arg else nil) end
+end
 H.devCalls.HudOnly = function()
 	if H.titleMenuOpen then
 		H.titleMenuOpen = false
