@@ -5356,6 +5356,7 @@ do
 		local shopRegion,shopTier=(bookOf().faction or "europe"),1
 		local shopNames={europe="유럽",east_asia="동아시아",new_world="신대륙",middle_east="중동",southeast_asia="남·동남아",africa="아프리카",neutral="중립"}
 		local draw
+		local styleScrollByCategory = {}
 		local function request(action, payload)
 			if busy then return nil end
 			busy = true
@@ -5421,6 +5422,11 @@ do
 		end
 		draw = function(note, reveal)
 			if not panel.Parent then return end
+			local previousStyleScroll = panel:FindFirstChild("CaptainRoomStyleScroll", true)
+			if previousStyleScroll and previousStyleScroll:IsA("ScrollingFrame") then
+				local previousCategory = previousStyleScroll:GetAttribute("CaptainRoomStyleCategory")
+				if type(previousCategory) == "string" then styleScrollByCategory[previousCategory] = previousStyleScroll.CanvasPosition.Y end
+			end
 			panel:ClearAllChildren()
 			corner(panel, 11)
 			local stroke = Instance.new("UIStroke")
@@ -5507,19 +5513,52 @@ do
 				btn.Position, btn.TextScaled = UDim2.fromScale(0.23, 0.846), true
 				return btn
 			end
+			-- Only the free wearable chooser scrolls; its preview note and existing apply/reset footer stay fixed.
+			local styleScroll
+			if onCommon and (source == "hair" or source == "beard" or source == "sharedAccessory") then
+				local scrollCategory = source
+				styleScroll = Instance.new("ScrollingFrame")
+				styleScroll.Name = "CaptainRoomStyleScroll"
+				styleScroll:SetAttribute("CaptainRoomStyleCategory", scrollCategory)
+				styleScroll.Position, styleScroll.Size = UDim2.fromScale(0.04, 0.31), UDim2.new(0.92, 0, 0.69, -83)
+				styleScroll.BackgroundTransparency, styleScroll.BorderSizePixel, styleScroll.Active = 1, 0, true
+				styleScroll.ClipsDescendants, styleScroll.ScrollingDirection = true, Enum.ScrollingDirection.Y
+				styleScroll.ScrollBarThickness, styleScroll.ScrollBarImageColor3 = 5, UI_BRASS
+				styleScroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+				styleScroll.CanvasSize, styleScroll.AutomaticCanvasSize = UDim2.new(), Enum.AutomaticSize.Y
+				styleScroll.ZIndex, styleScroll.Parent = boxBody.ZIndex + 1, boxBody
+				local styleGrid = Instance.new("UIGridLayout")
+				styleGrid.Name = "CaptainRoomStyleGrid"
+				styleGrid.SortOrder = Enum.SortOrder.LayoutOrder
+				styleGrid.CellPadding = UDim2.fromOffset(8, 8)
+				styleGrid.Parent = styleScroll
+				local function fitStyleGrid()
+					local width = styleScroll.AbsoluteWindowSize.X
+					local columns = math.clamp(math.floor((width + 8) / 112), 1, 4)
+					styleGrid.FillDirectionMaxCells = columns
+					styleGrid.CellSize = UDim2.new(1 / columns, -8, 0, 78)
+				end
+				styleScroll:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(fitStyleGrid)
+				fitStyleGrid()
+				task.defer(function()
+					local run = game:GetService("RunService")
+					run.RenderStepped:Wait(); run.RenderStepped:Wait()
+					if styleScroll.Parent then styleScroll.CanvasPosition = Vector2.new(0, styleScrollByCategory[scrollCategory] or 0) end
+				end)
+			end
 			local function offerCard(index, count, id, title, detail, artId, atlasOffset, atlasSize)
 				local active = selected == id
 				local twoRows = appearanceOnly and source == "wardrobe" and count == 4
 				-- [선장실 격자] 공용 꾸미기가 4개를 넘으면 4열 격자로 모두 보인다(가로 한 줄 넘침 방지).
-				local grid = onCommon and count > 4
+				local grid = styleScroll ~= nil or (onCommon and count > 4)
 				local size = if grid then UDim2.fromScale(0.215, 0.152) elseif twoRows then UDim2.fromScale(0.42, 0.218) else UDim2.fromScale(0.275, 0.47)
-				local card = mkButton(boxBody, "", if active then COLORS.gold else COLORS.leather, size, function()
+				local card = mkButton(styleScroll or boxBody, "", if active then COLORS.gold else COLORS.leather, size, function()
 					if not busy then selected = id; draw() end
 				end, true, active)
 				local final = if grid then UDim2.fromScale(0.04 + ((index - 1) % 4) * 0.235, 0.31 + math.floor((index - 1) / 4) * 0.168)
 					elseif twoRows then UDim2.fromScale(0.06 + ((index - 1) % 2) * 0.46, 0.343 + math.floor((index - 1) / 2) * 0.245)
 					else UDim2.fromScale(0.5 + (index - (count + 1) * 0.5) * 0.305 - 0.1375, 0.343)
-				card.Position = final
+				if styleScroll then card.LayoutOrder = index else card.Position = final end
 				if artId then
 					local art = Instance.new("ImageLabel")
 					art.Size, art.Position = UDim2.fromScale(0.92, 0.56), UDim2.fromScale(0.04, 0.02)
@@ -5533,7 +5572,15 @@ do
 				local body = mkLabel(card, detail, 13, if active then INK else Color3.fromRGB(234, 218, 185), false, nil, 16)
 				body.Position, body.Size, body.ZIndex, body.TextScaled =
 					UDim2.fromScale(0.04, if artId then 0.756 elseif grid then 0.56 else 0.43), UDim2.fromScale(0.92, if artId then 0.215 elseif grid then 0.34 else 0.39), card.ZIndex + 5, true
-				if reveal and not reduced then
+				if styleScroll then
+					-- A two-line name/status remains readable on the smallest supported card.
+					for _, label in { titleLabel, body } do
+						local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+						if limit then limit.MinTextSize, limit.MaxTextSize = 12, 14 end
+						label.TextYAlignment = Enum.TextYAlignment.Center
+					end
+				end
+				if reveal and not reduced and not styleScroll then
 					card.Position, card.Rotation = UDim2.fromScale(0.3625, 0.45), (index - (count + 1) * 0.5) * 16
 					task.delay((index - 1) * 0.035, function()
 						if card.Parent then TS:Create(card, TweenInfo.new(0.23, Enum.EasingStyle.Quad), { Position = final, Rotation = 0 }):Play() end
@@ -5612,20 +5659,27 @@ do
 					return
 				end
 				local styles = Wardrobe.Room[source]
-				choiceLine(note or "전신을 보고 고른 뒤 착용하세요. 출항과 초상화는 그대로예요.", 0.205)
+				choiceLine(note or "목록을 스크롤해 고르세요. 선택은 미리보기, 부착 확인은 현재 선장이에요.", 0.205)
 				local chosen, shown = nil, {}
 				for _, style in styles do
 					if AssetIds["People/" .. style.key] then table.insert(shown, style) end
 				end
+				-- A saved choice is not proof of a live attachment. Reuse the same read-only exact source/slot/weld check as the server.
+				local character = Players.LocalPlayer.Character
 				for i, style in shown do
-					offerCard(i, #shown, style.key, style.name, if wornKey == style.key then "착용 중" else "기존 등록 모델")
+					local piece = character and character:FindFirstChild(Wardrobe.roomSlotName(style))
+					local attached = character ~= nil and Wardrobe.roomModelMounted(piece, character, AssetIds, style)
+					local status = if wornKey == style.key then (if attached then "부착 확인" else "저장 선택 · 부착 미확인")
+						elseif attached then "부착 · 저장 다름" elseif selected == style.key then "미리보기 선택" else "등록 모델"
+					offerCard(i, #shown, style.key, style.name, status)
 					if selected == style.key then chosen = style end
 				end
 				local canPreview = false
 				if chosen and options.tryShared then
 					local previewNote
 					previewNote, canPreview = options.tryShared(source, chosen.key)
-					choiceLine(previewNote, 0.805)
+					local previewStatus = choiceLine(previewNote, 0.805)
+					previewStatus.Position, previewStatus.Size = UDim2.new(0.04, 0, 1, -79), UDim2.new(0.92, 0, 0, 29)
 				end
 				local function setStyle(key)
 					local result = request("SetCaptainRoomStyle", { category = source, key = key })
@@ -5640,9 +5694,9 @@ do
 				end
 				local use = boxFooter("착용", function() if chosen and canPreview then setStyle(chosen.key) end end,
 					chosen ~= nil and canPreview and wornKey ~= (chosen and chosen.key))
-				use.Position, use.Size = UDim2.fromScale(0.23, 0.902), UDim2.fromScale(0.25, 0.09)
+				use.Position, use.Size = UDim2.new(0.04, 0, 1, -46), UDim2.new(0.44, 0, 0, H.mobileUI.TouchMin)
 				local reset = boxFooter(if source == "beard" then "수염 빼기" else "기본 외형", function() setStyle("default") end, wornKey ~= nil)
-				reset.Position, reset.Size = UDim2.fromScale(0.52, 0.902), UDim2.fromScale(0.25, 0.09)
+				reset.Position, reset.Size = UDim2.new(0.52, 0, 1, -46), UDim2.new(0.44, 0, 0, H.mobileUI.TouchMin)
 				return
 			end
 			if onAccessory then
