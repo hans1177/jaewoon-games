@@ -1,0 +1,105 @@
+{
+ "sourceRevision": "3239b4f3d8c6096a1786408857b5f0212b4a2da7",
+ "log": [],
+ "errors": [
+  "step0:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:4: SEA_NATIVE_PRIORITY_CORE_MISSING | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 0,
+   "type": "luau",
+   "context": "Server",
+   "signature": "SEA_NATIVE_PRIORITY_CORE_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:4: SEA_NATIVE_PRIORITY_CORE_MISSING | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "luau",
+   "elapsedMs": 12795
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 28,
+  "completedSteps": 1,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 8,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 0,
+  "type": "luau",
+  "elapsedMs": 12626,
+  "context": "Server",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-23240",
+  "sourceRevision": "3239b4f3d8c6096a1786408857b5f0212b4a2da7",
+  "startedAt": "2026-12-24T09:45:17.566Z",
+  "endedAt": "2026-12-24T09:45:31.103Z",
+  "durationSeconds": 13.75,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "1096/55",
+  "bytes": 288443,
+  "sha256": "75777da62c9686dc1f85fc39b47571321ac6b03693583ec1ebcf2c52d707e5ab",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "luau",
+    "name": "",
+    "seconds": 0.741
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "SEA_NATIVE_PRIORITY_CORE_MISSING",
+    "count": 1,
+    "steps": [
+     0
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 27,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
