@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (registered source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://opengameart.org/content/medieval-town-base-3d-assets",
+  "sourcePage": "https://opengameart.org/content/medieval-town-base-3d-assets",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_street_lamp.glb",
+      "sha256": "1ad1248f07297907392596958a78da23c70c46c860a794984a552caded6acf71",
+      "gitBlobSha1": "58b34926b31883c8abe32097eda13fc73ade637f",
+      "assetId": "90565046530511",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "upstreamOriginalFiles": [
+    {
+      "name": "kenney_lightpost_01.glb",
+      "localPath": "assets/town/kenney_lightpost_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "e774d11b5cd2cc3e0852d8593684c6969003663c62ff505a6de710516d94c06c",
+      "gitBlobSha1": "3e46f32ad94d9272727c6ca24a2bb682b526a036",
+      "transformation": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_lightpost_01.glb"
+    },
+    {
+      "name": "lantern-candle.glb",
+      "localPath": "assets/terrain/lantern-candle.glb",
+      "originalUrl": "https://kenney.nl/assets/graveyard-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "d028d5d442dab77020d2714d2134b46c8d0773a984805ccb9c670eea5b0fb889",
+      "gitBlobSha1": "c05c1959722b029bdbf626600987ea3411bddcfe",
+      "transformation": {
+        "translation": [
+          0.26,
+          3.31,
+          -0.18
+        ],
+        "scale": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/lantern-candle.glb"
+    }
+  ],
+  "modification": "Adapt existing registered lantern assembly with ground-centered pivot, 12 stud height, aligned lamp head and dark weathered iron, warm emissive candidate pane and aged trim. Retains exact original mesh, UV and embedded image bytes. Oil lantern historical fit, glass material separation and actual lighting not verified.",
+  "sha256": "fa701e1f824a1823bb72622405a83594640a2b8a4a7592cad7c7ed29b6b1737e",
+  "sourceSha256": "fa701e1f824a1823bb72622405a83594640a2b8a4a7592cad7c7ed29b6b1737e",
+  "sourceGitBlobSha1": "91d7702d2757aa2a89ca5fc9e00a0b0de443a810",
+  "bytes": 43524,
+  "sourceSizeBytes": 43524,
+  "triangles": 328,
+  "sceneTriangles": 328,
+  "staticBounds": {
+    "min": [
+      -0.7894736842106175,
+      0,
+      -0.7894736842105268
+    ],
+    "max": [
+      0.7894736842105263,
+      11.999999849419847,
+      0.7894736842107101
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "street_lamp",
+  "stage": 3,
+  "sourceRevision": "b7c130475efc4c330de5b64af05db2780e181410",
+  "sourceUniverseId": "10775310508",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify wrought-iron oil lantern historical fit and distinct glass pane material, PBR, collision and Studio/mobile lighting; no independent registration until reviewed."
+  ],
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false
+}
