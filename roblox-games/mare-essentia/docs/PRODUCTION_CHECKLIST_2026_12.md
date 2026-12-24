@@ -8,7 +8,7 @@
 
 | 묶음 | 수량 | 주문 스크립트 | 생성 | 사람 확인 | 등록 | 게임 연결 | Studio 확인 |
 |---|---|---|---|---|---|---|---|
-| 바다 괴수(크라켄·바다뱀 등) | 9 | `mare-robloxai-monsters-05` | ✅ 9종 생성(12-24) | 3종 쓸 만함(크라켄·아스피도켈론·마카라) — 오너 확인 대기, 6종 재주문(`-05b`: 받침대·형태 오류) | ☐ | NavalBattle `Monsters/<id>` 자동 사용 | ☐ |
+| 바다 괴수(크라켄·바다뱀 등) | 9 | `mare-robloxai-monsters-05` | ✅ 9종 생성(12-24) | 3종 오너 확인(12-24 "ㄱ"), 6종 재주문(`-05b`: 받침대·형태 오류) | ✅ 3종 RobloxAiModels | 해전 보스 괴수 자리(AI 등록 인정) | NavalBattle `Monsters/<id>` 자동 사용 | ☐ |
 | 내륙 괴물 1 | 9 | `mare-robloxai-monsters-06` | ☐ | ☐ | ☐ | RegionalBestiary 자동 | ☐ |
 | 내륙 괴물 2 | 9 | `mare-robloxai-monsters-07` | ☐ | ☐ | ☐ | 〃 | ☐ |
 | 내륙 괴물 3 | 9 | `mare-robloxai-monsters-08` | ☐ | ☐ | ☐ | 〃 | ☐ |

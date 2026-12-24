@@ -1563,7 +1563,10 @@ function NavalBattle.play(opts)
 		local bossDef = type(id) == "string" and BossDefs.ById and BossDefs.ById[id] or nil
 		local monsterKey = (bossDef and bossDef.monster) or id
 		local needBone = id == "siren" or opts.nativeSeaLegend == "umibozu" -- 이미 스킨 뼈대 원본이 있는 보스만 뼈대 요구
-		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and AssetIds["Monsters/" .. monsterKey] then
+		-- [AI 괴수 2026-12-24] 등록 번호가 없어도 오너 확인 후 RobloxAiModels 에 등록된 괴수는 선반(MareAssets/Monsters)에 조립된다.
+		local okAi, aiModels = pcall(require, script.Parent:FindFirstChild("RobloxAiModels"))
+		local aiRegistered = okAi and type(aiModels) == "table" and aiModels["Monsters/" .. tostring(monsterKey)] ~= nil
+		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and (AssetIds["Monsters/" .. monsterKey] or aiRegistered) then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
 			local source = monsters and monsters:FindFirstChild(monsterKey)
