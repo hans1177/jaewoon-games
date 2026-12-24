@@ -844,6 +844,31 @@ jobs:
               }
               Write-Host "STUDIO_CACHE_FULL_FREED_MB=$([math]::Round($fullFreed/1MB,1))"
             }
+            # [오너 "유저 폴더 쓰레기·오래된 파일 제거" 2026-12-25] 다시 생기는 캐시·쓰레기만: 휴지통, 크래시 덤프, 임시(1일+),
+            # npm·pip 캐시, VS Code 캐시·로그, 크롬 캐시, IE/Edge 캐시, DirectX 셰이더 캐시, 다운로드 폴더의 90일 넘은 설치 파일(.exe .msi .zip .7z .rar .iso).
+            $junkFreed = 0
+            try { Clear-RecycleBin -DriveLetter C -Force -ErrorAction Stop; Write-Host 'STUDIO_RECYCLE_BIN_C_CLEARED=YES' } catch { }
+            $junkDirs = @(
+              @((Join-Path $env:LOCALAPPDATA 'CrashDumps'), 0), @((Join-Path $env:LOCALAPPDATA 'Temp'), 24),
+              @((Join-Path $env:LOCALAPPDATA 'npm-cache'), 0), @((Join-Path $env:APPDATA 'npm-cache'), 0), @((Join-Path $env:LOCALAPPDATA 'pip\Cache'), 0),
+              @((Join-Path $env:APPDATA 'Code\Cache'), 0), @((Join-Path $env:APPDATA 'Code\CachedData'), 0), @((Join-Path $env:APPDATA 'Code\CachedExtensionVSIXs'), 0), @((Join-Path $env:APPDATA 'Code\logs'), 24),
+              @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Cache'), 0), @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Code Cache'), 0),
+              @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\INetCache'), 0), @((Join-Path $env:LOCALAPPDATA 'D3DSCache'), 0), @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER'), 0))
+            foreach ($pair in $junkDirs) {
+              $dirPath = $pair[0]; $minAgeH = $pair[1]
+              if (Test-Path -LiteralPath $dirPath -PathType Container) {
+                foreach ($f in @(Get-ChildItem -LiteralPath $dirPath -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$minAgeH) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                  try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $junkFreed += $len } catch { }
+                }
+              }
+            }
+            $dl = Join-Path $env:USERPROFILE 'Downloads'
+            if (Test-Path -LiteralPath $dl -PathType Container) {
+              foreach ($f in @(Get-ChildItem -LiteralPath $dl -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) -and $_.Extension -in @('.exe','.msi','.zip','.7z','.rar','.iso') })) {
+                try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $junkFreed += $len } catch { }
+              }
+            }
+            Write-Host "STUDIO_USER_JUNK_FREED_MB=$([math]::Round($junkFreed/1MB,1))"
             # [오너 "지워 안드로이드" 2026-12-25] 안드로이드 SDK(AppData\Local\Android, 약 3.9GB) 삭제 — 오너가 명시적으로 지시. 폴더가 없으면 아무것도 안 한다.
             $androidDir = Join-Path $env:LOCALAPPDATA 'Android'
             if (Test-Path -LiteralPath $androidDir -PathType Container) {
