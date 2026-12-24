@@ -66,6 +66,22 @@ const ANIMAL_REWORK_HOLDS = {
   'Animals/zoo_parrot': 'WRONG_SPECIES_PIRATE_COSTUME',
   'Animals/zoo_indian_elephant': 'SPECIES_PLUMAGE_UNVERIFIED',
   'Animals/zoo_pearl_oyster': 'ANIMAL_RIG_AND_ANATOMY_UNVERIFIED',
+  'Animals/zoo_koi': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_bird_paradise': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_cormorant': 'ANIMAL_RIG_AND_ANATOMY_UNVERIFIED',
+  'Animals/zoo_lobster_blue': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_skate': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_seahorse': 'NON_ANIMAL_SHIP_PROPS',
+  'Animals/zoo_blue_whale': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_manta': 'NON_ANIMAL_SHIP_PROPS',
+  'Animals/zoo_giant_clam': 'WRONG_SPECIES_ARMORED_PROP',
+  'Animals/zoo_cuttlefish': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_sea_cucumber': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_nautilus': 'WRONG_SPECIES_SHIP',
+  'Animals/am_iguana': 'NON_ANIMAL_SHIP_PROPS',
+  'Animals/am_piranha': 'WRONG_SPECIES_TOY_PROPS',
+  'Animals/am_llama': 'PIRATE_COSTUME',
+  'Animals/am_manowar_jelly': 'WRONG_SPECIES_SHIP',
 
 };
 const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
@@ -74,8 +90,11 @@ const animalReworkPrompts=new Map(wantedOrders.filter(o => ANIMAL_REWORK_HOLDS[o
   typeof o.prompt === 'string' && o.prompt.includes('no clothing, hats') && !o.prompt.includes('Age of Sail')).map(o=>[o.key,o.prompt]));
 const SECOND_REWORK = new Set(['Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake',
   'Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster']);
+const THIRD_REWORK = new Set(['Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse']);
+const FOURTH_REWORK = new Set(['Animals/zoo_blue_whale','Animals/zoo_manta','Animals/zoo_giant_clam','Animals/zoo_cuttlefish','Animals/zoo_sea_cucumber']);
+const FIFTH_REWORK = new Set(['Animals/zoo_nautilus','Animals/am_iguana','Animals/am_piranha','Animals/am_llama','Animals/am_manowar_jelly']);
 const animalReworkReady=(key,old)=> Boolean(animalReworkPrompts.has(key) && old?.wanted===true &&
-  Number(old.run)===(SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key]);
+  Number(old.run)===(FIFTH_REWORK.has(key)?51495162616:FOURTH_REWORK.has(key)?51495147398:THIRD_REWORK.has(key)?51495132474:SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key]);
 function exactAnimalRework(m,run,report,row,old) {
   if (!animalReworkReady(m.key,old) || !Number.isSafeInteger(Number(run.id)) || Number(run.id)<=Number(old.run) ||
     !Number.isInteger(row.step) || !validVec(m.size) || m.size.some(v=>v<=0) || !Array.isArray(m.parts) || !m.parts.length ||
@@ -86,7 +105,9 @@ function exactAnimalRework(m,run,report,row,old) {
   return report.log.some(g=>g.step===row.step-3 && String(g.out||'').split(/\r?\n/)[0].trim()==='MareAiReworkBefore='+m.key) &&
     report.log.some(g=>g.step===row.step-2 && g.mcpTool==='generate_mesh' && g.label==='robloxai_animal_rework_'+suffix &&
       g.isError===false && g.args?.textPrompt===expected) &&
-    report.log.some(c=>c.step===row.step+2 && c.capture==='animal_rework_'+suffix && Number(c.files)>0);
+    report.log.some(c=>c.step===row.step+2 && c.capture==='animal_rework_'+suffix && Number(c.files)>0) &&
+    report.log.some(g=>g.step===row.step+3 && String(g.out||'').split(/\r?\n/)[0].trim()==='MareAiReworkSide='+m.key) &&
+    report.log.some(c=>c.step===row.step+5 && c.capture==='animal_rework_'+suffix+'_side' && Number(c.files)>0);
 }
 function exactKoreaRework(m,run,report,row,old) {
   const expected=revisedPrompts.get(m.key);
