@@ -400,7 +400,9 @@ local function prompt(parent, at, objectText, actionText, tab, onFacility)
 		local culture = anchor:GetAttribute("MareVisitRoomCulture")
 		local port = if type(culture) == "string" then parent:GetAttribute("CityPortVisualIdentity") else nil
 		if type(port) == "string" then
-			onFacility(tab, objectText, {scene=parent,door=anchor,port=port,culture=culture})
+			local role = anchor:GetAttribute("MareVisitRoomRole")
+			onFacility(tab, objectText, {scene=parent,door=anchor,port=port,culture=culture,
+				roomRole=if type(role) == "string" then role else tab})
 		else
 			onFacility(tab, objectText)
 		end
@@ -11578,7 +11580,15 @@ function PortScene.build(info, onFacility)
 			shed = house(folder, shedAt, 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
 		end
 		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12)
-		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
+		local yardEntry = prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
+		-- Only the exact loaded, registered shipyard originals with the verified wooden room family.
+		local appliedYard = folder:GetAttribute("CityPortAppliedFacility_yard")
+		if type(appliedYard) == "string" and AssetIds["Town/" .. appliedYard]
+			and ((info.portId == "london" and culture == "britain" and string.match(appliedYard, "^london_yard_[123]$"))
+				or (info.portId == "amsterdam" and culture == "brick" and appliedYard == "amsterdam_yard_3")) then
+			yardEntry:SetAttribute("MareVisitRoomCulture", culture)
+			yardEntry:SetAttribute("MareVisitRoomRole", "yard")
+		end
 	end
 
 	-- 왕궁·궁정 구역: 시장·공업·외곽 주거 구역과 분리한 서쪽 중앙 축에만 짓는다.
@@ -11935,7 +11945,13 @@ function PortScene.build(info, onFacility)
 		end
 		sign(folder, main, palaceTitle .. " · " .. courtStyle, C(153, 114, 61),
 			if originalCourt then 9 elseif hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
-		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
+		local royalEntry = prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
+		-- An actual London Tudor exterior only; Busan or unregistered regional palace components stay outdoor/menu-only.
+		if originalCourt and info.portId == "london" and culture == "britain" and courtAsset == "london_palace"
+			and AssetIds["Town/london_palace"] then
+			royalEntry:SetAttribute("MareVisitRoomCulture", culture)
+			royalEntry:SetAttribute("MareVisitRoomRole", "royal_london")
+		end
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
 		do
 		palaceCourt = { front = frontX, name = courtStyle, tint = roofColor, subjects = 0 }
