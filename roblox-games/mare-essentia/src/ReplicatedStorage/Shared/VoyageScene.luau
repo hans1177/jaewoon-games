@@ -110,6 +110,27 @@ local function updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, ac
 		if near then
 			local y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
 			local pitch = 0
+			if pr.legendMotion then
+				local dt = math.clamp(t - (pr.legendLast or t), 0, 0.1)
+				pr.legendLast = t
+				if active then
+					if not pr.legendStarted then
+						pr.legendMotion.play("surfacerise", 1, true)
+						pr.legendStarted = true
+					elseif pr.legendMotion.done then
+						pr.legendMotion.play("idle", 1, false)
+					end
+					pr.legendMotion.step(dt)
+					y -= pr.legendDepth * (1 - surface)
+				else
+					if pr.legendStarted and not pr.legendEnding then
+						pr.legendMotion.play("dissolve", 1, true)
+						pr.legendEnding = true
+					end
+					pr.legendMotion.step(dt)
+					y -= pr.legendDepth
+				end
+			end
 			if pr.swimDepth then
 				y -= pr.swimDepth * (1 - surface)
 				pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
@@ -1979,6 +2000,27 @@ function VoyageScene.play(info)
 		addProp("Naval", "ship-medium", 16, 55, 0.45, math.pi, 0)
 		addProp("Naval", "flag-high", 6, -50, 0.45, 0, 4)
 	end
+	-- A native sea legend is a separate, proven server receipt. Never use another
+	-- animal or a generic prop when this exact source/clip is unavailable.
+	if ev.nativeSeaLegend == "umibozu" then
+		local rule = require(script.Parent:WaitForChild("SeaLegendEncounter"))
+		local ids = require(script.Parent:WaitForChild("AssetIds"))
+		local animator = require(script.Parent:WaitForChild("AnimalAnimator"))
+		local library = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
+		if rule.bind(rule.source(library), ids, animator) then
+			local rec = addProp("Monsters", rule.name, 54, 44, 0.42, math.pi, waterline)
+			local motion = rec and rule.bind(rec.m, ids, animator)
+			if motion then
+				local _, size = rec.m:GetBoundingBox()
+				rec.legendMotion, rec.legendDepth = motion, size.Y * 1.15
+				folder:SetAttribute("VoyageNativeSeaLegend", "umibozu")
+				banner.Text = "우미보즈 · 밤바다의 그림자"
+			elseif rec then
+				rec.m:Destroy()
+				table.remove(props, #props)
+			end
+		end
+	end
 	-- An intentional safe-route shoal is independent of the original voyage event's props.
 	local function mountFishModels()
 		if not info.place then return false end
@@ -2140,7 +2182,7 @@ function VoyageScene.play(info)
 		bar.Size = UDim2.fromScale(k, 1)
 		local day = math.clamp(math.ceil(k * info.days), 1, math.max(info.days, 1))
 		dayLabel.Text = string.format("항해 %d일째 / %d일%s", day, info.days, lastWeatherText)
-		Lighting.ClockTime = if info.intro then 16.2 + k * 2 else 8 + k * math.clamp(info.days * 1.6, 3, 11)
+		Lighting.ClockTime = if folder:GetAttribute("VoyageNativeSeaLegend") == "umibozu" then 21.5 + k * 1.6 elseif info.intro then 16.2 + k * 2 else 8 + k * math.clamp(info.days * 1.6, 3, 11)
 		if subLabel and #introLines > 0 then
 			local per = (duration - 2) / #introLines
 			local idx = math.clamp(math.floor((t - 1) / per) + 1, 1, #introLines)

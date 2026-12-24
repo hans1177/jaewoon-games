@@ -5245,6 +5245,15 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 					H.openSeaLegend(id,cue)
 				end
 			elseif action=="encounter" and legend.canEncounter then
+				if legend.atSea and id == "umibozu" then
+					local native = require(Shared:WaitForChild("SeaLegendEncounter"))
+					local animator = require(Shared:WaitForChild("AnimalAnimator"))
+					if not native.bind(native.source(ReplicatedStorage:FindFirstChild("MareAssets")), AssetIds, animator) then
+						message, messageOk = "실물 전설 원본을 아직 불러오지 못했어.", false
+						render()
+						return
+					end
+				end
 				close(); closeDeck()
 				H.seaLegendResume=id
 				local result=H.call("ChallengeBoss",{bossId=id,story=true,sea=legend.atSea==true})
@@ -6793,8 +6802,9 @@ local function call(action, payload, harborFieldSite)
 		audioLock = true
 		Sfx.music("music_battle")
 		-- 포격·착탄·파도·선체 충격음은 실제 해전 3D 장면에 맞춰 재생한다.
-		NavalBattle.play({
+		local navalStarted = NavalBattle.play({
 			questObjective = objective,
+			nativeSeaLegend = lb.nativeSeaLegend,
 			shipId = view.ship and view.ship.id,
 			shipRefit = view.ship,
 			shipName = view.ship and view.ship.name,
@@ -6819,7 +6829,7 @@ local function call(action, payload, harborFieldSite)
 			weatherId = view.weather and view.weather.id,
 			weatherDay = view.player and view.player.day,
 			navalOperationId = if (action == "WarStart" or action == "WarNext") and view.war then view.war.id else nil,
-			clockTime = game:GetService("Lighting").ClockTime,
+			clockTime = if lb.nativeSeaLegend == "umibozu" then 22 else game:GetService("Lighting").ClockTime,
 			-- [해역별 해전 연출] 기존 항구 좌표를 배경 선택에만 전달한다. 서버 전투·저장 불변.
 			portId = view.player and view.player.portId,
 			portLat = view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].lat,
@@ -6938,6 +6948,14 @@ local function call(action, payload, harborFieldSite)
 				end
 			end,
 		})
+		if navalStarted == false then
+			-- The server encounter is not settled using a fake ship or hidden battle.
+			inField, audioLock = false, false
+			message, messageOk = "실물 전설 원본을 불러오지 못했어. 전투를 정산하지 않았어.", false
+			applyView()
+			main.Visible = true
+			render()
+		end
 	end
 	return result
 end
