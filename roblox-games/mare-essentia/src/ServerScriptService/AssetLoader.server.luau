@@ -915,7 +915,7 @@ for _ = 1, 12 do
 						or (item.key == "People/captain_source_ming_m" and item.id == 81093976476253)
 						or (item.key == "People/captain_source_ming_f" and item.id == 138723677109704)
 						-- [12국 스킨 의상] west-twelve 남녀 24벌도 원본 그래프(뼈·스킨) 유지
-						or (string.match(item.key, "^People/captain_source_[%a_]+_skin2?_[mf]$") ~= nil and type(item.id) == "number")
+						or (string.match(item.key, "^People/captain_source_[%a_]+_skin[23]?_[mf]$") ~= nil and type(item.id) == "number")
 					local nativeSevilleSoft = item.key == "People/captain_source_spain_v37_soft_motion"
 						and item.id == 126144350055639
 					if item.kind == "People" and not nativeEdo and not nativeSevilleSoft then

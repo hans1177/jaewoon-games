@@ -628,7 +628,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local westSkinLive = game:GetService("RunService"):IsStudio()
 	if westSkinLive and not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
 		local g = if gender == "female" then "f" else "m"
-		for _, ver in { "skin2", "skin" } do -- 디테일판(skin2) 우선, 없으면 첫 판
+		for _, ver in { "skin3", "skin2", "skin" } do -- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판
 			local candidate = nationId .. "_" .. ver .. "_" .. g
 			if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
 				westSkinName = candidate
