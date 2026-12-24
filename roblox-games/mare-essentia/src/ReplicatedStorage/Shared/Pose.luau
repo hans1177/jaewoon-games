@@ -2561,6 +2561,70 @@ function Pose.restoreResidentJapaneseShoeColors(assetName, registeredId, boneNam
 	end
 end
 
+-- Istanbul #4997: the exact four-piece v2 slippers were gray and smaller than
+-- the unchanged native foot. Both original GLBs share SHA256 b715ff9d...becd75.
+-- Keep the toe curl, vertical seat and native feet; only the known shoe's
+-- horizontal footprint is fitted, and only unmapped default gray is restored.
+function Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, parts)
+	local left = assetName == "captain_source_captain_ottoman_shoe_left_v2" and registeredId == 80393399446575 and boneName == "LeftLowerLeg"
+	local right = assetName == "captain_source_captain_ottoman_shoe_right_v2" and registeredId == 117217714025488 and boneName == "RightLowerLeg"
+	if not (left or right) or not foot or not foot:IsA("BasePart") or #parts ~= 4 then return end
+	local slots = {
+		["Sole"] = { if left then "107790477365654" else "86467594022098", {162, 142, 76} },
+		["Upper"] = { if left then "126694563194665" else "73422785122182", {231, 203, 111} },
+		["Upturned toe"] = { if left then "124779554459314" else "86848595925233", {231, 203, 111} },
+		["Toe stitch"] = { if left then "79178588901045" else "78712621954840", {239, 218, 144} },
+	}
+	local identified = {}
+	for _, part in parts do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= .95 then return end
+		local slot = slots[part.Name]
+		local meshId = tostring(part.MeshId):match("^rbxassetid://(%d+)$") or tostring(part.MeshId):match("[?&]id=(%d+)")
+		if not slot or meshId ~= slot[1] or identified[part.Name] then return end
+		identified[part.Name] = part
+	end
+	-- Use the sole footprint, not the longer upturned toe's full envelope.
+	-- #4997 sole was .594 x 1.101 versus native foot 1.014 x 1.534.
+	local sole = identified.Sole
+	local soleFrame = foot.CFrame:ToObjectSpace(sole.CFrame)
+	local frames, aligned = {}, true
+	for _, part in identified do
+		local frame = foot.CFrame:ToObjectSpace(part.CFrame)
+		if math.abs(frame.RightVector.X) < .999 or math.abs(frame.UpVector.Y) < .999
+			or math.abs(frame.LookVector.Z) < .999 then aligned = false end
+		frames[part] = frame
+	end
+	if aligned and sole.Size.X > 0 and sole.Size.Z > 0 then
+		local sx = math.max(1, foot.Size.X * 1.04 / sole.Size.X)
+		local sz = math.max(1, foot.Size.Z * 1.02 / sole.Size.Z)
+		-- Bound measured stretch; very different imports keep the original fit.
+		if sx <= 1.85 and sz <= 1.85 and math.max(sx,sz) / math.min(sx,sz) <= 1.30 then
+			for part, frame in frames do
+				local p = frame.Position
+				part.Size = Vector3.new(part.Size.X * sx, part.Size.Y, part.Size.Z * sz)
+				part.CFrame = foot.CFrame * CFrame.new((p.X-soleFrame.Position.X)*sx, p.Y, (p.Z-soleFrame.Position.Z)*sz) * frame.Rotation
+			end
+			sole:SetAttribute("MareOttomanFootprintFitted", true)
+		end
+	end
+	-- The source's linear material factors converted to sRGB; preserve existing
+	-- authored colors, texture maps, decals, material variants and any custom dye.
+	for name, part in identified do
+		local raw = part.Color
+		local gray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
+		if not gray or part.TextureID ~= "" or part.MaterialVariant ~= "" or part:FindFirstChildOfClass("SurfaceAppearance") then continue end
+		local textured = false
+		for _, child in part:GetChildren() do
+			if (child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "" then textured = true; break end
+			if child:IsA("SpecialMesh") and child.TextureId ~= "" then textured = true; break end
+		end
+		if not textured then
+			local rgb = slots[name][2]
+			part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+		end
+	end
+end
+
 -- Keep a rigid common boot in the same foot-local frame even when a template arrives mid-stride.
 -- The two authored ankle attachments give the neutral shin frame without moving the rig.
 function Pose.residentBootRestLegFrame(lowerLeg, foot)
@@ -4167,6 +4231,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 			if citizenResident and residentBoot and residentShoeNation == "japan" then
 				Pose.restoreResidentJapaneseShoeColors(assetName, registeredId, boneName, parts)
+			end
+			if citizenResident and residentBoot and residentShoeNation == "ottoman" and gender == "female"
+				and model:GetAttribute("Age") == "adult" and model:GetAttribute("AppearancePortId") == "istanbul" then
+				Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, parts)
 			end
 			for _, part in parts do
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
