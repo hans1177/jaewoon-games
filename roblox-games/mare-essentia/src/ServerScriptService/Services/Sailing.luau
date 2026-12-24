@@ -429,6 +429,7 @@ return function(D, S)
 
 		local from = D.Ports.Ports[state.portId]
 		local departureDay = state.day
+		local departureYear = S.State.year(state)
 		local pursuit = S.FisheryTracks and S.FisheryTracks.prepare(state, p, ctx, from.id)
 		local observationInsight = rareInsight(state, p, from.id, toId)
 		local weather = D.Voyage.weather(departureDay, state.portId)
@@ -866,6 +867,23 @@ return function(D, S)
 			and not state.pendingBattle and not state.seaBoss and not state.war then schoolRun.amount else nil
 		S.Shipyard.autoTopUp(state, msgs, keepForRecall)
 		S.Quest.autoDeliver(state, msgs)
+		-- Held native Umibozu sighting: never replace or reroll the ordinary event,
+		-- livelihood, choice or battle settlement. It uses the existing legend receipt.
+		local legend = D.SeaLegendEncounter
+		local boss = legend and D.Bosses and D.Bosses.ById and D.Bosses.ById.umibozu
+		if legend and boss and not p.storyQuestId and not p.fishSchool and not p.rareSeaObservation
+			and not pursuit and not state._voyageSchool and not state.pendingBattle
+			and not state.seaBoss and not state.war and not state.voyageChoice
+			and legend.offer(D, from.id, toId, departureYear, days, weather.id, events, state.campaignId, departureDay)
+			and S.Boss.blockReason(state, boss, true) == nil
+			and type(ctx.umibozuModelReady) == "function" then
+			local ok, ready = pcall(ctx.umibozuModelReady)
+			if ok and ready == true then
+				S.Boss.recordSeaSighting(state, "umibozu", from.id, toId, true, msgs)
+				state.voyageEvent.nativeSeaLegend = "umibozu"
+				table.insert(msgs, "잔잔한 밤바다에서 거대한 우미보즈의 그림자를 보았다. 항해일지에서 조우를 이어갈 수 있어요.")
+			end
+		end
 		local trackedRare = offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight, pursuit)
 		if S.FisheryTracks then S.FisheryTracks.beginVoyage(state, pursuit, ctx, schoolRun and schoolRun.largeSide, trackedRare) end
 		if p.fishSchool == true and observedSeaCard and state.voyageEvent and not schoolRun then

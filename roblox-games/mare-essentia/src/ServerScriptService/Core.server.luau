@@ -20,6 +20,7 @@ local D = {
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	AnimalRegisteredProof = require(Shared:WaitForChild("AnimalRegisteredProof")),
 	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
+	SeaLegendEncounter = require(Shared:WaitForChild("SeaLegendEncounter")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
 	SeaLifeCaptureCatalog = require(Shared:WaitForChild("SeaLifeCaptureCatalog")),
@@ -177,6 +178,13 @@ local ctx = {
 		local model = monsters and monsters:FindFirstChild("kraken")
 		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
 		return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
+	end,
+	-- Held native legend: exact source receipt and clip binding, no AI model fallback.
+	umibozuModelReady = function()
+		local rule = D.SeaLegendEncounter
+		if not rule.approved(D.AssetIds) then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		return rule.bind(rule.source(library), D.AssetIds, require(Shared:WaitForChild("AnimalAnimator"))) ~= nil
 	end,
 	rareSeaId = function() return HttpService:GenerateGUID(false) end,
 	rareSeaModelReady = function(key, assetId)

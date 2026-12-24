@@ -669,6 +669,12 @@ local function playObjectiveIntro(scene, player, me, foe, title)
 end
 
 function NavalBattle.play(opts)
+	-- The held at-sea Umibozu challenge cannot become a generic ship or fake creature.
+	if opts.nativeSeaLegend == "umibozu" then
+		local rule = require(script.Parent:WaitForChild("SeaLegendEncounter"))
+		local animator = require(script.Parent:WaitForChild("AnimalAnimator"))
+		if not rule.bind(rule.source(ReplicatedStorage:FindFirstChild("MareAssets")), AssetIds, animator) then return false end
+	end
 	-- 일반 해전은 함선 조종·포격·백병전만 실행한다. 카드는 주점의 카드 전용 대결에서만 사용한다.
 	if not opts.cardOnly then opts.card = nil end
 	local player = Players.LocalPlayer
@@ -872,6 +878,8 @@ function NavalBattle.play(opts)
 			phase = if opts.clockTime < 5 or opts.clockTime >= 20 then "night"
 				elseif opts.clockTime < 8 then "dawn" elseif opts.clockTime < 17 then "day" else "sunset"
 		end
+		-- 실물 확인을 통과한 전설의 장면만 야간으로 보인다. 해역과 예보는 위에서 계산했다.
+		if opts.nativeSeaLegend == "umibozu" then phase = "night" end
 		if mode == "storm" and not roughSeas then
 			Sfx.ambient({ "sfx_ambience_storm", "sfx_waves" }, 0.55)
 		end
@@ -916,6 +924,7 @@ function NavalBattle.play(opts)
 		lighting.ShadowSoftness = if mode == "storm" or mode == "fog" then 0.48 else 0.30
 		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8
+		if opts.nativeSeaLegend == "umibozu" then lighting.ClockTime = 22 end
 		lighting.FogColor = skyColor
 		-- Keep the dense horizon beyond the gameplay cues; the active Atmosphere uses the bounded profile below.
 		lighting.FogStart, lighting.FogEnd = weatherProfile.fogStart, weatherProfile.fogEnd
@@ -1553,7 +1562,7 @@ function NavalBattle.play(opts)
 		-- 보스 정의의 monster(원본 이름 별칭)를 우선한다. 기존 3종만 스킨 뼈대를 요구하고, 새 괴수는 메시만 있어도 된다.
 		local bossDef = type(id) == "string" and BossDefs.ById and BossDefs.ById[id] or nil
 		local monsterKey = (bossDef and bossDef.monster) or id
-		local needBone = id == "siren" -- 이미 스킨 뼈대 원본이 있는 보스만 뼈대 요구
+		local needBone = id == "siren" or opts.nativeSeaLegend == "umibozu" -- 이미 스킨 뼈대 원본이 있는 보스만 뼈대 요구
 		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and AssetIds["Monsters/" .. monsterKey] then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
@@ -1563,11 +1572,28 @@ function NavalBattle.play(opts)
 				local creature = newShip(monsterKey, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, nil, "Monsters")
 				if creature.model:FindFirstChildWhichIsA("MeshPart", true) and (not needBone or creature.model:FindFirstChildWhichIsA("Bone", true)) then
 					creature.isSeaCreature = true
-					foe = creature
+					if opts.nativeSeaLegend == "umibozu" then
+						local rule = require(script.Parent:WaitForChild("SeaLegendEncounter"))
+						local animator = require(script.Parent:WaitForChild("AnimalAnimator"))
+						local motion = rule.bind(creature.model, AssetIds, animator)
+						if not motion or not motion.play("idle", 1, false) then
+							creature.model:Destroy()
+						else
+							creature.legendMotion = motion
+							foe = creature
+						end
+					else
+						foe = creature
+					end
 				else
 					creature.model:Destroy()
 				end
 			end
+		end
+		if not foe and opts.nativeSeaLegend == "umibozu" then
+			-- No onDone/onSettle: do not settle an unpresented real battle as a victory.
+			folder:Destroy()
+			return false
 		end
 		if not foe then
 			foe = if opts.enemyKind == "fort" then newShip("fortress", 68, Vector3.new(80, 0, -50), math.pi, nil, nil, "Castle") elseif opts.bossId == "ghost_ship" then newShip("ship-ghost", enemyLength, Vector3.new(80, 0, -50), math.pi, nil, "flying_dutchman") else newShip(enemyAsset, enemyLength, Vector3.new(80, 0, -50), math.pi, nil, if enemyDef then opts.enemyShipId else nil)
@@ -8442,6 +8468,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end
 		local now = os.clock()
 		local dt = math.min(now - lastT, 0.1)
+		if foe.legendMotion then foe.legendMotion.step(dt) end
 		lastT = now
 
 		if phase == "duel" or phase == "board" then
