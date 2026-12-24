@@ -84,7 +84,7 @@ for (const w of wanted) {
 }
 fs.writeFileSync(ORDERS, JSON.stringify({ schema: 1, note: '부족 자산 장부의 이름 있는 3D 빈자리 → 로블록스 AI 주문. 하베스트가 먼저 돌린다.', orders }, null, 1) + '\n');
 for (const f of fs.readdirSync(SCRIPTS).filter(f => /^mare-robloxai-wanted-\d+\.json$/.test(f))) fs.unlinkSync(path.join(SCRIPTS, f));
-const code = (key, h) => `-- [로블록스 AI 미등록 자산] ${key}\nlocal KEY="${key}"\nlocal ORIG=0\nlocal H=${h}\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() if size.Y>0.01 then m:ScaleTo(m:GetScale()*H/size.Y) end\ncf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})`;
+const code = (key, h) => `-- [로블록스 AI 미등록 자산] ${key}\nlocal KEY="${key}"\nlocal ORIG=0\nlocal H=${h}\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() if size.Y>0.01 then m:ScaleTo(m:GetScale()*H/size.Y) end\ncf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,${key.startsWith('Animals/') ? '-d*0.75' : 'd*0.75'}),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})`;
 let n = 0;
 for (let i = 0; i < orders.length; i += 6) {
   const steps = [{ type: 'wait', ms: 20000 }];
@@ -97,8 +97,8 @@ for (let i = 0; i < orders.length; i += 6) {
   }
   fs.writeFileSync(path.join(SCRIPTS, `mare-robloxai-wanted-${String(++n).padStart(2, '0')}.json`), JSON.stringify(steps) + '\n');
 }
-// Explicit, isolated retry of the 17 actual visual holds from runs 51493471462, 51493488141 and 51495132474.
-const ANIMAL_REWORK_KEYS = ['Animals/zoo_puffin','Animals/zoo_stork','Animals/zoo_sea_lion','Animals/zoo_eider','Animals/zoo_octopus','Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake','Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster','Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse'];
+// Explicit, isolated retry of the 27 actual visual holds from five reviewed Studio runs.
+const ANIMAL_REWORK_KEYS = ['Animals/zoo_puffin','Animals/zoo_stork','Animals/zoo_sea_lion','Animals/zoo_eider','Animals/zoo_octopus','Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake','Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster','Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse','Animals/zoo_blue_whale','Animals/zoo_manta','Animals/zoo_giant_clam','Animals/zoo_cuttlefish','Animals/zoo_sea_cucumber','Animals/zoo_nautilus','Animals/am_iguana','Animals/am_piranha','Animals/am_llama','Animals/am_manowar_jelly'];
 const preRework = key => `local KEY="${key}"
 for _, child in ipairs(workspace:GetChildren()) do
  if child:IsA("Model") then child:SetAttribute("MareAiReworkBefore", KEY) end
@@ -114,7 +114,21 @@ for _, child in ipairs(workspace:GetChildren()) do
  end
 end
 if #candidates~=1 then return "REWORK_NO_UNIQUE_MODEL:"..#candidates end
-local m=candidates[1]`);
+local m=candidates[1]
+m:SetAttribute("MareAiReworkKey",KEY)`);
+const sideRework = key => `local KEY="${key}"
+local m
+for _,child in ipairs(workspace:GetChildren()) do
+ if child:IsA("Model") and child:GetAttribute("MareAiReworkKey")==KEY then
+  if m then return "REWORK_SIDE_AMBIGUOUS" end
+  m=child
+ end
+end
+if not m then return "REWORK_SIDE_MISSING" end
+local cf,size=m:GetBoundingBox()
+local d=math.max(size.X,size.Y,size.Z)*1.15+2
+workspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d,0,0),cf.Position)
+return "MareAiReworkSide="..KEY`;
 for (const [index,key] of ANIMAL_REWORK_KEYS.entries()) {
   const o=orders.find(row=>row.key===key);
   if (!o || !o.prompt.includes('no clothing, hats') || o.prompt.includes('Age of Sail')) continue;
@@ -125,7 +139,8 @@ for (const [index,key] of ANIMAL_REWORK_KEYS.entries()) {
   // One asset per retry script: no duplicate generation of successfully audited siblings.
   const steps=[{type:'wait',ms:10000},{type:'luau',ctx:'Edit',code:preRework(key)},
     {type:'mcp_tool',tool:'generate_mesh',label,optional:true,timeoutMs:300000,args:{segmentation:'none'},prompt:o.prompt},
-    {type:'wait',ms:2000},{type:'luau',ctx:'Edit',code:after},{type:'wait',ms:6000},{type:'capture',name:capture}];
+    {type:'wait',ms:2000},{type:'luau',ctx:'Edit',code:after},{type:'wait',ms:6000},{type:'capture',name:capture},
+    {type:'luau',ctx:'Edit',code:sideRework(key)},{type:'wait',ms:2500},{type:'capture',name:capture+'_side'}];
   fs.writeFileSync(path.join(SCRIPTS,`mare-robloxai-animal-rework-${String(index+1).padStart(2,'0')}.json`),JSON.stringify(steps)+'\n');
 }
 console.log('ROBLOXAI_WANTED_ORDERS=' + JSON.stringify({ orders: orders.length, batches: n, keys: orders.map(o => o.key) }));

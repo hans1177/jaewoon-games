@@ -2360,32 +2360,48 @@ end
 local WRAP_WORDS = { "turban", "kofia", "bonnet", "fez", "wrap", "kerchief", "veil", "hood" }
 function Pose.coverHairUnderWrap(model)
 	local head = model:FindFirstChild("Head")
-	if not head then return end
-	local hatTop, wrap = -math.huge, false
+	if not (head and head:IsA("BasePart")) then return end
+	local hatTop = -math.huge
 	local hairs = {}
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and d ~= head and d.Transparency < 0.95 then
-			local n = string.lower(d.Name .. " " .. (d.Parent and d.Parent.Name or ""))
-			local isWrap = false
-			for _, w in WRAP_WORDS do if string.find(n, w, 1, true) then isWrap = true; break end end
-			if isWrap then
-				wrap = true
-				hatTop = math.max(hatTop, topInHead(head, d))
-			elseif string.find(n, "hair", 1, true) then
-				table.insert(hairs, d)
+	local function attached(worn)
+		if not Pose.residentHeadAttachmentReady(worn,head) then return false end
+		for _,j in worn:GetDescendants() do
+			if j:IsA("Weld") or j:IsA("WeldConstraint") or j:IsA("Motor6D") or j:IsA("ManualWeld") then
+				local other=if j.Part0==head then j.Part1 elseif j.Part1==head then j.Part0 else nil
+				if other and other:IsDescendantOf(worn) and j.Enabled then return true end
+			end
+		end
+		return false
+	end
+	for _, worn in model:GetChildren() do
+		local key=worn.Name:match("^R15Asset_(.+)_Head$")
+		if key and (worn:IsA("Model") or worn:IsA("Accessory")) then
+			if key:match("^hair_") and not NPC_BEARD_FIT[key] then
+				for _,piece in worn:GetDescendants() do if piece:IsA("BasePart") then hairs[piece]=true end end
+			elseif attached(worn) then
+				local wrap = false
+				for _,word in WRAP_WORDS do if key:lower():find(word,1,true) then wrap=true; break end end
+				for _,piece in worn:GetDescendants() do
+					if piece:IsA("BasePart") and Pose.ResidentHeadwear.visibleGeometry(piece) then
+						local wrapPiece=wrap
+						for _,word in WRAP_WORDS do if piece.Name:lower():find(word,1,true) then wrapPiece=true; break end end
+						if wrapPiece then hatTop=math.max(hatTop,topInHead(head,piece)) end
+					end
+				end
 			end
 		end
 	end
-	for _, h in hairs do
-		local top = topInHead(head, h)
-		local over = wrap and top > hatTop + 0.1
-		local prev = h:GetAttribute("MareBeforeWrap")
-		if over and prev == nil then
-			h:SetAttribute("MareBeforeWrap", h.LocalTransparencyModifier)
-			h.LocalTransparencyModifier = 1
-		elseif not over and type(prev) == "number" then
-			h.LocalTransparencyModifier = prev
-			h:SetAttribute("MareBeforeWrap", nil)
+	-- Also restore any marks from the old broader matcher (including beard pieces).
+	for _, h in model:GetDescendants() do
+		if not h:IsA("BasePart") then continue end
+		local prev=h:GetAttribute("MareBeforeWrap")
+		if not hairs[h] and prev==nil then continue end
+		local over=hairs[h] and hatTop>-math.huge and topInHead(head,h)>hatTop+0.1
+		if over and prev==nil and h.LocalTransparencyModifier<.95 and h:GetAttribute("MareBeforeBonnet")==nil then
+			h:SetAttribute("MareBeforeWrap",h.LocalTransparencyModifier);h.LocalTransparencyModifier=1
+		elseif not over and type(prev)=="number" then
+			if h.LocalTransparencyModifier==1 and h:GetAttribute("MareBeforeBonnet")==nil then h.LocalTransparencyModifier=prev end
+			h:SetAttribute("MareBeforeWrap",nil)
 		end
 	end
 end
@@ -2397,7 +2413,7 @@ function Pose.coverSevilleBonnetHair(model, covered)
 	local previous = fiber:GetAttribute("MareBeforeBonnet")
 	if not covered then
 		if type(previous) == "number" then
-			fiber.LocalTransparencyModifier = previous
+			if fiber.LocalTransparencyModifier==1 and fiber:GetAttribute("MareBeforeWrap")==nil then fiber.LocalTransparencyModifier=previous end
 			fiber:SetAttribute("MareBeforeBonnet", nil)
 		end
 		return
@@ -2414,8 +2430,10 @@ function Pose.coverSevilleBonnetHair(model, covered)
 	end
 	-- The fitted linen covers this particular outer hair shell; keep the
 	-- head, hair ornament, source mesh and unbonneted hairstyle intact.
-	fiber:SetAttribute("MareBeforeBonnet", fiber.LocalTransparencyModifier)
-	fiber.LocalTransparencyModifier = 1
+	if type(previous)~="number" and fiber:GetAttribute("MareBeforeWrap")==nil then
+		fiber:SetAttribute("MareBeforeBonnet",fiber.LocalTransparencyModifier)
+	end
+	if type(previous)=="number" or fiber:GetAttribute("MareBeforeWrap")==nil then fiber.LocalTransparencyModifier=1 end
 end
 
 -- 역사적으로 조끼(서양식 vest/doublet)를 입지 않던 주민 문화권.
@@ -3008,9 +3026,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 	-- [얼굴 다양화] 같은 남성 주민 얼굴 반복을 줄이려 성격 값 3인 남성(두건 없는 직업)에 등록 수염을 더한다.
 	-- 수염은 헤어 교체·높이 보정·헤어 슬롯 정리·예비 머리 숨김 대상이 아니다. 직업·저장·전투 불변.
 	local beardPersona = math.floor(math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3))
+	local noBeard = model:GetAttribute("AppearanceGender")=="female" or model:GetAttribute("Age")=="child"
+	if npcOutfit and noBeard then
+		-- A recycled resident must not retain the previous adult man's beard.
+		-- Only exact locally cloned beard slots are removed; all other head/hair/accessories remain.
+		for _, worn in model:GetChildren() do
+			local asset=worn.Name:match("^R15Asset_(hair_[%w_]+)_Head$")
+			if asset and NPC_BEARD_FIT[asset] and (worn:IsA("Model") or worn:IsA("Accessory")) then worn:Destroy() end
+		end
+	end
 	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
-	if npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+	if npcOutfit and not noBeard and type(year) == "number" and year >= 1500 and year < 1800
 		and (beardPersona == 3 or (citizenResident and model:GetAttribute("Age") == "elder" and beardPersona == 2))
 		and string.sub(profile, -5) == "_male"
 		and model:GetAttribute("Age") ~= "child" and string.find(profile, "clergy", 1, true) == nil then
