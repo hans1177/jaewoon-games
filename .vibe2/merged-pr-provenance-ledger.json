@@ -21,140 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_d4923353f0e3eeb8f9081ee2",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "ASSISTANT_OR_AUTOMATION_CODING",
-      "task": {
-        "taskId": "merged-pr-2511",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "240fd563e1b03b3abac97427642467eb16a5fb30",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 2511,
-        "baseBranch": "main",
-        "headBranch": "assistant/cozy-rpg-release-hardening",
-        "baseSha": "240fd563e1b03b3abac97427642467eb16a5fb30",
-        "headSha": "6cf6c761dc4fd907b9415c42c43d38892c9c7240",
-        "mergeCommitSha": "ffa6e34c34b2311bb6e5a8c30f016d7f75773a55",
-        "mergedAt": "2026-09-21T22:59:39Z",
-        "authorLogin": "hans1177",
-        "titleHash": "2d5f5d61b7a52a9e08b9f4fa7cd4680f17fa23f2befb14ff8b02b894c86bee7f",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "assistant/cozy-rpg-release-hardening",
-        "candidateSha": "6cf6c761dc4fd907b9415c42c43d38892c9c7240"
-      },
-      "changeStats": {
-        "changedFileCount": 10,
-        "codingRelevantFileCount": 10,
-        "addedLineCount": 180,
-        "deletedLineCount": 37,
-        "changedFiles": [
-          ".github/workflows/primary-three-release-polish-qa.yml",
-          "qa/cozy-rpg-release-hardening.test.mjs",
-          "roblox-games/cozy-island/client/Game.client.luau",
-          "roblox-games/cozy-island/launch-mvp.json",
-          "roblox-games/cozy-island/server/Game.server.luau",
-          "roblox-games/cozy-island/shared/GameConfig.luau",
-          "roblox-games/daechung-rpg/client/Game.client.luau",
-          "roblox-games/daechung-rpg/launch-mvp.json",
-          "roblox-games/daechung-rpg/server/Game.server.luau",
-          "roblox-games/daechung-rpg/shared/GameConfig.luau"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/primary-three-release-polish-qa.yml",
-          "qa/cozy-rpg-release-hardening.test.mjs",
-          "roblox-games/cozy-island/client/Game.client.luau",
-          "roblox-games/cozy-island/launch-mvp.json",
-          "roblox-games/cozy-island/server/Game.server.luau",
-          "roblox-games/cozy-island/shared/GameConfig.luau",
-          "roblox-games/daechung-rpg/client/Game.client.luau",
-          "roblox-games/daechung-rpg/launch-mvp.json",
-          "roblox-games/daechung-rpg/server/Game.server.luau",
-          "roblox-games/daechung-rpg/shared/GameConfig.luau"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:2511",
-        "merge-commit:ffa6e34c34b2311bb6e5a8c30f016d7f75773a55",
-        "base-main:240fd563e1b03b3abac97427642467eb16a5fb30"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_ef81a21c4b8e9f6318252d3c",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -696832,6 +696698,132 @@
       "evidenceRefs": [
         "pull-request:21653",
         "merge-commit:b2ea3b69c36a6f6599c306039a9f520edb7231a1",
+        "base-main:501d07523cfa74642e5e4d65d1f683acf01b975b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_df42a566f4369d55628613ca",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21654",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "501d07523cfa74642e5e4d65d1f683acf01b975b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21654,
+        "baseBranch": "main",
+        "headBranch": "gpt/mare-passive-current-profile-wear-receipt",
+        "baseSha": "501d07523cfa74642e5e4d65d1f683acf01b975b",
+        "headSha": "f2cd129d2d65bf69cc0620595293ab7bd06b9e1d",
+        "mergeCommitSha": "e6b3b5d19c37a4b6d297f7e33358e41d6f3ec7d4",
+        "mergedAt": "2026-12-24T12:30:01Z",
+        "authorLogin": "hans1177",
+        "titleHash": "3aad5a434c7cd1d814b5a17f179cf6135edda8527d6a3234fda116f1f959685c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/mare-passive-current-profile-wear-receipt",
+        "candidateSha": "f2cd129d2d65bf69cc0620595293ab7bd06b9e1d"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 240,
+        "deletedLineCount": 19,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HuntShootScene.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-large-sea-native-observation-preflight-manual.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-passive-current-profile-wear-manual.json"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/HuntShootScene.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-large-sea-native-observation-preflight-manual.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-passive-current-profile-wear-manual.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21654",
+        "merge-commit:e6b3b5d19c37a4b6d297f7e33358e41d6f3ec7d4",
         "base-main:501d07523cfa74642e5e4d65d1f683acf01b975b"
       ],
       "capabilityDomains": [],
