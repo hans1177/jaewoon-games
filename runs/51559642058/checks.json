@@ -1,55 +1,42 @@
 {
-  "runId": "51553491139",
+  "runId": "51559642058",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "3239b4f3d8c6096a1786408857b5f0212b4a2da7",
-  "result": "FAIL",
+  "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51553491139",
+    "name": "studio-frames-51559642058",
     "retentionDays": 1,
-    "runId": "51553491139"
+    "runId": "51559642058"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "076ab13cf24e328d0608a72df3213a0bcb0b9f79",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "d01ffd74aa3762897af6b9ba1870ab4e22382431",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 28,
-    "completedSteps": 1,
+    "plannedSteps": 23,
+    "completedSteps": 23,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 8,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 6,
+    "capturedFrames": 6,
+    "abortedEarly": false
   },
-  "errors": [
-    "step0:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:4: SEA_NATIVE_PRIORITY_CORE_MISSING | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "SEA_NATIVE_PRIORITY_CORE_MISSING",
-        "count": 1,
-        "steps": [
-          0
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 27,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "3239b4f3d8c6096a1786408857b5f0212b4a2da7",
+    "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -417,212 +404,296 @@
   "steps": [
     {
       "step": 0,
-      "type": "luau",
-      "name": "sea-native-fish-priority-request",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 1,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "sea_native_zoo_mahi_side",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "sea_native_zoo_mahi_end_a",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
       "type": "capture",
-      "name": "sea_native_zoo_mahi_end_b",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "home_a",
+      "status": "PASS",
+      "screenshots": [
+        "home_a-0.jpg"
+      ]
     },
     {
       "step": 13,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
       "type": "capture",
-      "name": "sea_native_zoo_mahi_motion_status",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "home_b",
+      "status": "PASS",
+      "screenshots": [
+        "home_b-0.jpg"
+      ]
     },
     {
       "step": 15,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "home_c",
+      "status": "PASS",
+      "screenshots": [
+        "home_c-0.jpg"
+      ]
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "sea_native_zoo_swordfish_side",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "home_d",
+      "status": "PASS",
+      "screenshots": [
+        "home_d-0.jpg"
+      ]
     },
     {
       "step": 19,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
       "type": "capture",
-      "name": "sea_native_zoo_swordfish_end_a",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "patron_journal",
+      "status": "PASS",
+      "screenshots": [
+        "patron_journal-0.jpg"
+      ]
     },
     {
       "step": 21,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
       "type": "capture",
-      "name": "sea_native_zoo_swordfish_end_b",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "sea_native_zoo_swordfish_motion_status",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "sea-native-fish-priority-clear",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "home_journal",
+      "status": "PASS",
+      "screenshots": [
+        "home_journal-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "home_a-0.jpg",
+      "sha256": "579c1f57cbb7ebe1efb3d478f6e596db64dbded7f0e84ccb7dc1fb325283e189",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
+    },
+    {
+      "name": "home_b-0.jpg",
+      "sha256": "074e0eb41239703bca649ce54fd9253839398faae70d897cf173a40fca060f7c",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
+    },
+    {
+      "name": "home_c-0.jpg",
+      "sha256": "d82d6e5e7191db309b84688426eda6b3c48919065e426cddca5089962633dd2c",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
+    },
+    {
+      "name": "home_d-0.jpg",
+      "sha256": "e112a2ab034cc0b4db8d2c4251eb38ea2b68295c1db422179063583eb37e8920",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
+    },
+    {
+      "name": "home_journal-0.jpg",
+      "sha256": "277ef3968481e4404ec0d6b3d1cb30575e025aee97d9f67665e045736f4d8635",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
+    },
+    {
+      "name": "patron_journal-0.jpg",
+      "sha256": "9c6c138691994947b3f2c9ba061cb94a6a37691b458252405aa2216a4af7145f",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559642058"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "home_a-0.jpg",
+        "bytes": 228036,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "home_b-0.jpg",
+        "bytes": 222941,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "home_c-0.jpg",
+        "bytes": 222965,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "home_d-0.jpg",
+        "bytes": 222926,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "home_journal-0.jpg",
+        "bytes": 187372,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "patron_journal-0.jpg",
+        "bytes": 186843,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",

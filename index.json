@@ -58,6 +58,33 @@
       "path": "runs/51550753204"
     },
     {
+      "runId": "51559642058",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+      "portBatch": null,
+      "at": "2026-12-24T10:14:59.484Z",
+      "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
+      "captureArtifact": {
+        "name": "studio-frames-51559642058",
+        "retentionDays": 1,
+        "runId": "51559642058"
+      },
+      "result": "PASS",
+      "frames": 6,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 23,
+        "completedSteps": 23,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 6,
+        "abortedEarly": false
+      },
+      "path": "runs/51559642058"
+    },
+    {
       "runId": "51559624991",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05b.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51557478637"
-    },
-    {
-      "runId": "51553491139",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T09:45:48.048Z",
-      "sourceRevision": "3239b4f3d8c6096a1786408857b5f0212b4a2da7",
-      "captureArtifact": {
-        "name": "studio-frames-51553491139",
-        "retentionDays": 1,
-        "runId": "51553491139"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 28,
-        "completedSteps": 1,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 8,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51553491139"
     },
     {
       "runId": "50194232188",
