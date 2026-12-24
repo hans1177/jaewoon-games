@@ -1,28 +1,28 @@
 {
-  "runId": "51610642852",
+  "runId": "51612368043",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptSha256": "a7d8ae4d19747a6c3fa6c01e0f8fcf15893ef609be8b94252f0938fbebbfa2aa",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe.json",
+  "scriptSha256": "17370805d3e42bb4606102fd810b0a52bda4e358a797bac74dcec312eb199a5e",
   "portBatch": null,
   "sourceRevision": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51610642852",
+    "name": "studio-frames-51612368043",
     "retentionDays": 1,
-    "runId": "51610642852"
+    "runId": "51612368043"
   },
   "mainFreshness": "CURRENT",
   "mainShaAtArchive": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 21,
+    "plannedSteps": 38,
     "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
+    "plannedFrames": 12,
     "capturedFrames": 0,
     "abortedEarly": false
   },
@@ -33,7 +33,7 @@
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 21,
+    "remainingSteps": 38,
     "consoleErrors": [],
     "otherErrors": [
       "NO_STUDIO"
@@ -415,50 +415,50 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_serpent",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "capture",
+      "name": "lisbon_L3_top",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "robloxai_sea_serpent",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_dragon_king",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "lisbon_L3_street",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -479,14 +479,14 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_sea_dragon_king",
+      "name": "venice_L3_top",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_charybdis",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -499,57 +499,176 @@
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "venice_L3_street",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "robloxai_charybdis",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_monk",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 16,
+      "type": "capture",
+      "name": "rouen_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 19,
+      "step": 18,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 20,
+      "step": 19,
       "type": "capture",
-      "name": "robloxai_sea_monk",
+      "name": "rouen_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "london_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "london_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "capture",
+      "name": "hamburg_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "capture",
+      "name": "hamburg_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "bergen_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "capture",
+      "name": "bergen_L3_street",
       "status": "NOT_RUN",
       "screenshots": []
     }
@@ -565,5 +684,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51608813936"
+  "previousRunId": null
 }
