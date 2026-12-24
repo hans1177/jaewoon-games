@@ -16046,7 +16046,7 @@ function PortScene.build(info, onFacility)
 							if kind == "Relics" then refreshScheduledOutfits(maritimeSubjob(asset.Name)) else refreshOutfits() end
 						end
 					end))
-					if kind == "Relics" then
+					if kind == "Relics" and group.DescendantAdded then
 						-- The registered model shell may replicate before its actual geometry.
 						table.insert(gearConns, group.DescendantAdded:Connect(function(piece)
 							if not piece:IsA("BasePart") then return end
