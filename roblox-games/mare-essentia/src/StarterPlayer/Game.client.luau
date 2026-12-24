@@ -11837,7 +11837,7 @@ function RENDERERS.status()
 		if g.equipped then
 			equippedCount += 1
 			for key, value in (gearDefs[g.id] and gearDefs[g.id].perk) or {} do
-				totalPerks[key] = (totalPerks[key] or 0) + value
+				if type(value) == "number" then totalPerks[key] = (totalPerks[key] or 0) + value end -- discoverFields 같은 표는 합산하지 않는다
 			end
 		end
 	end
@@ -11853,7 +11853,7 @@ function RENDERERS.status()
 				local slot = mkLabel(box, string.format("장착칸 %d  ·  %s", i, names[i] or "비어 있음"), 17, if names[i] then INK else INK_SOFT, true)
 				slot.Name = "CaptainGearSlot_" .. i
 			end
-			for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
+			for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }, { "discoverBonus", "카드 발견(분야별)" }} do
 				local bonus = totalPerks[spec[1]] or 0
 				mkLabel(box, string.format("%s  %+.1f%%", spec[2], bonus * 100), 16, if bonus > 0 then Color3.fromRGB(47, 122, 58) else INK_SOFT, false)
 			end
@@ -11942,7 +11942,7 @@ function RENDERERS.status()
 					local perks = gearDefs[g.id].perk
 					local action = if g.equipped then "해제" elseif g.owned then "장착" elseif freeSlot then "구매 후 장착" else "구매만"
 					mkLabel(box, if canChange then action .. " 시 예상 장비 보너스" else "현재 조건에서는 장비 보너스 변화 없음", 17, INK, true)
-					for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }} do
+					for _, spec in {{ "speedMult", "항해 속도" }, { "cannonMult", "포격" }, { "sellBonus", "판매 보너스" }, { "healMult", "회복·사기 보호" }, { "discoverBonus", "카드 발견(분야별)" }} do
 						local value = perks[spec[1]]
 						if value then
 							local before = totalPerks[spec[1]] or 0
@@ -11983,6 +11983,21 @@ function RENDERERS.status()
 				medicine_chest = { "medicine-chest", "Cargo", "mortar" },
 				lucky_charm = { "lucky-charm", "Cargo", "gem-medium" },
 				naval_chart = { "naval-chart", "Relics", "map-rolled" },
+				pocket_compass = { "pocket-compass", "Relics", "compass-base" },
+				hourglass = { "hourglass", "Relics", "compass-base" },
+				sounding_lead = { "sounding-lead", "Cargo", "mortar" },
+				mariner_astrolabe = { "mariner-astrolabe", "Relics", "compass-base" },
+				lodestone_needle = { "lodestone-needle", "Relics", "compass-base" },
+				pirate_spyglass = { "pirate-spyglass", "Relics", "magnifying-glass" },
+				merchant_scale = { "merchant-scale", "Relics", "journal-closed" },
+				st_christopher = { "st-christopher", "Cargo", "gem-medium" },
+				herbal_pouch = { "herbal-pouch", "Cargo", "mortar" },
+				explorer_lantern = { "explorer-lantern", "Relics", "magnifying-glass" },
+				naturalist_lens = { "naturalist-lens", "Relics", "magnifying-glass" },
+				star_chart = { "star-chart", "Relics", "map-rolled" },
+				excavation_brush = { "excavation-brush", "Relics", "journal-closed" },
+				bestiary_codex = { "bestiary-codex", "Relics", "journal-closed" },
+				polyglot_lexicon = { "polyglot-lexicon", "Relics", "journal-closed" },
 			})[g.id]
 			if art then
 				local registeredId = AssetIds["Relics/" .. art[1]]
@@ -11997,6 +12012,25 @@ function RENDERERS.status()
 		end
 	end
 	if shown == 0 then add(function() return mkLabel(content, "해당 장비 없음", 16, INK_SOFT, true) end) end
+	end
+	if page == "gear" then
+		-- [치장 상점 2026-12-24 오너 "유료 나누고 · 만들어 일단"] 로벅스 상품은 외형만(효과 없음). 상품 ID 등록 전에는 구매 버튼을 열지 않는다.
+		local Premium = require(Shared:WaitForChild("PremiumCosmetics"))
+		add(function() return mkHeader(content, "치장 상점 · 로벅스 (외형만, 능력치 효과 없음)") end)
+		for _, cat in Premium.Categories do
+			add(function() return mkLabel(content, cat.name .. " — " .. cat.note, 15, INK_SOFT, true) end)
+			for _, item in Premium.Items do
+				if item.category ~= cat.id then continue end
+				add(function()
+					local ready = type(item.productId) == "number" and item.productId > 0
+					return mkRow(content, item.name, item.summary .. "\n" .. (if ready then string.format("R$ %d", item.robux) else string.format("R$ %d · 상품 등록 대기", item.robux)), {
+						{ text = if ready then "구매" else "준비 중", color = if ready then COLORS.gold else COLORS.grey, onClick = function()
+							if ready then call("PremiumPrompt", { id = item.id }) end
+						end },
+					}, 72)
+				end)
+			end
+		end
 	end
 	if page == "records" then
 	add(function() return mkHeader(content, "명성 랭킹 (서버 전체 상위 10)") end)

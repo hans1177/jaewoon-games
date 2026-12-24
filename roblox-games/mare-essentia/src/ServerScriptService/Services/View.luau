@@ -461,6 +461,7 @@ return function(D, S)
 		end
 		view.gear = { slots = D.Gear.SLOTS, list = {}, itemBox = state.gear.itemBox }
 		for _, g in D.Gear.Items do
+			if g.rewardOnly and not table.find(state.gear.owned, g.id) then continue end -- 이야기 유물은 얻은 뒤에만 목록에
 			table.insert(view.gear.list, {
 				id = g.id, name = g.name, price = g.price, summary = g.summary, minFame = g.minFame,
 				owned = table.find(state.gear.owned, g.id) ~= nil, equipped = table.find(state.gear.equipped, g.id) ~= nil,
