@@ -12,11 +12,11 @@
     },
     "mare-essentia:health": {
       "lastAt": 1798148247255,
-      "pending": true,
+      "pending": false,
       "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
-      "runs": 21,
+      "runs": 22,
       "ema": 0.999,
-      "failStreak": 5,
+      "failStreak": 6,
       "lastResult": "FAILED"
     },
     "fantasy-survival:ui": {
@@ -56,9 +56,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:combat": {
-      "lastAt": 1797236967814,
-      "pending": false,
-      "lastSha": "dfa6393eaf0da45a63ac8a610dcaf54758bd124b",
+      "lastAt": 1798150513345,
+      "pending": true,
+      "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
       "runs": 2,
       "ema": 0.245,
       "failStreak": 2,
@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51639240090:112dc3dcf28cce6da6d3a8a3a31cedfe272d9398"
+    "mare-essentia": "studio:51671393278:112dc3dcf28cce6da6d3a8a3a31cedfe272d9398"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -235,8 +235,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:no-mobs",
       "firstAt": 1794371928830,
-      "lastAt": 1798133109301,
-      "seen": 26
+      "lastAt": 1798150513345,
+      "seen": 27
     },
     "mare-essentia:sky-missing": {
       "id": "sky-missing",
@@ -246,8 +246,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sky-missing",
       "firstAt": 1794371928830,
-      "lastAt": 1798133109301,
-      "seen": 26
+      "lastAt": 1798150513345,
+      "seen": 27
     },
     "mare-essentia:sparse-world": {
       "id": "sparse-world",
@@ -257,8 +257,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sparse-world",
       "firstAt": 1794371928830,
-      "lastAt": 1798133109301,
-      "seen": 26
+      "lastAt": 1798150513345,
+      "seen": 27
     },
     "fantasy-survival:asset-fail": {
       "id": "asset-fail",
@@ -307,12 +307,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 7건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this",
+      "text": "콘솔 오류 2건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798133109301,
-      "seen": 21
+      "lastAt": 1798150513345,
+      "seen": 22
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -322,8 +322,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:ui-missing",
       "firstAt": 1794456463187,
-      "lastAt": 1798133109301,
-      "seen": 21
+      "lastAt": 1798150513345,
+      "seen": 22
     },
     "mare-essentia:studio-unreachable": {
       "id": "studio-unreachable",
@@ -720,7 +720,6 @@
     }
   },
   "history": [
-    "mare-essentia:regions",
     "mare-essentia:health",
     "mare-essentia:ships",
     "mare-essentia:europe",
@@ -731,10 +730,11 @@
     "mare-essentia:town",
     "mare-essentia:ports",
     "mare-essentia:weapons",
-    "mare-essentia:health"
+    "mare-essentia:health",
+    "mare-essentia:combat"
   ],
-  "lastDispatchAt": 1798148247255,
-  "lastDecisionAt": 1798148247255,
+  "lastDispatchAt": 1798150513345,
+  "lastDecisionAt": 1798150513345,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
