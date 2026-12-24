@@ -418,35 +418,6 @@ local function drawFace(head, nativeFace)
 end
 
 
--- [Istanbul Studio 51514553320] the single generated turban sat at eye level.
--- Reuse the registered Ottoman source envelope/seam instead of a universal ball fit.
-function Pose.ottomanFallbackTurbanEnvelope(headSize)
-	local fit = Pose.ResidentHeadwear and Pose.ResidentHeadwear.get("acc_ottoman_turban")
-	if not fit or not fit.dimensions then return nil end
-	local size = fit.dimensions * Pose.ResidentHeadwear.hatRatio(fit, headSize, fit.dimensions)
-	return size, Pose.ResidentHeadwear.offset(fit, headSize, size)
-end
-function Pose.ottomanFallbackTurban(model)
-	if model:GetAttribute("AppearanceCulture") ~= "ottoman" then return nil end
-	local hat = model:FindFirstChild("Hat")
-	local head = model:FindFirstChild("Head")
-	local weld = hat and hat:FindFirstChildOfClass("WeldConstraint")
-	if not (hat and hat:IsA("BasePart") and hat:GetAttribute("MareOttomanFallbackTurban") == true
-		and head and head:IsA("BasePart") and weld and weld.Enabled and weld.Part0 == head and weld.Part1 == hat) then return nil end
-	return hat
-end
-function Pose.coverOttomanFallbackTurbanHair(model)
-	local hat = Pose.ottomanFallbackTurban(model)
-	if not hat or hat.Transparency >= 0.95 or hat.LocalTransparencyModifier >= 0.95 then return end
-	-- Only generated scalp/temple pieces. The real registered hair, beard and female nape survive.
-	-- The existing appearance recovery loop restores the pieces when the cover is gone.
-	for _, child in model:GetChildren() do
-		if child:IsA("BasePart") and (child.Name == "Hair" or child.Name == "HairScalp" or child.Name == "HairScalpSide") then
-			child.Transparency = 1
-		end
-	end
-end
-
 -- 지역 복식: 머리에 간단한 모자를 얹는다 (부품 몇 개로 만든 모자: 챙 넓은 모자, 모자(캡), 삼각모, 털모자, 깃털 모자, 터번, 밀짚모자)
 local function addHat(model, kind, color)
 	local head = model:FindFirstChild("Head")
@@ -529,6 +500,35 @@ local function addHat(model, kind, color)
 		piece(Enum.PartType.Cylinder, Vector3.new(0.08, h.X * 2.2, h.X * 2.2), Vector3.new(0, h.Y * 0.5, 0), CFrame.Angles(0, 0, math.pi / 2), Enum.Material.Wood)
 		piece(Enum.PartType.Cylinder, Vector3.new(0.1, h.X * 1.5, h.X * 1.5), Vector3.new(0, h.Y * 0.62, 0), CFrame.Angles(0, 0, math.pi / 2), Enum.Material.Wood)
 		piece(Enum.PartType.Cylinder, Vector3.new(0.12, h.X * 0.8, h.X * 0.8), Vector3.new(0, h.Y * 0.74, 0), CFrame.Angles(0, 0, math.pi / 2), Enum.Material.Wood)
+	end
+end
+
+-- [Istanbul Studio 51514553320] the single generated turban sat at eye level.
+-- Reuse the registered Ottoman source envelope/seam instead of a universal ball fit.
+function Pose.ottomanFallbackTurbanEnvelope(headSize)
+	local fit = Pose.ResidentHeadwear and Pose.ResidentHeadwear.get("acc_ottoman_turban")
+	if not fit or not fit.dimensions then return nil end
+	local size = fit.dimensions * Pose.ResidentHeadwear.hatRatio(fit, headSize, fit.dimensions)
+	return size, Pose.ResidentHeadwear.offset(fit, headSize, size)
+end
+function Pose.ottomanFallbackTurban(model)
+	if model:GetAttribute("AppearanceCulture") ~= "ottoman" then return nil end
+	local hat = model:FindFirstChild("Hat")
+	local head = model:FindFirstChild("Head")
+	local weld = hat and hat:FindFirstChildOfClass("WeldConstraint")
+	if not (hat and hat:IsA("BasePart") and hat:GetAttribute("MareOttomanFallbackTurban") == true
+		and head and head:IsA("BasePart") and weld and weld.Enabled and weld.Part0 == head and weld.Part1 == hat) then return nil end
+	return hat
+end
+function Pose.coverOttomanFallbackTurbanHair(model)
+	local hat = Pose.ottomanFallbackTurban(model)
+	if not hat or hat.Transparency >= 0.95 or hat.LocalTransparencyModifier >= 0.95 then return end
+	-- Only generated scalp/temple pieces. The real registered hair, beard and female nape survive.
+	-- The existing appearance recovery loop restores the pieces when the cover is gone.
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") and (child.Name == "Hair" or child.Name == "HairScalp" or child.Name == "HairScalpSide") then
+			child.Transparency = 1
+		end
 	end
 end
 
