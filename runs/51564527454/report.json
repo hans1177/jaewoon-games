@@ -1,5 +1,5 @@
 {
- "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
+ "sourceRevision": "d36ac4544ae8660da7797b459709775a453621f1",
  "log": [
   {
    "step": 1,
@@ -9,22 +9,22 @@
   {
    "step": 3,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=85 settled=false progress=399/2299 fail=0 pending=1900 t=77 issues=People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=85 reused=0 boundUri=85 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=85 settled=false progress=324/2299 fail=0 pending=1975 t=80 issues=People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=85 reused=0 boundUri=85 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=85 settled=false progress=449/2299 fail=0 pending=1850 t=93 issues=People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=85 reused=0 boundUri=85 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=85 settled=false progress=399/2299 fail=0 pending=1900 t=95 issues=People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=85 reused=0 boundUri=85 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 5,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=88 settled=false progress=599/2299 fail=0 pending=1700 t=116 issues=People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=88 reused=0 boundUri=88 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=85 settled=false progress=474/2299 fail=0 pending=1825 t=119 issues=People/hair_desert_female=NOT_READY,People/hair_france_male=NOT_READY,People/hair_japan_male=NOT_READY,People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=85 reused=0 boundUri=85 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 6,
    "ctx": "Client",
-   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=88 settled=false progress=724/2299 fail=0 pending=1575 t=133 issues=People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=88 reused=0 boundUri=88 surfaces=0 | on-screen proof separate\ntext"
+   "out": "ASSET_LINK_REGISTRY_PROOF approved=89 matched=88 settled=false progress=524/2299 fail=0 pending=1775 t=135 issues=People/outfit_britain_vest_male=NOT_READY Malacca=SHELF_READY detail=malacca_landmark_full textureModels=88 reused=0 boundUri=88 surfaces=0 | on-screen proof separate\ntext"
   },
   {
    "step": 7,
@@ -34,7 +34,7 @@
   {
    "step": 9,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(8/8,parts=8);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/9,parts=0);Animals/zoo_tuna=CLONE_MATCH(8/8,parts=8);Life/fish_crate=CLONE_MATCH(1/1,parts=1);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
+   "out": "LIFE_QA_FISH_SCENE_ASSET_IDENTITY Animals/zoo_herring=CLONE_MATCH(8/8,parts=8);Animals/zoo_sea_bream=UNREGISTERED_KEY(0/7,parts=0);Animals/zoo_tuna=CLONE_MATCH(7/7,parts=7);Life/fish_crate=CLONE_MATCH(1/1,parts=1);Life/fishing_net_bundle=CLONE_MATCH(1/1,parts=1);Life/salt_barrel=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 10,
@@ -78,21 +78,8 @@
   {
    "step": 16,
    "click": "actualReelTap1",
-   "at": "1275,433",
-   "out": "1275,433\nCLICK=REEL_VISIBLE_GREEN_AT_READ\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 1275,
-      "y": 433
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
   },
   {
    "step": 17,
@@ -221,7 +208,7 @@
   {
    "step": 39,
    "ctx": "Client",
-   "out": "LIFE_QA_FISH_ACTUAL {\"reported\":[{\"i\":3,\"q\":0.5}],\"serverHauls\":1,\"requested\":1,\"cleanup\":false,\"message\":\"그물질 1번 · 화물칸이 가득 찼다 (화물칸이 모자라 2마리는 바다로 돌려보냈다)\",\"goods\":[]} phases=AIM/net=false > CAST_FLIGHT/net=true > NET_SOAK/net=true > REEL_VISIBLE/net=true > AIM/net=true > AIM/net=false > CAST_FLIGHT/net=true > NET_SOAK/net=true > AIM/net=false > CAST_FLIGHT/net=true > NET_SOAK/net=true > AIM/net=false > OTHER/net=false flags=guide=true nativeNet=true reel=true nativeRetrieval=true\ntext"
+   "out": "LIFE_QA_FISH_ACTUAL {\"reported\":[],\"serverHauls\":0,\"requested\":0,\"cleanup\":false,\"message\":\"빈 그물이다. 새 떼가 모이는 곳을 노려 보자.\",\"goods\":[]} phases=AIM/net=false > CAST_FLIGHT/net=true > NET_SOAK/net=true > AIM/net=false > CAST_FLIGHT/net=true > NET_SOAK/net=true > AIM/net=false > CAST_FLIGHT/net=true > NET_SOAK/net=true > AIM/net=false > OTHER/net=false flags=guide=true nativeNet=true reel=false nativeRetrieval=false\ntext"
   },
   {
    "step": 41,
@@ -231,7 +218,7 @@
   {
    "step": 43,
    "ctx": "Client",
-   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/pigeon=CLONE_MATCH(2/2,parts=8);Animals/quail=CLONE_MATCH(4/4,parts=4);Life/animal_tracks=CLONE_MATCH(8/8,parts=8);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
+   "out": "LIFE_QA_HUNT_SCENE_ASSET_IDENTITY Animals/pig=CLONE_MATCH(3/3,parts=3);Animals/pigeon=CLONE_MATCH(2/2,parts=8);Animals/quail=CLONE_MATCH(1/1,parts=1);Life/animal_tracks=CLONE_MATCH(8/8,parts=8);Life/hide_rack=CLONE_MATCH(1/1,parts=1);Life/smoking_rack=CLONE_MATCH(1/1,parts=1) | screenshot required for actual on-screen visibility\ntext"
   },
   {
    "step": 44,
@@ -280,7 +267,7 @@
   {
    "step": 51,
    "ctx": "Client",
-   "out": "HUNT_SCENERY_OBSERVED {\"state\":\"SCENERY_APPLIED_ALL\",\"visibleTaggedModels\":57,\"attributes\":{\"HuntSceneryFarVisible\":23,\"HuntSceneryFailedSources\":\"\",\"HuntSceneryMissingSources\":\"\",\"HuntSceneryFallback\":0,\"HuntSceneryReadySources\":\"grass-leafs,kenney_rock_largeB,kenney_rock_largeD,kenney_tree_defaultDark,tree-detailed,tree-oak-dark,veg_fern,veg_woodland_understory\",\"HuntSceneryApplied\":62,\"HuntSceneryLoadingSources\":\"\",\"HuntSceneryCloneFailures\":0,\"HuntSceneryPlanned\":62},\"elapsed\":16.1}\ntext"
+   "out": "HUNT_SCENERY_OBSERVED {\"state\":\"SCENERY_APPLIED_ALL\",\"visibleTaggedModels\":57,\"attributes\":{\"HuntSceneryFarVisible\":22,\"HuntSceneryFailedSources\":\"\",\"HuntSceneryMissingSources\":\"\",\"HuntSceneryFallback\":0,\"HuntSceneryReadySources\":\"grass-leafs,kenney_rock_largeB,kenney_rock_largeD,kenney_tree_defaultDark,tree-detailed,tree-oak-dark,veg_fern,veg_woodland_understory\",\"HuntSceneryApplied\":62,\"HuntSceneryLoadingSources\":\"\",\"HuntSceneryCloneFailures\":0,\"HuntSceneryPlanned\":62},\"elapsed\":16.1}\ntext"
   },
   {
    "step": 52,
@@ -319,21 +306,8 @@
   {
    "step": 57,
    "click": "actualHuntShot2",
-   "at": "1283,441",
-   "out": "1283,441\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 1283,
-      "y": 441
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
   },
   {
    "step": 58,
@@ -343,26 +317,13 @@
   {
    "step": 60,
    "ctx": "Client",
-   "out": "HUNT_SHOTS_OBSERVED clickCoordinatesRequested=2 observedReloadTransitions=2 observer=RELOAD_TRANSITIONS_ONLY; no forced aiming or kills\ntext"
+   "out": "HUNT_SHOTS_OBSERVED clickCoordinatesRequested=1 observedReloadTransitions=0 observer=RELOAD_TRANSITIONS_ONLY; no forced aiming or kills\ntext"
   },
   {
    "step": 61,
    "click": "actualHuntExit",
-   "at": "1272,6",
-   "out": "1272,6\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 1272,
-      "y": 6
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
+   "at": "OPTIONAL_SKIPPED",
+   "out": "NONE\ntext"
   },
   {
    "step": 63,
@@ -372,7 +333,7 @@
   {
    "step": 64,
    "ctx": "Client",
-   "out": "LIFE_QA_HUNT_ACTUAL {\"reported\":[],\"cleanup\":false,\"requested\":0,\"message\":\"빈손으로 돌아왔다. 바람을 등지고 천천히 다가가 보자.\",\"food\":0,\"serverKills\":0,\"goods\":[]} trackModels=8 maxHorizontalCameraShift=5 shotTapRequests=2 observedReloadTransitions=2 scenery={\"state\":\"SCENERY_APPLIED_ALL\",\"visibleTaggedModels\":57,\"attributes\":{\"HuntSceneryFarVisible\":23,\"HuntSceneryFailedSources\":\"\",\"HuntSceneryMissingSources\":\"\",\"HuntSceneryFallback\":0,\"HuntSceneryReadySources\":\"grass-leafs,kenney_rock_largeB,kenney_rock_largeD,kenney_tree_defaultDark,tree-detailed,tree-oak-dark,veg_fern,veg_woodland_understory\",\"HuntSceneryApplied\":62,\"HuntSceneryLoadingSources\":\"\",\"HuntSceneryCloneFailures\":0,\"HuntSceneryPlanned\":62},\"elapsed\":16.1} actual server kill count above; no held input or forced targeting\ntext"
+   "out": "LIFE_QA_HUNT_ACTUAL {\"reported\":[],\"cleanup\":false,\"requested\":0,\"message\":\"빈손으로 돌아왔다. 바람을 등지고 천천히 다가가 보자.\",\"food\":0,\"serverKills\":0,\"goods\":[]} trackModels=8 maxHorizontalCameraShift=5 shotTapRequests=1 observedReloadTransitions=0 scenery={\"state\":\"SCENERY_APPLIED_ALL\",\"visibleTaggedModels\":57,\"attributes\":{\"HuntSceneryFarVisible\":22,\"HuntSceneryFailedSources\":\"\",\"HuntSceneryMissingSources\":\"\",\"HuntSceneryFallback\":0,\"HuntSceneryReadySources\":\"grass-leafs,kenney_rock_largeB,kenney_rock_largeD,kenney_tree_defaultDark,tree-detailed,tree-oak-dark,veg_fern,veg_woodland_understory\",\"HuntSceneryApplied\":62,\"HuntSceneryLoadingSources\":\"\",\"HuntSceneryCloneFailures\":0,\"HuntSceneryPlanned\":62},\"elapsed\":16.1} actual server kill count above; no held input or forced targeting\ntext"
   }
  ],
  "errors": [],
@@ -381,222 +342,222 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35005
+   "elapsedMs": 35010
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 7240
+   "elapsedMs": 8409
   },
   {
    "step": 2,
    "type": "wait",
-   "elapsedMs": 12006
+   "elapsedMs": 12007
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 18226
+   "elapsedMs": 18257
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 18238
+   "elapsedMs": 18225
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 18194
+   "elapsedMs": 18182
   },
   {
    "step": 6,
    "type": "luau",
-   "elapsedMs": 18249
+   "elapsedMs": 18291
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 2415
+   "elapsedMs": 4099
   },
   {
    "step": 8,
    "type": "wait",
-   "elapsedMs": 1008
+   "elapsedMs": 1003
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 154
+   "elapsedMs": 90
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 152
+   "elapsedMs": 117
   },
   {
    "step": 11,
    "type": "capture",
-   "elapsedMs": 2083
+   "elapsedMs": 1595
   },
   {
    "step": 12,
    "type": "click_from_luau",
-   "elapsedMs": 5880
+   "elapsedMs": 5737
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1164
+   "elapsedMs": 965
   },
   {
    "step": 14,
    "type": "wait",
-   "elapsedMs": 663
+   "elapsedMs": 661
   },
   {
    "step": 15,
    "type": "capture",
-   "elapsedMs": 1197
+   "elapsedMs": 871
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 513
+   "elapsedMs": 104
   },
   {
    "step": 17,
    "type": "capture",
-   "elapsedMs": 1492
+   "elapsedMs": 804
   },
   {
    "step": 18,
    "type": "wait",
-   "elapsedMs": 913
+   "elapsedMs": 908
   },
   {
    "step": 19,
    "type": "capture",
-   "elapsedMs": 1032
+   "elapsedMs": 971
   },
   {
    "step": 20,
    "type": "click_from_luau",
-   "elapsedMs": 2458
+   "elapsedMs": 1683
   },
   {
    "step": 21,
    "type": "capture",
-   "elapsedMs": 1109
+   "elapsedMs": 953
   },
   {
    "step": 22,
    "type": "wait",
-   "elapsedMs": 659
+   "elapsedMs": 654
   },
   {
    "step": 23,
    "type": "capture",
-   "elapsedMs": 1036
+   "elapsedMs": 1078
   },
   {
    "step": 24,
    "type": "click_from_luau",
-   "elapsedMs": 97
+   "elapsedMs": 115
   },
   {
    "step": 25,
    "type": "capture",
-   "elapsedMs": 1064
+   "elapsedMs": 1039
   },
   {
    "step": 26,
    "type": "wait",
-   "elapsedMs": 912
+   "elapsedMs": 915
   },
   {
    "step": 27,
    "type": "capture",
-   "elapsedMs": 1109
+   "elapsedMs": 1269
   },
   {
    "step": 28,
    "type": "click_from_luau",
-   "elapsedMs": 414
+   "elapsedMs": 376
   },
   {
    "step": 29,
    "type": "capture",
-   "elapsedMs": 1042
+   "elapsedMs": 1071
   },
   {
    "step": 30,
    "type": "wait",
-   "elapsedMs": 666
+   "elapsedMs": 654
   },
   {
    "step": 31,
    "type": "capture",
-   "elapsedMs": 1121
+   "elapsedMs": 1071
   },
   {
    "step": 32,
    "type": "click_from_luau",
-   "elapsedMs": 121
+   "elapsedMs": 71
   },
   {
    "step": 33,
    "type": "capture",
-   "elapsedMs": 1132
+   "elapsedMs": 1085
   },
   {
    "step": 34,
    "type": "wait",
-   "elapsedMs": 915
+   "elapsedMs": 907
   },
   {
    "step": 35,
    "type": "capture",
-   "elapsedMs": 1055
+   "elapsedMs": 891
   },
   {
    "step": 36,
    "type": "click_from_luau",
-   "elapsedMs": 665
+   "elapsedMs": 736
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2013
+   "elapsedMs": 2014
   },
   {
    "step": 38,
    "type": "capture",
-   "elapsedMs": 1036
+   "elapsedMs": 1361
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 301
+   "elapsedMs": 906
   },
   {
    "step": 40,
    "type": "wait",
-   "elapsedMs": 1012
+   "elapsedMs": 1007
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 1804
+   "elapsedMs": 1942
   },
   {
    "step": 42,
    "type": "wait",
-   "elapsedMs": 2012
+   "elapsedMs": 2011
   },
   {
    "step": 43,
    "type": "luau",
-   "elapsedMs": 56
+   "elapsedMs": 175
   },
   {
    "step": 44,
@@ -606,102 +567,102 @@
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 1480
+   "elapsedMs": 1921
   },
   {
    "step": 46,
    "type": "click_from_luau",
-   "elapsedMs": 770
+   "elapsedMs": 829
   },
   {
    "step": 47,
    "type": "capture",
-   "elapsedMs": 1345
+   "elapsedMs": 1853
   },
   {
    "step": 48,
    "type": "wait",
-   "elapsedMs": 512
+   "elapsedMs": 507
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 1444
+   "elapsedMs": 2019
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 60
   },
   {
    "step": 51,
    "type": "luau",
-   "elapsedMs": 8216
+   "elapsedMs": 6595
   },
   {
    "step": 52,
    "type": "capture",
-   "elapsedMs": 1567
+   "elapsedMs": 2170
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 246
   },
   {
    "step": 54,
    "type": "click_from_luau",
-   "elapsedMs": 649
+   "elapsedMs": 817
   },
   {
    "step": 55,
    "type": "capture",
-   "elapsedMs": 1749
+   "elapsedMs": 1638
   },
   {
    "step": 56,
    "type": "wait",
-   "elapsedMs": 2716
+   "elapsedMs": 2714
   },
   {
    "step": 57,
    "type": "click_from_luau",
-   "elapsedMs": 435
+   "elapsedMs": 80
   },
   {
    "step": 58,
    "type": "capture",
-   "elapsedMs": 1636
+   "elapsedMs": 1489
   },
   {
    "step": 59,
    "type": "wait",
-   "elapsedMs": 2703
+   "elapsedMs": 2716
   },
   {
    "step": 60,
    "type": "luau",
-   "elapsedMs": 64
+   "elapsedMs": 79
   },
   {
    "step": 61,
    "type": "click_from_luau",
-   "elapsedMs": 663
+   "elapsedMs": 85
   },
   {
    "step": 62,
    "type": "wait",
-   "elapsedMs": 2011
+   "elapsedMs": 2013
   },
   {
    "step": 63,
    "type": "capture",
-   "elapsedMs": 1350
+   "elapsedMs": 1607
   },
   {
    "step": 64,
    "type": "luau",
-   "elapsedMs": 55
+   "elapsedMs": 79
   }
  ],
  "consoleCapture": {
@@ -714,416 +675,416 @@
   "plannedSteps": 65,
   "completedSteps": 65,
   "plannedClicks": 11,
-  "successfulClicks": 9,
-  "skippedOptionalClicks": 2,
+  "successfulClicks": 6,
+  "skippedOptionalClicks": 5,
   "plannedFrames": 21,
   "capturedFrames": 21,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-2372",
-  "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
-  "startedAt": "2026-12-24T09:58:21.257Z",
-  "endedAt": "2026-12-24T10:01:41.329Z",
-  "durationSeconds": 200.35,
+  "recordingId": "studio-window-19760",
+  "sourceRevision": "d36ac4544ae8660da7797b459709775a453621f1",
+  "startedAt": "2026-12-24T10:25:56.764Z",
+  "endedAt": "2026-12-24T10:29:17.488Z",
+  "durationSeconds": 200.85,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "79460/4007",
-  "bytes": 9025222,
-  "sha256": "95985b3d786437b3a48db2ac524f6e4a9fd0747d4deebbc0813a7204c9b9be38",
+  "frameRate": "79280/4017",
+  "bytes": 7903694,
+  "sha256": "a12e3d75abf602ccc1a6a3497f89e14489761d0bf739fb47c95c8ff2ee91c3bc",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.733
+    "seconds": 0.76
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.738
+    "seconds": 35.77
    },
    {
     "step": 2,
     "type": "wait",
     "name": "",
-    "seconds": 42.978
+    "seconds": 44.179
    },
    {
     "step": 3,
     "type": "luau",
     "name": "",
-    "seconds": 54.984
+    "seconds": 56.186
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 73.21
+    "seconds": 74.443
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 91.448
+    "seconds": 92.668
    },
    {
     "step": 6,
     "type": "luau",
     "name": "",
-    "seconds": 109.642
+    "seconds": 110.85
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 127.891
+    "seconds": 129.141
    },
    {
     "step": 8,
     "type": "wait",
     "name": "",
-    "seconds": 130.313
+    "seconds": 133.247
    },
    {
     "step": 9,
     "type": "luau",
     "name": "",
-    "seconds": 131.321
+    "seconds": 134.25
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 131.475
+    "seconds": 134.34
    },
    {
     "step": 11,
     "type": "capture",
     "name": "fish-guide-before-input",
-    "seconds": 131.627
+    "seconds": 134.457
    },
    {
     "step": 12,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 133.71
+    "seconds": 136.052
    },
    {
     "step": 13,
     "type": "capture",
     "name": "fish-cast-input-1",
-    "seconds": 139.59
+    "seconds": 141.789
    },
    {
     "step": 14,
     "type": "wait",
     "name": "",
-    "seconds": 140.754
+    "seconds": 142.754
    },
    {
     "step": 15,
     "type": "capture",
     "name": "fish-net-water-1",
-    "seconds": 141.417
+    "seconds": 143.415
    },
    {
     "step": 16,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 142.614
+    "seconds": 144.286
    },
    {
     "step": 17,
     "type": "capture",
     "name": "fish-reel-or-miss-1",
-    "seconds": 143.127
+    "seconds": 144.39
    },
    {
     "step": 18,
     "type": "wait",
     "name": "",
-    "seconds": 144.619
+    "seconds": 145.194
    },
    {
     "step": 19,
     "type": "capture",
     "name": "fish-haul-or-aim-1",
-    "seconds": 145.532
+    "seconds": 146.102
    },
    {
     "step": 20,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 146.564
+    "seconds": 147.073
    },
    {
     "step": 21,
     "type": "capture",
     "name": "fish-cast-input-2",
-    "seconds": 149.022
+    "seconds": 148.756
    },
    {
     "step": 22,
     "type": "wait",
     "name": "",
-    "seconds": 150.131
+    "seconds": 149.709
    },
    {
     "step": 23,
     "type": "capture",
     "name": "fish-net-water-2",
-    "seconds": 150.79
+    "seconds": 150.363
    },
    {
     "step": 24,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 151.826
+    "seconds": 151.441
    },
    {
     "step": 25,
     "type": "capture",
     "name": "fish-reel-or-miss-2",
-    "seconds": 151.923
+    "seconds": 151.556
    },
    {
     "step": 26,
     "type": "wait",
     "name": "",
-    "seconds": 152.987
+    "seconds": 152.595
    },
    {
     "step": 27,
     "type": "capture",
     "name": "fish-haul-or-aim-2",
-    "seconds": 153.899
+    "seconds": 153.51
    },
    {
     "step": 28,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 155.008
+    "seconds": 154.779
    },
    {
     "step": 29,
     "type": "capture",
     "name": "fish-cast-input-3",
-    "seconds": 155.422
+    "seconds": 155.155
    },
    {
     "step": 30,
     "type": "wait",
     "name": "",
-    "seconds": 156.464
+    "seconds": 156.226
    },
    {
     "step": 31,
     "type": "capture",
     "name": "fish-net-water-3",
-    "seconds": 157.13
+    "seconds": 156.88
    },
    {
     "step": 32,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 158.251
+    "seconds": 157.951
    },
    {
     "step": 33,
     "type": "capture",
     "name": "fish-reel-or-miss-3",
-    "seconds": 158.372
+    "seconds": 158.022
    },
    {
     "step": 34,
     "type": "wait",
     "name": "",
-    "seconds": 159.504
+    "seconds": 159.107
    },
    {
     "step": 35,
     "type": "capture",
     "name": "fish-haul-or-aim-3",
-    "seconds": 160.419
+    "seconds": 160.014
    },
    {
     "step": 36,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 161.474
+    "seconds": 160.905
    },
    {
     "step": 37,
     "type": "wait",
     "name": "",
-    "seconds": 162.139
+    "seconds": 161.641
    },
    {
     "step": 38,
     "type": "capture",
     "name": "fish-actual-server-settlement",
-    "seconds": 164.152
+    "seconds": 163.655
    },
    {
     "step": 39,
     "type": "luau",
     "name": "",
-    "seconds": 165.188
+    "seconds": 165.016
    },
    {
     "step": 40,
     "type": "wait",
     "name": "",
-    "seconds": 165.489
+    "seconds": 165.922
    },
    {
     "step": 41,
     "type": "luau",
     "name": "",
-    "seconds": 166.501
+    "seconds": 166.929
    },
    {
     "step": 42,
     "type": "wait",
     "name": "",
-    "seconds": 168.305
+    "seconds": 168.871
    },
    {
     "step": 43,
     "type": "luau",
     "name": "",
-    "seconds": 170.317
+    "seconds": 170.882
    },
    {
     "step": 44,
     "type": "luau",
     "name": "",
-    "seconds": 170.373
+    "seconds": 171.057
    },
    {
     "step": 45,
     "type": "capture",
     "name": "hunt-tracks-before",
-    "seconds": 170.522
+    "seconds": 171.206
    },
    {
     "step": 46,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 172.002
+    "seconds": 173.127
    },
    {
     "step": 47,
     "type": "capture",
     "name": "hunt-dodge-frame",
-    "seconds": 172.772
+    "seconds": 173.956
    },
    {
     "step": 48,
     "type": "wait",
     "name": "",
-    "seconds": 174.117
+    "seconds": 175.809
    },
    {
     "step": 49,
     "type": "capture",
     "name": "hunt-tracks-after-dodge",
-    "seconds": 174.629
+    "seconds": 176.316
    },
    {
     "step": 50,
     "type": "luau",
     "name": "",
-    "seconds": 176.073
+    "seconds": 178.335
    },
    {
     "step": 51,
     "type": "luau",
     "name": "",
-    "seconds": 176.156
+    "seconds": 178.395
    },
    {
     "step": 52,
     "type": "capture",
     "name": "hunt-terrain-after-retry",
-    "seconds": 184.372
+    "seconds": 184.99
    },
    {
     "step": 53,
     "type": "luau",
     "name": "",
-    "seconds": 185.939
+    "seconds": 187.16
    },
    {
     "step": 54,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 186.039
+    "seconds": 187.406
    },
    {
     "step": 55,
     "type": "capture",
     "name": "hunt-shot-1-frame",
-    "seconds": 186.688
+    "seconds": 188.223
    },
    {
     "step": 56,
     "type": "wait",
     "name": "",
-    "seconds": 188.437
+    "seconds": 189.861
    },
    {
     "step": 57,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 191.153
+    "seconds": 192.575
    },
    {
     "step": 58,
     "type": "capture",
     "name": "hunt-shot-2-frame",
-    "seconds": 191.588
+    "seconds": 192.655
    },
    {
     "step": 59,
     "type": "wait",
     "name": "",
-    "seconds": 193.224
+    "seconds": 194.144
    },
    {
     "step": 60,
     "type": "luau",
     "name": "",
-    "seconds": 195.927
+    "seconds": 196.86
    },
    {
     "step": 61,
     "type": "click_from_luau",
     "name": "",
-    "seconds": 195.991
+    "seconds": 196.939
    },
    {
     "step": 62,
     "type": "wait",
     "name": "",
-    "seconds": 196.654
+    "seconds": 197.024
    },
    {
     "step": 63,
     "type": "capture",
     "name": "hunt-actual-server-settlement",
-    "seconds": 198.665
+    "seconds": 199.037
    },
    {
     "step": 64,
     "type": "luau",
     "name": "",
-    "seconds": 200.016
+    "seconds": 200.644
    }
   ],
   "backend": "studio-window-only",

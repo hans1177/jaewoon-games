@@ -1,27 +1,27 @@
 {
-  "runId": "51559574895",
+  "runId": "51564527454",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-fishing-hunt-real-tap-manual.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
+  "sourceRevision": "d36ac4544ae8660da7797b459709775a453621f1",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51559574895",
+    "name": "studio-frames-51564527454",
     "retentionDays": 1,
-    "runId": "51559574895"
+    "runId": "51564527454"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "0d6b138f8a19d1adfa22c8f0886663e4e7c99df9",
+  "mainShaAtArchive": "050af8a8b4202467d12b56a833808cde61d7eb25",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
     "plannedSteps": 65,
     "completedSteps": 65,
     "plannedClicks": 11,
-    "successfulClicks": 9,
-    "skippedOptionalClicks": 2,
+    "successfulClicks": 6,
+    "skippedOptionalClicks": 5,
     "plannedFrames": 21,
     "capturedFrames": 21,
     "abortedEarly": false
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "50c483eb88c7cdaca976f61f04db620f9fd62e04",
+    "sourceRevision": "d36ac4544ae8660da7797b459709775a453621f1",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -524,7 +524,7 @@
       "step": 16,
       "type": "click_from_luau",
       "name": "actualReelTap1",
-      "status": "PASS",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -843,7 +843,7 @@
       "step": 57,
       "type": "click_from_luau",
       "name": "actualHuntShot2",
-      "status": "PASS",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -873,7 +873,7 @@
       "step": 61,
       "type": "click_from_luau",
       "name": "actualHuntExit",
-      "status": "PASS",
+      "status": "SKIPPED",
       "screenshots": []
     },
     {
@@ -903,234 +903,381 @@
   "screenshotComparison": [
     {
       "name": "fish-actual-server-settlement-0.jpg",
-      "sha256": "50cd3b1a646eb1577320e60f78171aac6f0e48b43cf4416361730ff0c9ffeb75",
-      "comparison": "NO_BASELINE",
+      "sha256": "1fed2e254820c1b62ececbadb8ce66e936996eebb4238d7fa01bb0515ae2400f",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-actual-server-settlement-0.jpg",
+        "sha256": "50cd3b1a646eb1577320e60f78171aac6f0e48b43cf4416361730ff0c9ffeb75",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-cast-input-1-0.jpg",
-      "sha256": "48d4b407d2a5e9eb85a475f422b48c59343553c4bed00a01239999d096915401",
-      "comparison": "NO_BASELINE",
+      "sha256": "506d85ccc7675ed10515eb56a6b16efde4a3d4d6825d4c7176159b013b3256f8",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-cast-input-1-0.jpg",
+        "sha256": "48d4b407d2a5e9eb85a475f422b48c59343553c4bed00a01239999d096915401",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-cast-input-2-0.jpg",
-      "sha256": "a63104fceeeeafb6d7e462f0b2bd12d2704c47918fb77cad021dee245178ff5c",
-      "comparison": "NO_BASELINE",
+      "sha256": "c47a81445e455b670c8973abc409e4a14b596c1df3519fa560d6582bfd70bbc6",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-cast-input-2-0.jpg",
+        "sha256": "a63104fceeeeafb6d7e462f0b2bd12d2704c47918fb77cad021dee245178ff5c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-cast-input-3-0.jpg",
-      "sha256": "20f3c22181313ec82abf2b2df5bb62a3c1e9d6a00082c149e143979f3d99013e",
-      "comparison": "NO_BASELINE",
+      "sha256": "fb55cd76f21df1218f3c2121ab512614d9e040e42569c5b3326716e87680b4df",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-cast-input-3-0.jpg",
+        "sha256": "20f3c22181313ec82abf2b2df5bb62a3c1e9d6a00082c149e143979f3d99013e",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-guide-before-input-0.jpg",
-      "sha256": "cc4b638917563c2096b610b7072a6903a74f020b97d8d1a70e1a4046a4cd6863",
-      "comparison": "NO_BASELINE",
+      "sha256": "f6be63278be2dc15134e9ac6217b1cb191bf9d6c796593b2beb59ccdbfaf90b9",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-guide-before-input-0.jpg",
+        "sha256": "cc4b638917563c2096b610b7072a6903a74f020b97d8d1a70e1a4046a4cd6863",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-haul-or-aim-1-0.jpg",
-      "sha256": "7dc22da0bf3029ebf99e86fd471a39b2de75e2fa230127e0c1771a18b6671403",
-      "comparison": "NO_BASELINE",
+      "sha256": "2f3857b5b66cde1adbe9090d8cb6f22ad1e28afd93706cb502ea413ea9c66fae",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-haul-or-aim-1-0.jpg",
+        "sha256": "7dc22da0bf3029ebf99e86fd471a39b2de75e2fa230127e0c1771a18b6671403",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-haul-or-aim-2-0.jpg",
-      "sha256": "a49ad09554fb023acf49c14d86d512ffa515795ad6bf819ba7c059dd0a7d4c93",
-      "comparison": "NO_BASELINE",
+      "sha256": "33eef42eca69634d83c9e192f6ea3c7dfe7306437646b3dcdf77b9e052f56cff",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-haul-or-aim-2-0.jpg",
+        "sha256": "a49ad09554fb023acf49c14d86d512ffa515795ad6bf819ba7c059dd0a7d4c93",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-haul-or-aim-3-0.jpg",
-      "sha256": "7b7f8db43e43d92257eedd2ba1414235b978dffc5cc6abdd6af4cecb855a3ede",
-      "comparison": "NO_BASELINE",
+      "sha256": "75eda33626599651fb2ebbcd391c5424f0978b4309e386b2e2a74fd0ad8edb39",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-haul-or-aim-3-0.jpg",
+        "sha256": "7b7f8db43e43d92257eedd2ba1414235b978dffc5cc6abdd6af4cecb855a3ede",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-net-water-1-0.jpg",
-      "sha256": "83b1d2130000aedcb117a3c02f46b5829e82258d94a1527307530e494d40b343",
-      "comparison": "NO_BASELINE",
+      "sha256": "22f7e40e2e435ae1250b7406524da1bec509afb8347120011546b619c6bbea27",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-net-water-1-0.jpg",
+        "sha256": "83b1d2130000aedcb117a3c02f46b5829e82258d94a1527307530e494d40b343",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-net-water-2-0.jpg",
-      "sha256": "a656fd7fadcfe25a56518effa4319b2e5c6a9cf46cf669e7dfce4809a5ada265",
-      "comparison": "NO_BASELINE",
+      "sha256": "f6f2edb6720e8888880597011884b57301764c32f8c32d3acb30b583051617d2",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-net-water-2-0.jpg",
+        "sha256": "a656fd7fadcfe25a56518effa4319b2e5c6a9cf46cf669e7dfce4809a5ada265",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-net-water-3-0.jpg",
-      "sha256": "9dfc8627aacda163fa101653c0955f0b90c27e2afd83891966649b22ea772a33",
-      "comparison": "NO_BASELINE",
+      "sha256": "9c5cd8a82a0f40a728e1a9291733dd00a1a7ff4e8aec6232916045569cf965dd",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-net-water-3-0.jpg",
+        "sha256": "9dfc8627aacda163fa101653c0955f0b90c27e2afd83891966649b22ea772a33",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-reel-or-miss-1-0.jpg",
-      "sha256": "33612551dd8c90fdb5b441a9ea0921f42360d6024c3d273f16f48d0175a6e7e1",
-      "comparison": "NO_BASELINE",
+      "sha256": "accd5e300385f09595f7fde7d253195652e8dfee5e8147a99b89322768107a8b",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-reel-or-miss-1-0.jpg",
+        "sha256": "33612551dd8c90fdb5b441a9ea0921f42360d6024c3d273f16f48d0175a6e7e1",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-reel-or-miss-2-0.jpg",
-      "sha256": "b9d4881aad2d8f152d3ae70a565696c979edf45cdef626a3a9e623d34d5bd90d",
-      "comparison": "NO_BASELINE",
+      "sha256": "71ae4f3d9e12eb6b43e8fb12e534771b7a287236931301f3140a183be0604925",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-reel-or-miss-2-0.jpg",
+        "sha256": "b9d4881aad2d8f152d3ae70a565696c979edf45cdef626a3a9e623d34d5bd90d",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "fish-reel-or-miss-3-0.jpg",
-      "sha256": "541708abe13a98dbd15c8897931163beb94066169fbb0f18200009774da841d3",
-      "comparison": "NO_BASELINE",
+      "sha256": "f5e26c48651cd3743a65698812326bbc68775b88c68de8f49578cb51f00038de",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "fish-reel-or-miss-3-0.jpg",
+        "sha256": "541708abe13a98dbd15c8897931163beb94066169fbb0f18200009774da841d3",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-actual-server-settlement-0.jpg",
-      "sha256": "ab3f5c7846e190a5618335703cfee1e212aec7437cc67920cd131231e6d232ac",
-      "comparison": "NO_BASELINE",
+      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-actual-server-settlement-0.jpg",
+        "sha256": "ab3f5c7846e190a5618335703cfee1e212aec7437cc67920cd131231e6d232ac",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-dodge-frame-0.jpg",
-      "sha256": "bf00f475af05f6cc4c5ffe61b73ca8002bb6c5496a362a95a36de7ce68e86c95",
-      "comparison": "NO_BASELINE",
+      "sha256": "9513907ecf78be12e7144b2086c7dd316e02af0c1af67e05c3def8bea09353c1",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-dodge-frame-0.jpg",
+        "sha256": "bf00f475af05f6cc4c5ffe61b73ca8002bb6c5496a362a95a36de7ce68e86c95",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-shot-1-frame-0.jpg",
-      "sha256": "2c5a5919d76fff2f8486bc2d6eba1cd19bc569babc1cc498f831d65ab0edeeee",
-      "comparison": "NO_BASELINE",
+      "sha256": "ab3f5c7846e190a5618335703cfee1e212aec7437cc67920cd131231e6d232ac",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-shot-1-frame-0.jpg",
+        "sha256": "2c5a5919d76fff2f8486bc2d6eba1cd19bc569babc1cc498f831d65ab0edeeee",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-shot-2-frame-0.jpg",
-      "sha256": "688161396611e94866f1070abb4baf3afee61d1c75b94990ffd7bf2a84639333",
-      "comparison": "NO_BASELINE",
+      "sha256": "54efa8014d0d195de6ba4e6dfb6fff2584c59b98776c4276077114d704c89408",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-shot-2-frame-0.jpg",
+        "sha256": "688161396611e94866f1070abb4baf3afee61d1c75b94990ffd7bf2a84639333",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-terrain-after-retry-0.jpg",
-      "sha256": "538647fe623cbef1452c038f6389779b4be33a1aecfae8381b097b039784469e",
-      "comparison": "NO_BASELINE",
+      "sha256": "fea9716f2fabbf5437289ecbd454aa5cea29a8c44a749f7c6976e0f9159915d4",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-terrain-after-retry-0.jpg",
+        "sha256": "538647fe623cbef1452c038f6389779b4be33a1aecfae8381b097b039784469e",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-tracks-after-dodge-0.jpg",
-      "sha256": "e705ccbdd9ba0e6e023afcb26ea635fd59daec74cbcdba6f7d6c914faae9c7c9",
-      "comparison": "NO_BASELINE",
+      "sha256": "cb4a02ff67fec2e373d77d460ac9fc127585b75a5505b900e4d625bbce88a0e5",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-tracks-after-dodge-0.jpg",
+        "sha256": "e705ccbdd9ba0e6e023afcb26ea635fd59daec74cbcdba6f7d6c914faae9c7c9",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     },
     {
       "name": "hunt-tracks-before-0.jpg",
-      "sha256": "a995a745ad470142a6a18cd2eff0746ee49ad6e1de8c95ae283c518b4d5b6c08",
-      "comparison": "NO_BASELINE",
+      "sha256": "16aef5c38c21d61b28f1acddaef47bb1828008e4eefb14aa829ffc93dbf665cb",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51559574895",
+        "name": "hunt-tracks-before-0.jpg",
+        "sha256": "a995a745ad470142a6a18cd2eff0746ee49ad6e1de8c95ae283c518b4d5b6c08",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559574895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51564527454"
     }
   ],
   "screenshotFrameAudit": {
@@ -1142,147 +1289,147 @@
     "images": [
       {
         "name": "fish-actual-server-settlement-0.jpg",
-        "bytes": 242643,
+        "bytes": 241967,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-cast-input-1-0.jpg",
-        "bytes": 143851,
+        "bytes": 139265,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-cast-input-2-0.jpg",
-        "bytes": 155559,
+        "bytes": 145098,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-cast-input-3-0.jpg",
-        "bytes": 148818,
+        "bytes": 132732,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-guide-before-input-0.jpg",
-        "bytes": 152803,
+        "bytes": 143799,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-haul-or-aim-1-0.jpg",
-        "bytes": 146250,
+        "bytes": 141812,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-haul-or-aim-2-0.jpg",
-        "bytes": 162454,
+        "bytes": 152150,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-haul-or-aim-3-0.jpg",
-        "bytes": 151515,
+        "bytes": 141943,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-net-water-1-0.jpg",
-        "bytes": 151209,
+        "bytes": 150732,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-net-water-2-0.jpg",
-        "bytes": 149026,
+        "bytes": 137295,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-net-water-3-0.jpg",
-        "bytes": 158944,
+        "bytes": 148757,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-reel-or-miss-1-0.jpg",
-        "bytes": 222177,
+        "bytes": 144872,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-reel-or-miss-2-0.jpg",
-        "bytes": 163443,
+        "bytes": 151330,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "fish-reel-or-miss-3-0.jpg",
-        "bytes": 171486,
+        "bytes": 161887,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-actual-server-settlement-0.jpg",
-        "bytes": 240326,
+        "bytes": 237971,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-dodge-frame-0.jpg",
-        "bytes": 230487,
+        "bytes": 232376,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-shot-1-frame-0.jpg",
-        "bytes": 227446,
+        "bytes": 240326,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-shot-2-frame-0.jpg",
-        "bytes": 228502,
+        "bytes": 231685,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-terrain-after-retry-0.jpg",
-        "bytes": 227893,
+        "bytes": 228786,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-tracks-after-dodge-0.jpg",
-        "bytes": 227733,
+        "bytes": 228251,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "hunt-tracks-before-0.jpg",
-        "bytes": 223212,
+        "bytes": 223228,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -1291,5 +1438,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51559574895"
 }
