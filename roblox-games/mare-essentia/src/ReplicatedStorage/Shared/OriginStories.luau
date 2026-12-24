@@ -4,7 +4,7 @@
 -- '내 이야기'(originLine)로 바뀌고 출신 전용 선택지(originOnly)가 하나 더 열린다. 보상은 출신과 무관하게 같다.
 -- 연도는 맞추지 않는다(오너: 흐름에 맞게 빨리 하든 늦게 하든). 실제 역사·전설은 '전해지는 이야기'로, 사건·인물 대부분은 창작.
 -- 비밀결사·전설(장미십자회·일루미나티·성전기사단·프레스터 존·엘도라도·북서항로 등)은 실존 여부를 단정하지 않고 소문·문서·전설로만 다룬다.
--- 판정은 기존 퀘스트 종류(deliver·visit·win·choice)만. 새 저장 키 없음(선택은 stats.storyChoices).
+-- 판정은 기존 퀘스트 종류(deliver·visit·win·choice·understand)만. 새 저장 키 없음(선택은 stats.storyChoices).
 local Q: { any } = {}
 local HAND: { [string]: { string } } = {}
 
@@ -16,14 +16,14 @@ local function add(row: any, hand: { string })
 end
 
 -- 장 하나: 출신 id, 장 제목, 안내 인물, 직업 연계 경력, 6단계 표
-local function story(originId: string, title: string, guide: string, career: string, steps: { any })
-	local prev: string? = nil
+local function story(originId: string, title: string, guide: string, career: string, steps: { any }, prefix: string?, first: string?)
+	local prev: string? = first
 	for i, s in steps do
-		local id = "og_" .. originId .. "_" .. i
+		local id = (prefix or "og_") .. originId .. "_" .. i
 		local row: any = {
 			id = id, name = s.name, chapter = title, guide = guide, originId = originId,
 			summary = title .. " — " .. s.goal, kind = s.kind, amount = s.amount or 1,
-			goodId = s.good, portId = s.port, after = prev,
+			goodId = s.good, portId = s.port, disc = s.disc, after = prev,
 			problem = s.problem, cause = s.cause, result = s.result,
 			speaker = s.speaker, speakerRole = s.role, line = s.line, originLine = s.mine,
 			choiceKey = if s.kind == "choice" then id else nil, choices = s.choices,
@@ -475,6 +475,399 @@ story("farmer", "농부의 길 · 황금의 씨앗", "마르타(알렌테주 농
 		finish = "포르투 장터에서 감자 씨앗이 동났다. 마르타는 '엘도라도는 결국 우리 밭이었네'라며 웃었다. 황금의 씨앗은 바다를 건너 퍼져 갔다." },
 })
 
+
+-- ── 제2부 · 미스터리 (2026-12-24 오너: "직업별 다양하게 미스터리" · "직업별 학문별 연계 스토리 퀘스트") ──
+-- 1부 마지막 장(og_<출신>_6) 뒤에 이어진다. 각 장에 직업과 맞닿은 학문 지식 '이해'(understand, disc) 단계를 넣어
+-- 학문 진행과 이야기를 묶는다. 전설·소문은 단정하지 않고, 실제 사건·작품은 사실대로만 언급한다.
+local function mystery(originId: string, title: string, guide: string, career: string, steps: { any })
+	story(originId, title, guide, career, steps, "om_", "og_" .. originId .. "_6")
+	for _, row in Q do
+		if string.sub(row.id, 1, 4 + #originId) == "om_" .. originId .. "_" then
+			row.strand = "mystery"
+		end
+	end
+end
+
+-- 상인 · 상업 — 가짜 은화
+mystery("merchant", "상인의 미스터리 · 무게가 모자란 은화", "한스 레겐(아우크스부르크 상사 대리인)", "trade", {
+	{ name = "가벼운 은화", goal = "세비야 방문", kind = "visit", port = "seville",
+		problem = "고아 상관에 들어온 은화가 저울에서 조금씩 가볍다.", cause = "누군가 신대륙 은화에 값싼 금속을 섞고 있다.", result = "세비야 조폐 창고에서 같은 은화가 대량으로 발견된다.",
+		speaker = "한스 레겐", role = "상사 대리인", line = "은화 백 닢에 세 닢이 빈다네. 세비야를 보고 오게.", mine = "장사꾼 손은 저울보다 정확하지. 자네도 느꼈겠지?",
+		coins = 400, fame = 10, xp = 70,
+		start = "고아 상관의 회계가 은화를 저울에 올리자 바늘이 모자라게 멈춘다. 신대륙 은이 모이는 세비야라면 출처를 알 수 있을 것이다.",
+		finish = "세비야 창고에는 같은 무게의 가벼운 은화가 상자째 쌓여 있었다. 상자마다 같은 조폐 표시가 찍혀 있다." },
+	{ name = "장부와 저울", goal = "상업 지식 2개 이해", kind = "understand", disc = "commerce", amount = 2,
+		problem = "표시만 봐서는 누가 섞었는지 알 수 없다.", cause = "환율·순도·장부 대조를 할 줄 알아야 흐름이 보인다.", result = "장부를 맞춰 보니 가벼운 은화는 늘 같은 중개인을 거쳤다.",
+		speaker = "한스 레겐", role = "상사 대리인", line = "숫자가 거짓말을 할 때는 더 많은 숫자를 보게.", mine = "자네라면 복식부기 두 장이면 범인을 찾겠군.",
+		coins = 500, fame = 12, xp = 90,
+		start = "학자에게 상업 지식을 보고해 이해하면 장부를 대조할 수 있다. 순도와 환율을 맞춰 보면 섞인 은의 길이 드러난다.",
+		finish = "장부 세 권을 겹치자 한 중개인의 이름이 계속 나왔다. 그는 왕실 조폐국과도 거래하는 사람이었다." },
+	{ name = "조폐국의 그림자", goal = "중개인을 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "court", label = "왕실 재판소에 고발한다", result = "중개인이 체포되고 은화 순도 검사가 엄격해졌다." },
+			{ value = "deal", label = "입을 다무는 대신 거래 조건을 얻는다", result = "상사는 유리한 환율을 얻었지만 비밀을 안고 간다." },
+			{ value = "assay", label = "[상인] 상인 연합 공동 저울소를 세운다", result = "항구마다 상인들이 함께 쓰는 공개 저울소가 생겼다.", originOnly = "merchant" },
+		},
+		problem = "중개인 뒤에는 왕실 조폐국의 누군가가 있다.", cause = "고발하면 상사가 위험해지고, 덮으면 시장이 썩는다.", result = "선택에 따라 은화의 신용이 달라진다.",
+		speaker = "한스 레겐", role = "상사 대리인", line = "은화는 믿음이야. 믿음을 어떻게 지킬지 정하게.", mine = "장사꾼이 판을 지키는 법도 있지.",
+		start = "증거는 충분하다. 재판소로 갈 수도, 조용히 거래할 수도 있다. 어느 쪽이든 중개인의 배는 이미 항구를 떠날 준비를 한다.",
+		finish = "결정이 알려지자 중개인의 배가 밤중에 닻을 올렸다. 배에는 가벼운 은화가 가득하다." },
+	{ name = "도망친 은화선", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "가짜 은화를 실은 배가 달아난다.", cause = "증거가 바다로 사라지면 모든 게 끝난다.", result = "은화선을 붙잡아 증거 상자를 되찾는다.",
+		speaker = "한스 레겐", role = "상사 대리인", line = "놓치면 우리가 가짜를 판 꼴이 되네.", mine = "자네 배라면 따라잡을 거야.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "은화선과 호위선이 안개 속으로 달아난다. 두 번 싸워 이기면 증거 상자를 되찾을 수 있다.",
+		finish = "은화선의 선창에서 진짜 은화와 가짜 은화를 나눠 담은 상자가 나왔다. 이제 시장에 진짜 은을 돌려줄 차례다." },
+	{ name = "진짜 은의 귀환", goal = "은 8개를 암스테르담에 납품", kind = "deliver", good = "silver", port = "amsterdam", amount = 8,
+		problem = "가짜 은화 소문으로 북해 시장이 얼어붙었다.", cause = "상인들이 은화를 믿지 못해 거래를 멈췄다.", result = "진짜 은이 풀리자 시장이 다시 움직이고 상사의 이름이 오른다.",
+		speaker = "한스 레겐", role = "상사 대리인", line = "진짜를 보여 주는 게 최고의 해명이야.", mine = "이번 일은 자네 이름으로 장부에 남기겠네.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "암스테르담 거래소는 은화를 믿지 못해 조용하다. 진짜 은 여덟 짐을 풀어 신용을 되살리자.",
+		finish = "저울 바늘이 정확히 멈추자 거래소에 다시 고함이 터졌다. 레겐은 가벼운 은화 한 닢을 기념으로 장부 사이에 끼워 두었다." },
+})
+
+-- 선원 · 항해 — 자석 산 전설과 나침반 편차
+mystery("sailor", "선원의 미스터리 · 못을 뽑는 바다", "디오고(늙은 항해사)", "adventure", {
+	{ name = "흩어진 배들", goal = "베르겐 방문", kind = "visit", port = "bergen",
+		problem = "북해에서 배들이 항로를 잃고 암초에 부딪힌다.", cause = "선원들은 바다 밑 자석 산이 배의 못을 뽑는다고 수군댄다.", result = "베르겐 선원들에게 나침반이 이상하게 틀어졌다는 증언을 듣는다.",
+		speaker = "디오고", role = "늙은 항해사", line = "자석 산이라니, 옛날 얘기지. 그래도 배가 사라지는 건 사실이야.", mine = "자네도 나침반이 떨리는 걸 본 적 있지?",
+		coins = 400, fame = 10, xp = 70,
+		start = "중세부터 전해지는 이야기가 있다. 바다 한가운데 자석 산이 있어 지나는 배의 쇠못을 모두 뽑아 버린다는 것. 북해의 실종 소식이 그 전설을 다시 깨웠다.",
+		finish = "베르겐 선원들은 같은 말을 했다. '북극성은 그대로인데 나침반 바늘만 옆으로 비켜 있었다.'" },
+	{ name = "바늘이 가리키는 곳", goal = "항해 지식 2개 이해", kind = "understand", disc = "navigation", amount = 2,
+		problem = "나침반이 북극성과 다른 곳을 가리킨다.", cause = "바늘이 가리키는 자북과 진짜 북쪽은 장소마다 차이가 난다.", result = "편차를 재면 항로를 바로잡을 수 있다는 걸 알게 된다.",
+		speaker = "디오고", role = "늙은 항해사", line = "별과 바늘을 같이 보면 답이 나와.", mine = "자네 눈이라면 별로 바늘을 고칠 수 있지.",
+		coins = 500, fame = 12, xp = 90,
+		start = "항해 지식을 이해하면 북극성 높이와 나침반 바늘을 비교해 편차를 잴 수 있다. 전설을 숫자로 바꿀 시간이다.",
+		finish = "편차를 적은 표가 완성됐다. 자석 산은 없었다. 바늘과 진짜 북쪽 사이의 차이가 배들을 암초로 이끈 것이다." },
+	{ name = "새 해도", goal = "편차 표를 어떻게 쓸지 선택", kind = "choice",
+		choices = {
+			{ value = "share", label = "모든 항구에 편차 표를 나눈다", result = "북해 항로의 사고가 크게 줄었다." },
+			{ value = "sell", label = "해도 상인에게 비싸게 판다", result = "큰돈을 벌었지만 표가 없는 배들은 계속 길을 잃는다." },
+			{ value = "chart", label = "[선원] 직접 항로를 다시 그려 선원 조합에 맡긴다", result = "선원 조합이 새 해도를 대대로 고쳐 쓰기로 했다.", originOnly = "sailor" },
+		},
+		problem = "편차 표는 돈이 되기도, 생명이 되기도 한다.", cause = "해도는 각 나라가 숨기는 비밀이다.", result = "선택에 따라 북해 항로가 달라진다.",
+		speaker = "디오고", role = "늙은 항해사", line = "바다는 누구 것도 아니지만 해도는 다르지.", mine = "선원이라면 동료를 먼저 생각하겠지.",
+		start = "편차 표가 있으면 배가 덜 죽는다. 나눌 것인가, 팔 것인가. 그런데 이 표를 노리는 배가 벌써 따라붙었다.",
+		finish = "결정을 내리자마자 수평선에 해적 깃발이 보였다. 해도를 빼앗으려는 자들이다." },
+	{ name = "해도 사냥꾼", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "해적이 새 해도를 빼앗으려 한다.", cause = "정확한 해도는 금보다 비싸다.", result = "해적을 물리치고 해도를 지킨다.",
+		speaker = "디오고", role = "늙은 항해사", line = "해도를 지켜. 그게 수백 명 목숨이야.", mine = "네가 그린 선이잖아. 네가 지켜라.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "해적선 두 척이 양쪽에서 다가온다. 두 번 이기면 해도를 지킬 수 있다.",
+		finish = "해적들이 물러났다. 디오고는 해도 귀퉁이에 작은 산을 그려 넣고 X를 쳤다. '자석 산 없음.'" },
+	{ name = "북해의 등대", goal = "목재 8개를 베르겐에 납품", kind = "deliver", good = "timber", port = "bergen", amount = 8,
+		problem = "편차를 알아도 밤바다의 암초는 보이지 않는다.", cause = "북해 해안에는 불을 밝힐 곳이 부족하다.", result = "등대가 서고 베르겐 선원들이 선장의 이름을 노래로 부른다.",
+		speaker = "디오고", role = "늙은 항해사", line = "불 하나가 해도 백 장보다 낫지.", mine = "네 배 이름을 등대에 새기자.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "베르겐 앞바다에 등대를 세우려면 목재가 필요하다. 여덟 짐을 실어 가자.",
+		finish = "첫 불이 켜지던 밤, 멀리서 길을 잃던 어선 한 척이 불빛을 보고 돌아왔다. 전설은 끝났고 노래가 시작됐다." },
+})
+
+-- 군인 · 물리 — 빗나가는 대포
+mystery("soldier", "군인의 미스터리 · 빗나가는 포탄", "루이스(용병대장)", "battle", {
+	{ name = "이상한 포격", goal = "나폴리 방문", kind = "visit", port = "naples",
+		problem = "나폴리 요새의 대포가 계속 과녁을 빗나간다.", cause = "누군가 화약이나 포가 손을 댔다는 소문이 돈다.", result = "포수들이 '포탄이 하늘에서 휘었다'고 증언한다.",
+		speaker = "루이스", role = "용병대장", line = "포수 탓인지 대포 탓인지 직접 보자고.", mine = "전장 출신이니 포성만 들어도 알겠지.",
+		coins = 400, fame = 10, xp = 70,
+		start = "나폴리 요새에서 쏜 포탄이 번번이 배 앞에 떨어진다. 포수들은 저주라고 하고 장교들은 배신자를 찾는다.",
+		finish = "포수들의 말은 엇갈렸지만 하나는 같았다. 높이 쏠수록 포탄이 엉뚱한 곳에 떨어진다는 것." },
+	{ name = "포탄의 길", goal = "물리 지식 2개 이해", kind = "understand", disc = "physics", amount = 2,
+		problem = "포탄이 어떤 길로 날아가는지 아무도 계산하지 못한다.", cause = "각도와 거리의 관계를 모르면 포격은 운에 맡겨진다.", result = "포탄 궤적을 계산하는 법을 익혀 포수들에게 가르친다.",
+		speaker = "루이스", role = "용병대장", line = "칼은 손으로 쓰지만 대포는 머리로 쓰는 거야.", mine = "전장 감각에 계산을 더하면 무적이지.",
+		coins = 500, fame = 12, xp = 90,
+		start = "베네치아의 수학자 타르탈리아는 포탄의 날아가는 길을 수학으로 다룬 책을 썼다. 물리 지식을 이해해 그 계산을 요새에 가져가자.",
+		finish = "새 각도표대로 쏘자 포탄이 과녁 바로 옆에 떨어졌다. 그런데 화약 통 몇 개는 여전히 이상하게 약했다." },
+	{ name = "젖은 화약", goal = "범인을 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "trial", label = "군법 회의에 넘긴다", result = "화약을 빼돌린 보급관이 처벌받았다." },
+			{ value = "turn", label = "이중 첩자로 쓴다", result = "보급관을 통해 적 함대의 움직임을 알게 됐다." },
+			{ value = "drill", label = "[군인] 포수들에게 직접 화약 검사를 맡긴다", result = "포수마다 자기 화약을 검사하는 규칙이 생겼다.", originOnly = "soldier" },
+		},
+		problem = "보급관이 화약을 적에게 빼돌렸다.", cause = "적 함대가 요새를 약하게 만들려 했다.", result = "선택에 따라 요새와 적의 관계가 달라진다.",
+		speaker = "루이스", role = "용병대장", line = "배신자를 어떻게 쓰느냐가 지휘관의 몫이야.", mine = "병사들을 믿는 길도 있지.",
+		start = "젖은 화약 통의 출처를 따라가니 보급관이 나왔다. 그는 적 함대가 곧 온다고 털어놓았다.",
+		finish = "결정이 끝나자 망루에서 북이 울렸다. 적 함대가 만으로 들어온다." },
+	{ name = "만의 포격전", goal = "해전에서 3번 승리", kind = "win", amount = 3,
+		problem = "적 함대가 요새를 노린다.", cause = "화약이 약하다고 믿고 들어왔다.", result = "새 각도표와 진짜 화약으로 적을 물리친다.",
+		speaker = "루이스", role = "용병대장", line = "이번엔 계산대로 쏜다. 버텨!", mine = "네가 앞장서면 다들 따라온다.",
+		coins = 1000, fame = 24, xp = 180,
+		start = "적 함대가 세 줄로 만에 들어온다. 요새 포와 함께 세 번 이겨 내자.",
+		finish = "포탄이 정확히 떨어지자 적 기함이 돛을 내렸다. 포수들이 각도표를 깃발처럼 흔들었다." },
+	{ name = "새 포대", goal = "철 8개를 나폴리에 납품", kind = "deliver", good = "iron", port = "naples", amount = 8,
+		problem = "낡은 포가로는 새 계산을 다 살릴 수 없다.", cause = "각도를 정밀하게 맞추는 포가가 필요하다.", result = "새 포대가 세워지고 루이스가 선장을 요새 고문으로 추천한다.",
+		speaker = "루이스", role = "용병대장", line = "철을 가져오면 각도기를 단 포가를 만들지.", mine = "네 이름으로 포대를 부르겠다.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "나폴리 대장간은 각도기를 단 새 포가를 만들 준비가 됐다. 철 여덟 짐이 필요하다.",
+		finish = "새 포대 앞에서 포수들이 경례했다. 빗나가는 포탄의 저주는 계산과 정직한 화약으로 끝났다." },
+})
+
+-- 학자 · 천문학 — 혜성의 예언
+mystery("scholar", "학자의 미스터리 · 꼬리 달린 별의 예언", "바르톨로메오(수도원 학자)", "adventure", {
+	{ name = "불길한 별", goal = "마르세유 방문", kind = "visit", port = "marseille",
+		problem = "하늘에 꼬리 달린 별이 나타나 사람들이 종말을 두려워한다.", cause = "한 점성술사가 '별이 왕의 죽음을 알린다'는 예언서를 팔고 있다.", result = "마르세유에서 예언서를 산 사람들이 곡식을 사재기하는 걸 본다.",
+		speaker = "바르톨로메오", role = "수도원 학자", line = "별은 말이 없네. 말하는 건 사람이지.", mine = "자네라면 별을 재어 보겠지?",
+		coins = 400, fame = 10, xp = 70,
+		start = "혜성이 나타날 때마다 사람들은 재앙을 떠올렸다. 프로방스 출신 노스트라다무스의 예언집처럼 수수께끼 같은 시구가 인기를 끌던 시절이다. 마르세유에서는 예언서 한 권 때문에 곡식값이 뛰고 있다.",
+		finish = "예언서는 혜성이 '달보다 가까이에서 불타는 공기'라고 적고 있었다. 정말 그럴까?" },
+	{ name = "별까지의 거리", goal = "천문학 지식 2개 이해", kind = "understand", disc = "astronomy", amount = 2,
+		problem = "혜성이 하늘의 어디에 있는지 아무도 모른다.", cause = "멀리 떨어진 두 곳에서 같은 시각에 재야 거리를 알 수 있다.", result = "혜성이 달보다 훨씬 멀리 있다는 계산이 나온다.",
+		speaker = "바르톨로메오", role = "수도원 학자", line = "두 도시에서 같은 밤에 재 보세.", mine = "자네의 관측 기록이 필요하네.",
+		coins = 500, fame = 12, xp = 90,
+		start = "덴마크의 티코 브라헤도 혜성을 재어 달보다 멀다는 결론을 냈다. 천문학 지식을 이해하면 같은 방법으로 혜성의 거리를 잴 수 있다.",
+		finish = "두 기록의 차이가 거의 없었다. 혜성은 공기 속 불이 아니라 달 너머 하늘을 지나는 천체였다." },
+	{ name = "예언서의 주인", goal = "점성술사를 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "debate", label = "광장에서 공개 토론을 연다", result = "사람들이 계산을 보고 사재기를 멈췄다." },
+			{ value = "court", label = "영주에게 고발한다", result = "예언서가 압수됐지만 소문은 더 퍼졌다." },
+			{ value = "almanac", label = "[학자] 정확한 천문 달력을 만들어 싸게 판다", result = "항구 사람들이 예언서 대신 천문 달력을 사기 시작했다.", originOnly = "scholar" },
+		},
+		problem = "점성술사는 곡물 상인과 손잡고 공포를 팔았다.", cause = "곡식값이 오르면 둘 다 이득이다.", result = "선택에 따라 항구의 소문이 달라진다.",
+		speaker = "바르톨로메오", role = "수도원 학자", line = "진실을 말하는 방법도 고르는 거라네.", mine = "학자에겐 책으로 싸우는 길이 있지.",
+		start = "예언서를 쓴 점성술사는 곡물 상인의 돈을 받고 있었다. 어떻게 진실을 알릴 것인가.",
+		finish = "점성술사는 사라졌지만 곡물 상인의 배가 사재기한 곡식을 싣고 달아나려 한다." },
+	{ name = "곡물선 추격", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "사재기한 곡식이 바다로 빠져나간다.", cause = "곡물 상인이 다른 항구에서 비싸게 팔려 한다.", result = "곡물선을 붙잡아 곡식을 항구에 돌려준다.",
+		speaker = "바르톨로메오", role = "수도원 학자", line = "배고픈 사람들의 곡식일세.", mine = "계산 다음엔 행동이지.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "곡물선과 호위선이 밤을 틈타 출항했다. 두 번 이기면 곡식을 되찾는다.",
+		finish = "되찾은 곡식이 항구에 풀리자 빵값이 내려갔다. 사람들은 이제 혜성을 보며 거리를 이야기한다." },
+	{ name = "관측소", goal = "유리 6개를 마르세유에 납품", kind = "deliver", good = "glass", port = "marseille", amount = 6,
+		problem = "다음 혜성이 오면 또 소문이 돌 것이다.", cause = "항구에 하늘을 재는 곳이 없다.", result = "작은 관측소가 생기고 학자들이 기록을 모은다.",
+		speaker = "바르톨로메오", role = "수도원 학자", line = "렌즈와 사분의를 갖춘 관측소를 세우세.", mine = "관측소 첫 기록에는 자네 이름을 적겠네.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "관측소에 쓸 유리 여섯 짐을 마르세유로 가져가자.",
+		finish = "관측소 지붕이 열리던 밤, 아이들이 줄을 서서 별을 봤다. 바르톨로메오는 '예언 대신 기록'이라고 문 위에 새겼다." },
+})
+
+-- 의사 · 의학 — 춤추는 역병(1518 스트라스부르 실제 사건, 원인은 지금도 가설뿐)
+mystery("doctor", "의사의 미스터리 · 멈추지 않는 춤", "마테우스(항구 의사)", "adventure", {
+	{ name = "춤추는 사람들", goal = "함부르크 방문", kind = "visit", port = "hamburg",
+		problem = "라인강 마을에서 온 사람들이 며칠째 쉬지 않고 춤을 춘다.", cause = "사람들은 성 비투스의 저주라고 믿는다.", result = "환자들을 만나 보니 모두 같은 마을, 같은 곡식 창고에서 왔다.",
+		speaker = "마테우스", role = "항구 의사", line = "저주라는 말부터 빼고 보세.", mine = "의사의 눈으로 보면 다르게 보일 거야.",
+		coins = 400, fame = 10, xp = 70,
+		start = "스트라스부르에서는 한 여인이 거리에서 춤을 추기 시작하자 수백 명이 따라 춤을 추다 쓰러졌다는 기록이 남아 있다. 비슷한 소문이 함부르크 부두까지 번졌다.",
+		finish = "환자들의 발은 피투성이인데 음악이 멈추면 더 괴로워했다. 마테우스는 창고에 남은 검은 이삭을 챙겼다." },
+	{ name = "검은 이삭", goal = "의학 지식 2개 이해", kind = "understand", disc = "medicine", amount = 2,
+		problem = "원인을 모르면 치료할 수 없다.", cause = "곡물 곰팡이, 집단 공포, 굶주림 등 여러 가설이 있다.", result = "환자를 쉬게 하고 곰팡이 핀 곡식을 끊자 증상이 줄어든다.",
+		speaker = "마테우스", role = "항구 의사", line = "증상을 적고 또 적게. 답은 기록에 있어.", mine = "자네 처방 노트가 큰 힘이 되겠군.",
+		coins = 500, fame = 12, xp = 90,
+		start = "의학 지식을 이해해 환자를 관찰하자. 오늘날에도 원인은 밝혀지지 않아 곰팡이설과 집단 공포설이 맞서 있다.",
+		finish = "음악 대신 휴식과 깨끗한 빵을 주자 춤이 잦아들었다. 그런데 마을 영주가 그 곡식을 계속 팔고 있었다." },
+	{ name = "영주의 곡식", goal = "곡식을 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "burn", label = "곡식 창고를 태우게 한다", result = "역병이 멈췄지만 마을은 겨울 식량을 잃었다." },
+			{ value = "trade", label = "곡식을 바꿔 줄 새 곡식을 사 온다", result = "영주가 돈을 내고 마을은 새 곡식을 얻었다." },
+			{ value = "guide", label = "[의사] 곡물 검사 지침을 써서 의사 조합에 보낸다", result = "항구마다 곰팡이 핀 곡식을 가려내는 지침이 퍼졌다.", originOnly = "doctor" },
+		},
+		problem = "영주는 손해를 보기 싫어 곡식을 숨긴다.", cause = "곡식을 버리면 큰 손해다.", result = "선택에 따라 마을의 겨울이 달라진다.",
+		speaker = "마테우스", role = "항구 의사", line = "사람이 먼저일세.", mine = "의사는 다음 환자까지 생각해야지.",
+		start = "곡식 창고 열쇠는 영주가 쥐고 있다. 의사로서 어떤 길을 권할 것인가.",
+		finish = "결정 소식에 영주는 분노해 용병선을 보내 항구를 막았다." },
+	{ name = "봉쇄를 뚫어라", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "영주의 용병선이 약과 식량 배를 막는다.", cause = "영주는 소문이 퍼지는 걸 막으려 한다.", result = "봉쇄를 뚫고 약과 식량을 전한다.",
+		speaker = "마테우스", role = "항구 의사", line = "약상자가 늦으면 사람이 죽네.", mine = "자네 배가 오늘은 구급선이야.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "용병선 두 척이 항구 입구를 막았다. 두 번 이겨 길을 열자.",
+		finish = "봉쇄가 풀리자 약상자와 빵이 마을로 들어갔다. 춤추던 사람들 몇이 처음으로 잠들었다." },
+	{ name = "회복의 빵", goal = "면화 6개를 함부르크에 납품", kind = "deliver", good = "cotton", port = "hamburg", amount = 6,
+		problem = "피투성이 발을 감쌀 붕대가 모자란다.", cause = "환자가 너무 많아 천이 다 떨어졌다.", result = "붕대가 넉넉해지고 마테우스의 관찰 기록이 의학 교본에 실린다.",
+		speaker = "마테우스", role = "항구 의사", line = "깨끗한 붕대가 반은 치료야.", mine = "기록 첫 장에 자네 이름을 넣겠네.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "붕대를 만들 면화 여섯 짐을 함부르크로 가져가자.",
+		finish = "환자들이 하나둘 걸어서 집으로 돌아갔다. 마테우스는 기록 맨 끝에 적었다. '저주가 아니라 병이었다. 원인은 계속 찾아야 한다.'" },
+})
+
+-- 요리사 · 화학 — 독살 연회와 칸타렐라 소문
+mystery("cook", "요리사의 미스터리 · 은잔이 검게 변한 밤", "카테리나(궁중 요리사)", "trade", {
+	{ name = "쓰러진 손님", goal = "나폴리 방문", kind = "visit", port = "naples",
+		problem = "궁정 연회에서 손님이 쓰러지고 요리사가 범인으로 몰렸다.", cause = "보르자 가문이 쓴다던 독약 '칸타렐라' 소문이 다시 돈다.", result = "주방에 남은 접시와 은잔을 손에 넣는다.",
+		speaker = "카테리나", role = "궁중 요리사", line = "내 요리에 독은 없어. 증명해 줘.", mine = "같은 요리사니 내 칼을 믿어 주겠지?",
+		coins = 400, fame = 10, xp = 70,
+		start = "이탈리아 궁정에는 흰 가루 한 줌으로 정적을 없앤다는 칸타렐라 이야기가 전해진다. 실제로 있었는지는 아무도 모른다. 나폴리 연회에서 손님이 쓰러지자 모두 그 이름을 속삭였다.",
+		finish = "주방의 은잔 하나가 검게 변해 있었다. 다른 잔은 멀쩡했다. 독은 요리가 아니라 잔에 있었다." },
+	{ name = "검게 변한 은", goal = "화학 지식 2개 이해", kind = "understand", disc = "chemistry", amount = 2,
+		problem = "독인지 상한 음식인지 가려야 한다.", cause = "은이 검게 변하는 데는 여러 이유가 있다.", result = "잔에 묻은 가루가 요리 재료와 다르다는 걸 밝힌다.",
+		speaker = "카테리나", role = "궁중 요리사", line = "부엌도 실험실이야. 불과 소금으로 확인해 보자.", mine = "요리사 혀가 첫 번째 검사기지.",
+		coins = 500, fame = 12, xp = 90,
+		start = "화학 지식을 이해하면 가루를 태우고 녹여 성질을 비교할 수 있다. 연금술사의 방법을 빌려 진실을 가려 보자.",
+		finish = "가루는 주방 어디에도 없는 광물이었다. 그 잔을 날라 온 시종은 그날 밤 사라졌다." },
+	{ name = "사라진 시종", goal = "진실을 어떻게 밝힐지 선택", kind = "choice",
+		choices = {
+			{ value = "public", label = "연회장에서 공개 검증을 한다", result = "요리사의 누명이 벗겨지고 궁정이 술렁였다." },
+			{ value = "secret", label = "왕에게만 조용히 알린다", result = "왕이 비밀리에 배후를 쫓기 시작했다." },
+			{ value = "taste", label = "[요리사] 독 검사 시식관 제도를 만든다", result = "모든 연회에 요리를 먼저 검사하는 시식관이 생겼다.", originOnly = "cook" },
+		},
+		problem = "시종 뒤에 귀족 한 명이 있다.", cause = "그 귀족은 쓰러진 손님의 상속 경쟁자였다.", result = "선택에 따라 궁정의 균형이 달라진다.",
+		speaker = "카테리나", role = "궁중 요리사", line = "주방을 지키는 게 내 일이야.", mine = "요리사답게 해결하자.",
+		start = "증거는 잡았지만 배후는 힘센 귀족이다. 어떻게 밝힐 것인가.",
+		finish = "결정이 알려지자 귀족의 배가 몰래 시종을 태우고 출항했다." },
+	{ name = "독살자의 배", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "배후의 귀족이 증인을 데리고 도망친다.", cause = "증인이 입을 열면 음모가 드러난다.", result = "배를 붙잡고 시종을 증인으로 데려온다.",
+		speaker = "카테리나", role = "궁중 요리사", line = "그 시종이 내 누명을 벗길 열쇠야.", mine = "도망치는 놈은 끝까지 쫓아.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "귀족의 배가 남쪽으로 달아난다. 두 번 이기면 시종을 데려올 수 있다.",
+		finish = "시종은 떨며 모든 걸 털어놓았다. 칸타렐라는 없었다. 광산에서 나온 흔한 독 가루였다." },
+	{ name = "누명 벗은 연회", goal = "육두구 5개를 나폴리에 납품", kind = "deliver", good = "nutmeg", port = "naples", amount = 5,
+		problem = "궁정은 다시 연회를 열어 신뢰를 되찾아야 한다.", cause = "독 소문 때문에 아무도 요리를 먹으려 하지 않는다.", result = "새 연회가 성공하고 카테리나가 수석 요리사가 된다.",
+		speaker = "카테리나", role = "궁중 요리사", line = "제일 귀한 향신료로 다시 상을 차리자.", mine = "이번 상은 너랑 같이 차린 거야.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "새 연회에 쓸 육두구 다섯 짐을 나폴리로 가져가자.",
+		finish = "모든 잔을 시식관이 먼저 확인한 뒤 연회가 시작됐다. 손님들이 첫 숟가락을 뜨자 박수가 터졌다." },
+})
+
+-- 귀족 · 미술 — 비스듬히 봐야 보이는 해골(홀바인 '대사들', 1533의 왜상 기법)
+mystery("noble", "귀족의 미스터리 · 초상화 속 해골", "도나 이사벨(몰락 가문의 후견인)", "trade", {
+	{ name = "유언의 초상화", goal = "런던 방문", kind = "visit", port = "london",
+		problem = "죽은 백작의 유언장에 '진짜 상속자는 초상화가 알려 준다'고만 적혀 있다.", cause = "상속을 노리는 친척들이 초상화를 차지하려 다툰다.", result = "초상화 바닥에 길쭉하게 일그러진 이상한 얼룩을 발견한다.",
+		speaker = "도나 이사벨", role = "가문의 후견인", line = "그림이 말을 한다니, 백작다운 장난이군요.", mine = "귀족이라면 그림 읽는 법을 배웠겠죠?",
+		coins = 400, fame = 10, xp = 70,
+		start = "런던 궁정 화가 홀바인의 「대사들」에는 정면에서 보면 얼룩 같지만 옆에서 비스듬히 보면 해골이 되는 그림이 숨어 있다. 죽은 백작의 초상화에도 비슷한 얼룩이 있다.",
+		finish = "얼룩은 정면에서는 아무것도 아니었다. 이사벨은 '그림을 다른 각도에서 봐야 한다'고 중얼거렸다." },
+	{ name = "비스듬한 눈", goal = "미술 지식 2개 이해", kind = "understand", disc = "art", amount = 2,
+		problem = "얼룩을 읽으려면 화가의 기법을 알아야 한다.", cause = "원근법을 일부러 비틀면 특정 각도에서만 형체가 보인다.", result = "초상화 옆에서 보니 해골 대신 문장과 이름이 나타난다.",
+		speaker = "도나 이사벨", role = "가문의 후견인", line = "원근법을 알면 숨긴 것도 보이겠죠.", mine = "귀족 교육이 이럴 때 쓰이네요.",
+		coins = 500, fame = 12, xp = 90,
+		start = "미술 지식을 이해하면 원근법과 그것을 비튼 왜상 기법을 알 수 있다. 초상화를 다른 눈으로 보자.",
+		finish = "비스듬히 보자 얼룩이 문장으로 바뀌었다. 그 아래에는 아무도 모르던 딸의 이름이 적혀 있었다." },
+	{ name = "숨겨진 상속자", goal = "상속을 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "heir", label = "숨겨진 딸을 찾아 상속자로 세운다", result = "딸이 백작가를 이었고 친척들은 물러났다." },
+			{ value = "split", label = "친척들과 영지를 나누게 한다", result = "다툼은 끝났지만 백작가는 작아졌다." },
+			{ value = "patron", label = "[귀족] 가문 이름으로 화가 공방을 후원한다", result = "백작가는 예술 후원 가문으로 이름을 얻었다.", originOnly = "noble" },
+		},
+		problem = "숨겨진 딸이 나타나면 친척들의 계산이 무너진다.", cause = "백작은 신분이 다른 결혼을 숨겨 왔다.", result = "선택에 따라 백작가의 미래가 달라진다.",
+		speaker = "도나 이사벨", role = "가문의 후견인", line = "그림은 진실을 말했어요. 이제 우리가 답할 차례죠.", mine = "귀족의 이름을 어떻게 쓸지 정해요.",
+		start = "초상화의 비밀이 풀렸다. 숨겨진 딸을 찾을 것인가, 타협할 것인가.",
+		finish = "결정이 알려지자 친척 하나가 사략선을 고용해 딸이 사는 섬을 노렸다." },
+	{ name = "섬으로 가는 길", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "친척이 고용한 사략선이 길을 막는다.", cause = "상속자가 사라지면 유언은 무효다.", result = "사략선을 물리치고 딸을 안전하게 데려온다.",
+		speaker = "도나 이사벨", role = "가문의 후견인", line = "그 아이를 지켜 줘요.", mine = "가문의 명예가 걸렸어요.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "사략선 두 척이 섬 앞바다를 지킨다. 두 번 이겨 길을 열자.",
+		finish = "딸은 초상화 앞에 서서 비스듬히 고개를 기울였다. 그리고 웃었다. '아버지는 늘 이렇게 장난을 쳤어요.'" },
+	{ name = "새 초상화", goal = "보석 4개를 런던에 납품", kind = "deliver", good = "gems", port = "london", amount = 4,
+		problem = "새 상속자의 취임식이 다가온다.", cause = "몰락한 가문에는 예물이 남아 있지 않다.", result = "취임식이 열리고 새 초상화에 선장의 배가 그려진다.",
+		speaker = "도나 이사벨", role = "가문의 후견인", line = "새 백작의 문장에 박을 보석이 필요해요.", mine = "당신도 새 초상화에 들어가야죠.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "취임식 예물에 쓸 보석 네 짐을 런던으로 가져가자.",
+		finish = "새 초상화 구석에 작은 배 한 척이 그려졌다. 비스듬히 보면 배 이름이 보인다고 화가가 귀띔했다." },
+})
+
+-- 성직자 · 언어학 — 아무도 읽지 못하는 암호 필사본
+mystery("clergy", "성직자의 미스터리 · 읽을 수 없는 책", "프란시스코 수사(순례 안내자)", "adventure", {
+	{ name = "이상한 필사본", goal = "베네치아 방문", kind = "visit", port = "venice",
+		problem = "수도원 서고에서 아무도 읽지 못하는 글자로 쓴 책이 나왔다.", cause = "책에는 본 적 없는 식물과 별 그림이 가득하다.", result = "베네치아 서적상이 같은 글자를 본 적 있다고 말한다.",
+		speaker = "프란시스코 수사", role = "순례 안내자", line = "악마의 책이라는 사람도 있지만 난 사람이 쓴 책이라 믿네.", mine = "성직자라면 옛 글자를 많이 봤겠지?",
+		coins = 400, fame = 10, xp = 70,
+		start = "훗날 보이니치 필사본이라 불리는 책처럼, 지금까지도 아무도 해독하지 못한 책이 실제로 남아 있다. 수도원 서고에서도 그런 책 한 권이 발견됐다.",
+		finish = "서적상은 비슷한 글자를 쓴 편지를 보여 줬다. 보낸 사람은 이스탄불의 한 번역가였다." },
+	{ name = "글자의 규칙", goal = "언어학 지식 2개 이해", kind = "understand", disc = "linguistics", amount = 2,
+		problem = "글자가 어떤 언어인지조차 모른다.", cause = "글자가 나오는 횟수와 순서를 세어야 규칙이 보인다.", result = "자주 나오는 글자의 규칙을 찾아 몇 단어를 읽는다.",
+		speaker = "프란시스코 수사", role = "순례 안내자", line = "글자를 세고 또 세세. 규칙은 반복에 숨어 있어.", mine = "자네 필사 솜씨가 빛을 볼 때야.",
+		coins = 500, fame = 12, xp = 90,
+		start = "언어학 지식을 이해하면 글자가 나오는 횟수를 세어 암호를 풀 수 있다. 아랍 학자 알킨디가 쓴 방법이다.",
+		finish = "몇 단어가 풀렸다. '약초', '별', '물'. 필사본은 저주의 책이 아니라 약초와 별자리 기록일지도 모른다." },
+	{ name = "금서 목록", goal = "책을 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "keep", label = "서고에 숨겨 계속 연구한다", result = "필사본은 수도원 깊은 곳에서 연구가 이어졌다." },
+			{ value = "give", label = "학자들에게 넘겨 함께 해독한다", result = "여러 나라 학자가 필사본을 베껴 연구하기 시작했다." },
+			{ value = "copy", label = "[성직자] 필사본을 베껴 여러 수도원에 나눠 보관한다", result = "필사본 사본이 여러 수도원에 흩어져 사라질 걱정이 없어졌다.", originOnly = "clergy" },
+		},
+		problem = "교회 일부는 이 책을 금서로 불태우자고 한다.", cause = "알 수 없는 글은 이단으로 몰리기 쉽다.", result = "선택에 따라 필사본의 운명이 달라진다.",
+		speaker = "프란시스코 수사", role = "순례 안내자", line = "불은 질문에 대답하지 못하네.", mine = "책을 지키는 것도 성직자의 일이지.",
+		start = "가톨릭 교회는 실제로 금서 목록을 만들어 책을 금지했다. 이 필사본도 그 목록에 오를 위기다.",
+		finish = "결정을 내리자 필사본을 불태우려는 자들이 배를 띄웠다." },
+	{ name = "불을 든 자들", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "광신자들이 필사본을 실은 배를 쫓는다.", cause = "책을 없애 공을 세우려는 자들이다.", result = "배를 지키고 필사본을 안전한 곳으로 옮긴다.",
+		speaker = "프란시스코 수사", role = "순례 안내자", line = "책이 바다에 빠지면 안 되네.", mine = "자네 손에 수백 년이 달렸어.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "횃불을 든 배 두 척이 따라온다. 두 번 이겨 필사본을 지키자.",
+		finish = "필사본은 무사했다. 수사는 책 첫 장에 작은 글씨로 적었다. '아직 다 읽지 못함. 다음 사람에게.'" },
+	{ name = "새 서고", goal = "목재 6개를 베네치아에 납품", kind = "deliver", good = "timber", port = "venice", amount = 6,
+		problem = "필사본을 보관할 안전한 서고가 필요하다.", cause = "습기와 불에서 책을 지켜야 한다.", result = "새 서고가 문을 열고 해독 모임이 생긴다.",
+		speaker = "프란시스코 수사", role = "순례 안내자", line = "단단한 서가가 책을 지키지.", mine = "서고 이름을 자네 배에서 따겠네.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "서고에 쓸 목재 여섯 짐을 베네치아로 가져가자.",
+		finish = "새 서고 한가운데 필사본이 놓였다. 오늘도 누군가 그 앞에 앉아 글자를 센다. 책은 아직 다 읽히지 않았다." },
+})
+
+-- 장인 · 건축 — 받침대 없이 올린 돔(브루넬레스키, 피렌체 대성당)
+mystery("craftsman", "장인의 미스터리 · 받침대 없는 돔", "안토니오(병기창 명장)", "trade", {
+	{ name = "무너지는 지붕", goal = "제노바 방문", kind = "visit", port = "genoa",
+		problem = "새 성당 지붕이 공사 중에 자꾸 금이 간다.", cause = "누군가 돌을 바꿔치기했다는 소문이 돈다.", result = "제노바 석공들이 피렌체 돔의 비밀을 아는 노인 이야기를 한다.",
+		speaker = "안토니오", role = "병기창 명장", line = "돌은 거짓말을 안 해. 사람이 하지.", mine = "장인이라면 금 간 소리만 들어도 알지.",
+		coins = 400, fame = 10, xp = 70,
+		start = "피렌체 대성당의 거대한 돔은 브루넬레스키가 나무 받침대 없이 쌓아 올렸다. 그 방법은 오랫동안 비밀처럼 전해졌다. 제노바의 새 성당 지붕은 그 흉내를 내다 금이 가고 있다.",
+		finish = "노인은 낡은 스케치를 보여 줬다. 벽돌이 물고기 뼈처럼 엇갈려 쌓여 있었다." },
+	{ name = "물고기 뼈 쌓기", goal = "건축 지식 2개 이해", kind = "understand", disc = "architecture", amount = 2,
+		problem = "스케치만으로는 쌓는 법을 알 수 없다.", cause = "벽돌을 엇갈려 쌓아 서로 받치게 하는 원리를 알아야 한다.", result = "벽돌을 엇갈리게 쌓자 받침대 없이도 지붕이 버틴다.",
+		speaker = "안토니오", role = "병기창 명장", line = "벽돌끼리 서로 기대게 하는 거야.", mine = "네 손이면 오늘 안에 한 단은 쌓겠다.",
+		coins = 500, fame = 12, xp = 90,
+		start = "건축 지식을 이해하면 물고기 뼈 모양으로 벽돌을 엇갈려 쌓는 원리를 알 수 있다.",
+		finish = "새 방법으로 쌓은 단은 끄떡없었다. 그런데 창고의 돌 일부는 처음부터 속이 비어 있었다." },
+	{ name = "속 빈 돌", goal = "돌 상인을 어떻게 할지 선택", kind = "choice",
+		choices = {
+			{ value = "guild", label = "석공 길드에 고발한다", result = "돌 상인이 길드에서 쫓겨났다." },
+			{ value = "fix", label = "좋은 돌로 바꾸게 하고 용서한다", result = "상인이 손해를 메우고 공사가 이어졌다." },
+			{ value = "mark", label = "[장인] 돌마다 석공 표식을 새겨 책임을 남긴다", result = "돌마다 누가 다듬었는지 표식이 새겨지게 됐다.", originOnly = "craftsman" },
+		},
+		problem = "돌 상인이 값싼 돌을 섞어 팔았다.", cause = "돈을 아끼려 공사를 망쳤다.", result = "선택에 따라 공사판의 규칙이 달라진다.",
+		speaker = "안토니오", role = "병기창 명장", line = "튼튼한 집은 정직한 돌로 짓는 거야.", mine = "장인은 자기 표식으로 말하지.",
+		start = "속 빈 돌의 출처는 한 상인이었다. 장인으로서 어떻게 할 것인가.",
+		finish = "결정이 알려지자 상인은 남은 돌을 배에 싣고 몰래 달아나려 했다." },
+	{ name = "돌 운반선", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "증거가 될 돌을 실은 배가 도망친다.", cause = "상인이 증거를 바다에 버리려 한다.", result = "배를 붙잡아 증거를 지킨다.",
+		speaker = "안토니오", role = "병기창 명장", line = "그 돌이 증거야. 놓치지 마.", mine = "네 배라면 따라잡는다.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "돌 운반선과 호위선이 출항했다. 두 번 이겨 붙잡자.",
+		finish = "선창에서 속 빈 돌이 쏟아져 나왔다. 길드 앞에서 그 돌을 깨 보이자 아무도 반박하지 못했다." },
+	{ name = "돔의 완성", goal = "대리석 6개를 제노바에 납품", kind = "deliver", good = "marble", port = "genoa", amount = 6,
+		problem = "돔 마무리에 좋은 돌이 필요하다.", cause = "속 빈 돌을 다 걷어 내 돌이 모자란다.", result = "돔이 완성되고 꼭대기 돌에 선장의 이름이 새겨진다.",
+		speaker = "안토니오", role = "병기창 명장", line = "마지막 돌은 제일 좋은 대리석으로.", mine = "꼭대기 돌엔 네 표식을 새겨.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "돔 마무리에 쓸 대리석 여섯 짐을 제노바로 가져가자.",
+		finish = "받침대를 하나도 쓰지 않은 돔이 하늘을 덮었다. 안토니오는 꼭대기 돌을 쓰다듬으며 말했다. '비밀은 없었어. 원리를 안 거지.'" },
+})
+
+-- 농부 · 동물학 — 정체불명의 짐승(제보당의 짐승 같은 공포 소문)
+mystery("farmer", "농부의 미스터리 · 밤에 우는 짐승", "마르타(알렌테주 농부)", "trade", {
+	{ name = "찢긴 울타리", goal = "보르도 방문", kind = "visit", port = "bordeaux",
+		problem = "산골 마을에서 양과 목동이 정체불명의 짐승에게 습격당한다.", cause = "사람들은 늑대인간이나 저주받은 짐승이라고 수군댄다.", result = "보르도 상인에게서 짐승을 봤다는 목격담을 모은다.",
+		speaker = "마르타", role = "농부", line = "괴물이든 늑대든 양을 지켜야 해.", mine = "너도 농사꾼이니 짐승 발자국은 알지?",
+		coins = 400, fame = 10, xp = 70,
+		start = "프랑스 제보당 지방에서는 정체불명의 짐승이 사람들을 습격했다는 기록이 남아 있다. 왕이 사냥꾼을 보낼 만큼 큰 공포였다. 비슷한 소문이 보르도 뒤 산골에도 돌고 있다.",
+		finish = "목격담은 제각각이었다. 송아지만 한 늑대, 붉은 털, 하이에나를 닮은 짐승. 소문이 소문을 키우고 있었다." },
+	{ name = "발자국 읽기", goal = "동물학 지식 2개 이해", kind = "understand", disc = "zoology", amount = 2,
+		problem = "짐승의 정체를 모르면 막을 수 없다.", cause = "발자국과 털, 사냥 습관을 비교해야 정체가 드러난다.", result = "짐승이 큰 늑대 무리일 가능성이 높다는 걸 알아낸다.",
+		speaker = "마르타", role = "농부", line = "괴물 이야기보다 발자국이 정직해.", mine = "농사꾼 눈은 흙을 읽지.",
+		coins = 500, fame = 12, xp = 90,
+		start = "동물학 지식을 이해하면 발자국과 털로 짐승을 가려낼 수 있다. 소문 대신 증거를 모으자.",
+		finish = "발자국은 여러 마리였다. 괴물 하나가 아니라 굶주린 늑대 무리였다. 그런데 누군가 일부러 공포를 키우고 있었다." },
+	{ name = "공포를 파는 자", goal = "마을을 어떻게 지킬지 선택", kind = "choice",
+		choices = {
+			{ value = "hunt", label = "사냥꾼을 모아 늑대 무리를 쫓는다", result = "늑대 무리가 산 너머로 물러갔다." },
+			{ value = "fence", label = "돌울타리와 경비견으로 마을을 지킨다", result = "습격이 줄고 마을이 밤에도 잠들 수 있게 됐다." },
+			{ value = "flock", label = "[농부] 양 떼를 모아 공동 목장으로 옮긴다", result = "마을 사람들이 함께 지키는 공동 목장이 생겼다.", originOnly = "farmer" },
+		},
+		problem = "땅 투기꾼이 '저주받은 땅'이라며 헐값에 땅을 사들인다.", cause = "공포가 클수록 땅값이 떨어진다.", result = "선택에 따라 마을의 운명이 달라진다.",
+		speaker = "마르타", role = "농부", line = "짐승보다 사람이 더 무섭네.", mine = "땅은 지키는 사람 거야.",
+		start = "늑대 무리 뒤에서 공포를 이용하는 투기꾼이 있었다. 마을을 어떻게 지킬 것인가.",
+		finish = "결정이 알려지자 투기꾼은 사들인 땅 문서를 배에 싣고 달아나려 했다." },
+	{ name = "땅 문서의 배", goal = "해전에서 2번 승리", kind = "win", amount = 2,
+		problem = "헐값에 빼앗긴 땅 문서가 바다로 나간다.", cause = "투기꾼이 다른 나라에서 땅을 되팔려 한다.", result = "배를 붙잡아 땅 문서를 마을에 돌려준다.",
+		speaker = "마르타", role = "농부", line = "그 문서에 우리 마을이 다 들어 있어.", mine = "농사꾼 땅은 농사꾼이 되찾아야지.",
+		coins = 900, fame = 22, xp = 160, career = "battle",
+		start = "투기꾼의 배와 호위선이 출항했다. 두 번 이겨 문서를 되찾자.",
+		finish = "땅 문서가 마을 광장에서 주인에게 돌아갔다. 사람들은 처음으로 짐승 이야기를 하며 웃었다." },
+	{ name = "다시 푸른 목장", goal = "양모 6개를 보르도에 납품", kind = "deliver", good = "wool", port = "bordeaux", amount = 6,
+		problem = "습격으로 양을 잃은 마을이 겨울을 버티기 어렵다.", cause = "양모를 팔아야 겨울 식량을 살 수 있다.", result = "양모가 팔리고 마을이 겨울을 넘긴다.",
+		speaker = "마르타", role = "농부", line = "양모가 팔리면 겨울을 버틸 수 있어.", mine = "다음 봄엔 같이 새끼 양을 받자.",
+		coins = 1700, fame = 42, xp = 280,
+		start = "마을 양모 여섯 짐을 보르도 시장에 내다 팔자.",
+		finish = "봄이 오자 목장에 새끼 양이 뛰어다녔다. 밤에 우는 소리는 이제 경비견의 소리뿐이다." },
+})
+
 -- 역사 대사건 (L-HISTORY) — 연도 제한 없음(오너). 출신과 무관하게 진행, 출신이 맞으면 대사만 바뀐다.
 local function event(id: string, title: string, originId: string, steps: { any })
 	local prev: string? = nil
@@ -482,7 +875,7 @@ local function event(id: string, title: string, originId: string, steps: { any }
 		local qid = "hx_" .. id .. "_" .. i
 		local row: any = {
 			id = qid, name = s.name, chapter = title, guide = s.guide, originId = originId,
-			summary = title .. " — " .. s.goal, kind = s.kind, amount = s.amount or 1, goodId = s.good, portId = s.port, after = prev,
+			summary = title .. " — " .. s.goal, kind = s.kind, amount = s.amount or 1, goodId = s.good, portId = s.port, disc = s.disc, after = prev,
 			problem = s.problem, cause = s.cause, result = s.result,
 			speaker = s.speaker, speakerRole = s.role, line = s.line, originLine = s.mine,
 			choiceKey = if s.kind == "choice" then qid else nil, choices = s.choices,
