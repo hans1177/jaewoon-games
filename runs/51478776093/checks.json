@@ -1,29 +1,29 @@
 {
-  "runId": "51471079736",
+  "runId": "51478776093",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "10b09439b353aaaf44a311b8038fb99f1bb99778",
-  "result": "FAIL",
+  "sourceRevision": "d6d1ee64e6d22d820d5c6c97ff82b0663350a1a3",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51471079736",
+    "name": "studio-frames-51478776093",
     "retentionDays": 1,
-    "runId": "51471079736"
+    "runId": "51478776093"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "a09395d195ca2c3554102806afe421f6e9cc41f1",
-  "failureStage": "STUDIO_GAME_RUNTIME",
-  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
+  "mainShaAtArchive": "10121853c693efdfcb713ee1d969352488d5fb1d",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 33,
-    "completedSteps": 33,
+    "plannedSteps": 16,
+    "completedSteps": 16,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,27 +32,11 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:23:02Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-      },
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
-      }
-    ],
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "10b09439b353aaaf44a311b8038fb99f1bb99778",
+    "sourceRevision": "d6d1ee64e6d22d820d5c6c97ff82b0663350a1a3",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -79,7 +63,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "cc0041f9f4164a8dde4fe6cdf3c5e9c40ec10d2f",
+        "documentBlob": "1e1b8fab9017b3238d4c3269983f0e9729f403a8",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -422,14 +406,14 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -450,7 +434,7 @@
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -464,187 +448,60 @@
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "fish-deck-1",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "fish-deck-1-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "england-f-front",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "england-f-front-0.jpg"
+      ]
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "fish-deck-2",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "fish-deck-2-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "england-f-side",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "england-f-side-0.jpg"
+      ]
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "fish-catch-1",
-      "status": "PASS",
-      "screenshots": [
-        "fish-catch-1-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "capture",
-      "name": "fish-catch-2",
-      "status": "PASS",
-      "screenshots": [
-        "fish-catch-2-0.jpg"
-      ]
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
       "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "hunt-shoot-1",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shoot-1-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "capture",
-      "name": "hunt-shoot-2",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shoot-2-0.jpg"
-      ]
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -652,159 +509,45 @@
   ],
   "screenshotComparison": [
     {
-      "name": "fish-catch-1-0.jpg",
-      "sha256": "2de60d246d12c641bfb3cb148b38ce483d7703f5e0130cab99fe34d78e702ddb",
-      "comparison": "CHANGED_BYTES",
+      "name": "england-f-front-0.jpg",
+      "sha256": "ddc66a82d9a1a6a61ec50fd5085e1e323be48c445ea8ea21dde460e6ab13fdb6",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51469979983",
-        "name": "fish-catch-1-0.jpg",
-        "sha256": "f3766817194007141493da585235f4f934dcdb610550edcc67aa6ec537e17751",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471079736"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
     },
     {
-      "name": "fish-catch-2-0.jpg",
-      "sha256": "090c317096dec67e87c45dfec98b8d0766ed0a9344b9cf62841709274c8890c5",
-      "comparison": "CHANGED_BYTES",
+      "name": "england-f-side-0.jpg",
+      "sha256": "603c2805e0c6c558fbc82530be1122eda8e0b9e2e5ac14c467fe33bf68b821c2",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51469979983",
-        "name": "fish-catch-2-0.jpg",
-        "sha256": "e327436d1c5dace200a350e7b45ba97148b57355439c2bb9d664c2c9cdee4eaf",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471079736"
-    },
-    {
-      "name": "fish-deck-1-0.jpg",
-      "sha256": "466a28d3af613d850c0154372da5288dc2efa419c5a04060cbb42875e1beec73",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51469979983",
-        "name": "fish-deck-1-0.jpg",
-        "sha256": "1089334536575bd4c14ba1e2bcfbe949e78b06aa7d1de471f470c56b817c27d2",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471079736"
-    },
-    {
-      "name": "fish-deck-2-0.jpg",
-      "sha256": "ee5c1b60311e1fb76c4af8dbe2e6f8aa3fe305fa31731b3df31e24e8091be7b3",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51469979983",
-        "name": "fish-deck-2-0.jpg",
-        "sha256": "a550646a489cf95ae8288d782d2d11af6c3207733e426386de22c9e963f2b103",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471079736"
-    },
-    {
-      "name": "hunt-shoot-1-0.jpg",
-      "sha256": "ce9623d50e9c32523b7b69b7de33f19bed8e332087432045ef0d96d93a0998a0",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51469979983",
-        "name": "hunt-shoot-1-0.jpg",
-        "sha256": "3edbe1fa2ffe7ffbfb8984b78de3b116307202c16f51e21620f8b61aef01f97d",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471079736"
-    },
-    {
-      "name": "hunt-shoot-2-0.jpg",
-      "sha256": "c60450cb3bf934116155e92c4110564c11d3bc8431a7265a8604ec6dea219d89",
-      "comparison": "CHANGED_BYTES",
-      "width": 1666,
-      "height": 685,
-      "baseline": {
-        "runId": "51469979983",
-        "name": "hunt-shoot-2-0.jpg",
-        "sha256": "41b2089acf2f1215a19aa2597ce02e761140c338ebf481491543c56bcfeaa1bb",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
-      },
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471079736"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "fish-catch-1-0.jpg",
-        "bytes": 185616,
+        "name": "england-f-front-0.jpg",
+        "bytes": 299403,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-catch-2-0.jpg",
-        "bytes": 154297,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-deck-1-0.jpg",
-        "bytes": 134902,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-deck-2-0.jpg",
-        "bytes": 158676,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shoot-1-0.jpg",
-        "bytes": 256765,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shoot-2-0.jpg",
-        "bytes": 225389,
+        "name": "england-f-side-0.jpg",
+        "bytes": 351797,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -813,5 +556,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51469979983"
+  "previousRunId": null
 }
