@@ -179,6 +179,7 @@ function M.run(opts)
 		finished = true
 		for _, c in conns do c:Disconnect() end
 		local grade = if not success then 0 elseif mistakes == 0 and best >= 6 then 3 elseif mistakes <= 2 then 2 else 1
+		if success then grade = math.max(grade, opts.minGrade or 1) end -- 생활 숙련(장인 이상) 품질 하한
 		if success then
 			sfx("sfx_fanfare", 0.6)
 			local names = { "보통", "상품", "최상품" }

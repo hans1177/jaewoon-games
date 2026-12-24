@@ -9982,7 +9982,11 @@ function H.submitFarmTask(action, revision, siteId)
 	local wasOn = mainGui and mainGui.Enabled
 	if mainGui then mainGui.Enabled = false end
 	local ok = pcall(function()
-		Scene.run({ playerGui = pg, mode = mode, Sfx = Sfx, onFinish = function(success)
+		local minGrade = 1
+		for _, f in (view and view.lifeMastery) or {} do
+			if f.id == "harvest" then minGrade = require(Shared:WaitForChild("LifeMastery")).gradeFloor(f.rank) end
+		end
+		Scene.run({ playerGui = pg, mode = mode, Sfx = Sfx, minGrade = minGrade, onFinish = function(success)
 			if mainGui and wasOn then mainGui.Enabled = true end
 			if success then H.submitFarmTaskDirect(action, revision, siteId) end
 		end })
@@ -11963,6 +11967,17 @@ function RENDERERS.status()
 						if rec.special then "특별 레시피: " .. rec.special elseif rec.cookable then "요리 재료" else "관상·맹수 — 박제·깃털 기록으로만 남김", nil, 56)
 				end)
 			end
+		end
+	end
+	-- [생활 숙련 2026-12-24] 직접 한 생활 활동으로 오르는 칭호(견습→숙련→장인→명장). 장인부터 미니게임 품질 '상품' 보장.
+	if view.lifeMastery then
+		add(function() return mkHeader(content, "생활 숙련") end)
+		for _, f in view.lifeMastery do
+			add(function()
+				local stars = string.rep("◆", f.rank) .. string.rep("◇", 4 - f.rank)
+				local nextText = if f.nextNeed then string.format("다음 칭호까지 %d/%d", f.count, f.nextNeed) else string.format("최고 칭호 · 누적 %d", f.count)
+				return mkRow(content, f.name .. " · " .. f.rankName .. "  " .. stars, nextText .. (if f.rank >= 3 then " · 미니게임 품질 '상품' 보장" else ""), nil, 56)
+			end)
 		end
 	end
 	-- [동물 동료 2026-12-24] 사육장 단계 + 직접 사냥 기록으로 들이고, 새끼로 품종 개량, 한 마리를 탐험에 데려간다.
