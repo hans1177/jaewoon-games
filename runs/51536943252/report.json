@@ -1,0 +1,673 @@
+{
+ "sourceRevision": "b998c619d24262dcd180a2e0504116a758572e74",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true comp=true portrait=false dialogsLeft=0\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "STAGE origin staged merchant\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "POPUP_CLOSED 0\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "PORTRAIT false hidden=0\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "TITLE_CLOSED 2 Tab:quest true nil\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 1\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "RECIPE dev=true 새 레시피! 우유 구이 ★ — 먹을 만하다. 조금 더 다듬으면 좋겠다. dup=false book=1 legends=5\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "FX drop\ntext"
+  },
+  {
+   "step": 12,
+   "capture": "recipe_drop",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "FX boom\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "recipe_boom",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "FX stars\ntext"
+  },
+  {
+   "step": 16,
+   "capture": "recipe_stars",
+   "files": 1
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "FX card\ntext"
+  },
+  {
+   "step": 18,
+   "capture": "recipe_card",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "FX fail\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "recipe_fail",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "clear\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "CHORE shear true\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "chore_shear",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "CHORE milk true\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "chore_milk",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "CHORE scythe true\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "chore_scythe",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 31,
+   "ctx": "Client",
+   "out": "CHORE pick true\ntext"
+  },
+  {
+   "step": 32,
+   "capture": "chore_pick",
+   "files": 1
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "CHORE crows true\ntext"
+  },
+  {
+   "step": 35,
+   "capture": "chore_crows",
+   "files": 1
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 37,
+   "ctx": "Client",
+   "out": "COOKPAGE true\ntext"
+  },
+  {
+   "step": 39,
+   "capture": "cook_page",
+   "files": 1
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35007
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 5755
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 37700
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 4008
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 6338
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 3017
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 652
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 12746
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2714
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 1648
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 10368
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 1518
+  },
+  {
+   "step": 12,
+   "type": "capture",
+   "elapsedMs": 1330
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 1618
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1253
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 1697
+  },
+  {
+   "step": 16,
+   "type": "capture",
+   "elapsedMs": 1482
+  },
+  {
+   "step": 17,
+   "type": "luau",
+   "elapsedMs": 1617
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 2048
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 5902
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 1242
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 2624
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 2374
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 772
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 804
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 2367
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 1056
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 628
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 2883
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 777
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 1005
+  },
+  {
+   "step": 31,
+   "type": "luau",
+   "elapsedMs": 2335
+  },
+  {
+   "step": 32,
+   "type": "capture",
+   "elapsedMs": 755
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 779
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 2365
+  },
+  {
+   "step": 35,
+   "type": "capture",
+   "elapsedMs": 694
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 629
+  },
+  {
+   "step": 37,
+   "type": "luau",
+   "elapsedMs": 4661
+  },
+  {
+   "step": 38,
+   "type": "wait",
+   "elapsedMs": 806
+  },
+  {
+   "step": 39,
+   "type": "capture",
+   "elapsedMs": 2826
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 40,
+  "completedSteps": 40,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 11,
+  "capturedFrames": 11,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-21476",
+  "sourceRevision": "b998c619d24262dcd180a2e0504116a758572e74",
+  "startedAt": "2026-12-24T07:34:53.198Z",
+  "endedAt": "2026-12-24T07:37:44.825Z",
+  "durationSeconds": 171.1,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "33500/1711",
+  "bytes": 16133341,
+  "sha256": "2ea2cbd4886e03121da91c2477554086a1957c44cf7e5a7e6d6c28fbdbccab03",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.82
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.827
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 41.582
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 79.282
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 83.29
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 89.628
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.645
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.297
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 106.049
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.763
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 110.411
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 120.779
+   },
+   {
+    "step": 12,
+    "type": "capture",
+    "name": "recipe_drop",
+    "seconds": 122.297
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.627
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "recipe_boom",
+    "seconds": 125.245
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.498
+   },
+   {
+    "step": 16,
+    "type": "capture",
+    "name": "recipe_stars",
+    "seconds": 128.195
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.677
+   },
+   {
+    "step": 18,
+    "type": "capture",
+    "name": "recipe_card",
+    "seconds": 131.294
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 133.342
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "recipe_fail",
+    "seconds": 139.244
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 140.486
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 143.11
+   },
+   {
+    "step": 23,
+    "type": "capture",
+    "name": "chore_shear",
+    "seconds": 145.484
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 146.256
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 147.06
+   },
+   {
+    "step": 26,
+    "type": "capture",
+    "name": "chore_milk",
+    "seconds": 149.427
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 150.483
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 151.111
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "chore_scythe",
+    "seconds": 153.994
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 154.771
+   },
+   {
+    "step": 31,
+    "type": "luau",
+    "name": "",
+    "seconds": 155.776
+   },
+   {
+    "step": 32,
+    "type": "capture",
+    "name": "chore_pick",
+    "seconds": 158.111
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 158.866
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 159.645
+   },
+   {
+    "step": 35,
+    "type": "capture",
+    "name": "chore_crows",
+    "seconds": 162.01
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 162.704
+   },
+   {
+    "step": 37,
+    "type": "luau",
+    "name": "",
+    "seconds": 163.333
+   },
+   {
+    "step": 38,
+    "type": "wait",
+    "name": "",
+    "seconds": 167.994
+   },
+   {
+    "step": 39,
+    "type": "capture",
+    "name": "cook_page",
+    "seconds": 168.8
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

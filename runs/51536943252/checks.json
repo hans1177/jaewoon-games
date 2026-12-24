@@ -1,29 +1,29 @@
 {
-  "runId": "51531467701",
+  "runId": "51536943252",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cook-farm-check.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "e661606f8141fdf82290bd50f7f3b0c406cff24f",
+  "sourceRevision": "b998c619d24262dcd180a2e0504116a758572e74",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51531467701",
+    "name": "studio-frames-51536943252",
     "retentionDays": 1,
-    "runId": "51531467701"
+    "runId": "51536943252"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "be47b3ab9d3ff8f7d53805a92b8bc787c4173008",
+  "mainShaAtArchive": "ad70e986c3abf00fe17d5b3258f9fa4da654ce03",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 24,
+    "plannedSteps": 40,
+    "completedSteps": 40,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
-    "capturedFrames": 7,
+    "plannedFrames": 11,
+    "capturedFrames": 11,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "e661606f8141fdf82290bd50f7f3b0c406cff24f",
+    "sourceRevision": "b998c619d24262dcd180a2e0504116a758572e74",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -469,92 +469,90 @@
     },
     {
       "step": 11,
-      "type": "capture",
-      "name": "journal_home",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "journal_home-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "recipe_drop",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "recipe_drop-0.jpg"
+      ]
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "journal_og_merchant",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "journal_og_merchant-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "recipe_boom",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "recipe_boom-0.jpg"
+      ]
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "journal_wl_kraken",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "journal_wl_kraken-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "recipe_stars",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "recipe_stars-0.jpg"
+      ]
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "journal_sl_barbarossa",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "journal_sl_barbarossa-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 18,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "recipe_card",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "recipe_card-0.jpg"
+      ]
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "journal_mn_manticore",
-      "status": "PASS",
-      "screenshots": [
-        "journal_mn_manticore-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 21,
+      "step": 20,
       "type": "capture",
-      "name": "journal_oi_soldier",
+      "name": "recipe_fail",
       "status": "PASS",
       "screenshots": [
-        "journal_oi_soldier-0.jpg"
+        "recipe_fail-0.jpg"
       ]
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 22,
@@ -566,193 +564,338 @@
     {
       "step": 23,
       "type": "capture",
-      "name": "journal_il6",
+      "name": "chore_shear",
       "status": "PASS",
       "screenshots": [
-        "journal_il6-0.jpg"
+        "chore_shear-0.jpg"
+      ]
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "capture",
+      "name": "chore_milk",
+      "status": "PASS",
+      "screenshots": [
+        "chore_milk-0.jpg"
+      ]
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "capture",
+      "name": "chore_scythe",
+      "status": "PASS",
+      "screenshots": [
+        "chore_scythe-0.jpg"
+      ]
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "capture",
+      "name": "chore_pick",
+      "status": "PASS",
+      "screenshots": [
+        "chore_pick-0.jpg"
+      ]
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "capture",
+      "name": "chore_crows",
+      "status": "PASS",
+      "screenshots": [
+        "chore_crows-0.jpg"
+      ]
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "capture",
+      "name": "cook_page",
+      "status": "PASS",
+      "screenshots": [
+        "cook_page-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "journal_home-0.jpg",
-      "sha256": "74238dfcf4df01216ee3146b1e529ab30c18d821833f3a78fe0a838224c122d8",
-      "comparison": "CHANGED_BYTES",
+      "name": "chore_crows-0.jpg",
+      "sha256": "2b7249022ce13fb857305321f318e69f691b06548eedf28c820f43764e00da82",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_home-0.jpg",
-        "sha256": "3a0adc1a5f24e587e5d47ffba0545eab716c7aee181ed079b293481bc7ff27b4",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     },
     {
-      "name": "journal_il6-0.jpg",
-      "sha256": "5bb7f26e79d39d8bac766f9b86d7582f73deb8b99a1491289d1e2477b81e7618",
-      "comparison": "CHANGED_BYTES",
+      "name": "chore_milk-0.jpg",
+      "sha256": "5f91b6a714370d9fe2c95d4c6bec4bba087d305fb5bae107b0381b61c15c9c88",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_il6-0.jpg",
-        "sha256": "e6bbb0a330e2807db257c0b1fc1f476797f931c69da234ac72fe195cba3c1923",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     },
     {
-      "name": "journal_mn_manticore-0.jpg",
-      "sha256": "685609dc4a96d816dbede186c5417348f6b08493b968b7bd963236322e9ca86d",
-      "comparison": "CHANGED_BYTES",
+      "name": "chore_pick-0.jpg",
+      "sha256": "91c1c8cb60659724e2fad40bbc24d53a6b4020e6cb852ebdefa8a70f6c5b4520",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_mn_manticore-0.jpg",
-        "sha256": "8b8065ff2549cdc14a4f16eb611a5abcce1d82bf7c7ff4e7b4d2ae0c276c05f3",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     },
     {
-      "name": "journal_og_merchant-0.jpg",
-      "sha256": "9e70be88b0498b12b2ed81d680d149e362e89da7727f4a4536961891ed150749",
-      "comparison": "CHANGED_BYTES",
+      "name": "chore_scythe-0.jpg",
+      "sha256": "e9ef6fed2e61df3b5f192cd78f23dc2c0dc7aad1f138bd1ed4ba2a09d5e676ff",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_og_merchant-0.jpg",
-        "sha256": "c35d1a751b9486a7b46c3e8e213711cb3a5c3b8cc56172ed3735efd32d06a861",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     },
     {
-      "name": "journal_oi_soldier-0.jpg",
-      "sha256": "1d1c35920d78ac3c6c66d62686336700bdc25d9e6dd2e56ba5184683e09fd612",
-      "comparison": "CHANGED_BYTES",
+      "name": "chore_shear-0.jpg",
+      "sha256": "639f5174f2039ae69b67ddc4c5fdc47276682bc355ee971cd03642bb029c019e",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_oi_soldier-0.jpg",
-        "sha256": "506c53d21379d54cd326445fc191cbc0892005bd8b94672870f3ba09d68ed846",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     },
     {
-      "name": "journal_sl_barbarossa-0.jpg",
-      "sha256": "93c16710b3b5e1b175f28ec1e2be441b6898a03f0b598dd211f67cf6b5a7189d",
-      "comparison": "CHANGED_BYTES",
+      "name": "cook_page-0.jpg",
+      "sha256": "c1cc9ccb5278313173aecd4e94394d092f203f714aac46980b402006c32afe4f",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_sl_barbarossa-0.jpg",
-        "sha256": "63d85ca8050b13bca27fc1659f8eaf29623f4a6669cc20e74ea0a580216b9e53",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     },
     {
-      "name": "journal_wl_kraken-0.jpg",
-      "sha256": "61f245f495256029df6d3f8b52ecc1ace11f9124f2f4227677122b0736bfbe95",
-      "comparison": "CHANGED_BYTES",
+      "name": "recipe_boom-0.jpg",
+      "sha256": "2fe5ec84f01206ccf31ed16c70da880115de0b4828e788ea74cffa2c2a28c326",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51529610008",
-        "name": "journal_wl_kraken-0.jpg",
-        "sha256": "99d16d5f32725da5041a5ffe856122a96eeda43e7af927f8e2b3bd2327f19b5b",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531467701"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+    },
+    {
+      "name": "recipe_card-0.jpg",
+      "sha256": "3de1bbdde11b0462b49c92e322e3b69afb058e6034203a8913ad67cf2152524e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+    },
+    {
+      "name": "recipe_drop-0.jpg",
+      "sha256": "2521292148562eff80beb674acaa0ef60266f197f8c1225fb7b4e946599ccc48",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+    },
+    {
+      "name": "recipe_fail-0.jpg",
+      "sha256": "58bbc26480a52e0e14995d3b18708515946c975f62fb529b81d6acfa6fbec332",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+    },
+    {
+      "name": "recipe_stars-0.jpg",
+      "sha256": "cd0572213f6217f63ea41e32b18ee0aac3ac04bb656c03277c979355a71a9f8d",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 7,
+    "checked": 11,
     "invalid": 0,
-    "uniqueImages": 7,
+    "uniqueImages": 11,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "journal_home-0.jpg",
-        "bytes": 353585,
+        "name": "chore_crows-0.jpg",
+        "bytes": 35788,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_il6-0.jpg",
-        "bytes": 352762,
+        "name": "chore_milk-0.jpg",
+        "bytes": 40827,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_mn_manticore-0.jpg",
-        "bytes": 340344,
+        "name": "chore_pick-0.jpg",
+        "bytes": 36018,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_og_merchant-0.jpg",
-        "bytes": 356705,
+        "name": "chore_scythe-0.jpg",
+        "bytes": 64297,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_oi_soldier-0.jpg",
-        "bytes": 352542,
+        "name": "chore_shear-0.jpg",
+        "bytes": 47230,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_sl_barbarossa-0.jpg",
-        "bytes": 335596,
+        "name": "cook_page-0.jpg",
+        "bytes": 281708,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_wl_kraken-0.jpg",
-        "bytes": 345829,
+        "name": "recipe_boom-0.jpg",
+        "bytes": 234476,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "recipe_card-0.jpg",
+        "bytes": 351263,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "recipe_drop-0.jpg",
+        "bytes": 204124,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "recipe_fail-0.jpg",
+        "bytes": 148145,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "recipe_stars-0.jpg",
+        "bytes": 215794,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -761,5 +904,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51529610008"
+  "previousRunId": null
 }
