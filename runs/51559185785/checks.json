@@ -1,0 +1,1318 @@
+{
+  "runId": "51559185785",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
+  "scriptPath": null,
+  "scriptSha256": null,
+  "portBatch": null,
+  "sourceRevision": "076ab13cf24e328d0608a72df3213a0bcb0b9f79",
+  "result": "PASS",
+  "captureArtifact": {
+    "name": "studio-frames-51559185785",
+    "retentionDays": 1,
+    "runId": "51559185785"
+  },
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "b9575b3ef25db3acf5962924fd94be70226a78b5",
+  "failureStage": null,
+  "failureSignature": null,
+  "summary": {
+    "plannedSteps": 94,
+    "completedSteps": 94,
+    "plannedClicks": 9,
+    "successfulClicks": 6,
+    "skippedOptionalClicks": 3,
+    "plannedFrames": 12,
+    "capturedFrames": 12,
+    "abortedEarly": false
+  },
+  "errors": [],
+  "compositeErrors": {
+    "groups": [],
+    "failedSteps": 0,
+    "continuedFailures": 0,
+    "remainingSteps": 0,
+    "consoleErrors": [],
+    "otherErrors": []
+  },
+  "directiveCoverage": {
+    "sourceRevision": "076ab13cf24e328d0608a72df3213a0bcb0b9f79",
+    "exactScript": false,
+    "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
+    "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
+    "requirements": [
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "게임 시작 상태",
+        "marker": "INTRO_RUNTIME_STATE_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
+        "requirement": "시설 메뉴 실제 전환",
+        "marker": "QA_REAL_TAB_CLICK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "documentBlob": "1e1b8fab9017b3238d4c3269983f0e9729f403a8",
+        "requirement": "승인 아이콘 시트 및 투명 원화",
+        "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "documentBlob": "ac738992f8491fac7f028a0d07ef62cfea9f7d0c",
+        "requirement": "메뉴 도크와 탭 도달성",
+        "marker": "UI_MOBILE_BOTTOM_DOCK_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "교역 본문 표시 및 조건부 버튼 검사",
+        "marker": "TRADE_TAB_PRICES_AND_ACTIONS_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "선박 비교 막대 표시",
+        "marker": "SHIP_INLINE_COMPARISON_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "덱 상태와 창 표시",
+        "marker": "CARD_DECK_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
+        "requirement": "실전 보드 및 손패 표시",
+        "marker": "CARD_BOARD_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "documentBlob": "85b4341db77d9e54fdcf0610a45e1cb88361d840",
+        "requirement": "주민 동선 검사 결과 및 절벽 실물 수",
+        "marker": "NPC_ROUTE_AUDIT_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "a9e9d764049716c7742b44ab426f4f7c702a7707",
+        "requirement": "걷기 관절 및 전진 방향",
+        "marker": "MOTION_WALK_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "documentBlob": "a9e9d764049716c7742b44ab426f4f7c702a7707",
+        "requirement": "달리기 관절 방향",
+        "marker": "MOTION_RUN_CONTRALATERAL_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "documentBlob": "a4791e197b76422156ca4a1509d2dde03e19ce3a",
+        "requirement": "함대전 장면과 조작 화면 생성",
+        "marker": "NAVAL_BATTLE_RUNTIME_PASS",
+        "status": "SCRIPT_NOT_BOUND",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
+        "requirement": "지상 전투 버튼 화면 경계",
+        "marker": "FIELD_EXT_TOUCH_LAYOUT_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
+        "requirement": "지상 전투 버튼 좌표 검증",
+        "marker": "FIELD_EXT_POINTER_HITBOX_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "documentBlob": "99bd846b91e87fcfae42497628d096a6c7f7e0d1",
+        "requirement": "지상 조사 프롬프트 조건부 검사",
+        "marker": "FIELD_SURVEY_RUNTIME_PASS",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
+        "steps": [],
+        "relatedScreenshots": [],
+        "visualQuality": "UNVERIFIED"
+      }
+    ],
+    "inventory": [
+      {
+        "document": "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PRODUCTION_CHECKLIST_2026_12.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/RULES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_SIZE_UI_GUIDE.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CARD_BATTLE_HANDOFF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/screens.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/effects.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORTRAITS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/EVENT_SCENES.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ENCYCLOPEDIA_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/HAGGLE_MINIGAME_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BOSS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/VILLAGE_LAYOUT_SPEC.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/PORT_VILLAGE_PROMPTS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ports/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/README.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/residents/jobs.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/FIELD_COMBAT_BRIEF.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ANIMAL_COMPANION_BREEDS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DOMESTIC_ANIMAL_PRODUCTION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/ships/grades.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/NAVAL_QUEST_EXPANSION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_battle/README.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/card_text.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/factions.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_CAUSALITY.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STORY_QUEST_SYSTEM.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/battle_backdrops/quests.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DESIGN.md",
+        "status": "PARTIAL_MAPPING_ONLY"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/CODE_MAP.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      }
+    ],
+    "unmapped": [
+      "마을 건물 간격과 전 구획 실측",
+      "주민 복장·헤어·직업별 전체 모션",
+      "선박 부위·등급별 손상·재질",
+      "보스 단계·기술·재도전",
+      "퀘스트 인과관계 전체",
+      "실제 모바일 기기 및 저장 재접속",
+      "항구별·문화권별·선박별 개별 지시서",
+      "외형 품질 및 수정 전후 동일 카메라"
+    ],
+    "observed": 0,
+    "total": 15
+  },
+  "audits": {
+    "models": "NOT_RUN",
+    "registered": "NOT_RUN",
+    "features": "NOT_RUN",
+    "registry": "NOT_RUN"
+  },
+  "steps": [
+    {
+      "step": 0,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 1,
+      "type": "luau",
+      "name": "wardrobeAutoIntro",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 2,
+      "type": "click_from_luau",
+      "name": "savedVoyageNewVoyage",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "wardrobe_title01",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "click_from_luau",
+      "name": "wardrobe_titleNationNext",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "click_from_luau",
+      "name": "wardrobe_title02",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "click_from_luau",
+      "name": "wardrobe_titleOriginNext",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "click_from_luau",
+      "name": "wardrobe_title03",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "wardrobeAwaitTitleDeparture",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "wardrobeAutoIntroStop",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "wardrobeFirstTitleState",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "luau",
+      "name": "wardrobeFirstRecovery",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "wardrobeName_japan",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "wardrobeCompanion_japan",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "wardrobePortrait_japan",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "wardrobeState_japan",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "wardrobeClearRejectedTitle",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "wardrobePortReady_japan",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "click_from_luau",
+      "name": "japan-dismiss-exact-companion-receipt",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "click_from_luau",
+      "name": "japan-close-visible-captain-cabin",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "luau",
+      "name": "japan-visual-unobstructed",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "japan-captain-native-side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "luau",
+      "name": "japan-captain-native-side-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "capture",
+      "name": "japan-captain-native-side-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "japan-captain-native-side-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "japan-captain-native-rear_turn",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "luau",
+      "name": "japan-captain-native-rear_turn-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "capture",
+      "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "japan-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 44,
+      "type": "luau",
+      "name": "japan-resident-female-native-side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "luau",
+      "name": "japan-resident-female-native-side-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 46,
+      "type": "capture",
+      "name": "japan-resident-female-native-side-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-female-native-side-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 47,
+      "type": "luau",
+      "name": "japan-resident-female-native-rear",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 48,
+      "type": "luau",
+      "name": "japan-resident-female-native-rear-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 49,
+      "type": "capture",
+      "name": "japan-resident-female-native-rear-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-female-native-rear-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 50,
+      "type": "luau",
+      "name": "japan-resident-male-native-side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 51,
+      "type": "luau",
+      "name": "japan-resident-male-native-side-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "capture",
+      "name": "japan-resident-male-native-side-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-male-native-side-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 53,
+      "type": "luau",
+      "name": "japan-resident-male-native-rear",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "luau",
+      "name": "japan-resident-male-native-rear-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 55,
+      "type": "capture",
+      "name": "japan-resident-male-native-rear-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-male-native-rear-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 56,
+      "type": "luau",
+      "name": "japan-native-motion-reset",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "luau",
+      "name": "wardrobeRestart_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 58,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 59,
+      "type": "luau",
+      "name": "wardrobeName_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 60,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 61,
+      "type": "luau",
+      "name": "wardrobeCompanion_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 62,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 63,
+      "type": "luau",
+      "name": "wardrobePortrait_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "luau",
+      "name": "wardrobeState_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 66,
+      "type": "luau",
+      "name": "wardrobePortReady_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 67,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 68,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 70,
+      "type": "click_from_luau",
+      "name": "ottoman-dismiss-exact-companion-receipt",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 71,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 72,
+      "type": "click_from_luau",
+      "name": "ottoman-close-visible-captain-cabin",
+      "status": "SKIPPED",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 74,
+      "type": "luau",
+      "name": "ottoman-visual-unobstructed",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 75,
+      "type": "luau",
+      "name": "ottoman-captain-native-side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 76,
+      "type": "luau",
+      "name": "ottoman-captain-native-side-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "capture",
+      "name": "ottoman-captain-native-side-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-captain-native-side-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 78,
+      "type": "luau",
+      "name": "ottoman-captain-native-rear_turn",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 79,
+      "type": "luau",
+      "name": "ottoman-captain-native-rear_turn-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 80,
+      "type": "capture",
+      "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 81,
+      "type": "luau",
+      "name": "ottoman-resident-female-native-side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 82,
+      "type": "luau",
+      "name": "ottoman-resident-female-native-side-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 83,
+      "type": "capture",
+      "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-resident-female-native-side-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 84,
+      "type": "luau",
+      "name": "ottoman-resident-female-native-rear",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 85,
+      "type": "luau",
+      "name": "ottoman-resident-female-native-rear-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 86,
+      "type": "capture",
+      "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-resident-female-native-rear-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 87,
+      "type": "luau",
+      "name": "ottoman-resident-male-native-side",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 88,
+      "type": "luau",
+      "name": "ottoman-resident-male-native-side-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 89,
+      "type": "capture",
+      "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-resident-male-native-side-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 90,
+      "type": "luau",
+      "name": "ottoman-resident-male-native-rear",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 91,
+      "type": "luau",
+      "name": "ottoman-resident-male-native-rear-end-verify-visible",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 92,
+      "type": "capture",
+      "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step",
+      "status": "PASS",
+      "screenshots": [
+        "ottoman-resident-male-native-rear-end-review-status-in-previous-step-0.jpg"
+      ]
+    },
+    {
+      "step": 93,
+      "type": "luau",
+      "name": "ottoman-native-motion-reset",
+      "status": "PASS",
+      "screenshots": []
+    }
+  ],
+  "screenshotComparison": [
+    {
+      "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
+      "sha256": "e6da51491343b65639a09574866a43dfee021fe10b301409813fa2feb5c469c4",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "japan-captain-native-side-end-review-status-in-previous-step-0.jpg",
+      "sha256": "5d3fe9f2cce7ef3b5f7e542ac378f72dd1329c6ba8350ac20a2f081c2b5e9f64",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "japan-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
+      "sha256": "3194ecfbb9295f64494c77414b248b5dbd28e9a5cf6ceda8c3f78370bf8c679b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "japan-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
+      "sha256": "f675926d391afc3a617de1febbf529e2f3510e9814e1716d7315c53a24c97687",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "japan-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
+      "sha256": "130a2d313c50d6b68dd13031a6b7cd726692ed7a671373171c3991ef9c64153f",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "japan-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
+      "sha256": "3b9dd1643560fa2dcf121b47df8d67973d4b12084ac2267eac7332e08c976ab2",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
+      "sha256": "43a8e5bca07ec0498bf92da1b1da3d13eff5f1b2f76973de533fcc342dfc3ea7",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "ottoman-captain-native-side-end-review-status-in-previous-step-0.jpg",
+      "sha256": "d4d77e11b1dc65fffecd06e942167d6e5837a6e271e46f7c9f15b8e454c46ed9",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
+      "sha256": "83b117b5c9de48ccb44c61e1d2d5f5a4bcf333151d605c89da5e03d9a0f084a2",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
+      "sha256": "1f29c59945bfcbaaa1b8ff85f1c1ff4afaec90c6794c6374cfa2873cc3345eef",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
+      "sha256": "60ba26239c6f68084f74e6131a8d52385455b082773e6ce8d546c91adfa08782",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    },
+    {
+      "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
+      "sha256": "b2bc92f0b38b529afda53d2874a2fc14547ce34c1bd8f3cd5a016241d48a0ada",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51559185785"
+    }
+  ],
+  "screenshotFrameAudit": {
+    "checked": 12,
+    "invalid": 0,
+    "uniqueImages": 12,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
+    "images": [
+      {
+        "name": "japan-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
+        "bytes": 483090,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-captain-native-side-end-review-status-in-previous-step-0.jpg",
+        "bytes": 369234,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
+        "bytes": 314329,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
+        "bytes": 360855,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
+        "bytes": 418500,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "japan-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
+        "bytes": 354622,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-captain-native-rear_turn-end-review-status-in-previous-step-0.jpg",
+        "bytes": 242319,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-captain-native-side-end-review-status-in-previous-step-0.jpg",
+        "bytes": 316942,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-resident-female-native-rear-end-review-status-in-previous-step-0.jpg",
+        "bytes": 357443,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-resident-female-native-side-end-review-status-in-previous-step-0.jpg",
+        "bytes": 328107,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-resident-male-native-rear-end-review-status-in-previous-step-0.jpg",
+        "bytes": 266446,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "ottoman-resident-male-native-side-end-review-status-in-previous-step-0.jpg",
+        "bytes": 283877,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
+  },
+  "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
+  "previousRunId": null
+}
