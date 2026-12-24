@@ -1,24 +1,24 @@
 {
-  "runId": "51465267665",
+  "runId": "51469979983",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wardrobe-14.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-asset-link-check.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "d54d0f498fb2ae2230ceff72476b09ab180c2736",
-  "result": "PASS",
+  "sourceRevision": "797c05c1b444236fe5e5b7e2a35155f6d9dee861",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51465267665",
+    "name": "studio-frames-51469979983",
     "retentionDays": 1,
-    "runId": "51465267665"
+    "runId": "51469979983"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "472a9336d9e455dcd3a3c6b4d3badc18a614064c",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "597449b18d5621f9b3126217dc51a4038b146d81",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 33,
+    "completedSteps": 33,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -32,11 +32,47 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "TexturePack asset creation has failed after multiple attempts. PBR textures may not be visible in game. Please wait a moment to change a Content property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:15:08Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:15:09Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:15:10Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:15:11Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 00:15:31Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d54d0f498fb2ae2230ceff72476b09ab180c2736",
+    "sourceRevision": "797c05c1b444236fe5e5b7e2a35155f6d9dee861",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,8 +435,8 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_outfit_britain_vest_female",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -420,44 +456,42 @@
     },
     {
       "step": 4,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "capture",
-      "name": "robloxai_outfit_britain_vest_female",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_outfit_britain_vest_female-0.jpg"
-      ]
-    },
-    {
-      "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_outfit_britain_vest_male",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -465,36 +499,38 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "robloxai_outfit_britain_vest_male",
+      "name": "fish-deck-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_outfit_britain_vest_male-0.jpg"
+        "fish-deck-1-0.jpg"
       ]
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_outfit_china_vest_female",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 13,
+      "step": 12,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 13,
+      "type": "capture",
+      "name": "fish-deck-2",
+      "status": "PASS",
+      "screenshots": [
+        "fish-deck-2-0.jpg"
+      ]
+    },
+    {
       "step": 14,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -502,29 +538,31 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "robloxai_outfit_china_vest_female",
+      "name": "fish-catch-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_outfit_china_vest_female-0.jpg"
+        "fish-catch-1-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_outfit_china_vest_male",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 17,
+      "type": "capture",
+      "name": "fish-catch-2",
+      "status": "PASS",
+      "screenshots": [
+        "fish-catch-2-0.jpg"
+      ]
+    },
+    {
       "step": 18,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -538,37 +576,35 @@
     },
     {
       "step": 20,
-      "type": "capture",
-      "name": "robloxai_outfit_china_vest_male",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_outfit_china_vest_male-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_outfit_coat",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 24,
+      "step": 21,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -576,32 +612,34 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "robloxai_outfit_coat",
+      "name": "hunt-shoot-1",
       "status": "PASS",
       "screenshots": [
-        "robloxai_outfit_coat-0.jpg"
+        "hunt-shoot-1-0.jpg"
       ]
     },
     {
       "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_outfit_colonial_vest_female",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 28,
+      "step": 27,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "capture",
+      "name": "hunt-shoot-2",
+      "status": "PASS",
+      "screenshots": [
+        "hunt-shoot-2-0.jpg"
+      ]
     },
     {
       "step": 29,
@@ -612,80 +650,134 @@
     },
     {
       "step": 30,
-      "type": "capture",
-      "name": "robloxai_outfit_colonial_vest_female",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_outfit_colonial_vest_female-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_outfit_britain_vest_female-0.jpg",
-      "sha256": "97bb3f0cb70d2a0b32225cc4212547d43043360596a7f3344752e7c1f1d25b4c",
-      "comparison": "NO_BASELINE",
+      "name": "fish-catch-1-0.jpg",
+      "sha256": "f3766817194007141493da585235f4f934dcdb610550edcc67aa6ec537e17751",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51468123933",
+        "name": "fish-catch-1-0.jpg",
+        "sha256": "30c472b9c738d6dcf8477514c07d6299e81ae22d5f1047afd4ad8ae75a6f6717",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468123933"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465267665"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
     },
     {
-      "name": "robloxai_outfit_britain_vest_male-0.jpg",
-      "sha256": "7a0abfb672c6b04322e7fe1c94dcb4cc61911a461d344a3386a5f74824e83d8e",
-      "comparison": "NO_BASELINE",
+      "name": "fish-catch-2-0.jpg",
+      "sha256": "e327436d1c5dace200a350e7b45ba97148b57355439c2bb9d664c2c9cdee4eaf",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51468123933",
+        "name": "fish-catch-2-0.jpg",
+        "sha256": "e19fea21e76757de986eebae6f79f5d58ebf8ddebf31f7a4e9b0ab183171aafa",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468123933"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465267665"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
     },
     {
-      "name": "robloxai_outfit_china_vest_female-0.jpg",
-      "sha256": "93671de19a84a5b6a86ce04ae1a87ded4a5c821d9c75ce8d20807dc7a7935371",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-1-0.jpg",
+      "sha256": "1089334536575bd4c14ba1e2bcfbe949e78b06aa7d1de471f470c56b817c27d2",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51468123933",
+        "name": "fish-deck-1-0.jpg",
+        "sha256": "568ad26d04a6da0c71b34a5c6381655bf6882673a163e14dd305fee0d5437204",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468123933"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465267665"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
     },
     {
-      "name": "robloxai_outfit_china_vest_male-0.jpg",
-      "sha256": "d5f0024a421424c0b5a0867f386fff1b1b3809120b87e3df175950726c520516",
-      "comparison": "NO_BASELINE",
+      "name": "fish-deck-2-0.jpg",
+      "sha256": "a550646a489cf95ae8288d782d2d11af6c3207733e426386de22c9e963f2b103",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51468123933",
+        "name": "fish-deck-2-0.jpg",
+        "sha256": "3c7af7dabb5d9278c23f3dc8b134017d66d64da034a168bdb81a16a9775823d7",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468123933"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465267665"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
     },
     {
-      "name": "robloxai_outfit_coat-0.jpg",
-      "sha256": "a2f5866803ce778b38d5e235bf0173bec28a6a0852baae00ac687b3144a89b70",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-1-0.jpg",
+      "sha256": "3edbe1fa2ffe7ffbfb8984b78de3b116307202c16f51e21620f8b61aef01f97d",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51468123933",
+        "name": "hunt-shoot-1-0.jpg",
+        "sha256": "0ad7392bb886a5cdd8d0fde3c08d08cf1beb4248334df4aecabf3131ab2179e7",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468123933"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465267665"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
     },
     {
-      "name": "robloxai_outfit_colonial_vest_female-0.jpg",
-      "sha256": "cb9fb22eb3ca48dbf59685852fc35d125805513b2bf665e9c9e9d537efb23a3f",
-      "comparison": "NO_BASELINE",
+      "name": "hunt-shoot-2-0.jpg",
+      "sha256": "41b2089acf2f1215a19aa2597ce02e761140c338ebf481491543c56bcfeaa1bb",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51468123933",
+        "name": "hunt-shoot-2-0.jpg",
+        "sha256": "b05abee279cabe358e5715be1d1bd78b293a4317e6a5bb95729560be02dc35ce",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468123933"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51465267665"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51469979983"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +788,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_outfit_britain_vest_female-0.jpg",
-        "bytes": 124416,
+        "name": "fish-catch-1-0.jpg",
+        "bytes": 187333,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_outfit_britain_vest_male-0.jpg",
-        "bytes": 126905,
+        "name": "fish-catch-2-0.jpg",
+        "bytes": 141625,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_outfit_china_vest_female-0.jpg",
-        "bytes": 124494,
+        "name": "fish-deck-1-0.jpg",
+        "bytes": 142248,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_outfit_china_vest_male-0.jpg",
-        "bytes": 122816,
+        "name": "fish-deck-2-0.jpg",
+        "bytes": 155189,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_outfit_coat-0.jpg",
-        "bytes": 123774,
+        "name": "hunt-shoot-1-0.jpg",
+        "bytes": 271671,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "robloxai_outfit_colonial_vest_female-0.jpg",
-        "bytes": 123597,
+        "name": "hunt-shoot-2-0.jpg",
+        "bytes": 218472,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -741,5 +833,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51468123933"
 }
