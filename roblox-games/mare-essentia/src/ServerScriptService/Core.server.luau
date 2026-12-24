@@ -641,14 +641,23 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local westSkinLive = game:GetService("RunService"):IsStudio()
 	if westSkinLive and not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
 		local g = if gender == "female" then "f" else "m"
-		for _, ver in { "skin3", "skin2", "skin" } do -- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판
+		-- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판. 막 등록돼 아직 선반에 안 온 판은 건너뛰고 이미 온 판을 먼저 입힌다
+		-- (Studio run 51495102020: skin3 SOURCE_NOT_READY 로 옷 없이 대기). 나중에 새 판이 오면 다음 재착용 때 바뀐다.
+		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+		local shelf = lib and lib:FindFirstChild("People")
+		local firstRegistered
+		for _, ver in { "skin3", "skin2", "skin" } do
 			local candidate = nationId .. "_" .. ver .. "_" .. g
 			if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
-				westSkinName = candidate
-				nativeEdo = true
-				break
+				firstRegistered = firstRegistered or candidate
+				if shelf and shelf:FindFirstChild("captain_source_" .. candidate) then
+					westSkinName = candidate
+					break
+				end
 			end
 		end
+		westSkinName = westSkinName or firstRegistered
+		if westSkinName then nativeEdo = true end
 	end
 	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
 	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
