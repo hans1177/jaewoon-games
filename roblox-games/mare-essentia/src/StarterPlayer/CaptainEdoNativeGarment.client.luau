@@ -521,6 +521,12 @@ local function prepare(char, old, source, sourceKey, profile)
     end
    end
   end
+  -- Repair only the original untextured official hands if they still carry source-default gray.
+  -- The actual native garment and its gold cuff facings are not modified.
+  if sourceKey=="captain_source_ottoman_skin3_m" and profile.id==114464367942426 then
+   local changed,receipt=Appearance.restoreOttomanNativeBareHands(char,people,AssetIds,Color3.fromRGB)
+   print("[CaptainWear][Client] OTTOMAN_BARE_HAND_COLOR",changed,receipt)
+  end
   swapped=true
   wearLog("SWAP_READY",old,profile,source,#cloth)
  end)
