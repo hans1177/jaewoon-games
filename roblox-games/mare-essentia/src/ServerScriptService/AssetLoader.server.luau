@@ -387,6 +387,16 @@ for key, assetId in ids do
 				local sourceName = name:match("^captain_source_(.+)$")
 				local slotName = name:match("^captain_source_captain_(.+)$")
 					or (not sourceName and name:match("^captain_(.+)$"))
+				-- [2026-12-24 Studio run 51491095755] v2 모자·신발·장신구·직업 장신구·선장실 헤어가 일반 순서로 늦게 와
+				-- 착용 시점에 선반에 없어 머리·모자·신발이 빠졌다 → 선장 착용품은 모두 선장 의상 순서로 앞당긴다.
+				if slotName then
+					captainGarment = true
+					slotName = slotName:gsub("_f_v2$", ""):gsub("_v2$", "")
+				elseif sourceName then
+					sourceName = sourceName:gsub("_skin2?_([mf])$", "")
+				elseif name:match("^hair_") or name:match("^acc_") then
+					captainGarment = true
+				end
 				if slotName then
 					for _, suffix in { "_shoe_left", "_shoe_right", "_accessory", "_hat" } do
 						if slotName:sub(-#suffix) == suffix then
