@@ -3084,11 +3084,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		end
 		local function discardCandidate(fig)
 			if not fig then return end
-			if pendingStageModel == fig then pendingStageModel = nil end
 			for index = #walkers, 1, -1 do
 				if walkers[index].model == fig then table.remove(walkers, index); break end
 			end
-			if fig.Parent then fig:Destroy() end
+			-- A partially activated candidate may already have received the tag. Destroy removes it too.
+			if fig.Parent then
+				pcall(function() game:GetService("CollectionService"):RemoveTag(fig, "MareResident") end)
+				fig:Destroy()
+			end
+			if pendingStageModel == fig then pendingStageModel = nil end
 		end
 		local function refreshScheduledResidents(nextSim)
 			local character = Players.LocalPlayer and Players.LocalPlayer.Character
@@ -3310,7 +3314,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						fig:SetAttribute("ResidentGoal", life.goal)
 						-- 후보는 교체 확정 전 태그·클릭을 노출하지 않는다.
 						local function activateResident()
-						game:GetService("CollectionService"):AddTag(fig, "MareResident") -- 기존 실제 촬영 대상
+						if not stageOld then game:GetService("CollectionService"):AddTag(fig, "MareResident") end -- 기존 실제 촬영 대상
 						-- 누르면(마우스·터치) 10초 동안 이 사람의 말풍선을 띄운다
 						local body = fig:FindFirstChild("UpperTorso", true) or fig:FindFirstChild("HumanoidRootPart", true)
 						if body and body:IsA("BasePart") then
@@ -3319,6 +3323,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							click.MaxActivationDistance = 400
 							click.Parent = body
 							click.MouseClick:Connect(function()
+								if scheduledPeople[i] ~= this then return end -- 교체 확정 전 후보는 대화 불가
 								local opened = (this.bubbleUntil or 0) > os.clock()
 								for _, other in walkers do
 									if other ~= this and (other.bubbleUntil or 0) > 0 then
@@ -3329,7 +3334,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 								this.bubbleUntil = if opened then 0 else os.clock() + 10
 								if opened and this.bubble and this.bubble.Parent then this.bubble.Enabled = false end
 							end)
-						end
+						elseif stageOld then error("RESIDENT_STAGE_CLICK_BODY") end
+						if stageOld then game:GetService("CollectionService"):AddTag(fig, "MareResident") end
 						end
 						if not stageOld then activateResident() end
 						if info.auditResidents then
@@ -3354,6 +3360,12 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							end
 						end
 						if stageOld then
+							-- 클릭·태그도 실패할 수 있으므로 실제 활성화가 끝날 때까지 이전 주민을 보존한다.
+							-- 이 블록에는 yield가 없으며 슬롯 확정 전 클릭 콜백은 무시된다.
+							local activated = pcall(activateResident)
+							if not activated or not fig.Parent or not stageQuiet(stageOld) or not stageOffscreen(fig:GetPivot().Position) then
+								discardCandidate(fig); continue
+							end
 							local partner = stageOld.socialPartner
 							if partner and partner.socialPartner == stageOld then partner.socialPartner, partner.socialLead = nil, nil end
 							local lifePartner = stageOld.lifePartner
@@ -3361,7 +3373,6 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							discardCandidate(stageOld.model)
 							scheduledPeople[i] = this
 							pendingStageModel = nil
-							activateResident()
 						end
 					else
 						if stageOld then discardCandidate(fig) else scheduledPeople[i] = false end
