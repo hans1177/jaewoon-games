@@ -772,27 +772,7 @@ KayKit RPG Tools Bits 1.0 / Kay Lousberg / CC0-1.0. 공식 출처 https://kaylou
 | `town/` | quaternius_banner.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | quaternius_bridge.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | quaternius_door.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_large_simple_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_large_square_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_lg_sq_tower_brick.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_large_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_pointy_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_simple_tower_bricks.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_simpletower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_small_square_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_sm_sq_tower_brick.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_small_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_tall_wall.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_tall_wall_bricks.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_tall_wall_entrance.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_tower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | quaternius_tunnel.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_wall.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_wall_bricks.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_wall_entrance.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_wall_entrance_bricks.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_watch_tower_wroof.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
-| `town/` | quaternius_watchtower.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | quaternius_well.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | quaternius_window_gothic.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | quaternius_window_square.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
@@ -2321,7 +2301,6 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `terrain/` | veg_short_grass.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
 | `terrain/` | veg_snow_bush_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
 | `terrain/` | veg_snow_pine_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
-| `town/` | observatory-dome-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb |
 | `town/` | london_trade_3.glb | Approved CC0 source authors · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | opera-curtain-double-source.glb | Quaternius · CC0-1.0 | https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Double.glb |
 | `town/` | opera-curtain-single-source.glb | Quaternius · CC0-1.0 | https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Single.glb |
@@ -2368,7 +2347,6 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | london-stone-archway-02-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/stone_archway_02/stone_archway_02.glb |
 | `town/` | london-wall-open-scaffold-source.glb | Kay Lousberg · CC0-1.0 | https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/gltf/wall_open_scaffold.gltf.glb |
 | `town/` | london-water-drip-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/water_drip/water_drip.glb |
-| `town/` | london-wooden-gate-01-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_gate_01/wooden_gate_01.glb |
 | `cardart/` | ea_23.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_23.png |
 | `cardart/` | ea_25.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_25.png |
 | `cardart/` | ea_26.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_26.png |

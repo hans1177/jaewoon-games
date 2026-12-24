@@ -1955,10 +1955,11 @@ test('마을 7개 시설은 승인된 건축물과 업종별 실물 구조로 �
  assert.match(facilities,/style.kit == "eastasia"/);
  assert.match(facilities,/localArchitecture/);
  for(const [group,asset] of [
-  ['Town','quaternius_large_square_tower'],['Town','temple-stone'],['Town','overhang'],
-  ['Town','chimney'],['Town','quaternius_watch_tower_wroof'],['Naval','flag-high'],
+  // [2026-12-24 오너] 통짜(단색·창/지붕 구분 없음) quaternius 탑·벽은 자산에서 삭제 → 목록 제외.
+  ['Town','temple-stone'],['Town','overhang'],
+  ['Town','chimney'],['Naval','flag-high'],
   ['Town','kenney_grey_arch_01'],['Town','kenney_wood_arch_01'],
-  ['Town','quaternius_wall_entrance_bricks'],['Interior','bookcaseclosed'],
+  ['Interior','bookcaseclosed'],
   ['Interior','bookcaseopenlow'],['Relics','journal-open'],['Relics','magnifying-glass']
  ])assert.ok(ids.includes('["'+group+'/'+asset+'"]'),group+'/'+asset+' 기존 등록 자산');
  assert.match(facilities,/local doorHalfDepth = facadeHalfDepth or f\.d \* grow \/ 2/);
