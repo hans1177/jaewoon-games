@@ -1162,7 +1162,7 @@
   {
    "id": "fish-zoo_sea_bream",
    "kind": "Animals",
-   "purpose": "생활 자동 배치 · zoo_sea_bream 도미(참돔류) — 지중해·열대 어장 조업 · 실물 모델 · 필요 슬롯 1개",
+   "purpose": "생활 자동 배치 · zoo_sea_bream 도미(참돔류, a single red sea bream fish, side view, NOT a boat) — 지중해·열대 어장 조업 · 실물 물고기 모델 · 필요 슬롯 1개",
    "status": "missing",
    "candidates": [
     "로블록스 AI 자동 제작"
@@ -2989,7 +2989,6 @@
      "People/outfit_brick_vest_female",
      "People/outfit_brick_vest_male",
      "People/outfit_britain_vest_female",
-     "People/outfit_britain_vest_male",
      "People/outfit_china_vest_female",
      "People/outfit_china_vest_male",
      "People/outfit_colonial_vest_female",
@@ -4042,13 +4041,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2584,
-    "STATIC_REFERENCE_FOUND": 959
+    "RESOLVE_DYNAMIC_SLOT": 2583,
+    "STATIC_REFERENCE_FOUND": 960
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2584,
+   "dynamicPrefixCandidateCount": 2583,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -4135,8 +4134,8 @@
      "unresolvedReferenceCount": 0
     },
     "People": {
-     "dynamicPrefixCandidateCount": 272,
-     "literalOrPlacementReferenceCount": 69,
+     "dynamicPrefixCandidateCount": 271,
+     "literalOrPlacementReferenceCount": 70,
      "unresolvedReferenceCount": 0
     },
     "Portraits": {
@@ -4160,7 +4159,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 959,
+   "literalOrPlacementReferenceCount": 960,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -4467,7 +4466,7 @@
    },
    "sfx_cannon_reload": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:438",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:464",
     "explicitDemand": false
    },
    "sfx_card_armor": {
@@ -4577,7 +4576,7 @@
    },
    "sfx_deck_step": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:515",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:559",
     "explicitDemand": true
    },
    "sfx_deck_step_alt": {
@@ -4652,7 +4651,7 @@
    },
    "sfx_naval_hull_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:598",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:654",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
@@ -4667,7 +4666,7 @@
    },
    "sfx_naval_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:338",
+    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:363",
     "explicitDemand": false
    },
    "sfx_naval_wood": {
@@ -6100,22 +6099,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c359d109c0e203bd5e8be8e28bf0b31af05ee58b53884b3433a432f552155a98",
-       "bytes": 285114
+       "sha256": "ede6f0c8ea289dc9565fd24254376d53192150f9fa10a31001ab4b999abcb71c",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "d4649b93ab91681745f57d1bababfc2d81b70787bc7a861cba53ae95ef00c109",
-       "bytes": 274928
+       "sha256": "069c104506e907a7666d0264c165607e8d87dc7030ca08291d4361ecac2c0d85",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "ec5cd0caa78c9e481548bdc52fb5d1102d3944176a0f3d44d64caba0755fec5b",
-       "bytes": 277258
+       "sha256": "f1752a501adbd3a3263188bc8b61a7305d501cb720e082885a6d56d0a738213c",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51466467949",
+     "runId": "51467771457",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6126,7 +6125,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51466467949",
+     "runId": "51467771457",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -6162,44 +6161,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "ede6f0c8ea289dc9565fd24254376d53192150f9fa10a31001ab4b999abcb71c",
-       "bytes": 285089
-      },
-      {
-       "name": "rear.png",
-       "sha256": "069c104506e907a7666d0264c165607e8d87dc7030ca08291d4361ecac2c0d85",
-       "bytes": 274869
-      },
-      {
-       "name": "side.png",
-       "sha256": "f1752a501adbd3a3263188bc8b61a7305d501cb720e082885a6d56d0a738213c",
-       "bytes": 277192
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -6310,7 +6272,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -125313,15 +125275,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "51458282837",
-   "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -131685,7 +131639,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
