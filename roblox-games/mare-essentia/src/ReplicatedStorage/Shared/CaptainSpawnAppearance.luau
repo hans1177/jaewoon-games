@@ -477,7 +477,13 @@ function Appearance.restoreFlatColor(part,key,id,fromRGB)
 	-- material factor. Imports need not use either of the two historic gray/white
 	-- defaults. Restore this garment from its own source palette even on those
 	-- imports. Other assets keep the existing stricter recovery.
-	if key~="captain_source_spain" and not (matches(163,162,165) or matches(255,255,255)) then return false end
+	local neutralEnglandImport=false
+	if key=="captain_source_england" then
+		-- The approved English parts mapped above are blue, linen or gold.
+		-- Recover only neutral imports, without repainting already colored fabric.
+		neutralEnglandImport=math.max(c.R,c.G,c.B)-math.min(c.R,c.G,c.B)<=0.035
+	end
+	if key~="captain_source_spain" and not (neutralEnglandImport or matches(163,162,165) or matches(255,255,255)) then return false end
 	part.Color=fromRGB(rgb[1],rgb[2],rgb[3])
 	return true
 end
