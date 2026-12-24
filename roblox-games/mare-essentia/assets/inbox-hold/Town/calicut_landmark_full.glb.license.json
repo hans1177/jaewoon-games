@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_wood_wall_double_cross_01.glb",
+      "sha256": "21464d523135738eb5442b2acf896d8d7cf1cde23dcbb2c28b4196e8e2983a01",
+      "gitBlobSha1": "e0ea8fcef15919e12233f5a4f981f7b3d93b8304",
+      "assetId": "116018314943225",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Kerala-inspired stage-four temple gateway candidate: approved laterite-tinted wall and open doorframe geometry, eight carved original stone columns, six upper timber cross-braced panels, two steep hipped terracotta roofs with deep eaves. No door leaf; two doorframes face opposite directions. Original binary mesh/UV and embedded textures retained. Upper timber penetrates lower roof intentionally; exact junction and Kerala historical details require visual review. Not a historical replica.",
+  "sha256": "06f1317602d88eff3eb7c4c87fe677ba254839ef24998e765d41a3dede966342",
+  "sourceSha256": "06f1317602d88eff3eb7c4c87fe677ba254839ef24998e765d41a3dede966342",
+  "sourceGitBlobSha1": "72648169f3d4e7819b21b2f0ea6ba5b10adfee8f",
+  "bytes": 98428,
+  "sourceSizeBytes": 98428,
+  "triangles": 2332,
+  "sceneTriangles": 2332,
+  "staticBounds": {
+    "min": [
+      -8.300000001749172,
+      0,
+      -5.00000000105372
+    ],
+    "max": [
+      8.300000001749172,
+      12.000000000218279,
+      5.00000000105372
+    ]
+  },
+  "portId": "calicut",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "eb8e2550b425dfb96499560b01151011d960bcb5",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "PINNED_SOURCE_BLOB_SHA256_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_DOORFRAME_PROJECTED_OPENING_40_SAMPLES_ROOF_TIER_BOUNDS_CHECKED",
+  "missingRequiredDetails": [
+    "Kerala gopuram architectural and historical fit, timber lattice refinement, actual laterite and tiled PBR textures, roof-to-upper-wall junction and support, interior and collision navigation, exact zero-area face check, native/mobile visual QA and registration."
+  ]
+}
