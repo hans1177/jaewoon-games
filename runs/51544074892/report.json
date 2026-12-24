@@ -1,0 +1,319 @@
+{
+ "sourceRevision": "01ff5cd456e09d7385749cc3cddbf8719dad852b",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "QAAutoIntro on\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "CARD_QA_ACTUAL_ENTRY:다음 · 집안 선택\ntext"
+  },
+  {
+   "step": 4,
+   "click": "titleNationNext",
+   "at": "666,451",
+   "out": "666,451 CLICK=다음 · 집안 선택\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 666,
+      "y": 451
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 6,
+   "click": "titleOriginNext",
+   "at": "666,451",
+   "out": "666,451 CLICK=다음 · 출항 확인\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 666,
+      "y": 451
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 8,
+   "click": "title03",
+   "at": "666,451",
+   "out": "666,451 CLICK=출항하기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 666,
+      "y": 451
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  }
+ ],
+ "errors": [
+  "step13:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 13,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED",
+   "sessionProbeError": "MCP timeout: tools/call"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 28002
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 89
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 4,
+   "type": "click_from_luau",
+   "elapsedMs": 665
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 404
+  },
+  {
+   "step": 6,
+   "type": "click_from_luau",
+   "elapsedMs": 363
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 404
+  },
+  {
+   "step": 8,
+   "type": "click_from_luau",
+   "elapsedMs": 389
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 1715
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 1802
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 1807
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 3712
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 50104
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 32,
+  "completedSteps": 14,
+  "plannedClicks": 3,
+  "successfulClicks": 3,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "visualSamples": [],
+ "abortDiagnostics": {
+  "step": 13,
+  "type": "luau",
+  "elapsedMs": 50101,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": "title03",
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-14508",
+  "sourceRevision": "01ff5cd456e09d7385749cc3cddbf8719dad852b",
+  "startedAt": "2026-12-24T08:40:35.815Z",
+  "endedAt": "2026-12-24T08:42:06.194Z",
+  "durationSeconds": 90.25,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "7208/361",
+  "bytes": 1262029,
+  "sha256": "78d99191d27433de1536cae20ea59894af547073da95a6993917b269045a020c",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.747
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 28.749
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 28.838
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 28.92
+   },
+   {
+    "step": 4,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 29.004
+   },
+   {
+    "step": 5,
+    "type": "wait",
+    "name": "",
+    "seconds": 29.669
+   },
+   {
+    "step": 6,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 30.073
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 30.436
+   },
+   {
+    "step": 8,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 30.849
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 31.238
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 32.953
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 34.755
+   },
+   {
+    "step": 12,
+    "type": "wait",
+    "name": "",
+    "seconds": 36.562
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 40.274
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "visualEvidence": {
+  "framesChecked": 0,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     13
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 18,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
