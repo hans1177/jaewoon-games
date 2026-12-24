@@ -1,29 +1,29 @@
 {
-  "runId": "51519960567",
+  "runId": "51527757074",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-japan-ottoman-manual.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "eeca125f7524fb2bbaf1639e84f2d9ddae017626",
+  "sourceRevision": "2292c3b0010943d34bce68398505ec7c8bd7d5cf",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51519960567",
+    "name": "studio-frames-51527757074",
     "retentionDays": 1,
-    "runId": "51519960567"
+    "runId": "51527757074"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "73ccb7b6e9a9c7d3b96e0f033481a0bdbf7b9462",
+  "mainShaAtArchive": "da0486cdd8dd7ba45c76a5f576543c1a8c98e563",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 113,
-    "completedSteps": 113,
+    "plannedSteps": 72,
+    "completedSteps": 72,
     "plannedClicks": 5,
     "successfulClicks": 4,
     "skippedOptionalClicks": 1,
-    "plannedFrames": 16,
-    "capturedFrames": 16,
+    "plannedFrames": 12,
+    "capturedFrames": 12,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "eeca125f7524fb2bbaf1639e84f2d9ddae017626",
+    "sourceRevision": "2292c3b0010943d34bce68398505ec7c8bd7d5cf",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -602,21 +602,21 @@
     },
     {
       "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 31,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 32,
+      "step": 31,
       "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -624,158 +624,158 @@
     {
       "step": 33,
       "type": "luau",
-      "name": "",
+      "name": "japan-captain-native-side",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 34,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "japan-captain-native-side-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "japan-captain-native-side-end-0.jpg"
+      ]
     },
     {
       "step": 35,
       "type": "luau",
-      "name": "",
+      "name": "japan-captain-native-rear_turn",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 36,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "japan-captain-native-rear_turn-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "japan-captain-native-rear_turn-end-0.jpg"
+      ]
     },
     {
       "step": 37,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "japan-resident-female-native-side",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 38,
       "type": "capture",
-      "name": "japan-fit",
+      "name": "japan-resident-female-native-side-end",
       "status": "PASS",
       "screenshots": [
-        "japan-fit-0.jpg",
-        "japan-fit-front-0.jpg",
-        "japan-fit-side-0.jpg"
+        "japan-resident-female-native-side-end-0.jpg"
       ]
     },
     {
       "step": 39,
       "type": "luau",
-      "name": "",
+      "name": "japan-resident-female-native-rear",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 40,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "japan-resident-female-native-rear-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "japan-resident-female-native-rear-end-0.jpg"
+      ]
     },
     {
       "step": 41,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "japan-resident-male-native-side",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 42,
       "type": "capture",
-      "name": "japan-fit-front",
+      "name": "japan-resident-male-native-side-end",
       "status": "PASS",
       "screenshots": [
-        "japan-fit-front-0.jpg"
+        "japan-resident-male-native-side-end-0.jpg"
       ]
     },
     {
       "step": 43,
       "type": "luau",
-      "name": "",
+      "name": "japan-resident-male-native-rear",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 44,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "japan-resident-male-native-rear-end",
+      "status": "PASS",
+      "screenshots": [
+        "japan-resident-male-native-rear-end-0.jpg"
+      ]
+    },
+    {
+      "step": 45,
+      "type": "luau",
+      "name": "japan-native-motion-reset",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 45,
-      "type": "capture",
-      "name": "japan-fit-side",
-      "status": "PASS",
-      "screenshots": [
-        "japan-fit-side-0.jpg"
-      ]
-    },
-    {
       "step": 46,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeRestart_ottoman",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 47,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 48,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "wardrobeName_ottoman",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 49,
-      "type": "capture",
-      "name": "japan-walk-a",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "japan-walk-a-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 50,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "wardrobeCompanion_ottoman",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 51,
-      "type": "capture",
-      "name": "japan-walk-b",
-      "status": "PASS",
-      "screenshots": [
-        "japan-walk-b-0.jpg"
-      ]
-    },
-    {
-      "step": 52,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 53,
+      "step": 52,
       "type": "luau",
+      "name": "wardrobePortrait_ottoman",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -783,25 +783,23 @@
     {
       "step": 54,
       "type": "luau",
-      "name": "",
+      "name": "wardrobeState_ottoman",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 55,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "wardrobePortReady_ottoman",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 56,
-      "type": "capture",
-      "name": "japan-resident-1",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "japan-resident-1-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 57,
@@ -812,705 +810,336 @@
     },
     {
       "step": 58,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 59,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "ottoman-captain-native-side",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 60,
       "type": "capture",
-      "name": "japan-resident-2",
+      "name": "ottoman-captain-native-side-end",
       "status": "PASS",
       "screenshots": [
-        "japan-resident-2-0.jpg"
+        "ottoman-captain-native-side-end-0.jpg"
       ]
     },
     {
       "step": 61,
       "type": "luau",
-      "name": "",
+      "name": "ottoman-captain-native-rear_turn",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 62,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "ottoman-captain-native-rear_turn-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "ottoman-captain-native-rear_turn-end-0.jpg"
+      ]
     },
     {
       "step": 63,
-      "type": "wait",
-      "name": "",
+      "type": "luau",
+      "name": "ottoman-resident-female-native-side",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 64,
       "type": "capture",
-      "name": "japan-resident-3",
+      "name": "ottoman-resident-female-native-side-end",
       "status": "PASS",
       "screenshots": [
-        "japan-resident-3-0.jpg"
+        "ottoman-resident-female-native-side-end-0.jpg"
       ]
     },
     {
       "step": 65,
       "type": "luau",
-      "name": "",
+      "name": "ottoman-resident-female-native-rear",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 66,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "ottoman-resident-female-native-rear-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "ottoman-resident-female-native-rear-end-0.jpg"
+      ]
     },
     {
       "step": 67,
       "type": "luau",
-      "name": "wardrobeRestart_ottoman",
+      "name": "ottoman-resident-male-native-side",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 68,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "ottoman-resident-male-native-side-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "ottoman-resident-male-native-side-end-0.jpg"
+      ]
     },
     {
       "step": 69,
       "type": "luau",
-      "name": "wardrobeName_ottoman",
+      "name": "ottoman-resident-male-native-rear",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 70,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "ottoman-resident-male-native-rear-end",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "ottoman-resident-male-native-rear-end-0.jpg"
+      ]
     },
     {
       "step": 71,
       "type": "luau",
-      "name": "wardrobeCompanion_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 72,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 73,
-      "type": "luau",
-      "name": "wardrobePortrait_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 74,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 75,
-      "type": "luau",
-      "name": "wardrobeState_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 76,
-      "type": "luau",
-      "name": "wardrobePortReady_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 77,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 78,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 79,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 80,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 81,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 82,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 83,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 84,
-      "type": "capture",
-      "name": "ottoman-fit",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-fit-0.jpg",
-        "ottoman-fit-front-0.jpg",
-        "ottoman-fit-side-0.jpg"
-      ]
-    },
-    {
-      "step": 85,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 86,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 87,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 88,
-      "type": "capture",
-      "name": "ottoman-fit-front",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-fit-front-0.jpg"
-      ]
-    },
-    {
-      "step": 89,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 90,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 91,
-      "type": "capture",
-      "name": "ottoman-fit-side",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-fit-side-0.jpg"
-      ]
-    },
-    {
-      "step": 92,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 93,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 94,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 95,
-      "type": "capture",
-      "name": "ottoman-walk-a",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-walk-a-0.jpg"
-      ]
-    },
-    {
-      "step": 96,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 97,
-      "type": "capture",
-      "name": "ottoman-walk-b",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-walk-b-0.jpg"
-      ]
-    },
-    {
-      "step": 98,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 99,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 100,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 101,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 102,
-      "type": "capture",
-      "name": "ottoman-resident-1",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-1-0.jpg"
-      ]
-    },
-    {
-      "step": 103,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 104,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 105,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 106,
-      "type": "capture",
-      "name": "ottoman-resident-2",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-2-0.jpg"
-      ]
-    },
-    {
-      "step": 107,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 108,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 109,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 110,
-      "type": "capture",
-      "name": "ottoman-resident-3",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-3-0.jpg"
-      ]
-    },
-    {
-      "step": 111,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 112,
-      "type": "luau",
-      "name": "",
+      "name": "ottoman-native-motion-reset",
       "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "japan-fit-0.jpg",
-      "sha256": "269e11871e4b036c500df7d73efedb7e899d10539d5c06b29238617176f7d675",
+      "name": "japan-captain-native-rear_turn-end-0.jpg",
+      "sha256": "cc2023e40fa82679da65f3d51ab40a04189263647d2ba8f9299fccc1c11c2825",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-fit-front-0.jpg",
-      "sha256": "95db501788cb77791e90eaba4db9f010c1b0897eb9fb6d1c3e2bdad13f4e6065",
+      "name": "japan-captain-native-side-end-0.jpg",
+      "sha256": "fd355dc75dc751f6dcfe4e4526575972e35880a15ab954aeed4fe162de836373",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-fit-side-0.jpg",
-      "sha256": "80a08851db5cd8298ec841c2fb12ea331a35c325396ef3517de07ccffa0e9fdb",
+      "name": "japan-resident-female-native-rear-end-0.jpg",
+      "sha256": "bcc5795956f7d3ad5478f7e14422f09cf1212d9bc98ff62b2a31663ff0aeec65",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-resident-1-0.jpg",
-      "sha256": "c4c2c8e2846dca21c860a84293f30150c04ffae3fe72d40e76245f60d7d59e90",
+      "name": "japan-resident-female-native-side-end-0.jpg",
+      "sha256": "fec2a8e1eaeb3959cc5327d30b677fde2b402fb148f1c5f868c4ec42ce4ebb96",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-resident-2-0.jpg",
-      "sha256": "b84269f762874754efb7686458110b393c21133389f9ea36d1a23df18931d72d",
+      "name": "japan-resident-male-native-rear-end-0.jpg",
+      "sha256": "1b5cf67884d4ba7c962e6d24d40116e2d5512ab9096e1d38453c4c27ee237b70",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-resident-3-0.jpg",
-      "sha256": "822b52bb81fec535f07f4609c980330bc8510456b5a9cdb9387af03123fffff9",
+      "name": "japan-resident-male-native-side-end-0.jpg",
+      "sha256": "a7e20c94bea79e7492c0362d540f851900429407286d0dc15e7ed800ca0686a1",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-walk-a-0.jpg",
-      "sha256": "7517abd43194b2bd7ef40c2cd37a391179d9f4d1ddef9f6ff9e72b82cf26afde",
+      "name": "ottoman-captain-native-rear_turn-end-0.jpg",
+      "sha256": "e859362040ed374b9cf113eb55508dfe9895eb512161cf6b08e723b0cc7d4e03",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "japan-walk-b-0.jpg",
-      "sha256": "2464b9f02f23f8f3f34dee2b8117c4d08cfb1ecb94166a731a1ca82528a7530f",
+      "name": "ottoman-captain-native-side-end-0.jpg",
+      "sha256": "845c0c0bbc8e09ec47292e9130aeada7e8d7d91a6ec64863034e49bd66c75453",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "ottoman-fit-0.jpg",
-      "sha256": "ba5416fab8ae7185fb9acd051bbf43972465c5423e97402e113edd98ac0c6b7f",
+      "name": "ottoman-resident-female-native-rear-end-0.jpg",
+      "sha256": "0397cb4ff2a95937551654b2c40d9234af751c660c1629572310d7267026a47f",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "ottoman-fit-front-0.jpg",
-      "sha256": "582d55e411f01a7ccddb2db4e17dcab3a2f1768bc85285d4743f45b3b9c997f4",
+      "name": "ottoman-resident-female-native-side-end-0.jpg",
+      "sha256": "90f1ba18c2f0a8128a37af0e65c76b080bd641a835887fcec1f5f3a3e18fa65c",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "ottoman-fit-side-0.jpg",
-      "sha256": "b1ff4e076708393976ecc1be0c46ef3b53a56ce7c45c550c2b654a03e2007a5a",
+      "name": "ottoman-resident-male-native-rear-end-0.jpg",
+      "sha256": "f0e67e482f24e92d0525a3189e3b658629858e510d81050c8acc080919a7bbd7",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     },
     {
-      "name": "ottoman-resident-1-0.jpg",
-      "sha256": "d7ad4f31f1340eddfeecb73693545e966d581d1a454a73047b4942a79a71f099",
+      "name": "ottoman-resident-male-native-side-end-0.jpg",
+      "sha256": "af31d9eeb9fcedc7c1d1a9e4d109702e56de14134efc7dbb846b344570249452",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
-    },
-    {
-      "name": "ottoman-resident-2-0.jpg",
-      "sha256": "d5e580e4cafe10012af27e05f7b3ee38729a90aac6b0d16c147ffc860f1d7178",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
-    },
-    {
-      "name": "ottoman-resident-3-0.jpg",
-      "sha256": "6e9fca27d35b9e852861835332b321a05a9157aadc1136964fc6a8adf82f7433",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
-    },
-    {
-      "name": "ottoman-walk-a-0.jpg",
-      "sha256": "48aa7e023b54b7ab20e1404c9d96220b7052b351be8eac335d6665c4af9eac98",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
-    },
-    {
-      "name": "ottoman-walk-b-0.jpg",
-      "sha256": "d5ebc0cfef5c62228c6305c34a808217bb9645f8752bedb804d5333f91eaf061",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51519960567"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51527757074"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 16,
+    "checked": 12,
     "invalid": 0,
-    "uniqueImages": 16,
+    "uniqueImages": 12,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "japan-fit-0.jpg",
-        "bytes": 385691,
+        "name": "japan-captain-native-rear_turn-end-0.jpg",
+        "bytes": 191591,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-fit-front-0.jpg",
-        "bytes": 358541,
+        "name": "japan-captain-native-side-end-0.jpg",
+        "bytes": 194158,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-fit-side-0.jpg",
-        "bytes": 353934,
+        "name": "japan-resident-female-native-rear-end-0.jpg",
+        "bytes": 192060,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-1-0.jpg",
-        "bytes": 356635,
+        "name": "japan-resident-female-native-side-end-0.jpg",
+        "bytes": 196319,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-2-0.jpg",
-        "bytes": 282060,
+        "name": "japan-resident-male-native-rear-end-0.jpg",
+        "bytes": 195942,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-3-0.jpg",
-        "bytes": 346139,
+        "name": "japan-resident-male-native-side-end-0.jpg",
+        "bytes": 192499,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-walk-a-0.jpg",
-        "bytes": 323373,
+        "name": "ottoman-captain-native-rear_turn-end-0.jpg",
+        "bytes": 187626,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-walk-b-0.jpg",
-        "bytes": 342038,
+        "name": "ottoman-captain-native-side-end-0.jpg",
+        "bytes": 186967,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-fit-0.jpg",
-        "bytes": 375743,
+        "name": "ottoman-resident-female-native-rear-end-0.jpg",
+        "bytes": 189390,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-fit-front-0.jpg",
-        "bytes": 320317,
+        "name": "ottoman-resident-female-native-side-end-0.jpg",
+        "bytes": 189491,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-fit-side-0.jpg",
-        "bytes": 336377,
+        "name": "ottoman-resident-male-native-rear-end-0.jpg",
+        "bytes": 189237,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-resident-1-0.jpg",
-        "bytes": 370457,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-resident-2-0.jpg",
-        "bytes": 334710,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-resident-3-0.jpg",
-        "bytes": 282831,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-walk-a-0.jpg",
-        "bytes": 361533,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-walk-b-0.jpg",
-        "bytes": 190690,
+        "name": "ottoman-resident-male-native-side-end-0.jpg",
+        "bytes": 191592,
         "width": 1666,
         "height": 685,
         "status": "PASS"
