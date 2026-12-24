@@ -1,0 +1,121 @@
+{
+ "sourceRevision": "811dab7b7bef8a08759de94687c53949af8f2846",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=london\ntext"
+  }
+ ],
+ "errors": [
+  "step2:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 2,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35016
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 12915
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 45009
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 16,
+  "completedSteps": 3,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 2,
+  "type": "luau",
+  "elapsedMs": 45007,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-16676",
+  "sourceRevision": "811dab7b7bef8a08759de94687c53949af8f2846",
+  "startedAt": "2026-12-24T04:16:52.645Z",
+  "endedAt": "2026-12-24T04:18:26.328Z",
+  "durationSeconds": 93.55,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "36820/1871",
+  "bytes": 1197030,
+  "sha256": "878a06e32088b32a2feb4e11a89ea75c506e333bd3cc029767328a70128885c7",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.742
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.758
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 48.673
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     2
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 13,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

@@ -1,42 +1,55 @@
 {
-  "runId": "51495162616",
+  "runId": "51506682284",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-22.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
-  "result": "PASS",
+  "sourceRevision": "811dab7b7bef8a08759de94687c53949af8f2846",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51495162616",
+    "name": "studio-frames-51506682284",
     "retentionDays": 1,
-    "runId": "51495162616"
+    "runId": "51506682284"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "8de16009a6a48a6a5203469e5c2dc1efe502ef35",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "fb48ba00b55dcb7f2cd81a87934139e3dce47612",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
-    "plannedSteps": 31,
-    "completedSteps": 31,
+    "plannedSteps": 16,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
-    "abortedEarly": false
+    "plannedFrames": 2,
+    "capturedFrames": 0,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:MCP timeout: tools/call"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 13,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
+    "sourceRevision": "811dab7b7bef8a08759de94687c53949af8f2846",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,347 +412,123 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_nautilus",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "wanted_Animals_zoo_nautilus",
-      "status": "PASS",
-      "screenshots": [
-        "wanted_Animals_zoo_nautilus-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_am_manatee_carib",
-      "status": "PASS",
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "wanted_Animals_am_manatee_carib",
-      "status": "PASS",
-      "screenshots": [
-        "wanted_Animals_am_manatee_carib-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_am_iguana",
-      "status": "PASS",
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "england-f-front",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 13,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "england-f-side",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "wanted_Animals_am_iguana",
-      "status": "PASS",
-      "screenshots": [
-        "wanted_Animals_am_iguana-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_am_piranha",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "wanted_Animals_am_piranha",
-      "status": "PASS",
-      "screenshots": [
-        "wanted_Animals_am_piranha-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_am_llama",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "capture",
-      "name": "wanted_Animals_am_llama",
-      "status": "PASS",
-      "screenshots": [
-        "wanted_Animals_am_llama-0.jpg"
-      ]
-    },
-    {
-      "step": 26,
-      "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_am_manowar_jelly",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "capture",
-      "name": "wanted_Animals_am_manowar_jelly",
-      "status": "PASS",
-      "screenshots": [
-        "wanted_Animals_am_manowar_jelly-0.jpg"
-      ]
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "wanted_Animals_am_iguana-0.jpg",
-      "sha256": "8f0f5a8ec9fbe7a78cab80f9e350d8d095b13db9b30aac83777de86d7be6aba5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
-    },
-    {
-      "name": "wanted_Animals_am_llama-0.jpg",
-      "sha256": "bb9c68187bcead62f556712eaa1d1c110650736d695c845097ffe3ecdff22aa3",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
-    },
-    {
-      "name": "wanted_Animals_am_manatee_carib-0.jpg",
-      "sha256": "69811c365f29c00a76e747ecebba57fb941ec8b03b09fb23ea9e41b1568376df",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
-    },
-    {
-      "name": "wanted_Animals_am_manowar_jelly-0.jpg",
-      "sha256": "68f7741622d6496c65bd58ee181683f99832e921164d52fb11f582ebb659c8bf",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
-    },
-    {
-      "name": "wanted_Animals_am_piranha-0.jpg",
-      "sha256": "d2b97bc3ea0f370ccefde36a9bc3fa55afccf2bf8835c078fa0d7c3415a0a9bb",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
-    },
-    {
-      "name": "wanted_Animals_zoo_nautilus-0.jpg",
-      "sha256": "6c03f5b017f85e8c965bd8d2450a1737bb44e3e8e97ef6478db2ba76364f73a0",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "wanted_Animals_am_iguana-0.jpg",
-        "bytes": 129608,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "wanted_Animals_am_llama-0.jpg",
-        "bytes": 124187,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "wanted_Animals_am_manatee_carib-0.jpg",
-        "bytes": 119706,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "wanted_Animals_am_manowar_jelly-0.jpg",
-        "bytes": 131977,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "wanted_Animals_am_piranha-0.jpg",
-        "bytes": 121250,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "wanted_Animals_zoo_nautilus-0.jpg",
-        "bytes": 137875,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51491095755"
 }
