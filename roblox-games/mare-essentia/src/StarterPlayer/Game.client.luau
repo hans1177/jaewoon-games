@@ -29744,15 +29744,32 @@ function H.startNewGame()
 	H.startRewardsAwaitHarbor = true
 	H.openingPending = true -- 시작 응답을 기다리는 사이 카드 창이 겹치지 않도록 선점한다.
 	sceneHold = true -- 오프닝이 끝날 때까지 마을 장면을 먼저 짓지 않는다
+	local qaNativeTrace = game:GetService("RunService"):IsStudio() and workspace:GetAttribute("QAAutoIntro") == true
+	if qaNativeTrace then
+		workspace:SetAttribute("MareQANativeNewGameNation", chosenNation)
+		workspace:SetAttribute("MareQANativeNewGameRestart", restart)
+	end
 	local result = call("NewGame", { nationId = chosenNation, startYear = chosenYear, origin = H.chosenOrigin, restart = restart, room = H.roomMode == true })
+	if qaNativeTrace then
+		local returnedPlayer = result and result.view and result.view.player
+		workspace:SetAttribute("MareQANativeNewGameOK", result and result.ok == true or false)
+		workspace:SetAttribute("MareQANativeNewGamePort", tostring(returnedPlayer and returnedPlayer.portId or ""))
+		workspace:SetAttribute("MareQANativeNewGameMessage", tostring(result and result.message or "no response"))
+	end
 	if not (result and result.ok) then
 		sceneHold = false
 		H.openingPending = false
 		H.startRewardsAwaitHarbor = false
-	end
-	if not (result and result.ok) and restart then
-		newGameMode = true
-		render()
+		if restart then
+			newGameMode = true
+			render()
+		elseif view then
+			-- A fresh-looking title can receive the existing expedition when NewGame is refused.
+			-- Never silently continue that expedition or retry with restart=true; ask through the saved title.
+			newGameMode = false
+			H.showTitle()
+		end
+		return
 	end
 	-- 프롤로그 없이 곧바로 시작 항구에서 시작한다 (플레이어는 3인칭 이야기 속 새 선장)
 	if result and result.ok then
