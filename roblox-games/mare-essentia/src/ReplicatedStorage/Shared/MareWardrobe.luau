@@ -185,7 +185,7 @@ local roomFit = {
 	-- Existing Iberian fits, now selected independently of the portrait.
 	hair_mustache = {.58,.18,.19,0,.06,-.438,"beard",138788066514256,"119623211582055",{57,38,27}},
 	hair_goatee = {.43,.32,.22,0,-.135,-.48,"beard",84104904492221,"128111933571340",{57,38,27}},
-	hair_beard_long = {.68,.43,.28,0,.02,-.375,"beard",129160896219392,"126684571945710",{123,110,95}},
+	hair_beard_long = {.76,.94,.35,0,.02,-.375,"beard",129160896219392,"126684571945710",{123,110,95}},
 	hair_simpleparted = {1.15, 1.42, 1.18, 0, 0.65, 0, "short"},
 	hair_low_bun = {1.15, 1.68, 1.18, 0, 0.79, 0, "bun"}, -- [2026-12-24 Studio run 51478776093] 180° 회전 시 쪽머리가 얼굴 앞(콧수염처럼)에 붙음 → 회전 제거
 	hair_sailor_ponytail = {1.15, 2.20, 1.18, 0, 0.67, 0, "long", back = true},
