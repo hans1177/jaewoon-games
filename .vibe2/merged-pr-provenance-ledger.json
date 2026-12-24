@@ -688525,11 +688525,143 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5922fef2ead5056e9e38d573",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21371",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "12794927ff0ac2ccfb4ae96ee92dfadfc7d2c69b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21371,
+        "baseBranch": "main",
+        "headBranch": "gpt/acting-wiki10-1224",
+        "baseSha": "12794927ff0ac2ccfb4ae96ee92dfadfc7d2c69b",
+        "headSha": "6d399990460b0be3e51bfcb97f09bcf8990b7bb7",
+        "mergeCommitSha": "ed03b7747076b2a8df8fb02fae902a944f02dafe",
+        "mergedAt": "2026-12-24T03:38:30Z",
+        "authorLogin": "hans1177",
+        "titleHash": "2d792225cddc43f554f0a6b2062b6a864ffe3529ea8b6741574e362ddbd1323c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/acting-wiki10-1224",
+        "candidateSha": "6d399990460b0be3e51bfcb97f09bcf8990b7bb7"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 2301,
+        "deletedLineCount": 176,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/make_palettes.py",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/registered-west-palettes.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainGeneratedPalettes.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainSpawnAppearance.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/make_palettes.py",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/registered-west-palettes.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainGeneratedPalettes.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainSpawnAppearance.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21371",
+        "merge-commit:ed03b7747076b2a8df8fb02fae902a944f02dafe",
+        "base-main:12794927ff0ac2ccfb4ae96ee92dfadfc7d2c69b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4953
+    "total": 4954
   }
 }
