@@ -1229,6 +1229,8 @@ function M.run(opts)
 						an.anim.step(dt)
 					elseif an.duckFlight then
 						an.duckFlight.step(dt, an.sp.flap or 1.2)
+					elseif an.anim then
+						an.anim.step(dt)
 					end
 					local orientation=CFrame.Angles(0,an.yaw,0)*CFrame.Angles(-.25,0,math.sin(swayT*2)*.2)
 					local clearance=math.max(0,an.alt+math.sin(swayT*14)*.15)
