@@ -691759,11 +691759,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d8c842e89e14811dae5b8dad",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21409",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "1479705fddde49d46a80f816ba248f5aab26f063",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21409,
+        "baseBranch": "main",
+        "headBranch": "claude/origin-mystery",
+        "baseSha": "1479705fddde49d46a80f816ba248f5aab26f063",
+        "headSha": "86237091cc2888e2d6f8316da7f67934805c8cb6",
+        "mergeCommitSha": "e8eb7d862180548bab0151cdebd114809a9d93a3",
+        "mergedAt": "2026-12-24T04:55:42Z",
+        "authorLogin": "hans1177",
+        "titleHash": "364ea875f9cf6e83132e0c95b59695a0e0d08e6578fca566c0772d1be9fc9d7e",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/origin-mystery",
+        "candidateSha": "86237091cc2888e2d6f8316da7f67934805c8cb6"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 932,
+        "deletedLineCount": 266,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/POST_PROLOGUE_SKELETON.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/donkey_rig.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-donkey-motion-preview.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-title-polish-manual.json",
+          "tools/animals/extract_clips.py"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/donkey_rig.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-donkey-motion-preview.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-title-polish-manual.json",
+          "tools/animals/extract_clips.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21409",
+        "merge-commit:e8eb7d862180548bab0151cdebd114809a9d93a3",
+        "base-main:1479705fddde49d46a80f816ba248f5aab26f063"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4975
+    "total": 4976
   }
 }
