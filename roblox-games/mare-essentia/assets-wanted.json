@@ -2448,13 +2448,10 @@
   {
    "id": "auto-slot-am_anaconda",
    "kind": "Animals",
-   "purpose": "백과 실물 자동 배치 · am_anaconda 아나콘다 · 탐험 발견물 전용 실물(reptile) · 필요 슬롯 1개",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_anaconda 아나콘다 · green anaconda snake, olive with black spots, coiled, rigged skeleton for animation · 필요 슬롯 1개",
    "status": "missing",
    "candidates": [
-    "Quaternius (CC0)",
-    "Kenney (CC0)",
-    "Poly Pizza CC0 모델",
-    "오너 드롭박스 업로드"
+    "로블록스 AI 자동 제작"
    ],
    "inboxPath": "assets/inbox/Animals/am_anaconda.glb",
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
@@ -2462,13 +2459,10 @@
   {
    "id": "auto-slot-am_cod_grand",
    "kind": "Animals",
-   "purpose": "백과 실물 자동 배치 · am_cod_grand 그랜드뱅크 대구 · 탐험 발견물 전용 실물(fish) · 필요 슬롯 1개",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_cod_grand 그랜드뱅크 대구 · Atlantic cod fish, speckled olive body, chin barbel, rigged skeleton for animation · 필요 슬롯 1개",
    "status": "missing",
    "candidates": [
-    "Quaternius (CC0)",
-    "Kenney (CC0)",
-    "Poly Pizza CC0 모델",
-    "오너 드롭박스 업로드"
+    "로블록스 AI 자동 제작"
    ],
    "inboxPath": "assets/inbox/Animals/am_cod_grand.glb",
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
@@ -2486,6 +2480,369 @@
    ],
    "inboxPath": "assets/inbox/Terrain/field_acre_crusader.glb",
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+   "id": "card-zoo_puffin",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_puffin 퍼핀 · Atlantic puffin seabird, black and white, bright orange striped beak, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_puffin.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_stork",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_stork 황새 · white stork, long red beak and legs, black wing tips, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_stork.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_eider",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_eider 솜털오리 · common eider sea duck, male black and white plumage, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_eider.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_octopus",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_octopus 문어 · common octopus, eight curled tentacles, reddish brown, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_octopus.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_sea_lion",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_sea_lion 바다사자 · sea lion on flippers, sleek brown body, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_lion.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_chameleon",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_chameleon 카멜레온 · chameleon lizard on branch, green, curled tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_chameleon.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_parrot",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_parrot 회색앵무 · African grey parrot, grey feathers, red tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_parrot.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_indian_elephant",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_indian_elephant 인도코끼리 · Indian elephant, small ears, grey wrinkled skin, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_indian_elephant.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_sea_snake",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_sea_snake 바다뱀 · banded sea krait snake, black and blue bands, paddle tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_snake.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_pearl_oyster",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_pearl_oyster 진주조개 · pearl oyster shell open with a pearl, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_pearl_oyster.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_crane",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_crane 두루미 · red-crowned crane, white body, black neck, red crown, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_crane.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_koi",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_koi 비단잉어 · koi carp fish, orange white and black patches, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_koi.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_bird_paradise",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_bird_paradise 극락조 · greater bird of paradise, yellow plumes, brown body, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_bird_paradise.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_cormorant",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_cormorant 가마우지 · great cormorant, black seabird, hooked beak, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_cormorant.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_lobster_blue",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_lobster_blue 푸른 바닷가재 · blue lobster, big claws, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_lobster_blue.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_skate",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_skate 가오리 · thornback skate ray, flat diamond body, long tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_skate.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_seahorse",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_seahorse 해마 · seahorse, curled tail, yellow, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_seahorse.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_blue_whale",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_blue_whale 흰긴수염고래 · blue whale, enormous blue grey body, small dorsal fin, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_blue_whale.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_tern",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_tern 제비갈매기 · common tern, white seabird, black cap, forked tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_tern.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_manta",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_manta 만타가오리 · manta ray, wide wings, black back white belly, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_manta.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_giant_clam",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_giant_clam 대왕조개 · giant clam, wavy shell edges, blue mantle, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_giant_clam.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_cuttlefish",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_cuttlefish 갑오징어 · cuttlefish, short tentacles, striped mantle with fin, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_cuttlefish.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_sea_cucumber",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_sea_cucumber 해삼 · sea cucumber, bumpy dark body, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_sea_cucumber.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-zoo_nautilus",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · zoo_nautilus 앵무조개 · chambered nautilus, striped spiral shell, tentacles, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/zoo_nautilus.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-am_manatee_carib",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_manatee_carib 카리브 바다소 · West Indian manatee, grey rounded body, paddle tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/am_manatee_carib.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-am_iguana",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_iguana 이구아나 · green iguana lizard, spiny crest, long tail, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/am_iguana.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-am_piranha",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_piranha 피라냐 · red-bellied piranha fish, sharp teeth, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/am_piranha.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-am_llama",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_llama 라마 · llama, woolly white and brown coat, long neck, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/am_llama.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-am_manowar_jelly",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_manowar_jelly 고깔해파리 · Portuguese man o war jellyfish, blue purple float, trailing tentacles, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/am_manowar_jelly.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-am_lobster_spiny",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · am_lobster_spiny 가시바닷가재 · Caribbean spiny lobster, long antennae, no claws, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/am_lobster_spiny.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-pac_giant_tortoise",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · pac_giant_tortoise 갈라파고스 땅거북 · Galapagos giant tortoise, domed shell, long neck, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/pac_giant_tortoise.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-pac_humpback",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · pac_humpback 혹등고래 · humpback whale, long white pectoral fins, knobbly head, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/pac_humpback.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+   "id": "card-pac_birdwing",
+   "kind": "Animals",
+   "purpose": "지식카드 실물(사냥·조업·백과) · pac_birdwing 조류 날개나비 · birdwing butterfly, large green and black wings, rigged skeleton for animation · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "로블록스 AI 자동 제작"
+   ],
+   "inboxPath": "assets/inbox/Animals/pac_birdwing.glb",
+   "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
   }
  ],
  "codeReferencesNotRegistered": [],
