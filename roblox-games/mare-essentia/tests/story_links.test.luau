@@ -258,6 +258,24 @@ do
 		if q.kind == "understand" and not q.disc then table.insert(badW, q.id .. " disc") end
 	end
 	check("세계의 전설: 실물 단서 카드 실존 + 학문 연계", #badW == 0, table.concat(badW, ", "))
+	-- 생활 순환: 각 사슬은 직접 활동(사냥·조업·수확·공방·요리)으로 시작하고, 납품은 실존 상품, 모두 life 분류
+	local Ports = require("./Shared/Ports")
+	local chains, badL = {}, {}
+	local LIFE = { hunt = true, catch = true, harvest = true, craft = true, cook = true, deliver = true, present = true }
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "lf_" then
+			local key = string.match(q.id, "^lf_(.+)_%d+$")
+			chains[key] = true
+			if q.strand ~= "life" then table.insert(badL, q.id .. " strand") end
+			if not LIFE[q.kind] then table.insert(badL, q.id .. " kind") end
+			if q.kind == "deliver" and not (q.goodId and Ports.Goods[q.goodId]) then table.insert(badL, q.id .. " good") end
+			if q.portId and not Ports.Ports[q.portId] then table.insert(badL, q.id .. " port") end
+			if string.match(q.id, "_1$") and not (q.kind == "hunt" or q.kind == "catch" or q.kind == "harvest") then table.insert(badL, q.id .. " start") end
+		end
+	end
+	local nL = 0
+	for _ in chains do nL += 1 end
+	check("생활 순환 사슬 90개 이상 + 직접 활동 시작 + 실존 상품·항구", nL >= 90 and #badL == 0, nL .. " " .. table.concat(badL, ", "))
 end
 
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
