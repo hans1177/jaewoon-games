@@ -281,12 +281,29 @@ function Wardrobe.ponyTailRibbonPart(parts)
 	if maxScale / minScale > 1.15 then return nil end
 	return matched[4]
 end
+-- Studio 51519960567 steps 39/57 and 51522854347: a single baked red hair/face overlay
+-- was imported for the authored low-bun model. Reject that exact mesh/texture pair only.
+-- A corrected import with the same registered asset ID remains eligible.
+function Wardrobe.knownWrongLowBunImport(candidate, assetId)
+	if not candidate or assetId ~= 121382706262870 then return false end
+	local found = nil
+	for _, part in candidate:GetDescendants() do
+		if part:IsA("MeshPart") then
+			if found then return false end
+			found = part
+		end
+	end
+	return found ~= nil and found.Name == "AiPart1"
+		and found.MeshId:match("(%d+)$") == "97759959139480"
+		and found.TextureID:match("(%d+)$") == "80404225091589"
+end
 function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 	local spec = item and roomFit[item.key]
 	if not spec or not character or character:GetAttribute("MareOfficialRigJoints") ~= 52 then return nil end
 	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
 	local source, id = Wardrobe.roomSource(people, ids, item.key)
 	if not anchor or not anchor:IsA("BasePart") or not source then return nil end
+	if item.key == "hair_low_bun" and Wardrobe.knownWrongLowBunImport(source, id) then return nil end
 	local ribbonPart, ribbonStatus = nil, nil
 	if item.key == "hair_sailor_ponytail" and runtime.dye then
 		ribbonStatus = "unverified"
@@ -432,6 +449,7 @@ function Wardrobe.roomModelMounted(piece, character, ids, item, dyeKey)
 		or piece:GetAttribute("MareCaptainRoomModel") ~= true or piece:GetAttribute("CaptainSlotKey") ~= item.key
 		or (dyeKey ~= nil and (item.slot == "hair" or item.slot == "beard") and (piece:GetAttribute("CaptainSlotDye") or "") ~= dyeKey)
 		or piece:GetAttribute("RegisteredAssetId") ~= ids["People/" .. item.key] then return false end
+	if item.key == "hair_low_bun" and Wardrobe.knownWrongLowBunImport(piece, ids["People/" .. item.key]) then return false end
 	local anchor = character:FindFirstChild(if item.slot == "accessory" then "UpperTorso" else "Head")
 	if not anchor or not anchor:IsA("BasePart") then return false end
 	local count = 0
