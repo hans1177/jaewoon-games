@@ -272,6 +272,7 @@ function M.run(opts)
 						or part:FindFirstChildWhichIsA("SpecialMesh")) then
 						visibleMesh = true
 						if leaf then
+							assert(part.LocalTransparencyModifier < 0.98 and part.MaterialVariant == "")
 							local special = part:FindFirstChildWhichIsA("SpecialMesh")
 							if part:IsA("MeshPart") then
 								assert(part.MeshId ~= "" and part.TextureID == "")
