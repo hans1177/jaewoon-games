@@ -147,9 +147,9 @@
       "lastSha": "70088f8a78d6b6d9b325cfb3c22e2ddc3e090601"
     },
     "mare-essentia:cards": {
-      "lastAt": 1797452854784,
-      "pending": false,
-      "lastSha": "dafb78ba0979ad95fec4dafc5162f9523da3d444",
+      "lastAt": 1798130661507,
+      "pending": true,
+      "lastSha": "847c8d2294fe4b1629c93e046d6acd4fcbd628f0",
       "runs": 3,
       "ema": 0.829,
       "failStreak": 3,
@@ -175,11 +175,11 @@
     },
     "mare-essentia:facilities": {
       "lastAt": 1798130107285,
-      "pending": true,
+      "pending": false,
       "lastSha": "847c8d2294fe4b1629c93e046d6acd4fcbd628f0",
-      "runs": 2,
-      "ema": 0.755,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.829,
+      "failStreak": 3,
       "lastResult": "FAILED"
     },
     "mare-essentia:ships": {
@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51614508900:b2887cad70b255bd72631948effbad4918a816f1"
+    "mare-essentia": "studio:51625998384:89e80be4236d2993e310d4a91cc2302b1c26e3c1"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -307,12 +307,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin2_f 92168994141939 captain_source_england_skin2_f [CaptainWear][Server] LOAD_OK 0 People/captain_sourc",
+      "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_hat 79205069336676 captain_source_captain_england_hat [CaptainWear][Server] LOAD_OK 0 People/capta",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798090066290,
-      "seen": 19
+      "lastAt": 1798130661507,
+      "seen": 20
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -340,12 +340,12 @@
       "id": "card-ui-issues",
       "kind": "ui",
       "task": "cards",
-      "text": "카드 화면 글자 잘림/겹침: deck(1332x588): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | practice(1332x588): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | tactics(1332x588): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
+      "text": "카드 화면 글자 잘림/겹침: deck(1077x404): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1077x404): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1077x404): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:card-ui-issues",
       "firstAt": 1795899298506,
-      "lastAt": 1797458384431,
-      "seen": 7
+      "lastAt": 1798130661507,
+      "seen": 8
     },
     "mare-essentia:directive-gap-intro-runtime-state-pass": {
       "id": "directive-gap-intro-runtime-state-pass",
@@ -667,12 +667,12 @@
       "id": "card-console-errors",
       "kind": "error",
       "task": "cards",
-      "text": "카드 화면 점검 중 콘솔 오류 11건",
+      "text": "카드 화면 점검 중 콘솔 오류 3건",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:card-console-errors",
       "firstAt": 1797247733655,
-      "lastAt": 1797458384431,
-      "seen": 2
+      "lastAt": 1798130661507,
+      "seen": 3
     },
     "mare-essentia:studio-unbound-field-low-poly-variant-missing": {
       "id": "studio-unbound-field-low-poly-variant-missing",
@@ -709,7 +709,6 @@
     }
   },
   "history": [
-    "mare-essentia:holes",
     "mare-essentia:weapons",
     "mare-essentia:health",
     "mare-essentia:ui2",
@@ -720,10 +719,11 @@
     "mare-essentia:ships",
     "mare-essentia:europe",
     "mare-essentia:assetsizes",
-    "mare-essentia:facilities"
+    "mare-essentia:facilities",
+    "mare-essentia:cards"
   ],
-  "lastDispatchAt": 1798130107285,
-  "lastDecisionAt": 1798130107285,
+  "lastDispatchAt": 1798130661507,
+  "lastDecisionAt": 1798130661507,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
