@@ -67,6 +67,59 @@ local function nativeSwimmer(visual,key)
  end)
  return if ok then anim else nil
 end
+-- Exact existing herring-gull Fly_Flap rotation samples, not synthetic wing motion.
+-- Source GLB 1e98a2d...8561 has 28 joints, mirrored X-span wing chains, and the
+-- existing generated fly clip is 17 bones / 10 frames at 15 Hz (0.633 seconds).
+-- The generic/fallback discovery model, AI replacements and unverified revisions
+-- keep today's static pose; no fallback clip or asset identity is inferred.
+local function nativeGull(bm)
+ local m,size=bm.model,bm.boundsSize
+ local key,id="Animals/zoo_gull",89621591786197
+ local proof=AnimalProof[key]
+ if not size or not m.Parent or AssetIds[key]~=id or not proof or proof.assetId~=id
+  or proof.sourceSha256~="1e98a2d83328ea3e42a127b01478b4caa25783bbc0f0c83296997ab9bbfe8561"
+  or proof.usePermissionGranted~=true or m:GetAttribute("RobloxAiReplacement")==true
+  or m:GetAttribute("MareNativeSourceAssetKey")~=key or m:GetAttribute("MareNativeSourceAssetId")~=id then return nil end
+ -- Original mesh bounds X=4.89458, Y=1.09828, Z=2.44812, before existing clone scaling.
+ if size.X<=.05 or math.abs(size.Y/size.X-.22438)>.05 or math.abs(size.Z/size.X-.50017)>.05 then return nil end
+ local ok,anim=pcall(function()
+  local a=AnimalAnimator.attach(m,"zoo_gull")
+  if not a then return nil end
+  local clip=a.data.fly
+  assert(clip and #clip.bones==17 and #clip.frames==10 and clip.fps==15 and math.abs(clip.dur-.633)<.001)
+  local count=0
+  for _,d in m:GetDescendants() do if d:IsA("Bone") then count+=1 end end
+  assert(count==28)
+  local spine=m:FindFirstChild("Spine2",true)
+  assert(spine and spine:IsA("Bone"))
+  local pivot=m:GetPivot()
+  for _,side in {"L","R"} do
+   local sign=if side=="L" then -1 else 1
+   local w1,w2,w3=a.bones["Wing_"..side.."1"],a.bones["Wing_"..side.."2"],a.bones["Wing_"..side.."3"]
+   assert(w1 and w2 and w3 and w1.Parent==spine and w2.Parent==w1 and w3.Parent==w2)
+   for i=1,3 do
+    local primary=a.bones["Primary_"..side..i]
+    assert(primary and primary.Parent==w3)
+   end
+   local f1,f3=pivot:ToObjectSpace(w1.WorldCFrame),pivot:ToObjectSpace(w3.WorldCFrame)
+   local span=f3.Position-f1.Position
+   -- Reject an incompatible import basis rather than applying source quaternion deltas
+   -- to an arbitrary reoriented rig. The source has mirrored local X/Z wing bases.
+   assert(math.abs(span.X/size.X-sign*.28172)<.045 and math.abs(span.Y/size.X)<.035 and math.abs(span.Z/size.X)<.035)
+   assert(f1.UpVector.X*sign>.95 and f1.RightVector.Z*sign>.95 and f1.LookVector.Y<-.95)
+  end
+  for _,name in clip.bones do
+   local bone=a.bones[name]
+   local _,angle=bone.Transform:ToAxisAngle()
+   assert(bone.Transform.Position.Magnitude<.001 and math.abs(angle)<.001)
+  end
+  -- Exact source flight pose also tucks the legs; Root rotation is source-local
+  -- (maximum ~5 degrees), while the existing model pivot/orbit remains unchanged.
+  if not a.play("fly",1,false) or a.key~="fly" then return nil end
+  return a
+ end)
+ return if ok then anim else nil
+end
 -- Shared by the input release, preview, and landing check. This does not predict
 -- moving schools at impact or change the original distance/quality rules.
 local function castPoint(yaw, charge)
@@ -359,12 +412,12 @@ function M.run(opts)
 		local birds = {}
 		-- [갈매기 2026-12-24 오너 "갈매기 제대로 자산 연결"] 등록 갈매기 실물 모델을 우선, 없으면 흰 조각.
 		for b = 1, 3 do
-			local gm, goff = Visual.clone("Animals/zoo_gull", world, 1.6, "max")
-			if not gm then gm, goff = Visual.clone("Animals/discovery_seagull", world, 1.6, "max") end
+			local gm, goff, gsize = Visual.clone("Animals/zoo_gull", world, 1.6, "max")
+			if not gm then gm, goff, gsize = Visual.clone("Animals/discovery_seagull", world, 1.6, "max") end
 			local fb = part(world, Vector3.new(0.9, 0.12, 0.35), CFrame.new(pos + Vector3.new(0, 6, 0)), Color3.fromRGB(240, 240, 236))
 			fb.Transparency = 1 -- anchor only; a missing gull is never replaced by a white block
 			birds[b] = fb
-			if gm then birdModels[fb] = { model = gm, offset = goff } end
+			if gm then birdModels[fb] = { model = gm, offset = goff, boundsSize = gsize } end
 		end
 		local glint = part(world, Vector3.new(.16,.018,1.35), CFrame.new(pos.X,sea.Position.Y+sea.Size.Y*.5+.035,pos.Z), Color3.fromRGB(207,239,244), nil, Enum.Material.SmoothPlastic,.60)
 		-- Two lightweight water streaks are a location cue, not fish models.
@@ -633,6 +686,75 @@ function M.run(opts)
 		end
 		if RunService:IsStudio() and world:GetAttribute("FishNativeSwimActive")~=count then world:SetAttribute("FishNativeSwimActive",count) end
 	end
+	-- At most three nearby exact native gulls at 15 Hz, independent of school RNG.
+	local activeGulls,gullElapsed,gullLastScan={},0,-math.huge
+	local function stopGull(bm)
+		local record=activeGulls[bm]
+		if not record then return end
+		activeGulls[bm]=nil
+		pcall(record.anim.stop)
+		if RunService:IsStudio() and bm.model.Parent then bm.model:SetAttribute("FishNativeGullClip",nil) end
+	end
+	local function stopAllGulls()
+		for bm in activeGulls do stopGull(bm) end
+		if RunService:IsStudio() and world.Parent then world:SetAttribute("FishNativeGullActive",0) end
+	end
+	table.insert(conns,gui.Destroying:Connect(stopAllGulls))
+	local function updateGulls(dt)
+		gullElapsed+=dt
+		if gullElapsed<1/15 then return end
+		local elapsed=math.min(gullElapsed,.15)
+		gullElapsed=0
+		local accessible,reduced=pcall(function() return GuiService.ReducedMotionEnabled end)
+		if not accessible or reduced~=false or not world.Parent then
+			if next(activeGulls) then stopAllGulls() end
+			return
+		end
+		local cameraPos=cam.CFrame.Position
+		local count=0
+		for bm,record in activeGulls do
+			if not bm.model.Parent or record.group.caught or (record.group.pos-cameraPos).Magnitude>42 then stopGull(bm)
+			else count+=1 end
+		end
+		if count<3 and t-gullLastScan>=.25 then
+			gullLastScan=t
+			local candidates={}
+			for _,g in groups do
+				local distance=(g.pos-cameraPos).Magnitude
+				if not g.caught and distance<=36 then
+					for index,bird in g.birds do
+						local bm=birdModels[bird]
+						if bm and bm.model.Parent and not activeGulls[bm] and not bm.gullRejected then
+							table.insert(candidates,{bm=bm,group=g,index=index,distance=distance})
+						end
+					end
+				end
+			end
+			table.sort(candidates,function(a,b)
+				if a.distance~=b.distance then return a.distance<b.distance end
+				if a.group.i~=b.group.i then return a.group.i<b.group.i end
+				return a.index<b.index
+			end)
+			for _,row in candidates do
+				if count>=3 then break end
+				local bm=row.bm
+				local anim=nativeGull(bm)
+				if anim then
+					activeGulls[bm]={anim=anim,group=row.group}
+					count+=1
+					if not pcall(anim.step,(row.group.i*.13+row.index*.17)%anim.clip.dur) then
+						stopGull(bm);bm.gullRejected=true;count-=1
+					elseif RunService:IsStudio() then
+						bm.model:SetAttribute("FishNativeGullClip","SOURCE_FLY_FLAP")
+					end
+				else bm.gullRejected=true end
+			end
+		end
+		for bm,record in activeGulls do
+			if not pcall(record.anim.step,elapsed) then stopGull(bm);bm.gullRejected=true;count-=1 end
+		end
+		if RunService:IsStudio() and world:GetAttribute("FishNativeGullActive")~=count then world:SetAttribute("FishNativeGullActive",count) end
+	end
 	-- Same lower-right circle for mutually exclusive cast/reel phases. Gauges stay in the clear bottom band to its left.
 	local function layoutActions()
 		local size = vp.AbsoluteSize
@@ -832,7 +954,7 @@ function M.run(opts)
 		for _, b in target.birds do
 			b.Transparency = 1
 			local bm = birdModels[b]
-			if bm and bm.model.Parent then bm.model:Destroy() end
+			if bm then stopGull(bm); if bm.model.Parent then bm.model:Destroy() end end
 		end
 		-- Existing RNG calls and result n unchanged. Move the actual school models aboard.
 		local caughtVisuals=target.fishVisuals
@@ -998,6 +1120,7 @@ function M.run(opts)
 			reelB.BackgroundColor3=if ready then Color3.fromRGB(42,123,83) else Color3.fromRGB(150,70,30)
 		end
 		updateSwims(dt)
+		updateGulls(dt)
 		for _, g in groups do
 			if not g.caught then
 				-- [헤엄 2026-12-24 오너 "고기가 제자리"] 떼가 눈에 보이게 헤엄친다: 굽이치며 방향 바꾸고, 가끔 확 내달림.
