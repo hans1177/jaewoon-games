@@ -97,8 +97,8 @@ for (let i = 0; i < orders.length; i += 6) {
   }
   fs.writeFileSync(path.join(SCRIPTS, `mare-robloxai-wanted-${String(++n).padStart(2, '0')}.json`), JSON.stringify(steps) + '\n');
 }
-// Explicit, isolated retry of the 27 actual visual holds from five reviewed Studio runs.
-const ANIMAL_REWORK_KEYS = ['Animals/zoo_puffin','Animals/zoo_stork','Animals/zoo_sea_lion','Animals/zoo_eider','Animals/zoo_octopus','Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake','Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster','Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse','Animals/zoo_blue_whale','Animals/zoo_manta','Animals/zoo_giant_clam','Animals/zoo_cuttlefish','Animals/zoo_sea_cucumber','Animals/zoo_nautilus','Animals/am_iguana','Animals/am_piranha','Animals/am_llama','Animals/am_manowar_jelly'];
+// Explicit, isolated retry of the 31 actual visual holds from six reviewed Studio runs.
+const ANIMAL_REWORK_KEYS = ['Animals/zoo_puffin','Animals/zoo_stork','Animals/zoo_sea_lion','Animals/zoo_eider','Animals/zoo_octopus','Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake','Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster','Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse','Animals/zoo_blue_whale','Animals/zoo_manta','Animals/zoo_giant_clam','Animals/zoo_cuttlefish','Animals/zoo_sea_cucumber','Animals/zoo_nautilus','Animals/am_iguana','Animals/am_piranha','Animals/am_llama','Animals/am_manowar_jelly','Animals/am_lobster_spiny','Animals/pac_giant_tortoise','Animals/pac_humpback','Animals/pac_birdwing'];
 const preRework = key => `local KEY="${key}"
 for _, child in ipairs(workspace:GetChildren()) do
  if child:IsA("Model") then child:SetAttribute("MareAiReworkBefore", KEY) end

@@ -82,6 +82,10 @@ const ANIMAL_REWORK_HOLDS = {
   'Animals/am_piranha': 'WRONG_SPECIES_TOY_PROPS',
   'Animals/am_llama': 'PIRATE_COSTUME',
   'Animals/am_manowar_jelly': 'WRONG_SPECIES_SHIP',
+  'Animals/am_lobster_spiny': 'WRONG_SPECIES_CLAW_ANATOMY',
+  'Animals/pac_giant_tortoise': 'WRONG_SPECIES_SHIP',
+  'Animals/pac_humpback': 'NON_ANIMAL_EQUIPMENT',
+  'Animals/pac_birdwing': 'WRONG_SPECIES_BIRD',
 
 };
 const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
@@ -93,8 +97,16 @@ const SECOND_REWORK = new Set(['Animals/zoo_chameleon','Animals/zoo_crane','Anim
 const THIRD_REWORK = new Set(['Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse']);
 const FOURTH_REWORK = new Set(['Animals/zoo_blue_whale','Animals/zoo_manta','Animals/zoo_giant_clam','Animals/zoo_cuttlefish','Animals/zoo_sea_cucumber']);
 const FIFTH_REWORK = new Set(['Animals/zoo_nautilus','Animals/am_iguana','Animals/am_piranha','Animals/am_llama','Animals/am_manowar_jelly']);
+// Exact rejected wanted23 receipt: a later candidate or approved asset must not be displaced.
+const SIXTH_REWORK_RECEIPTS = new Map([
+  ['Animals/am_lobster_spiny',{mesh:'rbxassetid://116442333869758',tex:'rbxassetid://92723193904919'}],
+  ['Animals/pac_giant_tortoise',{mesh:'rbxassetid://76385613258136',tex:'rbxassetid://130181856229105'}],
+  ['Animals/pac_humpback',{mesh:'rbxassetid://81359609874458',tex:'rbxassetid://102684087857112'}],
+  ['Animals/pac_birdwing',{mesh:'rbxassetid://125978590058358',tex:'rbxassetid://108710926345379'}]
+]);
 const animalReworkReady=(key,old)=> Boolean(animalReworkPrompts.has(key) && old?.wanted===true &&
-  Number(old.run)===(FIFTH_REWORK.has(key)?51495162616:FOURTH_REWORK.has(key)?51495147398:THIRD_REWORK.has(key)?51495132474:SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key]);
+  Number(old.run)===(SIXTH_REWORK_RECEIPTS.has(key)?51495177959:FIFTH_REWORK.has(key)?51495162616:FOURTH_REWORK.has(key)?51495147398:THIRD_REWORK.has(key)?51495132474:SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key] &&
+  (!SIXTH_REWORK_RECEIPTS.has(key) || (old.parts?.length===1 && old.parts[0].mesh===SIXTH_REWORK_RECEIPTS.get(key).mesh && old.parts[0].tex===SIXTH_REWORK_RECEIPTS.get(key).tex)));
 function exactAnimalRework(m,run,report,row,old) {
   if (!animalReworkReady(m.key,old) || !Number.isSafeInteger(Number(run.id)) || Number(run.id)<=Number(old.run) ||
     !Number.isInteger(row.step) || !validVec(m.size) || m.size.some(v=>v<=0) || !Array.isArray(m.parts) || !m.parts.length ||
