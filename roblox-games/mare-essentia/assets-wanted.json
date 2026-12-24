@@ -7262,12 +7262,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33510",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33529",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33274",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33293",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -7282,7 +7282,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33147",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33166",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -7612,7 +7612,7 @@
    },
    "sfx_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33674",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33693",
     "explicitDemand": false
    },
    "sfx_story_library": {
@@ -7637,7 +7637,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33490",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33509",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -8975,22 +8975,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d9ecac32dbd60a6bf392a412db578b7d218bd481491c7364a7d009ae4562536e",
+       "sha256": "d0105c6bad54f91787dd0a831f32c2c59b7185e4068700e0b0e0609cd07a184b",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "bb5e7d8b5aa550f75801bd998881b7c90caf4d202d8586df62a84f112c7fa485",
+       "sha256": "9c0fa5776a506c2e0f27791407b6707b60913b826dc9f2d6d3ba13c9055ad838",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "67c35b7e1913294ffdc2ffa67b2a997f4cdb0e0b52b92fbbe74fe9ae5efae6d7",
+       "sha256": "72df6b8deb4728a9252386e5165cd595829ee904b4805b7ab1f147ddbd3ce5a8",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51509007548",
+     "runId": "51513589967",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9001,7 +9001,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51509007548",
+     "runId": "51513589967",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9009,26 +9009,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "e8eb7d862180548bab0151cdebd114809a9d93a3",
+     "sourceRevision": "bc76cfacb0ca2dd288c456d3dd9a7a6ac9440bce",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
+      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
       "frameSha256": [
-       "d0105c6bad54f91787dd0a831f32c2c59b7185e4068700e0b0e0609cd07a184b",
-       "9c0fa5776a506c2e0f27791407b6707b60913b826dc9f2d6d3ba13c9055ad838",
-       "72df6b8deb4728a9252386e5165cd595829ee904b4805b7ab1f147ddbd3ce5a8"
+       "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
+       "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
+       "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "d0105c6bad54f91787dd0a831f32c2c59b7185e4068700e0b0e0609cd07a184b",
-      "9c0fa5776a506c2e0f27791407b6707b60913b826dc9f2d6d3ba13c9055ad838",
-      "72df6b8deb4728a9252386e5165cd595829ee904b4805b7ab1f147ddbd3ce5a8"
+      "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
+      "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
+      "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9046,18 +9046,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d0105c6bad54f91787dd0a831f32c2c59b7185e4068700e0b0e0609cd07a184b",
-       "bytes": 285114
+       "sha256": "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "9c0fa5776a506c2e0f27791407b6707b60913b826dc9f2d6d3ba13c9055ad838",
-       "bytes": 274928
+       "sha256": "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "72df6b8deb4728a9252386e5165cd595829ee904b4805b7ab1f147ddbd3ce5a8",
-       "bytes": 277258
+       "sha256": "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -131015,10 +131015,20 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "51509426230",
-   "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
+   "runId": "51515662060",
+   "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
    "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
+   "missingAssetKeys": [
+    "Town/busan_bld_bakery",
+    "Town/busan_bld_dock_shed",
+    "Town/busan_bld_lighthouse",
+    "Town/busan_bld_school",
+    "Town/busan_bld_temple",
+    "Town/busan_bld_warehouse",
+    "Town/busan_house_1",
+    "Town/busan_house_2",
+    "Town/busan_workshop_ginseng"
+   ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
@@ -137594,28 +137604,38 @@
    "knownSourceHashes": 2839
   },
   "sceneDatasetSources": {
-   "china_house_1": "NO_CC0_DATASET_MATCH",
-   "colonial_house_1": "NO_CC0_DATASET_MATCH",
-   "creole_house_2": "NO_CC0_DATASET_MATCH"
+   "tropic_house_1": "NO_CC0_DATASET_MATCH",
+   "ottoman_house_1": "NO_CC0_DATASET_MATCH",
+   "seasia_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "51513589967",
+   "runId": "51516840901",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "51509426230",
-    "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
+    "runId": "51515662060",
+    "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
     "missingLandmarkKeys": [],
-    "missingAssetKeys": [],
+    "missingAssetKeys": [
+     "Town/busan_bld_bakery",
+     "Town/busan_bld_dock_shed",
+     "Town/busan_bld_lighthouse",
+     "Town/busan_bld_school",
+     "Town/busan_bld_temple",
+     "Town/busan_bld_warehouse",
+     "Town/busan_house_1",
+     "Town/busan_house_2",
+     "Town/busan_workshop_ginseng"
+    ],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "china_house_1": "NO_CC0_DATASET_MATCH",
-    "colonial_house_1": "NO_CC0_DATASET_MATCH",
-    "creole_house_2": "NO_CC0_DATASET_MATCH"
+    "tropic_house_1": "NO_CC0_DATASET_MATCH",
+    "ottoman_house_1": "NO_CC0_DATASET_MATCH",
+    "seasia_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
