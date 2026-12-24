@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "author": "CreativeTrio; Frakassets (Pixor); Dimitrios Savva; Rico Cilliers; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://poly.pizza/m/GHzPfvoyzX",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/church.glb",
+      "sha256": "071d28a278ed3014858f483759a468c21ef3885229e7289bac030ee2ff22e8b9",
+      "gitBlobSha1": "f976bc45c59fc42d9362e76f35b30efadc031cd1",
+      "assetId": "124875923486889",
+      "originalUrl": "https://poly.pizza/m/GHzPfvoyzX",
+      "author": "CreativeTrio",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/clock-tower-source.glb",
+      "sha256": "d46eef4624890796297b33f457066eeda1c0bfffa3a525e58d87b9c56d0de8cb",
+      "gitBlobSha1": "8e20e09e0b1d22daa7766d92ee39c567d2b01699",
+      "assetId": "136649453511094",
+      "originalUrl": "https://pixor.art/library/files/clock-tower/pixor-library-clock-tower.glb",
+      "author": "Frakassets (Pixor)",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "gitBlobSha1": "aab23688585ebf8afa7755741c3b13aabeadcbdf",
+      "assetId": "94571177676406",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_n.jpg",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "gitBlobSha1": "d73fc61302f85bbe5198b280239e19a0e583a95e",
+      "assetId": "85947366554414",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_r.jpg",
+      "sha256": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60",
+      "gitBlobSha1": "aec0cf52bfb8f538fcf332930b8299e00321bfd4",
+      "assetId": "114572812282210",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Hull stage four parish church with clock tower candidate. Scale original textured church nave, attach taller original clock tower on front with original clock faces/hands/rims and bell as distinct meshes. Preserve original geometry, normals, indices and available UV. Add registered plaster color, normal and roughness maps to tower masonry with checked face UV, slate roof tint and less metallic church masonry. Historic interpretation only; precise frontage and mesh junctions pending.",
+  "sha256": "0ec2dd3a6ec8219a853a40269205a79c06b3b5b10831ab05c3ebcd1f4196e001",
+  "sourceSha256": "0ec2dd3a6ec8219a853a40269205a79c06b3b5b10831ab05c3ebcd1f4196e001",
+  "bytes": 645968,
+  "sourceSizeBytes": 645968,
+  "triangles": 3933,
+  "sceneTriangles": 3933,
+  "staticBounds": {
+    "min": [
+      -10.017212689854205,
+      0,
+      -19.050852180059046
+    ],
+    "max": [
+      10.017212689854205,
+      53.100000858306885,
+      19.050852180059046
+    ]
+  },
+  "portId": "hull",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "21ee9ad058df4187c32b674f0fecf43b6aa5859c",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_FINITE_VERTICES_INDEX_RANGE_BUFFER_BOUNDS_UV_TRIANGLE_AREA_GROUND_CENTER_CHECKED",
+  "missingRequiredDetails": [
+    "Hull Gothic architectural fit, facade joint and doorway direction, stone-specific texture and full church PBR, functioning clock and bell, collision, native/mobile visual QA and registration."
+  ],
+  "sourceGitBlobSha1": "1e26266278a343bdc913776f85ad3f6e27cc5300"
+}
