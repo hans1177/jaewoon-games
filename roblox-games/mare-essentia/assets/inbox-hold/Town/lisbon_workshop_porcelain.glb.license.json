@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Frakassets (Pixor); Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "havana_bld_warehouse.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/havana_bld_warehouse.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Tiny Treats; Jaewoon Games (registered-source architectural adaptation)",
+      "license": "CC0-1.0",
+      "sha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+      "gitBlobSha1": "914b4a0984d6e8253ce6c4e0a1a3bafe7b0cc75b",
+      "registeredAssetId": "101424060362811"
+    },
+    {
+      "name": "bread-oven-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/bread-oven-source.glb",
+      "originalUrl": "https://pixor.art/library/files/oven-bread/pixor-library-oven-bread.glb",
+      "author": "Frakassets (Pixor)",
+      "license": "CC0-1.0",
+      "sha256": "63b2aa4f4aa83abb53aab346041e489071ac7efd4cdc2a62b742c1acbcda0b0d",
+      "gitBlobSha1": "49ff30dc68dd3e827258129ffb6eb00a6d660a89",
+      "registeredAssetId": "74674537123754"
+    },
+    {
+      "name": "bookcaseopenlow.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/bookcaseopenlow.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "6d4d625faf977a2dbf155f1313cd32c6310e463114a1cd4c08cb9f80a5fb1d75",
+      "gitBlobSha1": "3daa396e11c843a5da87ab6547a279731e6eba58",
+      "registeredAssetId": "110683307091319"
+    },
+    {
+      "name": "stall-bench.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "registeredAssetId": "129111022511912"
+    }
+  ],
+  "modification": "Open drying shed from approved warehouse structural elements, two drying shelves and two finishing tables. Approved bread oven masonry dome, arch, mouth, floor and base meshes adapted into three stepped firing-chamber exterior candidates with extended grounded foundations; removed bread peel, flame and logs, added chimney at upper chamber. Not a verified interconnected climbing kiln: internal flues and historical fit unverified. Existing porcelain remains independent.",
+  "existingDisplayAsset": {
+    "assetKey": "Cargo/porcelain",
+    "assetId": "138683586472709",
+    "source": "roblox-games/mare-essentia/assets/cargo/porcelain.glb",
+    "sourceSha256": "35df3c1c3e6a3658728675ef00917f65504906def04603ff7410d34c4a7266ae",
+    "license": "PROJECT_ORIGINAL_ART",
+    "usePermissionGranted": true,
+    "bakedIntoModel": false
+  },
+  "sha256": "902156d5d5fb3d7bdee7366a0dc4fe30cc24302fb0a68c75a7cb49535e679257",
+  "sourceSha256": "902156d5d5fb3d7bdee7366a0dc4fe30cc24302fb0a68c75a7cb49535e679257",
+  "sourceGitBlobSha1": "eed471d311ae9d6d6ebc940616cfe7c5f2e2092d",
+  "bytes": 276520,
+  "sourceSizeBytes": 276520,
+  "triangles": 2516,
+  "sceneTriangles": 2516,
+  "portId": "lisbon",
+  "modelRole": "workshop_porcelain",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "6ab78054e5a72ac69565b99fc28f036b011022e5",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Authentic interconnected climbing kiln geometry and historical visual review, actual porcelain placement, Portuguese hipped roof and azulejo trim, PBR, collision and mobile runtime"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -9.338000071942806,
+      0,
+      -6.667500060796737
+    ],
+    "max": [
+      9.338000071942806,
+      7.165185783386232,
+      6.667500060796737
+    ]
+  },
+  "validation": "APPROVED_REGISTRY_SOURCE_GIT_BLOB_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 26
+}
