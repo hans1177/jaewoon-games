@@ -18,11 +18,11 @@
       "lastEvidence": "Vibe QA run 34522316041 PASS · e5942bd5347f65d94f341f73db07d6e3b2f6c435"
     },
     "development": {
-      "xp": 19400,
+      "xp": 19440,
       "level": 10,
-      "verifiedCompletions": 485,
-      "learningEvents": 485,
-      "lastEvidence": "Vibe QA run 51575042841 PASS · 658cfd65b46b747831e505cdfbbf14b4188a3f93"
+      "verifiedCompletions": 486,
+      "learningEvents": 486,
+      "lastEvidence": "Vibe QA run 51575862233 PASS · 10a957f80fc77011469a7f42345002b5edc001a1"
     },
     "qa": {
       "xp": 4160,
@@ -75,18 +75,6 @@
     }
   },
   "history": [
-    {
-      "type": "verified-qa-pass",
-      "sourceCommit": "5a59774d7bfc54e62f3435f44c33ead114ff30c7",
-      "runId": "34508529833",
-      "xpPerDepartment": 40,
-      "departments": [
-        "qa"
-      ],
-      "changedFilesCount": 1,
-      "evidence": "Vibe QA PASS for 5a59774d7bfc54e62f3435f44c33ead114ff30c7",
-      "recordedAt": "2026-09-10T17:29:52.764Z"
-    },
     {
       "type": "verified-qa-pass",
       "sourceCommit": "de3e0c307afa5a09c21476b74b18237b23befe86",
@@ -4237,6 +4225,21 @@
       "changedFilesCount": 1,
       "evidence": "Vibe QA PASS for 658cfd65b46b747831e505cdfbbf14b4188a3f93",
       "recordedAt": "2026-12-24T11:31:19.346Z"
+    },
+    {
+      "type": "verified-qa-pass",
+      "sourceCommit": "10a957f80fc77011469a7f42345002b5edc001a1",
+      "runId": "51575862233",
+      "xpPerDepartment": 40,
+      "productionAssets": 0,
+      "refinedAssets": 0,
+      "productionXp": 0,
+      "departments": [
+        "development"
+      ],
+      "changedFilesCount": 1,
+      "evidence": "Vibe QA PASS for 10a957f80fc77011469a7f42345002b5edc001a1",
+      "recordedAt": "2026-12-24T11:35:44.625Z"
     }
   ],
   "verifiedLearning": [],
