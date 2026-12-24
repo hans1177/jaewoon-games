@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/levant_workshop_smithy",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 174440,
+  "triangles": 468,
+  "sourceSha256": "d86aeed193e5ca8e1239c3b5ead3ba43b4fca871a844da782ff78e86eac0d1a4",
+  "sha256": "d86aeed193e5ca8e1239c3b5ead3ba43b4fca871a844da782ff78e86eac0d1a4",
+  "sourceGitBlobSha1": "e577c8ce6c319b864e8dba8b456162d6acd9bc97",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "06636ca64ac3bf63d820e519b6f623a7060e3fad",
+  "workflowRun": "51539320223",
+  "params": {
+    "port": "levant",
+    "style": "levant",
+    "kind": "workshop_smithy"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 468,
+    "bytes": 174440
+  }
+}
