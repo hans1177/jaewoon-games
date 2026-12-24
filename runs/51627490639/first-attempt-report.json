@@ -1,0 +1,306 @@
+{
+ "sourceRevision": "89e80be4236d2993e310d4a91cc2302b1c26e3c1",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "DEV Deck\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "k0_deck",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=144 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "DEV Practice\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "k1_practice",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "CHK practice view=1077x404 texts=144 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "DEVRESULT Practice false Players.unless1987.PlayerScripts.Client.Game:35219: attempt to index nil with 'practice'\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "ERR Client count=3 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this  ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this  ; Unable to load MaterialService.MarePortMaterials.MareHarborPlaster - ColorMap 'rbxassetid://94571177676406' (Error: Requester does not have permission for Asset\ntext"
+  }
+ ],
+ "errors": [
+  "step13:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 13,
+   "type": "luau",
+   "context": "Server",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35018
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 8768
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4007
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 217
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 3010
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 1940
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 400
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 249
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 9010
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 2154
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 498
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 834
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 982
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 7407
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 1,
+  "warningCount": 0,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassethash://b532903061a88a8f8d37c51685125dd0 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://9624cd505ffa252c7ad47ce186f089dc failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://b532903061a88a8f8d37c51685125dd0 failed due to: Game server must be running in a universe with a valid place. Place un"
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 24,
+  "completedSteps": 14,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 3,
+  "capturedFrames": 2,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 13,
+  "type": "luau",
+  "elapsedMs": 2969,
+  "context": "Server",
+  "lastScreenshot": "k1_practice",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-23136",
+  "sourceRevision": "89e80be4236d2993e310d4a91cc2302b1c26e3c1",
+  "startedAt": "2026-12-24T16:47:28.395Z",
+  "endedAt": "2026-12-24T16:48:43.641Z",
+  "durationSeconds": 74.75,
+  "width": 1280,
+  "height": 672,
+  "codec": "h264",
+  "frameRate": "2812/299",
+  "bytes": 637530,
+  "sha256": "c17d45b10d466c81d5c7c76e563578c2595aebe193eb32478a76e8b9fb846f32",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.744
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.762
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 44.53
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 48.538
+   },
+   {
+    "step": 4,
+    "type": "wait",
+    "name": "",
+    "seconds": 48.755
+   },
+   {
+    "step": 5,
+    "type": "capture",
+    "name": "k0_deck",
+    "seconds": 51.765
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 53.705
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.105
+   },
+   {
+    "step": 8,
+    "type": "wait",
+    "name": "",
+    "seconds": 54.359
+   },
+   {
+    "step": 9,
+    "type": "capture",
+    "name": "k1_practice",
+    "seconds": 63.369
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 65.523
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 66.021
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 66.855
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 67.837
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     13
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 10,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassethash://b532903061a88a8f8d37c51685125dd0 failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://9624cd505ffa252c7ad47ce186f089dc failed due to: Game server must be running in a universe with a valid place. Place universe not found. ContentId: rbxassethash://b532903061a88a8f8d37c51685125dd0 failed due to: Game server must be running in a universe with a valid place. Place un"
+   }
+  ],
+  "otherErrors": []
+ }
+}

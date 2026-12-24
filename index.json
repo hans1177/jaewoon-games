@@ -58,6 +58,33 @@
       "path": "runs/51625998384"
     },
     {
+      "runId": "51627490639",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
+      "portBatch": null,
+      "at": "2026-12-24T16:57:30.119Z",
+      "sourceRevision": "89e80be4236d2993e310d4a91cc2302b1c26e3c1",
+      "captureArtifact": {
+        "name": "studio-frames-51627490639",
+        "retentionDays": 1,
+        "runId": "51627490639"
+      },
+      "result": "FAIL",
+      "frames": 3,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 24,
+        "completedSteps": 14,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 3,
+        "capturedFrames": 2,
+        "abortedEarly": true
+      },
+      "path": "runs/51627490639"
+    },
+    {
       "runId": "51614508900",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51616052290"
-    },
-    {
-      "runId": "51612368043",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe.json",
-      "portBatch": null,
-      "at": "2026-12-24T15:19:50.630Z",
-      "sourceRevision": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
-      "captureArtifact": {
-        "name": "studio-frames-51612368043",
-        "retentionDays": 1,
-        "runId": "51612368043"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 38,
-        "completedSteps": 0,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 12,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/51612368043"
     },
     {
       "runId": "50194232188",
