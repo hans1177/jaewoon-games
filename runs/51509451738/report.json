@@ -1,0 +1,1866 @@
+{
+ "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "killed 1\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "audit reset\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=trade opened=true buttons=26 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=4 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "m_trade",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=harbor opened=true buttons=11 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "m_harbor",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=route opened=true buttons=148 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=5 vp=1332x548\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "m_route",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=map opened=true buttons=196 offscreen=0 small<44=181 clippedText=0 overlap=197 unreachable=1 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "m_map",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=yard opened=true buttons=8 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1332x548\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "m_yard",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=board opened=true buttons=26 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1332x548\ntext"
+  },
+  {
+   "step": 53,
+   "capture": "m_board",
+   "files": 1
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 58,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=quest opened=true buttons=14 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1332x548\ntext"
+  },
+  {
+   "step": 61,
+   "capture": "m_quest",
+   "files": 1
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=recruit opened=true buttons=83 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 69,
+   "capture": "m_recruit",
+   "files": 1
+  },
+  {
+   "step": 70,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=explore opened=true buttons=6 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1332x548\ntext"
+  },
+  {
+   "step": 77,
+   "capture": "m_explore",
+   "files": 1
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=battle opened=true buttons=17 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 85,
+   "capture": "m_battle",
+   "files": 1
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 90,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=war opened=true buttons=10 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1332x548\ntext"
+  },
+  {
+   "step": 93,
+   "capture": "m_war",
+   "files": 1
+  },
+  {
+   "step": 94,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 100,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=gwent opened=true buttons=9 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1332x548\ntext"
+  },
+  {
+   "step": 101,
+   "capture": "m_gwent",
+   "files": 1
+  },
+  {
+   "step": 102,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 104,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 106,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 108,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=scholar opened=true buttons=10 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 109,
+   "capture": "m_scholar",
+   "files": 1
+  },
+  {
+   "step": 110,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 112,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 114,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 116,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=codex opened=true buttons=120 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=3 vp=1332x548\ntext"
+  },
+  {
+   "step": 117,
+   "capture": "m_codex",
+   "files": 1
+  },
+  {
+   "step": 118,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 120,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 122,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 124,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=tech opened=true buttons=15 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=4 vp=1332x548\ntext"
+  }
+ ],
+ "errors": [
+  "step125:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_ID_PLAYCLIENT failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_ID_PLAYCLIENT). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 125,
+   "type": "capture",
+   "context": null,
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_ID_PLAYCLIENT failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_ID_PLAYCLIENT). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35013
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 8992
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4007
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 94
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 815
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 117
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 122
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 135
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 602
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 149
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 150
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1819
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 149
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 2510
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 121
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 143
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 611
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 138
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 1680
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 103
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 140
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 93
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 614
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 136
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 2265
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 175
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 122
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 102
+  },
+  {
+   "step": 35,
+   "type": "wait",
+   "elapsedMs": 606
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 227
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 3078
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 121
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 104
+  },
+  {
+   "step": 41,
+   "type": "wait",
+   "elapsedMs": 2510
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 135
+  },
+  {
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 609
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 107
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 1645
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 126
+  },
+  {
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 91
+  },
+  {
+   "step": 49,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 161
+  },
+  {
+   "step": 51,
+   "type": "wait",
+   "elapsedMs": 603
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 97
+  },
+  {
+   "step": 53,
+   "type": "capture",
+   "elapsedMs": 2541
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 142
+  },
+  {
+   "step": 55,
+   "type": "wait",
+   "elapsedMs": 2513
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 171
+  },
+  {
+   "step": 57,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 58,
+   "type": "luau",
+   "elapsedMs": 104
+  },
+  {
+   "step": 59,
+   "type": "wait",
+   "elapsedMs": 604
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 112
+  },
+  {
+   "step": 61,
+   "type": "capture",
+   "elapsedMs": 2373
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 111
+  },
+  {
+   "step": 63,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 112
+  },
+  {
+   "step": 65,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 103
+  },
+  {
+   "step": 67,
+   "type": "wait",
+   "elapsedMs": 602
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 69,
+   "type": "capture",
+   "elapsedMs": 1327
+  },
+  {
+   "step": 70,
+   "type": "luau",
+   "elapsedMs": 140
+  },
+  {
+   "step": 71,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 73,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 75,
+   "type": "wait",
+   "elapsedMs": 610
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 157
+  },
+  {
+   "step": 77,
+   "type": "capture",
+   "elapsedMs": 2069
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 98
+  },
+  {
+   "step": 79,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 106
+  },
+  {
+   "step": 81,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 324
+  },
+  {
+   "step": 83,
+   "type": "wait",
+   "elapsedMs": 609
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 125
+  },
+  {
+   "step": 85,
+   "type": "capture",
+   "elapsedMs": 1956
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 77
+  },
+  {
+   "step": 87,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 97
+  },
+  {
+   "step": 89,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 90,
+   "type": "luau",
+   "elapsedMs": 155
+  },
+  {
+   "step": 91,
+   "type": "wait",
+   "elapsedMs": 611
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 157
+  },
+  {
+   "step": 93,
+   "type": "capture",
+   "elapsedMs": 1563
+  },
+  {
+   "step": 94,
+   "type": "luau",
+   "elapsedMs": 103
+  },
+  {
+   "step": 95,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 142
+  },
+  {
+   "step": 97,
+   "type": "wait",
+   "elapsedMs": 2516
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 136
+  },
+  {
+   "step": 99,
+   "type": "wait",
+   "elapsedMs": 603
+  },
+  {
+   "step": 100,
+   "type": "luau",
+   "elapsedMs": 195
+  },
+  {
+   "step": 101,
+   "type": "capture",
+   "elapsedMs": 2444
+  },
+  {
+   "step": 102,
+   "type": "luau",
+   "elapsedMs": 124
+  },
+  {
+   "step": 103,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 104,
+   "type": "luau",
+   "elapsedMs": 73
+  },
+  {
+   "step": 105,
+   "type": "wait",
+   "elapsedMs": 2506
+  },
+  {
+   "step": 106,
+   "type": "luau",
+   "elapsedMs": 95
+  },
+  {
+   "step": 107,
+   "type": "wait",
+   "elapsedMs": 613
+  },
+  {
+   "step": 108,
+   "type": "luau",
+   "elapsedMs": 120
+  },
+  {
+   "step": 109,
+   "type": "capture",
+   "elapsedMs": 2477
+  },
+  {
+   "step": 110,
+   "type": "luau",
+   "elapsedMs": 141
+  },
+  {
+   "step": 111,
+   "type": "wait",
+   "elapsedMs": 2506
+  },
+  {
+   "step": 112,
+   "type": "luau",
+   "elapsedMs": 643
+  },
+  {
+   "step": 113,
+   "type": "wait",
+   "elapsedMs": 2516
+  },
+  {
+   "step": 114,
+   "type": "luau",
+   "elapsedMs": 152
+  },
+  {
+   "step": 115,
+   "type": "wait",
+   "elapsedMs": 613
+  },
+  {
+   "step": 116,
+   "type": "luau",
+   "elapsedMs": 319
+  },
+  {
+   "step": 117,
+   "type": "capture",
+   "elapsedMs": 3494
+  },
+  {
+   "step": 118,
+   "type": "luau",
+   "elapsedMs": 107
+  },
+  {
+   "step": 119,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 120,
+   "type": "luau",
+   "elapsedMs": 127
+  },
+  {
+   "step": 121,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 122,
+   "type": "luau",
+   "elapsedMs": 138
+  },
+  {
+   "step": 123,
+   "type": "wait",
+   "elapsedMs": 612
+  },
+  {
+   "step": 124,
+   "type": "luau",
+   "elapsedMs": 128
+  },
+  {
+   "step": 125,
+   "type": "capture",
+   "elapsedMs": 7110
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 235,
+  "completedSteps": 126,
+  "plannedClicks": 18,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 36,
+  "capturedFrames": 14,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 125,
+  "type": "capture",
+  "elapsedMs": 2344,
+  "context": null,
+  "lastScreenshot": "m_codex",
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-23084",
+  "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
+  "startedAt": "2026-12-24T04:34:00.276Z",
+  "endedAt": "2026-12-24T04:37:00.727Z",
+  "durationSeconds": 180.7,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "35690/1807",
+  "bytes": 3542446,
+  "sha256": "17463eb3bb022adb9224650a2ec4bf54453025e33694bbb097a095da9dadc2ab",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.75
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.763
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 44.755
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 48.762
+   },
+   {
+    "step": 4,
+    "type": "wait",
+    "name": "",
+    "seconds": 48.856
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 49.671
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 49.788
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 52.299
+   },
+   {
+    "step": 8,
+    "type": "wait",
+    "name": "",
+    "seconds": 52.426
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.934
+   },
+   {
+    "step": 10,
+    "type": "wait",
+    "name": "",
+    "seconds": 55.069
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 55.671
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 55.82
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "m_trade",
+    "seconds": 55.97
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 57.789
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 57.938
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 60.448
+   },
+   {
+    "step": 17,
+    "type": "wait",
+    "name": "",
+    "seconds": 60.569
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.077
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 63.22
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.831
+   },
+   {
+    "step": 21,
+    "type": "capture",
+    "name": "m_harbor",
+    "seconds": 63.969
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 65.649
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 65.752
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 68.264
+   },
+   {
+    "step": 25,
+    "type": "wait",
+    "name": "",
+    "seconds": 68.404
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 70.909
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 71.002
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 71.616
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "m_route",
+    "seconds": 71.752
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 74.017
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 74.192
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 76.697
+   },
+   {
+    "step": 33,
+    "type": "wait",
+    "name": "",
+    "seconds": 76.819
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 79.334
+   },
+   {
+    "step": 35,
+    "type": "wait",
+    "name": "",
+    "seconds": 79.436
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 80.042
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "m_map",
+    "seconds": 80.269
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 83.347
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 83.468
+   },
+   {
+    "step": 40,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.97
+   },
+   {
+    "step": 41,
+    "type": "wait",
+    "name": "",
+    "seconds": 86.074
+   },
+   {
+    "step": 42,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.584
+   },
+   {
+    "step": 43,
+    "type": "wait",
+    "name": "",
+    "seconds": 88.719
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 89.328
+   },
+   {
+    "step": 45,
+    "type": "capture",
+    "name": "m_yard",
+    "seconds": 89.435
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 91.08
+   },
+   {
+    "step": 47,
+    "type": "wait",
+    "name": "",
+    "seconds": 91.206
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "",
+    "seconds": 93.711
+   },
+   {
+    "step": 49,
+    "type": "wait",
+    "name": "",
+    "seconds": 93.802
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.307
+   },
+   {
+    "step": 51,
+    "type": "wait",
+    "name": "",
+    "seconds": 96.468
+   },
+   {
+    "step": 52,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.071
+   },
+   {
+    "step": 53,
+    "type": "capture",
+    "name": "m_board",
+    "seconds": 97.168
+   },
+   {
+    "step": 54,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.709
+   },
+   {
+    "step": 55,
+    "type": "wait",
+    "name": "",
+    "seconds": 99.851
+   },
+   {
+    "step": 56,
+    "type": "luau",
+    "name": "",
+    "seconds": 102.364
+   },
+   {
+    "step": 57,
+    "type": "wait",
+    "name": "",
+    "seconds": 102.535
+   },
+   {
+    "step": 58,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.047
+   },
+   {
+    "step": 59,
+    "type": "wait",
+    "name": "",
+    "seconds": 105.151
+   },
+   {
+    "step": 60,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.755
+   },
+   {
+    "step": 61,
+    "type": "capture",
+    "name": "m_quest",
+    "seconds": 105.867
+   },
+   {
+    "step": 62,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.24
+   },
+   {
+    "step": 63,
+    "type": "wait",
+    "name": "",
+    "seconds": 108.351
+   },
+   {
+    "step": 64,
+    "type": "luau",
+    "name": "",
+    "seconds": 110.855
+   },
+   {
+    "step": 65,
+    "type": "wait",
+    "name": "",
+    "seconds": 110.967
+   },
+   {
+    "step": 66,
+    "type": "luau",
+    "name": "",
+    "seconds": 113.481
+   },
+   {
+    "step": 67,
+    "type": "wait",
+    "name": "",
+    "seconds": 113.584
+   },
+   {
+    "step": 68,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.186
+   },
+   {
+    "step": 69,
+    "type": "capture",
+    "name": "m_recruit",
+    "seconds": 114.267
+   },
+   {
+    "step": 70,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.594
+   },
+   {
+    "step": 71,
+    "type": "wait",
+    "name": "",
+    "seconds": 115.734
+   },
+   {
+    "step": 72,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.249
+   },
+   {
+    "step": 73,
+    "type": "wait",
+    "name": "",
+    "seconds": 118.333
+   },
+   {
+    "step": 74,
+    "type": "luau",
+    "name": "",
+    "seconds": 120.835
+   },
+   {
+    "step": 75,
+    "type": "wait",
+    "name": "",
+    "seconds": 120.916
+   },
+   {
+    "step": 76,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.526
+   },
+   {
+    "step": 77,
+    "type": "capture",
+    "name": "m_explore",
+    "seconds": 121.683
+   },
+   {
+    "step": 78,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.752
+   },
+   {
+    "step": 79,
+    "type": "wait",
+    "name": "",
+    "seconds": 123.85
+   },
+   {
+    "step": 80,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.362
+   },
+   {
+    "step": 81,
+    "type": "wait",
+    "name": "",
+    "seconds": 126.468
+   },
+   {
+    "step": 82,
+    "type": "luau",
+    "name": "",
+    "seconds": 128.977
+   },
+   {
+    "step": 83,
+    "type": "wait",
+    "name": "",
+    "seconds": 129.301
+   },
+   {
+    "step": 84,
+    "type": "luau",
+    "name": "",
+    "seconds": 129.91
+   },
+   {
+    "step": 85,
+    "type": "capture",
+    "name": "m_battle",
+    "seconds": 130.035
+   },
+   {
+    "step": 86,
+    "type": "luau",
+    "name": "",
+    "seconds": 131.991
+   },
+   {
+    "step": 87,
+    "type": "wait",
+    "name": "",
+    "seconds": 132.068
+   },
+   {
+    "step": 88,
+    "type": "luau",
+    "name": "",
+    "seconds": 134.572
+   },
+   {
+    "step": 89,
+    "type": "wait",
+    "name": "",
+    "seconds": 134.669
+   },
+   {
+    "step": 90,
+    "type": "luau",
+    "name": "",
+    "seconds": 137.178
+   },
+   {
+    "step": 91,
+    "type": "wait",
+    "name": "",
+    "seconds": 137.333
+   },
+   {
+    "step": 92,
+    "type": "luau",
+    "name": "",
+    "seconds": 137.944
+   },
+   {
+    "step": 93,
+    "type": "capture",
+    "name": "m_war",
+    "seconds": 138.101
+   },
+   {
+    "step": 94,
+    "type": "luau",
+    "name": "",
+    "seconds": 139.664
+   },
+   {
+    "step": 95,
+    "type": "wait",
+    "name": "",
+    "seconds": 139.767
+   },
+   {
+    "step": 96,
+    "type": "luau",
+    "name": "",
+    "seconds": 142.274
+   },
+   {
+    "step": 97,
+    "type": "wait",
+    "name": "",
+    "seconds": 142.416
+   },
+   {
+    "step": 98,
+    "type": "luau",
+    "name": "",
+    "seconds": 144.932
+   },
+   {
+    "step": 99,
+    "type": "wait",
+    "name": "",
+    "seconds": 145.068
+   },
+   {
+    "step": 100,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.671
+   },
+   {
+    "step": 101,
+    "type": "capture",
+    "name": "m_gwent",
+    "seconds": 145.866
+   },
+   {
+    "step": 102,
+    "type": "luau",
+    "name": "",
+    "seconds": 148.31
+   },
+   {
+    "step": 103,
+    "type": "wait",
+    "name": "",
+    "seconds": 148.434
+   },
+   {
+    "step": 104,
+    "type": "luau",
+    "name": "",
+    "seconds": 150.943
+   },
+   {
+    "step": 105,
+    "type": "wait",
+    "name": "",
+    "seconds": 151.016
+   },
+   {
+    "step": 106,
+    "type": "luau",
+    "name": "",
+    "seconds": 153.522
+   },
+   {
+    "step": 107,
+    "type": "wait",
+    "name": "",
+    "seconds": 153.617
+   },
+   {
+    "step": 108,
+    "type": "luau",
+    "name": "",
+    "seconds": 154.23
+   },
+   {
+    "step": 109,
+    "type": "capture",
+    "name": "m_scholar",
+    "seconds": 154.35
+   },
+   {
+    "step": 110,
+    "type": "luau",
+    "name": "",
+    "seconds": 156.827
+   },
+   {
+    "step": 111,
+    "type": "wait",
+    "name": "",
+    "seconds": 156.968
+   },
+   {
+    "step": 112,
+    "type": "luau",
+    "name": "",
+    "seconds": 159.474
+   },
+   {
+    "step": 113,
+    "type": "wait",
+    "name": "",
+    "seconds": 160.117
+   },
+   {
+    "step": 114,
+    "type": "luau",
+    "name": "",
+    "seconds": 162.633
+   },
+   {
+    "step": 115,
+    "type": "wait",
+    "name": "",
+    "seconds": 162.785
+   },
+   {
+    "step": 116,
+    "type": "luau",
+    "name": "",
+    "seconds": 163.398
+   },
+   {
+    "step": 117,
+    "type": "capture",
+    "name": "m_codex",
+    "seconds": 163.717
+   },
+   {
+    "step": 118,
+    "type": "luau",
+    "name": "",
+    "seconds": 167.211
+   },
+   {
+    "step": 119,
+    "type": "wait",
+    "name": "",
+    "seconds": 167.318
+   },
+   {
+    "step": 120,
+    "type": "luau",
+    "name": "",
+    "seconds": 169.83
+   },
+   {
+    "step": 121,
+    "type": "wait",
+    "name": "",
+    "seconds": 169.957
+   },
+   {
+    "step": 122,
+    "type": "luau",
+    "name": "",
+    "seconds": 172.462
+   },
+   {
+    "step": 123,
+    "type": "wait",
+    "name": "",
+    "seconds": 172.6
+   },
+   {
+    "step": 124,
+    "type": "luau",
+    "name": "",
+    "seconds": 173.212
+   },
+   {
+    "step": 125,
+    "type": "capture",
+    "name": "m_tech",
+    "seconds": 173.34
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     125
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 109,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
