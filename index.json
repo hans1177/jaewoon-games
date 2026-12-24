@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51612368043",
+    "runId": "51614508900",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
     "portBatch": null,
-    "at": "2026-12-24T15:19:50.630Z",
-    "sourceRevision": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
+    "at": "2026-12-24T15:34:22.968Z",
+    "sourceRevision": "b2887cad70b255bd72631948effbad4918a816f1",
     "captureArtifact": {
-      "name": "studio-frames-51612368043",
+      "name": "studio-frames-51614508900",
       "retentionDays": 1,
-      "runId": "51612368043"
+      "runId": "51614508900"
     },
-    "result": "FAIL",
-    "frames": 0,
+    "result": "PASS",
+    "frames": 4,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 38,
-      "completedSteps": 0,
+      "plannedSteps": 21,
+      "completedSteps": 21,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 12,
-      "capturedFrames": 0,
+      "plannedFrames": 4,
+      "capturedFrames": 4,
       "abortedEarly": false
     },
-    "path": "runs/51612368043"
+    "path": "runs/51614508900"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51614508900",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
+      "portBatch": null,
+      "at": "2026-12-24T15:34:22.968Z",
+      "sourceRevision": "b2887cad70b255bd72631948effbad4918a816f1",
+      "captureArtifact": {
+        "name": "studio-frames-51614508900",
+        "retentionDays": 1,
+        "runId": "51614508900"
+      },
+      "result": "PASS",
+      "frames": 4,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 21,
+        "completedSteps": 21,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 4,
+        "capturedFrames": 4,
+        "abortedEarly": false
+      },
+      "path": "runs/51614508900"
+    },
     {
       "runId": "51612368043",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51607984425"
-    },
-    {
-      "runId": "51606978695",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-      "portBatch": null,
-      "at": "2026-12-24T14:45:40.926Z",
-      "sourceRevision": "f453fb46dd58731aa659e99e6ff42218e9784ce2",
-      "captureArtifact": {
-        "name": "studio-frames-51606978695",
-        "retentionDays": 1,
-        "runId": "51606978695"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 21,
-        "completedSteps": 0,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 4,
-        "capturedFrames": 0,
-        "abortedEarly": false
-      },
-      "path": "runs/51606978695"
     },
     {
       "runId": "50194232188",
