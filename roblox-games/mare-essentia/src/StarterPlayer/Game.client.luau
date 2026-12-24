@@ -8333,11 +8333,12 @@ function H.contextualQuestCutaway(parent, visual, reduced, profile)
 	local inset = Instance.new("Frame")
 	inset.Name = "ContextualQuestArt"
 	inset.AnchorPoint = Vector2.new(1, 0)
-	-- Context comes second to the live scene: cap the inset at 300px and avoid the centered chapter heading.
+	-- Actual Studio 51518908119 at 119s: the skip control overlapped the map's top edge.
+	-- Reserve the full 44px action strip, then place secondary art below it.
 	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 	local insetWidth = math.clamp(math.floor(viewport.X * 0.27), 132, 300)
-	inset.Position = UDim2.new(1, -12, 0, 42)
-	inset.Size = UDim2.new(0, insetWidth, 1, -50)
+	inset.Position = UDim2.new(1, -12, 0, 64)
+	inset.Size = UDim2.new(0, insetWidth, 1, -72)
 	local insetLimit = Instance.new("UISizeConstraint")
 	insetLimit.MaxSize = Vector2.new(300, 160)
 	insetLimit.Parent = inset
@@ -9029,20 +9030,47 @@ function playStory(ev)
 		portraitSlot.Visible = false
 	end
 
-	local chapter = Instance.new("TextLabel")
-	chapter.BackgroundTransparency = 1
-	chapter.Position = UDim2.fromOffset(0, 14)
-	chapter.Size = UDim2.new(1, -152, 0, 48)
-	chapter.Position = UDim2.fromOffset(8, 4)
-	chapter.Font = Enum.Font.GothamBold
-	chapter.TextSize = if compact then 19 else 24
-	chapter.TextWrapped = true
-	chapter.TextXAlignment = Enum.TextXAlignment.Center
-	chapter.TextColor3 = profile.titleColor
-	chapter.TextStrokeTransparency = 1
-	chapter.Text = (if ev.chapter then ev.chapter .. " · " else "") .. ev.title
-	chapter.ZIndex = 61
-	chapter.Parent = overlay
+	-- Story header: chapter is secondary, scene title is primary. Keep the native Roblox
+	-- top-left controls and right-side 124x44 skip button clear, with a readable backing.
+	do
+		local narrow = storyViewport.X < 500
+		local leftMargin = if narrow then 80 else 100
+		local header = mkBox(overlay, UDim2.fromOffset(leftMargin, 8), UDim2.new(1, -leftMargin - 148, 0, 48), profile.panelBottom, 0.18)
+		header.Name = "StoryChapterHeader"
+		header.ZIndex = 61
+		header.Active = false
+		header.ClipsDescendants = true
+		corner(header, 6)
+		local hasChapter = type(ev.chapter) == "string" and ev.chapter ~= ""
+		if hasChapter then
+			local eyebrow = Instance.new("TextLabel")
+			eyebrow.Name = "StoryChapterName"
+			eyebrow.BackgroundTransparency = 1
+			eyebrow.Position = UDim2.fromOffset(9, 2)
+			eyebrow.Size = UDim2.new(1, -18, 0, 17)
+			eyebrow.Font = Enum.Font.GothamMedium
+			eyebrow.TextSize = if narrow then 12 else 15
+			eyebrow.TextXAlignment = Enum.TextXAlignment.Left
+			eyebrow.TextTruncate = Enum.TextTruncate.AtEnd
+			eyebrow.TextColor3 = profile.metalLight
+			eyebrow.Text = ev.chapter
+			eyebrow.ZIndex = 62
+			eyebrow.Parent = header
+		end
+		local chapter = Instance.new("TextLabel")
+		chapter.Name = "StoryChapterTitle"
+		chapter.BackgroundTransparency = 1
+		chapter.Position = UDim2.fromOffset(9, if hasChapter then 18 else 0)
+		chapter.Size = UDim2.new(1, -18, 0, if hasChapter then 28 else 48)
+		chapter.Font = Enum.Font.GothamBold
+		chapter.TextSize = if narrow then 17 elseif compact then 20 else 23
+		chapter.TextTruncate = Enum.TextTruncate.AtEnd
+		chapter.TextXAlignment = Enum.TextXAlignment.Left
+		chapter.TextColor3 = profile.titleColor
+		chapter.Text = tostring(ev.title or "")
+		chapter.ZIndex = 62
+		chapter.Parent = header
+	end
 
 	-- 대화창
 	local left = if portraitSlot.Visible then portraitWidth + 18 else 12
