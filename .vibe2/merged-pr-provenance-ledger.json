@@ -685376,11 +685376,176 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f8b797a6a4ab3dfb3bf766d6",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21322",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "2465918525af255bdc0113646905b05bc03ffbec",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21322,
+        "baseBranch": "main",
+        "headBranch": "claude/job-accessories",
+        "baseSha": "2465918525af255bdc0113646905b05bc03ffbec",
+        "headSha": "113b12b867022d63a53f61028372ee9a95c692f1",
+        "mergeCommitSha": "91185e78b4c7afc877e2c5d017012503987dd147",
+        "mergedAt": "2026-12-24T02:05:11Z",
+        "authorLogin": "hans1177",
+        "titleHash": "bc658f10dfd99ddff9d5002582e6e32f29ed2604be1ffd4052299932332747cb",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/job-accessories",
+        "candidateSha": "113b12b867022d63a53f61028372ee9a95c692f1"
+      },
+      "changeStats": {
+        "changedFileCount": 32,
+        "codingRelevantFileCount": 19,
+        "addedLineCount": 688,
+        "deletedLineCount": 22,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_buddhist.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_buddhist.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_christian.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_christian.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_hindu.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_hindu.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_islam.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_islam.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_cook.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_cook.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_craftsman.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_craftsman.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_doctor.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_doctor.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_farmer.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_farmer.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_merchant.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_merchant.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_noble.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_noble.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_sailor.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_sailor.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_scholar.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_scholar.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_soldier.glb",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_soldier.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/jobs_v1.py",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/registration-sources.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainGeneratedPalettes.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_buddhist.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_christian.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_hindu.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_clergy_islam.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_cook.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_craftsman.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_doctor.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_farmer.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_merchant.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_noble.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_sailor.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_scholar.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras/captain_job_soldier.glb.license.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/jobs_v1.py",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/registration-sources.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainGeneratedPalettes.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21322",
+        "merge-commit:91185e78b4c7afc877e2c5d017012503987dd147",
+        "base-main:2465918525af255bdc0113646905b05bc03ffbec"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4935
+    "total": 4936
   }
 }
