@@ -690875,11 +690875,159 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d2c3d87749e8bb811c879447",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21401",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "7b5d1dc70b8981e89c6578381b70eac1ab6ac106",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21401,
+        "baseBranch": "main",
+        "headBranch": "claude/origin-stories",
+        "baseSha": "7b5d1dc70b8981e89c6578381b70eac1ab6ac106",
+        "headSha": "f33e123647e15022c85648e9b5d21a36e35c7e2c",
+        "mergeCommitSha": "7e75a8f8607ea1b7be54a2c3a922938d3e96d0d1",
+        "mergedAt": "2026-12-24T04:33:24Z",
+        "authorLogin": "hans1177",
+        "titleHash": "5c1d23498959ed33951aea897f0a1c3dfe527132752e13447b10f9810f58e918",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/origin-stories",
+        "candidateSha": "f33e123647e15022c85648e9b5d21a36e35c7e2c"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 17,
+        "addedLineCount": 7634,
+        "deletedLineCount": 7196,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OpeningDrama.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryKit.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-national-intro-capture-1517.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-28.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-29.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-30.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-31.json",
+          "tools/robloxai_harvest.mjs",
+          "tools/robloxai_wanted_orders.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/assets/robloxai-model-candidates.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OpeningDrama.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PrologueQuests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryKit.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-national-intro-capture-1517.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-28.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-29.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-30.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-31.json",
+          "tools/robloxai_harvest.mjs",
+          "tools/robloxai_wanted_orders.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21401",
+        "merge-commit:7e75a8f8607ea1b7be54a2c3a922938d3e96d0d1",
+        "base-main:7b5d1dc70b8981e89c6578381b70eac1ab6ac106"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4969
+    "total": 4970
   }
 }
