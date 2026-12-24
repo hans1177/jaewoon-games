@@ -58,6 +58,33 @@
       "path": "runs/51633749306"
     },
     {
+      "runId": "51634047198",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
+      "portBatch": null,
+      "at": "2026-12-24T17:37:45.789Z",
+      "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
+      "captureArtifact": {
+        "name": "studio-frames-51634047198",
+        "retentionDays": 1,
+        "runId": "51634047198"
+      },
+      "result": "FAIL",
+      "frames": 15,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 58,
+        "completedSteps": 46,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 19,
+        "capturedFrames": 15,
+        "abortedEarly": true
+      },
+      "path": "runs/51634047198"
+    },
+    {
       "runId": "51630738316",
       "kind": "autopilot",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51628922058"
-    },
-    {
-      "runId": "51627490639",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
-      "portBatch": null,
-      "at": "2026-12-24T16:57:30.119Z",
-      "sourceRevision": "89e80be4236d2993e310d4a91cc2302b1c26e3c1",
-      "captureArtifact": {
-        "name": "studio-frames-51627490639",
-        "retentionDays": 1,
-        "runId": "51627490639"
-      },
-      "result": "FAIL",
-      "frames": 3,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 24,
-        "completedSteps": 14,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 2,
-        "abortedEarly": true
-      },
-      "path": "runs/51627490639"
     },
     {
       "runId": "50194232188",
