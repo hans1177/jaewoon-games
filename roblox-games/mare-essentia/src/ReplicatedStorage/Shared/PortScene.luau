@@ -11326,16 +11326,20 @@ function PortScene.build(info, onFacility)
 			-- 은행은 항구 발전도에 따라 커진다: 3단계 기둥, 4단계 깃발, 5단계 금괴 더미
 			if f.key == "bank" then
 				if facilityTier >= 3 then
-					for _, dx in { -5, 0, 5 } do
-						importedModel(facilityParent, "Terrain", "column", Vector3.new(f.pos.X + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
+					-- [L4 진입칸 6×4] 가운데 기둥은 프롬프트·문을 바로 가린다.
+					-- 승인된 같은 기둥을 좌우에만 두고, 문 중앙과 직선 보행로는 비운다.
+					for _, dx in { -7, 7 } do
+						importedModel(facilityParent, "Terrain", "column", Vector3.new(doorX + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
 					end
 				end
 				if facilityTier >= 4 then
-					importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(f.pos.X + 8, 0, doorZ), 9, false)
-					importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(f.pos.X - 8, 0, doorZ), 9, false)
+					-- Existing 9-stud banners are outside the 6-stud column feet.
+					for _, dx in { -16, 16 } do
+						importedModel(facilityParent, "Castle", "flag-banner-long", Vector3.new(doorX + dx, 0, doorZ), 9, false)
+					end
 				end
 				if facilityTier >= 5 then
-					importedModel(facilityParent, "Cargo", "gold-bars-stack-large", Vector3.new(f.pos.X + 4, 0, doorZ + (if f.pos.Z > 0 then -3 else 3)), 2.4, false)
+					importedModel(facilityParent, "Cargo", "gold-bars-stack-large", Vector3.new(doorX + 18, 0, doorZ - direction * 7), 2.4, false)
 				end
 			end
 			local entryPrompt = old and old.prompt
@@ -11573,7 +11577,7 @@ function PortScene.build(info, onFacility)
 			elseif key == "italy" then "이탈리아 궁정" elseif key == "iberia" then "이베리아 관저"
 			elseif tropical then "열대 관저·총독부" elseif renaissance then "지중해 궁정" else "지역 관저"
 		local prosperity = if info.sim then math.clamp((info.sim.prosperity or 100) / 100, 0.25, 1.4) else 1
-		local palaceTier = math.max(1, math.min(sceneLevel, math.floor(sceneLevel * (0.72 + prosperity * 0.28) + 0.5)))
+		local palaceTier = PortBuildings.royalDisplayTier(cityTier, prosperity)
 		local baseColor = if korean then C(212, 202, 174) elseif key == "china" then C(176, 129, 88)
 			elseif east then C(176, 154, 126) elseif indian or southeast then C(186, 151, 108)
 			elseif islamic then C(231, 209, 172) elseif westAfrican then C(173, 129, 86)
@@ -11627,7 +11631,21 @@ function PortScene.build(info, onFacility)
 		-- [왕궁 시각 단계] 별관·탑·층수가 기존 경제 발전도에 따라 달라진다(저장값 불변).
 		main:SetAttribute("RoyalVisualStage", if palaceTier == 1 then "ROYAL_RESIDENCE"
 			elseif palaceTier == 2 then "ROYAL_COURT" elseif palaceTier == 3 then "ROYAL_PALACE"
-			elseif palaceTier == 4 then "ROYAL_COMPLEX" else "ROYAL_CAPITAL")
+			elseif palaceTier == 4 then "ROYAL_COMPLEX" elseif palaceTier == 5 then "ROYAL_CAPITAL" else "ROYAL_GRAND_CAPITAL")
+		-- 35종 전용 부품은 승인 대기 중이다. 현 런타임은 승인된 실물만 유지하고 목표 배치 수를 구분해 진단한다.
+		do
+			local assembly = PortBuildings.royalAssemblyPlan(PortBuildings.royalAssemblyProfile(nation, key), palaceTier)
+			if assembly then
+				main:SetAttribute("RoyalAssemblyLayoutTarget", assembly.layout)
+				main:SetAttribute("RoyalAssemblyStageTarget", assembly.stage)
+				main:SetAttribute("RoyalAssemblyMode", "PLAN_ONLY_KEEP_APPROVED_EXISTING")
+				main:SetAttribute("RoyalGateTarget", assembly.counts.gate)
+				main:SetAttribute("RoyalHallTarget", assembly.counts.hall)
+				main:SetAttribute("RoyalCorridorTarget", assembly.counts.corridor)
+				main:SetAttribute("RoyalPavilionTarget", assembly.counts.pavilion)
+				main:SetAttribute("RoyalWallTarget", assembly.counts.wall)
+			end
+		end
 		-- [궁정 건축] 궁전 등급도 기존 발전도와 통일된 표시용 필지 규약으로 공개한다.
 		main:SetAttribute("BuildPlotId", info.portId .. ":royal:main")
 		main:SetAttribute("BuildType", "palace")
@@ -11760,19 +11778,10 @@ function PortScene.build(info, onFacility)
 						importedModel(folder, "Town", "eastasia-column-base", Vector3.new(facadeX + 12, 0, z), 7, false)
 					end
 				end
-			elseif indian or southeast then
-				-- 말라바르 해안과 동남아는 중국식 기와 궁전을 재사용하지 않고 목조 경사 지붕을 사용한다.
-				for _, z in { -deep * 0.23, deep * 0.23 } do
-					importedModel(folder, "Town", "roof-gable", Vector3.new(px, tall + 3, z), 31, false, roofColor)
-				end
-			elseif islamic then
-				-- [기본 도형 금지] 기본 구체 파츠 돔 3개를 제거한다. 승인된 돔 실물 모델은 assets-wanted에 등록해 확보 후 적용.
-				-- 회랑 입구는 승인·등록된 이집트 신전 아치 실물 모델로 정면에 둔다.
-				if palaceTier >= 3 then
-					for _, z in { -30, 30 } do
-						importedModel(folder, "Terrain", "egypt-temple-arch-a", Vector3.new(facadeX + 10, 0, z), 16, false)
-					end
-				end
+			elseif indian or southeast or islamic then
+				-- 1517 문화권 고증: 유럽식 박공과 고대 이집트 신전 아치를 말라바르·동남아·이슬람 관저의
+				-- 전용 부품인 것처럼 추가하지 않는다. 해당 문화권 승인된 전용 지붕·회랑을 받기 전에는
+				-- 기존 등록 본관 조립을 유지하고 장식 슬롯만 비운다.
 			elseif tropical then
 				for k = -4, 4 do
 					part(folder, Vector3.new(2.4, 16, 2.4), CFrame.new(facadeX + 7, 8, k * 13), C(227, 214, 186), Enum.Material.Wood)
