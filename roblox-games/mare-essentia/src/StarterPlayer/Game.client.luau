@@ -2373,6 +2373,29 @@ do
 		return atlas, Vector2.new(cell % 5 * 200, math.floor(cell / 5) * 200), Vector2.new(200, 200)
 	end
 
+	-- [초반 길드] 이미 등록된 지역 시트에서 같은 나라가 항상 같은 서기 초상을 보게 한다.
+	-- 현재 15국 전용 서기 원화가 없어 지역 원화의 시각상 적합한 칸을 임시로 사용한다.
+	-- 선택 선장 성별과 무관한 별도 NPC이며 다른 문화권의 전역 얼굴로 되돌리지 않는다.
+	local GUILD_ENTRY_PORTRAIT = {
+		england = { "north_sea", 9 }, netherlands = { "north_sea", 2 },
+		denmark = { "north_sea", 8 }, sweden = { "north_sea", 5 },
+		france = { "atlantic_europe", 2 }, portugal = { "atlantic_europe", 0 },
+		spain = { "atlantic_europe", 19 }, venice = { "mediterranean", 2 },
+		ottoman = { "red_sea", 2 }, swahili = { "east_africa", 19 },
+		malabar = { "south_asia", 2 }, japan = { "east_asia", 7 },
+		china = { "east_asia", 13 }, korea = { "east_asia", 4 },
+		new_spain = { "americas", 15 }, cuba = { "americas", 15 }, -- 1517 Veracruz -> Havana start fallback
+	}
+	function H.guildEntryPortraitAsset(portId)
+		local port = portId and PortData.Ports[portId]
+		local entry = port and GUILD_ENTRY_PORTRAIT[port.country]
+		if not entry then return nil end
+		local asset = AssetIds["Portraits/npc_" .. entry[1]]
+		if type(asset) ~= "number" or asset <= 0 then return nil end
+		local cell = entry[2]
+		return asset, Vector2.new(cell % 5 * 200, math.floor(cell / 5) * 200), Vector2.new(200, 200)
+	end
+
 	local RegionSheetOf = require(Shared:WaitForChild("Specialties")).RegionSheets
 	-- 해역 시트(5열×2행 교역소 칸 0~9)에서 항만 관리관(장부 쓰는 사람)·조선 장인(짐 나르는 일꾼)에 맞는 칸. 직접 보고 골랐다.
 	local REGION_ROLE_CELL = {
@@ -30008,6 +30031,8 @@ renderTitle = function()
 			Flags = require(Shared:WaitForChild("Flags")),
 		})
 	end
+	H.titleNationHistory = H.titleNationHistory or require(Shared:WaitForChild("NationOpeningHistory"))
+	local historical = H.titleNationHistory.get(cur.id, chosenYear)
 	local chooseNation = H.titleOriginReady ~= true
 	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
 	-- 길잡이 문구와 실제 고정 버튼이 같은 다음 행동을 가리키게 한다.
@@ -30070,7 +30095,7 @@ renderTitle = function()
 		local width = grid.AbsoluteSize.X
 		local columns = if width >= 453 then 3 elseif width >= 300 then 2 else 1
 		gl.FillDirectionMaxCells = columns
-		gl.CellSize = UDim2.new(1 / columns, -6, 0, 60)
+		gl.CellSize = UDim2.new(1 / columns, -6, 0, if chosenYear == 1517 then 77 else 60)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeCountryGrid)
 	sizeCountryGrid()
@@ -30122,6 +30147,17 @@ renderTitle = function()
 		sub.Size = UDim2.new(1, -52, 0, 20)
 		sub.AutomaticSize = Enum.AutomaticSize.None
 		sub.ZIndex = 14
+		local cardHistory = H.titleNationHistory.get(n.id, chosenYear)
+		if cardHistory then
+			local era = mkLabel(card, cardHistory.short, 14, INK_SOFT, false)
+			era.Name = "TitleNationEra"
+			era.Position = UDim2.fromOffset(48, 52)
+			era.Size = UDim2.new(1, -52, 0, 18)
+			era.AutomaticSize = Enum.AutomaticSize.None
+			era.TextWrapped = false
+			era.TextTruncate = Enum.TextTruncate.AtEnd
+			era.ZIndex = 14
+		end
 		card.Activated:Connect(function()
 			Sfx.play("sfx_click")
 			chosenNation = n.id
@@ -30160,6 +30196,10 @@ renderTitle = function()
 	local port = PortData.Ports[PortEras.startPortFor(cur, chosenYear)]
 	tLabel(box, "첫 출항지 · " .. port.name, 17, INK, true, 3)
 	tLabel(box, cur.summary, 16, INK_SOFT, false, 4)
+	if historical then
+		tLabel(box, "1517년 · " .. historical.title, 17, INK, true, 5)
+		tLabel(box, historical.text, 16, INK_SOFT, false, 6)
+	end
 	local function fitNation()
 		local wide = nationLayout.AbsoluteSize.X >= 580
 		panels.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
@@ -30276,6 +30316,10 @@ renderTitle = function()
 			info(cur2.perkText, 17, true, 7)
 			local initial = Weapons.originWeapon(cur2.id, chosenYear)
 			info("탐험 장비 · " .. initial.name .. " / " .. Weapons.originSidearm(cur2.id, chosenYear).name, 14, false, 8)
+			if historical then
+				info("1517년 역사 배경 · " .. historical.title, 16, true, 9)
+				info(historical.text, 15, false, 10)
+			end
 		end
 		local function fit()
 			local w = block.AbsoluteSize.X
@@ -30351,10 +30395,10 @@ renderTitle = function()
 		end
 		local place = tLabel(context, string.format("%d년, %s", chosenYear, portName), 32, ivory, true, 2)
 		place.Font = Enum.Font.Antique
-		if cur.id == "portugal" and chosenYear == 1517 then
-			tLabel(context, "마누엘 1세 시대 · 테주강 하구", 20, ivory, true, 3)
-			tLabel(context, "인도양에서 온 후추와 향신료가 테주강 부두에 내렸어요. 마누엘 1세 때 리스본은 유럽의 해상 무역 거점으로 성장했어요.", 20, ivory, false, 4)
-			tLabel(context, "당시 교역로  ·  리스본  →  희망봉  →  인도양", 19, Color3.fromRGB(239, 204, 148), true, 5)
+		if historical then
+			tLabel(context, historical.title, 20, ivory, true, 3)
+			tLabel(context, historical.text, 20, ivory, false, 4)
+			tLabel(context, "당시 교역권 · " .. historical.route, 19, Color3.fromRGB(239, 204, 148), true, 5)
 		else
 			local narrative = require(Shared:WaitForChild("Narrative"))
 			local account = narrative.Prologues[cur.id]
@@ -32568,15 +32612,16 @@ end
 			end
 		end
 		local id, offset, size
-		if not narration and companionId then
+		if not narration and guildEntry then
+			id, offset, size = H.guildEntryPortraitAsset(view and view.player and view.player.portId)
+		elseif not narration and companionId then
 			id, offset, size = H.portraitFor({ key = "comp:" .. companionId }, true)
 		elseif not narration and spec.portraitRole then
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
-			if not id and guildEntry then id = AssetIds["Portraits/merchant"] end
 		end
 		local firstMateModel = companionId and (COMPANION_MODEL[companionId]
 			or ({ n_denmark = "Pirate_Male", n_sweden = "Worker_Male", n_venice = "Casual2_Male" })[companionId])
-		local fallbackModel = if guildEntry then "OldClassy_Male" else firstMateModel
+		local fallbackModel = if guildEntry then nil else firstMateModel
 		local face, portraitSlot
 		local hasPortrait = id ~= nil or (fallbackModel ~= nil and AssetIds["People/" .. fallbackModel] ~= nil)
 		local portraitWide = hasPortrait and (guildEntry or companionId ~= nil) and viewport.X >= 570 and viewport.X > viewport.Y
@@ -32599,7 +32644,34 @@ end
 			end
 			corner(portraitSlot, 6)
 			local function showModel()
-				if not portraitSlot.Parent or not fallbackModel or not AssetIds["People/" .. fallbackModel] then return end
+				if not portraitSlot.Parent then return end
+				-- 등록한 지역 이미지가 늦으면 기존 이미지 로드는 계속 기다리게 하고, 서양 공용 모델은 표시하지 않는다.
+				if guildEntry then
+					if portraitSlot:FindFirstChild("LocalPortraitPending") or (face and face.IsLoaded) then return end
+					local pending = Instance.new("TextLabel")
+					pending.Name = "LocalPortraitPending"
+					pending.Size = UDim2.fromScale(1, 1)
+					pending.BackgroundTransparency = 1
+					pending.Text = "현지\n초상화"
+					pending.TextWrapped = true
+					pending.TextColor3 = Color3.fromRGB(225, 198, 165)
+					pending.TextSize = 15
+					pending.ZIndex = portraitSlot.ZIndex
+					pending.Parent = portraitSlot
+					if face then
+						local loadedConnection
+						local function clearWhenLoaded()
+							if face and face.IsLoaded then
+								if loadedConnection then loadedConnection:Disconnect(); loadedConnection = nil end
+								if pending.Parent then pending:Destroy() end
+							end
+						end
+						loadedConnection = face:GetPropertyChangedSignal("IsLoaded"):Connect(clearWhenLoaded)
+						clearWhenLoaded()
+					end
+					return
+				end
+				if not fallbackModel or not AssetIds["People/" .. fallbackModel] then return end
 				local replacement = modelIcon(portraitSlot, "People", fallbackModel, nil, if portraitWide then 128 else 82)
 				replacement.Name = "IntroRegisteredPortraitModel"
 				replacement.Size = UDim2.fromScale(1, 1)
@@ -32619,19 +32691,9 @@ end
 				face.Visible = true
 				face.Image = "rbxassetid://" .. tostring(id)
 				face.Parent = portraitSlot
-				local fallbackId = guildEntry and AssetIds["Portraits/merchant"]
 				task.delay(1.6, function()
 					if not face or not face.Parent or face.IsLoaded then return end
-					if fallbackId and fallbackId ~= id then
-						face.ImageRectOffset, face.ImageRectSize = Vector2.zero, Vector2.zero
-						face.ScaleType = Enum.ScaleType.Fit
-						face.Image = "rbxassetid://" .. tostring(fallbackId)
-						task.delay(1.6, function()
-							if face and face.Parent and not face.IsLoaded then showModel() end
-						end)
-					else
-						showModel()
-					end
+					showModel()
 				end)
 			else
 				showModel()
@@ -33216,10 +33278,10 @@ end
 	local function preloadOpeningPortraits()
 		local paths = {}
 		local companion = view and view.captain and view.captain.companion
-		for _, key in { "Portraits/npc_keeper_trade", "Portraits/merchant", companion and ("Portraits/comp_" .. companion.id) } do
-			local id = key and AssetIds[key]
-			if id then table.insert(paths, "rbxassetid://" .. tostring(id)) end
-		end
+		local guildId = H.guildEntryPortraitAsset(view and view.player and view.player.portId)
+		if guildId then table.insert(paths, "rbxassetid://" .. tostring(guildId)) end
+		local companionId = companion and AssetIds["Portraits/comp_" .. companion.id]
+		if companionId then table.insert(paths, "rbxassetid://" .. tostring(companionId)) end
 		if #paths > 0 then
 			task.defer(function() pcall(function() game:GetService("ContentProvider"):PreloadAsync(paths) end) end)
 		end
