@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derivativesAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "pillar-stone.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc"
+    },
+    {
+      "name": "lantern-candle.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/lantern-candle.glb",
+      "assetId": "82980661919195",
+      "originalUrl": "https://kenney.nl/assets/graveyard-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "d028d5d442dab77020d2714d2134b46c8d0773a984805ccb9c670eea5b0fb889",
+      "gitBlobSha1": "c05c1959722b029bdbf626600987ea3411bddcfe"
+    }
+  ],
+  "modification": "Ottoman-style street lamp candidate: registered stone pillar and candle lantern adapted to 11 studs height, eight brass crossed lattice members derived from registered pillar geometry. Embedded textures, UVs, normals and nondegenerate indexed geometry retained. Removed 72 zero-area triangle instances. Lattice is a stylized interpretation, not a historical replica or verified pierced brass work.",
+  "sha256": "857a23703aefe0cca8fc9158a2ae81ef10b74e0a2b05e996c1b1a737b2776a2c",
+  "sourceSha256": "857a23703aefe0cca8fc9158a2ae81ef10b74e0a2b05e996c1b1a737b2776a2c",
+  "sourceGitBlobSha1": "31c7cd4d57c4a839016f455e84d2c525be33ba89",
+  "bytes": 58072,
+  "sourceSizeBytes": 58072,
+  "triangles": 1268,
+  "sceneTriangles": 1268,
+  "portId": "istanbul",
+  "modelRole": "street_lamp",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "staticBounds": {
+    "min": [
+      -0.9000000357627869,
+      -1.0106759857188632e-14,
+      -0.9000000357627869
+    ],
+    "max": [
+      0.9000000357627869,
+      11,
+      0.9000000357627869
+    ]
+  },
+  "sourceRevision": "9b70dc783b42657e66dfc1cc5338d92ebe326a30",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Emissive glass slot, regional pierced brass pattern and historical fit, PBR finish, native collision and Studio/mobile visual/runtime review."
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "validation": "GLB_HEADER_SOURCE_SHA256_INDEXED_GEOMETRY_TEXTURE_BUFFER_STATIC_BOUNDS_NO_ZERO_AREA_VERIFIED",
+  "removedDegenerateTriangleInstances": 72
+}
