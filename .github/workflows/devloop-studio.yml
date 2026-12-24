@@ -793,7 +793,7 @@ jobs:
           #  1) 쓰지 않는 옛 Roblox 버전 폴더(현재 Studio·Player 폴더 제외, 2일 이상)를 N:\개인\JaewoonRunnerArchive\RobloxVersions 로 '옮긴다'(삭제 아님, 되돌릴 수 있음).
           #  2) 사용자 임시 폴더(LOCALAPPDATA\Temp)의 3일 넘은 파일만 지운다. 계정·저장·설치 중인 버전은 건드리지 않는다.
           $studioVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))
-          if ($studioVolume.AvailableFreeSpace -lt 4GB) {
+          if ($studioVolume.AvailableFreeSpace -lt 15GB) { # [오너 '15' 2026-12-25] 정리 기준 4GB → 15GB
             $verRoot = Join-Path $env:LOCALAPPDATA 'Roblox\Versions'
             if ((Test-Path -LiteralPath $verRoot -PathType Container) -and (Test-Path -LiteralPath 'N:\')) {
               $keep = @{}
@@ -832,7 +832,7 @@ jobs:
             # [오너 "삭제해 필요없는거" 2026-12-25] 여전히 2GB 미만이면 다시 받으면 되는 캐시만 전부 비운다(Studio 종료 상태에서):
             # Roblox rbx-storage(자산 캐시)·Downloads(설치 파일)·1시간 넘은 logs, Windows 업데이트 다운로드 7일+.
             # 설치 프로그램·Android·Ollama·MYBOX·VS Code·Playwright 등 다른 도구 데이터는 지우지 않는다.
-            if (([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))).AvailableFreeSpace -lt 2GB -and -not @(Get-Process RobloxStudioBeta, RobloxPlayerBeta -ErrorAction SilentlyContinue).Count) {
+            if (([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))).AvailableFreeSpace -lt 15GB -and -not @(Get-Process RobloxStudioBeta, RobloxPlayerBeta -ErrorAction SilentlyContinue).Count) {
               $fullFreed = 0
               foreach ($pair in @(@((Join-Path $rbx 'rbx-storage'), 0), @((Join-Path $rbx 'Downloads'), 0), @((Join-Path $rbx 'logs'), 1), @('C:\Windows\SoftwareDistribution\Download', 168))) {
                 $dirPath = $pair[0]; $minAgeH = $pair[1]
