@@ -28,6 +28,56 @@ local function schoolAt(groups, land)
  end
  return nil
 end
+-- UI only: sample a copy of the swimmer's deterministic movement. The real
+-- school advances only in RenderStepped below; impact still calls schoolAt.
+-- 0.9 s is flight, 0.2 s allows cache age/scheduling uncertainty. No RNG.
+local function previewSchoolPath(g)
+ local pos,dir,wander=g.pos,g.dir,g.wander or 0
+ local path={}
+ local dt=.05
+ for step=1,22 do
+  wander+=dt
+  dir+=math.sin(wander*.6+g.i*1.3)*.9*dt
+  local dart=if math.sin(wander*.37+g.i)>.92 then 2.6 else 1
+  local speed=(2.4+g.size*.15)*dart
+  pos+=Vector3.new(math.cos(dir),0,math.sin(dir))*dt*speed
+  if pos.Magnitude>62 or pos.Z>-6 then
+   local home=Vector3.new(0,pos.Y,-34)-pos
+   local want=math.atan2(home.Z,home.X)
+   local diff=(want-dir+math.pi)%(2*math.pi)-math.pi
+   dir+=math.clamp(diff,-2.5*dt,2.5*dt)
+  end
+  if step%3==0 or step==22 then table.insert(path,pos) end
+ end
+ return path
+end
+local function previewGuideState(groups,land,paths)
+ local currentRisk,nearPath,lead=false,false,false
+ -- Reserve a little room for frame-rate differences and unobserved motion
+ -- between sampled points. Green is an estimate, never a catch promise.
+ local margin=1.2
+ for _,g in groups do
+  if not g.caught then
+   local radius=4+g.size
+   local now=(g.pos-land).Magnitude
+   local path=paths[g]
+   local stable=now<=radius-margin and path~=nil and #path==8
+   currentRisk=currentRisk or now<radius
+   if path then
+    for _,pos in path do
+     local distance=(pos-land).Magnitude
+     stable=stable and distance<=radius-margin
+     nearPath=nearPath or distance<radius
+    end
+    if now>=radius and path[6] and (path[6]-land).Magnitude<=radius-margin then lead=true end
+   end
+   if stable then return "STABLE" end
+  end
+ end
+ if currentRisk then return "CAUTION" end
+ if lead then return "LEAD" end
+ return if nearPath then "CAUTION" else "CLEAR"
+end
 -- Project into the actual ViewportFrame dimensions, not Workspace.CurrentCamera.
 -- FOV is vertical; the camera-local forward axis is -Z.
 local function projectWater(cam, viewport, point)
@@ -218,6 +268,8 @@ function M.run(opts)
 		return lo + (hi - lo) * (seedX / 2147483647)
 	end
 	local groups = {}
+	local previewPaths={}
+	local previewAt=-math.huge
 	for i, size in schools do
 		local a, r = rnd(-0.9, 0.9), rnd(22, 60)
 		-- 첫 물고기 떼는 갑판 가까이(실물 물고기가 보이게). 난수 호출 수는 그대로.
@@ -757,16 +809,27 @@ function M.run(opts)
 		end
 		if phase=="aim" or phase=="charge" then
 			local land,distance=castPoint(yaw,if phase=="charge" then charge else 0)
-			local near=schoolAt(groups,land)~=nil
 			local where,radius=projectWater(cam,vp.AbsoluteSize,Vector3.new(land.X,sea.Position.Y+sea.Size.Y*.5,land.Z))
 			landGuide.Visible=where~=nil
 			if where then
+				-- Six schools, at most 22 copied steps each every 0.1 simulation seconds.
+				-- Aim/charge moves the landing point; it never changes the copied path.
+				if t-previewAt>=.1 then
+					previewAt=t
+					for _,g in groups do previewPaths[g]=if g.caught then nil else previewSchoolPath(g) end
+				end
+				local status=previewGuideState(groups,land,previewPaths)
 				landGuide.Position=UDim2.fromOffset(where.X,where.Y);landGuide.Size=UDim2.fromOffset(radius*2,radius*2)
-				guideStroke.Color=if near then Color3.fromRGB(151,228,169) else Color3.fromRGB(255,224,160)
-				guideLabel.Text=string.format("거리 %d · %s",math.floor(distance+.5),if near then "지금 떼 근처" else "낙하 예상")
+				guideStroke.Color=if status=="STABLE" then Color3.fromRGB(151,228,169)
+					elseif status=="CAUTION" then Color3.fromRGB(255,169,90)
+					elseif status=="LEAD" then Color3.fromRGB(151,216,233)
+					else Color3.fromRGB(255,224,160)
+				local caption=if status=="STABLE" then "지금 떼 근처" elseif status=="CAUTION" then "떼 이동 주의"
+					elseif status=="LEAD" then "착수 방향 예상" else "낙하 예상"
+				guideLabel.Text=string.format("거리 %d · %s",math.floor(distance+.5),caption)
 			end
 			hint.Text=if not where then "화면을 끌어 낙하지점을 보세요"
-				elseif phase=="charge" then "빛의 원에 물고기 떼가 가까울 때 손을 떼세요"
+				elseif phase=="charge" then "초록은 착수 예상 · 떼 움직임을 보고 손을 떼세요"
 				else "화면을 끌어 방향 조절 · 꾹 눌러 거리 조절"
 		elseif phase=="sink" then
 			landGuide.Visible=false
