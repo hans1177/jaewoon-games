@@ -616,7 +616,18 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		for offset = 0, #trees - 1 do
 			local candidate = trees[(first + offset - 1) % #trees + 1]
 			local registered = terrain and terrain:FindFirstChild(candidate)
-			if AssetIds["Terrain/" .. candidate] and registered and registered:IsA("Model") then
+			local key = "Terrain/" .. candidate
+			local id = AssetIds[key]
+			if type(id) ~= "number" or id <= 0 or not (registered and registered:IsA("Model"))
+				or registered:GetAttribute("RobloxAiReplacement") == true then continue end
+			-- AssetLoader stamps native IDs for Animals/Monsters only today; if stamps exist, require exact match.
+			local revision = registered:GetAttribute("MareAssetRevisionKey")
+			local nativeKey = registered:GetAttribute("MareNativeSourceAssetKey")
+			local nativeId = registered:GetAttribute("MareNativeSourceAssetId")
+			if (revision and revision ~= key) or ((nativeKey ~= nil or nativeId ~= nil) and (nativeKey ~= key or nativeId ~= id)) then continue end
+			local mesh = registered:FindFirstChildWhichIsA("MeshPart", true)
+			local special = registered:FindFirstChildWhichIsA("SpecialMesh", true)
+			if (mesh and mesh.MeshId ~= "") or (special and special.MeshId ~= "") then
 				osakaPalmSource = tostring(kind) .. "/" .. tostring(asset)
 				kind, asset = "Terrain", candidate
 				break
@@ -14669,7 +14680,9 @@ function PortScene.build(info, onFacility)
 				and not child:FindFirstChildOfClass("AnimationController") and not child:FindFirstChildWhichIsA("ProximityPrompt", true)
 				and not child:GetAttribute("FacilityIdentity") and not child:GetAttribute("BuildPlotId")
 				and not skipName(child.Name) then
-				local key = tostring(child:GetAttribute("ImportedAsset") or "")
+				-- Keep original scenery slot eligibility so a Naval palm swap cannot move into the free-prop nudge policy.
+				local originalScenery = info.portId == "osaka" and child:GetAttribute("PortSceneryReplacement")
+				local key = tostring(originalScenery or child:GetAttribute("ImportedAsset") or "")
 				local kind = key:match("^([^/]+)/")
 				local okBox, cf, size = pcall(child.GetBoundingBox, child)
 				if okBox and kind ~= "People" and kind ~= "Animals" and kind ~= "Naval" and kind ~= "Interior" then
@@ -14756,6 +14769,10 @@ function PortScene.build(info, onFacility)
 		local byAsset = {}
 		for _, child in folder:GetChildren() do
 			local key = child:IsA("Model") and child:GetAttribute("ImportedAsset")
+			-- Count a replacement against its original requested slot, not three separate conifer IDs.
+			if info.portId == "osaka" and type(key) == "string" then
+				key = child:GetAttribute("PortSceneryReplacement") or key
+			end
 			if type(key) == "string" then
 				local kind = string.match(key, "^([^/]+)/")
 				if kind ~= "Town" and kind ~= "Castle" and kind ~= "People" and kind ~= "Animals" and kind ~= "Naval"
