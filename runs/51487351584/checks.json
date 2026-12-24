@@ -1,42 +1,55 @@
 {
-  "runId": "51479666478",
+  "runId": "51487351584",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-captain-native-probe-all.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "d298bad50b83d50adc6247aee632318b85865e34",
+  "sourceRevision": "2465918525af255bdc0113646905b05bc03ffbec",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51479666478",
+    "name": "studio-frames-51487351584",
     "retentionDays": 1,
-    "runId": "51479666478"
+    "runId": "51487351584"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "4f7b4bcd53da72fef806c708cd80ebed9c71bad3",
+  "mainShaAtArchive": "787af15e7bb6d5013c0ba0c2976eb81a8beb7626",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
+  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
-    "plannedSteps": 9,
-    "completedSteps": 9,
+    "plannedSteps": 16,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 0,
+    "plannedFrames": 2,
     "capturedFrames": 0,
-    "abortedEarly": false
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:MCP timeout: tools/call"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 13,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d298bad50b83d50adc6247aee632318b85865e34",
+    "sourceRevision": "2465918525af255bdc0113646905b05bc03ffbec",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,51 +419,103 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 9,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "capture",
+      "name": "england-f-front",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "capture",
+      "name": "england-f-side",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     }
   ],
@@ -465,5 +530,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51481962924"
 }
