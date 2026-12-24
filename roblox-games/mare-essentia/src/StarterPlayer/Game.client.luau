@@ -11955,6 +11955,21 @@ function RENDERERS.status()
 				medicine_chest = { "medicine-chest", "Cargo", "mortar" },
 				lucky_charm = { "lucky-charm", "Cargo", "gem-medium" },
 				naval_chart = { "naval-chart", "Relics", "map-rolled" },
+				pocket_compass = { "pocket-compass", "Relics", "compass-base" },
+				hourglass = { "hourglass", "Relics", "compass-base" },
+				sounding_lead = { "sounding-lead", "Cargo", "mortar" },
+				mariner_astrolabe = { "mariner-astrolabe", "Relics", "compass-base" },
+				lodestone_needle = { "lodestone-needle", "Relics", "compass-base" },
+				pirate_spyglass = { "pirate-spyglass", "Relics", "magnifying-glass" },
+				merchant_scale = { "merchant-scale", "Relics", "journal-closed" },
+				st_christopher = { "st-christopher", "Cargo", "gem-medium" },
+				herbal_pouch = { "herbal-pouch", "Cargo", "mortar" },
+				explorer_lantern = { "explorer-lantern", "Relics", "magnifying-glass" },
+				naturalist_lens = { "naturalist-lens", "Relics", "magnifying-glass" },
+				star_chart = { "star-chart", "Relics", "map-rolled" },
+				excavation_brush = { "excavation-brush", "Relics", "journal-closed" },
+				bestiary_codex = { "bestiary-codex", "Relics", "journal-closed" },
+				polyglot_lexicon = { "polyglot-lexicon", "Relics", "journal-closed" },
 			})[g.id]
 			if art then
 				local registeredId = AssetIds["Relics/" .. art[1]]
