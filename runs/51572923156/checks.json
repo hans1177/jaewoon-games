@@ -1,42 +1,46 @@
 {
-  "runId": "51550753204",
+  "runId": "51572923156",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-04.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-04.json",
-  "scriptSha256": "a7d2d23745c8c9b9e76c781b908a20791a3b5f53cbab798b58edc819ef05c676",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
-  "result": "PASS",
+  "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51550753204",
+    "name": "studio-frames-51572923156",
     "retentionDays": 1,
-    "runId": "51550753204"
+    "runId": "51572923156"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "f93cd89fe16a75269813a70139be9e4bfabed536",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 10,
+    "plannedSteps": 21,
+    "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 4,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [],
+  "errors": [
+    "NO_STUDIO"
+  ],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 21,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "NO_STUDIO"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+    "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,123 +410,158 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "mcp_tool",
+      "name": "robloxai_sea_serpent",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_eider",
-      "status": "PASS",
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "robloxai_sea_serpent",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_eider",
-      "status": "PASS",
-      "screenshots": [
-        "animal_rework_Animals_zoo_eider-0.jpg"
-      ]
+      "type": "mcp_tool",
+      "name": "robloxai_sea_dragon_king",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_eider_side",
-      "status": "PASS",
-      "screenshots": [
-        "animal_rework_Animals_zoo_eider_side-0.jpg"
-      ]
-    }
-  ],
-  "screenshotComparison": [
-    {
-      "name": "animal_rework_Animals_zoo_eider-0.jpg",
-      "sha256": "52970bf30aa09365604f036c4caa8194a46b637d77140c84b2ae427e0b259f8f",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550753204"
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
-      "name": "animal_rework_Animals_zoo_eider_side-0.jpg",
-      "sha256": "03c436307ea2d78379cb869c0ddcb94462230e99b79fd73f3bb91825081573b6",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550753204"
+      "step": 10,
+      "type": "capture",
+      "name": "robloxai_sea_dragon_king",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_charybdis",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "robloxai_charybdis",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_sea_monk",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "robloxai_sea_monk",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "animal_rework_Animals_zoo_eider-0.jpg",
-        "bytes": 122978,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "animal_rework_Animals_zoo_eider_side-0.jpg",
-        "bytes": 136792,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
