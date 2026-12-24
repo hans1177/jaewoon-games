@@ -522,6 +522,18 @@ local function candidates()
  return list
 end
 
+-- Retain a small hysteresis margin for ordinary crowd movements. The first
+-- two nearest residents must not starve solely because older fits filled MAX.
+local function fartherActive(activeSet, candidateDistance, rank, distanceOf)
+ local margin = if rank <= 2 then .05 else 3
+ local victim, farthest = nil, candidateDistance + margin
+ for model, st in activeSet do
+  local d = distanceOf(st)
+  if d > farthest then victim, farthest = model, d end
+ end
+ return victim
+end
+
 local failed = setmetatable({}, { __mode = "k" })
 local nextScan = 0
 RunService.PostSimulation:Connect(function()
@@ -543,10 +555,31 @@ RunService.PostSimulation:Connect(function()
     if not ok then edoStage(model,"MASK_REFRESH_FAILED"); restore(st); active[model] = nil; count -= 1; failed[model] = now + 5 end
    end
   end
-  local attempted = 0
-  for _, c in candidates() do
-   if count >= MAX or c.dist > NEAR or attempted >= 2 then break end
+  local attempted, replaced = 0, false
+  for rank, c in candidates() do
+   if c.dist > NEAR or attempted >= 2 then break end
    if not active[c.model] and (failed[c.model] or 0) <= now then
+    if count >= MAX then
+     -- One priority replacement per scan, never mount an eleventh garment.
+     -- The former resident returns to its original visible outfit before the
+     -- new fit is attempted. Failed newcomers keep the existing five-second retry.
+     if replaced or not cam then break end
+     local victim = fartherActive(active, c.dist, rank, function(st)
+      return (st.root.Position - cam.CFrame.Position).Magnitude
+     end)
+     if not victim then break end
+     -- A missing/ineligible source must not displace a working native fit.
+     local sourceOk, key = pcall(sourceFor, c.model)
+     if not sourceOk or not key then
+      attempted += 1
+      if not sourceOk then edoStage(c.model,"SOURCE_PREFLIGHT_ERROR:"..tostring(key):sub(1,100)) end
+      failed[c.model] = now + 5
+      continue
+     end
+     restore(active[victim]); active[victim] = nil; count -= 1
+     if victim.Parent then edoStage(victim,"CULLED_NEAR_PRIORITY") end
+     replaced = true
+    end
     attempted += 1
     local ok, st = pcall(wear, c.model)
     if not ok then edoStage(c.model,"WEAR_ERROR:"..tostring(st):sub(1,100)) end
