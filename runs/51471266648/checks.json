@@ -1,29 +1,29 @@
 {
-  "runId": "51467677950",
+  "runId": "51471266648",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-walk-video.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-gallery-animals.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "da0a60ddff9f18896495f01068b359c682e77e51",
+  "sourceRevision": "597449b18d5621f9b3126217dc51a4038b146d81",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51467677950",
+    "name": "studio-frames-51471266648",
     "retentionDays": 1,
-    "runId": "51467677950"
+    "runId": "51471266648"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "00343cd6b5e106c29f197382c7232a384d6d2c19",
+  "mainShaAtArchive": "1f2fc8b5b3f931ba83896ac6f845ba2a1f8b04b8",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 26,
-    "completedSteps": 26,
+    "plannedSteps": 45,
+    "completedSteps": 45,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 4,
+    "plannedFrames": 10,
+    "capturedFrames": 10,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "da0a60ddff9f18896495f01068b359c682e77e51",
+    "sourceRevision": "597449b18d5621f9b3126217dc51a4038b146d81",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -420,7 +420,7 @@
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -441,140 +441,285 @@
     },
     {
       "step": 7,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "gal-00",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "gal-00-0.jpg"
+      ]
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
+      "type": "capture",
+      "name": "gal-01",
+      "status": "PASS",
+      "screenshots": [
+        "gal-01-0.jpg"
+      ]
+    },
+    {
+      "step": 12,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 12,
-      "type": "capture",
-      "name": "walk-right-a",
-      "status": "PASS",
-      "screenshots": [
-        "walk-right-a-0.jpg"
-      ]
-    },
-    {
       "step": 13,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "capture",
-      "name": "walk-right-b",
-      "status": "PASS",
-      "screenshots": [
-        "walk-right-b-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 15,
+      "type": "capture",
+      "name": "gal-02",
+      "status": "PASS",
+      "screenshots": [
+        "gal-02-0.jpg"
+      ]
+    },
+    {
       "step": 16,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "gal-03",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "gal-03-0.jpg"
+      ]
     },
     {
       "step": 20,
-      "type": "capture",
-      "name": "run-left-a",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "run-left-a-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "run-left-b",
-      "status": "PASS",
-      "screenshots": [
-        "run-left-b-0.jpg"
-      ]
-    },
-    {
-      "step": 23,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 24,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "gal-04",
+      "status": "PASS",
+      "screenshots": [
+        "gal-04-0.jpg"
+      ]
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "capture",
+      "name": "gal-05",
+      "status": "PASS",
+      "screenshots": [
+        "gal-05-0.jpg"
+      ]
+    },
+    {
+      "step": 28,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "capture",
+      "name": "gal-06",
+      "status": "PASS",
+      "screenshots": [
+        "gal-06-0.jpg"
+      ]
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "capture",
+      "name": "gal-07",
+      "status": "PASS",
+      "screenshots": [
+        "gal-07-0.jpg"
+      ]
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "capture",
+      "name": "gal-08",
+      "status": "PASS",
+      "screenshots": [
+        "gal-08-0.jpg"
+      ]
+    },
+    {
+      "step": 40,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "capture",
+      "name": "gal-09",
+      "status": "PASS",
+      "screenshots": [
+        "gal-09-0.jpg"
+      ]
+    },
+    {
+      "step": 44,
       "type": "wait",
       "name": "",
       "status": "PASS",
@@ -583,81 +728,189 @@
   ],
   "screenshotComparison": [
     {
-      "name": "run-left-a-0.jpg",
-      "sha256": "32360d924f72b9bbcb992534e6b2e754272901eb7c1b1690ebcb664c975a94c5",
+      "name": "gal-00-0.jpg",
+      "sha256": "3bc51c36e5b97b4a62760e9c37d9ed1a7469ad0e054dfef4c7102d5ff7b27120",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
     },
     {
-      "name": "run-left-b-0.jpg",
-      "sha256": "a7993211f4c6da10143bc8058cba228f23763802e5cf979fb0cac45e192dc86d",
+      "name": "gal-01-0.jpg",
+      "sha256": "4e6f8e7cdaa84b27e846d4c1123c218e6fb556251d061727eacc7419af974bdd",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
     },
     {
-      "name": "walk-right-a-0.jpg",
-      "sha256": "82e777dfc50a34ef47432d899c0dc7f716b34cabd68db1538348e06fe9e0c938",
+      "name": "gal-02-0.jpg",
+      "sha256": "f930d07288dea5b3e36ebc550620a47e5fc455898b8d5e0948b92868870a1d03",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
     },
     {
-      "name": "walk-right-b-0.jpg",
-      "sha256": "cba340bd1235b4cb417396735b6c62dbe17c8742dbf3941e4d57adeb5787223c",
+      "name": "gal-03-0.jpg",
+      "sha256": "78add90f6e83dd6d4702e29d46b2bd1b259d59167aaa5e2c607c30052c8b8e3e",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51467677950"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
+    },
+    {
+      "name": "gal-04-0.jpg",
+      "sha256": "75f9942b6b1b4105c0f1d59a39468136e170683e655a87f94526c75241c23705",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
+    },
+    {
+      "name": "gal-05-0.jpg",
+      "sha256": "85ffbc7a0f8115743dfc721139720786ee1b089bc09c863c684737eca9d20439",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
+    },
+    {
+      "name": "gal-06-0.jpg",
+      "sha256": "47da1b407a62d494fa79f430bb667f966eef95c0e3f22ae633605c7618794ba6",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
+    },
+    {
+      "name": "gal-07-0.jpg",
+      "sha256": "2995a5eb6e7fa4eddc172c9f78c4c12b94a6889e2ba99c42e93b585fbc707676",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
+    },
+    {
+      "name": "gal-08-0.jpg",
+      "sha256": "729fdcc680d5d3065203878287b931f9d0abce24da1c6a36c225e342348b31b3",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
+    },
+    {
+      "name": "gal-09-0.jpg",
+      "sha256": "2146568fb4b37fc29d9afcbf844e20defbdc03c37bdf4dfd312e106c51e89f11",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471266648"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 10,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 10,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "run-left-a-0.jpg",
-        "bytes": 361584,
+        "name": "gal-00-0.jpg",
+        "bytes": 334066,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "run-left-b-0.jpg",
-        "bytes": 362392,
+        "name": "gal-01-0.jpg",
+        "bytes": 318761,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "walk-right-a-0.jpg",
-        "bytes": 340947,
+        "name": "gal-02-0.jpg",
+        "bytes": 304092,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "walk-right-b-0.jpg",
-        "bytes": 334852,
+        "name": "gal-03-0.jpg",
+        "bytes": 280612,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "gal-04-0.jpg",
+        "bytes": 254832,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "gal-05-0.jpg",
+        "bytes": 208071,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "gal-06-0.jpg",
+        "bytes": 201072,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "gal-07-0.jpg",
+        "bytes": 208621,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "gal-08-0.jpg",
+        "bytes": 197927,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "gal-09-0.jpg",
+        "bytes": 208813,
         "width": 1666,
         "height": 685,
         "status": "PASS"
