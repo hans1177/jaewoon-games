@@ -30012,6 +30012,11 @@ local titleGui = overlayGui("TitleBackdrop", 1)
 H.devCalls.StoryJournal = function(arg)
 	if H.openStoryJournal then H.openStoryJournal(if arg and arg ~= "" then arg else nil) end
 end
+-- 개발 캡처용: 선장 화면의 지정 페이지(gear 등)를 연다(저장 변경 없음)
+H.devCalls.CaptainPage = function(arg)
+	H.captainPage = if arg and arg ~= "" then arg else "status"
+	openTab("status")
+end
 H.devCalls.HudOnly = function()
 	if H.titleMenuOpen then
 		H.titleMenuOpen = false
