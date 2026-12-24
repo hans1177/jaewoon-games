@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "crop-carrot.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/crop-carrot.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2a3641c609dd837a4feebb4f5c95d4cd43c3046e800acd416f4f6a3b923ba9d8",
+      "gitBlobSha1": "045d5758f5c7ba263a1fb804b324c4429fe73362",
+      "registeredAssetId": "139219226760226"
+    },
+    {
+      "name": "crop-turnip.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/crop-turnip.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5e121c6042742497ed02081a7c62fc80aec2191f04e22a57d81d02130689f71d",
+      "gitBlobSha1": "ac03d00ea292037d3e2024cb7229e6fd8c88927e",
+      "registeredAssetId": "99690386503630"
+    },
+    {
+      "name": "ground-pathstraight.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/ground-pathstraight.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "86a1e88aaa028ccdfb98b6653c282c6aadb0fbccf9c4de00a834516b9bf79d37",
+      "gitBlobSha1": "1c36a69223256e06d23f10a3790aa457cd1ce6f5",
+      "registeredAssetId": "113383490461369"
+    },
+    {
+      "name": "village-fence.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/village-fence.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "39f1306790e50996916e77797c6a444df98bb5a6215f5af201819ed37eac835c",
+      "gitBlobSha1": "562e389e169379e55e8a8419646a98a4a2b5af0c",
+      "registeredAssetId": "93533752158478"
+    },
+    {
+      "name": "scarecrow-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/scarecrow-source.glb",
+      "originalUrl": "https://pixor.art/library/files/scarecrow/pixor-library-scarecrow.glb",
+      "author": "Frakassets (Pixor)",
+      "license": "CC0-1.0",
+      "sha256": "e30e85a685a5ad3fca34069004171717d8e1d7957aca739e7a194f8b3fb41bb3",
+      "gitBlobSha1": "dc0ab4ead8d602d36ef6781a5384c70e9aff72b3",
+      "registeredAssetId": "98187115618510"
+    }
+  ],
+  "modification": "Two long cultivated plots of twelve carrots and twelve turnips, eleven connected timber fence sections with open central gate, original eight-component scarecrow facing approach. Central pedestrian aisle kept clear except rear scarecrow. Original materials and UV preserved; degenerate indices removed where applicable.",
+  "sha256": "b80554b22fcce772dd38b3e9e00b6f78e8e83205b60ac12a9531ce8b7881bc8c",
+  "sourceSha256": "b80554b22fcce772dd38b3e9e00b6f78e8e83205b60ac12a9531ce8b7881bc8c",
+  "sourceGitBlobSha1": "789bcb565de9801d88c14d184ef2c58038496ae2",
+  "bytes": 86104,
+  "sourceSizeBytes": 86104,
+  "triangles": 6902,
+  "sceneTriangles": 6902,
+  "portId": "lisbon",
+  "modelRole": "garden",
+  "stage": 1,
+  "modelUnits": "studs",
+  "facing": "glTF -Z gate",
+  "sourceRevision": "79cb4cc0e652ace8c4650fe39cf6e2898e5eefe4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Regional vegetable garden historical fit, actual soil/fence contact, PBR maps, visual, collision and mobile runtime review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -6.051774451276287,
+      -2.2351741846282636e-9,
+      -6.051774451276287
+    ],
+    "max": [
+      6.051774451276287,
+      2.5727301120758055,
+      6.051774451276287
+    ]
+  },
+  "removedDegenerateSourceTriangles": 8,
+  "validation": "SOURCE_REGISTRY_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_BOUNDS_CROP_CONTAINMENT_AND_SPACING_AISLE"
+}
