@@ -172,7 +172,15 @@ do
 	for _, q in OS.Quests do if string.sub(q.id, 1, 3) == "wl_" then worldN[string.match(q.id, "^wl_(.-)_%d+$") or "?"] = true end end
 	local wc = 0
 	for _ in worldN do wc += 1 end
-	check("세계의 전설 12편 이상", wc >= 12, tostring(wc))
+	check("세계의 전설 30편 이상", wc >= 30, tostring(wc))
+	local KC = require("./Shared/KnowledgeCards")
+	local cardIds = KC.ById
+	local badW = {}
+	for _, q in OS.Quests do
+		if q.kind == "discover_card" and string.sub(q.id, 1, 3) == "wl_" and not (q.cardId and cardIds[q.cardId]) then table.insert(badW, q.id) end
+		if q.kind == "understand" and not q.disc then table.insert(badW, q.id .. " disc") end
+	end
+	check("세계의 전설: 실물 단서 카드 실존 + 학문 연계", #badW == 0, table.concat(badW, ", "))
 end
 
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))

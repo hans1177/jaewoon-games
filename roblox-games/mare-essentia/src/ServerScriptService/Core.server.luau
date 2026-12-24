@@ -2465,7 +2465,7 @@ ReplicatedStorage:SetAttribute("MareCoreStartStage", "remote-ready")
 if game:GetService("RunService"):IsStudio() then
 	local qa = Instance.new("BindableFunction")
 	qa.Name = "StudioQAInvoke"
-	qa.OnInvoke = function(player, action, payload)
+	local function qaInvoke(player, action, payload)
 		local session = sessions[player]
 		if session then
 			session.lastAction = -100 -- 점검은 요청 간격 제한을 받지 않는다
@@ -2505,11 +2505,12 @@ if game:GetService("RunService"):IsStudio() then
 		end
 		return invokeTracked(player, action, payload)
 	end
+	qa.OnInvoke = qaInvoke
 	qa.Parent = game:GetService("ServerStorage")
 	-- Studio 녹화가 플레이 서버에 직접 닿지 않을 때(PLAYSERVER unreachable)도 클라이언트에서 QA 준비를 부를 수 있게 한다(Studio 전용).
 	remote.OnServerInvoke = function(player, action, payload)
 		if type(action) == "string" and string.sub(action, 1, 2) == "QA" then
-			return qa.OnInvoke(player, action, payload)
+			return qaInvoke(player, action, payload)
 		end
 		return invokeTracked(player, action, payload)
 	end
