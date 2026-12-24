@@ -370,7 +370,8 @@ function M.run(opts)
 			if finished then return end
 			if Sfx then Sfx.play("sfx_naval_splash", 0.6, 1.3, "sfx_splash") end
 			splash(land, 1.6)
-			camKick = 0.35
+			camKick = 0.45
+			pcall(SuccessFx.impact, world, land + Vector3.new(0, 0.3, 0), Color3.fromRGB(210, 240, 255), false)
 			target = nil
 			for _, g in groups do
 				if not g.caught and (g.pos - land).Magnitude < 4 + g.size then target = g; break end
@@ -409,8 +410,12 @@ function M.run(opts)
 		say((if perfect then "만선 그물! " else "반쯤 빠져나갔다… ") .. "생선 +" .. n, if perfect then Color3.fromRGB(255, 222, 120) else Color3.fromRGB(230, 200, 160))
 		if Sfx then Sfx.play(if perfect then "sfx_fanfare" else "sfx_cargo_drop", 0.45) end
 		splash(target.pos, if perfect then 2 else 1.2)
-		camKick = if perfect then 0.7 else 0.35
+		camKick = if perfect then 1.0 else 0.5
 		if perfect then flashGold() end
+		-- [타격감 2026-12-24 오너 "조업 타격감이 없다"] 끌어올리는 순간 물보라 충격 고리·불꽃 + 테두리 번쩍 + 묵직한 소리
+		pcall(SuccessFx.impact, world, target.pos + Vector3.new(0, 0.6, 0), if perfect then Color3.fromRGB(255, 226, 140) else Color3.fromRGB(200, 236, 255), perfect)
+		pcall(SuccessFx.edge, gui, if perfect then Color3.fromRGB(255, 214, 110) else Color3.fromRGB(170, 220, 255))
+		if Sfx then Sfx.play("sfx_naval_hull_hit", if perfect then 0.5 else 0.3, 0.8) end
 		-- [성공 연출] 큰 제목·금빛 폭발·테두리. 대어(큰 떼)는 더 크게. 판정·보상 무관.
 		pcall(SuccessFx.success, gui, if perfect then (if target.size >= 4 then "대어 만선!" else "만선!") else "건졌다!",
 			"생선 +" .. n .. "  ·  " .. tostring(target.visualName or ""), { big = perfect and target.size >= 4,

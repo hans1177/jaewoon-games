@@ -491,6 +491,9 @@ if core and #queue > 0 then
 			["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
 			["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
 			["Animals/zoo_gull"] = true,
+			["Animals/pigeon"] = true, ["Animals/zoo_sea_eagle"] = true, ["Animals/zoo_flamingo"] = true, ["Animals/am_flamingo_carib"] = true,
+			["Animals/zoo_pelican"] = true, ["Animals/am_macaw"] = true, ["Animals/am_toucan"] = true, ["Animals/zoo_ostrich"] = true,
+			["Animals/lion"] = true, ["Animals/hyena"] = true, ["Animals/cheetah"] = true, ["Animals/am_bison"] = true,
 		}
 		-- Keep the approved pieces of the same facade kit close together for the
 		-- active port. This reorders the existing tail; it never extends startup waiting.
