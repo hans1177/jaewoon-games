@@ -108,10 +108,16 @@ function M.run(opts)
 	-- [트라키아 숲 실물 환경] 이미 등록된 CC0 Terrain 원본을 시각 장식으로만 쓴다.
 	-- 기존 장면의 위치/크기/난수/상호작용 프록시는 유지한다. 다른 지역은 원래 배치를 사용한다.
 	local thraceScenery = opts.ground == "트라키아 숲"
-	local terrainLib = thraceScenery and ReplicatedStorage:FindFirstChild("MareAssets")
-	local terrainGroup = terrainLib and terrainLib:FindFirstChild("Terrain")
-	local function sceneryClone(key, pos, desiredHeight, maxWidth, yaw)
-		local src = terrainGroup and terrainGroup:FindFirstChild(key)
+	local sceneryQueue, sceneryStates, farScenery = {}, {}, {}
+	local sceneryContent = game:GetService("ContentProvider")
+	local function sourceFor(key)
+		-- AssetLoader의 Terrain은 후순위이므로 한 번의 nil 조회를 영구 실패로 처리하지 않는다.
+		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+		local terrain = lib and lib:FindFirstChild("Terrain")
+		local src = terrain and terrain:FindFirstChild(key)
+		return if src and src:IsA("Model") then src else nil
+	end
+	local function sceneryClone(src, key, pos, desiredHeight, maxWidth, yaw)
 		if not src or not src:IsA("Model") then return nil end
 		local cloned
 		local ok = pcall(function()
@@ -142,10 +148,78 @@ function M.run(opts)
 		if not ok then if cloned then cloned:Destroy() end; return nil end
 		return cloned
 	end
+	-- 원본을 그대로 보여 주면서 기존 승인 메시의 실제 콘텐츠 요청을 제한적으로 기다린다.
+	-- https://create.roblox.com/docs/reference/engine/classes/ContentProvider
+	local function sourceReady(key)
+		local state = sceneryStates[key]
+		if state then return if state.status == "ready" then state.source else nil end
+		local src = sourceFor(key)
+		if not src then return nil end
+		state = { status = "loading", source = src }
+		sceneryStates[key] = state
+		if src:FindFirstChildWhichIsA("LuaSourceContainer", true) then state.status = "failed"; return nil end
+		local content, instances = {}, {}
+		for _, part in src:GetDescendants() do
+			if part:IsA("BasePart") and part.Transparency < 0.98 then
+				if part:IsA("MeshPart") and part.MeshId ~= "" then
+					table.insert(instances, part)
+					content[part.MeshId] = true
+					if part.TextureID ~= "" then content[part.TextureID] = true end
+				else
+					local mesh = part:FindFirstChildWhichIsA("SpecialMesh")
+					if mesh and mesh.MeshId ~= "" then
+						table.insert(instances, mesh)
+						content[mesh.MeshId] = true
+						if mesh.TextureId ~= "" then content[mesh.TextureId] = true end
+					end
+				end
+			end
+		end
+		if #instances == 0 then state.status = "failed"; return nil end
+		local function allContentReady()
+			for id in content do
+				local ok, status = pcall(sceneryContent.GetAssetFetchStatus, sceneryContent, id)
+				if not ok or status ~= Enum.AssetFetchStatus.Success then return false end
+			end
+			return true
+		end
+		if allContentReady() then state.status = "ready"; return src end
+		-- 키당 한 번만 비동기 요청. 산/나무 전체 WorldModel을 사전 로드하지 않는다.
+		task.spawn(function()
+			local failed = false
+			local ok = pcall(function()
+				sceneryContent:PreloadAsync(instances, function(_, status)
+					if status ~= Enum.AssetFetchStatus.Success then failed = true end
+				end)
+			end)
+			state.status = if ok and not failed and allContentReady() then "ready" else "failed"
+		end)
+		return nil
+	end
+	local function requestScenery(key, pos, height, width, yaw, originals, queryProxy)
+		table.insert(sceneryQueue, { key = key, pos = pos, height = height, width = width,
+			yaw = yaw, originals = originals, queryProxy = queryProxy })
+	end
+	local function refreshFarVisual(entry)
+		-- 사냥터 진입점이 아닌 현재 카메라로 원경을 판정한다. 가까워지면 원형을 즉시 되돌린다.
+		-- 원형의 CanQuery/충돌/동작에는 손대지 않는다.
+		if not entry.model or not entry.model.Parent then return end
+		local delta = cam.CFrame.Position - entry.pos
+		local far = Vector3.new(delta.X, 0, delta.Z).Magnitude >= 140
+		if entry.far ~= far then
+			entry.far = far
+			for _, original in entry.originals do
+				if original.Parent then original.Transparency = if far then 1 else 0 end
+			end
+			for part, authoredTransparency in entry.visibleParts do
+				if part.Parent then part.Transparency = if far then authoredTransparency else 1 end
+			end
+		end
+	end
 	local coverBushes = {}
 	local inCover = false
 	local coverL = nil
-	local ground = newPart(world, Vector3.new(700, 2, 700), CFrame.new(0, -1, 0), Color3.fromRGB(92, 118, 64), nil, Enum.Material.Grass)
+	local ground = newPart(world, Vector3.new(if thraceScenery then 1300 else 700, 2, if thraceScenery then 1300 else 700), CFrame.new(0, -1, 0), Color3.fromRGB(92, 118, 64), nil, Enum.Material.Grass)
 	ground.CanQuery = false
 	local detailedTrees = 0
 	for i = 1, 70 do
@@ -159,11 +233,8 @@ function M.run(opts)
 		-- 원경 기존 수목 최대 20개만 실제 승인 모델로 교체하고 원형 프록시는 그대로 둔다.
 		if thraceScenery and r >= 125 and detailedTrees < 20 then
 			local key = if i % 3 == 0 then "tree-detailed" elseif i % 2 == 0 then "tree-oak-dark" else "kenney_tree_defaultDark"
-			local tree = sceneryClone(key, Vector3.new(x, 0, z), h * 1.25, h * 0.8, i * 1.37)
-			if tree then
-				trunk.Transparency, crown.Transparency = 1, 1
-				detailedTrees += 1
-			end
+			requestScenery(key, Vector3.new(x, 0, z), h * 1.25, h * 0.8, i * 1.37, { trunk, crown }, true)
+			detailedTrees += 1
 		end
 	end
 	for _ = 1, 50 do
@@ -199,10 +270,14 @@ function M.run(opts)
 		-- 원래 RNG/방위/기본 배치와 비상호작용 상태는 그대로 유지한다.
 		if thraceScenery then
 			m.Shape = Enum.PartType.Ball
+			m.Size = Vector3.new(m.Size.X * 1.18, h * 0.62, 96)
+			-- 산의 바닥이 확장된 비충돌 지면을 관통하고, 둥근 윗부분만 지평선 위로 보이게 한다.
+			m.CFrame = m.CFrame + Vector3.new(0, -h * 0.58 + 8, 0)
+			m.Color = m.Color:Lerp(Color3.fromRGB(95, 118, 97), 0.40)
 			wedge.Transparency = 1
-			local lower = newPart(world, Vector3.new(m.Size.X * 0.78, h * 0.66, 68),
-				m.CFrame * CFrame.new(m.Size.X * 0.25, -h * 0.18, 9), m.Color:Lerp(Color3.fromRGB(111, 135, 127), 0.22),
-				Enum.PartType.Ball, Enum.Material.Slate)
+			local lower = newPart(world, Vector3.new(m.Size.X * 0.83, h * 0.44, 106),
+				m.CFrame * CFrame.new(m.Size.X * 0.30, -h * 0.04, 9), m.Color:Lerp(Color3.fromRGB(106, 132, 94), 0.25),
+				Enum.PartType.Ball, Enum.Material.Grass)
 			lower.CanQuery = false
 		end
 	end
@@ -232,10 +307,8 @@ function M.run(opts)
 		-- 원경 바위의 기존 위치와 원형 객체를 유지하는 가벼운 승인 메시 장식.
 		if thraceScenery and Vector3.new(x, 0, z).Magnitude >= 125 and scenicRocks < 8 then
 			local key = if i % 2 == 0 then "kenney_rock_largeB" else "kenney_rock_largeD"
-			if sceneryClone(key, Vector3.new(x, 0, z), rock.Size.Y, math.max(rock.Size.X, rock.Size.Z), i * 1.23) then
-				rock.Transparency = 1
-				scenicRocks += 1
-			end
+			requestScenery(key, Vector3.new(x, 0, z), rock.Size.Y, math.max(rock.Size.X, rock.Size.Z), i * 1.23, { rock }, true)
+			scenicRocks += 1
 		end
 	end
 	for _ = 1, 10 do -- 쓰러진 통나무
@@ -261,10 +334,8 @@ function M.run(opts)
 		if thraceScenery then
 			local fern = cx.Magnitude <= 75 and fernCount < 8
 			local key = if fern then "veg_fern" elseif i % 3 == 0 then "veg_woodland_understory" else "grass-leafs"
-			if sceneryClone(key, cx, 2.4, 5.0, i * 1.71) then
-				for _, g in blades do g.Transparency = 1 end
-				if fern then fernCount += 1 end
-			end
+			requestScenery(key, cx, 2.4, 5.0, i * 1.71, blades, false)
+			if fern then fernCount += 1 end
 		end
 		table.insert(coverBushes, { pos = cx, r = 2.6 })
 	end
@@ -273,6 +344,88 @@ function M.run(opts)
 			local seg = newPart(world, Vector3.new(4, 0.08, 22), CFrame.new(math.sin(k * 0.5) * 12, 0.03, -10 - k * 20) * CFrame.Angles(0, math.cos(k * 0.5) * 0.3, 0), Color3.fromRGB(124, 102, 72), nil, Enum.Material.Ground)
 			seg.CanQuery = false
 		end
+	end
+
+	if thraceScenery then
+		-- 원래 퀘스트/사냥 시작을 지연시키지 않고, 최대 15초·회차당 4개 장식만 복제한다.
+		-- 시간 초과 또는 콘텐츠 실패는 원형 유지. 별도 등록/신규 전역 검사 없음.
+		if RunService:IsStudio() then gui:SetAttribute("HuntSceneryPlanned", #sceneryQueue) end
+		task.spawn(function()
+			local start, applied, cloneFailures = os.clock(), 0, 0
+			local retryDeadline = start + 15
+			local visibilityDeadline = start + duration + 3
+			local function diagnostics(final)
+				if not RunService:IsStudio() or not gui.Parent then return end
+				local missing, loading, failed, ready = {}, {}, {}, {}
+				local keys = {}
+				for _, entry in sceneryQueue do keys[entry.key] = true end
+				for key in keys do
+					local state = sceneryStates[key]
+					local list = if not state then missing elseif state.status == "loading" then loading
+						elseif state.status == "failed" then failed else ready
+					table.insert(list, key)
+				end
+				for _, list in { missing, loading, failed, ready } do table.sort(list) end
+				gui:SetAttribute("HuntSceneryApplied", applied)
+				gui:SetAttribute("HuntSceneryFallback", #sceneryQueue - applied)
+				gui:SetAttribute("HuntSceneryCloneFailures", cloneFailures)
+				local farVisible = 0
+				for _, entry in farScenery do if entry.far then farVisible += 1 end end
+				gui:SetAttribute("HuntSceneryFarVisible", farVisible)
+				gui:SetAttribute("HuntSceneryMissingSources", table.concat(missing, ","))
+				gui:SetAttribute("HuntSceneryLoadingSources", table.concat(loading, ","))
+				gui:SetAttribute("HuntSceneryFailedSources", table.concat(failed, ","))
+				gui:SetAttribute("HuntSceneryReadySources", table.concat(ready, ","))
+				if final then
+					print("[HuntScenery] applied=" .. applied .. "/" .. #sceneryQueue
+						.. " missing=" .. table.concat(missing, ",") .. " loading=" .. table.concat(loading, ",")
+						.. " failed=" .. table.concat(failed, ",") .. " ready=" .. table.concat(ready, ",")
+						.. " loader=" .. tostring(ReplicatedStorage:GetAttribute("MareAssetsProgress")))
+				end
+			end
+			-- 카메라와 원형 배치가 완료된 다음 프레임에만 시작.
+			task.wait()
+			while gui.Parent and world.Parent and os.clock() < retryDeadline do
+				local count = 0
+				for _, entry in sceneryQueue do
+					if entry.done then continue end
+					local src = sourceReady(entry.key)
+					if src then
+						local model = sceneryClone(src, entry.key, entry.pos, entry.height, entry.width, entry.yaw)
+						entry.done = true
+						if model then
+							entry.model = model
+							if entry.queryProxy then
+								entry.visibleParts = {}
+								for _, part in model:GetDescendants() do
+									if part:IsA("BasePart") then entry.visibleParts[part] = part.Transparency end
+								end
+								table.insert(farScenery, entry)
+								refreshFarVisual(entry)
+							else
+								for _, original in entry.originals do if original.Parent then original.Transparency = 1 end end
+							end
+							applied += 1
+						else
+							cloneFailures += 1
+						end
+						count += 1
+						if count >= 4 then break end
+					end
+				end
+				for _, entry in farScenery do refreshFarVisual(entry) end
+				diagnostics(false)
+				if applied == #sceneryQueue then break end
+				task.wait(0.25)
+			end
+			diagnostics(true)
+			-- 원경 교체 후 플레이어가 가까워질 경우 기존 프록시가 항상 다시 보이도록 한다.
+			-- 장면 종료 시 코루틴도 종료되고 새로운 자산 요청은 하지 않는다.
+			while #farScenery > 0 and gui.Parent and world.Parent and os.clock() < visibilityDeadline do
+				for _, entry in farScenery do refreshFarVisual(entry) end
+				task.wait(0.20)
+			end
+		end)
 	end
 
 	-- 짐승 배치: 첫 실물 확인용 동물만 앞쪽 18~25, 나머지는 기존 부채꼴 40~110 스터드
