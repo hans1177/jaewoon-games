@@ -19,7 +19,7 @@ local Types: { HomeType } = {
 		summary = "두꺼운 돌벽의 2칸 집. 부엌과 침실이 나뉘고 작은 서재 구석이 있다.",
 		rooms = {
 			{ id = "hall", name = "응접 겸 식당", furniture = { "참나무 식탁과 긴 의자", "석조 벽난로", "주석 접시 선반", "벽걸이 해도", "양초 샹들리에" } },
-			{ id = "kitchen", name = "부엌", furniture = { "벽돌 오븐", "구리 냄비 걸이", "절임 항아리", "물 항아리", "도마와 식칼" } , tiers = { "화덕", "벽돌 오븐", "향신료 저장고" }, field = "Goods", need = { 0, 4, 12 } },
+			{ id = "kitchen", name = "부엌", furniture = { "벽돌 오븐", "구리 냄비 걸이", "절임 항아리", "물 항아리", "도마와 식칼" } },
 			{ id = "bedroom", name = "침실", furniture = { "커튼 달린 침대", "옷 궤짝", "세면대와 물병", "작은 성상 또는 부적" } },
 			{ id = "nook", name = "서재 구석", furniture = { "경사진 필기대", "깃펜과 잉크병", "항해 일지 책장" } },
 		} },
@@ -36,7 +36,7 @@ local Types: { HomeType } = {
 }
 
 local Facilities: { Facility } = {
-	{ id = "kitchen", name = "부엌 화덕", price = 800, link = "요리", summary = "집에서 요리를 만든다(요리 콘텐츠 연결)" },
+	{ id = "kitchen", name = "부엌 화덕", price = 800, link = "요리", summary = "집에서 요리를 만든다(요리 콘텐츠 연결)", tiers = { "화덕", "벽돌 오븐", "향신료 저장고" }, field = "Goods", need = { 0, 4, 12 } },
 	{ id = "workbench", name = "작업대", price = 900, link = "공방", summary = "작은 물건을 손질·제작한다(공방 연결)" , tiers = { "나무 작업대", "선반 공방", "장인 공방" }, field = "Relic", need = { 0, 5, 15 } },
 	{ id = "garden", name = "텃밭", price = 700, link = "농사", summary = "허브와 채소를 기른다(농사 연결)" , tiers = { "허브 이랑", "유리 온실", "작은 식물원" }, field = "Botany", need = { 0, 6, 18 } },
 	{ id = "beehive", name = "벌통", price = 700, link = "양봉", summary = "꿀과 밀랍(양봉 연결)" , tiers = { "짚 벌통", "나무 벌집 상자", "양봉장" }, field = "Botany", need = { 0, 4, 12 } },
