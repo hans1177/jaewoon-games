@@ -30025,6 +30025,8 @@ function H.styleTitleButton(b, tone)
 	end
 	b.BackgroundColor3, b.TextColor3 = style[1], style[2]
 	b.BackgroundTransparency, b.BorderSizePixel = 0, 0
+	-- Shared mkButton hid its direct text under PrintedCaption; our plain style hides that child.
+	b.TextTransparency = 0
 	b.Font, b.TextSize = Enum.Font.GothamBold, style[4]
 	b.TextWrapped = true
 	b.TextXAlignment, b.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center

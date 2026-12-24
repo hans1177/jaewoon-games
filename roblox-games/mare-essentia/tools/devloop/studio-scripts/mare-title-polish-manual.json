@@ -120,6 +120,12 @@
     "ms": 500
   },
   {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "title_confirmation_readable",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal footer=assert(title:FindFirstChild(\"TitleActionFooter\",true),\"QA_TITLE_FOOTER_MISSING\")\nlocal button=assert(footer:FindFirstChild(\"TitlePrimaryAction\"),\"QA_TITLE_ACTION_MISSING\")\nassert(button:IsA(\"TextButton\") and button.Visible and button.TextTransparency < .1 and button.Text~=\"\",\"QA_TITLE_CAPTION_NOT_VISIBLE\")\nassert(button.Text==\"출항하기\" or button.Text==\"기존 기록 교체 · 출항 확인\",\"QA_TITLE_WRONG_CONFIRM_CAPTION\")\nreturn \"QA_TITLE_VISIBLE_CAPTION \"..button.Text"
+  },
+  {
     "type": "capture",
     "name": "title_korea_departure_confirm_no_submit"
   }
