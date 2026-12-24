@@ -40,6 +40,7 @@ local D = {
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
 	LifeLog = require(Shared:WaitForChild("LifeLog")),
+	RecipeLab = require(Shared:WaitForChild("RecipeLab")),
 	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
 	LifeHunt = require(Shared:WaitForChild("LifeHunt")),
 	LifeFish = require(Shared:WaitForChild("LifeFish")),
@@ -2395,6 +2396,12 @@ local function onInvoke(player, action, payload)
 			if food > 0 then state.ship.supplies = math.min(S.State.maxSupplies(), (state.ship.supplies or 0) + food) end
 			-- 새만 잡아 화물이 안 늘어도 사냥 기록은 남긴다 (화물 증가분은 invokeTracked 가 따로 센다)
 			if #valid > 0 and #got == 0 and D.LifeLog then D.LifeLog.record(state.stats, "hunt", "game", #valid) end
+			-- [요리 개발] 직접 잡은 종 기록(사냥 고기 재료·귀한 사냥 기록). 종 id 는 서버가 만든 spawns 에서만 온다.
+			if #valid > 0 then
+				local hunted = (state.stats :: any).hunted or {}
+				for _, k in valid do if type(k.id) == "string" then hunted[k.id] = math.min((hunted[k.id] or 0) + 1, 1e6) end end
+				(state.stats :: any).hunted = hunted
+			end
 			session.dirty = true
 			local msg = if #valid == 0 then "빈손으로 돌아왔다. 바람을 등지고 천천히 다가가 보자."
 				else string.format("사냥 성공 %d마리! %s%s", #valid, if #got > 0 then table.concat(got, ", ") .. " · " else "",
