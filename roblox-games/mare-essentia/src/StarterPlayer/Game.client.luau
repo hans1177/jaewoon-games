@@ -4138,7 +4138,7 @@ do
 		local function esc(t)
 			return (string.gsub(string.gsub(string.gsub(tostring(t or ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
 		end
-		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", mystery = "미스터리" }
+		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", home = "내 집", patron = "후원", mystery = "미스터리" }
 		local groups, byTitle = {}, {}
 		for _, d in view.quests.done or {} do
 			local q = QD.ById[d.id]
@@ -11842,6 +11842,56 @@ function RENDERERS.status()
 		end
 	end
 	H.statStrip({ { "장착", tostring(equippedCount) .. "/" .. tostring(view.gear.slots), tone = "key" }, { "빈 장착칸", tostring(math.max(0, view.gear.slots - equippedCount)), tone = "key" } })
+	-- [집 L-HOME 2026-12-24] 현재 항구의 내 집: 구매·방과 가구·시설 성장·진열(직접 얻은 기록으로만)
+	local homes = view.homes
+	if homes then
+		add(function() return mkHeader(content, "내 집 · " .. tostring(view.player.portName or view.player.portId or "") .. (if #homes.owned > 0 then string.format("  (소유 %d채)", #homes.owned) else "")) end)
+		local here = homes.here
+		if not here then
+			for _, t2 in homes.types do
+				add(function()
+					return mkRow(content, t2.name, string.format("%s\n%s코인 · 명성 %d · 시설 %d칸", t2.summary, H.commas(t2.price), t2.minFame, t2.slots), {
+						{ text = "마련하기", color = COLORS.gold, onClick = function() call("BuyHome", { typeId = t2.id }) end },
+					}, 84)
+				end)
+			end
+		else
+			add(function()
+				local lines = {}
+				for _, room in here.rooms do table.insert(lines, "· " .. room.name .. ": " .. table.concat(room.furniture, ", ")) end
+				if #homes.props > 0 then table.insert(lines, "· 지역 소품: " .. table.concat(homes.props, ", ")) end
+				if #here.completeSets > 0 then table.insert(lines, "★ 완성한 방: " .. table.concat(here.completeSets, ", ")) end
+				return mkRow(content, here.name .. " · 방 구성", table.concat(lines, "\n"), nil, 40 + #lines * 22)
+			end)
+			for _, t2 in homes.types do
+				if t2.price > 0 and t2.id ~= here.type then
+					add(function()
+						return mkRow(content, "넓히기: " .. t2.name, string.format("%s코인(기존 집 값 절반 차감) · 명성 %d", H.commas(t2.price), t2.minFame), {
+							{ text = "넓히기", color = COLORS.blue, onClick = function() call("BuyHome", { typeId = t2.id }) end },
+						}, 64)
+					end)
+				end
+			end
+			add(function() return mkLabel(content, string.format("시설 (%d칸) — 생활 콘텐츠와 연결, 단계는 해당 분야 카드를 직접 발견해야 열림", here.slots), 15, INK_SOFT, true) end)
+			for _, f in here.facilities do
+				add(function()
+					local state2 = if f.level > 0 then string.format("%d단계 · %s", f.level, f.tier) else "미설치"
+					local nextText = if f.nextTier then string.format("\n다음: %s · %s코인%s", f.nextTier, H.commas(f.nextCost or 0), if f.field and (f.need or 0) > 0 then string.format(" · %s 카드 %d/%d", f.field, f.have, f.need) else "") else "\n최고 단계"
+					return mkRow(content, f.name .. " (" .. f.link .. ")", state2 .. nextText, if f.nextTier then {
+						{ text = if f.level == 0 then "설치" else "키우기", color = COLORS.green, onClick = function() call("InstallHomeFacility", { facilityId = f.id }) end },
+					} else nil, 72)
+				end)
+			end
+			add(function() return mkLabel(content, string.format("진열 (%d칸) — 직접 낚고·사냥하고·캐고·찾은 것만", here.decorSlots), 15, INK_SOFT, true) end)
+			for _, d in here.decor do
+				add(function()
+					return mkRow(content, (if d.placed then "▣ " elseif d.unlocked then "□ " else "🔒 ") .. d.name, d.setName .. " · " .. d.summary, if d.unlocked or d.placed then {
+						{ text = if d.placed then "치우기" else "진열", color = if d.placed then COLORS.grey else COLORS.gold, onClick = function() call("ToggleHomeDecor", { decorId = d.id }) end },
+					} else nil, 64)
+				end)
+			end
+		end
+	end
 	add(function()
 		local names = {}
 		for _, item in view.gear.list do if item.equipped then table.insert(names, item.name) end end
@@ -26730,7 +26780,7 @@ function RENDERERS.quest()
 		end
 	end
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
-	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", mystery = "미스터리" }
+	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", home = "내 집", patron = "후원", mystery = "미스터리" }
 	local GRADE = { "입문", "일반", "숙련", "위험", "전설" }
 	local function strandText(q)
 		local grade = math.clamp(math.floor(tonumber(q.grade) or 1), 1, 5)

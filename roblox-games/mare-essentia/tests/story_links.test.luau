@@ -220,6 +220,16 @@ do
 		end
 	end
 	check("발견·보물 12편 이상 + 직업 과업 10종", dcN >= 12 and jbN >= 10 and #badJ == 0, table.concat(badJ, ", ") .. " dc=" .. dcN .. " jb=" .. jbN)
+	local ptN, badP = 0, {}
+	local Homes = require("./Shared/Homes")
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "pt_" and string.sub(q.id, -2) == "_3" then
+			ptN += 1
+			local key = string.match(q.id, "^pt_(.-)_3$")
+			if not Homes.DecorById["mp_" .. tostring(key)] then table.insert(badP, q.id) end
+		end
+	end
+	check("후원 인물 25명 이상 + 걸작 진열 연결", ptN >= 25 and #badP == 0, table.concat(badP, ", ") .. " n=" .. ptN)
 	local il, badI2 = {}, {}
 	for _, q in OS.Quests do
 		if string.sub(q.id, 1, 3) == "il_" then
