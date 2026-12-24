@@ -8272,8 +8272,14 @@ function H.contextualQuestCutaway(parent, visual, reduced, profile)
 	local inset = Instance.new("Frame")
 	inset.Name = "ContextualQuestArt"
 	inset.AnchorPoint = Vector2.new(1, 0)
-	inset.Position = UDim2.fromScale(0.962, 0.13)
-	inset.Size = UDim2.fromScale(0.32, 0.72)
+	-- Context comes second to the live scene: cap the inset at 300px and avoid the centered chapter heading.
+	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+	local insetWidth = math.clamp(math.floor(viewport.X * 0.27), 132, 300)
+	inset.Position = UDim2.new(1, -12, 0, 42)
+	inset.Size = UDim2.new(0, insetWidth, 1, -50)
+	local insetLimit = Instance.new("UISizeConstraint")
+	insetLimit.MaxSize = Vector2.new(300, 160)
+	insetLimit.Parent = inset
 	inset.BackgroundColor3 = profile.panelBottom
 	inset.BackgroundTransparency = 0.10
 	inset.BorderSizePixel, inset.ZIndex, inset.Parent = 0, 4, parent
@@ -8688,7 +8694,9 @@ function playStory(ev)
 	local profile = H.storyPresentationProfile(ev)
 	local compact = storyViewport.Y < 460 or storyViewport.X < 520
 	local portraitWidth = math.min(256, math.max(64, math.floor(math.min(storyViewport.X * 0.19, storyViewport.Y * 0.27))))
-	local panelHeight = math.min(math.floor(storyViewport.Y * 0.58), math.max(154, math.floor(storyViewport.Y * 0.39)))
+	-- Separate the scrolling story from a persistent bottom action row, including on short landscape devices.
+	local panelHeight = if compact then math.min(math.floor(storyViewport.Y * 0.65), math.max(206, math.floor(storyViewport.Y * 0.43)))
+		else math.min(math.floor(storyViewport.Y * 0.49), math.max(206, math.floor(storyViewport.Y * 0.36)))
 	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.new(1, 0, 1, -panelHeight), Color3.new(0, 0, 0))
 	picture.ClipsDescendants = true
 	-- [연출씬 · 2026-11-24 오너] 퀘스트 장면은 일러스트 없이 실제 3D 세계를 카메라가 훑고,
@@ -8790,7 +8798,8 @@ function playStory(ev)
 			end
 		end
 	end
-	local portraitHeight = math.min(panelHeight - 24, math.floor(portraitWidth * 336 / 256))
+	-- Portrait stays above the action gutter and never covers buttons or footer hints.
+	local portraitHeight = math.min(panelHeight - 76, math.floor(portraitWidth * 336 / 256))
 	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.fromOffset(portraitWidth, portraitHeight), Color3.fromRGB(36, 42, 52))
 	portraitSlot.Name = "StorySpeakerFrame"
 	portraitSlot.Visible = not narration
@@ -8976,8 +8985,16 @@ function playStory(ev)
 
 	-- 대화창
 	local left = if portraitSlot.Visible then portraitWidth + 18 else 12
-	local nextWidth = if storyViewport.X < 520 then 82 else 112
+	local nextWidth = if storyViewport.X < 520 then 108 else 128
 	local textRight = nextWidth + 22
+	local actionHeight = 60
+	local dialogueWidthInset = 12
+	local dialogueBottomInset = 38 + actionHeight
+	-- Keep the story body full width, with action controls in a dedicated horizontal footer.
+	local actionRule = mkBox(box, UDim2.new(0, 12, 1, -actionHeight), UDim2.new(1, -24, 0, 1), profile.metalLight, 0.45)
+	actionRule.Name = "StoryActionFooterRule"
+	actionRule.Active = false
+	actionRule.ZIndex = 64
 	local nameTag = Instance.new("TextLabel")
 	nameTag.BackgroundTransparency = 1
 	nameTag.Name = "StorySpeakerName"
@@ -9016,7 +9033,7 @@ function playStory(ev)
 	dialogue.BackgroundTransparency = 1
 	dialogue.BorderSizePixel = 0
 	dialogue.Position = UDim2.fromOffset(left, 38)
-	dialogue.Size = UDim2.new(1, -left - textRight, 1, -52)
+	dialogue.Size = UDim2.new(1, -left - dialogueWidthInset, 1, -dialogueBottomInset)
 	dialogue.ZIndex = 63
 	dialogue.CanvasSize = UDim2.new()
 	dialogue.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -9042,8 +9059,8 @@ function playStory(ev)
 	next.BorderSizePixel = 0
 	next.Font = Enum.Font.GothamBold
 	next.AnchorPoint = Vector2.new(1, 1)
-	next.Position = UDim2.new(1, -10, 1, -10)
-	next.Size = UDim2.fromOffset(nextWidth, 44)
+	next.Position = UDim2.new(1, -12, 1, -6)
+	next.Size = UDim2.fromOffset(nextWidth, 48)
 	next.Text = "다음 ▶"
 	next.TextSize = 20
 	next.TextColor3 = INK
@@ -9063,8 +9080,9 @@ function playStory(ev)
 	end
 	local hint = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
-	hint.Position = UDim2.new(0, left, 1, -22)
-	hint.Size = UDim2.new(1, -left - textRight, 0, 20)
+	hint.Position = UDim2.new(0, 12, 1, -52)
+	hint.Size = UDim2.new(1, -12 - textRight, 0, 42)
+	hint.TextWrapped = true
 	hint.ZIndex = 65
 	hint.Font = Enum.Font.Gotham
 	hint.TextSize = 18
@@ -9083,8 +9101,7 @@ function playStory(ev)
 		left=if showPortrait then portraitWidth+18 else 12
 		nameTag.Position,nameTag.Size=UDim2.fromOffset(left,6),UDim2.new(1,-left-48,0,28)
 		nameRule.Position,nameRule.Size=UDim2.fromOffset(left,35),UDim2.new(1,-left-48,0,1)
-		dialogue.Position,dialogue.Size=UDim2.fromOffset(left,38),UDim2.new(1,-left-textRight,1,-52)
-		hint.Position,hint.Size=UDim2.new(0,left,1,-22),UDim2.new(1,-left-textRight,0,20)
+		dialogue.Position,dialogue.Size=UDim2.fromOffset(left,38),UDim2.new(1,-left-dialogueWidthInset,1,-dialogueBottomInset)
 	end
 	local function typeLine(line)
 		dialogue.CanvasPosition = Vector2.zero
@@ -9112,7 +9129,9 @@ function playStory(ev)
 	local function showChoices()
 		showSpeaker(#ev.lines)
 		next:Destroy()
+		actionRule.Visible = false
 		hint.Text = ""
+		hint.Position = UDim2.new(0, left, 1, -22)
 		hint.Size = UDim2.new(1, -left - 12, 0, 20)
 		-- 선택 단계에서만 대화 영역을 확장해 작은 가로 화면에서도 선택지를 읽을 수 있게 한다.
 		box.Position = UDim2.new(0, 10, 0.40, 0)
