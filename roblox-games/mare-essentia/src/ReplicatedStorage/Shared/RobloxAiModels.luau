@@ -88,8 +88,4 @@ return {
 	["Town/istanbul_landmark_full"] = { parts = { { mesh = "rbxassetid://71926689264415", tex = "rbxassetid://98429090313736", size = { 33.6955, 22, 33.9961 }, pos = { 0.0248, -0.0589, 0.0711 }, rot = { 0, 0, 0 } } } },
 	["Town/malacca_landmark_full"] = { parts = { { mesh = "rbxassetid://74836452126201", tex = "rbxassetid://105810538628531", size = { 20.8086, 22.0011, 14.0305 }, pos = { 0.0198, 0.0254, 0.0255 }, rot = { 0, 0, 0 } } } },
 	["Town/tropic_bld_mill"] = { parts = { { mesh = "rbxassetid://81945609531055", tex = "rbxassetid://101154219033028", size = { 20.2261, 22.0005, 19.2766 }, pos = { 0.098, -0.1233, -0.0006 }, rot = { 0, 0, 0 } } } },
-	-- [바다 괴수 2026-12-24] 오너 눈 확인 후 등록(크라켄·아스피도켈론·마카라). 나머지 6종은 재생성(monsters-05b).
-	["Monsters/aspidochelone"] = { parts = { { mesh = "rbxassetid://98459023677512", tex = "rbxassetid://100262542224969", size = { 4.0, 4.5404, 4.9917 }, pos = { 0.001, 0.0005, 0.0007 }, rot = { 0, 0, 0 } } } },
-	["Monsters/kraken"] = { parts = { { mesh = "rbxassetid://92145629186310", tex = "rbxassetid://116378009088041", size = { 6.3308, 6.0056, 4 }, pos = { 0.0077, -0.0016, -0.017 }, rot = { 0, 0, 0 } } } },
-	["Monsters/makara"] = { parts = { { mesh = "rbxassetid://121627189102046", tex = "rbxassetid://96228330838536", size = { 4, 7.3521, 10.059 }, pos = { 0.0118, -0.02, 0.0176 }, rot = { 0, 0, 0 } } } },
 }
