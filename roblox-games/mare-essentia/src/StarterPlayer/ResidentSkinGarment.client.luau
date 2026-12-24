@@ -55,14 +55,22 @@ local function exactNation(model, culture)
  return if EAST[culture] then culture else CULTURE_NATION[culture]
 end
 
+-- Studio-only per-resident state; write on changed stages, never print per frame.
+local function edoStage(model, stage)
+ local culture=model:GetAttribute("AppearanceCulture")
+ if model:GetAttribute("AppearanceGender")=="female" and type(culture)=="string" and exactNation(model,culture)=="japan"
+  and model:GetAttribute("ResidentSkinGarmentStage")~=stage then
+  model:SetAttribute("ResidentSkinGarmentStage",stage)
+ end
+end
 local function sourceFor(model)
  local culture = model:GetAttribute("AppearanceCulture")
  local gender = model:GetAttribute("AppearanceGender")
  if type(culture) ~= "string" or (gender ~= "male" and gender ~= "female") then return nil end
  local g = if gender == "female" then "f" else "m"
- local people = shelf()
- if not people then return nil end
  local nation = exactNation(model, culture)
+ local people = shelf()
+ if not people then edoStage(model,"SOURCE_SHELF_MISSING"); return nil end
  local east = nation and EAST[nation]
  if east then
   local key = "captain_source_" .. east .. "_" .. g
@@ -70,10 +78,12 @@ local function sourceFor(model)
   local id=AssetIds["People/"..key]
   local source=people:FindFirstChild(key)
   -- Exact registered female overlapping kosode only; still Studio-only. No alternate gender/source.
-  if key == "captain_source_edo_f" and id ~= 74431032609272 then return nil end
+  if key == "captain_source_edo_f" and id ~= 74431032609272 then edoStage(model,"SOURCE_ID_MISMATCH"); return nil end
   if count and type(id)=="number" and Skin.westSourceReady(source,{meshes=count}) then
+   edoStage(model,"SOURCE_READY")
    return key, "cut garment body "..east.."-"..g, g, count
   end
+  edoStage(model, if source then "SOURCE_GRAPH_NOT_READY" else "SOURCE_NOT_LOADED")
   return nil
  end
  if not nation then return nil end
@@ -162,10 +172,10 @@ local function wear(model)
  if not key then return nil end
  local root = model:FindFirstChild("HumanoidRootPart")
  local upper = model:FindFirstChild("UpperTorso")
- if not (root and upper and root:IsA("BasePart") and upper:IsA("BasePart")) then return nil end
+ if not (root and upper and root:IsA("BasePart") and upper:IsA("BasePart")) then edoStage(model,"BODY_NOT_READY"); return nil end
  local people = shelf()
  local source = people and people:FindFirstChild(key)
- if not (source and source:IsA("Model") and source.Archivable) then return nil end
+ if not (source and source:IsA("Model") and source.Archivable) then edoStage(model,"SOURCE_CLONE_NOT_READY"); return nil end
  local carrierSrc
  for _, node in source:GetDescendants() do
   if node:IsA("Bone") and node.Name == "Root" and node.Parent and node.Parent:IsA("BasePart") then
@@ -220,11 +230,11 @@ local function wear(model)
    elseif node.Name == "RootPart" and not node:IsA("MeshPart") then carrier = node end
   end
  end
- if not carrier or #cloth ~= expectedMeshes then m:Destroy() return nil end
+ if not carrier or #cloth ~= expectedMeshes then edoStage(model,"CLONE_MESH_COUNT:"..#cloth); m:Destroy(); return nil end
  m.PrimaryPart = carrier
  local torso
  for _, p in cloth do if p.Name:lower() == torsoName then torso = p break end end
- if not torso then m:Destroy() return nil end
+ if not torso then edoStage(model,"TORSO_MISSING"); m:Destroy(); return nil end
  local function bounds(sel)
   local mn, mx = Vector3.one * math.huge, -Vector3.one * math.huge
   for _, a in sel do
@@ -244,7 +254,7 @@ local function wear(model)
  local tc, ts = bounds({ torso })
  local rawX, rawZ = (upper.Size.X + 0.08) / ts.X, (upper.Size.Z + 0.08) / ts.Z
  -- The female pilot uses the same fail-closed torso limits as the captain.
- if edoFemale and (rawX < 1 or rawX > 1.30 or rawZ < 1 or rawZ > 1.90) then m:Destroy(); return nil end
+ if edoFemale and (rawX < 1 or rawX > 1.30 or rawZ < 1 or rawZ > 1.90) then edoStage(model,string.format("FIT_RATIO:%.3f/%.3f",rawX,rawZ)); m:Destroy(); return nil end
  local fitX, fitZ = math.clamp(rawX, 1, 1.3), math.clamp(rawZ, 1, 1.9)
  local cf = torso.CFrame
  local function lf(d)
@@ -252,21 +262,59 @@ local function wear(model)
   return x * fitX + y + z * fitZ
  end
  torso.Size = torso.Size * Vector3.new(lf(cf.RightVector), lf(cf.UpVector), lf(cf.LookVector))
+ -- Exact Edo collar mesh strips share 100% UpperTorso weights; preserve their
+ -- shell-relative clearance when expanding only the torso. Other sources unchanged.
+ if edoMale or edoFemale then
+  local outer,inner
+  local duplicate=false
+  for _,piece in cloth do
+   local name=piece.Name:lower()
+   if name=="cloth collar line" or (edoFemale and name=="cloth collar line.001") then
+    if outer then duplicate=true else outer=piece end
+   elseif name=="inner collar" or (edoFemale and name=="inner collar.001") then
+    if inner then duplicate=true else inner=piece end
+   end
+  end
+  local function aligned(piece)
+   local frame=piece.CFrame
+   local function axis(v) return math.max(math.abs(v.X),math.abs(v.Y),math.abs(v.Z))>=.999 end
+   return axis(frame.RightVector) and axis(frame.UpVector) and axis(frame.LookVector)
+  end
+  if outer and inner and not duplicate and aligned(outer) and aligned(inner) then
+   local factors=Vector3.new(fitX,1,fitZ)
+   for _,piece in {outer,inner} do
+    local frame=piece.CFrame
+    piece.Size=piece.Size*Vector3.new(lf(frame.RightVector),lf(frame.UpVector),lf(frame.LookVector))
+    piece.CFrame=CFrame.new(tc+(frame.Position-tc)*factors)*frame.Rotation
+   end
+  end
+ end
  local cuffs = {}
  if edoFemale then
+  edoStage(model,"CUFF_GEOMETRY")
   local robe, overlap
+  local facingNeg, facingPos
   for _, piece in cloth do
    local name = piece.Name:lower()
    if name == "straight overlapping kosode" then robe=piece
    elseif name == "kosode front overlap" then overlap=piece
-   elseif name == "sleeve facing -1.002" or name == "sleeve facing 1.002" then
+   elseif name == "sleeve facing -1" or name == "sleeve facing -1.002"
+    or name == "sleeve facing 1" or name == "sleeve facing 1.002" then
+    -- Exact female registered node/mesh aliases; require one of each side.
+    if name == "sleeve facing -1" or name == "sleeve facing -1.002" then
+     if facingNeg then edoStage(model,"CUFF_DUPLICATE_NEG"); m:Destroy(); return nil end
+     facingNeg=piece
+    else
+     if facingPos then edoStage(model,"CUFF_DUPLICATE_POS"); m:Destroy(); return nil end
+     facingPos=piece
+    end
     table.insert(cuffs,piece)
     local frame = piece.CFrame
     local function across(v) return 1 + 0.13*(math.abs(v.X)^2 + math.abs(v.Z)^2) end
     piece.Size=piece.Size*Vector3.new(across(frame.RightVector),across(frame.UpVector),across(frame.LookVector))
    end
   end
-  if not robe or not overlap or #cuffs~=2 then m:Destroy(); return nil end
+  if not robe or not overlap or not facingNeg or not facingPos or #cuffs~=2 then edoStage(model,"CUFF_OR_ROBE_MISSING:"..#cuffs); m:Destroy(); return nil end
   -- Exact captain kosode shell clearance: no rig, authored height, or mesh-count changes.
   -- Keep the underlying legs and tint them to the robe; moving skirt openings remain opaque.
   local robeCenter=bounds({robe})
@@ -286,7 +334,7 @@ local function wear(model)
   local ok, rest = pcall(residentNeutral, model, root)
   if ok then measured = rest end
  end
- if edoFemale and not measured then m:Destroy(); return nil end
+ if edoFemale and not measured then edoStage(model,"NEUTRAL_GRAPH_NOT_READY"); m:Destroy(); return nil end
  local directTorsoFit = measured ~= nil
  local bodyTorso = if measured then measured[upper].Position else REST.UpperTorso * bodyScale
  local neutral = measured or {}
@@ -297,8 +345,8 @@ local function wear(model)
   end
  end
  m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
- local rows = Skin.capture(m, model, neutral, true)
- if not rows or #rows ~= 11 then m:Destroy() return nil end
+ local rows, mapError = Skin.capture(m, model, neutral, true)
+ if not rows or #rows ~= 11 then edoStage(model,"BONE_MAP:"..tostring(mapError or #rows)); m:Destroy(); return nil end
  if directTorsoFit then
   local torsoRows = 0
   for _, row in rows do
@@ -311,6 +359,7 @@ local function wear(model)
    end
   end
   if torsoRows ~= 2 then
+   edoStage(model,"TORSO_BONE_MAP:"..torsoRows)
    m:Destroy()
    return nil
   end
@@ -322,10 +371,10 @@ local function wear(model)
   for _,row in rows do
    if row.body.Name=="LeftLowerArm" then left=row elseif row.body.Name=="RightLowerArm" then right=row end
   end
-  if not left or not right then m:Destroy(); return nil end
+  if not left or not right then edoStage(model,"CUFF_ARM_MAP"); m:Destroy(); return nil end
   local lw=left.body:FindFirstChild("LeftWristRigAttachment")
   local rw=right.body:FindFirstChild("RightWristRigAttachment")
-  if not lw or not lw:IsA("Attachment") or not rw or not rw:IsA("Attachment") then m:Destroy(); return nil end
+  if not lw or not lw:IsA("Attachment") or not rw or not rw:IsA("Attachment") then edoStage(model,"CUFF_WRIST_ATTACHMENTS"); m:Destroy(); return nil end
   local function worldBind(row)
    local frame=row.bone.CFrame
    local parent=row.bone.Parent
@@ -341,17 +390,20 @@ local function wear(model)
   right.cuffLocal=worldBind(right):PointToObjectSpace(second.Position)
   left.wrist,right.wrist=lw,rw
  end
- local weld = Skin.attachNativeImport(m, root, expectedMeshes, Instance.new)
- if not weld then m:Destroy() return nil end
+ local weld, weldError = Skin.attachNativeImport(m, root, expectedMeshes, Instance.new)
+ if not weld then edoStage(model,"WELD:"..tostring(weldError)); m:Destroy(); return nil end
  local st = { model=model, garment=m, rows=rows, weld=weld, base=weld.C0, root=root, upper=upper,
   bodyTorso=bodyTorso, hidden={}, tinted={}, cloth=cloth, key=key, torsoName=torsoName, gender=g, readyFrames=0,
   directTorsoFit=directTorsoFit, nativeWaist=nativeWaist, edoFemale=edoFemale }
  local attached=pcall(function()
   Skin.apply(rows, CFrame.new)
   m.Name = "ResidentSkinGarment"
+  m:SetAttribute("ResidentSkinGarmentSourceKey",key)
+  m:SetAttribute("RegisteredAssetId",AssetIds["People/"..key])
   m.Parent = model
  end)
- if not attached then restore(st); return nil end
+ if not attached then edoStage(model,"ATTACH_FAILED"); restore(st); return nil end
+ edoStage(model,"ATTACHED_PENDING_MASK")
  return st
 end
 
@@ -392,6 +444,7 @@ local function mask(st)
    end
   end
  end
+ if not st.masked then edoStage(model,"READY") end
  st.masked=true
 end
 
@@ -425,6 +478,7 @@ RunService.PostSimulation:Connect(function()
   for model, st in active do
    local r = st.root
    if not model.Parent or not r.Parent or not cam or (r.Position - cam.CFrame.Position).Magnitude > FAR then
+    if st.edoFemale and model.Parent then edoStage(model,"CULLED") end
     restore(st); active[model] = nil; count -= 1
    elseif st.masked and (st.nativeWaist or st.edoFemale) and st.garment.Parent == model then
     -- Reapply only the proven replaceable clothing mask at the existing one-second scan.
@@ -439,6 +493,7 @@ RunService.PostSimulation:Connect(function()
    if not active[c.model] and (failed[c.model] or 0) <= now then
     attempted += 1
     local ok, st = pcall(wear, c.model)
+    if not ok then edoStage(c.model,"WEAR_ERROR:"..tostring(st):sub(1,100)) end
     if ok and st then active[c.model] = st; count += 1; failed[c.model] = nil else failed[c.model] = now + 5 end
    end
   end
@@ -465,6 +520,6 @@ RunService.PostSimulation:Connect(function()
     if st.readyFrames >= 2 then mask(st) end
    end
   end)
-  if not ok then restore(st); active[model] = nil; failed[model] = now + 5 end
+  if not ok then edoStage(model,"RUNTIME_FIT_LOST"); restore(st); active[model] = nil; failed[model] = now + 5 end
  end
 end)
