@@ -275,20 +275,58 @@ function M.run(opts)
 		if not (src and src:IsA("Model")) then return end
 		local m = src:Clone()
 		for _, d in m:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanQuery = false end end
-		pcall(function()
+		local ok = pcall(function()
 			m:PivotTo(cf)
 			local c, sz = m:GetBoundingBox()
 			m:PivotTo(m:GetPivot() + Vector3.new(0, sz.Y / 2 - c.Position.Y, 0))
 		end)
+		if not ok then m:Destroy(); return nil end
 		m.Parent = world
+		return m
 	end
 	prop("hide_rack", CFrame.new(-9, 0, 8) * CFrame.Angles(0, math.rad(30), 0))
 	prop("smoking_rack", CFrame.new(8, 0, 10) * CFrame.Angles(0, math.rad(-20), 0))
+
+	-- Tracking is physical evidence, not an animal-location radar. The approved
+	-- generic footprint model is left at actual ground positions; arrows describe
+	-- travel recorded there, never the current location, species or hidden animal.
+	local tracks = {}
+	local TRACK_LIMIT, TRACK_SPACING, TRACK_RADIUS = 16, 6, 9
+	local function leaveTrack(pos, direction, age)
+		local horizontal = Vector3.new(direction.X, 0, direction.Z)
+		if horizontal.Magnitude < 0.01 then return end
+		horizontal = horizontal.Unit
+		local groundPos = Vector3.new(pos.X, 0, pos.Z)
+		local model = prop("animal_tracks", CFrame.new(groundPos) * CFrame.Angles(0, math.atan2(-horizontal.X, -horizontal.Z), 0))
+		if not model then return end -- no registered track model, no fictional clue
+		if #tracks >= TRACK_LIMIT then
+			local oldest = table.remove(tracks, 1)
+			oldest.model:Destroy()
+		end
+		table.insert(tracks, { model=model, pos=groundPos, direction=horizontal, time=os.clock() - (age or 0) })
+	end
 	for k, an in animals do
 		if k <= 4 then
-			local toward = (an.pos - Vector3.new(0, 5, 0)).Unit
-			for j = 1, 2 do prop("animal_tracks", CFrame.new(an.pos - toward * (6 + j * 7)) * CFrame.Angles(0, an.yaw, 0)) end
+			local outward = Vector3.new(an.pos.X, 0, an.pos.Z)
+			if outward.Magnitude > 0.01 then
+				local toward = outward.Unit
+				-- Two older marks point along the initial approach, within the actual spawn distance.
+				for j = 2, 1, -1 do
+					leaveTrack(an.pos - toward * math.min(6 + j * 6, outward.Magnitude * (0.3 + j * 0.22)), toward, 16 + j * 4)
+				end
+			end
+			an.lastTrackPos = Vector3.new(an.pos.X, 0, an.pos.Z)
 		end
+	end
+	local function nearbyTrack(pos)
+		local best, distance = nil, TRACK_RADIUS
+		for _, track in tracks do
+			if track.model.Parent == world then
+				local gap = Vector3.new(pos.X - track.pos.X, 0, pos.Z - track.pos.Z).Magnitude
+				if gap < distance then best, distance = track, gap end
+			end
+		end
+		return best
 	end
 
 	-- 바람: 이 방향으로 분다. 사냥꾼 냄새가 바람을 타고 가면 짐승이 눈치챈다.
@@ -318,6 +356,15 @@ function M.run(opts)
 	coverL = label("🌿 덤불 속 · 몸을 숨겼다", UDim2.new(0, 240, 0, 24), UDim2.new(0.5, 0, 0, 100), Vector2.new(0.5, 0), 15)
 	coverL.TextColor3 = Color3.fromRGB(170, 230, 150)
 	coverL.Visible = false
+	local trackL = label("", UDim2.new(0, 238, 0, 24), UDim2.new(0.5, 0, 0, 124), Vector2.new(0.5, 0), 15)
+	trackL.BackgroundColor3 = Color3.fromRGB(44, 38, 26)
+	trackL.BackgroundTransparency = 0.25
+	trackL.TextColor3 = Color3.fromRGB(245, 222, 166)
+	trackL.Visible = false
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(0, 6)
+	trackCorner.Parent = trackL
+
 	local hpL = label("❤❤❤", UDim2.new(0, 200, 0, 28), UDim2.new(0, 16, 0, 44), nil, 22)
 	hpL.TextXAlignment = Enum.TextXAlignment.Left
 	local toast = label("", UDim2.new(1, -40, 0, 36), UDim2.new(0.5, 0, 0.32, 0), Vector2.new(0.5, 0), 26)
@@ -668,6 +715,8 @@ function M.run(opts)
 
 	local lastStepSound = 0
 	killCam = nil
+	local nextTrackUpdate = 0
+
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		if finished then return end
 		dt = math.min(dt, 0.05)
@@ -742,6 +791,28 @@ function M.run(opts)
 			if d < c.r then inCover = true break end
 		end
 		if coverL then coverL.Visible = inCover end
+		-- 5Hz (only a bounded, local trail; no visibility through distant terrain).
+		local now = os.clock()
+		if now >= nextTrackUpdate then
+			nextTrackUpdate = now + 0.2
+			for _, an in animals do
+				if an.lastTrackPos and not an.dead and (an.alt or 0) < 0.2 then
+					local travelled = Vector3.new(an.pos.X, 0, an.pos.Z) - an.lastTrackPos
+					if travelled.Magnitude >= TRACK_SPACING then
+						leaveTrack(an.pos, travelled, 0)
+						an.lastTrackPos = Vector3.new(an.pos.X, 0, an.pos.Z)
+					end
+				end
+			end
+			local evidence = nearbyTrack(camPos)
+			trackL.Visible = evidence ~= nil
+			if evidence then
+				local bearing = math.deg(math.atan2(evidence.direction.X, -evidence.direction.Z) + yaw)
+				local arrow = arrows[(math.floor(((bearing % 360) + 22.5) / 45) % 8) + 1]
+				local freshness = if now - evidence.time < 12 then "최근 발자국" else "오래된 발자국"
+				trackL.Text = freshness .. "  ·  이동 흔적 " .. arrow
+			end
+		end
 		-- 짐승
 		for _, an in animals do
 			if not an.dead then

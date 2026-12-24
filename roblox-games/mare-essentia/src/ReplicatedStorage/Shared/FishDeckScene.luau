@@ -12,6 +12,31 @@ local Visual = require(script.Parent:WaitForChild("LifeCatchPresentation"))
 local LifeFish = require(script.Parent:WaitForChild("LifeFish"))
 local SuccessFx = require(script.Parent:WaitForChild("LifeSuccessFx"))
 local M = {}
+-- Shared by the input release, preview, and landing check. This does not predict
+-- moving schools at impact or change the original distance/quality rules.
+local function castPoint(yaw, charge)
+ local distance=18+charge*48
+ local look=Vector3.new(-math.sin(yaw),0,-math.cos(yaw))
+ return Vector3.new(0,0,3)+look*distance,distance
+end
+local function schoolAt(groups, land)
+ for _,g in groups do
+  if not g.caught and (g.pos-land).Magnitude<4+g.size then return g end
+ end
+ return nil
+end
+-- Project into the actual ViewportFrame dimensions, not Workspace.CurrentCamera.
+-- FOV is vertical; the camera-local forward axis is -Z.
+local function projectWater(cam, viewport, point)
+ local q=cam.CFrame:PointToObjectSpace(point)
+ local depth=-q.Z
+ if depth<=.05 or viewport.X<2 or viewport.Y<2 then return nil end
+ local focal=viewport.Y/(2*math.tan(math.rad(cam.FieldOfView)*.5))
+ local x=viewport.X*.5+q.X*focal/depth
+ local y=viewport.Y*.5-q.Y*focal/depth
+ if x<12 or x>viewport.X-12 or y<70 or y>viewport.Y-90 then return nil end
+ return Vector2.new(x,y),math.clamp(3*focal/depth,18,58)
+end
 
 local function part(parent, size, cf, color, shape, material, transparency)
 	local p = Instance.new("Part")
@@ -106,7 +131,7 @@ function M.run(opts)
 	local surfaceY = sea.Position.Y + sea.Size.Y / 2
 	local splashCount = 0
 	local function splash(pos, power)
-		if splashCount > 60 then return end
+		if splashCount > 60 or not gui.Parent or not world.Parent then return end
 		power = power or 1
 		local base = Vector3.new(pos.X, surfaceY + 0.05, pos.Z)
 		local ring = part(world, Vector3.new(0.1, 1.2 * power, 1.2 * power), CFrame.new(base) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(235, 245, 250), Enum.PartType.Cylinder, Enum.Material.SmoothPlastic, 0.2)
@@ -162,11 +187,16 @@ function M.run(opts)
 			local gm, goff = Visual.clone("Animals/zoo_gull", world, 1.6, "max")
 			if not gm then gm, goff = Visual.clone("Animals/discovery_seagull", world, 1.6, "max") end
 			local fb = part(world, Vector3.new(0.9, 0.12, 0.35), CFrame.new(pos + Vector3.new(0, 6, 0)), Color3.fromRGB(240, 240, 236))
-			if gm then fb.Transparency = 1 end
+			fb.Transparency = 1 -- anchor only; a missing gull is never replaced by a white block
 			birds[b] = fb
 			if gm then birdModels[fb] = { model = gm, offset = goff } end
 		end
 		local glint = part(world, Vector3.new(1.4, 0.05, 1.4), CFrame.new(pos + Vector3.new(0, 0.6, 0)), Color3.fromRGB(255, 250, 220), Enum.PartType.Ball, Enum.Material.Neon, 0.4)
+		-- Two lightweight water streaks are a location cue, not fish models.
+		local wake={}
+		for k=1,2 do
+			wake[k]=part(world,Vector3.new(.10,.025,2.1),CFrame.new(pos),Color3.fromRGB(199,229,238),nil,Enum.Material.SmoothPlastic,.48)
+		end
 		local name,key=LifeFish.visualKind(opts.kinds or {},i)
 		local fishVisuals={}
 		-- Illustration only, does not identify the server catch. No added RNG draws.
@@ -178,7 +208,7 @@ function M.run(opts)
 			end
 		end
 		world:SetAttribute("FishVisual"..i, tostring(name)..":"..#fishVisuals)
-		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals, visualTarget=math.clamp(size+1,3,6) })
+		table.insert(groups, { i = i, size = size, pos = pos, dir = rnd(0, math.pi * 2), shadow = shadow, birds = birds, glint = glint, wake = wake, caught = false, visualName=name, visualKey=key, fishVisuals=fishVisuals, visualTarget=math.clamp(size+1,3,6) })
 	end
 
 	-- HUD
@@ -194,17 +224,30 @@ function M.run(opts)
 		l.Parent = gui
 		return l
 	end
-	local title = label("🎣 " .. tostring(opts.sea or "어장") .. " · " .. table.concat(opts.kinds or {}, " · "), UDim2.new(0, 520, 0, 30), UDim2.new(0, 16, 0, 12), nil, 19)
+	local title = label("🎣 " .. tostring(opts.sea or "어장") .. " · " .. table.concat(opts.kinds or {}, " · "), UDim2.new(.60, -20, 0, 30), UDim2.new(0, 16, 0, 12), nil, 19)
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	local timerL = label("", UDim2.new(0, 240, 0, 30), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0), 19)
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	local timerL = label("", UDim2.new(.40, -16, 0, 30), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0), 15)
 	timerL.TextXAlignment = Enum.TextXAlignment.Right
-	label("화면을 끌어 방향·위아래 · 갈매기와 물빛 아래 물고기 떼", UDim2.new(1, -40, 0, 24), UDim2.new(0.5, 0, 0, 44), Vector2.new(0.5, 0), 15)
+	timerL.TextScaled=true
+	local limit=Instance.new("UITextSizeConstraint");limit.MinTextSize=11;limit.MaxTextSize=19;limit.Parent=timerL
+	local hint = label("방향을 끌어 맞춘 다음 꾹 눌러 거리 조절", UDim2.new(1,-32,0,30),UDim2.new(.5,0,0,45),Vector2.new(.5,0),15)
+	hint.TextWrapped=true
+	hint.ZIndex=2
+	local landGuide=Instance.new("Frame")
+	landGuide.Name="CastLandingGuide";landGuide.AnchorPoint=Vector2.new(.5,.5)
+	landGuide.BackgroundTransparency=1;landGuide.Visible=false;landGuide.Active=false;landGuide.ZIndex=2;landGuide.Parent=gui
+	local guideCircle=Instance.new("UICorner");guideCircle.CornerRadius=UDim.new(1,0);guideCircle.Parent=landGuide
+	local guideStroke=Instance.new("UIStroke");guideStroke.Thickness=2;guideStroke.Color=Color3.fromRGB(255,224,160);guideStroke.Transparency=.12;guideStroke.Parent=landGuide
+	local guideCentre=Instance.new("Frame");guideCentre.AnchorPoint=Vector2.new(.5,.5);guideCentre.Position=UDim2.fromScale(.5,.5);guideCentre.Size=UDim2.fromOffset(5,5);guideCentre.BackgroundColor3=Color3.fromRGB(255,245,220);guideCentre.BorderSizePixel=0;guideCentre.ZIndex=2;guideCentre.Parent=landGuide
+	local guideLabel=Instance.new("TextLabel");guideLabel.AnchorPoint=Vector2.new(.5,0);guideLabel.Position=UDim2.new(.5,0,1,3);guideLabel.Size=UDim2.fromOffset(180,24);guideLabel.TextSize=14;guideLabel.Font=Enum.Font.GothamBold;guideLabel.TextColor3=Color3.fromRGB(255,248,225);guideLabel.TextStrokeTransparency=.35;guideLabel.BackgroundTransparency=1;guideLabel.ZIndex=2;guideLabel.Parent=landGuide
 	local toast = label("", UDim2.new(1, -40, 0, 36), UDim2.new(0.5, 0, 0.3, 0), Vector2.new(0.5, 0), 26)
 	toast.TextColor3 = Color3.fromRGB(255, 222, 120)
 	local powerBg = Instance.new("Frame")
 	powerBg.AnchorPoint = Vector2.new(0.5, 1)
 	powerBg.Position = UDim2.new(0.5, 0, 1, -110)
-	powerBg.Size = UDim2.fromOffset(240, 14)
+	powerBg.Size = UDim2.new(.70, 0, 0, 14)
+	local powerLimit=Instance.new("UISizeConstraint");powerLimit.MaxSize=Vector2.new(300,14);powerLimit.Parent=powerBg
 	powerBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 	powerBg.BackgroundTransparency = 0.3
 	powerBg.Visible = false
@@ -217,7 +260,8 @@ function M.run(opts)
 	local reelBg = Instance.new("Frame")
 	reelBg.AnchorPoint = Vector2.new(0.5, 1)
 	reelBg.Position = UDim2.new(0.5, 0, 1, -110)
-	reelBg.Size = UDim2.fromOffset(300, 22)
+	reelBg.Size = UDim2.new(.76, 0, 0, 22)
+	local reelLimit=Instance.new("UISizeConstraint");reelLimit.MaxSize=Vector2.new(300,22);reelLimit.Parent=reelBg
 	reelBg.BackgroundColor3 = Color3.fromRGB(40, 30, 24)
 	reelBg.Visible = false
 	reelBg.Parent = gui
@@ -267,6 +311,8 @@ function M.run(opts)
 	local started = os.clock()
 	local finished = false
 	local phase = "aim" -- aim / charge / sink / reel
+	local phaseUntil=0
+	local provisionalFish=0
 	-- Registered Animals shelf may still be streaming when the deck opens.
 	-- Retry visual clones only, not the server catch, and never replace a different species.
 	task.spawn(function()
@@ -292,9 +338,47 @@ function M.run(opts)
 	local castInput = nil
 	local net = nil
 	local netVisual = nil
+	local netRope = nil
+	local function ropeTo(rope, target)
+		local from=Vector3.new(0,3.1,2)
+		local length=(target-from).Magnitude
+		if rope and rope.Parent and length>.05 then rope.Size=Vector3.new(.065,.065,length);rope.CFrame=CFrame.lookAt((from+target)*.5,target) end
+	end
 	local function clearNet()
 		if net then net:Destroy(); net = nil end
 		if netVisual then netVisual:Destroy(); netVisual = nil end
+		if netRope then netRope:Destroy(); netRope = nil end
+	end
+	-- Detach only this real net's visual lifetime from the next cast. Draw the 
+	-- now-closed net back over the gunwale instead of deleting it at the pull click.
+	local function retrieveNet()
+		local proxy,model,rope=net,netVisual,netRope
+		net,netVisual,netRope=nil,nil,nil
+		if not proxy and not model then if rope then rope:Destroy() end; return end
+		local start=if model and model.Parent then model:GetPivot() elseif proxy and proxy.Parent then proxy.CFrame else nil
+		if not start then if proxy then proxy:Destroy() end; if model then model:Destroy() end; if rope then rope:Destroy() end; return end
+		local scale=if model and model.Parent then model:GetScale() else 1
+		local endPoint=Vector3.new(0,2.1,3.5)
+		task.spawn(function()
+			local startedPull=os.clock()
+			while gui.Parent and ((model and model.Parent) or (proxy and proxy.Parent)) do
+				local u=math.min(1,(os.clock()-startedPull)/.85)
+				local arc=Vector3.new(0,math.sin(u*math.pi)*3.0,0)
+				local where=start.Position:Lerp(endPoint,u)+arc
+				local cf=CFrame.new(where)*start.Rotation
+				if model and model.Parent then
+					pcall(function() model:ScaleTo(math.max(.05,scale*(1-.64*u))); model:PivotTo(cf) end)
+				elseif proxy and proxy.Parent then
+					proxy.CFrame=cf;proxy.Size=Vector3.new(.15,6*(1-.64*u),6*(1-.64*u))
+				end
+				ropeTo(rope,where)
+				if u>=1 then break end
+				task.wait(.04)
+			end
+			if proxy then proxy:Destroy() end
+			if model then model:Destroy() end
+			if rope then rope:Destroy() end
+		end)
 	end
 	local target = nil
 	local reelT, reelDir = 0, 1
@@ -311,13 +395,16 @@ function M.run(opts)
 		finished = true
 		for _, c in conns do c:Disconnect() end
 		say(reason or "조업 끝")
+		landGuide.Visible=false; powerBg.Visible=false; reelBg.Visible=false
+		castB.Visible=false; reelB.Visible=false; quitB.Visible=false
+		clearNet()
 		-- [정산 카드] 건진 떼·만선 횟수(표시만, 실제 보상은 서버 정산)
 		do
 			local perfect = 0
 			for _, h in hauls do if h.q == 1 then perfect += 1 end end
 			local stars = if perfect >= 3 then "★★★" elseif #hauls >= 2 then "★★" elseif #hauls >= 1 then "★" else "—"
-			pcall(SuccessFx.summary, gui.Parent, if #hauls > 0 then "조업 결과 " .. stars else "빈 그물로 돌아간다",
-				{ "건진 물고기 떼  " .. #hauls .. "번", "만선 그물  " .. perfect .. "번", (if #hauls == 0 then "갈매기 떼와 물빛 아래를 노려 보자" else "생선은 주점 요리·백과에 쓸 수 있다") }, 4)
+			pcall(SuccessFx.summary, gui.Parent, if #hauls > 0 then "조업 기록 · 정산 전 " .. stars else "빈 그물로 돌아간다",
+				{ "건진 떼  " .. #hauls .. "번", "예상 생선 "..provisionalFish.."마리 · 만선 "..perfect.."번", (if #hauls == 0 then "갈매기 떼와 물빛 아래를 노려 보자" else "서버 정산 후 주점 요리에 사용") }, 4)
 		end
 		task.delay(1.2, function()
 			gui:Destroy()
@@ -348,12 +435,15 @@ function M.run(opts)
 		powerBg.Visible = false
 		-- RenderStepped may not have run since the press/release on a slow device.
 		charge = math.clamp((os.clock() - chargeStart) / 1.4, 0, 1)
-		local dist = 18 + charge * 48
-		local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
-		local land = Vector3.new(0, 0, 3) + look * dist
+		local land = castPoint(yaw,charge)
+		landGuide.Visible=false
+		phaseUntil=os.clock()+.9
+		castB.Text="그물 비행 중"
+		castB.AutoButtonColor=false
 		if Sfx then Sfx.play("sfx_rope_release", 0.7) end
 		net = part(world, Vector3.new(0.15, 6, 6), CFrame.new(Vector3.new(0, 4, 2)), Color3.fromRGB(210, 200, 170), Enum.PartType.Cylinder, Enum.Material.Fabric, 0.35)
 		net.CFrame = CFrame.new(net.Position) * CFrame.Angles(0, 0, math.pi / 2)
+		netRope=part(world,Vector3.new(.065,.065,.1),CFrame.new(0,3.1,2),Color3.fromRGB(183,150,104),nil,Enum.Material.SmoothPlastic,.12)
 		-- [그물 2026-12-24 오너 "그물 표현 허접"] 실물 투망/그물 모델이 포물선으로 날아가며 활짝 펴진다(원판은 숨김·판정 그대로).
 		local netSrc = lifeLib and (lifeLib:FindFirstChild("cast_net_throw") or lifeLib:FindFirstChild("fishing_net_spread"))
 		if netSrc and netSrc:IsA("Model") then
@@ -386,10 +476,13 @@ function M.run(opts)
 			splash(land, 1.6)
 			camKick = 0.45
 			pcall(SuccessFx.impact, world, land + Vector3.new(0, 0.3, 0), Color3.fromRGB(210, 240, 255), false)
-			target = nil
-			for _, g in groups do
-				if not g.caught and (g.pos - land).Magnitude < 4 + g.size then target = g; break end
-			end
+			target = schoolAt(groups,land)
+			-- Preserve the server's minimum seconds per haul without changing its
+			-- token, quantity or quality. A legitimate pull becomes available only
+			-- after the existing soak and elapsed cadence; no artificial finish padding.
+			local soakTime=math.max(1.5,started+(#hauls+1)*LifeFish.MIN_SECONDS_PER_HAUL-os.clock())
+			phaseUntil=os.clock()+soakTime
+			castB.Text="그물 잠수 중"
 			-- Keep the real net visible during the soak; its proxy stays hidden.
 			if net then
 				TweenService:Create(net, TweenInfo.new(1.4), { Transparency = if netVisual then 1 else 0.7, CFrame = net.CFrame - Vector3.new(0, 0.6, 0) }):Play()
@@ -409,12 +502,13 @@ function M.run(opts)
 					end
 				end)
 			end
-			task.delay(1.5, function()
+			task.delay(soakTime, function()
 				if finished then return end
 				if not target then
 					say("빈 그물…", Color3.fromRGB(220, 220, 220))
 					clearNet()
 					phase = "aim"
+					castB.Text="그물 던지기\n(꾹 눌러 힘)";castB.AutoButtonColor=true
 					return
 				end
 				-- 당기기 타이밍: 큰 무리일수록 초록 칸이 좁다
@@ -436,6 +530,7 @@ function M.run(opts)
 		if phase == "charge" then
 			phase, castInput, charge = "aim", nil, 0
 			powerBg.Visible = false
+			castB.Text="그물 던지기\n(꾹 눌러 힘)";castB.AutoButtonColor=true
 		end
 	end))
 	local function doReel()
@@ -445,7 +540,8 @@ function M.run(opts)
 		target.caught = true
 		table.insert(hauls, { i = target.i, q = if perfect then 1 else 0.5 })
 		local n = math.max(1, math.floor(target.size * (if perfect then 1 else 0.5) + 0.5))
-		say((if perfect then "만선 그물! " else "반쯤 빠져나갔다… ") .. "생선 +" .. n, if perfect then Color3.fromRGB(255, 222, 120) else Color3.fromRGB(230, 200, 160))
+		provisionalFish+=n
+		say((if perfect then "만선 그물! " else "반쯤 빠져나갔다… ") .. "예상 생선 +" .. n, if perfect then Color3.fromRGB(255, 222, 120) else Color3.fromRGB(230, 200, 160))
 		if Sfx then Sfx.play(if perfect then "sfx_fanfare" else "sfx_cargo_drop", 0.45) end
 		splash(target.pos, if perfect then 2 else 1.2)
 		camKick = if perfect then 1.0 else 0.5
@@ -456,9 +552,10 @@ function M.run(opts)
 		if Sfx then Sfx.play("sfx_naval_hull_hit", if perfect then 0.5 else 0.3, 0.8) end
 		-- [성공 연출] 큰 제목·금빛 폭발·테두리. 대어(큰 떼)는 더 크게. 판정·보상 무관.
 		pcall(SuccessFx.success, gui, if perfect then (if target.size >= 4 then "대어 만선!" else "만선!") else "건졌다!",
-			"생선 +" .. n .. "  ·  " .. tostring(target.visualName or ""), { big = perfect and target.size >= 4,
+			"예상 생선 +" .. n .. "  ·  서버 정산 전", { big = perfect and target.size >= 4,
 				color = if perfect then nil else Color3.fromRGB(200, 230, 255) })
 		target.shadow.Transparency, target.glint.Transparency = 1, 1
+		for _,w in target.wake do w.Transparency=1 end
 		for _, b in target.birds do
 			b.Transparency = 1
 			local bm = birdModels[b]
@@ -471,43 +568,45 @@ function M.run(opts)
 			local visual=caughtVisuals[k]
 			if visual and visual.model.Parent then
 				local start=visual.model:GetPivot()*CFrame.new(visual.offset)
+				local originalScale=visual.model:GetScale()
+				local finalFactor=.40
+				local finalOffset=visual.offset*finalFactor
+				local finalHeight=visual.model:GetExtentsSize().Y*finalFactor
+				landing=landing+Vector3.new(0,deck.Position.Y+deck.Size.Y*.5+finalHeight*.5+.03-landing.Y,0)
 				task.delay(k*.06,function() splash(start.Position,.7) end)
 				task.spawn(function()
 					local began=os.clock()
 					while visual.model.Parent do
 						local a=math.min(1,(os.clock()-began)/.65)
 						local jump=math.sin(a*math.pi)*3.2
-						Visual.place(visual.model,visual.offset,start:Lerp(landing,a)+Vector3.new(0,jump,0))
+						local ratio=1-(1-finalFactor)*a
+						pcall(function() visual.model:ScaleTo(originalScale*ratio) end)
+						Visual.place(visual.model,visual.offset*ratio,start:Lerp(landing,a)+Vector3.new(0,jump,0))
 						if a>=1 then break end
 						task.wait(.04)
 					end
 					for j=1,10 do
 						if not visual.model.Parent then return end
-						Visual.place(visual.model,visual.offset,landing*CFrame.Angles(0,0,math.sin(j*1.7)*.5)+Vector3.new(0,math.abs(math.sin(j*1.7))*.18,0))
+						Visual.place(visual.model,finalOffset,landing*CFrame.Angles(0,0,math.sin(j*1.7)*.5)+Vector3.new(0,math.abs(math.sin(j*1.7))*.18,0))
 						task.wait(.08+k*.01)
 					end
 				end)
-			else
-				-- Preserve the pre-existing fallback only; do not invent a substitute species.
-				local f=part(world,Vector3.new(.9,.25,.35),landing,Color3.fromRGB(170,180,190),nil,Enum.Material.Metal)
-				task.spawn(function()
-					for j=1,10 do
-						if not f.Parent then return end
-						f.CFrame=f.CFrame*CFrame.Angles(0,0,if j%2==0 then .5 else -.5)+Vector3.new(0,if j%2==0 then .15 else -.15,0)
-						task.wait(.08+k*.01)
-					end
-				end)
-			end
+			end -- missing registered fish is not rendered as a fake metallic animal
 		end
 		for k=n+1,#caughtVisuals do caughtVisuals[k].model:Destroy() end
 		-- Server finish still returns only aggregate fish. Never claim species/first discovery.
 		local okLink,link=pcall(Visual.links,target.visualKey,"fish")
 		local linkLine=if okLink and type(link)=="string" and link~="" then "\n"..link else ""
-		pcall(Visual.preview,gui,target.visualKey,"생선 (어종 예시: "..target.visualName..")",opts.sea,
-			tostring(n).."마리 · "..(if perfect then "★★★" else "★★").." · 서버 정산 전"..linkLine)
-		clearNet()
+		if #caughtVisuals>0 then
+			pcall(Visual.preview,gui,target.visualKey,"생선 (어종 예시: "..target.visualName..")",opts.sea,
+				"예상 "..n.."마리 · "..(if perfect then "★★★" else "★★").." · 서버 정산 전"..linkLine)
+			local preview=gui:FindFirstChild("LifeCatchPreview")
+			if preview then preview.AnchorPoint=Vector2.new(0,0);preview.Position=UDim2.fromOffset(12,80);preview.Size=UDim2.new(.78,0,0,176) end
+		else say("예상 생선 +"..n.." · 등록 모델 준비 중"..linkLine) end
+		retrieveNet()
 		reelBg.Visible, reelB.Visible, castB.Visible = false, false, true
 		phase = "aim"
+		castB.Text="그물 던지기\n(꾹 눌러 힘)";castB.AutoButtonColor=true
 		target = nil
 		local left = 0
 		for _, g in groups do if not g.caught then left += 1 end end
@@ -534,7 +633,7 @@ function M.run(opts)
 		dt = math.min(dt, 0.05)
 		t += dt
 		local left = duration - (os.clock() - started)
-		timerL.Text = string.format("⏱ %d초 · 그물질 %d", math.max(0, math.ceil(left)), #hauls)
+		timerL.Text = string.format("%d초 · 예상 %d마리", math.max(0, math.ceil(left)), provisionalFish)
 		if left <= 0 then finish("해가 기운다. 조업 끝") return end
 		-- 파도에 흔들리는 갑판 시점
 		camKick = math.max(0, camKick - dt * 1.6)
@@ -554,35 +653,57 @@ function M.run(opts)
 				dir = dir.Unit * vrnd(1.5, 3)
 				local m, off = nil, nil
 				if g.visualKey then m, off = Visual.clone(g.visualKey, world, 1.6, "max") end
-				local fb = if m then nil else part(world, Vector3.new(1, 0.3, 0.4), CFrame.new(from), Color3.fromRGB(200, 210, 220), nil, Enum.Material.Metal)
-				splash(from, 0.6)
+				splash(from, 0.6) -- no substitute fish mesh when the registered asset is absent
 				task.spawn(function()
 					local t0 = os.clock()
 					local h = vrnd(1.6, 3)
-					while true do
+					while gui.Parent and world.Parent do
 						local u = (os.clock() - t0) / 0.75
 						if u >= 1 then break end
 						local p = Vector3.new(from.X, surfaceY, from.Z) + dir * u + Vector3.new(0, h * 4 * u * (1 - u), 0)
 						local cf = CFrame.lookAt(p, p + dir + Vector3.new(0, h * 4 * (1 - 2 * u), 0)) * CFrame.Angles(0, 0, math.sin(u * 20) * 0.3)
-						if m and m.Parent then Visual.place(m, off, cf) elseif fb then fb.CFrame = cf end
+						if m and m.Parent then Visual.place(m, off, cf) end
 						task.wait()
 					end
 					splash(from + dir, 0.5)
 					if m then m:Destroy() end
-					if fb then fb:Destroy() end
-				end)
+					end)
 			end
 		end
 		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
 		sea.CFrame = CFrame.new(0, -1 + math.sin(t * 0.7) * 0.15, -200)
+		if netRope then ropeTo(netRope, if netVisual and netVisual.Parent then netVisual:GetPivot().Position elseif net then net.Position else Vector3.new(0,3.1,2)) end
 		if phase == "charge" then
 			charge = math.clamp((os.clock() - chargeStart) / 1.4, 0, 1)
 			powerFill.Size = UDim2.fromScale(charge, 1)
+		end
+		if phase=="aim" or phase=="charge" then
+			local land,distance=castPoint(yaw,if phase=="charge" then charge else 0)
+			local near=schoolAt(groups,land)~=nil
+			local where,radius=projectWater(cam,vp.AbsoluteSize,Vector3.new(land.X,sea.Position.Y+sea.Size.Y*.5,land.Z))
+			landGuide.Visible=where~=nil
+			if where then
+				landGuide.Position=UDim2.fromOffset(where.X,where.Y);landGuide.Size=UDim2.fromOffset(radius*2,radius*2)
+				guideStroke.Color=if near then Color3.fromRGB(151,228,169) else Color3.fromRGB(255,224,160)
+				guideLabel.Text=string.format("거리 %d · %s",math.floor(distance+.5),if near then "지금 떼 근처" else "낙하 예상")
+			end
+			hint.Text=if not where then "화면을 끌어 낙하지점을 보세요"
+				elseif phase=="charge" then "빛의 원에 물고기 떼가 가까울 때 손을 떼세요"
+				else "화면을 끌어 방향 조절 · 꾹 눌러 거리 조절"
+		elseif phase=="sink" then
+			landGuide.Visible=false
+			hint.Text=string.format("그물이 이동 중 · %.1f초",math.max(0,phaseUntil-os.clock()))
+		elseif phase=="reel" then
+			landGuide.Visible=false
+			hint.Text="표시가 녹색 구간일 때 당기면 만선"
 		end
 		if phase == "reel" then
 			reelT += reelDir * dt * 0.9
 			if reelT >= 1 then reelT, reelDir = 1, -1 elseif reelT <= 0 then reelT, reelDir = 0, 1 end
 			marker.Position = UDim2.new(reelT, -3, 0, -3)
+			local ready=reelT>=zone:GetAttribute("lo") and reelT<=zone:GetAttribute("hi")
+			reelB.Text=if ready then "지금 당겨!\n만선" else "당기기\n절반 포획"
+			reelB.BackgroundColor3=if ready then Color3.fromRGB(42,123,83) else Color3.fromRGB(150,70,30)
 		end
 		for _, g in groups do
 			if not g.caught then
@@ -623,6 +744,16 @@ function M.run(opts)
 						local cf = CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.sin(t*9 + k*1.3)*.22, math.sin(a*4)*.06)
 						Visual.place(v.model,v.offset,cf)
 					end
+				end
+				local wakeForward=Vector3.new(math.cos(g.dir),0,math.sin(g.dir))
+				local wakeSide=Vector3.new(-wakeForward.Z,0,wakeForward.X)
+				local waterY=sea.Position.Y+sea.Size.Y*.5+.06
+				for k,w in g.wake do
+					local sign=if k==1 then -1 else 1
+					local pos=Vector3.new(g.pos.X,waterY,g.pos.Z)-wakeForward*(2.8+math.sin(t*2+g.i)*.3)+wakeSide*(1.15*sign)
+					local tangent=-wakeForward+wakeSide*.42*sign
+					w.CFrame=CFrame.lookAt(pos,pos+tangent)
+					w.Transparency=.32+.22*math.abs(math.sin(t*3+g.i+k))
 				end
 				g.glint.Transparency = 0.35 + math.abs(math.sin(t * 4 + g.i)) * 0.5
 				g.glint.CFrame = CFrame.new(g.pos + Vector3.new(math.sin(t * 2 + g.i) * 1.5, 0.6, 0))

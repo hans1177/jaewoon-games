@@ -3787,6 +3787,29 @@ function FieldScene.start(opts)
 				or questTerrain == "glacier" or arid then "kenney_rock_smallFlatA"
 				elseif winterScene or northern then "tree-pinedefaulta"
 				elseif tropical then "kenney_tree_palmShort" else "kenney_tree_defaultDark"
+			-- [공식 무료 Roblox 원본] 녹색 단풍나무를 온대 숲의 기존 원경 슬롯 1개에만 사용.
+			-- https://create.roblox.com/docs/art/modeling/project-files
+			-- 이미 등록된 게임 권한 ID이며 원본 PBR 보존. 스킨 메시의 모바일 메모리는 추가하지 않는다.
+			local officialMaple = "official_maple_leaf_tree_mapleleaftree_skinned_e5b33c82"
+			local mapleReady = false
+			if not visualMobile and not tropical and not arid and not winterScene
+				and (region == "britain" or region == "france" or region == "brick")
+				and questTerrain == "forest" and (season == "봄" or season == "여름")
+				and AssetIds["Terrain/" .. officialMaple] == 139648376630976 then
+				local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+				local terrain = lib and lib:FindFirstChild("Terrain")
+				local template = terrain and terrain:FindFirstChild(officialMaple)
+				if template and template:IsA("Model") and not template:FindFirstChildWhichIsA("LuaSourceContainer", true) then
+					local texturedMeshes = 0
+					for _, mesh in template:GetDescendants() do
+						if mesh:IsA("MeshPart") and mesh.Transparency < 0.98 and mesh.MeshId ~= ""
+							and (mesh.TextureID ~= "" or mesh:FindFirstChildOfClass("SurfaceAppearance")) then
+							texturedMeshes += 1
+						end
+					end
+					mapleReady = texturedMeshes >= 2
+				end
+			end
 			if AssetIds["Terrain/" .. asset] then
 				for _, side in { -1, 1 } do
 					for index = 1, (if visualMobile then 2 else 3) do
@@ -3799,7 +3822,17 @@ function FieldScene.start(opts)
 							entry.band, entry.horizon, entry.horizonNature = "far", true, true
 							entry.lowPolyVariant = true
 							entry[7] = side * index * 29
-							stageFeature(entry)
+							if mapleReady and side == -1 and index == 1 then
+								entry[2], entry.lowPolyVariant = officialMaple, false
+								-- 원경 배치 실패 시 같은 좌표의 기존 나무만 재사용하고,
+								-- 공식 후보의 지연 중복 배치나 기존 나무 수 증가를 만들지 않는다.
+								if not placeFeature(entry) then
+									entry[2], entry.lowPolyVariant = asset, true
+									stageFeature(entry)
+								end
+							else
+								stageFeature(entry)
+							end
 						end
 					end
 				end
