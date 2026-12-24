@@ -1314,7 +1314,8 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 			fallback = nameTile
 		end
 		-- [지연 전환] 교역품·선박 모두 등록 원본이 늦게 도착하면 썸네일을 3D로 교체한다.
-		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory" or kind == "GearRelic") and group and asset and knownId then
+		-- GearRelic 은 호출자가 등록(AssetIds 또는 오너 확인 AI 모델)을 확인한 뒤에만 부른다 → 선반 도착을 기다린다.
+		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory" or kind == "GearRelic") and group and asset and (knownId or kind == "GearRelic") then
 			readyConnection = group.ChildAdded:Connect(function(child)
 				if child.Name == asset then showRegisteredModel(child) end
 			end)
@@ -12217,7 +12218,10 @@ function RENDERERS.status()
 			})[g.id]
 			if art then
 				local registeredId = AssetIds["Relics/" .. art[1]]
-				if type(registeredId) == "number" and registeredId > 0 then
+				-- [AI 장비 2026-12-24] 오너 확인 후 RobloxAiModels 에 등록된 장비도 실물 아이콘(선반 MareAssets/Relics)으로 보인다.
+				local okAi, aiModels = pcall(require, Shared:FindFirstChild("RobloxAiModels"))
+				local aiRegistered = okAi and type(aiModels) == "table" and aiModels["Relics/" .. art[1]] ~= nil
+				if (type(registeredId) == "number" and registeredId > 0) or aiRegistered then
 					withIcon(grow, "GearRelic", art[1], nil, 44)
 				else
 					withIcon(grow, art[2], art[3], nil, 44)

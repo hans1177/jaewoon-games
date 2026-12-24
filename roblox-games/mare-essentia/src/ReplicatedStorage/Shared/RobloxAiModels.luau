@@ -79,6 +79,11 @@ return {
 	["People/hair_shoulder_waves"] = { parts = { { mesh = "rbxassetid://110105466001090", tex = "rbxassetid://134191454309894", size = { 1.1458, 1.4295, 1.0518 }, pos = { 0.0019, -0.0017, -0.0036 }, rot = { 0, 0, 0 } } } },
 	["People/hair_side_braid"] = { parts = { { mesh = "rbxassetid://92299907564847", tex = "rbxassetid://130196008912371", size = { 1.274, 1.4972, 1.1027 }, pos = { 0.0016, -0.0036, 0.0088 }, rot = { 0, 0, 0 } } } },
 	["People/outfit_britain_vest_male"] = { parts = { { mesh = "rbxassetid://126042833728061", tex = "rbxassetid://90839632986269", size = { 1.3164, 1.446, 0.7424 }, pos = { 0.0017, -0.0019, 0.0018 }, rot = { 0, 0, 0 } } } },
+	-- [개인 장비 2026-12-24] 오너 눈 확인 후 등록(모래시계·회중 나침반·측심추·성 크리스토퍼). 나머지 4종 재생성(relics-10b).
+	["Relics/hourglass"] = { parts = { { mesh = "rbxassetid://131416705256729", tex = "rbxassetid://134595985177455", size = { 4.0204, 5.4759, 4.0001 }, pos = { 0.0041, -0.0059, 0.0063 }, rot = { 0, 0, 0 } } } },
+	["Relics/pocket-compass"] = { parts = { { mesh = "rbxassetid://138139358079096", tex = "rbxassetid://126723820149677", size = { 4.4062, 4, 4.3924 }, pos = { 0.0068, -0.0097, 0.01 }, rot = { 0, 0, 0 } } } },
+	["Relics/sounding-lead"] = { parts = { { mesh = "rbxassetid://126598365849205", tex = "rbxassetid://131252750066492", size = { 4, 7.2995, 4.0123 }, pos = { 0.0079, -0.0089, 0.0123 }, rot = { 0, 0.0, 0 } } } },
+	["Relics/st-christopher"] = { parts = { { mesh = "rbxassetid://116165182282538", tex = "rbxassetid://90866524133776", size = { 4.4016, 6.9014, 4 }, pos = { 0.002, 0.0017, -0.0006 }, rot = { 0, 0, 0 } } } },
 	["Terrain/field_acre_crusader"] = { parts = { { mesh = "rbxassetid://120178096642519", tex = "rbxassetid://104571739215586", size = { 12.6244, 10, 13.422 }, pos = { 0.0179, -0.0179, 0.0368 }, rot = { 0, 0, 0 } } } },
 	["Town/alexandria_landmark_full"] = { parts = { { mesh = "rbxassetid://98163138949978", tex = "rbxassetid://118622070312811", size = { 27.535, 22.0004, 28.8849 }, pos = { 0.0247, -0.1462, 0.0522 }, rot = { 0, 0, 0 } } } },
 	["Town/amsterdam_landmark_full"] = { parts = { { mesh = "rbxassetid://102729546852283", tex = "rbxassetid://103555291762572", size = { 21.9969, 22.0005, 20.3123 }, pos = { 0.0121, 0.008, 0.0452 }, rot = { 0, 0, 0 } } } },
