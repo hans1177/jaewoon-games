@@ -483,6 +483,56 @@ if core and #queue > 0 then
 		for portId, port in portData.Ports do
 			portTiers[portId] = regions.tierOf(portId, port.lat, port.lon)
 		end
+		-- A player's approved coastal and hunting assets must enter the same queue before
+		-- they open an immediate life scene. Derive only from the server-confirmed port:
+		-- no client-supplied keys, startup gate, worker or additional InsertService call.
+		local lifeOk, lifeFish, lifeHunt = pcall(function()
+			return require(shared.LifeFish), require(shared.LifeHunt)
+		end)
+		local thraceScenery = {
+			"Terrain/tree-detailed", "Terrain/tree-oak-dark", "Terrain/kenney_tree_defaultDark",
+			"Terrain/kenney_rock_largeB", "Terrain/kenney_rock_largeD", "Terrain/veg_fern",
+			"Terrain/veg_woodland_understory", "Terrain/grass-leafs",
+		}
+		local function regionalLifePriority(activePorts)
+			local wanted = {}
+			if not lifeOk then return wanted end
+			local function registered(key)
+				return (type(ids[key]) == "number" and ids[key] > 0) or AiModels[key] ~= nil
+			end
+			local function add(key)
+				if type(key) ~= "string" then return end
+				-- Prefer the newest registered revision that actually occupies the base
+				-- shelf. Keep the base in the next priority tier as a native fallback.
+				local revision = revisionTop[key]
+				local latest = if revision then key .. "_r" .. revision else nil
+				if latest and registered(latest) then wanted[latest] = 0.88 end
+				if registered(key) then wanted[key] = 0.90 end
+			end
+			for portId in activePorts do
+				local port = portData.Ports[portId]
+				local fishOk, _, kinds = pcall(lifeFish.seaFor, port.lat or 0, port.lon or 0)
+				if fishOk and type(kinds) == "table" then
+					for index = 1, #kinds do
+						local kindOk, _, key = pcall(lifeFish.visualKind, kinds, index)
+						if kindOk then add(key) end
+					end
+				end
+				local huntOk, ground, common, rare = pcall(lifeHunt.groundFor, port.lat or 0, port.lon or 0, portId)
+				if huntOk and type(common) == "table" and type(rare) == "table" then
+					for _, list in { common, rare } do
+						for _, species in list do
+							local spec = lifeHunt.Species[species]
+							if spec then add(spec.key) end
+						end
+					end
+					-- Exact registered scenery currently requested by HuntShootScene's
+					-- existing Thrace-only asynchronous scenery replacement.
+					if ground == "트라키아 숲" then for _, key in thraceScenery do add(key) end end
+				end
+			end
+			return wanted
+		end
 		-- 실제 항해 장면에서 사용하는 등록 소품만 공용 해상 우선 대상으로 삼는다.
 		local seaModels = {
 			["Naval/ship-medium"] = true, ["Naval/ship-large"] = true, ["Naval/boat-sail-a"] = true,
@@ -568,6 +618,7 @@ if core and #queue > 0 then
 				end
 			end
 			local active = next(activePorts) ~= nil
+			local lifePriority = regionalLifePriority(activePorts)
 			-- 현재 항구가 공용 원본을 쓰는 문화권이면 해당 헤어도 같은 우선순위로 로드한다.
 			-- Pose의 기존 공유 문화권 선택과 동일한 등록 원본만 사용한다.
 			local sharedHair = {
@@ -595,6 +646,7 @@ if core and #queue > 0 then
 					-- Port visual culture and country need not have the same key (Istanbul: desert/ottoman).
 					elseif item.id ~= 0 and item.kind == "People" and item.culture and (activeCultures[item.culture] or activeNations[item.culture]) then 0.75
 					elseif item.id ~= 0 and item.kind == "People" and not item.captainNation and earlyMobParts[item.key] then 0.8
+					elseif lifePriority[item.key] then lifePriority[item.key]
 					elseif item.id == 0 then 0.95
 					elseif item.captainNation and activeNations[item.captainNation] then 1
 					elseif item.portId and activePorts[item.portId] then 1
