@@ -10,7 +10,6 @@ return {
 	["Animals/zoo_honeybee"] = { parts = { { mesh = "rbxassetid://104309240524264", tex = "rbxassetid://93435669005741", size = { 2.9137, 3.0001, 3.4685 }, pos = { 0.0038, -0.0056, -0.0012 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_sardine"] = { parts = { { mesh = "rbxassetid://132425326067061", tex = "rbxassetid://92460467133016", size = { 2.6571, 3.0001, 8.5959 }, pos = { 0.012, -0.012, 0.0085 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_sea_bass"] = { parts = { { mesh = "rbxassetid://138027992619477", tex = "rbxassetid://101112149681228", size = { 1.6236, 3.0001, 6.343 }, pos = { 0.0085, -0.0143, 0.0069 }, rot = { 0, 0, 0 } } } },
-	["Animals/zoo_sea_bream"] = { parts = { { mesh = "rbxassetid://72747393056153", tex = "rbxassetid://104539180157685", size = { 1.9584, 3, 3.3337 }, pos = { 0.0012, -0.0015, 0.0019 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_skipjack"] = { parts = { { mesh = "rbxassetid://124960872353334", tex = "rbxassetid://133092692648426", size = { 2.1818, 3, 3.6543 }, pos = { 0.0031, -0.0101, 0.0013 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_yellow_croaker"] = { parts = { { mesh = "rbxassetid://124399562797876", tex = "rbxassetid://125881340601187", size = { 2.6627, 3, 8.2925 }, pos = { 0.0057, -0.0132, 0.0105 }, rot = { 0, 0, 0 } } } },
 	["Life/animal_tracks"] = { parts = { { mesh = "rbxassetid://105718479783306", tex = "rbxassetid://97591579221770", size = { 0.892, 0.2, 0.8494 }, pos = { -0.0004, -0.0019, 0.0007 }, rot = { 0, 0, 0 } } } },
