@@ -693604,11 +693604,152 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c6542c727bd348df4d891401",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21442",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "eeca125f7524fb2bbaf1639e84f2d9ddae017626",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21442,
+        "baseBranch": "main",
+        "headBranch": "gpt/siren-gltf-array-parse-repair-1224",
+        "baseSha": "eeca125f7524fb2bbaf1639e84f2d9ddae017626",
+        "headSha": "090cd8f86610e731c8bbd4ad4a8a7544cdbc1b1f",
+        "mergeCommitSha": "73ccb7b6e9a9c7d3b96e0f033481a0bdbf7b9462",
+        "mergedAt": "2026-12-24T05:47:18Z",
+        "authorLogin": "hans1177",
+        "titleHash": "811f1629107e53be8a40c7ccec8ff29cd5125bec047775ac60bc136d0448d312",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/siren-gltf-array-parse-repair-1224",
+        "candidateSha": "090cd8f86610e731c8bbd4ad4a8a7544cdbc1b1f"
+      },
+      "changeStats": {
+        "changedFileCount": 14,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 690,
+        "deletedLineCount": 36,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets/monsters/siren_r2.glb",
+          "roblox-games/mare-essentia/assets/monsters/siren_r2.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Bosses.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05.json"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/assets/monsters/siren_r2.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Bosses.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardAcquisitionWindow.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Quests.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/StoryJournalIndex.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Quest.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21442",
+        "merge-commit:73ccb7b6e9a9c7d3b96e0f033481a0bdbf7b9462",
+        "base-main:eeca125f7524fb2bbaf1639e84f2d9ddae017626"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 4989
+    "total": 4990
   }
 }
