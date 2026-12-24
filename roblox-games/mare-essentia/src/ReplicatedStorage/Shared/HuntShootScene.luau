@@ -96,6 +96,9 @@ function M.run(opts)
 		if lo == nil then return u end
 		return lo + (hi - lo) * u
 	end }
+	local coverBushes = {}
+	local inCover = false
+	local coverL = nil
 	local ground = newPart(world, Vector3.new(700, 2, 700), CFrame.new(0, -1, 0), Color3.fromRGB(92, 118, 64), nil, Enum.Material.Grass)
 	ground.CanQuery = false
 	for _ = 1, 70 do
@@ -112,6 +115,77 @@ function M.run(opts)
 		local s = rng:NextNumber(2, 4.5)
 		local bush = newPart(world, Vector3.new(s * 1.4, s, s * 1.4), CFrame.new(math.sin(a) * r, s * 0.35, -math.cos(a) * r), Color3.fromRGB(64, 98, 50), Enum.PartType.Ball, Enum.Material.Grass)
 		bush.CanQuery = false
+		table.insert(coverBushes, { pos = bush.Position, r = s * 0.9 + 1.5 })
+	end
+	-- [사냥 지형 2026-12-24 오너 "사냥 지형은 전혀 없어?"] 언덕·먼 산·연못·바위·쓰러진 통나무·풀숲·흙길.
+	-- 짐승 동선(25~110 스터드)과 겹치지 않게 큰 언덕은 바깥쪽. 기존 숲 배치 난수 순서를 바꾸지 않도록 별도 난수 사용.
+	local tr = Random.new(#spawns * 977 + 3)
+	local function ring(lo, hi)
+		local a, r = tr:NextNumber(-math.pi, math.pi), tr:NextNumber(lo, hi)
+		return math.sin(a) * r, -math.cos(a) * r
+	end
+	for _ = 1, 16 do -- 완만한 언덕
+		local x, z = ring(125, 320)
+		local w, h = tr:NextNumber(60, 130), tr:NextNumber(12, 30)
+		local hill = newPart(world, Vector3.new(w, h, w * tr:NextNumber(0.7, 1.3)), CFrame.new(x, -h * 0.3, z) * CFrame.Angles(0, tr:NextNumber(0, 3), 0),
+			Color3.fromRGB(84, 112, 58):Lerp(Color3.fromRGB(120, 128, 70), tr:NextNumber()), Enum.PartType.Ball, Enum.Material.Grass)
+		hill.CanQuery = false
+	end
+	for k = 1, 10 do -- 먼 산 능선(하늘 경계)
+		local a = (k / 10) * math.pi * 2 + tr:NextNumber(-0.2, 0.2)
+		local r, h = tr:NextNumber(380, 450), tr:NextNumber(60, 120)
+		local m = newPart(world, Vector3.new(tr:NextNumber(160, 260), h, 60), CFrame.lookAt(Vector3.new(math.sin(a) * r, h / 2 - 8, -math.cos(a) * r), Vector3.new(0, h / 2 - 8, 0)),
+			Color3.fromRGB(110, 128, 150):Lerp(Color3.fromRGB(150, 165, 180), tr:NextNumber()), nil, Enum.Material.Slate)
+		local wedge = Instance.new("WedgePart") wedge.Anchored = true wedge.CanCollide = false wedge.CanQuery = false
+		wedge.Size = Vector3.new(m.Size.X, h * 0.6, 40) wedge.CFrame = m.CFrame * CFrame.new(0, h * 0.8, 0) wedge.Color = m.Color wedge.Material = Enum.Material.Slate wedge.Parent = world
+		m.CanQuery = false
+	end
+	do -- 연못 + 모래 물가 + 갈대 (짐승이 물 마시러 오는 곳)
+		local px, pz = ring(45, 80)
+		local pw = tr:NextNumber(22, 34)
+		local shore = newPart(world, Vector3.new(0.2, pw + 6, pw + 6), CFrame.new(px, 0.04, pz) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(176, 158, 118), Enum.PartType.Cylinder, Enum.Material.Sand)
+		shore.CanQuery = false
+		local water = newPart(world, Vector3.new(0.2, pw, pw), CFrame.new(px, 0.1, pz) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(60, 110, 140), Enum.PartType.Cylinder, Enum.Material.Glass)
+		water.Transparency = 0.15 water.Reflectance = 0.25 water.CanQuery = false
+		for _ = 1, 26 do
+			local a = tr:NextNumber(0, math.pi * 2)
+			local rr = pw / 2 + tr:NextNumber(-0.5, 2)
+			local h = tr:NextNumber(1.6, 3.2)
+			local reed = newPart(world, Vector3.new(0.18, h, 0.18), CFrame.new(px + math.cos(a) * rr, h / 2, pz + math.sin(a) * rr) * CFrame.Angles(tr:NextNumber(-0.15, 0.15), 0, tr:NextNumber(-0.15, 0.15)), Color3.fromRGB(110, 130, 60), nil, Enum.Material.Grass)
+			reed.CanQuery = false
+		end
+	end
+	for _ = 1, 26 do -- 바위
+		local x, z = ring(14, 210)
+		local s = tr:NextNumber(1.5, 6)
+		local rock = newPart(world, Vector3.new(s * tr:NextNumber(1, 1.8), s * tr:NextNumber(0.6, 1), s * tr:NextNumber(1, 1.6)), CFrame.new(x, s * 0.2, z) * CFrame.Angles(tr:NextNumber(-0.3, 0.3), tr:NextNumber(0, 3), tr:NextNumber(-0.3, 0.3)),
+			Color3.fromRGB(118, 116, 108):Lerp(Color3.fromRGB(90, 92, 88), tr:NextNumber()), nil, Enum.Material.Slate)
+		rock.CanQuery = true
+		if s > 3.5 then table.insert(coverBushes, { pos = rock.Position, r = s * 0.8 + 1 }) end
+	end
+	for _ = 1, 10 do -- 쓰러진 통나무
+		local x, z = ring(18, 170)
+		local l = tr:NextNumber(6, 14)
+		local log = newPart(world, Vector3.new(l, 1.3, 1.3), CFrame.new(x, 0.6, z) * CFrame.Angles(0, tr:NextNumber(0, 3), 0), Color3.fromRGB(96, 70, 46), Enum.PartType.Cylinder, Enum.Material.Wood)
+		log.CanQuery = true
+	end
+	for _ = 1, 34 do -- 키 큰 풀숲 덩어리(잠행 엄폐)
+		local x, z = ring(10, 150)
+		local cx = Vector3.new(x, 0, z)
+		for _ = 1, 6 do
+			local o = Vector3.new(tr:NextNumber(-1.6, 1.6), 0, tr:NextNumber(-1.6, 1.6))
+			local h = tr:NextNumber(1.4, 2.6)
+			local g = newPart(world, Vector3.new(0.5, h, 0.12), CFrame.new(cx + o + Vector3.new(0, h / 2, 0)) * CFrame.Angles(tr:NextNumber(-0.25, 0.25), tr:NextNumber(0, 3), tr:NextNumber(-0.25, 0.25)),
+				Color3.fromRGB(104, 136, 62):Lerp(Color3.fromRGB(150, 150, 80), tr:NextNumber()), nil, Enum.Material.Grass)
+			g.CanQuery = false
+		end
+		table.insert(coverBushes, { pos = cx, r = 2.6 })
+	end
+	do -- 흙길(짐승 이동로 흔적)
+		for k = 0, 9 do
+			local seg = newPart(world, Vector3.new(4, 0.08, 22), CFrame.new(math.sin(k * 0.5) * 12, 0.03, -10 - k * 20) * CFrame.Angles(0, math.cos(k * 0.5) * 0.3, 0), Color3.fromRGB(124, 102, 72), nil, Enum.Material.Ground)
+			seg.CanQuery = false
+		end
 	end
 
 	-- 짐승 배치: 첫 실물 확인용 동물만 앞쪽 18~25, 나머지는 기존 부채꼴 40~110 스터드
@@ -234,6 +308,9 @@ function M.run(opts)
 	timerL.TextXAlignment = Enum.TextXAlignment.Right
 	local infoL = label("화면을 끌어 조준 · 바람을 등지고 다가가", UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 46), Vector2.new(0.5, 0), 16)
 	local windL = label("", UDim2.new(0, 200, 0, 26), UDim2.new(0.5, 0, 0, 74), Vector2.new(0.5, 0), 16)
+	coverL = label("🌿 덤불 속 · 몸을 숨겼다", UDim2.new(0, 240, 0, 24), UDim2.new(0.5, 0, 0, 100), Vector2.new(0.5, 0), 15)
+	coverL.TextColor3 = Color3.fromRGB(170, 230, 150)
+	coverL.Visible = false
 	local hpL = label("❤❤❤", UDim2.new(0, 200, 0, 28), UDim2.new(0, 16, 0, 44), nil, 22)
 	hpL.TextXAlignment = Enum.TextXAlignment.Left
 	local toast = label("", UDim2.new(1, -40, 0, 36), UDim2.new(0.5, 0, 0.32, 0), Vector2.new(0.5, 0), 26)
@@ -598,6 +675,13 @@ function M.run(opts)
 		local rel = math.deg(math.atan2(wind.X, -wind.Z) + yaw)
 		local arrows = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" }
 		windL.Text = "바람 " .. arrows[(math.floor(((rel % 360) + 22.5) / 45) % 8) + 1]
+		-- 엄폐: 덤불·풀숲·큰 바위 곁이면 짐승이 눈치채는 거리 절반
+		inCover = false
+		for _, c in coverBushes do
+			local d = Vector3.new(camPos.X - c.pos.X, 0, camPos.Z - c.pos.Z).Magnitude
+			if d < c.r then inCover = true break end
+		end
+		if coverL then coverL.Visible = inCover end
 		-- 짐승
 		for _, an in animals do
 			if not an.dead then
@@ -616,7 +700,8 @@ function M.run(opts)
 					-- 냄새: 사냥꾼 → 짐승 방향으로 바람이 불면 눈치챈다. 너무 가까워도.
 					local dirTo = (an.pos - camPos).Unit
 					-- 첫 짐승은 처음 8초 동안 냄새·거리로는 눈치채지 않는다(쏘면 반응).
-					if an.calm <= 0 and ((dist < 45 and dirTo:Dot(wind) > 0.6) or dist < 14) then alert(an, true) end
+					local hide = if inCover then 0.5 else 1
+					if an.calm <= 0 and ((dist < 45 * hide and dirTo:Dot(wind) > 0.6) or dist < 14 * hide) then alert(an, true) end
 					place(an, 0, if an.eating then "eat" else "walk", dt)
 				elseif an.state == "flee" then
 					local away = Vector3.new(-to.X, 0, -to.Z).Unit
