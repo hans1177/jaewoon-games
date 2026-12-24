@@ -309,7 +309,56 @@ local function wear(model)
  local tc, ts = bounds({ torso })
  local rawX, rawZ = (upper.Size.X + 0.08) / ts.X, (upper.Size.Z + 0.08) / ts.Z
  -- The female pilot uses the same fail-closed torso limits as the captain.
- if edoFemale and (rawX < 1 or rawX > 1.30 or rawZ < 1 or rawZ > 1.90) then edoStage(model,string.format("FIT_RATIO:%.3f/%.3f",rawX,rawZ)); m:Destroy(); return nil end
+ if edoFemale and (rawX < 1 or rawX > 1.30 or rawZ < 1 or rawZ > 1.90) then
+  -- The measured 1.321/1.870 failure must not relax the existing cap. Record
+  -- exact imported geometry and this resident's neutral rig before falling back.
+  -- A uniform scale candidate could lengthen the actual robe beyond its feet.
+  local ok, probe = pcall(function()
+   local rest, reason = residentNeutral(model, root)
+   local robe, cuffA, cuffB
+   for _, piece in cloth do
+    local name=piece.Name:lower()
+    if name=="straight overlapping kosode" then robe=piece
+    elseif name=="sleeve facing -1" or name=="sleeve facing -1.002" then cuffA=piece
+    elseif name=="sleeve facing 1" or name=="sleeve facing 1.002" then cuffB=piece end
+   end
+   local function vec(v)
+    return string.format("%.3f/%.3f/%.3f",v.X,v.Y,v.Z)
+   end
+   local scaleFactor=math.max(1,rawX/1.30,rawZ/1.90)
+   local info=string.format("ms=%.3f scale=%.3f U=%s T=%s factor=%.4f",bodyScale,scale,vec(upper.Size),vec(ts),scaleFactor)
+   if not rest or not rest[upper] then return info.." neutral="..tostring(reason) end
+   local floor=math.huge
+   for _, name in {"LeftFoot","RightFoot"} do
+    local foot=model:FindFirstChild(name)
+    local cf=foot and rest[foot]
+    if not cf or not foot:IsA("BasePart") then return info.." footMissing="..name end
+    local ext=(math.abs(cf.RightVector.Y)*foot.Size.X+math.abs(cf.UpVector.Y)*foot.Size.Y+math.abs(cf.LookVector.Y)*foot.Size.Z)*.5
+    floor=math.min(floor,cf.Y-ext)
+   end
+   local y=rest[upper].Y
+   if robe then
+    local rc,rs=bounds({robe})
+    local rel=rc.Y-rs.Y*.5-tc.Y
+    info..=string.format(" torsoY=%.3f floor=%.3f robeRel=%.3f gap0=%.3f gap1=%.3f",y,floor,rel,y+rel-floor,y+rel*scaleFactor-floor)
+   else info..=" robeMissing" end
+   if cuffA and cuffB then
+    info..=" cuffA="..vec(cuffA.Position-tc).." cuffB="..vec(cuffB.Position-tc)
+   end
+   for _, side in {"Left","Right"} do
+    local arm=model:FindFirstChild(side.."LowerArm")
+    local wrist=arm and arm:FindFirstChild(side.."WristRigAttachment")
+    if arm and rest[arm] and wrist and wrist:IsA("Attachment") then
+     info..=" wrist"..side.."="..vec((rest[arm]*wrist.CFrame).Position-rest[upper].Position)
+    else info..=" wrist"..side.."=missing" end
+   end
+   return info
+  end)
+  local value=if ok then probe else "probe_error:"..tostring(probe):sub(1,120)
+  if model:GetAttribute("ResidentEdoFitProbe")~=value then model:SetAttribute("ResidentEdoFitProbe",value) end
+  edoStage(model,string.format("FIT_RATIO:%.3f/%.3f",rawX,rawZ)); m:Destroy(); return nil
+ end
+ if edoFemale and model:GetAttribute("ResidentEdoFitProbe")~=nil then model:SetAttribute("ResidentEdoFitProbe",nil) end
  local fitX, fitZ = math.clamp(rawX, 1, 1.3), math.clamp(rawZ, 1, 1.9)
  local cf = torso.CFrame
  local function lf(d)
