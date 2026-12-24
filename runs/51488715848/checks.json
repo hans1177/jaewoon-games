@@ -1,24 +1,24 @@
 {
-  "runId": "51458282837",
+  "runId": "51488715848",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-korea-resident-native-ab.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-korea-resident-native-ab.json",
-  "scriptSha256": "c77b97a82e5dd2ee4346d5b6cf2aeb3046a2e9215393ec659ebc343225c40941",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
+  "sourceRevision": "91185e78b4c7afc877e2c5d017012503987dd147",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51458282837",
+    "name": "studio-frames-51488715848",
     "retentionDays": 1,
-    "runId": "51458282837"
+    "runId": "51488715848"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "7383a3ce604bd7ee2237452b41f20b0489863eb0",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "e91d38ac24cec466295ad27cdf277e25218d0f0b",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 18,
-    "completedSteps": 18,
+    "plannedSteps": 16,
+    "completedSteps": 16,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
+    "sourceRevision": "91185e78b4c7afc877e2c5d017012503987dd147",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -63,7 +63,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "cc0041f9f4164a8dde4fe6cdf3c5e9c40ec10d2f",
+        "documentBlob": "1e1b8fab9017b3238d4c3269983f0e9729f403a8",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -476,45 +476,31 @@
     },
     {
       "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
       "type": "capture",
-      "name": "korea-resident-baseline",
+      "name": "england-f-front",
       "status": "PASS",
       "screenshots": [
-        "korea-resident-baseline-0.jpg"
+        "england-f-front-0.jpg"
       ]
     },
     {
-      "step": 14,
+      "step": 13,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
+      "step": 14,
       "type": "capture",
-      "name": "korea-resident-native-fit",
+      "name": "england-f-side",
       "status": "PASS",
       "screenshots": [
-        "korea-resident-native-fit-0.jpg"
+        "england-f-side-0.jpg"
       ]
     },
     {
-      "step": 17,
+      "step": 15,
       "type": "luau",
       "name": "",
       "status": "PASS",
@@ -523,26 +509,40 @@
   ],
   "screenshotComparison": [
     {
-      "name": "korea-resident-baseline-0.jpg",
-      "sha256": "926813fa77eb0e61badf9b0b1acea79c8a2355ebe78f111517d9a980f086e0bc",
-      "comparison": "NO_BASELINE",
+      "name": "england-f-front-0.jpg",
+      "sha256": "e75325238fdefec86e86bc4a665238bfb44e8a3945ac7dc335b66db479912e97",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51481962924",
+        "name": "england-f-front-0.jpg",
+        "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51458282837"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51488715848"
     },
     {
-      "name": "korea-resident-native-fit-0.jpg",
-      "sha256": "6ce9764afac9fef8244c260f0c4fb053895c8b0a6b6d525db79a6d3c138df5c6",
-      "comparison": "NO_BASELINE",
+      "name": "england-f-side-0.jpg",
+      "sha256": "eb0bcf69e40b94899390c4b637557efe4d23973157c087020cc1eefe1e45f974",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51481962924",
+        "name": "england-f-side-0.jpg",
+        "sha256": "6abacf7678b2e82bebaf6a50482e487b81dc5871dd5c19c08beabc58961c43dd",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51458282837"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51488715848"
     }
   ],
   "screenshotFrameAudit": {
@@ -553,15 +553,15 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "korea-resident-baseline-0.jpg",
-        "bytes": 261028,
+        "name": "england-f-front-0.jpg",
+        "bytes": 295788,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "korea-resident-native-fit-0.jpg",
-        "bytes": 261050,
+        "name": "england-f-side-0.jpg",
+        "bytes": 347109,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -570,5 +570,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51481962924"
 }
