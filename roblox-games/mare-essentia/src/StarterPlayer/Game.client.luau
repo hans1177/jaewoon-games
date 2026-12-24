@@ -23028,6 +23028,11 @@ do
 			if own then return AssetIds["Portraits/" .. own.atlas] end
 			return nil
 		elseif kind == "keeper" then
+			-- The named guild clerk in the entry dialog and tutorial/permit journal is the same local role.
+			-- Use the existing country-picked regional atlas cell, never the generic Western keeper as a substitute.
+			if id == "trade" and talk.name == "길드 서기" then
+				return H.guildEntryPortraitAsset(view and view.player and view.player.portId)
+			end
 			local own = AssetIds["Portraits/npc_keeper_" .. id]
 			if own then return own end
 			local role = KEEPER_ROLE[id] or "tavern"
