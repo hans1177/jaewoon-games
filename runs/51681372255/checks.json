@@ -1,29 +1,29 @@
 {
-  "runId": "51633749306",
+  "runId": "51681372255",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
-  "scriptSha256": "16794f61c26a42817b363675451df8ab2bd38d9f0b316b94d5c9f2314a60eb2a",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-08.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-08.json",
+  "scriptSha256": "4f10fbb693280f849791891882986e98906edfb8c3907fd962d8c254475c954b",
   "portBatch": null,
-  "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
+  "sourceRevision": "f98924ce4dc35e9c7f44c6983f4582ed92aa6af8",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51633749306",
+    "name": "studio-frames-51681372255",
     "retentionDays": 1,
-    "runId": "51633749306"
+    "runId": "51681372255"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "deefe70ddee7ef275d0954e0177a02070954a46c",
+  "mainShaAtArchive": "f98924ce4dc35e9c7f44c6983f4582ed92aa6af8",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 30,
-    "completedSteps": 30,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
+    "sourceRevision": "f98924ce4dc35e9c7f44c6983f4582ed92aa6af8",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -418,8 +418,8 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_sea_snake",
       "status": "PASS",
       "screenshots": []
     },
@@ -439,17 +439,19 @@
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_sea_snake",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "animal_rework_Animals_zoo_sea_snake-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -460,284 +462,62 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 14,
       "type": "capture",
-      "name": "home_a",
+      "name": "animal_rework_Animals_zoo_sea_snake_side",
       "status": "PASS",
       "screenshots": [
-        "home_a-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "capture",
-      "name": "home_b",
-      "status": "PASS",
-      "screenshots": [
-        "home_b-0.jpg"
-      ]
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "home_c",
-      "status": "PASS",
-      "screenshots": [
-        "home_c-0.jpg"
-      ]
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "capture",
-      "name": "home_d",
-      "status": "PASS",
-      "screenshots": [
-        "home_d-0.jpg"
-      ]
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "capture",
-      "name": "patron_journal",
-      "status": "PASS",
-      "screenshots": [
-        "patron_journal-0.jpg"
-      ]
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "capture",
-      "name": "home_journal",
-      "status": "PASS",
-      "screenshots": [
-        "home_journal-0.jpg"
+        "animal_rework_Animals_zoo_sea_snake_side-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "home_a-0.jpg",
-      "sha256": "dde0f19bfd320ede3abd1a58c9200f3dcfbbb7a1e7cf4b9a8cc710618b3b5747",
+      "name": "animal_rework_Animals_zoo_sea_snake-0.jpg",
+      "sha256": "8d70bcdd371e96bbabff397304ca1f13de77dc6d3dbebe70de7b795b27db9dfa",
       "comparison": "NO_BASELINE",
       "width": 1616,
       "height": 606,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51681372255"
     },
     {
-      "name": "home_b-0.jpg",
-      "sha256": "4911dc837616bacc4311bc58986385f5801d5811704bfd378ddcb69ecdc21911",
+      "name": "animal_rework_Animals_zoo_sea_snake_side-0.jpg",
+      "sha256": "63ff0bad01e55d31c3e831018d7ac7a40ff09bc7164caa4d0fb7e26448814764",
       "comparison": "NO_BASELINE",
       "width": 1616,
       "height": 606,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
-    },
-    {
-      "name": "home_c-0.jpg",
-      "sha256": "6e58d2c9eac810655b8f8f58a52c2913cd8c95bcf68f8b7f76c1deaa1b64be86",
-      "comparison": "NO_BASELINE",
-      "width": 1616,
-      "height": 606,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
-    },
-    {
-      "name": "home_d-0.jpg",
-      "sha256": "212d862c0ea110389fe8bde02364f091141fb915ce5b002544305b68dbd63c0c",
-      "comparison": "NO_BASELINE",
-      "width": 1616,
-      "height": 606,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
-    },
-    {
-      "name": "home_journal-0.jpg",
-      "sha256": "fd8cbef46fa6ac6cb2ac910e424fe43d1296139fc14a6e35d05c02b84a79cc23",
-      "comparison": "NO_BASELINE",
-      "width": 1616,
-      "height": 606,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
-    },
-    {
-      "name": "patron_journal-0.jpg",
-      "sha256": "1599fb192912b279c6957026cb724b1f74ff78ad7399265b25d3f7b8096869e5",
-      "comparison": "NO_BASELINE",
-      "width": 1616,
-      "height": 606,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51681372255"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "home_a-0.jpg",
-        "bytes": 228902,
+        "name": "animal_rework_Animals_zoo_sea_snake-0.jpg",
+        "bytes": 106425,
         "width": 1616,
         "height": 606,
         "status": "PASS"
       },
       {
-        "name": "home_b-0.jpg",
-        "bytes": 253675,
-        "width": 1616,
-        "height": 606,
-        "status": "PASS"
-      },
-      {
-        "name": "home_c-0.jpg",
-        "bytes": 246263,
-        "width": 1616,
-        "height": 606,
-        "status": "PASS"
-      },
-      {
-        "name": "home_d-0.jpg",
-        "bytes": 246191,
-        "width": 1616,
-        "height": 606,
-        "status": "PASS"
-      },
-      {
-        "name": "home_journal-0.jpg",
-        "bytes": 147368,
-        "width": 1616,
-        "height": 606,
-        "status": "PASS"
-      },
-      {
-        "name": "patron_journal-0.jpg",
-        "bytes": 146297,
+        "name": "animal_rework_Animals_zoo_sea_snake_side-0.jpg",
+        "bytes": 113896,
         "width": 1616,
         "height": 606,
         "status": "PASS"
@@ -746,5 +526,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51632533561"
+  "previousRunId": null
 }
