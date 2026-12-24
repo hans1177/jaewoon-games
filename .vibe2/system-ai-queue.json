@@ -313817,7 +313817,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -313846,7 +313846,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -313865,7 +313865,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -316870,7 +316870,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-24T23:43:55.166Z"
+      "updatedAt": "2026-12-24T23:59:06.221Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -426093,6 +426106,11 @@
       "createdAt": "2026-12-24T04:33:28.000Z"
     },
     {
+      "runId": "51510558643",
+      "head": "5356d4a2a5187c638b0148686325d1d57519b584",
+      "createdAt": "2026-12-24T04:36:56.000Z"
+    },
+    {
       "runId": "51513794326",
       "head": "fa709ebdd75f098e2af9688bfc309e63ae833aee",
       "createdAt": "2026-12-24T05:00:08.000Z"
@@ -426276,6 +426294,11 @@
       "runId": "51680632117",
       "head": "27f8b3b1f6e731fe3c915fd4e81e9ac11d2ef53e",
       "createdAt": "2026-12-24T22:45:04.000Z"
+    },
+    {
+      "runId": "51689166125",
+      "head": "9b3bbe03631ac3f15c8be9e64659a972d299cda0",
+      "createdAt": "2026-12-24T23:50:05.000Z"
     }
   ]
 }
