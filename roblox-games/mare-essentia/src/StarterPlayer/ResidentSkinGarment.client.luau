@@ -57,8 +57,10 @@ end
 
 -- Studio-only per-resident state; write on changed stages, never print per frame.
 local function edoStage(model, stage)
- local culture=model:GetAttribute("AppearanceCulture")
- if model:GetAttribute("AppearanceGender")=="female" and type(culture)=="string" and exactNation(model,culture)=="japan"
+ local culture = model:GetAttribute("AppearanceCulture")
+ local gender = model:GetAttribute("AppearanceGender")
+ local nation = type(culture)=="string" and exactNation(model,culture)
+ if (gender=="female" or gender=="male") and (nation=="japan" or nation=="ottoman")
   and model:GetAttribute("ResidentSkinGarmentStage")~=stage then
   model:SetAttribute("ResidentSkinGarmentStage",stage)
  end
@@ -91,8 +93,12 @@ local function sourceFor(model)
   local key = "captain_source_" .. nation .. "_" .. ver .. "_" .. g
   local id=AssetIds["People/"..key]
   local profile=type(id)=="number" and Skin.westProfile(key,id)
-  if profile and Skin.westSourceReady(people:FindFirstChild(key),profile) then return key,profile.torso,g,profile.meshes end
+  if profile and Skin.westSourceReady(people:FindFirstChild(key),profile) then
+   edoStage(model,"SOURCE_READY:"..key)
+   return key,profile.torso,g,profile.meshes
+  end
  end
+ edoStage(model,"WEST_SOURCE_NOT_READY")
  return nil
 end
 
@@ -228,12 +234,12 @@ local function wear(model)
  local carrierSrc
  for _, node in source:GetDescendants() do
   if node:IsA("Bone") and node.Name == "Root" and node.Parent and node.Parent:IsA("BasePart") then
-   if carrierSrc then return nil end
+   if carrierSrc then edoStage(model,"SOURCE_DUPLICATE_ROOT"); return nil end
    carrierSrc = node.Parent
   end
  end
  local owner = carrierSrc and carrierSrc:FindFirstAncestorOfClass("Model")
- if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or carrierSrc.Name ~= "RootPart" then return nil end
+ if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or carrierSrc.Name ~= "RootPart" then edoStage(model,"SOURCE_OWNER_NOT_READY"); return nil end
  local m = owner:Clone()
  local cloth, carrier = {}, nil
  local ottomanSkin3 = (key == "captain_source_ottoman_skin3_m" and AssetIds["People/"..key] == 114464367942426)
@@ -298,7 +304,7 @@ local function wear(model)
  local bodyScale = model:GetScale()
  local _, chest = bounds({ torso })
  local scale = 1.647110104560852 * bodyScale / chest.X
- if scale < 0.05 or scale > 30 then m:Destroy() return nil end
+ if scale < 0.05 or scale > 30 then edoStage(model,"SCALE_OUT_OF_RANGE"); m:Destroy(); return nil end
  m:ScaleTo(m:GetScale() * scale)
  local tc, ts = bounds({ torso })
  local rawX, rawZ = (upper.Size.X + 0.08) / ts.X, (upper.Size.Z + 0.08) / ts.Z
@@ -396,7 +402,7 @@ local function wear(model)
  end
  m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
  local rows, mapError = Skin.capture(m, model, neutral, true)
- if not rows or #rows ~= 11 then edoStage(model,"BONE_MAP:"..tostring(mapError or #rows)); m:Destroy(); return nil end
+ if not rows or #rows ~= 11 then edoStage(model,"BONE_MAP:"..tostring(mapError or (rows and #rows) or "missing")..(if ottomanSkin3 and not measured then ":NEUTRAL:"..tostring(neutralReason) else "")); m:Destroy(); return nil end
  if directTorsoFit then
   local torsoRows = 0
   for _, row in rows do
@@ -528,13 +534,13 @@ RunService.PostSimulation:Connect(function()
   for model, st in active do
    local r = st.root
    if not model.Parent or not r.Parent or not cam or (r.Position - cam.CFrame.Position).Magnitude > FAR then
-    if st.edoFemale and model.Parent then edoStage(model,"CULLED") end
+    if model.Parent then edoStage(model,"CULLED") end
     restore(st); active[model] = nil; count -= 1
    elseif st.masked and (st.nativeWaist or st.edoFemale) and st.garment.Parent == model then
     -- Reapply only the proven replaceable clothing mask at the existing one-second scan.
     -- Late-loaded legacy pieces must not overlap an already fitted native garment.
     local ok = pcall(mask, st)
-    if not ok then restore(st); active[model] = nil; count -= 1; failed[model] = now + 5 end
+    if not ok then edoStage(model,"MASK_REFRESH_FAILED"); restore(st); active[model] = nil; count -= 1; failed[model] = now + 5 end
    end
   end
   local attempted = 0
@@ -549,7 +555,7 @@ RunService.PostSimulation:Connect(function()
   end
  end
  for model, st in active do
-  local ok = pcall(function()
+  local ok, runtimeError = pcall(function()
    if st.garment.Parent ~= model or st.weld.Parent == nil or st.root.Parent ~= model or st.upper.Parent ~= model then error("lost") end
    for _, piece in st.cloth do
     if not piece:IsDescendantOf(st.garment) or piece.Anchored or piece.Transparency >= .95 or piece.LocalTransparencyModifier >= .95
@@ -570,6 +576,6 @@ RunService.PostSimulation:Connect(function()
     if st.readyFrames >= 2 then mask(st) end
    end
   end)
-  if not ok then edoStage(model,"RUNTIME_FIT_LOST"); restore(st); active[model] = nil; failed[model] = now + 5 end
+  if not ok then edoStage(model,"RUNTIME_FIT_LOST:"..tostring(runtimeError):sub(1,100)); restore(st); active[model] = nil; failed[model] = now + 5 end
  end
 end)
