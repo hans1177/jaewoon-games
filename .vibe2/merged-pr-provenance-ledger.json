@@ -21,128 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_87412e7a93e893bb28af7ab6",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "ASSISTANT_OR_AUTOMATION_CODING",
-      "task": {
-        "taskId": "merged-pr-2082",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "47956093cbd11a365c80f05668d85da6145c9ddf",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 2082,
-        "baseBranch": "main",
-        "headBranch": "assistant/vibe2-unlimited-retry-event-dag-v1",
-        "baseSha": "47956093cbd11a365c80f05668d85da6145c9ddf",
-        "headSha": "2e9fb4fd5c70d1c8db293a115247f86dab7aa2b5",
-        "mergeCommitSha": "b003085d21e0c0a53814b6763b423a67a06793c9",
-        "mergedAt": "2026-09-20T11:50:55Z",
-        "authorLogin": "hans1177",
-        "titleHash": "fe94b080f85864b9787c2d45c9e5cb6280d623bb434ffc867f29e3e9edf949db",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "assistant/vibe2-unlimited-retry-event-dag-v1",
-        "candidateSha": "2e9fb4fd5c70d1c8db293a115247f86dab7aa2b5"
-      },
-      "changeStats": {
-        "changedFileCount": 5,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 125,
-        "deletedLineCount": 16,
-        "changedFiles": [
-          ".github/agents/development.agent.md",
-          ".github/agents/graphics.agent.md",
-          "qa/vibe2-auto-planner.test.mjs",
-          "tools/vibe2-asset-production-plan.mjs",
-          "tools/vibe2-auto-planner.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/vibe2-auto-planner.test.mjs",
-          "tools/vibe2-asset-production-plan.mjs",
-          "tools/vibe2-auto-planner.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:2082",
-        "merge-commit:b003085d21e0c0a53814b6763b423a67a06793c9",
-        "base-main:47956093cbd11a365c80f05668d85da6145c9ddf"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_b5eba53d87666318a65dc0a9",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -695853,6 +695731,155 @@
         "pull-request:21525",
         "merge-commit:35263ce6d9eebd27079277c106ac90dc8d8fdcd5",
         "base-main:06636ca64ac3bf63d820e519b6f623a7060e3fad"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_cb0bb5e84c092f891575a803",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21531",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8996bdd79ca385686d447ab58489c6bcc928108e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21531,
+        "baseBranch": "main",
+        "headBranch": "claude/scholar-life",
+        "baseSha": "8996bdd79ca385686d447ab58489c6bcc928108e",
+        "headSha": "33edc2d5964f4c834a5bdc7cfa22a60b4b2e6c5c",
+        "mergeCommitSha": "a3066be24aba237b4700f18d09239ebc4b1dff7e",
+        "mergedAt": "2026-12-24T08:12:55Z",
+        "authorLogin": "hans1177",
+        "titleHash": "0bcc21a9d290ebdc0bdf382b9d88f26a70dd17473fc9e13b9eea66e1cf3bdd80",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/scholar-life",
+        "candidateSha": "33edc2d5964f4c834a5bdc7cfa22a60b4b2e6c5c"
+      },
+      "changeStats": {
+        "changedFileCount": 19,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 1118,
+        "deletedLineCount": 33,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/ANIMAL_COMPANION_BREEDS_BRIEF.md",
+          "roblox-games/mare-essentia/docs/BRIEF_MAP.md",
+          "roblox-games/mare-essentia/docs/PRODUCTION_CHECKLIST_2026_12.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalCompanions.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainSpawnAppearance.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FarmChoreScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeMastery.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Perk.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/ResidentSkinGarment.client.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-umibozu-root-calibration-manual.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalCompanions.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CaptainSpawnAppearance.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FarmChoreScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeMastery.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/OriginStories.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Perk.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/ResidentSkinGarment.client.luau",
+          "roblox-games/mare-essentia/tests/story_links.test.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-02.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-umibozu-root-calibration-manual.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21531",
+        "merge-commit:a3066be24aba237b4700f18d09239ebc4b1dff7e",
+        "base-main:8996bdd79ca385686d447ab58489c6bcc928108e"
       ],
       "capabilityDomains": [],
       "safety": {
