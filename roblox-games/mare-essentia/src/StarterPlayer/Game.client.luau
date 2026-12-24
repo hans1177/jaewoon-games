@@ -4138,7 +4138,7 @@ do
 		local function esc(t)
 			return (string.gsub(string.gsub(string.gsub(tostring(t or ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"))
 		end
-		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", mystery = "미스터리" }
+		local STRAND = { main = "주요 이야기", companion = "동료와의 이야기", history = "역사의 현장", person = "사람들의 이야기", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", mystery = "미스터리" }
 		local groups, byTitle = {}, {}
 		for _, d in view.quests.done or {} do
 			local q = QD.ById[d.id]
@@ -26668,7 +26668,7 @@ function RENDERERS.quest()
 		end
 	end
 	-- 일지: 모든 퀘스트가 여기 기록된다. 소문을 듣거나 사람을 만나 이야기하면 저절로 올라오고, 조건을 채우면 저절로 보상이 들어온다.
-	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", mystery = "미스터리" }
+	local STRAND = { main = "서막", companion = "동료 이야기", history = "역사의 현장", person = "인물과 연구", origin = "출신 이야기", legend = "세계 전설", sea = "바다 전설·해적", monster = "괴물 이야기", discovery = "발견·보물", career = "직업 과업", mystery = "미스터리" }
 	local GRADE = { "입문", "일반", "숙련", "위험", "전설" }
 	local function strandText(q)
 		local grade = math.clamp(math.floor(tonumber(q.grade) or 1), 1, 5)
@@ -29881,6 +29881,10 @@ end
 local titleGui = overlayGui("TitleBackdrop", 1)
 -- 개발 캡처용: 타이틀 메뉴와 열린 창을 닫고 항구 HUD(다음 할 일·아이콘)만 보이게 한다(서버 변경 없음)
 -- (2026-11-29 촬영에서 '성장' 창이 열린 채 HUD 를 가려 확인 실패 → 열린 창도 닫는다)
+-- 개발 캡처용: 내 저널을 이야기 줄기(series:<키>)나 기본 화면으로 연다(저장 변경 없음)
+H.devCalls.StoryJournal = function(arg)
+	if H.openStoryJournal then H.openStoryJournal(if arg and arg ~= "" then arg else nil) end
+end
 H.devCalls.HudOnly = function()
 	if H.titleMenuOpen then
 		H.titleMenuOpen = false

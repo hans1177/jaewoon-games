@@ -63,7 +63,7 @@ function V.pick(role, terrain, port, card, danger, wildlife, siteId, region, isN
 		for i = 1, #(port or "") do seed = (seed * 31 + string.byte(port, i)) % 2147483647 end
 		local e = Bestiary.pick(region, terrain, danger, isNight, AssetIds, seed + (danger or 0), card)
 		if e then
-			local key = string.match(e.asset, "^Monsters/(.+)$")
+			local key = string.match(Bestiary.assetOf(e), "^Monsters/(.+)$")
 			if key then
 				if not profiles[key] then profiles[key] = { label = e.name, form = e.form, height = e.height } end
 				V.lastBestiary = e

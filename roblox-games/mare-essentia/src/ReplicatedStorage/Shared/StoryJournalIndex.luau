@@ -232,6 +232,46 @@ function J.collect(ctx,view)
 			teaser=chapter.teaser,artKnowledge=chapter.artCard,openKind="quest"})
 	end
 
+	-- [이야기 분류 2026-12-24 오너 "내저널에서 분류 확실하게 · 직관적으로"] 출신·전설·바다·괴물·발견·직업·역사 이야기 줄기를
+	-- 퀘스트 id 줄기(접두어_키_번호)로 묶어 저널 분류(category=strand)로 보여 준다. 읽기 전용, 진행·보상 변경 없음.
+	do
+		local SERIES={origin=true,legend=true,sea=true,monster=true,discovery=true,career=true}
+		local chains,orderKeys={},{}
+		for _, q in ctx.Quests.Quests do
+			local cat=q.strand
+			local isSeries=SERIES[cat] or (cat=="history" and string.sub(q.id,1,3)=="hx_")
+			if not isSeries then continue end
+			local key=string.gsub(q.id,"_%d+$","")
+			local ch=chains[key]
+			if not ch then
+				ch={key="series:"..key,name=q.chapter or q.name,category=cat,steps={},guide=q.guide}
+				chains[key]=ch; table.insert(orderKeys,key)
+			end
+			table.insert(ch.steps,q)
+		end
+		for _, key in orderKeys do
+			local ch=chains[key]
+			local ns={}
+			for i,q in ch.steps do table.insert(ns,questNode(ctx,A,view,q,tonumber(string.match(q.id,"_(%d+)$")) or i)) end
+			table.sort(ns,function(a,b) return a.index<b.index end)
+			local first=ch.steps[1]
+			local port=first and first.portId and ctx.Ports.Ports[first.portId]
+			local region="shared"
+			if port and type(port.lat)=="number" and type(port.lon)=="number" then
+				local la,lo=port.lat,port.lon
+				region=if lo<-30 then "new_world"
+					elseif lo>=110 and la<-10 then "pacific"
+					elseif lo>=100 and la>=20 then "east_asia"
+					elseif lo>=60 then "southeast_asia"
+					elseif lo>=26 and la>=12 and la<42 then "middle_east"
+					elseif la<35 then "africa"
+					else "europe"
+			end
+			add({key=ch.key,name=ch.name,region=region,category=ch.category,nodes=ns,edges=linear(ns),
+				teaser=(first and first.summary) or ch.name,openKind="quest",guide=ch.guide})
+		end
+	end
+
 	for _, story in A.knowledgeStories(ctx.Quests) do
 		if story.startNation then continue end -- shown once in the main opening group above
 		local ns,edges={},{}
@@ -426,7 +466,7 @@ function J.collect(ctx,view)
 		ns[3].battle=r.study and r.study.cardId;ns[3].chest=r.study and r.study.chest
 		ns[3].battleSourceLabel=if r.study then "후일담 편찬 보상" else nil
 		if id=="ghost_ship" then for _, n in ns do n.portId=nil end end
-		add({key="legend:"..id,id=id,name=r.title or r.name,region="shared",location=r.region,category="legend",nodes=ns,teaser=r.clue,openKind="legend"})
+		add({key="legend:"..id,id=id,name=r.title or r.name,region="shared",location=r.region,category="sea",nodes=ns,teaser=r.clue,openKind="legend"})
 	end
 	local arc=view.lostChartArc
 	if arc and arc.events then
