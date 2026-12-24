@@ -19,6 +19,8 @@ local M = {}
 -- One generic mixed broadleaf clump (645 tris), one rare birch (1704 tris) at most.
 local THRACE_RICH_FAR = { veg_forest_edge = { id = 127038959576482, maxParts = 6 },
 	veg_birch_green = { id = 97994378298794, maxParts = 4 } }
+-- Existing textured CC0 fern, already observed green in #5006. Only small non-query brush accents.
+local THRACE_NEAR_FERN_ID = 85080052674631
 -- 놀라면 날아오르는 새(꿩·자고새·오리·기러기·칠면조·뿔닭·공작)
 local BIRD_KEYS = { ["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
 	["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
@@ -221,7 +223,7 @@ function M.run(opts)
 	-- [트라키아 숲 실물 환경] 이미 등록된 CC0 Terrain 원본을 시각 장식으로만 쓴다.
 	-- 기존 장면의 위치/크기/난수/상호작용 프록시는 유지한다. 다른 지역은 원래 배치를 사용한다.
 	local thraceScenery = opts.ground == "트라키아 숲"
-	local sceneryQueue, sceneryStates, farScenery = {}, {}, {}
+	local sceneryQueue, sceneryStates, farScenery, nearBrushQueue = {}, {}, {}, {}
 	local sceneryContent = game:GetService("ContentProvider")
 	local function sourceFor(key)
 		-- AssetLoader의 Terrain은 후순위이므로 한 번의 nil 조회를 영구 실패로 처리하지 않는다.
@@ -232,8 +234,10 @@ function M.run(opts)
 		if rich and (AssetIds["Terrain/" .. key] ~= rich.id or not src or src:GetAttribute("RobloxAiReplacement") == true) then return nil end
 		return if src and src:IsA("Model") then src else nil
 	end
-	local function sceneryClone(src, key, pos, desiredHeight, maxWidth, yaw)
+	local function sceneryClone(src, key, pos, desiredHeight, maxWidth, yaw, nearBrush)
 		if not src or not src:IsA("Model") then return nil end
+		if nearBrush and (key ~= "veg_fern" or AssetIds["Terrain/veg_fern"] ~= THRACE_NEAR_FERN_ID
+			or src:GetAttribute("RobloxAiReplacement") == true) then return nil end
 		local cloned
 		local ok = pcall(function()
 			assert(not src:FindFirstChildWhichIsA("LuaSourceContainer", true))
@@ -248,7 +252,7 @@ function M.run(opts)
 					if part.Transparency < 0.98 and ((part:IsA("MeshPart") and part.MeshId ~= "")
 						or part:FindFirstChildWhichIsA("SpecialMesh")) then
 						visibleMesh = true
-						if rich then
+						if rich or nearBrush then
 							local special = part:FindFirstChildWhichIsA("SpecialMesh")
 							assert((part:IsA("MeshPart") and part.MeshId ~= "") or (special and special.MeshId ~= ""))
 							count += 1
@@ -265,17 +269,22 @@ function M.run(opts)
 			assert(visibleMesh)
 			-- A white/missing-material import does not earn the richer silhouette slot.
 			if rich then assert(count <= rich.maxParts and (textured or (leafColor and barkColor))) end
+			-- One actual textured fern primitive, not a white/untextured or unrelated shelf model.
+			if nearBrush then assert(count == 1 and textured) end
 			local _, ext = cloned:GetBoundingBox()
 			assert(ext.Y > 0.05 and ext.Y < 10000 and math.max(ext.X, ext.Z) > 0.05)
 			local scale = math.min(desiredHeight / ext.Y, maxWidth / math.max(ext.X, ext.Z))
 			assert(scale > 0 and scale < math.huge)
 			if rich then assert(ext.Y * scale >= desiredHeight * 0.5) end
+			-- Source is a low, wide ground fern. Both dimensions must fit the chosen small brush slot.
+			if nearBrush then assert(ext.Y * scale >= desiredHeight * 0.65 and math.max(ext.X,ext.Z) * scale >= maxWidth * 0.65) end
 			cloned:ScaleTo(cloned:GetScale() * scale)
 			cloned:PivotTo(CFrame.new(pos) * CFrame.Angles(0, yaw, 0))
 			local box, size = cloned:GetBoundingBox()
 			local bottom = box.Position - Vector3.new(0, size.Y / 2, 0)
 			cloned:PivotTo(cloned:GetPivot() + pos - bottom)
 			cloned:SetAttribute("HuntScenerySource", key)
+			if nearBrush then cloned:SetAttribute("HuntSceneryNearBrush", true) end
 			cloned.Parent = world
 		end)
 		if not ok then if cloned then cloned:Destroy() end; return nil end
@@ -329,9 +338,10 @@ function M.run(opts)
 		end)
 		return nil
 	end
-	local function requestScenery(key, pos, height, width, yaw, originals, queryProxy, fallbackKey)
-		table.insert(sceneryQueue, { key = key, pos = pos, height = height, width = width,
-			yaw = yaw, originals = originals, queryProxy = queryProxy, fallbackKey = fallbackKey })
+	local function requestScenery(key, pos, height, width, yaw, originals, queryProxy, fallbackKey, nearBrush)
+		local queue = if nearBrush then nearBrushQueue else sceneryQueue
+		table.insert(queue, { key = key, pos = pos, height = height, width = width,
+			yaw = yaw, originals = originals, queryProxy = queryProxy, fallbackKey = fallbackKey, nearBrush = nearBrush })
 	end
 	local function refreshFarVisual(entry)
 		-- 사냥터 진입점이 아닌 현재 카메라로 원경을 판정한다. 가까워지면 원형을 즉시 되돌린다.
@@ -378,12 +388,20 @@ function M.run(opts)
 			detailedTrees += 1
 		end
 	end
-	for _ = 1, 50 do
+	local nearFernPlanned = 0
+	for i = 1, 50 do
 		local a, r = rng:NextNumber(-math.pi, math.pi), rng:NextNumber(12, 160)
 		local s = rng:NextNumber(2, 4.5)
 		local bush = newPart(world, Vector3.new(s * 1.4, s, s * 1.4), CFrame.new(math.sin(a) * r, s * 0.35, -math.cos(a) * r), Color3.fromRGB(64, 98, 50), Enum.PartType.Ball, Enum.Material.Grass)
 		bush.CanQuery = false
 		table.insert(coverBushes, { pos = bush.Position, r = s * 0.9 + 1.5 })
+		-- These brush proxies never participate in querying/collision; retain their exact cover center/radius.
+		-- Reuse at most four actual textured fern models in small near slots; the round original remains on any failure.
+		if thraceScenery and nearFernPlanned < 4 and r <= 65 and s <= 3.0
+			and AssetIds["Terrain/veg_fern"] == THRACE_NEAR_FERN_ID then
+			requestScenery("veg_fern", Vector3.new(bush.Position.X, 0, bush.Position.Z), s * 0.55, s * 1.4, i * 1.31, { bush }, false, nil, true)
+			nearFernPlanned += 1
+		end
 	end
 	-- [사냥 지형 2026-12-24 오너 "사냥 지형은 전혀 없어?"] 언덕·먼 산·연못·바위·쓰러진 통나무·풀숲·흙길.
 	-- 짐승 동선(25~110 스터드)과 겹치지 않게 큰 언덕은 바깥쪽. 기존 숲 배치 난수 순서를 바꾸지 않도록 별도 난수 사용.
@@ -488,12 +506,14 @@ function M.run(opts)
 	end
 
 	if thraceScenery then
+		-- Additional near accents follow the existing queue, never displacing its original requests.
+		for _, entry in nearBrushQueue do table.insert(sceneryQueue, entry) end
 		-- 원래 퀘스트/사냥 시작을 지연시키지 않고, 최대 15초·회차당 4개 장식만 복제한다.
 		-- 시간 초과 또는 콘텐츠 실패는 원형 유지. 별도 등록/신규 전역 검사 없음.
 		if RunService:IsStudio() then gui:SetAttribute("HuntSceneryPlanned", #sceneryQueue) end
 		task.spawn(function()
 			local start, applied, cloneFailures = os.clock(), 0, 0
-			local richFallbacks = 0
+			local richFallbacks, nearFernApplied = 0, 0
 			local retryDeadline = start + 15
 			local visibilityDeadline = start + duration + 3
 			local function diagnostics(final)
@@ -512,6 +532,8 @@ function M.run(opts)
 				gui:SetAttribute("HuntSceneryFallback", #sceneryQueue - applied)
 				gui:SetAttribute("HuntSceneryCloneFailures", cloneFailures)
 				gui:SetAttribute("HuntSceneryRichFallbacks", richFallbacks)
+				gui:SetAttribute("HuntSceneryNearFernPlanned", nearFernPlanned)
+				gui:SetAttribute("HuntSceneryNearFernApplied", nearFernApplied)
 				local farVisible = 0
 				for _, entry in farScenery do if entry.far then farVisible += 1 end end
 				gui:SetAttribute("HuntSceneryFarVisible", farVisible)
@@ -523,7 +545,7 @@ function M.run(opts)
 					print("[HuntScenery] applied=" .. applied .. "/" .. #sceneryQueue
 						.. " missing=" .. table.concat(missing, ",") .. " loading=" .. table.concat(loading, ",")
 						.. " failed=" .. table.concat(failed, ",") .. " ready=" .. table.concat(ready, ",")
-						.. " richFallbacks=" .. richFallbacks .. " loader=" .. tostring(ReplicatedStorage:GetAttribute("MareAssetsProgress")))
+						.. " richFallbacks=" .. richFallbacks .. " nearFern=" .. nearFernApplied .. "/" .. nearFernPlanned .. " loader=" .. tostring(ReplicatedStorage:GetAttribute("MareAssetsProgress")))
 				end
 			end
 			-- 카메라와 원형 배치가 완료된 다음 프레임에만 시작.
@@ -540,7 +562,7 @@ function M.run(opts)
 						src = sourceReady(entry.key)
 					end
 					if src then
-						local model = sceneryClone(src, entry.key, entry.pos, entry.height, entry.width, entry.yaw)
+						local model = sceneryClone(src, entry.key, entry.pos, entry.height, entry.width, entry.yaw, entry.nearBrush)
 						if not model and entry.fallbackKey then
 							entry.key, entry.fallbackKey = entry.fallbackKey, nil
 							richFallbacks += 1
@@ -551,6 +573,7 @@ function M.run(opts)
 						entry.done = true
 						if model then
 							entry.model = model
+							if entry.nearBrush then nearFernApplied += 1 end
 							if entry.queryProxy then
 								entry.visibleParts = {}
 								for _, part in model:GetDescendants() do
