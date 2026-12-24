@@ -1,19 +1,19 @@
 {
-  "runId": "51493488141",
+  "runId": "51495162616",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-19.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-22.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "f86b410511f0e2be892f89f4dd5e26d6ba445a0a",
+  "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51493488141",
+    "name": "studio-frames-51495162616",
     "retentionDays": 1,
-    "runId": "51493488141"
+    "runId": "51495162616"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "f0b8215262c1187c323353d0b3c41b527a626de7",
+  "mainShaAtArchive": "8de16009a6a48a6a5203469e5c2dc1efe502ef35",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f86b410511f0e2be892f89f4dd5e26d6ba445a0a",
+    "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -400,7 +400,7 @@
     {
       "step": 1,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_chameleon",
+      "name": "robloxai_wanted_Animals_zoo_nautilus",
       "status": "PASS",
       "screenshots": []
     },
@@ -428,16 +428,16 @@
     {
       "step": 5,
       "type": "capture",
-      "name": "wanted_Animals_zoo_chameleon",
+      "name": "wanted_Animals_zoo_nautilus",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_chameleon-0.jpg"
+        "wanted_Animals_zoo_nautilus-0.jpg"
       ]
     },
     {
       "step": 6,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_parrot",
+      "name": "robloxai_wanted_Animals_am_manatee_carib",
       "status": "PASS",
       "screenshots": []
     },
@@ -465,16 +465,16 @@
     {
       "step": 10,
       "type": "capture",
-      "name": "wanted_Animals_zoo_parrot",
+      "name": "wanted_Animals_am_manatee_carib",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_parrot-0.jpg"
+        "wanted_Animals_am_manatee_carib-0.jpg"
       ]
     },
     {
       "step": 11,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_indian_elephant",
+      "name": "robloxai_wanted_Animals_am_iguana",
       "status": "PASS",
       "screenshots": []
     },
@@ -502,16 +502,16 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "wanted_Animals_zoo_indian_elephant",
+      "name": "wanted_Animals_am_iguana",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_indian_elephant-0.jpg"
+        "wanted_Animals_am_iguana-0.jpg"
       ]
     },
     {
       "step": 16,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_sea_snake",
+      "name": "robloxai_wanted_Animals_am_piranha",
       "status": "PASS",
       "screenshots": []
     },
@@ -539,16 +539,16 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "wanted_Animals_zoo_sea_snake",
+      "name": "wanted_Animals_am_piranha",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_sea_snake-0.jpg"
+        "wanted_Animals_am_piranha-0.jpg"
       ]
     },
     {
       "step": 21,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_pearl_oyster",
+      "name": "robloxai_wanted_Animals_am_llama",
       "status": "PASS",
       "screenshots": []
     },
@@ -576,16 +576,16 @@
     {
       "step": 25,
       "type": "capture",
-      "name": "wanted_Animals_zoo_pearl_oyster",
+      "name": "wanted_Animals_am_llama",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_pearl_oyster-0.jpg"
+        "wanted_Animals_am_llama-0.jpg"
       ]
     },
     {
       "step": 26,
       "type": "mcp_tool",
-      "name": "robloxai_wanted_Animals_zoo_crane",
+      "name": "robloxai_wanted_Animals_am_manowar_jelly",
       "status": "PASS",
       "screenshots": []
     },
@@ -613,79 +613,79 @@
     {
       "step": 30,
       "type": "capture",
-      "name": "wanted_Animals_zoo_crane",
+      "name": "wanted_Animals_am_manowar_jelly",
       "status": "PASS",
       "screenshots": [
-        "wanted_Animals_zoo_crane-0.jpg"
+        "wanted_Animals_am_manowar_jelly-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "wanted_Animals_zoo_chameleon-0.jpg",
-      "sha256": "c7c391460f4908a6a72134cef31eadcb744a108d34b9e4cb9634794ef31099f2",
+      "name": "wanted_Animals_am_iguana-0.jpg",
+      "sha256": "8f0f5a8ec9fbe7a78cab80f9e350d8d095b13db9b30aac83777de86d7be6aba5",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493488141"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
     },
     {
-      "name": "wanted_Animals_zoo_crane-0.jpg",
-      "sha256": "f09aa412826a51f77aad98bfd0801808124087c35f2edfef11bd5b60b2ab2a78",
+      "name": "wanted_Animals_am_llama-0.jpg",
+      "sha256": "bb9c68187bcead62f556712eaa1d1c110650736d695c845097ffe3ecdff22aa3",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493488141"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
     },
     {
-      "name": "wanted_Animals_zoo_indian_elephant-0.jpg",
-      "sha256": "873e35df3e708fadeefe89dc8b23ed5d519e2cb72e6bfcc4a8acd61475dfefdb",
+      "name": "wanted_Animals_am_manatee_carib-0.jpg",
+      "sha256": "69811c365f29c00a76e747ecebba57fb941ec8b03b09fb23ea9e41b1568376df",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493488141"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
     },
     {
-      "name": "wanted_Animals_zoo_parrot-0.jpg",
-      "sha256": "a5b92b542fc575e331f9d745a0784caceca8ce96a7a1185f02023f5aa01cfe46",
+      "name": "wanted_Animals_am_manowar_jelly-0.jpg",
+      "sha256": "68f7741622d6496c65bd58ee181683f99832e921164d52fb11f582ebb659c8bf",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493488141"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
     },
     {
-      "name": "wanted_Animals_zoo_pearl_oyster-0.jpg",
-      "sha256": "6250646fcb8362ffafaa27448d5ff4a22023fe57cd6b67fc38bebcf7b28fb44c",
+      "name": "wanted_Animals_am_piranha-0.jpg",
+      "sha256": "d2b97bc3ea0f370ccefde36a9bc3fa55afccf2bf8835c078fa0d7c3415a0a9bb",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493488141"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
     },
     {
-      "name": "wanted_Animals_zoo_sea_snake-0.jpg",
-      "sha256": "e5d57204311184f14c352582ad6e92a20111a5b23fc2086097b197c18f6b14ba",
+      "name": "wanted_Animals_zoo_nautilus-0.jpg",
+      "sha256": "6c03f5b017f85e8c965bd8d2450a1737bb44e3e8e97ef6478db2ba76364f73a0",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51493488141"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495162616"
     }
   ],
   "screenshotFrameAudit": {
@@ -696,43 +696,43 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "wanted_Animals_zoo_chameleon-0.jpg",
-        "bytes": 137174,
+        "name": "wanted_Animals_am_iguana-0.jpg",
+        "bytes": 129608,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_crane-0.jpg",
-        "bytes": 129120,
+        "name": "wanted_Animals_am_llama-0.jpg",
+        "bytes": 124187,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_indian_elephant-0.jpg",
-        "bytes": 125485,
+        "name": "wanted_Animals_am_manatee_carib-0.jpg",
+        "bytes": 119706,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_parrot-0.jpg",
-        "bytes": 120186,
+        "name": "wanted_Animals_am_manowar_jelly-0.jpg",
+        "bytes": 131977,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_pearl_oyster-0.jpg",
-        "bytes": 129943,
+        "name": "wanted_Animals_am_piranha-0.jpg",
+        "bytes": 121250,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "wanted_Animals_zoo_sea_snake-0.jpg",
-        "bytes": 132298,
+        "name": "wanted_Animals_zoo_nautilus-0.jpg",
+        "bytes": 137875,
         "width": 1666,
         "height": 685,
         "status": "PASS"
