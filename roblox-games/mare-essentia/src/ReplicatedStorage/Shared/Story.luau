@@ -18,6 +18,7 @@ export type Event = {
 	minYear: number?,
 	requires: { { id: string, choice: number? } }?,
 	requiresCards: { string }?,
+	requiresCardHint: string?, -- 특정 동료 조우의 현장 단서 안내
 	loreCardId: string?, -- 카드 지급이 없는 사건의 참고 지식(판정과 무관)
 	cardRouteChoice: boolean?,
 	journalOnly: boolean?, -- 개인 저널에서만 시작하는 보상 없는 현장 장면
@@ -68,9 +69,10 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "h_ottoman_1", chapter = "주점의 사람들", title = "레일라 하미디의 사연", portId = "istanbul", art = "tavern", npc = "레일라 하미디", minFame = 10,
+		id = "h_ottoman_1", chapter = "동료 조우", title = "레일라 하미디의 사연", portId = "istanbul", art = "market", npc = "레일라 하미디", minFame = 10,
+		requiresCards = { "geo_bosphorus" }, requiresCardHint = "하기아 소피아 광장에서 보스포루스 기록을 찾아요.",
 		lines = {
-			"이스탄불 선술집, 계피와 몰약 냄새 속에 한 여인이 후추 한 알을 손바닥에서 굴린다.",
+			"대시장 폐점 무렵, 레일라가 광장에서 옮겨 적은 물길을 보고 저울을 내려놓는다.",
 			"\"이게 마지막 후추예요. 창고는 비었고, 거래처는 삼 대째 이어 온 약속을 취소하겠다는 편지를 보냈어요.\"",
 			"홍해 길목이 막혔다는 소문이 시장을 휩쓸고 지나갔다. 그 여파로 하미디 가문의 가게는 이번 달 안에 문을 닫을 위기다.",
 			"\"할아버지는 낙타 대상으로, 아버지는 배로, 저는... 길을 새로 열어야 하는 세대인가 봐요.\"",
@@ -82,9 +84,10 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "h_swahili_1", chapter = "주점의 사람들", title = "아민 살림의 사연", portId = "zanzibar", art = "tavern", npc = "아민 살림", minFame = 10,
+		id = "h_swahili_1", chapter = "동료 조우", title = "아민 살림의 사연", portId = "zanzibar", art = "landmark", npc = "아민 살림", minFame = 10,
+		requiresCards = { "site_zanzibar_stone" }, requiresCardHint = "스톤 타운의 골목과 바람이 드는 방향을 기록해요.",
 		lines = {
-			"잔지바르 해변의 해 질 녘. 젊은 선장이 모래 위에 바람 화살표를 그리고 있다.",
+			"스톤 타운 골목 끝, 아민이 담에 붙인 두 장의 바람표를 떼려다 발소리를 듣는다.",
 			"수평선에는 낯선 깃발의 배들이 하나둘 닻을 내린다. 아민은 그쪽을 한참 바라보다가 모래 그림을 발로 지운다.",
 			"\"저 배들은 우리 바다를 지도에 그려 놓고 자기 것이라 부르죠. 하지만 바람의 길을 먼저 안 건 우리 할아버지들이에요.\"",
 			"\"노인들은 바람에 이름을 붙여 줬어요. 북동풍 카스카지, 남서풍 쿠시. 그 이름이 잊히면 길도 사라져요.\"",
@@ -96,9 +99,10 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "h_malabar_1", chapter = "주점의 사람들", title = "라마 나이르의 사연", portId = "calicut", art = "tavern", npc = "라마 나이르", minFame = 10,
+		id = "h_malabar_1", chapter = "동료 조우", title = "라마 나이르의 사연", portId = "calicut", art = "market", npc = "라마 나이르", minFame = 10,
+		requiresCards = { "bot_banyan" }, requiresCardHint = "캘리컷 후추밭에서 농가 경계의 반얀나무를 기록해요.",
 		lines = {
-			"캘리컷 시장 끝, 햇볕에 그을린 청년이 후추 자루를 지키고 앉아 있다. 자루마다 흙먼지가 묻어 있다.",
+			"캘리컷 시장 끝, 라마가 밭 경계의 반얀나무를 알아본 손님에게만 후추 자루의 표식을 보여 준다.",
 			"상인 하나가 다가와 값을 부르고, 청년은 고개를 젓는다. 상인이 비웃으며 값을 반으로 깎는다. \"싫으면 썩혀라.\"",
 			"\"풍년이었어요. 마을 사람 모두 한 해를 걸어 키웠는데, 값은 작년의 반이에요. 풍년이 재앙이 되는 세상이에요.\"",
 			"\"배를 몰 줄은 몰라요. 그래도 제 손으로 팔러 가야겠다고 결심했어요. 마을 사람들이 제 어깨에 후추 한 줌씩 얹어 줬거든요.\"",
@@ -110,9 +114,10 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "h_japan_1", chapter = "주점의 사람들", title = "사쿠라이 하루카의 사연", portId = "nagasaki", art = "tavern", npc = "사쿠라이 하루카", minFame = 12,
+		id = "h_japan_1", chapter = "동료 조우", title = "사쿠라이 하루카의 사연", portId = "nagasaki", art = "library", npc = "사쿠라이 하루카", minFame = 12,
+		requiresCards = { "min_silver_ore" }, requiresCardHint = "나가사키 은광 산지에서 은광석의 산지 기록을 찾아요.",
 		lines = {
-			"나가사키 항구, 비 갠 오후. 선술집 창가의 여인이 붓으로 항구 밖 이국 배의 윤곽을 그린다.",
+			"나가사키 기록실, 하루카가 관청 장부와 광부의 기록에서 다르게 적힌 산지 이름을 나란히 놓는다.",
 			"붓끝은 정확한데 표정은 쓸쓸하다. 창밖의 배는 곧 닻을 올릴 참이다.",
 			"\"저 배는 내일 떠나요. 저 배가 오면 책 한 권, 약초 한 포기, 별자리표 한 장이 들어와요. 저는 그걸 받는 쪽이었죠.\"",
 			"\"가고 싶었어요. 하지만 이 항구는 밖으로 가는 길이 좁아요. 그래서 배우기로 했죠. 가는 법이 아니라, 돌아오는 법을.\"",
@@ -124,9 +129,10 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "h_new_spain_1", chapter = "주점의 사람들", title = "페르난도 모랄레스의 사연", portId = "veracruz", art = "tavern", npc = "페르난도 모랄레스", minFame = 12,
+		id = "h_new_spain_1", chapter = "동료 조우", title = "페르난도 모랄레스의 사연", portId = "veracruz", art = "ruins", npc = "페르난도 모랄레스", minFame = 12,
+		requiresCards = { "am_copper_native" }, requiresCardHint = "베라크루스 내륙 광산 지대에서 자연 구리를 조사해요.",
 		lines = {
-			"베라크루스 부두. 그을린 얼굴의 사내가 선술집 구석에서 은 조각을 손끝으로 굴린다. 손가락 마디마다 굳은살이다.",
+			"베라크루스 광산 사무실. 페르난도가 현장 기록의 산지 표시를 확인하고 비어 있는 광부 명부를 펼친다.",
 			"\"산에서 파낸 은이 이 부두에서 배에 실리죠. 그리고 한 번도 돌아오지 않아요. 마을에 남는 건 갱도의 먼지뿐입니다.\"",
 			"그는 은 조각을 탁자에 내려놓는다. 소리가 무겁다. \"작년에 갱도가 무너졌어요. 열한 명이 묻혔죠. 위로금은 은 한 자루였소.\"",
 			"\"저는 살아남았고, 그래서 약속했소. 은이 마을로 돌아오는 길을 꼭 만들겠다고. 갱도에서 어둠 속 길 찾는 법은 배웠소. 바다도 비슷할 거요.\"",
@@ -138,9 +144,10 @@ local Events: { Event } = {
 		},
 	},
 	{
-		id = "h_portugal_1", chapter = "주점의 사람들", title = "이네스 카브랄의 사연", portId = "lisbon", art = "tavern", npc = "이네스 카브랄", minFame = 10,
+		id = "h_portugal_1", chapter = "동료 조우", title = "이네스 카브랄의 사연", portId = "lisbon", art = "library", npc = "이네스 카브랄", minFame = 10,
+		requiresCards = { "geo_trade_winds" }, requiresCardHint = "리스본 항해자 기록실에서 무역풍 기록을 찾아요.",
 		lines = {
-			"리스본 선술집. 막 받은 졸업장을 탁자 위에 놓고, 낡은 항해 일지를 펼쳐 보는 여인이 있다.",
+			"리스본 기록실. 이네스는 무역풍 표와 가족의 일지에서 같은 날의 바람이 다르게 적힌 걸 찾아낸다.",
 			"일지의 마지막 페이지는 찢어진 듯 끊겨 있다. 그녀는 그 가장자리를 엄지로 쓸어 본다. \"서안에서 끊겼어요. 선배들이 돌아오지 못한 곳이죠.\"",
 			"\"학교에서 가장 먼저 배우는 건 '돌아오는 법'이에요. 그런데 이 일지의 주인은 돌아오지 않았어요. 아무도 그 이유를 이야기하지 않아요.\"",
 			"\"저는 수석 졸업생이에요. 배울 건 다 배웠다고들 하죠. 하지만 이 일지의 다음 쪽은 누구도 가르쳐 주지 않았어요.\"",
