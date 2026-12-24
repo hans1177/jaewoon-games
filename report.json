@@ -1,42 +1,42 @@
 {
- "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+ "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
  "log": [
   {
    "step": 1,
    "ctx": "Edit",
-   "out": "MareAiReworkBefore=Animals/zoo_eider\ntext"
+   "out": "MareAiReworkBefore=Animals/zoo_octopus\ntext"
   },
   {
    "step": 2,
    "mcpTool": "generate_mesh",
-   "label": "robloxai_animal_rework_Animals_zoo_eider",
+   "label": "robloxai_animal_rework_Animals_zoo_octopus",
    "args": {
     "segmentation": "none",
-    "textPrompt": "common eider sea duck, male black and white plumage, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+    "textPrompt": "common octopus, reddish brown skin, eight distinct sucker-lined arms, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single octopus, mantle upright naturally with arm bases below, front facing -Z, eight sucker-lined arms gently spread without crossings, tips free, no legs, no water plane, rock or props, under 5000 triangles, single baked color texture, no transparency cutouts"
    },
-   "ms": 42934,
+   "ms": 48214,
    "isError": false,
-   "out": "{\"generationName\":\"common eider sea duck, male black and white plumage, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-168f3c36-1e94-4558-8b0b-090a3f52aa52\"}\ntext",
+   "out": "{\"generationName\":\"common octopus, reddish brown skin, eight distinct sucker-lined arms, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single octopus, mantle upright naturally with arm bases below, front facing -Z, eight sucker-lined arms gently spread without crossings, tips free, no legs, no water plane, rock or props, under 5000 triangles, single baked color texture, no transparency cutouts\",\"tag\":\"Assistant-93267d0d-fea9-407e-8800-05a31bc4293c\"}\ntext",
    "images": 0
   },
   {
    "step": 4,
    "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0033778699580579998,-0.0032150745391845705,-0.007803922984749079],\"tex\":\"rbxassetid://72438330733755\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://76176235205510\",\"size\":[3.519970417022705,3.0000734329223635,2.5528018474578859]}],\"key\":\"Animals/zoo_eider\",\"size\":[3.519970417022705,3,2.5528018474578859]}\ntext"
+   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.007271484937518835,-0.006595611572265625,-0.001907944679260254],\"tex\":\"rbxassetid://128060604910763\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://136390703719130\",\"size\":[3.4348204135894777,3.000000238418579,3.335186004638672]}],\"key\":\"Animals/zoo_octopus\",\"size\":[3.4348204135894777,3,3.335186004638672]}\ntext"
   },
   {
    "step": 6,
-   "capture": "animal_rework_Animals_zoo_eider",
+   "capture": "animal_rework_Animals_zoo_octopus",
    "files": 1
   },
   {
    "step": 7,
    "ctx": "Edit",
-   "out": "MareAiReworkSide=Animals/zoo_eider\ntext"
+   "out": "MareAiReworkSide=Animals/zoo_octopus\ntext"
   },
   {
    "step": 9,
-   "capture": "animal_rework_Animals_zoo_eider_side",
+   "capture": "animal_rework_Animals_zoo_octopus_side",
    "files": 1
   }
  ],
@@ -46,52 +46,52 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 10015
+   "elapsedMs": 10017
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 2,
    "type": "mcp_tool",
-   "elapsedMs": 42936
+   "elapsedMs": 48216
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 2003
+   "elapsedMs": 2006
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 95
+   "elapsedMs": 77
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 6014
+   "elapsedMs": 6010
   },
   {
    "step": 6,
    "type": "capture",
-   "elapsedMs": 676
+   "elapsedMs": 477
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 79
   },
   {
    "step": 8,
    "type": "wait",
-   "elapsedMs": 2505
+   "elapsedMs": 2504
   },
   {
    "step": 9,
    "type": "capture",
-   "elapsedMs": 630
+   "elapsedMs": 483
   }
  ],
  "consoleCapture": {

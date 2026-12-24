@@ -1,19 +1,19 @@
 {
-  "runId": "51550753204",
+  "runId": "51566159827",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-04.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-04.json",
-  "scriptSha256": "a7d2d23745c8c9b9e76c781b908a20791a3b5f53cbab798b58edc819ef05c676",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-05.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-05.json",
+  "scriptSha256": "816b7ff4fd487289f6721cd3674d72b8a08864765b99845267a3c94ffb0b101d",
   "portBatch": null,
-  "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+  "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51550753204",
+    "name": "studio-frames-51566159827",
     "retentionDays": 1,
-    "runId": "51550753204"
+    "runId": "51566159827"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+  "mainShaAtArchive": "050af8a8b4202467d12b56a833808cde61d7eb25",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+    "sourceRevision": "050af8a8b4202467d12b56a833808cde61d7eb25",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -419,7 +419,7 @@
     {
       "step": 2,
       "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_eider",
+      "name": "robloxai_animal_rework_Animals_zoo_octopus",
       "status": "PASS",
       "screenshots": []
     },
@@ -447,10 +447,10 @@
     {
       "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_eider",
+      "name": "animal_rework_Animals_zoo_octopus",
       "status": "PASS",
       "screenshots": [
-        "animal_rework_Animals_zoo_eider-0.jpg"
+        "animal_rework_Animals_zoo_octopus-0.jpg"
       ]
     },
     {
@@ -470,35 +470,35 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_eider_side",
+      "name": "animal_rework_Animals_zoo_octopus_side",
       "status": "PASS",
       "screenshots": [
-        "animal_rework_Animals_zoo_eider_side-0.jpg"
+        "animal_rework_Animals_zoo_octopus_side-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "animal_rework_Animals_zoo_eider-0.jpg",
-      "sha256": "52970bf30aa09365604f036c4caa8194a46b637d77140c84b2ae427e0b259f8f",
+      "name": "animal_rework_Animals_zoo_octopus-0.jpg",
+      "sha256": "5046bfcdb455800b1df198eda7283eaa9b8a4060735b1dba6710dabfd08577fd",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550753204"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51566159827"
     },
     {
-      "name": "animal_rework_Animals_zoo_eider_side-0.jpg",
-      "sha256": "03c436307ea2d78379cb869c0ddcb94462230e99b79fd73f3bb91825081573b6",
+      "name": "animal_rework_Animals_zoo_octopus_side-0.jpg",
+      "sha256": "724a40667a373a1540d137772dec256b74aeb9ea286bbfa7aa0943676e3ece7f",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550753204"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51566159827"
     }
   ],
   "screenshotFrameAudit": {
@@ -509,15 +509,15 @@
     "duplicateGroups": [],
     "images": [
       {
-        "name": "animal_rework_Animals_zoo_eider-0.jpg",
-        "bytes": 122978,
+        "name": "animal_rework_Animals_zoo_octopus-0.jpg",
+        "bytes": 150575,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "animal_rework_Animals_zoo_eider_side-0.jpg",
-        "bytes": 136792,
+        "name": "animal_rework_Animals_zoo_octopus_side-0.jpg",
+        "bytes": 163759,
         "width": 1666,
         "height": 685,
         "status": "PASS"
