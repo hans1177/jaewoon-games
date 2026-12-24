@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_lighthouse.glb",
+      "sha256": "4d79049957f097b8bd4fe8d194e85e52063c5924c753f56fc716f5f344db3f6a",
+      "gitBlobSha1": "1759251efb8723217b71d5dff44d83aa62dd659a",
+      "assetId": "78543932144699",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/balcony-wall-fence.glb",
+      "sha256": "0e0a25632937e21c5dbc22db967e824ecb38925d176e495cf25f2ae436c26089",
+      "gitBlobSha1": "e64b88eee8eb69023b77b7f2b7eca3083e84431b",
+      "assetId": "83230748928214",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage-three harbor lighthouse adaptation: enlarged footing, three rather than two window courses, widened hexagonal lantern gallery and roof, six original balcony rail panels; original lantern and six stone pillars retained. Source meshes, UV and material data preserved. Not a measured replica of Havana lighthouse. No nighttime light implementation.",
+  "sha256": "7a60ea2110ee9f3c5f78fd132d3b5984dc815cf24774c0feac83324772065169",
+  "sourceSha256": "7a60ea2110ee9f3c5f78fd132d3b5984dc815cf24774c0feac83324772065169",
+  "bytes": 145760,
+  "sourceSizeBytes": 145760,
+  "triangles": 2998,
+  "sceneTriangles": 2998,
+  "portId": "havana",
+  "modelRole": "lighthouse",
+  "stage": 3,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "9bbbb57d9f712e18c2102f960e9ebc34b7b8431d",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -1.7999999523162842,
+      0,
+      -1.5588457584381104
+    ],
+    "max": [
+      1.7999999523162842,
+      11.438999978303908,
+      1.5588457584381104
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Exact period Havana lighthouse silhouette and gallery/roof fit, authentic lighting fixture and nighttime light, railing seam and clearance review, PBR, collision, mobile runtime, visual review and registration"
+  ],
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "sourceGitBlobSha1": "5aaa4eaa2f644d1d15c4155dcbe3202af4222af7"
+}
