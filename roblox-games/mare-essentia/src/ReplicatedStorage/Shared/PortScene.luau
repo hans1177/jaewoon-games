@@ -548,10 +548,7 @@ local function sliceYield(label: string?)
 		spanAt = sliceStart
 	end
 end
-local AssetReplace = require(script.Parent:WaitForChild("AssetReplace"))
 local function importedModel(parent, kind, asset, bottomPosition, desiredSize, solid, tint, buildDelay)
-	-- 삭제된 통짜 건물 이름은 새로 제작한 재질 분리 모델 이름으로 바꿔 찾는다(없으면 그 자리는 비움).
-	asset = AssetReplace.name(tostring(kind), tostring(asset))
 	sliceYield(tostring(kind) .. "/" .. tostring(asset))
 	if parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals" then
 		local dx, dz = bottomPosition.X + 6, bottomPosition.Z
@@ -1970,12 +1967,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 						tintColor:Lerp(style.roofs[1], 0.34))
 					if gable then gable.Name = "HarborSteppedGable" end
 				end
-				if houseTier >= 4 and seed % 8 == 1 and AssetIds["Town/quaternius_wall_bricks"] then
-					-- [한자 상가 4단계] 원래 3단 실제 석재 박공을 보존하면서 붉은 벽돌 입면을 강조한다.
-					local face = importedModel(parent, "Town", "quaternius_wall_bricks",
-						pos + Vector3.new(0, 0, facadeZ), ext.X * 0.8, false, tintColor)
-					if face then face.Name = "HarborBrickFacade" end
-				end
+				-- [2026-12-24 오너] 통짜 벽돌 입면(quaternius_wall_bricks) 자산 삭제 → 재질 분리 신규 제작 승인 전까지 생략.
 			elseif form == "timber" then
 				-- 영국·북유럽: 단순 가로세로 막대 대신 목골 프레임 실물 메시를 전면에 붙인다.
 				local frame = importedModel(parent, "Town", "kenney_wood_wall_double_cross_01",
@@ -4780,7 +4772,6 @@ do
 	-- Istanbul's fallback uses registered masonry and a distinct raised dome, never the landmark's identity.
 	SIG.istanbul = cat(
 		one("Town", "temple-stone", 36, 0, 0, 0, C(218, 193, 153)),
-		one("Town", "observatory-dome-source", 20, 0, 0, 0, C(111, 130, 128)),
 		minarets(22))
 	SIG.alexandria = cat(stack("Castle", { "tower-square-base", "tower-square-mid", "tower-square-mid", "tower-square-mid", "tower-square-mid", "tower-hexagon-top" }, 12, 0, 0), flagAt(10, 0))
 	SIG.cape_town = keep(32)
@@ -9701,10 +9692,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- 정식 건물·사업장으로 오인되지 않게 모든 모델은 충돌·경제·저장 없이 배경 전용으로 둔다.
 	local vistaBuilding = ({
 		iberia = "bell-tower", italy = "bell-tower", med = "bell-tower",
-		france = "quaternius_large_simple_tower", britain = "quaternius_pointy_tower",
-		stone = "quaternius_pointy_tower", north = "quaternius_watch_tower_wroof",
-		nordic = "quaternius_watch_tower_wroof",
-		hanse = "quaternius_lg_sq_tower_brick", brick = "quaternius_lg_sq_tower_brick",
+		-- [2026-12-24] 통짜 quaternius 탑 삭제 → 프랑스·영국·석조·북유럽·한자 원경 탑은 재질 분리 신규 제작 승인 전까지 없음.
 		colonial = "bell-tower", creole = "bell-tower",
 		japan = "temple-tower", china = "temple-tower",
 	})[key]
@@ -11271,7 +11259,6 @@ function PortScene.build(info, onFacility)
 					if lv >= 5 then importedModel(facilityParent, "Cargo", "pot-stew", at(9, 0), 2.2, false) end
 				elseif f.name == "항만청" then
 					-- 항만 관제탑과 신호 깃발로 교역소·은행과 구분한다.
-					importedModel(facilityParent, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
 					importedModel(facilityParent, "Naval", "flag-high", at(-7, 2), 8, false)
 					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
 					if lv >= 4 then
@@ -11288,7 +11275,6 @@ function PortScene.build(info, onFacility)
 				elseif f.name == "상인 길드" then
 					-- 간판만 다른 주택이 아니라 긴 출입 회랑을 둔 상인 회관.
 					importedModel(facilityParent, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
-					importedModel(facilityParent, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
 					importedModel(facilityParent, "Town", "stall-green", at(9.5, 3), 5.6, false)
 					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
 					if lv >= 4 then for _, dx in { -4, 4 } do importedModel(facilityParent, "Terrain", "column", at(dx, 1.5), 6, false) end end
@@ -11298,7 +11284,7 @@ function PortScene.build(info, onFacility)
 					importedModel(facilityParent, "Relics", "journal-open", at(7, 1.5), 2.2, false)
 					importedModel(facilityParent, "Relics", "magnifying-glass", at(9, 2.7), 2.4, false)
 					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
-					if lv >= 4 then importedModel(facilityParent, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
+					if lv >= 4 then importedModel(facilityParent, "Castle", "tower-square-mid-windows", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
 				elseif f.name == "도서관 (도감)" then
 					-- 학문탑과는 반대로 넓고 낮은 열주 서고, 책이 가득한 현관으로 구분한다.
 					for _, dx in { -6, 6 } do
@@ -11802,8 +11788,8 @@ function PortScene.build(info, onFacility)
 					local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
 					if tower then
 						local cf, size = tower:GetBoundingBox()
-						importedModel(folder, "Town", "observatory-dome-source",
-							Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, C(117, 91, 78))
+						importedModel(folder, "Castle", "tower-square-roof",
+							Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 22, false, C(117, 91, 78))
 					end
 				end
 			elseif info.portId == "amsterdam" and hallPieces > 0 then
@@ -14045,8 +14031,7 @@ function PortScene.build(info, onFacility)
 			importedModel(folder, "Town", "foliage_B", Vector3.new(-16, 0, z), 5, false)
 		end
 		-- 성곽풍 길목 문 (큰길 입구)
-		importedModel(folder, "Town", "gate_double_left", Vector3.new(-46, 0, -5.5), 6, false)
-		importedModel(folder, "Town", "gate_double_right", Vector3.new(-46, 0, 5.5), 6, false)
+		importedModel(folder, "Castle", "gate", Vector3.new(-46, 0, 0), 9, false)
 	end
 
 	-- 영입 동료는 선박에 남는다. 항구에서는 주민과 다른 항해자만 생성한다.
