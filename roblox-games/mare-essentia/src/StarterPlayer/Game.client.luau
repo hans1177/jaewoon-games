@@ -1315,7 +1315,9 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		end
 		-- [지연 전환] 교역품·선박 모두 등록 원본이 늦게 도착하면 썸네일을 3D로 교체한다.
 		-- GearRelic 은 호출자가 등록(AssetIds 또는 오너 확인 AI 모델)을 확인한 뒤에만 부른다 → 선반 도착을 기다린다.
-		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory" or kind == "GearRelic") and group and asset and (knownId or kind == "GearRelic") then
+		-- [동물 동료 3D 2026-12-25] 호출자가 오너 승인 등록 모델(companion_*)만 넘기므로 선반 도착을 기다린다.
+		local approvedAnimal = kind == "Animals" and type(asset) == "string" and string.sub(asset, 1, 10) == "companion_"
+		if (kind == "Cargo" or kind == "Naval" or kind == "WardrobeAccessory" or kind == "GearRelic" or approvedAnimal) and group and asset and (knownId or kind == "GearRelic" or approvedAnimal) then
 			readyConnection = group.ChildAdded:Connect(function(child)
 				if child.Name == asset then showRegisteredModel(child) end
 			end)
