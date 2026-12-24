@@ -1,46 +1,63 @@
 {
-  "runId": "51609990685",
+  "runId": "51618034663",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/asset-sizes.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
+  "sourceRevision": "d89dc17b415ed3d385ad42b26176a224ba616541",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51609990685",
+    "name": "studio-frames-51618034663",
     "retentionDays": 1,
-    "runId": "51609990685"
+    "runId": "51618034663"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "de93a01e9886ae5916d0e4ef77f873021a695ef5",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "d688b09cd26e5cdbf1419692cdf6fed4b1fce973",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 0,
+    "plannedSteps": 9,
+    "completedSteps": 9,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
+    "plannedFrames": 0,
     "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [
-    "NO_STUDIO"
-  ],
+  "errors": [],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 24,
-    "consoleErrors": [],
-    "otherErrors": [
-      "NO_STUDIO"
-    ]
+    "remainingSteps": 0,
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 15:50:23Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 15:50:24Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+      },
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+      }
+    ],
+    "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "3e7f9cb413de0a5650a619e828b561af9fbef8b7",
+    "sourceRevision": "d89dc17b415ed3d385ad42b26176a224ba616541",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -410,168 +427,63 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "capture",
-      "name": "ships_europe",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "ships_east_asia",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "capture",
-      "name": "ships_new_world",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "ships_middle_east",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "ships_southeast_asia",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "ships_africa",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "ships_lost",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],

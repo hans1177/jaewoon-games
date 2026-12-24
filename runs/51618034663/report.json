@@ -1,0 +1,237 @@
+{
+ "sourceRevision": "d89dc17b415ed3d385ad42b26176a224ba616541",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "Town|eastasia-base=15.6,1.8,23.4;bench_A=2.0,1.4,1.3;bench_B=2.0,0.5,1.0;cobblestones=1.8,0.2,1.7;house_chimney=1.4,1.3,1.4;house=5.9,5.6,6.5;eastasia-roof=10.8,0.2,16.0;house_door=1.6,2.5,0.6;boston_landmark_full=25.3,22.0,19.6;amsterdam_landmark_full=22.0,22.0,20.3;istanbul_plaza_center=20.0,7.2,20.0;alexandria_landmark_full=27.5,22.0,28.9;istanbul_stall_carpet=8.0,5.1,4.0;istanbul_stall_coffee=8.0,5.1,4.1;istanbul_stall_pearls=8.0,5.1,4.0;calicut_landmark_full=14.2,22.0,14.4;goa_landmark_full=18.5,22.0,12.6;malacca_landmark_full=20.8,22.0,14.0;levant_plaza_center=20.0,7.2,20.0;istanbul_stall_porcelain=8.0,5.1,4.1;istanbul_street_lamp=1.9,10.6,1.9;istanbul_stall_spice=8.0,5.1,4.4;istanbul_stall_silk=8.0,5.1,4.2;istanbul_trade_1=24.0,10.4,19.9;istanbul_stall_saffron=8.0,5.1,4.0;istanbul_trade_3=24.0,14.8,19.9\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "Naval|ship-large=4.8,10.0,13.1;ship-medium=4.8,10.0,10.6;boat-sail-a=1.8,4.7,3.8;caravel-v5=40.1,32.1,11.2;caravel-v5-mobile=39.9,32.1,11.2;dock-corner=1.1,0.5,1.1;dock-side=1.0,0.5,1.1;structure-platform-dock-small=1.9,1.3,2.5\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "Castle|\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "Terrain|Rock_2=1.1,1.1,1.1;Bush_Small=1.9,0.8,0.7;Grass_Small=0.5,0.4,0.3;grass-leafs=0.2,0.1,0.3;kenney_rock_largeB=0.8,0.4,1.0;tree-oak-dark=0.6,1.2,0.7;kenney_rock_largeD=1.1,0.6,1.0;tree-detailed=0.8,1.3,0.8;kenney_tree_defaultDark=0.8,1.7,0.7;veg_fern=9.0,2.7,8.5;veg_woodland_understory=0.8,0.3,0.6;field_acre_crusader=12.6,10.0,13.4\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "Interior|\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "Relics|weapon-axe=1.2,5.3,0.2;weapon-cutlass=0.4,1.2,0.1;weapon-axe-concept=0.5,1.5,0.2;weapon-bow=1.5,5.4,0.2;weapon-bomb=0.5,0.7,0.4;weapon-crossbow=0.8,0.1,0.6;weapon-cutlass-concept=0.4,1.2,0.1;weapon-crossbow-concept=1.5,1.1,0.2;weapon-bow-concept=0.6,1.8,0.2;weapon-bomb-concept=0.6,0.6,0.6;weapon-dagger=0.6,2.6,0.2;weapon-doubleaxe=0.7,1.0,0.1;weapon-dagger-concept=0.4,0.9,0.1;weapon-flintlock-musket=0.1,1.8,0.1;weapon-doubleaxe-concept=0.9,1.6,0.2;weapon-flintlock-musket-concept=0.3,2.4,0.1;weapon-flintlock-pistol=0.3,0.3,0.1;weapon-hammer=1.5,4.3,0.8;weapon-flintlock-pistol-concept=0.4,0.9,0.2;weapon-hammer-concept=0.7,1.5,0.3;weapon-mace-concept=0.6,1.6,0.5;weapon-mace=0.7,0.1,0.1;weapon-knuckle-concept=0.6,0.6,0.2;weapon-pirate-pistol=1.2,0.6,0.3;weapon-pirate-pistol-concept=0.4,1.1,0.2;weapon-sword=0.2,0.4,0.1;weapon-spear=0.1,0.6,0.1;weapon-spear-concept=0.5,2.6,0.1;weapon-sword-concept=0.4,1.5,0.1;lodestone-needle=4.6,4.0,4.6;mariner-astrolabe=20.5,23.1,4.0;hourglass=4.0,5.5,4.0;pocket-compass=4.4,4.0,4.4;merchant-scale=11.0,10.6,4.0;sounding-lead=4.0,7.3,4.0;st-christopher=4.4,6.9,4.0\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "Cargo|bag=0.2,0.6,0.4;barrel=0.8,0.7,0.7;box-open=0.3,0.3,0.3;bread=0.4,0.0,0.4;bucket=0.1,0.2,0.1;fish=0.2,0.3,0.6;corn=0.3,0.3,0.3;plate=0.9,0.1,0.9;linen=1.3,0.4,0.9\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "People|rig_r15_advanced=3.8,6.9,1.2;official_hip_to_be_square_hiptobesquare_211e9bb3=3.7,5.2,1.4;official_clothing_examples_lcl_shoes_workboots_001_779c0829=2.0,4.0,1.0;official_nature_archer_naturearchergirl_shirt_97e5c748=2.3,2.5,1.1;acc_europe_bonnet=1.2,1.6,0.9;acc_europe_tricorn=1.9,0.7,1.8;acc_feather_hat=1.3,1.3,1.1;acc_pearl_hairpin=0.8,0.2,0.3;acc_guild_badge=0.5,0.6,0.2;acc_ribbon_bow=0.7,0.7,0.2;acc_sailor_headband=1.1,0.2,1.0;female_peasant_arms=1.7,0.1,0.1;female_peasant_body=0.3,0.5,0.3;female_ranger_acc_pauldrons=0.2,0.1,0.2;female_ranger_body=2.0,2.0,1.0;hair_beard=0.2,0.1,0.1;hair_beard_coiled=0.8,0.4,0.3;female_peasant_legs=0.4,0.7,0.2;female_ranger_head_hood=0.3,0.3,0.3;hair_beard_split=0.4,0.7,0.1;hair_beard_long=0.6,0.8,0.3;hair_beard_curly=0.9,0.6,0.5;captain_source_captain_ottoman_accessory=0.1,0.1,0.1;captain_source_captain_ottoman_accessory_v2=0.2,0.4,0.1;captain_source_ottoman_skin2_m=2.0,2.5,1.0;captain_source_ottoman_skin2_f=2.0,2.5,1.0;captain_source_ottoman=1.4,1.8,0.5;captain_source_captain_ottoman_hat=0.3,0.2,0.3;captain_source_captain_ottoman_shoe_right=0.2,0.1,0.3;captain_source_captain_ottoman_hat_f_v2=0.5,0.5,0.4;captain_source_captain_ottoman_shoe_left=0.2,0.1,0.3;captain_source_captain_ottoman_shoe_left_v2=0.2,0.1,0.4;captain_source_captain_ottoman_shoe_right_v2=0.2,0.1,0.4;captain_source_captain_ottoman_hat_v2=0.5,0.4,0.5;captain_source_ottoman_skin3_f=2.0,2.5,1.0;captain_source_ottoman_skin3_m=2.0,2.5,1.0;captain_source_ottoman_skin_f=2.0,2.5,1.0;hair_buzzed=0.2,0.2,0.2;captain_source_ottoman_skin_m=2.0,2.5,1.0;acc_ottoman_turban=1.3,0.7,1.3;hair_buns=0.3,0.2,0.2;hair_ottoman_male=1.0,0.7,0.9;outfit_ottoman_vest_male=1.7,1.5,0.8;outfit_ottoman_vest_female=1.8,1.5,0.9;hair_ottoman_female=1.0,0.7,1.1;hair_buzzedfemale=0.2,0.2,0.2;hair_goatee=0.3,0.3,0.2;hair_braided_crown=1.2,0.9,1.1;male_peasant_body=0.7,0.6,0.3;hair_court_curls=0.8,1.2,0.7;hair_long=0.2,0.3,0.3;hair_mustache=0.7,0.1,0.1;hair_simpleparted=0.2,0.2,0.2;male_peasant_arms=2.0,2.0,1.0;male_peasant_legs=0.4,0.7,0.2;male_ranger_acc_pauldron=0.2,0.1,0.2;male_ranger_body=2.0,2.0,1.0;male_peasant_plain_body=0.7,0.6,0.3;male_ranger_head_hood=0.3,0.3,0.3;outfit_apron=1.4,1.6,0.8;outfit_belt=1.4,0.7,0.6;outfit_boot=0.8,1.2,1.1;outfit_coat=1.3,1.2,0.5;outfit_guard=1.3,1.3,0.6;outfit_cuff=0.9,0.5,0.8;outfit_sash=1.4,1.1,0.3;outfit_vest=1.3,1.2,0.5;outfit_stole=0.8,1.5,0.3;hair_sailor_ponytail=0.8,1.3,0.9;hair_shoulder_waves=1.1,1.4,1.1;hair_low_bun=0.8,1.1,1.0;hair_side_braid=1.3,1.5,1.1\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35018
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 213
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 215
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 284
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 216
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 186
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 199
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 280
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "contexts": [
+   "Client"
+  ],
+  "errorCount": 4,
+  "warningCount": 77,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 15:50:23Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 15:50:24Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 9,
+  "completedSteps": 9,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-22108",
+  "sourceRevision": "d89dc17b415ed3d385ad42b26176a224ba616541",
+  "startedAt": "2026-12-24T15:50:12.842Z",
+  "endedAt": "2026-12-24T15:50:50.496Z",
+  "durationSeconds": 37.15,
+  "width": 1280,
+  "height": 672,
+  "codec": "h264",
+  "frameRate": "6940/743",
+  "bytes": 452428,
+  "sha256": "b3ddff2e0c265ce3e592ef494c6c1d9a4404783b57979415d05b223a65d9b8c1",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.837
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.855
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.068
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.283
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.567
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.783
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.983
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 37.17
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 37.373
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 15:50:23Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 15:50:24Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
+   },
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: ). PBR textures may not be visible in game. Change a TextureId property to retry."
+   }
+  ],
+  "otherErrors": []
+ }
+}
