@@ -2565,16 +2565,20 @@ end
 -- the unchanged native foot. Both original GLBs share SHA256 b715ff9d...becd75.
 -- Keep the toe curl, vertical seat and native feet; only the known shoe's
 -- horizontal footprint is fitted, and only unmapped default gray is restored.
-function Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, parts)
+function Pose.residentOttomanShoeSlots(assetName, registeredId, boneName)
 	local left = assetName == "captain_source_captain_ottoman_shoe_left_v2" and registeredId == 80393399446575 and boneName == "LeftLowerLeg"
 	local right = assetName == "captain_source_captain_ottoman_shoe_right_v2" and registeredId == 117217714025488 and boneName == "RightLowerLeg"
-	if not (left or right) or not foot or not foot:IsA("BasePart") or #parts ~= 4 then return end
-	local slots = {
-		["Sole"] = { if left then "107790477365654" else "86467594022098", {162, 142, 76} },
-		["Upper"] = { if left then "126694563194665" else "73422785122182", {231, 203, 111} },
-		["Upturned toe"] = { if left then "124779554459314" else "86848595925233", {231, 203, 111} },
-		["Toe stitch"] = { if left then "79178588901045" else "78712621954840", {239, 218, 144} },
+	if not (left or right) then return nil end
+	return {
+		["Sole"] = { if left then "107790477365654" else "86467594022098", {162, 142, 76}, {.164,.016,.304} },
+		["Upper"] = { if left then "126694563194665" else "73422785122182", {231, 203, 111}, {.160,.069,.300} },
+		["Upturned toe"] = { if left then "124779554459314" else "86848595925233", {231, 203, 111}, {.044,.08140854,.07961233} },
+		["Toe stitch"] = { if left then "79178588901045" else "78712621954840", {239, 218, 144}, {.10617395,.02141161,.04113829} },
 	}
+end
+function Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, parts, clearance)
+	local slots = Pose.residentOttomanShoeSlots(assetName,registeredId,boneName)
+	if not slots or not foot or not foot:IsA("BasePart") or #parts ~= 4 then return end
 	local identified = {}
 	for _, part in parts do
 		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= .95 then return end
@@ -2594,9 +2598,10 @@ function Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, pa
 			or math.abs(frame.LookVector.Z) < .999 then aligned = false end
 		frames[part] = frame
 	end
+	local fitted = false
 	if aligned and sole.Size.X > 0 and sole.Size.Z > 0 then
-		local sx = math.max(1, foot.Size.X * 1.04 / sole.Size.X)
-		local sz = math.max(1, foot.Size.Z * 1.02 / sole.Size.Z)
+		local sx = math.max(1, foot.Size.X * (clearance or 1.04) / sole.Size.X)
+		local sz = math.max(1, foot.Size.Z * (clearance or 1.02) / sole.Size.Z)
 		-- Bound measured stretch; very different imports keep the original fit.
 		if sx <= 1.85 and sz <= 1.85 and math.max(sx,sz) / math.min(sx,sz) <= 1.30 then
 			for part, frame in frames do
@@ -2605,6 +2610,7 @@ function Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, pa
 				part.CFrame = foot.CFrame * CFrame.new((p.X-soleFrame.Position.X)*sx, p.Y, (p.Z-soleFrame.Position.Z)*sz) * frame.Rotation
 			end
 			sole:SetAttribute("MareOttomanFootprintFitted", true)
+			fitted = true
 		end
 	end
 	-- The source's linear material factors converted to sRGB; preserve existing
@@ -2623,6 +2629,140 @@ function Pose.fitResidentOttomanShoe(assetName, registeredId, boneName, foot, pa
 			part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
 		end
 	end
+	return fitted
+end
+
+-- #5005: BodyWidth/DepthScale settled after the original slipper mount.
+-- Only the exact already-complete female Istanbul pair is considered during an
+-- existing outfit refresh. Confirm the live foot size twice; never move a welded
+-- shoe, the foot itself or the previous pair while preparing both replacements.
+function Pose.refitResidentOttomanShoePair(model)
+	if model:GetAttribute("AppearancePortId") ~= "istanbul" or model:GetAttribute("AppearanceCulture") ~= "ottoman"
+		or model:GetAttribute("AppearanceGender") ~= "female" or model:GetAttribute("Age") ~= "adult"
+		or model:GetAttribute("MareOfficialRigJoints") ~= 52 then return end
+	local sides = {
+		{ asset="captain_source_captain_ottoman_shoe_left_v2", id=80393399446575, limb="LeftLowerLeg", foot="LeftFoot" },
+		{ asset="captain_source_captain_ottoman_shoe_right_v2", id=117217714025488, limb="RightLowerLeg", foot="RightFoot" },
+	}
+	local function mountedParts(worn, foot, slots)
+		if not (worn and worn:IsA("Model") and worn.Archivable and foot and foot:IsA("BasePart")) then return nil end
+		local parts, seen, weldCount = {}, {}, 0
+		for _, node in worn:GetDescendants() do
+			if node:IsA("BasePart") then
+				local spec = slots[node.Name]
+				local meshId = node:IsA("MeshPart") and (tostring(node.MeshId):match("^rbxassetid://(%d+)$") or tostring(node.MeshId):match("[?&]id=(%d+)"))
+				if not (spec and meshId == spec[1] and not seen[node.Name] and node.Archivable
+					and node.Transparency < .95 and not node.Anchored and node.Massless
+					and not node.CanCollide and not node.CanTouch and not node.CanQuery) then return nil end
+				local aligned = foot.CFrame:ToObjectSpace(node.CFrame)
+				if math.abs(aligned.RightVector.X) < .999 or math.abs(aligned.UpVector.Y) < .999
+					or math.abs(aligned.LookVector.Z) < .999 then return nil end
+				seen[node.Name] = node
+				table.insert(parts,node)
+			elseif node:IsA("WeldConstraint") then
+				if not node.Enabled or node.Part0 ~= foot or node.Part1 ~= node.Parent
+					or not node.Part1 or not node.Part1:IsDescendantOf(worn) then return nil end
+				weldCount += 1
+			elseif node:IsA("JointInstance") or node:IsA("Constraint") or node:IsA("Bone") then
+				return nil
+			end
+		end
+		if #parts ~= 4 or weldCount ~= 4 then return nil end
+		for _, p in parts do
+			local count = 0
+			for _, node in p:GetChildren() do
+				if node:IsA("WeldConstraint") and node.Enabled and node.Part0 == foot and node.Part1 == p then count += 1 end
+			end
+			if count ~= 1 then return nil end
+		end
+		local sole = seen.Sole
+		if not sole or sole:GetAttribute("MareOttomanFootprintFitted") ~= true then return nil end
+		return parts, sole
+	end
+	local observed, needs = {}, false
+	for _, side in sides do
+		if AssetIds["People/"..side.asset] ~= side.id then return end
+		local name = "R15Asset_"..side.asset.."_"..side.limb
+		local old = model:FindFirstChild(name)
+		local foot = model:FindFirstChild(side.foot)
+		local slots = Pose.residentOttomanShoeSlots(side.asset,side.id,side.limb)
+		local parts, sole = mountedParts(old,foot,slots)
+		if not parts or not sole or not foot or not foot:IsA("BasePart") then return end
+		if sole.Size.X <= 0 or sole.Size.Y <= 0 or sole.Size.Z <= 0 then return end
+		-- Original authored sole is .164 x .016 x .304. Its unchanged vertical
+		-- scale yields the cumulative horizontal shape limit, not a fresh budget.
+		local scale = sole.Size.Y/.016
+		local sx = math.max(1,foot.Size.X*1.02/sole.Size.X)
+		local sz = math.max(1,foot.Size.Z*1.02/sole.Size.Z)
+		local totalX = sole.Size.X*sx/(.164*scale)
+		local totalZ = sole.Size.Z*sz/(.304*scale)
+		if sx > 1.12 or sz > 1.12 or totalX > 1.85 or totalZ > 1.85
+			or math.max(totalX,totalZ)/math.min(totalX,totalZ) > 1.30 then return end
+		-- Confirm the same authored horizontal and vertical proportions after the
+		-- first fit. Do not amplify an already deformed or substituted mesh.
+		for _, p in parts do
+			local dims = slots[p.Name][3]
+			if math.abs((p.Size.X/sole.Size.X)/(dims[1]/.164)-1) > .035
+				or math.abs((p.Size.Y/sole.Size.Y)/(dims[2]/.016)-1) > .035
+				or math.abs((p.Size.Z/sole.Size.Z)/(dims[3]/.304)-1) > .035 then return end
+		end
+		needs = needs or sole.Size.X < foot.Size.X*.99 or sole.Size.Z < foot.Size.Z*.99
+		table.insert(observed,string.format("%.3f/%.3f/%.3f:%.3f/%.3f/%.3f",
+			foot.Size.X,foot.Size.Y,foot.Size.Z,sole.Size.X,sole.Size.Y,sole.Size.Z))
+		side.name,side.old,side.currentFoot,side.slots = name,old,foot,slots
+	end
+	if not needs then return end
+	local signature = table.concat(observed,";")
+	if model:GetAttribute("NpcOttomanShoeRefitAttempt") == signature then return end
+	local at = os.clock()
+	if model:GetAttribute("NpcOttomanShoeRefitProbe") ~= signature then
+		model:SetAttribute("NpcOttomanShoeRefitProbe",signature)
+		model:SetAttribute("NpcOttomanShoeRefitProbeAt",at)
+		return
+	end
+	local seenAt = model:GetAttribute("NpcOttomanShoeRefitProbeAt")
+	if type(seenAt) ~= "number" or at-seenAt < .20 then return end
+	-- No timed loop: a normal subsequent outfit refresh provides the second
+	-- observation. Only one attempt is made for each exact measured pair.
+	model:SetAttribute("NpcOttomanShoeRefitAttempt",signature)
+	local staged = {}
+	local ok, completed = pcall(function()
+		for _, side in sides do
+			local copy = side.old:Clone()
+			copy.Name = side.name.."_PendingLiveFit"
+			table.insert(staged,copy)
+			local pieces = {}
+			for _, node in copy:GetDescendants() do
+				if node:IsA("WeldConstraint") then node:Destroy()
+				elseif node:IsA("BasePart") then table.insert(pieces,node) end
+			end
+			-- Clone remains outside the scene while coordinates are changed.
+			if not Pose.fitResidentOttomanShoe(side.asset,side.id,side.limb,side.currentFoot,pieces,1.02) then return false end
+			for _, p in pieces do
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0,weld.Part1,weld.Parent = side.currentFoot,p,p
+			end
+		end
+		-- Recheck both originals/feet before mounting either candidate.
+		for i, side in sides do
+			if side.old.Parent ~= model or side.currentFoot.Parent ~= model
+				or model:FindFirstChild(side.name) ~= side.old then return false end
+			local copy = staged[i]
+			copy.Parent = model
+			if not mountedParts(copy,side.currentFoot,side.slots) then return false end
+		end
+		return true
+	end)
+	if not ok or not completed then
+		for _, copy in staged do copy:Destroy() end
+		model:SetAttribute("NpcOttomanShoeRefitResult","previous_pair_retained")
+		return
+	end
+	for i, side in sides do
+		side.old:Destroy()
+		staged[i].Name = side.name
+	end
+	model:SetAttribute("NpcOttomanShoeRefitResult","paired_v2_live_fit")
 end
 
 -- Keep a rigid common boot in the same foot-local frame even when a template arrives mid-stride.
@@ -5144,6 +5284,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				local old = model:FindFirstChild(name)
 				if old then old:Destroy(); merged += 1 end
 			end
+		end
+		if citizenResident and residentShoeNation == "ottoman" and gender == "female"
+			and not officialBootPair and residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true
+			and residentShoePair and residentShoePair.LeftLowerLeg == "captain_source_captain_ottoman_shoe_left_v2"
+			and residentShoePair.RightLowerLeg == "captain_source_captain_ottoman_shoe_right_v2" then
+			Pose.refitResidentOttomanShoePair(model)
 		end
 		model:SetAttribute("NpcVisibleBootPair", residentBoots.LeftLowerLeg == true and residentBoots.RightLowerLeg == true)
 	end
