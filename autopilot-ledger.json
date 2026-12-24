@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51514553320:886b21bd94fe7e09883b282fe1cc802a924ccdb9"
+    "mare-essentia": "studio:51515662060:4d38e9e84d06623eebd4e86b3d9b291251cb9a95"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -307,12 +307,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_captain_portugal_hat 78033879507618 LoadAsset pending [CaptainWear][Server] LOAD_DELAY 0 People/captain_source_",
+      "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://139168221656138 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true. ContentId: rbxassetid://1",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798089310045,
-      "seen": 17
+      "lastAt": 1798089752133,
+      "seen": 18
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -700,12 +700,12 @@
       "id": "studio-unbound-captain-walk-view-failed",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 검사 19단계 CAPTAIN_WALK_VIEW_FAILED 실패. 책임 코드 또는 자산 연결 확인 필요.",
+      "text": "Studio 검사 68단계 CAPTAIN_WALK_VIEW_FAILED 실패. 책임 코드 또는 자산 연결 확인 필요.",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unbound-captain-walk-view-failed",
       "firstAt": 1798045723819,
-      "lastAt": 1798045723819,
-      "seen": 1
+      "lastAt": 1798089752133,
+      "seen": 2
     }
   },
   "history": [
@@ -723,7 +723,7 @@
     "mare-essentia:weapons"
   ],
   "lastDispatchAt": 1797471352610,
-  "lastDecisionAt": 1798089310045,
+  "lastDecisionAt": 1798089752134,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
