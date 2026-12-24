@@ -12085,15 +12085,20 @@ function RENDERERS.status()
 					}
 				end
 				local pedigree = if a.parents then "\n혈통: " .. a.parents[1] .. " × " .. a.parents[2] else ""
-				return mkRow(content, (if a.active then "▶ " else "") .. (if a.mix then "✦ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
+				local row = mkRow(content, (if a.active then "▶ " else "") .. (if a.mix then "✦ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
 					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세") .. pedigree, buttons, 150)
+				-- [3D 모델] 오너 승인으로 등록된 품종은 실물 3D 모델로 보인다(믹스는 이어받은 품종 모델).
+				if a.model then withIcon(row, "Animals", a.model) end
+				return row
 			end)
 		end
 		for _, k in av.kinds do
 			if not k.owned then
 				add(function()
-					return mkRow(content, (if k.ok then "" else "🔒 ") .. k.name .. " (" .. (GROUP[k.group] or "") .. ")", k.desc .. (if k.why then "\n조건: " .. k.why else ""),
+					local row = mkRow(content, (if k.ok then "" else "🔒 ") .. k.name .. " (" .. (GROUP[k.group] or "") .. ")", k.desc .. (if k.why then "\n조건: " .. k.why else ""),
 						if k.ok then { { text = "들이기", color = COLORS.gold, onClick = function() call("AdoptAnimal", { kind = k.id }) end } } else nil, 72)
+					if k.model then withIcon(row, "Animals", k.model) end
+					return row
 				end)
 			end
 		end

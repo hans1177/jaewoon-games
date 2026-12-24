@@ -59,6 +59,12 @@ for _, k in MORE do table.insert(A.KINDS, k) end
 -- 기존 7종(사냥개·마스티프·송골매·참매·흰꼬리수리·늑대개·치타)은 지역 제한 없음.
 A.GROUP_NAMES = { dog = "개", raptor = "맹금류", beast = "맹수" }
 
+-- [3D 모델 2026-12-25] 오너가 시안을 보고 승인해 등록한 품종(MareAssets/Animals/companion_<id>). 나머지는 이름만.
+A.MODEL = { greyhound = true, saluki = true, borzoi = true, jindo = true, akita = true, mastiff = true, pointer = true, spaniel = true }
+function A.modelAsset(kind: string): string?
+	return if A.MODEL[kind] then "companion_" .. kind else nil
+end
+
 A.ById = {}
 for _, k in A.KINDS do A.ById[k.id] = k end
 
