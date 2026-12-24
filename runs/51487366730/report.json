@@ -1,0 +1,121 @@
+{
+ "sourceRevision": "2465918525af255bdc0113646905b05bc03ffbec",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME japan ok=true nation=nil port=osaka\ntext"
+  }
+ ],
+ "errors": [
+  "step2:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 2,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35010
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 10922
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 45010
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 407,
+  "completedSteps": 3,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 90,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 2,
+  "type": "luau",
+  "elapsedMs": 45008,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-4356",
+  "sourceRevision": "2465918525af255bdc0113646905b05bc03ffbec",
+  "startedAt": "2026-12-24T02:09:38.527Z",
+  "endedAt": "2026-12-24T02:11:10.201Z",
+  "durationSeconds": 91.85,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "36620/1837",
+  "bytes": 1175881,
+  "sha256": "ae9fcf5ccdf084488b0860632c601539274da3f42cb799163395a897908e4658",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.73
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.74
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 46.662
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     2
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 404,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
