@@ -1,0 +1,26 @@
+{
+  "targetAssetKey": "People/hair_japan_female",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia",
+  "source": "approved-project-hair-compaction",
+  "sourceSha256": "d111aa28d2209f157eb868a5c943b64d68509883463b99a5a10574ee3d9b83cd",
+  "sourceGitBlobSha1": "bdac0b1a8d303920097750b955dac8e62ed4fd8e",
+  "bytes": 3572348,
+  "parent": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/people/hair_japan_female.glb",
+    "sha256": "b67c016770da66b3c385694d11672b2a2254e4c3a658447e61dac9d57c577b6d",
+    "gitBlobSha1": "71ce0324d497dbfb3a6644675a1f6df8d8e35530",
+    "activeRobloxAssetId": "131575345394530"
+  },
+  "changes": "Comb geometry 10 existing rigid trim objects -> 1 single mesh. Five original hair fiber objects keep distinct fit and tint roles. No geometry, UV, material, coordinate, texture, hairline or pivot changes.",
+  "sourceReview": "LOCAL_TOPOLOGY_AND_TEXTURE_ONLY",
+  "activeOverwrite": false,
+  "nativeRuntimeVerified": false,
+  "localChecks": {
+    "partsBefore": 15,
+    "partsAfter": 6,
+    "triangles": 1708,
+    "trianglesNormalsUVByteExact": true,
+    "colorsNormalRoughnessMetallicTexturesByteExact": true
+  }
+}
