@@ -78,7 +78,32 @@ function M.run(opts)
 	vp.CurrentCamera = cam
 
 	-- 바다와 갑판
-	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(38, 92, 128), nil, Enum.Material.Glass, 0.28)
+	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(29, 91, 119), nil, Enum.Material.Glass, 0.42)
+	-- The Viewport sea has no terrain wave shader. Subtle horizontal crests give
+	-- visible surface depth without opaque water concealing the registered fish.
+	local seaRipples = {}
+	for i=1,28 do
+		local row, col=math.floor((i-1)/7),(i-1)%7
+		local dx=(col-3)*11+math.sin(i*2.17)*3.4
+		local dz=-7-row*18+math.cos(i*1.91)*3
+		local stretch=3.1+row*.9+math.sin(i*1.4)*1.2
+		local crest=part(world,Vector3.new(stretch,.018,.08+row*.025),CFrame.new(dx,-.48,dz),
+			Color3.fromRGB(155,211,225),nil,Enum.Material.SmoothPlastic,.68)
+		table.insert(seaRipples,{part=crest,x=dx,z=dz,phase=i*1.73})
+	end
+	local function schoolVisualSize(key)
+		return if key=="Animals/zoo_herring" then 2.1 elseif key=="Animals/zoo_tuna" then 3.2 else 2.6
+	end
+	local function schoolVisualPose(size)
+		-- Longest imported axis should lie along the swimming direction; a
+		-- tall rotated source otherwise appears to stand on its tail.
+		if size.Y>size.X*1.15 and size.Y>size.Z*1.15 then
+			return CFrame.Angles(math.pi/2,0,0),size.Z
+		elseif size.X>size.Z*1.15 and size.X>size.Y*1.15 then
+			return CFrame.Angles(0,math.pi/2,0),size.Y
+		end
+		return CFrame.new(),size.Y
+	end
 	local deck = part(world, Vector3.new(10, 0.6, 7), CFrame.new(0, 1.2, 4), Color3.fromRGB(122, 84, 52), nil, Enum.Material.WoodPlanks)
 	for _, x in { -5, 5 } do part(world, Vector3.new(0.5, 1.2, 7), CFrame.new(x, 2, 4), Color3.fromRGB(96, 64, 40), nil, Enum.Material.Wood) end
 	part(world, Vector3.new(10, 1.2, 0.5), CFrame.new(0, 2, 0.6), Color3.fromRGB(96, 64, 40), nil, Enum.Material.Wood)
@@ -120,7 +145,7 @@ function M.run(opts)
 		m.Parent = world
 		return m
 	end
-	prop("fish_crate", CFrame.new(3, 1.6, 5.5), true)
+	prop("fish_crate", CFrame.new(-3.25, 1.6, 2.65), true) -- visible foredeck, not behind the camera flank
 	prop("fishing_net_bundle", CFrame.new(-2, 1.6, 6))
 	prop("salt_barrel", CFrame.new(4, 1.6, 2.5), true)
 
@@ -201,10 +226,11 @@ function M.run(opts)
 		local fishVisuals={}
 		-- Illustration only, does not identify the server catch. No added RNG draws.
 		for n=1,math.clamp(size+1,3,6) do
-			local model,offset=Visual.clone(key,world,4.5,"max")
+			local model,offset,modelSize=Visual.clone(key,world,schoolVisualSize(key),"max")
 			if model then
-				Visual.place(model,offset,CFrame.new(pos.X,sea.Position.Y+sea.Size.Y/2-.08,pos.Z))
-				table.insert(fishVisuals,{model=model,offset=offset})
+				local rotation,height=schoolVisualPose(modelSize)
+				Visual.place(model,offset,CFrame.new(pos.X,sea.Position.Y+sea.Size.Y/2-height*.41,pos.Z)*rotation)
+				table.insert(fishVisuals,{model=model,offset=offset,rotation=rotation,height=height})
 			end
 		end
 		world:SetAttribute("FishVisual"..i, tostring(name)..":"..#fishVisuals)
@@ -323,10 +349,11 @@ function M.run(opts)
 			for _,g in groups do
 				if not g.caught and g.visualKey and #g.fishVisuals<g.visualTarget then
 					for _=#g.fishVisuals+1,g.visualTarget do
-						local model,offset=Visual.clone(g.visualKey,world,4.5,"max")
+						local model,offset,size=Visual.clone(g.visualKey,world,schoolVisualSize(g.visualKey),"max")
 						if not model then waiting=true;break end
-						Visual.place(model,offset,CFrame.new(g.pos.X,sea.Position.Y+sea.Size.Y/2-.08,g.pos.Z))
-						table.insert(g.fishVisuals,{model=model,offset=offset})
+						local rotation,height=schoolVisualPose(size)
+						Visual.place(model,offset,CFrame.new(g.pos.X,sea.Position.Y+sea.Size.Y/2-height*.41,g.pos.Z)*rotation)
+						table.insert(g.fishVisuals,{model=model,offset=offset,rotation=rotation,height=height})
 					end
 					world:SetAttribute("FishVisual"..g.i, tostring(g.visualName)..":"..#g.fishVisuals)
 				end
@@ -571,8 +598,8 @@ function M.run(opts)
 				local originalScale=visual.model:GetScale()
 				local finalFactor=.40
 				local finalOffset=visual.offset*finalFactor
-				local finalHeight=visual.model:GetExtentsSize().Y*finalFactor
-				landing=landing+Vector3.new(0,deck.Position.Y+deck.Size.Y*.5+finalHeight*.5+.03-landing.Y,0)
+				local finalHeight=visual.height*finalFactor
+				landing=(landing+Vector3.new(0,deck.Position.Y+deck.Size.Y*.5+finalHeight*.5+.03-landing.Y,0))*visual.rotation
 				task.delay(k*.06,function() splash(start.Position,.7) end)
 				task.spawn(function()
 					local began=os.clock()
@@ -672,6 +699,12 @@ function M.run(opts)
 		end
 		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
 		sea.CFrame = CFrame.new(0, -1 + math.sin(t * 0.7) * 0.15, -200)
+		local crestY=sea.Position.Y+sea.Size.Y*.5+.02
+		for _,r in seaRipples do
+			local w=math.sin(t*.82+r.phase)
+			r.part.CFrame=CFrame.new(r.x+math.sin(t*.4+r.phase)*.55,crestY,r.z+w*.8)*CFrame.Angles(0,math.sin(r.phase)*.13,0)
+			r.part.Transparency=.72+w*.11
+		end
 		if netRope then ropeTo(netRope, if netVisual and netVisual.Parent then netVisual:GetPivot().Position elseif net then net.Position else Vector3.new(0,3.1,2)) end
 		if phase == "charge" then
 			charge = math.clamp((os.clock() - chargeStart) / 1.4, 0, 1)
@@ -731,17 +764,17 @@ function M.run(opts)
 					if v.model.Parent then
 						local a = t*1.7 + (k-1)*2*math.pi/math.max(1,count) + g.i
 						local sin,cos = math.sin(a),math.cos(a)
-						local x,z = sin*2.8,math.sin(a*2)*1.55
-						local rise = if k==1 then math.max(0,math.sin(t*.85+g.i*1.9)-.85)*10 else 0
 						local surface = sea.Position.Y + sea.Size.Y/2
-						local y = surface + .15 + math.sin(a*2)*.1 + rise -- 등지느러미가 수면 위로 보이게
+						-- A school stays submerged; only the existing separate splash/jump
+						-- effect rises above water. Leave the dorsal silhouette near surface.
+						local y = surface - v.height*.41 + math.sin(a*2)*.045
 						-- 떼 진행 방향으로 대형(앞뒤·좌우로 흩어짐)을 이루고 꼬리치며 헤엄.
 						local fwd = Vector3.new(math.cos(g.dir),0,math.sin(g.dir))
 						local side = Vector3.new(-fwd.Z,0,fwd.X)
 						local lane = ((k-1)%3-1)*1.6 + sin*.5
 						local back = -math.floor((k-1)/3)*1.9 + cos*.6
 						local p = Vector3.new(g.pos.X,y,g.pos.Z) + side*lane + fwd*back
-						local cf = CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.sin(t*9 + k*1.3)*.22, math.sin(a*4)*.06)
+						local cf = CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.sin(t*9 + k*1.3)*.12, math.sin(a*4)*.025) * v.rotation
 						Visual.place(v.model,v.offset,cf)
 					end
 				end
