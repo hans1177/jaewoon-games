@@ -139,5 +139,14 @@
  {
   "type": "capture",
   "name": "home_journal"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','CaptainPage:gear') task.wait(2) local pg=game.Players.LocalPlayer.PlayerGui local hit for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and d.Visible and d.Text:find('항해 모래시계',1,true) then hit=d break end end if hit then local sf=hit:FindFirstAncestorWhichIsA('ScrollingFrame') if sf then sf.CanvasPosition=Vector2.new(0, math.max(0, hit.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-30)) end end task.wait(2) local icons=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('ViewportFrame') and d.Name=='RowIcon' then icons+=1 end end return 'GEARICON hit='..tostring(hit~=nil)..' rowIcons='..icons"
+ },
+ {
+  "type": "capture",
+  "name": "gear_icons"
  }
 ]
