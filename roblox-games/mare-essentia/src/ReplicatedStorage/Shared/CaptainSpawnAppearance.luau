@@ -526,6 +526,66 @@ function Appearance.paintBody(character,seed,fromRGB)
 	return index,painted
 end
 
+-- Narrow source-exact Ottoman male pilot. Actual run 51538237340 showed gray hands
+-- beneath the gold authored cuffs; the exact garment contains no hand mesh.
+-- Creator Hub HipToBeSquare reference ZIP SHA256
+-- 659373d72d4ef2486daaee4b0ebdda4421b57acf0fd3134b0ec65ab00a61a25f:
+-- the authored LeftHand/RightHand have no TextureID/SurfaceAppearance and
+-- default RGB 163,162,165. Repair only this default on matching live meshes.
+function Appearance.restoreOttomanNativeBareHands(character,people,assetIds,fromRGB)
+	local bodyKey="official_hip_to_be_square_hiptobesquare_211e9bb3"
+	local garmentKey="captain_source_ottoman_skin3_m"
+	if not character or not people or not assetIds or not fromRGB
+		or character:GetAttribute("MareOfficialRigJoints")~=52
+		or character:GetAttribute("MareOfficialRigSource")~=bodyKey
+		or character:GetAttribute("CaptainDesiredSource")~=garmentKey
+		or character:GetAttribute("CaptainDesiredAsset")~=114464367942426
+		or character:GetAttribute("CaptainResolvedGender")~="male"
+		or assetIds["People/"..garmentKey]~=114464367942426
+		or assetIds["People/"..bodyKey]~=119583858949353 then return 0,"ROUTE_MISMATCH" end
+	local portrait=character:GetAttribute("CaptainDesiredPortrait")
+	local tone=character:GetAttribute("CaptainSkinTone")
+	if type(portrait)~="string" or not portrait:match("^hv2:ottoman:0[456]$")
+		or type(tone)~="number" or not SKIN_TONES[tone]
+		or Appearance.skinToneIndex(portrait)~=tone then return 0,"PALETTE_NOT_CURRENT" end
+	local source=people:FindFirstChild(bodyKey)
+	if not source or not source:IsA("Model") then return 0,"BODY_SOURCE_MISSING" end
+	local rgb=SKIN_TONES[tone]
+	local target=fromRGB(rgb[1],rgb[2],rgb[3])
+	local default=fromRGB(163,162,165)
+	local function sameColor(a,b)
+		return math.abs(a.R-b.R)<0.5/255 and math.abs(a.G-b.G)<0.5/255 and math.abs(a.B-b.B)<0.5/255
+	end
+	local function originalUntextured(part,id)
+		if not part or not part:IsA("MeshPart") or part.MeshId:match("%d+$")~=id
+			or part.TextureID~="" or part.MaterialVariant~=""
+			or part:FindFirstChildOfClass("SurfaceAppearance") then return false end
+		for _,d in part:GetDescendants() do
+			if d:IsA("Decal") or d:IsA("Texture") or d:IsA("SurfaceAppearance") then return false end
+		end
+		return true
+	end
+	local changed=0
+	local receipt={}
+	for _,row in {{"LeftHand","127333897977678"},{"RightHand","129847514819721"}} do
+		local name,id=row[1],row[2]
+		local live=character:FindFirstChild(name)
+		local original=source:FindFirstChild(name,true)
+		local result="SOURCE_OR_LIVE_DIFFERENT"
+		if originalUntextured(original,id) and sameColor(original.Color,default)
+			and originalUntextured(live,id) and live.Transparency<.95 and live.LocalTransparencyModifier<.95 then
+			if sameColor(live.Color,default) then
+				live.Color=target
+				changed+=1
+				result="SOURCE_DEFAULT_RESTORED"
+			elseif sameColor(live.Color,target) then result="ALREADY_PALETTE"
+			else result="OTHER_COLOR_PRESERVED" end
+		end
+		table.insert(receipt,name..":"..result)
+	end
+	return changed,table.concat(receipt,"|")
+end
+
 -- Roblox may parent an Accessory without connecting it. A real matching Attachment creates an AccessoryWeld
 -- inside the Handle. Trust only a linkage to this same current character, not a stale source template weld.
 function Appearance.isAttached(accessory,character)
