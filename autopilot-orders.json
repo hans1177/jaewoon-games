@@ -44,6 +44,17 @@
     "seen": 25
   },
   {
+    "id": "console-errors",
+    "kind": "error",
+    "task": "health",
+    "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_hat 79205069336676 captain_source_captain_england_hat [CaptainWear][Server] LOAD_OK 0 People/capta",
+    "game": "mare-essentia",
+    "fingerprint": "mare-essentia:console-errors",
+    "firstAt": 1794456463187,
+    "lastAt": 1798130661507,
+    "seen": 20
+  },
+  {
     "id": "ui-missing",
     "kind": "ui",
     "task": "ui",
@@ -55,26 +66,15 @@
     "seen": 20
   },
   {
-    "id": "console-errors",
-    "kind": "error",
-    "task": "health",
-    "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_england_skin2_f 92168994141939 captain_source_england_skin2_f [CaptainWear][Server] LOAD_OK 0 People/captain_sourc",
-    "game": "mare-essentia",
-    "fingerprint": "mare-essentia:console-errors",
-    "firstAt": 1794456463187,
-    "lastAt": 1798090066290,
-    "seen": 19
-  },
-  {
     "id": "card-ui-issues",
     "kind": "ui",
     "task": "cards",
-    "text": "카드 화면 글자 잘림/겹침: deck(1332x588): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | practice(1332x588): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | tactics(1332x588): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
+    "text": "카드 화면 글자 잘림/겹침: deck(1077x404): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1077x404): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1077x404): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:card-ui-issues",
     "firstAt": 1795899298506,
-    "lastAt": 1797458384431,
-    "seen": 7
+    "lastAt": 1798130661507,
+    "seen": 8
   },
   {
     "id": "directive-gap-intro-runtime-state-pass",
@@ -218,6 +218,17 @@
     "fingerprint": "mare-essentia:directive-gap-motion-run-contralateral-pass",
     "firstAt": 1796854911804,
     "lastAt": 1797554590015,
+    "seen": 3
+  },
+  {
+    "id": "card-console-errors",
+    "kind": "error",
+    "task": "cards",
+    "text": "카드 화면 점검 중 콘솔 오류 3건",
+    "game": "mare-essentia",
+    "fingerprint": "mare-essentia:card-console-errors",
+    "firstAt": 1797247733655,
+    "lastAt": 1798130661507,
     "seen": 3
   },
   {
@@ -368,17 +379,6 @@
     "fingerprint": "mare-essentia:asset-fail",
     "firstAt": 1797233081980,
     "lastAt": 1797295770886,
-    "seen": 2
-  },
-  {
-    "id": "card-console-errors",
-    "kind": "error",
-    "task": "cards",
-    "text": "카드 화면 점검 중 콘솔 오류 11건",
-    "game": "mare-essentia",
-    "fingerprint": "mare-essentia:card-console-errors",
-    "firstAt": 1797247733655,
-    "lastAt": 1797458384431,
     "seen": 2
   },
   {
