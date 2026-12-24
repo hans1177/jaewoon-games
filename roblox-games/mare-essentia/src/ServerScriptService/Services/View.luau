@@ -467,6 +467,42 @@ return function(D, S)
 				owned = table.find(state.gear.owned, g.id) ~= nil, equipped = table.find(state.gear.equipped, g.id) ~= nil,
 			})
 		end
+		-- [집 L-HOME] 현재 항구 집·시설 단계·진열 가능 목록(서버 판정 결과만)
+		do
+			local H = D.Gear.Homes
+			local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+			local cset = culture and H.Culture[culture]
+			local owned = {}
+			for portId, h in state.homes or {} do
+				local t = H.ById[h.type]
+				table.insert(owned, { portId = portId, portName = D.Ports.Ports[portId] and D.Ports.Ports[portId].name or portId, typeName = t and t.name or h.type })
+			end
+			local here = state.homes and state.homes[state.portId]
+			local hv = { owned = owned, here = nil, types = {}, culture = culture, props = cset and cset.props or {} }
+			for _, t in H.Types do
+				table.insert(hv.types, { id = t.id, name = (cset and cset.names[t.id]) or t.name, price = t.price, minFame = t.minFame, slots = t.slots, summary = t.summary })
+			end
+			if here then
+				local t = H.ById[here.type]
+				local hh = { type = here.type, name = (cset and cset.names[here.type]) or t.name, rooms = t.rooms, slots = t.slots, decorSlots = H.DecorSlots[here.type] or 6, facilities = {}, decor = {} }
+				for _, f in H.Facilities do
+					local lv = here.facilities[f.id] or 0
+					table.insert(hh.facilities, { id = f.id, name = f.name, level = lv, tier = if lv > 0 then f.tiers[lv] else nil, nextTier = f.tiers[lv + 1], nextCost = if lv < 3 then f.price * (lv + 1) else nil,
+						field = f.field, need = f.need[lv + 1], have = if f.field then S.Perk.homeFieldCount(state, f.field) else 0, link = f.link })
+				end
+				local setTotal, setHave = {}, {}
+				for _, d in H.Decor do
+					local placed = table.find(here.decor, d.id) ~= nil
+					setTotal[d.set] = (setTotal[d.set] or 0) + 1
+					if placed then setHave[d.set] = (setHave[d.set] or 0) + 1 end
+					table.insert(hh.decor, { id = d.id, name = d.name, set = d.set, setName = H.Sets[d.set], summary = d.summary, placed = placed, unlocked = S.Perk.homeDecorUnlocked(state, d) })
+				end
+				hh.completeSets = {}
+				for set, n in setTotal do if (setHave[set] or 0) >= n then table.insert(hh.completeSets, H.Sets[set]) end end
+				hv.here = hh
+			end
+			view.homes = hv
+		end
 		view.maps = {}
 		for _, m in state.maps do
 			table.insert(view.maps, { toName = D.Ports.Ports[m.to].name })

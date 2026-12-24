@@ -728,6 +728,81 @@ return function(D, S)
 		return true, string.format("%s: \"%s\"", c.name, o.reply)
 	end
 
+	-- ── [집 L-HOME 2026-12-24] 구매·시설 설치/성장·진열. 성장과 진열은 직접 얻은 카드·격파 기록·이야기 유물로만 열린다.
+	local function homesData() return D.Gear and D.Gear.Homes end
+	local function fieldCount(state, field)
+		local n = 0
+		for id in state.discovered or {} do
+			local c = D.Cards.ById[id]
+			if c and c.field == field then n += 1 end
+		end
+		return n
+	end
+	local function decorUnlocked(state, d)
+		local need = d.need or {}
+		if need.field then return fieldCount(state, need.field) >= (need.count or 1) end
+		if need.card then return state.discovered[need.card] == true end
+		if need.boss then local r = state.bosses and state.bosses[need.boss]; return r ~= nil and (r.defeated or 0) >= 1 end
+		if need.gearAny then
+			for _, id in state.gear.owned do local g = D.Gear.ById[id]; if g and g.rewardOnly then return true end end
+			return false
+		end
+		return false
+	end
+	function handlers.BuyHome(state, p)
+		local H = homesData()
+		local t = H and type(p) == "table" and type(p.typeId) == "string" and H.ById[p.typeId]
+		if not t then return false, "알 수 없는 집이에요" end
+		local here = state.portId
+		state.homes = state.homes or {}
+		local cur = state.homes[here]
+		if cur and H.ById[cur.type] and H.ById[cur.type].price >= t.price then return false, "이 항구에 이미 같은 급 이상의 집이 있어요" end
+		if state.fame < t.minFame then return false, string.format("명성 %d 이상이 필요해요", t.minFame) end
+		local cost = t.price - (if cur and H.ById[cur.type] then math.floor(H.ById[cur.type].price * 0.5) else 0)
+		if state.coins < cost then return false, string.format("%d코인이 필요해요", cost) end
+		state.coins -= cost
+		state.homes[here] = { type = t.id, facilities = (cur and cur.facilities) or {}, decor = (cur and cur.decor) or {} }
+		return true, string.format("%s을(를) 마련했다 (-%d코인)", t.name, cost)
+	end
+	function handlers.InstallHomeFacility(state, p)
+		local H = homesData()
+		local home = state.homes and state.homes[state.portId]
+		local f = H and type(p) == "table" and type(p.facilityId) == "string" and H.FacilityById[p.facilityId]
+		if not home then return false, "이 항구에 집이 없어요" end
+		if not f then return false, "알 수 없는 시설이에요" end
+		local t = H.ById[home.type]
+		local lv = home.facilities[f.id] or 0
+		if lv >= 3 then return false, "이미 최고 단계예요" end
+		if lv == 0 then
+			local used = 0
+			for _ in home.facilities do used += 1 end
+			if used >= t.slots then return false, string.format("시설 칸이 가득 찼어요(%d칸)", t.slots) end
+		end
+		local needCount = f.need[lv + 1] or 0
+		if f.field and needCount > 0 and fieldCount(state, f.field) < needCount then
+			return false, string.format("%s 단계는 해당 분야 카드 %d장을 직접 발견해야 열려요", f.tiers[lv + 1], needCount)
+		end
+		local cost = f.price * (lv + 1)
+		if state.coins < cost then return false, string.format("%d코인이 필요해요", cost) end
+		state.coins -= cost
+		home.facilities[f.id] = lv + 1
+		return true, string.format("%s → %s (-%d코인)", f.name, f.tiers[lv + 1], cost)
+	end
+	function handlers.ToggleHomeDecor(state, p)
+		local H = homesData()
+		local home = state.homes and state.homes[state.portId]
+		local d = H and type(p) == "table" and type(p.decorId) == "string" and H.DecorById[p.decorId]
+		if not home then return false, "이 항구에 집이 없어요" end
+		if not d then return false, "알 수 없는 진열품이에요" end
+		local at = table.find(home.decor, d.id)
+		if at then table.remove(home.decor, at); return true, d.name .. " 치움" end
+		if not decorUnlocked(state, d) then return false, "직접 얻은 기록이 있어야 진열할 수 있어요" end
+		if #home.decor >= (H.DecorSlots[home.type] or 6) then return false, "진열 칸이 가득 찼어요" end
+		table.insert(home.decor, d.id)
+		return true, d.name .. " 진열"
+	end
+
+
 	function handlers.BuyGear(state, p)
 		local g = type(p.gearId) == "string" and D.Gear.ById[p.gearId]
 		if not g then
@@ -842,6 +917,8 @@ return function(D, S)
 	end
 
 	return {
+		homeDecorUnlocked = decorUnlocked,
+		homeFieldCount = fieldCount,
 		handlers = handlers,
 		companionLines = companionLines,
 		companionPerk = companionPerk,

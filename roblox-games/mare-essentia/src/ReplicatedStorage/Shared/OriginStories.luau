@@ -1925,6 +1925,16 @@ interlude(7, "막간 7 · 대양의 결전 전야", "이사벨(아바나 해운 
 	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "결전 전, 무엇을 할 것인가.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "이사벨", role = "아바나 해운 서기", line = "다음 바다가 기다리오.", choices = { { value = "ally", label = "동맹 함대를 모은다", result = "깃발이 늘었다. 결전의 바다가 기다린다." }, { value = "scout", label = "적 함대를 정찰한다", result = "적의 진형을 알아냈다." } }, start = "결전 전, 무엇을 할 것인가.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
 })
 
+
+-- ── 내 집 마련 (2026-12-24 오너 "집구매 퀘스트 연결 · 생활 콘텐츠 파고들기 · 집 꾸미기") — 기존 집 기록(state.homes)만 판정.
+story("noble", "내 집 · 선장의 집", "마을 목수 토마스", "trade", {
+	{ name = "첫 집 마련", goal = "항구에서 집 1채 마련", kind = "home", amount = 1, problem = "항구에 짐을 풀 곳이 없다.", cause = "선장에게도 돌아올 집이 필요하다.", result = "첫 집이 생겼다.", speaker = "토마스", role = "마을 목수", line = "좋은 집은 사는 사람이 만드는 거요.", coins = 600, fame = 10, xp = 100, start = "선장실 침상만으로는 지친다. 마음에 드는 항구에 작은 집을 마련하자. 내 집 화면에서 오두막부터 살 수 있다.", finish = "문을 열고 들어서자 나무 냄새가 났다. 짐 궤짝을 내려놓으니 비로소 이 항구가 내 항구 같았다." },
+	{ name = "살림 들이기", goal = "집 시설 2단계 이상 설치", kind = "home_facility", amount = 2, problem = "빈 집은 쓸쓸하다.", cause = "부엌·텃밭·작업대가 있어야 집이 산다.", result = "집에 살림이 들어왔다.", speaker = "토마스", role = "마을 목수", line = "좋은 집은 사는 사람이 만드는 거요.", coins = 700, fame = 12, xp = 116, start = "화덕을 들이고 텃밭을 일구자. 시설을 설치하거나 키워 단계 합이 2가 되게 하자.", finish = "화덕에 불이 붙고 텃밭에 첫 싹이 텄다. 이제 이 집에서 무언가를 만들 수 있다." },
+	{ name = "첫 진열", goal = "직접 얻은 물건 3개 진열", kind = "home_decor", amount = 3, problem = "항해에서 얻은 것들이 궤짝에만 쌓여 있다.", cause = "진열해야 이야기가 된다.", result = "손님이 감탄할 진열이 시작됐다.", speaker = "토마스", role = "마을 목수", line = "좋은 집은 사는 사람이 만드는 거요.", coins = 800, fame = 15, xp = 133, start = "직접 낚고, 캐고, 찾은 것을 집에 진열하자. 물고기 판, 압화 액자, 유물 진열대처럼 내가 얻은 기록이 있어야 진열할 수 있다.", finish = "벽에 첫 물고기 판을 걸었다. 지나가던 이웃이 창 너머로 기웃거렸다." },
+	{ name = "자라는 집", goal = "집 시설 단계 합 6", kind = "home_facility", amount = 6, problem = "살림이 늘수록 더 큰 공방과 온실이 필요하다.", cause = "시설을 키우려면 해당 분야 카드를 직접 발견해야 한다.", result = "집이 생활의 중심이 됐다.", speaker = "토마스", role = "마을 목수", line = "좋은 집은 사는 사람이 만드는 거요.", coins = 1200, fame = 25, xp = 200, start = "시설을 키우자. 온실은 식물 카드, 개인 박물관은 동물 카드를 직접 많이 찾아야 열린다. 단계 합이 6이 되게 하자.", finish = "작은 오두막이 공방과 온실이 딸린 집이 되었다. 항구 사람들이 '선장 댁'이라 부르기 시작했다." },
+	{ name = "두 번째 항구의 집", goal = "다른 항구에 두 번째 집 마련", kind = "home", amount = 2, problem = "바다 건너에도 돌아갈 곳이 있으면 좋겠다.", cause = "항구마다 집 양식이 다르다.", result = "세계의 집 수집이 시작됐다.", speaker = "토마스", role = "마을 목수", line = "좋은 집은 사는 사람이 만드는 거요.", coins = 1500, fame = 35, xp = 250, start = "다른 문화권 항구에 두 번째 집을 마련하자. 초가집, 산호석 집, 고상 목조집처럼 항구마다 다른 집이 기다린다.", finish = "두 번째 집의 문을 열었다. 낯선 양식의 방, 낯선 소품. 그래도 내 집이다." },
+}, "hm_", nil)
+
 -- 역사 대사건 (L-HISTORY) — 연도 제한 없음(오너). 출신과 무관하게 진행, 출신이 맞으면 대사만 바뀐다.
 local function event(id: string, title: string, originId: string, steps: { any })
 	local prev: string? = nil
@@ -2046,13 +2056,14 @@ end
 -- origin = 출신 이야기(og·om·ol·oi) / legend = 세계 전설(wl) / sea = 바다 전설·해적(sl) / monster = 괴물 이야기(mn)
 -- discovery = 발견·보물(dc) / career = 직업 과업(jb) / history = 역사의 현장(hx)
 do
-	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main" }
+	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main", hm_ = "home" }
 	local BossDefs = require(script.Parent.Bosses)
 	for _, row in Q do
 		local k = BY[string.sub(row.id, 1, 3)]
 		if k then row.strand = k end
 		-- 바다 보스 단계의 관련 지식카드 = 그 보스의 도감 카드
 		if row.kind == "sea_boss" and row.bossId and BossDefs.ById[row.bossId] then row.loreCardId = BossDefs.ById[row.bossId].cardId end
+		if string.sub(row.kind, 1, 4) == "home" then row.loreCardId = "site_canal_house" end -- 집 퀘스트 관련 카드: 운하 가옥
 	end
 end
 

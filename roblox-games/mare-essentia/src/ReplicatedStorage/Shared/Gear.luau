@@ -69,4 +69,4 @@ local StoryRewards: { [string]: string } = {
 	dc_treasure_map = "relic_pirate_treasure_map",
 }
 
-return { Items = Gear, ById = ById, SLOTS = 3, StoryRewards = StoryRewards }
+return { Items = Gear, ById = ById, SLOTS = 3, StoryRewards = StoryRewards, Homes = require(script.Parent.Homes) }

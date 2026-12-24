@@ -45,6 +45,7 @@ return function(D)
 			fleet = {},
 			rep = {},
 			gear = { owned = {}, equipped = {} },
+			homes = {}, -- [집 L-HOME] 항구 id → { type, facilities = { [시설]=단계 }, decor = { 진열품 id } }
 			weaponPractice = {}, -- [무기 숙련] 기존 저장소에 무기 ID별 누적 경험치만 기록
 			storySeen = {},
 			talked = {},
@@ -1120,6 +1121,21 @@ return function(D)
 				end
 			end
 		end
+		if type(saved.homes) == "table" and D.Gear and D.Gear.Homes then
+			local H = D.Gear.Homes
+			for portId, h in saved.homes do
+				if type(portId) == "string" and D.Ports.Ports[portId] and type(h) == "table" and type(h.type) == "string" and H.ById[h.type] then
+					local home = { type = h.type, facilities = {}, decor = {} }
+					for fid, lv in (if type(h.facilities) == "table" then h.facilities else {}) do
+						if type(fid) == "string" and H.FacilityById[fid] and type(lv) == "number" then home.facilities[fid] = math.clamp(math.floor(lv), 1, 3) end
+					end
+					for _, did in (if type(h.decor) == "table" then h.decor else {}) do
+						if type(did) == "string" and H.DecorById[did] and not table.find(home.decor, did) and #home.decor < (H.DecorSlots[h.type] or 6) then table.insert(home.decor, did) end
+					end
+					s.homes[portId] = home
+				end
+			end
+		end
 		if type(saved.landmarks) == "table" then
 			for portId, t in saved.landmarks do
 				if type(portId) == "string" and #portId <= 40 and type(t) == "table" then
@@ -1399,6 +1415,7 @@ return function(D)
 			academy = state.academy,
 			portTech = state.portTech,
 			landmarks = state.landmarks,
+			homes = state.homes,
 			chron = state.chron,
 			history = state.history,
 			stocks = state.stocks,

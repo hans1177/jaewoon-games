@@ -42,11 +42,11 @@ function P.using(rt)
 	local STATUS_COLOR={active=Color3.fromRGB(53,83,65),available=Color3.fromRGB(103,74,40),
 		clue=Color3.fromRGB(80,63,61),done=Color3.fromRGB(55,69,60),locked=Color3.fromRGB(53,59,55)}
 	local CATEGORY_LABEL={main="본편",companion="동료",research="연구",battle="독립",explore="독립",history="역사",legend="세계 전설",
-		origin="출신 이야기",sea="바다 전설·해적",monster="괴물 이야기",discovery="발견·보물",career="직업 과업"}
+		origin="출신 이야기",sea="바다 전설·해적",monster="괴물 이야기",discovery="발견·보물",career="직업 과업",home="내 집"}
 	local MUTED=Color3.fromRGB(114,139,133)
 	local STATUS={{false,"모든 상태"},{"active","진행 중"},{"available","새로 열림"},{"clue","단서"},{"done","완료"}}
 	local GROUPS={{false,"모든 분야"},{"main","본편"},{"origin","출신 이야기"},{"legend","세계 전설"},{"sea","바다 전설·해적"},{"monster","괴물 이야기"},
-		{"discovery","발견·보물"},{"career","직업 과업"},{"history","역사"},{"companion","동료"},{"research","연구"},{"independent","독립 사건"}}
+		{"discovery","발견·보물"},{"career","직업 과업"},{"home","내 집"},{"history","역사"},{"companion","동료"},{"research","연구"},{"independent","독립 사건"}}
 	local AREAS={{false,"모든 대륙"},{"europe","유럽"},{"east_asia","동아시아"},{"new_world","신대륙"},{"middle_east","중동"},
 		{"southeast_asia","남·동남아"},{"africa","아프리카"},{"pacific","오세아니아"},{"shared","공통 해역"}}
 	local function block(parent,name,position,size,color)
