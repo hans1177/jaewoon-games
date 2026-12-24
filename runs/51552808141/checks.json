@@ -1,29 +1,29 @@
 {
-  "runId": "51550980241",
+  "runId": "51552808141",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-fishing-hunt-real-tap-manual.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+  "sourceRevision": "c2f87e286d6c2e3cae0a84d9517550cffb42bdd8",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51550980241",
+    "name": "studio-frames-51552808141",
     "retentionDays": 1,
-    "runId": "51550980241"
+    "runId": "51552808141"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "d2b546745fcf16810a6785da05c437b46d978710",
+  "mainShaAtArchive": "076ab13cf24e328d0608a72df3213a0bcb0b9f79",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 65,
-    "completedSteps": 65,
-    "plannedClicks": 11,
-    "successfulClicks": 9,
-    "skippedOptionalClicks": 2,
-    "plannedFrames": 21,
-    "capturedFrames": 21,
+    "plannedSteps": 46,
+    "completedSteps": 46,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 9,
+    "capturedFrames": 9,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4debd9e4119d5d77f222b5551ce8106f7ac2cc30",
+    "sourceRevision": "c2f87e286d6c2e3cae0a84d9517550cffb42bdd8",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -411,8 +411,8 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_greyhound",
       "status": "PASS",
       "screenshots": []
     },
@@ -432,77 +432,77 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "luau",
-      "name": "manualFishStart",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 8,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 5,
+      "type": "capture",
+      "name": "robloxai_companion_greyhound",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_companion_greyhound-0.jpg"
+      ]
+    },
+    {
+      "step": 6,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_bloodhound",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 10,
-      "type": "luau",
-      "name": "fishPassiveObservation",
+      "step": 9,
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
+      "step": 10,
       "type": "capture",
-      "name": "fish-guide-before-input",
+      "name": "robloxai_companion_bloodhound",
       "status": "PASS",
       "screenshots": [
-        "fish-guide-before-input-0.jpg"
+        "robloxai_companion_bloodhound-0.jpg"
       ]
     },
     {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_mastiff",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 12,
-      "type": "click_from_luau",
-      "name": "actualCastTap1",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "fish-cast-input-1",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "fish-cast-input-1-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
@@ -514,59 +514,55 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "fish-net-water-1",
+      "name": "robloxai_companion_mastiff",
       "status": "PASS",
       "screenshots": [
-        "fish-net-water-1-0.jpg"
+        "robloxai_companion_mastiff-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "click_from_luau",
-      "name": "actualReelTap1",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_pointer",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "fish-reel-or-miss-1",
-      "status": "PASS",
-      "screenshots": [
-        "fish-reel-or-miss-1-0.jpg"
-      ]
-    },
-    {
-      "step": 18,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 19,
-      "type": "capture",
-      "name": "fish-haul-or-aim-1",
-      "status": "PASS",
-      "screenshots": [
-        "fish-haul-or-aim-1-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
-      "type": "click_from_luau",
-      "name": "actualCastTap2",
+      "step": 18,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 21,
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
       "type": "capture",
-      "name": "fish-cast-input-2",
+      "name": "robloxai_companion_pointer",
       "status": "PASS",
       "screenshots": [
-        "fish-cast-input-2-0.jpg"
+        "robloxai_companion_pointer-0.jpg"
       ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_spaniel",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 22,
@@ -577,92 +573,84 @@
     },
     {
       "step": 23,
-      "type": "capture",
-      "name": "fish-net-water-2",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "fish-net-water-2-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 24,
-      "type": "click_from_luau",
-      "name": "actualReelTap2",
-      "status": "SKIPPED",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
       "type": "capture",
-      "name": "fish-reel-or-miss-2",
+      "name": "robloxai_companion_spaniel",
       "status": "PASS",
       "screenshots": [
-        "fish-reel-or-miss-2-0.jpg"
+        "robloxai_companion_spaniel-0.jpg"
       ]
     },
     {
       "step": 26,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_saluki",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "capture",
-      "name": "fish-haul-or-aim-2",
-      "status": "PASS",
-      "screenshots": [
-        "fish-haul-or-aim-2-0.jpg"
-      ]
-    },
-    {
-      "step": 28,
-      "type": "click_from_luau",
-      "name": "actualCastTap3",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "capture",
-      "name": "fish-cast-input-3",
-      "status": "PASS",
-      "screenshots": [
-        "fish-cast-input-3-0.jpg"
-      ]
-    },
-    {
-      "step": 30,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 31,
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
       "type": "capture",
-      "name": "fish-net-water-3",
+      "name": "robloxai_companion_saluki",
       "status": "PASS",
       "screenshots": [
-        "fish-net-water-3-0.jpg"
+        "robloxai_companion_saluki-0.jpg"
       ]
     },
     {
+      "step": 31,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_borzoi",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 32,
-      "type": "click_from_luau",
-      "name": "actualReelTap3",
-      "status": "SKIPPED",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 33,
-      "type": "capture",
-      "name": "fish-reel-or-miss-3",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "fish-reel-or-miss-3-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 34,
@@ -674,16 +662,16 @@
     {
       "step": 35,
       "type": "capture",
-      "name": "fish-haul-or-aim-3",
+      "name": "robloxai_companion_borzoi",
       "status": "PASS",
       "screenshots": [
-        "fish-haul-or-aim-3-0.jpg"
+        "robloxai_companion_borzoi-0.jpg"
       ]
     },
     {
       "step": 36,
-      "type": "click_from_luau",
-      "name": "actualReturnToPort",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_jindo",
       "status": "PASS",
       "screenshots": []
     },
@@ -696,31 +684,31 @@
     },
     {
       "step": 38,
-      "type": "capture",
-      "name": "fish-actual-server-settlement",
-      "status": "PASS",
-      "screenshots": [
-        "fish-actual-server-settlement-0.jpg"
-      ]
-    },
-    {
-      "step": 39,
       "type": "luau",
-      "name": "fishActualResult",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 40,
+      "step": 39,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 40,
+      "type": "capture",
+      "name": "robloxai_companion_jindo",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_companion_jindo-0.jpg"
+      ]
+    },
+    {
       "step": 41,
-      "type": "luau",
-      "name": "manualHuntStart",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_akita",
       "status": "PASS",
       "screenshots": []
     },
@@ -740,549 +728,188 @@
     },
     {
       "step": 44,
-      "type": "luau",
-      "name": "huntPassiveObservation",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 45,
       "type": "capture",
-      "name": "hunt-tracks-before",
+      "name": "robloxai_companion_akita",
       "status": "PASS",
       "screenshots": [
-        "hunt-tracks-before-0.jpg"
+        "robloxai_companion_akita-0.jpg"
       ]
-    },
-    {
-      "step": 46,
-      "type": "click_from_luau",
-      "name": "actualDodge",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 47,
-      "type": "capture",
-      "name": "hunt-dodge-frame",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-dodge-frame-0.jpg"
-      ]
-    },
-    {
-      "step": 48,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "capture",
-      "name": "hunt-tracks-after-dodge",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-tracks-after-dodge-0.jpg"
-      ]
-    },
-    {
-      "step": 50,
-      "type": "luau",
-      "name": "huntMotionObserved",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 51,
-      "type": "luau",
-      "name": "huntSceneryAfterLateRetry",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 52,
-      "type": "capture",
-      "name": "hunt-terrain-after-retry",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-terrain-after-retry-0.jpg"
-      ]
-    },
-    {
-      "step": 53,
-      "type": "luau",
-      "name": "huntReloadObserver",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 54,
-      "type": "click_from_luau",
-      "name": "actualHuntShot1",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 55,
-      "type": "capture",
-      "name": "hunt-shot-1-frame",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shot-1-frame-0.jpg"
-      ]
-    },
-    {
-      "step": 56,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 57,
-      "type": "click_from_luau",
-      "name": "actualHuntShot2",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 58,
-      "type": "capture",
-      "name": "hunt-shot-2-frame",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-shot-2-frame-0.jpg"
-      ]
-    },
-    {
-      "step": 59,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 60,
-      "type": "luau",
-      "name": "huntShotsObserved",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 61,
-      "type": "click_from_luau",
-      "name": "actualHuntExit",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 62,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 63,
-      "type": "capture",
-      "name": "hunt-actual-server-settlement",
-      "status": "PASS",
-      "screenshots": [
-        "hunt-actual-server-settlement-0.jpg"
-      ]
-    },
-    {
-      "step": 64,
-      "type": "luau",
-      "name": "huntActualResult",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "fish-actual-server-settlement-0.jpg",
-      "sha256": "f9475bbf4b733bf1878a65bd2c3dc4997010ebf06a2391dffdbee5fe576c9416",
+      "name": "robloxai_companion_akita-0.jpg",
+      "sha256": "8c687159ff3164299ed0152681a6bc82d0bf838bf752e8117c9510c77ebf0887",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-cast-input-1-0.jpg",
-      "sha256": "2730c55fab75199cea0ee4743e2d0820545c716809053e066bf86efb5492f2d6",
+      "name": "robloxai_companion_bloodhound-0.jpg",
+      "sha256": "6621ba70bb6ec88d6d8225c691d9c0029bb24e6d2f3705dcdb195cc68564161a",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-cast-input-2-0.jpg",
-      "sha256": "1afe745c21c83602d7d9ab5314bcd9f41d920cccfe00039b3764c81bd530b781",
+      "name": "robloxai_companion_borzoi-0.jpg",
+      "sha256": "5edadbd7f3744b59d17a3c9f079b2b5a4b017f8508ff80e4f5cda5ec157397e1",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-cast-input-3-0.jpg",
-      "sha256": "958a607b7731af957783657419b0891cafc3ff924ccaa8e554231d63e7622384",
+      "name": "robloxai_companion_greyhound-0.jpg",
+      "sha256": "aaa63a4cdb443a85d830c100d44af22ff18d822c6abf2465c2378cce6e73c926",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-guide-before-input-0.jpg",
-      "sha256": "fc0a2434f397697d281d5f7cbc96cfd24395f6e54b572dc25c539884bac526d4",
+      "name": "robloxai_companion_jindo-0.jpg",
+      "sha256": "82ee84af72564443ac2cba995500d3f8772200625f5ef781b10d5af11ed1ee4c",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-haul-or-aim-1-0.jpg",
-      "sha256": "1749ffa3978e4c6d52ca59a990986d67ba97a75de726b01aca83ea9f1848f80d",
+      "name": "robloxai_companion_mastiff-0.jpg",
+      "sha256": "2bb93103f674d3ba65574fcf754f564327c569c5509021e6800162acabd04220",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-haul-or-aim-2-0.jpg",
-      "sha256": "2f61aca41d309af336931f055cae949d6c767008cd9d44ba1e715ee58d3c94fa",
+      "name": "robloxai_companion_pointer-0.jpg",
+      "sha256": "bec2ed2d1755c3e500929643311acecd225467895f8b710bad0aea1be1eaa76b",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-haul-or-aim-3-0.jpg",
-      "sha256": "22a3f7f369320117a6eae7db86882d8317130456a7b8c1ac171c7294923fc071",
+      "name": "robloxai_companion_saluki-0.jpg",
+      "sha256": "629c04eb0dfb7f6640d2d84582e94acd59d939d10c38e7e6252c1c94349a7097",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     },
     {
-      "name": "fish-net-water-1-0.jpg",
-      "sha256": "0c3e5892a55033ebb02629bb5257e00da86948d15011ea2d4ccf82444a0d8dec",
+      "name": "robloxai_companion_spaniel-0.jpg",
+      "sha256": "bf92bcedbcc386646e51b465b24e3f98b87f9c439fba72ce18604d8f3ac5010b",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "fish-net-water-2-0.jpg",
-      "sha256": "fdb0137a3a4912454e9f4af2a3c9c318c017cb8cbce01e27058317ce24306a4b",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "fish-net-water-3-0.jpg",
-      "sha256": "fd8ca9275b73b5cddd9b57745a6c35479d4434a219e6678d151548b6460feba0",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "fish-reel-or-miss-1-0.jpg",
-      "sha256": "62704ec21158863fc911b7156fffcb8a35d88193c9fa3837afc3f456e12765c8",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "fish-reel-or-miss-2-0.jpg",
-      "sha256": "bb7a8c30c5ace153f8fe66796165a1b51b1598fd19620c287934b0de46d61bf5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "fish-reel-or-miss-3-0.jpg",
-      "sha256": "e7d97cb1ca2fcd5601ade64d8de21d4e92759b8305d8da8225555c17ba6ac609",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-actual-server-settlement-0.jpg",
-      "sha256": "df519ebd85dedc1117b08d5396d3838693af2ea92cdd33ad153f41d9855147cd",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-dodge-frame-0.jpg",
-      "sha256": "521fc309c37c9722d6a847ff6188005b46bcd6414440d2f60950c89b31c373ba",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-shot-1-frame-0.jpg",
-      "sha256": "c1f03d5911cb173486404d23b27a9a39ab56d0443d4e4ae09594a8e8c77e0484",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-shot-2-frame-0.jpg",
-      "sha256": "fcce6b842d392bcedd2756fffe0959df5c657af8cf7a47f050a16ee66c7f1a1b",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-terrain-after-retry-0.jpg",
-      "sha256": "ebc064587bf990acb515783781fd251edaed4f0580f34f9fe77de6f961d59fa1",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-tracks-after-dodge-0.jpg",
-      "sha256": "6e42bda10b2dfde87cc283d90805fed31634bd40c12b68840c6580a34591d9ec",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
-    },
-    {
-      "name": "hunt-tracks-before-0.jpg",
-      "sha256": "38e765b8fc742e3203fa058c7ac00cadf3ed32fc64a15e30a9be6b49bc5df3d1",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51550980241"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51552808141"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 21,
+    "checked": 9,
     "invalid": 0,
-    "uniqueImages": 21,
+    "uniqueImages": 9,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "fish-actual-server-settlement-0.jpg",
-        "bytes": 200599,
+        "name": "robloxai_companion_akita-0.jpg",
+        "bytes": 115253,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-cast-input-1-0.jpg",
-        "bytes": 133858,
+        "name": "robloxai_companion_bloodhound-0.jpg",
+        "bytes": 113504,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-cast-input-2-0.jpg",
-        "bytes": 146747,
+        "name": "robloxai_companion_borzoi-0.jpg",
+        "bytes": 113759,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-cast-input-3-0.jpg",
-        "bytes": 152336,
+        "name": "robloxai_companion_greyhound-0.jpg",
+        "bytes": 116704,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-guide-before-input-0.jpg",
-        "bytes": 133929,
+        "name": "robloxai_companion_jindo-0.jpg",
+        "bytes": 111973,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-haul-or-aim-1-0.jpg",
-        "bytes": 157208,
+        "name": "robloxai_companion_mastiff-0.jpg",
+        "bytes": 115326,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-haul-or-aim-2-0.jpg",
-        "bytes": 152361,
+        "name": "robloxai_companion_pointer-0.jpg",
+        "bytes": 114287,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-haul-or-aim-3-0.jpg",
-        "bytes": 160067,
+        "name": "robloxai_companion_saluki-0.jpg",
+        "bytes": 112246,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "fish-net-water-1-0.jpg",
-        "bytes": 167676,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-net-water-2-0.jpg",
-        "bytes": 156826,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-net-water-3-0.jpg",
-        "bytes": 147227,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-reel-or-miss-1-0.jpg",
-        "bytes": 189851,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-reel-or-miss-2-0.jpg",
-        "bytes": 142903,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "fish-reel-or-miss-3-0.jpg",
-        "bytes": 146240,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-actual-server-settlement-0.jpg",
-        "bytes": 198344,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-dodge-frame-0.jpg",
-        "bytes": 228324,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shot-1-frame-0.jpg",
-        "bytes": 226860,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-shot-2-frame-0.jpg",
-        "bytes": 228305,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-terrain-after-retry-0.jpg",
-        "bytes": 224434,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-tracks-after-dodge-0.jpg",
-        "bytes": 224180,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "hunt-tracks-before-0.jpg",
-        "bytes": 224958,
+        "name": "robloxai_companion_spaniel-0.jpg",
+        "bytes": 113234,
         "width": 1666,
         "height": 685,
         "status": "PASS"
