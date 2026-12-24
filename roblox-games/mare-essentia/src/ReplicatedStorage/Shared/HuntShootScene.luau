@@ -812,7 +812,7 @@ function M.run(opts)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local timerL = label("", UDim2.new(0, 220, 0, 30), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0), 20)
 	timerL.TextXAlignment = Enum.TextXAlignment.Right
-	local infoL = label("화면을 끌어 조준 · 바람을 등지고 다가가", UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 46), Vector2.new(0.5, 0), 16)
+	local infoL = label("화면 끌기: 시야 이동 · 발자국은 이동 흔적", UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 46), Vector2.new(0.5, 0), 16)
 	local windL = label("", UDim2.new(0, 200, 0, 26), UDim2.new(0.5, 0, 0, 74), Vector2.new(0.5, 0), 16)
 	coverL = label("🌿 덤불 속 · 몸을 숨겼다", UDim2.new(0, 240, 0, 24), UDim2.new(0.5, 0, 0, 100), Vector2.new(0.5, 0), 15)
 	coverL.TextColor3 = Color3.fromRGB(170, 230, 150)
@@ -1305,7 +1305,7 @@ function M.run(opts)
 				local bearing = math.deg(math.atan2(evidence.direction.X, -evidence.direction.Z) + yaw)
 				local arrow = arrows[(math.floor(((bearing % 360) + 22.5) / 45) % 8) + 1]
 				local freshness = if now - evidence.time < 12 then "최근 발자국" else "오래된 발자국"
-				trackL.Text = freshness .. "  ·  이동 흔적 " .. arrow
+				trackL.Text = freshness .. " " .. arrow .. " · 현재 위치 아님"
 			end
 		end
 		-- 짐승
