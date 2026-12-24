@@ -1,0 +1,961 @@
+{
+  "schema": 1,
+  "author": "Quaternius; The Base Mesh (Tim Steer); M3-org glTF conversion; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_entrance_bricks.glb",
+      "sha256": "0ce7b82bf50efa6dc324ba0ad1c3b076099973452cca7ecb6b0d685ced2c44bd",
+      "gitBlobSha1": "5e8216e3bd5ab6d1e508930db47367dd8d73545d",
+      "assetId": "130336326154995",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "placements": [
+        {
+          "part": "gate_-4.1",
+          "matrix": [
+            10.155787242533053,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5.722327805784608,
+            0,
+            0,
+            -10.648933463765177,
+            0,
+            0,
+            -0.015335483193536541,
+            0.020211675893219008,
+            -3.4328195145681044,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -7.8,
+              0,
+              -5.699999999999999
+            ],
+            "max": [
+              7.8,
+              16.5,
+              -2.4999999999999996
+            ]
+          }
+        },
+        {
+          "part": "gate_4.1",
+          "matrix": [
+            -10.155787242533053,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -5.722327805784608,
+            0,
+            0,
+            -10.648933463765177,
+            0,
+            0,
+            0.015335483193536541,
+            0.020211675893219008,
+            3.4328195145681044,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -7.8,
+              0,
+              2.4999999999999996
+            ],
+            "max": [
+              7.8,
+              16.5,
+              5.699999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_bricks.glb",
+      "sha256": "d3839af65dcca6e457da620998cfc80ea0d5b3d690045f3d27cf60bcdda11d7b",
+      "gitBlobSha1": "03dc442cdc6a109611d1252265690a929af83efd",
+      "assetId": "87968906388569",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "placements": [
+        {
+          "part": "gable_-4.1_1",
+          "matrix": [
+            10.155780543203706,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5.722327500822716,
+            0,
+            0,
+            -3.2269495305950757,
+            0,
+            0,
+            -0.017869088872975218,
+            16.45745589801259,
+            -4.310950766291437,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -7.8,
+              16.5,
+              -5.699999999999999
+            ],
+            "max": [
+              7.8,
+              21.5,
+              -2.4999999999999996
+            ]
+          }
+        },
+        {
+          "part": "gable_-4.1_2",
+          "matrix": [
+            7.812138879387466,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5.722327500822716,
+            0,
+            0,
+            -2.710637605699864,
+            0,
+            0,
+            -0.013745452979211707,
+            21.464262954330575,
+            -4.310950766291437,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -6,
+              21.5,
+              -5.699999999999999
+            ],
+            "max": [
+              6,
+              25.7,
+              -2.4999999999999996
+            ]
+          }
+        },
+        {
+          "part": "gable_-4.1_3",
+          "matrix": [
+            5.468497215571227,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5.722327500822716,
+            0,
+            0,
+            -2.710637605699864,
+            0,
+            0,
+            -0.009621817085448195,
+            25.664262954330574,
+            -4.310950766291437,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -4.2,
+              25.7,
+              -5.699999999999999
+            ],
+            "max": [
+              4.2,
+              29.9,
+              -2.4999999999999996
+            ]
+          }
+        },
+        {
+          "part": "gable_4.1_1",
+          "matrix": [
+            -10.155780543203706,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -5.722327500822716,
+            0,
+            0,
+            -3.2269495305950757,
+            0,
+            0,
+            0.017869088872975218,
+            16.45745589801259,
+            4.310950766291437,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -7.8,
+              16.5,
+              2.4999999999999996
+            ],
+            "max": [
+              7.8,
+              21.5,
+              5.699999999999999
+            ]
+          }
+        },
+        {
+          "part": "gable_4.1_2",
+          "matrix": [
+            -7.812138879387466,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -5.722327500822716,
+            0,
+            0,
+            -2.710637605699864,
+            0,
+            0,
+            0.013745452979211707,
+            21.464262954330575,
+            4.310950766291437,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -6,
+              21.5,
+              2.4999999999999996
+            ],
+            "max": [
+              6,
+              25.7,
+              5.699999999999999
+            ]
+          }
+        },
+        {
+          "part": "gable_4.1_3",
+          "matrix": [
+            -5.468497215571227,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -5.722327500822716,
+            0,
+            0,
+            -2.710637605699864,
+            0,
+            0,
+            0.009621817085448195,
+            25.664262954330574,
+            4.310950766291437,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -4.2,
+              25.7,
+              2.4999999999999996
+            ],
+            "max": [
+              4.2,
+              29.9,
+              5.699999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_pointy_tower.glb",
+      "sha256": "ff1228e36fe2f437bb1cfc7d06728f46512615670f53c346e7fab74d07ba7873",
+      "gitBlobSha1": "5ae33ada5b55486736f30adf7d1af2d17c9ad8d9",
+      "assetId": "104240272337514",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "placements": [
+        {
+          "part": "round_red_tile_tower_-11.3",
+          "matrix": [
+            10.457803350387223,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10.457803350387223,
+            0,
+            0,
+            -7.442527929369613,
+            0,
+            0,
+            -11.3,
+            -0.1457768007444603,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -19.3,
+              0,
+              -8
+            ],
+            "max": [
+              -3.3000000000000007,
+              40,
+              8
+            ]
+          }
+        },
+        {
+          "part": "round_red_tile_tower_11.3",
+          "matrix": [
+            10.457803350387223,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10.457803350387223,
+            0,
+            0,
+            -7.442527929369613,
+            0,
+            0,
+            11.3,
+            -0.1457768007444603,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              3.3000000000000007,
+              0,
+              -8
+            ],
+            "max": [
+              19.3,
+              40,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_window_gothic.glb",
+      "sha256": "683be6ce1152f6d306ae8c4d8570e295e7ace73c954635795ab140b09546328f",
+      "gitBlobSha1": "5714d83e6a293a2f10ae7399d66ad8e3a4b368cd",
+      "assetId": "76022908682395",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "placements": [
+        {
+          "part": "upper_lancet_-3.1_-4.1",
+          "matrix": [
+            -9.017597502971794,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -12.12807233472733,
+            0,
+            0,
+            -9.086245932508255,
+            0,
+            0,
+            -3.1,
+            23.319386538190496,
+            -6.08,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -3.8,
+              22,
+              -6.38
+            ],
+            "max": [
+              -2.4000000000000004,
+              25.1,
+              -5.78
+            ]
+          }
+        },
+        {
+          "part": "upper_lancet_3.1_-4.1",
+          "matrix": [
+            -9.017597502971794,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -12.12807233472733,
+            0,
+            0,
+            -9.086245932508255,
+            0,
+            0,
+            3.1,
+            23.319386538190496,
+            -6.08,
+            1
+          ],
+          "bounds": {
+            "min": [
+              2.4000000000000004,
+              22,
+              -6.38
+            ],
+            "max": [
+              3.8,
+              25.1,
+              -5.78
+            ]
+          }
+        },
+        {
+          "part": "upper_lancet_-3.1_4.1",
+          "matrix": [
+            9.017597502971794,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12.12807233472733,
+            0,
+            0,
+            -9.086245932508255,
+            0,
+            0,
+            -3.1,
+            23.319386538190496,
+            6.08,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -3.8,
+              22,
+              5.78
+            ],
+            "max": [
+              -2.4000000000000004,
+              25.1,
+              6.38
+            ]
+          }
+        },
+        {
+          "part": "upper_lancet_3.1_4.1",
+          "matrix": [
+            9.017597502971794,
+            0,
+            0,
+            0,
+            0,
+            0,
+            12.12807233472733,
+            0,
+            0,
+            -9.086245932508255,
+            0,
+            0,
+            3.1,
+            23.319386538190496,
+            6.08,
+            1
+          ],
+          "bounds": {
+            "min": [
+              2.4000000000000004,
+              22,
+              5.78
+            ],
+            "max": [
+              3.8,
+              25.1,
+              6.38
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_-11.3_9_-6.2",
+          "matrix": [
+            -10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            -11.3,
+            10.617312530685123,
+            -6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -12.15,
+              9,
+              -6.45
+            ],
+            "max": [
+              -10.450000000000001,
+              12.8,
+              -5.95
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_-11.3_9_6.2",
+          "matrix": [
+            10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            -11.3,
+            10.617312530685123,
+            6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -12.15,
+              9,
+              5.95
+            ],
+            "max": [
+              -10.450000000000001,
+              12.8,
+              6.45
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_-11.3_19_-6.2",
+          "matrix": [
+            -10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            -11.3,
+            20.617312530685123,
+            -6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -12.15,
+              19,
+              -6.45
+            ],
+            "max": [
+              -10.450000000000001,
+              22.8,
+              -5.95
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_-11.3_19_6.2",
+          "matrix": [
+            10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            -11.3,
+            20.617312530685123,
+            6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -12.15,
+              19,
+              5.95
+            ],
+            "max": [
+              -10.450000000000001,
+              22.8,
+              6.45
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_11.3_9_-6.2",
+          "matrix": [
+            -10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            11.3,
+            10.617312530685123,
+            -6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              10.450000000000001,
+              9,
+              -6.45
+            ],
+            "max": [
+              12.15,
+              12.8,
+              -5.95
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_11.3_9_6.2",
+          "matrix": [
+            10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            11.3,
+            10.617312530685123,
+            6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              10.450000000000001,
+              9,
+              5.95
+            ],
+            "max": [
+              12.15,
+              12.8,
+              6.45
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_11.3_19_-6.2",
+          "matrix": [
+            -10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            11.3,
+            20.617312530685123,
+            -6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              10.450000000000001,
+              19,
+              -6.45
+            ],
+            "max": [
+              12.15,
+              22.8,
+              -5.95
+            ]
+          }
+        },
+        {
+          "part": "tower_lancet_11.3_19_6.2",
+          "matrix": [
+            10.94993982503718,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10.106726945606109,
+            0,
+            0,
+            -11.137978885010119,
+            0,
+            0,
+            11.3,
+            20.617312530685123,
+            6.2,
+            1
+          ],
+          "bounds": {
+            "min": [
+              10.450000000000001,
+              19,
+              5.95
+            ],
+            "max": [
+              12.15,
+              22.8,
+              6.45
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-english-bond-brick-source.glb",
+      "sha256": "efb54932156cfa48ea83d4c0dcec81d76f1446120081cd74f2a23ea3295d8a66",
+      "gitBlobSha1": "f8add23c4b218d4af465652fa9d5927dd50fac4d",
+      "assetId": "109777999373096",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh (Tim Steer); M3-org glTF conversion",
+      "license": "CC0-1.0",
+      "placements": [
+        {
+          "part": "bond_brick_facade_-4.1",
+          "matrix": [
+            826.1840138247414,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -209.30224480871115,
+            0,
+            0,
+            784.632651964911,
+            0,
+            0,
+            -3.911852251156683,
+            16.800000058459688,
+            -5.7022674009907695,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -4.8,
+              16.8,
+              -6.044999999999999
+            ],
+            "max": [
+              4.8,
+              21.4,
+              -5.595
+            ]
+          }
+        },
+        {
+          "part": "bond_brick_upper_-4.1",
+          "matrix": [
+            550.7893425498277,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -209.30224480871115,
+            0,
+            0,
+            665.2320310137289,
+            0,
+            0,
+            -2.6079015007711224,
+            21.60000004956365,
+            -5.7022674009907695,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -3.2,
+              21.6,
+              -6.044999999999999
+            ],
+            "max": [
+              3.2,
+              25.5,
+              -5.595
+            ]
+          }
+        },
+        {
+          "part": "bond_brick_facade_4.1",
+          "matrix": [
+            -826.1840138247414,
+            0,
+            0,
+            0,
+            0,
+            0,
+            209.30224480871115,
+            0,
+            0,
+            784.632651964911,
+            0,
+            0,
+            3.911852251156683,
+            16.800000058459688,
+            5.7022674009907695,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -4.8,
+              16.8,
+              5.595
+            ],
+            "max": [
+              4.8,
+              21.4,
+              6.044999999999999
+            ]
+          }
+        },
+        {
+          "part": "bond_brick_upper_4.1",
+          "matrix": [
+            -550.7893425498277,
+            0,
+            0,
+            0,
+            0,
+            0,
+            209.30224480871115,
+            0,
+            0,
+            665.2320310137289,
+            0,
+            0,
+            2.6079015007711224,
+            21.60000004956365,
+            5.7022674009907695,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -3.2,
+              21.6,
+              5.595
+            ],
+            "max": [
+              3.2,
+              25.5,
+              6.044999999999999
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "modification": "Riga stage four brick Gothic gate candidate. Broad twin round towers with red roof cones, front/rear gate arches, three-tier stepped gables, four English-bond brick mesh facade panels, twelve Gothic window instances. Original vertices, indices, normals and available UVs retained; adjust materials and placement. Twelve static straight passage rays clear; not runtime collision or historical replica. English-bond panels are provisional, not verified regional masonry.",
+  "sha256": "fa4e6afc25acc0e7992b02a41c5be9dc3ca2e5d040e529e0f02d62b9e31fc73f",
+  "sourceSha256": "fa4e6afc25acc0e7992b02a41c5be9dc3ca2e5d040e529e0f02d62b9e31fc73f",
+  "bytes": 128780,
+  "sourceSizeBytes": 128780,
+  "triangles": 7532,
+  "sceneTriangles": 7532,
+  "staticBounds": {
+    "min": [
+      -19.3,
+      0,
+      -8
+    ],
+    "max": [
+      19.3,
+      40,
+      8
+    ]
+  },
+  "portId": "riga",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "21aa12eb42806ae741132fd6c044d074f507eacf",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_FINITE_VERTICES_INDEX_RANGE_STATIC_PASSAGE_SAMPLES_GROUND_PIVOT_CHECKED",
+  "missingRequiredDetails": [
+    "Riga historic masonry bond, brick PBR texture maps, panel and roof joins, window orientation, runtime collision/traversal, native/mobile visual QA and registration."
+  ],
+  "sourceGitBlobSha1": "184a22fd11731fba47f1e9dc072c5b8df9b46ef4"
+}
