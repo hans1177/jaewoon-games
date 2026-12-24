@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "author": "Kenney; Kay Lousberg; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derivativesAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "stall-red.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-red.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a765d60d344266c3ba187791c39a78154c394804c3da93744198541d0869fa9f",
+      "gitBlobSha1": "4a7bbecec6985267879c8a927564db687341b863",
+      "registeredAssetId": "133256121997158"
+    },
+    {
+      "name": "textiles-stack-small.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/textiles-stack-small.glb",
+      "originalUrl": "https://kaylousberg.itch.io/resource-bits",
+      "author": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "sha256": "ec57565a62acf4b1d76902561f39500425f9e9d5acdbd2857a061a3d205fd616",
+      "gitBlobSha1": "6203c21fbdc029e2683027f8c067fe2088f03570",
+      "registeredAssetId": "135901636584357"
+    }
+  ],
+  "modification": "Registered red-canopy market stall adapted to 7.5 x 4.8 footprint and 5.814 height; folded textile display and three individually extracted connected textile components arranged as colored silk-bolt candidates with satin material. Original UV, texture, normal and valid source triangles retained. Removed zero-area faces. Counter planar support and nonoverlap checked statically. Generic textile source, exact silk identity and Ottoman regional historical details not verified.",
+  "sha256": "70f63549047bdd27d6bece3270efa461c6c5af71d53686016da459da5b65feb0",
+  "sourceSha256": "70f63549047bdd27d6bece3270efa461c6c5af71d53686016da459da5b65feb0",
+  "sourceGitBlobSha1": "8c639f8882eb87b0628b5788a968f7ea2995b7f5",
+  "bytes": 134840,
+  "sourceSizeBytes": 134840,
+  "triangles": 2464,
+  "sceneTriangles": 2464,
+  "portId": "istanbul",
+  "modelRole": "stall_silk",
+  "stage": 2,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "74ddc71515ed1bc8e1f70ad4d7900ae76ea2b506",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify silk material and bolt identity, Ottoman historical local style and lattice details, PBR appearance and native Studio/mobile collision and visual review."
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "validation": "GLB_SOURCE_SHA256_INDEXED_GEOMETRY_COUNTER_SUPPORT_BOUNDS_NO_ZERO_AREA_VERIFIED",
+  "removedDegenerateSourceTriangles": 2
+}
