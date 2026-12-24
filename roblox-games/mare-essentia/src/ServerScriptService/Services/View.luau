@@ -1587,7 +1587,8 @@ return function(D, S)
 				end
 				table.insert(view.codex.resources, {
 					id = id, name = good.name, category = kindId,
-					categoryName = group and group.name or "가공품",
+					categoryName = if good.captureOnly then (group and group.name or "해양 자원") .. " · 성체 포획 전용" else (group and group.name or "가공품"),
+					captureOnly = if good.captureOnly then true else nil,
 					discipline = subject and subject.name or "기타",
 					appliedDiscipline = if good.discipline and D.KnowledgeTree.TaxonomyById[good.discipline] then D.KnowledgeTree.TaxonomyById[good.discipline].name else nil,
 					cardId = card and card.id or nil,

@@ -1125,7 +1125,7 @@ local function extraTests()
 		check("자원 분류: 기본 상품과 가공품 총 16종 하위 영역", #D.Ports.ResourceKinds == 16)
 		local groups = {}
 		for _, group in D.Ports.ResourceKinds do groups[group.id] = true end
-		local rawCount, processedCount, brandCount, brokenGood = 0, 0, 0, nil
+		local rawCount, processedCount, brandCount, captureCount, brokenGood = 0, 0, 0, 0, nil
 		for id, good in D.Ports.Goods do
 			if not groups[good.resourceKind] or not D.Cards.ById[good.knowledgeId] then
 				brokenGood = id
@@ -1133,6 +1133,7 @@ local function extraTests()
 			-- Capture-only goods are not ordinary market raw materials, recipes or brands.
 			-- The existing ordinary count and card/category checks remain exact.
 			if good.captureOnly then
+				captureCount += 1
 				local card = D.Cards.ById[good.knowledgeId]
 				if good.captureOnly ~= true or string.sub(id, 1, 8) ~= "capture_" or good.resourceKind ~= "marine"
 					or not card or card.field ~= "Zoology" or good.basePrice <= 0 then brokenGood = id end
@@ -1365,7 +1366,18 @@ local function extraTests()
 		check("도감: 세 획득 방식과 누락·중복 없는 전체 활성 학문이 화면 데이터에 담김",
 			v.codex.disciplineCount == #tree.Disciplines and #v.knowledge.disciplines == #tree.Disciplines and missingViewDisc == nil
 			and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0, missingViewDisc)
-		check("도감: 원료·가공품·지역 브랜드가 실제 상품 데이터에서 자동 표시", #v.codex.resources == rawCount + processedCount + brandCount and #v.codex.worldGroups == 7)
+		local displayedCapture, captureDisplayValid = 0, true
+		for _, resource in v.codex.resources do
+			local good = D.Ports.Goods[resource.id]
+			if good and good.captureOnly then
+				displayedCapture += 1
+				captureDisplayValid = captureDisplayValid and resource.captureOnly == true and resource.cardId == good.knowledgeId
+					and resource.origin == nil and resource.chain == nil and string.find(resource.categoryName, "성체 포획 전용", 1, true) ~= nil
+			end
+		end
+		check("도감: 원료·가공품·지역 브랜드와 포획 전용이 실제 상품 데이터에서 자동 표시",
+			#v.codex.resources == rawCount + processedCount + brandCount + captureCount and #v.codex.worldGroups == 7
+			and displayedCapture == captureCount and captureDisplayValid)
 		local brandedResource = nil
 		for _, resource in ipairs(v.codex.resources) do
 			if resource.id == D.ProductionChains.Brands[1].id then brandedResource = resource break end
