@@ -397,6 +397,15 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		end
 		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
 		local visualKey = if isHair then nil else "captain_source_" .. key
+		-- [장신구 v2 2026-12-24 오너 '헤어도 악세도 신발도'] 시대 디테일 v2(모자·신발·장신구), 여성은 머리쓰개 v2 우선. 미등록이면 기존 그대로.
+		if visualKey then
+			local femaleHood = if slot.suffix == "hat" and character:GetAttribute("CaptainResolvedGender") == "female" then visualKey .. "_f_v2" else nil
+			if femaleHood and type(D.AssetIds["People/" .. femaleHood]) == "number" then
+				visualKey = femaleHood
+			elseif type(D.AssetIds["People/" .. visualKey .. "_v2"]) == "number" then
+				visualKey = visualKey .. "_v2"
+			end
+		end
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if valid then registered else visualId
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
