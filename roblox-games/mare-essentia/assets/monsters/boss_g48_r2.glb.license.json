@@ -1,0 +1,27 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games project original, created with OpenAI assistance",
+  "commercialUseAllowed": true,
+  "registrationApproved": true,
+  "visualQualityApproved": false,
+  "productionVerified": false,
+  "status": "OWNER_APPROVED_FOR_REGISTRATION",
+  "triangles": 3556,
+  "rigBones": 14,
+  "bytes": 284948,
+  "animationCount": 6,
+  "animations": [
+    "Idle",
+    "Slither",
+    "CoilStrike",
+    "TailSweep",
+    "HitReact",
+    "Collapse"
+  ],
+  "sourceSha256": "162af379b3bf83352ce3e959b3dadaeb2cf62ddccb346720116856f1875cf8cd",
+  "notes": "Owner approved registration. Studio appearance and gameplay are not claimed verified.",
+  "source": "boss_g48.glb",
+  "derived": true,
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.",
+  "sha256": "d5d7db4ff5d1e06d5fbec6269a996aa937ec734c5c6d12a4fabcbf73ffe339dd"
+}
