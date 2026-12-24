@@ -12090,7 +12090,7 @@ function RENDERERS.status()
 				local row = mkRow(content, (if a.active then "▶ " else "") .. (if a.mix then "✦ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
 					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세") .. pedigree, buttons, 150)
 				-- [3D 모델] 오너 승인으로 등록된 품종은 실물 3D 모델로 보인다(믹스는 이어받은 품종 모델).
-				if a.model then withIcon(row, "Animals", a.model) end
+				if a.model then withIcon(row, "Animals", a.model, nil, 64) end
 				return row
 			end)
 		end
@@ -12099,7 +12099,7 @@ function RENDERERS.status()
 				add(function()
 					local row = mkRow(content, (if k.ok then "" else "🔒 ") .. k.name .. " (" .. (GROUP[k.group] or "") .. ")", k.desc .. (if k.why then "\n조건: " .. k.why else ""),
 						if k.ok then { { text = "들이기", color = COLORS.gold, onClick = function() call("AdoptAnimal", { kind = k.id }) end } } else nil, 72)
-					if k.model then withIcon(row, "Animals", k.model) end
+					if k.model then withIcon(row, "Animals", k.model, nil, 56) end
 					return row
 				end)
 			end
