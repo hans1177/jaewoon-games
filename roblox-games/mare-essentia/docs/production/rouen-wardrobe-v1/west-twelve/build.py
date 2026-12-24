@@ -26,7 +26,7 @@ N = {
  'swahili':    ('robe',    'robe'),
  'malabar':    ('robe',    'wrap'),
 }
-KEEP = ('cut sleeve', 'sleeve facing', 'standing collar', 'pleated linen ruff', 'deep winter shoulder mantle')
+KEEP = ('cut sleeve', 'sleeve facing', 'standing collar', 'pleated linen ruff', 'deep winter shoulder mantle', 'separate doublet shoulder wing')
 
 def mat(n, c):
  # glTF 내보내기는 Principled 기본색만 쓴다(diffuse_color 만 넣으면 회색으로 나감).
@@ -106,6 +106,79 @@ GOWN = {  # 여 치마(허리→발목)
  'wrap': [(.86, .262, .176), (.62, .282, .190), (.22, .305, .200), (-.22, .318, .206)],
 }
 
+
+def radius_at(profile, z):
+ # 몸판 프로필에서 높이 z 의 타원 반지름(rx, ry)
+ pts = sorted(profile)
+ if z <= pts[0][0]: return pts[0][1], pts[0][2]
+ for (z0, a0, b0), (z1, a1, b1) in zip(pts, pts[1:]):
+  if z0 <= z <= z1:
+   t = (z - z0) / (z1 - z0); return a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
+ return pts[-1][1], pts[-1][2]
+
+def front_arc(profile, z, a0, a1, n=14, out=.010):
+ # 몸 앞면(−Y)을 따라가는 띠 점들. a: 0=오른쪽 옆구리, pi/2=정면, pi=왼쪽 옆구리
+ rx, ry = radius_at(profile, z)
+ return [((rx + out) * math.cos(a), -(ry + out) * math.sin(a), z) for a in [a0 + (a1 - a0) * i / (n - 1) for i in range(n)]]
+
+def arm_ring(n, side, t, r, c, rig, w=.035):
+ # 팔 축(어깨→팔꿈치) 위 t 지점의 고리(어깨 롤·소매 장식). 윗팔 뼈에 붙인다.
+ p0 = Vector((side * .34, 0, 1.43)); p1 = Vector((side * .46, 0, 1.02))
+ axis = (p1 - p0).normalized(); c0 = p0 + (p1 - p0) * t
+ u = axis.cross(Vector((0, 1, 0))).normalized(); v = axis.cross(u).normalized()
+ R = 32; vs = []; fs = []
+ for k, dz in enumerate((-w, w)):
+  for i in range(R):
+   a = i * math.tau / R; vs.append(tuple(c0 + axis * dz + (u * math.cos(a) + v * math.sin(a)) * r))
+ fs = [(i, (i + 1) % R, R + (i + 1) % R, R + i) for i in range(R)]
+ g = ('Left' if side > 0 else 'Right') + 'UpperArm'
+ return mesh(n, vs, fs, mat(n, c), rig, {g: list(range(len(vs)))})
+
+def join_details(prefix='Trim details'):
+ # 장식 선들을 한 메시로 묶는다(조각 수 고정 · 뼈 그룹 유지)
+ obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.get('detail')]
+ if not obs: return
+ # 로블록스 가져오기는 재질이 여럿인 메시를 쪼갤 수 있다 → 장식 메시는 장식색 한 재질로 통일(조각 수 고정)
+ pick = next((o for o in obs if o.name.startswith(('Front closure', 'Bodice lacing'))), obs[0])
+ m0 = pick.data.materials[0]
+ for o in obs:
+  o.data.materials.clear(); o.data.materials.append(m0)
+ bpy.ops.object.select_all(action='DESELECT')
+ for o in obs: o.select_set(True)
+ bpy.context.view_layer.objects.active = obs[0]
+ if len(obs) > 1: bpy.ops.object.join()
+ obs[0].name = prefix
+
+def detail(o):
+ o['detail'] = True; return o
+
+# 나라별 색(겉감, 하의/치마, 장식) — 같은 맞춤본 색이 겹치는 나라를 구분
+PALETTE = {
+ 'england':    ((.42, .07, .09), (.09, .08, .08), (.78, .60, .22)),
+ 'france':     ((.10, .18, .45), (.80, .74, .60), (.82, .66, .25)),
+ 'netherlands':((.08, .08, .09), (.22, .20, .20), (.88, .86, .80)),
+ 'denmark':    ((.50, .10, .10), (.20, .16, .14), (.90, .88, .84)),
+ 'sweden':     ((.12, .24, .50), (.24, .20, .16), (.88, .72, .18)),
+ 'spain':      ((.08, .07, .08), (.36, .08, .10), (.80, .64, .26)),
+ 'portugal':   ((.11, .30, .20), (.74, .66, .50), (.82, .66, .25)),
+ 'new_spain':  ((.55, .40, .26), (.30, .22, .15), (.66, .16, .12)),
+}
+# 나라별 디테일(1500년대 초 고증 범위의 게임 해석)
+STYLE = {
+ 'england':    dict(guards=3, rolls=True, fur=(.36, .25, .16), girdle=True),
+ 'netherlands':dict(guards=0, rolls=False, fur=None, apron=True),
+ 'france':     dict(frogs=5, rolls=True, guards=2, fur=None),
+ 'denmark':    dict(guards=2, fur=(.82, .78, .70), hemband=True),
+ 'sweden':     dict(guards=2, fur=(.42, .34, .26), hemband=True),
+ 'venice':     dict(stole=True, guards=0, fur=(.55, .12, .14)),
+ 'spain':      dict(guards=4, rolls=True, peascod=True),
+ 'portugal':   dict(guards=3, rolls=True, peascod=True),
+ 'new_spain':  dict(guards=3, rolls=True, hemband=True),
+ 'ottoman':    dict(frogs=7, sash=True, hemband=True),
+ 'swahili':    dict(stripes=3, sash=True),
+ 'malabar':    dict(stripes=2, sash=True, diagonal=True),
+}
+
 def build(nation, gender):
  coat, gown = N[nation]
  key = f'{nation}-{gender}'
@@ -120,6 +193,7 @@ def build(nation, gender):
   elif 'breeches' in n or 'trouser' in n: lower = lower or base_color(o)
   elif 'facing' in n or 'closure' in n or 'opening' in n: trim = trim or base_color(o)
  upper = upper or (.25, .2, .15); lower = lower or tuple(c * .8 for c in upper); trim = trim or (.72, .5, .14)
+ if nation in PALETTE: upper, lower, trim = PALETTE[nation]
  for o in list(bpy.context.scene.objects):
   if o.type != 'MESH': continue
   n = o.name.lower()
@@ -132,17 +206,66 @@ def build(nation, gender):
   tube('Cut garment body ' + key, BODY_M, upper, rig, 3, 'body')
   tube('Coat skirt ' + key, COAT[coat], upper, rig, 6 if coat in ('long', 'robe') else 4, 'skirt')
   tube('Waist belt ' + key, [(.90, .292, .198), (.84, .296, .201)], dark, rig, 0, 'belt')
-  line('Front closure', [(0, -.196, 1.40), (0, -.198, 1.10), (0, -.200, .88)], .012, trim, rig)
+  st = STYLE[nation]
+  detail(line('Front closure', [(0, -.196, 1.40), (0, -.198, 1.10), (0, -.200, .88)], .012, trim, rig))
   for z in (1.30, 1.18, 1.06, .96):
-   line('Button', [(-.012, -.201, z), (.012, -.201, z)], .014, trim, rig)
+   detail(line('Button', [(-.012, -.203, z), (.012, -.203, z)], .016, trim, rig))
+  for k in range(st.get('guards', 0)):  # 가슴 가로 장식띠(guards)
+   z = 1.24 - k * .09
+   detail(line('Chest guard', front_arc(BODY_M, z, .35, math.pi - .35), .008, trim, rig))
+  for k in range(st.get('frogs', 0)):  # 매듭 여밈(프로깅)
+   z = 1.32 - k * (.42 / max(1, st['frogs'] - 1))
+   detail(line('Frog closure', [(-.07, -.20, z), (-.02, -.205, z + .01), (.02, -.205, z + .01), (.07, -.20, z)], .009, trim, rig))
+  if st.get('peascod'):  # 스페인식 앞섶 곡선
+   detail(line('Peascod front', [(-.17, -.17, 1.38), (-.06, -.205, 1.05), (0, -.215, .90), (.06, -.205, 1.05), (.17, -.17, 1.38)], .007, trim, rig))
+  if st.get('rolls'):  # 어깨 롤(윙)
+   for sd in (-1, 1): arm_ring('Shoulder roll', sd, .10, .155, trim, rig, .03)
+  hem = COAT[coat][-1]
+  if st.get('hemband') or st.get('fur'):  # 단 장식/모피 단
+   fc = st.get('fur') or trim
+   tube('Hem band ' + key, [(hem[0] + .05, hem[1] + .004, hem[2] + .004), (hem[0] - .005, hem[1] + .012, hem[2] + .012)], fc, rig, 0, 'skirt')
+  if st.get('sash'):  # 넓은 허리띠
+   tube('Wide sash ' + key, [(.96, .296, .203), (.80, .304, .208)], trim, rig, 0, 'belt')
+  if st.get('stole'):  # 베네치아 어깨 스톨
+   detail(line('Shoulder stole', [(-.20, -.12, 1.44), (-.12, -.20, 1.20), (-.10, -.24, .70)], .022, st.get('fur') or trim, rig))
+  for k in range(st.get('stripes', 0)):  # 직조 줄무늬 단
+   z = hem[0] + .06 + k * .07
+   rx, ry = COAT[coat][-2][1], COAT[coat][-2][2]
+   tube(f'Woven stripe {k} ' + key, [(z + .015, rx + .02, ry + .015), (z - .015, rx + .022, ry + .016)], trim, rig, 0, 'skirt')
  else:
   tube('Cut garment body ' + key, BODY_F, upper, rig, 3, 'body')
   tube('Long skirt ' + key, GOWN[gown], lower if gown != 'robe' else upper, rig, 22 if gown == 'gown' else 10, 'panel' if gown == 'gown' else 'skirt')
   tube('Waist sash ' + key, [(.90, .268, .184), (.83, .272, .187)], trim, rig, 0, 'belt')
-  line('Square neckline', [(-.13, -.150, 1.40), (-.12, -.176, 1.30), (.12, -.176, 1.30), (.13, -.150, 1.40)], .012, cream, rig)
+  st = STYLE[nation]
+  detail(line('Square neckline', [(-.13, -.150, 1.40), (-.12, -.176, 1.30), (.12, -.176, 1.30), (.13, -.150, 1.40)], .012, cream, rig))
+  detail(line('Bodice lacing', [(0, -.188, 1.29), (0, -.190, .92)], .006, trim, rig))
+  for k in range(5):
+   z = 1.25 - k * .075
+   detail(line('Lacing cross', [(-.025, -.190, z), (.025, -.192, z - .03)], .005, trim, rig))
+  if st.get('girdle'):  # 허리에서 늘어진 장식 사슬(거들)
+   detail(line('Girdle chain', [(.0, -.275, .84), (.01, -.30, .62), (.0, -.33, .40)], .010, (.75, .62, .30), rig, 'LowerTorso'))
+  if st.get('apron'):  # 네덜란드식 앞치마
+   tube('Apron ' + key, [(.84, .20, .19), (.40, .23, .25)], cream, rig, 0, 'skirt')
+  if st.get('fur') and gown == 'gown':  # 소매 끝 모피 접단
+   for sd in (-1, 1): arm_ring('Fur cuff', sd, .98, .13, st['fur'], rig, .04)
+  if st.get('rolls'):
+   for sd in (-1, 1): arm_ring('Sleeve puff', sd, .12, .15, trim, rig, .03)
+  if st.get('diagonal') or st.get('stole'):  # 어깨 걸친 천(말라바르 웃천·베네치아 스톨)
+   detail(line('Shoulder cloth', [(.20, -.10, 1.44), (.05, -.20, 1.20), (-.18, -.20, .95)], .020, cream if st.get('diagonal') else trim, rig))
+  for k in range(st.get('stripes', 0)):
+   z = -.10 + k * .07
+   rx, ry = radius_at([(r[0], r[1], r[2]) for r in GOWN[gown]], z)
+   tube(f'Woven stripe {k} ' + key, [(z + .015, rx + .012, ry + .012), (z - .015, rx + .013, ry + .013)], trim, rig, 0, 'skirt')
+  if st.get('hemband') or st.get('fur'):
+   last = GOWN[gown][-1]
+   tube('Hem band ' + key, [(last[0] + .05, last[1] + .005, last[2] + .005), (last[0] - .004, last[1] + .012, last[2] + .012)], st.get('fur') or trim, rig, 0, 'skirt')
  for o in bpy.context.scene.objects:
-  if o.type == 'MESH' and o.name.lower().startswith(('cut sleeve', 'sleeve facing')) and o.data.materials:
-   o.data.materials[0] = mat(o.name, upper if o.name.lower().startswith('cut sleeve') else trim)
+  ln = o.name.lower()
+  if o.type == 'MESH' and o.data.materials and not o.get('detail'):
+   if ln.startswith('cut sleeve'): o.data.materials[0] = mat(o.name, upper)
+   elif ln.startswith(('sleeve facing', 'standing collar', 'separate doublet shoulder wing')): o.data.materials[0] = mat(o.name, trim)
+   elif 'breeches' in ln or 'trouser' in ln: o.data.materials[0] = mat(o.name, lower)
+ join_details()
  out = OUT / f'{nation}-skin-{gender}.glb'
  bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_yup=True)
  meshes = sum(1 for o in bpy.context.scene.objects if o.type == 'MESH')
