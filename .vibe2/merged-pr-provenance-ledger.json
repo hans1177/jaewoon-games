@@ -21,122 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_e0c6fdf83ec0ae1dd8dbcceb",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "ASSISTANT_OR_AUTOMATION_CODING",
-      "task": {
-        "taskId": "merged-pr-2012",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "674c755a9c20d761c47306089abffb548b86aa70",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 2012,
-        "baseBranch": "main",
-        "headBranch": "assistant/vibe24h-main-cwd-security-test-v1",
-        "baseSha": "674c755a9c20d761c47306089abffb548b86aa70",
-        "headSha": "460244e29b8be74fd46c1a29d2b9aec862d4fa7d",
-        "mergeCommitSha": "b81928cf0905a3ef0b8ddaf1e2e8231c9df43511",
-        "mergedAt": "2026-09-20T08:58:02Z",
-        "authorLogin": "hans1177",
-        "titleHash": "8f597bcf512ea93a6617605d33fec7b811a83ff466d224c6473908bdd81ae554",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "assistant/vibe24h-main-cwd-security-test-v1",
-        "candidateSha": "460244e29b8be74fd46c1a29d2b9aec862d4fa7d"
-      },
-      "changeStats": {
-        "changedFileCount": 1,
-        "codingRelevantFileCount": 1,
-        "addedLineCount": 4,
-        "deletedLineCount": 2,
-        "changedFiles": [
-          ".github/workflows/vibe2-24h-runner.yml"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/vibe2-24h-runner.yml"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:2012",
-        "merge-commit:b81928cf0905a3ef0b8ddaf1e2e8231c9df43511",
-        "base-main:674c755a9c20d761c47306089abffb548b86aa70"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_b9134f6606ac865d6dbf4753",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -695604,6 +695488,130 @@
         "pull-request:21513",
         "merge-commit:e777e3ba8a87ee59060ebec01fac36b934f85525",
         "base-main:ad70e986c3abf00fe17d5b3258f9fa4da654ce03"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_448e4113733b20617bc6d71a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21515",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b8fbabed60abfcd06cc1f26db994565c3663e117",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21515,
+        "baseBranch": "main",
+        "headBranch": "gpt/siren-native-sing-clip",
+        "baseSha": "b8fbabed60abfcd06cc1f26db994565c3663e117",
+        "headSha": "486816847519f86bfc7ad32298a998d32f05ff88",
+        "mergeCommitSha": "8a89eb858176bd6e95c3cc6749d167cd8bd391c4",
+        "mergedAt": "2026-12-24T07:46:06Z",
+        "authorLogin": "hans1177",
+        "titleHash": "fe4537471ef75552cee7df83f7fbe6f89247d76dc782905e07fa7dedc0cb354e",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/siren-native-sing-clip",
+        "candidateSha": "486816847519f86bfc7ad32298a998d32f05ff88"
+      },
+      "changeStats": {
+        "changedFileCount": 5,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 276,
+        "deletedLineCount": 4,
+        "changedFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/siren.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-monster-preflight-manual.json",
+          "tools/animals/extract_siren_sing.py"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/siren.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-monster-preflight-manual.json",
+          "tools/animals/extract_siren_sing.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21515",
+        "merge-commit:8a89eb858176bd6e95c3cc6749d167cd8bd391c4",
+        "base-main:b8fbabed60abfcd06cc1f26db994565c3663e117"
       ],
       "capabilityDomains": [],
       "safety": {
