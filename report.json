@@ -1,97 +1,170 @@
 {
- "sourceRevision": "b2887cad70b255bd72631948effbad4918a816f1",
+ "sourceRevision": "89e80be4236d2993e310d4a91cc2302b1c26e3c1",
  "log": [
   {
    "step": 1,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_sea_serpent",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "giant sea serpent: only the long arched neck and head rising vertically out of the sea with two loops of scaly back behind it, straight segments, no coiled ring, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture"
-   },
-   "ms": 50174,
-   "isError": false,
-   "out": "{\"generationName\":\"giant sea serpent: only the long arched neck and head rising vertically out of the sea with two loops of scaly back behind it, straight segments, no coiled ring, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture\",\"tag\":\"Assistant-33960044-7777-4a99-aca7-1fb7441150eb\"}\ntext",
-   "images": 0
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
   },
   {
    "step": 3,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.00013971328735351563,0.0011699199676513672,0.002125253900885582],\"tex\":\"rbxassetid://97844607855114\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://83778316344670\",\"size\":[4,4.031482696533203,4.119858264923096]}],\"key\":\"Monsters/sea_serpent\",\"size\":[4,4.031425952911377,4.119858264923096]}\ntext"
+   "ctx": "Client",
+   "out": "INTRO name=true comp=true\ntext"
   },
   {
    "step": 5,
-   "capture": "robloxai_sea_serpent",
-   "files": 1
+   "ctx": "Client",
+   "out": "killed=false\ntext"
   },
   {
    "step": 6,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_sea_dragon_king",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "East Asian dragon king standing upright like a robed sea god with dragon head, antlers, whiskers and holding a glowing pearl, human-like posture, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture"
-   },
-   "ms": 49093,
-   "isError": false,
-   "out": "{\"generationName\":\"East Asian dragon king standing upright like a robed sea god with dragon head, antlers, whiskers and holding a glowing pearl, human-like posture, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture\",\"tag\":\"Assistant-2d45e478-d5fb-487c-b6b2-53c63f5076bf\"}\ntext",
-   "images": 0
+   "ctx": "Client",
+   "out": "DEV Tab trade\ntext"
   },
   {
    "step": 8,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.009655713103711605,-0.013664484024047852,0.014276023954153061],\"tex\":\"rbxassetid://74034653646924\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://129857030256106\",\"size\":[4,7.582188129425049,4.1011786460876469]}],\"key\":\"Monsters/sea_dragon_king\",\"size\":[4.000000953674316,7.582188129425049,4.101177215576172]}\ntext"
+   "capture": "f_trade",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=187 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
   },
   {
    "step": 10,
-   "capture": "robloxai_sea_dragon_king",
-   "files": 1
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:trade true nil\ntext"
   },
   {
    "step": 11,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_charybdis",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "Charybdis sea monster: giant bulbous sea creature head with an enormous round mouth full of teeth, rising from water, seen as a creature not a ring, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture"
-   },
-   "ms": 52209,
-   "isError": false,
-   "out": "{\"generationName\":\"Charybdis sea monster: giant bulbous sea creature head with an enormous round mouth full of teeth, rising from water, seen as a creature not a ring, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture\",\"tag\":\"Assistant-81f1bb2c-2a58-4ac7-8cc4-0521f14c1ff2\"}\ntext",
-   "images": 0
+   "ctx": "Client",
+   "out": "killed=true\ntext"
   },
   {
-   "step": 13,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.0024850363843142988,-0.008304357528686524,0.014238834381103516],\"tex\":\"rbxassetid://102349286527355\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://118065860520069\",\"size\":[4.000195503234863,5.083701133728027,4.898335933685303]}],\"key\":\"Monsters/charybdis\",\"size\":[4,5.083701133728027,4.8982157707214359]}\ntext"
+   "step": 12,
+   "ctx": "Client",
+   "out": "DEV Tab route\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "f_route",
+   "files": 1
   },
   {
    "step": 15,
-   "capture": "robloxai_charybdis",
-   "files": 1
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=412 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
   },
   {
    "step": 16,
-   "mcpTool": "generate_mesh",
-   "label": "robloxai_sea_monk",
-   "args": {
-    "segmentation": "none",
-    "textPrompt": "sea monk legendary fish-man standing on fish-tail fins, human-like upper body covered in fish scales, smooth bald monk-like head, arms with fins, 16th century bestiary creature, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture"
-   },
-   "ms": 49125,
-   "isError": false,
-   "out": "{\"generationName\":\"sea monk legendary fish-man standing on fish-tail fins, human-like upper body covered in fish scales, smooth bald monk-like head, arms with fins, 16th century bestiary creature, Age of Sail era sea monster legend, game-ready model, about 8 x 8 x 5 units, under 5000 triangles, single connected model, front facing -Z, no base, no pedestal, no ring, no platform, no water ring, single baked color texture\",\"tag\":\"Assistant-faf8b205-9e58-49a8-82ad-69dc2f3592d9\"}\ntext",
-   "images": 0
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:route true nil\ntext"
+  },
+  {
+   "step": 17,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
   },
   {
    "step": 18,
-   "ctx": "Edit",
-   "out": "ROBLOX_AI_MODEL={\"parts\":[{\"pos\":[0.00950956717133522,-0.032103538513183597,0.05313253775238991],\"tex\":\"rbxassetid://111944406396624\",\"rot\":[-0,0,-0],\"mesh\":\"rbxassetid://103153348085833\",\"size\":[6.541651725769043,14.706175804138184,4]}],\"key\":\"Monsters/sea_monk\",\"size\":[6.541216850280762,14.706182479858399,4.000000476837158]}\ntext"
+   "ctx": "Client",
+   "out": "DEV Tab yard\ntext"
   },
   {
    "step": 20,
-   "capture": "robloxai_sea_monk",
+   "capture": "f_yard",
    "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=55 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:yard true nil\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "DEV Tab quest\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "f_quest",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=61 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:quest true nil\ntext"
+  },
+  {
+   "step": 29,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "DEV Tab codex\ntext"
+  },
+  {
+   "step": 32,
+   "capture": "f_codex",
+   "files": 1
+  },
+  {
+   "step": 33,
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=840 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:codex true nil\ntext"
+  },
+  {
+   "step": 35,
+   "ctx": "Client",
+   "out": "killed=false\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "DEV Tab status\ntext"
+  },
+  {
+   "step": 38,
+   "capture": "f_status",
+   "files": 1
+  },
+  {
+   "step": 39,
+   "ctx": "Client",
+   "out": "CHK deck view=1077x404 texts=63 issues=5 ; OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "DEVRESULT Tab:status true nil\ntext"
+  },
+  {
+   "step": 41,
+   "ctx": "Client",
+   "out": "ERR Client count=3 ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this  ; Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this  ; Unable to generate 'MaterialService.MarePortMaterials.MareHarborPlaster' due to some of the textures being unavailable. Change a TextureId property to retry.\ntext"
   }
  ],
  "errors": [],
@@ -100,132 +173,532 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 20011
+   "elapsedMs": 35003
   },
   {
    "step": 1,
-   "type": "mcp_tool",
-   "elapsedMs": 50176
+   "type": "luau",
+   "elapsedMs": 10450
   },
   {
    "step": 2,
    "type": "wait",
-   "elapsedMs": 2001
+   "elapsedMs": 4004
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 17628
   },
   {
    "step": 4,
    "type": "wait",
-   "elapsedMs": 6002
+   "elapsedMs": 2015
   },
   {
    "step": 5,
-   "type": "capture",
-   "elapsedMs": 420
+   "type": "luau",
+   "elapsedMs": 894
   },
   {
    "step": 6,
-   "type": "mcp_tool",
-   "elapsedMs": 49093
+   "type": "luau",
+   "elapsedMs": 599
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2009
+   "elapsedMs": 3004
   },
   {
    "step": 8,
-   "type": "luau",
-   "elapsedMs": 72
+   "type": "capture",
+   "elapsedMs": 2063
   },
   {
    "step": 9,
-   "type": "wait",
-   "elapsedMs": 6015
+   "type": "luau",
+   "elapsedMs": 739
   },
   {
    "step": 10,
-   "type": "capture",
-   "elapsedMs": 441
+   "type": "luau",
+   "elapsedMs": 583
   },
   {
    "step": 11,
-   "type": "mcp_tool",
-   "elapsedMs": 52209
+   "type": "luau",
+   "elapsedMs": 868
   },
   {
    "step": 12,
-   "type": "wait",
-   "elapsedMs": 2001
+   "type": "luau",
+   "elapsedMs": 882
   },
   {
    "step": 13,
-   "type": "luau",
-   "elapsedMs": 82
+   "type": "wait",
+   "elapsedMs": 3014
   },
   {
    "step": 14,
-   "type": "wait",
-   "elapsedMs": 6001
+   "type": "capture",
+   "elapsedMs": 2495
   },
   {
    "step": 15,
-   "type": "capture",
-   "elapsedMs": 456
+   "type": "luau",
+   "elapsedMs": 541
   },
   {
    "step": 16,
-   "type": "mcp_tool",
-   "elapsedMs": 49125
+   "type": "luau",
+   "elapsedMs": 633
   },
   {
    "step": 17,
-   "type": "wait",
-   "elapsedMs": 2011
+   "type": "luau",
+   "elapsedMs": 665
   },
   {
    "step": 18,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 651
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 6006
+   "elapsedMs": 3009
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 469
+   "elapsedMs": 2552
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 689
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 666
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 701
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 784
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 3010
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 2860
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 631
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 737
+  },
+  {
+   "step": 29,
+   "type": "luau",
+   "elapsedMs": 763
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 833
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 3003
+  },
+  {
+   "step": 32,
+   "type": "capture",
+   "elapsedMs": 3205
+  },
+  {
+   "step": 33,
+   "type": "luau",
+   "elapsedMs": 658
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 851
+  },
+  {
+   "step": 35,
+   "type": "luau",
+   "elapsedMs": 882
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 867
+  },
+  {
+   "step": 37,
+   "type": "wait",
+   "elapsedMs": 3014
+  },
+  {
+   "step": 38,
+   "type": "capture",
+   "elapsedMs": 2517
+  },
+  {
+   "step": 39,
+   "type": "luau",
+   "elapsedMs": 668
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 817
+  },
+  {
+   "step": 41,
+   "type": "luau",
+   "elapsedMs": 733
   }
  ],
  "consoleCapture": {
-  "captured": false
+  "captured": true,
+  "errorCount": 1,
+  "warningCount": 0,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_hat 79205069336676 captain_source_captain_england_hat [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_hat_f_v2 87532293820392 captain_source_captain_england_hat_f_v2 [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_accessory_v2 92703283311799 captain_source_captain_england_accessory_v2 [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_englan"
+   }
+  ]
  },
  "summary": {
-  "plannedSteps": 21,
-  "completedSteps": 21,
+  "plannedSteps": 42,
+  "completedSteps": 42,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 4,
-  "capturedFrames": 4,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
   "abortedEarly": false
  },
  "video": {
-  "status": "NOT_RECORDED"
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-3104",
+  "sourceRevision": "89e80be4236d2993e310d4a91cc2302b1c26e3c1",
+  "startedAt": "2026-12-24T16:38:33.302Z",
+  "endedAt": "2026-12-24T16:40:37.294Z",
+  "durationSeconds": 121.2,
+  "width": 1280,
+  "height": 672,
+  "codec": "h264",
+  "frameRate": "1535/202",
+  "bytes": 1373761,
+  "sha256": "32834a64d81c81a71eda992c1979c8e9e0a721c4ce869a0cc3a627440e2354c1",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 2.781
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 37.784
+   },
+   {
+    "step": 2,
+    "type": "wait",
+    "name": "",
+    "seconds": 48.234
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 52.238
+   },
+   {
+    "step": 4,
+    "type": "wait",
+    "name": "",
+    "seconds": 69.866
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 71.881
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.775
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 73.374
+   },
+   {
+    "step": 8,
+    "type": "capture",
+    "name": "f_trade",
+    "seconds": 76.407
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 78.47
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 79.209
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 79.792
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 80.66
+   },
+   {
+    "step": 13,
+    "type": "wait",
+    "name": "",
+    "seconds": 81.542
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "f_route",
+    "seconds": 84.556
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.051
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 87.592
+   },
+   {
+    "step": 17,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.225
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.89
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 89.541
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "f_yard",
+    "seconds": 92.55
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.102
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.791
+   },
+   {
+    "step": 23,
+    "type": "luau",
+    "name": "",
+    "seconds": 96.457
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.158
+   },
+   {
+    "step": 25,
+    "type": "wait",
+    "name": "",
+    "seconds": 97.942
+   },
+   {
+    "step": 26,
+    "type": "capture",
+    "name": "f_quest",
+    "seconds": 100.952
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.812
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 104.443
+   },
+   {
+    "step": 29,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.18
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 105.943
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.776
+   },
+   {
+    "step": 32,
+    "type": "capture",
+    "name": "f_codex",
+    "seconds": 109.779
+   },
+   {
+    "step": 33,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.984
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 113.642
+   },
+   {
+    "step": 35,
+    "type": "luau",
+    "name": "",
+    "seconds": 114.493
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.375
+   },
+   {
+    "step": 37,
+    "type": "wait",
+    "name": "",
+    "seconds": 116.242
+   },
+   {
+    "step": 38,
+    "type": "capture",
+    "name": "f_status",
+    "seconds": 119.256
+   },
+   {
+    "step": 39,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.773
+   },
+   {
+    "step": 40,
+    "type": "luau",
+    "name": "",
+    "seconds": 122.441
+   },
+   {
+    "step": 41,
+    "type": "luau",
+    "name": "",
+    "seconds": 123.258
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
  },
- "assetDemandObservations": [],
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_dock_shed",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_lighthouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=18 sceneryExpected=9 sceneryFailed=9 missingLandmark=istanbul_landmark_base"
+ ],
  "compositeErrors": {
   "groups": [],
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [],
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_hat 79205069336676 captain_source_captain_england_hat [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_hat_f_v2 87532293820392 captain_source_captain_england_hat_f_v2 [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_england_accessory_v2 92703283311799 captain_source_captain_england_accessory_v2 [CaptainWear][Server] LOAD_OK 0 People/captain_source_captain_englan"
+   }
+  ],
   "otherErrors": []
  }
 }
