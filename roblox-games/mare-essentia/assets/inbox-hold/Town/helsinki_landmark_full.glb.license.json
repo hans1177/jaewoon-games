@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "author": "Frakassets (Pixor); Dimitrios Savva; Rico Cilliers; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://pixor.art/library/files/clock-tower/pixor-library-clock-tower.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/clock-tower-source.glb",
+      "sha256": "d46eef4624890796297b33f457066eeda1c0bfffa3a525e58d87b9c56d0de8cb",
+      "gitBlobSha1": "8e20e09e0b1d22daa7766d92ee39c567d2b01699",
+      "assetId": "136649453511094",
+      "originalUrl": "https://pixor.art/library/files/clock-tower/pixor-library-clock-tower.glb",
+      "author": "Frakassets (Pixor)",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "gitBlobSha1": "aab23688585ebf8afa7755741c3b13aabeadcbdf",
+      "assetId": "94571177676406",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_n.jpg",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "gitBlobSha1": "d73fc61302f85bbe5198b280239e19a0e583a95e",
+      "assetId": "85947366554414",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_r.jpg",
+      "sha256": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60",
+      "gitBlobSha1": "aec0cf52bfb8f538fcf332930b8299e00321bfd4",
+      "assetId": "114572812282210",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "author": "Dimitrios Savva; Rico Cilliers",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Helsinki stage four copper-spired tower option. Preserve all 14 original meshes and original vertex/index/normal buffers; stretch upper spire and finial by 48% relative to lantern, face existing front door toward -Z, ground-center and scale. Distinct oxidized copper material on spire, bronze bell retained; registered beige plaster color, OpenGL normal and roughness maps embedded on original shaft, courses, lantern and step with face-projected UVs. Historical interpretation only, not replica.",
+  "sha256": "bd33b1110c33bc429eb5d441690bbe1162ae36cc08c22de0ce687cc6258f9fae",
+  "sourceSha256": "bd33b1110c33bc429eb5d441690bbe1162ae36cc08c22de0ce687cc6258f9fae",
+  "bytes": 435420,
+  "sourceSizeBytes": 435420,
+  "triangles": 1668,
+  "sceneTriangles": 1668,
+  "staticBounds": {
+    "min": [
+      -6.629999876022339,
+      0,
+      -7.73500006198883
+    ],
+    "max": [
+      6.629999876022339,
+      62.28024131263734,
+      7.73500006198883
+    ]
+  },
+  "portId": "helsinki",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "bf0728b93df62f78f76525681e1e759b82a71b6a",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_GLB_INDEX_FINITE_POSITION_UV_TRIANGLE_AREA_AND_GROUND_PIVOT_CHECKED",
+  "missingRequiredDetails": [
+    "Historical Finnish architectural fit and copper surface detail; Studio visual and mobile QA, clock and bell operation, collision and registration."
+  ],
+  "sourceGitBlobSha1": "7876aa5445c4f18f7c4d6173ca79698cd69ca2d1"
+}
