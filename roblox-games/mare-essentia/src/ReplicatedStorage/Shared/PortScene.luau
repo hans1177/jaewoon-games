@@ -3040,7 +3040,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				for _, node in folder:GetChildren() do
 					if not node:IsA("Model") or not node.Parent then continue end
 					local asset = node:GetAttribute("ImportedAsset")
-					if type(asset) ~= "string" or not AssetIds[asset] then continue end
+					if type(asset) ~= "string" or not (AssetIds[asset] or (string.sub(asset, 1, 5) == "Town/"
+						and TownAi[asset] ~= nil and node:GetAttribute("RobloxAiReplacement") == true)) then continue end
 					local workplaceRole = ResidentLife.workplaceRole(asset, node.Name)
 					if workplaceRole then workplaceAvailability[workplaceRole] = true end
 				end
@@ -15186,7 +15187,8 @@ function PortScene.build(info, onFacility)
 		for _, node in folder:GetChildren() do
 			if not node:IsA("Model") or not node.Parent then continue end
 			local asset = node:GetAttribute("ImportedAsset")
-			if type(asset) ~= "string" or not AssetIds[asset] then continue end
+			if type(asset) ~= "string" or not (AssetIds[asset] or (string.sub(asset, 1, 5) == "Town/"
+				and TownAi[asset] ~= nil and node:GetAttribute("RobloxAiReplacement") == true)) then continue end
 			local role = ResidentLife.workplaceRole(asset, node.Name)
 			if not role then continue end
 			local cf, size = node:GetBoundingBox()
