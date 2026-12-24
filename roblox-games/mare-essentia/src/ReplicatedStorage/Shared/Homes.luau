@@ -112,8 +112,13 @@ local Decor = {
 	{ id = "mp_campanella", name = "걸작 · 「태양의 도시」 원고", set = "patron_thought", spot = "wall", need = { quest = "pt_campanella_3" }, summary = "모두가 평등한 이상 도시 이야기" },
 	{ id = "mp_wang_yangming", name = "걸작 · 「전습록」 필사본", set = "patron_thought", spot = "wall", need = { quest = "pt_wang_yangming_3" }, summary = "앎과 행함이 하나라는 가르침" },
 	{ id = "mp_yi_hwang", name = "걸작 · 「성학십도」 병풍", set = "patron_thought", spot = "wall", need = { quest = "pt_yi_hwang_3" }, summary = "배움의 길을 열 폭 그림으로 풀어낸 병풍" },
+	{ id = "gp_trophy_art", name = "세계 학예 대상 트로피 · 미술", set = "grand_prize", spot = "table", need = { quest = "gp_art_noble_3" }, summary = "미술 부문 대상의 금빛 트로피" },
+	{ id = "gp_trophy_music", name = "세계 학예 대상 트로피 · 음악", set = "grand_prize", spot = "table", need = { quest = "gp_music_noble_3" }, summary = "음악 부문 대상의 금빛 트로피" },
+	{ id = "gp_trophy_letters", name = "세계 학예 대상 트로피 · 문학", set = "grand_prize", spot = "table", need = { quest = "gp_letters_noble_3" }, summary = "문학 부문 대상의 금빛 트로피" },
+	{ id = "gp_trophy_thought", name = "세계 학예 대상 트로피 · 사상", set = "grand_prize", spot = "table", need = { quest = "gp_thought_noble_3" }, summary = "사상 부문 대상의 금빛 트로피" },
 }
 local Sets = {
+	grand_prize = "학예 대상의 전당",
 	patron_art = "후원자의 화랑",
 	patron_music = "후원자의 음악실",
 	patron_letters = "후원자의 서고",
@@ -138,4 +143,16 @@ for _, t in Types do ById[t.id] = t end
 local FacilityById: { [string]: Facility } = {}
 for _, f in Facilities do FacilityById[f.id] = f end
 
-return { Types = Types, ById = ById, Facilities = Facilities, FacilityById = FacilityById, Culture = Culture, Decor = Decor, DecorById = DecorById, Sets = Sets, DecorSlots = DecorSlots }
+-- [시설 효과 2026-12-24 오너 "미구현 구현"] 시설 단계당 상시 효과(모든 항구 집 합산, 기존 효과 키만). 상한은 Perk 쪽에서 묶는다.
+local FacilityPerk: { [string]: { [string]: any } } = {
+	kitchen = { healMult = 0.03 },
+	workbench = { discoverBonus = 0.01, discoverFields = { "Relic", "Architecture" } },
+	garden = { discoverBonus = 0.01, discoverFields = { "Botany", "Medicine" } },
+	beehive = { sellBonus = 0.002 },
+	mulberry = { sellBonus = 0.002 },
+	study_desk = { discoverBonus = 0.01, discoverFields = { "Site", "Language", "Philosophy" } },
+	map_table = { speedMult = 0.005 },
+	display_case = { discoverBonus = 0.01, discoverFields = { "Zoology", "Mineral", "Myth" } },
+}
+
+return { FacilityPerk = FacilityPerk, Types = Types, ById = ById, Facilities = Facilities, FacilityById = FacilityById, Culture = Culture, Decor = Decor, DecorById = DecorById, Sets = Sets, DecorSlots = DecorSlots }

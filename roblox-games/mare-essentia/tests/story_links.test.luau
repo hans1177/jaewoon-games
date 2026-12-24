@@ -230,6 +230,14 @@ do
 		end
 	end
 	check("후원 인물 25명 이상 + 걸작 진열 연결", ptN >= 25 and #badP == 0, table.concat(badP, ", ") .. " n=" .. ptN)
+	local gpN = 0
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "gp_" and q.kind == "quests_done" then
+			gpN += 1
+			for _, id in q.questIds or {} do if not ob[id] then gpN = -99 end end
+		end
+	end
+	check("세계 학예 대상 4부문 + 추천 걸작 연결", gpN == 4, tostring(gpN))
 	local il, badI2 = {}, {}
 	for _, q in OS.Quests do
 		if string.sub(q.id, 1, 3) == "il_" then

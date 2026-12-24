@@ -23,7 +23,7 @@ return function(D, S)
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
-	local AUTO_KINDS = { home = true, home_facility = true, home_decor = true, sea_boss = true, discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
+	local AUTO_KINDS = { quests_done = true, home = true, home_facility = true, home_decor = true, sea_boss = true, discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
 
 	-- [연출씬] 장면 분위기·길이·목적지 정보(클라이언트 연출 전용, 저장 안 함)
 	local MOOD = { sea_boss = "war", win = "war", war_clear = "war", duel_leader = "war", order_patrol = "war",
@@ -160,6 +160,11 @@ return function(D, S)
 					or (quest.fieldBossRoom and origin.questId~=quest.id) then return 0 end
 			end
 			return if quest.cardId and state.discovered[quest.cardId] then 1 else 0
+		elseif quest.kind == "quests_done" then
+			-- [학예 대상] 지정 퀘스트 목록 중 끝낸 수
+			local n = 0
+			for _, id in quest.questIds or {} do if state.quests.done[id] then n += 1 end end
+			return n
 		elseif quest.kind == "home" or quest.kind == "home_facility" or quest.kind == "home_decor" then
 			-- [집 L-HOME] 소유한 집 수 / 설치·성장한 시설 단계 합 / 진열한 물건 수 (모든 항구 합계)
 			local n = 0

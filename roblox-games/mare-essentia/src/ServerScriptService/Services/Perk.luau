@@ -172,6 +172,22 @@ return function(D, S)
 		for _ = 1, state.escorts do
 			table.insert(list, { cannonMult = 0.08, speedMult = -0.03 })
 		end
+		-- [집 시설 효과] 시설 단계 합(시설별 최대 6단계까지만 셈) × 단계당 효과
+		local Hm = D.Gear and D.Gear.Homes
+		if Hm and Hm.FacilityPerk and state.homes then
+			local levels = {}
+			for _, home in state.homes do
+				for fid, lv in home.facilities or {} do levels[fid] = math.min(6, (levels[fid] or 0) + lv) end
+			end
+			for fid, lv in levels do
+				local base = Hm.FacilityPerk[fid]
+				if base and lv > 0 then
+					local perk = {}
+					for k, val in base do perk[k] = if type(val) == "number" then val * lv else val end
+					table.insert(list, perk)
+				end
+			end
+		end
 		for _, id in state.gear.equipped do
 			local g = D.Gear.ById[id]
 			if g then

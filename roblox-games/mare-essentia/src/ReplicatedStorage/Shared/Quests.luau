@@ -64,6 +64,7 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	questIds: { string }?, -- [quests_done] 끝내야 하는 퀘스트 목록
 	rewardGearId: string?, -- [이야기 보상 유물] 완료 시 지급(Gear rewardOnly)
 	bossId: string?, -- [sea_boss] 격파해야 하는 바다 보스(Bosses id)
 	needNewWorld: boolean?, -- [흐름 잠금] 신대륙 항구를 한 곳이라도 밟아야 열림(OriginStories.NewWorld)
