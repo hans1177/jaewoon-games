@@ -52,6 +52,11 @@
   "code": "local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end require(Sh:WaitForChild('RecipeRevealFx')).play(pg,{ok=true,name='부야베스',stars=3,ings={'생선','올리브유','사프란'},legend=true,localHit=true,firstOfBase=true}) task.wait(1.4) return 'FX drop'"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "recipe_drop"
  },
@@ -59,6 +64,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "task.wait(1.5) return 'FX boom'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
@@ -70,6 +80,11 @@
   "code": "task.wait(1.6) return 'FX stars'"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "recipe_stars"
  },
@@ -79,6 +94,11 @@
   "code": "task.wait(1.4) return 'FX card'"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "recipe_card"
  },
@@ -86,6 +106,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "task.wait(2.5) local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end require(Sh:WaitForChild('RecipeRevealFx')).play(pg,{ok=false,reason='우유가 몽글몽글 갈라졌다. 신맛과 우유는 상극이다.',ings={'우유','포도주'}}) task.wait(3.2) return 'FX fail'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
@@ -102,6 +127,11 @@
   "code": "local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end local S=require(Sh:WaitForChild('FarmChoreScene')) S.run({playerGui=pg,mode='shear',onFinish=function() end}) task.wait(2.2) return 'CHORE shear '..tostring(pg:FindFirstChild('FarmChoreScene')~=nil)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "chore_shear"
  },
@@ -114,6 +144,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end local S=require(Sh:WaitForChild('FarmChoreScene')) S.run({playerGui=pg,mode='milk',onFinish=function() end}) task.wait(2.2) return 'CHORE milk '..tostring(pg:FindFirstChild('FarmChoreScene')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
@@ -130,6 +165,11 @@
   "code": "local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end local S=require(Sh:WaitForChild('FarmChoreScene')) S.run({playerGui=pg,mode='scythe',onFinish=function() end}) task.wait(2.2) return 'CHORE scythe '..tostring(pg:FindFirstChild('FarmChoreScene')~=nil)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "chore_scythe"
  },
@@ -144,6 +184,11 @@
   "code": "local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end local S=require(Sh:WaitForChild('FarmChoreScene')) S.run({playerGui=pg,mode='pick',onFinish=function() end}) task.wait(2.2) return 'CHORE pick '..tostring(pg:FindFirstChild('FarmChoreScene')~=nil)"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
   "type": "capture",
   "name": "chore_pick"
  },
@@ -156,6 +201,11 @@
   "type": "luau",
   "ctx": "Client",
   "code": "local Sh=game:GetService('ReplicatedStorage'):WaitForChild('Shared') local pg=game.Players.LocalPlayer.PlayerGui local m=pg:FindFirstChild('MareEssentiaGui') if m then m.Enabled=false end local S=require(Sh:WaitForChild('FarmChoreScene')) S.run({playerGui=pg,mode='crows',onFinish=function() end}) task.wait(2.2) return 'CHORE crows '..tostring(pg:FindFirstChild('FarmChoreScene')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
@@ -174,6 +224,11 @@
  {
   "type": "wait",
   "ms": 800
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
  },
  {
   "type": "capture",
