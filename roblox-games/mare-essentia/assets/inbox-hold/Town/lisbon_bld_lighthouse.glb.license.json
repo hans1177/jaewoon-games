@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_lighthouse.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_lighthouse.glb",
+      "sha256": "4d79049957f097b8bd4fe8d194e85e52063c5924c753f56fc716f5f344db3f6a",
+      "gitBlobSha1": "1759251efb8723217b71d5dff44d83aa62dd659a",
+      "assetId": "78543932144699",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney (original); Jaewoon Games (assembly)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/tower-hexagon-base.glb",
+      "sha256": "85aa903cab5557c6f62a893b81fe5595d1da89e580acaa8e5a4e4e366b2c6b87",
+      "gitBlobSha1": "171daccbba7f7aa960f1fc64f21173011e12a920",
+      "assetId": "140228096523012",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/tower-hexagon-mid.glb",
+      "sha256": "4118a067558056afa9c4a3c1da246351880a9b844e9c16a6fa42ba4005b9d41d",
+      "gitBlobSha1": "7da18351973df937be9a6f673fd725de59181974",
+      "assetId": "115015880345190",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/tower-hexagon-roof.glb",
+      "sha256": "c10dc05430e216064b5ea717f3ed8dcc78961593ff3c444e5caa620e26369884",
+      "gitBlobSha1": "1416484bc9ecc3c3d824c87e72e546c6229d91fc",
+      "assetId": "72180364197355",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/lantern.glb",
+      "sha256": "23e54b5d333e4c9a316a7840d8e0bb43d6690e0c946a7477264db9ffdf1e8067",
+      "gitBlobSha1": "dc5925bcff73db833708dfadd7f2c3e61da196ae",
+      "assetId": "71488913039766",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Added third tapering window course from existing approved mesh, raised lantern room, enlarged footing, gallery, roof and central fixture, expanded six-column layout, separated ochre gallery/footing material and warm limestone wall tint. Original geometry, UV and texture buffers retained. Ground centered. Static lantern fixture, no light simulation.",
+  "sha256": "ae72b766ffa1f059c72dab45013c2e4f66f2ee69b0b0d8c64ee8121192cbb5b3",
+  "sourceSha256": "ae72b766ffa1f059c72dab45013c2e4f66f2ee69b0b0d8c64ee8121192cbb5b3",
+  "sourceGitBlobSha1": "bd18385daace9a78f110d0fdbb382a77e32c3481",
+  "bytes": 122904,
+  "sourceSizeBytes": 122904,
+  "triangles": 2386,
+  "sceneTriangles": 2386,
+  "staticBounds": {
+    "min": [
+      -0.8999999761581421,
+      0,
+      -0.7794228792190552
+    ],
+    "max": [
+      0.8999999761581421,
+      5.827399986982345,
+      0.7794228792190552
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "lighthouse",
+  "stage": 3,
+  "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_SHAFT_SEAM_AND_COLUMN_DECK_ROOF_AABB_CHECKED",
+  "missingRequiredDetails": [
+    "Local Portuguese architectural detailing and azulejo, actual mesh surface contacts, lamp light and runtime night effect, entrance/interior access, full PBR, regional/native/mobile visual review"
+  ]
+}
