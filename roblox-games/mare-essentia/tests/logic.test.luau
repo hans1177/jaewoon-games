@@ -1130,7 +1130,13 @@ local function extraTests()
 			if not groups[good.resourceKind] or not D.Cards.ById[good.knowledgeId] then
 				brokenGood = id
 			end
-			if string.sub(id, 1, 2) == "p_" then processedCount += 1
+			-- Capture-only goods are not ordinary market raw materials, recipes or brands.
+			-- The existing ordinary count and card/category checks remain exact.
+			if good.captureOnly then
+				local card = D.Cards.ById[good.knowledgeId]
+				if good.captureOnly ~= true or string.sub(id, 1, 8) ~= "capture_" or good.resourceKind ~= "marine"
+					or not card or card.field ~= "Zoology" or good.basePrice <= 0 then brokenGood = id end
+			elseif string.sub(id, 1, 2) == "p_" then processedCount += 1
 			elseif string.sub(id, 1, 2) == "b_" then brandCount += 1
 			else rawCount += 1 end
 		end
@@ -1724,9 +1730,10 @@ do
 			check("no good both produced and demanded at " .. portId .. "/" .. g, not table.find(port.produces, g))
 		end
 	end
-	for goodId in D.Ports.Goods do
-		check("good produced somewhere " .. goodId, produced[goodId] == true)
-		check("good demanded somewhere " .. goodId, demanded[goodId] == true)
+	for goodId, good in D.Ports.Goods do
+		-- Each existing check still covers every good; the new class must have no ordinary port supply/demand.
+		check("good produced somewhere " .. goodId, if good.captureOnly then produced[goodId] ~= true else produced[goodId] == true)
+		check("good demanded somewhere " .. goodId, if good.captureOnly then demanded[goodId] ~= true else demanded[goodId] == true)
 	end
 	for id, n in D.Ports.Nations do
 		check("nation start port exists " .. id, D.Ports.Ports[n.startPort] ~= nil)
