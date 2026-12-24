@@ -86,6 +86,8 @@ const ANIMAL_REWORK_HOLDS = {
 };
 const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
 const wantedOrders = fs.existsSync(WANTED) ? JSON.parse(fs.readFileSync(WANTED,'utf8')).orders : [];
+// Material-part architecture orders require an actual visual review; texture presence is not proof.
+const materialTownKeys = new Set(wantedOrders.filter(o => o.key.startsWith('Town/') && o.prompt?.includes('physically distinct roof, wall, window and trim material regions')).map(o => o.key));
 const animalReworkPrompts=new Map(wantedOrders.filter(o => ANIMAL_REWORK_HOLDS[o.key] &&
   typeof o.prompt === 'string' && o.prompt.includes('no clothing, hats') && !o.prompt.includes('Age of Sail')).map(o=>[o.key,o.prompt]));
 const SECOND_REWORK = new Set(['Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake',
@@ -155,6 +157,7 @@ for (const run of runs.filter(r => r.status === 'completed' && /mare-robloxai-(w
         cand.models[m.key] = fromWanted
           ? {...m, run:run.id, wanted:true, ...(m.key.startsWith('Animals/') ? {reviewHold:'ANIMAL_GENERATION_VISUAL_PENDING'} : {})}
           : {...m, run:run.id};
+        if (fromWanted && materialTownKeys.has(m.key)) cand.models[m.key].reviewHold = 'TOWN_MATERIAL_VISUAL_PENDING';
         // Animal mesh+texture presence is not proof of species, anatomy or a usable skeleton.
         // Existing reviewHold mechanism prevents approval until actual images are inspected.
         if (fromWanted) newWantedReceipts.add(m.key);
