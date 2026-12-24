@@ -1,0 +1,829 @@
+[
+  {
+    "type": "wait",
+    "ms": 28000
+  },
+  {
+    "type": "capture",
+    "name": "c00_start"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "-- [시작 화면 실제 경로] 통합된 표지의 국가 선택 버튼을 확인한다.\nlocal PG=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nlocal ready=false\nlocal loading=false\nfor _=1,100 do\n  local title=PG:FindFirstChild('TitleBackdrop')\n  local panel=title and title:FindFirstChild('TitlePanel')\n  local root=PG:FindFirstChild('MareEssentiaGui')\n  loading=root and root:FindFirstChild('StartLoading')~=nil\n  if title and title.Enabled and panel and panel.Visible and not loading then\n    for _,button in ipairs(panel:GetDescendants()) do\n      if button:IsA('TextButton') and button.Visible and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then\n        for _,caption in ipairs(button:GetDescendants()) do\n          if caption:IsA('TextLabel') and caption.Text=='프랑스' then ready=true break end\n        end\n      end\n      if ready then break end\n    end\n  end\n  if ready then break end\n  task.wait(0.5)\nend\nif ready then return 'MARE_TITLE_READY:TitleBackdrop:프랑스' end\nlocal ui=PG:FindFirstChild('MareEssentiaGui')\nreturn 'MARE_TITLE_NOT_READY_AFTER_50S;LOADING='..tostring(loading)..';CORE='..tostring(RS:GetAttribute('MareCoreStartStage'))..';REMOTE='..tostring(RS:FindFirstChild('GameAction')~=nil)..';CLIENT='..tostring(ui and ui:GetAttribute('StartupStage'))..';ASSETS='..tostring(RS:GetAttribute('MareAssetsReady'))..';PORT='..tostring(RS:GetAttribute('MarePortSceneStage'))..';SCENE='..tostring(ui and ui:GetAttribute('PortSceneLoadState'))",
+    "timeoutMs": 85000
+  },
+  {
+    "type": "wait",
+    "ms": 400
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "title01",
+    "code": "-- The current native title enters country selection directly.\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal grid=assert(panel:FindFirstChild(\"TitleNationGrid\",true),\"QA_TITLE_NATION_GRID_NOT_READY\")\nassert(grid:IsA(\"GuiObject\") and grid.Visible and grid.AbsoluteSize.X>8,\"QA_TITLE_NATION_GRID_NOT_READY\")\nreturn \"QA_TITLE_NATION_GRID_READY\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_cards",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal grid=pg:FindFirstChild(\"TitleNationGrid\",true)\nlocal n=0\nfor _,d in grid:GetDescendants() do if d.Name==\"TitleNationEra\" and d:IsA(\"TextLabel\") and d.Text~=\"\" then n+=1 end end\nassert(n==15,\"NATION_HISTORY_CARD_COUNT:\"..n)\nreturn \"HISTORY_CARDS=\"..n"
+  },
+  {
+    "type": "capture",
+    "name": "history_country_grid"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"영국\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_england"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_england",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"england\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:england\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:england:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_england"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_england",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"네덜란드\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_netherlands"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_netherlands",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"netherlands\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:netherlands\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:netherlands:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_netherlands"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_netherlands",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"프랑스\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_france"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_france",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"france\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:france\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:france:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_france"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_france",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"덴마크\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_denmark"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_denmark",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"denmark\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:denmark\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:denmark:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_denmark"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_denmark",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"스웨덴\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_sweden"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_sweden",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"sweden\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:sweden\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:sweden:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_sweden"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_sweden",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"베네치아 공화국\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_venice"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_venice",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"venice\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:venice\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:venice:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_venice"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_venice",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"오스만 제국\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_ottoman"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_ottoman",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"ottoman\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:ottoman\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:ottoman:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_ottoman"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_ottoman",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"스와힐리 해안\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_swahili"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_swahili",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"swahili\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:swahili\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:swahili:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_swahili"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_swahili",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"말라바르 해안\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_malabar"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_malabar",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"malabar\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:malabar\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:malabar:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_malabar"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_malabar",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"일본\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_japan"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_japan",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"japan\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:japan\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:japan:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_japan"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_japan",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"중국\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_china"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_china",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"china\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:china\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:china:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_china"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_china",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"에스파냐\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_spain"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_spain",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"spain\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:spain\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:spain:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_spain"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_spain",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"조선\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_korea"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_korea",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"korea\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:korea\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:korea:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_korea"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_korea",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"포르투갈\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_portugal"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_portugal",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"portugal\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:portugal\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:portugal:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_portugal"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "history_back_portugal",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal button\nfor _,d in pg:GetDescendants() do\n if d:IsA(\"TextButton\") and shown(d) then\n  if d.Text==\"‹ 국가 다시 선택\" then button=d break end\n  for _,label in d:GetDescendants() do if label:IsA(\"TextLabel\") and label.Text==\"‹ 국가 다시 선택\" then button=d break end end\n  if button then break end\n end\nend\nassert(button,\"QA_NATION_BACK_MISSING\")\nscrollTo(button)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=국가 다시 선택\",math.floor(center.X),math.floor(center.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 350
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"누에바 에스파냐\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "history_select_new_spain"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "history_visible_new_spain",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal entry=require(game:GetService(\"ReplicatedStorage\").Shared.NationOpeningHistory).get(\"new_spain\",1517)\nlocal target\nfor _,d in pg:GetDescendants() do if d:IsA(\"TextLabel\") and shown(d) and d.Text==entry.text then target=d break end end\nassert(target,\"HISTORY_TEXT_NOT_VISIBLE:new_spain\")\nscrollTo(target)\nreturn \"VISIBLE_HISTORY:new_spain:\"..target.Text"
+  },
+  {
+    "type": "capture",
+    "name": "history_new_spain"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "havana_title02",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"상인 집안\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local candidate=panel:FindFirstChild(\"OriginChoice_merchant\",true)\n  if candidate and candidate:IsA(\"TextButton\") then\n   for _,label in candidate:GetDescendants() do\n    if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"누에바 에스파냐\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+  },
+  {
+    "type": "wait",
+    "ms": 500
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"다음 · 출항 확인\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and candidate.Text==caption then button=candidate end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"누에바 에스파냐\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "havana_titleOriginNext"
+  },
+  {
+    "type": "wait",
+    "ms": 500
+  },
+  {
+    "type": "capture",
+    "name": "havana_departure_confirm"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "havana_depart",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"출항 확인\"\nlocal caption=\"출항하기\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and candidate.Text==caption then button=candidate end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"누에바 에스파냐\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+  },
+  {
+    "type": "wait",
+    "ms": 1800
+  },
+  {
+    "type": "capture",
+    "name": "havana_prologue"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "havana_start_voyage",
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n while d and d~=pg do\n  if d:IsA(\"GuiObject\") and not d.Visible then return false end\n  if d:IsA(\"LayerCollector\") and not d.Enabled then return false end\n  d=d.Parent\n end\n return d==pg\nend\nlocal function scrollTo(d)\n local sf=d:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n if sf then local y=d.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-d.AbsoluteSize.Y)/2 sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,y)) end\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\nend\nlocal b=pg:FindFirstChild(\"IntroPrimaryAction\",true)\nassert(b and shown(b) and b.Text==\"항해를 시작한다\",\"INTRO_ACTION_MISSING\")\nlocal p=b.AbsolutePosition+b.AbsoluteSize/2\nreturn string.format(\"%d,%d CLICK=항해를 시작한다\",math.floor(p.X),math.floor(p.Y))"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_new_spain",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:new_spain\")\nassert(f.Image==\"rbxassetid://124129407671613\" and f.ImageRectOffset==Vector2.new(0,600) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:new_spain:\"..f.Image)\nreturn \"GUILD_VISUAL:new_spain:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_new_spain_havana"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_england",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='england',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='england',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_england",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:england\")\nassert(f.Image==\"rbxassetid://105440736013795\" and f.ImageRectOffset==Vector2.new(800,200) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:england:\"..f.Image)\nreturn \"GUILD_VISUAL:england:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_england"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_netherlands",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='netherlands',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='netherlands',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_netherlands",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:netherlands\")\nassert(f.Image==\"rbxassetid://105440736013795\" and f.ImageRectOffset==Vector2.new(400,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:netherlands:\"..f.Image)\nreturn \"GUILD_VISUAL:netherlands:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_netherlands"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_france",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='france',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='france',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_france",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:france\")\nassert(f.Image==\"rbxassetid://116996861383265\" and f.ImageRectOffset==Vector2.new(400,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:france:\"..f.Image)\nreturn \"GUILD_VISUAL:france:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_france"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_denmark",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='denmark',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='denmark',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_denmark",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:denmark\")\nassert(f.Image==\"rbxassetid://105440736013795\" and f.ImageRectOffset==Vector2.new(600,200) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:denmark:\"..f.Image)\nreturn \"GUILD_VISUAL:denmark:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_denmark"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_sweden",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='sweden',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='sweden',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_sweden",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:sweden\")\nassert(f.Image==\"rbxassetid://105440736013795\" and f.ImageRectOffset==Vector2.new(0,200) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:sweden:\"..f.Image)\nreturn \"GUILD_VISUAL:sweden:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_sweden"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_venice",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='venice',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='venice',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_venice",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:venice\")\nassert(f.Image==\"rbxassetid://76772988633188\" and f.ImageRectOffset==Vector2.new(400,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:venice:\"..f.Image)\nreturn \"GUILD_VISUAL:venice:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_venice"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_ottoman",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='ottoman',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='ottoman',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_ottoman",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:ottoman\")\nassert(f.Image==\"rbxassetid://103301493660090\" and f.ImageRectOffset==Vector2.new(400,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:ottoman:\"..f.Image)\nreturn \"GUILD_VISUAL:ottoman:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_ottoman"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_swahili",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='swahili',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='swahili',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_swahili",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:swahili\")\nassert(f.Image==\"rbxassetid://137533809907011\" and f.ImageRectOffset==Vector2.new(800,600) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:swahili:\"..f.Image)\nreturn \"GUILD_VISUAL:swahili:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_swahili"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_malabar",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='malabar',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='malabar',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_malabar",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:malabar\")\nassert(f.Image==\"rbxassetid://123584370713900\" and f.ImageRectOffset==Vector2.new(400,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:malabar:\"..f.Image)\nreturn \"GUILD_VISUAL:malabar:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_malabar"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_japan",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',startYear=1517,startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_japan",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:japan\")\nassert(f.Image==\"rbxassetid://73296001147053\" and f.ImageRectOffset==Vector2.new(400,200) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:japan:\"..f.Image)\nreturn \"GUILD_VISUAL:japan:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_japan"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_china",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='china',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='china',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_china",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:china\")\nassert(f.Image==\"rbxassetid://73296001147053\" and f.ImageRectOffset==Vector2.new(600,400) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:china:\"..f.Image)\nreturn \"GUILD_VISUAL:china:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_china"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_spain",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='spain',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='spain',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_spain",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:spain\")\nassert(f.Image==\"rbxassetid://116996861383265\" and f.ImageRectOffset==Vector2.new(800,600) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:spain:\"..f.Image)\nreturn \"GUILD_VISUAL:spain:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_spain"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_korea",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_korea",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:korea\")\nassert(f.Image==\"rbxassetid://73296001147053\" and f.ImageRectOffset==Vector2.new(800,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:korea:\"..f.Image)\nreturn \"GUILD_VISUAL:korea:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_korea"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "new_game_portugal",
+    "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='portugal',startYear=1517,restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='portugal',startYear=1517}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+  },
+  {
+    "type": "wait",
+    "ms": 2500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "guild_face_portugal",
+    "timeoutMs": 35000,
+    "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal deadline=os.clock()+28\nlocal f\nrepeat\n local dlg=pg:FindFirstChild(\"IntroDialog\")\n local slot=dlg and dlg:FindFirstChild(\"IntroSpeakerPortrait\",true)\n f=slot and slot:FindFirstChild(\"SpeakerFace\")\n if f and f.IsLoaded then break end\n task.wait(0.2)\nuntil os.clock()>deadline\nassert(f and f.IsLoaded,\"GUILD_IMAGE_NOT_LOADED:portugal\")\nassert(f.Image==\"rbxassetid://116996861383265\" and f.ImageRectOffset==Vector2.new(0,0) and f.ImageRectSize==Vector2.new(200,200),\"GUILD_IMAGE_MISMATCH:portugal:\"..f.Image)\nreturn \"GUILD_VISUAL:portugal:\"..f.Image..\":\"..tostring(f.ImageRectOffset)"
+  },
+  {
+    "type": "capture",
+    "name": "guild_portugal"
+  }
+]
