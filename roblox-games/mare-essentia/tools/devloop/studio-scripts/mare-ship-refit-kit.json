@@ -1,0 +1,200 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local N=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Naval',30) local t0=os.clock() while os.clock()-t0<35 and not (N and N:FindFirstChild('refitkit_cannon_carronade') and N:FindFirstChild('refitkit_plate_galleon')) do task.wait(1) end return 'KIT_POLL carronade ready='..tostring(N and N:FindFirstChild('refitkit_cannon_carronade')~=nil and N:FindFirstChild('refitkit_plate_galleon')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local N=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Naval',30) local t0=os.clock() while os.clock()-t0<35 and not (N and N:FindFirstChild('refitkit_cannon_carronade') and N:FindFirstChild('refitkit_plate_galleon')) do task.wait(1) end return 'KIT_POLL carronade ready='..tostring(N and N:FindFirstChild('refitkit_cannon_carronade')~=nil and N:FindFirstChild('refitkit_plate_galleon')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='london',portName='london',level=3,shipId='galleon',shipRefit={cannonId='carronade',plating=3},hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table','KIT_BUILD_FAILED:'..tostring(built)) return 'KIT_BUILT carronade'"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('ShipRefitKitKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'KIT_RESULT carronade NOSHIP' end local guns,plates,hidden,lids,trims=0,0,0,0,0 local gunBox for _,d in ipairs(ship:GetDescendants()) do if d.Name=='ShipRefitKitCannon' then guns+=1 gunBox=gunBox or d elseif d.Name=='ShipRefitKitPlate' then plates+=1 elseif d.Name=='ShipRefitKitPortLid' then lids+=1 elseif d.Name=='ShipRefitKitTrim' then trims+=1 elseif d:IsA('BasePart') and d:GetAttribute('ShipRefitKitHidden') then hidden+=1 end end local cf,size=ship:GetBoundingBox() local gs='' if gunBox then local gcf,gsz=gunBox:GetBoundingBox() gs=string.format('%.2fx%.2fx%.2f',gsz.X,gsz.Y,gsz.Z) workspace:SetAttribute('KitGun',gcf.Position) end workspace:SetAttribute('KitShip',cf.Position) workspace:SetAttribute('KitShipSize',size) return 'KIT_RESULT carronade key='..tostring(ship:GetAttribute('ShipRefitKitKey'))..' parts='..tostring(ship:GetAttribute('ShipRefitKitParts'))..' guns='..guns..' plates='..plates..' hidden='..hidden..' lids='..lids..' trims='..trims..' stars='..tostring(ship:GetAttribute('ShipRefitStars'))..' v2='..tostring(game.ReplicatedStorage.MareAssets.Naval:FindFirstChild('refitkit_cannon2_carronade')~=nil)..' gun='..gs..' ship='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('KitShip') local s=workspace:GetAttribute('KitShipSize') if not p then return 'SKIP' end local d=math.max(s.X,s.Z) workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(d*0.25,s.Y*0.05,-d*0.9),p-Vector3.new(0,s.Y*0.25,0))) workspace:SetAttribute('ShotCF2',CFrame.lookAt(p+Vector3.new(d*0.25,s.Y*0.05,d*0.9),p-Vector3.new(0,s.Y*0.25,0))) return 'SHOT'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-carronade-p3-side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=workspace:GetAttribute('ShotCF2') if c then workspace:SetAttribute('ShotCF',c) end return 'SHOT3'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-carronade-p3-other"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('KitGun') if not p then return 'SKIP' end workspace:SetAttribute('ShotFov',40) local ship=workspace:GetAttribute('KitShip') local out=(p-ship) out=Vector3.new(0,0,out.Z).Unit if out.Magnitude~=out.Magnitude then out=Vector3.new(0,0,1) end workspace:SetAttribute('ShotCF',CFrame.lookAt(p+out*9+Vector3.new(4,2,0),p)) return 'SHOT2'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-carronade-p3-gun"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local N=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Naval',30) local t0=os.clock() while os.clock()-t0<35 and not (N and N:FindFirstChild('refitkit_cannon_culverin') and N:FindFirstChild('refitkit_plate_galleon')) do task.wait(1) end return 'KIT_POLL culverin ready='..tostring(N and N:FindFirstChild('refitkit_cannon_culverin')~=nil and N:FindFirstChild('refitkit_plate_galleon')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local N=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Naval',30) local t0=os.clock() while os.clock()-t0<35 and not (N and N:FindFirstChild('refitkit_cannon_culverin') and N:FindFirstChild('refitkit_plate_galleon')) do task.wait(1) end return 'KIT_POLL culverin ready='..tostring(N and N:FindFirstChild('refitkit_cannon_culverin')~=nil and N:FindFirstChild('refitkit_plate_galleon')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='london',portName='london',level=3,shipId='galleon',shipRefit={cannonId='culverin',plating=2},hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table','KIT_BUILD_FAILED:'..tostring(built)) return 'KIT_BUILT culverin'"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('ShipRefitKitKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'KIT_RESULT culverin NOSHIP' end local guns,plates,hidden,lids,trims=0,0,0,0,0 local gunBox for _,d in ipairs(ship:GetDescendants()) do if d.Name=='ShipRefitKitCannon' then guns+=1 gunBox=gunBox or d elseif d.Name=='ShipRefitKitPlate' then plates+=1 elseif d.Name=='ShipRefitKitPortLid' then lids+=1 elseif d.Name=='ShipRefitKitTrim' then trims+=1 elseif d:IsA('BasePart') and d:GetAttribute('ShipRefitKitHidden') then hidden+=1 end end local cf,size=ship:GetBoundingBox() local gs='' if gunBox then local gcf,gsz=gunBox:GetBoundingBox() gs=string.format('%.2fx%.2fx%.2f',gsz.X,gsz.Y,gsz.Z) workspace:SetAttribute('KitGun',gcf.Position) end workspace:SetAttribute('KitShip',cf.Position) workspace:SetAttribute('KitShipSize',size) return 'KIT_RESULT culverin key='..tostring(ship:GetAttribute('ShipRefitKitKey'))..' parts='..tostring(ship:GetAttribute('ShipRefitKitParts'))..' guns='..guns..' plates='..plates..' hidden='..hidden..' lids='..lids..' trims='..trims..' stars='..tostring(ship:GetAttribute('ShipRefitStars'))..' v2='..tostring(game.ReplicatedStorage.MareAssets.Naval:FindFirstChild('refitkit_cannon2_carronade')~=nil)..' gun='..gs..' ship='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('KitShip') local s=workspace:GetAttribute('KitShipSize') if not p then return 'SKIP' end local d=math.max(s.X,s.Z) workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(d*0.25,s.Y*0.05,-d*0.9),p-Vector3.new(0,s.Y*0.25,0))) workspace:SetAttribute('ShotCF2',CFrame.lookAt(p+Vector3.new(d*0.25,s.Y*0.05,d*0.9),p-Vector3.new(0,s.Y*0.25,0))) return 'SHOT'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-culverin-p2-side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=workspace:GetAttribute('ShotCF2') if c then workspace:SetAttribute('ShotCF',c) end return 'SHOT3'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-culverin-p2-other"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('KitGun') if not p then return 'SKIP' end workspace:SetAttribute('ShotFov',40) local ship=workspace:GetAttribute('KitShip') local out=(p-ship) out=Vector3.new(0,0,out.Z).Unit if out.Magnitude~=out.Magnitude then out=Vector3.new(0,0,1) end workspace:SetAttribute('ShotCF',CFrame.lookAt(p+out*9+Vector3.new(4,2,0),p)) return 'SHOT2'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-culverin-p2-gun"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local N=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Naval',30) local t0=os.clock() while os.clock()-t0<35 and not (N and N:FindFirstChild('refitkit_cannon_steam_gun') and N:FindFirstChild('refitkit_plate_galleon')) do task.wait(1) end return 'KIT_POLL steam_gun ready='..tostring(N and N:FindFirstChild('refitkit_cannon_steam_gun')~=nil and N:FindFirstChild('refitkit_plate_galleon')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local N=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Naval',30) local t0=os.clock() while os.clock()-t0<35 and not (N and N:FindFirstChild('refitkit_cannon_steam_gun') and N:FindFirstChild('refitkit_plate_galleon')) do task.wait(1) end return 'KIT_POLL steam_gun ready='..tostring(N and N:FindFirstChild('refitkit_cannon_steam_gun')~=nil and N:FindFirstChild('refitkit_plate_galleon')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='london',portName='london',level=3,shipId='galleon',shipRefit={cannonId='steam_gun',plating=1},hasShipyard=true,facilities={'bank','guild','harbormaster'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table','KIT_BUILD_FAILED:'..tostring(built)) return 'KIT_BUILT steam_gun'"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') local ship=f and f:FindFirstChild('Ship',true) local t0=os.clock() while os.clock()-t0<20 and not (ship and ship:GetAttribute('ShipRefitKitKey')) do task.wait(0.5) ship=f and f:FindFirstChild('Ship',true) end if not ship then return 'KIT_RESULT steam_gun NOSHIP' end local guns,plates,hidden,lids,trims=0,0,0,0,0 local gunBox for _,d in ipairs(ship:GetDescendants()) do if d.Name=='ShipRefitKitCannon' then guns+=1 gunBox=gunBox or d elseif d.Name=='ShipRefitKitPlate' then plates+=1 elseif d.Name=='ShipRefitKitPortLid' then lids+=1 elseif d.Name=='ShipRefitKitTrim' then trims+=1 elseif d:IsA('BasePart') and d:GetAttribute('ShipRefitKitHidden') then hidden+=1 end end local cf,size=ship:GetBoundingBox() local gs='' if gunBox then local gcf,gsz=gunBox:GetBoundingBox() gs=string.format('%.2fx%.2fx%.2f',gsz.X,gsz.Y,gsz.Z) workspace:SetAttribute('KitGun',gcf.Position) end workspace:SetAttribute('KitShip',cf.Position) workspace:SetAttribute('KitShipSize',size) return 'KIT_RESULT steam_gun key='..tostring(ship:GetAttribute('ShipRefitKitKey'))..' parts='..tostring(ship:GetAttribute('ShipRefitKitParts'))..' guns='..guns..' plates='..plates..' hidden='..hidden..' lids='..lids..' trims='..trims..' stars='..tostring(ship:GetAttribute('ShipRefitStars'))..' v2='..tostring(game.ReplicatedStorage.MareAssets.Naval:FindFirstChild('refitkit_cannon2_carronade')~=nil)..' gun='..gs..' ship='..string.format('%.1fx%.1fx%.1f',size.X,size.Y,size.Z)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('KitShip') local s=workspace:GetAttribute('KitShipSize') if not p then return 'SKIP' end local d=math.max(s.X,s.Z) workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(d*0.25,s.Y*0.05,-d*0.9),p-Vector3.new(0,s.Y*0.25,0))) workspace:SetAttribute('ShotCF2',CFrame.lookAt(p+Vector3.new(d*0.25,s.Y*0.05,d*0.9),p-Vector3.new(0,s.Y*0.25,0))) return 'SHOT'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-steam_gun-p1-side"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=workspace:GetAttribute('ShotCF2') if c then workspace:SetAttribute('ShotCF',c) end return 'SHOT3'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-steam_gun-p1-other"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('KitGun') if not p then return 'SKIP' end workspace:SetAttribute('ShotFov',40) local ship=workspace:GetAttribute('KitShip') local out=(p-ship) out=Vector3.new(0,0,out.Z).Unit if out.Magnitude~=out.Magnitude then out=Vector3.new(0,0,1) end workspace:SetAttribute('ShotCF',CFrame.lookAt(p+out*9+Vector3.new(4,2,0),p)) return 'SHOT2'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "galleon-steam_gun-p1-gun"
+ }
+]

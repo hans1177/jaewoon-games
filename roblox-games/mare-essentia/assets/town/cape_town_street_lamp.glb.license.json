@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/cape_town_street_lamp",
+  "bytes": 143388,
+  "triangles": 546,
+  "sourceSha256": "54516ab88625aed9626387aa6e378e5aeb01364b324448d959a1795d4cc66897",
+  "sha256": "54516ab88625aed9626387aa6e378e5aeb01364b324448d959a1795d4cc66897",
+  "sourceGitBlobSha1": "f70bcb854e6ecf76dda933b43346786c93ca8d1d",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "cape_town",
+    "style": "iron_iberia",
+    "height": 11.52
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 546,
+    "bytes": 143388
+  }
+}

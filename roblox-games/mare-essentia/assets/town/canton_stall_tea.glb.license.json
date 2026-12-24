@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/canton_stall_tea",
+  "bytes": 152656,
+  "triangles": 999,
+  "sourceSha256": "41ba894729dafd278207dd69c61028b77b3b4dfaa5e900c9eb055e7c290cb629",
+  "sha256": "41ba894729dafd278207dd69c61028b77b3b4dfaa5e900c9eb055e7c290cb629",
+  "sourceGitBlobSha1": "6960427f22b7f34d225e23856a48534dc741ec75",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "canton",
+    "style": "china",
+    "good": "tea"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 999,
+    "bytes": 152656
+  }
+}

@@ -303,13 +303,13 @@ HAND["ch5_2"] = { "잉그리드의 기록 상자에는 백 년 치 목격담이 
 	"레비아탄 전승은 북쪽 바다 사람들의 두려움을 담고 있었다. 그런데 목격담이 적힌 날마다 고래기름을 실은 정체 모를 배가 피오르에 숨어 있었다. 누군가 전설을 방패로 고래 어장을 독차지하고 있었다. 기록 여백에 세 줄 파도가 또 그려져 있었다." }
 
 table.insert(Q, { id = "ch5_3", name = "소용돌이의 검은 등", chapter = CH5, guide = GUIDE5, afterPrologue = true, strand = "main", after = "ch5_2",
-	summary = "제5장 · 북해의 레비아탄 — 베르겐에서 이야기 소용돌이 함대전 완수", kind = "war_clear", amount = 1, portId = "bergen", warId = "war_ch5",
+	summary = "제5장 · 북해의 레비아탄 — 베르겐에서 이야기 소용돌이 함대전 완수", kind = "war_clear", amount = 1, portId = "bergen", warId = "war_ch5", fieldWarRescue = { siteId = "bergen_cliffs", routeId = "bergen_cliff_rescue" },
 	problem = "고래기름 밀수 선단이 레비아탄 소문 뒤에 숨어 어장을 막고 있다.",
 	cause = "전설 덕에 아무도 말스트룀 근처를 감시하지 않았다.",
 	result = "밀수 선단이 흩어지고 고래잡이 어장이 다시 열린다.",
 	speaker = "잉그리드", speakerRole = "고래잡이 선주", line = "괴물이든 사람이든, 소용돌이 앞에서 정체를 드러내게 하시오.",
 	rewardCoins = 4800, rewardFame = 80, rewardCareer = "battle", rewardXp = 620 })
-HAND["ch5_3"] = { "말스트룀 가장자리에 검은 칠을 한 거대한 배가 숨어 있다는 제보가 들어왔다. 고래기름 밀수 선단이 그 배를 기함 삼아 고래잡이를 쫓아냈다. 전투 본부의 이야기 함대전으로 소용돌이 해역을 되찾자. 물 밑 그림자가 무엇이었는지는 끝내 알 수 없을지도 모른다.",
+HAND["ch5_3"] = { "말스트룀 가장자리에 검은 칠을 한 거대한 배가 숨어 있다는 제보가 들어왔다. 고래기름 밀수 선단이 그 배를 기함 삼아 고래잡이를 쫓아냈다. 출격 전에 베르겐 절벽에 고립된 선원 한 명을 바위 안쪽 피난처까지 데려갈 수 있다. 구조와는 별도로 기존 이야기 함대전에서 소용돌이 해역을 되찾자. 물 밑 그림자가 무엇이었는지는 끝내 알 수 없을지도 모른다.",
 	"기함의 돛이 꺾이자 밀수꾼들은 흩어졌다. 그들의 선창에는 고래기름과 함께 세 줄 파도 인장이 찍힌 해도가 있었다. 해도에는 희망봉 너머 항로가 붉게 표시돼 있었다. 그날 밤에도 소용돌이 너머에서 커다란 물보라가 일었다. 선원들은 고래였다고도, 레비아탄이었다고도 말했다." }
 
 table.insert(Q, { id = "ch5_4", name = "고래 어장의 내일", chapter = CH5, guide = GUIDE5, afterPrologue = true, strand = "main", after = "ch5_3",

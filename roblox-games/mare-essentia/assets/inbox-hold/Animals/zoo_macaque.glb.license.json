@@ -1,0 +1,74 @@
+{
+  "targetAssetKey": "Animals/zoo_macaque",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python mesh deformation, skinned tail surface, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "zoo_barbary_ape.glb",
+      "sha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4"
+    }
+  ],
+  "modification": "Adjusted body proportions, muzzle and vertex pigmentation; added curved tapered skinned tail with three bones and rotation tracks; reused source texture maps and motion clips.",
+  "sourceSha256": "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3",
+  "sha256": "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3",
+  "sourceGitBlobSha1": "a94396f7afee57a7bc72a783ee114fdc0ac2a56f",
+  "bytes": 3821912,
+  "triangles": 2984,
+  "rigBones": 19,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Eat",
+    "Groom",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Climb",
+    "Sniff"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived rhesus macaque draft. Face shape, tail attachment, texture seams, skinning and quadrupedal motion contacts not visually verified. Reused source motion; not production-approved. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "bd23e88c20450166edc8a8d6f4830b585f2e5dd61bdd6f20acb0f7e346676090",
+    "previousSourceGitBlobSha1": "a029d772d8f1a2c94a60b9aafac6f8218cf962b7",
+    "previousRevision": "0ec346fbb66e3f368c3d3e6b5c250c5ca3e058bb",
+    "scalarBoundsConverted": 28,
+    "binaryChunkSha256": "3a667aa18136f133593264104c00ed14a4b750e307d1757f36d47fda09b8dbbc",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  }
+}

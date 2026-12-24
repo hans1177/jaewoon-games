@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/gothenburg_stall_fish",
+  "bytes": 151636,
+  "triangles": 703,
+  "sourceSha256": "d8cc1ff00e59c5eeed6f54f508a9a0915a030de1ee2b96ab49aa8d4deb9b70fc",
+  "sha256": "d8cc1ff00e59c5eeed6f54f508a9a0915a030de1ee2b96ab49aa8d4deb9b70fc",
+  "sourceGitBlobSha1": "544d9c1ba5529f2f9c6c030cd7e9b74de7b3110b",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "gothenburg",
+    "style": "north",
+    "good": "fish"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 703,
+    "bytes": 151636
+  }
+}

@@ -199,7 +199,7 @@ Harbor.ORIGIN = {
 	vanilla = { "new_world" }, cochineal = { "new_world" }, brazilwood = { "new_world", "far_east" }, feathers = { "new_world", "pacific" },
 	kauri = { "pacific" }, sealskin = { "pacific", "new_world", "europe" }, sandalwood = { "indian", "pacific" }, sandalwood_hi = { "pacific" },
 	pearl_shell = { "pacific", "indian" }, rum = { "new_world" }, ginseng = { "far_east", "new_world" },
-	wool = { "europe" }, coal = { "europe" }, cheese = { "europe" }, wine = { "europe" }, amber = { "europe" }, glass = { "europe" }, beer = { "europe" },
+	wool = { "europe" }, coal = { "europe" }, milk = { "europe" }, cheese = { "europe" }, wine = { "europe" }, amber = { "europe" }, glass = { "europe" }, beer = { "europe" },
 	olive_oil = { "europe", "indian" }, whale_oil = { "europe", "new_world" }, tin = { "europe", "far_east" }, marble = { "europe", "indian" },
 	coral = { "europe", "indian" }, raisins = { "europe", "indian" }, linen = { "europe" }, fur = { "europe", "new_world" },
 	rice = { "far_east", "indian" }, copper = { "europe", "far_east", "new_world" },
@@ -281,7 +281,7 @@ end
 Harbor.CATEGORY_NAMES = { food = "식량", luxury = "사치품", precious = "귀금속", spice = "향신료", colonial = "기호품", textile = "섬유", dye = "염료", strategic = "전략물자", raw = "원자재" }
 Harbor.CATEGORY = {}
 for cat, list in {
-	food = { "cheese", "fish", "salt", "rice", "maize", "dates", "raisins", "olive_oil", "beer" },
+	food = { "cheese", "milk", "fish", "salt", "rice", "maize", "dates", "raisins", "olive_oil", "beer" },
 	luxury = { "silk", "porcelain", "pearls", "ivory", "jade", "lacquer", "glass", "carpet", "gems", "amber", "coral", "pearl_shell", "ebony", "feathers" },
 	precious = { "gold", "silver" },
 	spice = { "spice", "pepper", "cloves", "nutmeg", "cinnamon", "saffron", "vanilla", "incense", "sandalwood", "sandalwood_hi", "camphor" },

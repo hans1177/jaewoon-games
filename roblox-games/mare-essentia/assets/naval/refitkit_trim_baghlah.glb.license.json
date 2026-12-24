@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_baghlah",
+  "bytes": 72236,
+  "triangles": 2010,
+  "sourceSha256": "5135629ce44869fca5e335393b97e73439c46cd7c9f7062e89d850f1a1f95681",
+  "sha256": "5135629ce44869fca5e335393b97e73439c46cd7c9f7062e89d850f1a1f95681",
+  "sourceGitBlobSha1": "5ef6390274ec80d6b2953f3898ae571a1d7a9cc6",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "baghlah",
+    "parent": "roblox-games/mare-essentia/assets/naval/baghlah-v5.glb",
+    "parentSha256": "61a4873eea0cdf2ceb4f7cd009d91a44c37c3516caadb2f65e61359fb176762f",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2010,
+    "bytes": 72236
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/baghlah-v5.glb",
+      "sha256": "61a4873eea0cdf2ceb4f7cd009d91a44c37c3516caadb2f65e61359fb176762f",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

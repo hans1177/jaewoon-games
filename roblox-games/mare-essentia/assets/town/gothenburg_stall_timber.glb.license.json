@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/gothenburg_stall_timber",
+  "bytes": 133656,
+  "triangles": 331,
+  "sourceSha256": "74db3aac820e36980d0c0c4c0f0572b871d136d621e1fac63c7b045ea4ec1968",
+  "sha256": "74db3aac820e36980d0c0c4c0f0572b871d136d621e1fac63c7b045ea4ec1968",
+  "sourceGitBlobSha1": "1f813926053b5d0fea18d6d2ead1b27ed8454ede",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "gothenburg",
+    "style": "north",
+    "good": "timber"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 331,
+    "bytes": 133656
+  }
+}

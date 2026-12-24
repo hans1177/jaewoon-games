@@ -2,6 +2,8 @@
 -- Sites.luau · 탐험 지점의 기존 보상풀·모험 레벨 및 역사적 개장 연도
 -- 탐험 지점. 항구에서 탐험하면 pool 안의 카드를 발견할 수 있다 (이미 발견한 카드는 제외).
 
+local BusanFarmStudy = require(script.Parent.BusanFarmStudy)
+
 export type Site = {
 	id: string,
 	name: string,
@@ -10,6 +12,8 @@ export type Site = {
 	fromYear: number?, -- 해당 역사적 연구기관·시설이 존재하기 시작한 시기
 	days: number, -- 탐험에 걸리는 날
 	pool: { string }, -- 카드 id
+	supervisedFarm: boolean?, -- Existing port venue; not a combat/checkpoint route.
+	marketSource: { goodId: string, cardIds: { string } }?, -- 이 현장에서 실제로 확인할 수 있는 해당 항구의 상품 산지
 }
 
 local Sites: { Site } = {
@@ -57,7 +61,7 @@ local Sites: { Site } = {
 	{ id = "gibraltar_cliff", name = "지브롤터 바위 절벽", portId = "gibraltar", minLevel = 3, days = 2, pool = { "zoo_barbary_ape" } },
 	{ id = "gibraltar_cave", name = "지브롤터 동굴 해변", portId = "gibraltar", minLevel = 3, days = 2, pool = { "zoo_dolphin", "geo_strait_gibraltar" } },
 	{ id = "lisbon_navigators", name = "리스본 항해자 기록실", portId = "lisbon", minLevel = 2, days = 1, pool = { "geo_trade_winds", "relic_astrolabe" } },
-	{ id = "dublin_potatoes", name = "아일랜드 감자밭", portId = "dublin", minLevel = 1, days = 1, pool = { "bot_potato" } },
+	{ id = "dublin_potatoes", name = "아일랜드 감자밭", portId = "dublin", minLevel = 1, days = 1, fromYear = 1600, pool = { "bot_potato" } },
 	{ id = "edinburgh_coast", name = "포스 만 해안", portId = "edinburgh", minLevel = 1, days = 1, pool = { "zoo_seal", "zoo_salmon" } },
 	{ id = "hadrian_hills", name = "북쪽 로마 방벽", portId = "edinburgh", minLevel = 4, days = 3, pool = { "site_hadrian_wall" } },
 	{ id = "edinburgh_hospital", name = "에든버러 병원", portId = "edinburgh", minLevel = 3, days = 1, pool = { "med_lime_scurvy", "phi_empiricism" } },
@@ -272,7 +276,7 @@ local Sites: { Site } = {
 	{ id = "lisbon_apothecary", name = "리스본 약재상", portId = "lisbon", minLevel = 2, days = 1, pool = { "med_cinchona" } },
 	{ id = "hamburg_docks", name = "함부르크 항구 도서관", portId = "hamburg", minLevel = 2, days = 1, pool = { "phy_pendulum" } },
 	{ id = "edinburgh_highlands", name = "스코틀랜드 고지", portId = "edinburgh", minLevel = 1, days = 1, pool = { "bot_heather", "min_peat", "zoo_gannet" } },
-	{ id = "edinburgh_colliery", name = "로디언 탄광", portId = "edinburgh", minLevel = 2, days = 1, pool = { "min_coal_seam" } },
+	{ id = "edinburgh_colliery", name = "로디언 탄광", portId = "edinburgh", minLevel = 2, days = 1, marketSource = { goodId = "coal", cardIds = { "min_coal_seam" } }, pool = { "min_coal_seam" } },
 	{ id = "orkney_brodgar", name = "오크니 환상열석", portId = "edinburgh", minLevel = 4, days = 3, pool = { "site_brodgar" } },
 	{ id = "london_tower", name = "런던탑과 템스 강변", portId = "london", minLevel = 2, days = 1, pool = { "site_tower_london" } },
 	{ id = "bergen_maelstrom", name = "말스트룀 해역", portId = "bergen", minLevel = 3, days = 2, pool = { "geo_maelstrom", "zoo_orca" } },
@@ -307,7 +311,7 @@ local Sites: { Site } = {
 	{ id = "hamburg_speicher", name = "함부르크 창고 거리", portId = "hamburg", minLevel = 1, days = 1, pool = { "site_hamburg_speicher", "relic_hansa_seal" } },
 	{ id = "bergen_wharf", name = "브뤼겐 부두", portId = "bergen", minLevel = 2, days = 1, pool = { "site_bergen_wharf", "zoo_cod" } },
 	{ id = "bergen_fjord", name = "베르겐 피오르", portId = "bergen", minLevel = 3, days = 2, pool = { "geo_fjord", "zoo_orca", "zoo_puffin" } },
-	{ id = "gdansk_amber_beach", name = "발트 호박 해변", portId = "gdansk", minLevel = 2, days = 1, pool = { "min_amber_raw", "relic_amber_room" } },
+	{ id = "gdansk_amber_beach", name = "발트 호박 해변", portId = "gdansk", minLevel = 2, days = 1, marketSource = { goodId = "amber", cardIds = { "min_amber_raw" } }, pool = { "min_amber_raw", "relic_amber_room" } },
 	{ id = "stockholm_runes", name = "룬 비석 들판", portId = "stockholm", minLevel = 3, days = 2, pool = { "relic_rune_stone", "relic_viking_helm" } },
 	{ id = "edinburgh_heather", name = "스코틀랜드 히스 언덕", portId = "edinburgh", minLevel = 1, days = 1, pool = { "bot_heather", "zoo_gannet", "min_granite" } },
 	{ id = "dublin_cranberry", name = "아일랜드 늪지", portId = "dublin", minLevel = 1, days = 1, pool = { "bot_cranberry", "geo_tidal_flat" } },
@@ -316,7 +320,7 @@ local Sites: { Site } = {
 	{ id = "london_tin", name = "콘월 주석 광산", portId = "london", minLevel = 2, days = 2, pool = { "min_tin_ore", "relic_astrolabe" } },
 	{ id = "bergen_ice_edge", name = "북극 얼음 가장자리", portId = "bergen", minLevel = 5, days = 3, pool = { "zoo_narwhal", "geo_fjord" } },
 	{ id = "plymouth_sound", name = "플리머스 만", portId = "plymouth", minLevel = 1, days = 1, pool = { "zoo_mackerel", "geo_white_cliffs", "zoo_gannet" } },
-	{ id = "plymouth_tin", name = "데번 주석 광산", portId = "plymouth", minLevel = 2, days = 2, pool = { "min_tin_ore", "relic_pewter_plate" } },
+	{ id = "plymouth_tin", name = "데번 주석 광산", portId = "plymouth", minLevel = 2, days = 2, marketSource = { goodId = "tin", cardIds = { "min_tin_ore" } }, pool = { "min_tin_ore", "relic_pewter_plate" } },
 	{ id = "rotterdam_dike", name = "마스 강 제방", portId = "rotterdam", minLevel = 1, days = 1, pool = { "bot_tulip", "geo_tidal_flat", "zoo_oyster" } },
 	{ id = "hull_whalers", name = "헐 포경선 부두", portId = "hull", minLevel = 2, days = 1, pool = { "zoo_seal", "zoo_orca" } },
 	{ id = "glasgow_clyde", name = "클라이드 강 조선소", portId = "glasgow", minLevel = 2, days = 1, pool = { "min_granite", "geo_estuary" } },
@@ -416,7 +420,7 @@ local Sites: { Site } = {
 	{ id = "bissau_mangrove", name = "비사고스 맹그로브", portId = "bissau", minLevel = 2, days = 2, pool = { "bot_mangrove", "zoo_manatee", "zoo_parrot" } },
 	{ id = "freetown_peninsula", name = "시에라 산맥", portId = "freetown", minLevel = 3, days = 2, pool = { "zoo_chameleon", "bot_kola", "min_laterite" } },
 	{ id = "elmina_castle", name = "엘미나 성 탐방", portId = "elmina", minLevel = 3, days = 1, pool = { "site_elmina_castle", "relic_gold_weights", "relic_slave_fort_key" } },
-	{ id = "elmina_goldfields", name = "황금 해안 사금터", portId = "elmina", minLevel = 3, days = 2, pool = { "min_gold_nugget", "relic_gold_weights", "bot_oil_palm" } },
+	{ id = "elmina_goldfields", name = "황금 해안 사금터", portId = "elmina", minLevel = 3, days = 2, marketSource = { goodId = "gold", cardIds = { "min_gold_nugget" } }, pool = { "min_gold_nugget", "relic_gold_weights", "bot_oil_palm" } },
 	{ id = "ouidah_forest", name = "신성한 숲", portId = "ouidah", minLevel = 2, days = 1, pool = { "relic_mask", "bot_oil_palm" } },
 	{ id = "lagos_lagoon", name = "라고스 석호", portId = "lagos", minLevel = 2, days = 1, pool = { "zoo_manatee", "bot_mangrove", "relic_kente" } },
 	{ id = "lagos_benin_road", name = "베닌 왕국 가는 길", portId = "lagos", minLevel = 4, days = 3, pool = { "relic_kente", "zoo_elephant" } },
@@ -437,6 +441,7 @@ local Sites: { Site } = {
 	{ id = "mombasa_reef", name = "산호초 해안", portId = "mombasa", minLevel = 2, days = 1, pool = { "zoo_whale_shark", "zoo_sea_snake" } },
 	{ id = "zanzibar_stone", name = "스톤 타운", portId = "zanzibar", minLevel = 2, days = 1, pool = { "site_zanzibar_stone", "bot_clove_tree" } },
 	{ id = "zanzibar_spice", name = "정향 농장", portId = "zanzibar", minLevel = 3, days = 2, pool = { "bot_clove_tree", "relic_swahili_door", "zoo_dugong" } },
+	{ id = "zanzibar_mangrove", name = "잔지바르 맹그로브 물길", portId = "zanzibar", minLevel = 4, days = 2, pool = { "bot_mangrove", "geo_monsoon" } },
 	{ id = "mogadishu_coast", name = "소말리아 해안", portId = "mogadishu", minLevel = 2, days = 1, pool = { "zoo_oryx", "relic_dhow_model", "geo_monsoon" } },
 	{ id = "aden_crater", name = "아덴 분화구 저수지", portId = "aden", minLevel = 2, days = 1, pool = { "geo_red_sea", "relic_astrolabe_arab" } },
 	{ id = "aden_straits", name = "밥엘만데브 해협", portId = "aden", minLevel = 3, days = 2, pool = { "geo_red_sea", "geo_monsoon", "zoo_sea_snake" } },
@@ -458,8 +463,8 @@ local Sites: { Site } = {
 	{ id = "calicut_vasco", name = "바스쿠 다 가마 상륙지", portId = "calicut", minLevel = 3, days = 1, pool = { "relic_astrolabe_arab", "geo_monsoon" } },
 	{ id = "cochin_nets", name = "코친 중국식 어망", portId = "cochin", minLevel = 1, days = 1, pool = { "site_cochin_nets", "bot_coconut" } },
 	{ id = "cochin_backwaters", name = "케랄라 수로", portId = "cochin", minLevel = 2, days = 2, pool = { "bot_lotus", "zoo_indian_elephant", "bot_cinnamon_tree" } },
-	{ id = "colombo_cinnamon", name = "실론 계피 숲", portId = "colombo", minLevel = 2, days = 1, pool = { "bot_cinnamon_tree", "min_sapphire" } },
-	{ id = "colombo_gems", name = "라트나푸라 보석 광산", portId = "colombo", minLevel = 3, days = 2, pool = { "min_ruby", "min_sapphire", "zoo_indian_elephant" } },
+	{ id = "colombo_cinnamon", name = "실론 계피 숲", portId = "colombo", minLevel = 2, days = 1, marketSource = { goodId = "cinnamon", cardIds = { "bot_cinnamon_tree" } }, pool = { "bot_cinnamon_tree", "min_sapphire" } },
+	{ id = "colombo_gems", name = "라트나푸라 보석 광산", portId = "colombo", minLevel = 3, days = 2, marketSource = { goodId = "gems", cardIds = { "min_ruby", "min_sapphire" } }, pool = { "min_ruby", "min_sapphire", "zoo_indian_elephant" } },
 	{ id = "maldives_atoll", name = "몰디브 환초", portId = "colombo", minLevel = 3, days = 2, pool = { "geo_maldives_atoll", "zoo_whale_shark", "zoo_sea_turtle" } },
 	{ id = "madras_coast", name = "코로만델 해안", portId = "madras", minLevel = 1, days = 1, pool = { "geo_coromandel_coast", "relic_brahma_statue" } },
 	{ id = "madras_temple", name = "마말라푸람 해안 사원", portId = "madras", minLevel = 3, days = 2, pool = { "relic_brahma_statue", "relic_prayer_beads", "bot_banyan" } },
@@ -487,6 +492,8 @@ local Sites: { Site } = {
 	{ id = "edo_fuji", name = "후지 산 전망", portId = "edo", minLevel = 3, days = 2, pool = { "geo_fuji", "bot_cherry", "zoo_crane" } },
 	{ id = "edo_castle", name = "에도 성 해자", portId = "edo", minLevel = 2, days = 1, pool = { "relic_samurai_helm", "relic_woodblock", "zoo_koi" } },
 	{ id = "hakodate_bay", name = "하코다테 만", portId = "hakodate", minLevel = 2, days = 1, pool = { "zoo_seal", "zoo_squid_giant" } },
+	{ id = BusanFarmStudy.siteId, name = BusanFarmStudy.siteName, portId = BusanFarmStudy.portId,
+		minLevel = 1, days = 1, pool = { BusanFarmStudy.cardId }, supervisedFarm = true },
 	{ id = "busan_waegwan", name = "부산 왜관", portId = "busan", minLevel = 2, days = 1, pool = { "bot_ginseng_root", "relic_fan" } },
 	{ id = "incheon_flats", name = "서해 갯벌", portId = "incheon", minLevel = 1, days = 1, pool = { "zoo_crane", "zoo_cormorant" } },
 	{ id = "tainan_fort", name = "젤란디아 성", portId = "tainan", minLevel = 2, days = 1, pool = { "bot_bamboo", "min_obsidian_blade" } },
@@ -500,12 +507,12 @@ local Sites: { Site } = {
 	{ id = "makassar_pearl", name = "마카사르 진주 어장", portId = "makassar", minLevel = 2, days = 1, pool = { "zoo_pearl_oyster", "bot_sandalwood_tree" } },
 	{ id = "komodo_island", name = "코모도 섬", portId = "makassar", minLevel = 4, days = 2, pool = { "zoo_komodo", "geo_spice_islands" } },
 	{ id = "ternate_volcano", name = "테르나테 화산", portId = "ternate", minLevel = 3, days = 2, pool = { "bot_clove_tree", "zoo_bird_paradise", "geo_spice_islands" } },
-	{ id = "ambon_spice", name = "암본 향신료 농장", portId = "ambon", minLevel = 3, days = 2, pool = { "bot_clove_tree", "bot_nutmeg_tree", "relic_gamelan" } },
-	{ id = "banda_nutmeg", name = "반다 육두구 숲", portId = "banda", minLevel = 3, days = 2, pool = { "bot_nutmeg_tree", "zoo_bird_paradise", "min_obsidian_blade" } },
+	{ id = "ambon_spice", name = "암본 향신료 농장", portId = "ambon", minLevel = 3, days = 2, marketSource = { goodId = "cloves", cardIds = { "bot_clove_tree" } }, pool = { "bot_clove_tree", "bot_nutmeg_tree", "relic_gamelan" } },
+	{ id = "banda_nutmeg", name = "반다 육두구 숲", portId = "banda", minLevel = 3, days = 2, marketSource = { goodId = "nutmeg", cardIds = { "bot_nutmeg_tree" } }, pool = { "bot_nutmeg_tree", "zoo_bird_paradise", "min_obsidian_blade" } },
 	{ id = "brunei_water", name = "수상 마을", portId = "brunei", minLevel = 2, days = 1, pool = { "bot_orchid", "zoo_orangutan" } },
 	{ id = "borneo_rainforest", name = "보르네오 열대우림", portId = "brunei", minLevel = 4, days = 3, pool = { "zoo_orangutan", "bot_rafflesia", "bot_sandalwood_tree" } },
 	{ id = "typhoon_sea", name = "태풍 해역", portId = "macau", minLevel = 4, days = 3, pool = { "geo_typhoon", "zoo_squid_giant", "geo_south_china_sea" } },
-	{ id = "silver_mine", name = "은광 산지", portId = "nagasaki", minLevel = 3, days = 2, pool = { "min_silver_ore", "min_copper_ingot", "min_jade_raw" } },
+	{ id = "silver_mine", name = "은광 산지", portId = "nagasaki", minLevel = 3, days = 2, marketSource = { goodId = "silver", cardIds = { "min_silver_ore" } }, pool = { "min_silver_ore", "min_copper_ingot", "min_jade_raw" } },
 	{ id = "jade_market", name = "옥 시장", portId = "tianjin", minLevel = 3, days = 1, pool = { "min_jade_raw", "relic_buddha_head" } },
 	{ id = "survey_00", name = "런던 일대 조사 1", portId = "london", minLevel = 1, days = 1, pool = { "zoo_herring", "min_coal_seam", "relic_logbook", "relic_quadrant", "geo_aurora" } },
 	{ id = "survey_01", name = "암스테르담 일대 조사 2", portId = "amsterdam", minLevel = 2, days = 2, pool = { "zoo_lobster_blue", "min_iron_ore", "relic_message_bottle", "site_lighthouse_eddy", "geo_midnight_sun" } },
@@ -541,7 +548,7 @@ local Sites: { Site } = {
 	{ id = "survey_31", name = "암스테르담 일대 조사 32", portId = "amsterdam", minLevel = 4, days = 2, pool = { "bot_giant_kelp", "relic_sextant", "relic_hourglass", "geo_iceberg" } },
 	{ id = "survey_32", name = "베르겐 일대 조사 33", portId = "bergen", minLevel = 1, days = 1, pool = { "min_quartz", "relic_chronometer", "relic_telescope_brass", "geo_pack_ice" } },
 	{ id = "halifax_citadel", name = "핼리팩스 시타델", portId = "halifax", minLevel = 1, days = 1, pool = { "am_cod_grand", "geo_labrador_current" } },
-	{ id = "stjohns_banks", name = "그랜드뱅크 어장", portId = "st_johns", minLevel = 2, days = 2, pool = { "geo_newfoundland_banks", "am_cod_grand", "am_manowar_jelly" } },
+	{ id = "stjohns_banks", name = "그랜드뱅크 어장", portId = "st_johns", minLevel = 2, days = 2, marketSource = { goodId = "fish", cardIds = { "am_cod_grand" } }, pool = { "geo_newfoundland_banks", "am_cod_grand", "am_manowar_jelly" } },
 	{ id = "louisbourg_fort", name = "루이스버그 요새", portId = "halifax", minLevel = 2, days = 1, pool = { "site_louisbourg", "geo_labrador_current" } },
 	{ id = "quebec_citadel", name = "퀘벡 성채", portId = "quebec", minLevel = 2, days = 1, pool = { "site_quebec_citadel", "am_maple", "am_beaver" } },
 	{ id = "quebec_wilds", name = "로렌시아 숲", portId = "quebec", minLevel = 3, days = 2, pool = { "am_moose", "am_white_pine", "am_bald_eagle" } },
@@ -550,7 +557,7 @@ local Sites: { Site } = {
 	{ id = "newyork_harbor", name = "허드슨 강 어귀", portId = "new_york", minLevel = 2, days = 1, pool = { "am_beaver", "geo_chesapeake", "am_colonial_deed" } },
 	{ id = "niagara_trip", name = "대폭포 탐사", portId = "new_york", minLevel = 4, days = 3, pool = { "geo_niagara", "geo_great_lakes", "am_totem" } },
 	{ id = "philadelphia_hall", name = "독립 회관", portId = "philadelphia", minLevel = 2, days = 1, pool = { "site_independence_hall", "am_maize_plant", "am_pineapple" } },
-	{ id = "charleston_rice", name = "찰스턴 쌀밭", portId = "charleston", minLevel = 1, days = 1, pool = { "am_pottery_native", "am_tomato" } },
+	{ id = "charleston_rice", name = "찰스턴 쌀밭", portId = "charleston", minLevel = 1, days = 1, pool = { "am_pottery_native", "am_tomato", "bot_charleston_rice_specimen" } },
 	{ id = "neworleans_delta", name = "미시시피 삼각주", portId = "new_orleans", minLevel = 3, days = 2, pool = { "geo_mississippi", "am_iguana", "am_victoria_lily" } },
 	{ id = "nassau_pirates", name = "나소 해적 소굴", portId = "nassau", minLevel = 2, days = 1, pool = { "am_pirate_code", "am_blackbeard_flag", "geo_bahama_banks" } },
 	{ id = "havana_fort", name = "아바나 항구 요새", portId = "havana", minLevel = 2, days = 1, pool = { "site_castillo_havana", "geo_florida_strait" } },
@@ -585,6 +592,7 @@ local Sites: { Site } = {
 	{ id = "pac_survey_01", name = "호바트 일대 탐사 2", portId = "hobart", minLevel = 2, days = 2, pool = { "pac_emu", "pac_kiwi", "pac_moa_bones" } },
 	{ id = "pac_survey_02", name = "퍼스 일대 탐사 3", portId = "perth", minLevel = 3, days = 3, pool = { "pac_tasmanian_devil", "pac_great_barrier_fish", "pac_giant_tortoise" } },
 	{ id = "pac_survey_03", name = "다윈 일대 탐사 4", portId = "darwin", minLevel = 4, days = 1, pool = { "pac_marine_iguana", "pac_sea_otter", "pac_humpback" } },
+	{ id = "auckland_star_wayfinding", name = "오클랜드 항해 기록소", portId = "auckland", minLevel = 1, days = 1, pool = { "nav_star_compass" } },
 	{ id = "pac_survey_04", name = "오클랜드 일대 탐사 5", portId = "auckland", minLevel = 1, days = 2, pool = { "pac_birdwing", "pac_eucalyptus", "pac_kauri_tree" } },
 	{ id = "pac_survey_05", name = "포트모르즈비 일대 탐사 6", portId = "port_moresby", minLevel = 2, days = 3, pool = { "pac_breadfruit", "pac_taro", "pac_coconut_palm" } },
 	{ id = "pac_survey_06", name = "수바 일대 탐사 7", portId = "suva", minLevel = 3, days = 1, pool = { "pac_hibiscus", "pac_sandalwood_hawaii", "pac_redwood" } },
@@ -610,6 +618,19 @@ local Sites: { Site } = {
 	{ id = "mombasa_fort_records", name = "몸바사 요새 기록", portId = "mombasa", minLevel = 2, days = 2, pool = { "mil_nubian_archer", "mil_ethiopian_spear", "mil_stone_thrower", "mil_songhai_cavalry", "mil_ashanti_musket", "mil_berber_raider", "mil_mali_horse", "mil_hannibal_elephants", "mil_scout_party", "mil_marine", "mil_naval_gunner", "mil_army_surgeon" } },
 }
 
+-- Reuse the same exact source identity in exploration, the market and saved-state restore.
+local MarketSources: { [string]: Site } = {}
+for _, site in Sites do
+	if site.marketSource then MarketSources[site.id] = site end
+end
+
 return {
 	Sites = Sites,
+	MarketSources = MarketSources,
+	BusanFarmStudy = BusanFarmStudy,
+	FarmResearchRoutes = table.freeze({
+		[BusanFarmStudy.plotId] = BusanFarmStudy.route,
+		charleston_rice = table.freeze({ product = "rice", siteId = "charleston_rice",
+			cardId = "bot_charleston_rice_specimen", studyId = "bot_charleston_rice_cultivation" }),
+	}),
 }

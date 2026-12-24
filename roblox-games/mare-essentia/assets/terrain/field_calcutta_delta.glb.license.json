@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 115336,
+  "triangles": 2399,
+  "sourceSha256": "9177af133e8369dca2a41c1bab95a71c52cce708f7df016adb68225a98861c35",
+  "sha256": "9177af133e8369dca2a41c1bab95a71c52cce708f7df016adb68225a98861c35",
+  "sourceGitBlobSha1": "2496a5eaed66b4763ff6b1fb88aae02164d5c21b",
+  "targetAssetKey": "Terrain/field_calcutta_delta",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "c8760de8f1092b3fa10df30e9c6e7423d50efc5a",
+  "workflowRun": "50908529333",
+  "params": {
+    "archetype": "wetland",
+    "palette": "tropical",
+    "crop": null,
+    "coast": null,
+    "seed": 1037
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 115336,
+    "autofix": ""
+  },
+  "externalSources": []
+}

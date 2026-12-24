@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/veracruz_street_lamp",
+  "bytes": 136004,
+  "triangles": 284,
+  "sourceSha256": "fc2f6ff0b8b4eb8e5a92f88e5cac0812aff77b685f8c822a4e6e6c35fafab3eb",
+  "sha256": "fc2f6ff0b8b4eb8e5a92f88e5cac0812aff77b685f8c822a4e6e6c35fafab3eb",
+  "sourceGitBlobSha1": "ecf5e0c9f7c64bbb58688eb06f875fb847e6dc95",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "veracruz",
+    "style": "iron_colonial",
+    "height": 11
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 284,
+    "bytes": 136004,
+    "glassNode": "LampGlass"
+  }
+}

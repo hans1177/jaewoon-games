@@ -1,0 +1,83 @@
+{
+  "targetAssetKey": "Animals/quail",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft modeling, original texture atlas, shared BIRD rig and retargeted project motion",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "path": "guinea_fowl.glb",
+      "sha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
+      "license": "PROJECT_ORIGINAL_ART",
+      "use": "shared rig and animation only, no mesh or texture reuse"
+    }
+  ],
+  "sourceSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
+  "sha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
+  "sourceGitBlobSha1": "dbf2941a23890abf98789f2158f1a7956df507e8",
+  "bytes": 830408,
+  "triangles": 2008,
+  "rigBones": 24,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Graze",
+    "Peck",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Fly_Flap",
+    "Groom",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "notes": "New Japanese quail anatomy and mottled plumage atlas; shared internal BIRD motion retargeted to short legs. Draft model; animation contact, species quality and native registration not verified.",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/quail",
+    "sourceSha256": "8df915be1be0d3cacbda52c63dec3510ad03319e29b38bdac5ade8932b04048c",
+    "sourceProofSha256": "43630055ff565ccc2bfa723ca87bde3daaf66f60a0c0c578f8c041b6d4b4c928",
+    "sourceRevision": "6b454a39197e4a733b6abd2c678a162e604a2314",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "cecc141568dc933a9c8f790def93f59379ba83d3346d0664b89d740258f31d4e",
+      "76dd0531df3f92e9a406fd3f7ede518d99e9cbd27d49c275e4b796176ce54e65",
+      "abfbd55eb4b814e125c398a1c9e568411eb2b183a9fbadcf6d1f4df3e90961bd"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

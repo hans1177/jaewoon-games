@@ -1,0 +1,254 @@
+{
+ "schema": 1,
+ "note": "로블록스 AI 동작 주문서(generate_animation). done 은 이미 만들어진 것",
+ "done": {
+  "run": "87956405538221",
+  "sword_slash": "78437519200583",
+  "hoe_till": "129719679137000",
+  "net_throw": "93486862160011",
+  "hammer_anvil": "86334193897831",
+  "bow_shot": "88205600595620"
+ },
+ "orders": [
+  {
+   "id": "walk",
+   "prompt": "a relaxed natural walking cycle, arms swinging gently, loopable"
+  },
+  {
+   "id": "idle",
+   "prompt": "a calm standing idle with subtle breathing and weight shift, loopable"
+  },
+  {
+   "id": "sprint",
+   "prompt": "a fast sprint, strong arm drive and forward lean, loopable"
+  },
+  {
+   "id": "jump",
+   "prompt": "a running jump with takeoff, airborne tuck and landing"
+  },
+  {
+   "id": "swim",
+   "prompt": "a breaststroke swimming cycle at the water surface, loopable"
+  },
+  {
+   "id": "climb_rope",
+   "prompt": "climbing a ship rope ladder hand over hand, loopable"
+  },
+  {
+   "id": "sword_thrust",
+   "prompt": "a rapier lunge thrust forward and recover to guard"
+  },
+  {
+   "id": "block",
+   "prompt": "raising a sword and buckler to block an overhead strike"
+  },
+  {
+   "id": "dodge",
+   "prompt": "a quick side-step dodge and recover"
+  },
+  {
+   "id": "hit_react",
+   "prompt": "staggering backward after being hit in the chest, then recovering"
+  },
+  {
+   "id": "death",
+   "prompt": "collapsing to the ground after a fatal wound"
+  },
+  {
+   "id": "musket_fire",
+   "prompt": "shouldering a matchlock musket, aiming and firing with recoil"
+  },
+  {
+   "id": "pistol_fire",
+   "prompt": "aiming a flintlock pistol one-handed and firing"
+  },
+  {
+   "id": "axe_chop_attack",
+   "prompt": "a heavy two-handed axe overhead chop"
+  },
+  {
+   "id": "spear_throw",
+   "prompt": "throwing a hunting spear overhand with a run-up step"
+  },
+  {
+   "id": "crouch_stalk",
+   "prompt": "crouching and stalking forward slowly, loopable"
+  },
+  {
+   "id": "skin_game",
+   "prompt": "kneeling and skinning a hunted animal with a knife, loopable"
+  },
+  {
+   "id": "rod_cast",
+   "prompt": "casting a fishing rod overhead and waiting"
+  },
+  {
+   "id": "rod_reel",
+   "prompt": "reeling in a fishing line with effort, loopable"
+  },
+  {
+   "id": "haul_net",
+   "prompt": "hauling a heavy fishing net hand over hand from the sea, loopable"
+  },
+  {
+   "id": "row_oars",
+   "prompt": "rowing a small boat with two oars, loopable"
+  },
+  {
+   "id": "sow_seeds",
+   "prompt": "walking and scattering seeds from a bag by hand, loopable"
+  },
+  {
+   "id": "harvest_sickle",
+   "prompt": "cutting wheat with a sickle and gathering it, loopable"
+  },
+  {
+   "id": "water_plants",
+   "prompt": "watering plants with a wooden bucket, loopable"
+  },
+  {
+   "id": "milk_cow",
+   "prompt": "sitting on a stool milking a cow, loopable"
+  },
+  {
+   "id": "saw_wood",
+   "prompt": "sawing a wooden plank with a hand saw, loopable"
+  },
+  {
+   "id": "carry_crate",
+   "prompt": "walking while carrying a heavy crate in both arms, loopable"
+  },
+  {
+   "id": "pottery_wheel",
+   "prompt": "shaping clay on a pottery wheel, loopable"
+  },
+  {
+   "id": "weave_loom",
+   "prompt": "weaving cloth on a loom, loopable"
+  },
+  {
+   "id": "pull_rope",
+   "prompt": "pulling a ship rope to hoist a sail, loopable"
+  },
+  {
+   "id": "steer_wheel",
+   "prompt": "steering a ship wheel left and right, loopable"
+  },
+  {
+   "id": "spyglass",
+   "prompt": "raising a spyglass to look at the horizon"
+  },
+  {
+   "id": "bow_greet",
+   "prompt": "a polite 17th century courtly bow with hat in hand"
+  },
+  {
+   "id": "wave",
+   "prompt": "a friendly wave with one hand"
+  },
+  {
+   "id": "cheer",
+   "prompt": "cheering with both arms raised"
+  },
+  {
+   "id": "haggle",
+   "prompt": "a merchant haggling, gesturing with hands and shaking head"
+  },
+  {
+   "id": "gut_fish",
+   "prompt": "cleaning and gutting a fish on a table with a knife, loopable"
+  },
+  {
+   "id": "hang_fish",
+   "prompt": "reaching up to hang fish on a drying rack, loopable"
+  },
+  {
+   "id": "net_throw",
+   "prompt": "throwing a fishing net overhand from a boat"
+  },
+  {
+   "id": "bow_shoot",
+   "prompt": "drawing a longbow and releasing an arrow, then lowering the bow"
+  },
+  {
+   "id": "set_trap",
+   "prompt": "kneeling and setting a snare trap on the ground"
+  },
+  {
+   "id": "track_kneel",
+   "prompt": "kneeling to inspect animal tracks on the ground, looking around"
+  },
+  {
+   "id": "plow_push",
+   "prompt": "pushing a heavy plow forward while walking slowly, loopable"
+  },
+  {
+   "id": "pick_fruit",
+   "prompt": "reaching up to pick fruit from a tree branch and putting it in a basket, loopable"
+  },
+  {
+   "id": "prune_branch",
+   "prompt": "cutting tree branches with shears at chest height, loopable"
+  },
+  {
+   "id": "grape_stomp",
+   "prompt": "stomping grapes in a vat, stepping in place, loopable"
+  },
+  {
+   "id": "shear_sheep",
+   "prompt": "bending over and shearing wool with hand shears, loopable"
+  },
+  {
+   "id": "feed_scatter",
+   "prompt": "scattering feed from a bag with one hand, loopable"
+  },
+  {
+   "id": "herd_staff",
+   "prompt": "walking slowly while waving a shepherd staff to herd animals, loopable"
+  },
+  {
+   "id": "glass_blow",
+   "prompt": "blowing into a long glassblowing pipe and turning it, loopable"
+  },
+  {
+   "id": "scrape_hide",
+   "prompt": "scraping an animal hide on a frame with a two-handed tool, loopable"
+  },
+  {
+   "id": "chop_board",
+   "prompt": "chopping food on a cutting board with a knife, loopable"
+  },
+  {
+   "id": "stir_pot",
+   "prompt": "stirring a large cooking pot with a ladle, loopable"
+  },
+  {
+   "id": "light_fire",
+   "prompt": "crouching and blowing on a small fire to light it"
+  },
+  {
+   "id": "serve_plate",
+   "prompt": "carrying a plate forward with both hands and setting it down on a table"
+  },
+  {
+   "id": "taste_spoon",
+   "prompt": "tasting food from a spoon and nodding happily"
+  },
+  {
+   "id": "eat_bowl",
+   "prompt": "sitting and eating from a bowl with a spoon, loopable"
+  },
+  {
+   "id": "hoe_till",
+   "prompt": "tilling soil with a hoe, loopable"
+  },
+  {
+   "id": "hammer_anvil",
+   "prompt": "hammering metal on an anvil, loopable"
+  },
+  {
+   "id": "carry_basket",
+   "prompt": "walking while carrying a heavy basket on the hip, loopable"
+  }
+ ]
+}

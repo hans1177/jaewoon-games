@@ -1,0 +1,2 @@
+# Mare textile studies
+Three original tileable 512 × 512 PBR textures built to reference the wardrobe silhouettes and palettes: undyed Joseon-style hemp, deep Edo-style indigo weave, and Ming-inspired muted silk. Each set contains sRGB base color, OpenGL tangent normal (+Y), linear roughness, black metalness, and an R=AO/G=roughness/B=metalness packed glTF map. The displayed swatches are texture previews, not an in-game screenshot. No historical replica assertion or Roblox asset IDs.

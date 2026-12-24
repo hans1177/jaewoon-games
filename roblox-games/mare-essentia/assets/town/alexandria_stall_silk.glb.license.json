@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/alexandria_stall_silk",
+  "bytes": 131660,
+  "triangles": 391,
+  "sourceSha256": "ac07edcf9f578192cea97f43dc76c9372c246b1b3cc6f990c24c2199055c6bcd",
+  "sha256": "ac07edcf9f578192cea97f43dc76c9372c246b1b3cc6f990c24c2199055c6bcd",
+  "sourceGitBlobSha1": "95d13ca4c4b03211da3a454d55b3caadf338de35",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "alexandria",
+    "style": "ottoman",
+    "good": "silk"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 391,
+    "bytes": 131660
+  }
+}

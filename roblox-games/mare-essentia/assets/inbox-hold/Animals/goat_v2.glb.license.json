@@ -1,0 +1,56 @@
+{
+  "targetAssetKey": "Animals/goat_v2",
+  "taxon": "Capra hircus (domestic goat, no breed claim)",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-production",
+  "tool": "Blender 5.3: direct authoring script loft geometry, finger-free quad rig, direct hoof gait keyframes, generated UV mapped PBR atlas; no model import",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "date": "2026-12-22",
+  "projectOriginal": true,
+  "derived": false,
+  "originalFiles": [],
+  "externalInputs": [],
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "nativeRuntimeVerified": false,
+  "visualQualityApproved": false,
+  "archiveApproved": false,
+  "sourceSha256": "aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd",
+  "sha256": "aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd",
+  "sourceGitBlobSha1": "728f98ed324336ea0c746836a7996c7778d38da4",
+  "bytes": 1898488,
+  "triangles": 2852,
+  "rigBones": 22,
+  "animations": [
+    "Browse",
+    "Graze",
+    "Idle",
+    "Walk"
+  ],
+  "textureDimensions": [
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ]
+  ],
+  "authoredScriptSha256": "39b5bbf7affe0ebf068f7edd2e0cc71bd75cc7862fe779bbfdf29475b5a53c0a",
+  "references": [
+    "https://nationalzoo.si.edu/animals/goat",
+    "https://www.honoluluzoo.org/services/goat/"
+  ],
+  "notes": "No model, skin, photograph, texture, earlier GLB, or prior candidate bytes are loaded; analytical goat sections, materials and poses are generated directly from project authoring code. Visual, exact public release and runtime admission are separate.",
+  "ownerDirective": "2026-12-14",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

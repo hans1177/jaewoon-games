@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_bermuda_sloop",
+  "bytes": 25580,
+  "triangles": 950,
+  "sourceSha256": "16d411f11669a0593b9a90d63f26bb06ed153d45973d0b9cd80d258f6b6a7dd7",
+  "sha256": "16d411f11669a0593b9a90d63f26bb06ed153d45973d0b9cd80d258f6b6a7dd7",
+  "sourceGitBlobSha1": "edda20d5586062b135b9e3763d59828a9873d9e7",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "bermuda_sloop",
+    "parent": "roblox-games/mare-essentia/assets/naval/bermuda_sloop-v5.glb",
+    "parentSha256": "92b0d474dd61b0b98251ace59f16c611f2a54105d2c11e797897decd42c3c2de"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 950,
+    "bytes": 25580
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/bermuda_sloop-v5.glb",
+      "sha256": "92b0d474dd61b0b98251ace59f16c611f2a54105d2c11e797897decd42c3c2de",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

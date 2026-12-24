@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/zanzibar_stall_cloves",
+  "bytes": 147136,
+  "triangles": 871,
+  "sourceSha256": "eb2174562a2908ceecac12dffb5061060e2f63254ca52102e744d08047dc765a",
+  "sha256": "eb2174562a2908ceecac12dffb5061060e2f63254ca52102e744d08047dc765a",
+  "sourceGitBlobSha1": "f3fb07058f7f6bb04ef4b2a2d38bbe8bf19ed9d3",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "zanzibar",
+    "style": "thatch",
+    "good": "cloves"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 871,
+    "bytes": 147136
+  }
+}

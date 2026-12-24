@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_ship_of_line",
+  "bytes": 37660,
+  "triangles": 1308,
+  "sourceSha256": "cab482615e0cb9e2739933aa5aff9796b48000bc1a17dc03e7f6cf6293f4684e",
+  "sha256": "cab482615e0cb9e2739933aa5aff9796b48000bc1a17dc03e7f6cf6293f4684e",
+  "sourceGitBlobSha1": "75327485baf90ec8ec3d961cd60d1c29beb71246",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "ship_of_line",
+    "parent": "roblox-games/mare-essentia/assets/naval/ship_of_line-v5.glb",
+    "parentSha256": "5a6f710634421d348e691b4d37060306f0767c77959bade003034c372fe39a10"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1308,
+    "bytes": 37660
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/ship_of_line-v5.glb",
+      "sha256": "5a6f710634421d348e691b4d37060306f0767c77959bade003034c372fe39a10",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

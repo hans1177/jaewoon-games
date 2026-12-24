@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 132248,
+  "triangles": 2400,
+  "sourceSha256": "3dc4e54386bef6d98162e80cab4dccb44c43de1ec84eaa1fada99c6b22697686",
+  "sha256": "3dc4e54386bef6d98162e80cab4dccb44c43de1ec84eaa1fada99c6b22697686",
+  "sourceGitBlobSha1": "050c40e18ed9d0308b26e356f5a71531ff97f860",
+  "targetAssetKey": "Terrain/field_runestone_field",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "fields",
+    "palette": "nordic",
+    "crop": "meadow",
+    "coast": null,
+    "seed": 2603
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 132248,
+    "autofix": ""
+  },
+  "externalSources": []
+}

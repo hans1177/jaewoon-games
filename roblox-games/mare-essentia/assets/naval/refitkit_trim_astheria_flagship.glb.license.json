@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_astheria_flagship",
+  "bytes": 2108,
+  "triangles": 33,
+  "sourceSha256": "966c1c4690cafe0c82d548f272256879d85e4d749a1b7a654a664bd8bca269b7",
+  "sha256": "966c1c4690cafe0c82d548f272256879d85e4d749a1b7a654a664bd8bca269b7",
+  "sourceGitBlobSha1": "8de515a12c58a3bae84cd0cd4b4846f70b7040a1",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "astheria_flagship",
+    "parent": "roblox-games/mare-essentia/assets/naval/astheria_flagship-v5.glb",
+    "parentSha256": "f44b572ad222e11e9319f327c9d477413bed0383d889a09d28f4911060d2901b",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 33,
+    "bytes": 2108
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/astheria_flagship-v5.glb",
+      "sha256": "f44b572ad222e11e9319f327c9d477413bed0383d889a09d28f4911060d2901b",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

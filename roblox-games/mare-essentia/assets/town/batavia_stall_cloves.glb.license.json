@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/batavia_stall_cloves",
+  "bytes": 149036,
+  "triangles": 871,
+  "sourceSha256": "d9835e521819d14d97a7e094b7efbf88e7077d6dca93d4a4d0e002bdc79b8e1f",
+  "sha256": "d9835e521819d14d97a7e094b7efbf88e7077d6dca93d4a4d0e002bdc79b8e1f",
+  "sourceGitBlobSha1": "b35350ff72d1d4925fc21d0078d125b3015de3c8",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "batavia",
+    "style": "thatch",
+    "good": "cloves"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 871,
+    "bytes": 149036
+  }
+}

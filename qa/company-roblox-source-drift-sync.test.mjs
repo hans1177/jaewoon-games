@@ -227,6 +227,45 @@ test('merged Roblox source PRs wake exact source drift synchronization even when
 });
 
 
+test('automatic post-merge dispatch resolves only verified merged PR files',{skip:process.platform==='win32'},()=>{
+  const workflow=fs.readFileSync('.github/workflows/company-roblox-source-drift-sync.yml','utf8');
+  assert.match(workflow,/merged_pr_number:/);
+  assert.ok(workflow.includes("github.event.pull_request.number || inputs.merged_pr_number"));
+  const step=workflow.split('      - name: Resolve changed Roblox game ids\n')[1].split('      - name: Fetch runtime state')[0];
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-merged-dispatch-'));
+  const output=path.join(temp,'output');
+  const files=path.join(temp,'files');
+  const marker=path.join(temp,'files-requested');
+  const script=step.split('        run: |\n')[1].trimEnd().split('\n').map(line=>line.slice(10)).join('\n').replaceAll('/tmp/roblox-merged-pr-files.txt',files);
+  const mock=[
+    'gh() {',
+    '  if [[ "$*" == *"/files?per_page=100"* ]]; then',
+    '    touch "$MOCK_MARKER"',
+    '    printf "%s\\n" "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau" "qa/mare-essentia-datastore-name.test.mjs"',
+    '  else printf "%s\\n" "$MOCK_PR"; fi',
+    '}'
+  ].join('\n');
+  const repo='hans1177/jaewoon-games';
+  const valid={number:18126,merged:true,state:'closed',base:{ref:'main',repo:{full_name:repo}},merge_commit_sha:'a'.repeat(40)};
+  const run=(pr,number='18126')=>{
+    fs.writeFileSync(output,'');
+    fs.rmSync(marker,{force:true});
+    return execFileSync('bash',['-c',mock+'\n'+script],{encoding:'utf8',env:{...process.env,EVENT_NAME:'workflow_dispatch',PR_NUMBER:number,REQUESTED_GAME_ID:'',GITHUB_REPOSITORY:repo,GITHUB_OUTPUT:output,MOCK_PR:JSON.stringify(pr),MOCK_MARKER:marker},stdio:'pipe'});
+  };
+  try{
+    assert.match(run(valid),/ROBLOX_MERGED_PR_DISPATCH_VERIFIED=18126/);
+    assert.equal(fs.readFileSync(output,'utf8').trim(),'game_ids=mare-essentia');
+    assert.ok(fs.existsSync(marker));
+    for(const invalid of [{...valid,merged:false},{...valid,state:'open'},{...valid,number:18125},{...valid,base:{...valid.base,ref:'other'}},{...valid,base:{...valid.base,repo:{full_name:'other/repo'}}},{...valid,merge_commit_sha:null}]){
+      assert.throws(()=>run(invalid));
+      assert.equal(fs.existsSync(marker),false);
+      assert.equal(fs.readFileSync(output,'utf8'),'');
+    }
+    assert.throws(()=>run(valid,'invalid'));
+    assert.equal(fs.existsSync(marker),false);
+  }finally{fs.rmSync(temp,{recursive:true,force:true});}
+});
+
 test('changed Roblox source repairs a stale missing development queue through canonical promotion sync',()=>{
   const workflow=fs.readFileSync('.github/workflows/company-roblox-source-drift-sync.yml','utf8');
   assert.match(workflow,/reason==='not-active-development'/);
