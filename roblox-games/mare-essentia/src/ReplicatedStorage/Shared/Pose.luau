@@ -318,7 +318,12 @@ local function drawFace(head, nativeFace)
 	end
 	-- 빈 기본 머리의 FaceControls만으로 입체 얼굴을 인정하지 않는다.
 	-- 실제 주인공의 입체 머리 원본이 생성된 경우에는 주민·인간형 적도 같은 얼굴 리그를 사용한다.
-	nativeFace = head:GetAttribute("NpcCaptainDynamicHead") == true or (nativeFace and not residentFace)
+	-- Residents use the platform's default head/face, never inherited custom captain face assets.
+	if residentFace then
+		head:SetAttribute("NpcCaptainFaceTexture", nil)
+		head:SetAttribute("NpcCaptainFaceAsset", nil)
+	end
+	nativeFace = not residentFace and (head:GetAttribute("NpcCaptainDynamicHead") == true or nativeFace)
 	if nativeFace and not (head:IsA("MeshPart") and head.MeshId ~= "") then
 		error("RESIDENT_NATIVE_FACE_MESH_INVALID")
 	end
@@ -382,7 +387,10 @@ local function drawFace(head, nativeFace)
 	-- [기본 얼굴] 빈 HumanoidDescription 리그에서 온 미확인 데칼의 검은 영역을 피한다.
 	-- 주민 기본 얼굴은 내장 텍스처만 사용한다. 신규 외부 자산·표정 변경 없음.
 	local captainTexture = head:GetAttribute("NpcCaptainFaceTexture")
-	if type(captainTexture) == "string" and captainTexture ~= "" then
+	if residentFace then
+		-- When the exact native default UV face is unavailable, use Roblox's standard classic face.
+		decal.Texture = "rbxasset://textures/face.png"
+	elseif type(captainTexture) == "string" and captainTexture ~= "" then
 		decal.Texture = captainTexture
 	else
 		-- [지역 얼굴] 문화권·성별 기본 얼굴(등록 전이면 기존 기본 얼굴). 표정은 머리 이름 해시로 고정.
@@ -2098,6 +2106,32 @@ function Pose.osakaMaleHairApplicable(model, assetName, assetId)
 		and model:GetAttribute("AppearanceGender") == "male" and (age == "adult" or age == "elder")
 		and model:GetAttribute("MareOfficialRigJoints") == 52
 end
+-- Studio run 51519960567 step 61: an imported single white wrap, not the authored four-part chonmage.
+-- Reject only the observed exact mesh/texture pair, never a corrected import carrying the same model ID.
+function Pose.osakaWrongHairImport(candidate)
+	if not candidate then return false end
+	local found = nil
+	for _, part in candidate:GetDescendants() do
+		if part:IsA("MeshPart") then
+			if found then return false end
+			found = part
+		end
+	end
+	return found ~= nil and found.Name == "AiPart1"
+		and found.MeshId:match("(%d+)$") == "98723606038292"
+		and found.TextureID:match("(%d+)$") == "131139081056317"
+end
+function Pose.osakaHairFallbackAttached(model)
+	local head = model:FindFirstChild("Head")
+	local scalp = model:FindFirstChild("HairScalp")
+	if not (head and head:IsA("BasePart") and scalp and scalp:IsA("BasePart")) then return false end
+	for _, joint in scalp:GetChildren() do
+		if joint:IsA("WeldConstraint") and joint.Enabled and joint.Part0 == head and joint.Part1 == scalp then
+			return true
+		end
+	end
+	return false
+end
 function Pose.fitOsakaMaleHair(skin, parts, head)
 	if #parts ~= 4 then return nil end
 	-- Source part extents and centers normalized by the exact temple/nape extent.
@@ -3484,6 +3518,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			end
 		end
 		local previousHead = nil
+		-- The exact observed wrong upload must not conceal the already attached backup scalp.
+		-- Retry normally when the registered import has been corrected, preserving the transactional path.
+		if citizenResident and Pose.osakaMaleHairApplicable(model, assetName, AssetIds["People/" .. assetName]) then
+			local source = people and people:FindFirstChild(assetName)
+			local badSource = Pose.osakaWrongHairImport(source)
+			local badWorn = Pose.osakaWrongHairImport(equipped)
+			if Pose.osakaHairFallbackAttached(model) and (badSource or (badWorn and not source)) then
+				if badWorn then equipped:Destroy(); merged += 1 end
+				model:SetAttribute("NpcOsakaHairImportStatus", "known_wrong_import_fallback")
+				table.insert(missing, assetName .. ":known_wrong_import")
+				continue
+			elseif badWorn and residentWearableReady(source, true) and not badSource then
+				previousHead = equipped
+				equipped = nil
+			end
+			model:SetAttribute("NpcOsakaHairImportStatus", if badWorn or badSource then "known_wrong_import_no_fallback" else nil)
+		end
 		-- Ignore intentional distance hiding here: a sound worn mesh must
 		-- take the existing LOD restore path instead of being cloned again.
 		if equipped and checkHeadGeometry
