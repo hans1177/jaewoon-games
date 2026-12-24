@@ -210,7 +210,11 @@ function M.run(opts)
 		bind(quit.Activated, function() finish(false) end)
 		bind(work.Activated, function()
 			if finished then return end
-			if ready then finish(true); return end
+			if ready then
+				-- [성공 연출] 제작 완성 카드(표시만)
+				pcall(function() require(script.Parent:WaitForChild("LifeSuccessFx")).summary(gui.Parent, "제작 완성! ★", { "공방 작업을 마쳤다", "완성품은 교역·장식에 쓸 수 있다" }, 3) end)
+				finish(true); return
+			end
 			if canAdvance then
 				sound(profile[5])
 				stage += 1
