@@ -310,6 +310,10 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 		-- 주민 모자와 같은 균일 배율: 챙·늘어진 천을 유지하고 얕은 R15 머리 깊이에 눌리지 않게 한다.
 		ratio = math.min(size.X * (hat[4] - hat[1]) * 1.04 / extent.X, size.Y * (hat[5] - hat[2]) * 1.10 / extent.Y,
 			size.Z * (hat[6] - hat[3]) * 1.10 / extent.Z)
+	elseif item.slot == "hair" and (spec[7] == "bun" or spec[7] == "long") then
+		-- [2026-12-24 Studio run 51481962924] 쪽머리·긴 머리는 뒤로 튀어나온 부분 때문에 깊이(Z)로 배율이 정해져
+		-- 머리 덮개 전체가 두상 안으로 작아져 묻혔다(앞머리 조각만 얼굴에 삐죽). 폭·높이로만 배율을 정하고 뒤로 민다(아래).
+		ratio = math.min(size.X * spec[1] / extent.X, size.Y * spec[2] / extent.Y)
 	else
 		ratio = math.min(size.X * spec[1] / extent.X, size.Y * spec[2] / extent.Y, size.Z * spec[3] / extent.Z)
 	end
@@ -322,6 +326,10 @@ function Wardrobe.fitRoomModel(character, people, ids, item, slotName, runtime)
 		y -= fitted.Y * 0.5
 		if spec[7] == "short" and spec[5] * size.Y - fitted.Y < size.Y * 0.20 then
 			z += math.clamp(fitted.Z * 0.5 - z - size.Z * 0.42, 0, size.Z * 0.18)
+		elseif spec[7] == "bun" or spec[7] == "long" then
+			-- 앞선(이마)은 두상 앞면에 맞추고 남는 깊이는 뒤(+Z)로 보낸다.
+			z += math.max(0, fitted.Z - size.Z * spec[3]) * 0.5
+			if spec.back then yaw = math.pi end
 		elseif spec.back then
 			-- 원본이 뒤를 보고 수입된 두 헤어만(주민 RESIDENT_BACK_HAIR_YAW와 같은 목록).
 			yaw = math.pi
