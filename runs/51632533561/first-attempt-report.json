@@ -1,5 +1,5 @@
 {
- "sourceRevision": "847c8d2294fe4b1629c93e046d6acd4fcbd628f0",
+ "sourceRevision": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
  "log": [
   {
    "step": 1,
@@ -25,24 +25,24 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35031
+   "elapsedMs": 35006
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 9678
+   "elapsedMs": 8275
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 45039
+   "elapsedMs": 45009
   }
  ],
  "consoleCapture": {
   "captured": false
  },
  "summary": {
-  "plannedSteps": 29,
+  "plannedSteps": 30,
   "completedSteps": 3,
   "plannedClicks": 0,
   "successfulClicks": 0,
@@ -54,7 +54,7 @@
  "abortDiagnostics": {
   "step": 2,
   "type": "luau",
-  "elapsedMs": 45032,
+  "elapsedMs": 45007,
   "context": "Client",
   "lastScreenshot": null,
   "lastClick": null,
@@ -63,36 +63,36 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-18492",
-  "sourceRevision": "847c8d2294fe4b1629c93e046d6acd4fcbd628f0",
-  "startedAt": "2026-12-24T16:28:07.723Z",
-  "endedAt": "2026-12-24T16:29:38.218Z",
-  "durationSeconds": 90.2,
+  "recordingId": "studio-window-23236",
+  "sourceRevision": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
+  "startedAt": "2026-12-24T17:18:52.739Z",
+  "endedAt": "2026-12-24T17:20:21.771Z",
+  "durationSeconds": 89.15,
   "width": 1280,
   "height": 672,
   "codec": "h264",
-  "frameRate": "375/41",
-  "bytes": 755870,
-  "sha256": "862a4231cecb82a0b2be1eac34324e6a2adb7ab57ab59c5b9e2d219c339cd547",
+  "frameRate": "15800/1783",
+  "bytes": 815719,
+  "sha256": "b0298484ef2dc25fe898b0f450c0f9b6a7aac69c09a9ff4dad207ef710b49e14",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.746
+    "seconds": 0.741
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.777
+    "seconds": 35.747
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 45.455
+    "seconds": 44.022
    }
   ],
   "backend": "studio-window-only",
@@ -114,7 +114,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 26,
+  "remainingSteps": 27,
   "consoleErrors": [],
   "otherErrors": []
  }

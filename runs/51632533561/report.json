@@ -1,0 +1,121 @@
+{
+ "sourceRevision": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  }
+ ],
+ "errors": [
+  "step2:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 2,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35012
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 7412
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 45074
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 30,
+  "completedSteps": 3,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 6,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 2,
+  "type": "luau",
+  "elapsedMs": 45072,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-21644",
+  "sourceRevision": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
+  "startedAt": "2026-12-24T17:20:56.474Z",
+  "endedAt": "2026-12-24T17:22:24.718Z",
+  "durationSeconds": 88.3,
+  "width": 1280,
+  "height": 672,
+  "codec": "h264",
+  "frameRate": "7490/883",
+  "bytes": 626191,
+  "sha256": "fa9d8d389cbed467ef73374283ff8e2edf94a1702a6c12f68183d633e8f9f868",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.745
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.757
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 43.169
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     2
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 27,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
