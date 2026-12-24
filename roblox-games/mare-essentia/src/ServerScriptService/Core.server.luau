@@ -761,6 +761,67 @@ local function captainWearLog(character, phase, portrait, key, id, garment, reas
 		"sourceKey",key,"assetId",id,"model",model,"detail",reason)
 end
 
+-- Owner 2026-12-24: only the default Roblox face. The shared official block head
+-- already has the default smile in its UV texture; a second decal would overlap it.
+local function applyCaptainDefaultFace(character, head)
+	if not (head and head:IsA("BasePart")) then return end
+	local defaultFace = "rbxasset://textures/face.png"
+	local sourceName = "official_hip_to_be_square_hiptobesquare_211e9bb3"
+	local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = assets and assets:FindFirstChild("People")
+	local source = people and people:FindFirstChild(sourceName)
+	local sourceHead = source and source:FindFirstChild("Head", true)
+	local official = character:GetAttribute("MareOfficialRigSource") == sourceName
+		and head:IsA("MeshPart") and sourceHead and sourceHead:IsA("MeshPart")
+		and head.MeshId == sourceHead.MeshId and sourceHead.TextureID ~= ""
+	if official then
+		-- Restore only the verified original head's texture; never substitute another mesh.
+		head.TextureID = sourceHead.TextureID
+		for _, layer in head:GetChildren() do
+			if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front then layer.Transparency = 1 end
+		end
+		character:SetAttribute("CaptainFaceKey", nil)
+		character:SetAttribute("CaptainFaceMode", "official_uv_default")
+		return
+	end
+	-- While the registered block source is arriving, retain its existing UV smile:
+	-- previous custom face code always cleared TextureID and recorded CaptainFaceKey.
+	if character:GetAttribute("MareOfficialRigSource") == sourceName
+		and character:GetAttribute("CaptainFaceKey") == nil
+		and not sourceHead and head:IsA("MeshPart") and head.TextureID ~= "" then
+		for _, layer in head:GetChildren() do
+			if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front then layer.Transparency = 1 end
+		end
+		character:SetAttribute("CaptainFaceMode", "official_uv_default")
+		return
+	end
+	-- Other/empty heads get one built-in classic Roblox smile, never a regional image.
+	-- FaceControls on a non-UV fallback suppress classic decals; keep all bones/joints/mesh.
+	local face
+	for _, layer in head:GetChildren() do
+		if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front then
+			if not face and layer.Name == "face" and layer.ClassName == "Decal" then face = layer
+			else layer.Transparency = 1 end
+		end
+	end
+	if not face then
+		face = Instance.new("Decal")
+		face.Name = "face"
+		face.Parent = head
+	end
+	face.Face = Enum.NormalId.Front
+	face.Texture = defaultFace
+	face.Color3 = Color3.new(1, 1, 1)
+	face.Transparency = 0
+	face.ZIndex = 5
+	if head:IsA("MeshPart") then head.TextureID = "" end
+	for _, control in head:GetDescendants() do
+		if control:IsA("FaceControls") then control:Destroy() end
+	end
+	character:SetAttribute("CaptainFaceKey", nil)
+	character:SetAttribute("CaptainFaceMode", "classic_default")
+end
+
 local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local session = sessions[player]
 	local state = session and session.state
@@ -779,6 +840,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if type(portrait) ~= "string" or portrait == "" then
 		-- No portrait chosen yet: still give the bare body skin so it is never the rig's plain gray.
 		CaptainSpawnAppearance.paintBody(character, player.UserId, Color3.fromRGB)
+		applyCaptainDefaultFace(character, character:FindFirstChild("Head"))
 		if old then old:Destroy() end
 		for _, slot in CAPTAIN_SEPARATE_SLOTS do
 			local piece = character:FindFirstChild(slot.name)
@@ -870,35 +932,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
 	-- [직업 장신구 2026-12-24 오너 '악세 직업별로 구분'] 출신(직업)을 캐릭터에 기록 → 허리 장신구를 직업 도구로.
 	character:SetAttribute("CaptainOrigin", if type(state.origin) == "string" then state.origin else nil)
-	-- [선장 얼굴] 나라 문화권·성별 기본 얼굴 데칼(등록 전이면 기존 얼굴 유지).
-	do
-		local okF, Faces = pcall(require, ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MareFaces"))
-		local nationRow = D.Ports.Nations[nationId]
-		local cultureId = nationRow and D.PortCultures.REGION[nationRow.startPort]
-		local texture = okF and Faces and Faces.texture(D.AssetIds, cultureId, gender == "female", false)
-		if texture then
-			local face = head:FindFirstChild("face")
-			if not (face and face:IsA("Decal")) then
-				face = Instance.new("Decal")
-				face.Name = "face"
-				face.Face = Enum.NormalId.Front
-				face.Parent = head
-			end
-			;(face :: Decal).Texture = texture
-			-- Studio 진단(run ming-captain-check-m): 공식 리그 머리 MeshPart.TextureID에 기본 스마일이 구워져 있어 데칼이 가려짐.
-			-- 주민 고전 얼굴 경로(Pose)와 같이 머리 질감을 비우고 데칼 하나만 남긴다(머리 색은 피부색 그대로).
-			if head:IsA("MeshPart") and head.TextureID ~= "" then head.TextureID = "" end
-			-- Studio run 51400267823(조선 여성): TextureID를 비우자 얼굴이 아예 빈 머리로 나옴 → FaceControls(다이내믹 헤드)가 있으면
-			-- 고전 face 데칼을 그리지 않는다. 선장 머리에서 FaceControls만 제거해 데칼 얼굴이 보이게 한다(표정 애니메이션 미사용).
-			for _, x in head:GetDescendants() do
-				if x:IsA("FaceControls") then x:Destroy() end
-			end
-			for _, x in head:GetChildren() do
-				if x:IsA("Decal") and x ~= face and x.Face == Enum.NormalId.Front then x.Transparency = 1 end
-			end
-			character:SetAttribute("CaptainFaceKey", Faces.key(cultureId, gender == "female", false))
-		end
-	end
+	applyCaptainDefaultFace(character, head)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
