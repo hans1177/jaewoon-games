@@ -29990,9 +29990,63 @@ local function tLabel(parent, text, size, color, bold, order)
 		elseif color == COLORS.muted then INK_SOFT
 		elseif color == GOLD then INK_EDGE else color
 	local l = mkLabel(parent, text, size, inkColor, bold, order)
+	-- Title typography is not the compact ledger-row typography used inside facilities.
 	l.Size = UDim2.new(1, 0, 0, 0)
+	l.TextSize = math.max(size or 15, 15)
 	l.ZIndex = 12
 	return l
+end
+
+-- [1517 항해 장정] Only the title uses plain, restrained ink/brass/linen controls.
+-- Keep actual TextButton captions and Activated routes: no ornamental button-art overlay.
+function H.styleTitleButton(b, tone)
+	local styles = {
+		primary = { Color3.fromRGB(200, 165, 99), Color3.fromRGB(36, 30, 23), Color3.fromRGB(121, 91, 46), 22 },
+		secondary = { Color3.fromRGB(33, 49, 57), Color3.fromRGB(249, 233, 202), Color3.fromRGB(181, 148, 91), 21 },
+		control = { Color3.fromRGB(42, 57, 64), Color3.fromRGB(246, 232, 206), Color3.fromRGB(131, 111, 78), 18 },
+		paper = { Color3.fromRGB(241, 226, 198), Color3.fromRGB(62, 45, 31), Color3.fromRGB(157, 124, 78), 18 },
+		danger = { Color3.fromRGB(122, 54, 43), Color3.fromRGB(255, 238, 209), Color3.fromRGB(172, 119, 74), 20 },
+	}
+	local style = styles[tone] or styles.paper
+	-- Shared CTA retains its established input callback; hide only its visual children.
+	for _, child in b:GetChildren() do
+		if child:IsA("GuiObject") then child.Visible = false
+		elseif child:IsA("UIStroke") or child:IsA("UIGradient") then child.Enabled = false end
+	end
+	b.BackgroundColor3, b.TextColor3 = style[1], style[2]
+	b.BackgroundTransparency, b.BorderSizePixel = 0, 0
+	b.Font, b.TextSize = Enum.Font.GothamBold, style[4]
+	b.TextWrapped = true
+	b.TextXAlignment, b.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+	b.AutoButtonColor, b.Active, b.Interactable, b.Selectable = true, true, true, true
+	local round = b:FindFirstChildWhichIsA("UICorner")
+	if round then round.CornerRadius = UDim.new(0, 5) else corner(b, 5) end
+	local line = Instance.new("UIStroke")
+	line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	line.Color, line.Thickness, line.Parent = style[3], if tone == "primary" then 1.5 else 1.15, b
+	-- Short printed edge rule, purely visual; it cannot intercept touch input.
+	local rule = Instance.new("Frame")
+	rule.Name = "TitleLedgerEdge"
+	rule.BackgroundColor3 = style[3]
+	rule.BackgroundTransparency = if tone == "control" then 0.35 else 0.20
+	rule.BorderSizePixel, rule.Active = 0, false
+	rule.Position, rule.Size = UDim2.new(0, 6, 0, 8), UDim2.new(0, 2, 1, -16)
+	rule.ZIndex, rule.Parent = b.ZIndex + 1, b
+	return b
+end
+
+function H.titleButton(parent, text, tone, size, onClick)
+	local b = Instance.new("TextButton")
+	b.Text, b.Size = text, size
+	b.ZIndex = (if parent:IsA("GuiObject") then parent.ZIndex else 1) + 2
+	H.styleTitleButton(b, tone)
+	b.Activated:Connect(function()
+		if not b.Interactable then return end
+		Sfx.play("sfx_click")
+		onClick()
+	end)
+	b.Parent = parent
+	return b
 end
 
 renderTitle = function()
@@ -30031,18 +30085,20 @@ renderTitle = function()
 
 	local setupOpen = not view or newGameMode or H.titleSetupOpen
 	local quietCover = view ~= nil and not setupOpen
-	titlePanel.BackgroundTransparency = if quietCover then 1 else 0
+	-- Quiet sea cover: a legible translucent navy ledger, with the original sea artwork still visible.
+	titlePanel.BackgroundColor3 = if quietCover then Color3.fromRGB(21, 32, 40) else COLORS.paper
+	titlePanel.BackgroundTransparency = if quietCover then 0.29 else 0
 	for _, d in titlePanel:GetChildren() do
-		if d:IsA("UIStroke") then d.Enabled = not quietCover
+		if d:IsA("UIStroke") or d:IsA("UIGradient") then d.Enabled = not quietCover
 		elseif d:IsA("GuiObject") and d ~= titleScroll then d.Visible = not quietCover end
 	end
 	local titleInk = if quietCover then Color3.fromRGB(255, 243, 214) else INK
 	local pale = if quietCover then Color3.fromRGB(234, 211, 177) else INK_SOFT
 	if quietCover then
-	local head = tLabel(titleScroll, "마레 에센시아", 36, titleInk, true, nxt())
-	head.Font = Enum.Font.Antique
+	local head = tLabel(titleScroll, "마레 에센시아", 34, titleInk, true, nxt())
+	head.Font = Enum.Font.GothamBold
 	head.TextXAlignment = Enum.TextXAlignment.Left
-	tLabel(titleScroll, if view then "항구에서 시작해, 세계로." else "첫 항해 준비", 15, pale, false, nxt())
+	tLabel(titleScroll, if view then "항구에서 시작해, 세계로." else "첫 항해 준비", 17, pale, false, nxt())
 	do
 		local rule = Instance.new("Frame")
 		rule.Size = UDim2.new(1, 0, 0, 2)
@@ -30062,15 +30118,15 @@ renderTitle = function()
 	if quietCover and view then
 		local current = view.player
 		tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
-			current.portName, current.year, H.commas(current.coins)), 16, pale, false, nxt())
+			current.portName, current.year, H.commas(current.coins)), 17, pale, false, nxt())
 		local firstActions = Instance.new("Frame")
 		firstActions.Name = "TitleQuickActions"
 		firstActions.BackgroundTransparency = 1
-		firstActions.Size = UDim2.new(1, 0, 0, if quietCover then 100 else 52)
+		firstActions.Size = UDim2.new(1, 0, 0, 116)
 		firstActions.LayoutOrder = nxt()
 		firstActions.ZIndex = 12
 		firstActions.Parent = titleScroll
-		local resume = mkButton(firstActions, "이어하기", COLORS.gold, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.55, -4, 1, 0), function()
+		local resume = H.titleButton(firstActions, "이어하기", "primary", UDim2.new(1, 0, 0, 56), function()
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
@@ -30078,10 +30134,10 @@ renderTitle = function()
 			H.setTitleMode(false) -- [이어하기] 기존 항구가 준비될 때까지는 로딩 표지를 유지한다.
 			render()
 			menuToggle.Visible = false
-		end, true)
+		end)
 		resume.Position = UDim2.new(0, 0, 0, 0)
 		resume.ZIndex = 13
-		local prepare = mkButton(firstActions, "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
+		local prepare = H.titleButton(firstActions, "새 항해", "secondary", UDim2.new(1, 0, 0, 52), function()
 			H.titleSetupOpen = true
 			newGameMode = true
 			H.titleConfirmRestart = false
@@ -30091,27 +30147,27 @@ renderTitle = function()
 			titleScroll.CanvasPosition = Vector2.zero
 			H.setTitleMode(true)
 			renderTitle()
-		end, true)
-		prepare.Position = if quietCover then UDim2.fromOffset(0, 52) else UDim2.new(0.55, 4, 0, 0)
+		end)
+		prepare.Position = UDim2.fromOffset(0, 62)
 		prepare.ZIndex = 13
 	end
 	if quietCover then
 	local optionRow = Instance.new("Frame")
 	optionRow.Name = "TitleControls"
 	optionRow.BackgroundTransparency = 1
-	optionRow.Size = UDim2.new(1, 0, 0, 46)
+	optionRow.Size = UDim2.new(1, 0, 0, 48)
 	-- [표제지 동선] 새 항해에서는 출신·나라·출항을 설정과 음악보다 먼저 보여 준다.
 	optionRow.LayoutOrder = if setupOpen then 1000 else nxt()
 	optionRow.ZIndex = 12
 	optionRow.Parent = titleScroll
-	local settings = mkButton(optionRow, "설정", COLORS.paper, UDim2.new(0.5, -4, 1, 0), openOptions, true)
+	local settings = H.titleButton(optionRow, "설정", "control", UDim2.new(0.5, -4, 1, 0), openOptions)
 	settings.ZIndex = 13
 	local music
-	music = mkButton(optionRow, if Sfx.state() then "음악 켜짐" else "음악 꺼짐", COLORS.paper,
+	music = H.titleButton(optionRow, if Sfx.state() then "음악 켜짐" else "음악 꺼짐", "control",
 		UDim2.new(0.5, -4, 1, 0), function()
 			Sfx.setMusicEnabled(not Sfx.state())
 			music.Text = if Sfx.state() then "음악 켜짐" else "음악 꺼짐"
-		end, true)
+		end)
 	music.Position = UDim2.new(0.5, 4, 0, 0)
 	music.ZIndex = 13
 		titleScroll.CanvasPosition = Vector2.new(0, previousScroll)
@@ -30141,25 +30197,25 @@ renderTitle = function()
 	local voyageGuide = tLabel(titleScroll, guideText, 15, INK_SOFT, false, nxt())
 	voyageGuide.Name = "TitleVoyageGuide"
 	if not chooseNation then
-		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 국가 다시 선택",
-			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
+		local back = H.titleButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 국가 다시 선택",
+			"paper", UDim2.new(1, 0, 0, 44), function()
 				if H.titleFirstConfirm or H.titleConfirmRestart then
 					H.titleFirstConfirm, H.titleConfirmRestart = false, false
 				else H.titleOriginReady = false end
 				H.titlePendingScroll = 0
 				renderTitle()
-			end, true)
+			end)
 		-- 나라 변경은 집안 목록 아래에 둔다. 처음 열면 선택 카드부터 보인다.
 		back.LayoutOrder = if confirming then nxt() else 998
 	end
 	if view and not confirming then
-		local backToMenu = mkButton(titleScroll, "‹ 시작 화면", COLORS.paper, UDim2.new(1, 0, 0, 42), function()
+		local backToMenu = H.titleButton(titleScroll, "‹ 시작 화면", "paper", UDim2.new(1, 0, 0, 44), function()
 			newGameMode, H.titleSetupOpen = false, false
 			H.titleOriginReady, H.titleFirstConfirm, H.titleConfirmRestart = false, false, false
 			H.titlePendingScroll = 0
 			H.setTitleMode(true)
 			renderTitle()
-		end, true)
+		end)
 		backToMenu.LayoutOrder = 999
 	end
 	stepTitle.Name = "TitleFirstVoyageStep"
@@ -30187,7 +30243,7 @@ renderTitle = function()
 	local gl = Instance.new("UIGridLayout")
 	local function sizeCountryGrid()
 		local width = grid.AbsoluteSize.X
-		local columns = if width >= 453 then 3 elseif width >= 300 then 2 else 1
+		local columns = if width >= 560 then 3 elseif width >= 320 then 2 else 1
 		gl.FillDirectionMaxCells = columns
 		gl.CellSize = UDim2.new(1 / columns, -6, 0, if chosenYear == 1517 then 77 else 60)
 	end
@@ -30204,9 +30260,10 @@ renderTitle = function()
 		card.AutoButtonColor = false
 		card.BorderSizePixel = 0
 		card.ZIndex = 13
-		card.BackgroundColor3 = if selected then Color3.fromRGB(226, 190, 128) else Color3.fromRGB(234, 214, 177)
-		corner(card, 8)
-		bookMaterial(card, "parchment", 146)
+		card.BackgroundColor3 = if selected then Color3.fromRGB(224, 202, 157) else Color3.fromRGB(245, 231, 204)
+		corner(card, 5)
+		local material = bookMaterial(card, "parchment", 146)
+		if material then material.ImageTransparency = 0.74 end
 		local st = Instance.new("UIStroke")
 		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		st.Thickness = if selected then 2.5 else 1
@@ -30350,7 +30407,7 @@ renderTitle = function()
 			local b = Instance.new("TextButton")
 			b.Name = "OriginChoice_" .. o.id
 			b.LayoutOrder, b.Text, b.ZIndex = i, "", 13
-			b.BackgroundColor3 = if sel then Color3.fromRGB(239, 222, 188) else Color3.fromRGB(250, 244, 231)
+			b.BackgroundColor3 = if sel then Color3.fromRGB(224, 202, 157) else Color3.fromRGB(245, 231, 204)
 			b.Parent = og
 			corner(b, 7)
 			local border = Instance.new("UIStroke")
@@ -30594,11 +30651,11 @@ renderTitle = function()
 			H.titleOriginReady = true
 			H.startNewGame()
 		end, true)
+	H.styleTitleButton(go, if view and H.titleConfirmRestart then "danger" else "primary")
 	go.Name = "TitlePrimaryAction"
 	go.Position = UDim2.fromOffset(8, 29 + footerExtra)
 	go.ZIndex = 16
 	go.TextSize = 20
-	go.TextColor3 = if H.titleConfirmRestart then Color3.fromRGB(94, 25, 23) else INK
 	-- 선택 항목을 바꿔 다시 그려도 사용자가 보던 위치를 유지한다.
 	task.defer(function()
 		if footer.Parent then
@@ -30623,7 +30680,9 @@ function H.layoutTitlePanel()
 	local portrait = titleGui.AbsoluteSize.Y > titleGui.AbsoluteSize.X
 	titlePanel.AnchorPoint = if portrait then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
 	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.045, 0, 0.5, 0)
-	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0) else UDim2.new(0.39, 0, 0.80, 0)
+	local availableWidth = titleGui.AbsoluteSize.X
+	local coverWidth = math.min(math.max(1, availableWidth - 24), math.clamp(math.floor(availableWidth * 0.42), 280, 460))
+	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.76, 0) else UDim2.new(0, coverWidth, 0.90, 0)
 end
 titleGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(H.layoutTitlePanel)
 function H.setTitleMode(on)
