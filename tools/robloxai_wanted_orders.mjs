@@ -7,7 +7,7 @@
 //   node tools/robloxai_wanted_orders.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { officialTail } from './robloxai_order_rules.mjs';
+import { officialTail, TRI_CAP } from './robloxai_order_rules.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const GAME = path.join(ROOT, 'roblox-games/mare-essentia');
 const SCRIPTS = path.join(GAME, 'tools/devloop/studio-scripts');
@@ -66,6 +66,7 @@ const ids = fs.readFileSync(path.join(GAME, 'src/ReplicatedStorage/Shared/AssetI
 const ai = fs.readFileSync(path.join(GAME, 'src/ReplicatedStorage/Shared/RobloxAiModels.luau'), 'utf8');
 const seen = new Set();
 const orders = [];
+const materialTownKeys = new Set();
 for (const w of wanted) {
   if (!/^missing/.test(String(w.status || ''))) continue;
   const m = String(w.inboxPath || '').match(/^assets\/inbox\/(\w+)\/([a-z0-9_\-]+)\.glb$/);
@@ -77,18 +78,31 @@ for (const w of wanted) {
   const bits = String(w.purpose || '').split('·').map(s => s.trim()).filter(Boolean);
   const what = bits.slice(1, 3).join(', ') || m[2].replace(/_/g, ' ');
   const en = m[2].replace(/_/g, ' ');
+  // Material-separated architectural components are not complete single-mesh buildings.
+  const materialTown = m[1] === 'Town' && bits[0] === '재질 분리 신규 제작';
+  if (materialTown) materialTownKeys.add(key);
+  // Authored dimensions are width × depth × height; do not inflate a wall or lamp to 22 studs.
+  const dimensions = materialTown ? what.match(/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*studs/i) : null;
+  const wantedHeight = dimensions && Number(dimensions[3]) > 0 ? Number(dimensions[3]) : (HEIGHT[m[1]] || 4);
   const prompt = m[1] === 'Animals'
     ? `${animalDescription(m[2], w.purpose)}, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, ${officialTail(m[1], '', null, null, key)}`
-    : `${en} (${what}), ${ERA}, ${TAIL[m[1]] || 'game-ready prop'}, realistic proportions, ${officialTail(m[1], '', null, null, key)}`;
-  orders.push({ key, kind: m[1], height: HEIGHT[m[1]] || 4, prompt });
+    : materialTown
+      ? `${en} (${what}), ${/\bc\.\s*1517\b/i.test(what) ? 'early Age of Sail, c.1517' : ERA}, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under ${TRI_CAP.Town} triangles, opaque game-ready textures, no transparency cutouts, no extra scenery`
+      : `${en} (${what}), ${ERA}, ${TAIL[m[1]] || 'game-ready prop'}, realistic proportions, ${officialTail(m[1], '', null, null, key)}`;
+  orders.push({ key, kind: m[1], height: wantedHeight, prompt });
 }
 fs.writeFileSync(ORDERS, JSON.stringify({ schema: 1, note: '부족 자산 장부의 이름 있는 3D 빈자리 → 로블록스 AI 주문. 하베스트가 먼저 돌린다.', orders }, null, 1) + '\n');
 for (const f of fs.readdirSync(SCRIPTS).filter(f => /^mare-robloxai-wanted-\d+\.json$/.test(f))) fs.unlinkSync(path.join(SCRIPTS, f));
 const code = (key, h) => `-- [로블록스 AI 미등록 자산] ${key}\nlocal KEY="${key}"\nlocal ORIG=0\nlocal H=${h}\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() if size.Y>0.01 then m:ScaleTo(m:GetScale()*H/size.Y) end\ncf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,${key.startsWith('Animals/') ? '-d*0.75' : 'd*0.75'}),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},parts=parts})`;
 let n = 0;
-for (let i = 0; i < orders.length; i += 6) {
+// Keep the prior partial batch intact: new architecture orders start a fresh batch,
+// rather than entering an already-tried Studio run name.
+const normalOrders = orders.filter(o=>!materialTownKeys.has(o.key));
+const materialOrders = orders.filter(o=>materialTownKeys.has(o.key));
+const batches = [normalOrders,materialOrders].flatMap(list => Array.from({length:Math.ceil(list.length/6)},(_,i)=>list.slice(i*6,i*6+6)));
+for (const batch of batches) {
   const steps = [{ type: 'wait', ms: 20000 }];
-  for (const o of orders.slice(i, i + 6)) {
+  for (const o of batch) {
     steps.push({ type: 'mcp_tool', tool: 'generate_mesh', label: 'robloxai_wanted_' + o.key.replace('/', '_'), optional: true, timeoutMs: 300000, args: { segmentation: 'none' }, prompt: o.prompt });
     steps.push({ type: 'wait', ms: 2000 });
     steps.push({ type: 'luau', ctx: 'Edit', code: code(o.key, o.height) });
