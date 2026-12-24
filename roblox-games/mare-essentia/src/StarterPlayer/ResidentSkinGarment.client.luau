@@ -34,9 +34,6 @@ local CULTURE_NATION = {
 }
 local EAST = { korea = "joseon", china = "ming", japan = "edo" }
 local EAST_COUNTS = { joseon_m=12,joseon_f=9,ming_m=9,ming_f=10,edo_m=10 }
-local TINTS = { -- 주민마다 같은 옷이라도 색을 조금씩 다르게(원색 그대로 / 흙빛 / 회색빛 / 진하게)
- false, Color3.fromRGB(120, 92, 64), Color3.fromRGB(128, 128, 122), Color3.fromRGB(40, 36, 44),
-}
 
 local function shelf()
  local lib = rs:FindFirstChild("MareAssets")
@@ -88,11 +85,6 @@ local function sourceFor(model)
  return nil
 end
 
-local function hash(s)
- local h = 0
- for i = 1, #s do h = (h * 31 + string.byte(s, i)) % 1000003 end
- return h
-end
 
 local active = {} -- model -> state
 
@@ -142,7 +134,13 @@ local function wear(model)
  if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or carrierSrc.Name ~= "RootPart" then return nil end
  local m = owner:Clone()
  local cloth, carrier = {}, nil
- local tint = TINTS[(hash(model.Name) % #TINTS) + 1]
+ -- All scheduled models have Name="Villager"; never hash that constant for outfit colors.
+ -- The same national/job palette selected at spawn feeds the existing registered skinned cloth.
+ local tint = model:GetAttribute("NpcNationCloth")
+ if typeof(tint) ~= "Color3" then tint = model:GetAttribute("NpcClothTint") end
+ if typeof(tint) ~= "Color3" then tint = nil end
+ local lowerTint = model:GetAttribute("NpcTrouserTint")
+ if typeof(lowerTint) ~= "Color3" then lowerTint = tint end
  for _, node in m:GetDescendants() do
   if node:IsA("LuaSourceContainer") or node:IsA("Humanoid") or node:IsA("Animator") then node:Destroy()
   elseif node:IsA("BasePart") then
@@ -150,7 +148,20 @@ local function wear(model)
    node.CanCollide, node.CanTouch, node.CanQuery, node.Massless = false, false, false, true
    if node:IsA("MeshPart") and node.MeshId ~= "" and node.Transparency < 0.99 then
     Appearance.restoreFlatColor(node, key, AssetIds["People/" .. key], Color3.fromRGB)
-    if tint and not node.Name:lower():find("trim", 1, true) then node.Color = node.Color:Lerp(tint, 0.35) end
+    if tint then
+     local name = node.Name:lower()
+     local lower = name:find("breeches", 1, true) or name:find("trouser", 1, true)
+      or name:find("skirt", 1, true) or name:find("chima", 1, true) or name:find("baji", 1, true)
+     local decor = name:find("trim", 1, true) or name:find("collar", 1, true)
+      or name:find("facing", 1, true) or name:find("cuff", 1, true) or name:find("belt", 1, true)
+      or name:find("sash", 1, true) or name:find("roll", 1, true) or name:find("puff", 1, true)
+      or name:find("closure", 1, true) or name:find("button", 1, true) or name:find("lining", 1, true)
+     local outer = name:find("garment body", 1, true) or name:find("cut sleeve", 1, true)
+      or name:find("coat", 1, true) or name:find("jeogori", 1, true) or name:find("kosode", 1, true)
+     if not decor and (outer or lower) then
+      node.Color = node.Color:Lerp(if lower and not name:find("coat", 1, true) then lowerTint else tint, 0.44)
+     end
+    end
     table.insert(cloth, node)
    elseif node.Name == "RootPart" and not node:IsA("MeshPart") then carrier = node end
   end

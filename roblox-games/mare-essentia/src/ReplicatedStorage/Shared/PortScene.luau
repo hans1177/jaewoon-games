@@ -1292,6 +1292,8 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 		local hash = 17
 		for i = 1, #identity do hash = (hash * 33 + string.byte(identity, i)) % 2147483647 end
 		outfit.identity = identity
+		-- The stable person seed still uses the base economic profession.
+		if type(outfit.visualProfession) == "string" then outfit.profession = outfit.visualProfession end
 		outfit.persona = hash % 3 + 1
 		if not keepCoat and o and o.coats and #o.coats > 0 then
 			coat = o.coats[(math.floor(hash / 7) % #o.coats) + 1]
@@ -1303,11 +1305,18 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 		-- 고정 색(keepCoat)과 동료는 그대로 둔다. 색만 바꾸며 모자 메시·경제·저장은 건드리지 않는다.
 		if not keepCoat then
 			local port = PortData.Ports[outfit.portId or ""]
-			local pick = NationAttire.pick(port and port.country, outfit.profession, outfit.gender == "female", hash)
+			local pick = NationAttire.pick(port and port.country, outfit.paletteProfession or outfit.profession, outfit.gender == "female", hash)
 			if pick then
 				coat = hexColor(pick.outer)
 				outfit.trousers = hexColor(pick.lower)
 				outfit.hatColor = hexColor(pick.hatColor)
+				-- Regional color remains dominant; occupation uses a subdued dye, not a foreign uniform.
+				if type(outfit.tradeDye) == "table" then
+					local dye = OC(outfit.tradeDye[1], outfit.tradeDye[2], outfit.tradeDye[3])
+					coat = coat:Lerp(dye, 0.24)
+					outfit.trousers = outfit.trousers:Lerp(dye, 0.13)
+					outfit.hatColor = outfit.hatColor:Lerp(dye, 0.12)
+				end
 				outfit.nationCloth = coat
 				outfit.nationAttire = (port :: any).country
 			end
@@ -2796,6 +2805,12 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 	local o = OUTFIT[key] or OUTFIT.north or {}
 	local function person(pos, facing, spec, profession)
 		local extra = { year = year, age = spec.age or "adult", profession = spec.profession or profession or spec.role or "villager" }
+		local visual = spec.jobAppearance
+		if visual then
+			extra.visualProfession = visual.profession
+			extra.paletteProfession = visual.paletteProfession
+			extra.tradeDye = visual.dye
+		end
 		local female = if type(spec.female) == "boolean" then spec.female else rng:NextNumber() < 0.47
 		extra.female = female
 		local old = extra.age == "elder"
@@ -2828,8 +2843,15 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			extra.noHat = true
 		end
 		-- villager() 는 지역 복식표의 모자를 기본으로 쓰므로 hat=nil 이면 모자 없이 만들도록 표시
-		local fig = villager(folder, pos, facing, spec.coat, rng, spec.role or "Rogue", spec.coat ~= nil, extra)
-		if fig then fig:SetAttribute("Female", female) end
+		local fig = villager(folder, pos, facing, spec.coat, rng, (visual and visual.role) or spec.role or "Rogue", spec.coat ~= nil, extra)
+		if fig then
+			fig:SetAttribute("Female", female)
+			if visual then
+				fig:SetAttribute("ResidentSubjobId", visual.subjobId or "")
+				fig:SetAttribute("ResidentWardrobeDye", visual.key)
+				fig:SetAttribute("ResidentWardrobeProfession", visual.profession)
+			end
+		end
 		return fig
 	end
 	local function addTask(fig, t)
@@ -2972,7 +2994,29 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local residents = if nextSim then math.max(0, math.floor(tonumber(nextSim.residents) or 0)) else 20 + lvl * 12
 			local employment = nextSim and nextSim.jobs
+			local lifeStage = math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5)
+			local workplaceAvailability
+			local function worksiteRoles()
+				if workplaceAvailability then return workplaceAvailability end
+				workplaceAvailability = {}
+				if lifeStage <= 1 then return workplaceAvailability end
+				-- One scan only when a new resident is needed; ordinary refresh/motion never scans.
+				for _, node in folder:GetChildren() do
+					if not node:IsA("Model") or not node.Parent then continue end
+					local asset = node:GetAttribute("ImportedAsset")
+					if type(asset) ~= "string" or not AssetIds[asset] then continue end
+					local workplaceRole = ResidentLife.workplaceRole(asset, node.Name)
+					if workplaceRole then workplaceAvailability[workplaceRole] = true end
+				end
+				return workplaceAvailability
+			end
 			local remainingJobs, dayJobCount = {}, 0
+			local dutyById, orderedJobs = {}, {}
+			for _, duty in dayJobs do dutyById[duty.job] = duty end
+			for _, jobId in ResidentLife.scheduledJobOrder(lifeStage) do
+				local duty = dutyById[jobId]
+				if duty then table.insert(orderedJobs, duty) end
+			end
 			for _, duty in dayJobs do
 				local employed = if employment then math.max(0, math.floor(tonumber(employment[duty.job]) or 0))
 					else math.max(1, lvl)
@@ -2986,8 +3030,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 			for i = 1, livingCount do
 				-- [고용 명수] 1명을 여러 직업에 재사용하지 않고 각 직업의 실제 보유 슬롯을 소진한다.
 				local duty
-				for offset = 0, #dayJobs - 1 do
-					local candidate = dayJobs[(i + offset - 1) % #dayJobs + 1]
+				for offset = 0, #orderedJobs - 1 do
+					local candidate = orderedJobs[(i + offset - 1) % #orderedJobs + 1]
 					if remainingJobs[candidate.job] > 0 then
 						duty = candidate
 						remainingJobs[candidate.job] -= 1
@@ -3061,7 +3105,10 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					local marketEnd = duty.leave + shift
 					local homeAt = duty.home + shift
 					-- [복장 다양화] 일괄 선원모를 제거하고 지역 전통모자·직업별 모자·장년층 머리색을 활용한다.
-					local attire = { role = duty.role, profession = duty.job }
+					local lifeSeed = math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or "")
+					local subjob = ResidentLife.subjobForWorksites(duty.job, lifeStage, lifeSeed, worksiteRoles())
+					local visual = ResidentLife.jobAppearance(duty.job, subjob)
+					local attire = { role = duty.role, profession = duty.job, jobAppearance = visual }
 					if duty.job == "farmer" or duty.job == "fisher" then
 						attire.hat = "straw"
 					elseif duty.job == "sailor" or duty.job == "laborer" then
@@ -3089,9 +3136,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						scheduledPeople[i] = this
 						-- [개인 생활 · 2026-11-29 오너: "주민들 심즈수준으로 모션 일거리 개인일정 디테일 강화"]
 						-- 이름·성격 두 개·오늘의 목표·요일별 일정(평일/장날/쉬는 날)·욕구(배고픔·기운·어울림·재미). 연출 전용.
-						local life = ResidentLife.profile(math.floor(math.abs(work.X * 7.13 + work.Z * 3.71)) + i * 131 + #tostring(info.portId or ""),
-							duty.job, key, fig:GetAttribute("Female") == true,
-							math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5))
+						local life = ResidentLife.profile(lifeSeed, duty.job, key, fig:GetAttribute("Female") == true, lifeStage, subjob, true)
 						this.life = life
 						this.lifeHomeAssigned = #(houseSpots or {}) > 0
 						-- [세부 직업 · 마을 발전도] 1단계 13가지 → 5단계 56가지(빵집·대장간 … 은행가·인쇄공·지도 제작자)
@@ -15618,12 +15663,19 @@ function PortScene.build(info, onFacility)
 			-- The existing national pair can arrive after the actors. Reuse this
 			-- debounced refresh only for the exact two shoes of the open port.
 			local nationalShoeNation = Pose.residentExactShoeNation(info.portId, folder:GetAttribute("CityPortVisualCulture"), year)
+			if Pose.residentShoeNation then
+				local shoePort = PortData.Ports[info.portId]
+				nationalShoeNation = Pose.residentShoeNation(shoePort and shoePort.country, folder:GetAttribute("CityPortVisualCulture"), year)
+			end
 			local function nationalShoePairArrived(name)
 				if not nationalShoeNation then return false end
 				local stem = "captain_source_captain_" .. nationalShoeNation .. "_shoe_"
-				local left, right = stem .. "left", stem .. "right"
-				return (name == left or name == right) and AssetIds["People/" .. left] and AssetIds["People/" .. right]
-					and people:FindFirstChild(left) and people:FindFirstChild(right)
+				for _, suffix in {"_v2", ""} do
+					local left, right = stem .. "left" .. suffix, stem .. "right" .. suffix
+					if (name == left or name == right) and AssetIds["People/" .. left] and AssetIds["People/" .. right]
+						and people:FindFirstChild(left) and people:FindFirstChild(right) then return true end
+				end
+				return false
 			end
 			local function officialWearableArrived(name)
 				-- These two registered names do not use the normal outfit_, acc_ or ranger prefixes.
