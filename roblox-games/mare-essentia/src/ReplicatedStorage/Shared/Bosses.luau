@@ -20,6 +20,7 @@ export type Boss = {
 	rewardFame: number,
 	rewardXp: number,
 	cardId: string, -- 첫 격파 시 도감 등록
+	monster: string?, -- 해전 외형 원본 이름(MareAssets/Monsters/<monster>). 없으면 id 이름 원본, 그것도 없으면 배 외형
 }
 
 local Bosses: { Boss } = {
@@ -195,6 +196,7 @@ local Bosses: { Boss } = {
 		rewardFame = 45,
 		rewardXp = 320,
 		cardId = "lost_edge_dragons",
+		monster = "umibozu_apparition",
 	},
 	{
 		id = "imugi",
