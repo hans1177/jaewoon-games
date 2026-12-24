@@ -844,6 +844,15 @@ jobs:
               }
               Write-Host "STUDIO_CACHE_FULL_FREED_MB=$([math]::Round($fullFreed/1MB,1))"
             }
+            # [오너 "지워 안드로이드" 2026-12-25] 안드로이드 SDK(AppData\Local\Android, 약 3.9GB) 삭제 — 오너가 명시적으로 지시. 폴더가 없으면 아무것도 안 한다.
+            $androidDir = Join-Path $env:LOCALAPPDATA 'Android'
+            if (Test-Path -LiteralPath $androidDir -PathType Container) {
+              $ai = Get-Item -LiteralPath $androidDir -Force
+              if (-not ($ai.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                Get-Process adb, emulator, qemu-system-x86_64 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                try { Remove-Item -LiteralPath $androidDir -Recurse -Force -ErrorAction Stop; Write-Host 'STUDIO_ANDROID_SDK_REMOVED=YES' } catch { Write-Warning ('STUDIO_ANDROID_SDK_REMOVE_PARTIAL ' + $_.Exception.Message) }
+              }
+            }
             # 진단: Roblox 하위 폴더·C 최상위 큰 폴더 크기(삭제 없음)
             foreach ($sub in @(Get-ChildItem -LiteralPath $rbx -Directory -Force -ErrorAction SilentlyContinue)) {
               $sz = (Get-ChildItem -LiteralPath $sub.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
