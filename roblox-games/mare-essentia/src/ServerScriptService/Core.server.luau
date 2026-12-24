@@ -531,6 +531,11 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 	end
 	local blockedLowBun, fallbackPending
 	roomHair, blockedLowBun, fallbackPending = resolveCaptainHairFallback(character, roomHair)
+	-- Track the current requested room/default hair separately from a successfully mounted slot.
+	-- A late People arrival can outlast the bounded retries, especially for unsaved default hair.
+	if not accessoryOnly then
+		character:SetAttribute("MareRequestedHairKey", if fallbackPending then "hair_buzzed" elseif roomHair then roomHair.key else nil)
+	end
 	if blockedLowBun then
 		defaultHair = true -- a temporary fallback must not suppress the nation's existing hat
 		if fallbackPending and not accessoryOnly then slotMissing = true end
@@ -928,6 +933,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
 		character:SetAttribute("MareSharedHairKey", nil)
+		character:SetAttribute("MareRequestedHairKey", nil)
 		character:SetAttribute("MareCommonCaptainGender", nil)
 		return
 	end
@@ -2807,6 +2813,7 @@ do
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
 			if player.Character:GetAttribute("MareSharedHairKey") == assetName
+				or player.Character:GetAttribute("MareRequestedHairKey") == assetName
 				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomBeard == assetName or state.wardrobe.roomAccessory == assetName))
 				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
