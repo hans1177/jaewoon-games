@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "key": "Animals/pig",
+  "assetType": "Model",
+  "file": "pig.glb",
+  "assetSha256": "6c0487e4803850ba8fbec82091af4848be312f58d26f72805e7c7689b72b6802",
+  "sha256": "6c0487e4803850ba8fbec82091af4848be312f58d26f72805e7c7689b72b6802",
+  "sizeBytes": 219240,
+  "license": "CC0-1.0",
+  "sourceUrl": "https://quaternius.com/packs/farmanimal.html",
+  "creator": "Quaternius",
+  "derivativeBy": "Mare Essentia asset production",
+  "projectOriginal": false,
+  "aiGenerated": false,
+  "originalSources": [
+    {
+      "creator": "Quaternius",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://quaternius.com/packs/farmanimal.html",
+      "file": "pig-registered-original.fbx",
+      "sha256": "bdf5e149a974ffc2431546f30ea568d7c41f916d7bd87187f1532c45778a9a23",
+      "sourceFile": "roblox-games/mare-essentia/assets/animals/pig.fbx",
+      "sourceGitCommit": "35467d78402fb0339a0b2635ede4e56fff116e4e",
+      "sourceGitBlob": "33f12d4039f65a3941fc42365af86910c31cb297",
+      "verifiedMainLfsPointerGitBlob": "d85ef374369bc44c4946369085313c4b9dca9628"
+    }
+  ],
+  "replacesRegisteredAssetId": null,
+  "currentUnchangedRobloxSource": {
+    "key": "Animals/pig",
+    "assetId": "90642083582412",
+    "source": "assets/animals/pig.fbx"
+  },
+  "registrationStatus": "HOLD_STUDIO_VISUAL_AND_USE_PERMISSION",
+  "productionVerified": false,
+  "usePermissionGranted": false,
+  "uploadToRoblox": false,
+  "productionNotes": "Exact Quaternius FBX derivative; rounded snout disc with two actual recesses, eyelids/eyes, four pairs of cloven sole contacts, softened belly. Original scale, original joints and Idle/Jump clips retained. Adds source-only Mare_Pig_Rooting; does not implement walking, soil particles, or runtime playback. This HOLD candidate is not linked to the current Roblox ID.",
+  "candidateEvidence": {
+    "method": "Blender 4.3.2 original FBX and fresh GLB re-import, same camera/lighting, direct visual review; not Studio or game",
+    "sourceSha256": "6c0487e4803850ba8fbec82091af4848be312f58d26f72805e7c7689b72b6802",
+    "bones": 35,
+    "triangles": 1292,
+    "materials": 8,
+    "glbAnimationClips": {
+      "Armature|Armature|Idle": [
+        1,
+        151
+      ],
+      "Armature|Armature|Jump": [
+        1,
+        37
+      ],
+      "Mare_Pig_Rooting": [
+        1,
+        88
+      ]
+    },
+    "visualAngleProofSha256": {
+      "front-before.jpg": "2b4d8b337d0774f3bd5bc969053f6e1121d1758fcc1f2e3c3e707662f2136122",
+      "front-reimport.jpg": "f5f3ef6b39b6608f6b2aff0f9367bf7f1755a72085f2d75f32bf14e790979834",
+      "side-before.jpg": "e24ef5f521fcbcf59891156557a07adc20354210577cc81896d04b0fef3ed6a2",
+      "side-reimport.jpg": "7f31de3b815bcec63641a85f0b34aee3818be1a27cce98a222745f8123890f13",
+      "snout-before.jpg": "b3d237c3c310cbbb81ccd60a1315037f373d07a3c666e366c9a755c770e5223e",
+      "snout-reimport.jpg": "0c87e5c27cb32f8271a67bf97326ded598ea8fa0abc6003e477f2e3835a61789",
+      "hoof-before.jpg": "43b5ba1edd7da4984b8995df130bdc624ea3af67dc611d22a677746acb0659f2",
+      "hoof-reimport.jpg": "beb8cc0ce0600b14d0686671f8009f3ca865c422cf9f298244c70e2d719acbdb",
+      "side-rooting-reimport.jpg": "e8c7b137e861a7cde6e394022850be9b5d1ef9851d5ba160d89cbdb0ff7543c6",
+      "front-rooting-reimport.jpg": "5469eb0c458786c9d49a550ad4cd8c393c7d6bfa35a2eba340c89519a46e1daa"
+    },
+    "staticComparisonSourceSha256": "0ff82ccfe35acee366d9ad999d56eab763446eec0af9c6b946b4b0ffd2469df0",
+    "rootingRoundtrip": {
+      "testedEveryFrame": true,
+      "frames": [
+        1,
+        88
+      ],
+      "nearSoilFrames": [
+        30,
+        61
+      ],
+      "minimumSnoutHeightSceneUnits": 0.051731109619140625,
+      "maximumHoofSoleDriftSceneUnits": 0,
+      "modelGroundPenetrationObserved": false,
+      "realGameGroundFitVerified": false
+    },
+    "previousGeometrySkinAndMaterialsUnchanged": true,
+    "previousIdleAndJumpAnimationKeyChannelsUnchanged": true
+  }
+}
