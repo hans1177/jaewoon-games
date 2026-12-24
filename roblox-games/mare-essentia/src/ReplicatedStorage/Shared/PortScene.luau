@@ -545,7 +545,10 @@ local function sliceYield(label: string?)
 		spanAt = sliceStart
 	end
 end
+local AssetReplace = require(script.Parent:WaitForChild("AssetReplace"))
 local function importedModel(parent, kind, asset, bottomPosition, desiredSize, solid, tint, buildDelay)
+	-- 삭제된 통짜 건물 이름은 새로 제작한 재질 분리 모델 이름으로 바꿔 찾는다(없으면 그 자리는 비움).
+	asset = AssetReplace.name(tostring(kind), tostring(asset))
 	sliceYield(tostring(kind) .. "/" .. tostring(asset))
 	if parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals" then
 		local dx, dz = bottomPosition.X + 6, bottomPosition.Z
