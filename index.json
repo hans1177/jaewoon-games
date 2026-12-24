@@ -58,6 +58,33 @@
       "path": "runs/51516978800"
     },
     {
+      "runId": "51519960567",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-wardrobe-japan-ottoman-manual.json",
+      "portBatch": null,
+      "at": "2026-12-24T05:48:50.707Z",
+      "sourceRevision": "eeca125f7524fb2bbaf1639e84f2d9ddae017626",
+      "captureArtifact": {
+        "name": "studio-frames-51519960567",
+        "retentionDays": 1,
+        "runId": "51519960567"
+      },
+      "result": "PASS",
+      "frames": 16,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 113,
+        "completedSteps": 113,
+        "plannedClicks": 5,
+        "successfulClicks": 4,
+        "skippedOptionalClicks": 1,
+        "plannedFrames": 16,
+        "capturedFrames": 16,
+        "abortedEarly": false
+      },
+      "path": "runs/51519960567"
+    },
+    {
       "runId": "51518908119",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-port-hud-manual.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51509426230"
-    },
-    {
-      "runId": "51513641457",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-      "portBatch": null,
-      "at": "2026-12-24T05:02:01.281Z",
-      "sourceRevision": "e8eb7d862180548bab0151cdebd114809a9d93a3",
-      "captureArtifact": {
-        "name": "studio-frames-51513641457",
-        "retentionDays": 1,
-        "runId": "51513641457"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 13,
-        "completedSteps": 5,
-        "plannedClicks": 1,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51513641457"
     },
     {
       "runId": "50194232188",
