@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_6dd15bf95c0dafb43161dc94",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-2493",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "5383ed61ac302c6ecc5579662c72a11dfabb5fc7",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 2493,
-        "baseBranch": "main",
-        "headBranch": "release/roblox-dedicated-experiences-20260922",
-        "baseSha": "5383ed61ac302c6ecc5579662c72a11dfabb5fc7",
-        "headSha": "3232d9767f7d2a876388407698fa8adccdc41982",
-        "mergeCommitSha": "3a59c6c02b5cbd132241f8e6be2a9fee563cc065",
-        "mergedAt": "2026-09-21T20:27:15Z",
-        "authorLogin": "hans1177",
-        "titleHash": "1dc675a439f8c1251d42a38b6f19d7908eb4e215b6c435a2bad40852d3ffc40a",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "release/roblox-dedicated-experiences-20260922",
-        "candidateSha": "3232d9767f7d2a876388407698fa8adccdc41982"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 607,
-        "deletedLineCount": 0,
-        "changedFiles": [
-          ".github/workflows/owner-roblox-dedicated-private-experiences.yml",
-          "qa/company-roblox-dedicated-experience.test.mjs",
-          "tools/company-roblox-dedicated-experience.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/owner-roblox-dedicated-private-experiences.yml",
-          "qa/company-roblox-dedicated-experience.test.mjs",
-          "tools/company-roblox-dedicated-experience.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:2493",
-        "merge-commit:3a59c6c02b5cbd132241f8e6be2a9fee563cc065",
-        "base-main:5383ed61ac302c6ecc5579662c72a11dfabb5fc7"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_72f1066bba48f7fc55635f1e",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -696787,6 +696667,126 @@
         "pull-request:21630",
         "merge-commit:10a957f80fc77011469a7f42345002b5edc001a1",
         "base-main:f93cd89fe16a75269813a70139be9e4bfabed536"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_0a83f881d2fc23d7211ead6f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21631",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "658cfd65b46b747831e505cdfbbf14b4188a3f93",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21631,
+        "baseBranch": "main",
+        "headBranch": "claude/robloxai-harvest-51574876339",
+        "baseSha": "658cfd65b46b747831e505cdfbbf14b4188a3f93",
+        "headSha": "7abb912204322c154b2c6fd6d7c4e982a22e5933",
+        "mergeCommitSha": "5084887a88533a04604a56edfa5f4a890d276dc7",
+        "mergedAt": "2026-12-24T11:34:31Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "f89237a7916e0ca87effce858b6ccfd93ffbe36b60416f10e23b92152e718e77",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/robloxai-harvest-51574876339",
+        "candidateSha": "7abb912204322c154b2c6fd6d7c4e982a22e5933"
+      },
+      "changeStats": {
+        "changedFileCount": 3,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 258,
+        "deletedLineCount": 17,
+        "changedFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-native-profile-manual.json"
+        ],
+        "codingRelevantFiles": [
+          "assets/department-experience-state.js",
+          "department-experience.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-native-profile-manual.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21631",
+        "merge-commit:5084887a88533a04604a56edfa5f4a890d276dc7",
+        "base-main:658cfd65b46b747831e505cdfbbf14b4188a3f93"
       ],
       "capabilityDomains": [],
       "safety": {
