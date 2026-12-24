@@ -251,11 +251,13 @@ return function(D, S)
 			local good = D.Ports.Goods[goodId]
 			local stockLimit = S.Econ.limits(state, port.id, goodId) or {}
 			local lock = S.Trade.buyLockOf(state, port.id, goodId, stockLimit)
-			local hiddenSource = lock and (lock.tier == "source" or lock.tier == "source_stock")
+			local hiddenSource = lock and (lock.tier == "source" or lock.tier == "source_stock" or lock.tier == "capture_only")
 			local owned = state.cargo[goodId] or 0
 			if hiddenSource and owned == 0 and not targetGoods[goodId] then continue end
 			local purpose = "타 항구 운송 및 판매"
-			if goodId == "coal" then
+			if good.captureOnly then
+				purpose = "직접 포획한 성체 어획물 · 정식 판매 전용"
+			elseif goodId == "coal" then
 				purpose = "증기선 연료 · 가공 산업 자원"
 			elseif goodId == "timber" then
 				purpose = "조선·건축 및 목재 가공"
@@ -1610,7 +1612,8 @@ return function(D, S)
 				end
 				table.insert(view.codex.resources, {
 					id = id, name = good.name, category = kindId,
-					categoryName = group and group.name or "가공품",
+					categoryName = if good.captureOnly then (group and group.name or "해양 자원") .. " · 성체 포획 전용" else (group and group.name or "가공품"),
+					captureOnly = if good.captureOnly then true else nil,
 					discipline = subject and subject.name or "기타",
 					appliedDiscipline = if good.discipline and D.KnowledgeTree.TaxonomyById[good.discipline] then D.KnowledgeTree.TaxonomyById[good.discipline].name else nil,
 					cardId = card and card.id or nil,

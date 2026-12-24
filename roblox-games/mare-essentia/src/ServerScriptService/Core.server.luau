@@ -2906,8 +2906,8 @@ task.spawn(function()
 	for id in D.Ports.Ports do
 		table.insert(portIds, id)
 	end
-	for id in D.Ports.Goods do
-		table.insert(goodIds, id)
+	for id, good in D.Ports.Goods do
+		if not good.captureOnly then table.insert(goodIds, id) end
 	end
 	table.sort(portIds)
 	table.sort(goodIds)

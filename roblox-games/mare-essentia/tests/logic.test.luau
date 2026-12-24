@@ -1130,7 +1130,13 @@ local function extraTests()
 			if not groups[good.resourceKind] or not D.Cards.ById[good.knowledgeId] then
 				brokenGood = id
 			end
-			if string.sub(id, 1, 2) == "p_" then processedCount += 1
+			-- Capture-only goods are not ordinary market raw materials, recipes or brands.
+			-- The existing ordinary count and card/category checks remain exact.
+			if good.captureOnly then
+				local card = D.Cards.ById[good.knowledgeId]
+				if good.captureOnly ~= true or string.sub(id, 1, 8) ~= "capture_" or good.resourceKind ~= "marine"
+					or not card or card.field ~= "Zoology" or good.basePrice <= 0 then brokenGood = id end
+			elseif string.sub(id, 1, 2) == "p_" then processedCount += 1
 			elseif string.sub(id, 1, 2) == "b_" then brandCount += 1
 			else rawCount += 1 end
 		end
@@ -1359,7 +1365,21 @@ local function extraTests()
 		check("도감: 세 획득 방식과 누락·중복 없는 전체 활성 학문이 화면 데이터에 담김",
 			v.codex.disciplineCount == #tree.Disciplines and #v.knowledge.disciplines == #tree.Disciplines and missingViewDisc == nil
 			and v.codex.methods.discover > 0 and v.codex.methods.research > 0 and v.codex.methods.explore > 0, missingViewDisc)
-		check("도감: 원료·가공품·지역 브랜드가 실제 상품 데이터에서 자동 표시", #v.codex.resources == rawCount + processedCount + brandCount and #v.codex.worldGroups == 7)
+		do -- keep these temporary counters out of the large core test register frame
+			local captureCount, displayedCapture, captureDisplayValid = 0, 0, true
+			for _, good in D.Ports.Goods do if good.captureOnly then captureCount += 1 end end
+			for _, resource in v.codex.resources do
+				local good = D.Ports.Goods[resource.id]
+				if good and good.captureOnly then
+					displayedCapture += 1
+					captureDisplayValid = captureDisplayValid and resource.captureOnly == true and resource.cardId == good.knowledgeId
+						and resource.origin == nil and resource.chain == nil and string.find(resource.categoryName, "성체 포획 전용", 1, true) ~= nil
+				end
+			end
+			check("도감: 원료·가공품·지역 브랜드와 포획 전용이 실제 상품 데이터에서 자동 표시",
+				#v.codex.resources == rawCount + processedCount + brandCount + captureCount and #v.codex.worldGroups == 7
+				and displayedCapture == captureCount and captureDisplayValid)
+		end
 		local brandedResource = nil
 		for _, resource in ipairs(v.codex.resources) do
 			if resource.id == D.ProductionChains.Brands[1].id then brandedResource = resource break end
@@ -1724,9 +1744,10 @@ do
 			check("no good both produced and demanded at " .. portId .. "/" .. g, not table.find(port.produces, g))
 		end
 	end
-	for goodId in D.Ports.Goods do
-		check("good produced somewhere " .. goodId, produced[goodId] == true)
-		check("good demanded somewhere " .. goodId, demanded[goodId] == true)
+	for goodId, good in D.Ports.Goods do
+		-- Each existing check still covers every good; the new class must have no ordinary port supply/demand.
+		check("good produced somewhere " .. goodId, if good.captureOnly then produced[goodId] ~= true else produced[goodId] == true)
+		check("good demanded somewhere " .. goodId, if good.captureOnly then demanded[goodId] ~= true else demanded[goodId] == true)
 	end
 	for id, n in D.Ports.Nations do
 		check("nation start port exists " .. id, D.Ports.Ports[n.startPort] ~= nil)

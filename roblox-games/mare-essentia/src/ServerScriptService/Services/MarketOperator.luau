@@ -161,7 +161,7 @@ function M.bind(D, S)
 	end
 	local function quote(state, ctx, id, demand)
 		local localNeed = demand and demand.goods[id]
-		if not localNeed or not D.Ports.Goods[id] or S.Trade.lockOf(state, state.portId, id) then return nil end
+		if not localNeed or not D.Ports.Goods[id] or D.Ports.Goods[id].captureOnly or S.Trade.lockOf(state, state.portId, id) then return nil end
 		local m = ctx.market:get(state.portId, id)
 		local effects = ctx.market:eventMult(state.portId, id) * S.History.mult(state, state.portId, id)
 			* S.Econ.marketFactor(state, state.portId, id)

@@ -149,7 +149,7 @@ return function(D, S)
 		end
 		local goodId, amount, price = p.goodId, math.floor(tonumber(p.amount) or 0), math.floor(tonumber(p.price) or 0)
 		local good = type(goodId) == "string" and D.Ports.Goods[goodId]
-		if not good or amount < 1 or amount > 99 then
+		if not good or good.captureOnly or amount < 1 or amount > 99 then
 			return false, "잘못된 요청"
 		end
 		if (state.cargo[goodId] or 0) < amount then
@@ -215,6 +215,8 @@ return function(D, S)
 		if target.sellerId == player.UserId then
 			return false, "내가 올린 물건이에요 (취소로 되찾아요)"
 		end
+		local good = D.Ports.Goods[target.goodId]
+		if not good or good.captureOnly then return false, "직접 포획 전용 어획물은 거래소에서 살 수 없어요." end
 		if state.coins < target.price then
 			return false, string.format("%d코인이 필요해요", target.price)
 		end
