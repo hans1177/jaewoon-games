@@ -41,15 +41,14 @@ local profiles = {
 -- [12국 스킨 의상 2026-12-24] west-twelve/build.py 산출(몸판 이름 'Cut garment body <나라>-<m|f>', 조각 수 고정).
 -- 등록 번호가 생긴 것만 켠다(번호는 AssetIds 에서 읽어 위 고정 번호들과 같은 검증을 받는다).
 do
- local fewer = { netherlands = true, spain = true, new_spain = true }
- local robe = { ottoman = true, swahili = true, malabar = true }
+ -- west-twelve/build.py v2 산출 조각 수(장식은 한 메시로 묶음)
+ local MESHES = { ["england-m"] = 14, ["england-f"] = 14, ["netherlands-m"] = 10, ["netherlands-f"] = 9, ["france-m"] = 13, ["france-f"] = 11, ["denmark-m"] = 12, ["denmark-f"] = 12, ["sweden-m"] = 12, ["sweden-f"] = 12, ["venice-m"] = 12, ["venice-f"] = 12, ["spain-m"] = 12, ["spain-f"] = 10, ["portugal-m"] = 13, ["portugal-f"] = 11, ["new_spain-m"] = 13, ["new_spain-f"] = 11, ["ottoman-m"] = 12, ["ottoman-f"] = 9, ["swahili-m"] = 14, ["swahili-f"] = 11, ["malabar-m"] = 13, ["malabar-f"] = 10 }
  for _, nation in { "england", "netherlands", "france", "denmark", "sweden", "venice", "spain", "portugal", "new_spain", "ottoman", "swahili", "malabar" } do
   for _, g in { "m", "f" } do
    local key = "captain_source_" .. nation .. "_skin_" .. g
    local id = AssetIds["People/" .. key]
-   if type(id) == "number" then
-    local meshes = if g == "m" then (if fewer[nation] or robe[nation] then 14 else 15)
-     else (if robe[nation] then 8 elseif fewer[nation] then 10 else 11)
+   local meshes = MESHES[nation .. "-" .. g]
+   if type(id) == "number" and meshes then
     profiles[key] = { id = id, meshes = meshes, torso = "cut garment body " .. nation .. "-" .. g, skirt = g == "f" or nil }
    end
   end
