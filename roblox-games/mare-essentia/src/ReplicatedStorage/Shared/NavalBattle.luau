@@ -1553,7 +1553,7 @@ function NavalBattle.play(opts)
 		-- 보스 정의의 monster(원본 이름 별칭)를 우선한다. 기존 3종만 스킨 뼈대를 요구하고, 새 괴수는 메시만 있어도 된다.
 		local bossDef = type(id) == "string" and BossDefs.ById and BossDefs.ById[id] or nil
 		local monsterKey = (bossDef and bossDef.monster) or id
-		local needBone = id == "kraken" or id == "sea_serpent" or id == "siren"
+		local needBone = id == "siren" -- 이미 스킨 뼈대 원본이 있는 보스만 뼈대 요구
 		if opts.isBoss and type(id) == "string" and id ~= "ghost_ship" and AssetIds["Monsters/" .. monsterKey] then
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local monsters = library and library:FindFirstChild("Monsters")
