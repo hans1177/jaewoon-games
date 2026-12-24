@@ -96,6 +96,26 @@ function Fit.edoInstepLift(footWidth, footHeight, footDepth, x, y, z, width, hei
  return if lift>0 and lift<=footHeight*.60 then lift else nil
 end
 
+-- The approved harbor evening GLB (Git blob 9bb6f3dea8dce6d2b8aebfe63edccbe47a970f68,
+-- asset 119691195530713) has six untextured forest-wool pieces. A correctly imported
+-- original green is not a gray/white import failure, but an explicit room dye still
+-- needs to change it. No trim, unknown source, texture, variant or arbitrary color is eligible.
+local HARBOR_OUTER_WOOL = {
+	wardrobe_lowertorso_forest_wool = true, wardrobe_uppertorso_forest_wool = true,
+	wardrobe_leftupperarm_forest_wool = true, wardrobe_leftlowerarm_forest_wool = true,
+	wardrobe_rightupperarm_forest_wool = true, wardrobe_rightlowerarm_forest_wool = true,
+}
+local function harborOriginalWoolDye(key, id, partName, raw, explicitDye)
+	if not explicitDye or key ~= "captain_source_itembox_harbor_evening" or id ~= 119691195530713
+		or not HARBOR_OUTER_WOOL[partName:lower()] then return false end
+	local function near(r, g, b)
+		return math.abs(raw.R-r)<=1/255 and math.abs(raw.G-g)<=1/255 and math.abs(raw.B-b)<=1/255
+	end
+	-- Preserve both possible source importer representations; the current original
+	-- recovery table uses RGB(55,81,56), within the sRGB quantization tolerance.
+	return near(.038,.084,.040) or near(55/255,82/255,56/255) or near(55/255,81/255,56/255)
+end
+
 function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character, key, name, bodyName, wardrobeSpec, garment)
 	local CFrame, Vector3, Color3, Enum, Instance = rt.CFrame, rt.Vector3, rt.Color3, rt.Enum, rt.Instance
 	local id = D.AssetIds["People/" .. key]
@@ -135,9 +155,10 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 		local chest, waist, hood
 		for _, part in parts do
 			local joint, rgb = D.MareWardrobe.resolvePiece(part.Name)
-			rgb = D.MareWardrobe.pieceDye(part.Name, character:GetAttribute("MareOutfitDye")) or rgb
+			local chosenDye = D.MareWardrobe.pieceDye(part.Name, character:GetAttribute("MareOutfitDye"))
+			rgb = chosenDye or rgb
 			if not joint or not part:IsA("MeshPart") then copy:Destroy(); return nil end
-			wardrobePieces[part] = { joint = joint, rgb = rgb }
+			wardrobePieces[part] = { joint = joint, rgb = rgb, explicitDye = chosenDye ~= nil }
 			chest = chest or joint == "UpperTorso"
 			waist = waist or joint == "LowerTorso"
 			hood = hood or joint == "Head"
@@ -439,7 +460,7 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 				-- 연회복이 하얗게 보였다. 기본 회색과 흰색 둘 다 원래 천색으로 복원한다.
 				local defaultGray = math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255
 				local importedWhite = raw.R >= 0.94 and raw.G >= 0.94 and raw.B >= 0.94
-				if defaultGray or importedWhite then
+				if defaultGray or importedWhite or harborOriginalWoolDye(key, id, part.Name, raw, slot.explicitDye) then
 					part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
 				end
 				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
