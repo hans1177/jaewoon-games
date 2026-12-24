@@ -168,6 +168,11 @@ do
 	end
 	for o in origins do if (leg[o] or 0) < 5 then table.insert(badL, o) end end
 	check("출신 전설 3부: 10종 × 5장 + 2부 뒤 연결", #badL == 0, table.concat(badL, ", "))
+	local worldN = {}
+	for _, q in OS.Quests do if string.sub(q.id, 1, 3) == "wl_" then worldN[string.match(q.id, "^wl_(.-)_%d+$") or "?"] = true end end
+	local wc = 0
+	for _ in worldN do wc += 1 end
+	check("세계의 전설 12편 이상", wc >= 12, tostring(wc))
 end
 
 print(string.format("이야기 연결 테스트: 통과 %d, 실패 %d (퀘스트 %d · 장 %d · 인물 %d)", passed, failed, #SC.Quests, #SC.Chapters, #list))
