@@ -339,6 +339,123 @@ local function fitCaptainHatHeight(character, hat)
 	if moved then hat:SetAttribute("CaptainHatLift", math.floor(delta * 100 + 0.5) / 100) end
 end
 
+-- Shoes are one transaction: a complete same-version pair, or neither.
+-- Never hide the native feet; a failed/late source must not remove a working pair.
+local function applyCaptainShoePair(character, human, nationId, garment)
+	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return false end
+	local prefix = "captain_" .. nationId .. "_shoe_"
+	local sides = {
+		{ key=prefix .. "left", name="CaptainLeftShoe", body="LeftFoot", point="LeftFootAttachment", kind=Enum.AccessoryType.LeftShoe },
+		{ key=prefix .. "right", name="CaptainRightShoe", body="RightFoot", point="RightFootAttachment", kind=Enum.AccessoryType.RightShoe },
+	}
+	local previous = {}
+	for i, side in sides do
+		local old = character:FindFirstChild(side.name)
+		if old and old:GetAttribute("MareCaptainSlot") ~= true then return false end -- never replace an unrelated slot
+		previous[i] = old
+	end
+	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+	local shelf = lib and lib:FindFirstChild("People")
+	local pending = false
+	local function mounted(item, side, id)
+		local foot = character:FindFirstChild(side.body)
+		if not (item and item.Parent == character and foot and foot:IsA("BasePart")
+			and item:GetAttribute("RegisteredAssetId") == id) then return false end
+		if item:IsA("Accessory") then
+			local handle = item:FindFirstChild("Handle")
+			local weld = handle and handle:FindFirstChild("AccessoryWeld")
+			return handle ~= nil and handle:IsA("MeshPart") and handle.MeshId ~= "" and handle.Transparency < .95
+				and CaptainSpawnAppearance.isAttached(item, character) and weld.Enabled
+				and ((weld.Part0 == handle and weld.Part1 == foot) or (weld.Part1 == handle and weld.Part0 == foot))
+		end
+		local visible = false
+		for _, part in item:GetDescendants() do
+			if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < .95 then
+				visible = true
+				local attached = false
+				for _, weld in part:GetChildren() do
+					if weld:IsA("WeldConstraint") and weld.Enabled
+						and ((weld.Part0 == foot and weld.Part1 == part) or (weld.Part1 == foot and weld.Part0 == part)) then
+						attached = true; break
+					end
+				end
+				if not attached then return false end
+			end
+		end
+		return visible
+	end
+	local function prepare(side, key, id, native)
+		local copy
+		local tempName = side.name .. "_PendingPair"
+		if native then
+			local template, handle = findCaptainWearable(key)
+			local foot = character:FindFirstChild(side.body)
+			local target = foot and foot:FindFirstChild(side.point)
+			local sourcePoint = handle and handle:FindFirstChild(side.point)
+			local layer = handle and handle:FindFirstChildOfClass("WrapLayer")
+			if not (template and template.AccessoryType == side.kind and target and target:IsA("Attachment")
+				and sourcePoint and sourcePoint:IsA("Attachment")) then return nil end
+			if layer and not (layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= ""
+				and foot:FindFirstChildOfClass("WrapTarget")) then return nil end
+			copy = template:Clone()
+			copy.Name = tempName
+			copy:SetAttribute("RegisteredAssetId", id)
+			if not pcall(human.AddAccessory, human, copy) then copy:Destroy(); return nil end
+		else
+			local ok, result = pcall(fitCaptainSource, character, key, tempName, side.body, nil, garment)
+			if not ok then
+				local partial = character:FindFirstChild(tempName)
+				if partial and partial:GetAttribute("RegisteredAssetId") == id then partial:Destroy() end
+				return nil
+			end
+			copy = result
+		end
+		if not mounted(copy, side, id) then
+			if copy then copy:Destroy() end
+			return nil
+		end
+		return copy
+	end
+	for _, version in { "native", "_v2", "" } do
+		local native = version == "native"
+		local leftKey = if native then sides[1].key else "captain_source_" .. sides[1].key .. version
+		local rightKey = if native then sides[2].key else "captain_source_" .. sides[2].key .. version
+		local leftId, rightId = D.AssetIds["People/" .. leftKey], D.AssetIds["People/" .. rightKey]
+		if type(leftId) ~= "number" or leftId <= 0 or type(rightId) ~= "number" or rightId <= 0 or leftId == rightId then continue end
+		if previous[1] and previous[2]
+			and previous[1]:GetAttribute("CaptainSlotKey") == sides[1].key
+			and previous[2]:GetAttribute("CaptainSlotKey") == sides[2].key
+			and mounted(previous[1], sides[1], leftId) and mounted(previous[2], sides[2], rightId) then
+			return pending
+		end
+		if not (shelf and shelf:FindFirstChild(leftKey) and shelf:FindFirstChild(rightKey)) then
+			pending = true; continue
+		end
+		local left = prepare(sides[1], leftKey, leftId, native)
+		if not left then continue end
+		local right = prepare(sides[2], rightKey, rightId, native)
+		if not right or not mounted(left, sides[1], leftId) or not mounted(right, sides[2], rightId) then
+			left:Destroy(); if right then right:Destroy() end
+			continue
+		end
+		-- Both are attached to the correct foot before any old shoe is removed.
+		for i, item in {left, right} do
+			local side = sides[i]
+			item:SetAttribute("MareCaptainSlot", true)
+			item:SetAttribute("CaptainSlotKey", side.key)
+			if not native then item:SetAttribute("CaptainVisualSourceKey", if i == 1 then leftKey else rightKey) end
+		end
+		for i, side in sides do
+			if previous[i] then previous[i]:Destroy() end
+			(if i == 1 then left else right).Name = side.name
+		end
+		return pending
+	end
+	-- No verified matched pair: remove only stale owned halves, never alter the rig or bare feet.
+	for _, item in previous do if item then item:Destroy() end end
+	return pending
+end
+
 local queueCaptainAppearanceLater -- 아래에서 정의(착용품 선반 미도착 시 재시도)
 local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
 	local slotMissing = false
@@ -372,6 +489,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
 	local sharedHairMounted = false
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
+		if slot.shoe then continue end -- paired path below
 		if accessoryOnly and slot.suffix ~= "accessory" then continue end
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
@@ -452,19 +570,6 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				end
 				if valid then break end
 			end
-			if slot.shoe then
-				local left = slot.suffix == "shoe_left"
-				local shoeType = if left then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
-				local foot = character:FindFirstChild(if left then "LeftFoot" else "RightFoot")
-				local footPoint = if left then "LeftFootAttachment" else "RightFootAttachment"
-				local target = foot and foot:FindFirstChild(footPoint)
-				local layer = handle:FindFirstChildOfClass("WrapLayer")
-				valid = valid and template.AccessoryType == shoeType and target ~= nil and target:IsA("Attachment")
-				if layer then
-					valid = valid and layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= ""
-						and foot:FindFirstChildOfClass("WrapTarget") ~= nil
-				end
-			end
 		end
 		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
 		local baseVisualKey = if isHair then nil else "captain_source_" .. key
@@ -531,8 +636,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
 				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
 				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
-			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
-				elseif slot.suffix == "shoe_right" then "RightFoot"
+			local target = if slot.suffix == "hat" then "Head"
 				elseif CAPTAIN_CHEST_CHARMS[nationId] then "UpperTorso" else "LowerTorso"
 			for _, candidate in visualCandidates do
 				if candidate == jobVisualKey then continue end
@@ -564,6 +668,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			old:Destroy()
 		end
 	end
+	if not accessoryOnly and applyCaptainShoePair(character, human, nationId, garment) then slotMissing = true end
 	coverCaptainHairUnderWrap(character)
 	if slotMissing and queueCaptainAppearanceLater then queueCaptainAppearanceLater(character) end
 end
