@@ -1,0 +1,116 @@
+{
+ "sourceRevision": "d01ffd74aa3762897af6b9ba1870ab4e22382431",
+ "log": [],
+ "errors": [
+  "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 1,
+   "type": "luau",
+   "context": "Server",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action ExecuteLuau.loadCode sent to DMN_ID_PLAYSERVER failed - Target is not reachable (ExecuteLuau.loadCode, DMN_ID_PLAYSERVER). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35005
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 2353
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 29,
+  "completedSteps": 2,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 8,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 1,
+  "type": "luau",
+  "elapsedMs": 2081,
+  "context": "Server",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-24052",
+  "sourceRevision": "d01ffd74aa3762897af6b9ba1870ab4e22382431",
+  "startedAt": "2026-12-24T10:17:55.869Z",
+  "endedAt": "2026-12-24T10:18:33.974Z",
+  "durationSeconds": 37.9,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "7200/379",
+  "bytes": 461985,
+  "sha256": "c99688e2d65606ad5a636c43f044ce706442cb08ad07a14ed09859a873b6d395",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.744
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.75
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     1
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 27,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
