@@ -58,6 +58,33 @@
       "path": "runs/51509426230"
     },
     {
+      "runId": "51513641457",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+      "portBatch": null,
+      "at": "2026-12-24T05:02:01.281Z",
+      "sourceRevision": "e8eb7d862180548bab0151cdebd114809a9d93a3",
+      "captureArtifact": {
+        "name": "studio-frames-51513641457",
+        "retentionDays": 1,
+        "runId": "51513641457"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 13,
+        "completedSteps": 5,
+        "plannedClicks": 1,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 3,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51513641457"
+    },
+    {
       "runId": "51512633840",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-title-polish-manual.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51510101331"
-    },
-    {
-      "runId": "51509451738",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
-      "portBatch": null,
-      "at": "2026-12-24T04:37:13.179Z",
-      "sourceRevision": "7196a207d49158d4fa66728adf5f9e58721ef9f7",
-      "captureArtifact": {
-        "name": "studio-frames-51509451738",
-        "retentionDays": 1,
-        "runId": "51509451738"
-      },
-      "result": "FAIL",
-      "frames": 14,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 235,
-        "completedSteps": 126,
-        "plannedClicks": 18,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 36,
-        "capturedFrames": 14,
-        "abortedEarly": true
-      },
-      "path": "runs/51509451738"
     },
     {
       "runId": "50194232188",
