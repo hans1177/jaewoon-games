@@ -3261,11 +3261,13 @@ dock.ScrollingDirection = Enum.ScrollingDirection.Y
 dock.Parent = hudTop
 -- The world dock and full-screen facility book are separate interaction layers.
 -- When a book opens its own header/close controls take priority; closing restores the same world shortcuts.
-local function syncWorldDock()
-	dock.Visible = not main.Visible
+do
+	local function syncWorldDock()
+		dock.Visible = not main.Visible
+	end
+	main:GetPropertyChangedSignal("Visible"):Connect(syncWorldDock)
+	syncWorldDock()
 end
-main:GetPropertyChangedSignal("Visible"):Connect(syncWorldDock)
-syncWorldDock()
 -- [메뉴 도크] 주 메뉴 5개와 보조 도구 5개를 두 줄로 구분한다.
 local dockGrid = Instance.new("UIGridLayout")
 dockGrid.FillDirection = Enum.FillDirection.Horizontal
