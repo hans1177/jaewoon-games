@@ -1,29 +1,29 @@
 {
-  "runId": "51535144393",
+  "runId": "51538845708",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-relics-10.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
+  "sourceRevision": "e777e3ba8a87ee59060ebec01fac36b934f85525",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51535144393",
+    "name": "studio-frames-51538845708",
     "retentionDays": 1,
-    "runId": "51535144393"
+    "runId": "51538845708"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "990850ee0c9085dd6ae066abb4295eff9db78667",
+  "mainShaAtArchive": "a3066be24aba237b4700f18d09239ebc4b1dff7e",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 24,
+    "plannedSteps": 41,
+    "completedSteps": 41,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 8,
+    "capturedFrames": 8,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
+    "sourceRevision": "e777e3ba8a87ee59060ebec01fac36b934f85525",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,49 +399,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_pocket-compass",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "robloxai_pocket-compass",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_pocket-compass-0.jpg"
+      ]
+    },
+    {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_hourglass",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -455,44 +457,44 @@
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "robloxai_hourglass",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "robloxai_hourglass-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_sounding-lead",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "home_a",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "home_a-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -500,27 +502,25 @@
     {
       "step": 15,
       "type": "capture",
-      "name": "home_b",
+      "name": "robloxai_sounding-lead",
       "status": "PASS",
       "screenshots": [
-        "home_b-0.jpg"
+        "robloxai_sounding-lead-0.jpg"
       ]
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_mariner-astrolabe",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "home_c",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "home_c-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 18,
@@ -531,201 +531,318 @@
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "home_d",
-      "status": "PASS",
-      "screenshots": [
-        "home_d-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 21,
+      "step": 20,
       "type": "capture",
-      "name": "patron_journal",
+      "name": "robloxai_mariner-astrolabe",
       "status": "PASS",
       "screenshots": [
-        "patron_journal-0.jpg"
+        "robloxai_mariner-astrolabe-0.jpg"
       ]
     },
     {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_lodestone-needle",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 22,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
       "type": "capture",
-      "name": "home_journal",
+      "name": "robloxai_lodestone-needle",
       "status": "PASS",
       "screenshots": [
-        "home_journal-0.jpg"
+        "robloxai_lodestone-needle-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_pirate-spyglass",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "robloxai_pirate-spyglass",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_pirate-spyglass-0.jpg"
+      ]
+    },
+    {
+      "step": 31,
+      "type": "mcp_tool",
+      "name": "robloxai_merchant-scale",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "capture",
+      "name": "robloxai_merchant-scale",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_merchant-scale-0.jpg"
+      ]
+    },
+    {
+      "step": 36,
+      "type": "mcp_tool",
+      "name": "robloxai_st-christopher",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "capture",
+      "name": "robloxai_st-christopher",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_st-christopher-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "home_a-0.jpg",
-      "sha256": "befd2bbc07ddefa72341e333baa16b3fbbd2f9fccec2978e910e80bb80010aea",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_hourglass-0.jpg",
+      "sha256": "d7ce1b1745c775fc46957b906ec77833c8c7545e11a4997baef7d3701a254077",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51531452377",
-        "name": "home_a-0.jpg",
-        "sha256": "102ea349e3fe62c94c1ca611d018e5b20376879038e978261a2ad84504088304",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535144393"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
     },
     {
-      "name": "home_b-0.jpg",
-      "sha256": "138563f51baf400859c11c6d0c488078731627ca94c32e36d400f680acc79e2c",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_lodestone-needle-0.jpg",
+      "sha256": "969cc83e4e9412bf2e234e9f6a46b39d53a684b21ccdd2b6cd1ee3b6609e3c48",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51531452377",
-        "name": "home_b-0.jpg",
-        "sha256": "14dd4f5968237d27fc4d47aa8e1a51c75ea94b86cac2a27b9569cd684c61331b",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535144393"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
     },
     {
-      "name": "home_c-0.jpg",
-      "sha256": "63459177aa2029b2425106c5eb4de3a07ec1126761d1ea5371795ab606a64d3f",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_mariner-astrolabe-0.jpg",
+      "sha256": "14e722e7519f1338adcabe6d7761ecaef8c3b3f82236676648777d9d1c01e76d",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51531452377",
-        "name": "home_c-0.jpg",
-        "sha256": "09c4612eea011cd2713d492c03e7c205f348a47679c5784c66ecbefa09c14bb2",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535144393"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
     },
     {
-      "name": "home_d-0.jpg",
-      "sha256": "f400fb84b5faa17e048d2dffa3bf4fbfcbe2a857d545ec7f86362a077fab7574",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_merchant-scale-0.jpg",
+      "sha256": "6a6e62afc2d6513d5f5e0354d81eeef515c6674f27ee8d81d7463d96a43c5649",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51531452377",
-        "name": "home_d-0.jpg",
-        "sha256": "86e801b599b1ce613858ce595327898e0092e4af5f458df6152ca22c17846c2e",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535144393"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
     },
     {
-      "name": "home_journal-0.jpg",
-      "sha256": "73efb651645eeb93527d352c3262af01ae17ec4d5eb2d596ea49fee0d38ab493",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_pirate-spyglass-0.jpg",
+      "sha256": "a69ef376bf6c89040fd4a5c7159a92aa74a93b96e7dc331be37641bb74174b87",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51531452377",
-        "name": "home_journal-0.jpg",
-        "sha256": "52bc497f8d7f55ceff441b31e86acd0226c242baf8e3fbfbb17893a6747fa500",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535144393"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
     },
     {
-      "name": "patron_journal-0.jpg",
-      "sha256": "231682a524e99132841cf62296257acaa362d2207b2d193800de70a4805401aa",
-      "comparison": "CHANGED_BYTES",
+      "name": "robloxai_pocket-compass-0.jpg",
+      "sha256": "e5cdee4d857e8a10176cd34b15ba5ca510ccfaeb9c6d1f7e55cf577b20c2a21c",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51531452377",
-        "name": "patron_journal-0.jpg",
-        "sha256": "1a071d67f70260ac44c4c7c44f761fcb9e3f47d1af09d65ae001736c12fadf36",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51531452377"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51535144393"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
+    },
+    {
+      "name": "robloxai_sounding-lead-0.jpg",
+      "sha256": "7a6919586f40e251da905f2d7dbc263ea0793a1dfa44e4d3e57815e4c27421b7",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
+    },
+    {
+      "name": "robloxai_st-christopher-0.jpg",
+      "sha256": "b42e1c5a0eb10cdf2523762374908f96ba3c398ba5756534e2425a8bef7bba6e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538845708"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 8,
     "invalid": 0,
-    "uniqueImages": 6,
+    "uniqueImages": 8,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "home_a-0.jpg",
-        "bytes": 272390,
+        "name": "robloxai_hourglass-0.jpg",
+        "bytes": 131911,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "home_b-0.jpg",
-        "bytes": 284343,
+        "name": "robloxai_lodestone-needle-0.jpg",
+        "bytes": 121447,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "home_c-0.jpg",
-        "bytes": 285533,
+        "name": "robloxai_mariner-astrolabe-0.jpg",
+        "bytes": 134970,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "home_d-0.jpg",
-        "bytes": 285572,
+        "name": "robloxai_merchant-scale-0.jpg",
+        "bytes": 125659,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "home_journal-0.jpg",
-        "bytes": 353122,
+        "name": "robloxai_pirate-spyglass-0.jpg",
+        "bytes": 135104,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "patron_journal-0.jpg",
-        "bytes": 340062,
+        "name": "robloxai_pocket-compass-0.jpg",
+        "bytes": 132191,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_sounding-lead-0.jpg",
+        "bytes": 120345,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "robloxai_st-christopher-0.jpg",
+        "bytes": 119256,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -734,5 +851,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51531452377"
+  "previousRunId": null
 }
