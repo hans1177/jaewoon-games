@@ -471,6 +471,21 @@ local function prepare(char, old, source, sourceKey, profile)
    local body=char:FindFirstChild(name)
    if body and neutral[body] then covered[body]=body.Transparency; body.Transparency=1 end
   end
+  -- [치마·바지 2026-12-24 오너 "바지 오류, 치마"] 치마는 다리를 숨기지 않으므로(투명해 보임 방지) 블록 다리가 치마 틈으로 보일 때
+  -- 흰 다리 대신 치마·바지 색으로 보이게 다리 몸판을 그 색으로 칠한다(발은 신발 색 유지).
+  if profile.skirt then
+   local tone
+   for _,piece in cloth do
+    local n=piece.Name:lower()
+    if n:find("skirt",1,true) or n:find("chima",1,true) or n:find("kosode",1,true) then tone=piece.Color break end
+   end
+   if tone then
+    for _,name in {"LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"} do
+     local leg=char:FindFirstChild(name)
+     if leg and leg:IsA("BasePart") then leg.Color=tone end
+    end
+   end
+  end
   swapped=true
   wearLog("SWAP_READY",old,profile,source,#cloth)
  end)
