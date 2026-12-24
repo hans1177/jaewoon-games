@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "stall-red.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-red.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a765d60d344266c3ba187791c39a78154c394804c3da93744198541d0869fa9f",
+      "gitBlobSha1": "4a7bbecec6985267879c8a927564db687341b863",
+      "registeredAssetId": "133256121997158"
+    },
+    {
+      "name": "stall-bench.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "registeredAssetId": "129111022511912"
+    },
+    {
+      "name": "stall-stool.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-stool.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c521140e61ad2144e92c23c2a9aa2f9d911a8d1a8123a9832da39b71a2c64471",
+      "gitBlobSha1": "37c655236e017d5c23e33d184d4248c8fc7a145a",
+      "registeredAssetId": "76877245657143"
+    }
+  ],
+  "modification": "Approved canopy, two stepped display benches and two packing stands assembled from original textured meshes; existing Cargo/porcelain stays independent and is not baked or re-uploaded.",
+  "existingDisplayAsset": {
+    "assetKey": "Cargo/porcelain",
+    "assetId": "138683586472709",
+    "source": "roblox-games/mare-essentia/assets/cargo/porcelain.glb",
+    "sourceSha256": "35df3c1c3e6a3658728675ef00917f65504906def04603ff7410d34c4a7266ae",
+    "license": "PROJECT_ORIGINAL_ART",
+    "usePermissionGranted": true,
+    "bakedIntoModel": false
+  },
+  "sha256": "b83b43294f872902997ae3b0e22c6b5899c95f3fd39d8d73904e0805602a6641",
+  "sourceSha256": "b83b43294f872902997ae3b0e22c6b5899c95f3fd39d8d73904e0805602a6641",
+  "sourceGitBlobSha1": "12ab92aac1ef7cf92f50e6a956c0d566ca975f69",
+  "bytes": 86096,
+  "sourceSizeBytes": 86096,
+  "triangles": 956,
+  "sceneTriangles": 956,
+  "portId": "lisbon",
+  "modelRole": "stall_porcelain",
+  "stage": 2,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "58f7f74bc9f28e965442c5578583cca583db3d8c",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Azulejo trim, protective straw packing, actual registered porcelain placement, historical fit, PBR and native visual/collision review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -3.35,
+      0,
+      -2.5
+    ],
+    "max": [
+      3.35,
+      4.8860821485519415,
+      2.5
+    ]
+  },
+  "validation": "APPROVED_REGISTRY_SOURCE_GIT_BLOB_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 18
+}
