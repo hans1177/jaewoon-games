@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "author": "Quaternius; CreativeTrio; Tiny Treats; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "village-bell-tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-bell-tower.glb",
+      "assetId": "78089201967913",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "44a78a23ea0a70d3fdcc216fe6d95189214fe7077a106c7571daa324c2cbf6b0",
+      "gitBlobSha1": "8b3941789f75e5a8e9a960f57b921fe1f7935950",
+      "placements": [
+        {
+          "part": "elongated copper colored bell tower",
+          "translation": [
+            0,
+            0.651140656955115,
+            -8.411695687872601
+          ],
+          "scale": [
+            722.7912536038865,
+            1092.2972384618713,
+            807.7114297459974
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "sourceOriginalScale": [
+            100,
+            100,
+            100
+          ],
+          "bounds": {
+            "min": [
+              -7,
+              0.65,
+              -17.5
+            ],
+            "max": [
+              7,
+              52.65,
+              0.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "church.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/church.glb",
+      "assetId": "124875923486889",
+      "originalUrl": "https://poly.pizza/m/GHzPfvoyzX",
+      "author": "CreativeTrio",
+      "license": "CC0-1.0",
+      "sha256": "071d28a278ed3014858f483759a468c21ef3885229e7289bac030ee2ff22e8b9",
+      "gitBlobSha1": "f976bc45c59fc42d9362e76f35b30efadc031cd1",
+      "placements": [
+        {
+          "part": "lower adjoining church volume",
+          "translation": [
+            0.0002843695028790582,
+            1.857636130417291,
+            6.118166309344153
+          ],
+          "scale": [
+            2515.6698555001703,
+            2348.367231529743,
+            2513.410593646939
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "sourceOriginalScale": [
+            100,
+            100,
+            100
+          ],
+          "bounds": {
+            "min": [
+              -6,
+              0.65,
+              -1.5
+            ],
+            "max": [
+              6,
+              25.65,
+              18.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "floor_base.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/floor_base.glb",
+      "assetId": "72603219290318",
+      "originalUrl": "https://github.com/TinyTreats-Game-Assets/Tiny-Treats-Homely-House-1.0",
+      "author": "Tiny Treats",
+      "license": "CC0-1.0",
+      "sha256": "af0ff4b7b2f7f66695e7b3c381c44a3904a989bb5a8352fc4eba80f0a15b7219",
+      "gitBlobSha1": "f20fb6727eb545377aa44f844342c48eea246a0b",
+      "placements": [
+        {
+          "part": "dark stone plinth",
+          "translation": [
+            0,
+            0.65,
+            0
+          ],
+          "scale": [
+            2.6,
+            1.3,
+            4.75
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "sourceOriginalScale": [
+            1,
+            1,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -13,
+              0,
+              -19
+            ],
+            "max": [
+              13,
+              0.65,
+              19
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "modification": "Bergen candidate: vertically elongated original bell tower with patinated copper color and dark timber palette, lower adjoining original church volume, dark stone plinth. Original mesh/index/UV and texture buffers preserved; source rotation corrected and ground pivot normalized.",
+  "sha256": "561a06765ce1ef881ba8b330de1e71e800fefb22ac32a5af8d32fa8382b4c022",
+  "sourceSha256": "561a06765ce1ef881ba8b330de1e71e800fefb22ac32a5af8d32fa8382b4c022",
+  "sourceGitBlobSha1": "655d24020583a8c278bc1a69d71742842471639c",
+  "bytes": 947080,
+  "sourceSizeBytes": 947080,
+  "triangles": 14260,
+  "sceneTriangles": 14260,
+  "portId": "bergen",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "0fb0ec87d80b2d95043c4ad8deab0c3a8d049cef",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Norwegian stave church and copper spire historical silhouette",
+    "Tower/church junction, entry and roof details",
+    "Full texture PBR and Studio visual, collision and mobile QA"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -13,
+      0,
+      -19
+    ],
+    "max": [
+      13,
+      52.65,
+      19
+    ]
+  },
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_TRIANGLE_BUDGET_WORLD_BOUNDS_GROUND_PIVOT_CHECKED"
+}
