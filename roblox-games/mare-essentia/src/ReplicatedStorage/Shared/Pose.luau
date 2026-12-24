@@ -2087,6 +2087,77 @@ local function residentWearableReady(candidate, forHead)
 		and scale > 0 and scale < math.huge
 end
 
+-- [Osaka run 51515662060] Native male chonmage is authored about the head origin.
+-- Source hair_japan_male 104774819832100 / SHA256 25cbc2733b6d3a0c18212b7dc34411ebd129410508c14d7144bb1aa1c80b560b.
+-- Generic bun crown alignment plus 10% overfill intersects the face plane; fit this exact
+-- four-part source about its temple envelope instead. Never move an unknown imported model.
+function Pose.osakaMaleHairApplicable(model, assetName, assetId)
+	local age = model:GetAttribute("Age")
+	return assetName == "hair_japan_male" and assetId == 104774819832100
+		and model:GetAttribute("AppearancePortId") == "osaka" and model:GetAttribute("AppearanceCulture") == "japan"
+		and model:GetAttribute("AppearanceGender") == "male" and (age == "adult" or age == "elder")
+		and model:GetAttribute("MareOfficialRigJoints") == 52
+end
+function Pose.fitOsakaMaleHair(skin, parts, head)
+	if #parts ~= 4 then return nil end
+	-- Source part extents and centers normalized by the exact temple/nape extent.
+	local expected = {
+		hair_trim_0_hair_tie = { { .17349233, .08342658, .03658472 }, { -.00696501, .60796761, .13837824 } },
+		hair_fiber_1_gathered_root = { { .16195154, .24494522, .28483130 }, { -.00514390, .54814379, .16289053 } },
+		hair_fiber_2_folded_mage = { { .23478447, .44209432, .43122234 }, { -.00043214, .51676261, .07040566 } },
+		hair_fiber_3_temple_nape_hair = { { 1, 1, 1 }, { 0, 0, 0 } },
+	}
+	local named = {}
+	for _, part in parts do
+		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95
+			or part.LocalTransparencyModifier >= 0.95 or not expected[part.Name] or named[part.Name] then return nil end
+		named[part.Name] = part
+	end
+	local temple = named.hair_fiber_3_temple_nape_hair
+	local tie = named.hair_trim_0_hair_tie
+	if not temple or not tie then return nil end
+	local function headBounds(part)
+		local cf = head.CFrame:ToObjectSpace(part.CFrame)
+		local s = part.Size
+		return cf.Position, Vector3.new(
+			math.abs(cf.RightVector.X)*s.X + math.abs(cf.UpVector.X)*s.Y + math.abs(cf.LookVector.X)*s.Z,
+			math.abs(cf.RightVector.Y)*s.X + math.abs(cf.UpVector.Y)*s.Y + math.abs(cf.LookVector.Y)*s.Z,
+			math.abs(cf.RightVector.Z)*s.X + math.abs(cf.UpVector.Z)*s.Y + math.abs(cf.LookVector.Z)*s.Z)
+	end
+	local center, extent = headBounds(temple)
+	if not (extent.X > .001 and extent.Y > .001 and extent.Z > .001)
+		or math.abs(extent.Y/extent.X - .76604) > .04 or math.abs(extent.Z/extent.X - .91794) > .04 then return nil end
+	local tieCenter = headBounds(tie)
+	local direction = if tieCenter.Z-center.Z > 0 then 1 else -1
+	-- Exact source tie is rear (+Z); all three relatives must match either authored or 180-degree import.
+	for name, rule in expected do
+		local p = named[name]
+		if not p then return nil end
+		local pos, size = headBounds(p)
+		local delta = pos-center
+		for index, axis in { "X", "Y", "Z" } do
+			local observedSize = size[axis]/extent[axis]
+			local observedCenter = delta[axis]/extent[axis]
+			local expCenter = rule[2][index] * (if axis == "Y" then 1 else direction)
+			if math.abs(observedSize-rule[1][index]) > .02 + rule[1][index]*.06
+				or math.abs(observedCenter-expCenter) > .035 then return nil end
+		end
+	end
+	local ratio = math.min(head.Size.X*1.02/extent.X, head.Size.Z*1.02/extent.Z)
+	if not (ratio > .1 and ratio < 3) then return nil end
+	if direction == -1 then skin:PivotTo(head.CFrame*CFrame.Angles(0, math.pi, 0)*head.CFrame:ToObjectSpace(skin:GetPivot())) end
+	skin:ScaleTo(skin:GetScale()*ratio)
+	center, extent = headBounds(temple)
+	-- Restore original head-centered temple offset, not the topknot's overall bounding-box height.
+	local desired = Vector3.new(extent.X*.00696779, extent.Y*.09663857, extent.Z*.01840395)
+	skin:PivotTo(skin:GetPivot()+head.CFrame:VectorToWorldSpace(desired-center))
+	local finalCenter, finalSize = headBounds(temple)
+	tieCenter = headBounds(tie)
+	if not (finalSize.X <= head.Size.X*1.025 and finalSize.Z <= head.Size.Z*1.025
+		and tieCenter.Z-finalCenter.Z >= finalSize.Z*.08) then error("Osaka male hair exact fit failed") end
+	return if direction == -1 then "source_centered_yaw180" else "source_centered"
+end
+
 -- Studio: 이 두 수입본의 뒤쪽 매듭/꼬리가 주민의 얼굴 정면으로 향했다.
 -- 공용 원본과 다른 헤어를 건드리지 않고 주민 착용 좌표에서만 반전한다.
 local RESIDENT_BACK_HAIR_YAW = {
@@ -3420,6 +3491,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			previousHead = equipped
 			equipped = nil
 		end
+		if equipped and citizenResident and Pose.osakaMaleHairApplicable(model, assetName, AssetIds["People/" .. assetName])
+			and equipped:GetAttribute("NpcOsakaMaleHairFit") == nil
+			and residentWearableReady(people and people:FindFirstChild(assetName), true) then
+			previousHead = equipped
+			equipped = nil
+		end
 		-- [기등록 수염 재정렬] 이전 버전의 머리 중앙 부착 수염만, 원본이 준비됐을 때 다시 장착한다.
 		-- 자산 로드 실패 시 기존 수염을 보존하고 새 메시를 임의 생성하지 않는다.
 		if equipped and npcOutfit and assetName == "hair_beard"
@@ -3792,6 +3869,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				local sourceFrame = CFrame.fromMatrix(sCenter, sx, sz.Unit:Cross(sx), sz.Unit)
 				local targetFrame = CFrame.fromMatrix(tCenter, tx, tz.Unit:Cross(tx), tz.Unit)
 				skin:PivotTo(targetFrame * sourceFrame:ToObjectSpace(skin:GetPivot()))
+			end
+			if citizenResident and Pose.osakaMaleHairApplicable(model, assetName, registeredId) then
+				local exactFit = Pose.fitOsakaMaleHair(skin, parts, target)
+				skin:SetAttribute("NpcOsakaMaleHairFit", exactFit or "source_unverified")
 			end
 			-- [얼굴 보호] 분리된 얇은 앞머리판도 눈을 가릴 수 있다. 홈이 있는 통짜 두피나
 			-- 잘 맞는 머리 전체를 이동시키지 않고 실제 앞얼굴을 가로지르는 메시만 보정한다.

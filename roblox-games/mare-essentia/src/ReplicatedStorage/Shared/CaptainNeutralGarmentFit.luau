@@ -253,20 +253,27 @@ function Fit.source(D, ReplicatedStorage, CaptainSpawnAppearance, rt, character,
 	-- The registered Edo sandals are open footwear: their sole top belongs under
 	-- the native foot, not halfway through it. The single straw hat seats on
 	-- the head crown. Use only the exact regional source pieces verified in Studio.
-	local edoShoe = (bodyName == "LeftFoot" and key == "captain_source_captain_japan_shoe_left")
-		or (bodyName == "RightFoot" and key == "captain_source_captain_japan_shoe_right")
+	local edoLeft = bodyName == "LeftFoot" and key == "captain_source_captain_japan_shoe_left" and id == 94496862499408
+	local edoRight = bodyName == "RightFoot" and key == "captain_source_captain_japan_shoe_right" and id == 88174656520582
+	local edoShoe = edoLeft or edoRight
 	local edoHat = bodyName == "Head" and key == "captain_source_captain_japan_hat"
 	if edoShoe or edoHat then
 		local named = if edoShoe then "Footwear sole" else "Tapered straw hat"
+		-- Both exact registered node and mesh names are in the approved source GLBs.
+		-- Roblox import may retain either name; do not accept an arbitrary suffix or other source.
+		local meshAlias = if edoLeft then "Footwear sole.022" elseif edoRight then "Footwear sole.023" else nil
 		local seatPart
+		local duplicateSeat = false
 		local meshCount = 0
 		for _, part in parts do
 			if part:IsA("MeshPart") and part.MeshId ~= "" then
 				meshCount += 1
-				if part.Name == named then seatPart = part end
+				if part.Name == named or (meshAlias and part.Name == meshAlias) then
+					if seatPart then duplicateSeat = true else seatPart = part end
+				end
 			end
 		end
-		if seatPart and meshCount == (if edoShoe then 4 else 1) then
+		if seatPart and not duplicateSeat and meshCount == (if edoShoe then 4 else 1) then
 			local cf = anchor.CFrame:ToObjectSpace(seatPart.CFrame)
 			local extentY = (math.abs(cf.RightVector.Y) * seatPart.Size.X
 				+ math.abs(cf.UpVector.Y) * seatPart.Size.Y
