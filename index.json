@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51568513305",
-    "kind": "autopilot",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+    "runId": "51572887914",
+    "kind": "studio",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
     "portBatch": null,
-    "at": "2026-12-24T10:49:32.458Z",
-    "sourceRevision": "b0e70a367b3ae01825df86b2d33cac1e9162a2fc",
+    "at": "2026-12-24T11:16:26.532Z",
+    "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
     "captureArtifact": {
-      "name": "studio-frames-51568513305",
+      "name": "studio-frames-51572887914",
       "retentionDays": 1,
-      "runId": "51568513305"
+      "runId": "51572887914"
     },
     "result": "FAIL",
     "frames": 0,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 5,
+      "plannedSteps": 29,
       "completedSteps": 0,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 1,
+      "plannedFrames": 6,
       "capturedFrames": 0,
       "abortedEarly": false
     },
-    "path": "runs/51568513305"
+    "path": "runs/51572887914"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51572887914",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+      "portBatch": null,
+      "at": "2026-12-24T11:16:26.532Z",
+      "sourceRevision": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
+      "captureArtifact": {
+        "name": "studio-frames-51572887914",
+        "retentionDays": 1,
+        "runId": "51572887914"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 29,
+        "completedSteps": 0,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 6,
+        "capturedFrames": 0,
+        "abortedEarly": false
+      },
+      "path": "runs/51572887914"
+    },
     {
       "runId": "51568513305",
       "kind": "autopilot",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51564527454"
-    },
-    {
-      "runId": "51563751360",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-osaka-female-held-hair-preflight-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T10:24:21.359Z",
-      "sourceRevision": "403b579790226668dc58a195671a137896b35ce0",
-      "captureArtifact": {
-        "name": "studio-frames-51563751360",
-        "retentionDays": 1,
-        "runId": "51563751360"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 56,
-        "completedSteps": 38,
-        "plannedClicks": 7,
-        "successfulClicks": 5,
-        "skippedOptionalClicks": 2,
-        "plannedFrames": 8,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51563751360"
     },
     {
       "runId": "50194232188",
