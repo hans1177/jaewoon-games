@@ -58,6 +58,33 @@
       "path": "runs/51509426230"
     },
     {
+      "runId": "51510101331",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
+      "portBatch": null,
+      "at": "2026-12-24T04:43:02.623Z",
+      "sourceRevision": "7e75a8f8607ea1b7be54a2c3a922938d3e96d0d1",
+      "captureArtifact": {
+        "name": "studio-frames-51510101331",
+        "retentionDays": 1,
+        "runId": "51510101331"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 13,
+        "completedSteps": 5,
+        "plannedClicks": 1,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 3,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51510101331"
+    },
+    {
       "runId": "51509451738",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
@@ -164,33 +191,6 @@
         "abortedEarly": true
       },
       "path": "runs/51506682284"
-    },
-    {
-      "runId": "51506605482",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-national-intro-capture-1517.json",
-      "portBatch": null,
-      "at": "2026-12-24T04:12:47.890Z",
-      "sourceRevision": "70d500e40cc8ef4eedfaa5b676695dd0ba618426",
-      "captureArtifact": {
-        "name": "studio-frames-51506605482",
-        "retentionDays": 1,
-        "runId": "51506605482"
-      },
-      "result": "FAIL",
-      "frames": 19,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 163,
-        "completedSteps": 104,
-        "plannedClicks": 33,
-        "successfulClicks": 32,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 34,
-        "capturedFrames": 19,
-        "abortedEarly": true
-      },
-      "path": "runs/51506605482"
     },
     {
       "runId": "50194232188",
