@@ -1,29 +1,29 @@
 {
-  "runId": "51536943252",
+  "runId": "51540951821",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cook-farm-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-companions-01.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "b998c619d24262dcd180a2e0504116a758572e74",
+  "sourceRevision": "cf709648383a23dea836bfc716a265f186bd63c5",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51536943252",
+    "name": "studio-frames-51540951821",
     "retentionDays": 1,
-    "runId": "51536943252"
+    "runId": "51540951821"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "ad70e986c3abf00fe17d5b3258f9fa4da654ce03",
+  "mainShaAtArchive": "66f0699f44b81a17951084d2abeb7a5066bcdb1e",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 40,
-    "completedSteps": 40,
+    "plannedSteps": 46,
+    "completedSteps": 46,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 11,
-    "capturedFrames": 11,
+    "plannedFrames": 9,
+    "capturedFrames": 9,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,9 +36,9 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "b998c619d24262dcd180a2e0504116a758572e74",
+    "sourceRevision": "cf709648383a23dea836bfc716a265f186bd63c5",
     "exactScript": false,
-    "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
+    "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -198,6 +198,10 @@
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
+        "document": "roblox-games/mare-essentia/docs/PRODUCTION_CHECKLIST_2026_12.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
         "status": "PARTIAL_MAPPING_ONLY"
       },
@@ -314,6 +318,14 @@
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
+        "document": "roblox-games/mare-essentia/docs/ANIMAL_COMPANION_BREEDS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DOMESTIC_ANIMAL_PRODUCTION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
         "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
@@ -399,49 +411,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_greyhound",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "robloxai_companion_greyhound",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_companion_greyhound-0.jpg"
+      ]
+    },
+    {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_bloodhound",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -455,33 +469,33 @@
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "robloxai_companion_bloodhound",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "robloxai_companion_bloodhound-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_mastiff",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "recipe_drop",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "recipe_drop-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 13,
@@ -492,48 +506,44 @@
     },
     {
       "step": 14,
-      "type": "capture",
-      "name": "recipe_boom",
-      "status": "PASS",
-      "screenshots": [
-        "recipe_boom-0.jpg"
-      ]
-    },
-    {
-      "step": 15,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 15,
       "type": "capture",
-      "name": "recipe_stars",
+      "name": "robloxai_companion_mastiff",
       "status": "PASS",
       "screenshots": [
-        "recipe_stars-0.jpg"
+        "robloxai_companion_mastiff-0.jpg"
       ]
     },
     {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_pointer",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 17,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "capture",
-      "name": "recipe_card",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "recipe_card-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 19,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -541,61 +551,59 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "recipe_fail",
+      "name": "robloxai_companion_pointer",
       "status": "PASS",
       "screenshots": [
-        "recipe_fail-0.jpg"
+        "robloxai_companion_pointer-0.jpg"
       ]
     },
     {
       "step": 21,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_spaniel",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
-      "type": "capture",
-      "name": "chore_shear",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "chore_shear-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 24,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 25,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "robloxai_companion_spaniel",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_companion_spaniel-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_saluki",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 26,
-      "type": "capture",
-      "name": "chore_milk",
-      "status": "PASS",
-      "screenshots": [
-        "chore_milk-0.jpg"
-      ]
-    },
-    {
       "step": 27,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -609,35 +617,33 @@
     },
     {
       "step": 29,
-      "type": "capture",
-      "name": "chore_scythe",
-      "status": "PASS",
-      "screenshots": [
-        "chore_scythe-0.jpg"
-      ]
-    },
-    {
-      "step": 30,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 30,
+      "type": "capture",
+      "name": "robloxai_companion_saluki",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_companion_saluki-0.jpg"
+      ]
+    },
+    {
       "step": 31,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_borzoi",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 32,
-      "type": "capture",
-      "name": "chore_pick",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "chore_pick-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 33,
@@ -648,7 +654,7 @@
     },
     {
       "step": 34,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -656,246 +662,254 @@
     {
       "step": 35,
       "type": "capture",
-      "name": "chore_crows",
+      "name": "robloxai_companion_borzoi",
       "status": "PASS",
       "screenshots": [
-        "chore_crows-0.jpg"
+        "robloxai_companion_borzoi-0.jpg"
       ]
     },
     {
       "step": 36,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_companion_jindo",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 37,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
       "type": "capture",
-      "name": "cook_page",
+      "name": "robloxai_companion_jindo",
       "status": "PASS",
       "screenshots": [
-        "cook_page-0.jpg"
+        "robloxai_companion_jindo-0.jpg"
+      ]
+    },
+    {
+      "step": 41,
+      "type": "mcp_tool",
+      "name": "robloxai_companion_akita",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 44,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 45,
+      "type": "capture",
+      "name": "robloxai_companion_akita",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_companion_akita-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "chore_crows-0.jpg",
-      "sha256": "2b7249022ce13fb857305321f318e69f691b06548eedf28c820f43764e00da82",
+      "name": "robloxai_companion_akita-0.jpg",
+      "sha256": "8793a0962b000130d9629e304626fa603fde7127c786bff243a60300827861ef",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "chore_milk-0.jpg",
-      "sha256": "5f91b6a714370d9fe2c95d4c6bec4bba087d305fb5bae107b0381b61c15c9c88",
+      "name": "robloxai_companion_bloodhound-0.jpg",
+      "sha256": "3db68a2f006acea01de9c9baff5bd70608906b2d5b1f2b20accdcebce84f322e",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "chore_pick-0.jpg",
-      "sha256": "91c1c8cb60659724e2fad40bbc24d53a6b4020e6cb852ebdefa8a70f6c5b4520",
+      "name": "robloxai_companion_borzoi-0.jpg",
+      "sha256": "f714b883862e60bc257c656fa898e8d5f86a6716a552ef547049fb0bb1460902",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "chore_scythe-0.jpg",
-      "sha256": "e9ef6fed2e61df3b5f192cd78f23dc2c0dc7aad1f138bd1ed4ba2a09d5e676ff",
+      "name": "robloxai_companion_greyhound-0.jpg",
+      "sha256": "2125a97a9b7f1e31bb1bbbc2077a799f4d6e9ba524a5bd2807ca91ad38cf0b77",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "chore_shear-0.jpg",
-      "sha256": "639f5174f2039ae69b67ddc4c5fdc47276682bc355ee971cd03642bb029c019e",
+      "name": "robloxai_companion_jindo-0.jpg",
+      "sha256": "fe6d96b018d50dcfc52cd807ea8dc41f5883c9b20ed7f3274b40c98f1ba6bcd0",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "cook_page-0.jpg",
-      "sha256": "c1cc9ccb5278313173aecd4e94394d092f203f714aac46980b402006c32afe4f",
+      "name": "robloxai_companion_mastiff-0.jpg",
+      "sha256": "06b20f1921af540c85cfdd1a9bb9411dcc1c7e1ec0947c87b02fa5cc2bdfa410",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "recipe_boom-0.jpg",
-      "sha256": "2fe5ec84f01206ccf31ed16c70da880115de0b4828e788ea74cffa2c2a28c326",
+      "name": "robloxai_companion_pointer-0.jpg",
+      "sha256": "617ca786f28f750e4197803931fc1c6b97a0d0aead6d18ac08149b0978b4d20b",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "recipe_card-0.jpg",
-      "sha256": "3de1bbdde11b0462b49c92e322e3b69afb058e6034203a8913ad67cf2152524e",
+      "name": "robloxai_companion_saluki-0.jpg",
+      "sha256": "5fca0411f3765fb672efad796b9edb82be4a34e6e59d7875b3ea0040a0f014b8",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     },
     {
-      "name": "recipe_drop-0.jpg",
-      "sha256": "2521292148562eff80beb674acaa0ef60266f197f8c1225fb7b4e946599ccc48",
+      "name": "robloxai_companion_spaniel-0.jpg",
+      "sha256": "769a6506ee62e4021556bd50ba09285086b77b7e91f82ab70651f7f21e72b53c",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
-    },
-    {
-      "name": "recipe_fail-0.jpg",
-      "sha256": "58bbc26480a52e0e14995d3b18708515946c975f62fb529b81d6acfa6fbec332",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
-    },
-    {
-      "name": "recipe_stars-0.jpg",
-      "sha256": "cd0572213f6217f63ea41e32b18ee0aac3ac04bb656c03277c979355a71a9f8d",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51536943252"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51540951821"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 11,
+    "checked": 9,
     "invalid": 0,
-    "uniqueImages": 11,
+    "uniqueImages": 9,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "chore_crows-0.jpg",
-        "bytes": 35788,
+        "name": "robloxai_companion_akita-0.jpg",
+        "bytes": 115784,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "chore_milk-0.jpg",
-        "bytes": 40827,
+        "name": "robloxai_companion_bloodhound-0.jpg",
+        "bytes": 122146,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "chore_pick-0.jpg",
-        "bytes": 36018,
+        "name": "robloxai_companion_borzoi-0.jpg",
+        "bytes": 118747,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "chore_scythe-0.jpg",
-        "bytes": 64297,
+        "name": "robloxai_companion_greyhound-0.jpg",
+        "bytes": 123957,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "chore_shear-0.jpg",
-        "bytes": 47230,
+        "name": "robloxai_companion_jindo-0.jpg",
+        "bytes": 115244,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "cook_page-0.jpg",
-        "bytes": 281708,
+        "name": "robloxai_companion_mastiff-0.jpg",
+        "bytes": 122055,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "recipe_boom-0.jpg",
-        "bytes": 234476,
+        "name": "robloxai_companion_pointer-0.jpg",
+        "bytes": 120489,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "recipe_card-0.jpg",
-        "bytes": 351263,
+        "name": "robloxai_companion_saluki-0.jpg",
+        "bytes": 115169,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "recipe_drop-0.jpg",
-        "bytes": 204124,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "recipe_fail-0.jpg",
-        "bytes": 148145,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "recipe_stars-0.jpg",
-        "bytes": 215794,
+        "name": "robloxai_companion_spaniel-0.jpg",
+        "bytes": 120518,
         "width": 1666,
         "height": 685,
         "status": "PASS"
