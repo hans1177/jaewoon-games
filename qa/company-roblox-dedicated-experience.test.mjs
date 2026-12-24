@@ -3259,12 +3259,24 @@ test('Mare generated original art is promoted only after model-source visual QA 
   const start = uploader.indexOf(marker), end = uploader.indexOf('// 2026-11-11', start);
   assert.ok(start > 0 && end > start);
   const intake = uploader.slice(start, end);
+  // The intake block uses the uploader's earlier canonical zoology parser and local inputs.
+  const zoologyStart = uploader.indexOf('function zoologyCardIds(');
+  const zoologyEnd = uploader.indexOf('function isZoologyPending(', zoologyStart);
+  assert.ok(zoologyStart >= 0 && zoologyEnd > zoologyStart);
+  const zoologyParser = uploader.slice(zoologyStart, zoologyEnd);
+  const csv = fs.readFileSync('roblox-games/mare-essentia/docs/encyclopedia_articles_needed.csv', 'utf8');
+  const cardIds = runInNewContext(zoologyParser + '\nzoologyCardIds(csv)', {csv});
+  assert.ok(cardIds.has('zoo_peacock'));
+  assert.equal(cardIds.has('nw_03'), false);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mare-model-original-'));
   try {
     const id = 'CardArt/nw_03';
     const source = path.join(root, 'assets/cardart/src/nw_03-original.png');
     const dest = path.join(root, 'assets/cardart/nw_03.png');
     fs.mkdirSync(path.dirname(source), {recursive:true});
+    fs.mkdirSync(path.join(root, 'docs'));
+    fs.writeFileSync(path.join(root, 'docs/encyclopedia_articles_needed.csv'), csv);
+    fs.writeFileSync(path.join(root, 'assets/dropbox-imported.json'), JSON.stringify({files:{}}));
     fs.copyFileSync('roblox-games/mare-essentia/assets/cardart/nw_03.png', source);
     const hash = createHash('sha256').update(fs.readFileSync(source)).digest('hex');
     const review = {sourceType:'IMAGE_GENERATION_MODEL', sourceFile:'assets/cardart/src/nw_03-original.png',
@@ -3274,7 +3286,7 @@ test('Mare generated original art is promoted only after model-source visual QA 
       robloxSafety:true, commercialRights:true};
     const record = {approved:{[id]:hash},modelOriginals:{[id]:review}};
     const save = () => fs.writeFileSync(path.join(root,'assets/APPROVED_IMAGES.json'),JSON.stringify(record));
-    const execute = (modelsOnly = false) => runInNewContext('(async()=>{' + intake + '\n})()', {
+    const execute = (modelsOnly = false) => runInNewContext('(async()=>{' + zoologyParser + '\n' + intake + '\n})()', {
       ROOT:root,JSON_OUT:path.join(root,'assets-registered.json'),fs:fs.promises,path,crypto:{createHash},Buffer,
       modelsOnly,studioRegrantPath:'',blockedHashes:new Set(),blockedPaths:new Set(),console:{log:()=>{}}
     });
