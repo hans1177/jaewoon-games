@@ -1,4 +1,211 @@
 {
+ "am_anaconda": {
+  "base": {
+   "hw": 1.05
+  },
+  "donor": null,
+  "gemini": {
+   "after": 4,
+   "before": 4,
+   "issues": [
+    "Model is overly rigid and straight, lacking natural snake coiling",
+    "Body proportions look somewhat like a mechanical tube rather than an anaconda",
+    "Texture patterns are too repetitive and uniform along the sides"
+   ]
+  },
+  "history": [
+   {
+    "after": 70.0,
+    "before": 70.0
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 70.0,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "am_bald_eagle": {
+  "base": {},
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Beak is slightly too conical and lacks the distinct hooked raptor profile",
+    "Legs appear stiff and lack proper talon articulation",
+    "Body proportions are a bit too rounded compared to a natural eagle silhouette"
+   ]
+  },
+  "history": [
+   {
+    "after": 96.9,
+    "before": 96.9
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 96.9,
+  "tabu": []
+ },
+ "am_cod_grand": {
+  "base": {
+   "hw": 1.1
+  },
+  "donor": null,
+  "gemini": {
+   "after": 3,
+   "before": 3,
+   "issues": [
+    "Body shape is too rounded and resembles a marine mammal or tuna rather than an Atlantic cod",
+    "Missing characteristic multiple dorsal and anal fins of a cod",
+    "Missing distinctive barbel on the lower jaw"
+   ]
+  },
+  "history": [
+   {
+    "after": 95.5,
+    "before": 95.5
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 95.5,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "am_iguana": {
+  "base": {
+   "ears": 0.006,
+   "girth": 0.07,
+   "head": 0.17,
+   "leg": 0.09,
+   "muzzle": 0.25,
+   "shoulder": 0.05,
+   "snout": 0.05
+  },
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "Body is too cylindrical and smooth like a worm or ferret",
+    "Head shape lacks the distinctive flat jaw and jowl of an iguana",
+    "Legs are too thin and elongated"
+   ]
+  },
+  "history": [
+   {
+    "after": 78.7,
+    "before": 78.7
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 78.7,
+  "tabu": [
+   [
+    "head",
+    -1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "snout",
+    -1
+   ]
+  ]
+ },
  "insect_stag_beetle": {
   "gemini": null,
   "history": [
