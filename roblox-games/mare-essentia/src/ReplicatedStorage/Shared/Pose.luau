@@ -418,6 +418,35 @@ local function drawFace(head, nativeFace)
 end
 
 
+-- [Istanbul Studio 51514553320] the single generated turban sat at eye level.
+-- Reuse the registered Ottoman source envelope/seam instead of a universal ball fit.
+function Pose.ottomanFallbackTurbanEnvelope(headSize)
+	local fit = Pose.ResidentHeadwear and Pose.ResidentHeadwear.get("acc_ottoman_turban")
+	if not fit or not fit.dimensions then return nil end
+	local size = fit.dimensions * Pose.ResidentHeadwear.hatRatio(fit, headSize, fit.dimensions)
+	return size, Pose.ResidentHeadwear.offset(fit, headSize, size)
+end
+function Pose.ottomanFallbackTurban(model)
+	if model:GetAttribute("AppearanceCulture") ~= "ottoman" then return nil end
+	local hat = model:FindFirstChild("Hat")
+	local head = model:FindFirstChild("Head")
+	local weld = hat and hat:FindFirstChildOfClass("WeldConstraint")
+	if not (hat and hat:IsA("BasePart") and hat:GetAttribute("MareOttomanFallbackTurban") == true
+		and head and head:IsA("BasePart") and weld and weld.Enabled and weld.Part0 == head and weld.Part1 == hat) then return nil end
+	return hat
+end
+function Pose.coverOttomanFallbackTurbanHair(model)
+	local hat = Pose.ottomanFallbackTurban(model)
+	if not hat or hat.Transparency >= 0.95 or hat.LocalTransparencyModifier >= 0.95 then return end
+	-- Only generated scalp/temple pieces. The real registered hair, beard and female nape survive.
+	-- The existing appearance recovery loop restores the pieces when the cover is gone.
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") and (child.Name == "Hair" or child.Name == "HairScalp" or child.Name == "HairScalpSide") then
+			child.Transparency = 1
+		end
+	end
+end
+
 -- 지역 복식: 머리에 간단한 모자를 얹는다 (부품 몇 개로 만든 모자: 챙 넓은 모자, 모자(캡), 삼각모, 털모자, 깃털 모자, 터번, 밀짚모자)
 local function addHat(model, kind, color)
 	local head = model:FindFirstChild("Head")
@@ -477,7 +506,17 @@ local function addHat(model, kind, color)
 		piece(Enum.PartType.Ball, Vector3.new(h.X * 1.15, h.Y * 0.95, h.X * 1.15), Vector3.new(0, h.Y * 0.42, 0))
 		piece(Enum.PartType.Ball, Vector3.new(h.X * 0.3, h.X * 0.3, h.X * 0.3), Vector3.new(0, h.Y * 0.95, 0)).Color = Color3.fromRGB(236, 232, 220)
 	elseif kind == "turban" then
-		piece(Enum.PartType.Ball, Vector3.new(h.X * 1.3, h.Y * 1.0, h.X * 1.3), Vector3.new(0, h.Y * 0.45, 0))
+		local size, offset
+		if model:GetAttribute("AppearanceCulture") == "ottoman" then
+			size, offset = Pose.ottomanFallbackTurbanEnvelope(h)
+		end
+		if size and offset then
+			local turban = piece(Enum.PartType.Ball, size, offset)
+			turban:SetAttribute("MareOttomanFallbackTurban", true)
+			Pose.coverOttomanFallbackTurbanHair(model)
+		else
+			piece(Enum.PartType.Ball, Vector3.new(h.X * 1.3, h.Y * 1.0, h.X * 1.3), Vector3.new(0, h.Y * 0.45, 0))
+		end
 	elseif kind == "fez" then
 		-- 페즈: 위가 좁은 붉은 원통 + 검은 술
 		piece(Enum.PartType.Cylinder, Vector3.new(h.Y * 0.75, h.X * 0.95, h.X * 0.95), Vector3.new(0, h.Y * 0.72, 0), CFrame.Angles(0, 0, math.pi / 2))
@@ -3071,7 +3110,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 			elseif adultMale and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_korea_gat" end
 		elseif culture == "japan" and (worker or sailor) then regionalHeadwear = "acc_japan_kasa"
 		elseif culture == "china" and adultMale and official and year < 1645 then regionalHeadwear = "acc_china_guanmao"
-		elseif culture == "ottoman" and adultMale and (official or merchant or variant % 2 == 0) then regionalHeadwear = "acc_ottoman_turban"
+		elseif culture == "ottoman" and adultMale and (official or merchant or variant % 2 == 0 or Pose.ottomanFallbackTurban(model) ~= nil) then regionalHeadwear = "acc_ottoman_turban"
 		elseif culture == "desert" and (worker or sailor or variant % 2 == 0) then regionalHeadwear = "acc_desert_headscarf"
 		elseif culture == "swahili" and adultMale and (merchant or variant % 2 == 0) then regionalHeadwear = "acc_swahili_kofia"
 		elseif culture == "wafrica" and adultFemale then regionalHeadwear = "acc_wafrica_gele"
@@ -4394,6 +4433,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 				end
 			end
 		end
+		-- The fallback cover may be the only available hat while the registered model is loading.
+		Pose.coverOttomanFallbackTurbanHair(model)
 		model:SetAttribute("NpcHairMeshReady", wornHair ~= nil)
 		model:SetAttribute("NpcVisibleHairMesh", if wornHair then string.match(wornHair.Name, "^R15Asset_(hair_[%w_]+)_Head$") else nil)
 	end
