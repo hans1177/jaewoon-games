@@ -34,6 +34,11 @@
  {
   "type": "luau",
   "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','Tab:quest') task.wait(2.5) local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and (g.Name:find('Title') or g.Name:find('Nation') or g.Name:find('Create')) then g.Enabled=false n+=1 end end return 'TITLE_CLOSED '..n..' '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
   "code": "workspace:SetAttribute('DevCall','StoryJournal') task.wait(3) return 'SJ '..tostring(workspace:GetAttribute('DevResult'))"
  },
  {
@@ -84,5 +89,14 @@
  {
   "type": "capture",
   "name": "journal_oi_soldier"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','StoryJournal:series:il_il6') task.wait(3) return 'SJ il6 '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "capture",
+  "name": "journal_il6"
  }
 ]

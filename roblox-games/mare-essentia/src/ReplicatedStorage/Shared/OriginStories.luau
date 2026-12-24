@@ -1870,6 +1870,61 @@ career("farmer", "농부 과업 · 땅과 씨앗의 지도", "마르타(알렌�
 	{ name = "학회 발표", goal = "학회에서 연구 발표 1회", kind = "present", amount = 1, problem = "「땅과 씨앗의 지도」의 성과를 세상에 알려야 한다.", cause = "학회에서 발표해야 이름이 남는다.", result = "학회가 연구를 인정했다.", speaker = "마르타", role = "멘토", line = "이제 세상에 보여 주게.", coins = 1500, fame = 40, xp = 260, start = "「땅과 씨앗의 지도」 마지막 단계: 모은 지식과 발견을 학회에서 발표하자.", finish = "학회장에 박수가 터졌다. 「땅과 씨앗의 지도」 과업을 마쳤다. 하지만 세계에는 아직 빈칸이 많다." },
 })
 
+
+-- ── 본편 막간 (2026-12-24 오너: "퀘스트 서막 중막까지 보완") — 본편 장과 장 사이를 잇고 다음 장 지역·이야기를 예고한다.
+-- 막간 6은 중막 전환: 대서양 횡단 → 아바나(신대륙 발견 → needNewWorld 이야기들이 열림).
+local function interlude(n: number, title: string, guide: string, steps: { any })
+	local key = "il" .. n
+	story(key, title, guide, "adventure", steps, "il_", nil)
+	local first = Q[#Q - #steps + 1]
+	if first then first.after = nil; first.afterAny = { "ch" .. n .. "_5a", "ch" .. n .. "_5b" } end
+	for i = #Q - #steps + 1, #Q do Q[i].originId = "sailor" end
+end
+
+interlude(1, "막간 1 · 남쪽 바다의 편지", "얀센(암스테르담 양모 상인)", {
+	{ name = "편지 한 통", goal = "안트베르펀 방문", kind = "visit", port = "antwerp", problem = "막힌 항로가 열리자 얀센에게 베네치아에서 편지가 왔다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "거래소 상인들은 지중해 항로에 해적과 괴물 소문이 돈다고 했다.", speaker = "얀센", role = "암스테르담 양모 상인", line = "다음 바다가 기다리오.", coins = 450, fame = 11, xp = 80, start = "막힌 항로가 열리자 얀센에게 베네치아에서 편지가 왔다. 유리 화로가 꺼져 간다는 소식과 함께, 편지 끝에 '지중해 바위섬에서 노래가 들린다'는 이상한 추신이 붙어 있다. 안트베르펜 거래소에서 지중해 소식을 모으자.", finish = "거래소 상인들은 지중해 항로에 해적과 괴물 소문이 돈다고 했다. 남쪽으로 갈 준비를 해야 한다." },
+	{ name = "남쪽 항로 공부", goal = "지식 2개 이해", kind = "understand", disc = "navigation", amount = 2, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "얀센", role = "암스테르담 양모 상인", line = "다음 바다가 기다리오.", coins = 450, fame = 11, xp = 80, start = "지중해로 가려면 지브롤터 해협의 바람과 물살을 알아야 한다. 항해 지식 2개를 이해하자.", finish = "해협의 물살과 바람을 익혔다. 이제 남쪽 바다로 나갈 수 있다." },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "남쪽으로 떠나기 전, 무엇을 먼저 챙길 것인가.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "얀센", role = "암스테르담 양모 상인", line = "다음 바다가 기다리오.", choices = { { value = "trade", label = "교역 물자를 싣는다", result = "배에 북해 물건이 가득 찼다. 지중해에서 비싸게 팔릴 것이다." }, { value = "legend", label = "바위섬 노래 소문을 더 모은다", result = "노래 소문을 쫓을 준비가 됐다. 지중해 바다 전설이 기다린다." } }, start = "남쪽으로 떠나기 전, 무엇을 먼저 챙길 것인가.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
+interlude(2, "막간 2 · 향신료 냄새가 나는 지도", "엘레나(베네치아 유리 장인)", {
+	{ name = "동쪽 끝의 냄새", goal = "알렉산드리아 방문", kind = "visit", port = "alexandria", problem = "유리 화로가 다시 타오르자 엘레나가 오래된 지도를 건넸다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "알렉산드리아 시장에서 인도양 상인들이 검은 후추 값이 이상하게 뛰었다고 수군댔다.", speaker = "엘레나", role = "베네치아 유리 장인", line = "다음 바다가 기다리오.", coins = 500, fame = 12, xp = 90, start = "유리 화로가 다시 타오르자 엘레나가 오래된 지도를 건넸다. 지도 동쪽 끝에서 후추 냄새가 난다고 농담했다. 향신료가 지나는 알렉산드리아로 가 보자.", finish = "알렉산드리아 시장에서 인도양 상인들이 검은 후추 값이 이상하게 뛰었다고 수군댔다." },
+	{ name = "인도양의 지리", goal = "지식 2개 이해", kind = "understand", disc = "geography", amount = 2, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "엘레나", role = "베네치아 유리 장인", line = "다음 바다가 기다리오.", coins = 500, fame = 12, xp = 90, start = "희망봉을 돌아 인도양으로 가는 길은 멀다. 지리 지식 2개를 이해하자.", finish = "인도양의 계절풍을 알게 됐다. 바람이 바뀌는 때에 맞춰 떠나야 한다." },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "인도로 가는 길을 고르자.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "엘레나", role = "베네치아 유리 장인", line = "다음 바다가 기다리오.", choices = { { value = "cape", label = "희망봉을 돌아 바다로 간다", result = "긴 바닷길이지만 배를 바꿀 필요가 없다." }, { value = "overland", label = "홍해 상인들과 손잡는다", result = "중동 상인들의 길을 알게 됐다. 사막 대상단 이야기가 들려온다." } }, start = "인도로 가는 길을 고르자.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
+interlude(3, "막간 3 · 닫힌 문 너머의 은", "미라(캘리컷 후추 상인)", {
+	{ name = "해협의 길목", goal = "말라카 방문", kind = "visit", port = "malacca", problem = "후추 항로가 다시 열리자 미라는 동쪽 바다를 가리켰다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "말라카 상인들은 동아시아 항구들이 외국 배를 막고 있다고 했다.", speaker = "미라", role = "캘리컷 후추 상인", line = "다음 바다가 기다리오.", coins = 550, fame = 13, xp = 100, start = "후추 항로가 다시 열리자 미라는 동쪽 바다를 가리켰다. '향신료를 사는 은은 더 동쪽, 닫힌 나라에서 온다.' 말라카 해협으로 가자.", finish = "말라카 상인들은 동아시아 항구들이 외국 배를 막고 있다고 했다. 그리고 해협엔 붉은 깃발의 해적이 돈다." },
+	{ name = "동방의 말", goal = "지식 2개 이해", kind = "understand", disc = "linguistics", amount = 2, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "미라", role = "캘리컷 후추 상인", line = "다음 바다가 기다리오.", coins = 550, fame = 13, xp = 100, start = "닫힌 문을 열려면 말부터 통해야 한다. 언어학 지식 2개를 이해하자.", finish = "통역 없이도 인사 정도는 할 수 있게 됐다." },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "동쪽 바다로 갈 준비를 하자.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "미라", role = "캘리컷 후추 상인", line = "다음 바다가 기다리오.", choices = { { value = "gift", label = "선물할 진귀한 물건을 싣는다", result = "동방 관리에게 줄 선물이 준비됐다." }, { value = "guard", label = "해적에 대비해 대포를 늘린다", result = "붉은 깃발 해적을 상대할 준비가 됐다." } }, start = "동쪽 바다로 갈 준비를 하자.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
+interlude(4, "막간 4 · 얼음 바다에서 온 뼈", "하루(나가사키 통역관)", {
+	{ name = "북쪽에서 온 소식", goal = "베르겐 방문", kind = "visit", port = "bergen", problem = "데지마의 상자가 풀리자 하루가 네덜란드 상관에서 들은 소식을 전했다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "베르겐 부두에 사람 키 열 배의 뼈가 누워 있었다.", speaker = "하루", role = "나가사키 통역관", line = "다음 바다가 기다리오.", coins = 600, fame = 14, xp = 110, start = "데지마의 상자가 풀리자 하루가 네덜란드 상관에서 들은 소식을 전했다. 북쪽 바다 고래잡이들이 거대한 등뼈를 끌고 왔다고 한다. 베르겐으로 가자.", finish = "베르겐 부두에 사람 키 열 배의 뼈가 누워 있었다. 고래잡이들은 '레비아탄'이라 부르며 겁에 질려 있었다." },
+	{ name = "뼈의 주인", goal = "지식 2개 이해", kind = "understand", disc = "zoology", amount = 2, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "하루", role = "나가사키 통역관", line = "다음 바다가 기다리오.", coins = 600, fame = 14, xp = 110, start = "뼈의 주인을 알려면 바다 생물을 알아야 한다. 동물학 지식 2개를 이해하자.", finish = "뼈는 고래 등뼈 같았다. 하지만 이렇게 큰 고래가 있을까?" },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "북쪽 바다를 어떻게 준비할 것인가.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "하루", role = "나가사키 통역관", line = "다음 바다가 기다리오.", choices = { { value = "hull", label = "선체를 얼음에 맞게 보강한다", result = "얼음 바다로 갈 준비가 됐다." }, { value = "whale", label = "고래잡이들과 손잡는다", result = "고래잡이들이 북해의 비밀을 알려 주기로 했다." } }, start = "북쪽 바다를 어떻게 준비할 것인가.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
+interlude(5, "막간 5 · 안개 속 낯선 돛", "잉그리드(베르겐 고래잡이 선주)", {
+	{ name = "돌아오지 않는 배", goal = "암스테르담 방문", kind = "visit", port = "amsterdam", problem = "레비아탄 소동이 끝나자 잉그리드는 다른 걱정을 털어놓았다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "부두 노인들은 안개가 짙은 밤이면 낯선 돛이 항구 밖에 떠 있다고 했다.", speaker = "잉그리드", role = "베르겐 고래잡이 선주", line = "다음 바다가 기다리오.", coins = 650, fame = 15, xp = 120, start = "레비아탄 소동이 끝나자 잉그리드는 다른 걱정을 털어놓았다. 암스테르담으로 간 배들이 안개 속에서 사라지고 있다. 암스테르담으로 가자.", finish = "부두 노인들은 안개가 짙은 밤이면 낯선 돛이 항구 밖에 떠 있다고 했다. 사라진 선장의 이름을 부르며." },
+	{ name = "안개를 뚫는 별", goal = "지식 2개 이해", kind = "understand", disc = "astronomy", amount = 2, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "잉그리드", role = "베르겐 고래잡이 선주", line = "다음 바다가 기다리오.", coins = 650, fame = 15, xp = 120, start = "안개 속에서도 길을 잃지 않으려면 별을 읽어야 한다. 천문 지식 2개를 이해하자.", finish = "별 높이로 위치를 재는 법을 익혔다. 안개가 걷히는 짧은 순간이면 충분하다." },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "안개 속 돛을 어떻게 할 것인가.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "잉그리드", role = "베르겐 고래잡이 선주", line = "다음 바다가 기다리오.", choices = { { value = "chase", label = "돛을 쫓아간다", result = "안개 속으로 배를 몰았다. 유령선 이야기가 시작된다." }, { value = "light", label = "항구에 등불을 늘린다", result = "항구 등불이 늘자 길 잃는 배가 줄었다." } }, start = "안개 속 돛을 어떻게 할 것인가.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
+interlude(6, "막간 6 · 서쪽 바다 너머 (중막으로)", "판 데르 베일(암스테르담 노선장)", {
+	{ name = "서쪽 끝 항구", goal = "리스본 방문", kind = "visit", port = "lisbon", problem = "유령선의 안개가 걷히자 노선장은 마지막 항해 일지를 보여 줬다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "리스본 항해 기록실에는 서쪽 바다 끝 땅에 대한 엇갈린 기록이 쌓여 있었다.", speaker = "판 데르 베일", role = "암스테르담 노선장", line = "다음 바다가 기다리오.", coins = 700, fame = 16, xp = 130, start = "유령선의 안개가 걷히자 노선장은 마지막 항해 일지를 보여 줬다. '서쪽으로 계속 가면 새로운 땅이 있다.' 리스본 항해자들의 기록을 확인하자.", finish = "리스본 항해 기록실에는 서쪽 바다 끝 땅에 대한 엇갈린 기록이 쌓여 있었다. 금, 은, 낯선 사람들, 그리고 사라진 은 함대." },
+	{ name = "대서양 횡단 준비", goal = "지식 3개 이해", kind = "understand", disc = "navigation", amount = 3, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "판 데르 베일", role = "암스테르담 노선장", line = "다음 바다가 기다리오.", coins = 700, fame = 16, xp = 130, start = "대서양을 건너려면 무역풍과 해류를 알아야 한다. 항해 지식 3개를 이해하자.", finish = "카나리아 제도에서 무역풍을 타면 서쪽으로 간다는 것을 알았다. 돌아올 때는 더 북쪽 바람을 타야 한다." },
+	{ name = "마지막 보급", goal = "라스팔마스 방문", kind = "visit", port = "las_palmas", problem = "대서양 횡단 전 마지막 항구, 라스팔마스에서 물과 식량을 채우자.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "선원들은 말이 없었다.", speaker = "판 데르 베일", role = "암스테르담 노선장", line = "다음 바다가 기다리오.", coins = 700, fame = 16, xp = 130, start = "대서양 횡단 전 마지막 항구, 라스팔마스에서 물과 식량을 채우자.", finish = "선원들은 말이 없었다. 수평선 너머에 무엇이 있는지 아무도 모른다." },
+	{ name = "신대륙 발견", goal = "아바나 방문", kind = "visit", port = "havana", problem = "무역풍을 타고 서쪽으로.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "낯선 나무, 낯선 새, 낯선 사람들.", speaker = "판 데르 베일", role = "암스테르담 노선장", line = "다음 바다가 기다리오.", coins = 700, fame = 16, xp = 130, start = "무역풍을 타고 서쪽으로. 몇 주 뒤, 돛대 위 선원이 외쳤다. '땅이다!' 아바나 항구로 들어가자.", finish = "낯선 나무, 낯선 새, 낯선 사람들. 신대륙에 닿았다. 이제 바다 너머 이야기들이 열린다." },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "신대륙에서 무엇부터 할 것인가.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "판 데르 베일", role = "암스테르담 노선장", line = "다음 바다가 기다리오.", choices = { { value = "explore", label = "내륙 탐험을 준비한다", result = "정글과 산 너머의 전설이 기다린다." }, { value = "trade", label = "교역소부터 세운다", result = "신대륙 물건이 유럽 시장을 뒤흔들 것이다." } }, start = "신대륙에서 무엇부터 할 것인가.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
+interlude(7, "막간 7 · 대양의 결전 전야", "이사벨(아바나 해운 서기)", {
+	{ name = "함대의 집결", goal = "카디스 방문", kind = "visit", port = "cadiz", problem = "은 함대의 비밀이 풀리자 이사벨은 리스본 제독의 소집장을 건넸다.", cause = "다음 장으로 가는 길이 이 항구를 지난다.", result = "카디스 항구에 각국 함대의 깃발이 숲을 이뤘다.", speaker = "이사벨", role = "아바나 해운 서기", line = "다음 바다가 기다리오.", coins = 750, fame = 17, xp = 140, start = "은 함대의 비밀이 풀리자 이사벨은 리스본 제독의 소집장을 건넸다. 대양의 주인을 가리는 결전이 다가온다. 카디스에 모인 함대를 확인하자.", finish = "카디스 항구에 각국 함대의 깃발이 숲을 이뤘다. 적도 아군도 결전을 준비하고 있다." },
+	{ name = "포격의 계산", goal = "지식 2개 이해", kind = "understand", disc = "physics", amount = 2, problem = "다음 바다로 가려면 지식이 필요하다.", cause = "학자에게 보고해 이해해야 한다.", result = "항해 준비가 됐다.", speaker = "이사벨", role = "아바나 해운 서기", line = "다음 바다가 기다리오.", coins = 750, fame = 17, xp = 140, start = "결전에서 이기려면 포탄의 궤적을 알아야 한다. 물리 지식 2개를 이해하자.", finish = "포격 각도표를 손에 넣었다. 결전의 바다로 나갈 준비가 됐다." },
+	{ name = "출항 준비", goal = "어떻게 할지 선택", kind = "choice", problem = "결전 전, 무엇을 할 것인가.", cause = "선택에 따라 준비가 달라진다.", result = "다음 장으로 떠날 준비가 끝났다.", speaker = "이사벨", role = "아바나 해운 서기", line = "다음 바다가 기다리오.", choices = { { value = "ally", label = "동맹 함대를 모은다", result = "깃발이 늘었다. 결전의 바다가 기다린다." }, { value = "scout", label = "적 함대를 정찰한다", result = "적의 진형을 알아냈다." } }, start = "결전 전, 무엇을 할 것인가.", finish = "준비가 끝났다. 본편 다음 장과 그 지역의 이야기들이 기다린다." },
+})
+
 -- 역사 대사건 (L-HISTORY) — 연도 제한 없음(오너). 출신과 무관하게 진행, 출신이 맞으면 대사만 바뀐다.
 local function event(id: string, title: string, originId: string, steps: { any })
 	local prev: string? = nil
@@ -1983,7 +2038,7 @@ for _, id in { "acapulco", "belem", "bridgetown", "buenos_aires", "callao", "cam
 do
 	local chainOf = function(id: string): string return (string.gsub(id, "_%d+$", "")) end
 	local hit: { [string]: boolean } = {}
-	for _, row in Q do if row.portId and NEW_WORLD[row.portId] then hit[chainOf(row.id)] = true end end
+	for _, row in Q do if row.portId and NEW_WORLD[row.portId] and string.sub(row.id, 1, 3) ~= "il_" then hit[chainOf(row.id)] = true end end -- 막간(il_)은 신대륙으로 가는 길 자체라 잠그지 않는다
 	for _, row in Q do if hit[chainOf(row.id)] then row.needNewWorld = true end end
 end
 
@@ -1991,7 +2046,7 @@ end
 -- origin = 출신 이야기(og·om·ol·oi) / legend = 세계 전설(wl) / sea = 바다 전설·해적(sl) / monster = 괴물 이야기(mn)
 -- discovery = 발견·보물(dc) / career = 직업 과업(jb) / history = 역사의 현장(hx)
 do
-	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history" }
+	local BY = { og_ = "origin", om_ = "origin", ol_ = "origin", oi_ = "origin", wl_ = "legend", sl_ = "sea", mn_ = "monster", dc_ = "discovery", jb_ = "career", hx_ = "history", il_ = "main" }
 	local BossDefs = require(script.Parent.Bosses)
 	for _, row in Q do
 		local k = BY[string.sub(row.id, 1, 3)]

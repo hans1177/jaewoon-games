@@ -239,7 +239,7 @@ function J.collect(ctx,view)
 		local chains,orderKeys={},{}
 		for _, q in ctx.Quests.Quests do
 			local cat=q.strand
-			local isSeries=SERIES[cat] or (cat=="history" and string.sub(q.id,1,3)=="hx_")
+			local isSeries=SERIES[cat] or (cat=="history" and string.sub(q.id,1,3)=="hx_") or (cat=="main" and string.sub(q.id,1,3)=="il_")
 			if not isSeries then continue end
 			local key=string.gsub(q.id,"_%d+$","")
 			local ch=chains[key]
