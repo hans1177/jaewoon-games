@@ -1,29 +1,29 @@
 {
-  "runId": "51471879934",
+  "runId": "51481962924",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-voyage-manual.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
+  "scriptSha256": "c6d197d95bde5f8d95451ecc03d61aceedde4501bdf99199272e0ceb6ce1cd6a",
   "portBatch": null,
-  "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+  "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51471879934",
+    "name": "studio-frames-51481962924",
     "retentionDays": 1,
-    "runId": "51471879934"
+    "runId": "51481962924"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "4a9ba827d4a993a699b8a9f6c7f6b4eef6110cc6",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 11,
-    "completedSteps": 11,
+    "plannedSteps": 16,
+    "completedSteps": 16,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+    "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -63,7 +63,7 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "cc0041f9f4164a8dde4fe6cdf3c5e9c40ec10d2f",
+        "documentBlob": "1e1b8fab9017b3238d4c3269983f0e9729f403a8",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
         "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
@@ -406,14 +406,14 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -427,12 +427,10 @@
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "manual_hud",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "manual_hud-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 6,
@@ -443,96 +441,127 @@
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "manual_route_detail",
-      "status": "PASS",
-      "screenshots": [
-        "manual_route_detail-0.jpg"
-      ]
-    },
-    {
-      "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 9,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
       "type": "capture",
-      "name": "manual_hud2",
+      "name": "england-f-front",
       "status": "PASS",
       "screenshots": [
-        "manual_hud2-0.jpg"
+        "england-f-front-0.jpg"
       ]
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "capture",
+      "name": "england-f-side",
+      "status": "PASS",
+      "screenshots": [
+        "england-f-side-0.jpg"
+      ]
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "manual_hud-0.jpg",
-      "sha256": "479479399dd995f22cac7a4a76ef1dbe09c66257fa03283c7026092d70a6ebb4",
-      "comparison": "NO_BASELINE",
+      "name": "england-f-front-0.jpg",
+      "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51478776093",
+        "name": "england-f-front-0.jpg",
+        "sha256": "ddc66a82d9a1a6a61ec50fd5085e1e323be48c445ea8ea21dde460e6ab13fdb6",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471879934"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
     },
     {
-      "name": "manual_hud2-0.jpg",
-      "sha256": "3162dfc333f3445d8d59b564d375ed1b1bc1e461a11209e96f059a49d8a4113f",
-      "comparison": "NO_BASELINE",
+      "name": "england-f-side-0.jpg",
+      "sha256": "6abacf7678b2e82bebaf6a50482e487b81dc5871dd5c19c08beabc58961c43dd",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51478776093",
+        "name": "england-f-side-0.jpg",
+        "sha256": "603c2805e0c6c558fbc82530be1122eda8e0b9e2e5ac14c467fe33bf68b821c2",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471879934"
-    },
-    {
-      "name": "manual_route_detail-0.jpg",
-      "sha256": "bf0683564ad3b73031d7677166155711cd7d271b38f419cc638f844cb265c155",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471879934"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "manual_hud-0.jpg",
-        "bytes": 297255,
+        "name": "england-f-front-0.jpg",
+        "bytes": 302724,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "manual_hud2-0.jpg",
-        "bytes": 283871,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "manual_route_detail-0.jpg",
-        "bytes": 299895,
+        "name": "england-f-side-0.jpg",
+        "bytes": 348583,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -541,5 +570,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51478776093"
 }

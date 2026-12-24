@@ -1,15 +1,15 @@
 {
- "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
+ "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+   "out": "NEWGAME korea ok=true nation=nil port=london\ntext"
   },
   {
    "step": 2,
    "ctx": "Client",
-   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:01\ntext"
   },
   {
    "step": 4,
@@ -29,37 +29,37 @@
   {
    "step": 8,
    "ctx": "Client",
-   "out": "CAPTAIN_LOOK portrait=hv2:korea:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:korea:01 oKey=captain_source_joseon_f oId=92763089687628 oPortrait=hv2:korea:01 oClass=Model source=true boot=READY/nil\ntext"
+   "out": "CAPTAIN_LOOK portrait=hv2:england:01 wear=registered_game_mesh tone=1 painted=15 head=214,165,125 hand=214,165,125 torso=112,79,54 outfit=true edoGarment=false hat=true shoes=true | EDO swap=nil joints=52 common=female desired=hv2:england:01 oKey=captain_source_england oId=86059953344256 oPortrait=hv2:england:01 oClass=Model source=true boot=READY/nil\ntext"
   },
   {
    "step": 10,
    "ctx": "Client",
-   "out": "FACEDIAG tex=rbxassetid://114849155322574 status=Enum.AssetFetchStatus.Failure ok=true transp=0 fc=false cls=MeshPart headTex=\ntext"
+   "out": "FRONT faces=cls=MeshPart tex=rbxassetid://85051885469447 | FaceControls | key=nil swap=nil common=female src=captain_source_england\ntext"
   },
   {
    "step": 11,
    "ctx": "Client",
-   "out": "KOREA_AB_BASE g=male age=adult dist=21\ntext"
+   "out": "DUMP CaptainResolvedGender=female AppearanceGender=nil MareOfficialRigJoints=52 MareSharedHairKey=hair_low_bun CaptainFaceKey=nil CaptainWearableStatus=registered_game_mesh MareCommonCaptainGender=female CaptainDesiredSource=captain_source_england MareWardrobeEquipped=nil CaptainPortraitLook=hv2:england:01 || KIDS MeshPart:Head,MeshPart:LeftFoot,MeshPart:LeftHand,MeshPart:LeftLowerArm,MeshPart:LeftLowerLeg,MeshPart:LeftUpperArm,MeshPart:LeftUpperLeg,MeshPart:LowerTorso,MeshPart:RightFoot,MeshPart:RightHand,MeshPart:RightLowerArm,MeshPart:RightLowerLeg,MeshPart:RightUpperArm,MeshPart:RightUpperLeg,MeshPart:UpperTorso,Folder:InitialPoses,Part:HumanoidRootPart,Humanoid:Humanoid,HumanoidRigDescription:HumanoidRigDescription,Model:CaptainOutfit,Model:CaptainHair,Model:CaptainHat,Model:CaptainAccessory,Model:CaptainLeftShoe,Model:CaptainRightShoe,Model:R15Asset_male_peasant_plain_body_UpperTorso,Model:R15Asset_male_peasant_legs_UpperTorso || HEAD head=MeshPart tex=rbxassetid://85051885469447,FaceControls:FaceControls,WrapTarget:HeadWrapTarget,Attachment:NeckRigAttachment,NoCollisionConstraint:HumanoidRootPartNoCollision,NoCollisionConstraint:LeftUpperArmNoCollision,NoCollisionConstraint:RightUpperArmNoCollision,AnimationConstraint:Neck,BallSocketConstraint:NeckBallSocket,StringValue:AvatarPartScaleType,Vector3Value:OriginalSize,Bone:HeadBase\ntext"
+  },
+  {
+   "step": 12,
+   "capture": "england-f-front",
+   "files": 1
   },
   {
    "step": 13,
-   "capture": "korea-resident-baseline",
-   "files": 1
+   "ctx": "Client",
+   "out": "SIDE ok\ntext"
   },
   {
    "step": 14,
-   "ctx": "Client",
-   "out": "KOREA_AB_NEUTRAL_MISSING Head\ntext"
-  },
-  {
-   "step": 16,
-   "capture": "korea-resident-native-fit",
+   "capture": "england-f-side",
    "files": 1
   },
   {
-   "step": 17,
+   "step": 15,
    "ctx": "Client",
-   "out": "KOREA_AB_RESTORED true\ntext"
+   "out": "CAMERA_RESET Enum.CameraType.Custom\ntext"
   }
  ],
  "errors": [],
@@ -68,92 +68,82 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35004
+   "elapsedMs": 35009
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 7229
+   "elapsedMs": 8201
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 26535
+   "elapsedMs": 30299
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 14012
+   "elapsedMs": 14017
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 235
+   "elapsedMs": 300
   },
   {
    "step": 5,
    "type": "luau",
-   "elapsedMs": 2215
+   "elapsedMs": 1598
   },
   {
    "step": 6,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2515
   },
   {
    "step": 7,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 101
   },
   {
    "step": 8,
    "type": "luau",
-   "elapsedMs": 2114
+   "elapsedMs": 2113
   },
   {
    "step": 9,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2500
   },
   {
    "step": 10,
    "type": "luau",
-   "elapsedMs": 321
+   "elapsedMs": 534
   },
   {
    "step": 11,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 83
   },
   {
    "step": 12,
-   "type": "wait",
-   "elapsedMs": 1500
+   "type": "capture",
+   "elapsedMs": 1522
   },
   {
    "step": 13,
-   "type": "capture",
-   "elapsedMs": 1402
+   "type": "luau",
+   "elapsedMs": 427
   },
   {
    "step": 14,
-   "type": "luau",
-   "elapsedMs": 115
+   "type": "capture",
+   "elapsedMs": 1616
   },
   {
    "step": 15,
-   "type": "wait",
-   "elapsedMs": 1500
-  },
-  {
-   "step": 16,
-   "type": "capture",
-   "elapsedMs": 1497
-  },
-  {
-   "step": 17,
    "type": "luau",
-   "elapsedMs": 385
+   "elapsedMs": 633
   }
  ],
  "consoleCapture": {
@@ -163,8 +153,8 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 18,
-  "completedSteps": 18,
+  "plannedSteps": 16,
+  "completedSteps": 16,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
@@ -174,126 +164,114 @@
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-5456",
-  "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
-  "startedAt": "2026-12-23T22:59:05.989Z",
-  "endedAt": "2026-12-23T23:00:46.074Z",
-  "durationSeconds": 99.9,
+  "recordingId": "studio-window-3656",
+  "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+  "startedAt": "2026-12-24T01:24:38.227Z",
+  "endedAt": "2026-12-24T01:26:20.436Z",
+  "durationSeconds": 102,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "19730/999",
-  "bytes": 4544847,
-  "sha256": "21e262cda5f74271f43fa5e709549ac952bd51fc6d63e7780891eaa4e5bbb2e5",
+  "frameRate": "334/17",
+  "bytes": 2882800,
+  "sha256": "3c5d0e9ff608a27ff6faa933a458f945f1fa25530aa981990c0f93bce119bd45",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.738
+    "seconds": 0.736
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.742
+    "seconds": 35.745
    },
    {
     "step": 2,
     "type": "luau",
     "name": "",
-    "seconds": 42.971
+    "seconds": 43.946
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 69.506
+    "seconds": 74.245
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 83.518
+    "seconds": 88.262
    },
    {
     "step": 5,
     "type": "luau",
     "name": "",
-    "seconds": 83.753
+    "seconds": 88.562
    },
    {
     "step": 6,
     "type": "wait",
     "name": "",
-    "seconds": 85.968
+    "seconds": 90.16
    },
    {
     "step": 7,
     "type": "luau",
     "name": "",
-    "seconds": 88.478
+    "seconds": 92.675
    },
    {
     "step": 8,
     "type": "luau",
     "name": "",
-    "seconds": 88.556
+    "seconds": 92.78
    },
    {
     "step": 9,
     "type": "wait",
     "name": "",
-    "seconds": 90.67
+    "seconds": 94.893
    },
    {
     "step": 10,
     "type": "luau",
     "name": "",
-    "seconds": 93.18
+    "seconds": 97.393
    },
    {
     "step": 11,
     "type": "luau",
     "name": "",
-    "seconds": 93.501
+    "seconds": 97.927
    },
    {
     "step": 12,
-    "type": "wait",
-    "name": "",
-    "seconds": 93.685
+    "type": "capture",
+    "name": "england-f-front",
+    "seconds": 98.01
    },
    {
     "step": 13,
-    "type": "capture",
-    "name": "korea-resident-baseline",
-    "seconds": 95.185
+    "type": "luau",
+    "name": "",
+    "seconds": 99.532
    },
    {
     "step": 14,
-    "type": "luau",
-    "name": "",
-    "seconds": 96.587
+    "type": "capture",
+    "name": "england-f-side",
+    "seconds": 99.959
    },
    {
     "step": 15,
-    "type": "wait",
-    "name": "",
-    "seconds": 96.702
-   },
-   {
-    "step": 16,
-    "type": "capture",
-    "name": "korea-resident-native-fit",
-    "seconds": 98.202
-   },
-   {
-    "step": 17,
     "type": "luau",
     "name": "",
-    "seconds": 99.699
+    "seconds": 101.575
    }
   ],
   "backend": "studio-window-only",

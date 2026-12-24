@@ -2,23 +2,23 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51458282837",
+    "runId": "51481962924",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-korea-resident-native-ab.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
     "portBatch": null,
-    "at": "2026-12-23T23:00:59.035Z",
-    "sourceRevision": "70c7711d3dafb006f7e42e66328cec12265d1545",
+    "at": "2026-12-24T01:26:39.843Z",
+    "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
     "captureArtifact": {
-      "name": "studio-frames-51458282837",
+      "name": "studio-frames-51481962924",
       "retentionDays": 1,
-      "runId": "51458282837"
+      "runId": "51481962924"
     },
     "result": "PASS",
     "frames": 2,
-    "changedFrames": 0,
+    "changedFrames": 2,
     "summary": {
-      "plannedSteps": 18,
-      "completedSteps": 18,
+      "plannedSteps": 16,
+      "completedSteps": 16,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 2,
       "abortedEarly": false
     },
-    "path": "runs/51458282837"
+    "path": "runs/51481962924"
   },
   "lastDeepAt": "2026-12-18T00:42:50.136Z",
   "runs": [
+    {
+      "runId": "51481962924",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
+      "portBatch": null,
+      "at": "2026-12-24T01:26:39.843Z",
+      "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+      "captureArtifact": {
+        "name": "studio-frames-51481962924",
+        "retentionDays": 1,
+        "runId": "51481962924"
+      },
+      "result": "PASS",
+      "frames": 2,
+      "changedFrames": 2,
+      "summary": {
+        "plannedSteps": 16,
+        "completedSteps": 16,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 2,
+        "abortedEarly": false
+      },
+      "path": "runs/51481962924"
+    },
     {
       "runId": "51458282837",
       "kind": "studio",
@@ -155,33 +182,6 @@
       "changedFrames": 0,
       "summary": {},
       "path": "runs/51478123542"
-    },
-    {
-      "runId": "51471879934",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-voyage-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T00:58:45.026Z",
-      "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
-      "captureArtifact": {
-        "name": "studio-frames-51471879934",
-        "retentionDays": 1,
-        "runId": "51471879934"
-      },
-      "result": "PASS",
-      "frames": 3,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 11,
-        "completedSteps": 11,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 3,
-        "abortedEarly": false
-      },
-      "path": "runs/51471879934"
     },
     {
       "runId": "50194232188",

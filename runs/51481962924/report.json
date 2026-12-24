@@ -1,0 +1,289 @@
+{
+ "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=london\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(조수 윌이(가) 무료로 합류했다! 학자 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:england:01\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:england:01 wear=registered_game_mesh tone=1 painted=15 head=214,165,125 hand=214,165,125 torso=112,79,54 outfit=true edoGarment=false hat=true shoes=true | EDO swap=nil joints=52 common=female desired=hv2:england:01 oKey=captain_source_england oId=86059953344256 oPortrait=hv2:england:01 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "FRONT faces=cls=MeshPart tex=rbxassetid://85051885469447 | FaceControls | key=nil swap=nil common=female src=captain_source_england\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "DUMP CaptainResolvedGender=female AppearanceGender=nil MareOfficialRigJoints=52 MareSharedHairKey=hair_low_bun CaptainFaceKey=nil CaptainWearableStatus=registered_game_mesh MareCommonCaptainGender=female CaptainDesiredSource=captain_source_england MareWardrobeEquipped=nil CaptainPortraitLook=hv2:england:01 || KIDS MeshPart:Head,MeshPart:LeftFoot,MeshPart:LeftHand,MeshPart:LeftLowerArm,MeshPart:LeftLowerLeg,MeshPart:LeftUpperArm,MeshPart:LeftUpperLeg,MeshPart:LowerTorso,MeshPart:RightFoot,MeshPart:RightHand,MeshPart:RightLowerArm,MeshPart:RightLowerLeg,MeshPart:RightUpperArm,MeshPart:RightUpperLeg,MeshPart:UpperTorso,Folder:InitialPoses,Part:HumanoidRootPart,Humanoid:Humanoid,HumanoidRigDescription:HumanoidRigDescription,Model:CaptainOutfit,Model:CaptainHair,Model:CaptainHat,Model:CaptainAccessory,Model:CaptainLeftShoe,Model:CaptainRightShoe,Model:R15Asset_male_peasant_plain_body_UpperTorso,Model:R15Asset_male_peasant_legs_UpperTorso || HEAD head=MeshPart tex=rbxassetid://85051885469447,FaceControls:FaceControls,WrapTarget:HeadWrapTarget,Attachment:NeckRigAttachment,NoCollisionConstraint:HumanoidRootPartNoCollision,NoCollisionConstraint:LeftUpperArmNoCollision,NoCollisionConstraint:RightUpperArmNoCollision,AnimationConstraint:Neck,BallSocketConstraint:NeckBallSocket,StringValue:AvatarPartScaleType,Vector3Value:OriginalSize,Bone:HeadBase\ntext"
+  },
+  {
+   "step": 12,
+   "capture": "england-f-front",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "SIDE ok\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "england-f-side",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "CAMERA_RESET Enum.CameraType.Custom\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35009
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 8201
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 30299
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14017
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 300
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 1598
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 101
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2113
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 2500
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 534
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 12,
+   "type": "capture",
+   "elapsedMs": 1522
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 427
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1616
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 633
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 16,
+  "completedSteps": 16,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 2,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-3656",
+  "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+  "startedAt": "2026-12-24T01:24:38.227Z",
+  "endedAt": "2026-12-24T01:26:20.436Z",
+  "durationSeconds": 102,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "334/17",
+  "bytes": 2882800,
+  "sha256": "3c5d0e9ff608a27ff6faa933a458f945f1fa25530aa981990c0f93bce119bd45",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.736
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.745
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 43.946
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 74.245
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.262
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 88.562
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 90.16
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.675
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 92.78
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 94.893
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.393
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 97.927
+   },
+   {
+    "step": 12,
+    "type": "capture",
+    "name": "england-f-front",
+    "seconds": 98.01
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.532
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "england-f-side",
+    "seconds": 99.959
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 101.575
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
