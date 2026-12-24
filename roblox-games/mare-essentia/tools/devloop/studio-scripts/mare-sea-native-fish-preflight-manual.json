@@ -1,9 +1,13 @@
 [
   {
+    "type": "wait",
+    "ms": 35000
+  },
+  {
     "type": "luau",
     "ctx": "Server",
     "label": "sea-native-fish-priority-request",
-    "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_ONLY\")\nlocal core=game:GetService(\"ServerScriptService\"):WaitForChild(\"Core\",10)\nassert(core,\"SEA_NATIVE_PRIORITY_CORE_MISSING\")\nlocal key=\"MareQaNativeSeaFishPreflight\"\nlocal deadline=os.clock()+120\ncore:SetAttribute(key,deadline)\n-- Fail-safe cleanup even if a Studio step aborts before normal cleanup.\ntask.delay(120,function() if core.Parent and core:GetAttribute(key)==deadline then core:SetAttribute(key,nil) end end)\nreturn \"SEA_NATIVE_FISH_PENDING_PRIORITY_REQUEST exact two registered assets; existing loader only\""
+    "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and Run:IsRunning() and Run:IsServer() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_SERVER_ONLY\")\nlocal container=game:GetService(\"ServerScriptService\"):WaitForChild(\"Server\",10)\nassert(container,\"SEA_NATIVE_PRIORITY_SERVER_CONTAINER_MISSING\")\nlocal core=container:WaitForChild(\"Core\",10)\nassert(core and core:IsA(\"Script\"),\"SEA_NATIVE_PRIORITY_CORE_MISSING:\"..container:GetFullName())\nlocal key=\"MareQaNativeSeaFishPreflight\"\nlocal deadline=os.clock()+120\ncore:SetAttribute(key,deadline)\n-- Fail-safe cleanup even if a Studio step aborts before normal cleanup.\ntask.delay(120,function() if core.Parent and core:GetAttribute(key)==deadline then core:SetAttribute(key,nil) end end)\nreturn \"SEA_NATIVE_FISH_PENDING_PRIORITY_REQUEST exact two registered assets; existing loader only; core=\"..core:GetFullName()..\" stage=\"..tostring(game:GetService(\"ReplicatedStorage\"):GetAttribute(\"MareCoreStartStage\"))"
   },
   {
     "type": "wait",
@@ -123,6 +127,6 @@
     "type": "luau",
     "ctx": "Server",
     "label": "sea-native-fish-priority-clear",
-    "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_ONLY\")\nlocal core=game:GetService(\"ServerScriptService\"):FindFirstChild(\"Core\")\nif core then core:SetAttribute(\"MareQaNativeSeaFishPreflight\",nil) end\nreturn \"SEA_NATIVE_FISH_PENDING_PRIORITY_CLEARED\""
+    "code": "local Run=game:GetService(\"RunService\")\nassert(Run:IsStudio() and Run:IsRunning() and Run:IsServer() and game.GameId==0 and game.PlaceId==0,\"SEA_NATIVE_PREFLIGHT_UNPUBLISHED_ONLY\")\nlocal container=game:GetService(\"ServerScriptService\"):FindFirstChild(\"Server\")\nlocal core=container and container:FindFirstChild(\"Core\")\nif core then core:SetAttribute(\"MareQaNativeSeaFishPreflight\",nil) end\nreturn \"SEA_NATIVE_FISH_PENDING_PRIORITY_CLEARED\""
   }
 ]
