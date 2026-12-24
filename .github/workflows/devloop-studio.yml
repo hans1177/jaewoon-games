@@ -829,6 +829,21 @@ jobs:
               }
             }
             Write-Host "STUDIO_ROBLOX_CACHE_OLD_FREED_MB=$([math]::Round($cacheFreed/1MB,1))"
+            # [오너 "삭제해 필요없는거" 2026-12-25] 여전히 2GB 미만이면 다시 받으면 되는 캐시만 전부 비운다(Studio 종료 상태에서):
+            # Roblox rbx-storage(자산 캐시)·Downloads(설치 파일)·1시간 넘은 logs, Windows 업데이트 다운로드 7일+.
+            # 설치 프로그램·Android·Ollama·MYBOX·VS Code·Playwright 등 다른 도구 데이터는 지우지 않는다.
+            if (([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))).AvailableFreeSpace -lt 2GB -and -not @(Get-Process RobloxStudioBeta, RobloxPlayerBeta -ErrorAction SilentlyContinue).Count) {
+              $fullFreed = 0
+              foreach ($pair in @(@((Join-Path $rbx 'rbx-storage'), 0), @((Join-Path $rbx 'Downloads'), 0), @((Join-Path $rbx 'logs'), 1), @('C:\Windows\SoftwareDistribution\Download', 168))) {
+                $dirPath = $pair[0]; $minAgeH = $pair[1]
+                if (Test-Path -LiteralPath $dirPath -PathType Container) {
+                  foreach ($f in @(Get-ChildItem -LiteralPath $dirPath -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$minAgeH) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                    try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $fullFreed += $len } catch { }
+                  }
+                }
+              }
+              Write-Host "STUDIO_CACHE_FULL_FREED_MB=$([math]::Round($fullFreed/1MB,1))"
+            }
             # 진단: Roblox 하위 폴더·C 최상위 큰 폴더 크기(삭제 없음)
             foreach ($sub in @(Get-ChildItem -LiteralPath $rbx -Directory -Force -ErrorAction SilentlyContinue)) {
               $sz = (Get-ChildItem -LiteralPath $sub.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
