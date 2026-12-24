@@ -1,29 +1,29 @@
 {
-  "runId": "51523234477",
+  "runId": "51529610008",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "cd6bbc77ddd4eae4a6baf0960c0cc69341d1bafc",
+  "sourceRevision": "2dfcbaf10ee84b9719775d592f38d17742c7e8ec",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51523234477",
+    "name": "studio-frames-51529610008",
     "retentionDays": 1,
-    "runId": "51523234477"
+    "runId": "51529610008"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "3fee40e0eccac6410cf5967b46a1f7b3db15f2a0",
+  "mainShaAtArchive": "8b371e3269a55e68027a172cf084870c86f4b5e1",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 19,
-    "completedSteps": 19,
+    "plannedSteps": 24,
+    "completedSteps": 24,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 6,
+    "plannedFrames": 7,
+    "capturedFrames": 7,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "cd6bbc77ddd4eae4a6baf0960c0cc69341d1bafc",
+    "sourceRevision": "2dfcbaf10ee84b9719775d592f38d17742c7e8ec",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -448,12 +448,10 @@
     },
     {
       "step": 8,
-      "type": "capture",
-      "name": "journal_home",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "journal_home-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 9,
@@ -464,6 +462,29 @@
     },
     {
       "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "capture",
+      "name": "journal_home",
+      "status": "PASS",
+      "screenshots": [
+        "journal_home-0.jpg"
+      ]
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
       "type": "capture",
       "name": "journal_og_merchant",
       "status": "PASS",
@@ -472,14 +493,14 @@
       ]
     },
     {
-      "step": 11,
+      "step": 14,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 12,
+      "step": 15,
       "type": "capture",
       "name": "journal_wl_kraken",
       "status": "PASS",
@@ -488,14 +509,14 @@
       ]
     },
     {
-      "step": 13,
+      "step": 16,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 14,
+      "step": 17,
       "type": "capture",
       "name": "journal_sl_barbarossa",
       "status": "PASS",
@@ -504,14 +525,14 @@
       ]
     },
     {
-      "step": 15,
+      "step": 18,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 19,
       "type": "capture",
       "name": "journal_mn_manticore",
       "status": "PASS",
@@ -520,149 +541,218 @@
       ]
     },
     {
-      "step": 17,
+      "step": 20,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 18,
+      "step": 21,
       "type": "capture",
       "name": "journal_oi_soldier",
       "status": "PASS",
       "screenshots": [
         "journal_oi_soldier-0.jpg"
       ]
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "journal_il6",
+      "status": "PASS",
+      "screenshots": [
+        "journal_il6-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
       "name": "journal_home-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "NO_BASELINE",
+      "sha256": "3a0adc1a5f24e587e5d47ffba0545eab716c7aee181ed079b293481bc7ff27b4",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_home-0.jpg",
+        "sha256": "d39142a0cf70a55f8b21523732de19ca96d7d7d07063677171311f8a097158cd",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51523234477"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
+    },
+    {
+      "name": "journal_il6-0.jpg",
+      "sha256": "e6bbb0a330e2807db257c0b1fc1f476797f931c69da234ac72fe195cba3c1923",
+      "comparison": "CHANGED_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_il6-0.jpg",
+        "sha256": "3f952396e67bf3eb95a7445a485c580494712f54955a64fc39974dc5f275e788",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
     },
     {
       "name": "journal_mn_manticore-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "NO_BASELINE",
+      "sha256": "8b8065ff2549cdc14a4f16eb611a5abcce1d82bf7c7ff4e7b4d2ae0c276c05f3",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_mn_manticore-0.jpg",
+        "sha256": "fdfdc724bbb8313a8af0b231e8b754878862edc353dbd522e76260d28b3434a1",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51523234477"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
     },
     {
       "name": "journal_og_merchant-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "NO_BASELINE",
+      "sha256": "c35d1a751b9486a7b46c3e8e213711cb3a5c3b8cc56172ed3735efd32d06a861",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_og_merchant-0.jpg",
+        "sha256": "0c3d892b627dcf125c782d70caae5d34871ddd0bdf029521d9ccf6f09461ada5",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51523234477"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
     },
     {
       "name": "journal_oi_soldier-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "NO_BASELINE",
+      "sha256": "506c53d21379d54cd326445fc191cbc0892005bd8b94672870f3ba09d68ed846",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_oi_soldier-0.jpg",
+        "sha256": "56c3e705f4a858576c3daa08b2bb4aa8c13be9d4579738951a9dbee113bb008b",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51523234477"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
     },
     {
       "name": "journal_sl_barbarossa-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "NO_BASELINE",
+      "sha256": "63d85ca8050b13bca27fc1659f8eaf29623f4a6669cc20e74ea0a580216b9e53",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_sl_barbarossa-0.jpg",
+        "sha256": "46e55fb2716ab91f77cfbed0db785bc61d13e3239ab2c3bf359ef3e36dc46be0",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51523234477"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
     },
     {
       "name": "journal_wl_kraken-0.jpg",
-      "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-      "comparison": "NO_BASELINE",
+      "sha256": "99d16d5f32725da5041a5ffe856122a96eeda43e7af927f8e2b3bd2327f19b5b",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51526926010",
+        "name": "journal_wl_kraken-0.jpg",
+        "sha256": "02ee57196e5d5907979bb8b32c47fe34efc3b9a42e9849bd664fb24d3b41a97c",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51523234477"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529610008"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 6,
+    "checked": 7,
     "invalid": 0,
-    "uniqueImages": 1,
+    "uniqueImages": 7,
     "duplicateSceneFrames": 0,
-    "duplicateGroups": [
-      {
-        "sha256": "3e2ddfc97ad16b92316c487e8b6380487e4b7cf60d3fa354e5a43266b9a75c09",
-        "names": [
-          "journal_home-0.jpg",
-          "journal_mn_manticore-0.jpg",
-          "journal_og_merchant-0.jpg",
-          "journal_oi_soldier-0.jpg",
-          "journal_sl_barbarossa-0.jpg",
-          "journal_wl_kraken-0.jpg"
-        ],
-        "scenes": [],
-        "conflicting": false
-      }
-    ],
+    "duplicateGroups": [],
     "images": [
       {
         "name": "journal_home-0.jpg",
-        "bytes": 237971,
+        "bytes": 354516,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "journal_il6-0.jpg",
+        "bytes": 344702,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "journal_mn_manticore-0.jpg",
-        "bytes": 237971,
+        "bytes": 352864,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "journal_og_merchant-0.jpg",
-        "bytes": 237971,
+        "bytes": 343957,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "journal_oi_soldier-0.jpg",
-        "bytes": 237971,
+        "bytes": 355699,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "journal_sl_barbarossa-0.jpg",
-        "bytes": 237971,
+        "bytes": 341304,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
         "name": "journal_wl_kraken-0.jpg",
-        "bytes": 237971,
+        "bytes": 334722,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -671,5 +761,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51516978800"
+  "previousRunId": "51526926010"
 }
