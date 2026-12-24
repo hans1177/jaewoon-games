@@ -1,33 +1,33 @@
 {
-  "runId": "51538372023",
+  "runId": "51544058785",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "add85c78afb26fa653af7fae7c0e642b22bac806",
+  "sourceRevision": "01ff5cd456e09d7385749cc3cddbf8719dad852b",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51538372023",
+    "name": "studio-frames-51544058785",
     "retentionDays": 1,
-    "runId": "51538372023"
+    "runId": "51544058785"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "b6d783a0735f07bb5b87953c91f03251c174ad4f",
+  "mainShaAtArchive": "dd9d9e3334ed16635380fad8e9e320a8fe814466",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 3,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 32,
+    "completedSteps": 14,
+    "plannedClicks": 3,
+    "successfulClicks": 3,
     "skippedOptionalClicks": 0,
     "plannedFrames": 7,
     "capturedFrames": 0,
     "abortedEarly": true
   },
   "errors": [
-    "step2:MCP timeout: tools/call"
+    "step13:MCP timeout: tools/call"
   ],
   "compositeErrors": {
     "groups": [
@@ -35,7 +35,7 @@
         "signature": "UNCLASSIFIED_STEP_FAILURE",
         "count": 1,
         "steps": [
-          2
+          13
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,14 +44,14 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 21,
+    "remainingSteps": 18,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "add85c78afb26fa653af7fae7c0e642b22bac806",
+    "sourceRevision": "01ff5cd456e09d7385749cc3cddbf8719dad852b",
     "exactScript": false,
-    "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
+    "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -211,6 +211,10 @@
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
+        "document": "roblox-games/mare-essentia/docs/PRODUCTION_CHECKLIST_2026_12.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
         "status": "PARTIAL_MAPPING_ONLY"
       },
@@ -327,6 +331,14 @@
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
+        "document": "roblox-games/mare-essentia/docs/ANIMAL_COMPANION_BREEDS_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/DOMESTIC_ANIMAL_PRODUCTION_BRIEF.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
         "document": "roblox-games/mare-essentia/docs/discoveries/MISSING.md",
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
@@ -421,88 +433,88 @@
       "step": 2,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "click_from_luau",
+      "name": "titleNationNext",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "click_from_luau",
+      "name": "titleOriginNext",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "type": "click_from_luau",
+      "name": "title03",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
-      "type": "capture",
-      "name": "journal_home",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "journal_og_merchant",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 14,
@@ -513,8 +525,8 @@
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "journal_wl_kraken",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -527,8 +539,8 @@
     },
     {
       "step": 17,
-      "type": "capture",
-      "name": "journal_sl_barbarossa",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -542,7 +554,7 @@
     {
       "step": 19,
       "type": "capture",
-      "name": "journal_mn_manticore",
+      "name": "journal_home",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -556,7 +568,7 @@
     {
       "step": 21,
       "type": "capture",
-      "name": "journal_oi_soldier",
+      "name": "journal_og_merchant",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -569,6 +581,62 @@
     },
     {
       "step": 23,
+      "type": "capture",
+      "name": "journal_wl_kraken",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "journal_sl_barbarossa",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "capture",
+      "name": "journal_mn_manticore",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "capture",
+      "name": "journal_oi_soldier",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
       "type": "capture",
       "name": "journal_il6",
       "status": "NOT_RUN",
