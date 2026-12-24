@@ -228,6 +228,17 @@ for (const [key, m] of Object.entries(cand.models)) {
   const ok = [0, 1].every(i => { const r = (a[i] / a[2]) / Math.max(1e-6, b[i] / b[2]); return r > 1 / 1.6 && r < 1.6; });
   if (ok) approved[key] = m.parts;
 }
+// [오너 승인 장부 2026-12-24] 오너가 시안 사진을 눈으로 보고 승인한 정확한 실행본은 종류(괴물·장비 등)와 상관없이 항상 유지한다.
+// 장부: docs/assets/robloxai-owner-approved.json — 승인 취소는 그 항목을 지운다. 자동 수확이 수동 등록을 지우던 문제(#21623) 방지.
+{
+  const OWNER = path.join(GAME, 'docs/assets/robloxai-owner-approved.json');
+  if (fs.existsSync(OWNER)) {
+    const owner = JSON.parse(fs.readFileSync(OWNER, 'utf8'));
+    for (const [key, m] of Object.entries(owner.models || {})) {
+      if (m && m.approvedBy === 'owner' && validWantedParts(m)) approved[key] = m.parts;
+    }
+  }
+}
 // Canonical row formatter moved next to the existing approval ledger.
 const aiBody = '--!nonstrict\n-- [로블록스 AI 3D 교체 2026-12-23] 자동 승인된 교체본만 들어간다(tools/robloxai_harvest.mjs 가 채운다).\n'
   + '-- 키 → { parts = {...} }. 원래 자산 번호(AssetIds)는 그대로 둔다. 되돌리기: 해당 줄을 지우면 다음 배포부터 원래 자산.\nreturn {\n'
