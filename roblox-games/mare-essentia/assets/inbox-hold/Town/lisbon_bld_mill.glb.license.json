@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://poly.pizza/m/52yaPyaAAG",
+  "sourcePage": "https://poly.pizza/m/52yaPyaAAG",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_mill.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_mill.glb",
+      "sha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+      "gitBlobSha1": "58895b8bdd93704fe2cae2c1318e136516d9d30a",
+      "assetId": "72010000611233",
+      "originalUrl": "https://poly.pizza/m/52yaPyaAAG",
+      "author": "Quaternius; Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/windmill.glb",
+      "sha256": "4b14db045b66ff39b97b9b5fc0a0c2a6444dc3b9b9fe414d5ac7cae5dac28f97",
+      "gitBlobSha1": "58f1d27c27e4405dab0dd9c486b8eeb622cf502a",
+      "assetId": "124744982400234",
+      "originalUrl": "https://poly.pizza/m/52yaPyaAAG",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "assetId": "92517354213611",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Adapted approved windmill to a lower, wider tower with aligned sail assembly, limewash masonry tint, ochre trim, terracotta roof material and independent weathered sail-frame material. Two original loading crates moved to side yard, preserving central approach and AABB clearance. Original binary geometry and textures preserved; no new primitive geometry.",
+  "sha256": "fbf443df2d273a318d4cc99e9be02153a6215595e90c88c6ace9ce72ea25cbd4",
+  "sourceSha256": "fbf443df2d273a318d4cc99e9be02153a6215595e90c88c6ace9ce72ea25cbd4",
+  "sourceGitBlobSha1": "80caeef26cfc7732f82a4a837f9acae3907f256f",
+  "bytes": 347488,
+  "sourceSizeBytes": 347488,
+  "triangles": 7979,
+  "sceneTriangles": 7979,
+  "staticBounds": {
+    "min": [
+      -4.55610973238945,
+      0,
+      -2.8695932805538176
+    ],
+    "max": [
+      4.55610973238945,
+      9.358878623791504,
+      2.8695932805538176
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "mill",
+  "stage": 2,
+  "sourceRevision": "51dae21262d488d984769d572f1339269cc24cae",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_SOURCE_HASH_GROUND_PIVOT_CRATE_CLEARANCE_CHECKED",
+  "missingRequiredDetails": [
+    "Exact Portuguese windmill shape and roof tile finish, azulejo accents, iron grilles, grain contents, sail animation and collision, terrain placement and PBR, visual/mobile runtime review"
+  ]
+}
