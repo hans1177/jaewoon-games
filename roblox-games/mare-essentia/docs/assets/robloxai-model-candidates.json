@@ -5540,33 +5540,66 @@
    "parts": [
     {
      "pos": [
-      0.0023592067882418633,
-      -0.005805373191833496,
-      0.006792883854359388
+      0.0010512769222259521,
+      -0.0011584758758544922,
+      0.002247558208182454
      ],
-     "tex": "rbxassetid://119423329892657",
+     "tex": "rbxassetid://102630204292310",
      "rot": [
       0,
       0,
       0
      ],
-     "mesh": "rbxassetid://95346913194717",
+     "mesh": "rbxassetid://117290815170533",
      "size": [
-      1.4993906021118164,
-      3.000051498413086,
-      1.6028178930282593
+      2.669894218444824,
+      3.0000734329223633,
+      2.1903977394104004
      ]
     }
    ],
    "key": "Animals/zoo_stork",
    "size": [
-    1.4993913173675537,
-    2.999999761581421,
-    1.6028006076812744
+    2.6698758602142334,
+    3,
+    2.1903538703918457
    ],
-   "run": 51493471462,
+   "run": 51534486391,
    "wanted": true,
-   "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
+   "reviewHold": "ANIMAL_REWORK_VISUAL_PENDING",
+   "previousReceipt": {
+    "parts": [
+     {
+      "pos": [
+       0.0023592067882418633,
+       -0.005805373191833496,
+       0.006792883854359388
+      ],
+      "tex": "rbxassetid://119423329892657",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "mesh": "rbxassetid://95346913194717",
+      "size": [
+       1.4993906021118164,
+       3.000051498413086,
+       1.6028178930282593
+      ]
+     }
+    ],
+    "key": "Animals/zoo_stork",
+    "size": [
+     1.4993913173675537,
+     2.999999761581421,
+     1.6028006076812744
+    ],
+    "run": 51493471462,
+    "wanted": true,
+    "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
+   },
+   "reworkPrompt": "white stork, long red beak and legs, black wing tips, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
   },
   "Animals/zoo_eider": {
    "parts": [
