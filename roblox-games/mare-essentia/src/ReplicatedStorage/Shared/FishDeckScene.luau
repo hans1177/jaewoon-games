@@ -65,14 +65,19 @@ function M.run(opts)
 	gui.Parent = opts.playerGui
 	local vp = Instance.new("ViewportFrame")
 	vp.Size = UDim2.fromScale(1, 1)
-	vp.BackgroundColor3 = Color3.fromRGB(140, 185, 220)
+	-- Use the gradient's authored colors directly, not a second blue multiplier.
+	vp.BackgroundColor3 = Color3.new(1, 1, 1)
 	vp.Ambient = Color3.fromRGB(150, 160, 170)
 	vp.LightColor = Color3.fromRGB(255, 245, 225)
 	vp.LightDirection = Vector3.new(-0.4, -1, -0.6)
 	vp.Parent = gui
 	local sky = Instance.new("UIGradient")
 	sky.Rotation = 90
-	sky.Color = ColorSequence.new(Color3.fromRGB(110, 160, 215), Color3.fromRGB(205, 225, 235))
+	sky.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(61, 111, 160)),
+		ColorSequenceKeypoint.new(.48, Color3.fromRGB(177, 207, 223)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(133, 173, 193)),
+	})
 	sky.Parent = vp
 	local world = Instance.new("WorldModel")
 	world.Parent = vp
@@ -82,18 +87,20 @@ function M.run(opts)
 	vp.CurrentCamera = cam
 
 	-- 바다와 갑판
-	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(29, 91, 119), nil, Enum.Material.Glass, 0.64)
-	-- The Viewport sea has no terrain wave shader. Subtle horizontal crests give
-	-- visible surface depth without opaque water concealing the registered fish.
+	local sea = part(world, Vector3.new(900, 1, 900), CFrame.new(0, -1, -200), Color3.fromRGB(29, 91, 119), nil, Enum.Material.Glass, .74)
+	-- ViewportFrame cannot use Terrain's wave shader. Use a small tapered field
+	-- of shallow moving crests, not brighter fish proxies or an opaque water lid.
+	-- Spread the far rows wider so the field remains readable as the player pans.
 	local seaRipples = {}
-	for i=1,28 do
+	for i=1,42 do
 		local row, col=math.floor((i-1)/7),(i-1)%7
-		local dx=(col-3)*11+math.sin(i*2.17)*3.4
-		local dz=-7-row*18+math.cos(i*1.91)*3
-		local stretch=3.1+row*.9+math.sin(i*1.4)*1.2
-		local crest=part(world,Vector3.new(stretch,.024,.14+row*.035),CFrame.new(dx,-.475,dz),
-			Color3.fromRGB(172,213,222),nil,Enum.Material.SmoothPlastic,.56)
-		table.insert(seaRipples,{part=crest,x=dx,z=dz,phase=i*1.73})
+		local dx=(col-3)*(11+row*3)+math.sin(i*2.17)*3.4
+		local dz=-7-row*17+math.cos(i*1.91)*3
+		local stretch=4.4+row*1.5+math.sin(i*1.4)*1.5
+		local alpha=.32+row*.045
+		local crest=part(world,Vector3.new(stretch,.024,.26+row*.065),CFrame.new(dx,-.475,dz),
+			Color3.fromRGB(180,219,224),nil,Enum.Material.SmoothPlastic,alpha)
+		table.insert(seaRipples,{part=crest,x=dx,z=dz,phase=i*1.73,alpha=alpha})
 	end
 	local function schoolVisualSize(key)
 		return if key=="Animals/zoo_herring" then 2.1 elseif key=="Animals/zoo_tuna" then 3.2 else 2.6
@@ -344,7 +351,9 @@ function M.run(opts)
 	quitB.TextSize = 15
 
 	local yaw = 0
-	local pitch = -0.12 -- [위아래 2026-12-24 오너] 끌어서 위아래도 본다
+	-- Look slightly farther down from the higher deck camera so the close school
+	-- remains framed. castPoint still depends only on yaw and cast charge.
+	local pitch = -.15 -- [위아래 2026-12-24 오너] 끌어서 위아래도 본다
 	local hauls = {}
 	local started = os.clock()
 	local finished = false
@@ -731,13 +740,15 @@ function M.run(opts)
 					end)
 			end
 		end
-		cam.CFrame = CFrame.new(0, 4.6 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
+		-- Clear the bow rail (top 2.6) when looking at a submerged school at
+		-- about 10 studs ahead. This changes the view, not the cast or school.
+		cam.CFrame = CFrame.new(0, 5.05 + bob, 6.5) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
 		sea.CFrame = CFrame.new(0, -1 + math.sin(t * 0.7) * 0.15, -200)
 		local crestY=sea.Position.Y+sea.Size.Y*.5+.025
 		for _,r in seaRipples do
 			local w=math.sin(t*.82+r.phase)
 			r.part.CFrame=CFrame.new(r.x+math.sin(t*.4+r.phase)*.55,crestY,r.z+w*.8)*CFrame.Angles(0,math.sin(r.phase)*.20,0)
-			r.part.Transparency=.56+w*.10
+			r.part.Transparency=r.alpha+w*.10
 		end
 		if netRope then ropeTo(netRope, if netVisual and netVisual.Parent then netVisual:GetPivot().Position elseif net then net.Position else Vector3.new(0,3.1,2)) end
 		if phase == "charge" then
