@@ -743,6 +743,7 @@ return function(D, S)
 		if need.field then return fieldCount(state, need.field) >= (need.count or 1) end
 		if need.card then return state.discovered[need.card] == true end
 		if need.boss then local r = state.bosses and state.bosses[need.boss]; return r ~= nil and (r.defeated or 0) >= 1 end
+		if need.quest then return state.quests.done[need.quest] == true end
 		if need.gearAny then
 			for _, id in state.gear.owned do local g = D.Gear.ById[id]; if g and g.rewardOnly then return true end end
 			return false

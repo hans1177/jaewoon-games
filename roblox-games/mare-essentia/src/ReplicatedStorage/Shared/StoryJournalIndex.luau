@@ -235,7 +235,7 @@ function J.collect(ctx,view)
 	-- [이야기 분류 2026-12-24 오너 "내저널에서 분류 확실하게 · 직관적으로"] 출신·전설·바다·괴물·발견·직업·역사 이야기 줄기를
 	-- 퀘스트 id 줄기(접두어_키_번호)로 묶어 저널 분류(category=strand)로 보여 준다. 읽기 전용, 진행·보상 변경 없음.
 	do
-		local SERIES={origin=true,legend=true,sea=true,monster=true,discovery=true,career=true,home=true}
+		local SERIES={origin=true,legend=true,sea=true,monster=true,discovery=true,career=true,home=true,patron=true}
 		local chains,orderKeys={},{}
 		for _, q in ctx.Quests.Quests do
 			local cat=q.strand

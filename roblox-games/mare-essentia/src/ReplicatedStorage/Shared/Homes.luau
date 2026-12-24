@@ -83,8 +83,41 @@ local Decor = {
 	{ id = "myth_bestiary", name = "괴물 도감 벽화", set = "monster_hunter", spot = "wall", need = { field = "Myth", count = 4 }, summary = "직접 본 괴물들의 목판화" },
 	{ id = "chart_wall", name = "해도 벽", set = "navigator", spot = "wall", need = { field = "Geography", count = 10 }, summary = "직접 그린 해도들" },
 	{ id = "lost_land_globe", name = "잃어버린 땅 지구의", set = "navigator", spot = "table", need = { field = "Lost", count = 3 }, summary = "전설의 섬이 그려진 지구의" },
+	-- [후원 걸작] 후원 이야기 마지막 장(대작 의뢰)을 마치면 진열할 수 있다.
+	{ id = "mp_titian", name = "걸작 · 황제의 초상화", set = "patron_art", spot = "wall", need = { quest = "pt_titian_3" }, summary = "카를 5세 기마 초상 같은 대작" },
+	{ id = "mp_durer", name = "걸작 · 동판화 「멜렌콜리아」", set = "patron_art", spot = "wall", need = { quest = "pt_durer_3" }, summary = "마방진과 다각형이 새겨진 수수께끼 같은 판화" },
+	{ id = "mp_holbein", name = "걸작 · 궁정 초상화", set = "patron_art", spot = "wall", need = { quest = "pt_holbein_3" }, summary = "비밀 상징이 숨은 궁정 초상화" },
+	{ id = "mp_bruegel", name = "걸작 · 「바벨탑」 습작", set = "patron_art", spot = "wall", need = { quest = "pt_bruegel_3" }, summary = "하늘로 오르다 멈춘 거대한 탑 그림" },
+	{ id = "mp_rembrandt", name = "걸작 · 빛과 그림자의 초상", set = "patron_art", spot = "wall", need = { quest = "pt_rembrandt_3" }, summary = "어둠 속에서 얼굴만 빛나는 초상" },
+	{ id = "mp_el_greco", name = "걸작 · 폭풍 속 도시 풍경", set = "patron_art", spot = "wall", need = { quest = "pt_el_greco_3" }, summary = "번개 치는 하늘 아래 성곽 도시" },
+	{ id = "mp_sinan", name = "걸작 · 모스크 돔 설계도", set = "patron_art", spot = "wall", need = { quest = "pt_sinan_3" }, summary = "거대한 돔과 첨탑의 설계도" },
+	{ id = "mp_eitoku", name = "걸작 · 금박 병풍", set = "patron_art", spot = "wall", need = { quest = "pt_eitoku_3" }, summary = "금빛 바탕에 노송이 그려진 병풍" },
+	{ id = "mp_monteverdi", name = "걸작 · 오페라 악보", set = "patron_music", spot = "wall", need = { quest = "pt_monteverdi_3" }, summary = "저승에 내려간 가수의 오페라 악보" },
+	{ id = "mp_byrd", name = "걸작 · 건반곡집", set = "patron_music", spot = "wall", need = { quest = "pt_byrd_3" }, summary = "버지널 건반곡 필사본" },
+	{ id = "mp_dowland", name = "걸작 · 류트와 노래집", set = "patron_music", spot = "wall", need = { quest = "pt_dowland_3" }, summary = "슬픈 류트 노래집" },
+	{ id = "mp_vivaldi", name = "걸작 · 협주곡 「사계」 필사본", set = "patron_music", spot = "wall", need = { quest = "pt_vivaldi_3" }, summary = "계절마다 바뀌는 바이올린 협주곡" },
+	{ id = "mp_handel", name = "걸작 · 「수상 음악」 악보", set = "patron_music", spot = "wall", need = { quest = "pt_handel_3" }, summary = "강 위 뱃놀이를 위한 관현악 악보" },
+	{ id = "mp_bach", name = "걸작 · 오르간 푸가 필사본", set = "patron_music", spot = "wall", need = { quest = "pt_bach_3" }, summary = "얽히고설킨 선율의 오르간 푸가" },
+	{ id = "mp_shakespeare", name = "걸작 · 희곡 「템페스트」 초고", set = "patron_letters", spot = "wall", need = { quest = "pt_shakespeare_3" }, summary = "난파와 마법의 섬 이야기" },
+	{ id = "mp_cervantes", name = "걸작 · 「돈키호테」 원고", set = "patron_letters", spot = "wall", need = { quest = "pt_cervantes_3" }, summary = "풍차에 돌격하는 기사의 이야기" },
+	{ id = "mp_camoes", name = "걸작 · 서사시 「우스 루지아다스」", set = "patron_letters", spot = "wall", need = { quest = "pt_camoes_3" }, summary = "대항해를 노래한 서사시" },
+	{ id = "mp_montaigne", name = "걸작 · 「수상록」 필사본", set = "patron_letters", spot = "wall", need = { quest = "pt_montaigne_3" }, summary = "자신을 관찰한 짧은 글 모음" },
+	{ id = "mp_erasmus", name = "걸작 · 「우신예찬」 초판", set = "patron_letters", spot = "wall", need = { quest = "pt_erasmus_3" }, summary = "어리석음의 여신이 세상을 비웃는 책" },
+	{ id = "mp_basho", name = "걸작 · 하이쿠 여행기", set = "patron_letters", spot = "wall", need = { quest = "pt_basho_3" }, summary = "북쪽 길을 걸으며 쓴 짧은 시들" },
+	{ id = "mp_machiavelli", name = "걸작 · 「군주론」 원고", set = "patron_thought", spot = "wall", need = { quest = "pt_machiavelli_3" }, summary = "권력을 냉정하게 분석한 책" },
+	{ id = "mp_galileo", name = "걸작 · 망원경과 별 관측 기록", set = "patron_thought", spot = "wall", need = { quest = "pt_galileo_3" }, summary = "목성의 위성을 그린 관측 노트" },
+	{ id = "mp_bacon", name = "걸작 · 「신기관」 초고", set = "patron_thought", spot = "wall", need = { quest = "pt_bacon_3" }, summary = "관찰과 실험으로 진리를 찾는 방법" },
+	{ id = "mp_descartes", name = "걸작 · 「방법서설」", set = "patron_thought", spot = "wall", need = { quest = "pt_descartes_3" }, summary = "모든 것을 의심하는 방법" },
+	{ id = "mp_spinoza", name = "걸작 · 「에티카」 필사본", set = "patron_thought", spot = "wall", need = { quest = "pt_spinoza_3" }, summary = "기하학처럼 증명한 윤리학" },
+	{ id = "mp_campanella", name = "걸작 · 「태양의 도시」 원고", set = "patron_thought", spot = "wall", need = { quest = "pt_campanella_3" }, summary = "모두가 평등한 이상 도시 이야기" },
+	{ id = "mp_wang_yangming", name = "걸작 · 「전습록」 필사본", set = "patron_thought", spot = "wall", need = { quest = "pt_wang_yangming_3" }, summary = "앎과 행함이 하나라는 가르침" },
+	{ id = "mp_yi_hwang", name = "걸작 · 「성학십도」 병풍", set = "patron_thought", spot = "wall", need = { quest = "pt_yi_hwang_3" }, summary = "배움의 길을 열 폭 그림으로 풀어낸 병풍" },
 }
 local Sets = {
+	patron_art = "후원자의 화랑",
+	patron_music = "후원자의 음악실",
+	patron_letters = "후원자의 서고",
+	patron_thought = "사상가의 응접실",
 	angler = "어부의 방",
 	hunter = "사냥꾼의 방",
 	botanist = "식물학자의 온실",
@@ -98,7 +131,7 @@ local Sets = {
 local DecorById = {}
 for _, d in Decor do DecorById[d.id] = d end
 -- 집 종류별 진열 칸
-local DecorSlots = { cottage = 6, stone_house = 12, timber_house = 24 }
+local DecorSlots = { cottage = 6, stone_house = 12, timber_house = 30 }
 
 local ById: { [string]: HomeType } = {}
 for _, t in Types do ById[t.id] = t end
