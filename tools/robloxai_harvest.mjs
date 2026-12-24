@@ -66,6 +66,12 @@ const ANIMAL_REWORK_HOLDS = {
   'Animals/zoo_parrot': 'WRONG_SPECIES_PIRATE_COSTUME',
   'Animals/zoo_indian_elephant': 'SPECIES_PLUMAGE_UNVERIFIED',
   'Animals/zoo_pearl_oyster': 'ANIMAL_RIG_AND_ANATOMY_UNVERIFIED',
+  'Animals/zoo_koi': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_bird_paradise': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_cormorant': 'ANIMAL_RIG_AND_ANATOMY_UNVERIFIED',
+  'Animals/zoo_lobster_blue': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_skate': 'WRONG_SPECIES_SHIP',
+  'Animals/zoo_seahorse': 'NON_ANIMAL_SHIP_PROPS',
 
 };
 const WANTED = path.join(GAME, 'docs/assets/robloxai-wanted-orders.json');
@@ -74,8 +80,9 @@ const animalReworkPrompts=new Map(wantedOrders.filter(o => ANIMAL_REWORK_HOLDS[o
   typeof o.prompt === 'string' && o.prompt.includes('no clothing, hats') && !o.prompt.includes('Age of Sail')).map(o=>[o.key,o.prompt]));
 const SECOND_REWORK = new Set(['Animals/zoo_chameleon','Animals/zoo_crane','Animals/zoo_sea_snake',
   'Animals/zoo_parrot','Animals/zoo_indian_elephant','Animals/zoo_pearl_oyster']);
+const THIRD_REWORK = new Set(['Animals/zoo_koi','Animals/zoo_bird_paradise','Animals/zoo_cormorant','Animals/zoo_lobster_blue','Animals/zoo_skate','Animals/zoo_seahorse']);
 const animalReworkReady=(key,old)=> Boolean(animalReworkPrompts.has(key) && old?.wanted===true &&
-  Number(old.run)===(SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key]);
+  Number(old.run)===(THIRD_REWORK.has(key)?51495132474:SECOND_REWORK.has(key)?51493488141:51493471462) && old.reviewHold===ANIMAL_REWORK_HOLDS[key]);
 function exactAnimalRework(m,run,report,row,old) {
   if (!animalReworkReady(m.key,old) || !Number.isSafeInteger(Number(run.id)) || Number(run.id)<=Number(old.run) ||
     !Number.isInteger(row.step) || !validVec(m.size) || m.size.some(v=>v<=0) || !Array.isArray(m.parts) || !m.parts.length ||
