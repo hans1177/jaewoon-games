@@ -1,29 +1,29 @@
 {
-  "runId": "51532906352",
+  "runId": "51538829554",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
-  "scriptSha256": "987b34f8b265edfe74f433e7be8e8290bfa4b513367da4fb453920ba2e5f7865",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "1cecfb1b7b311901d8364c2da1f119af5600cd3b",
+  "sourceRevision": "e777e3ba8a87ee59060ebec01fac36b934f85525",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51532906352",
+    "name": "studio-frames-51538829554",
     "retentionDays": 1,
-    "runId": "51532906352"
+    "runId": "51538829554"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "1cecfb1b7b311901d8364c2da1f119af5600cd3b",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "e5e9fcd4018f702efaf7b75bde19e1363ae4b9a5",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 94,
-    "completedSteps": 94,
-    "plannedClicks": 9,
-    "successfulClicks": 6,
-    "skippedOptionalClicks": 3,
-    "plannedFrames": 12,
-    "capturedFrames": 12,
+    "plannedSteps": 46,
+    "completedSteps": 46,
+    "plannedClicks": 0,
+    "successfulClicks": 0,
+    "skippedOptionalClicks": 0,
+    "plannedFrames": 9,
+    "capturedFrames": 9,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "1cecfb1b7b311901d8364c2da1f119af5600cd3b",
+    "sourceRevision": "e777e3ba8a87ee59060ebec01fac36b934f85525",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,43 +399,45 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "wardrobeAutoIntro",
+      "type": "mcp_tool",
+      "name": "robloxai_kraken",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "click_from_luau",
-      "name": "savedVoyageNewVoyage",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "luau",
-      "name": "wardrobe_title01",
+      "step": 4,
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "robloxai_kraken",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_kraken-0.jpg"
+      ]
+    },
+    {
       "step": 6,
-      "type": "click_from_luau",
-      "name": "wardrobe_titleNationNext",
+      "type": "mcp_tool",
+      "name": "robloxai_sea_serpent",
       "status": "PASS",
       "screenshots": []
     },
@@ -448,8 +450,8 @@
     },
     {
       "step": 8,
-      "type": "click_from_luau",
-      "name": "wardrobe_title02",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -462,29 +464,31 @@
     },
     {
       "step": 10,
-      "type": "click_from_luau",
-      "name": "wardrobe_titleOriginNext",
+      "type": "capture",
+      "name": "robloxai_sea_serpent",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_sea_serpent-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "mcp_tool",
+      "name": "robloxai_charybdis",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 11,
+      "step": 12,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 12,
-      "type": "click_from_luau",
-      "name": "wardrobe_title03",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
       "step": 13,
       "type": "luau",
-      "name": "wardrobeAwaitTitleDeparture",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -497,50 +501,54 @@
     },
     {
       "step": 15,
-      "type": "luau",
-      "name": "wardrobeAutoIntroStop",
+      "type": "capture",
+      "name": "robloxai_charybdis",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_charybdis-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_leviathan",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 16,
+      "step": 17,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 17,
-      "type": "luau",
-      "name": "wardrobeFirstTitleState",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
       "step": 18,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "luau",
-      "name": "wardrobeFirstRecovery",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 20,
+      "type": "capture",
+      "name": "robloxai_leviathan",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_leviathan-0.jpg"
+      ]
+    },
+    {
       "step": 21,
-      "type": "luau",
-      "name": "wardrobeName_japan",
+      "type": "mcp_tool",
+      "name": "robloxai_sea_monk",
       "status": "PASS",
       "screenshots": []
     },
@@ -554,7 +562,7 @@
     {
       "step": 23,
       "type": "luau",
-      "name": "wardrobeCompanion_japan",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -567,50 +575,54 @@
     },
     {
       "step": 25,
-      "type": "luau",
-      "name": "wardrobePortrait_japan",
+      "type": "capture",
+      "name": "robloxai_sea_monk",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "robloxai_sea_monk-0.jpg"
+      ]
     },
     {
       "step": 26,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_aspidochelone",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 27,
-      "type": "luau",
-      "name": "wardrobeState_japan",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 28,
       "type": "luau",
-      "name": "wardrobeClearRejectedTitle",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 29,
-      "type": "luau",
-      "name": "wardrobePortReady_japan",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 30,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 30,
+      "type": "capture",
+      "name": "robloxai_aspidochelone",
+      "status": "PASS",
+      "screenshots": [
+        "robloxai_aspidochelone-0.jpg"
+      ]
+    },
+    {
       "step": 31,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_imugi",
       "status": "PASS",
       "screenshots": []
     },
@@ -623,8 +635,8 @@
     },
     {
       "step": 33,
-      "type": "click_from_luau",
-      "name": "japan-dismiss-exact-companion-receipt",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
@@ -637,663 +649,255 @@
     },
     {
       "step": 35,
-      "type": "click_from_luau",
-      "name": "japan-close-visible-captain-cabin",
+      "type": "capture",
+      "name": "robloxai_imugi",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "robloxai_imugi-0.jpg"
+      ]
     },
     {
       "step": 36,
-      "type": "wait",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_makara",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 37,
-      "type": "luau",
-      "name": "japan-visual-unobstructed",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 38,
       "type": "luau",
-      "name": "japan-captain-native-side",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 39,
-      "type": "luau",
-      "name": "japan-captain-native-side-end-verify-visible",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 40,
       "type": "capture",
-      "name": "japan-captain-native-side-end",
+      "name": "robloxai_makara",
       "status": "PASS",
       "screenshots": [
-        "japan-captain-native-side-end-0.jpg"
+        "robloxai_makara-0.jpg"
       ]
     },
     {
       "step": 41,
-      "type": "luau",
-      "name": "japan-captain-native-rear_turn",
+      "type": "mcp_tool",
+      "name": "robloxai_sea_dragon_king",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 42,
-      "type": "luau",
-      "name": "japan-captain-native-rear_turn-end-verify-visible",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 43,
-      "type": "capture",
-      "name": "japan-captain-native-rear_turn-end",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "japan-captain-native-rear_turn-end-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 44,
-      "type": "luau",
-      "name": "japan-resident-female-native-side",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 45,
-      "type": "luau",
-      "name": "japan-resident-female-native-side-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 46,
       "type": "capture",
-      "name": "japan-resident-female-native-side-end",
+      "name": "robloxai_sea_dragon_king",
       "status": "PASS",
       "screenshots": [
-        "japan-resident-female-native-side-end-0.jpg"
+        "robloxai_sea_dragon_king-0.jpg"
       ]
-    },
-    {
-      "step": 47,
-      "type": "luau",
-      "name": "japan-resident-female-native-rear",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 48,
-      "type": "luau",
-      "name": "japan-resident-female-native-rear-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 49,
-      "type": "capture",
-      "name": "japan-resident-female-native-rear-end",
-      "status": "PASS",
-      "screenshots": [
-        "japan-resident-female-native-rear-end-0.jpg"
-      ]
-    },
-    {
-      "step": 50,
-      "type": "luau",
-      "name": "japan-resident-male-native-side",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 51,
-      "type": "luau",
-      "name": "japan-resident-male-native-side-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 52,
-      "type": "capture",
-      "name": "japan-resident-male-native-side-end",
-      "status": "PASS",
-      "screenshots": [
-        "japan-resident-male-native-side-end-0.jpg"
-      ]
-    },
-    {
-      "step": 53,
-      "type": "luau",
-      "name": "japan-resident-male-native-rear",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 54,
-      "type": "luau",
-      "name": "japan-resident-male-native-rear-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 55,
-      "type": "capture",
-      "name": "japan-resident-male-native-rear-end",
-      "status": "PASS",
-      "screenshots": [
-        "japan-resident-male-native-rear-end-0.jpg"
-      ]
-    },
-    {
-      "step": 56,
-      "type": "luau",
-      "name": "japan-native-motion-reset",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 57,
-      "type": "luau",
-      "name": "wardrobeRestart_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 58,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 59,
-      "type": "luau",
-      "name": "wardrobeName_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 60,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 61,
-      "type": "luau",
-      "name": "wardrobeCompanion_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 62,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 63,
-      "type": "luau",
-      "name": "wardrobePortrait_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 64,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 65,
-      "type": "luau",
-      "name": "wardrobeState_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 66,
-      "type": "luau",
-      "name": "wardrobePortReady_ottoman",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 67,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 68,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 69,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 70,
-      "type": "click_from_luau",
-      "name": "ottoman-dismiss-exact-companion-receipt",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 71,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 72,
-      "type": "click_from_luau",
-      "name": "ottoman-close-visible-captain-cabin",
-      "status": "SKIPPED",
-      "screenshots": []
-    },
-    {
-      "step": 73,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 74,
-      "type": "luau",
-      "name": "ottoman-visual-unobstructed",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 75,
-      "type": "luau",
-      "name": "ottoman-captain-native-side",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 76,
-      "type": "luau",
-      "name": "ottoman-captain-native-side-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 77,
-      "type": "capture",
-      "name": "ottoman-captain-native-side-end",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-captain-native-side-end-0.jpg"
-      ]
-    },
-    {
-      "step": 78,
-      "type": "luau",
-      "name": "ottoman-captain-native-rear_turn",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 79,
-      "type": "luau",
-      "name": "ottoman-captain-native-rear_turn-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 80,
-      "type": "capture",
-      "name": "ottoman-captain-native-rear_turn-end",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-captain-native-rear_turn-end-0.jpg"
-      ]
-    },
-    {
-      "step": 81,
-      "type": "luau",
-      "name": "ottoman-resident-female-native-side",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 82,
-      "type": "luau",
-      "name": "ottoman-resident-female-native-side-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 83,
-      "type": "capture",
-      "name": "ottoman-resident-female-native-side-end",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-female-native-side-end-0.jpg"
-      ]
-    },
-    {
-      "step": 84,
-      "type": "luau",
-      "name": "ottoman-resident-female-native-rear",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 85,
-      "type": "luau",
-      "name": "ottoman-resident-female-native-rear-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 86,
-      "type": "capture",
-      "name": "ottoman-resident-female-native-rear-end",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-female-native-rear-end-0.jpg"
-      ]
-    },
-    {
-      "step": 87,
-      "type": "luau",
-      "name": "ottoman-resident-male-native-side",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 88,
-      "type": "luau",
-      "name": "ottoman-resident-male-native-side-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 89,
-      "type": "capture",
-      "name": "ottoman-resident-male-native-side-end",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-male-native-side-end-0.jpg"
-      ]
-    },
-    {
-      "step": 90,
-      "type": "luau",
-      "name": "ottoman-resident-male-native-rear",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 91,
-      "type": "luau",
-      "name": "ottoman-resident-male-native-rear-end-verify-visible",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 92,
-      "type": "capture",
-      "name": "ottoman-resident-male-native-rear-end",
-      "status": "PASS",
-      "screenshots": [
-        "ottoman-resident-male-native-rear-end-0.jpg"
-      ]
-    },
-    {
-      "step": 93,
-      "type": "luau",
-      "name": "ottoman-native-motion-reset",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "japan-captain-native-rear_turn-end-0.jpg",
-      "sha256": "25f1a2d87ede5aacfa705774079d18617467aa03486ec047efa67910c8be959c",
+      "name": "robloxai_aspidochelone-0.jpg",
+      "sha256": "afe516c7602762b6b02cf035c951fc45c7741c1d8c13a7eeeda0077b26b76249",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "japan-captain-native-side-end-0.jpg",
-      "sha256": "20f67e6f7588210758683a86dcd655d6e166593b227d10ebf717b99e387454a0",
+      "name": "robloxai_charybdis-0.jpg",
+      "sha256": "8c054606d63090133509b8b853982980b79bb302b92354009d2c206cbe72a9e7",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "japan-resident-female-native-rear-end-0.jpg",
-      "sha256": "3cb16e5451a8c7d997262affad9474a8718fd56ee3eaad44205ab36c76a1061d",
+      "name": "robloxai_imugi-0.jpg",
+      "sha256": "4f7b12553d5f86c39aa59771b92f8c5faa679fc112e32e7ed3afc431b912a126",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "japan-resident-female-native-side-end-0.jpg",
-      "sha256": "16ec571bf6394e9a77652bd1e3fa0f78e1b40c687254c8cf004c3c71e3846226",
+      "name": "robloxai_kraken-0.jpg",
+      "sha256": "0a2672e1e6374416a5921133b480677b9d15220da37b3db83f9c9dc5bc780303",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "japan-resident-male-native-rear-end-0.jpg",
-      "sha256": "2b7132468a5fd6688bd03e6246118b53b901aaf8c991242179f4d3175c59aad5",
+      "name": "robloxai_leviathan-0.jpg",
+      "sha256": "49bc0cc3f4cc3661c63e250ba1b8efbc682b4f090da8833e97f858fd9b970644",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "japan-resident-male-native-side-end-0.jpg",
-      "sha256": "c3211f134f46d6c91352a5f1c90307458d4841e058247c74e2978311a0f8ecc3",
+      "name": "robloxai_makara-0.jpg",
+      "sha256": "7e5d8215a754b22096a21663a12db0eff0746145f2cb716b20efd94d50ed305a",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "ottoman-captain-native-rear_turn-end-0.jpg",
-      "sha256": "ef5bafb306d0fdc204a80ff29c57ffc6c56b6b47a45d1fe8874dade2f36f6a67",
+      "name": "robloxai_sea_dragon_king-0.jpg",
+      "sha256": "37c1124b8869699fd4424556c892e6bf00190c67dd04b47050c572781c7f26e7",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "ottoman-captain-native-side-end-0.jpg",
-      "sha256": "3b2af9138e6a73734eaef595fe099978c0aaceef0cd3901460faa5aface127d7",
+      "name": "robloxai_sea_monk-0.jpg",
+      "sha256": "fdc40521cdaa6553637caabd828f9253dec5b5bbf536cd6038ae7b69433ae3d4",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     },
     {
-      "name": "ottoman-resident-female-native-rear-end-0.jpg",
-      "sha256": "92bae03e2e06d9ee9ff0f7ef3f8f6f0f543bb0cd23765e8cdf2a46e035bf1dbd",
+      "name": "robloxai_sea_serpent-0.jpg",
+      "sha256": "a893c0f3133f12923a91847723df5c0cc056bf27712d20af7fa62d1127fc1d0c",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
-    },
-    {
-      "name": "ottoman-resident-female-native-side-end-0.jpg",
-      "sha256": "b8c70d65e6e0e91e90c3c1c0d91495efd260c139d50c6d19d8edad2bece55354",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
-    },
-    {
-      "name": "ottoman-resident-male-native-rear-end-0.jpg",
-      "sha256": "70dd7bbfbadde9796d64a6c5a817ef5657a7e49da65215137b3e139da6925591",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
-    },
-    {
-      "name": "ottoman-resident-male-native-side-end-0.jpg",
-      "sha256": "be774f7f529c3e1445da4e33a2458c5cd23d2485be7c5ef17ad7180c989e4f69",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51532906352"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51538829554"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 12,
+    "checked": 9,
     "invalid": 0,
-    "uniqueImages": 12,
+    "uniqueImages": 9,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "japan-captain-native-rear_turn-end-0.jpg",
-        "bytes": 330433,
+        "name": "robloxai_aspidochelone-0.jpg",
+        "bytes": 127908,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-captain-native-side-end-0.jpg",
-        "bytes": 351397,
+        "name": "robloxai_charybdis-0.jpg",
+        "bytes": 151417,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-female-native-rear-end-0.jpg",
-        "bytes": 363320,
+        "name": "robloxai_imugi-0.jpg",
+        "bytes": 138500,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-female-native-side-end-0.jpg",
-        "bytes": 350336,
+        "name": "robloxai_kraken-0.jpg",
+        "bytes": 133941,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-male-native-rear-end-0.jpg",
-        "bytes": 328997,
+        "name": "robloxai_leviathan-0.jpg",
+        "bytes": 134731,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "japan-resident-male-native-side-end-0.jpg",
-        "bytes": 324203,
+        "name": "robloxai_makara-0.jpg",
+        "bytes": 127715,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-captain-native-rear_turn-end-0.jpg",
-        "bytes": 238101,
+        "name": "robloxai_sea_dragon_king-0.jpg",
+        "bytes": 126672,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-captain-native-side-end-0.jpg",
-        "bytes": 302260,
+        "name": "robloxai_sea_monk-0.jpg",
+        "bytes": 123758,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "ottoman-resident-female-native-rear-end-0.jpg",
-        "bytes": 284228,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-resident-female-native-side-end-0.jpg",
-        "bytes": 265097,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-resident-male-native-rear-end-0.jpg",
-        "bytes": 249266,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "ottoman-resident-male-native-side-end-0.jpg",
-        "bytes": 243401,
+        "name": "robloxai_sea_serpent-0.jpg",
+        "bytes": 135627,
         "width": 1666,
         "height": 685,
         "status": "PASS"
