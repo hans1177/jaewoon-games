@@ -1,29 +1,29 @@
 {
-  "runId": "51481962924",
+  "runId": "51495132474",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-  "scriptSha256": "c6d197d95bde5f8d95451ecc03d61aceedde4501bdf99199272e0ceb6ce1cd6a",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-wanted-20.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+  "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51481962924",
+    "name": "studio-frames-51495132474",
     "retentionDays": 1,
-    "runId": "51481962924"
+    "runId": "51495132474"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "25d028376ca2d6b91a825e6f83a8a2fd1f4057dd",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 16,
-    "completedSteps": 16,
+    "plannedSteps": 31,
+    "completedSteps": 31,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4a231131be5f1d2efc898cd5bbd92927e01b6689",
+    "sourceRevision": "1b371b3b7008fbc2e0b37caec3a385eab27b7e8d",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -399,49 +399,51 @@
     },
     {
       "step": 1,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_koi",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 5,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_koi",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_koi-0.jpg"
+      ]
+    },
+    {
+      "step": 6,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_bird_paradise",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -462,26 +464,26 @@
     },
     {
       "step": 10,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "wanted_Animals_zoo_bird_paradise",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "wanted_Animals_zoo_bird_paradise-0.jpg"
+      ]
     },
     {
       "step": 11,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_cormorant",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "england-f-front",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "england-f-front-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 13,
@@ -492,76 +494,245 @@
     },
     {
       "step": 14,
-      "type": "capture",
-      "name": "england-f-side",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "england-f-side-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 15,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_cormorant",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_cormorant-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_lobster_blue",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_lobster_blue",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_lobster_blue-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_skate",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_skate",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_skate-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "mcp_tool",
+      "name": "robloxai_wanted_Animals_zoo_seahorse",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "wanted_Animals_zoo_seahorse",
+      "status": "PASS",
+      "screenshots": [
+        "wanted_Animals_zoo_seahorse-0.jpg"
+      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "england-f-front-0.jpg",
-      "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_bird_paradise-0.jpg",
+      "sha256": "1628222cd1640829079847bc48d7e8c369453c25e889a869a377c2f08f1c44cc",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51478776093",
-        "name": "england-f-front-0.jpg",
-        "sha256": "ddc66a82d9a1a6a61ec50fd5085e1e323be48c445ea8ea21dde460e6ab13fdb6",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495132474"
     },
     {
-      "name": "england-f-side-0.jpg",
-      "sha256": "6abacf7678b2e82bebaf6a50482e487b81dc5871dd5c19c08beabc58961c43dd",
-      "comparison": "CHANGED_BYTES",
+      "name": "wanted_Animals_zoo_cormorant-0.jpg",
+      "sha256": "d15f015b96839ea0439a82a46d19a1196c519fa98fe4868027c6a68a7241ee40",
+      "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
-      "baseline": {
-        "runId": "51478776093",
-        "name": "england-f-side-0.jpg",
-        "sha256": "603c2805e0c6c558fbc82530be1122eda8e0b9e2e5ac14c467fe33bf68b821c2",
-        "width": 1666,
-        "height": 685,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495132474"
+    },
+    {
+      "name": "wanted_Animals_zoo_koi-0.jpg",
+      "sha256": "b909e919c9ecd481bb4529e479a879187c9c2624f76f3c96d0ab0e4db6ad04ed",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495132474"
+    },
+    {
+      "name": "wanted_Animals_zoo_lobster_blue-0.jpg",
+      "sha256": "12aac5f28cc9ab33def1ef47f323ce1a87d13e59b0ce97cd7fffb8c9cc4b8e44",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495132474"
+    },
+    {
+      "name": "wanted_Animals_zoo_seahorse-0.jpg",
+      "sha256": "bc11478c2b77ce4dc5f03b869724e6019b64e61ed005f54d16cf348dc78e3cab",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495132474"
+    },
+    {
+      "name": "wanted_Animals_zoo_skate-0.jpg",
+      "sha256": "7aaa4c46e077f969294c3f02b45c93a3198ee802a1693994d7499ab0c356ae54",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51495132474"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "england-f-front-0.jpg",
-        "bytes": 302724,
+        "name": "wanted_Animals_zoo_bird_paradise-0.jpg",
+        "bytes": 126207,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "england-f-side-0.jpg",
-        "bytes": 348583,
+        "name": "wanted_Animals_zoo_cormorant-0.jpg",
+        "bytes": 125377,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_koi-0.jpg",
+        "bytes": 136982,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_lobster_blue-0.jpg",
+        "bytes": 137411,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_seahorse-0.jpg",
+        "bytes": 127993,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "wanted_Animals_zoo_skate-0.jpg",
+        "bytes": 126322,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -570,5 +741,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51478776093"
+  "previousRunId": null
 }
