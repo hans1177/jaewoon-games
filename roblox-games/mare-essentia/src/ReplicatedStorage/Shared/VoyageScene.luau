@@ -329,7 +329,7 @@ local function schoolControls(gui, offer, send)
 		else
 			local big = if r.largeSide < 0 then "왼쪽" else "오른쪽"
 			local small = if r.largeSide > 0 then "왼쪽" else "오른쪽"
-			signal = if r.manualOnly then big .. " 큰 떼 / " .. small .. " 작은 떼 · ◀ ▶를 한 번 눌러 조타하거나 막대를 끌어요."
+			signal = if r.manualOnly then big .. " 큰 떼 / " .. small .. " 작은 떼 · 화면을 누른 채 좌우로 밀어 조타해요."
 				else big .. " 큰 떼: 가속 · " .. small .. " 작은 떼: 서행. 먼저 원하는 쪽으로 조타하세요."
 			local large = lane == r.largeSide
 			if lane then intent, side, pace = "lead", lane, if large then "fast" else "steady" end
@@ -700,6 +700,8 @@ function VoyageScene.play(info)
 			b.TextColor3 = cream
 			b.Font = Enum.Font.GothamBold
 			b.ZIndex = 8
+			-- [하단 금지 2026-12-24 오너 "하단 좌우 버튼 제거 · 모바일은 패드로"] 버튼은 숨기고(입력 상태만 유지) 패드·A/D·드래그로 조타.
+			b.Visible = false
 			b.Parent = gui
 			sideBtns[side] = b
 			nauticalEdge(b, 7, 0.25)
@@ -988,7 +990,7 @@ function VoyageScene.play(info)
 				guideHint.TextSize = 12
 				guideHint.TextWrapped = true
 				guideHint.TextColor3 = Color3.fromRGB(255, 244, 214)
-				guideHint.Text = "첫 항해! 화살표 쪽으로 ◀ ▶ (또는 A·D, 화면 드래그)를 눌러\n금빛 고리 한가운데로 배를 보내세요"
+				guideHint.Text = "첫 항해! 화면을 누른 채 좌우로 밀어(또는 A·D)\n금빛 고리 한가운데로 배를 보내세요"
 				guideHint.ZIndex = 9
 				guideHint.Parent = gui
 				local guideCorner = Instance.new("UICorner")
@@ -1049,7 +1051,29 @@ function VoyageScene.play(info)
 	local stickX, stickY = 0, 0
 	-- 바람 고리 항해(폰): 화면 아무 데나 누르고 좌우로 밀면 배가 그쪽으로 간다(스틱 하나로 조종)
 	local floatPush = 0
+	local stickRing, stickKnob = nil, nil
 	if manual and UserInputService.TouchEnabled then
+		stickRing = Instance.new("Frame")
+		stickRing.Name = "VoyageSteerPad"
+		stickRing.AnchorPoint = Vector2.new(0.5, 0.5)
+		stickRing.Size = UDim2.fromOffset(140, 64)
+		stickRing.BackgroundColor3 = Color3.fromRGB(16, 30, 44)
+		stickRing.BackgroundTransparency = 0.55
+		stickRing.Visible = false
+		stickRing.ZIndex = 9
+		local rc = Instance.new("UICorner") rc.CornerRadius = UDim.new(1, 0) rc.Parent = stickRing
+		local arrows = Instance.new("TextLabel")
+		arrows.Size = UDim2.fromScale(1, 1) arrows.BackgroundTransparency = 1 arrows.Text = "◀            ▶"
+		arrows.TextColor3 = Color3.fromRGB(240, 226, 190) arrows.TextSize = 18 arrows.Font = Enum.Font.GothamBold arrows.ZIndex = 10 arrows.Parent = stickRing
+		stickKnob = Instance.new("Frame")
+		stickKnob.AnchorPoint = Vector2.new(0.5, 0.5)
+		stickKnob.Size = UDim2.fromOffset(48, 48)
+		stickKnob.BackgroundColor3 = Color3.fromRGB(236, 200, 120)
+		stickKnob.BackgroundTransparency = 0.15
+		stickKnob.ZIndex = 11
+		local kc = Instance.new("UICorner") kc.CornerRadius = UDim.new(1, 0) kc.Parent = stickKnob
+		stickKnob.Parent = stickRing
+		stickRing.Parent = gui
 		local origin: InputObject? = nil
 		local ox = 0
 		table.insert(helmConns, UserInputService.InputBegan:Connect(function(input, processed)
@@ -1057,15 +1081,23 @@ function VoyageScene.play(info)
 				return
 			end
 			origin, ox = input, input.Position.X
+			-- 누른 자리에 조타 패드 표시(좌우로 밀기)
+			if stickRing then
+				stickRing.Position = UDim2.fromOffset(input.Position.X, input.Position.Y)
+				stickKnob.Position = UDim2.fromScale(0.5, 0.5)
+				stickRing.Visible = true
+			end
 		end))
 		table.insert(helmConns, UserInputService.InputChanged:Connect(function(input)
 			if origin and input == origin then
 				floatPush = math.clamp((input.Position.X - ox) / 45, -1, 1)
+				if stickKnob then stickKnob.Position = UDim2.new(0.5, floatPush * 46, 0.5, 0) end
 			end
 		end))
 		table.insert(helmConns, UserInputService.InputEnded:Connect(function(input)
 			if origin and input == origin then
 				origin, floatPush = nil, 0
+				if stickRing then stickRing.Visible = false end
 			end
 		end))
 		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(function()
