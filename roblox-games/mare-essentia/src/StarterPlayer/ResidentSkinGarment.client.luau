@@ -10,7 +10,8 @@ local shared = rs:WaitForChild("Shared")
 local okS, Skin = pcall(require, shared:WaitForChild("CaptainGarmentSkin"))
 local okA, Appearance = pcall(require, shared:WaitForChild("CaptainSpawnAppearance"))
 local okI, AssetIds = pcall(require, shared:WaitForChild("AssetIds"))
-if not (okS and okA and okI) then return end
+local okP, Ports = pcall(require, shared:WaitForChild("Ports"))
+if not (okS and okA and okI and okP) then return end
 -- 실서버 적용은 Studio 녹화로 주민 착용 확인 후(선장 12국 스킨과 같은 단계).
 if not RunService:IsStudio() then return end
 
@@ -32,13 +33,29 @@ local CULTURE_NATION = {
  ottoman = "ottoman", desert = "ottoman", swahili = "swahili", wafrica = "swahili", malabar = "malabar", seasia = "malabar",
 }
 local EAST = { korea = "joseon", china = "ming", japan = "edo" }
+local EAST_COUNTS = { joseon_m=12,joseon_f=9,ming_m=9,ming_f=10,edo_m=10 }
 local TINTS = { -- 주민마다 같은 옷이라도 색을 조금씩 다르게(원색 그대로 / 흙빛 / 회색빛 / 진하게)
- nil, Color3.fromRGB(120, 92, 64), Color3.fromRGB(128, 128, 122), Color3.fromRGB(40, 36, 44),
+ false, Color3.fromRGB(120, 92, 64), Color3.fromRGB(128, 128, 122), Color3.fromRGB(40, 36, 44),
 }
 
 local function shelf()
  local lib = rs:FindFirstChild("MareAssets")
  return lib and lib:FindFirstChild("People")
+end
+
+local SUPPORTED = { england=true, netherlands=true, france=true, denmark=true, sweden=true, venice=true,
+ spain=true, portugal=true, new_spain=true, ottoman=true, swahili=true, malabar=true, korea=true, china=true, japan=true }
+-- The existing Pose already records AppearancePortId and uses Ports.Ports.country for shoes.
+-- Do not dress Lisbon as Spain, Copenhagen as Sweden or unsupported ports as a random neighbor.
+local function exactNation(model, culture)
+ local portId = model:GetAttribute("AppearancePortId")
+ local port = type(portId) == "string" and Ports.Ports[portId]
+ if port then
+  local country = port.country
+  if country == "madeira" or country == "azores" then country = "portugal" end
+  return if SUPPORTED[country] then country else nil
+ end
+ return if EAST[culture] then culture else CULTURE_NATION[culture]
 end
 
 local function sourceFor(model)
@@ -48,18 +65,25 @@ local function sourceFor(model)
  local g = if gender == "female" then "f" else "m"
  local people = shelf()
  if not people then return nil end
- local east = EAST[culture]
+ local nation = exactNation(model, culture)
+ local east = nation and EAST[nation]
  if east then
   if east == "edo" and g == "f" then return nil end -- 겹 고소데는 선장 전용 보정이 필요해 주민은 제외
   local key = "captain_source_" .. east .. "_" .. g
-  if type(AssetIds["People/" .. key]) == "number" and people:FindFirstChild(key) then return key, "cut garment body " .. east .. "-" .. g, g end
+  local count=EAST_COUNTS[east.."_"..g]
+  local id=AssetIds["People/"..key]
+  local source=people:FindFirstChild(key)
+  if count and type(id)=="number" and Skin.westSourceReady(source,{meshes=count}) then
+   return key, "cut garment body "..east.."-"..g, g, count
+  end
   return nil
  end
- local nation = CULTURE_NATION[culture]
  if not nation then return nil end
  for _, ver in { "skin3", "skin2", "skin" } do
   local key = "captain_source_" .. nation .. "_" .. ver .. "_" .. g
-  if type(AssetIds["People/" .. key]) == "number" and people:FindFirstChild(key) then return key, "cut garment body " .. nation .. "-" .. g, g end
+  local id=AssetIds["People/"..key]
+  local profile=type(id)=="number" and Skin.westProfile(key,id)
+  if profile and Skin.westSourceReady(people:FindFirstChild(key),profile) then return key,profile.torso,g,profile.meshes end
  end
  return nil
 end
@@ -73,29 +97,49 @@ end
 local active = {} -- model -> state
 
 local function restore(st)
- for p, v in st.hidden do if p.Parent then p.LocalTransparencyModifier = v end end
+ for p, v in st.hidden do if p.Parent and p.LocalTransparencyModifier == 1 then p.LocalTransparencyModifier = v end end
+ for p, pair in st.tinted do
+  if p.Parent == st.model and p.Color == pair.applied then p.Color = pair.prior end
+ end
  if st.garment then st.garment:Destroy() end
- st.hidden = {}
+ st.hidden, st.tinted = {}, {}
  st.rows = nil
 end
 
 local BODY = {}
 for k in REST do BODY[k] = true end
-local KEEP_WORDS = { "hair", "hat", "beard", "cap", "helmet", "turban", "bonnet", "acc_", "gat", "hood", "veil", "scarf", "kofia" }
+local KEEP_WORDS = { "hair", "hat", "beard", "helmet", "turban", "bonnet", "acc_", "gat", "hood", "veil", "scarf", "kofia",
+ "shoe", "boot", "sandal", "geta", "zori", "belt", "sash", "apron", "cc0_" }
+local function hideLegacy(name)
+ local key, limb = name:match("^R15Asset_(.+)_(%w+)$")
+ if not key or limb == "Head" or limb == "LeftFoot" or limb == "RightFoot" or limb == "LeftHand" or limb == "RightHand" then return false end
+ key = key:lower()
+ for _, w in KEEP_WORDS do if key:find(w, 1, true) then return false end end
+ -- Only the existing replaceable clothing slots, never every R15Asset_* prop.
+ return key:match("^outfit_") ~= nil or key:match("^%a+_peasant_.*body$") ~= nil
+  or key:match("^%a+_ranger_body$") ~= nil or key:match("^%a+_peasant_arms$") ~= nil
+  or key:match("^%a+_ranger_arms$") ~= nil or key:match("^%a+_peasant_legs$") ~= nil
+  or key:match("^%a+_ranger_legs$") ~= nil
+end
 
 local function wear(model)
- local key, torsoName, g = sourceFor(model)
+ local key, torsoName, g, expectedMeshes = sourceFor(model)
  if not key then return nil end
  local root = model:FindFirstChild("HumanoidRootPart")
  local upper = model:FindFirstChild("UpperTorso")
  if not (root and upper and root:IsA("BasePart") and upper:IsA("BasePart")) then return nil end
- local source = shelf():FindFirstChild(key)
+ local people = shelf()
+ local source = people and people:FindFirstChild(key)
+ if not (source and source:IsA("Model") and source.Archivable) then return nil end
  local carrierSrc
  for _, node in source:GetDescendants() do
-  if node:IsA("Bone") and node.Name == "Root" and node.Parent and node.Parent:IsA("BasePart") then carrierSrc = node.Parent break end
+  if node:IsA("Bone") and node.Name == "Root" and node.Parent and node.Parent:IsA("BasePart") then
+   if carrierSrc then return nil end
+   carrierSrc = node.Parent
+  end
  end
  local owner = carrierSrc and carrierSrc:FindFirstAncestorOfClass("Model")
- if not owner or carrierSrc.Name ~= "RootPart" then return nil end
+ if not owner or (owner ~= source and not owner:IsDescendantOf(source)) or carrierSrc.Name ~= "RootPart" then return nil end
  local m = owner:Clone()
  local cloth, carrier = {}, nil
  local tint = TINTS[(hash(model.Name) % #TINTS) + 1]
@@ -111,7 +155,7 @@ local function wear(model)
    elseif node.Name == "RootPart" and not node:IsA("MeshPart") then carrier = node end
   end
  end
- if not carrier or #cloth == 0 then m:Destroy() return nil end
+ if not carrier or #cloth ~= expectedMeshes then m:Destroy() return nil end
  m.PrimaryPart = carrier
  local torso
  for _, p in cloth do if p.Name:lower() == torsoName then torso = p break end end
@@ -152,40 +196,51 @@ local function wear(model)
  m:PivotTo(root.CFrame * CFrame.new(bodyTorso) * relative)
  local rows = Skin.capture(m, model, neutral, true)
  if not rows or #rows ~= 11 then m:Destroy() return nil end
- local weld = Skin.attachNativeImport(m, root, #cloth, Instance.new)
+ local weld = Skin.attachNativeImport(m, root, expectedMeshes, Instance.new)
  if not weld then m:Destroy() return nil end
- local st = { garment = m, rows = rows, weld = weld, base = weld.C0, root = root, upper = upper, bodyTorso = bodyTorso, hidden = {} }
- Skin.apply(rows, CFrame.new)
- m.Name = "ResidentSkinGarment"
- m.Parent = model
- -- 기존 딱딱한 주민 옷(몸통·바지 조각)과 블록 몸을 숨긴다. 머리카락·모자·수염·장신구는 남긴다.
+ local st = { model=model, garment=m, rows=rows, weld=weld, base=weld.C0, root=root, upper=upper,
+  bodyTorso=bodyTorso, hidden={}, tinted={}, cloth=cloth, key=key, torsoName=torsoName, gender=g, readyFrames=0 }
+ local attached=pcall(function()
+  Skin.apply(rows, CFrame.new)
+  m.Name = "ResidentSkinGarment"
+  m.Parent = model
+ end)
+ if not attached then restore(st); return nil end
+ return st
+end
+
+-- Wait through two valid simulation frames before replacing the visible old layers.
+local function mask(st)
+ local model, m, cloth, g = st.model, st.garment, st.cloth, st.gender
+ -- 기존 딱딱한 주민 옷(몸통·바지 조각)과 블록 몸을 숨긴다. 머리·모자·신발·직업 장식은 남긴다.
  local covered = { UpperTorso = true, LowerTorso = true, LeftUpperArm = true, RightUpperArm = true, LeftLowerArm = true, RightLowerArm = true }
  if g == "m" then
   covered.LeftUpperLeg, covered.RightUpperLeg, covered.LeftLowerLeg, covered.RightLowerLeg = true, true, true, true
  end
  local skirtTone
- for _, p in cloth do
-  local n = p.Name:lower()
-  if n:find("skirt", 1, true) or n:find("chima", 1, true) then skirtTone = p.Color break end
+ if g == "f" then
+  local exact = st.torsoName:gsub("^cut garment body ", "long skirt ")
+  for _, p in cloth do if p.Name:lower() == exact then skirtTone = p.Color; break end end
+  if not skirtTone then
+   for _, p in cloth do
+    local n=p.Name:lower()
+    if n:find("chima",1,true) or n:find("skirt",1,true) then skirtTone=p.Color; break end
+   end
+  end
  end
  for _, child in model:GetChildren() do
   if child:IsA("BasePart") and covered[child.Name] then
    st.hidden[child] = child.LocalTransparencyModifier
    child.LocalTransparencyModifier = 1
   elseif child:IsA("BasePart") and skirtTone and (child.Name == "LeftUpperLeg" or child.Name == "RightUpperLeg" or child.Name == "LeftLowerLeg" or child.Name == "RightLowerLeg") then
-   child.Color = skirtTone
-  elseif (child:IsA("Model") or child:IsA("Accessory")) and child ~= m and string.sub(child.Name, 1, 9) == "R15Asset_" then
-   local lname = child.Name:lower()
-   local keep = false
-   for _, w in KEEP_WORDS do if lname:find(w, 1, true) then keep = true break end end
-   if not keep then
-    for _, p in child:GetDescendants() do
-     if p:IsA("BasePart") then st.hidden[p] = p.LocalTransparencyModifier; p.LocalTransparencyModifier = 1 end
-    end
+   if child.Color ~= skirtTone then st.tinted[child] = { prior=child.Color, applied=skirtTone }; child.Color=skirtTone end
+  elseif (child:IsA("Model") or child:IsA("Accessory")) and child ~= m and hideLegacy(child.Name) then
+   for _, p in child:GetDescendants() do
+    if p:IsA("BasePart") then st.hidden[p] = p.LocalTransparencyModifier; p.LocalTransparencyModifier = 1 end
    end
   end
  end
- return st
+ st.masked=true
 end
 
 local function candidates()
@@ -221,21 +276,34 @@ RunService.PostSimulation:Connect(function()
     restore(st); active[model] = nil; count -= 1
    end
   end
+  local attempted = 0
   for _, c in candidates() do
-   if count >= MAX or c.dist > NEAR then break end
-   if not active[c.model] and not failed[c.model] then
+   if count >= MAX or c.dist > NEAR or attempted >= 2 then break end
+   if not active[c.model] and (failed[c.model] or 0) <= now then
+    attempted += 1
     local ok, st = pcall(wear, c.model)
-    if ok and st then active[c.model] = st; count += 1 else failed[c.model] = true end
+    if ok and st then active[c.model] = st; count += 1; failed[c.model] = nil else failed[c.model] = now + 5 end
    end
   end
  end
  for model, st in active do
   local ok = pcall(function()
-   if not st.garment.Parent or st.weld.Parent == nil then error("lost") end
+   if st.garment.Parent ~= model or st.weld.Parent == nil or st.root.Parent ~= model or st.upper.Parent ~= model then error("lost") end
+   for _, piece in st.cloth do
+    if not piece:IsDescendantOf(st.garment) or piece.Anchored or piece.Transparency >= .95 or piece.LocalTransparencyModifier >= .95
+     or not ((piece.Position-st.root.Position).Magnitude < 12 * model:GetScale()) then error("incomplete garment") end
+   end
+   for _, row in st.rows do
+    if row.body.Parent ~= model or not row.bone:IsDescendantOf(st.garment) or not row.mesh:IsDescendantOf(st.garment) then error("lost bone graph") end
+   end
    local delta = st.root.CFrame:PointToObjectSpace(st.upper.Position) - st.bodyTorso
    st.weld.C0 = CFrame.new(math.clamp(delta.X, -0.75, 0.75), math.clamp(delta.Y, -0.75, 0.75), math.clamp(delta.Z, -0.75, 0.75)) * st.base
    Skin.apply(st.rows, CFrame.new)
+   if not st.masked then
+    st.readyFrames += 1
+    if st.readyFrames >= 2 then mask(st) end
+   end
   end)
-  if not ok then restore(st); active[model] = nil; failed[model] = true end
+  if not ok then restore(st); active[model] = nil; failed[model] = now + 5 end
  end
 end)

@@ -640,10 +640,18 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	-- [안전 2026-12-24 Studio run 51488715848] 스킨 교체가 실패하면 흰 맨몸이 된다 → Studio 검증 통과 전까지 실서버는 기존 공용 복장 유지.
 	local westSkinLive = game:GetService("RunService"):IsStudio()
 	if westSkinLive and not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
+		local okProfiles, westProfiles = pcall(require, ReplicatedStorage.Shared.CaptainGarmentSkin)
 		local g = if gender == "female" then "f" else "m"
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local people = library and library:FindFirstChild("People")
 		for _, ver in { "skin3", "skin2", "skin" } do -- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판
 			local candidate = nationId .. "_" .. ver .. "_" .. g
-			if type(D.AssetIds["People/captain_source_" .. candidate]) == "number" then
+			local candidateKey = "captain_source_" .. candidate
+			local candidateId = D.AssetIds["People/" .. candidateKey]
+			local sourceModel = people and people:FindFirstChild(candidateKey)
+			local profile = okProfiles and type(candidateId) == "number" and candidateId > 0 and westProfiles.westProfile(candidateKey, candidateId)
+			-- Keep the available previous verified source/common outfit if this registered model has not arrived or is incomplete.
+			if profile and westProfiles.westSourceReady(sourceModel, profile) then
 				westSkinName = candidate
 				nativeEdo = true
 				break
@@ -784,7 +792,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local fallback = if oldMounted then old else nil
 	captainWearLog(character,if fallback then "FALLBACK" else "PENDING",portrait,sourceKey,sourceId,fallback,reason)
 	-- [원본 장착 실패 대비 2026-12-23 ChatGPT 검수] 나라 원본 의상을 못 입혔고 이전 옷도 없으면 맨몸 대신 공용 복장으로 돌린다.
-	if not fallback and not nativeEdo and (gender == "male" or gender == "female") then
+	if not fallback and (not nativeEdo or westSkinName ~= nil) and (gender == "male" or gender == "female") then
 		character:SetAttribute("MareCommonCaptainGender", gender)
 	end
 	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe)
@@ -2430,6 +2438,11 @@ do
 				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomBeard == assetName or state.wardrobe.roomAccessory == assetName))
 				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
+				or assetName == "captain_source_" .. nation .. "_skin_m" or assetName == "captain_source_" .. nation .. "_skin_f"
+				or assetName == "captain_source_" .. nation .. "_skin2_m" or assetName == "captain_source_" .. nation .. "_skin2_f"
+				or assetName == "captain_source_" .. nation .. "_skin3_m" or assetName == "captain_source_" .. nation .. "_skin3_f"
+				or (type(state.origin) == "string" and assetName == "captain_source_captain_job_" .. state.origin)
+				or (state.origin == "clergy" and assetName:find("captain_source_captain_job_clergy_",1,true)==1)
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
 				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then

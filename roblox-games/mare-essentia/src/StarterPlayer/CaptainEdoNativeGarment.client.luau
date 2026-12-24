@@ -41,21 +41,16 @@ local profiles = {
 -- [12국 스킨 의상 2026-12-24] west-twelve/build.py 산출(몸판 이름 'Cut garment body <나라>-<m|f>', 조각 수 고정).
 -- 등록 번호가 생긴 것만 켠다(번호는 AssetIds 에서 읽어 위 고정 번호들과 같은 검증을 받는다).
 do
- -- 조각 수: skin = 이미 등록된 첫 판(v1), skin2 = 디테일판(v3, 장식은 한 메시)
- local MESHES = { skin = { ["england-m"] = 15, ["england-f"] = 11, ["netherlands-m"] = 14, ["netherlands-f"] = 10, ["france-m"] = 15, ["france-f"] = 11, ["denmark-m"] = 15, ["denmark-f"] = 11, ["sweden-m"] = 15, ["sweden-f"] = 11, ["venice-m"] = 15, ["venice-f"] = 11, ["spain-m"] = 14, ["spain-f"] = 10, ["portugal-m"] = 15, ["portugal-f"] = 11, ["new_spain-m"] = 14, ["new_spain-f"] = 10, ["ottoman-m"] = 14, ["ottoman-f"] = 8, ["swahili-m"] = 14, ["swahili-f"] = 8, ["malabar-m"] = 14, ["malabar-f"] = 8 },
-  skin2 = { ["england-m"] = 18, ["england-f"] = 17, ["netherlands-m"] = 11, ["netherlands-f"] = 10, ["france-m"] = 17, ["france-f"] = 14, ["denmark-m"] = 12, ["denmark-f"] = 12, ["sweden-m"] = 12, ["sweden-f"] = 12, ["venice-m"] = 13, ["venice-f"] = 13, ["spain-m"] = 17, ["spain-f"] = 14, ["portugal-m"] = 13, ["portugal-f"] = 12, ["new_spain-m"] = 13, ["new_spain-f"] = 11, ["ottoman-m"] = 13, ["ottoman-f"] = 10, ["swahili-m"] = 14, ["swahili-f"] = 11, ["malabar-m"] = 13, ["malabar-f"] = 11 },
-  skin3 = { ["england-m"] = 18, ["england-f"] = 17, ["netherlands-m"] = 11, ["netherlands-f"] = 10, ["france-m"] = 17, ["france-f"] = 14, ["denmark-m"] = 12, ["denmark-f"] = 12, ["sweden-m"] = 12, ["sweden-f"] = 12, ["venice-m"] = 13, ["venice-f"] = 13, ["spain-m"] = 17, ["spain-f"] = 14, ["portugal-m"] = 13, ["portugal-f"] = 12, ["new_spain-m"] = 13, ["new_spain-f"] = 11, ["ottoman-m"] = 13, ["ottoman-f"] = 10, ["swahili-m"] = 14, ["swahili-f"] = 11, ["malabar-m"] = 13, ["malabar-f"] = 11 } }
+ -- Shared exact registered source-ID profile, including all 24 current skin3 assets.
  for _, ver in { "skin", "skin2", "skin3" } do
- for _, nation in { "england", "netherlands", "france", "denmark", "sweden", "venice", "spain", "portugal", "new_spain", "ottoman", "swahili", "malabar" } do
-  for _, g in { "m", "f" } do
-   local key = "captain_source_" .. nation .. "_" .. ver .. "_" .. g
-   local id = AssetIds["People/" .. key]
-   local meshes = MESHES[ver][nation .. "-" .. g]
-   if type(id) == "number" and meshes then
-    profiles[key] = { id = id, meshes = meshes, torso = "cut garment body " .. nation .. "-" .. g, skirt = g == "f" or nil }
+  for _, nation in { "england", "netherlands", "france", "denmark", "sweden", "venice", "spain", "portugal", "new_spain", "ottoman", "swahili", "malabar" } do
+   for _, g in { "m", "f" } do
+    local key = "captain_source_" .. nation .. "_" .. ver .. "_" .. g
+    local id = AssetIds["People/" .. key]
+    local profile = type(id) == "number" and id > 0 and Skin.westProfile(key, id)
+    if profile then profiles[key] = profile end
    end
   end
- end
  end
 end
 local people=child(child(rs,"MareAssets"),"People")
@@ -331,7 +326,7 @@ local function prepare(char, old, source, sourceKey, profile)
   table.remove(selectedCoverage)
  end
  end
- local hidden, covered = {}, {}
+ local hidden, covered, tintedLegs = {}, {}, {}
  local weld, base, rows, conn, renderConn
  local frames, swapped = 0, false
  local function restore()
@@ -341,6 +336,11 @@ local function prepare(char, old, source, sourceKey, profile)
   for part, prior in covered do
    if part.Parent == char and part.Transparency == 1 then part.Transparency = prior end
   end
+  -- Restore only a tint this swap still owns; a newer gameplay/appearance update wins.
+  for part, change in tintedLegs do
+   if part.Parent == char and part.Color == change.applied then part.Color = change.prior end
+  end
+  table.clear(tintedLegs)
   table.clear(hidden)
   table.clear(covered)
   if m.Parent then m.Parent = nil end
@@ -478,12 +478,19 @@ local function prepare(char, old, source, sourceKey, profile)
    local tone
    for _,piece in cloth do
     local n=piece.Name:lower()
-    if n:find("skirt",1,true) or n:find("chima",1,true) or n:find("kosode",1,true) then tone=piece.Color break end
+    -- Western authored palettes have an exact long-skirt mesh, never select a belt/trim.
+    if (profile.skirtPiece and n == profile.skirtPiece)
+     or (not profile.skirtPiece and (n:find("skirt",1,true) or n:find("chima",1,true) or n:find("kosode",1,true))) then
+     tone=piece.Color; break
+    end
    end
    if tone then
     for _,name in {"LeftUpperLeg","RightUpperLeg","LeftLowerLeg","RightLowerLeg"} do
      local leg=char:FindFirstChild(name)
-     if leg and leg:IsA("BasePart") then leg.Color=tone end
+     if leg and leg:IsA("BasePart") and leg.Color ~= tone then
+      tintedLegs[leg] = { prior = leg.Color, applied = tone }
+      leg.Color = tone
+     end
     end
    end
   end
