@@ -1,29 +1,29 @@
 {
-  "runId": "51614508900",
+  "runId": "51633749306",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-monsters-05c.json",
-  "scriptSha256": "a7d8ae4d19747a6c3fa6c01e0f8fcf15893ef609be8b94252f0938fbebbfa2aa",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-home-check.json",
+  "scriptSha256": "16794f61c26a42817b363675451df8ab2bd38d9f0b316b94d5c9f2314a60eb2a",
   "portBatch": null,
-  "sourceRevision": "b2887cad70b255bd72631948effbad4918a816f1",
+  "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51614508900",
+    "name": "studio-frames-51633749306",
     "retentionDays": 1,
-    "runId": "51614508900"
+    "runId": "51633749306"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "b2887cad70b255bd72631948effbad4918a816f1",
+  "mainShaAtArchive": "deefe70ddee7ef275d0954e0177a02070954a46c",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 21,
-    "completedSteps": 21,
+    "plannedSteps": 30,
+    "completedSteps": 30,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 4,
-    "capturedFrames": 4,
+    "plannedFrames": 6,
+    "capturedFrames": 6,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "b2887cad70b255bd72631948effbad4918a816f1",
+    "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -411,51 +411,49 @@
     },
     {
       "step": 1,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_serpent",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 3,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 2,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "robloxai_sea_serpent",
+      "step": 4,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_sea_serpent-0.jpg"
-      ]
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_dragon_king",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -469,30 +467,28 @@
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "robloxai_sea_dragon_king",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "robloxai_sea_dragon_king-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 11,
-      "type": "mcp_tool",
-      "name": "robloxai_charybdis",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -506,33 +502,35 @@
     },
     {
       "step": 14,
-      "type": "wait",
+      "type": "capture",
+      "name": "home_a",
+      "status": "PASS",
+      "screenshots": [
+        "home_a-0.jpg"
+      ]
+    },
+    {
+      "step": 15,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 15,
-      "type": "capture",
-      "name": "robloxai_charybdis",
-      "status": "PASS",
-      "screenshots": [
-        "robloxai_charybdis-0.jpg"
-      ]
-    },
-    {
       "step": 16,
-      "type": "mcp_tool",
-      "name": "robloxai_sea_monk",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "home_b",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "home_b-0.jpg"
+      ]
     },
     {
       "step": 18,
@@ -543,7 +541,7 @@
     },
     {
       "step": 19,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -551,97 +549,202 @@
     {
       "step": 20,
       "type": "capture",
-      "name": "robloxai_sea_monk",
+      "name": "home_c",
       "status": "PASS",
       "screenshots": [
-        "robloxai_sea_monk-0.jpg"
+        "home_c-0.jpg"
+      ]
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "capture",
+      "name": "home_d",
+      "status": "PASS",
+      "screenshots": [
+        "home_d-0.jpg"
+      ]
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "capture",
+      "name": "patron_journal",
+      "status": "PASS",
+      "screenshots": [
+        "patron_journal-0.jpg"
+      ]
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "capture",
+      "name": "home_journal",
+      "status": "PASS",
+      "screenshots": [
+        "home_journal-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "robloxai_charybdis-0.jpg",
-      "sha256": "3d6ceed41addc758613893b8d442b78e0743686e66c99dd9d0abb42d1043b098",
+      "name": "home_a-0.jpg",
+      "sha256": "dde0f19bfd320ede3abd1a58c9200f3dcfbbb7a1e7cf4b9a8cc710618b3b5747",
       "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
+      "width": 1616,
+      "height": 606,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51614508900"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
     },
     {
-      "name": "robloxai_sea_dragon_king-0.jpg",
-      "sha256": "710ba541c70d7bdc259eab427249c1773dc872478355732a49581e3f84ab805f",
+      "name": "home_b-0.jpg",
+      "sha256": "4911dc837616bacc4311bc58986385f5801d5811704bfd378ddcb69ecdc21911",
       "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
+      "width": 1616,
+      "height": 606,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51614508900"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
     },
     {
-      "name": "robloxai_sea_monk-0.jpg",
-      "sha256": "e7a5e82c7bb316ef6dbce472a9ad5250f93572cd03163b390492e9589cea9581",
+      "name": "home_c-0.jpg",
+      "sha256": "6e58d2c9eac810655b8f8f58a52c2913cd8c95bcf68f8b7f76c1deaa1b64be86",
       "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
+      "width": 1616,
+      "height": 606,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51614508900"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
     },
     {
-      "name": "robloxai_sea_serpent-0.jpg",
-      "sha256": "06867fee390c1c5155dc465f4d5a1fe164d1fc9a63b297b733f9c33dd2b22eb4",
+      "name": "home_d-0.jpg",
+      "sha256": "212d862c0ea110389fe8bde02364f091141fb915ce5b002544305b68dbd63c0c",
       "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
+      "width": 1616,
+      "height": 606,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51614508900"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
+    },
+    {
+      "name": "home_journal-0.jpg",
+      "sha256": "fd8cbef46fa6ac6cb2ac910e424fe43d1296139fc14a6e35d05c02b84a79cc23",
+      "comparison": "NO_BASELINE",
+      "width": 1616,
+      "height": 606,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
+    },
+    {
+      "name": "patron_journal-0.jpg",
+      "sha256": "1599fb192912b279c6957026cb724b1f74ff78ad7399265b25d3f7b8096869e5",
+      "comparison": "NO_BASELINE",
+      "width": 1616,
+      "height": 606,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51633749306"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 4,
+    "checked": 6,
     "invalid": 0,
-    "uniqueImages": 4,
+    "uniqueImages": 6,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "robloxai_charybdis-0.jpg",
-        "bytes": 123908,
-        "width": 1666,
-        "height": 685,
+        "name": "home_a-0.jpg",
+        "bytes": 228902,
+        "width": 1616,
+        "height": 606,
         "status": "PASS"
       },
       {
-        "name": "robloxai_sea_dragon_king-0.jpg",
-        "bytes": 125993,
-        "width": 1666,
-        "height": 685,
+        "name": "home_b-0.jpg",
+        "bytes": 253675,
+        "width": 1616,
+        "height": 606,
         "status": "PASS"
       },
       {
-        "name": "robloxai_sea_monk-0.jpg",
-        "bytes": 114295,
-        "width": 1666,
-        "height": 685,
+        "name": "home_c-0.jpg",
+        "bytes": 246263,
+        "width": 1616,
+        "height": 606,
         "status": "PASS"
       },
       {
-        "name": "robloxai_sea_serpent-0.jpg",
-        "bytes": 142018,
-        "width": 1666,
-        "height": 685,
+        "name": "home_d-0.jpg",
+        "bytes": 246191,
+        "width": 1616,
+        "height": 606,
+        "status": "PASS"
+      },
+      {
+        "name": "home_journal-0.jpg",
+        "bytes": 147368,
+        "width": 1616,
+        "height": 606,
+        "status": "PASS"
+      },
+      {
+        "name": "patron_journal-0.jpg",
+        "bytes": 146297,
+        "width": 1616,
+        "height": 606,
         "status": "PASS"
       }
     ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51610642852"
+  "previousRunId": "51632533561"
 }

@@ -1,20 +1,140 @@
 {
- "sourceRevision": "acb721200bb2e77315e87e721d9ef65b68c19a1d",
+ "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "HEALTH_ERR n=7 first=Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this \nHEALTH_ASSET fail=0 total=13 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+   "out": "NEWGAME ok=true\ntext"
   },
   {
    "step": 2,
-   "capture": "ap_game",
-   "files": 1
+   "ctx": "Client",
+   "out": "INTRO step=name name=true comp=true nation=ottoman portrait=true 초상화가 완성되었다 dialogsLeft=0\ntext"
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "HEALTH_ERR n=7 first=Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this \nHEALTH_ASSET fail=0 total=13 ids=\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+   "out": "EXIT nil\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "STAGE origin staged merchant\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "TITLE_CLOSED 2 Tab:quest true nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 2\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "HOME buy=true 목조 2층집을(를) 마련했다 (-15000코인) garden=true kitchen=true map=true\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "HOMEVIEW here=로지아 2층집 fac=9 decor=53\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "GEARPAGE CaptainPage false Players.unless1987.PlayerScripts.Client.Game:906: attempt to compare nil < number\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "SHELF mastiff=true kraken=true hourglass=true\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  },
+  {
+   "step": 14,
+   "capture": "home_a",
+   "files": 1
+  },
+  {
+   "step": 15,
+   "ctx": "Client",
+   "out": "SCROLL1\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  },
+  {
+   "step": 17,
+   "capture": "home_b",
+   "files": 1
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "SCROLL2\ntext"
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  },
+  {
+   "step": 20,
+   "capture": "home_c",
+   "files": 1
+  },
+  {
+   "step": 21,
+   "ctx": "Client",
+   "out": "SCROLL3\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  },
+  {
+   "step": 23,
+   "capture": "home_d",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "SJ patron StoryJournal true nil\ntext"
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  },
+  {
+   "step": 26,
+   "capture": "patron_journal",
+   "files": 1
+  },
+  {
+   "step": 27,
+   "ctx": "Client",
+   "out": "SJ home StoryJournal true nil\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "home_journal",
+   "files": 1
   }
  ],
  "errors": [],
@@ -23,113 +143,364 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35010
+   "elapsedMs": 35033
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 2256
+   "elapsedMs": 10651
   },
   {
    "step": 2,
-   "type": "capture",
-   "elapsedMs": 1961
+   "type": "luau",
+   "elapsedMs": 43939
   },
   {
    "step": 3,
    "type": "wait",
-   "elapsedMs": 20008
+   "elapsedMs": 4017
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 356
+   "elapsedMs": 3725
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 8135
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 3021
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 3543
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2296
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 18591
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 3440
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 3467
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 701
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 566
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 1950
+  },
+  {
+   "step": 15,
+   "type": "luau",
+   "elapsedMs": 1466
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 534
+  },
+  {
+   "step": 17,
+   "type": "capture",
+   "elapsedMs": 2201
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 1816
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 549
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 2667
+  },
+  {
+   "step": 21,
+   "type": "luau",
+   "elapsedMs": 1420
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 646
+  },
+  {
+   "step": 23,
+   "type": "capture",
+   "elapsedMs": 2168
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 5500
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 950
+  },
+  {
+   "step": 26,
+   "type": "capture",
+   "elapsedMs": 1962
+  },
+  {
+   "step": 27,
+   "type": "luau",
+   "elapsedMs": 5890
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 730
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 2415
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "contexts": [
-   "Client"
-  ],
-  "errorCount": 4,
-  "warningCount": 85,
-  "errors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 17:10:30Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 17:10:33Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 17:10:35Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   }
-  ]
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 5,
-  "completedSteps": 5,
+  "plannedSteps": 30,
+  "completedSteps": 30,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 1,
-  "capturedFrames": 1,
+  "plannedFrames": 6,
+  "capturedFrames": 6,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-19084",
-  "sourceRevision": "acb721200bb2e77315e87e721d9ef65b68c19a1d",
-  "startedAt": "2026-12-24T17:10:30.587Z",
-  "endedAt": "2026-12-24T17:11:30.984Z",
-  "durationSeconds": 60.1,
+  "recordingId": "studio-window-12380",
+  "sourceRevision": "deefe70ddee7ef275d0954e0177a02070954a46c",
+  "startedAt": "2026-12-24T17:28:28.358Z",
+  "endedAt": "2026-12-24T17:31:23.091Z",
+  "durationSeconds": 174.75,
   "width": 1280,
   "height": 672,
   "codec": "h264",
-  "frameRate": "5680/601",
-  "bytes": 658184,
-  "sha256": "a2133ebcbc0c18e0de3598d428ef8a50ba23f7437c487977b74f2467a2efc4d5",
+  "frameRate": "5720/699",
+  "bytes": 5664858,
+  "sha256": "b4ef7df9f30c619199d8851fb93217dde8720e5354c1b97ff80c18fc7c75a07c",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 0.804
+    "seconds": 0.737
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 35.815
+    "seconds": 35.77
    },
    {
     "step": 2,
-    "type": "capture",
-    "name": "ap_game",
-    "seconds": 38.071
+    "type": "luau",
+    "name": "",
+    "seconds": 46.421
    },
    {
     "step": 3,
     "type": "wait",
     "name": "",
-    "seconds": 40.032
+    "seconds": 90.36
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 60.04
+    "seconds": 94.377
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 98.102
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 106.237
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 109.258
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.806
+   },
+   {
+    "step": 9,
+    "type": "luau",
+    "name": "",
+    "seconds": 115.102
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 133.693
+   },
+   {
+    "step": 11,
+    "type": "luau",
+    "name": "",
+    "seconds": 137.133
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 140.6
+   },
+   {
+    "step": 13,
+    "type": "luau",
+    "name": "",
+    "seconds": 141.301
+   },
+   {
+    "step": 14,
+    "type": "capture",
+    "name": "home_a",
+    "seconds": 141.867
+   },
+   {
+    "step": 15,
+    "type": "luau",
+    "name": "",
+    "seconds": 143.817
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 145.283
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "home_b",
+    "seconds": 145.817
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 148.018
+   },
+   {
+    "step": 19,
+    "type": "luau",
+    "name": "",
+    "seconds": 149.834
+   },
+   {
+    "step": 20,
+    "type": "capture",
+    "name": "home_c",
+    "seconds": 150.383
+   },
+   {
+    "step": 21,
+    "type": "luau",
+    "name": "",
+    "seconds": 153.05
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 154.47
+   },
+   {
+    "step": 23,
+    "type": "capture",
+    "name": "home_d",
+    "seconds": 155.116
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 157.284
+   },
+   {
+    "step": 25,
+    "type": "luau",
+    "name": "",
+    "seconds": 162.784
+   },
+   {
+    "step": 26,
+    "type": "capture",
+    "name": "patron_journal",
+    "seconds": 163.734
+   },
+   {
+    "step": 27,
+    "type": "luau",
+    "name": "",
+    "seconds": 165.696
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 171.586
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "home_journal",
+    "seconds": 172.316
    }
   ],
   "backend": "studio-window-only",
@@ -141,28 +512,7 @@
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detailed ErrorCode: DependenciesPermissionDenied). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 17:10:30Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 17:10:33Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   },
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limit exceeded for TexturePack uploads and will reset at 2026-12-24 17:10:35Z. Please try again later.\" }). PBR textures may not be visible in game. Change a TextureId property to retry."
-   }
-  ],
+  "consoleErrors": [],
   "otherErrors": []
  }
 }
