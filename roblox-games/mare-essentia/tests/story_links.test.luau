@@ -195,6 +195,21 @@ do
 	end
 	check("바다 전설·해적: 실제 보스 격파 단계 15개 이상", #badB == 0 and slN >= 15, table.concat(badB, ", ") .. " n=" .. slN)
 	check("바다 보스 19종 이상(괴수·해적)", #BossDefs.Bosses >= 19, tostring(#BossDefs.Bosses))
+	local Best = require("./Shared/RegionalBestiary")
+	local mnN, badM2 = 0, {}
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "mn_" then
+			if string.sub(q.id, -2) == "_1" then mnN += 1 end
+			if q.strand ~= "monster" then table.insert(badM2, q.id .. " strand") end
+		end
+	end
+	local landN, badC = 0, {}
+	for _, e in Best.entries do
+		landN += 1
+		for _, c in e.cards or {} do if not KC.ById[c] then table.insert(badC, e.id .. ":" .. c) end end
+	end
+	check("괴물 이야기 25편 이상 + 분류", mnN >= 25 and #badM2 == 0, table.concat(badM2, ", ") .. " n=" .. mnN)
+	check("지역 괴물 도감 60종 이상 + 이야기 카드 실존", landN >= 60 and #badC == 0, table.concat(badC, ", ") .. " n=" .. landN)
 	local KC = require("./Shared/KnowledgeCards")
 	local cardIds = KC.ById
 	local badW = {}
