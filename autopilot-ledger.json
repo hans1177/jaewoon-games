@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798131880261,
-      "pending": false,
-      "lastSha": "3a21dce043d3499befdf909f325c8454a6431b23",
+      "lastAt": 1798148247255,
+      "pending": true,
+      "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
       "runs": 21,
       "ema": 0.999,
       "failStreak": 5,
@@ -202,17 +202,17 @@
     },
     "mare-essentia:weapons": {
       "lastAt": 1798135113043,
-      "pending": true,
+      "pending": false,
       "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
-      "runs": 2,
-      "ema": 0.755,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.829,
+      "failStreak": 3,
       "lastResult": "FAILED"
     }
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51633749306:deefe70ddee7ef275d0954e0177a02070954a46c"
+    "mare-essentia": "studio:51639240090:112dc3dcf28cce6da6d3a8a3a31cedfe272d9398"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -706,10 +706,20 @@
       "firstAt": 1798045723819,
       "lastAt": 1798089752133,
       "seen": 2
+    },
+    "mare-essentia:studio-unbound-weapon-skill-button-missing": {
+      "id": "studio-unbound-weapon-skill-button-missing",
+      "kind": "infra",
+      "task": "health",
+      "text": "Studio 검사 4단계 WEAPON_SKILL_BUTTON_MISSING 실패. 책임 코드 또는 자산 연결 확인 필요.",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:studio-unbound-weapon-skill-button-missing",
+      "firstAt": 1798148247255,
+      "lastAt": 1798148247255,
+      "seen": 1
     }
   },
   "history": [
-    "mare-essentia:holes",
     "mare-essentia:regions",
     "mare-essentia:health",
     "mare-essentia:ships",
@@ -720,10 +730,11 @@
     "mare-essentia:health",
     "mare-essentia:town",
     "mare-essentia:ports",
-    "mare-essentia:weapons"
+    "mare-essentia:weapons",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798135113043,
-  "lastDecisionAt": 1798135113043,
+  "lastDispatchAt": 1798148247255,
+  "lastDecisionAt": 1798148247255,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
