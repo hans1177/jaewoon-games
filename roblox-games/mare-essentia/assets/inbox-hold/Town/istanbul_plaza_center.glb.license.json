@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tim Steer / The Base Mesh; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-round.glb",
+      "sha256": "694233573b9615e858b09537fd37afa7f15f01c57b4155aaf4e4c37df4ecd97e",
+      "gitBlobSha1": "c0e57f0022d0277f33a168603ee7231605a4272b",
+      "assetId": "138927297860158",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-column-leg-bench-source.glb",
+      "sha256": "8ded8cdda4ed33b315b661d14227cae6b34c76e21e5e0d1d89b9befdf025c9ae",
+      "gitBlobSha1": "25e274fa8f7ea84a39c24c23f98b582788b314a1",
+      "assetId": "110537683896964",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/column_leg_bench/column_leg_bench.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Ottoman mosque forecourt candidate: scaled registered round fountain and eight stone columns, four registered stone benches, 100 cobbled paving blocks, shaped lead dome and brass finial. Original mesh and texture data retained; custom canopy and paving material groups. No historical replica or PBR completeness claim. Static bounds only; native access, collision, visual and historical review pending.",
+  "sha256": "c9a6394455a218cf84f47990fd0941f366ca87553f17e7f32f386fc07936242e",
+  "sourceSha256": "c9a6394455a218cf84f47990fd0941f366ca87553f17e7f32f386fc07936242e",
+  "sourceGitBlobSha1": "2c4c1e5bb7a9573f3b5e9b174696c9dc024e2b83",
+  "bytes": 328680,
+  "sourceSizeBytes": 328680,
+  "triangles": 7534,
+  "sceneTriangles": 7534,
+  "portId": "istanbul",
+  "modelRole": "plaza_center",
+  "stage": 2,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "958ce353e832acfd15cee700b24fcfab5b38eb17",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Ottoman ablution fountain historical fit and water appearance, canopy underside and joints, full PBR maps, actual Studio/mobile visual, collision and path traversal"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -10,
+      0,
+      -10
+    ],
+    "max": [
+      10,
+      9.4,
+      10
+    ]
+  },
+  "validation": "GLB_SOURCE_SHA256_GIT_BLOB_INDEX_BOUNDS_FINITE_GEOMETRY_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 8
+}
