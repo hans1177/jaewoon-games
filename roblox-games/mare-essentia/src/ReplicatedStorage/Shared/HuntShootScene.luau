@@ -498,6 +498,17 @@ function M.run(opts)
 		finished = true
 		for _, c in conns do c:Disconnect() end
 		say(reason or "사냥 끝")
+		-- [정산 카드] 잡은 수·급소·짐승 이름(표시만, 실제 보상은 서버 정산)
+		do
+			local heads, names = 0, {}
+			for _, k in kills do
+				if k.head then heads += 1 end
+				for _, an in animals do if an.i == k.i then table.insert(names, an.sp.name) break end end
+			end
+			local stars = if #kills >= 4 then "★★★" elseif #kills >= 2 then "★★" elseif #kills >= 1 then "★" else "—"
+			pcall(SuccessFx.summary, gui.Parent, if #kills > 0 then "사냥 결과 " .. stars else "빈손으로 돌아간다",
+				{ "잡은 짐승  " .. #kills .. "마리", "급소 명중  " .. heads .. "회", (if #names > 0 then table.concat(names, " · ") else "다음엔 덤불에 숨어 다가가자") }, 4)
+		end
 		task.delay(1.2, function()
 			gui:Destroy()
 			opts.onFinish(kills)
@@ -591,6 +602,20 @@ function M.run(opts)
 		local head = ok and hit.Position.Y > cfb.Position.Y + size.Y * 0.2
 		target.hp -= if head then 99 else 1
 		shake(if head then 0.35 else 0.18, if head then 0.3 else 0.15); kick(if head then 6 else 3) -- 명중 반동
+		-- [타격감] 조준점 X 히트마커 + 맞은 자리에서 깃털(새)/흙먼지(짐승) 튐 + 짐승 움찔
+		pcall(SuccessFx.hitMarker, gui, head)
+		do
+			local col = if target.bird then Color3.fromRGB(240, 236, 226) else Color3.fromRGB(150, 122, 90)
+			for k = 1, 9 do
+				local a = k * 0.7
+				local bit = newPart(world, Vector3.new(0.25, 0.25, 0.25), CFrame.new(hit.Position), col, Enum.PartType.Ball, Enum.Material.SmoothPlastic)
+				local dir = Vector3.new(math.cos(a), 0.6 + (k % 3) * 0.3, math.sin(a)) * (if target.bird then 2.2 else 1.4)
+				TweenService:Create(bit, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.new(hit.Position + dir), Transparency = 1, Size = Vector3.new(0.1, 0.1, 0.1) }):Play()
+				task.delay(0.56, function() bit:Destroy() end)
+			end
+			local basePv = target.model:GetPivot()
+			pcall(function() target.model:PivotTo(basePv * CFrame.new(0, 0, 0.3) * CFrame.Angles(0.12, 0, 0)) end)
+		end
 		if Sfx then Sfx.play("sfx_hit", 0.6) end
 		if target.hp <= 0 then
 			target.dead = true

@@ -304,6 +304,14 @@ function M.run(opts)
 		finished = true
 		for _, c in conns do c:Disconnect() end
 		say(reason or "조업 끝")
+		-- [정산 카드] 건진 떼·만선 횟수(표시만, 실제 보상은 서버 정산)
+		do
+			local perfect = 0
+			for _, h in hauls do if h.q == 1 then perfect += 1 end end
+			local stars = if perfect >= 3 then "★★★" elseif #hauls >= 2 then "★★" elseif #hauls >= 1 then "★" else "—"
+			pcall(SuccessFx.summary, gui.Parent, if #hauls > 0 then "조업 결과 " .. stars else "빈 그물로 돌아간다",
+				{ "건진 물고기 떼  " .. #hauls .. "번", "만선 그물  " .. perfect .. "번", (if #hauls == 0 then "갈매기 떼와 물빛 아래를 노려 보자" else "생선은 주점 요리·백과에 쓸 수 있다") }, 4)
+		end
 		task.delay(1.2, function()
 			gui:Destroy()
 			opts.onFinish(hauls)
