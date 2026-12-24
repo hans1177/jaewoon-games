@@ -4,13 +4,10 @@
 return {
 	["Animals/am_anaconda"] = { parts = { { mesh = "rbxassetid://132871548167326", tex = "rbxassetid://135565538098538", size = { 5.8409, 3, 5.8527 }, pos = { 0.0128, -0.0116, 0.0057 }, rot = { 0, -0, 0 } } } },
 	["Animals/am_cod_grand"] = { parts = { { mesh = "rbxassetid://84470213554553", tex = "rbxassetid://125102733520802", size = { 3.2715, 3.0001, 5.5694 }, pos = { 0.0068, -0.0055, 0.0053 }, rot = { 0, 0, 0 } } } },
-	["Animals/zoo_anchovy"] = { parts = { { mesh = "rbxassetid://80217012000246", tex = "rbxassetid://114178364371070", size = { 1.0144, 3.0001, 3.555 }, pos = { 0.0017, 0.0024, 0.0057 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_carp"] = { parts = { { mesh = "rbxassetid://104027642117793", tex = "rbxassetid://95515649647978", size = { 2.507, 3, 5.6397 }, pos = { 0.0012, 0.0007, 0.0019 }, rot = { 0, -0, 0 } } } },
-	["Animals/zoo_eel"] = { parts = { { mesh = "rbxassetid://119184823721029", tex = "rbxassetid://93584896187325", size = { 3.1043, 3.0001, 3.0919 }, pos = { 0.0095, -0.0073, 0.0014 }, rot = { 0, -0, 0 } } } },
 	["Animals/zoo_honeybee"] = { parts = { { mesh = "rbxassetid://104309240524264", tex = "rbxassetid://93435669005741", size = { 2.9137, 3.0001, 3.4685 }, pos = { 0.0038, -0.0056, -0.0012 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_sardine"] = { parts = { { mesh = "rbxassetid://132425326067061", tex = "rbxassetid://92460467133016", size = { 2.6571, 3.0001, 8.5959 }, pos = { 0.012, -0.012, 0.0085 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_sea_bass"] = { parts = { { mesh = "rbxassetid://138027992619477", tex = "rbxassetid://101112149681228", size = { 1.6236, 3.0001, 6.343 }, pos = { 0.0085, -0.0143, 0.0069 }, rot = { 0, 0, 0 } } } },
-	["Animals/zoo_skipjack"] = { parts = { { mesh = "rbxassetid://124960872353334", tex = "rbxassetid://133092692648426", size = { 2.1818, 3, 3.6543 }, pos = { 0.0031, -0.0101, 0.0013 }, rot = { 0, 0, 0 } } } },
 	["Animals/zoo_yellow_croaker"] = { parts = { { mesh = "rbxassetid://124399562797876", tex = "rbxassetid://125881340601187", size = { 2.6627, 3, 8.2925 }, pos = { 0.0057, -0.0132, 0.0105 }, rot = { 0, 0, 0 } } } },
 	["Life/animal_tracks"] = { parts = { { mesh = "rbxassetid://105718479783306", tex = "rbxassetid://97591579221770", size = { 0.892, 0.2, 0.8494 }, pos = { -0.0004, -0.0019, 0.0007 }, rot = { 0, 0, 0 } } } },
 	["Life/chicken_coop"] = { parts = { { mesh = "rbxassetid://79509754324972", tex = "rbxassetid://73956230604317", size = { 3.4206, 4.0001, 4.1572 }, pos = { 0.007, -0.0126, 0.0068 }, rot = { 0, 0, 0 } } } },
