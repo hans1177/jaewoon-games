@@ -1,42 +1,55 @@
 {
-  "runId": "51478776093",
+  "runId": "51484138598",
   "kind": "studio",
   "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "d6d1ee64e6d22d820d5c6c97ff82b0663350a1a3",
-  "result": "PASS",
+  "sourceRevision": "ef3e499e70b9a53444673120e279024d22d4c235",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51478776093",
+    "name": "studio-frames-51484138598",
     "retentionDays": 1,
-    "runId": "51478776093"
+    "runId": "51484138598"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "10121853c693efdfcb713ee1d969352488d5fb1d",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "41e9015156f94d788ac0c61d5ccd33100728f531",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 16,
-    "completedSteps": 16,
+    "completedSteps": 15,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 2,
-    "capturedFrames": 2,
-    "abortedEarly": false
+    "capturedFrames": 1,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step14:ROBLOX_STUDIO_MCP_TOOL_ERROR:screen_capture:Network action ScreenCaptureTool.CaptureScreen sent to DMN_ID_PLAYCLIENT failed - Target is not reachable (ScreenCaptureTool.CaptureScreen, DMN_ID_PLAYCLIENT). No OnInvoke handler responded for this action. Sender: DMN_ID_STANDALONE. | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          14
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 1,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d6d1ee64e6d22d820d5c6c97ff82b0663350a1a3",
+    "sourceRevision": "ef3e499e70b9a53444673120e279024d22d4c235",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -494,60 +507,50 @@
       "step": 14,
       "type": "capture",
       "name": "england-f-side",
-      "status": "PASS",
-      "screenshots": [
-        "england-f-side-0.jpg"
-      ]
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 15,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
       "name": "england-f-front-0.jpg",
-      "sha256": "ddc66a82d9a1a6a61ec50fd5085e1e323be48c445ea8ea21dde460e6ab13fdb6",
-      "comparison": "NO_BASELINE",
+      "sha256": "6f61f24eda62ee08338054af35023e2e5692772a79015af893e2e846d52ad1ea",
+      "comparison": "CHANGED_BYTES",
       "width": 1666,
       "height": 685,
-      "baseline": null,
+      "baseline": {
+        "runId": "51481962924",
+        "name": "england-f-front-0.jpg",
+        "sha256": "71d2a68d734b648400db5839a737d949bad639f24d36f14d58aad55b4c08b614",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51481962924"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
-    },
-    {
-      "name": "england-f-side-0.jpg",
-      "sha256": "603c2805e0c6c558fbc82530be1122eda8e0b9e2e5ac14c467fe33bf68b821c2",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51478776093"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51484138598"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
         "name": "england-f-front-0.jpg",
-        "bytes": 299403,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "england-f-side-0.jpg",
-        "bytes": 351797,
+        "bytes": 304364,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -556,5 +559,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51481962924"
 }

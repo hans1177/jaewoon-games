@@ -58,6 +58,33 @@
       "path": "runs/51481962924"
     },
     {
+      "runId": "51484138598",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
+      "portBatch": null,
+      "at": "2026-12-24T01:58:22.150Z",
+      "sourceRevision": "ef3e499e70b9a53444673120e279024d22d4c235",
+      "captureArtifact": {
+        "name": "studio-frames-51484138598",
+        "retentionDays": 1,
+        "runId": "51484138598"
+      },
+      "result": "FAIL",
+      "frames": 1,
+      "changedFrames": 1,
+      "summary": {
+        "plannedSteps": 16,
+        "completedSteps": 15,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 1,
+        "abortedEarly": true
+      },
+      "path": "runs/51484138598"
+    },
+    {
       "runId": "51483190023",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-gallery-animals.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51479666478"
-    },
-    {
-      "runId": "51478776093",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-england-captain-check-f.json",
-      "portBatch": null,
-      "at": "2026-12-24T01:06:40.535Z",
-      "sourceRevision": "d6d1ee64e6d22d820d5c6c97ff82b0663350a1a3",
-      "captureArtifact": {
-        "name": "studio-frames-51478776093",
-        "retentionDays": 1,
-        "runId": "51478776093"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 16,
-        "completedSteps": 16,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/51478776093"
     },
     {
       "runId": "50194232188",
