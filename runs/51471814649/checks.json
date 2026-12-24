@@ -1,42 +1,55 @@
 {
-  "runId": "51468101895",
+  "runId": "51471814649",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-animal-anim-check.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-appearance-screen.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "00343cd6b5e106c29f197382c7232a384d6d2c19",
-  "result": "PASS",
+  "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51468101895",
+    "name": "studio-frames-51471814649",
     "retentionDays": 1,
-    "runId": "51468101895"
+    "runId": "51471814649"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "90048cda0e6b68be68b189660b66863b2d367010",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "4a9ba827d4a993a699b8a9f6c7f6b4eef6110cc6",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 12,
-    "completedSteps": 12,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 34,
+    "completedSteps": 17,
+    "plannedClicks": 7,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
-    "abortedEarly": false
+    "plannedFrames": 8,
+    "capturedFrames": 2,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step16:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] : sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:5: QA_TARGET_MISSING:ItemBoxTab_preset | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "QA_TARGET_MISSING",
+        "count": 1,
+        "steps": [
+          16
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 17,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "00343cd6b5e106c29f197382c7232a384d6d2c19",
+    "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -420,7 +433,7 @@
     },
     {
       "step": 4,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -441,105 +454,242 @@
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "anim-walk-a",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "anim-walk-a-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "anim-walk-b",
-      "status": "PASS",
-      "screenshots": [
-        "anim-walk-b-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
       "step": 11,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
       "type": "capture",
-      "name": "anim-walk-c",
+      "name": "captain-page",
       "status": "PASS",
       "screenshots": [
-        "anim-walk-c-0.jpg"
+        "captain-page-0.jpg"
       ]
+    },
+    {
+      "step": 13,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "capture",
+      "name": "appearance-main",
+      "status": "PASS",
+      "screenshots": [
+        "appearance-main-0.jpg"
+      ]
+    },
+    {
+      "step": 16,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "capture",
+      "name": "appearance-preset",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "capture",
+      "name": "appearance-wardrobe",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "capture",
+      "name": "appearance-hair",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "capture",
+      "name": "appearance-beard",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "capture",
+      "name": "appearance-hairColor",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "click_from_luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "capture",
+      "name": "appearance-sharedAccessory",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "anim-walk-a-0.jpg",
-      "sha256": "21532dc0a099e76eb936fe5b116d6066c7d24efe69191fe987b37d01b5db0c82",
+      "name": "appearance-main-0.jpg",
+      "sha256": "c961877f17747aaf512c018154495a72cf37e823cf14dfe04190e54807957bb5",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468101895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471814649"
     },
     {
-      "name": "anim-walk-b-0.jpg",
-      "sha256": "886cd9dd9491874eb5241e78b67015f0bc2d4d10c1f4651edbe84f4617c63446",
+      "name": "captain-page-0.jpg",
+      "sha256": "f2cfd5a18e6e4656faeccf6942efb1d7576697321d8a4a2049de5fe4cf66c20f",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468101895"
-    },
-    {
-      "name": "anim-walk-c-0.jpg",
-      "sha256": "9ae961ca55f6ec6b9b76aba096baf337c60142870f6586a3001b34acd5fe3062",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51468101895"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51471814649"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 3,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "anim-walk-a-0.jpg",
-        "bytes": 342489,
+        "name": "appearance-main-0.jpg",
+        "bytes": 200168,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "anim-walk-b-0.jpg",
-        "bytes": 347690,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "anim-walk-c-0.jpg",
-        "bytes": 341949,
+        "name": "captain-page-0.jpg",
+        "bytes": 200275,
         "width": 1666,
         "height": 685,
         "status": "PASS"

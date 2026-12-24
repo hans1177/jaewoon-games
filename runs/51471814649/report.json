@@ -1,0 +1,346 @@
+{
+ "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME korea ok=true nation=nil port=busan\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true(거래 장부에 'QA선장' 선장이 올랐다) comp=true(수군 출신 박 도현이(가) 무료로 합류했다! 포술장 자리에 앉았다\n의뢰 완료: 함께 떠날 사람 (+50코인, 명성 +2)\n「함께 떠날 사람」 이제 자네 배에도 함께 돌아올 사람이 생겼군. 동료의 재주가 무엇인지 기억하게. 배 위에서는 각자의 몫이 있으니까.\n연계 의뢰 안내\n각자의 자리 · 담당: 주점 주인 · 의뢰처: 주점 · 의뢰 확인) before=portrait portrait=true(초상화가 완성되었다) after=done saved=hv2:korea:01\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "FIT_AUDIT accFar=0 beardFloat=0 beardHigh=0 faceWrong=0 hairThroughHat=0 hatClip=0 hatFloat=0 hatTilt=0 n=61 noFace=0 noHair=0 noOutfit=0 outfitGap=0 || \ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "WALK WalkView true overview=false camera=Enum.CameraType.Custom\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "CAMERA type=Enum.CameraType.Scriptable followsCaptain=true anchored=false\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "CAPTAIN_LOOK portrait=hv2:korea:01 wear=registered_game_mesh tone=2 painted=15 head=214,165,125 hand=214,165,125 torso=196,184,160 outfit=true edoGarment=true hat=false shoes=true | EDO swap=SWAP_DONE | SWAP_READY: 9 joints=52 common=nil desired=hv2:korea:01 oKey=captain_source_joseon_f oId=92763089687628 oPortrait=hv2:korea:01 oClass=Model source=true boot=READY/nil\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "TAB status\ntext"
+  },
+  {
+   "step": 12,
+   "capture": "captain-page",
+   "files": 1
+  },
+  {
+   "step": 13,
+   "click": "luau",
+   "at": "968,165",
+   "out": "968,165 CLICK=선장 꾸미기\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 968,
+      "y": 165
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 15,
+   "capture": "appearance-main",
+   "files": 1
+  }
+ ],
+ "errors": [
+  "step16:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] : sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:5: QA_TARGET_MISSING:ItemBoxTab_preset | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 16,
+   "type": "click_from_luau",
+   "context": "Client",
+   "signature": "QA_TARGET_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:5: QA_TARGET_MISSING:ItemBoxTab_preset | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35009
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 9584
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 44110
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 14011
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 259
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 1351
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 109
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2112
+  },
+  {
+   "step": 9,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 2104
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 1504
+  },
+  {
+   "step": 12,
+   "type": "capture",
+   "elapsedMs": 837
+  },
+  {
+   "step": 13,
+   "type": "click_from_luau",
+   "elapsedMs": 674
+  },
+  {
+   "step": 14,
+   "type": "wait",
+   "elapsedMs": 2506
+  },
+  {
+   "step": 15,
+   "type": "capture",
+   "elapsedMs": 862
+  },
+  {
+   "step": 16,
+   "type": "click_from_luau",
+   "elapsedMs": 583
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 34,
+  "completedSteps": 17,
+  "plannedClicks": 7,
+  "successfulClicks": 1,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 8,
+  "capturedFrames": 2,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 16,
+  "type": "click_from_luau",
+  "elapsedMs": 134,
+  "context": "Client",
+  "lastScreenshot": "appearance-main",
+  "lastClick": "luau",
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-17944",
+  "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+  "startedAt": "2026-12-24T00:53:31.930Z",
+  "endedAt": "2026-12-24T00:55:33.301Z",
+  "durationSeconds": 121.4,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "12030/607",
+  "bytes": 2160727,
+  "sha256": "ac54074e294c299afdf4a99999203ff8d2cd2fda462914e4085c639676aff0dd",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.731
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.74
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.324
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 89.434
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.445
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.704
+   },
+   {
+    "step": 6,
+    "type": "wait",
+    "name": "",
+    "seconds": 105.055
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.562
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 107.676
+   },
+   {
+    "step": 9,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.788
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.3
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 114.404
+   },
+   {
+    "step": 12,
+    "type": "capture",
+    "name": "captain-page",
+    "seconds": 115.908
+   },
+   {
+    "step": 13,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 116.745
+   },
+   {
+    "step": 14,
+    "type": "wait",
+    "name": "",
+    "seconds": 117.419
+   },
+   {
+    "step": 15,
+    "type": "capture",
+    "name": "appearance-main",
+    "seconds": 119.925
+   },
+   {
+    "step": 16,
+    "type": "click_from_luau",
+    "name": "",
+    "seconds": 120.787
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "QA_TARGET_MISSING",
+    "count": 1,
+    "steps": [
+     16
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 17,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

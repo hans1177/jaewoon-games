@@ -58,6 +58,33 @@
       "path": "runs/51458282837"
     },
     {
+      "runId": "51471814649",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-appearance-screen.json",
+      "portBatch": null,
+      "at": "2026-12-24T00:55:57.190Z",
+      "sourceRevision": "92e0512a4810d03706f5cd1c9f19700593e256f7",
+      "captureArtifact": {
+        "name": "studio-frames-51471814649",
+        "retentionDays": 1,
+        "runId": "51471814649"
+      },
+      "result": "FAIL",
+      "frames": 2,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 34,
+        "completedSteps": 17,
+        "plannedClicks": 7,
+        "successfulClicks": 1,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 8,
+        "capturedFrames": 2,
+        "abortedEarly": true
+      },
+      "path": "runs/51471814649"
+    },
+    {
       "runId": "51471266648",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-gallery-animals.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51468123933"
-    },
-    {
-      "runId": "51468101895",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-animal-anim-check.json",
-      "portBatch": null,
-      "at": "2026-12-24T00:02:27.781Z",
-      "sourceRevision": "00343cd6b5e106c29f197382c7232a384d6d2c19",
-      "captureArtifact": {
-        "name": "studio-frames-51468101895",
-        "retentionDays": 1,
-        "runId": "51468101895"
-      },
-      "result": "PASS",
-      "frames": 3,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 12,
-        "completedSteps": 12,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 3,
-        "capturedFrames": 3,
-        "abortedEarly": false
-      },
-      "path": "runs/51468101895"
     },
     {
       "runId": "50194232188",
