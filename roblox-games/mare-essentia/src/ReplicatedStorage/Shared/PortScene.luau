@@ -548,7 +548,18 @@ local function sliceYield(label: string?)
 		spanAt = sliceStart
 	end
 end
+-- [우물 1개 2026-12-24 오너 "우물도 쓸데없이 많아 한 항구에"] 항구 하나에 우물은 1개만(광장·주거 어디든 처음 하나). 나머지 우물 배치는 건너뛴다.
+local wellBudget = { port = nil :: string?, n = 0 }
+local function isWell(kind, asset)
+	if kind ~= "Town" or type(asset) ~= "string" then return false end
+	return asset == "village-well" or asset == "village-well-cc0" or string.find(asset, "_bld_well", 1, true) ~= nil
+end
 local function importedModel(parent, kind, asset, bottomPosition, desiredSize, solid, tint, buildDelay)
+	if isWell(kind, asset) then
+		if wellBudget.port ~= scenePortId then wellBudget.port, wellBudget.n = scenePortId, 0 end
+		if wellBudget.n >= 1 then return nil end
+		wellBudget.n += 1
+	end
 	sliceYield(tostring(kind) .. "/" .. tostring(asset))
 	if parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals" then
 		local dx, dz = bottomPosition.X + 6, bottomPosition.Z
@@ -10117,6 +10128,7 @@ function PortScene.build(info, onFacility)
 	end
 	houseTier = sceneLevel
 	scenePortId = info.portId
+	wellBudget.port, wellBudget.n = info.portId, 0 -- 항구를 새로 지을 때마다 우물 1개 예산 초기화
 	table.clear(sceneMissingTownSlots)
 	-- [181개 항구 외형 증거] 기존 문화권·위치·소유·성장 데이터와 독립된 읽기 전용 진단.
 	local localFacade, localRoof, localStreet = PortIdentity.appearance(
