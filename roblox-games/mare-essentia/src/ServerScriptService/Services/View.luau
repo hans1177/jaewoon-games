@@ -1521,7 +1521,7 @@ return function(D, S)
 				source = c.source,
 				path = if personResearch then string.format("%s · %s의 연구 우편이 열리면 「%s」 완료 후 보고", personResearch.port, personResearch.scholar, D.Cards.ById[personResearch.resultId].name) else S.Discovery.pathOf(c),
 				fromYear = c.fromYear,
-				studyLocked = if not found and (c.research or c.fromYear) then S.Discovery.cardBlockReason(state, c) else nil,
+				studyLocked = if not found and (c.research or c.fromYear or (c.meta and c.meta.acquisitionHold)) then S.Discovery.cardBlockReason(state, c) else nil,
 				studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil,
 				-- 서버 판정: 선행 보고를 끝낸 카드만 해당 항구에서 문헌 연구 버튼을 연다.
 				studyReady = not found and c.visitPort == state.portId and c.research ~= nil and c.research.reported ~= nil

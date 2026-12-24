@@ -24,6 +24,7 @@ export type Card = {
 		relatedDisciplines: { string }?, -- 실제 활성 학문의 교차 연결(주학문 보상 중복 없음).
 		topic: string?, -- 14개 백과 주제 분류(학문 대분류 및 실물 소재와 분리).
 		evidence: string?, -- documented / hypothesis / legend / fiction / unreviewed.
+		acquisitionHold: string?, -- 도감 자료만 먼저 등록; 정확한 현장 승인 전에는 획득할 수 없다.
 		tags: { string }?, -- 여러 관점에서 찾는 태그(단일 분류와 독립).
 		aliases: { string }?, -- 중복 카드 대신 다른 표기 이름으로 검색.
 		wikiTitle: string?, -- Exact English Wikipedia page title for automatic text; no separate article required.
@@ -963,6 +964,28 @@ local Rows: { { any } } = {
 	{ "lost_astheria_heart", "일곱 번째 대륙의 해도 (가상)", "Lost", "Legendary", "여섯 해역의 이야기와 지도를 모두 엮어야 그릴 수 있다는 마지막 해도. 이 지도를 완성한 항해자는 세계의 끝에 닿는다.", "가상의 대륙", 80, 300 },
 }
 
+-- 가축은 교역품·의복·조리 카드와 분리한다. 장식 모델은 아직 관찰 증빙이 아니다.
+table.insert(Rows, {
+	"zoo_domestic_sheep", "집양", "Zoology", "Common",
+	"집양(Ovis aries)은 되새김질하는 가축이다. 품종과 사육 목적에 따라 양모, 젖, 고기 등을 얻으며, 양모는 동물 자체가 아니라 털을 깎은 산물이다.",
+	"목장 관찰 준비 중", 0, 0, nil, nil, nil,
+	{ kind = "animal", subkind = "가축·포유류", topic = "earth", discipline = "zoology", entityType = "taxon",
+		evidence = "documented", region = "london", aliases = { "가축 양", "Ovis aries", "Domestic sheep" },
+		acquisitionHold = "런던의 집양 관찰 장소가 아직 확인되지 않았어요.",
+		relatedDisciplines = { "ecology", "commerce" }, relations = { { type = "associatedWith", target = "port:london" },
+			{ type = "relatedTo", target = "good:wool" } }, tags = { "가축", "초식", "되새김질" } },
+})
+table.insert(Rows, {
+	"zoo_domestic_cattle", "유럽계 집소", "Zoology", "Common",
+	"유럽계 집소(Bos taurus)는 되새김질을 하는 소의 계통이다. 젖과 고기, 가죽을 얻거나 힘을 쓰는 일에 길렀다. 우유와 치즈는 집소 개체가 아니다.",
+	"목장 관찰 준비 중", 0, 0, nil, nil, nil,
+	{ kind = "animal", subkind = "가축·포유류", topic = "earth", discipline = "zoology", entityType = "taxon",
+		evidence = "documented", region = "amsterdam", aliases = { "집소", "Bos taurus", "Taurine cattle" },
+		acquisitionHold = "암스테르담의 집소 관찰 장소가 아직 확인되지 않았어요.",
+		relatedDisciplines = { "ecology", "commerce" }, relations = { { type = "associatedWith", target = "port:amsterdam" },
+			{ type = "relatedTo", target = "good:milk" } }, tags = { "가축", "초식", "되새김질" } },
+})
+
 -- 군사학 카드(지역별 병종)는 MilitaryCards 표에서 가져온다 (전투 능력도 거기서 정한다)
 do
 	local Military = require(script.Parent.MilitaryCards)
@@ -1305,6 +1328,14 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 }
 
 for id, article in RegionalResearch.Articles do Articles[id]=article end
+Articles.zoo_domestic_sheep = { topic = "Domestic sheep", details = "집양의 털과 뿔 모양은 품종·성별에 따라 다르다. 털색이나 뿔 한 가지로 목장의 품종을 판단하지 않는다.",
+	context = "런던 후보 목장에서 살필 것은 무리가 풀을 뜯는 모습과 양모가 어떻게 동물의 털에서 나오는지다. 이미 짜 놓은 모직물은 그 동물을 본 증거가 아니다.",
+	history = "여러 지역에서 양을 길렀고, 지역마다 사육 목적과 품종이 달랐다.", latin = "Ovis aries",
+	sources = { "FAO · Livestock Systems: Sheep", "FAO · Domestic Animal Diversity Information System" } }
+Articles.zoo_domestic_cattle = { topic = "Taurine cattle", details = "여기서는 유럽계 집소를 다룬다. 소의 색·뿔·체형만으로 특정 품종이나 사육 이력을 단정하지 않는다.",
+	context = "암스테르담 후보 목장에서는 집소의 방목과 우유의 출처를 구분해 관찰한다. 시장의 우유와 치즈만으로는 어떤 소를 본 것인지 알 수 없다.",
+	history = "집소는 식품 생산뿐 아니라 힘을 쓰는 일에도 쓰였다. 특정 현대 낙농 품종을 과거의 목장에 소급하지 않는다.", latin = "Bos taurus",
+	sources = { "FAO · Pastoralism in the New Millennium: taurine cattle", "FAO · Livestock Systems: Cattle" } }
 for id, article in WorkshopStudy.Articles do Articles[id]=article end
 
 return {

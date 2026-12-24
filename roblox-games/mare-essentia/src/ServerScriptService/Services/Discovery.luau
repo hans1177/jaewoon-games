@@ -60,6 +60,7 @@ return function(D, S)
 	-- [2/3 연계 연구] 기존 도감·연구·동료·퀘스트 저장만 읽는다.
 	local function cardBlockReason(state, card)
 		if not card then return "존재하지 않는 카드예요" end
+		if card.meta and card.meta.acquisitionHold then return card.meta.acquisitionHold end
 		local workshopBlock = WorkshopResearchProof.studyBlock(D, S, state, card.id)
 		if workshopBlock then return workshopBlock end
 		local busanCourse = busanFarm and card.id == busanFarm.studyId
@@ -150,7 +151,7 @@ return function(D, S)
 	-- 카드 발견 처리. 새로 발견했으면 true.
 	local function grantCard(state, cardId, msgs, origin, receipt: any?)
 		local card = D.Cards.ById[cardId]
-		if not card or state.discovered[cardId] then
+		if not card or state.discovered[cardId] or (card.meta and card.meta.acquisitionHold) then
 			return false
 		end
 		local culinary = D.Cards.TavernRecipeLessons and D.Cards.TavernRecipeLessons[cardId]
