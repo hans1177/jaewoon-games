@@ -484,6 +484,13 @@ if core and #queue > 0 then
 			["Animals/zoo_cod"] = true, ["Animals/zoo_herring"] = true, ["Animals/zoo_mackerel"] = true,
 			["Animals/zoo_salmon"] = true, ["Animals/zoo_tuna"] = true, ["Animals/zoo_swordfish"] = true,
 			["Animals/zoo_mahi"] = true, ["Animals/zoo_flying_fish"] = true,
+			-- [사냥·조업 실물 2026-12-24 Studio: 사냥 짐승이 늦게 로드돼 대체 상자로 보임] 사냥감·갈매기도 앞당긴다.
+			["Animals/deer"] = true, ["Animals/wolf"] = true, ["Animals/brown_bear"] = true, ["Animals/reindeer"] = true,
+			["Animals/am_moose"] = true, ["Animals/leopard"] = true, ["Animals/am_jaguar"] = true, ["Animals/zoo_bengal_tiger"] = true,
+			["Animals/water_buffalo"] = true, ["Animals/zoo_arctic_fox"] = true, ["Animals/pig"] = true,
+			["Animals/pheasant"] = true, ["Animals/quail"] = true, ["Animals/duck_v2"] = true, ["Animals/goose"] = true,
+			["Animals/turkey"] = true, ["Animals/guinea_fowl"] = true, ["Animals/zoo_peacock"] = true, ["Animals/muscovy_duck"] = true,
+			["Animals/zoo_gull"] = true,
 		}
 		-- Keep the approved pieces of the same facade kit close together for the
 		-- active port. This reorders the existing tail; it never extends startup waiting.
