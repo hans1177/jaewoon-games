@@ -873,10 +873,12 @@ function NavalBattle.play(opts)
 		elseif coast.id == "moonlight" or coast.id == "ghost" then phase = "night" end
 		weatherProfile, weatherSource = NavalWeather.select(opts, VoyageWeather.season, coast.id)
 		mode = weatherProfile.mode
+		-- 실물 확인을 통과한 야간 전설만 장면 시각을 정한다. 기존 해역·예보 계산은 위에서 완료했다.
+		local sceneClockTime = if opts.nativeSeaLegend == "umibozu" then 22 else opts.clockTime
 		-- 실제 항구에서 출전할 때는 지역 색상과 현재 시각을 분리한다.
-		if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then
-			phase = if opts.clockTime < 5 or opts.clockTime >= 20 then "night"
-				elseif opts.clockTime < 8 then "dawn" elseif opts.clockTime < 17 then "day" else "sunset"
+		if type(sceneClockTime) == "number" and sceneClockTime >= 0 and sceneClockTime < 24 then
+			phase = if sceneClockTime < 5 or sceneClockTime >= 20 then "night"
+				elseif sceneClockTime < 8 then "dawn" elseif sceneClockTime < 17 then "day" else "sunset"
 		end
 		if mode == "storm" and not roughSeas then
 			Sfx.ambient({ "sfx_ambience_storm", "sfx_waves" }, 0.55)
@@ -920,7 +922,7 @@ function NavalBattle.play(opts)
 		}
 		-- [수평선 실루엣] 기존 태양 방향은 유지하고 물가·돛·절벽의 그림자 경계를 부드럽게 한다.
 		lighting.ShadowSoftness = if mode == "storm" or mode == "fog" then 0.48 else 0.30
-		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
+		lighting.ClockTime = if type(sceneClockTime) == "number" and sceneClockTime >= 0 and sceneClockTime < 24 then sceneClockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8
 		lighting.FogColor = skyColor
 		-- Keep the dense horizon beyond the gameplay cues; the active Atmosphere uses the bounded profile below.
@@ -1350,7 +1352,7 @@ function NavalBattle.play(opts)
 			if oceanReady then oceanTerrain.WaterReflectance = (0.08 + 0.07 * daylightMix) * scale end
 			-- [해상 시간 순환] 지상과 같은 12분 주기. 기존 환경 틱에서 0.5초마다 자연광만 갱신한다.
 			-- 촬영 등 시각 전달이 없는 기존 호출은 지정된 해역 분위기를 그대로 유지한다.
-			if opts.clockTime ~= nil and elapsed >= nextLightAt then
+			if sceneClockTime ~= nil and elapsed >= nextLightAt then
 				nextLightAt = elapsed + 0.5
 				local clock = (startClock + elapsed * (24 / 720)) % 24
 				local daylight = math.clamp(math.sin((clock - 6) * math.pi / 12) * 1.15 + 0.16, 0, 1)
