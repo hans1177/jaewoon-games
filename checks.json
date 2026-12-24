@@ -1,29 +1,29 @@
 {
-  "runId": "51526926010",
+  "runId": "51529026367",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-origin-journal.json",
-  "scriptSha256": "cf28d3f7cd0defc63c1fb9240c139ccccdecae154a52331b77c024acf9f9bbc8",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-01.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-01.json",
+  "scriptSha256": "4ff7e1a975c1da4d8995d96abf60146eea1e8e3cead9576c653cd1a88ccd4ef0",
   "portBatch": null,
-  "sourceRevision": "d161176d2b47b0d15e9607f347ee8b56be3c9221",
+  "sourceRevision": "4c3779bff7658f6c570494ef1ddefa395f141763",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51526926010",
+    "name": "studio-frames-51529026367",
     "retentionDays": 1,
-    "runId": "51526926010"
+    "runId": "51529026367"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "d161176d2b47b0d15e9607f347ee8b56be3c9221",
+  "mainShaAtArchive": "4c3779bff7658f6c570494ef1ddefa395f141763",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 22,
-    "completedSteps": 22,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
-    "capturedFrames": 7,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d161176d2b47b0d15e9607f347ee8b56be3c9221",
+    "sourceRevision": "4c3779bff7658f6c570494ef1ddefa395f141763",
     "exactScript": false,
     "mapBlob": "1d4e5fedda121817fec2720a2d533904034c93e9",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -406,8 +406,8 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_puffin",
       "status": "PASS",
       "screenshots": []
     },
@@ -434,10 +434,12 @@
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_puffin",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "animal_rework_Animals_zoo_puffin-0.jpg"
+      ]
     },
     {
       "step": 7,
@@ -448,7 +450,7 @@
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -456,240 +458,54 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "journal_home",
+      "name": "animal_rework_Animals_zoo_puffin_side",
       "status": "PASS",
       "screenshots": [
-        "journal_home-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "capture",
-      "name": "journal_og_merchant",
-      "status": "PASS",
-      "screenshots": [
-        "journal_og_merchant-0.jpg"
-      ]
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "journal_wl_kraken",
-      "status": "PASS",
-      "screenshots": [
-        "journal_wl_kraken-0.jpg"
-      ]
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "capture",
-      "name": "journal_sl_barbarossa",
-      "status": "PASS",
-      "screenshots": [
-        "journal_sl_barbarossa-0.jpg"
-      ]
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "capture",
-      "name": "journal_mn_manticore",
-      "status": "PASS",
-      "screenshots": [
-        "journal_mn_manticore-0.jpg"
-      ]
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "journal_oi_soldier",
-      "status": "PASS",
-      "screenshots": [
-        "journal_oi_soldier-0.jpg"
-      ]
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "capture",
-      "name": "journal_il6",
-      "status": "PASS",
-      "screenshots": [
-        "journal_il6-0.jpg"
+        "animal_rework_Animals_zoo_puffin_side-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "journal_home-0.jpg",
-      "sha256": "d39142a0cf70a55f8b21523732de19ca96d7d7d07063677171311f8a097158cd",
+      "name": "animal_rework_Animals_zoo_puffin-0.jpg",
+      "sha256": "45df74541056ed731f242402acf9be2ad9eddb99f4ac96359683a108580effb5",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529026367"
     },
     {
-      "name": "journal_il6-0.jpg",
-      "sha256": "3f952396e67bf3eb95a7445a485c580494712f54955a64fc39974dc5f275e788",
+      "name": "animal_rework_Animals_zoo_puffin_side-0.jpg",
+      "sha256": "2786bc13e01542fd508d68a0cb7baff7ec0c1d3d334983b06351ebb5a2d11228",
       "comparison": "NO_BASELINE",
       "width": 1666,
       "height": 685,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-    },
-    {
-      "name": "journal_mn_manticore-0.jpg",
-      "sha256": "fdfdc724bbb8313a8af0b231e8b754878862edc353dbd522e76260d28b3434a1",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-    },
-    {
-      "name": "journal_og_merchant-0.jpg",
-      "sha256": "0c3d892b627dcf125c782d70caae5d34871ddd0bdf029521d9ccf6f09461ada5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-    },
-    {
-      "name": "journal_oi_soldier-0.jpg",
-      "sha256": "56c3e705f4a858576c3daa08b2bb4aa8c13be9d4579738951a9dbee113bb008b",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-    },
-    {
-      "name": "journal_sl_barbarossa-0.jpg",
-      "sha256": "46e55fb2716ab91f77cfbed0db785bc61d13e3239ab2c3bf359ef3e36dc46be0",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
-    },
-    {
-      "name": "journal_wl_kraken-0.jpg",
-      "sha256": "02ee57196e5d5907979bb8b32c47fe34efc3b9a42e9849bd664fb24d3b41a97c",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51526926010"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51529026367"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 7,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 7,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
     "images": [
       {
-        "name": "journal_home-0.jpg",
-        "bytes": 281500,
+        "name": "animal_rework_Animals_zoo_puffin-0.jpg",
+        "bytes": 125584,
         "width": 1666,
         "height": 685,
         "status": "PASS"
       },
       {
-        "name": "journal_il6-0.jpg",
-        "bytes": 283258,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_mn_manticore-0.jpg",
-        "bytes": 283309,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_og_merchant-0.jpg",
-        "bytes": 283453,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_oi_soldier-0.jpg",
-        "bytes": 283275,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_sl_barbarossa-0.jpg",
-        "bytes": 283242,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "journal_wl_kraken-0.jpg",
-        "bytes": 283229,
+        "name": "animal_rework_Animals_zoo_puffin_side-0.jpg",
+        "bytes": 137198,
         "width": 1666,
         "height": 685,
         "status": "PASS"
@@ -698,5 +514,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51516978800"
+  "previousRunId": null
 }
