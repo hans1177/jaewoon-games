@@ -35,6 +35,8 @@ function purposeFields(value) {
   return fields.filter(Boolean);
 }
 const ANIMAL_DESCRIPTION = {
+  sea_lion: 'true sea lion (eared seal, Otariidae), sleek brown fur, long tapered doglike muzzle, black nose, small visible external ear flaps, fine flexible whiskers, long flat front flippers, paired short rear flippers, closed mouth without protruding canines or tusks',
+  eider: 'adult male common eider (Somateria mollissima), long straight wedge-shaped bill continuing the sloping forehead from near the crown to the tip, no rounded forehead or upturned spatula bill, black cap, white chest and back, black belly, pale green nape, greenish to yellow-orange bill, webbed feet',
   sea_bream: 'gilthead seabream (Sparus aurata), silver oval body, gold band between eyes, black patch above gill cover',
   anchovy: 'anchovy, slender silver fish, pointed snout and large mouth',
   skipjack: 'skipjack tuna, streamlined blue silver fish, dark longitudinal stripes on lower belly',
