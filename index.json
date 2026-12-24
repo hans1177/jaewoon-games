@@ -58,6 +58,33 @@
       "path": "runs/51550753204"
     },
     {
+      "runId": "51563751360",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-osaka-female-held-hair-preflight-manual.json",
+      "portBatch": null,
+      "at": "2026-12-24T10:24:21.359Z",
+      "sourceRevision": "403b579790226668dc58a195671a137896b35ce0",
+      "captureArtifact": {
+        "name": "studio-frames-51563751360",
+        "retentionDays": 1,
+        "runId": "51563751360"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 56,
+        "completedSteps": 38,
+        "plannedClicks": 7,
+        "successfulClicks": 5,
+        "skippedOptionalClicks": 2,
+        "plannedFrames": 8,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51563751360"
+    },
+    {
       "runId": "51563298683",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-sea-native-fish-preflight-manual.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51559574895"
-    },
-    {
-      "runId": "51559185785",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-native-motion-japan-ottoman-manual.json",
-      "portBatch": null,
-      "at": "2026-12-24T09:56:26.695Z",
-      "sourceRevision": "076ab13cf24e328d0608a72df3213a0bcb0b9f79",
-      "captureArtifact": {
-        "name": "studio-frames-51559185785",
-        "retentionDays": 1,
-        "runId": "51559185785"
-      },
-      "result": "PASS",
-      "frames": 12,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 94,
-        "completedSteps": 94,
-        "plannedClicks": 9,
-        "successfulClicks": 6,
-        "skippedOptionalClicks": 3,
-        "plannedFrames": 12,
-        "capturedFrames": 12,
-        "abortedEarly": false
-      },
-      "path": "runs/51559185785"
     },
     {
       "runId": "50194232188",
