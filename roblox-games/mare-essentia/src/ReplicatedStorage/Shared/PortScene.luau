@@ -10563,8 +10563,46 @@ function PortScene.build(info, onFacility)
 	-- [부두 전경] 기존 승인 목재 잔교 모델을 보행판 전체 길이에 분산한다.
 	-- 충돌판·출항 좌표·선박 위치는 그대로 두고 실제 모델만 가장자리에 배치한다.
 	do
-		for _, x in { 32, 54, 76 } do
-			importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(x, 0.8, 0), 22, false)
+		-- CC0 Kenney registered original: X=2.5, Z=2.5126915, Y=1.3123001.
+		-- The broad upper walking face is at authored Y=0.9 (rail tops at 1.3123001).
+		-- The previous 22-stud square imports put this walking face ~6.7 studs above the
+		-- 10-stud-wide collision deck and extended beyond both sides of the safety walls.
+		-- Keep the actual wooden walkway and rail collision unchanged; only fit the visual source.
+		local dockKey = "Naval/structure-platform-dock"
+		if AssetIds[dockKey] == 105481068913893 and TownAi[dockKey] == nil then
+			for x = 24, 84, 10 do
+				local model = importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(x, 0.8, 0), 10, false)
+				if model then
+					local ok = pcall(function()
+						assert(not model:GetAttribute("MareAssetRevision"))
+						assert(model:FindFirstChildWhichIsA("MeshPart", true) or model:FindFirstChildWhichIsA("SpecialMesh", true))
+						local cf, size = model:GetBoundingBox()
+						local u, r, f = cf.UpVector, cf.RightVector, cf.LookVector
+						local width = math.abs(r.X)*size.X + math.abs(u.X)*size.Y + math.abs(f.X)*size.Z
+						local height = math.abs(r.Y)*size.X + math.abs(u.Y)*size.Y + math.abs(f.Y)*size.Z
+						local depth = math.abs(r.Z)*size.X + math.abs(u.Z)*size.Y + math.abs(f.Z)*size.Z
+						local span = math.max(width, depth)
+						-- Inspect actual Roblox bounds, not assumed file-to-Studio axes or units.
+						-- If the imported original differs, keep the existing safe visible plank.
+						assert(u.Y > .99 and span >= 9.85 and span <= 10.08)
+						assert(math.min(width, depth) / span >= .975)
+						assert(math.abs(height / span - 1.3123001 / 2.5126915) <= .015)
+						assert(math.abs(cf.Position.X - x) <= .08 and math.abs(cf.Position.Z) <= .08)
+						local walkingY = cf.Position.Y - height*.5 + height*(.9/1.3123001)
+						-- 0.04 studs above the collision top avoids coincident surface flicker.
+						model:PivotTo(model:GetPivot() + Vector3.new(0, 2.04 - walkingY, 0))
+						model.Name = "HarborMainDockVisual"
+						for _, piece in model:GetDescendants() do
+							if piece:IsA("BasePart") then piece.CanQuery = false end
+						end
+						if RunService:IsStudio() then
+							model:SetAttribute("HarborDeckVisualWidth", depth)
+							model:SetAttribute("HarborDeckVisualTop", 2.04)
+						end
+					end)
+					if not ok then model:Destroy() end
+				end
+			end
 		end
 		-- 기존 구조물의 원통 축은 X축이므로 회전 전에 길이를 X에 둔다.
 		for x = 24, 78, 9 do
