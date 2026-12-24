@@ -64,6 +64,7 @@ export type Quest = {
 	chapter: string?,
 	guide: string?,
 	afterPrologue: boolean?, -- 시작 국가 서막(pr_<국가>_4)을 마쳐야 보인다
+	needNewWorld: boolean?, -- [흐름 잠금] 신대륙 항구를 한 곳이라도 밟아야 열림(OriginStories.NewWorld)
 	originId: string?, -- [출신 이야기] 이 출신(Specialties.Origins id)의 이야기. 누구나 진행 가능, 같은 출신이면 originLine 대사
 	originLine: string?, -- 같은 출신 플레이어에게 보이는 '내 이야기' 대사
 	starterGiver: string?, -- 입문 의뢰를 제공하는 기존 시설 메뉴
@@ -1338,5 +1339,6 @@ return {
 	ChapterEnd = CHAPTER_END,
 	Chapters = Chapters.Chapters,
 	BattleChest = require(script.Parent.StoryBattleChest),
+	NewWorldPorts = OriginStories.NewWorld, -- [흐름 잠금] 신대륙 발견 판정 항구
 	Kit = Kit, -- [이야기 퀘스트 시스템] 선택 분기·지도자 대결·이야기 함대전·카드 이야기·인물 말풍선
 }

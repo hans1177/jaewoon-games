@@ -346,6 +346,13 @@ return function(D, S)
 		if quest.afterPrologue and not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
 			return false, "시작 국가의 서막을 먼저 마쳐야 해요"
 		end
+		if quest.needNewWorld then
+			local found = false
+			for portId in D.Quests.NewWorldPorts or {} do
+				if state.stats.visited[portId] then found = true break end
+			end
+			if not found then return false, "신대륙을 발견하면 열리는 이야기예요" end
+		end
 		if quest.cardAcquisitionRegion and state.portId ~= quest.portId and not state.quests.active[quest.id] then
 			return false, "지정 항구에서 카드 도전을 진행해 주세요"
 		end

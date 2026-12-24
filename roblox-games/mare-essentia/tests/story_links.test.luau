@@ -173,6 +173,18 @@ do
 	local wc = 0
 	for _ in worldN do wc += 1 end
 	check("세계의 전설 30편 이상", wc >= 30, tostring(wc))
+	local inl, badI = {}, {}
+	for _, q in OS.Quests do
+		if string.sub(q.id, 1, 3) == "oi_" then
+			inl[q.originId] = (inl[q.originId] or 0) + 1
+			if q.kind == "discover_card" and not (q.exploreSite and q.portId and q.cardId) then table.insert(badI, q.id) end
+		end
+	end
+	for o in origins do if (inl[o] or 0) < 5 then table.insert(badI, o) end end
+	check("출신 4부 오지: 10종 × 5장 + 내륙 탐험지 카드", #badI == 0, table.concat(badI, ", "))
+	local nwOk = false
+	for _, q in OS.Quests do if q.id == "wl_montezuma_1" then nwOk = q.needNewWorld == true end end
+	check("신대륙 이야기는 신대륙 발견 뒤 열림", nwOk)
 	local KC = require("./Shared/KnowledgeCards")
 	local cardIds = KC.ById
 	local badW = {}
