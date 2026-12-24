@@ -5381,7 +5381,7 @@ do
 				boxBody.ZIndex = panel.ZIndex + 1
 				boxBody.Parent = panel
 			end
-			for index, spec in if cardOnly then {} elseif appearanceOnly then { { "preset", "추천 조합" }, { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "hairColor", "염색" }, { "outfitDye", "예복 염색" }, { "sharedAccessory", "모자·장신구" } } else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
+			for index, spec in if cardOnly then {} elseif appearanceOnly then (if (Players.LocalPlayer.Character and Players.LocalPlayer.Character:GetAttribute("CaptainResolvedGender")) == "female" then { { "preset", "추천 조합" }, { "wardrobe", "복장" }, { "hair", "헤어" }, { "hairColor", "염색" }, { "outfitDye", "예복 염색" }, { "sharedAccessory", "모자·장신구" } } else { { "preset", "추천 조합" }, { "wardrobe", "복장" }, { "hair", "헤어" }, { "beard", "수염" }, { "hairColor", "염색" }, { "outfitDye", "예복 염색" }, { "sharedAccessory", "모자·장신구" } }) else { { "tavern", "카드" }, { "gear", "개인물품" }, { "wardrobe", "의상" }, { "accessory", "액세서리" } } do
 				local here = spec[1]
 				local active = if onGear or onWardrobe or onAccessory or onCommon then source == here else here == "tavern"
 				local tab = mkButton(rewardRail, spec[2], if active then COLORS.gold else COLORS.paper,
@@ -5450,8 +5450,10 @@ do
 					-- [추천 조합] 한 번 눌러 헤어·모자·수염·염색·(보유 시) 예복까지. 각 단계는 서버가 실제 부착을 검증한다.
 					choiceLine(note or "한 번에 입어요. 예복은 받은 것만 함께 입고, 나머지는 각 탭에서 바꿀 수 있어요.", 0.205)
 					local picked
-					for i, preset in Wardrobe.Presets do
-						offerCard(i, #Wardrobe.Presets, preset.id, preset.name, preset.detail)
+					local myGender = Players.LocalPlayer.Character and Players.LocalPlayer.Character:GetAttribute("CaptainResolvedGender")
+					local presetList = Wardrobe.presetsFor(myGender)
+					for i, preset in presetList do
+						offerCard(i, #presetList, preset.id, preset.name, preset.detail)
 						if selected == preset.id then picked = preset end
 					end
 					local wear = boxFooter("이 조합 입기", function()
