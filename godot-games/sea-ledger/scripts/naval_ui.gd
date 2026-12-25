@@ -97,6 +97,15 @@ func _ready() -> void:
 		panel.anchor_bottom = 0.98
 		panel.anchor_right = 0.62
 		log_box.add_theme_font_size_override("normal_font_size", 15)
+		resized.connect(_fit_mobile_continue)
+		_fit_mobile_continue()
+
+
+func _fit_mobile_continue() -> void:
+	# Keep a 12px gap from the 62%-width log panel and the existing right inset.
+	var width := minf(266.0, maxf(64.0, floorf(size.x * 0.38 - 36.0)))
+	cont_btn.custom_minimum_size.x = minf(260.0, width)
+	cont_btn.offset_left = -24.0 - width
 
 
 func _label(size: int, c: Color, outline: int) -> Label:
