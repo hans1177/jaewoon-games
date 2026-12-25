@@ -1,0 +1,702 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='malabar',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='malabar'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME malabar ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:malabar:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "malabar-captain-female"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='malabar',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='malabar'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME malabar ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:malabar:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "malabar-captain-male"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='female' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_FEMALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_FEMALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "malabar-resident-female"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='male' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_MALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_MALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "malabar-resident-male"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='china',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='china'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME china ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:china:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "china-captain-female"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='china',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='china'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME china ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:china:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "china-captain-male"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='female' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_FEMALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_FEMALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "china-resident-female"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='male' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_MALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_MALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "china-resident-male"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "korea-captain-female"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "korea-captain-male"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='female' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_FEMALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_FEMALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "korea-resident-female"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='male' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_MALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_MALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "korea-resident-male"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:japan:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "japan-captain-female"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='japan',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='japan'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME japan ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:japan:02'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "japan-captain-male"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='female' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_FEMALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_FEMALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "japan-resident-female"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='male' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_MALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_MALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "japan-resident-male"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='new_spain',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='new_spain'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME new_spain ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:new_spain:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "new_spain-captain-female"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='new_spain',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='new_spain'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME new_spain ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:new_spain:04'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 12000
+ },
+ {
+  "type": "luau",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(1.5) return 'EXIT_TITLE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local c=game.Players.LocalPlayer.Character local deadline=os.clock()+20 local res repeat workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','WalkView') local t=os.clock() repeat task.wait(0.2) res=workspace:GetAttribute('DevResult') until (type(res)=='string' and res:sub(1,8)=='WalkView') or os.clock()-t>5 task.wait(1) until workspace.CurrentCamera.CameraType==Enum.CameraType.Custom or os.clock()>deadline assert(workspace.CurrentCamera.CameraType==Enum.CameraType.Custom,'CAPTAIN_WALK_VIEW_FAILED:'..tostring(res)) return 'WALK '..tostring(res)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character if not c then return 'CAMERA no character' end local cam=workspace.CurrentCamera local hum=c:FindFirstChildOfClass('Humanoid') return 'CAMERA type='..tostring(cam.CameraType)..' followsCaptain='..tostring(hum~=nil and cam.CameraSubject==hum)..' anchored='..tostring(c.HumanoidRootPart.Anchored) "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local c=game.Players.LocalPlayer.Character local t0=os.clock() while os.clock()-t0<25 do if c and c:GetAttribute('CaptainSkinTone') and c:FindFirstChild('CaptainOutfit') then break end task.wait(0.5) c=game.Players.LocalPlayer.Character end task.wait(2) for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local c=game.Players.LocalPlayer.Character if not c then return 'CAPTAIN_LOOK no character' end local function rgb(n) local p=c:FindFirstChild(n) if not (p and p:IsA('BasePart')) then return 'nil' end local x=p.Color return math.floor(x.R*255+.5)..','..math.floor(x.G*255+.5)..','..math.floor(x.B*255+.5) end return 'CAPTAIN_LOOK portrait='..tostring(c:GetAttribute('CaptainPortraitLook'))..' wear='..tostring(c:GetAttribute('CaptainWearableStatus'))..' tone='..tostring(c:GetAttribute('CaptainSkinTone'))..' painted='..tostring(c:GetAttribute('CaptainBodyPainted'))..' head='..rgb('Head')..' hand='..rgb('LeftHand')..' torso='..rgb('UpperTorso')..' outfit='..tostring(c:FindFirstChild('CaptainOutfit')~=nil)..' edoGarment='..tostring(c:FindFirstChild('CaptainEdoNativeGarment')~=nil)..' hat='..tostring(c:FindFirstChild('CaptainHat')~=nil)..' shoes='..tostring(c:FindFirstChild('CaptainLeftShoe')~=nil and c:FindFirstChild('CaptainRightShoe')~=nil)..' | EDO swap='..tostring(c:GetAttribute('MareEdoSwap'))..' joints='..tostring(c:GetAttribute('MareOfficialRigJoints'))..' common='..tostring(c:GetAttribute('MareCommonCaptainGender'))..' desired='..tostring(c:GetAttribute('CaptainDesiredPortrait'))..' oKey='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('CaptainSourceKey'))..' oId='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('RegisteredAssetId'))..' oPortrait='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit:GetAttribute('PortraitId'))..' oClass='..tostring(c:FindFirstChild('CaptainOutfit') and c.CaptainOutfit.ClassName)..' source='..tostring(game.ReplicatedStorage:FindFirstChild('MareAssets') and game.ReplicatedStorage.MareAssets:FindFirstChild('People') and game.ReplicatedStorage.MareAssets.People:FindFirstChild('captain_source_edo_m')~=nil)..' boot='..(function() local ps=game.Players.LocalPlayer:FindFirstChild('PlayerScripts') local s=ps and ps:FindFirstChild('CaptainEdoNativeGarment',true) return tostring(s and s:GetAttribute('MareEdoBoot'))..'/'..tostring(s and s:GetAttribute('MareEdoBootError')) end)() "
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": " local pl=game.Players.LocalPlayer local c=pl.Character local root=c and c:FindFirstChild('HumanoidRootPart') if not root then return 'POSE no root' end local hum0=c:FindFirstChildOfClass('Humanoid') local cam0=workspace.CurrentCamera local forced=false if cam0.CameraType~=Enum.CameraType.Custom then workspace:SetAttribute('DevCall','WalkView') task.wait(1.5) end if cam0.CameraType~=Enum.CameraType.Custom or cam0.CameraSubject~=hum0 then pcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end) cam0.CameraType=Enum.CameraType.Custom cam0.CameraSubject=hum0 forced=true task.wait(0.8) end if root.Anchored then root.Anchored=false end pl.CameraMinZoomDistance=10 pl.CameraMaxZoomDistance=10 task.wait(0.6) local cam=workspace.CurrentCamera local p=root.Position local to=(cam.CFrame.Position-p)*Vector3.new(1,0,1) if to.Magnitude>0.1 then root.CFrame=CFrame.lookAt(p,p+to.Unit)*CFrame.Angles(0,math.rad(0),0) end task.wait(0.5) local vp=cam.ViewportSize local hum=c:FindFirstChildOfClass('Humanoid') local head=c:FindFirstChild('Head') local function seen(part) if not part then return false end local v,on=cam:WorldToViewportPoint(part.Position) return on and v.Z>0 and v.X>=vp.X*0.1 and v.Y>=vp.Y*0.05 and v.X<=vp.X*0.9 and v.Y<=vp.Y*0.95 end local near=head and (cam.CFrame.Position-head.Position).Magnitude or 999 local shown=head and head.LocalTransparencyModifier<1 and head.Transparency<1 local ok=cam.CameraType==Enum.CameraType.Custom and hum~=nil and cam.CameraSubject==hum and seen(head) and seen(root) and near<25 and shown if not ok then error('CAPTAIN_NOT_IN_FRAME cam='..tostring(cam.CameraType)..' head='..tostring(seen(head))..' root='..tostring(seen(root))..' dist='..math.floor(near)..' shown='..tostring(shown)) end return 'IN_FRAME ok forced='..tostring(forced)..' POSE dist=10 turn=0' "
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "new_spain-captain-male"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='female' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_FEMALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_FEMALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "new_spain-resident-female"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal cam=workspace.CurrentCamera local me=game.Players.LocalPlayer.Character local root=me and me:FindFirstChild('HumanoidRootPart')\nlocal best,bd for _,m in ipairs(workspace:GetDescendants()) do if m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m~=me and m:GetAttribute('AppearanceCulture') and m:GetAttribute('AppearanceGender')=='male' then local h=m:FindFirstChild('HumanoidRootPart') if h and root then local d=(h.Position-root.Position).Magnitude if d>6 and (not bd or d<bd) then best,bd=m,d end end end end\nif not best then return 'NO_RESIDENT_MALE' end\npcall(function() game:GetService('RunService'):UnbindFromRenderStep('MareShot') end)\ncam.CameraType=Enum.CameraType.Scriptable\nlocal h=best.HumanoidRootPart\ncam.CFrame=CFrame.lookAt(h.Position+h.CFrame.LookVector*7+Vector3.new(0,1.5,0),h.Position+Vector3.new(0,0.8,0))\nreturn 'CLOSE_MALE '..best.Name..' culture='..tostring(best:GetAttribute('AppearanceCulture'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "new_spain-resident-male"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ }
+]
