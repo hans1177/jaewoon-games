@@ -10,15 +10,27 @@ local AssetIds = require(shared:WaitForChild("AssetIds"))
 local people = rs:WaitForChild("MareAssets"):WaitForChild("People")
 script:SetAttribute("MareCommonBoot", "READY")
 local oldSlots = {"CaptainOutfit","CaptainHat","CaptainLeftShoe","CaptainRightShoe","CaptainAccessory"}
-local function assetsFor(gender)
+local COMMON_BODY_OLD,COMMON_BODY_PLAIN="male_peasant_body","male_peasant_plain_body"
+local function bodySlotName(body)
+ return "R15Asset_"..body.."_UpperTorso"
+end
+-- Pose already substitutes this exact plain upper-body source when its shelf arrives.
+-- Preload the same approved source, rather than requiring an unrelated old torso slot.
+local function preferredBody()
+ local source=people:FindFirstChild(COMMON_BODY_PLAIN)
+ if AssetIds["People/"..COMMON_BODY_PLAIN]==105933050752249 and source and source:IsA("Model")
+  and source:GetAttribute("RobloxAiReplacement")~=true then return COMMON_BODY_PLAIN end
+ return COMMON_BODY_OLD
+end
+local function assetsFor(gender,body)
  local prefix = gender .. "_peasant"
  -- The four combined arm sources include duplicate hands. Never preload/fit them.
  -- [단정] 여성 몸통 원본(female_peasant_body)은 가슴 모양이 도드라진 코르셋 → 공용 몸통(남녀 공통 재단)만 쓴다.
- return {"male_peasant_body",prefix .. "_legs","outfit_boot",
+ return {body or preferredBody(),prefix .. "_legs","outfit_boot",
   if gender == "female" then "acc_europe_bonnet" else "captain_source_captain_spain_hat"}
 end
-local function slotsFor(gender)
- local a=assetsFor(gender)
+local function slotsFor(gender,body)
+ local a=assetsFor(gender,body or COMMON_BODY_OLD)
  return {"R15Asset_"..a[1].."_UpperTorso","R15Asset_"..a[2].."_UpperTorso",
   "R15Asset_outfit_boot_LeftLowerLeg","R15Asset_outfit_boot_RightLowerLeg","R15Asset_"..a[4].."_Head"}
 end
@@ -215,10 +227,10 @@ local function retireContentJob(job)
  if cancelled and coroutine.status(job.thread)=="dead" then job.done=true;return true end
  return false
 end
-local function preload(char,g)
+local function preload(char,g,body)
  local deadline=os.clock()+60
  local items={}
- for _,key in assetsFor(g) do
+ for _,key in assetsFor(g,body) do
   if not AssetIds["People/"..key] then return false,"UNREGISTERED "..key end
   local source=people:FindFirstChild(key)
   while not source and valid(char,g) and os.clock()<deadline do task.wait(0.5); source=people:FindFirstChild(key) end
@@ -272,6 +284,54 @@ local function regionalBodyReady(char)
   and garment and garment:IsA("Model")
 end
 local commonBodyHidden={}
+-- The only accepted alternate torso is the exact already-registered plain source
+-- chosen by Pose. Its original GLB contains one Male_Peasant_Body mesh (no images).
+-- Do not mistake a shelf name or a leftover/duplicate torso for a mounted replacement.
+local function mountedBody(char)
+ local item,body,count=nil,nil,0
+ for _,child in char:GetChildren() do
+  if child.Name==bodySlotName(COMMON_BODY_OLD) or child.Name==bodySlotName(COMMON_BODY_PLAIN) then
+   item,body,count=child,if child.Name==bodySlotName(COMMON_BODY_PLAIN) then COMMON_BODY_PLAIN else COMMON_BODY_OLD,count+1
+  end
+ end
+ if count~=1 then return nil,"BODY_SLOT_COUNT" end
+ if body==COMMON_BODY_OLD then return body end -- keep prior old-body readiness behavior
+ local source=people:FindFirstChild(body)
+ local torso=char:FindFirstChild("UpperTorso")
+ if not source or not torso then return nil,"BODY_PENDING" end
+ if AssetIds["People/"..body]~=105933050752249 or not source:IsA("Model")
+  or source:GetAttribute("RobloxAiReplacement")==true or not item:IsA("Model")
+  or item:GetAttribute("RobloxAiReplacement")==true or item:GetAttribute("MareWardrobeId")~=nil
+  or item:GetAttribute("MareCaptainSlot")==true or not torso:IsA("BasePart") then return nil,"BODY_SOURCE" end
+ local function oneMesh(container)
+  local mesh
+  for _,p in container:GetDescendants() do
+   if p:IsA("BasePart") and p.Transparency<0.95 then
+    if mesh or not p:IsA("MeshPart") or p.Name~="Male_Peasant_Body" or p.MeshId==""
+     or p:FindFirstChildOfClass("SurfaceAppearance") then return nil end
+    mesh=p
+   end
+  end
+  return mesh
+ end
+ local original,mesh=oneMesh(source),oneMesh(item)
+ if not original or not mesh or original.MeshId~=mesh.MeshId or original.TextureID~=mesh.TextureID
+  or mesh.Anchored then return nil,"BODY_SOURCE" end
+ if mesh.LocalTransparencyModifier>=0.95 and (commonBodyHidden[mesh]==nil or commonBodyHidden[mesh]>=0.95) then
+  return nil,"BODY_PENDING"
+ end
+ local ok,status=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,mesh.MeshId)
+ if not ok or status~=Enum.AssetFetchStatus.Success then return nil,"BODY_PENDING" end
+ if mesh.TextureID~="" then
+  local tx,ts=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,mesh.TextureID)
+  if not tx or ts~=Enum.AssetFetchStatus.Success then return nil,"BODY_PENDING" end
+ end
+ for _,joint in item:GetDescendants() do
+  if (joint:IsA("JointInstance") or joint:IsA("WeldConstraint")) and joint.Enabled and joint.Active
+   and ((joint.Part0==torso and joint.Part1==mesh) or (joint.Part1==torso and joint.Part0==mesh)) then return body end
+ end
+ return nil,"BODY_PENDING"
+end
 local function regionalShoesReady(char)
  return regionalBodyReady(char) and char:GetAttribute("MareSevilleRegionalShoesReady")==true
 end
@@ -282,8 +342,10 @@ end
 local function syncRegionalBody(char,g)
  local active=regionalBodyReady(char) or koreanShoesReady(char) or regionalHatReady(char)
  if not active then restore(commonBodyHidden);return end
- local slots=slotsFor(g)
+ local body=mountedBody(char)
+ local slots=slotsFor(g,body)
  for i=1,5 do
+  if i==1 and not body then continue end
   local replace=coveredSlot(i,char)
   local item=char:FindFirstChild(slots[i])
   if item then
@@ -303,7 +365,9 @@ local function syncRegionalBody(char,g)
  end
 end
 local function worn(char,g)
- for i,name in slotsFor(g) do
+ local body=mountedBody(char)
+ if not body then return false end
+ for i,name in slotsFor(g,body) do
   local item=char:FindFirstChild(name)
   if not item then return false end
   local visible=false
@@ -318,7 +382,15 @@ end
 local function clear(char,g)
  if char and g then
   Pose.suppressUnsafeCommonSleeves(char)
-  for _,name in slotsFor(g) do local item=char:FindFirstChild(name); if item then item:Destroy() end end
+  -- Both exact client common torso slot names belong to this fitter. A selected
+  -- server CaptainOutfit is a separate slot and is never touched here.
+  for _,item in char:GetChildren() do
+   if (item.Name==bodySlotName(COMMON_BODY_OLD) or item.Name==bodySlotName(COMMON_BODY_PLAIN))
+    and (item:IsA("Model") or item:IsA("Accessory")) and item:GetAttribute("MareWardrobeId")==nil
+    and item:GetAttribute("MareCaptainSlot")~=true then item:Destroy() end
+  end
+  local slots=slotsFor(g,COMMON_BODY_OLD)
+  for i=2,5 do local item=char:FindFirstChild(slots[i]); if item then item:Destroy() end end
  end
 end
 local tracked,gender=nil,nil
@@ -354,15 +426,19 @@ local function tryMount(char,g)
  end
  Pose.suppressUnsafeCommonSleeves(char)
  report(char,"COMMON_PENDING")
- local ok,reason=preload(char,g)
+ local chosenBody=preferredBody()
+ local ok,reason=preload(char,g,chosenBody)
  if valid(char,g) and ok then
+  if preferredBody()~=chosenBody then report(char,"COMMON_BODY_CHANGED");scheduleRetry();return end
   local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
   if fitted and result then syncRegionalBody(char,g) end
   if fitted and result and worn(char,g) then
    mounted=true; hideOld(char,hidden,regionalShoesReady(char)); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
   else
+   local _,bodyReason=mountedBody(char)
    restore(commonBodyHidden);clear(char,g)
-   report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
+   report(char,"COMMON_FIT_FAIL "..tostring(if fitted then (char:GetAttribute("OutfitMissing") or bodyReason) else result))
+   if fitted and result and bodyReason=="BODY_PENDING" then scheduleRetry() end
   end
  elseif valid(char,g) then
   report(char,"COMMON_"..tostring(reason))
