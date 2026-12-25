@@ -177,7 +177,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/openai-local
-          key: open-vlm-gemma3-4b-q4km-v1
+          key: open-vlm-gemma3-4b-q4km-llama-b13642-v2
       - name: Open free AI design review (no key, runs on the build server)
         if: ${{ github.event_name == 'push' || inputs.ai_review }}
         continue-on-error: true
@@ -189,16 +189,17 @@ jobs:
           [ -f keyed_done ] && { echo "OPEN_AI_REVIEW_NOT_NEEDED (키 있는 무료 경로가 이미 의견을 남김)"; exit 0; }
           D=~/openai-local; mkdir -p "$D"; cd "$D"
           if [ ! -x bin/llama-mtmd-cli ]; then
-            # 배포 파일 이름이 zip/tar.gz로 바뀌어도 찾는다(CPU용 ubuntu-x64, vulkan·cuda 제외).
-            gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name, (.assets[].name)' > assets.txt || true
-            head -1 assets.txt; grep -i ubuntu assets.txt | head -8
-            name=$(grep -E 'bin-ubuntu-x64\.(zip|tar\.gz)$' assets.txt | head -1)
-            tag=$(head -1 assets.txt)
-            [ -n "$name" ] || { echo "OPEN_AI_LLAMA_RELEASE_NOT_FOUND"; exit 0; }
-            curl -fsSL --retry 3 -o "$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name"
+            # GPT가 공식 배포본 해시를 확인한 llama.cpp b13642(보드 8056678901)로 고정한다. API 조회에 기대지 않는다.
+            tag=b13642
+            got=""
+            for name in "llama-$tag-bin-ubuntu-x64.zip" "llama-$tag-bin-ubuntu-x64.tar.gz"; do
+              if curl -fsSL --retry 3 -o "$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name"; then got="$name"; break; fi
+            done
+            [ -n "$got" ] || { echo "OPEN_AI_LLAMA_DOWNLOAD_FAILED tag=$tag"; exit 0; }
+            sha256sum "$got" | tee -a llama-hash.txt
             mkdir -p llama
-            case "$name" in *.zip) unzip -q -o "$name" -d llama ;; *) tar -xzf "$name" -C llama ;; esac
-            rm -f "$name"
+            case "$got" in *.zip) unzip -q -o "$got" -d llama ;; *) tar -xzf "$got" -C llama ;; esac
+            rm -f "$got"
             mkdir -p bin
             cli=$(find llama -name 'llama-mtmd-cli' -type f | head -1)
             [ -n "$cli" ] || { echo "OPEN_AI_MTMD_CLI_MISSING"; find llama -maxdepth 3 | head -20; exit 0; }
