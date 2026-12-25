@@ -3989,6 +3989,33 @@ def surface_maps(role, size, strength, seed):
     """표면별 실제 RGB 지도. 작은 요철은 메시가 아닌 노멀로 표현한다."""
     from PIL import Image
     rough, metal, relief, tint = SURFACE_PROFILES[role]
+    # Sub-pixel strands/barbs alias when directly evaluated at mobile texture size.
+    # Generate the same stable high-resolution pattern, then prefilter its samples.
+    # Do not change the original 512px+ appearance or any mesh/skinning.
+    if role in ("fur", "feather") and size < 512:
+        high, _ = surface_maps(role, 512, strength, seed)
+        maps = [np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"), dtype=float) / 255 for raw in high]
+        def area_filter(arr):
+            return np.stack([np.asarray(Image.fromarray(arr[..., c].astype(np.float32), mode="F")
+                                        .resize((size, size), Image.Resampling.BOX), dtype=float)
+                             for c in range(3)], axis=2)
+        # Base colour is sRGB; average light, not encoded values.
+        base = maps[0]
+        linear = np.where(base <= .04045, base / 12.92, ((base + .055) / 1.055) ** 2.4)
+        linear = np.clip(area_filter(linear), 0., 1.)
+        base = np.where(linear <= .0031308, 12.92 * linear, 1.055 * linear ** (1 / 2.4) - .055)
+        # Normal maps are vectors, not colours. Renormalize after filtering.
+        normal = area_filter(maps[1] * 2 - 1)
+        normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-12)
+        mr = area_filter(maps[2])
+        encoded = []
+        for arr in (base, (normal + 1) / 2, mr):
+            out = io.BytesIO()
+            Image.fromarray(np.rint(np.clip(arr, 0, 1) * 255).astype(np.uint8), "RGB").save(out, "PNG", optimize=True)
+            encoded.append(out.getvalue())
+        return encoded, {"normalDetail": float(np.mean(np.abs(normal[:, :, :2]))),
+                         "baseContrast": float(np.std(base.mean(axis=2))), "roughness": rough,
+                         "metallic": metal, "surfacePrefilterSourceSize": 512}
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[:size, :size] / size
     fine = rng.uniform(-1, 1, (size, size))
