@@ -66,3 +66,6 @@
 ## 3D 교역품 그림·큰 원화 (2026-12-26)
 - `assets/goods3d/*.png`(77개): 로블록스판 `assets/cargo/*.glb`(Cargo 3D 원본)를 고도 `tools/glb_thumbs.gd ... clear` 로 찍은 192px. 상품↔모델 짝은 `tools/goods3d_map.py` → `data/goods3d.json`(원판 GOOD_ICON·술 통 규칙 우선).
 - 팝업 큰 원화는 빌드 때 로블록스판 `assets/goods/*.png`(512px 원판 원화)를 `assets/shared/goods_hd/`(288px)로 동기화(`tools/sync_shared_assets.py`), git 에는 안 올림.
+
+## 교역품 3D 제작부 (2026-12-26, 검수 전·게임 미연결)
+- `tools/goods3d_gen.py` + Sea Ledger Build `goods3d` 작업: 원판 상품 원화(PROJECT_ORIGINAL_ART) → **TripoSR**(MIT, Stability AI·Tripo AI, 무료 공개 모델) CPU 로 3D. AI 생성물이라 채택 시 Steam AI 공개 대상.
