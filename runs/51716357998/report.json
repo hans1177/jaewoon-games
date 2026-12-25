@@ -1,0 +1,117 @@
+{
+ "sourceRevision": "f67df38e5f4d93baf8f17eded67ba923ee74d89d",
+ "log": [],
+ "errors": [
+  "step0:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 5: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:55: JOSEON_QA_EXISTING_TITLE_REJECTED | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 0,
+   "type": "luau",
+   "context": "Client",
+   "signature": "JOSEON_QA_EXISTING_TITLE_REJECTED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:55: JOSEON_QA_EXISTING_TITLE_REJECTED | text",
+   "nextScreenshot": "joseon_qa_fresh_blank_title",
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "luau",
+   "elapsedMs": 850
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 1,
+  "warningCount": 0,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://87345009946945 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://118682351555717 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://80853541871778 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://90607300664661 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://87345009946945 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://118682351555717 failed due to: HTTP 403 (Forbidden) [MareEssentia] 모"
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 23,
+  "completedSteps": 1,
+  "plannedClicks": 19,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 0,
+  "type": "luau",
+  "elapsedMs": 636,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-17768",
+  "sourceRevision": "f67df38e5f4d93baf8f17eded67ba923ee74d89d",
+  "startedAt": "2026-12-25T03:23:10.818Z",
+  "endedAt": "2026-12-25T03:23:12.399Z",
+  "durationSeconds": 1.6,
+  "width": 1280,
+  "height": 672,
+  "codec": "h264",
+  "frameRate": "135/8",
+  "bytes": 102109,
+  "sha256": "e2dce4bf6720c63c45614f69d1247dd22f74a750ff280c508142f220025c69a9",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "luau",
+    "name": "",
+    "seconds": 0.73
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "JOSEON_QA_EXISTING_TITLE_REJECTED",
+    "count": 1,
+    "steps": [
+     0
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 22,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://87345009946945 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://118682351555717 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://80853541871778 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://90607300664661 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://87345009946945 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://118682351555717 failed due to: HTTP 403 (Forbidden) [MareEssentia] 모"
+   }
+  ],
+  "otherErrors": []
+ }
+}
