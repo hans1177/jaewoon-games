@@ -428943,6 +428943,78 @@
       "impactComponents": null,
       "createdAt": "2026-12-25T15:45:39.608Z",
       "updatedAt": "2026-12-25T15:45:39.608Z"
+    },
+    {
+      "id": "sys-qa-source-sync-a0c7d8d0e94f7d63dc102a5f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/ledger_ui.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fa867dbe649c94aa20e124248a53283dc1960e20",
+        "qa-auto-source-head:50860f51280caf45469db2c76c7bc113a3a6ecb2",
+        "qa-auto-source-blob:d4cb0e13041f34b2e32e3eab9d2ca33dbc43d2e1:godot-games/sea-ledger/scripts/ledger_ui.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-b61c4fd5174c138df371be0e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareFaces.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:924acbbb74d3810985b9c66cabb56d878e63b3e7",
+        "qa-auto-source-head:3c70f4f405b5d4e681a929b29b3e24fcd43f30c1",
+        "qa-auto-source-blob:b5554a0a2ddd3fa7de7f16340cee83d2ad2e3b49:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MareFaces.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -430922,6 +430994,11 @@
       "createdAt": "2026-12-24T01:12:11.000Z"
     },
     {
+      "runId": "51481287760",
+      "head": "3c70f4f405b5d4e681a929b29b3e24fcd43f30c1",
+      "createdAt": "2026-12-24T01:19:22.000Z"
+    },
+    {
       "runId": "51481699564",
       "head": "63e52317b587f8a159abc306a90a7e87fa1f551c",
       "createdAt": "2026-12-24T01:21:59.000Z"
@@ -431630,6 +431707,11 @@
       "runId": "51806300775",
       "head": "5fcbd5b9017fd1f73cdaaabb216db7f72413ea26",
       "createdAt": "2026-12-25T15:21:25.000Z"
+    },
+    {
+      "runId": "51813468851",
+      "head": "50860f51280caf45469db2c76c7bc113a3a6ecb2",
+      "createdAt": "2026-12-25T16:19:22.000Z"
     }
   ]
 }
