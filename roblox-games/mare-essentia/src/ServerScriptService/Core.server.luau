@@ -552,7 +552,7 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 	-- [명] 기본 모자(베이지 둥근 모자)는 1517 명 복식과 맞지 않는다 → 기본 헤어(상투·쪽)가 장착되면 모자를 쓰지 않는다.
 	local mingGender = if nationId == "china" then character:GetAttribute("CaptainResolvedGender") else nil
 	local explicitHat = roomAccessory and roomAccessory.slot == "hat"
-	-- These eight national defaults have distinct registered male and female v2 originals.
+	-- These twelve national defaults have distinct registered male and female v2 originals.
 	-- A female source that is pending or will not fit must not select an unverified male/generic fallback.
 	local femaleHatPair = if not explicitHat and character:GetAttribute("CaptainResolvedGender") == "female"
 		and (roomAccessory or not wardrobe or not wardrobe.roomAccessory or wardrobe.roomAccessory == "") then ({
@@ -564,6 +564,10 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		venice = { 71296845024151, 132993602395221 },
 		sweden = { 84446960629885, 127140167284078 },
 		denmark = { 98416776629204, 100684807783306 },
+		ottoman = { 92302894934339, 120766763715264 },
+		swahili = { 77406765638502, 128092536629953 },
+		malabar = { 140087320237304, 132603647728230 },
+		new_spain = { 125995071205590, 140209085463408 },
 	})[nationId] else nil
 	local defaultKoreanHat = if koreanGender == "male" and not explicitHat
 		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
