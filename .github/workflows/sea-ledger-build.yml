@@ -16,6 +16,10 @@ on:
         description: '캐릭터 디자인부(무료 공개 모델 CPU)로 컨셉 시트 뽑기'
         type: boolean
         default: false
+      goods3d:
+        description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
+        type: boolean
+        default: false
   # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
   schedule:
     - cron: '23 */4 * * *'
@@ -279,6 +283,110 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@open_review.md -q .html_url
 
   # [캐릭터 디자인부] 무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B(Apache 2.0)를 stable-diffusion.cpp 로 빌드 서버 CPU에서.
+  # [교역품 3D 제작부] 오너 2026-12-26 "교역품 허접한 거 많다, 원화 보고 제작", "무료 AI·바이브로 Claude 한도 아껴".
+  # 원판 512px 상품 원화 → TripoSR(MIT, 키·비용 없음) CPU → 6천 삼각형·정점 색 GLB → 고도 4.3 썸네일·8단계 보고서.
+  # 검수용 묶음(prerelease sea-ledger-goods3d) + 보드 글까지만. 게임에 넣는 건 총괄·대행이 고른 뒤 별도 PR.
+  goods3d:
+    if: ${{ inputs.goods3d }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      PROJ: godot-games/sea-ledger
+      TSR_COMMIT: 107cefdc244c39106fa830359024f6a2f1c78871
+      MCUBES_COMMIT: a9ac95aa329957ba646e7bb057f825f5dfa77f38
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot-games/sea-ledger/tools
+            godot-games/sea-ledger/data
+            roblox-games/mare-essentia/assets/goods
+            tools/vibe_stages.json
+            tools/vibe_stage_report.py
+            tools/vibe_godot_gate.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore TripoSR cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: goods3d-triposr-${{ env.TSR_COMMIT }}-torch251cpu-v1
+      - name: Install TripoSR (CPU, pinned)
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/VAST-AI-Research/TripoSR ~/tsr && git -C ~/tsr checkout -q "$TSR_COMMIT"
+          pip install -q torch==2.5.1+cpu --index-url https://download.pytorch.org/whl/cpu
+          pip install -q omegaconf==2.3.0 einops==0.8.0 transformers==4.46.3 trimesh==4.5.3 huggingface-hub==0.26.5 \
+            Pillow==11.0.0 numpy==1.26.4 imageio==2.36.1 scipy==1.14.1 fast-simplification==0.1.9 \
+            scikit-build-core==0.10.7 cmake==3.31.2 ninja==1.11.1.3 pybind11==2.13.6
+          pip install -q --no-build-isolation "git+https://github.com/tatsy/torchmcubes.git@$MCUBES_COMMIT"
+      - name: Generate (shard ${{ matrix.shard }}/4)
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 4
+          GOODS3D_MC: 192
+        run: python "$PROJ/tools/goods3d_gen.py" ~/tsr roblox-games/mare-essentia/assets/goods "$RUNNER_TEMP/g3d" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Godot check + 8-stage report + thumbnails
+        run: |
+          set -uo pipefail
+          bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/g3d" --kind=town_prop | tee -a "$GITHUB_STEP_SUMMARY"
+          gd=$(ls ~/godot/Godot_v4.3-stable_linux.x86_64)
+          proj=$(mktemp -d); printf 'config_version=5\n' > "$proj/project.godot"; cp "$PROJ/tools/glb_thumbs.gd" "$proj/"
+          ls "$RUNNER_TEMP"/g3d/*.glb > "$RUNNER_TEMP/list.txt"
+          mkdir -p "$RUNNER_TEMP/g3d/thumbs"
+          sudo apt-get install -y -qq xvfb > /dev/null
+          xvfb-run -a "$gd" --path "$proj" --rendering-method gl_compatibility --script res://glb_thumbs.gd -- "$RUNNER_TEMP/list.txt" "$RUNNER_TEMP/g3d/thumbs" 192 clear || true
+          i=0; while read -r f; do n=$(basename "$f" .glb); t="$RUNNER_TEMP/g3d/thumbs/$(printf %04d $i).png"; [ -f "$t" ] && mv "$t" "$RUNNER_TEMP/g3d/thumbs/$n.png"; i=$((i+1)); done < "$RUNNER_TEMP/list.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goods3d-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/g3d
+          retention-days: 14
+  goods3d_publish:
+    needs: goods3d
+    if: ${{ always() && inputs.goods3d }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: goods3d-shard-*
+          path: g3d
+          merge-multiple: true
+      - name: Contact sheet, publish, board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pip install -q Pillow==11.0.0
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image, ImageDraw
+          th = sorted(glob.glob('g3d/thumbs/*.png'))
+          cols = 12; s = 128
+          W = Image.new('RGB', (cols * s, max(1, (len(th) + cols - 1) // cols) * (s + 18)), (214, 196, 160))
+          d = ImageDraw.Draw(W)
+          for i, p in enumerate(th):
+              im = Image.open(p).convert('RGBA').resize((s, s))
+              x, y = (i % cols) * s, (i // cols) * (s + 18)
+              W.paste(im, (x, y), im); d.text((x + 3, y + s + 2), os.path.basename(p)[:-4][:20], fill=(40, 25, 10))
+          W.save('goods3d_sheet.png'); print('SHEET', len(th))
+          PY
+          (cd g3d && zip -q -r ../goods3d_glb.zip . -i '*.glb' '*.json')
+          tag=sea-ledger-goods3d
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 교역품 3D(무료 AI, 검수 전)" --notes "교역품 3D 제작부 결과. 원판 원화 → TripoSR(MIT). 게임 미사용·검수 전."
+          gh release upload "$tag" goods3d_sheet.png goods3d_glb.zip --repo "$GITHUB_REPOSITORY" --clobber
+          n=$(ls g3d/*.glb 2>/dev/null | wc -l)
+          printf '%s\n' "## [교역품 3D 제작부] 원화→3D 재제작 · 빌드 ${GITHUB_RUN_NUMBER}" "" "무료 공개 모델 TripoSR(MIT, Stability AI·Tripo AI) · 빌드 서버 CPU 4대 · 원판 512px 원화 기반 · 6천 삼각형 정점 색 · **게임 미연결, 검수 전** · ${n}개" "" "![sheet](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/goods3d_sheet.png)" "" "_GLB·메타: release $tag goods3d_glb.zip. 총괄 Claude·대행 GPT가 [채택]/[재생성]/[기존 유지] 판단 → 채택분만 assets/goods3d 교체 PR._" > g3d_board.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@g3d_board.md -q .html_url
   # 4시간 정기 실행 때와 수동(char_design=true)일 때만. 결과는 보드 검수용(게임 미연결), 노출 검사(Gemma) 통과분만 공개.
   char_design:
     if: ${{ github.event_name == 'schedule' || inputs.char_design }}
