@@ -2,6 +2,7 @@ extends SceneTree
 ## 자산 눈검사용 썸네일을 고도에서 직접 찍는다 (오너 2026-12-25 "불량 못쓰게 싶을정도 자산은 제거나 수정 니가판단 특히 건축물").
 ## 사용(xvfb 필요): godot --path <빈 프로젝트> --rendering-method gl_compatibility --script res://glb_thumbs.gd -- <목록.txt> <출력폴더> [크기]
 ## 3/4 비스듬한 각도 한 장. 같은 조명·같은 하늘이라 자산끼리 비교할 수 있다.
+## 4번째 인자 clear = 배경 투명(상품 아이콘용, 2026-12-26 원판 GOOD_ICON 3D 대체 그림을 2D 아이콘으로)
 
 var paths: PackedStringArray
 var out_dir := ""
@@ -19,15 +20,17 @@ func _init() -> void:
 	out_dir = a[1]
 	if a.size() > 2:
 		px = int(a[2])
+	var clear := a.size() > 3 and a[3] == "clear"
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	vp = SubViewport.new()
 	vp.size = Vector2i(px, px)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.own_world_3d = true
+	vp.transparent_bg = clear
 	root.add_child(vp)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
+	e.background_mode = Environment.BG_CLEAR_COLOR if clear else Environment.BG_COLOR
 	e.background_color = Color(0.78, 0.84, 0.9)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.75, 0.75, 0.8)
