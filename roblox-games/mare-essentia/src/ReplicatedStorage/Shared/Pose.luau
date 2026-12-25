@@ -4784,6 +4784,21 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 						else
 							part.Color = part.Color:Lerp(dye, 0.48)
 						end
+					elseif not captainGender and citizenResident and culture == "swahili" and year == 1517
+						and model:GetAttribute("AppearancePortId") == "zanzibar"
+						and model:GetAttribute("NpcNationAttire") == "swahili"
+						and assetName == "male_peasant_plain_body" and registeredId == 105933050752249
+						and source:GetAttribute("RobloxAiReplacement") ~= true
+						and part:IsA("MeshPart") and part.Name == "Male_Peasant_Body" and part.MeshId ~= ""
+						and part.Transparency < 0.95 and not textured and not surface and sourceColor == nil
+						and defaultImportGray and part.Color == Color3.fromRGB(163, 162, 165)
+						and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic) then
+						-- PortScene already chooses the exact nation/profession/individual palette;
+						-- keep fixed-coat residents and all other authors' colors unchanged.
+						local nationCloth = model:GetAttribute("NpcNationCloth")
+						if typeof(nationCloth) == "Color3" and nationCloth == model:GetAttribute("NpcClothTint") then
+							part.Color = part.Color:Lerp(nationCloth, 0.48)
+						end
 					end
 				end
 				-- Preserve the exact original Seville vest neckline; tuck its lower edge under the sash.
