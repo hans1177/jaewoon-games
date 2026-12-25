@@ -1,19 +1,19 @@
 {
-  "runId": "51770259128",
+  "runId": "51860029985",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-10.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-10.json",
-  "scriptSha256": "f44119a06c7a082a0e31d4f179e053a7215dafccb94579e4b43d1eb212fe355e",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-12.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "8916f78876eb5df8bf52246de89c5fb26d98caee",
+  "sourceRevision": "7835bb9c44d8dde029a44ed6e0a763d197b75b8f",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51770259128",
+    "name": "studio-frames-51860029985",
     "retentionDays": 1,
-    "runId": "51770259128"
+    "runId": "51860029985"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a31877bdb7e331fbc80d35f792d01595fb1089c2",
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "6a1ccb1b391cebba80c44e69ad7331a2c55a351c",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "8916f78876eb5df8bf52246de89c5fb26d98caee",
+    "sourceRevision": "7835bb9c44d8dde029a44ed6e0a763d197b75b8f",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -436,7 +436,7 @@
     {
       "step": 2,
       "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_indian_elephant",
+      "name": "robloxai_animal_rework_Animals_zoo_koi",
       "status": "FAIL",
       "screenshots": [],
       "failureScreenshots": [],
@@ -467,7 +467,7 @@
     {
       "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_indian_elephant",
+      "name": "animal_rework_Animals_zoo_koi",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -488,7 +488,7 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_indian_elephant_side",
+      "name": "animal_rework_Animals_zoo_koi_side",
       "status": "NOT_RUN",
       "screenshots": []
     }
