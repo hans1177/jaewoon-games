@@ -1,4 +1,5 @@
 extends Node3D
+const Quests = preload("res://scripts/quests.gd")
 ## 바다의 장부 S1 첫 장면: 바다·하늘·항구·배 조종·입항.
 ## 데이터는 로블록스판 Luau에서 뽑은 data/ports.json 을 읽는다(숫자를 여기서 고치지 않는다).
 
@@ -44,6 +45,7 @@ var shot_title := false
 var shot_port := false
 var shot_battle := false
 var shot_choice := false
+var shot_quest := false
 var shot_yard := false
 var shot_foreign := false
 var shot_permit := false
@@ -88,6 +90,10 @@ func _ready() -> void:
 			GameState.new_game("portugal")
 		if a == "--shot-foreign":
 			shot_foreign = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-quest":
+			shot_quest = true
 			shot_market = true
 			GameState.new_game("portugal")
 		if a == "--shot-yard":
@@ -324,6 +330,27 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD haggle ", hgs1, hgs2, " ", hgp, " ", hgpaid, " ", hgpaid2)
+	# 퀘스트: 포르투갈 서막 1장(포르투 소금 6 납품) → 2장 열림, 다른 나라 서막·미이식 종류는 안 보임(원판 visible·TurnIn·payout)
+	GameState.new_game("portugal")
+	var qz := Quests.by_id("pr_portugal_1")
+	var qv0 := GameState.quest_visible(Quests.by_id("pr_portugal_2"))
+	var qe := GameState.quest_visible(Quests.by_id("pr_england_1"))
+	var qu := GameState.quest_visible(Quests.by_id("pr_portugal_4"))
+	GameState.port_id = "lisbon"
+	var qt0: Array = GameState.quest_turn_in("pr_portugal_1")
+	GameState.port_id = "porto"
+	GameState.cargo = {"salt": 4}
+	var qt1: Array = GameState.quest_turn_in("pr_portugal_1")
+	var qc0: Array = GameState.quest_claim("pr_portugal_1")
+	GameState.cargo = {"salt": 9}
+	var qt2: Array = GameState.quest_turn_in("pr_portugal_1")
+	var qcoins := GameState.coins
+	var qc1: Array = GameState.quest_claim("pr_portugal_1")
+	if qv0 == "Q_NEED_AFTER" and qe == "Q_NEED_NATION" and qu == "Q_UNPORTED_KIND" and qt0[0] == "Q_NEED_PORT" and qt1[0] == "Q_DELIVERED" and qc0[0] == "Q_NOT_YET" and int(qt2[1].n) == 2 and int(GameState.cargo.get("salt", 0)) == 7 and qc1[0][0] == "Q_DONE_MSG" and GameState.coins == qcoins + int(qz.rewardCoins) and GameState.quest_visible(Quests.by_id("pr_portugal_2")) == "":
+		ok += 1
+	else:
+		bad += 1
+		print("BAD quest ", qv0, qe, qu, qt0, qt1, qc0, qt2, qc1)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -942,6 +969,12 @@ func _physics_process(delta: float) -> void:
 			GameState.sell("london", "pepper", 4)
 			market.refresh()
 			market._act("")
+		if shot_quest and shot_frames == 30:
+			GameState.port_id = "porto"
+			GameState.cargo = {"salt": 6}
+			market.open("porto")
+			market.tab = "quest"
+			market.refresh()
 		if shot_yard and shot_frames == 30:
 			GameState.coins = 3000
 			GameState.license = 1

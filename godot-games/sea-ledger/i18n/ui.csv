@@ -443,3 +443,27 @@ CARGO_SELL_AT,팔 때 {n},Sells for {n},売値 {n},售价 {n}
 MARKET_GOODS_HEAD,{port} 시장,{port} Market,{port}の市場,{port}市场
 MODEL_HINT,끌어서 돌려 보기 · 원화는 오른쪽 아래,Drag to turn · art at bottom right,ドラッグで回転 · 原画は右下,拖动旋转 · 原画在右下
 CARGO_HEAD_SHORT,내 화물 {used}/{cap} · 누르면 팔기,My Cargo {used}/{cap} · tap to sell,積荷 {used}/{cap} · タップで売る,我的货物 {used}/{cap} · 点击出售
+TAB_QUEST,의뢰,Requests,依頼,委托
+Q_HEAD,의뢰판 · 완료 {done} · 진행 가능 {open},Request board · done {done} · open {open},依頼板 · 完了 {done} · 受注可能 {open},委托板 · 已完成 {done} · 可进行 {open}
+Q_GOAL_DELIVER,{port}에 {good} 납품 {have}/{need} (내 화물 {cargo}),Deliver {good} to {port} {have}/{need} (in cargo {cargo}),{port}へ{good}納品 {have}/{need}（積荷 {cargo}）,向{port}交付{good} {have}/{need}（货舱 {cargo}）
+Q_GOAL_VISIT,서로 다른 항구 방문 {have}/{need},Visit different ports {have}/{need},異なる港を訪問 {have}/{need},造访不同港口 {have}/{need}
+Q_GOAL_WIN,해전 승리 {have}/{need},Naval victories {have}/{need},海戦勝利 {have}/{need},海战胜利 {have}/{need}
+Q_GOAL_WIN_START,해전 {need}번 승리 · 받은 뒤부터 셉니다,Win {need} naval battles · counts after accepting,海戦{need}勝 · 受注後から数えます,海战胜利{need}次 · 接受后开始计数
+Q_GOAL_PATROL,치안 순찰 {have}/{need},Patrols {have}/{need},治安巡回 {have}/{need},治安巡逻 {have}/{need}
+Q_GOAL_DISCOVER,도감 발견 {have}/{need},Codex discoveries {have}/{need},図鑑発見 {have}/{need},图鉴发现 {have}/{need}
+Q_REWARD,보상 {coins}코인 · 명성 +{fame},Reward {coins} coins · fame +{fame},報酬 {coins}コイン · 名声 +{fame},奖励 {coins}金币 · 名声 +{fame}
+Q_PERMIT_SHORT,{port} 길드 허가증,{port} guild permit,{port}ギルド許可証,{port}行会许可证
+Q_CLAIM,보상 받기,Claim,報酬を受け取る,领取奖励
+Q_DELIVER,납품하기,Deliver,納品する,交付
+Q_START,의뢰 받기,Accept,受注する,接受委托
+Q_MORE,다른 항구 의뢰 {n}개 더 — 그 항구에 가면 보여요,{n} more requests at other ports — visit them to see,他の港の依頼があと{n}件 — 行けば見られます,其他港口还有{n}个委托 — 前往即可查看
+Q_NONE,지금 받을 수 있는 의뢰가 없어요,No requests available now,今受けられる依頼はありません,目前没有可接的委托
+Q_CANT,지금 진행할 수 없는 의뢰예요,This request can't be done now,今は進められない依頼です,目前无法进行此委托
+Q_STARTED,「{name}」 의뢰를 받았어요,Accepted “{name}”,「{name}」を受注しました,已接受「{name}」
+Q_NEED_PORT,{port}에서 진행해 주세요,Please do this at {port},{port}で進めてください,请在{port}进行
+Q_NO_GOODS,납품할 물건이 없어요,Nothing to deliver,納品する品がありません,没有可交付的货物
+Q_DELIVERED,{good} {n}개 납품 ({have}/{need}),Delivered {n} {good} ({have}/{need}),{good}を{n}個納品（{have}/{need}）,交付{good}{n}个（{have}/{need}）
+Q_NOT_YET,아직 실제 조건을 채우지 못했어요,Conditions not met yet,まだ条件を満たしていません,尚未满足条件
+Q_DONE_MSG,"퀘스트 완료: {name} (+{coins}코인, 명성 +{fame})","Quest complete: {name} (+{coins} coins, fame +{fame})",クエスト完了：{name}（+{coins}コイン、名声 +{fame}）,任务完成：{name}（+{coins}金币，名声 +{fame}）
+Q_PERMIT,{port} 길드 허가증을 받았어요! 특산품·명품을 살 수 있어요,Got the {port} guild permit! Specialties unlocked,{port}ギルド許可証を得ました！特産品・名品が買えます,获得{port}行会许可证！可购买特产与名品
+Q_RESULT,{text},{text},{text},{text}

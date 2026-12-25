@@ -1,6 +1,7 @@
 extends Node
 signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
+const Quests = preload("res://scripts/quests.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -31,6 +32,8 @@ var order_patrols := 0
 var careers: Dictionary = Careers.fresh()  # 원판 state.careers
 var last_level_up: Array = []     # 직전 행동에서 오른 경력(화면 알림)
 var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
+var quests_active: Dictionary = {} # 원판 state.quests.active {id: {delivered, baseWins}}
+var quests_done: Dictionary = {}   # 원판 state.quests.done {id: true}
 var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)
 var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
 var last_tariff := 0              # 직전 판매 관세(화면 표시용)
@@ -75,6 +78,8 @@ func new_game(nid: String) -> void:
 	harbor = {}
 	rep = {}
 	permits = {}
+	quests_active = {}
+	quests_done = {}
 	careers = Careers.fresh()
 	order = {}
 	order_patrols = 0
@@ -267,7 +272,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -323,7 +328,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "order": {}, "order_patrols": 0, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "order": {}, "order_patrols": 0, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0, "quests_active": {}, "quests_done": {}}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -331,7 +336,7 @@ func load_game() -> bool:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
-	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "permits", "permit_q", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins"]:
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "permits", "permit_q", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins", "quests_active", "quests_done"]:
 		if not staged[key] is Dictionary:
 			return false
 	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
@@ -421,6 +426,15 @@ func load_game() -> bool:
 	harbor = staged.harbor
 	rep = staged.rep
 	permits = staged.permits
+	quests_active = {}
+	for qid in staged.quests_active:
+		var qa = staged.quests_active[qid]
+		if not Quests.by_id(str(qid)).is_empty() and qa is Dictionary and _save_number(qa.get("delivered", 0), true) and _save_number(qa.get("baseWins", 0), true):
+			quests_active[str(qid)] = {"delivered": int(qa.get("delivered", 0)), "baseWins": int(qa.get("baseWins", 0))}
+	quests_done = {}
+	for qid in staged.quests_done:
+		if not Quests.by_id(str(qid)).is_empty() and staged.quests_done[qid] == true:
+			quests_done[str(qid)] = true
 	order = staged.order
 	order_patrols = int(staged.order_patrols)
 	careers = {}
@@ -1286,3 +1300,124 @@ func _apply_haggle_deal(pid: String, gid: String, spent: int, got: int) -> void:
 	if have > 0:
 		basis[gid] = maxf(0.0, (float(basis.get(gid, 0.0)) * have - save) / have)
 	last_haggle_saved = save
+
+
+# ---------- 퀘스트 — 원판 Services/Quest.luau(visible·progressWith·TurnIn·claim·payout) ----------
+## 공개 조건. "" = 보임, 아니면 이유 키(원판 문구 대응)
+func quest_visible(q: Dictionary) -> String:
+	if quests_done.has(str(q.id)):
+		return "Q_DONE"
+	var why := Quests.unported(q)
+	if why != "":
+		return why
+	if q.get("afterAny") is Array:
+		var ok := false
+		for id in q.afterAny:
+			if quests_done.has(str(id)):
+				ok = true
+				break
+		if not ok:
+			return "Q_NEED_AFTER_ANY"
+	if q.get("after") != null and not quests_done.has(str(q.after)):
+		return "Q_NEED_AFTER"
+	if q.get("nation") != null and str(q.nation) != nation_id:
+		return "Q_NEED_NATION"
+	return ""
+
+## 원판 progressWith/progressAny
+func quest_progress(q: Dictionary) -> int:
+	var a: Dictionary = quests_active.get(str(q.id), {})
+	var k := str(q.kind)
+	if a.is_empty() and Quests.ACTION.has(k):
+		return 0
+	match k:
+		"deliver":
+			return int(a.get("delivered", 0))
+		"win":
+			return battles_won - int(a.get("baseWins", battles_won))
+		"visit":
+			return visited.size()
+		"order_patrol":
+			return order_patrols
+		"discover":
+			return discovered.size()
+	return 0
+
+## 보이는 퀘스트 목록(완료 제외): [{q, prog, ready, here}]
+func quest_board() -> Array:
+	var out: Array = []
+	for q in Quests.all():
+		if quest_visible(q) != "":
+			continue
+		var prog := quest_progress(q)
+		var here: bool = q.get("portId") == null or str(q.portId) == port_id
+		out.append({"q": q, "prog": prog, "ready": prog >= int(q.amount), "here": here, "active": quests_active.has(str(q.id))})
+	return out
+
+## 원판 acceptRecord(baseWins = 지금 승리 수)
+func _quest_accept(q: Dictionary) -> Dictionary:
+	var a := {"delivered": 0, "baseWins": battles_won}
+	quests_active[str(q.id)] = a
+	return a
+
+## 해전 의뢰 시작(원판: 사냥(hunt) 행동으로 시작 — 고도판엔 사냥 메뉴가 없어 의뢰판에서 같은 기록을 만든다)
+func quest_start(qid: String) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or str(q.kind) != "win" or quest_visible(q) != "":
+		return ["Q_CANT", {}]
+	if not quests_active.has(qid):
+		_quest_accept(q)
+	return ["Q_STARTED", {"name": str(q.name)}]
+
+## 원판 TurnIn(delivery): 지정 항구에서 가진 만큼(남은 수까지) 납품
+func quest_turn_in(qid: String) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or quests_done.has(qid):
+		return ["Q_CANT", {}]
+	if q.get("portId") != null and str(q.portId) != port_id:
+		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
+	if str(q.kind) != "deliver" or quest_visible(q) != "":
+		return ["Q_CANT", {}]
+	var a: Dictionary = quests_active.get(qid, {})
+	var gid := str(q.goodId)
+	var amount := mini(int(q.amount) - int(a.get("delivered", 0)), int(cargo.get(gid, 0)))
+	if amount <= 0:
+		return ["Q_NO_GOODS", {}]
+	if a.is_empty():
+		a = _quest_accept(q)
+	var left := int(cargo.get(gid, 0)) - amount
+	if left > 0:
+		cargo[gid] = left
+	else:
+		cargo.erase(gid)
+		basis.erase(gid)
+	a.delivered = int(a.delivered) + amount
+	save_game()
+	return ["Q_DELIVERED", {"good": good_name(gid), "n": amount, "have": int(a.delivered), "need": int(q.amount)}]
+
+## 원판 claim + payout: 돈·명성·경력 경험치·길드 허가증. 고도판에 없는 보상(도감 카드·유물)은 원판도 그 시스템이 없으면 지급 0.
+func quest_claim(qid: String) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or quests_done.has(qid):
+		return ["Q_CANT", {}]
+	if quest_visible(q) != "":
+		return ["Q_CANT", {}]
+	if q.get("portId") != null and str(q.portId) != port_id and str(q.kind) == "deliver":
+		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
+	if quest_progress(q) < int(q.amount):
+		return ["Q_NOT_YET", {}]
+	quests_active.erase(qid)
+	quests_done[qid] = true
+	coins += int(q.rewardCoins)
+	fame += int(q.rewardFame)
+	var msgs: Array = [["Q_DONE_MSG", {"name": str(q.name), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]]
+	if q.get("rewardCareer") != null and int(q.get("rewardXp", 0)) > 0:
+		_xp_msgs(msgs, str(q.rewardCareer), int(q.rewardXp))
+	if q.get("rewardPermit") != null:
+		var pid := str(q.rewardPermit)
+		permits[pid] = true
+		msgs.append(["Q_PERMIT", {"port": port_name(pid)}])
+	if q.get("result") != null:
+		msgs.append(["Q_RESULT", {"text": str(q.result)}])
+	save_game()
+	return msgs

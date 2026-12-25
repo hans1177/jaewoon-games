@@ -81,7 +81,7 @@ func _ready() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	col.add_child(tabs)
-	for spec in [["goods", "TAB_GOODS"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
+	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
 		var tb := UISkin.button("", "paper", Vector2(150, 56))
 		tb.add_theme_font_size_override("font_size", 18)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -308,6 +308,68 @@ func _port_tab() -> void:
 		_card(L.t("PALACE_" + port_id) + ("" if GS.title == 0 else " · " + GS.title_name(GS.title - 1)), L.t("AUD_MAX") if nt.is_empty() else L.t("CARD_AUD_DESC", {"name": GS.title_name(GS.title), "fame": int(nt.fame), "coins": _commas(int(nt.coins))}),
 			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", true, func(): return GS.audience())])
 
+# 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
+func _quest_tab() -> void:
+	var GS = GameState
+	var board: Array = GS.quest_board()
+	var rank := func(e: Dictionary) -> int:
+		if e.ready and (e.here or str(e.q.kind) != "deliver"):
+			return 0
+		if e.here and str(e.q.kind) == "deliver":
+			return 1
+		if e.active:
+			return 2
+		return 3
+	board.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	var shown := 0
+	var others := 0
+	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(head)
+	for e in board:
+		var q: Dictionary = e.q
+		var r: int = rank.call(e)
+		if r == 3:
+			others += 1
+			if others > 12:
+				continue
+		var qid := str(q.id)
+		var k := str(q.kind)
+		var goal := ""
+		match k:
+			"deliver":
+				goal = L.t("Q_GOAL_DELIVER", {"good": GS.good_name(str(q.goodId)), "port": GS.port_name(str(q.portId)) if q.get("portId") != null else "", "have": e.prog, "need": int(q.amount), "cargo": int(GS.cargo.get(str(q.goodId), 0))})
+			"visit":
+				goal = L.t("Q_GOAL_VISIT", {"have": e.prog, "need": int(q.amount)})
+			"win":
+				goal = L.t("Q_GOAL_WIN", {"have": e.prog, "need": int(q.amount)}) if e.active else L.t("Q_GOAL_WIN_START", {"need": int(q.amount)})
+			"order_patrol":
+				goal = L.t("Q_GOAL_PATROL", {"have": e.prog, "need": int(q.amount)})
+			"discover":
+				goal = L.t("Q_GOAL_DISCOVER", {"have": e.prog, "need": int(q.amount)})
+		var reward := L.t("Q_REWARD", {"coins": _commas(int(q.rewardCoins)), "fame": int(q.rewardFame)})
+		if q.get("rewardCareer") != null and int(q.get("rewardXp", 0)) > 0:
+			reward += " · " + L.t("CAREER_" + str(q.rewardCareer)) + " +%d" % int(q.rewardXp)
+		if q.get("rewardPermit") != null:
+			reward += " · " + L.t("Q_PERMIT_SHORT", {"port": GS.port_name(str(q.rewardPermit))})
+		var body := goal + "\n" + reward
+		if q.get("story") != null and r <= 1:
+			body = str(q.story) + "\n" + body
+		var btns: Array = []
+		if e.ready and (e.here or k != "deliver"):
+			btns.append(_btn(L.t("Q_CLAIM"), "gold", true, func(): return GS.quest_claim(qid)))
+		elif k == "deliver" and e.here:
+			btns.append(_btn(L.t("Q_DELIVER"), "gold", int(GS.cargo.get(str(q.goodId), 0)) > 0, func(): return GS.quest_turn_in(qid)))
+		elif k == "win" and not e.active:
+			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
+		var tag := "★ " if q.get("strand") == "main" else ""
+		_card(tag + str(q.name), body, btns)
+		shown += 1
+	if others > 12:
+		list.add_child(_label(L.t("Q_MORE", {"n": others - 12}), 15, INK_SOFT))
+	if shown == 0:
+		list.add_child(_label(L.t("Q_NONE"), 16, INK_SOFT))
+
 func refresh() -> void:
 	if port_id == "":
 		return
@@ -346,6 +408,9 @@ func refresh() -> void:
 		return
 	if tab == "port":
 		_port_tab()
+		return
+	if tab == "quest":
+		_quest_tab()
 		return
 	_goods_tab()
 
