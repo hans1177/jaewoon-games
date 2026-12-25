@@ -50,3 +50,5 @@
 
 이 표는 출처 공개 기록이고 게임 내 역사성·실제 실행을 승인하지 않는다. 예: 설탕 아이콘에 각설탕 모양이 있어 1517 표현은 별도 검토 의견으로 남겼다. 원본을 풀컬러로 보존하며 모바일용 파생본을 덮어쓰지 않는다. 새 이미지, 원화 복제, 데이터 변경, 강제 검사, 게시 없음.
 | assets/ui/title_ship.jpg | roblox-games/mare-essentia/assets/cardart/event_title_ship.jpg (재압축) | PROJECT_ORIGINAL_ART (오너 원본, 로블록스판 이벤트 제목 그림) | 확인 필요 |
+| assets/ui/battle_dawn.jpg | roblox-games/mare-essentia/assets/cardart/ui_battle_dawn.png (JPG 변환) | PROJECT_ORIGINAL_ART (로블록스판 해전 배경) | 확인 필요 |
+| assets/ui/strip_battle.jpg | roblox-games/mare-essentia/assets/cardart/ui_strip_battle.png (축소) | PROJECT_ORIGINAL_ART (로블록스판 해전 띠) | 확인 필요 |

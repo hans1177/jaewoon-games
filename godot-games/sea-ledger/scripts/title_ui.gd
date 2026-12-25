@@ -42,7 +42,7 @@ func _ready() -> void:
 	sm.shader = Shader.new()
 	sm.shader.code = """shader_type canvas_item;
 void fragment(){
-	float l = smoothstep(0.62, 0.0, UV.x) * 0.78;
+	float l = (1.0 - smoothstep(0.0, 0.62, UV.x)) * 0.78;
 	float v = smoothstep(0.55, 1.0, distance(UV, vec2(0.5)) * 1.25) * 0.55;
 	COLOR = vec4(0.03, 0.02, 0.015, clamp(l + v, 0.0, 0.9));
 }"""
@@ -150,7 +150,9 @@ func _layout() -> void:
 	col.add_theme_constant_override("separation", 4 if compact else 10)
 	tag.visible = not compact
 	title.add_theme_font_size_override("font_size", 54 if compact else 76)
-	sub.add_theme_font_size_override("font_size", 17 if compact else 19)
+	var sub_size := 17 if compact else 19
+	sub.add_theme_font_size_override("font_size", sub_size)
+	sub.text = _tagline_for_width(col.custom_minimum_size.x, sub_size)
 	rule.custom_minimum_size.y = 18.0
 	menu_gap.custom_minimum_size.y = 6.0
 	for b in [btn_new, btn_cont, btn_set]:
@@ -165,6 +167,41 @@ func _layout() -> void:
 	settings.size = Vector2(panel_width, panel_height)
 	lang_grid.columns = 1 if panel_width < 420.0 else 2
 	quality_grid.columns = lang_grid.columns
+
+
+# Korean UI copy uses spaces between words. The default CJK line breaker may
+# split an eojeol (e.g. 세/계의); wrap that copy at its measured spaces instead.
+# Do not change the translation table, other languages, font, or menu width.
+func _tagline_for_width(width: float, font_size: int) -> String:
+	var translated := L.t("TITLE_TAGLINE")
+	if L.lang != "ko":
+		return translated
+	var font := sub.get_theme_font("font")
+	if font == null:
+		return translated
+	var available := maxf(1.0, width - 2.0 * sub.get_theme_constant("outline_size"))
+	if font.get_string_size(translated, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available:
+		return translated
+	# Keep the final short clause together instead of leaving only the verb
+	# ("건다.") on a second line when the preferred break fits both lines.
+	var clause_at := translated.find(" 세계의 바다를 건다.")
+	if clause_at > 0:
+		var lead := translated.left(clause_at)
+		var tail := translated.substr(clause_at + 1)
+		if font.get_string_size(lead, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available and font.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= available:
+			return lead + "\n" + tail
+	var lines := PackedStringArray()
+	var line := ""
+	for word in translated.split(" ", false):
+		var next_line := word if line.is_empty() else line + " " + word
+		if not line.is_empty() and font.get_string_size(next_line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > available:
+			lines.append(line)
+			line = word
+		else:
+			line = next_line
+	if not line.is_empty():
+		lines.append(line)
+	return "\n".join(lines)
 
 
 func _toggle_settings() -> void:
