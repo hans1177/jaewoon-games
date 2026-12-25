@@ -63,7 +63,7 @@ func play(q: Dictionary, mode: String, rewards: Array = []) -> void:
 	chap.anchor_top = 0.08 if not nar else 0.04
 	add_child(chap)
 	var title := Label.new()
-	title.text = str(q.name)
+	title.text = Quests.text(q, "name")
 	if L.title_font:
 		title.add_theme_font_override("font", L.title_font)
 	title.add_theme_font_size_override("font_size", 30 if nar else 54)
@@ -95,7 +95,7 @@ func play(q: Dictionary, mode: String, rewards: Array = []) -> void:
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(body)
 	var text := ""
-	var raw := str(q.get("hook", "")) if mode == "start" else str(q.get("ending", ""))
+	var raw := Quests.text(q, "hook") if mode == "start" else Quests.text(q, "ending")
 	var note := ""
 	var cut := raw.find("\n관련 백과:")
 	if cut >= 0:

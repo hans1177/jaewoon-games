@@ -1,4 +1,5 @@
 extends Control
+const Quests = preload("res://scripts/quests.gd")
 ## 교역소 창(S2 디자인판). 로블록스판 UI 원화를 그대로 쓴다: 장정 테두리(ui_frame_book), 교역 배너(ui_strip_trade),
 ## 양피지 줄, 금박(사기)·남색(팔기)·종이(닫기) 버튼, 상품 아이콘. 4개 언어(L.t).
 ## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
@@ -367,7 +368,7 @@ func _quest_tab() -> void:
 		elif k == "win" and not e.active:
 			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
 		var tag := "★ " if q.get("strand") == "main" else ""
-		_card(tag + str(q.name), body, btns)
+		_card(tag + Quests.text(q, "name"), body, btns)
 		shown += 1
 	if others > 12:
 		list.add_child(_label(L.t("Q_MORE", {"n": others - 12}), 15, INK_SOFT))
