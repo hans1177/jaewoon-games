@@ -5,7 +5,7 @@
   없으면 문화권(CultureRegions) 공용 묶음으로 채운다.
 - 영구 제거 목록(permanent-blocklist.json)·눈검사 불량은 절대 넣지 않는다.
 사용: python3 port_kits.py <저장소 루트>  → data/port_kits.json, asset_manifest.json"""
-import json, os, re, sys
+import hashlib, json, os, re, sys
 
 root = sys.argv[1]
 here = os.path.dirname(os.path.abspath(__file__)); proj = os.path.dirname(here)
@@ -15,6 +15,38 @@ block = {a['key'].split('/', 1)[1] for a in json.load(open(os.path.join(root, 'r
 qrev = json.load(open(os.path.join(root, 'roblox-games/mare-essentia/asset-quality-review.json')))
 fixlist = {k.split('/', 1)[1] for ks in qrev.get('fix', {}).values() for k in ks}
 ok = lambda k: k in have and k not in block and k not in fixlist
+
+# PortCultures.PROP_GROUP: Japan has its own shared set; China/Korea stay eastasia.
+# New shared props are limited to these already owner-approved project originals.
+JAPAN_PROPS = (
+    'japan_plaza_center', 'japan_street_lamp', 'japan_stall_barrel',
+    'japan_stall_ceramic', 'japan_stall_cloth', 'japan_stall_crate',
+    'japan_stall_curio', 'japan_stall_fish',
+)
+reject = set(qrev.get('reject', {}))
+def approved_japan_prop(k):
+    if not ok(k) or 'Town/' + k in reject:
+        return False
+    path = os.path.join(town, k + '.glb')
+    try:
+        with open(path + '.license.json', encoding='utf-8') as f:
+            lic = json.load(f)
+        if not isinstance(lic, dict):
+            return False
+        with open(path, 'rb') as f:
+            blob = f.read()
+        git_blob = hashlib.sha1(b'blob ' + str(len(blob)).encode('ascii') + b'\0' + blob).hexdigest()
+        return (lic.get('targetAssetKey') == 'Town/' + k
+                and lic.get('registrationStatus') == 'OWNER_APPROVED_REGISTRATION'
+                and lic.get('license') == 'PROJECT_ORIGINAL_ART'
+                and lic.get('projectOriginal') is True
+                and lic.get('commercialUseAllowed') is True
+                and lic.get('bytes') == len(blob)
+                and lic.get('sourceSha256') == hashlib.sha256(blob).hexdigest()
+                and lic.get('sourceGitBlobSha1') == git_blob)
+    except (OSError, ValueError):
+        return False
+japan_props = {k for k in JAPAN_PROPS if approved_japan_prop(k)}
 data = json.load(open(os.path.join(proj, 'data/ports.json')))
 regions = data.get('Regions') or json.load(open(os.path.join(proj, 'data/port_regions.json')))
 
@@ -27,7 +59,7 @@ CULT = {
     'west_africa': ('wafrica', ['wafrica_house_1', 'wafrica_house_2', 'wafrica_house_3']),
     'east_africa': ('tropical', ['wafrica_house_1', 'wafrica_house_3', 'istanbul_trade_2']),
     'americas': ('tropical', ['veracruz_house_1', 'veracruz_house_2', 'veracruz_house_villa', 'veracruz_harbor_1', 'veracruz_scholar_1']),
-    'east_asia': ('eastasia', []),  # 동아시아 주택 원본 없음 → 광장·노점만(제작기 대상)
+    'east_asia': ('eastasia', []),  # 동아시아 완성 주택 GLB 없음(모듈 조립은 별도 범위)
     'south_asia': ('tropical', ['istanbul_trade_1', 'wafrica_house_2']),
     'southeast_asia': ('tropical', ['wafrica_house_1', 'istanbul_trade_3']),
 }
@@ -35,16 +67,31 @@ kits, manifest = {}, set()
 for pid in sorted(data['Ports']):
     reg = regions.get(pid, 'atlantic_europe')
     pre, houses = CULT.get(reg, CULT['atlantic_europe'])
+    is_japan = reg == 'east_asia' and data['Ports'][pid].get('country') == 'japan'
     def pick(*cands):
         for c in cands:
             if ok(c): return c
         return None
-    stalls = sorted(k for k in have if k.startswith(pid + '_stall_') and ok(k))[:6] or sorted(k for k in have if k.startswith(pre + '_stall_') and ok(k))[:6]
+    def shared(slot):
+        # Keep the existing exact port preference first, then the approved Japanese original,
+        # then the existing regional fallback if a source/approval is absent.
+        local = pick(pid + '_' + slot)
+        if local:
+            return local
+        jp = 'japan_' + slot
+        if is_japan and jp in japan_props:
+            return jp
+        return pick(pre + '_' + slot)
+    stalls = (sorted(k for k in have if k.startswith(pid + '_stall_') and ok(k))[:6]
+              or (sorted(k for k in japan_props if k.startswith('japan_stall_'))[:6] if is_japan else [])
+              or sorted(k for k in have if k.startswith(pre + '_stall_') and ok(k))[:6])
     kit = {
         'region': reg,
-        'landmark': pick(pid + '_landmark_full'),
-        'plaza': pick(pid + '_plaza_center', pre + '_plaza_center'),
-        'lamp': pick(pid + '_street_lamp', pre + '_street_lamp'),
+        # This static kit serves the 1517 start. Canton landmark sidecar explicitly
+        # describes the late-eighteenth-century Thirteen Hongs, not a 1517 landmark.
+        'landmark': None if pid == 'canton' else pick(pid + '_landmark_full'),
+        'plaza': shared('plaza_center'),
+        'lamp': shared('street_lamp'),
         'stalls': stalls,
         'houses': [h for h in houses if ok(h)][:5],
         'own': any(k.startswith(pid + '_') for k in have),
