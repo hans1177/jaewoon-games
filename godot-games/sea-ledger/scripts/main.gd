@@ -377,7 +377,10 @@ func _build_port(pid: String) -> void:
 		_place(T % "london_bld_lighthouse", port_center + Vector3(118, top, 4), 0.0, 40.0)
 	var N := "res://assets/shared/naval/%s.glb"
 	for i in 5:
-		_place(N % "dock-side", port_center + Vector3(-60 + i * 30, top - 1.8, 22), 0.0, 14.0)
+		var dock := _place(N % "dock-side", port_center + Vector3(-60 + i * 30, top - 1.8, 22), 0.0, 14.0)
+		if dock != null:
+			# Dock-side는 석축 모듈: 상단을 부두 상단에 맞추고 수평 배치·크기는 유지.
+			dock.position.y += top - _aabb(dock).end.y
 	for i in 6:
 		_place(N % "crate", port_center + Vector3(-40 + i * 5.5, top, 8), float(i) * 23.0, 2.2)
 	_place(N % "buoy", port_center + Vector3(-30, 0, 74), 0.0, 4.0)
