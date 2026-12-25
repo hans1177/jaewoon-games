@@ -96,3 +96,35 @@ static func roll_event(rng: Callable, days: int, weather_id: String, kraken_rout
 		"dolphins": amount = 5
 		"whale": amount = 4
 	return {"kind": picked, "amount": amount}
+
+
+## 해상 도감 — 원판 SeaCards.roll 그대로(항로 가운데 지점이 구역 안인 후보 중 하나 → 확률×거리 배율). 없으면 "".
+static var _sea := {}
+static func sea_data() -> Dictionary:
+	if _sea.is_empty():
+		var f := FileAccess.open("res://data/sea_cards.json", FileAccess.READ)
+		_sea = JSON.parse_string(f.get_as_text()) if f else {"rows": [], "cards": {}}
+	return _sea
+
+static func sea_card_roll(from_lat: float, from_lon: float, to_lat: float, to_lon: float, event_kind: String, days: int, rng: Callable, discovered: Dictionary) -> String:
+	var lat := (from_lat + to_lat) / 2.0
+	var lon := (from_lon + to_lon) / 2.0
+	if absf(from_lon - to_lon) > 180.0:
+		lon = (from_lon + to_lon + 360.0) / 2.0
+		if lon > 180.0:
+			lon -= 360.0
+	var pool: Array = []
+	for row in sea_data().get("rows", []):
+		var box: Variant = row.get("box")
+		var ev: Variant = row.get("event")
+		if discovered.has(row.id) or not (ev == null or ev == event_kind) or box == null:
+			continue
+		if lat >= box[0] and lat <= box[1] and lon >= box[2] and lon <= box[3]:
+			pool.append(row)
+	if pool.is_empty():
+		return ""
+	var pick: Dictionary = pool[int(floor(rng.call() * pool.size())) % pool.size()]
+	var scale := 1.5 if days >= 10 else (1.0 if days >= 5 else 0.6)
+	if rng.call() < float(pick.chance) * scale:
+		return str(pick.id)
+	return ""
