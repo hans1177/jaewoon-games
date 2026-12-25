@@ -99,15 +99,83 @@ local function koreanShoesReady(char)
  return koreanSlotReady(char,"CaptainLeftShoe","shoe_left","LeftFoot")
   and koreanSlotReady(char,"CaptainRightShoe","shoe_right","RightFoot")
 end
+-- Keep only exact mounted national male hats while the common body is in use.
+-- These source GLBs have distinct headwear meshes; the stock Spain hat is fallback
+-- until the server's registered country slot, original meshes and live welds are ready.
+local southernHats={
+ captain_source_ottoman={key="captain_ottoman_hat",id=120766763715264,names={
+  ["Turban wrap"]=true,["Turban fold 0"]=true,["Turban fold 1"]=true,["Turban fold 2"]=true,
+  ["Turban fold 3"]=true,["Inner cap"]=true,["Sorguc plume"]=true,["Plume jewel"]=true,["Jewel mount"]=true}},
+ captain_source_swahili={key="captain_swahili_hat",id=128092536629953,names={
+  ["Kofia cap"]=true,["Kofia embroidery 0"]=true,["Kofia embroidery 1"]=true,["Kofia embroidery 2"]=true}},
+ captain_source_malabar={key="captain_malabar_hat",id=132603647728230,names={
+  ["Head wrap"]=true,["Wrap end"]=true,["Wrap border"]=true}},
+}
+local function southernHatReady(char)
+ if not char or char:GetAttribute("MareCommonCaptainGender")~="male"
+  or char:GetAttribute("CaptainResolvedGender")~="male" then return false end
+ local rule=southernHats[char:GetAttribute("CaptainDesiredSource")]
+ if not rule then return false end
+ local sourceKey="captain_source_"..rule.key.."_v2"
+ local item,head=char:FindFirstChild("CaptainHat"),char:FindFirstChild("Head")
+ local source=people:FindFirstChild(sourceKey)
+ if AssetIds["People/"..sourceKey]~=rule.id or not source or not source:IsA("Model")
+  or source:GetAttribute("RobloxAiReplacement")==true or not item or not item:IsA("Model")
+  or item:GetAttribute("RobloxAiReplacement")==true
+  or not head or not head:IsA("BasePart") or item:GetAttribute("MareCaptainSlot")~=true
+  or item:GetAttribute("MareCaptainRoomModel")==true or item:GetAttribute("CaptainSlotKey")~=rule.key
+  or item:GetAttribute("CaptainVisualSourceKey")~=sourceKey or item:GetAttribute("RegisteredAssetId")~=rule.id then return false end
+ local original,seen,attached={},{},{}
+ local lo=math.huge
+ for _,p in source:GetDescendants() do
+  if p:IsA("MeshPart") and p.Transparency<0.95 then
+   if not rule.names[p.Name] or original[p.Name] or p.MeshId=="" then return false end
+   original[p.Name]=p
+  end
+ end
+ for _,p in item:GetDescendants() do
+  if p:IsA("MeshPart") and p.Transparency<0.95 then
+   local src=original[p.Name]
+   if not src or seen[p.Name] or p.MeshId~=src.MeshId or p.TextureID~=src.TextureID or p.Anchored
+    or p:FindFirstChildOfClass("SurfaceAppearance") then return false end
+   if p.LocalTransparencyModifier>=0.95 and (hidden[p]==nil or hidden[p]>=0.95) then return false end
+   local ok,status=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,p.MeshId)
+   if not ok or status~=Enum.AssetFetchStatus.Success then return false end
+   if p.TextureID~="" then
+    local texOk,texStatus=pcall(ContentProvider.GetAssetFetchStatus,ContentProvider,p.TextureID)
+    if not texOk or texStatus~=Enum.AssetFetchStatus.Success then return false end
+   end
+   seen[p.Name]=p
+   local cf,half=p.CFrame,p.Size/2
+   for _,sx in {-1,1} do for _,sy in {-1,1} do for _,sz in {-1,1} do
+    lo=math.min(lo,head.CFrame:PointToObjectSpace(cf*Vector3.new(sx*half.X,sy*half.Y,sz*half.Z)).Y)
+   end end end
+  elseif p:IsA("BasePart") and p.Transparency<0.95 then return false
+  elseif p:IsA("JointInstance") or p:IsA("WeldConstraint") then
+   if p.Enabled and p.Active then
+    local other=if p.Part0==head then p.Part1 elseif p.Part1==head then p.Part0 else nil
+    if other and other:IsDescendantOf(item) then attached[other]=true end
+   end
+  end
+ end
+ for name in rule.names do
+  if not seen[name] or not attached[seen[name]] then return false end
+ end
+ -- Existing common fallback brow/crown bounds. Every source part must be seated.
+ return lo>=head.Size.Y*0.15-0.03 and lo<=head.Size.Y/2+0.25
+end
+local function regionalHatReady(char)
+ return koreanHatReady(char) or southernHatReady(char)
+end
 local function hideOld(char,hidden,regionalShoes)
- local koreanHat,koreanShoes=koreanHatReady(char),koreanShoesReady(char)
+ local regionalHat,koreanShoes=regionalHatReady(char),koreanShoesReady(char)
  for _,name in oldSlots do
   local item=char:FindFirstChild(name)
   if item then
    for _,p in item:GetDescendants() do
     if p:IsA("BasePart") then
      if ((regionalShoes or koreanShoes) and (name=="CaptainLeftShoe" or name=="CaptainRightShoe"))
-      or (koreanHat and name=="CaptainHat") then
+      or (regionalHat and name=="CaptainHat") then
       if hidden[p]~=nil then p.LocalTransparencyModifier=hidden[p];hidden[p]=nil end
      else
       if hidden[p]==nil then hidden[p]=p.LocalTransparencyModifier end
@@ -192,10 +260,10 @@ local function regionalShoesReady(char)
 end
 local function coveredSlot(i,char)
  return (i<=2 and regionalBodyReady(char)) or ((i==3 or i==4) and (regionalShoesReady(char) or koreanShoesReady(char)))
-  or (i==5 and koreanHatReady(char))
+  or (i==5 and regionalHatReady(char))
 end
 local function syncRegionalBody(char,g)
- local active=regionalBodyReady(char) or koreanShoesReady(char) or koreanHatReady(char)
+ local active=regionalBodyReady(char) or koreanShoesReady(char) or regionalHatReady(char)
  if not active then restore(commonBodyHidden);return end
  local slots=slotsFor(g)
  for i=1,5 do
