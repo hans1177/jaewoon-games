@@ -771,13 +771,12 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			fitted:SetAttribute("MareCaptainSlot", true)
 			fitted:SetAttribute("CaptainSlotKey", key)
 			if old then old:Destroy() end
-		elseif femaleDefaultHat then
-			-- Only an exact owned male default is known wrong for this female selection.
-			-- Unknown/custom prior hats are not deleted by this fallback guard.
-			if old and old:GetAttribute("MareCaptainRoomModel") ~= true
-				and old:GetAttribute("CaptainSlotKey") == key
-				and old:GetAttribute("CaptainVisualSourceKey") == baseVisualKey .. "_v2"
-				and old:GetAttribute("RegisteredAssetId") == femaleHatPair[2] then old:Destroy() end
+		elseif femaleDefaultHat and old and old:GetAttribute("MareCaptainRoomModel") ~= true
+			and old:GetAttribute("CaptainSlotKey") == key
+			and old:GetAttribute("CaptainVisualSourceKey") == baseVisualKey .. "_v2"
+			and old:GetAttribute("RegisteredAssetId") == femaleHatPair[2] then
+			-- Only an exact owned same-country male default is additionally removed.
+			old:Destroy()
 		elseif old and old:GetAttribute("CaptainSlotKey") ~= key then
 			-- 다른 국가의 소품은 새 실물 실패 때도 잘못 표시하지 않는다.
 			old:Destroy()
