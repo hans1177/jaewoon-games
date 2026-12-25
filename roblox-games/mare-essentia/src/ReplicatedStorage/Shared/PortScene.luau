@@ -5085,7 +5085,7 @@ do
 	-- [하바나] 해안 요새와 신호탑 옆에 등록된 현지 주택을 넣어 역사 항구 실루엣을 구분한다.
 	SIG.havana = cat(one("Castle", "fortress", 30, 0, 0),
 		stack("Castle", { "tower-square-base", "tower-square-mid", "tower-square-roof" }, 10, 18, 0),
-		one("Town", "havana_house_1", 18, -22, 13))
+		one("Town", "veracruz_house_1", 18, -22, 13)) -- 불량 havana_house_1(배 모양) 영구 제거 → 식민지 주택
 	SIG.veracruz = cat(one("Castle", "fortress", 30, 0, 0), palms(20))
 	SIG.rio = rock
 	SIG.salvador = mission
@@ -5181,7 +5181,7 @@ do
 	-- [킹스턴] 해안 성채 + 현지 주택 + 제재소로 목재·조선 항구를 표현한다.
 	SIG.kingston = cat(one("Castle", "fortress", 25, 0, 0),
 		one("Naval", "tower-watch", 18, -21, -7),
-		one("Town", "kingston_house_1", 19, 19, 7),
+		one("Town", "veracruz_harbor_1", 19, 19, 7), -- 불량 kingston_house_1 영구 제거
 		one("Town", "village-sawmill", 16, -22, 13), palms(20))
 	-- [브리지타운] 교역소와 직물시장, 해안 요새를 동일 규모의 기존 메시로 배치한다.
 	SIG.bridgetown = cat(one("Castle", "fortress", 23, 0, -6),
@@ -5190,7 +5190,7 @@ do
 		one("Town", "stall-red", 12, 24, 12), palms(-22))
 	-- [나소] 성채와 현지 주택, 소형 어선과 부두가 함께 보이는 어업 항구.
 	SIG.nassau = cat(one("Castle", "fortress", 23, 0, -8),
-		one("Town", "nassau_house_1", 20, -21, 5),
+		one("Town", "veracruz_house_2", 20, -21, 5), -- 불량 nassau_house_1 영구 제거
 		one("Naval", "boat-fishing-small", 14, 18, 13),
 		one("Naval", "dock-side", 17, -5, 18), palms(23))
 	SIG.santo_domingo = cat(colonialChurch(), fort(24))

@@ -46,6 +46,8 @@ jobs:
             tools/vibe_town_building.py
             tools/vibe_town_landmark.py
             tools/vibe_town_stage.py
+            tools/vibe_godot_gate.sh
+            godot-games/sea-ledger/tools/glb_check.gd
             tools/vibe_revision_loop.py
             tools/vibe_tuned
             roblox-games/mare-essentia/docs/port_asset_prompts.csv
@@ -201,6 +203,15 @@ jobs:
           echo "passed=$passed" >> "$GITHUB_OUTPUT"
           # A scheduled mixed batch may stage independently passing entries; all failing stays red.
           if [[ "$GITHUB_EVENT_NAME" != schedule || "$passed" -eq 0 ]]; then exit "$fail"; fi
+      - name: Restore cached Godot (gate)
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux-gate
+      - name: Godot gate (제작기 결과가 고도에서도 열려야 제출)
+        if: ${{ steps.build_assets.outputs.passed != '' && steps.build_assets.outputs.passed != '0' }}
+        shell: bash
+        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/town/passed" --prune | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ always() && (github.event_name != 'schedule' || steps.plan.outputs.items != '') }}
         with:
