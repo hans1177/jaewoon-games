@@ -14,6 +14,14 @@ var btn_cont: Button
 var btn_set: Button
 var settings: PanelContainer
 var col: VBoxContainer
+var menu_scroll: ScrollContainer
+var menu_center: CenterContainer
+var rule: Control
+var menu_gap: Control
+var settings_scroll: ScrollContainer
+var lang_grid: GridContainer
+var quality_grid: GridContainer
+var btn_set_close: Button
 var t0 := 0.0
 
 
@@ -41,17 +49,20 @@ void fragment(){
 	shade.material = sm
 	add_child(shade)
 
+	# Safe-area menu: center the actual content, not a fixed 460px rectangle.
+	# In extremely short windows the whole menu can scroll; no clipped action.
+	menu_scroll = ScrollContainer.new()
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	menu_scroll.follow_focus = true
+	add_child(menu_scroll)
+	menu_center = CenterContainer.new()
+	menu_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	menu_scroll.add_child(menu_center)
 	col = VBoxContainer.new()
-	col.anchor_left = 0.0
-	col.anchor_right = 0.0
-	col.anchor_top = 0.5
-	col.anchor_bottom = 0.5
-	col.offset_left = 64
-	col.offset_right = 520
-	col.offset_top = -230
-	col.offset_bottom = 230
 	col.add_theme_constant_override("separation", 10)
-	add_child(col)
+	menu_center.add_child(col)
 	tag = _label(16, Color(0.93, 0.78, 0.45), 2)
 	col.add_child(tag)
 	title = _label(76, Color(1.0, 0.86, 0.5), 10)
@@ -59,27 +70,28 @@ void fragment(){
 	title.add_theme_constant_override("shadow_offset_x", 3)
 	title.add_theme_constant_override("shadow_offset_y", 4)
 	col.add_child(title)
-	var rule := _Ornament.new()
-	rule.custom_minimum_size = Vector2(380, 18)
+	rule = _Ornament.new()
+	rule.custom_minimum_size = Vector2(0, 18)
 	col.add_child(rule)
 	sub = _label(19, Color(0.95, 0.9, 0.8), 4)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(sub)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 18)
-	col.add_child(gap)
+	menu_gap = Control.new()
+	menu_gap.custom_minimum_size = Vector2(0, 18)
+	col.add_child(menu_gap)
 	btn_new = UISkin.button("", "gold", Vector2(300, 64))
 	btn_cont = UISkin.button("", "ink", Vector2(300, 64))
-	btn_set = UISkin.button("", "paper", Vector2(300, 58))
+	btn_set = UISkin.button("", "paper", Vector2(300, 64))
 	for b in [btn_new, btn_cont, btn_set]:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.add_theme_font_size_override("font_size", 22)
 		col.add_child(b)
 	btn_new.pressed.connect(_on_new)
 	btn_cont.pressed.connect(_on_continue)
-	btn_set.pressed.connect(func(): settings.visible = not settings.visible)
+	btn_set.pressed.connect(_toggle_settings)
 	_build_settings()
 	L.changed.connect(_relabel)
+	resized.connect(_layout)
 	_relabel()
 
 
@@ -103,6 +115,64 @@ func _relabel() -> void:
 	btn_set.text = L.t("TITLE_SETTINGS")
 	btn_cont.disabled = not FileAccess.file_exists(GameState.SAVE_PATH)
 	_refresh_settings()
+	_layout()
+
+
+# The root already scales phone UI to 1.7. Work in that logical viewport,
+# retain the project’s 64px-at-1280 touch targets, and reduce only decoration.
+func _safe_rect() -> Rect2:
+	var margin := 16.0 if size.y < 600.0 else 24.0
+	var safe := Rect2(Vector2(margin, margin), (size - Vector2.ONE * margin * 2.0).max(Vector2.ZERO))
+	if OS.has_feature("mobile"):
+		var window_size := Vector2(DisplayServer.window_get_size())
+		var display_safe := DisplayServer.get_display_safe_area()
+		if window_size.x > 0.0 and window_size.y > 0.0 and display_safe.has_area():
+			var ratio := size / window_size
+			var mobile_safe := Rect2(Vector2(display_safe.position) * ratio, Vector2(display_safe.size) * ratio)
+			var inset := Rect2(mobile_safe.position + Vector2.ONE * margin, mobile_safe.size - Vector2.ONE * margin * 2.0)
+			var clipped := safe.intersection(inset)
+			if clipped.has_area():
+				safe = clipped
+	return safe
+
+
+func _layout() -> void:
+	if menu_scroll == null or settings == null or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var safe := _safe_rect()
+	var compact := size.y < 600.0
+	menu_scroll.visible = not (compact and settings.visible)
+	var menu_left := safe.position.x if compact else maxf(safe.position.x, 56.0)
+	var menu_width := maxf(1.0, minf(472.0, safe.end.x - menu_left))
+	menu_scroll.position = Vector2(menu_left, safe.position.y)
+	menu_scroll.size = Vector2(menu_width, safe.size.y)
+	col.custom_minimum_size.x = maxf(1.0, menu_width - 16.0)
+	col.add_theme_constant_override("separation", 5 if compact else 10)
+	tag.add_theme_font_size_override("font_size", 15 if compact else 16)
+	title.add_theme_font_size_override("font_size", 48 if compact else 76)
+	sub.add_theme_font_size_override("font_size", 17 if compact else 19)
+	rule.custom_minimum_size.y = 12.0 if compact else 18.0
+	menu_gap.custom_minimum_size.y = 4.0 if compact else 18.0
+	for b in [btn_new, btn_cont, btn_set]:
+		b.custom_minimum_size = Vector2(minf(300.0, col.custom_minimum_size.x), 64.0)
+		b.add_theme_font_size_override("font_size", 20 if compact else 22)
+
+	var panel_width := minf(530.0, safe.size.x)
+	var panel_height := minf(440.0, safe.size.y)
+	var panel_left := safe.get_center().x - panel_width * 0.5 if compact else size.x * 0.5 - 60.0
+	panel_left = clampf(panel_left, safe.position.x, safe.end.x - panel_width)
+	settings.position = Vector2(panel_left, safe.get_center().y - panel_height * 0.5)
+	settings.size = Vector2(panel_width, panel_height)
+	lang_grid.columns = 1 if panel_width < 420.0 else 2
+	quality_grid.columns = lang_grid.columns
+
+
+func _toggle_settings() -> void:
+	settings.visible = not settings.visible
+	_layout()
+	if settings.visible:
+		settings_scroll.scroll_vertical = 0
+		btn_set_close.grab_focus()
 
 
 func _process(d: float) -> void:
@@ -144,42 +214,58 @@ var q_lbl: Label
 func _build_settings() -> void:
 	settings = PanelContainer.new()
 	settings.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 34))
-	settings.anchor_left = 0.5
-	settings.anchor_right = 0.5
-	settings.anchor_top = 0.5
-	settings.anchor_bottom = 0.5
-	settings.offset_left = -60
-	settings.offset_right = 470
-	settings.offset_top = -170
-	settings.offset_bottom = 170
 	settings.visible = false
 	add_child(settings)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	settings.add_child(v)
+	var shell := VBoxContainer.new()
+	shell.add_theme_constant_override("separation", 8)
+	settings.add_child(shell)
+	var header := HBoxContainer.new()
+	shell.add_child(header)
 	set_title = _label(26, Color(0.3, 0.15, 0.05), 0)
-	v.add_child(set_title)
+	set_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(set_title)
+	btn_set_close = UISkin.button("", "paper", Vector2(120, 64))
+	btn_set_close.pressed.connect(func():
+		settings.hide()
+		_layout()
+		btn_set.grab_focus())
+	header.add_child(btn_set_close)
+	# Keep the close button separately reachable even when settings content scrolls.
+	settings_scroll = ScrollContainer.new()
+	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	settings_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	settings_scroll.follow_focus = true
+	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shell.add_child(settings_scroll)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 8)
+	settings_scroll.add_child(v)
 	lang_lbl = _label(18, Color(0.25, 0.14, 0.06), 0)
 	v.add_child(lang_lbl)
-	var g := GridContainer.new()
-	g.columns = 2
-	v.add_child(g)
+	lang_grid = GridContainer.new()
+	lang_grid.columns = 2
+	v.add_child(lang_grid)
 	var names := {"ko": "한국어", "en": "English", "ja": "日本語", "zh_CN": "简体中文"}
 	for code in ["ko", "en", "ja", "zh_CN"]:
-		var b := UISkin.button(names[code], "paper", Vector2(200, 52))
+		var b := UISkin.button(names[code], "paper", Vector2(0, 64))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): L.set_lang(code))
-		g.add_child(b)
+		lang_grid.add_child(b)
 		lang_btns[code] = b
 	q_lbl = _label(18, Color(0.25, 0.14, 0.06), 0)
+	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(q_lbl)
-	var h := HBoxContainer.new()
-	v.add_child(h)
+	quality_grid = GridContainer.new()
+	quality_grid.columns = 2
+	v.add_child(quality_grid)
 	for q in ["high", "low"]:
-		var b := UISkin.button("", "paper", Vector2(200, 52))
+		var b := UISkin.button("", "paper", Vector2(0, 64))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func():
 			L._save_settings({"quality": q})
 			_refresh_settings())
-		h.add_child(b)
+		quality_grid.add_child(b)
 		q_btns[q] = b
 
 
@@ -187,6 +273,7 @@ func _refresh_settings() -> void:
 	if set_title == null:
 		return
 	set_title.text = L.t("TITLE_SETTINGS")
+	btn_set_close.text = L.t("CLOSE")
 	lang_lbl.text = L.t("SET_LANGUAGE")
 	q_lbl.text = L.t("SET_QUALITY")
 	q_btns["high"].text = L.t("SET_Q_HIGH")
