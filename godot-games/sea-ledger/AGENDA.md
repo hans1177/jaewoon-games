@@ -34,8 +34,8 @@
 | A1 | 자산 자동 점검·영구 제거·제작기 고도 관문 (#21853) | Claude | 완료 |
 | A1b | 한글 네모(□) 글꼴 오류(#21886, GPT 발견) | Claude | 완료 |
 | A2 | 시작 화면(기존 원화 event_title_ship)·설정(언어 4·품질) | Claude 기본 / GPT 폰 UI 보완 | #21857·#21873 병합, GPT #21877 최신 기반 8조건 PASS; 실제 캡처 대기 |
-| A3 | 동등성 검사: TradeMath·항로거리·보급·이벤트 가중치 Luau↔GDScript 같은 표 | Claude | 다음 |
-| A4 | 데이터 표류 감지: 빌드 때 추출기 재실행·diff → 갱신 PR | Claude | 다음 |
+| A3 | 동등성 검사: TradeMath·항로거리·보급·날씨 Luau↔GDScript 같은 표(tools/parity, 45,624건 일치) | Claude | 완료·빌드마다 실행 |
+| A4 | 데이터 표류 감지: 빌드 때 추출기 재실행·diff → 보드 알림, --write-drift 로 갱신 | Claude | 완료(첫 표류: 포획 품목 2개 삭제 반영) |
 | A5 | 지도 거리를 원판 항로(#21849/#21850 디코더)로 교체, 경로선 원판 점 | Claude | 두 PR main, 16,290쌍 실제 Godot 오류0; 지도 연결 대기 |
 | A5b | 지도 원화를 로블록스판 해도 event_chart_world 로, 항구 위치 자동 맞춤(tools/chart_fit.py) | Claude | 완료 #21873 |
 | A5c | 지도 안개 색·농도, 패널 위치 디자인 검토(오너: Claude 디자인 약함 → GPT·디자인부 판단) | GPT | 실제 새 해도 캡처 검수, shader 한 파일 개선 진행; 패널 map_ui Claude |

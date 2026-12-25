@@ -20,6 +20,8 @@ on:
     paths:
       - 'godot-games/sea-ledger/**'
       - '.github/workflows/sea-ledger-build.yml'
+      # 로블록스 원본 규칙·데이터가 바뀌면 동등성·표류 검사를 다시 돈다(공용화)
+      - 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/**'
 permissions:
   contents: write
   issues: write
@@ -40,6 +42,7 @@ jobs:
           lfs: false
           sparse-checkout: |
             godot-games/sea-ledger
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared
           sparse-checkout-cone-mode: true
       - name: Restore Godot and export templates
         id: godot-cache
@@ -76,6 +79,24 @@ jobs:
             "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "${JAVA_HOME_17_X64}" "$RUNNER_TEMP/debug.keystore" > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres
       - name: Import project
         run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
+      # [코드 이식 자동화] 로블록스 Luau 원본 ↔ 고도 GDScript 이식본에 같은 입력표를 넣어 결과가 같아야 통과(tools/parity).
+      # 원본 데이터가 바뀌었으면(표류) 보드에 알린다. 숫자를 고도에서 따로 고치지 않는다.
+      - name: Rule parity Luau vs Godot + data drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
+          mkdir -p /tmp/luau && unzip -q -o /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/luau
+          python3 "$PROJ/tools/parity/parity.py" "$GITHUB_WORKSPACE" /tmp/luau/luau "$GD" | tee parity.txt
+          code=${PIPESTATUS[0]}
+          cat parity.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^DRIFT [0-9]' parity.txt && [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            { echo "## [자동 표류 감지] 로블록스 원본 데이터가 고도판과 달라짐 · ${GITHUB_SHA::12}"; echo '```'; cat parity.txt; echo '```';
+              echo "갱신: \`python3 godot-games/sea-ledger/tools/parity/parity.py <루트> <luau> <godot> --write-drift\` 후 PR. 총괄 Claude, 부재 시 대행 GPT."; } > drift.md
+            gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@drift.md -q .html_url || true
+          fi
+          exit "$code"
       - name: Capture real screens (PC and phone)
         run: |
           set -uo pipefail
