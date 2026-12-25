@@ -1,0 +1,123 @@
+{
+ "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=73 first=Failed to load sound rbxassetid://115794040730028: HTTP 403 (Forbidden)\nHEALTH_ASSET fail=13 total=13 ids=rbxassetid://104919049969988,rbxassetid://106406827978222,rbxassetid://122219575774638,rbxassetid://110830147193749,rbxassetid://71841132909580,rbxassetid://86492002082172,rbxassetid://90313817000176,rbxassetid://91106383520152,rbxassetid://114388109089757,rbxassetid://117678913448774,rbxassetid://137234405040591,rbxassetid://111939894766514,rbxassetid://138125733202179\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  },
+  {
+   "step": 2,
+   "capture": "ap_game",
+   "files": 1
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=64 first=MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=106385971146946 because 'could not fetch'\nHEALTH_ASSET fail=13 total=13 ids=rbxassetid://91106383520152,rbxassetid://71841132909580,rbxassetid://110830147193749,rbxassetid://138125733202179,rbxassetid://90313817000176,rbxassetid://114388109089757,rbxassetid://117678913448774,rbxassetid://122219575774638,rbxassetid://106406827978222,rbxassetid://86492002082172,rbxassetid://104919049969988,rbxassetid://111939894766514,rbxassetid://137234405040591\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35003
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 586
+  },
+  {
+   "step": 2,
+   "type": "capture",
+   "elapsedMs": 728
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 20009
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 169
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 5,
+  "completedSteps": 5,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-14900",
+  "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
+  "startedAt": "2026-12-25T04:14:54.637Z",
+  "endedAt": "2026-12-25T04:15:51.869Z",
+  "durationSeconds": 57.35,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "22760/1147",
+  "bytes": 560763,
+  "sha256": "daffec408f4918e47d38f83e4df743b49f76f0f2eafcbc6168f2449d152b4f6b",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.735
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.738
+   },
+   {
+    "step": 2,
+    "type": "capture",
+    "name": "ap_game",
+    "seconds": 36.324
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 37.052
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 57.061
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

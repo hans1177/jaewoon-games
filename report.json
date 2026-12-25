@@ -1,75 +1,20 @@
 {
- "sourceRevision": "3ca437d7d59824dea5e36ead493f52dafa2f2298",
+ "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
  "log": [
   {
    "step": 1,
    "ctx": "Client",
-   "out": "true\ntext"
+   "out": "HEALTH_ERR n=73 first=Failed to load sound rbxassetid://115794040730028: HTTP 403 (Forbidden)\nHEALTH_ASSET fail=13 total=13 ids=rbxassetid://104919049969988,rbxassetid://106406827978222,rbxassetid://122219575774638,rbxassetid://110830147193749,rbxassetid://71841132909580,rbxassetid://86492002082172,rbxassetid://90313817000176,rbxassetid://91106383520152,rbxassetid://114388109089757,rbxassetid://117678913448774,rbxassetid://137234405040591,rbxassetid://111939894766514,rbxassetid://138125733202179\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   },
   {
-   "step": 3,
-   "capture": "u0_main",
+   "step": 2,
+   "capture": "ap_game",
    "files": 1
   },
   {
    "step": 4,
    "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 6,
-   "capture": "u1_hall",
-   "files": 1
-  },
-  {
-   "step": 7,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 9,
-   "capture": "u2_yard",
-   "files": 1
-  },
-  {
-   "step": 10,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 12,
-   "capture": "u3_options",
-   "files": 1
-  },
-  {
-   "step": 13,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 15,
-   "capture": "u4_status",
-   "files": 1
-  },
-  {
-   "step": 16,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 18,
-   "capture": "u5_route",
-   "files": 1
-  },
-  {
-   "step": 19,
-   "ctx": "Client",
-   "out": "x\ntext"
-  },
-  {
-   "step": 21,
-   "capture": "u6_quest",
-   "files": 1
+   "out": "HEALTH_ERR n=64 first=MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=106385971146946 because 'could not fetch'\nHEALTH_ASSET fail=13 total=13 ids=rbxassetid://91106383520152,rbxassetid://71841132909580,rbxassetid://110830147193749,rbxassetid://138125733202179,rbxassetid://90313817000176,rbxassetid://114388109089757,rbxassetid://117678913448774,rbxassetid://122219575774638,rbxassetid://106406827978222,rbxassetid://86492002082172,rbxassetid://104919049969988,rbxassetid://111939894766514,rbxassetid://137234405040591\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   }
  ],
  "errors": [],
@@ -78,282 +23,89 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 35016
+   "elapsedMs": 35003
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 8715
+   "elapsedMs": 586
   },
   {
    "step": 2,
-   "type": "wait",
-   "elapsedMs": 6005
+   "type": "capture",
+   "elapsedMs": 728
   },
   {
    "step": 3,
-   "type": "capture",
-   "elapsedMs": 885
+   "type": "wait",
+   "elapsedMs": 20009
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 76
-  },
-  {
-   "step": 5,
-   "type": "wait",
-   "elapsedMs": 5006
-  },
-  {
-   "step": 6,
-   "type": "capture",
-   "elapsedMs": 682
-  },
-  {
-   "step": 7,
-   "type": "luau",
-   "elapsedMs": 77
-  },
-  {
-   "step": 8,
-   "type": "wait",
-   "elapsedMs": 5007
-  },
-  {
-   "step": 9,
-   "type": "capture",
-   "elapsedMs": 654
-  },
-  {
-   "step": 10,
-   "type": "luau",
-   "elapsedMs": 117
-  },
-  {
-   "step": 11,
-   "type": "wait",
-   "elapsedMs": 2506
-  },
-  {
-   "step": 12,
-   "type": "capture",
-   "elapsedMs": 623
-  },
-  {
-   "step": 13,
-   "type": "luau",
-   "elapsedMs": 121
-  },
-  {
-   "step": 14,
-   "type": "wait",
-   "elapsedMs": 3004
-  },
-  {
-   "step": 15,
-   "type": "capture",
-   "elapsedMs": 605
-  },
-  {
-   "step": 16,
-   "type": "luau",
-   "elapsedMs": 75
-  },
-  {
-   "step": 17,
-   "type": "wait",
-   "elapsedMs": 3003
-  },
-  {
-   "step": 18,
-   "type": "capture",
-   "elapsedMs": 587
-  },
-  {
-   "step": 19,
-   "type": "luau",
-   "elapsedMs": 81
-  },
-  {
-   "step": 20,
-   "type": "wait",
-   "elapsedMs": 3012
-  },
-  {
-   "step": 21,
-   "type": "capture",
-   "elapsedMs": 544
+   "elapsedMs": 169
   }
  ],
  "consoleCapture": {
   "captured": true,
-  "errorCount": 1,
+  "errorCount": 0,
   "warningCount": 0,
-  "errors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://111642528908288 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://99385286354344 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://139482504092805 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://87545128480507 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://100169963455421 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://88391021494568 failed due to: HTTP 403 (Forbidden) ContentId: rbxa"
-   }
-  ]
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 22,
-  "completedSteps": 22,
+  "plannedSteps": 5,
+  "completedSteps": 5,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 7,
-  "capturedFrames": 7,
+  "plannedFrames": 1,
+  "capturedFrames": 1,
   "abortedEarly": false
  },
  "video": {
   "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-14828",
-  "sourceRevision": "3ca437d7d59824dea5e36ead493f52dafa2f2298",
-  "startedAt": "2026-12-25T04:06:50.669Z",
-  "endedAt": "2026-12-25T04:08:08.711Z",
-  "durationSeconds": 76.95,
+  "recordingId": "studio-window-14900",
+  "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
+  "startedAt": "2026-12-25T04:14:54.637Z",
+  "endedAt": "2026-12-25T04:15:51.869Z",
+  "durationSeconds": 57.35,
   "width": 1280,
   "height": 680,
   "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 766646,
-  "sha256": "c677f5ede61d5486444df07aada36f764598f66e88ba45429e7f03bbed356dd2",
+  "frameRate": "22760/1147",
+  "bytes": 560763,
+  "sha256": "daffec408f4918e47d38f83e4df743b49f76f0f2eafcbc6168f2449d152b4f6b",
   "file": "studio-review.mp4",
   "markers": [
    {
     "step": 0,
     "type": "wait",
     "name": "",
-    "seconds": 1.635
+    "seconds": 0.735
    },
    {
     "step": 1,
     "type": "luau",
     "name": "",
-    "seconds": 36.651
+    "seconds": 35.738
    },
    {
     "step": 2,
-    "type": "wait",
-    "name": "",
-    "seconds": 45.366
+    "type": "capture",
+    "name": "ap_game",
+    "seconds": 36.324
    },
    {
     "step": 3,
-    "type": "capture",
-    "name": "u0_main",
-    "seconds": 51.371
+    "type": "wait",
+    "name": "",
+    "seconds": 37.052
    },
    {
     "step": 4,
     "type": "luau",
     "name": "",
-    "seconds": 52.256
-   },
-   {
-    "step": 5,
-    "type": "wait",
-    "name": "",
-    "seconds": 52.332
-   },
-   {
-    "step": 6,
-    "type": "capture",
-    "name": "u1_hall",
-    "seconds": 57.338
-   },
-   {
-    "step": 7,
-    "type": "luau",
-    "name": "",
-    "seconds": 58.02
-   },
-   {
-    "step": 8,
-    "type": "wait",
-    "name": "",
-    "seconds": 58.102
-   },
-   {
-    "step": 9,
-    "type": "capture",
-    "name": "u2_yard",
-    "seconds": 63.109
-   },
-   {
-    "step": 10,
-    "type": "luau",
-    "name": "",
-    "seconds": 63.763
-   },
-   {
-    "step": 11,
-    "type": "wait",
-    "name": "",
-    "seconds": 63.88
-   },
-   {
-    "step": 12,
-    "type": "capture",
-    "name": "u3_options",
-    "seconds": 66.386
-   },
-   {
-    "step": 13,
-    "type": "luau",
-    "name": "",
-    "seconds": 67.009
-   },
-   {
-    "step": 14,
-    "type": "wait",
-    "name": "",
-    "seconds": 67.13
-   },
-   {
-    "step": 15,
-    "type": "capture",
-    "name": "u4_status",
-    "seconds": 70.134
-   },
-   {
-    "step": 16,
-    "type": "luau",
-    "name": "",
-    "seconds": 70.739
-   },
-   {
-    "step": 17,
-    "type": "wait",
-    "name": "",
-    "seconds": 70.814
-   },
-   {
-    "step": 18,
-    "type": "capture",
-    "name": "u5_route",
-    "seconds": 73.817
-   },
-   {
-    "step": 19,
-    "type": "luau",
-    "name": "",
-    "seconds": 74.404
-   },
-   {
-    "step": 20,
-    "type": "wait",
-    "name": "",
-    "seconds": 74.485
-   },
-   {
-    "step": 21,
-    "type": "capture",
-    "name": "u6_quest",
-    "seconds": 77.497
+    "seconds": 57.061
    }
   ],
   "backend": "studio-window-only",
@@ -365,13 +117,7 @@
   "failedSteps": 0,
   "continuedFailures": 0,
   "remainingSteps": 0,
-  "consoleErrors": [
-   {
-    "type": "studio-console-error",
-    "actionId": null,
-    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://111642528908288 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://99385286354344 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://139482504092805 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://87545128480507 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://100169963455421 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://88391021494568 failed due to: HTTP 403 (Forbidden) ContentId: rbxa"
-   }
-  ],
+  "consoleErrors": [],
   "otherErrors": []
  }
 }

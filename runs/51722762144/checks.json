@@ -1,55 +1,42 @@
 {
-  "runId": "51713850188",
-  "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-10.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "runId": "51722762144",
+  "kind": "autopilot",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
   "portBatch": null,
-  "sourceRevision": "1ba728bd626426c83de9301fc09f7538a143d2d0",
-  "result": "FAIL",
+  "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51713850188",
+    "name": "studio-frames-51722762144",
     "retentionDays": 1,
-    "runId": "51713850188"
+    "runId": "51722762144"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "f25ca633afe14fb8394aa6dd83b8d9501d44c027",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 3,
+    "plannedSteps": 5,
+    "completedSteps": 5,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 1,
+    "capturedFrames": 1,
+    "abortedEarly": false
   },
-  "errors": [
-    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          2
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 7,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "1ba728bd626426c83de9301fc09f7538a143d2d0",
+    "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -425,78 +412,62 @@
     {
       "step": 1,
       "type": "luau",
-      "name": "",
+      "name": "autopilot-health",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_indian_elephant",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "capture",
+      "name": "ap_game",
+      "status": "PASS",
+      "screenshots": [
+        "ap_game-0.jpg"
+      ]
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_indian_elephant",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_indian_elephant_side",
-      "status": "NOT_RUN",
+      "name": "autopilot-health-2",
+      "status": "PASS",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "ap_game-0.jpg",
+      "sha256": "d4580e9fba1f8dcee38099dcb7e489defae9fd2c4c177f00db53eea6510df583",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51722762144"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "ap_game-0.jpg",
+        "bytes": 163977,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
