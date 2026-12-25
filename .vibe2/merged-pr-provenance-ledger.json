@@ -21,128 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_03002b49f33c03f2d32a6813",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-7975",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "4e619d23889750e6d34ffab5de21f73dd70e9305",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 7975,
-        "baseBranch": "main",
-        "headBranch": "fix/vibe2-learning-artifact-before-reserve-20261013",
-        "baseSha": "4e619d23889750e6d34ffab5de21f73dd70e9305",
-        "headSha": "931fce97f0a0c5ff5a324f78006a54fa71dde1a1",
-        "mergeCommitSha": "82c7ae62eedfcf642edee0ec82cea0e1cee91a83",
-        "mergedAt": "2026-10-13T07:22:24Z",
-        "authorLogin": "hans1177",
-        "titleHash": "9189953eec402994e3027939a2c0cfc9eb4d487ef19a7460086adb4341559c3b",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/vibe2-learning-artifact-before-reserve-20261013",
-        "candidateSha": "931fce97f0a0c5ff5a324f78006a54fa71dde1a1"
-      },
-      "changeStats": {
-        "changedFileCount": 4,
-        "codingRelevantFileCount": 4,
-        "addedLineCount": 78,
-        "deletedLineCount": 78,
-        "changedFiles": [
-          ".github/workflows/vibe2-continuous-core.yml",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/vibe2-continuous-core.yml",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:7975",
-        "merge-commit:82c7ae62eedfcf642edee0ec82cea0e1cee91a83",
-        "base-main:4e619d23889750e6d34ffab5de21f73dd70e9305"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_eaccbb6746147a392e76b029",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -699778,6 +699656,160 @@
         "pull-request:22023",
         "merge-commit:5f2d2128e24e2091e8ed3789e1d4a3ff4a239477",
         "base-main:f8a8921b2708523a22278cf47df81a8014990bc9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_aca7826456829d3bf9ababa8",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-22025",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "508207b3ee297108550c3ec9a0cf9e84ccac4128",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 22025,
+        "baseBranch": "main",
+        "headBranch": "gpt/vibe-private-garment-deformation-learning",
+        "baseSha": "508207b3ee297108550c3ec9a0cf9e84ccac4128",
+        "headSha": "ce3dded3d751868ef65f4ad4a99e37d4b3f5c5cc",
+        "mergeCommitSha": "142ca688e9c71204d357a5a89b498618d3560946",
+        "mergedAt": "2026-12-25T17:19:30Z",
+        "authorLogin": "hans1177",
+        "titleHash": "85e997ea011a52186ffbcb77cdd73c61e7bcc2bb5ff9d77efca2cc558d69254a",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/vibe-private-garment-deformation-learning",
+        "candidateSha": "ce3dded3d751868ef65f4ad4a99e37d4b3f5c5cc"
+      },
+      "changeStats": {
+        "changedFileCount": 27,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 719,
+        "deletedLineCount": 42,
+        "changedFiles": [
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-field-backdrops.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "godot-games/sea-ledger/data/ports.json",
+          "godot-games/sea-ledger/docs/s2_careers_ko_1280.png",
+          "godot-games/sea-ledger/docs/s2_careers_ko_800x360.png",
+          "godot-games/sea-ledger/docs/s2_permit_ko_1280.png",
+          "godot-games/sea-ledger/docs/s2_permit_ko_800x360.png",
+          "godot-games/sea-ledger/i18n/ui.csv",
+          "godot-games/sea-ledger/scripts/careers.gd",
+          "godot-games/sea-ledger/scripts/game_state.gd",
+          "godot-games/sea-ledger/scripts/ledger_ui.gd",
+          "godot-games/sea-ledger/scripts/main.gd",
+          "godot-games/sea-ledger/scripts/map_ui.gd",
+          "godot-games/sea-ledger/scripts/market_ui.gd",
+          "godot-games/sea-ledger/scripts/voyage.gd",
+          "godot-games/sea-ledger/tools/export_data.luau",
+          "godot-games/sea-ledger/tools/glb_check.gd",
+          "godot-games/sea-ledger/tools/parity/cases.json",
+          "godot-games/sea-ledger/tools/parity/parity.py",
+          "godot-games/sea-ledger/tools/parity/run_godot.gd",
+          "godot-games/sea-ledger/tools/parity/run_luau.luau",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/pose_deform.py",
+          "tools/vibe_godot_gate.sh",
+          "tools/vibe_stage_report.py",
+          "tools/vibe_stages.json"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/vibe-animals.yml",
+          ".github/workflows/vibe-field-backdrops.yml",
+          ".github/workflows/vibe-town-props.yml",
+          "godot-games/sea-ledger/data/ports.json",
+          "godot-games/sea-ledger/tools/export_data.luau",
+          "godot-games/sea-ledger/tools/parity/cases.json",
+          "godot-games/sea-ledger/tools/parity/parity.py",
+          "godot-games/sea-ledger/tools/parity/run_luau.luau",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/pose_deform.py",
+          "tools/vibe_godot_gate.sh",
+          "tools/vibe_stage_report.py",
+          "tools/vibe_stages.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:22025",
+        "merge-commit:142ca688e9c71204d357a5a89b498618d3560946",
+        "base-main:508207b3ee297108550c3ec9a0cf9e84ccac4128"
       ],
       "capabilityDomains": [],
       "safety": {
