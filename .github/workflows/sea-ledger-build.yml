@@ -357,6 +357,8 @@ jobs:
         run: |
           set -uo pipefail
           bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/g3d" --kind=town_prop | tee -a "$GITHUB_STEP_SUMMARY"
+          # 묶음을 합칠 때 같은 이름이 덮이지 않게 대마다 다른 이름(수석코치가 전부 읽음)
+          [ -f "$RUNNER_TEMP/g3d/godot-check.jsonl" ] && mv "$RUNNER_TEMP/g3d/godot-check.jsonl" "$RUNNER_TEMP/g3d/godot-check-${{ matrix.shard }}.jsonl"
           gd=$(ls ~/godot/Godot_v4.3-stable_linux.x86_64)
           proj=$(mktemp -d); printf 'config_version=5\n' > "$proj/project.godot"; cp "$PROJ/tools/glb_thumbs.gd" "$proj/"
           ls "$RUNNER_TEMP"/g3d/*.glb > "$RUNNER_TEMP/list.txt"
