@@ -718,13 +718,15 @@ func repair() -> Array:
 	var max_hull := int(ship_def().get("hull", 100))
 	var cap := max_hull if yard else int(floor(max_hull * FIELD_CAP))
 	var unit := svc_cost(REPAIR_COST) * (1 if yard else FIELD_MULT)
+	# Original Shipyard repair trait, without unimplemented wharf/fleet modifiers.
+	var repair_mult := 1.0 + float(ship_def().get("trait", {}).get("repair", 0.0))
 	var missing := maxi(0, cap - hull)
 	if missing <= 0:
 		return ["SVC_REPAIR_NONE" if yard else "SVC_REPAIR_FIELD_CAP", {}]
-	var points := mini(missing, int(floor(coins / float(unit))))
+	var points := mini(missing, floori(coins / (float(unit) * repair_mult)))
 	if points <= 0:
 		return ["SVC_NO_COINS", {}]
-	var bill := int(floor(points * unit + 0.5))
+	var bill := floori(points * unit * repair_mult + 0.5)
 	coins -= bill
 	hull += points
 	save_game()
