@@ -550,14 +550,9 @@ func _refresh_port_growth(pid: String) -> void:
 	port_growth_root = Node3D.new()
 	port_growth_root.name = "PortGrowthVisuals"
 	port_root.add_child(port_growth_root)
-	var kit: Dictionary = port_kits.get(pid,port_kits.get("lisbon",{}))
 	var center: Vector3 = PORTS[0].center
 	var ground := center + Vector3(0,2.5,0)
 	var p := PortVisualGrowth.plan(level)
-	if kit.get("lamp"):
-		for i in int(p.lamps):
-			var lamp := _place("res://assets/shared/town/%s.glb" % kit.lamp,ground+PortVisualGrowth.lamp_offset(i,int(p.lamps)),0.0,7.0,port_growth_root)
-			if lamp: lamp.name = "GrowthLamp%d" % i
 	for i in int(p.cargo):
 		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,2.2,port_growth_root)
 		if crate: crate.name = "GrowthCargo%d" % i
