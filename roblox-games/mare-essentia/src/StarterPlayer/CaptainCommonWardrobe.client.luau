@@ -115,13 +115,17 @@ local southernHats={
 -- seats independently of the hanging drape; never substitute the men's wrap.
 local ottomanFemaleHat={key="captain_ottoman_hat",id=92302894934339,seat="Head scarf",rim=0.14,names={
  ["Head scarf"]=true,["Scarf drape"]=true,["Scarf band"]=true}}
+-- This exact Swahili female portrait depicts its head wrap; keep only its already fitted scarf.
+local swahiliFemaleHat02={key="captain_swahili_hat",id=77406765638502,seat="Head scarf",rim=0.14,names={
+ ["Head scarf"]=true,["Scarf drape"]=true,["Scarf band"]=true}}
 local function southernHatReady(char)
  if not char then return false end
  local gender=char:GetAttribute("MareCommonCaptainGender")
  if gender~=char:GetAttribute("CaptainResolvedGender") then return false end
  local desired=char:GetAttribute("CaptainDesiredSource")
  local rule=if gender=="male" then southernHats[desired]
-  elseif gender=="female" and desired=="captain_source_ottoman" then ottomanFemaleHat else nil
+  elseif gender=="female" and desired=="captain_source_ottoman" then ottomanFemaleHat
+  elseif gender=="female" and desired=="captain_source_swahili" and char:GetAttribute("CaptainDesiredPortrait")=="hv2:swahili:02" then swahiliFemaleHat02 else nil
  if not rule then return false end
  local sourceKey="captain_source_"..rule.key..(if rule.seat then "_f_v2" else "_v2")
  local item,head=char:FindFirstChild("CaptainHat"),char:FindFirstChild("Head")
