@@ -2,13 +2,12 @@
  "schema": 1,
  "tool": "tools/mare_asset_ledger.py",
  "summary": {
-  "total": 3466,
+  "total": 3426,
   "used": 3452,
   "ports": 181,
   "actions": {
    "CHECK_RUNTIME": 919,
-   "REUPLOAD": 2529,
-   "RETIRE": 14,
+   "REUPLOAD": 2503,
    "KEEP_PUBLIC": 4
   },
   "evidence": {
@@ -18,7 +17,8 @@
    "prefix": 464,
    "none": 14,
    "port": 321
-  }
+  },
+  "permanentlyRemoved": 40
  },
  "assets": [
   {
@@ -1782,22 +1782,6 @@
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
-   "ledgerNo": "CRD-REG-0004",
-   "key": "CardArt/af_08",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "static",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "122903609250575",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/af_08.png",
-   "sha256": "d616e14ca437940a97b159d89cd92f3480f6b4f3709d2ea73cfde107854e9369",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
    "ledgerNo": "CRD-REG-0005",
    "key": "CardArt/af_10",
    "group": "CardArt",
@@ -2086,38 +2070,6 @@
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
-   "ledgerNo": "CRD-REG-0023",
-   "key": "CardArt/af_35",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "136922175611678",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/af_35.png",
-   "sha256": "085bb964ac528ab9b8644bbdbb94aea444b9c286a7cb855177457bc279c19fb7",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0024",
-   "key": "CardArt/af_36",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "122528275437474",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/af_36.png",
-   "sha256": "d62d63becdd056291aee9c873776583060b173723b0599346fc4cfd2e16d39e2",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
    "ledgerNo": "CRD-REG-0025",
    "key": "CardArt/af_37",
    "group": "CardArt",
@@ -2131,22 +2083,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/cardart/af_37.png",
    "sha256": "a4e0a08b5f62e0c77cff901e62de2da1c6f2b35ed10ae60b64ab622ee8bd0381",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0026",
-   "key": "CardArt/af_38",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "114607446514700",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/af_38.png",
-   "sha256": "aca117363ed1d7b6e3cfe2a0bbd57bc8936c9c0c141670be167288861ac7a252",
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
@@ -11206,86 +11142,6 @@
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
-   "ledgerNo": "CRD-REG-0221",
-   "key": "CardArt/nw_01",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "110619032052149",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_01.png",
-   "sha256": "ad4643e0654f62ed2a023e3f6b1eeeb84ebc89bcf5b9546ec8c53f958ea7a619",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0222",
-   "key": "CardArt/nw_02",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "110201133567476",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_02.png",
-   "sha256": "ff661e5c97f4619007594d623a92538d49336d380b9db12c7b292497ad07dce2",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0223",
-   "key": "CardArt/nw_03",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "static",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "135694153365819",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_03.png",
-   "sha256": "666d5baf6d615433917bf050fab2a3d06c27206b28c613eef5ab6fd36ecfc5da",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0224",
-   "key": "CardArt/nw_04",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "103515152838454",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_04.png",
-   "sha256": "891595e778d43d6caae746a131321965b68cacd76a433d1d567c32a7b22765ad",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0225",
-   "key": "CardArt/nw_05",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "80935568202533",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_05.png",
-   "sha256": "60c579fbb1026af03e231a79ce8126bc6f02aaa36bb67bd38b4f851b3456e9b3",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
    "ledgerNo": "CRD-REG-0226",
    "key": "CardArt/nw_06",
    "group": "CardArt",
@@ -11299,38 +11155,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/cardart/nw_06.png",
    "sha256": "7599520d371cccb1f09630b8d30077cda8d34b6bbde0066b68f36b0587ade8cb",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0227",
-   "key": "CardArt/nw_07",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "88348144158413",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_07.png",
-   "sha256": "2cb37aa1ae3dbedb92a482f6db4ab9ae4e94dae670b7e9d78c78ecab1181bc6e",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0228",
-   "key": "CardArt/nw_08",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "112969801153757",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/nw_08.png",
-   "sha256": "b3ab2ec51acad46fac016ff3a3da6add587bd047aae081c83150e733aa2d8db5",
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
@@ -12499,22 +12323,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/cardart/sa_37.png",
    "sha256": "b0462af8fcc8813fd98dba51bd827bf90fd8a1719abeb98cedac8c6af1775ef1",
-   "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "CRD-REG-0242",
-   "key": "CardArt/sa_38",
-   "group": "CardArt",
-   "category": "REG",
-   "categoryName": "지역 카드",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Image",
-   "oldAssetId": "124341554520530",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/cardart/sa_38.png",
-   "sha256": "0b8ba2e0397b38255aec25fb3c8b0a377bddbfac57e09ce833ac35006b7d88e6",
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
@@ -20326,22 +20134,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "CAS-GEN-0009",
-   "key": "Castle/metal-gate",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "90870693308020",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/metal-gate.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "CAS-GEN-0010",
    "key": "Castle/stairs-stone",
    "group": "Castle",
@@ -20422,22 +20214,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "CAS-GEN-0015",
-   "key": "Castle/tower-hexagon-top-wood",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "109542428131108",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/tower-hexagon-top-wood.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "CAS-GEN-0016",
    "key": "Castle/tower-square-base",
    "group": "Castle",
@@ -20466,22 +20242,6 @@
    "oldAssetId": "98100820130428",
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/castle/tower-square-mid.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "CAS-GEN-0018",
-   "key": "Castle/tower-square-mid-door",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "88664943000851",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/tower-square-mid-door.glb",
    "sha256": null,
    "license": "CC0-1.0"
   },
@@ -20550,22 +20310,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "CAS-GEN-0023",
-   "key": "Castle/wall-corner",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "87680865659859",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/wall-corner.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "CAS-GEN-0024",
    "key": "Castle/wall-corner-half-tower",
    "group": "Castle",
@@ -20578,22 +20322,6 @@
    "oldAssetId": "87028121790790",
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/castle/wall-corner-half-tower.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "CAS-GEN-0025",
-   "key": "Castle/wall-doorway",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "135494165220851",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/wall-doorway.glb",
    "sha256": null,
    "license": "CC0-1.0"
   },
@@ -20626,70 +20354,6 @@
    "oldAssetId": "94781300938662",
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/castle/wall-narrow-gate.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "CAS-GEN-0028",
-   "key": "Castle/wall-narrow-stairs",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "114206325936310",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/wall-narrow-stairs.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "CAS-GEN-0029",
-   "key": "Castle/wall-narrow-wood-fence",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "78025840196754",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/wall-narrow-wood-fence.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "CAS-GEN-0030",
-   "key": "Castle/wall-pillar",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "137513693378344",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/wall-pillar.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "CAS-GEN-0031",
-   "key": "Castle/wall-to-narrow",
-   "group": "Castle",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "85826142514809",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/castle/wall-to-narrow.glb",
    "sha256": null,
    "license": "CC0-1.0"
   },
@@ -22550,22 +22214,6 @@
    "license": "PROJECT_ORIGINAL_ART"
   },
   {
-   "ledgerNo": "INT-GEN-0001",
-   "key": "Interior/beddouble",
-   "group": "Interior",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "75558740046327",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/interior/beddouble.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "INT-GEN-0002",
    "key": "Interior/bookcaseclosed",
    "group": "Interior",
@@ -22630,22 +22278,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "INT-GEN-0006",
-   "key": "Interior/coatrackstanding",
-   "group": "Interior",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "108126274361344",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/interior/coatrackstanding.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "INT-GEN-0007",
    "key": "Interior/lampwall",
    "group": "Interior",
@@ -22706,22 +22338,6 @@
    "oldAssetId": "112260564128364",
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/interior/rugrounded.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "INT-GEN-0011",
-   "key": "Interior/sidetable",
-   "group": "Interior",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Model",
-   "oldAssetId": "133910204957793",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/interior/sidetable.glb",
    "sha256": null,
    "license": "CC0-1.0"
   },
@@ -22822,22 +22438,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "MAT-GEN-0001",
-   "key": "Materials/london-dry-mud-field-001-source",
-   "group": "Materials",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Image",
-   "oldAssetId": "84700570481873",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/materials/london-dry-mud-field-001-source.jpg",
-   "sha256": "fa527aa4eb6151c7dab4f0a7b31722d0aa180f728af694594439d106e76f6c6d",
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "MAT-GEN-0002",
    "key": "Materials/mat_stone_paving_historic_bc",
    "group": "Materials",
@@ -22883,22 +22483,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_r.jpg",
    "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586",
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "MAT-GEN-0005",
-   "key": "Materials/mat_wall_plaster_beige_bc",
-   "group": "Materials",
-   "category": "GEN",
-   "categoryName": "일반",
-   "used": false,
-   "evidence": "none",
-   "action": "RETIRE",
-   "assetType": "Image",
-   "oldAssetId": "94571177676406",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
-   "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
    "license": "CC0-1.0"
   },
   {
@@ -47782,22 +47366,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "TWN-BLD-0007",
-   "key": "Town/havana_bld_dock_shed",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "131966874290057",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/havana_bld_dock_shed.glb",
-   "sha256": "358b9e7d5840c406082ff8780d04bef09d633a01de253c5bc392d2a995323e6f",
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "TWN-BLD-0008",
    "key": "Town/havana_bld_garden",
    "group": "Town",
@@ -47827,22 +47395,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/town/havana_bld_granary.glb",
    "sha256": "c4e29b4f0bfb80432635aa3e5e4f880895f5905fd6186f6cfb53d8bcf5aeda3e",
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-BLD-0010",
-   "key": "Town/havana_bld_house_row",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "126899742479768",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/havana_bld_house_row.glb",
-   "sha256": "b27654391891ff8f49474792c336cf54300f256c7c7d3172c85174b0ca674b06",
    "license": "CC0-1.0"
   },
   {
@@ -47923,22 +47475,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/town/havana_bld_well.glb",
    "sha256": "5d5a2c6832ff158c5606c9697f627f100e60de6e94531a93e3302fed4b446de9",
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-BLD-0016",
-   "key": "Town/havana_house_1",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "93981697739740",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/havana_house_1.glb",
-   "sha256": "2942a1e9f7c504b132dc509a207051ae18b68bd05de160266f53f7ce4f2a10d4",
    "license": "CC0-1.0"
   },
   {
@@ -49478,22 +49014,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "TWN-BLD-0017",
-   "key": "Town/kingston_house_1",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "125043607140321",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/kingston_house_1.glb",
-   "sha256": "1280f4c93646828425dcb4ad63b1b30f1b1bf3488a5c8d5590f9ceab63f2df92",
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "TWN-PRP-0030",
    "key": "Town/lantern",
    "group": "Town",
@@ -50598,22 +50118,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "TWN-BLD-0024",
-   "key": "Town/london_bld_dock_shed",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "129222080168626",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/london_bld_dock_shed.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "TWN-BLD-0025",
    "key": "Town/london_bld_exchange",
    "group": "Town",
@@ -50834,22 +50338,6 @@
    "oldAssetId": "72447081716533",
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/town/london_bld_opera.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-BLD-0039",
-   "key": "Town/london_bld_ropewalk",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "76941899291463",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/london_bld_ropewalk.glb",
    "sha256": null,
    "license": "CC0-1.0"
   },
@@ -51670,22 +51158,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "TWN-BLD-0059",
-   "key": "Town/london_workshop_coal",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "98071819387848",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/london_workshop_coal.glb",
-   "sha256": "a99b8afce7c8c177ea2848fb18133d50b51a8f1c70d0cfac0413642d162f72a1",
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "TWN-BLD-0060",
    "key": "Town/london_workshop_tin",
    "group": "Town",
@@ -51715,54 +51187,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/town/london_workshop_wool.glb",
    "sha256": "ca33a14ffe261d1f7a56db3a83fb7ee9daab0c516b54509216388507f3951a84",
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-PRP-0062",
-   "key": "Town/london_yard_1",
-   "group": "Town",
-   "category": "PRP",
-   "categoryName": "마을 소품",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "121235867322483",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/london_yard_1.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-PRP-0063",
-   "key": "Town/london_yard_2",
-   "group": "Town",
-   "category": "PRP",
-   "categoryName": "마을 소품",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "80867791534896",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/london_yard_2.glb",
-   "sha256": null,
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-PRP-0064",
-   "key": "Town/london_yard_3",
-   "group": "Town",
-   "category": "PRP",
-   "categoryName": "마을 소품",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "91231507386872",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/london_yard_3.glb",
-   "sha256": null,
    "license": "CC0-1.0"
   },
   {
@@ -51860,22 +51284,6 @@
    "source": "roblox-games/mare-essentia/assets/town/nagasaki_street_lamp.glb",
    "sha256": "e6a0b018d9b3d0a281f3e7bc3ff046538edbd7b9bb159377a3d40aba31bd8166",
    "license": "PROJECT_ORIGINAL_ART"
-  },
-  {
-   "ledgerNo": "TWN-BLD-0062",
-   "key": "Town/nassau_house_1",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "name",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "138627237339251",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/nassau_house_1.glb",
-   "sha256": "b4afef964cf0f7d8e4c6ec41cd7a90d14951ddd789a7352db5b1eb1c498fe3b4",
-   "license": "CC0-1.0"
   },
   {
    "ledgerNo": "TWN-KEN-0121",
@@ -53574,22 +52982,6 @@
    "license": "CC0-1.0"
   },
   {
-   "ledgerNo": "TWN-BLD-0067",
-   "key": "Town/veracruz_bld_carpenter",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "123048124502750",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_carpenter.glb",
-   "sha256": "f8553b0f6045479728b39985488960ffe55f1efc5f8fe79bf8b7dd0da4e04308",
-   "license": "CC0-1.0"
-  },
-  {
    "ledgerNo": "TWN-BLD-0068",
    "key": "Town/veracruz_bld_chapel",
    "group": "Town",
@@ -53619,22 +53011,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_customs.glb",
    "sha256": "81bb3bb63a69bff1923e6d7ee27f23d51dd2811735f737483c1ed8dc7b383271",
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-BLD-0070",
-   "key": "Town/veracruz_bld_dock_shed",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "128163938163249",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_dock_shed.glb",
-   "sha256": "a756c9d9f187ae3516ce39e835afed602d8600171cdf00a22e57d828da1089b3",
    "license": "CC0-1.0"
   },
   {
@@ -53731,22 +53107,6 @@
    "newAssetId": null,
    "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_hospital.glb",
    "sha256": "306a7d4c975da88f1a96c3562d67b3e70829d0e13f6f2f09cc8e66158f22ff2d",
-   "license": "CC0-1.0"
-  },
-  {
-   "ledgerNo": "TWN-BLD-0077",
-   "key": "Town/veracruz_bld_house_row",
-   "group": "Town",
-   "category": "BLD",
-   "categoryName": "항구 건물",
-   "used": true,
-   "evidence": "port",
-   "action": "REUPLOAD",
-   "assetType": "Model",
-   "oldAssetId": "129878598474231",
-   "newAssetId": null,
-   "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_house_row.glb",
-   "sha256": "9a68dc00c3a88f845ea820fc8968f5716f3b0af92682a693aaea69e3e72cbbe5",
    "license": "CC0-1.0"
   },
   {

@@ -11,9 +11,6 @@ function BuildingFinish.create(C, Material)
 	local function profile(keys, entries)
 	 for _, k in keys do sourceProfiles[k] = entries end
 	end
-	profile({ "havana_house_1" }, {
-	 window = { "window", C(255, 255, 255) },
-	})
 	profile({ "london_bld_tannery", "london_house_3" }, {
 	 plaster = { "plaster", C(158, 154, 119) },
 	 rooftiles = { "roof", C(33, 88, 96) },
