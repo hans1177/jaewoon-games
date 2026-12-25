@@ -100,6 +100,8 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@drift.md -q .html_url || true
           fi
           exit "$code"
+      - name: Voyage event smoke test (33 kinds)
+        run: timeout 120 "$GD" --headless --path "$PROJ" -- --test-events 2>&1 | grep -E 'SMOKE|SCRIPT ERROR' | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Capture real screens (PC and phone)
         run: |
           set -uo pipefail

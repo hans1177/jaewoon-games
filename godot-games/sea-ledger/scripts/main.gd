@@ -54,6 +54,9 @@ func _ready() -> void:
 			shot_path = a.substr(7)
 		if a.begins_with("--lang="):
 			L.set_lang(a.substr(7))
+		if a == "--test-events":
+			_smoke_events()
+			return
 		if a.begins_with("--port="):
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
 		if a == "--shot-battle":
@@ -94,6 +97,26 @@ func _build_title() -> void:
 	title_ui.started.connect(func():
 		if ledger_ui: ledger_ui.refresh()
 		if market: market.refresh())
+
+# 빠른 검사: 항해 사건 33종 효과를 양 끝 값으로 한 번씩 적용해 값이 망가지지 않는지(빌드 서버에서도 실행)
+func _smoke_events() -> void:
+	GameState.new_game("portugal")
+	var ok := 0
+	var bad := 0
+	for e in Voyage.EVENT_WEIGHTS:
+		for amt in [0.1, 50.0]:
+			GameState.apply_voyage_event({"kind": e[0], "amount": amt}, Combat.lcg(7))
+			if GameState.hull < 1 or GameState.crew < 1 or GameState.supplies < 0 or GameState.morale < 0 or GameState.morale > 100 or GameState.coins < 0:
+				bad += 1
+				printerr("SMOKE_BAD ", e[0])
+			else:
+				ok += 1
+	var dep: Array = []
+	GameState.voyage_depart(20, 999, dep)
+	GameState.voyage_scurvy(20, "storm", dep)
+	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
+	GameState.new_game("portugal")
+	get_tree().quit(1 if bad > 0 else 0)
 
 func _load_json(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -524,6 +547,8 @@ func _port_name(pid := "") -> String:
 	return GameState.port_name(pid if pid != "" else near_port)
 
 func _physics_process(delta: float) -> void:
+	if ship == null:
+		return
 	if title_ui and title_ui.visible and not shot_title:
 		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
 	var t := Time.get_ticks_msec() / 1000.0
