@@ -20,6 +20,10 @@ on:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
         type: boolean
         default: false
+      goods3d_ids:
+        description: '교역품 3D 제작부: 다시 만들 상품 id(공백 구분). 비우면 전체'
+        type: string
+        default: ''
       pc_probe:
         description: '오너 PC 러너(스튜디오 안 쓸 때) 사양만 읽기 — GPU·코어·디스크. 아무것도 설치 안 함'
         type: boolean
@@ -346,6 +350,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
           GOODS3D_MC: 192
+          GOODS3D_IDS: ${{ inputs.goods3d_ids }}
         run: python "$PROJ/tools/goods3d_gen.py" ~/tsr roblox-games/mare-essentia/assets/goods "$RUNNER_TEMP/g3d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Godot check + 8-stage report + thumbnails
         run: |

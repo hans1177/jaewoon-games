@@ -29,7 +29,9 @@ FG = float(os.environ.get('GOODS3D_FG', '0.85'))
 MAX_TRIS = int(os.environ.get('GOODS3D_MAX_TRIS', '6000'))  # 게임용 예산(vibe_stages town_prop 보다 작게)
 
 if not ids:
-    q = json.load(open(os.path.join(proj, 'data/goods3d_queue.json')))
+    # 다시 만들 것만(GOODS3D_IDS, 예: 보류분) 또는 전체 대기열 → SHARD/SHARDS 로 나눔
+    env_ids = os.environ.get('GOODS3D_IDS', '').replace(',', ' ').split()
+    q = env_ids or json.load(open(os.path.join(proj, 'data/goods3d_queue.json')))
     shard, shards = int(os.environ.get('SHARD', '0')), int(os.environ.get('SHARDS', '1'))
     ids = [g for i, g in enumerate(q) if i % shards == shard]
 
@@ -63,6 +65,31 @@ def decimate(mesh, limit):
     return small
 
 
+STRIP = os.environ.get('GOODS3D_STRIP', '1') == '1'
+
+
+def strip_backdrop(mesh):
+    """원화 뒤 회색 바탕(0.5)이 바닥 판으로 굳은 면을 지운다: 아래쪽의 채도 낮은 회색 면 → 제거,
+    남은 것 중 가장 큰 덩어리만. 납작한 판은 면이 촘촘해 전체의 절반을 넘기도 함 → 90% 넘을 때만 보류."""
+    import trimesh
+    c = np.asarray(mesh.visual.vertex_colors)[:, :3].astype(np.float32) / 255.0
+    fc = c[mesh.faces].mean(axis=1)
+    mx, mn = fc.max(axis=1), fc.min(axis=1)
+    sat = np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    # 바닥 판은 아래쪽(TripoSR z 위 좌표에서 아래 18%)에만 생긴다 → 회색 상품(철·은)의 몸통은 건드리지 않음
+    zc = mesh.vertices[mesh.faces][:, :, 2].mean(axis=1)
+    z0, z1 = mesh.vertices[:, 2].min(), mesh.vertices[:, 2].max()
+    low = zc < z0 + 0.18 * max(z1 - z0, 1e-6)
+    gray = low & (sat < 0.15) & (mx > 0.15) & (mx < 0.75)
+    if gray.mean() > 0.9 or not gray.any():   # 거의 전부가 바닥 판이면 판단 보류(원래대로)
+        return mesh, 0
+    keep = mesh.submesh([np.where(~gray)[0]], append=True)
+    parts = keep.split(only_watertight=False)
+    if len(parts) > 1:
+        keep = max(parts, key=lambda m: len(m.faces))
+    return keep, int(gray.sum())
+
+
 done = []
 for gid in ids:
     src = os.path.join(art_dir, art_key(gid) + '.png')
@@ -78,6 +105,9 @@ for gid in ids:
         codes = model([img], device='cpu')
     mesh = model.extract_mesh(codes, True, resolution=MC_RES)[0]
     raw = len(mesh.faces)
+    stripped = 0
+    if STRIP:
+        mesh, stripped = strip_backdrop(mesh)
     mesh = decimate(mesh, MAX_TRIS)
     # TripoSR 좌표(z 위) → glTF(y 위)
     mesh.apply_transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], dtype=float))
@@ -85,7 +115,7 @@ for gid in ids:
     mesh.export(out)
     meta = {'good': gid, 'art': os.path.basename(src), 'art_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(),
             'model': 'stabilityai/TripoSR (MIT)', 'mc_resolution': MC_RES, 'foreground': FG,
-            'tris_raw': raw, 'tris': len(mesh.faces), 'seconds': round(time.time() - t0, 1),
+            'tris_raw': raw, 'backdrop_faces_removed': stripped, 'tris': len(mesh.faces), 'seconds': round(time.time() - t0, 1),
             'license_note': 'AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상'}
     json.dump(meta, open(os.path.join(out_dir, gid + '.json'), 'w'), ensure_ascii=False, indent=1)
     done.append(gid)
