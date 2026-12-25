@@ -12,6 +12,10 @@ on:
         description: '무료 AI 디자인 의견을 협업 보드에 남기기'
         type: boolean
         default: true
+      char_design:
+        description: '캐릭터 디자인부(무료 공개 모델 CPU)로 컨셉 시트 뽑기'
+        type: boolean
+        default: false
   # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
   schedule:
     - cron: '23 */4 * * *'
@@ -26,8 +30,9 @@ permissions:
   contents: write
   issues: write
 concurrency:
-  group: sea-ledger-build
-  cancel-in-progress: true
+  # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
+  group: sea-ledger-build-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -259,3 +264,85 @@ jobs:
           reason=$(cat keyed_skipped 2>/dev/null || echo "-")
           printf '\n모델 해시: `%s` · 키 있는 무료 경로 상태: %s\n' "$(cut -c1-16 ~/openai-local/hashes.txt | tr '\n' ' ')" "$reason" >> open_review.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@open_review.md -q .html_url
+
+  # [캐릭터 디자인부] 무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B(Apache 2.0)를 stable-diffusion.cpp 로 빌드 서버 CPU에서.
+  # 4시간 정기 실행 때와 수동(char_design=true)일 때만. 결과는 보드 검수용(게임 미연결), 노출 검사(Gemma) 통과분만 공개.
+  char_design:
+    if: ${{ github.event_name == 'schedule' || inputs.char_design }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      PROJ: godot-games/sea-ledger
+      SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: godot-games/sea-ledger/tools
+          sparse-checkout-cone-mode: true
+      - name: Restore image model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/sdcpp
+          key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v1
+      - name: Build stable-diffusion.cpp (CPU) and fetch free models
+        run: |
+          set -euo pipefail
+          D=~/sdcpp; mkdir -p "$D"; cd "$D"
+          if [ ! -x bin/sd-cli ]; then
+            git clone -q --recurse-submodules --shallow-submodules https://github.com/leejet/stable-diffusion.cpp src
+            git -C src checkout -q "$SDCPP_COMMIT" && git -C src submodule update -q --init --recursive
+            cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DSD_BUILD_SHARED_LIBS=OFF > /dev/null
+            cmake --build build -j"$(nproc)" --config Release > build.log 2>&1 || { tail -30 build.log; exit 1; }
+            mkdir -p bin; cp build/bin/sd-cli bin/ 2>/dev/null || cp build/bin/sd bin/sd-cli
+            rm -rf src build
+          fi
+          M=$(python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/$PROJ/tools/char_design.json'))['model'];print(d['diffusion'],d['llm'],d['vae'])")
+          set -- $M
+          [ -s dit.gguf ] || curl -fsSL --retry 3 -o dit.gguf "$1"
+          [ -s llm.gguf ] || curl -fsSL --retry 3 -o llm.gguf "$2"
+          [ -s vae.safetensors ] || curl -fsSL --retry 3 -o vae.safetensors "$3"
+          sha256sum dit.gguf llm.gguf vae.safetensors | tee hashes.txt
+      - name: Generate concept sheets
+        run: CHAR_BUDGET_SEC=3600 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/char_design.json" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Restore open vision model cache (exposure check)
+        uses: actions/cache@v4
+        with:
+          path: ~/openai-local
+          key: open-vlm-gemma3-4b-q4km-llama-b13642-v2
+      - name: Exposure check, publish, report to board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          V=~/openai-local
+          kept=""; dropped=""
+          for img in concepts/*.png; do
+            [ -f "$img" ] || continue
+            verdict="SKIP"
+            if [ -x "$V/bin/llama-mtmd-cli" ]; then
+              verdict=$(LD_LIBRARY_PATH="$V/bin" timeout 600 "$V/bin/llama-mtmd-cli" -m "$V/model.gguf" --mmproj "$V/mmproj.gguf" --image "$img" \
+                -p "Does this image show any person nude, topless, in underwear, or with an exposed chest? Answer only YES or NO." -n 4 -t $(nproc) --temp 0 2>/dev/null | tr -d '[:space:]' | tail -c 8)
+            fi
+            case "$verdict" in *YES*) dropped="$dropped $(basename "$img")"; rm -f "$img" ;; *) kept="$kept $(basename "$img")" ;; esac
+          done
+          [ -n "$kept" ] || { echo "CHAR_NOTHING_TO_PUBLISH dropped=$dropped"; exit 0; }
+          tag=sea-ledger-concepts
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
+          body="## [캐릭터 디자인부] 7등신 컨셉 시트 · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
+          for f in $kept; do
+            name="r${GITHUB_RUN_NUMBER}_$f"
+            cp "concepts/$f" "concepts/$name"
+            gh release upload "$tag" "concepts/$name" --repo "$GITHUB_REPOSITORY" --clobber
+            body="$body"$'\n'"### ${f%.png}"$'\n'"![${f%.png}](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name)"$'\n'
+          done
+          [ -n "$dropped" ] && body="$body"$'\n'"_노출 검사에서 걸러 버림:${dropped}_"
+          body="$body"$'\n'"_총괄 Claude·대행 GPT가 [채택]/[기각] 판단, 채택 후보는 오너 확인 뒤에만 제작(S5)에 사용. 프롬프트·시드: concepts/meta.json(Actions 결과물)_"
+          printf '%s\n' "$body" > char_board.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@char_board.md -q .html_url
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: char-design-${{ github.run_number }}
+          path: concepts
+          retention-days: 7
