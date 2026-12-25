@@ -1,0 +1,128 @@
+{
+ "sourceRevision": "f96c62f26acf79c145295ef0f3a950b45bc0c56c",
+ "log": [],
+ "errors": [
+  "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: HOLES_ASSETS_NOT_SETTLED | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 1,
+   "type": "luau",
+   "context": "Client",
+   "signature": "HOLES_ASSETS_NOT_SETTLED",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:1: HOLES_ASSETS_NOT_SETTLED | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35014
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 60715
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 1,
+  "warningCount": 0,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [MareEssentia] 모델 불러오기 실패 Terrain/veg_tropical_understory 120355612067536 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Terrain/veg_wall_hanging_moss 77921624139191 HTTP 403 (Forbidden) ContentId: rbxassetid://98005606770817 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://98005606770817 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://79258549758478 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://79258549758478 failed due to: HT"
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 10,
+  "completedSteps": 2,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 1,
+  "type": "luau",
+  "elapsedMs": 60200,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-12496",
+  "sourceRevision": "f96c62f26acf79c145295ef0f3a950b45bc0c56c",
+  "startedAt": "2026-12-25T21:58:19.762Z",
+  "endedAt": "2026-12-25T21:59:56.223Z",
+  "durationSeconds": 96.65,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 886868,
+  "sha256": "b38c473d6dca3a5bd478e3427bf43c1ca391b02466d149a3bea6b7a6919f9887",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 0.731
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 35.745
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "HOLES_ASSETS_NOT_SETTLED",
+    "count": 1,
+    "steps": [
+     1
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 8,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] [MareEssentia] 모델 불러오기 실패 Terrain/veg_tropical_understory 120355612067536 HTTP 403 (Forbidden) [MareEssentia] 모델 불러오기 실패 Terrain/veg_wall_hanging_moss 77921624139191 HTTP 403 (Forbidden) ContentId: rbxassetid://98005606770817 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://98005606770817 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://79258549758478 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://79258549758478 failed due to: HT"
+   }
+  ],
+  "otherErrors": []
+ }
+}
