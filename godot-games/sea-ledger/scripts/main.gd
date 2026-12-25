@@ -35,6 +35,7 @@ var market: Control
 var shot_market := false
 var shot_ledger := false
 var shot_map := false
+var shot_grow := false
 var shot_title := false
 var shot_port := false
 var shot_battle := false
@@ -81,6 +82,9 @@ func _ready() -> void:
 			shot_port = true
 		if a == "--shot-title":
 			shot_title = true
+		if a == "--shot-grow":
+			shot_grow = true
+			shot_map = true
 		if a == "--shot-map":
 			shot_map = true
 			GameState.new_game("portugal")
@@ -190,6 +194,23 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD invest lv=", GameState.harbor_level("lisbon"), " ", iv, bad_amt, aud)
+	# 항구 자연 성장·세금: 리스본 1000 투자 상태로 100일 만에 재입항 → 1517 활력 1.43×파동 ≥0.5 라 성장, 세금 = floor(누적*0.0006*100)
+	GameState.new_game("portugal")
+	GameState.harbor = {"lisbon": 1000}
+	GameState.harbor_seen = {"lisbon": 0}
+	GameState._grow_port = "london"
+	GameState.port_id = "lisbon"
+	GameState.day = 100
+	var hc0: int = GameState.coins
+	var hm: Array = GameState.harbor_grow()
+	var hm2: Array = GameState.harbor_grow()  # 같은 항구에선 다시 안 돎
+	var hv: int = int(GameState.harbor.lisbon)
+	var keys := hm.map(func(x): return x[0])
+	if hv > 1000 and keys.has("HG_GROW") and keys.has("HG_TAX") and GameState.coins == hc0 + int(floor(hv * 0.0006 * 100)) and hm2.is_empty():
+		ok += 1
+	else:
+		bad += 1
+		print("BAD harbor_grow ", hm, " inv=", hv, " coins=", GameState.coins - hc0)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -761,6 +782,15 @@ func _physics_process(delta: float) -> void:
 			map_ui.selected = "london"
 			map_ui._refresh_text()
 			map_ui.queue_redraw()
+			if shot_grow:  # 촬영: 100일 만에 리스본 재입항(투자 1000)했을 때 원판 성장·세금 문구
+				GameState.harbor = {"lisbon": 1000}
+				GameState.harbor_seen = {"lisbon": 0}
+				GameState._grow_port = "london"
+				GameState.day = 100
+				var gl: Array = []
+				for m in GameState.harbor_grow():
+					gl.append(L.t(m[0], m[1]))
+				map_ui.log_label.text = "\n".join(gl)
 		if shot_port and shot_frames < 140:
 			ship.position = Vector3(10, 0, -175)  # 항구 가까이(항구 3D 검사용)
 			ship_speed = 0.0

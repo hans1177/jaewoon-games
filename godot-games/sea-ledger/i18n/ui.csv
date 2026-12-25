@@ -293,3 +293,42 @@ INV_STATUS,{name} · 누적 투자 {inv} · 다음 단계 {next} · 판매 +{sel
 INV_TITLE,{port} 투자,{port} Investment,{port} 投資,{port} 投资
 INV_OPEN,투자,Invest,投資,投资
 INV_MAXED,최고 단계,Max level,最高段階,最高阶段
+REGIME_normal,평온한 시기,Calm Times,平穏な時期,太平时期
+REGIME_price_revolution,가격 혁명 (인플레이션),Price Revolution (inflation),価格革命（インフレ）,价格革命（通胀）
+REGIME_silver_boom,은 유입 대호황,Silver Boom,銀流入の大好況,白银大繁荣
+REGIME_thirty_years,30년 전쟁 대불황,Thirty Years' War Depression,三十年戦争の大不況,三十年战争大萧条
+REGIME_tulip_mania,튤립 광풍,Tulip Mania,チューリップ狂騒,郁金香狂热
+REGIME_tulip_crash,버블 붕괴,Bubble Crash,バブル崩壊,泡沫破裂
+REGIME_deflation,디플레이션 (소비 위축),Deflation (weak demand),デフレ（消費萎縮）,通货紧缩（消费萎缩）
+REGIME_mercantile,중상주의 확장,Mercantile Expansion,重商主義の拡大,重商主义扩张
+REGIME_south_sea,남해 버블,South Sea Bubble,南海泡沫,南海泡沫
+REGIME_bubble_burst,버블 붕괴 불황,Post-Bubble Slump,バブル崩壊不況,泡沫破裂萧条
+REGIME_seven_years,7년 전쟁 (전시 인플레),Seven Years' War (war inflation),七年戦争（戦時インフレ）,七年战争（战时通胀）
+REGIME_expansion,교역 팽창기,Trade Expansion,交易拡大期,贸易扩张期
+FEST_europe_45,사육제(카니발),Carnival,謝肉祭（カーニバル）,狂欢节
+FEST_europe_125,봄 정기시,Spring Fair,春の定期市,春季集市
+FEST_europe_270,수확제,Harvest Festival,収穫祭,丰收节
+FEST_far_east_40,설 명절 시장,New Year Market,正月市,新年市集
+FEST_far_east_265,추석 달맞이,Mid-Autumn Moon Festival,中秋の月見,中秋赏月
+FEST_indian_300,디왈리 등불제,Diwali,ディワリ灯明祭,排灯节
+FEST_indian_160,계절풍 개항제,Monsoon Opening Fair,季節風の開港祭,季风开港节
+FEST_new_world_305,망자의 날 장터,Day of the Dead Market,死者の日の市,亡灵节市集
+FEST_new_world_60,카니발,Carnival,カーニバル,狂欢节
+FEST_pacific_200,수확 잔치,Harvest Feast,収穫の宴,丰收宴
+FEST_w_africa_250,얌 수확제,Yam Festival,ヤム芋収穫祭,山药丰收节
+REVIVAL_culture,문화 부흥,Cultural Revival,文化復興,文化复兴
+REVIVAL_TXT_culture,화가·학자·장인이 모여들어 도시가 르네상스를 맞았다,"Painters, scholars and artisans flock in; the city enjoys a renaissance",画家・学者・職人が集まり、都市はルネサンスを迎えた,画家、学者与工匠云集，城市迎来文艺复兴
+REVIVAL_economic,경제 부흥,Economic Revival,経済復興,经济复苏
+REVIVAL_TXT_economic,긴 불황이 끝나고 상인들이 돌아와 가게마다 불이 켜졌다,The long slump ends; merchants return and every shop lights up,長い不況が終わり、商人が戻って店々に灯がともった,漫长萧条结束，商人归来，家家店铺亮起灯火
+REVIVAL_scholarly,학술 황금기,Scholarly Golden Age,学術の黄金期,学术黄金期
+REVIVAL_TXT_scholarly,학회와 학교가 번성해 새 발견이 잇따른다,Societies and schools flourish; discoveries follow one after another,学会と学校が栄え、新発見が相次ぐ,学会与学校兴盛，新发现接连不断
+REVIVAL_fair,교역 박람회 붐,Trade Fair Boom,交易博覧会ブーム,贸易博览会热潮
+REVIVAL_TXT_fair,전국의 상인이 몰려 큰 장이 열렸다,Merchants from all over gather for a great fair,各地の商人が押し寄せ、大市が開かれた,各地商人云集，大集市开张
+REVIVAL_maritime,해양 부흥,Maritime Revival,海洋復興,海洋复兴
+REVIVAL_TXT_maritime,조선소가 새 배를 쏟아내고 항로가 넓어진다,Shipyards turn out new ships and sea lanes widen,造船所が新造船を送り出し、航路が広がる,造船厂新船迭出，航路日益拓宽
+HG_REVIVAL,{port}에 '{name}'이 찾아왔다! {text},'{name}' has come to {port}! {text},{port}に「{name}」が訪れた！{text},{port}迎来「{name}」！{text}
+HG_FEST,{port} 축제({name})로 항구가 북적인다,{port} is bustling with a festival ({name}),{port}は祭り（{name}）で賑わっている,{port}因节庆（{name}）热闹非凡
+HG_GROW,{port}가 {regime} 속에 스스로 자랐다 (+{n}),{port} grew on its own amid the {regime} (+{n}),{port}は{regime}の中で自ら発展した（+{n}）,{port}在{regime}中自行成长（+{n}）
+HG_SHRINK,{regime}로 {port} 상점이 문을 닫았다 (-{n}),Shops in {port} closed amid the {regime} (-{n}),{regime}で{port}の店が閉まった（-{n}）,{regime}之下，{port}商铺关门（-{n}）
+HG_DOWN,항구가 '{name}'(으)로 위축됐다,The port shrank to a {name},港が「{name}」に縮小した,港口萎缩为「{name}」
+HG_TAX,항구가 번창해 세금 일부를 보내왔다: {n} 두카트,The thriving port sent you a share of its taxes: {n} ducats,港が栄え、税の一部が届いた：{n}ドゥカート,港口繁荣，送来部分税金：{n}达克特

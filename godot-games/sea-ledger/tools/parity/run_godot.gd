@@ -5,7 +5,7 @@ func _init() -> void:
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
 	TradeMath.setup(data)
-	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}}
+	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}}
 	var pids: Array = data.Ports.keys(); pids.sort()
 	var gids: Array = data.Goods.keys(); gids.sort()
 	for pi in range(0, pids.size(), 9):
@@ -67,6 +67,14 @@ func _init() -> void:
 					var pb: Dictionary = data.Ports[r[1]]
 					var got := Voyage.sea_card_roll(float(pa.lat), float(pa.lon), float(pb.lat), float(pb.lon), ek, int(dd), Combat.lcg(int(sd) * 13 + int(dd)), {})
 					out.seacards["%d|%s|%s|%d|%s" % [int(sd), r[0], r[1], int(dd), ek]] = got if got != "" else "none"
+	var hgf: Dictionary = data.get("HarborGrow", {}).get("FESTIVALS", {})
+	for p in cases.harbor.ports:
+		for d in cases.harbor.days:
+			out.harborWave["%s|%d" % [p, int(d)]] = HarborGrow.port_wave(p, int(d))
+	for r in cases.harbor.regions:
+		for d in range(0, 401, 3):
+			var f := HarborGrow.festival_at(hgf, r, d)
+			out.harborFest["%s|%d" % [r, d]] = int(f.day) if not f.is_empty() else -1
 	var f := FileAccess.open(a[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()

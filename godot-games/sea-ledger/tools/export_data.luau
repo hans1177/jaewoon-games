@@ -64,10 +64,33 @@ local palace = {}
 for id in Ports.Ports do
 	if Facilities.has("palace", id, 1, nil) then palace[id] = Facilities.palaceName(id) end
 end
+-- 항구 자연 성장(원판 Services/Harbor grow): 연도·지역·특산품에만 달린 활력 기본값(교역량 곱 전)을 원본 함수로 미리 계산
+-- vit0[항구] = {{연도, 값}, ...} 값이 바뀌는 해만. 교역량·항구 파동·축제·부흥은 고도가 같은 식으로 곱한다.
+local Regions = require("./Regions")
+local harborGrow = { region = {}, vit0 = {}, regime = {}, SELF_GROW_CAP = Harbor.THRESHOLDS[4] - 1, FESTIVALS = Harbor.FESTIVALS,
+	REVIVALS = Harbor.REVIVALS, REVIVAL_COOLDOWN = Harbor.REVIVAL_COOLDOWN, FROM = 1517, TO = 1800 }
+do
+	local lastR = nil
+	for y = harborGrow.FROM, harborGrow.TO do
+		local r = Harbor.regime(y)
+		if r.id ~= lastR then table.insert(harborGrow.regime, { y, r.id, r.kind }) lastR = r.id end
+	end
+	for id, port in Ports.Ports do
+		local rid = Regions.of(port).id
+		harborGrow.region[id] = rid
+		local list, last = {}, nil
+		for y = harborGrow.FROM, harborGrow.TO do
+			local v = Harbor.vitality(Harbor.regime(y), rid, Harbor.producesOf(port.produces, rid, y), 0)
+			if v ~= last then table.insert(list, { y, v }) last = v end
+		end
+		harborGrow.vit0[id] = list
+	end
+end
 local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor,
 	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS },
 	-- 항구 투자(원판 Shared/Harbor.luau + Services/Harbor.Invest): 단계·판매 보너스·정비 할인·투자 금액
-	HarborInvest = { THRESHOLDS = Harbor.THRESHOLDS, SELL_BONUS = Harbor.SELL_BONUS, COST_DISCOUNT = Harbor.COST_DISCOUNT, OPTIONS = Harbor.OPTIONS } }
+	HarborInvest = { THRESHOLDS = Harbor.THRESHOLDS, SELL_BONUS = Harbor.SELL_BONUS, COST_DISCOUNT = Harbor.COST_DISCOUNT, OPTIONS = Harbor.OPTIONS },
+	HarborGrow = harborGrow }
 print("JSON " .. enc(pick))
 
 -- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation
