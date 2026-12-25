@@ -3994,7 +3994,8 @@ def surface_maps(role, size, strength, seed):
     fine = rng.uniform(-1, 1, (size, size))
     phase = np.sin(2 * np.pi * (x * 3 + y * 2))
     organic = role in ("skin", "fur", "feather", "scale")
-    if organic:
+    crafted = role in ("wood", "stone", "leather")
+    if organic or crafted:
         # 주기적 격자 보간: 해상도와 관계없이 같은 시드·UV에서 같은 큰 표면 구조.
         def field(nx, ny):
             grid = rng.uniform(-1, 1, (ny, nx))
@@ -4005,6 +4006,7 @@ def surface_maps(role, size, strength, seed):
             a = grid[iy % ny, ix % nx]*(1-u) + grid[iy % ny, (ix+1) % nx]*u
             b = grid[(iy+1) % ny, ix % nx]*(1-u) + grid[(iy+1) % ny, (ix+1) % nx]*u
             return a*(1-v) + b*v
+    if organic:
         # 픽셀 수에 따른 난수 소비량 차이로 거시 형태가 달라지지 않게 한다.
         rng = np.random.default_rng(seed)
         macro, meso, grain = field(5, 5), field(17, 19), field(79, 83)
@@ -4055,6 +4057,60 @@ def surface_maps(role, size, strength, seed):
             h = .40*plate - .29*edge + .12*macro + .07*grain
             pigment = .42*macro + .20*plate - .20*edge + .10*meso
             chroma = np.array([-.018, .018, .008])
+    elif crafted:
+        # Separate coarse material character from fine relief. Periodic fields
+        # make tiled surfaces continuous and stable for a fixed seed.
+        rng = np.random.default_rng(seed)
+        macro, mid, grain = field(5, 5), field(19, 17), field(47, 43)
+        fine_gain = min(1., size / 384.)
+        if role == "wood":
+            # Longitudinal growth rings curve around knots instead of repeating
+            # identical sinusoidal bands. Local knots wrap across UV borders.
+            flow = .55*field(6, 3) + .18*field(11, 4)
+            pores = field(29, 7)
+            knot_height = np.zeros_like(x)
+            for _ in range(4):
+                cx, cy = rng.uniform(0, 1, 2)
+                rx, ry = rng.uniform(.025,.055), rng.uniform(.07,.14)
+                dx, dy = (x-cx+.5)%1-.5, (y-cy+.5)%1-.5
+                r2 = (dx/rx)**2 + (dy/ry)**2
+                local = np.exp(-.7*r2)
+                flow += 2.0*dx/rx*local
+                knot_height += local*(.5+.5*np.cos(4*np.sqrt(r2)))
+            bands = 16*x + flow
+            rings = np.sin(2*np.pi*bands)
+            latewood = np.exp(-6*np.sin(np.pi*(bands-.25))**2)
+            fibers = np.sin(2*np.pi*(39*x+.8*flow+.2*pores))
+            h = .18*rings-.22*latewood+.14*fibers*fine_gain+.11*pores-.18*knot_height
+            pigment = .35*macro+.44*rings-.34*latewood-.42*knot_height+.11*mid+.12*fibers*fine_gain
+        elif role == "stone":
+            # Mineral aggregates and weathered pits, with aperiodic local
+            # variation on a periodic tile. No checker or sine-wave pattern.
+            cells = 12
+            gx, gy = x*cells, y*cells
+            ix, iy = gx.astype(int), gy.astype(int)
+            ox = rng.uniform(.15,.85,(cells,cells))
+            oy = rng.uniform(.15,.85,(cells,cells))
+            nearest = np.full_like(x, 1e6)
+            second = nearest.copy()
+            for j in (-1,0,1):
+                for i in (-1,0,1):
+                    xx, yy = ix+i, iy+j
+                    d = (gx-xx-ox[yy%cells,xx%cells])**2+(gy-yy-oy[yy%cells,xx%cells])**2
+                    second = np.minimum(second, np.maximum(nearest,d))
+                    nearest = np.minimum(nearest,d)
+            seams = np.exp(-12*np.maximum(0,np.sqrt(second)-np.sqrt(nearest)))
+            pits = np.exp(-7*nearest)
+            h = .38*macro+.23*mid-.18*pits-.12*seams+.15*grain*fine_gain
+            pigment = .50*macro+.27*mid-.24*seams-.16*pits+.17*grain*fine_gain
+        else:
+            # Leather pores and broad gentle wear; avoid a fabric weave.
+            u = x*31+.24*field(11, 13)
+            w = y*27+.25*mid
+            pores = np.exp(-9*(np.sin(np.pi*u)**2+np.sin(np.pi*w)**2))
+            crease = np.exp(-10*np.sin(2*np.pi*(y*4+.25*macro+.08*mid))**2)
+            h = .28*macro+.18*mid-.28*pores-.16*crease+.10*grain*fine_gain
+            pigment = .46*macro+.16*mid-.24*crease-.25*pores+.10*grain*fine_gain
     elif role in ("steel", "brass"):
         h = 0.32 * fine + 0.24 * np.sin(2 * np.pi * (x * 42 + phase * 0.3))
         # 국소 긁힘: 방향과 길이가 다른 얕은 선, 화면 전체 반복 줄무늬 방지.
@@ -4062,15 +4118,8 @@ def surface_maps(role, size, strength, seed):
             cx, cy, length, sl = rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0.02, 0.13), rng.uniform(-0.6, 0.6)
             dx, dy = x - cx, y - cy
             h -= 0.38 * np.exp(-((dy - sl * dx) * size / 1.2) ** 2) * np.maximum(0, 1 - np.abs(dx) / length)
-    elif role == "wood":
-        h = 0.48 * np.sin(2 * np.pi * (x * 15 + 0.8 * np.sin(y * 7) + phase * 0.25)) + 0.14 * fine
-    elif role == "leather":
-        h = 0.26 * np.sin(x * 155 + np.sin(y * 95)) * np.sin(y * 139 + phase) + 0.18 * fine
-        h -= 0.18 * np.exp(-(np.sin(2 * np.pi * (y * 2 + 0.12 * np.sin(x * 6))) * 9) ** 2)
     elif role == "fabric":
         h = 0.22 * (np.sin(2 * np.pi * x * 48) + np.sin(2 * np.pi * y * 48)) + 0.10 * fine
-    elif role == "stone":
-        h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
     elif role == "ceramic":
         # 유약의 미세한 오렌지필과 완만한 표면 굴곡.
         h = .22 * np.sin(2*np.pi*(x*19+y*11+.3*phase)) * np.sin(2*np.pi*(y*23-x*7)) + .12*fine
@@ -4093,7 +4142,7 @@ def surface_maps(role, size, strength, seed):
     else:
         h = 0.28 * np.cos(2 * np.pi * (x * 12 + 0.25 * np.cos(2 * np.pi * y * 10))) * np.cos(2 * np.pi * y * 10) + 0.12 * fine
     h *= strength
-    gradient_scale = size / 256 if organic else 1.0
+    gradient_scale = size / 256 if organic or crafted else 1.0
     dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * relief * gradient_scale
     dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * relief * gradient_scale
     normal = np.stack((-dx, -dy, np.ones_like(h)), axis=2)
@@ -4103,6 +4152,10 @@ def surface_maps(role, size, strength, seed):
         color = np.clip(.91 + tint*h + .055*pigment, .68, 1.0)
         base = np.clip(color[:, :, None] + pigment[:, :, None]*chroma, .68, 1.0)
         rough_map = np.clip(rough + .075*h - .045*pigment, .25, .99)
+    elif crafted:
+        color = np.clip(.92 + tint*h + .07*pigment, .68, 1.0)
+        base = np.repeat(color[:, :, None], 3, axis=2)
+        rough_map = np.clip(rough + .065*h - .035*pigment, .25, .99)
     else:
         color = np.clip(0.92 + tint * h + 0.012 * fine, 0.68, 1.0)
         base = np.repeat(color[:, :, None], 3, axis=2)
