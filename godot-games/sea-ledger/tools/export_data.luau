@@ -52,3 +52,53 @@ local trade = { PRODUCE_MULT = TradeMath.PRODUCE_MULT, DEMAND_MULT = TradeMath.D
 	STEP = 0.02, MIN_STOCK_MULT = 0.5, MAX_STOCK_MULT = 2.0, START_COINS = 500, START_SHIP = "caravel" }
 local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade }
 print("JSON " .. enc(pick))
+
+-- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation
+-- Stage the original PortEras and SeaRoutes1..6 modules beside the existing
+-- Ports/Ships/TradeMath modules. The CLI has no file I/O; capture stdout.
+-- Existing KEYS/JSON records are unchanged. In optional mode, six SEA_ROUTES_N
+-- records contain the flat source objects for data/sea_routes_N.json, followed
+-- by PORT_ERAS_1517 (the data fields of data/port_eras_1517.json) and NAVIGATION_META
+-- (platform-neutral record/source-path manifest). Keep source
+-- commit/blob provenance and explanatory semantics in the consuming wrapper;
+-- this exporter cannot discover the staged files' Git provenance by itself.
+if ... == "--navigation" then
+	local routeChunks = {
+		require("./SeaRoutes1"), require("./SeaRoutes2"), require("./SeaRoutes3"),
+		require("./SeaRoutes4"), require("./SeaRoutes5"), require("./SeaRoutes6"),
+	}
+	local PortEras = require("./PortEras")
+	local year = 1517
+	local shared = "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/"
+	local sources = { PORT_ERAS_1517 = { shared .. "Ports.luau", shared .. "PortEras.luau" } }
+	for i, chunk in ipairs(routeChunks) do
+		-- Retain the original compressed strings; do not decode/recalculate routes.
+		local label = "SEA_ROUTES_" .. tostring(i)
+		sources[label] = { shared .. "SeaRoutes" .. tostring(i) .. ".luau" }
+		print(label .. " " .. enc(chunk))
+	end
+	local portIds = {}
+	for id in Ports.Ports do table.insert(portIds, id) end
+	table.sort(portIds)
+	local eraRows = {}
+	for _, id in ipairs(portIds) do
+		-- Explicit null means absent from Since, not the game's default year 0.
+		local sinceYear = PortEras.Since[id]
+		table.insert(eraRows, enc(id) .. ':{"sinceYear":' .. enc(sinceYear) .. ',"openAt1517":' .. enc(PortEras.isOpen(id, year)) .. '}')
+	end
+	local starts = {}
+	for id, nation in Ports.Nations do
+		starts[id] = { configuredPort = nation.startPort, effectivePort = PortEras.startPortFor(nation, year) }
+	end
+	print('PORT_ERAS_1517 {"schemaVersion":1,"referenceYear":' .. enc(year)
+		.. ',"startFallback":' .. enc(PortEras.StartFallback)
+		.. ',"ports":{' .. table.concat(eraRows, ",") .. '}'
+		.. ',"nationStartsAt1517":' .. enc(starts) .. '}')
+	print("NAVIGATION_META " .. enc({
+		format = "SEA_LEDGER_NAVIGATION_JSON_LINES",
+		schemaVersion = 1,
+		sourceFiles = sources,
+		routeDecoderSource = shared .. "SeaRoutes.luau",
+		sourceProvenance = "caller_supplied_commit_and_blob_shas",
+	}))
+end
