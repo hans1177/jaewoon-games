@@ -104,7 +104,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p shots
-          for r in "1280x720 ko pc_ko --shot-market" "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map"; do
+          for r in "1280x720 ko pc_ko --shot-market" "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle"; do
             set -- $r
             timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
           done
