@@ -4165,7 +4165,6 @@
      "Animals/donkey",
      "Animals/donkey-rig_r2",
      "Animals/donkey_r2",
-     "Animals/duck_v2_r2",
      "Animals/giraffe",
      "Animals/giraffe_r2",
      "Animals/goat_v2",
@@ -6355,7 +6354,6 @@
      "Terrain/kenney_plant_bushTriangle",
      "Terrain/kenney_stump_old",
      "Terrain/kenney_stump_roundDetailed",
-     "Terrain/kenney_tree_defaultDark",
      "Terrain/kenney_tree_fat",
      "Terrain/kenney_tree_pinetallD_detailed",
      "Terrain/land-floating-island",
@@ -6380,7 +6378,6 @@
      "Terrain/veg_berry_bush_2",
      "Terrain/veg_birch_autumn",
      "Terrain/veg_birch_bare",
-     "Terrain/veg_birch_green",
      "Terrain/veg_birch_snow",
      "Terrain/veg_coastal_grass",
      "Terrain/veg_coconut_palm_3",
@@ -6393,11 +6390,8 @@
      "Terrain/veg_farm_carrot",
      "Terrain/veg_farm_maize",
      "Terrain/veg_farm_pumpkin",
-     "Terrain/veg_farm_wheat",
-     "Terrain/veg_fern",
      "Terrain/veg_flowering_cactus",
      "Terrain/veg_flowering_cactus_1",
-     "Terrain/veg_forest_edge",
      "Terrain/veg_lettuce_mature",
      "Terrain/veg_mossy_stump",
      "Terrain/veg_nature_plant_1",
@@ -6917,13 +6911,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2764,
-    "STATIC_REFERENCE_FOUND": 963
+    "RESOLVE_DYNAMIC_SLOT": 2758,
+    "STATIC_REFERENCE_FOUND": 969
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2764,
+   "dynamicPrefixCandidateCount": 2758,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -6960,8 +6954,8 @@
    ],
    "groups": {
     "Animals": {
-     "dynamicPrefixCandidateCount": 41,
-     "literalOrPlacementReferenceCount": 93,
+     "dynamicPrefixCandidateCount": 40,
+     "literalOrPlacementReferenceCount": 94,
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
@@ -7025,8 +7019,8 @@
      "unresolvedReferenceCount": 0
     },
     "Terrain": {
-     "dynamicPrefixCandidateCount": 192,
-     "literalOrPlacementReferenceCount": 156,
+     "dynamicPrefixCandidateCount": 187,
+     "literalOrPlacementReferenceCount": 161,
      "unresolvedReferenceCount": 0
     },
     "Town": {
@@ -7035,7 +7029,7 @@
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 963,
+   "literalOrPlacementReferenceCount": 969,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
    "unresolvedReferenceCount": 23,
    "unresolvedReferenceKeys": [
@@ -7107,7 +7101,7 @@
   "rows": {
    "music_battle": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11291",
     "explicitDemand": false
    },
    "music_harbor": {
@@ -7142,7 +7136,7 @@
    },
    "music_history_war": {
     "state": "REGISTRATION_OR_BINDING_REQUIRED",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11291",
     "explicitDemand": false
    },
    "music_market": {
@@ -7217,7 +7211,7 @@
    },
    "music_pirate": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11257",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11290",
     "explicitDemand": false
    },
    "music_quest_defeat": {
@@ -7262,27 +7256,27 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33529",
+    "staticReference": "src/StarterPlayer/Game.client.luau:34254",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33293",
+    "staticReference": "src/StarterPlayer/Game.client.luau:34018",
     "explicitDemand": false
    },
    "music_story_ruins": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11257",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11290",
     "explicitDemand": false
    },
    "music_story_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11258",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:11291",
     "explicitDemand": false
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33166",
+    "staticReference": "src/StarterPlayer/Game.client.luau:33891",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -7297,22 +7291,22 @@
    },
    "sfx_ambience_storm": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6305",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6338",
     "explicitDemand": false
    },
    "sfx_anchor_lower": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:4269",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:4303",
     "explicitDemand": false
    },
    "sfx_bell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6332",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6365",
     "explicitDemand": false
    },
    "sfx_boarding_draw": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7142",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7175",
     "explicitDemand": false
    },
    "sfx_boarding_shout": {
@@ -7322,7 +7316,7 @@
    },
    "sfx_boarding_slash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7146",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7179",
     "explicitDemand": true
    },
    "sfx_book_turn": {
@@ -7332,32 +7326,32 @@
    },
    "sfx_buy": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6541",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6668",
     "explicitDemand": false
    },
    "sfx_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7118",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7151",
     "explicitDemand": false
    },
    "sfx_cannon_reload": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:561",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:1102",
     "explicitDemand": false
    },
    "sfx_card_armor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9717",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9750",
     "explicitDemand": false
    },
    "sfx_card_blade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7144",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7177",
     "explicitDemand": false
    },
    "sfx_card_chain": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7124",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7157",
     "explicitDemand": false
    },
    "sfx_card_coin": {
@@ -7372,12 +7366,12 @@
    },
    "sfx_card_fire": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7120",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7153",
     "explicitDemand": false
    },
    "sfx_card_magic": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10326",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10359",
     "explicitDemand": false
    },
    "sfx_card_page": {
@@ -7392,22 +7386,22 @@
    },
    "sfx_card_ring": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9105",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9138",
     "explicitDemand": false
    },
    "sfx_card_spell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10346",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:10379",
     "explicitDemand": false
    },
    "sfx_card_swing": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7150",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7183",
     "explicitDemand": false
    },
    "sfx_card_volley": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7114",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7147",
     "explicitDemand": false
    },
    "sfx_cargo_drop": {
@@ -7437,7 +7431,7 @@
    },
    "sfx_coin_pouch": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:185",
+    "staticReference": "src/ReplicatedStorage/Shared/RecipeRevealFx.luau:156",
     "explicitDemand": false
    },
    "sfx_contract_stamp": {
@@ -7447,22 +7441,22 @@
    },
    "sfx_creak": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6328",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6361",
     "explicitDemand": false
    },
    "sfx_deck_step": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:696",
+    "staticReference": "src/ReplicatedStorage/Shared/HuntShootScene.luau:1240",
     "explicitDemand": true
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:29313",
+    "staticReference": "src/StarterPlayer/Game.client.luau:29991",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7135",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7168",
     "explicitDemand": false
    },
    "sfx_error": {
@@ -7472,12 +7466,12 @@
    },
    "sfx_event_danger": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9454",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9487",
     "explicitDemand": false
    },
    "sfx_event_discovery": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/Sfx.luau:453",
+    "staticReference": "src/ReplicatedStorage/Shared/RecipeRevealFx.luau:162",
     "explicitDemand": false
    },
    "sfx_event_notice": {
@@ -7492,62 +7486,62 @@
    },
    "sfx_event_war": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9458",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9491",
     "explicitDemand": false
    },
    "sfx_fanfare": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9105",
+    "staticReference": "src/ReplicatedStorage/Shared/FarmChoreScene.luau:184",
     "explicitDemand": false
    },
    "sfx_gull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6324",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6357",
     "explicitDemand": false
    },
    "sfx_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8529",
+    "staticReference": "src/ReplicatedStorage/Shared/FarmChoreScene.luau:353",
     "explicitDemand": false
    },
    "sfx_horn": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9448",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9481",
     "explicitDemand": false
    },
    "sfx_metal_clash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9211",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:9244",
     "explicitDemand": true
    },
    "sfx_naval_cannon": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8601",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:8634",
     "explicitDemand": false
    },
    "sfx_naval_hull_hit": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:456",
+    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:947",
     "explicitDemand": false
    },
    "sfx_naval_ram": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2535",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2569",
     "explicitDemand": false
    },
    "sfx_naval_sink": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6730",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6764",
     "explicitDemand": false
    },
    "sfx_naval_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:385",
+    "staticReference": "src/ReplicatedStorage/Shared/FishDeckScene.luau:869",
     "explicitDemand": false
    },
    "sfx_naval_wood": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2530",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2564",
     "explicitDemand": false
    },
    "sfx_quest_accept": {
@@ -7562,62 +7556,62 @@
    },
    "sfx_quest_reward": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6729",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:6763",
     "explicitDemand": false
    },
    "sfx_rope_pull": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7126",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7159",
     "explicitDemand": false
    },
    "sfx_rope_release": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7116",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7149",
     "explicitDemand": false
    },
    "sfx_sail": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2532",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2566",
     "explicitDemand": false
    },
    "sfx_sail_fabric": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6328",
+    "staticReference": "src/ReplicatedStorage/Shared/FarmChoreScene.luau:252",
     "explicitDemand": false
    },
    "sfx_sell": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:6548",
+    "staticReference": "src/StarterPlayer/Game.client.luau:6675",
     "explicitDemand": false
    },
    "sfx_ship_cabin_door": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2915",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2949",
     "explicitDemand": false
    },
    "sfx_skill_evade": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7133",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:7166",
     "explicitDemand": false
    },
    "sfx_skill_rapid": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2526",
+    "staticReference": "src/ReplicatedStorage/Shared/NavalBattle.luau:2560",
     "explicitDemand": false
    },
    "sfx_splash": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6322",
+    "staticReference": "src/ReplicatedStorage/Shared/FarmChoreScene.luau:285",
     "explicitDemand": false
    },
    "sfx_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33693",
+    "staticReference": "src/StarterPlayer/Game.client.luau:34418",
     "explicitDemand": false
    },
    "sfx_story_library": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:8522",
+    "staticReference": "src/StarterPlayer/Game.client.luau:8665",
     "explicitDemand": false
    },
    "sfx_story_observatory": {
@@ -7637,12 +7631,12 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:33509",
+    "staticReference": "src/StarterPlayer/Game.client.luau:34234",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/VoyageScene.luau:2474",
+    "staticReference": "src/ReplicatedStorage/Shared/VoyageScene.luau:2516",
     "explicitDemand": false
    },
    "sfx_ui_confirm": {
@@ -7657,12 +7651,12 @@
    },
    "sfx_waves": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6306",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:6339",
     "explicitDemand": false
    },
    "sfx_wind": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4509",
+    "staticReference": "src/ReplicatedStorage/Shared/FieldScene.luau:4542",
     "explicitDemand": false
    },
    "sfx_wonder_temple": {
@@ -7672,7 +7666,7 @@
    },
    "sfx_workshop_chop": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/ReplicatedStorage/Shared/HaggleRhythmLook.luau:8",
+    "staticReference": "src/ReplicatedStorage/Shared/FarmChoreScene.luau:325",
     "explicitDemand": false
    }
   },
@@ -7959,10 +7953,10 @@
   "noUnconditionalSelfRequeue": true,
   "noNewPipeline": true,
   "stats": {
-   "targetCount": 72,
+   "targetCount": 74,
    "visualRestricted": 4,
    "registeredSourceChecked": 65,
-   "missingExactModel": 0,
+   "missingExactModel": 2,
    "unverified": 3,
    "runtimeVerified": 0
   },
@@ -8030,6 +8024,28 @@
     "source": "roblox-games/mare-essentia/assets/cargo/camphor.glb",
     "sourceSha256": "f528717ec7d6c3720dc71f88902ad6ceeb082198215a6b0effb30e7a2a436359",
     "license": "PROJECT_ORIGINAL_ART",
+    "nativeRuntimeVerified": false,
+    "visualQualityPass": false
+   },
+   {
+    "id": "capture_mahi",
+    "state": "MISSING_EXACT_MODEL",
+    "cargoAsset": null,
+    "assetId": null,
+    "source": null,
+    "sourceSha256": null,
+    "license": null,
+    "nativeRuntimeVerified": false,
+    "visualQualityPass": false
+   },
+   {
+    "id": "capture_swordfish",
+    "state": "MISSING_EXACT_MODEL",
+    "cargoAsset": null,
+    "assetId": null,
+    "source": null,
+    "sourceSha256": null,
+    "license": null,
     "nativeRuntimeVerified": false,
     "visualQualityPass": false
    },
@@ -8975,22 +8991,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d0105c6bad54f91787dd0a831f32c2c59b7185e4068700e0b0e0609cd07a184b",
-       "bytes": 285114
+       "sha256": "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "9c0fa5776a506c2e0f27791407b6707b60913b826dc9f2d6d3ba13c9055ad838",
-       "bytes": 274928
+       "sha256": "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "72df6b8deb4728a9252386e5165cd595829ee904b4805b7ab1f147ddbd3ce5a8",
-       "bytes": 277258
+       "sha256": "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51513589967",
+     "runId": "51516840901",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9001,7 +9017,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51513589967",
+     "runId": "51516840901",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9009,26 +9025,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "bc76cfacb0ca2dd288c456d3dd9a7a6ac9440bce",
+     "sourceRevision": "0a29e044f982786a0a4a5d3c8035c2c2e693c656",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
+      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
-       "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
-       "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452"
+       "a2d1f21c548bf4677b3e03ed3ded3d4eee4797125d1fcd0c7eec89e5f64a2703",
+       "97039fc698607dea9a41a3f6ffe3d8a4913bfc786a0664799e8c8e3746e20d0a",
+       "fff867c4aa549ce1be85ec86972ba1c3c8cff9ad926f988f9fe2cf192f8841a1"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
-      "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
-      "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452"
+      "a2d1f21c548bf4677b3e03ed3ded3d4eee4797125d1fcd0c7eec89e5f64a2703",
+      "97039fc698607dea9a41a3f6ffe3d8a4913bfc786a0664799e8c8e3746e20d0a",
+      "fff867c4aa549ce1be85ec86972ba1c3c8cff9ad926f988f9fe2cf192f8841a1"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9046,18 +9062,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "0f588b227807aaf47080e4abc7d86cd941b3c756fbfe75dd7a238a1240611b98",
-       "bytes": 285089
+       "sha256": "a2d1f21c548bf4677b3e03ed3ded3d4eee4797125d1fcd0c7eec89e5f64a2703",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "cb172d1f6927a6fc5c3d03da61e6bf905103d72d996a3d1bc366e01462c1aa44",
-       "bytes": 274869
+       "sha256": "97039fc698607dea9a41a3f6ffe3d8a4913bfc786a0664799e8c8e3746e20d0a",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "51a0108d08b31071c2ae51f266a895c86b2270163bff984cf02079b0c403a452",
-       "bytes": 277192
+       "sha256": "fff867c4aa549ce1be85ec86972ba1c3c8cff9ad926f988f9fe2cf192f8841a1",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -9184,8 +9200,8 @@
   "archiveInventoryState": "AVAILABLE",
   "restoredOriginals": [],
   "newOriginals": [],
-  "downloadAttempts": 2,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "downloadAttempts": 0,
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -124676,31 +124692,13 @@
     "plannedBosses": 120,
     "runtimeModelReferences": [
      {
-      "assetKey": "Monsters/kraken",
-      "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
-      "nativeRuntimeVerified": false,
-      "state": "HELD_UNVERIFIED"
-     },
-     {
-      "assetKey": "Monsters/sea_serpent",
-      "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
-      "nativeRuntimeVerified": false,
-      "state": "HELD_UNVERIFIED"
-     },
-     {
       "assetKey": "Naval/ship-ghost",
-      "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
-      "nativeRuntimeVerified": false,
-      "state": "REGISTERED_MODEL_RIGHTS"
-     },
-     {
-      "assetKey": "Monsters/siren",
       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
       "nativeRuntimeVerified": false,
       "state": "REGISTERED_MODEL_RIGHTS"
      }
     ],
-    "candidateKeysUnconfirmed": 75,
+    "candidateKeysUnconfirmed": 78,
     "combinationReviewRequired": 41,
     "nativeRuntimeVerified": false,
     "visualQualityApproved": false,
@@ -125275,12 +125273,9 @@
       "family": "촉수/전용 사슬",
       "candidate": "Monsters/kraken.glb",
       "feature": "거대 촉수·기존 모델",
-      "state": "HELD_UNVERIFIED",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
       "runtimeVerified": false,
-      "candidateAssetKey": "Monsters/kraken",
-      "assetKey": "Monsters/kraken",
-      "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
-      "nativeRuntimeVerified": false
+      "candidateAssetKey": "Monsters/kraken"
      },
      {
       "briefId": "H02",
@@ -125288,12 +125283,9 @@
       "family": "긴 몸/SERPENT",
       "candidate": "Monsters/sea_serpent.glb",
       "feature": "긴 비늘 몸·마디 뼈대",
-      "state": "HELD_UNVERIFIED",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
       "runtimeVerified": false,
-      "candidateAssetKey": "Monsters/sea_serpent",
-      "assetKey": "Monsters/sea_serpent",
-      "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
-      "nativeRuntimeVerified": false
+      "candidateAssetKey": "Monsters/sea_serpent"
      },
      {
       "briefId": "H03",
@@ -125301,12 +125293,9 @@
       "family": "인어·조각형/전용 리그",
       "candidate": "Monsters/siren.glb",
       "feature": "인간형·물고기 꼬리",
-      "state": "REGISTERED_MODEL_RIGHTS",
+      "state": "CANDIDATE_KEY_UNCONFIRMED",
       "runtimeVerified": false,
-      "candidateAssetKey": "Monsters/siren",
-      "assetKey": "Monsters/siren",
-      "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
-      "nativeRuntimeVerified": false
+      "candidateAssetKey": "Monsters/siren"
      },
      {
       "briefId": "H04",
@@ -131015,20 +131004,10 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "51515662060",
-   "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
+   "runId": "51681372255",
+   "sourceRevision": "f98924ce4dc35e9c7f44c6983f4582ed92aa6af8",
    "missingLandmarkKeys": [],
-   "missingAssetKeys": [
-    "Town/busan_bld_bakery",
-    "Town/busan_bld_dock_shed",
-    "Town/busan_bld_lighthouse",
-    "Town/busan_bld_school",
-    "Town/busan_bld_temple",
-    "Town/busan_bld_warehouse",
-    "Town/busan_house_1",
-    "Town/busan_house_2",
-    "Town/busan_workshop_ginseng"
-   ],
+   "missingAssetKeys": [],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
   },
@@ -137364,283 +137343,22 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
-  "officialSceneSources": {
-   "kenney_fantasy-town-kit_2.0.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip",
-    "sourceSha256": "1a7530c09f4d2fa2cdee259876f089334f8b1f27fa86a0c4f54ef86cdd8676ef",
-    "bytes": 3854691,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "licenseEvidenceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "modelMemberCount": 501,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3",
-     "Town/busan_signature_1"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "kenney-castles.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/kenney-castles.zip",
-    "sourceSha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df",
-    "bytes": 2232589,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/kenney_castle-kit.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/castle-kit",
-    "modelMemberCount": 228,
-    "candidateTargetIds": [
-     "Town/amsterdam_landmark_base",
-     "Town/amsterdam_landmark_full",
-     "Town/calicut_landmark_base",
-     "Town/calicut_landmark_full",
-     "Town/canton_landmark_base",
-     "Town/copenhagen_landmark_base",
-     "Town/gothenburg_landmark_base",
-     "Town/gothenburg_landmark_full",
-     "Town/istanbul_landmark_base",
-     "Town/istanbul_landmark_full",
-     "Town/lisbon_landmark_base",
-     "Town/nagasaki_landmark_base"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "medieval-village-modular.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/medieval-village-modular.zip",
-    "sourceSha256": "cb1141480a79a6f5a58cb356667c976235542a40087ac5453a849d486702ad95",
-    "bytes": 648523,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/modular_village_collection.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/modular-village",
-    "modelMemberCount": 142,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_house_3",
-     "Town/busan_signature_1"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "3dassets-balance-scale": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-balance-scale.glb",
-    "sourceSha256": "04f3e049f59c170c3cb38e5600c6e10fadec43834f975cb2479e15a5d6e5f61e",
-    "candidateTargetIds": [
-     "Town/veracruz_trade_1",
-     "Town/veracruz_workshop_silver"
-    ],
-    "registrationApproved": false
-   },
-   "3dassets-prickly-pear": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-prickly-pear.glb",
-    "sourceSha256": "ce2ac21db5e39c7e4b004449168cdc79e2f48210d7036fdd6e80185ff0f876e5",
-    "candidateTargetIds": [
-     "Town/veracruz_workshop_cochineal"
-    ],
-    "registrationApproved": false
-   },
-   "ambientCG": {
-    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
-    "id": "Wood062",
-    "maps": {
-     "color": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
-      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
-      "bytes": 2297414,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "SRGB",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
-     },
-     "normal": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
-      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
-      "bytes": 5971402,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
-     },
-     "roughness": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
-      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
-      "bytes": 642709,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "L",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
-     }
-    },
-    "candidateTargetIds": [
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse",
-     "Town/algiers_bld_warehouse",
-     "Town/ambon_bld_warehouse",
-     "Town/amoy_bld_warehouse",
-     "Town/amsterdam_bld_market_stalls",
-     "Town/amsterdam_bld_warehouse"
-    ],
-    "registrationApproved": false,
-    "nativeRuntimeVerified": false
-   },
-   "desert_castle": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-desert_castle.zip",
-    "sourceSha256": "5b61de6221357e75656772f91d078dfea9d9bc3a3cad19673ce8f1dbe2f34355",
-    "candidateTargetIds": [
-     "Town/aden_bld_fort_wall",
-     "Town/aden_bld_watchtower",
-     "Town/algiers_bld_fort_wall",
-     "Town/algiers_bld_watchtower",
-     "Town/basra_bld_fort_wall",
-     "Town/basra_bld_watchtower",
-     "Town/jeddah_bld_fort_wall",
-     "Town/jeddah_bld_watchtower",
-     "Town/mocha_bld_fort_wall",
-     "Town/mocha_bld_watchtower",
-     "Town/muscat_bld_fort_wall",
-     "Town/muscat_bld_watchtower",
-     "Town/tripoli_bld_fort_wall",
-     "Town/tripoli_bld_watchtower",
-     "Town/tunis_bld_fort_wall",
-     "Town/tunis_bld_watchtower"
-    ],
-    "registrationApproved": false
-   },
-   "lowpoly_desert_props": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-lowpoly_desert_props.zip",
-    "sourceSha256": "c8f03ca611e7c4c69205688eb50a2df60601d4acb4132d11398f5dbeffe268f7",
-    "candidateTargetIds": [
-     "Town/desert_house_1",
-     "Town/desert_house_2",
-     "Town/desert_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "medieval_village_pack": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip",
-    "sourceSha256": "c38d8632c3c883043809a5db9b2f47b7033e298ab4bd073bb5c29ad323df60fc",
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/france_house_1",
-     "Town/france_house_2",
-     "Town/france_house_3",
-     "Town/hanse_house_1",
-     "Town/hanse_house_2",
-     "Town/hanse_house_3",
-     "Town/rouen_house_1",
-     "Town/rouen_house_2",
-     "Town/rouen_house_3"
-    ],
-    "registrationApproved": false
-   },
-   "viking_home": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   },
-   "modular_temple": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip",
-    "sourceSha256": "93abe0df8d11aa7d5d230817dbc9ab7aea543b1a27c5024389cb7bb90f8db85a",
-    "candidateTargetIds": [
-     "Terrain/field_bangkok_temples",
-     "Terrain/field_madras_temple",
-     "Terrain/field_ningbo_temple"
-    ],
-    "registrationApproved": false
-   },
-   "harbour_pack": {
-    "state": "SOURCE_RETRY_OR_UNVERIFIED",
-    "registrationApproved": false
-   }
-  },
-  "officialSourceDedupe": {
-   "knownSourceUrls": 77,
-   "knownSourceHashes": 2839
-  },
-  "sceneDatasetSources": {
-   "tropic_house_1": "NO_CC0_DATASET_MATCH",
-   "ottoman_house_1": "NO_CC0_DATASET_MATCH",
-   "seasia_house_1": "NO_CC0_DATASET_MATCH"
-  },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "51516840901",
-   "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+   "runId": "51699013017",
+   "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
-    "runId": "51515662060",
-    "sourceRevision": "4d38e9e84d06623eebd4e86b3d9b291251cb9a95",
+    "runId": "51681372255",
+    "sourceRevision": "f98924ce4dc35e9c7f44c6983f4582ed92aa6af8",
     "missingLandmarkKeys": [],
-    "missingAssetKeys": [
-     "Town/busan_bld_bakery",
-     "Town/busan_bld_dock_shed",
-     "Town/busan_bld_lighthouse",
-     "Town/busan_bld_school",
-     "Town/busan_bld_temple",
-     "Town/busan_bld_warehouse",
-     "Town/busan_house_1",
-     "Town/busan_house_2",
-     "Town/busan_workshop_ginseng"
-    ],
+    "missingAssetKeys": [],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
-   "sceneDatasetSources": {
-    "tropic_house_1": "NO_CC0_DATASET_MATCH",
-    "ottoman_house_1": "NO_CC0_DATASET_MATCH",
-    "seasia_house_1": "NO_CC0_DATASET_MATCH"
-   },
+   "sceneDatasetSources": {},
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
-   "downloadAttempts": 2,
+   "downloadAttempts": 0,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
