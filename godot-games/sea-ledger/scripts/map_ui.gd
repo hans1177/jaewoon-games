@@ -324,7 +324,7 @@ func _start_voyage() -> void:
 	var p := _plan_to(selected)
 	if GameState.supplies < int(p.supplies):
 		return
-	var ev := Voyage.roll_event(rng, int(p.days), str(p.weather.id))
+	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id))
 	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
 		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
 	log_label.text = ""

@@ -6,7 +6,7 @@ local SeaRoutes = require("./SeaRoutes")
 local Combat = require("./Combat")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -44,4 +44,8 @@ for pi, pl in CASES.combat.players do
 end
 for i, e in CASES.combat.equiv do out.equiv[tostring(i)] = Combat.equivalentLevel(e[1], e[2], e[3]) end
 for _, lv in CASES.combat.levels do local w = Combat.pirateReward(lv) out.reward[tostring(lv)] = { coins = w.coins, xp = w.xp, fame = w.fame } end
+for _, sd in CASES.events.seeds do for _, dd in CASES.events.days do for _, wid in CASES.events.weather do for _, kr in CASES.events.kraken do
+	local ev = Voyage.rollEvent(lcg(sd * 7 + dd), dd, wid, kr)
+	out.events[sd .. "|" .. dd .. "|" .. wid .. "|" .. tostring(kr)] = { kind = ev.kind, amount = ev.amount }
+end end end end
 print("PARITY " .. enc(out))

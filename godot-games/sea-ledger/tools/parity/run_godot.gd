@@ -5,7 +5,7 @@ func _init() -> void:
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
 	TradeMath.setup(data)
-	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}}
+	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}}
 	var pids: Array = data.Ports.keys(); pids.sort()
 	var gids: Array = data.Goods.keys(); gids.sort()
 	for pi in range(0, pids.size(), 9):
@@ -51,6 +51,13 @@ func _init() -> void:
 		out.equiv[str(i + 1)] = Combat.equivalent_level(float(e[0]), float(e[1]), float(e[2]))
 	for lv in cb.levels:
 		out.reward[str(int(lv))] = Combat.pirate_reward(int(lv))
+	var evc: Dictionary = cases.events
+	for sd in evc.seeds:
+		for dd in evc.days:
+			for wid in evc.weather:
+				for kr in evc.kraken:
+					var ev := Voyage.roll_event(Combat.lcg(int(sd) * 7 + int(dd)), int(dd), wid, bool(kr))
+					out.events["%d|%d|%s|%s" % [int(sd), int(dd), wid, "true" if kr else "false"]] = {"kind": ev.kind, "amount": ev.amount}
 	var f := FileAccess.open(a[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()
