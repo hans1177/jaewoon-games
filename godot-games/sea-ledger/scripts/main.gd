@@ -6,9 +6,9 @@ extends Node3D
 const WAVES := [Vector4(1.0, 0.35, 0.10, 62.0), Vector4(0.7, 0.9, 0.09, 41.0), Vector4(-0.5, 1.0, 0.08, 27.0),
 	Vector4(0.2, -1.0, 0.06, 17.0), Vector4(-0.9, -0.3, 0.05, 11.0), Vector4(0.6, -0.6, 0.04, 7.0)]
 # S2: 두 항구 사이 왕복 교역(세계 지도·항로는 S3). 위치는 장면 좌표(m).
+# S3: 3D 장면에는 지금 머무는 항구 하나만 둔다. 먼 바다 이동은 세계 지도(map_ui)에서 하루씩 진행한다.
 const PORTS := [
-	{"id": "lisbon", "center": Vector3(0, 0, -260), "houses": ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]},
-	{"id": "london", "center": Vector3(520, 0, -900), "houses": ["amsterdam_house_3", "amsterdam_house_2", "amsterdam_house_3", "amsterdam_house_2", "amsterdam_house_3", "amsterdam_house_2"]},
+	{"id": "home", "center": Vector3(0, 0, -260), "houses": ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]},
 ]
 
 var ports_data: Dictionary = {}
@@ -34,6 +34,9 @@ var last_port := "lisbon"
 var market: Control
 var shot_market := false
 var shot_ledger := false
+var shot_map := false
+var map_ui: Control
+var map_btn: Button
 var ledger_ui: Control
 var shot_path := ""
 var shot_frames := 0
@@ -47,6 +50,9 @@ func _ready() -> void:
 			shot_path = a.substr(7)
 		if a.begins_with("--lang="):
 			L.set_lang(a.substr(7))
+		if a == "--shot-map":
+			shot_map = true
+			GameState.new_game("portugal")
 		if a == "--shot-ledger":
 			shot_ledger = true
 			GameState.new_game("portugal")
@@ -367,6 +373,20 @@ func _build_hud() -> void:
 	market.closed.connect(_toggle_dock)
 	ledger_ui = load("res://scripts/ledger_ui.gd").new()
 	layer.add_child(ledger_ui)
+	map_ui = load("res://scripts/map_ui.gd").new()
+	map_ui.visible = false
+	layer.add_child(map_ui)
+	map_ui.closed.connect(func(): map_ui.visible = false)
+	map_ui.arrived.connect(_on_arrived)
+	map_btn = UISkin.button("", "paper", Vector2(130, 64))
+	map_btn.anchor_left = 1.0
+	map_btn.anchor_right = 1.0
+	map_btn.offset_left = -290
+	map_btn.offset_right = -156
+	map_btn.offset_top = 14
+	map_btn.offset_bottom = 78
+	map_btn.pressed.connect(_open_map)
+	layer.add_child(map_btn)
 	hud_prompt = Label.new()
 	hud_prompt.anchor_left = 0.5
 	hud_prompt.anchor_right = 0.5
@@ -384,16 +404,27 @@ func _toggle_dock() -> void:
 	docked = not docked
 	ship_speed = 0.0
 	if docked:
-		# 다른 항구에 닿으면 항해한 날만큼 날짜가 흐르고 시세가 기준으로 돌아간다(로블록스판 recover 규칙).
-		if near_port != last_port:
-			GameState.day += 3
-			for k in GameState.stock.keys():
-				GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), 3.0)
-			last_port = near_port
-			GameState.save_game()
+		near_port = GameState.port_id
 		GameState.mark_visit(near_port)
+		GameState.remember_prices(near_port)
 		market.open(near_port)
 	market.visible = docked
+
+func _open_map() -> void:
+	if market.visible:
+		return
+	map_ui.visible = true
+	map_ui.open_map()
+
+# 먼 바다 항해를 마치고 새 항구에 닿으면: 배를 항구 앞바다에 두고 교역소를 연다.
+func _on_arrived(pid: String) -> void:
+	map_ui.visible = false
+	near_port = pid
+	ship.position = Vector3(0, 0, -200)
+	ship_heading = 0.0
+	ship_speed = 0.0
+	docked = false
+	_toggle_dock()
 
 # [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
 func _apply_quality() -> void:
@@ -493,13 +524,16 @@ func _physics_process(delta: float) -> void:
 		var d := Vector2(ship.position.x - P.center.x, ship.position.z - P.center.z - 60).length()
 		if d < dist:
 			dist = d
-			near_port = P.id
+	near_port = GameState.port_id
 	near = dist < 90.0
 	hud_info.text = L.t("HUD_SAIL", {"kn": "%.1f" % (abs(ship_speed) * 1.94), "hdg": "%03d" % int(fposmod(-rad_to_deg(ship_heading), 360.0)), "port": _port_name(), "dist": int(dist)}) + "\n" + L.t("HUD_FUNDS", {"coins": GameState.coins, "used": GameState.cargo_used(), "cap": GameState.cargo_cap()})
 	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
 	if market and market.visible:
 		hud_prompt.text = ""
-	hud_title.visible = not (market and market.visible) and not (ledger_ui and ledger_ui.open)
+	hud_title.visible = not (market and market.visible) and not (ledger_ui and ledger_ui.open) and not (map_ui and map_ui.visible)
+	if map_btn:
+		map_btn.text = L.t("MAP_OPEN")
+		map_btn.visible = not (market and market.visible) and not (map_ui and map_ui.visible)
 	hud_info.visible = hud_title.visible
 	if touch:
 		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
@@ -509,7 +543,6 @@ func _physics_process(delta: float) -> void:
 		shot_frames += 1
 		if shot_market and shot_frames == 20 and not docked:
 			ship.position = Vector3(0, 0, -200)
-			near_port = "lisbon"
 			GameState.buy("lisbon", "salt", 3)
 			_toggle_dock()
 		if not shot_market and not shot_ledger and shot_frames == 3 and ledger_ui:
@@ -520,9 +553,16 @@ func _physics_process(delta: float) -> void:
 			# 튜토리얼 한 바퀴를 실제 규칙으로 실행: 리스본 후추 5개 → 런던 입항 → 판매
 			GameState.buy("lisbon", "pepper", 5)
 			GameState.day += 3
+			GameState.port_id = "london"
 			GameState.mark_visit("london")
 			GameState.sell("london", "pepper", 5)
 			ledger_ui.set_open(true)
+		if shot_map and shot_frames == 15:
+			ledger_ui.set_open(false)
+			_open_map()
+			map_ui.selected = "london"
+			map_ui._refresh_text()
+			map_ui.queue_redraw()
 		if shot_frames == 150:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(shot_path)

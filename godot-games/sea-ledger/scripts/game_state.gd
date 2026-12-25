@@ -14,6 +14,11 @@ var day := 0
 var ledger: Array = []           # 거래 장부 기록
 var first_profit := 0            # 처음 낸 실제 이익(장부 기록 기준, 연출용)
 var visited: Dictionary = {}     # 들른 항구
+var port_id := "lisbon"          # 지금 정박·근처 항구
+var hull := 100                  # 선체(로블록스판 State.new: ship.hull)
+var crew := 20
+var supplies := 30               # 시작 보급 30(원판)
+var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/ports.json", FileAccess.READ)
@@ -34,6 +39,12 @@ func new_game(nid: String) -> void:
 	ledger = []
 	first_profit = 0
 	visited = {"lisbon": true}
+	port_id = "lisbon"
+	var sd: Dictionary = data.get("Ships", {}).get(ship_id, {})
+	hull = int(sd.get("hull", 100))
+	crew = int(sd.get("crew", 20))
+	supplies = 30
+	price_seen = {}
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -160,7 +171,8 @@ func save_game() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
-			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited}))
+			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen}))
 	changed.emit()
 
 func load_game() -> bool:
@@ -180,4 +192,38 @@ func load_game() -> bool:
 	ledger = d.get("ledger", [])
 	first_profit = int(d.get("first_profit", 0))
 	visited = d.get("visited", {})
+	port_id = str(d.get("port", "lisbon"))
+	hull = int(d.get("hull", 100))
+	crew = int(d.get("crew", 20))
+	supplies = int(d.get("supplies", 30))
+	price_seen = d.get("price_seen", {})
 	return true
+
+func ship_def() -> Dictionary:
+	return data.get("Ships", {}).get(ship_id, {})
+
+func port(pid: String) -> Dictionary:
+	return data.get("Ports", {}).get(pid, {})
+
+## 시세 기억(B4): 교역소를 열 때 그 항구의 실제 가격을 기록한다.
+func remember_prices(pid: String) -> void:
+	var g := {}
+	var p := port(pid)
+	for gid in (p.get("produces", []) as Array) + (p.get("demands", []) as Array):
+		if data.get("Goods", {}).has(gid):
+			g[gid] = [buy_price(pid, gid), sell_price(pid, gid)]
+	price_seen[pid] = {"day": day, "goods": g}
+
+## 1517 포르투갈 선장이 아는 항구(S3 초안: 들른 곳 + 리스본 기준 대서양·지중해·서아프리카 범위).
+## GPT의 known/rumored/unknown 고증표가 오면 그 표로 바꾼다.
+func knowledge(pid: String) -> String:
+	if visited.has(pid):
+		return "visited"
+	var p := port(pid)
+	var lat := float(p.get("lat", 0))
+	var lon := float(p.get("lon", 0))
+	if lon > -32 and lon < 42 and lat > -36 and lat < 62:
+		return "known"
+	if lon >= 42 and lon < 80 and lat > -36 and lat < 30:
+		return "rumored"
+	return "unknown"
