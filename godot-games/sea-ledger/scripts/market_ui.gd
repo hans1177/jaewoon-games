@@ -7,6 +7,7 @@ signal closed
 
 var port_id := ""
 var list: VBoxContainer
+var scroll: ScrollContainer
 var header: Label
 var msg: Label
 var title: Label
@@ -69,7 +70,7 @@ func _ready() -> void:
 	head.add_child(close_btn)
 	header = _label("", 19, INK)
 	col.add_child(header)
-	var scroll := ScrollContainer.new()
+	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
@@ -82,9 +83,13 @@ func _ready() -> void:
 	L.changed.connect(refresh)
 
 func open(pid: String) -> void:
+	var changed_port := port_id != pid
 	port_id = pid
 	msg.text = ""
 	refresh()
+	# A new exchange starts at its first goods; same-port refresh/reopen keeps reading position.
+	if changed_port:
+		scroll.scroll_vertical = 0
 
 func _label(t: String, size: int, color: Color) -> Label:
 	var l := Label.new()
