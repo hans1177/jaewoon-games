@@ -1,0 +1,84 @@
+extends Node
+## 언어(자동 로드 싱글턴 L). 한국어·영어·일본어·중국어 간체. 설정에서 바꾸고 user://settings.json 에 저장.
+## 처음 켤 때는 기기(나중에 스팀) 언어를 보고 고른다. 번역표: i18n/ui.csv
+signal changed
+const LANGS := ["ko", "en", "ja", "zh_CN"]
+const LANG_NAMES := {"ko": "한국어", "en": "English", "ja": "日本語", "zh_CN": "简体中文"}
+var lang := "ko"
+var table := {}   # key → {lang: text}
+
+func _ready() -> void:
+	_load_csv("res://i18n/ui.csv")
+	var saved := _load_settings()
+	if saved.has("lang") and LANGS.has(saved.lang):
+		lang = saved.lang
+	else:
+		var sys := OS.get_locale()
+		lang = "ko" if sys.begins_with("ko") else ("ja" if sys.begins_with("ja") else ("zh_CN" if sys.begins_with("zh") else "en"))
+	_apply_fonts()
+
+func _load_csv(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return
+	var header := f.get_csv_line()
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() < 2 or row[0] == "":
+			continue
+		var entry := {}
+		for i in range(1, min(row.size(), header.size())):
+			entry[header[i]] = row[i]
+		table[row[0]] = entry
+
+func t(key: String, args := {}) -> String:
+	var e: Dictionary = table.get(key, {})
+	var s: String = e.get(lang, e.get("ko", key))
+	for k in args:
+		s = s.replace("{" + str(k) + "}", str(args[k]))
+	return s
+
+func set_lang(l: String) -> void:
+	if not LANGS.has(l):
+		return
+	lang = l
+	_save_settings({"lang": l})
+	_apply_fonts()
+	changed.emit()
+
+# 글꼴: 언어마다 첫 글꼴을 바꾸고 나머지는 대체(폴백)로 둔다. 제목은 명조, 본문은 고딕.
+var title_font: FontFile
+var body_font: FontFile
+func _font(name: String) -> FontFile:
+	return load("res://assets/fonts/%s" % name) as FontFile
+
+func _apply_fonts() -> void:
+	var order: Array = {"ko": ["KR", "JP", "SC"], "en": ["KR", "JP", "SC"], "ja": ["JP", "KR", "SC"], "zh_CN": ["SC", "JP", "KR"]}[lang]
+	# 용량 절약: 명조는 한글만 넣고, 일본어·중국어 제목은 같은 언어의 고딕을 쓴다.
+	var sans := []
+	for code in order:
+		var f := _font("NotoSans%s-Medium-sub.otf" % code)
+		if f: sans.append(f)
+	if sans.is_empty():
+		return
+	var serif_kr := _font("NotoSerifKR-Bold-sub.otf")
+	title_font = (serif_kr if (lang == "ko" or lang == "en") and serif_kr else sans[0] as FontFile).duplicate()
+	title_font.fallbacks = sans
+	body_font = (sans[0] as FontFile).duplicate()
+	body_font.fallbacks = sans.slice(1)
+	var th := Theme.new()
+	th.default_font = body_font
+	th.default_font_size = 18
+	get_tree().root.theme = th
+
+func _load_settings() -> Dictionary:
+	var f := FileAccess.open("user://settings.json", FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text()) if f else null
+	return d if d is Dictionary else {}
+
+func _save_settings(d: Dictionary) -> void:
+	var cur := _load_settings()
+	cur.merge(d, true)
+	var f := FileAccess.open("user://settings.json", FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(cur))
