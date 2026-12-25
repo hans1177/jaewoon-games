@@ -18,6 +18,9 @@ var port_id := "lisbon"          # 지금 정박·근처 항구
 var hull := 100                  # 선체(로블록스판 State.new: ship.hull)
 var crew := 20
 var supplies := 30               # 시작 보급 30(원판)
+var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
+var battles_won := 0
+var battles_lost := 0
 var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
 
 func _ready() -> void:
@@ -45,6 +48,9 @@ func new_game(nid: String) -> void:
 	crew = int(sd.get("crew", 20))
 	supplies = 30
 	price_seen = {}
+	fame = 0
+	battles_won = 0
+	battles_lost = 0
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -172,7 +178,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func load_game() -> bool:
@@ -197,6 +203,9 @@ func load_game() -> bool:
 	crew = int(d.get("crew", 20))
 	supplies = int(d.get("supplies", 30))
 	price_seen = d.get("price_seen", {})
+	fame = int(d.get("fame", 0))
+	battles_won = int(d.get("bw", 0))
+	battles_lost = int(d.get("bl", 0))
 	return true
 
 func ship_def() -> Dictionary:
@@ -227,3 +236,54 @@ func knowledge(pid: String) -> String:
 	if lon >= 42 and lon < 80 and lat > -36 and lat < 30:
 		return "rumored"
 	return "unknown"
+
+
+# ---------- 해전(S4) — 원판 Services/Battle.luau 의 playerFighter·enemyLevel·settle 중 데모에 있는 부분만 그대로 ----------
+# 선단·기술·카드 지원·동료 임무·보험·경험치는 아직 고도판에 없어서 0/없음으로 둔다(원판 기본값과 같음).
+func player_fighter() -> Dictionary:
+	var def := ship_def()
+	var cdata := Combat.load_data()
+	var slots := int(cdata.get("slotsLv1", 3))
+	var skills: Array = []
+	for id in cdata.get("DefaultLoadout", []):
+		if skills.size() < slots:
+			skills.append(id)
+	return {"name": "우리 배", "hull": hull, "maxHull": int(def.get("hull", 100)), "crew": crew, "maxCrew": int(def.get("crew", 20)),
+		"cannons": int(def.get("cannons", 4)), "speed": float(def.get("speed", 7)), "steam": false, "fuel": 0,
+		"cannonMult": 1.0, "meleeMult": 1.0, "pumpReduction": 0.0, "skills": skills, "level": 1}
+
+func enemy_level(rng: Callable) -> int:
+	var def := ship_def()
+	var base := Combat.equivalent_level(float(def.get("cannons", 4)), float(def.get("hull", 100)), float(def.get("crew", 20)))
+	return maxi(1, base + int(floor(rng.call() * 3)) - 1)
+
+# 결과 반영. 돌려주는 값: 화면에 띄울 문장들
+func battle_settle(result: Dictionary, level: int) -> Array:
+	var msgs: Array = []
+	hull = maxi(1, int(floor(result.a.hull)))
+	crew = maxi(1, int(floor(result.a.crew)))
+	var reward := Combat.pirate_reward(level)
+	if result.winner == "a":
+		var got: int = int(floor(reward.coins * 1.5)) if result.reason in ["boarded", "surrender"] else int(reward.coins)
+		coins += got
+		fame += int(reward.fame)
+		battles_won += 1
+		msgs.append(["BATTLE_WIN", {"coins": got, "fame": reward.fame}])
+	elif result.winner == "b":
+		var lost := int(floor(coins * 0.1))
+		coins -= lost
+		for gid in cargo.keys():
+			var q := int(cargo[gid])
+			var take := q / 2
+			cargo[gid] = q - take
+			if cargo[gid] <= 0:
+				cargo.erase(gid)
+				basis.erase(gid)
+		hull = maxi(1, int(floor(int(ship_def().get("hull", 100)) * 0.2)))
+		battles_lost += 1
+		msgs.append(["BATTLE_LOSE", {"coins": lost}])
+	else:
+		msgs.append(["BATTLE_DRAW", {}])
+	ledger.append({"d": day, "port": port_id, "event": "battle", "winner": result.winner, "reason": result.reason, "lv": level})
+	save_game()
+	return msgs

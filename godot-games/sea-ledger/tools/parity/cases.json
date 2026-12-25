@@ -1,13 +1,205 @@
 {
  "note": "로블록스(Luau 원본) ↔ 고도(GDScript 이식) 동등성 검사 입력표. 같은 입력에 같은 출력이어야 이식본으로 인정한다(오너 \"코드 이식 자동화\"). 항목 추가는 여기 한 줄.",
- "stock": [0.7, 1.0, 1.3],
- "event": [1.0, 1.2],
- "sellBonus": [0, 0.1],
- "stockSteps": [[1.0, 5, true], [1.0, 5, false], [0.6, 12, true], [1.4, 3, false]],
- "recover": [[0.8, 3], [1.3, 1.5], [0.5, 10]],
- "crew": [1, 9, 10, 11, 25, 60],
- "plans": [[7, 20, 1842.862, 1.0], [7, 20, 1842.862, 1.11], [9, 35, 9000, 0.9], [5, 12, 300, 1.2]],
- "weatherPorts": ["lisbon", "london", "seville", "venice", "nagasaki", "calicut"],
+ "stock": [
+  0.7,
+  1.0,
+  1.3
+ ],
+ "event": [
+  1.0,
+  1.2
+ ],
+ "sellBonus": [
+  0,
+  0.1
+ ],
+ "stockSteps": [
+  [
+   1.0,
+   5,
+   true
+  ],
+  [
+   1.0,
+   5,
+   false
+  ],
+  [
+   0.6,
+   12,
+   true
+  ],
+  [
+   1.4,
+   3,
+   false
+  ]
+ ],
+ "recover": [
+  [
+   0.8,
+   3
+  ],
+  [
+   1.3,
+   1.5
+  ],
+  [
+   0.5,
+   10
+  ]
+ ],
+ "crew": [
+  1,
+  9,
+  10,
+  11,
+  25,
+  60
+ ],
+ "plans": [
+  [
+   7,
+   20,
+   1842.862,
+   1.0
+  ],
+  [
+   7,
+   20,
+   1842.862,
+   1.11
+  ],
+  [
+   9,
+   35,
+   9000,
+   0.9
+  ],
+  [
+   5,
+   12,
+   300,
+   1.2
+  ]
+ ],
+ "weatherPorts": [
+  "lisbon",
+  "london",
+  "seville",
+  "venice",
+  "nagasaki",
+  "calicut"
+ ],
  "weatherDays": 40,
- "routes": [["lisbon", "london"], ["lisbon", "calicut"], ["london", "nagasaki"], ["seville", "havana"], ["venice", "istanbul"]]
+ "routes": [
+  [
+   "lisbon",
+   "london"
+  ],
+  [
+   "lisbon",
+   "calicut"
+  ],
+  [
+   "london",
+   "nagasaki"
+  ],
+  [
+   "seville",
+   "havana"
+  ],
+  [
+   "venice",
+   "istanbul"
+  ]
+ ],
+ "combat": {
+  "seeds": [
+   1,
+   7,
+   42,
+   99,
+   1234,
+   5555,
+   8080,
+   31337,
+   65535,
+   999999
+  ],
+  "levels": [
+   1,
+   2,
+   4,
+   7,
+   10
+  ],
+  "players": [
+   {
+    "name": "우리 배",
+    "hull": 120,
+    "maxHull": 120,
+    "crew": 20,
+    "maxCrew": 20,
+    "cannons": 4,
+    "speed": 7,
+    "steam": false,
+    "fuel": 0,
+    "cannonMult": 1,
+    "meleeMult": 1,
+    "pumpReduction": 0,
+    "skills": [
+     "broadside",
+     "repair",
+     "cutlass_flurry"
+    ],
+    "level": 1
+   },
+   {
+    "name": "우리 선단(2척)",
+    "hull": 260,
+    "maxHull": 300,
+    "crew": 55,
+    "maxCrew": 60,
+    "cannons": 14,
+    "speed": 8.5,
+    "steam": true,
+    "fuel": 3,
+    "cannonMult": 1.12,
+    "meleeMult": 1.06,
+    "pumpReduction": 0.1,
+    "skills": [
+     "steam_burst",
+     "chain_shot",
+     "grapeshot",
+     "ram",
+     "rally",
+     "pistol_volley"
+    ],
+    "level": 5
+   }
+  ],
+  "equiv": [
+   [
+    4,
+    120,
+    20
+   ],
+   [
+    14,
+    300,
+    60
+   ],
+   [
+    3,
+    70,
+    12
+   ],
+   [
+    30,
+    600,
+    150
+   ]
+  ]
+ }
 }

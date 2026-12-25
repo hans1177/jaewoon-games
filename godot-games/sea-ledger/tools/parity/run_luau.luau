@@ -3,9 +3,10 @@ local Ports = require("./Ports")
 local TradeMath = require("./TradeMath")
 local Voyage = require("./Voyage")
 local SeaRoutes = require("./SeaRoutes")
+local Combat = require("./Combat")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -26,4 +27,21 @@ for _, c in CASES.crew do out.supplies[tostring(c)] = Voyage.suppliesPerDay(c) e
 for i, c in CASES.plans do local r = Voyage.plan(c[1], false, 0, 0, c[2], c[4] and c[3] or c[3], c[4]) out.plan[tostring(i)] = { days = r.days, supplies = r.supplies } end
 for _, p in CASES.weatherPorts do for d = 0, CASES.weatherDays - 1 do local w = Voyage.weather(d, p) out.weather[p .. "|" .. d] = { id = w.id, wind = w.wind } end end
 for _, r in CASES.routes do out.route[r[1] .. "|" .. r[2]] = SeaRoutes.lengthKm(r[1], r[2], Ports.Ports) end
+local function lcg(seed)
+	local x = math.floor(seed) % 2147483647
+	if x <= 0 then x += 2147483646 end
+	return function() x = (x * 48271) % 2147483647 return x / 2147483647 end
+end
+for pi, pl in CASES.combat.players do
+	for _, lv in CASES.combat.levels do
+		for _, sd in CASES.combat.seeds do
+			local rng = lcg(sd * 31 + lv)
+			local foe = Combat.pirate(lv, rng)
+			local r = Combat.run(pl, foe, rng, false)
+			out.combat[pi .. "|" .. lv .. "|" .. sd] = { winner = r.winner, reason = r.reason, rounds = r.rounds, ah = r.a.hull, ac = r.a.crew, bh = r.b.hull, bc = r.b.crew, foe = foe.name, log = table.concat(r.log, "\n") }
+		end
+	end
+end
+for i, e in CASES.combat.equiv do out.equiv[tostring(i)] = Combat.equivalentLevel(e[1], e[2], e[3]) end
+for _, lv in CASES.combat.levels do local w = Combat.pirateReward(lv) out.reward[tostring(lv)] = { coins = w.coins, xp = w.xp, fame = w.fame } end
 print("PARITY " .. enc(out))

@@ -30,6 +30,20 @@ exp = open(os.path.join(proj, 'tools/export_data.luau')).read()
 enc = exp[exp.index('local function enc('):exp.index('\nlocal keys = {}')].replace('%.6g', '%.17g')  # 비교용은 전체 정밀도
 src = src.replace('local CASES = nil --@@CASES@@', 'local CASES = ' + lua(cases)).replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'parity_run.luau'), 'w').write(src)
+# 해전 스킬 표(data/combat.json)는 원본 Skills.luau 에서 매번 새로 뽑는다(고도에서 손대지 않음)
+cx = open(os.path.join(proj, 'tools/export_combat.luau')).read().replace('--@@ENC@@', enc)
+open(os.path.join(tmp, 'export_combat_run.luau'), 'w').write(cx)
+rc = subprocess.run([luau, 'export_combat_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=120)
+cl = next((l for l in rc.stdout.splitlines() if l.startswith('COMBAT ')), None)
+if not cl:
+    print('COMBAT_EXPORT_FAILED', rc.stderr[-800:]); sys.exit(2)
+cnew = json.loads(cl[7:]); cpath = os.path.join(proj, 'data/combat.json')
+cold = json.load(open(cpath)) if os.path.exists(cpath) else None
+if cold != cnew:
+    if '--write-drift' in sys.argv or cold is None:
+        json.dump(cnew, open(cpath, 'w'), ensure_ascii=False, indent=0); print('COMBAT_DATA_WRITTEN')
+    else:
+        print('DRIFT_COMBAT data/combat.json 이 원본 Skills 와 다름 → --write-drift')
 r = subprocess.run([luau, 'parity_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=300)
 line = next((l for l in r.stdout.splitlines() if l.startswith('PARITY ')), None)
 if not line:

@@ -37,6 +37,7 @@ var shot_ledger := false
 var shot_map := false
 var shot_title := false
 var shot_port := false
+var shot_battle := false
 var title_ui: Control
 var map_ui: Control
 var map_btn: Button
@@ -55,6 +56,9 @@ func _ready() -> void:
 			L.set_lang(a.substr(7))
 		if a.begins_with("--port="):
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-battle":
+			shot_battle = true
+			GameState.new_game("portugal")
 		if a == "--shot-port":
 			shot_port = true
 		if a == "--shot-title":
@@ -636,6 +640,12 @@ func _physics_process(delta: float) -> void:
 		if shot_port and shot_frames < 140:
 			ship.position = Vector3(10, 0, -175)  # 항구 가까이(항구 3D 검사용)
 			ship_speed = 0.0
+		if shot_battle and shot_frames == 10:
+			ledger_ui.set_open(false)
+			_open_map()
+			map_ui.naval.start(Combat.lcg(4242))
+		if shot_battle and shot_frames == 40:
+			map_ui.naval.skip_to_end()
 		if shot_frames == 150:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(shot_path)
