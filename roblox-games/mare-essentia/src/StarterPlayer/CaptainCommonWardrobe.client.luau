@@ -26,8 +26,17 @@ local function report(char, status)
  char:SetAttribute("MareCommonCaptainStatus",status)
  print("[CaptainCommon]",status,game.PlaceVersion,char:GetAttribute("MareCommonCaptainGender"))
 end
+local function commonGender(char)
+ local g=char and char:GetAttribute("MareCommonCaptainGender")
+ -- Never mount over a successfully selected registered wardrobe, including while preloading.
+ local selected=char and char:GetAttribute("MareWardrobeEquipped")
+ local selectedOutfit=char and char:FindFirstChild("CaptainOutfit")
+ if selected~=nil and selectedOutfit and selectedOutfit:GetAttribute("MareWardrobeId")==selected
+  and type(selectedOutfit:GetAttribute("RegisteredAssetId"))=="number" then return nil end
+ return if g=="male" or g=="female" then g else nil
+end
 local function valid(char,g)
- return char.Parent and player.Character == char and char:GetAttribute("MareCommonCaptainGender") == g
+ return char.Parent and player.Character == char and commonGender(char) == g
 end
 local function restore(hidden)
  for p,t in hidden do if p.Parent then p.LocalTransparencyModifier=t end end
@@ -109,6 +118,18 @@ local function hideOld(char,hidden,regionalShoes)
   end
  end
 end
+local contentJob
+-- task.cancel closes a scheduled coroutine; a failed cancellation is not completion.
+-- Roblox may still fetch cached content internally; abandoned callbacks cannot publish results.
+local function retireContentJob(job)
+ if not job or job.done then return true end
+ job.abandoned=true
+ if not job.thread then return false end
+ if coroutine.status(job.thread)=="dead" then job.done=true;return true end
+ local cancelled=pcall(task.cancel,job.thread)
+ if cancelled and coroutine.status(job.thread)=="dead" then job.done=true;return true end
+ return false
+end
 local function preload(char,g)
  local deadline=os.clock()+60
  local items={}
@@ -123,23 +144,32 @@ local function preload(char,g)
   end
   if count==0 then return false,"NO_MESH "..key end
  end
+ if not valid(char,g) then return false,"CHANGED" end
  local done, failure=false,nil
+ local job={char=char,gender=g,done=false}
+ contentJob=job
  local states={}
  local function idKey(id) return tostring(id):match('^rbxassetid://(%d+)$') or tostring(id):match('[?&]id=(%d+)') or tostring(id) end
- task.spawn(function()
+ job.thread=task.spawn(function()
   local ok,err=pcall(function()
    ContentProvider:PreloadAsync(items,function(id,status)
+    if job.abandoned then return end
     states[idKey(id)]=status
     if status~=Enum.AssetFetchStatus.Success and not failure then failure=tostring(id).." "..tostring(status) end
    end)
   end)
   if not ok then failure=tostring(err) end
-  done=true
+  done=true; job.done=true
  end)
  deadline=os.clock()+15
  while not done and valid(char,g) and os.clock()<deadline do task.wait(0.1) end
- if not valid(char,g) then return false,"CHANGED" end
- if not done then return false,"CONTENT_TIMEOUT" end
+ if not valid(char,g) then
+  retireContentJob(job)
+  return false,"CHANGED"
+ end
+ if not done then
+  return false,if retireContentJob(job) then "CONTENT_TIMEOUT" else "CONTENT_HOLD"
+ end
  if failure then return false,"CONTENT_FAIL "..failure end
  for _,mesh in items do
   local state=states[idKey(mesh.MeshId)]
@@ -209,50 +239,68 @@ end
 local tracked,gender=nil,nil
 local mounted=false
 local regionalConnection
+-- Limit retries to transient material readiness and lost previously mounted common slots.
+-- Retire an expired/invalidated preload before starting a new job. An uncancellable
+-- thread keeps its explicit HOLD status, rather than silently blocking retries.
+local MAX_RETRIES=3
+local retryCount,retryAt=0,nil
+local function scheduleRetry()
+ if retryCount<MAX_RETRIES then retryAt=os.clock()+5*2^retryCount end
+end
+local function tryMount(char,g)
+ retryAt=nil
+ if not valid(char,g) then return end
+ if not retireContentJob(contentJob) then
+  report(char,"COMMON_CONTENT_HOLD");scheduleRetry();return
+ end
+ local rig=char:GetAttribute("MareOfficialRigJoints")
+ if rig~=52 then
+  report(char,"COMMON_RIG_FALLBACK")
+  if rig==nil then scheduleRetry() end
+  return
+ end
+ if not regionalConnection then
+  regionalConnection=char:GetAttributeChangedSignal("MareSevilleRegionalBodyReady"):Connect(function()
+   if valid(char,g) then
+    if mounted then hideOld(char,hidden,regionalShoesReady(char)) end
+    syncRegionalBody(char,g)
+   end
+  end)
+ end
+ Pose.suppressUnsafeCommonSleeves(char)
+ report(char,"COMMON_PENDING")
+ local ok,reason=preload(char,g)
+ if valid(char,g) and ok then
+  local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
+  if fitted and result then syncRegionalBody(char,g) end
+  if fitted and result and worn(char,g) then
+   mounted=true; hideOld(char,hidden,regionalShoesReady(char)); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
+  else
+   restore(commonBodyHidden);clear(char,g)
+   report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
+  end
+ elseif valid(char,g) then
+  report(char,"COMMON_"..tostring(reason))
+  if reason=="CONTENT_TIMEOUT" or reason=="CONTENT_HOLD" or (type(reason)=="string" and (reason:match("^PENDING ") or reason:match("^CONTENT_FAIL "))) then scheduleRetry() end
+ end
+end
 while true do
  local char=player.Character
- local g=char and char:GetAttribute("MareCommonCaptainGender")
- -- The server marks a selected registered wardrobe only after a successful mount.
- -- Do not let the common preview layer hide that selected garment/its regional accessories.
- local selected=char and char:GetAttribute("MareWardrobeEquipped")
- local selectedOutfit=char and char:FindFirstChild("CaptainOutfit")
- if selected~=nil and selectedOutfit and selectedOutfit:GetAttribute("MareWardrobeId")==selected
-  and type(selectedOutfit:GetAttribute("RegisteredAssetId"))=="number" then g=nil end
- if g~="male" and g~="female" then g=nil end
+ local g=commonGender(char)
  if tracked~=char or gender~=g then
   if regionalConnection then regionalConnection:Disconnect();regionalConnection=nil end
   restore(commonBodyHidden);restore(hidden);clear(tracked,gender)
   tracked,gender,mounted=char,g,false
-  if char and g then
-   if char:GetAttribute("MareOfficialRigJoints") ~= 52 then
-    report(char,"COMMON_RIG_FALLBACK")
-    continue
-   end
-   regionalConnection=char:GetAttributeChangedSignal("MareSevilleRegionalBodyReady"):Connect(function()
-    if valid(char,g) then
-     if mounted then hideOld(char,hidden,regionalShoesReady(char)) end
-     syncRegionalBody(char,g)
-    end
-   end)
-   Pose.suppressUnsafeCommonSleeves(char)
-   report(char,"COMMON_PENDING")
-   local ok,reason=preload(char,g)
-   if valid(char,g) and ok then
-    local fitted,result=pcall(Pose.applyRegisteredMobOutfit,char,false,g)
-    if fitted and result then syncRegionalBody(char,g) end
-    if fitted and result and worn(char,g) then
-     mounted=true; hideOld(char,hidden,regionalShoesReady(char)); report(char,"COMMON_MOUNTED_BASE_SLEEVES")
-    else
-     restore(commonBodyHidden);clear(char,g)
-     report(char,"COMMON_FIT_FAIL "..tostring(if fitted then char:GetAttribute("OutfitMissing") else result))
-    end
-   elseif valid(char,g) then report(char,"COMMON_"..tostring(reason)) end
-  end
+  retryCount,retryAt=0,nil
+  if char and g then tryMount(char,g) end
  elseif mounted and char and g then
   Pose.suppressUnsafeCommonSleeves(char)
   syncRegionalBody(char,g)
   if worn(char,g) then hideOld(char,hidden,regionalShoesReady(char))
-  else restore(commonBodyHidden);restore(hidden);clear(char,g);mounted=false;report(char,"COMMON_LOST") end
+  else restore(commonBodyHidden);restore(hidden);clear(char,g);mounted=false;report(char,"COMMON_LOST");scheduleRetry() end
+ elseif char and g and retryAt and os.clock()>=retryAt then
+  retryCount+=1
+  tryMount(char,g)
  end
  task.wait(1)
 end
