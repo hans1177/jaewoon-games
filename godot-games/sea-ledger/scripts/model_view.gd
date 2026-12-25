@@ -38,16 +38,16 @@ func show_model(path: String, px: int) -> bool:
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.85, 0.82, 0.78)
-	e.ambient_light_energy = 1.0
+	e.ambient_light_energy = 0.75
 	env.environment = e
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, -30, 0)
-	sun.light_energy = 1.6
+	sun.light_energy = 1.0
 	vp.add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, 150, 0)
-	fill.light_energy = 0.8
+	fill.light_energy = 0.35
 	vp.add_child(fill)
 	holder = Node3D.new()
 	vp.add_child(holder)
