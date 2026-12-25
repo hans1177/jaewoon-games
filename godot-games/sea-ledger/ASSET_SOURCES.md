@@ -9,3 +9,5 @@
 | assets/ui/*.png, strip_trade.jpg | roblox-games/mare-essentia/assets/cardart/ui_*.png | PROJECT_ORIGINAL_ART (오너 원본, 드롭박스 입고) | 확인 필요(원본 기록 참조) |
 | assets/goods/*.png (117) | roblox-games/mare-essentia/assets/goods/ (128px로 축소) | 원본 license.json 참조 | 확인 필요 |
 | assets/fonts/*-sub.otf | Noto Sans/Serif CJK (부분 글꼴) | SIL OFL 1.1 | 아니오 |
+| assets/ui/ency_bg_book.jpg | roblox-games/mare-essentia/assets/cardart/ency_bg_book.png (JPG 변환) | PROJECT_ORIGINAL_ART (오너 원본, GPT 발견 8056731301) | 확인 필요 |
+| assets/fonts/DejaVuSans-Latin-sub.ttf | DejaVu Sans 라틴 부분 글꼴 | DejaVu Fonts License | 아니오 |

@@ -21,3 +21,15 @@ UNDOCK,출항,Set sail,出港,出港
 DOCK_PROMPT,E — {port} 입항,E — Dock at {port},E — {port}に入港,E — 驶入{port}
 DOCKED_PROMPT,{port} 항구에 정박 중 (E로 출항),Docked at {port} (E to set sail),{port}に停泊中（Eで出港）,停泊于{port}（按E出港）
 PARTIAL,({n}개는 거래됨),({n} traded),（{n}個は取引済み）,（已成交{n}件）
+LEDGER_OPEN,장부,Ledger,台帳,账簿
+LEDGER_CLOSE,장부 덮기,Close ledger,台帳を閉じる,合上账簿
+LEDGER_TITLE,선장의 장부,Captain's Ledger,船長の台帳,船长的账簿
+GOALS,첫 항해의 목표,Goals of the first voyage,初航海の目標,首航目标
+GOAL_BUY,{port}에서 {good} 사기,Buy {good} in {port},{port}で{good}を買う,在{port}买入{good}
+GOAL_SAIL,{port}에 입항하기,Dock at {port},{port}に入港する,驶入{port}
+GOAL_SELL,{good}를 팔아 이익을 장부에 적기,Sell {good} and record the profit,{good}を売って利益を台帳に記す,卖出{good}并记下利润
+LEDGER_RECORDS,거래 기록,Trade records,取引記録,交易记录
+LEDGER_EMPTY,아직 판매 기록이 없어요,No sales recorded yet,まだ売却の記録がありません,尚无卖出记录
+LEDGER_ROW,"{day}일 · {port} · {good} {q}개 · {pl}","Day {day} · {port} · {good} ×{q} · {pl}","{day}日目 · {port} · {good} {q}個 · {pl}","第{day}天 · {port} · {good} {q}件 · {pl}"
+LEDGER_TOTAL,누계 손익 {pl} 두카트,Total {pl} ducats,累計損益 {pl} ドゥカート,累计盈亏 {pl} 达克特
+DUCATS,두카트,ducats,ドゥカート,达克特
