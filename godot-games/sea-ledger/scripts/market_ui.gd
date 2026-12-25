@@ -353,11 +353,15 @@ func _quest_tab() -> void:
 		if q.get("rewardPermit") != null:
 			reward += " · " + L.t("Q_PERMIT_SHORT", {"port": GS.port_name(str(q.rewardPermit))})
 		var body := goal + "\n" + reward
-		if q.get("story") != null and r <= 1:
-			body = str(q.story) + "\n" + body
 		var btns: Array = []
+		if q.get("hook") != null:
+			btns.append(_btn(L.t("Q_STORY"), "paper", true, func(): _quest_scene(q, "start", []); return ["", {}], 110))
 		if e.ready and (e.here or k != "deliver"):
-			btns.append(_btn(L.t("Q_CLAIM"), "gold", true, func(): return GS.quest_claim(qid)))
+			btns.append(_btn(L.t("Q_CLAIM"), "gold", true, func():
+				var qres: Array = GS.quest_claim(qid)
+				if qres.size() > 0 and qres[0] is Array and qres[0][0] == "Q_DONE_MSG":
+					_quest_scene(q, "end", qres)
+				return qres))
 		elif k == "deliver" and e.here:
 			btns.append(_btn(L.t("Q_DELIVER"), "gold", int(GS.cargo.get(str(q.goodId), 0)) > 0, func(): return GS.quest_turn_in(qid)))
 		elif k == "win" and not e.active:
@@ -369,6 +373,15 @@ func _quest_tab() -> void:
 		list.add_child(_label(L.t("Q_MORE", {"n": others - 12}), 15, INK_SOFT))
 	if shown == 0:
 		list.add_child(_label(L.t("Q_NONE"), 16, INK_SOFT))
+
+var scene_node: Control = null
+
+func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
+	if scene_node and is_instance_valid(scene_node):
+		scene_node.queue_free()
+	scene_node = load("res://scripts/quest_scene.gd").new()
+	add_child(scene_node)
+	scene_node.play(q, mode, rewards)
 
 func refresh() -> void:
 	if port_id == "":

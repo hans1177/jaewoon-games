@@ -46,6 +46,7 @@ var shot_port := false
 var shot_battle := false
 var shot_choice := false
 var shot_quest := false
+var shot_quest_scene := ""
 var shot_yard := false
 var shot_foreign := false
 var shot_permit := false
@@ -90,6 +91,11 @@ func _ready() -> void:
 			GameState.new_game("portugal")
 		if a == "--shot-foreign":
 			shot_foreign = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a.begins_with("--shot-quest-scene="):
+			shot_quest_scene = a.get_slice("=", 1)
+			shot_quest = true
 			shot_market = true
 			GameState.new_game("portugal")
 		if a == "--shot-quest":
@@ -975,6 +981,15 @@ func _physics_process(delta: float) -> void:
 			market.open("porto")
 			market.tab = "quest"
 			market.refresh()
+			if shot_quest_scene != "":
+				var sq := Quests.by_id("pr_portugal_1")
+				var sr: Array = []
+				if shot_quest_scene == "end":
+					GameState.quest_turn_in("pr_portugal_1")
+					sr = GameState.quest_claim("pr_portugal_1")
+				market._quest_scene(sq, shot_quest_scene, sr)
+		if shot_quest_scene != "" and shot_frames == 140 and market.scene_node:
+			market.scene_node.finish_now()
 		if shot_yard and shot_frames == 30:
 			GameState.coins = 3000
 			GameState.license = 1
