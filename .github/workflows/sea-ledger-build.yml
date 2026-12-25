@@ -47,7 +47,8 @@ permissions:
   issues: write
 concurrency:
   # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
-  group: sea-ledger-build-${{ github.event_name }}
+  # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
+  group: sea-ledger-build-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || 'main' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
   build:
@@ -334,6 +335,7 @@ jobs:
             tools/vibe_stages.json
             tools/vibe_stage_report.py
             tools/vibe_godot_gate.sh
+            tools/vibe_mesh_rig_check.py
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -351,7 +353,7 @@ jobs:
           git clone -q https://github.com/VAST-AI-Research/TripoSR ~/tsr && git -C ~/tsr checkout -q "$TSR_COMMIT"
           pip install -q torch==2.5.1+cpu --index-url https://download.pytorch.org/whl/cpu
           pip install -q omegaconf==2.3.0 einops==0.8.0 transformers==4.46.3 trimesh==4.5.3 huggingface-hub==0.26.5 \
-            Pillow==11.0.0 numpy==2.1.3 imageio==2.36.1 scipy==1.14.1 fast-simplification==0.1.9 \
+            Pillow==11.0.0 numpy==2.1.3 imageio==2.36.1 scipy==1.14.1 fast-simplification==0.1.9 xatlas==0.0.11 \
             scikit-build-core==1.1.2 cmake==3.31.2 ninja==1.11.1.3 pybind11==2.13.6
           pip install -q --no-build-isolation "git+https://github.com/tatsy/torchmcubes.git@$MCUBES_COMMIT"
       - name: Generate (shard ${{ matrix.shard }}/4)
@@ -360,6 +362,7 @@ jobs:
           SHARDS: 4
           GOODS3D_MC: 224
           GOODS3D_MAX_TRIS: 10000
+          GOODS3D_TEX: 768
           GOODS3D_IDS: ${{ inputs.goods3d_ids }}
         run: python "$PROJ/tools/goods3d_gen.py" ~/tsr roblox-games/mare-essentia/assets/goods "$RUNNER_TEMP/g3d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Godot check + 8-stage report + thumbnails

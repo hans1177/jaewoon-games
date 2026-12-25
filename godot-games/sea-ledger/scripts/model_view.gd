@@ -8,12 +8,17 @@ var cam: Camera3D
 var spin := 0.6          # 초당 회전(라디안)
 var dragging := false
 var yaw := 0.6
+var sway := false        # 교역품 3D: 원화가 그려진 정면을 중심으로 좌우로 흔들며 보여 줌(뒷면은 AI 추정이라 흐림)
+var sway_c := 0.0
+var sway_t := 0.0
 
 
 func show_model(path: String, px: int) -> bool:
 	# 교역품 3D 제작부 모델은 원화 정면이 +x → 처음에 정면이 카메라(+z)를 보게 돌려 둔다
 	if path.contains("goods3d_glb"):
-		yaw = -PI / 2 + 0.35
+		sway = true
+		sway_c = -PI / 2
+		yaw = sway_c
 	if not ResourceLoader.exists(path):
 		return false
 	var ps := load(path) as PackedScene
@@ -33,16 +38,16 @@ func show_model(path: String, px: int) -> bool:
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.85, 0.82, 0.78)
-	e.ambient_light_energy = 1.0
+	e.ambient_light_energy = 0.75
 	env.environment = e
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, -30, 0)
-	sun.light_energy = 1.6
+	sun.light_energy = 1.0
 	vp.add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, 150, 0)
-	fill.light_energy = 0.8
+	fill.light_energy = 0.35
 	vp.add_child(fill)
 	holder = Node3D.new()
 	vp.add_child(holder)
@@ -95,5 +100,9 @@ func _process(d: float) -> void:
 	if holder == null:
 		return
 	if not dragging:
-		yaw += spin * d
+		if sway:
+			sway_t += d
+			yaw = lerp_angle(yaw, sway_c + sin(sway_t * 0.7) * 0.75, minf(1.0, d * 2.5))   # 직접 돌린 뒤 손을 떼면 정면으로 돌아옴
+		else:
+			yaw += spin * d
 	holder.rotation.y = yaw

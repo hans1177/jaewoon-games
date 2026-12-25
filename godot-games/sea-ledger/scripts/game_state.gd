@@ -33,6 +33,7 @@ var order_patrols := 0
 var careers: Dictionary = Careers.fresh()  # 원판 state.careers
 var last_level_up: Array = []     # 직전 행동에서 오른 경력(화면 알림)
 var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
+var no_save := _is_test_run()     # 자동 검사·봇·촬영은 진짜 저장 파일을 읽지도 쓰지도 않는다
 var quests_active: Dictionary = {} # 원판 state.quests.active {id: {delivered, baseWins}}
 var quests_done: Dictionary = {}   # 원판 state.quests.done {id: true}
 var reported: Dictionary = {}      # 원판 state.reported {지식 id: true} — 학자에게 보고해 이해한 지식
@@ -272,6 +273,8 @@ func mark_visit(pid: String) -> void:
 	save_game()
 
 func save_game() -> void:
+	if no_save:
+		return
 	if _smoke_events_only:
 		changed.emit()
 		return
@@ -321,6 +324,8 @@ func _save_ledger_valid(rows: Array) -> bool:
 
 
 func load_game() -> bool:
+	if no_save:
+		return false
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
@@ -1511,3 +1516,10 @@ func report_knowledge() -> Array:
 		msgs.append(["KN_ERA", {"name": str(e.name), "story": str(e.story), "fame": 30 * r, "coins": 600 * r * r}])
 	save_game()
 	return msgs
+
+
+static func _is_test_run() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a == "--test-events" or a == "--playtest" or a.begins_with("--shot"):
+			return true
+	return false

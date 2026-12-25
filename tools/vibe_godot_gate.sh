@@ -34,6 +34,8 @@ timeout 1800 "$gd" --headless --path "$proj" --script res://glb_check.gd -- "$li
 [[ -s "$out" ]] || { echo "VIBE_GODOT_GATE_NO_RESULT"; tail -20 "$dir/godot-check.log"; exit 1; }
 # 8단계 보고서(차단 아님): 관문 판정 전에 원본 실측으로 만든다(--prune 으로 지워지기 전)
 if [[ -n "$kind" ]]; then python3 "$root/tools/vibe_stage_report.py" "$out" "$kind" || true; fi
+# 메시·리깅 실측(모든 제작부 공용, 기록만). numpy 가 없는 환경이면 건너뛴다.
+if python3 -c "import numpy" 2>/dev/null; then python3 "$root/tools/vibe_mesh_rig_check.py" "$dir" --out="$dir/mesh-rig-check.jsonl" || true; else echo "VIBE_MESH_RIG_SKIPPED numpy 없음"; fi
 python3 - "$out" "$rigged" "$prune" <<'PY'
 import json, os, sys
 out, rigged, prune = sys.argv[1], sys.argv[2] == '1', sys.argv[3] == '1'
