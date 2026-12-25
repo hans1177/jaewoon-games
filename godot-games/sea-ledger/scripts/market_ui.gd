@@ -10,6 +10,8 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var header: Label
 var msg: Label
+var ship_line: Label
+var svc_btns: Array = []
 var title: Label
 var banner: TextureRect
 var close_btn: Button
@@ -70,6 +72,21 @@ func _ready() -> void:
 	head.add_child(close_btn)
 	header = _label("", 19, INK)
 	col.add_child(header)
+	# 항구 정비(원판 조선소 수리·선원 충원·보급): 상태 한 줄 + 버튼 3개
+	var svc := HBoxContainer.new()
+	svc.add_theme_constant_override("separation", 8)
+	col.add_child(svc)
+	ship_line = _label("", 17, INK)
+	ship_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ship_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	svc.add_child(ship_line)
+	for spec in [["repair", "SVC_BTN_REPAIR"], ["crew", "SVC_BTN_CREW"], ["supplies", "SVC_BTN_SUP"]]:
+		var b := UISkin.button("", "paper", Vector2(118, 54))
+		b.add_theme_font_size_override("font_size", 16)
+		b.set_meta("key", spec[1])
+		b.pressed.connect(_service.bind(spec[0]))
+		svc.add_child(b)
+		svc_btns.append(b)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -118,6 +135,18 @@ func _icon(gid: String) -> Texture2D:
 	var p := "res://assets/goods/%s.png" % gid
 	return load(p) as Texture2D if ResourceLoader.exists(p) else null
 
+func _service(kind: String) -> void:
+	var out: Array = []
+	if kind == "repair":
+		out = [GameState.repair()]
+	else:
+		out = GameState.resupply(kind)
+	var lines: Array = []
+	for m in out:
+		lines.append(L.t(m[0], m[1]))
+	refresh()
+	msg.text = "\n".join(lines)
+
 func refresh() -> void:
 	if port_id == "":
 		return
@@ -127,6 +156,17 @@ func refresh() -> void:
 	title.text = L.t("MARKET_TITLE", {"port": GS.port_name(port_id)})
 	close_btn.text = L.t("CLOSE")
 	header.text = L.t("FUNDS", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "day": GS.day + 1})
+	var sd: Dictionary = GS.ship_def()
+	# 폰: 정비 줄을 머리글 줄에 붙이고 버튼을 낮게 — 상품 줄이 가려지지 않게
+	var nar := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	header.visible = not nar
+	for b in svc_btns:
+		(b as Button).custom_minimum_size = Vector2(96, 44) if nar else Vector2(118, 54)
+		(b as Button).add_theme_font_size_override("font_size", 14 if nar else 16)
+	ship_line.add_theme_font_size_override("font_size", 14 if nar else 17)
+	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
+	for b in svc_btns:
+		(b as Button).text = L.t(str((b as Button).get_meta("key")))
 	for c in list.get_children():
 		c.queue_free()
 	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000

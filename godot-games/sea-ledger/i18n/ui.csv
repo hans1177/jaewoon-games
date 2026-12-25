@@ -218,3 +218,16 @@ RARITY_RARE,희귀,Rare,希少,稀有
 RARITY_EPIC,영웅,Epic,英雄級,史诗
 RARITY_LEGENDARY,전설,Legendary,伝説,传说
 MAP_GOODS,특산 {pro} · 수요 {dem},Produces {pro} · Wants {dem},特産 {pro} · 需要 {dem},特产 {pro} · 需求 {dem}
+SVC_STATUS,선체 {hull}/{maxh} · 선원 {crew}/{maxc} · 보급 {sup}/{maxs} · 사기 {morale},Hull {hull}/{maxh} · Crew {crew}/{maxc} · Supplies {sup}/{maxs} · Morale {morale},船体 {hull}/{maxh} · 船員 {crew}/{maxc} · 補給 {sup}/{maxs} · 士気 {morale},船体 {hull}/{maxh} · 船员 {crew}/{maxc} · 补给 {sup}/{maxs} · 士气 {morale}
+SVC_BTN_REPAIR,수리,Repair,修理,修理
+SVC_BTN_CREW,선원 충원,Hire crew,船員補充,补充船员
+SVC_BTN_SUP,보급 채우기,Resupply,補給する,补给
+SVC_REPAIR_OK,수리 선체 +{n} (-{cost} 두카트),Repaired hull +{n} (-{cost} ducats),修理 船体 +{n}（-{cost}ドゥカート）,修理 船体 +{n}（-{cost}达克特）
+SVC_REPAIR_FIELD_OK,응급 수리 선체 +{n} (-{cost} 두카트),Emergency repair hull +{n} (-{cost} ducats),応急修理 船体 +{n}（-{cost}ドゥカート）,紧急修理 船体 +{n}（-{cost}达克特）
+SVC_REPAIR_NONE,수리할 곳이 없어요,Nothing to repair,修理する所はありません,无需修理
+SVC_REPAIR_FIELD_CAP,응급 수리는 선체 60%까지만 돼요. 조선소에서 마저 고치세요,Emergency repairs only reach 60% hull. Finish at a shipyard,応急修理は船体60%まで。造船所で直してください,紧急修理只能到船体60%，请到造船厂修完
+SVC_NO_COINS,두카트가 부족해요,Not enough ducats,ドゥカートが足りません,达克特不足
+SVC_CREW_OK,선원 {n}명 충원 (-{cost} 두카트),Hired {n} crew (-{cost} ducats),船員{n}名を補充（-{cost}ドゥカート）,补充{n}名船员（-{cost}达克特）
+SVC_SUP_OK,보급품 {n}개 보급 (-{cost} 두카트),Bought {n} supplies (-{cost} ducats),補給品{n}個を補給（-{cost}ドゥカート）,补给{n}份（-{cost}达克特）
+SVC_FULL,이미 가득 찼거나 두카트가 부족해요,"Already full, or not enough ducats",すでに満杯か、ドゥカートが足りません,已满或达克特不足
+SVC_STATUS_SHORT,{coins}두카트 · 화물 {used}/{cap} · 선체 {hull}/{maxh} · 선원 {crew} · 보급 {sup},{coins} duc · Cargo {used}/{cap} · Hull {hull}/{maxh} · Crew {crew} · Sup {sup},{coins}ドゥカート · 積荷 {used}/{cap} · 船体 {hull}/{maxh} · 船員 {crew} · 補給 {sup},{coins}达克特 · 货舱 {used}/{cap} · 船体 {hull}/{maxh} · 船员 {crew} · 补给 {sup}
