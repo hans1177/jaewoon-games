@@ -365,3 +365,18 @@ ORDER_COOLDOWN,순찰은 {cd}일에 한 번만 보낼 수 있어요 ({left}일 �
 ORDER_MAX,이미 더할 나위 없이 평온해요,It's already perfectly peaceful,すでにこの上なく平穏です,已经非常太平了
 ORDER_DONE,순찰대를 보냈다. 치안 {from} → {to} ({name}). 시간이 지나면 항구의 기본 치안으로 서서히 돌아가요.,Sent a patrol. Order {from} → {to} ({name}). It slowly returns to the port's usual level over time.,巡回隊を送った。治安 {from} → {to}（{name}）。時間とともに港の本来の治安に戻ります。,派出巡逻队。治安 {from} → {to}（{name}）。随着时间推移会逐渐回到港口原本的治安。
 ORDER_BTN,순찰 · 치안 {v} {name},Patrol · Order {v} {name},巡回 · 治安 {v} {name},巡逻 · 治安 {v} {name}
+TAB_GOODS,교역,Trade,交易,贸易
+TAB_YARD,배 · 조선소,Ship · Yard,船 · 造船所,船 · 造船厂
+TAB_PORT,항구,Port,港,港口
+DAY_N,{day}일째,Day {day},{day}日目,第{day}天
+CARD_MAINT,배 정비,Ship Upkeep,船の整備,船只整备
+CARD_FIELD_REPAIR,"조선소가 없는 항구라 수리는 선체 60%까지, 값은 두 배예요",No shipyard here: repairs only up to 60% hull at double cost,造船所のない港なので修理は船体60%まで、料金は2倍です,此港无造船厂：只能修到船体60%，费用加倍
+CARD_INVEST,항구 투자,Port Investment,港への投資,港口投资
+CARD_ORDER,치안,Order,治安,治安
+CARD_ORDER_DESC,"순찰대를 보내면 {cost} 두카트에 치안 +{gain}, 명성 +1 ({cd}일에 한 번). 치안이 높을수록 이 항구 판매가가 올라요.",A patrol costs {cost} ducats for +{gain} order and +1 fame (once every {cd} days). Higher order raises sale prices here.,巡回隊は{cost}ドゥカートで治安+{gain}、名声+1（{cd}日に一度）。治安が高いほどこの港の売値が上がります。,派巡逻队花费{cost}达克特，治安+{gain}，名声+1（每{cd}天一次）。治安越高，本港售价越高。
+CARD_PATROL,순찰 보내기,Send Patrol,巡回を送る,派出巡逻
+CARD_LICENSE,항만청 면허,Harbor License,港湾庁の免許,港务局执照
+CARD_LICENSE_DESC,"다음: {name} — 명성 {fame}, 수수료 {fee} 두카트. 받으면 등급 {cls} 배를 살 수 있어요.","Next: {name} — {fame} fame, {fee} ducat fee. Unlocks class {cls} ships.",次：{name} — 名声{fame}、手数料{fee}ドゥカート。取得すると等級{cls}の船を購入できます。,下一级：{name} — 名声{fame}，手续费{fee}达克特。获得后可购买{cls}级船只。
+CARD_LICENSE_GET,면허 받기,Get License,免許を取る,领取执照
+CARD_AUD_DESC,"다음 작위: {name} — 명성 {fame}(또는 이 나라 항구 공헌), 하사금 {coins} 두카트","Next title: {name} — {fame} fame (or contributions to this nation's ports), grant of {coins} ducats",次の爵位：{name} — 名声{fame}（またはこの国の港への貢献）、下賜金{coins}ドゥカート,下一爵位：{name} — 名声{fame}（或对本国港口的贡献），赏金{coins}达克特
+CARD_AUD_GO,알현하기,Request Audience,謁見する,请求觐见

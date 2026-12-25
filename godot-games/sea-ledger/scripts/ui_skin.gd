@@ -48,3 +48,14 @@ static func button(text: String, kind := "gold", size := Vector2(110, 58)) -> Bu
 		b.add_theme_color_override(k, fg)
 	b.add_theme_color_override("font_disabled_color", Color(0.78, 0.76, 0.72))
 	return b
+
+
+## 이미 만든 버튼의 장식만 바꾼다(탭 선택 표시 등)
+static func restyle(b: Button, kind: String) -> void:
+	var t := button(b.text, kind, b.custom_minimum_size)
+	for k in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(k, t.get_theme_stylebox(k))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color", "font_outline_color"]:
+		b.add_theme_color_override(k, t.get_theme_color(k))
+	b.add_theme_constant_override("outline_size", t.get_theme_constant("outline_size"))
+	t.free()
