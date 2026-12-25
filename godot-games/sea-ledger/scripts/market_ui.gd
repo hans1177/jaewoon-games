@@ -383,6 +383,7 @@ var popup: Control
 
 func _popup(gid: String, tag: String) -> void:
 	var nar := _narrow()
+	Sfx.play("paper", -4.0)
 	popup = Control.new()
 	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	popup.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -836,6 +837,7 @@ func _price_box(label: String, n: int, color: Color) -> Control:
 func _act(err: String) -> void:
 	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
 	msg.text = L.t(map[err]) if map.has(err) else err
+	Sfx.play("coin" if err == "" else "deny")
 	if err == "" and GameState.last_haggle_saved > 0:
 		msg.text = L.t("HAG_SAVED", {"n": GameState.last_haggle_saved})
 	if err == "" and GameState.last_tariff > 0:

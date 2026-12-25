@@ -71,3 +71,6 @@
 - `tools/goods3d_gen.py` + Sea Ledger Build `goods3d` 작업: 원판 상품 원화(PROJECT_ORIGINAL_ART) → **TripoSR**(MIT, Stability AI·Tripo AI, 무료 공개 모델) CPU 로 3D. AI 생성물이라 채택 시 Steam AI 공개 대상.
 - **채택 98종(2026-12-26)**: `assets/goods3d_glb/<상품>.glb`(팝업 턴테이블) + `assets/goods3d_ai/<상품>.png`(목록 썸네일, 고도 렌더). 각 GLB 옆 `.json` 에 원화 해시·모델·생성 시간. 모음: `docs/goods3d_ai_sheet.png`. **AI 생성 3D — Steam AI 공개 대상.**
 - 2차(바닥 판 자동 제거 후) 12종 추가 채택 → 총 110종. 보류 1종(gum_arabic, 수지 방울이 같이 지워짐 → 기존 원판 Cargo 유지)
+
+## 효과음 (2026-12-26)
+- `assets/sfx/*.wav` 10종(딸깍·종이·동전·레버·릴 맞음/빗나감·성공·실패·출항 종·거절): `tools/sfx_gen.py` 가 사인파·잡음 수식으로 직접 합성. 외부 자산·AI 생성 아님, 재현 가능.
