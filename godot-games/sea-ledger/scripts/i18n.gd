@@ -17,6 +17,10 @@ func _ready() -> void:
 		var sys := OS.get_locale()
 		lang = "ko" if sys.begins_with("ko") else ("ja" if sys.begins_with("ja") else ("zh_CN" if sys.begins_with("zh") else "en"))
 	_apply_fonts()
+	# Theme inheritance stops at non-Control/Window nodes (e.g. CanvasLayer).
+	# Attach the shared UI theme to each unthemed branch, including later UI.
+	get_tree().node_added.connect(_attach_ui_theme)
+	_attach_existing_ui(get_tree().root)
 
 func _load_csv(path: String) -> void:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -69,30 +73,56 @@ func set_lang(l: String) -> void:
 # 글꼴: 언어마다 첫 글꼴을 바꾸고 나머지는 대체(폴백)로 둔다. 제목은 명조, 본문은 고딕.
 var title_font: FontFile
 var body_font: FontFile
+var _ui_theme := Theme.new()
+var _font_pairs := {}
 func _font(name: String) -> FontFile:
 	return load("res://assets/fonts/%s" % name) as FontFile
 
 func _apply_fonts() -> void:
-	var order: Array = {"ko": ["KR", "JP", "SC"], "en": ["KR", "JP", "SC"], "ja": ["JP", "KR", "SC"], "zh_CN": ["SC", "JP", "KR"]}[lang]
-	# 용량 절약: 명조는 한글만 넣고, 일본어·중국어 제목은 같은 언어의 고딕을 쓴다.
-	var sans := []
-	for code in order:
-		var f := _font("NotoSans%s-Medium-sub.otf" % code)
-		if f: sans.append(f)
-	if sans.is_empty():
+	# Hold prior locale fonts alive: existing shaped text may still use their RIDs
+	# until the shared theme's change notification is processed (Godot 4.3).
+	var font_key := "ko" if lang == "en" else lang
+	if _font_pairs.has(font_key):
+		title_font = _font_pairs[font_key][0]
+		body_font = _font_pairs[font_key][1]
+	else:
+		var order: Array = {"ko": ["KR", "JP", "SC"], "en": ["KR", "JP", "SC"], "ja": ["JP", "KR", "SC"], "zh_CN": ["SC", "JP", "KR"]}[lang]
+		# 용량 절약: 명조는 한글만 넣고, 일본어·중국어 제목은 같은 언어의 고딕을 쓴다.
+		var sans := []
+		for code in order:
+			var f := _font("NotoSans%s-Medium-sub.otf" % code)
+			if f: sans.append(f)
+		if sans.is_empty():
+			return
+		var latin := load("res://assets/fonts/DejaVuSans-Latin-sub.ttf") as FontFile
+		if latin:
+			sans.append(latin)  # İ 등 CJK 글꼴에 없는 라틴 확장 글자
+		var serif_kr := _font("NotoSerifKR-Bold-sub.otf")
+		title_font = (serif_kr if (lang == "ko" or lang == "en") and serif_kr else sans[0] as FontFile).duplicate()
+		title_font.fallbacks = sans
+		body_font = (sans[0] as FontFile).duplicate()
+		body_font.fallbacks = sans.slice(1)
+		_font_pairs[font_key] = [title_font, body_font]
+	# Keep the same Theme resource so already-open branches update on locale changes.
+	_ui_theme.default_font = body_font
+	_ui_theme.default_font_size = 18
+	get_tree().root.theme = _ui_theme
+
+func _attach_existing_ui(node: Node) -> void:
+	_attach_ui_theme(node)
+	for child in node.get_children():
+		_attach_existing_ui(child)
+
+func _attach_ui_theme(node: Node) -> void:
+	if body_font == null:
 		return
-	var latin := load("res://assets/fonts/DejaVuSans-Latin-sub.ttf") as FontFile
-	if latin:
-		sans.append(latin)  # İ 등 CJK 글꼴에 없는 라틴 확장 글자
-	var serif_kr := _font("NotoSerifKR-Bold-sub.otf")
-	title_font = (serif_kr if (lang == "ko" or lang == "en") and serif_kr else sans[0] as FontFile).duplicate()
-	title_font.fallbacks = sans
-	body_font = (sans[0] as FontFile).duplicate()
-	body_font.fallbacks = sans.slice(1)
-	var th := Theme.new()
-	th.default_font = body_font
-	th.default_font_size = 18
-	get_tree().root.theme = th
+	var parent := node.get_parent()
+	if parent is Control or parent is Window:
+		return # inherits through uninterrupted themed parent chain
+	if node is Control and node.theme == null:
+		node.theme = _ui_theme
+	elif node is Window and node.theme == null:
+		node.theme = _ui_theme
 
 func _load_settings() -> Dictionary:
 	var f := FileAccess.open("user://settings.json", FileAccess.READ)
