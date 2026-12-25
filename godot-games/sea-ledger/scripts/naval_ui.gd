@@ -46,7 +46,7 @@ func _ready() -> void:
 	me_bar = _side(0.04, 0.46)
 	foe_bar = _side(0.54, 0.96)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 30))
+	panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 30, 44))
 	panel.anchor_left = 0.04
 	panel.anchor_right = 0.76
 	panel.anchor_top = 0.36
