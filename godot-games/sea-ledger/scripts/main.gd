@@ -112,6 +112,7 @@ func _ready() -> void:
 # 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
 func _build_title() -> void:
 	if shot_path != "" and not shot_title:
+		if ledger_ui: ledger_ui.begin_session()
 		return
 	var tl := CanvasLayer.new()
 	tl.layer = 20
@@ -119,7 +120,7 @@ func _build_title() -> void:
 	title_ui = load("res://scripts/title_ui.gd").new()
 	tl.add_child(title_ui)
 	title_ui.started.connect(func():
-		if ledger_ui: ledger_ui.refresh()
+		if ledger_ui: ledger_ui.begin_session()
 		if market: market.refresh())
 
 # 빠른 검사: 항해 사건 33종 효과를 양 끝 값으로 한 번씩 적용해 값이 망가지지 않는지(빌드 서버에서도 실행)
