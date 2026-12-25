@@ -139,6 +139,77 @@ def sil_score(mesh, rgba, n=128):
     return round(0.6 * float(iou) + 0.4 * col, 4), round(float(iou), 4)
 
 
+TEX = int(os.environ.get('GOODS3D_TEX', '1024'))   # 0 = 텍스처 없이 정점 색(예전 방식)
+
+
+def bake_texture(low, high, rgba, size):
+    """한계 돌파: 정점 색 대신 그림 파일(텍스처)로. xatlas(MIT)로 펼침 좌표(UV)를 만들고 텍셀마다 3D 위치를 구해
+    ① 원화 정면에서 보이는 곳 = 원화 화소 그대로(정점 개수와 상관없이 원화 해상도), ② 나머지 = 고해상도 메시(줄이기 전)의 가장 가까운 정점 색.
+    TripoSR 입력 카메라(+x, 거리 1.9, 실측 배율 1.25) 기준. 숫자·규칙 없음(그림만)."""
+    import math, xatlas, trimesh
+    from scipy.spatial import cKDTree
+    vmap, faces, uvs = xatlas.parametrize(np.asarray(low.vertices, np.float32), np.asarray(low.faces, np.uint32))
+    V = np.asarray(low.vertices)[vmap]; N = np.asarray(low.vertex_normals)[vmap]
+    H, W = rgba.shape[:2]; d = 1.9; f = 1.25 * 0.5 * H / math.tan(math.radians(20))
+    # 원화 쪽에서 본 깊이 지도(가려짐 판정)
+    zs = 256; zbuf = np.full((zs, zs), 9.0)
+    dep = d - V[:, 0]; pu = (W / 2 + f * V[:, 1] / np.maximum(dep, 1e-3)) / W * zs; pv = (H / 2 - f * V[:, 2] / np.maximum(dep, 1e-3)) / H * zs
+    for tri in faces:
+        xs, ys = pu[tri], pv[tri]
+        x0, x1 = int(max(0, np.floor(xs.min()))), int(min(zs - 1, np.ceil(xs.max())))
+        y0, y1 = int(max(0, np.floor(ys.min()))), int(min(zs - 1, np.ceil(ys.max())))
+        if x1 < x0 or y1 < y0:
+            continue
+        zbuf[y0:y1 + 1, x0:x1 + 1] = np.minimum(zbuf[y0:y1 + 1, x0:x1 + 1], dep[tri].min())
+    tex = np.zeros((size, size, 3), np.float32); filled = np.zeros((size, size), bool)
+    hv = np.asarray(high.vertices); hc = np.asarray(high.visual.vertex_colors)[:, :3].astype(np.float32) / 255.0
+    tree = cKDTree(hv)
+    U = uvs * (size - 1)
+    for tri in faces:
+        a, b, c = U[tri]
+        x0, x1 = int(np.floor(min(a[0], b[0], c[0]))), int(np.ceil(max(a[0], b[0], c[0])))
+        y0, y1 = int(np.floor(min(a[1], b[1], c[1]))), int(np.ceil(max(a[1], b[1], c[1])))
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        px = np.stack([gx.ravel() + 0.5, gy.ravel() + 0.5], 1)
+        den = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(den) < 1e-12:
+            continue
+        w0 = ((b[1] - c[1]) * (px[:, 0] - c[0]) + (c[0] - b[0]) * (px[:, 1] - c[1])) / den
+        w1 = ((c[1] - a[1]) * (px[:, 0] - c[0]) + (a[0] - c[0]) * (px[:, 1] - c[1])) / den
+        w2 = 1 - w0 - w1
+        m = (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+        if not m.any():
+            continue
+        W3 = np.stack([w0[m], w1[m], w2[m]], 1)
+        P = W3 @ V[tri]; Nn = W3 @ N[tri]
+        col = hc[tree.query(P)[1]]
+        dp = d - P[:, 0]
+        uu = W / 2 + f * P[:, 1] / np.maximum(dp, 1e-3); vv = H / 2 - f * P[:, 2] / np.maximum(dp, 1e-3)
+        to = np.stack([d - P[:, 0], -P[:, 1], -P[:, 2]], 1)
+        cosv = (to * Nn).sum(1) / np.maximum(np.linalg.norm(to, axis=1) * np.linalg.norm(Nn, axis=1), 1e-6)
+        ok = (cosv > 0.2) & (uu >= 0) & (uu < W) & (vv >= 0) & (vv < H)
+        zi = np.clip((vv / H * zs).astype(int), 0, zs - 1); zj = np.clip((uu / W * zs).astype(int), 0, zs - 1)
+        ok &= dp <= zbuf[zi, zj] + 0.03
+        art = rgba[np.clip(vv.astype(int), 0, H - 1), np.clip(uu.astype(int), 0, W - 1)]
+        ok &= art[:, 3] > 0.9
+        wgt = (np.clip((cosv - 0.2) / 0.3, 0, 1) * ok)[:, None]
+        col = col * (1 - wgt) + art[:, :3] * wgt
+        xs, ys = px[m, 0].astype(int), px[m, 1].astype(int)
+        inb = (xs >= 0) & (xs < size) & (ys >= 0) & (ys < size)
+        tex[size - 1 - ys[inb], xs[inb]] = col[inb]; filled[size - 1 - ys[inb], xs[inb]] = True
+    # 경계 번짐 막기: 빈 텍셀을 이웃 색으로 몇 번 채움
+    from scipy.ndimage import binary_dilation, distance_transform_edt
+    idx = distance_transform_edt(~filled, return_distances=False, return_indices=True)
+    tex = tex[idx[0], idx[1]]
+    img = Image.fromarray((np.clip(tex, 0, 1) * 255).astype(np.uint8))
+    import io   # JPEG 로 넣어 용량을 줄인다(PNG 는 하나에 1.4MB → 110종이면 150MB)
+    buf = io.BytesIO(); img.save(buf, 'JPEG', quality=88); buf.seek(0); img = Image.open(buf); img.load()
+    mat = trimesh.visual.material.PBRMaterial(baseColorTexture=img, metallicFactor=0.0, roughnessFactor=0.85)
+    out = trimesh.Trimesh(vertices=V, faces=faces, vertex_normals=N, process=False)
+    out.visual = trimesh.visual.TextureVisuals(uv=uvs, material=mat)
+    return out
+
+
 # 바이브 스스로 고르기: 기본 설정이 원화와 덜 닮으면(TUNE_BELOW 미만) 다른 설정 후보를 더 만들어 가장 닮은 것을 고른다.
 # 지난번에 이긴 설정(data/goods3d_params.json)이 있으면 그것부터 — 결과가 쌓일수록 첫 시도가 맞는다(학습).
 TUNE_BELOW = float(os.environ.get('GOODS3D_TUNE_BELOW', '0.80'))
@@ -182,7 +253,15 @@ for gid in ids:
         if info['score'] >= TUNE_BELOW:
             break
     mesh, info, cand = best
+    high = mesh.copy()
     mesh = decimate(mesh, MAX_TRIS)
+    if TEX > 0:
+        try:
+            art_rgba = np.array(resize_foreground(Image.open(src).convert('RGBA'), cand['fg'])).astype(np.float32) / 255.0
+            mesh = bake_texture(mesh, high, art_rgba, TEX)
+            info['texture'] = TEX
+        except Exception as e:   # 굽기 실패하면 정점 색 그대로(기록)
+            info['texture_error'] = f'{type(e).__name__}: {e}'[:200]
     # TripoSR 좌표(z 위) → glTF(y 위)
     mesh.apply_transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], dtype=float))
     mesh.export(os.path.join(out_dir, gid + '.glb'))
