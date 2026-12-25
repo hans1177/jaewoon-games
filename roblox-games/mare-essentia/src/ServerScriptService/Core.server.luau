@@ -44,6 +44,7 @@ local D = {
 	RecipeLab = require(Shared:WaitForChild("RecipeLab")),
 	AnimalCompanions = require(Shared:WaitForChild("AnimalCompanions")),
 	LifeMastery = require(Shared:WaitForChild("LifeMastery")),
+	LifeDetail = require(Shared:WaitForChild("LifeDetail")),
 	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
 	LifeHunt = require(Shared:WaitForChild("LifeHunt")),
 	LifeFish = require(Shared:WaitForChild("LifeFish")),
@@ -2761,6 +2762,16 @@ local function invokeTracked(player, action, payload)
 	if not ok then error(result, 0) end
 	if before and type(result) == "table" and result.ok ~= false and session.state and session.state.cargo and session.state.stats then
 		pcall(LifeLog.recordCargoGain, session.state.stats, lifeKind, before, session.state.cargo)
+		-- [생활 디테일] 첫 기록·도구 손때·계절/날씨 손맛을 결과 문구 아래에 붙인다(보상 불변).
+		local st = session.state
+		local okN, notes = pcall(function()
+			local w = D.Voyage.weather(st.day or 0, st.portId or "")
+			return D.LifeDetail.noteGains(st.stats, lifeKind, before, st.cargo, st.day, w and w.id, D.Ports.Goods)
+		end)
+		if okN and type(notes) == "table" and #notes > 0 then
+			result.lifeNotes = notes
+			if type(result.message) == "string" then result.message = result.message .. "\n" .. table.concat(notes, "\n") end
+		end
 	end
 	return result
 end

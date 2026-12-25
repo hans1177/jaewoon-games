@@ -837,6 +837,31 @@ return function(D, S)
 		end
 		return false
 	end
+	-- [이웃 주문서 2026-12-25] 오늘 이 항구 이웃이 부탁한 물건을 건넨다. 돈은 받지 않고 단골 관계만 쌓인다.
+	function handlers.DeliverNeighborOrder(state, p)
+		local LD = D.LifeDetail
+		if not LD or type(p) ~= "table" then return false, "주문서를 열 수 없어요" end
+		local day = state.day or 0
+		local order
+		for _, o in LD.ordersFor(state.stats, state.portId, day, D.Ports.Goods) do
+			if tostring(o.id) == tostring(p.id) then order = o end
+		end
+		if not order then return false, "오늘 그런 주문은 없어요" end
+		local st = state.stats :: any
+		local rec = st.neighborDone
+		if type(rec) ~= "table" or rec.day ~= day or rec.port ~= state.portId then rec = { day = day, port = state.portId, ids = {} }; st.neighborDone = rec end
+		if rec.ids[tostring(order.id)] then return false, "이미 건넨 주문이에요" end
+		if (state.cargo[order.good] or 0) < order.qty then return false, string.format("%s %d개가 필요해요", order.goodName, order.qty) end
+		state.cargo[order.good] -= order.qty
+		if state.cargo[order.good] <= 0 then state.cargo[order.good] = nil end
+		rec.ids[tostring(order.id)] = true
+		st.neighbors = st.neighbors or {}
+		local before = st.neighbors[order.npcKey] or 0
+		st.neighbors[order.npcKey] = before + 1
+		local nowName, oldName = LD.bondName(before + 1), LD.bondName(before)
+		return true, string.format("%s에게 %s %d개를 건넸다. \"고마워요, 꼭 필요했어요!\" · 납품 %d회%s", order.npc, order.goodName, order.qty, before + 1,
+			if nowName ~= oldName then " · 이제 '" .. nowName .. "' 사이" else "")
+	end
 	function handlers.RecipeDevelop(state, p)
 		local RL = D.RecipeLab
 		if not RL or type(p) ~= "table" then return false, "요리 개발을 열 수 없어요" end
@@ -864,7 +889,8 @@ return function(D, S)
 		if not ok then
 			state.recipes.fails = (state.recipes.fails or 0) + 1
 			state.recipes.lastFail = line
-			return false, "실패! " .. line
+			local salvage = D.LifeDetail and D.LifeDetail.salvage(starsOrKind)
+			return false, "실패! " .. line .. (if salvage then "\n♻ " .. salvage else "")
 		end
 		if #book >= RL.MAX_BOOK then return false, "요리책이 가득 찼어요" end
 		local legend = RL.legendFor(key)

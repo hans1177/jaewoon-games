@@ -291,6 +291,30 @@ do
 	check("생활 순환 사슬 90개 이상 + 직접 활동 시작 + 실존 상품·항구", nL >= 90 and #badL == 0, nL .. " " .. table.concat(badL, ", "))
 end
 
+-- [생활 디테일] 계절·도구 손때·첫 기록·이웃 주문·장터·실패 살리기·동물 성격
+do
+	local LD = require("./Shared/LifeDetail")
+	local Ports = require("./Shared/Ports")
+	check("계절 4개 순환", LD.seasonOf(0) == 1 and LD.seasonOf(30) == 2 and LD.seasonOf(119) == 4 and LD.seasonOf(120) == 1)
+	check("날씨 손맛 문구", type(LD.flavor("catch", 5, "rain")) == "string" and string.find(LD.flavor("catch", 5, "rain"), "비", 1, true) ~= nil)
+	local idx, tier = LD.toolTier(100)
+	check("도구 손때 단계", idx == 3 and tier == "손때 묻은" and LD.toolTier(0) == 1)
+	local stats = { life = { catch = { fish = 2, ["*"] = 2 } } }
+	local notes = LD.noteGains(stats, "catch", {}, { fish = 2 }, 3, "rain", Ports.Goods)
+	check("첫 기록 남김", stats.lifeFirsts["catch:fish"] ~= nil and #notes >= 2)
+	stats.life.catch.fish = 4; stats.life.catch["*"] = 4
+	local notes2 = LD.noteGains(stats, "catch", { fish = 2 }, { fish = 4 }, 4, nil, Ports.Goods)
+	local again = false
+	for _, n in notes2 do if string.find(n, "첫 기록", 1, true) then again = true end end
+	check("첫 기록은 한 번만", not again)
+	local orders = LD.ordersFor(stats, "london", 10, Ports.Goods)
+	check("이웃 주문: 직접 만든 실존 상품만", #orders >= 1 and orders[1].good == "fish" and orders[1].qty >= 1 and orders[1].qty <= 3)
+	check("장터의 날 7일 주기", LD.isMarketDay(6) and not LD.isMarketDay(7) and #LD.market(stats, Ports.Goods) == 1)
+	check("실패 살려 쓰기 3종", LD.salvage("clash") ~= nil and LD.salvage("excess") ~= nil and LD.salvage("method") ~= nil)
+	check("동물 성격 고정", LD.traitOf("a1") == LD.traitOf("a1") and LD.traitOf("a1").name ~= nil)
+	check("리듬 칭찬", LD.rhythmPraise(3) == nil and LD.rhythmPraise(8) ~= nil)
+end
+
 -- [요리 개발] 기본 레시피·변형·반응 실패·전설 레시피·항구 입맛
 do
 	local RL = require("./Shared/RecipeLab")

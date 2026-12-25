@@ -12055,6 +12055,41 @@ function RENDERERS.status()
 			end)
 		end
 	end
+	-- [생활 디테일 2026-12-25] 계절·도구 손때·이웃 주문서·장터의 날·첫 기록 일지.
+	local ld = view.lifeDetail
+	if ld then
+		add(function() return mkHeader(content, string.format("생활 일지 · %s %d일째", ld.season, ld.seasonDay)) end)
+		if ld.flavor then add(function() return mkLabel(content, ld.flavor, 15, INK_SOFT, false) end) end
+		add(function()
+			local names = {}
+			for _, t in ld.tools do table.insert(names, t.name .. (if t.nextNeed then string.format(" (%d/%d)", t.count, t.nextNeed) else "")) end
+			return mkRow(content, "손에 익은 도구", table.concat(names, " · "), nil, 64)
+		end)
+		if #ld.orders > 0 then
+			add(function() return mkLabel(content, "이웃 주문서 — 오늘 이 항구 이웃의 부탁. 건네면 단골 사이가 돼요", 15, INK_SOFT, true) end)
+			for _, o in ld.orders do
+				add(function()
+					return mkRow(content, (if o.done then "✔ " else "✉ ") .. o.npc .. " · " .. o.bondName,
+						string.format("%s %d개 부탁 · 가진 수 %d", o.goodName, o.qty, o.have),
+						{ { text = if o.done then "건넸어요" else "건네기", color = COLORS.gold, enabled = not o.done and o.have >= o.qty,
+							onClick = function() call("DeliverNeighborOrder", { id = o.id }) end } }, 64)
+				end)
+			end
+		end
+		add(function()
+			local lines = {}
+			for _, m in ld.market do table.insert(lines, string.format("%s(%d) — %s", m.name, m.count, m.critique)) end
+			local title = if ld.marketDay then "오늘은 장터의 날! 내 물건 품평" else string.format("장터의 날까지 %d일", ld.daysToMarket)
+			return mkRow(content, title, if #lines > 0 then table.concat(lines, "\n") else "직접 만든 물건이 생기면 진열돼요", nil, 40 + 20 * math.max(1, #lines))
+		end)
+		if #ld.firsts > 0 then
+			add(function()
+				local lines = {}
+				for _, f in ld.firsts do table.insert(lines, string.format("%d일(%s) %s — %s", f.day, f.season, f.kind, f.name)) end
+				return mkRow(content, "첫 기록", table.concat(lines, "\n"), nil, 30 + 18 * #lines)
+			end)
+		end
+	end
 	-- [동물 동료 2026-12-24] 사육장 단계 + 직접 사냥 기록으로 들이고, 새끼로 품종 개량, 한 마리를 탐험에 데려간다.
 	local av = view.animals
 	if av then
@@ -12087,8 +12122,9 @@ function RENDERERS.status()
 					}
 				end
 				local pedigree = if a.parents then "\n혈통: " .. a.parents[1] .. " × " .. a.parents[2] else ""
+				if a.trait then pedigree ..= "\n성격: " .. a.trait.name .. " — " .. a.trait.line .. " · 탐험: " .. a.trait.field end
 				local row = mkRow(content, (if a.active then "▶ " else "") .. (if a.mix then "✦ " else "") .. a.name .. " · " .. a.kindName .. string.format(" · %d세대", a.gen or 1),
-					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세") .. pedigree, buttons, 150)
+					table.concat(parts, "\n") .. "\n" .. (if a.role == "scholar" then "전투: 공중 정찰·급강하" else "전투: 물기·기세") .. pedigree, buttons, if a.trait then 186 else 150)
 				-- [3D 모델] 오너 승인으로 등록된 품종은 실물 3D 모델로 보인다(믹스는 이어받은 품종 모델).
 				if a.model then withIcon(row, "Animals", a.model, nil, 64) end
 				return row

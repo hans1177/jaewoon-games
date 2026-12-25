@@ -8,6 +8,7 @@ local RS = game:GetService("ReplicatedStorage")
 local AssetIds = require(script.Parent.AssetIds)
 local Visual = require(script.Parent.LifeCatchPresentation)
 local Fx = require(script.Parent:WaitForChild("LifeSuccessFx"))
+local LifeDetail = require(script.Parent:WaitForChild("LifeDetail"))
 local M = {}
 
 local BG = Color3.fromRGB(58, 74, 44)
@@ -167,7 +168,8 @@ function M.run(opts)
 		combo += 1
 		best = math.max(best, combo)
 		if combo >= 3 then
-			comboL.Text = combo .. " 콤보!"
+			local praise = LifeDetail.rhythmPraise(combo)
+			comboL.Text = combo .. " 콤보!" .. (if praise then "  " .. praise else "")
 			comboL.TextSize = 54
 			TS:Create(comboL, TweenInfo.new(0.15, Enum.EasingStyle.Back), { TextSize = 30 }):Play()
 		end
