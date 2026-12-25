@@ -12,7 +12,8 @@ def shrink_glb(src, dst):
         from pygltflib import GLTF2
         from PIL import Image
     except ImportError:
-        shutil.copy2(src, dst); return False
+        # 조용히 넘어가면 웹 빌드가 다시 커진다 → 빌드에서 바로 보이게 실패
+        sys.exit('SHRINK_DEPS_MISSING: pip install pygltflib Pillow')
     g = GLTF2.load_binary(src)
     if not g.images or len(g.buffers) != 1:
         shutil.copy2(src, dst); return False

@@ -84,7 +84,11 @@ jobs:
             "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "${JAVA_HOME_17_X64}" "$RUNNER_TEMP/debug.keystore" > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres
       # 공용 원본 자산(로블록스판 assets/town·naval)을 목록대로 고도 프로젝트에 복사(저장소에 사본 없음)
       - name: Sync shared original assets
-        run: python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
+        run: |
+          set -euo pipefail
+          # 건물 그림 축소(웹·폰 용량)에 필요. 없으면 원본 크기로 복사돼 웹 빌드가 190MB 가 된다(#21905 첫 빌드에서 확인).
+          python3 -m pip install -q --break-system-packages pygltflib==1.16.2 Pillow==11.0.0
+          python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
       - name: Import project
         run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
       # [코드 이식 자동화] 로블록스 Luau 원본 ↔ 고도 GDScript 이식본에 같은 입력표를 넣어 결과가 같아야 통과(tools/parity).
