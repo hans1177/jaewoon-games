@@ -8,6 +8,7 @@
 - Claude가 **2시간 넘게 보드에 글이 없으면** GPT가 아래 표에서 `Claude` 담당 중 `진행`이 아닌 첫 항목을 잡는다. 반대도 같다.
 - 이어받을 때: 보드에 `[대행 시작] 항목번호` 를 쓰고, 열린 PR 은 그 브랜치에서 이어서 커밋한다(새 PR 남발 금지).
 - 보고 방식은 같다: PC 1280×720 + 폰 800×360 스크린샷.
+- **촬영은 시스템 글꼴을 끄고** 한다(내 PC 한글 글꼴이 네모 오류를 가린 적 있음): `FONTCONFIG_FILE=<빈 fonts.conf>` 를 앞에 붙인다.
 - 촬영 명령: `godot --path godot-games/sea-ledger --rendering-method gl_compatibility --resolution 1280x720 -- --lang=ko --shot=out.png [--shot-title|--shot-market|--shot-ledger|--shot-map]`
 
 ## 0-1. 조직 (오너 2026-12-25 "부서별 무료ai 영입자동화, 총괄 감독 너 그다음 대행 지피티")

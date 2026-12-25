@@ -93,6 +93,14 @@ func _apply_fonts() -> void:
 	th.default_font = body_font
 	th.default_font_size = 18
 	get_tree().root.theme = th
+	# CanvasLayer 아래 UI 는 루트 창 테마를 못 물려받는다(고도 4.3). 테마가 없는 모든 UI 의 기본 글꼴도 같은 글꼴로.
+	# 그동안 내 PC 는 시스템 한글 글꼴로 대신 그려져 문제가 안 보였고, 빌드 서버·사용자 PC 에선 네모(□)로 나왔다.
+	ThemeDB.fallback_font = body_font
+	ThemeDB.fallback_font_size = 18
+	var dt := ThemeDB.get_default_theme()
+	if dt:
+		dt.default_font = body_font
+		dt.default_font_size = 18
 
 func _load_settings() -> Dictionary:
 	var f := FileAccess.open("user://settings.json", FileAccess.READ)
