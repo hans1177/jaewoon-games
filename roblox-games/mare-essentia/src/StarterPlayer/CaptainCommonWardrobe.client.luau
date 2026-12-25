@@ -119,6 +119,17 @@ local function hideOld(char,hidden,regionalShoes)
  end
 end
 local contentJob
+-- task.cancel closes a scheduled coroutine; a failed cancellation is not completion.
+-- Roblox may still fetch cached content internally; abandoned callbacks cannot publish results.
+local function retireContentJob(job)
+ if not job or job.done then return true end
+ job.abandoned=true
+ if not job.thread then return false end
+ if coroutine.status(job.thread)=="dead" then job.done=true;return true end
+ local cancelled=pcall(task.cancel,job.thread)
+ if cancelled and coroutine.status(job.thread)=="dead" then job.done=true;return true end
+ return false
+end
 local function preload(char,g)
  local deadline=os.clock()+60
  local items={}
@@ -139,9 +150,10 @@ local function preload(char,g)
  contentJob=job
  local states={}
  local function idKey(id) return tostring(id):match('^rbxassetid://(%d+)$') or tostring(id):match('[?&]id=(%d+)') or tostring(id) end
- task.spawn(function()
+ job.thread=task.spawn(function()
   local ok,err=pcall(function()
    ContentProvider:PreloadAsync(items,function(id,status)
+    if job.abandoned then return end
     states[idKey(id)]=status
     if status~=Enum.AssetFetchStatus.Success and not failure then failure=tostring(id).." "..tostring(status) end
    end)
@@ -151,8 +163,13 @@ local function preload(char,g)
  end)
  deadline=os.clock()+15
  while not done and valid(char,g) and os.clock()<deadline do task.wait(0.1) end
- if not valid(char,g) then return false,"CHANGED" end
- if not done then return false,"CONTENT_TIMEOUT" end
+ if not valid(char,g) then
+  retireContentJob(job)
+  return false,"CHANGED"
+ end
+ if not done then
+  return false,if retireContentJob(job) then "CONTENT_TIMEOUT" else "CONTENT_HOLD"
+ end
  if failure then return false,"CONTENT_FAIL "..failure end
  for _,mesh in items do
   local state=states[idKey(mesh.MeshId)]
@@ -223,7 +240,8 @@ local tracked,gender=nil,nil
 local mounted=false
 local regionalConnection
 -- Limit retries to transient material readiness and lost previously mounted common slots.
--- A timed-out ContentProvider job must finish before another is started.
+-- Retire an expired/invalidated preload before starting a new job. An uncancellable
+-- thread keeps its explicit HOLD status, rather than silently blocking retries.
 local MAX_RETRIES=3
 local retryCount,retryAt=0,nil
 local function scheduleRetry()
@@ -232,8 +250,8 @@ end
 local function tryMount(char,g)
  retryAt=nil
  if not valid(char,g) then return end
- if contentJob and not contentJob.done then
-  scheduleRetry();return
+ if not retireContentJob(contentJob) then
+  report(char,"COMMON_CONTENT_HOLD");scheduleRetry();return
  end
  local rig=char:GetAttribute("MareOfficialRigJoints")
  if rig~=52 then
@@ -263,7 +281,7 @@ local function tryMount(char,g)
   end
  elseif valid(char,g) then
   report(char,"COMMON_"..tostring(reason))
-  if reason=="CONTENT_TIMEOUT" or (type(reason)=="string" and (reason:match("^PENDING ") or reason:match("^CONTENT_FAIL "))) then scheduleRetry() end
+  if reason=="CONTENT_TIMEOUT" or reason=="CONTENT_HOLD" or (type(reason)=="string" and (reason:match("^PENDING ") or reason:match("^CONTENT_FAIL "))) then scheduleRetry() end
  end
 end
 while true do
@@ -280,8 +298,7 @@ while true do
   syncRegionalBody(char,g)
   if worn(char,g) then hideOld(char,hidden,regionalShoesReady(char))
   else restore(commonBodyHidden);restore(hidden);clear(char,g);mounted=false;report(char,"COMMON_LOST");scheduleRetry() end
- elseif char and g and retryAt and os.clock()>=retryAt
-  and not (contentJob and not contentJob.done) then
+ elseif char and g and retryAt and os.clock()>=retryAt then
   retryCount+=1
   tryMount(char,g)
  end
