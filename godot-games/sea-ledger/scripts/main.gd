@@ -2,7 +2,9 @@ extends Node3D
 ## 바다의 장부 S1 첫 장면: 바다·하늘·항구·배 조종·입항.
 ## 데이터는 로블록스판 Luau에서 뽑은 data/ports.json 을 읽는다(숫자를 여기서 고치지 않는다).
 
-const WAVES := [Vector4(1.0, 0.4, 0.16, 46.0), Vector4(-0.6, 1.0, 0.12, 27.0), Vector4(0.3, -0.9, 0.08, 13.0)]
+# 바다 v2: 큰 너울 → 잔물결 6겹(방향·가파름·파장). 셰이더와 배 부력이 같은 값을 쓴다.
+const WAVES := [Vector4(1.0, 0.35, 0.10, 62.0), Vector4(0.7, 0.9, 0.09, 41.0), Vector4(-0.5, 1.0, 0.08, 27.0),
+	Vector4(0.2, -1.0, 0.06, 17.0), Vector4(-0.9, -0.3, 0.05, 11.0), Vector4(0.6, -0.6, 0.04, 7.0)]
 # S2: 두 항구 사이 왕복 교역(세계 지도·항로는 S3). 위치는 장면 좌표(m).
 const PORTS := [
 	{"id": "lisbon", "center": Vector3(0, 0, -260), "houses": ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]},
@@ -15,6 +17,12 @@ var ship_speed := 0.0
 var ship_heading := 0.0
 var ship_length := 20.0
 var ship_draft := 0.0
+var ship_beam := 8.0
+var ocean_mat: ShaderMaterial
+var trail: Array = []        # 항적 점 [x, z, 생성 시각, 속도]
+var trail_timer := 0.0
+var bow_spray: CPUParticles3D
+var heave_vel := 0.0
 var cam: Camera3D
 var cam_yaw := 0.0
 var hud_title: Label
@@ -104,11 +112,54 @@ func _build_ocean() -> void:
 	plane.subdivide_depth = 220
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/ocean.gdshader")
+	var wv: Array = []
+	for w in WAVES:
+		wv.append(w)
+	sm.set_shader_parameter("waves", wv)
+	sm.set_shader_parameter("ripple_a", _ripple_tex(0.012, 7))
+	sm.set_shader_parameter("ripple_b", _ripple_tex(0.03, 21))
+	ocean_mat = sm
 	var mi := MeshInstance3D.new()
 	mi.mesh = plane
 	mi.material_override = sm
 	mi.name = "Ocean"
 	add_child(mi)
+
+func _ripple_tex(freq: float, seed_n: int) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = freq
+	n.seed = seed_n
+	n.fractal_octaves = 3
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.as_normal_map = true
+	t.bump_strength = 6.0
+	t.noise = n
+	return t
+
+# 나무결: 한 방향으로 길게 늘인 잡음을 세 방향 투영으로 곱해 판자 결과 얼룩을 만든다.
+var _wood_grain: NoiseTexture2D
+func _wood_tex() -> NoiseTexture2D:
+	if _wood_grain:
+		return _wood_grain
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_PERLIN
+	n.frequency = 0.02
+	n.fractal_octaves = 4
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 128
+	t.seamless = true
+	t.noise = n
+	var g := Gradient.new()
+	g.set_color(0, Color(0.70, 0.66, 0.60))
+	g.set_color(1, Color(1.08, 1.04, 0.98))
+	t.color_ramp = g
+	_wood_grain = t
+	return t
 
 # ---------- 항구 ----------
 func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float) -> Node3D:
@@ -139,6 +190,26 @@ func _fix_roblox_colors(root: Node) -> void:
 				var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate()
 				dup.albedo_color = dup.albedo_color.srgb_to_linear()
 				dup.roughness = max(dup.roughness, 0.7)
+				var nm := String(mat.resource_name).to_lower()
+				if nm.begins_with("sail"):
+					# 돛: 양면, 리넨 천(빛이 비치는 느낌은 약한 뒷빛)
+					dup.cull_mode = BaseMaterial3D.CULL_DISABLED
+					dup.roughness = 0.95
+					dup.backlight_enabled = true
+					dup.backlight = Color(0.35, 0.30, 0.22)
+				elif nm in ["darkwood", "hull", "hull2", "seam", "wood", "pale", "decklight", "deck", "window", "rig", "rope"]:
+					# 나무: 판자 결 + 거칠기 차이(세 방향 투영이라 원본 UV가 없어도 된다)
+					dup.detail_enabled = true
+					dup.detail_mask = null
+					dup.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+					dup.detail_albedo = _wood_tex()
+					dup.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+					dup.uv1_triplanar = true
+					dup.uv1_scale = Vector3(0.6, 2.4, 0.6)
+					dup.roughness = 0.82
+				elif nm in ["bronze", "gold", "iron"]:
+					dup.metallic = 0.75 if nm != "iron" else 0.55
+					dup.roughness = 0.38
 				mi.set_surface_override_material(i, dup)
 
 func _aabb(root: Node3D) -> AABB:
@@ -198,6 +269,8 @@ func _build_ship() -> void:
 		model.rotation_degrees.y = 90.0
 		aabb = _aabb(model)
 	ship_length = max(aabb.size.x, aabb.size.z)
+	ship_beam = min(aabb.size.x, aabb.size.z)
+	_build_spray()
 	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
 	ship_draft = aabb.position.y + aabb.size.y * 0.18
 	model.position.y -= ship_draft
@@ -218,6 +291,46 @@ func _wave_height(p: Vector2, t: float) -> Dictionary:
 		nx += d.x * w.z * cos(f)
 		nz += d.y * w.z * cos(f)
 	return {"h": h, "nx": nx, "nz": nz}
+
+# 뱃머리 물보라: 속도에 비례해 흰 물방울이 튄다(호환 렌더러에서도 도는 CPU 입자).
+func _build_spray() -> void:
+	bow_spray = CPUParticles3D.new()
+	bow_spray.amount = 90
+	bow_spray.lifetime = 1.1
+	bow_spray.local_coords = false
+	bow_spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bow_spray.emission_box_extents = Vector3(ship_beam * 0.35, 0.2, 0.8)
+	bow_spray.direction = Vector3(0, 1, -0.4)
+	bow_spray.spread = 35.0
+	bow_spray.initial_velocity_min = 2.5
+	bow_spray.initial_velocity_max = 5.5
+	bow_spray.gravity = Vector3(0, -9.8, 0)
+	bow_spray.scale_amount_min = 0.5
+	bow_spray.scale_amount_max = 1.3
+	var q := QuadMesh.new()
+	q.size = Vector2(0.9, 0.9)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	var grad := GradientTexture2D.new()
+	grad.fill = GradientTexture2D.FILL_RADIAL
+	grad.fill_from = Vector2(0.5, 0.5)
+	grad.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.95))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	grad.gradient = g
+	m.albedo_texture = grad
+	q.material = m
+	bow_spray.mesh = q
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 0.9))
+	cr.set_color(1, Color(1, 1, 1, 0.0))
+	bow_spray.color_ramp = cr
+	bow_spray.position = Vector3(0, 0.4, -ship_length * 0.47)
+	ship.add_child(bow_spray)
 
 # ---------- 카메라 ----------
 func _build_camera() -> void:
@@ -315,8 +428,8 @@ func _physics_process(delta: float) -> void:
 		throttle = touch.stick.y
 		rudder = -touch.stick.x
 	if shot_path != "" and not shot_market and not shot_ledger:
-		throttle = 0.6
-		rudder = 0.15
+		throttle = 0.8
+		rudder = 0.0 if shot_frames < 100 else 0.12
 	if not docked:
 		ship_speed = move_toward(ship_speed, throttle * 14.0, delta * 4.0)
 		ship_heading += rudder * delta * 0.5 * clamp(abs(ship_speed) / 6.0, 0.2, 1.0)
@@ -326,11 +439,48 @@ func _physics_process(delta: float) -> void:
 	var ocean := get_node_or_null("Ocean") as Node3D
 	if ocean:
 		ocean.position = Vector3(snappedf(ship.position.x, 8.0), 0, snappedf(ship.position.z, 8.0))
-	var w := _wave_height(Vector2(ship.position.x, ship.position.z), t)
-	ship.position.y = lerp(ship.position.y, float(w.h) * 0.85, 0.2)
-	var pitch: float = clamp(-float(w.nz) * 0.25, -0.12, 0.12)
-	var roll: float = clamp(float(w.nx) * 0.25 - rudder * ship_speed * 0.004, -0.15, 0.15)
-	ship.rotation = Vector3(pitch, ship_heading, roll)
+	# [부력 4점] 뱃머리·고물·좌현·우현 수면 높이로 기울기·높이를 정하고, 스프링으로 부드럽게 따라간다.
+	var right := Vector3(cos(ship_heading), 0, -sin(ship_heading))
+	var half := ship_length * 0.42
+	var hb := float(_wave_height(Vector2(ship.position.x + fwd.x * half, ship.position.z + fwd.z * half), t).h)
+	var hs := float(_wave_height(Vector2(ship.position.x - fwd.x * half, ship.position.z - fwd.z * half), t).h)
+	var hp := float(_wave_height(Vector2(ship.position.x - right.x * ship_beam * 0.5, ship.position.z - right.z * ship_beam * 0.5), t).h)
+	var hr := float(_wave_height(Vector2(ship.position.x + right.x * ship_beam * 0.5, ship.position.z + right.z * ship_beam * 0.5), t).h)
+	var target_y := (hb + hs + hp + hr) * 0.25
+	heave_vel += ((target_y - ship.position.y) * 14.0 - heave_vel * 4.5) * delta
+	ship.position.y += heave_vel * delta
+	var pitch: float = clamp(atan2(hb - hs, half * 2.0) * 0.9, -0.14, 0.14)
+	var roll: float = clamp(atan2(hp - hr, ship_beam) * 0.7 - rudder * ship_speed * 0.006, -0.18, 0.18)
+	ship.rotation.x = lerp_angle(ship.rotation.x, pitch, clamp(delta * 3.0, 0.0, 1.0))
+	ship.rotation.z = lerp_angle(ship.rotation.z, roll, clamp(delta * 2.5, 0.0, 1.0))
+	ship.rotation.y = ship_heading
+	# [항적] 0.25초마다 배 고물 위치를 기록해 셰이더가 갈라지는 물길·거품을 그린다.
+	trail_timer += delta
+	if trail_timer >= 0.25:
+		trail_timer = 0.0
+		var stern := ship.position - fwd * half
+		trail.push_front([stern.x, stern.z, t, abs(ship_speed)])
+		if trail.size() > 24:
+			trail.resize(24)
+	if ocean_mat:
+		var pts: Array = []
+		for i in 24:
+			if i < trail.size():
+				var e: Array = trail[i]
+				pts.append(Vector4(e[0], e[1], t - float(e[2]), e[3]))
+			else:
+				pts.append(Vector4(0, 0, -1, 0))
+		ocean_mat.set_shader_parameter("trail", pts)
+		ocean_mat.set_shader_parameter("ship_pos", ship.position)
+		ocean_mat.set_shader_parameter("ship_fwd", Vector2(fwd.x, fwd.z))
+		ocean_mat.set_shader_parameter("ship_speed", abs(ship_speed))
+		ocean_mat.set_shader_parameter("ship_len", ship_length)
+		ocean_mat.set_shader_parameter("ship_beam", ship_beam)
+	if bow_spray:
+		bow_spray.emitting = abs(ship_speed) > 2.0
+		var k: float = clamp(abs(ship_speed) / 14.0, 0.0, 1.0)
+		bow_spray.initial_velocity_min = 1.5 + 2.0 * k
+		bow_spray.initial_velocity_max = 2.5 + 4.5 * k
 	# 카메라: 배 뒤 비스듬히 위에서 부드럽게 따라간다.
 	cam_yaw = lerp_angle(cam_yaw, ship_heading, delta * 1.5)
 	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
@@ -362,6 +512,8 @@ func _physics_process(delta: float) -> void:
 			near_port = "lisbon"
 			GameState.buy("lisbon", "salt", 3)
 			_toggle_dock()
+		if not shot_market and not shot_ledger and shot_frames == 3 and ledger_ui:
+			ledger_ui.set_open(false)
 		if shot_market and shot_frames == 25 and ledger_ui:
 			ledger_ui.set_open(false)
 		if shot_ledger and shot_frames == 20:
