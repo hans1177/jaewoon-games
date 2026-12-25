@@ -915,12 +915,30 @@ function P.using(rt)
 						end
 					end
 				end
+				local genericClaim=row.openKind=="localQuest" or row.openKind=="localActivity" or row.openKind=="prologueQuest" or row.openKind=="quest"
+				if genericClaim and chosen.questId and chosen.id==chosen.questId and ctx.onClaimJournalQuest and Index.claimableQuest(ctx.Quests,view,chosen.questId) then
+					local feedback=right("JournalQuestSettlementFeedback","실제 조건 달성 · 완료 기록을 확인하세요.",22,14,false,PAPER_META)
+					rightButton("ClaimActualJournalQuest","완료 기록 및 보상 받기",function()
+						local message=ctx.onClaimJournalQuest(chosen.questId)
+						if feedback.Parent and message then feedback.Text=message end
+					end)
+				end
+				if genericClaim and chosen.questId and chosen.id==chosen.questId and ctx.onDeliverJournalQuest then
+					local delivery,quantity=Index.deliveryTarget(ctx.Quests,view,chosen.questId)
+					if delivery then
+						local feedback=right("JournalDeliveryFeedback","실제 보유 화물 · "..tostring(quantity).."개 납품 가능",22,14,false,PAPER_META)
+						rightButton("TurnInActualJournalQuest",tostring(quantity).."개 납품하기",function()
+							local message=ctx.onDeliverJournalQuest(chosen.questId)
+							if feedback.Parent and message then feedback.Text=message end
+						end)
+					end
+				end
 				local activity=chosen.questId and ctx.journalActivity and ctx.journalActivity(chosen.questId)
 				if row.openKind=="tavernRecipe" and ctx.onTavernRecipe then
 					rightButton("OpenEarlyTavernKitchen","요리 개발 열기",function() ctx.onTavernRecipe(chosen.portId) end)
 				elseif activity and ctx.onOpenJournalActivity then
 					rightButton("OpenLinkedJournalActivity",activity,function() ctx.onOpenJournalActivity(chosen.questId) end)
-				elseif row.openKind=="prologueQuest" and ctx.journalQuestGoal and ctx.onJournalQuestGoal then
+				elseif genericClaim and chosen.questId and chosen.id==chosen.questId and Index.ordinaryQuest(ctx.Quests,chosen.questId) and ctx.journalQuestGoal and ctx.onJournalQuestGoal then
 					local action=ctx.journalQuestGoal(chosen.questId)
 					if action then rightButton("OpenActualPrologueGoal",action,function() ctx.onJournalQuestGoal(chosen.questId) end) end
 				end

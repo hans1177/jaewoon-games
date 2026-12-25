@@ -4783,6 +4783,32 @@ function H.openCardAcquisition(region,node,tab,questId,boxSource,eventId,exactLi
 			local step=H.nextStep and H.nextStep(id, true)
 			if step and not step.storyJournal and H.goAdvice(step.tab,step) then close() end
 		end,
+		onClaimJournalQuest=function(id)
+			if busy or inField or sceneHold or H.sceneBusy or sailingNow or not layer.Parent then return "다른 행동이 끝난 뒤 다시 확인하세요." end
+			local journalIndex=require(Shared:WaitForChild("StoryJournalIndex"))
+			local q=journalIndex.claimableQuest(quests,view,id)
+			if not q then return "아직 실제 완료 조건을 확인할 수 없어요." end
+			trackStory(q.id,false)
+			local response=H.call("Claim",{questId=q.id})
+			if response and response.ok and layer.Parent then
+				close()
+				H.openStoryJournal(q.id)
+			end
+			return response and response.message or "완료 기록 응답을 확인하지 못했어요."
+		end,
+		onDeliverJournalQuest=function(id)
+			if busy or inField or sceneHold or H.sceneBusy or sailingNow or not layer.Parent then return "다른 행동이 끝난 뒤 다시 확인하세요." end
+			local journalIndex=require(Shared:WaitForChild("StoryJournalIndex"))
+			local q=journalIndex.deliveryTarget(quests,view,id)
+			if not q then return "지금 납품할 실제 화물이나 의뢰를 확인할 수 없어요." end
+			trackStory(q.id,false)
+			local response=H.call("TurnIn",{questId=q.id})
+			if response and response.ok and layer.Parent then
+				close()
+				H.openStoryJournal(q.id)
+			end
+			return response and response.message or "납품 응답을 확인하지 못했어요."
+		end,
 		onRouenOrchard=function(id,action)
 			if busy or inField or H.sceneBusy or not view or not view.player or view.player.portId~="rouen" then return end
 			local story=view.rouenOrchardJournal
@@ -20066,6 +20092,21 @@ do
 		if questId then
 			for _, q in active do if q.id == questId then pick = q; break end end
 			if not pick then for _,q in (view.quests and view.quests.available) or {} do if q.id==questId then pick=q; break end end end
+			if not pick and directJournalGoal==true then
+				-- The local board caps its available array, but localOpen is the
+				-- server-confirmed uncapped list. Read only the exact delivery.
+				for _, record in (view.quests and view.quests.localOpen) or {} do
+					if record.id==questId and record.active==false then
+						local def=require(Shared:WaitForChild("Quests")).ById[questId]
+						if def and def.kind=="deliver" and def.portId==here then
+							pick={id=def.id,name=def.name,summary=def.summary,kind=def.kind,
+								goodId=def.goodId,portId=def.portId,portName=PortData.Ports[here].name,
+								progress=0,amount=def.amount}
+						end
+						break
+					end
+				end
+			end
 			if not pick then return nil end
 		end
 		local hasStarter = false
@@ -20101,10 +20142,16 @@ do
 				why = if completed then "보상과 기록은 내 저널에서 확인해." else detail or (q and q.summary),
 				progress = q and string.format("진행 %d/%d", math.min(q.progress or 0, q.amount or 0), q.amount or 0) or nil }
 		end
+		local function settlementStep(q)
+			if directJournalGoal==true and q.portId and q.portId~=here and PortData.Ports[q.portId] then
+				return {text=PortData.Ports[q.portId].name.."으로 돌아가 완료 기록 확인",tab="route",portId=q.portId,quest=q}
+			end
+			return journalStep(q,true)
+		end
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
 			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
-				return journalStep(q, true)
+				return settlementStep(q)
 			end
 		end
 		local yard = view.shipyard or {}
@@ -20293,7 +20340,7 @@ do
 			local done = (pick.progress or 0) >= (pick.amount or math.huge)
 			local progress = string.format("진행 %d/%d", math.min(pick.progress or 0, pick.amount or 0), pick.amount or 0)
 			-- 납품 진행도는 이미 넘긴 수량이며 전체 화물 또는 현재 보유량과 다르다.
-			if done then return journalStep(pick, true) end
+			if done then return settlementStep(pick) end
 			step = { text = tostring(pick.summary or pick.name or "의뢰 진행하기"), why = why, tab = pick.starterTab or KIND_TAB[pick.kind] or "quest", quest = pick, progress = progress, page = pick.starterPage }
 			if pick.id == "intro_tavern_2" then
 				step.text = "선내 배치창 열기"
@@ -20303,7 +20350,7 @@ do
 				step.quest = pick
 				step.progress = progress .. (if step.progress then " · " .. step.progress else "")
 			elseif pick.kind == "deliver" then
-				local good, port = pick.goodName or "물건", pick.portName or "목적지"
+				local good, port = pick.goodName or (pick.goodId and PortData.Goods[pick.goodId] and PortData.Goods[pick.goodId].name) or "물건", pick.portName or "목적지"
 				local needed = math.max(0, (pick.amount or 0) - (pick.progress or 0))
 				local product
 				for _, g in view.goods or {} do if g.id == pick.goodId then product = g; break end end
@@ -20554,9 +20601,9 @@ do
 				end
 			end
 			end
-			-- 내 저널의 현재 입문 목표 버튼만 실제 시설로 연결한다. 다른 길잡이는 계속 저널을 연다.
-			if directJournalGoal == true and questId and pick and pick.id == questId and pick.starterGiver
-				and step.quest == pick and step.tab and step.tab ~= "quest" and not step.block then
+			-- 명시적으로 고른 저널 목표는 기존 시설만 직접 연다. 방문·획득·보상은 서버 실제 행동에서 처리한다.
+			if directJournalGoal == true and questId and pick and pick.id == questId
+				and step.quest == pick and step.tab and step.tab ~= "quest" then
 				return step
 			end
 			if pick then return journalStep(pick, false, step.block or step.why) end
