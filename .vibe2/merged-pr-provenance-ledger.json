@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_8089ed36fa2d8fb970bea902",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-7944",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "49d37fd3ffae70f35216405230c69396cbe163e6",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 7944,
-        "baseBranch": "main",
-        "headBranch": "fix/daechung-npc-runtime-diagnostics",
-        "baseSha": "49d37fd3ffae70f35216405230c69396cbe163e6",
-        "headSha": "0cb3b4c0e278b35d58bf8fb798155f85df81c866",
-        "mergeCommitSha": "5379372ca1f48d06f0b3a61d208ca714a058d4e6",
-        "mergedAt": "2026-10-13T03:55:21Z",
-        "authorLogin": "hans1177",
-        "titleHash": "d023e0f9af05cac2f7b7a5176a357a037a169d975929b255fac0cdd03449e2c4",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/daechung-npc-runtime-diagnostics",
-        "candidateSha": "0cb3b4c0e278b35d58bf8fb798155f85df81c866"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 37,
-        "deletedLineCount": 5,
-        "changedFiles": [
-          "qa/daechung-rpg-native-renewal.test.mjs",
-          "roblox-games/daechung-rpg/server/Game.server.luau"
-        ],
-        "codingRelevantFiles": [
-          "qa/daechung-rpg-native-renewal.test.mjs",
-          "roblox-games/daechung-rpg/server/Game.server.luau"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:7944",
-        "merge-commit:5379372ca1f48d06f0b3a61d208ca714a058d4e6",
-        "base-main:49d37fd3ffae70f35216405230c69396cbe163e6"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_67c80120bf4ba7cb29b6de1b",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -699687,6 +699569,145 @@
         "pull-request:21986",
         "merge-commit:65904b945ed3203cb3c860c9d17ee482e3a59918",
         "base-main:26cf424b41fea217169d472c10879b9745e92fae"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_007d358a6a3bc804ba62899b",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21979",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "498a436ceaaeff43bed2ee719ebcf59d1139d504",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21979,
+        "baseBranch": "main",
+        "headBranch": "gpt/sea-ledger-responsive-harbor-actions",
+        "baseSha": "498a436ceaaeff43bed2ee719ebcf59d1139d504",
+        "headSha": "ea44a8525e45db8c10ae8a93de54e828741028cd",
+        "mergeCommitSha": "42bf623174e23902be5c6510c1f265fb2f3329ac",
+        "mergedAt": "2026-12-25T13:29:10Z",
+        "authorLogin": "hans1177",
+        "titleHash": "8fdba5407f7b2f133a243b1b01f56aa158ab963728ea6b0152db18d015cbf0af",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/sea-ledger-responsive-harbor-actions",
+        "candidateSha": "ea44a8525e45db8c10ae8a93de54e828741028cd"
+      },
+      "changeStats": {
+        "changedFileCount": 18,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 460,
+        "deletedLineCount": 42,
+        "changedFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/data/ports.json",
+          "godot-games/sea-ledger/docs/s2_harbor_grow_ko_1280.png",
+          "godot-games/sea-ledger/docs/s2_harbor_grow_ko_800x360.png",
+          "godot-games/sea-ledger/docs/s2_rep_tariff_ko_1280.png",
+          "godot-games/sea-ledger/docs/s2_rep_tariff_ko_800x360.png",
+          "godot-games/sea-ledger/i18n/ui.csv",
+          "godot-games/sea-ledger/scripts/game_state.gd",
+          "godot-games/sea-ledger/scripts/harbor_grow.gd",
+          "godot-games/sea-ledger/scripts/main.gd",
+          "godot-games/sea-ledger/scripts/map_ui.gd",
+          "godot-games/sea-ledger/scripts/market_ui.gd",
+          "godot-games/sea-ledger/tools/export_data.luau",
+          "godot-games/sea-ledger/tools/parity/cases.json",
+          "godot-games/sea-ledger/tools/parity/parity.py",
+          "godot-games/sea-ledger/tools/parity/run_godot.gd",
+          "godot-games/sea-ledger/tools/parity/run_luau.luau",
+          "roblox-games/mare-essentia/assets-wanted.json"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/data/ports.json",
+          "godot-games/sea-ledger/tools/export_data.luau",
+          "godot-games/sea-ledger/tools/parity/cases.json",
+          "godot-games/sea-ledger/tools/parity/parity.py",
+          "godot-games/sea-ledger/tools/parity/run_luau.luau",
+          "roblox-games/mare-essentia/assets-wanted.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21979",
+        "merge-commit:42bf623174e23902be5c6510c1f265fb2f3329ac",
+        "base-main:498a436ceaaeff43bed2ee719ebcf59d1139d504"
       ],
       "capabilityDomains": [],
       "safety": {
