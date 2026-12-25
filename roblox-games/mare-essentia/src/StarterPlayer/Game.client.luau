@@ -862,11 +862,21 @@ local function addItemMotion(entry)
 				e.manualDirty = false
 				local visible = H.itemPreviewVisible(e.gui)
 				if visible then
-					if autoDue and not reduced then e.phase += step * 0.35 end
-					local a = e.phase + (e.manualTurn or 0)
-					if e.lastAngle ~= a then
-						e.lastAngle = a
-						e.model:PivotTo(CFrame.new(e.center) * CFrame.Angles(0, a, 0) * CFrame.new(-e.center) * e.base)
+					if autoDue and not reduced then e.phase += step * (if e.alive then 1 else 0.35) end
+					if e.alive then
+						-- [살아있는 동물 2026-12-25] 동물 표본은 빙글 돌지 않고 숨쉬고, 두리번거리고, 가끔 고개를 숙인다.
+						local t = e.phase
+						local look = math.sin(t * 0.55) * 0.45 + (e.manualTurn or 0)
+						local graze = math.max(0, math.sin(t * 0.23 + 1.3) - 0.6) / 0.4
+						local pitch = math.sin(t * 2.1) * 0.018 - graze * 0.12
+						local hop = math.max(0, math.sin(t * 0.9)) ^ 8 * (e.height or 1) * 0.05
+						e.model:PivotTo(CFrame.new(e.center + Vector3.new(0, hop, 0)) * CFrame.Angles(pitch, look, 0) * CFrame.new(-e.center) * e.base)
+					else
+						local a = e.phase + (e.manualTurn or 0)
+						if e.lastAngle ~= a then
+							e.lastAngle = a
+							e.model:PivotTo(CFrame.new(e.center) * CFrame.Angles(0, a, 0) * CFrame.new(-e.center) * e.base)
+						end
 					end
 				end
 			end
@@ -1277,8 +1287,10 @@ local function modelIcon(parent, kind, asset, tint, px, labelText, smallArt, por
 		if fallback then fallback:Destroy(); fallback = nil end
 		if readyConnection then readyConnection:Disconnect(); readyConnection = nil end
 		-- [모바일 성능] 작은 거래 카드(96px 포함)는 정지 표본, 큰 전시장(144px 이상)만 회전한다.
-		if px >= 144 and kind ~= "WardrobeAccessory" and not (shipRefit and shipRefit.yardAngle) then
-			addItemMotion({ gui = vf, model = model, center = cf.Position, base = model:GetPivot() })
+		-- 동물 표본은 작은 아이콘이어도 살아 움직이게 한다(회전 대신 숨쉬기·두리번).
+		local liveAnimal = kind == "Animals"
+		if (px >= 144 or liveAnimal) and kind ~= "WardrobeAccessory" and not (shipRefit and shipRefit.yardAngle) then
+			addItemMotion({ gui = vf, model = model, center = cf.Position, base = model:GetPivot(), alive = liveAnimal, height = size.Y })
 		end
 		return true
 	end
