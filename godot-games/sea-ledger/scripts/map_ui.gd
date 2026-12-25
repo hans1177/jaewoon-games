@@ -331,6 +331,21 @@ func _refresh_text() -> void:
 	var lines := [L.t("MAP_DEST", {"port": GameState.port_name(selected)}),
 		L.t("MAP_PLAN", {"km": int(p.distance), "days": p.days, "sup": p.supplies, "have": GameState.supplies}),
 		L.t("MAP_WEATHER", {"w": L.t("W_" + str(p.weather.id).to_upper()), "band": ("+" if p.band >= 1.0 else "") + str(int(round((p.band - 1.0) * 100))) + "%"})]
+	# [무료 AI 기획부 채택] 아는 항구면 특산·수요 상품(원판 Ports 데이터, 가공품 제외 앞 3개). 소문만 들은 항구는 숨김.
+	var kn: String = GameState.knowledge(selected)
+	if kn == "visited" or kn == "known":
+		var pd := GameState.port(selected)
+		var names := func(ids: Array) -> String:
+			var out: Array = []
+			for gid in ids:
+				var g := str(gid)
+				if not g.begins_with("p_") and not g.begins_with("b_") and out.size() < 3:
+					out.append(GameState.good_name(g))
+			return ", ".join(out)
+		var pr: String = names.call(pd.get("produces", []))
+		var dm: String = names.call(pd.get("demands", []))
+		if pr != "" or dm != "":
+			lines.append(L.t("MAP_GOODS", {"pro": pr if pr != "" else "-", "dem": dm if dm != "" else "-"}))
 	var seen: Dictionary = GameState.price_seen.get(selected, {})
 	if seen.is_empty():
 		lines.append(L.t("MAP_NO_PRICES"))
