@@ -2,6 +2,8 @@
 
 | 파일 | 원본 경로 | 라이선스·출처 | AI 생성 |
 |---|---|---|---|
+| assets/portraits/hero_portugal_v2_01.png | roblox-games/mare-essentia/assets/portraits/hero_portugal_v2_01.png (원본 blob 924e62303fe98cc3452a48343525cf9d24ce49ed, 승인 SHA256 1b7e235b02caf328dfc020a9f837b4edd94a34f0a4b3f419383050751e38970e, sidecar 398899972c05b30520f9be7a77baedc3e57ee3e8) | PROJECT_ORIGINAL_ART (오너 원본, 초상 UI 후보 전용) | 확인 필요(기존 sidecar 생성 방식 미기록) |
+| assets/portraits/hero_portugal_v2_04.png | roblox-games/mare-essentia/assets/portraits/hero_portugal_v2_04.png (원본 blob e4d6a63635134f2bbe1d9cfdf140828951ab228c, 승인 SHA256 766a732a8ddb345c5cce73fa633e965990b874d4e99c719d5c39276880324a14, sidecar b0398ca1284df993f48a046de8cd3daf9fbbdbc1) | PROJECT_ORIGINAL_ART (오너 원본, 초상 UI 후보 전용) | 확인 필요(기존 sidecar 생성 방식 미기록) |
 | assets/ships/carrack-v5.glb | roblox-games/mare-essentia/assets/naval/carrack-v5.glb | PROJECT_ORIGINAL_ART (절차형 원본 형상) | 아니오 |
 | assets/ships/ship-pirate-small.glb | roblox-games/mare-essentia/assets/naval/ship-pirate-small.glb | 원본 license.json 참조 | 확인 필요 |
 | assets/town/*.glb | roblox-games/mare-essentia/assets/town·naval/ | CC0-1.0 Kenney 기반 가공 등(각 원본 license.json) | 아니오 |
