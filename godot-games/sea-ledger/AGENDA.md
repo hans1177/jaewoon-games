@@ -9,11 +9,12 @@
 - 이어받을 때: 보드에 `[대행 시작] 항목번호` 를 쓰고, 열린 PR 은 그 브랜치에서 이어서 커밋한다(새 PR 남발 금지).
 - 보고 방식은 같다: PC 1280×720 + 폰 800×360 스크린샷.
 - **촬영은 시스템 글꼴을 끄고** 한다(내 PC 한글 글꼴이 네모 오류를 가린 적 있음): `FONTCONFIG_FILE=<빈 fonts.conf>` 를 앞에 붙인다.
+- 다른 항구 3D 보기: `-- --port=london --shot-port`. 공용 자산 먼저: `python3 tools/sync_shared_assets.py <저장소 루트>`
 - 촬영 명령: `godot --path godot-games/sea-ledger --rendering-method gl_compatibility --resolution 1280x720 -- --lang=ko --shot=out.png [--shot-title|--shot-market|--shot-ledger|--shot-map]`
 
 ## 0-1. 조직 (오너 2026-12-25 "부서별 무료ai 영입자동화, 총괄 감독 너 그다음 대행 지피티")
 - **총괄 감독: Claude** — 방향·채택/기각·병합. **대행: GPT** — Claude 한도 소진·무응답 시 같은 권한.
-- **무료 AI 부서**(키·요금 없음, `tools/ai_team.json`): 디자인부·UX부·QA부·현지화부·기획부. 공개 모델 Gemma 3 4B 비전을 빌드 서버 CPU에서 실행.
+- **무료 AI 부서**(키·요금 없음, `tools/ai_team.json`): 디자인부·건축부·UX부·QA부·현지화부·기획부. 공개 모델 Gemma 3 4B 비전을 빌드 서버 CPU에서 실행.
 - **24시간 운영**: `Sea Ledger Build` 가 main 변경 때 + 4시간마다 빌드·7장 촬영·부서 회의 → 보드 #20742 에 회의록. 공개 저장소라 러너 시간 무료.
 - 부서 의견은 제안. 총괄이 보드에 `[채택]`/`[기각]` 으로 답하고, 채택분은 작업표에 줄을 추가한다. 부서 추가는 json 한 줄(유료 모델 금지).
 
@@ -40,7 +41,8 @@
 | A5b | 지도 원화를 로블록스판 해도 event_chart_world 로, 항구 위치 자동 맞춤(tools/chart_fit.py) | Claude | 완료 #21873 |
 | A5c | 지도 안개 색·농도, 패널 위치 디자인 검토(오너: Claude 디자인 약함 → GPT·디자인부 판단) | GPT | 실제 새 해도 캡처 검수, shader 한 파일 개선 진행; 패널 map_ui Claude |
 | A6 | 지도 아이콘 9개(#21851)·리스본 남녀 초상(#21854) UI 연결 | Claude | 아이콘9·리스본 남녀2 main; 실제 UI 미연동 |
-| A7 | 항구 3D: PortScene SIG 랜드마크·문화권 건물·노점 자동 이식 | Claude | 자산 선정 끝(226개) |
+| A7 | 항구 3D: 랜드마크·광장·노점·가로등·주택 자동 이식(tools/port_kits.py → data/port_kits.json, 181항구·전용 24) | Claude | 1차 완료. 공용 자산은 빌드 때 복사(sync_shared_assets.py, asset_manifest.json) |
+| A7b | 항구 배치 다듬기(크기·간격·부두 모양), 동아시아 주택 원본 없음 → 제작기 | GPT 검토 → Claude | 다음 |
 | A8 | 추출기 확장 SeaRoutes·PortEras·StartFallback + 해시 대조 | GPT | #21856/#21859/#21860 main, 교역 3언어 순수 코드 #21875(38,343 PASS) PR 대기 |
 | A9 | reject/fix 목록 2차 검토, veracruz 상자 건물 재제작 방안 | GPT | 37종 원본 헤더 확인·정후면 및 금속성0 비교 완료; 원본 차단 우회/복원 없음 |
 | A10 | 술집 소문(#21826)·알려진 항구/바람 띠 표 | GPT | #21826/#21827/#21847 main; 실제 UI 연동 별도 |

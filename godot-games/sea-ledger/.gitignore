@@ -1,2 +1,4 @@
 .godot/
 build/
+# 공용 원본 자산은 빌드 때 로블록스판에서 복사(tools/sync_shared_assets.py) — 저장소에 사본을 두지 않는다
+assets/shared/
