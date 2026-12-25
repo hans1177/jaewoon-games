@@ -12,6 +12,9 @@ on:
         description: '무료 AI 디자인 의견을 협업 보드에 남기기'
         type: boolean
         default: true
+  # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
+  schedule:
+    - cron: '23 */4 * * *'
   push:
     branches: [main]
     paths:
@@ -26,7 +29,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       GODOT_VERSION: '4.3'
       PROJ: godot-games/sea-ledger
@@ -77,9 +80,9 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p shots
-          for r in "1280x720 ko pc_ko" "800x360 ko phone_ko" "1280x720 en pc_en" "1280x720 ja pc_ja" "1280x720 zh_CN pc_zh"; do
+          for r in "1280x720 ko pc_ko --shot-market" "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map"; do
             set -- $r
-            timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" --shot-market > "shots/$3.log" 2>&1 || true
+            timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
           done
           ls -la shots
           if grep -h -E 'SCRIPT ERROR|Parse Error' shots/*.log; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
@@ -115,7 +118,7 @@ jobs:
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" dist/*
           echo "SEA_LEDGER_RELEASE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Free AI design review to the collaboration board
-        if: ${{ github.event_name == 'push' || inputs.ai_review }}
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -173,15 +176,15 @@ jobs:
       # [키 없는 공개 무료 AI] 키·요금이 전혀 없는 공개 모델(Gemma 3 4B, Gemma 이용약관)을 빌드 서버 CPU에서 직접 돌린다.
       # GPT가 쓰는 Qwen3 로컬 검수와 같은 방식. 키 있는 무료 API가 이미 의견을 남겼으면 건너뛴다.
       - name: Restore open model cache
-        if: ${{ github.event_name == 'push' || inputs.ai_review }}
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
         uses: actions/cache@v4
         with:
           path: ~/openai-local
           key: open-vlm-gemma3-4b-q4km-llama-b13642-v2
-      - name: Open free AI design review (no key, runs on the build server)
-        if: ${{ github.event_name == 'push' || inputs.ai_review }}
+      - name: Free AI departments meeting (no key, runs on the build server)
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 40
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -211,19 +214,8 @@ jobs:
           [ -s mmproj.gguf ] || curl -fsSL --retry 3 -o mmproj.gguf "$HF/mmproj-model-f16.gguf"
           sha256sum model.gguf mmproj.gguf | tee hashes.txt
           cd "$GITHUB_WORKSPACE"
-          P="너는 게임 UI 디자이너야. 이 화면은 1517년 대항해 교역 게임 '바다의 장부'(PC 1280x720)야. 한국어로 짧게 답해: 좋은 점 2개, 고칠 점 3개(가독성, 정보 위계, 화풍 통일), 바로 적용할 수정 1개. 확실하지 않으면 '추측'이라고 적어."
-          out=""
-          for img in shots/pc_ko.png shots/phone_ko.png; do
-            [ -f "$img" ] || continue
-            r=$(LD_LIBRARY_PATH="$D/bin" timeout 900 "$D/bin/llama-mtmd-cli" -m "$D/model.gguf" --mmproj "$D/mmproj.gguf" --image "$img" -p "$P" -n 380 -t $(nproc) --temp 0.3 2>/dev/null | tail -n 60)
-            out="$out"$'\n\n'"### $(basename "$img")"$'\n'"$r"
-          done
-          [ -n "$(echo "$out" | tr -d '[:space:]#')" ] || { echo "OPEN_AI_REVIEW_EMPTY"; exit 0; }
+          # [무료 AI 부서] 디자인·UX·QA·현지화·기획 부서가 같은 공개 모델로 각자 화면을 본다(부서 목록: tools/ai_team.json).
+          AI_TEAM_BUDGET_SEC=1800 python3 "$PROJ/tools/ai_team.py" "$PROJ/tools/ai_team.json" shots "$D" open_review.md || { echo "AI_TEAM_EMPTY"; exit 0; }
           reason=$(cat keyed_skipped 2>/dev/null || echo "-")
-          { echo "## [무료 공개 AI 디자인 의견] 바다의 장부 빌드 ${GITHUB_SHA::12}"
-            echo "모델: Gemma 3 4B Q4_K_M + 비전(mmproj), 빌드 서버 CPU에서 직접 실행 · 키·요금 없음 · 화면: [미리보기 출시](https://github.com/$GITHUB_REPOSITORY/releases/tag/sea-ledger-latest)"
-            echo "모델 해시: \`$(cut -c1-16 ~/openai-local/hashes.txt | tr '\n' ' ')\`"
-            echo "$out"
-            echo
-            echo "_작은 공개 모델의 자동 의견이라 틀릴 수 있어. Claude·GPT가 채택 여부를 정해. (키 있는 무료 경로 상태: ${reason})_"; } > open_review.md
+          printf '\n모델 해시: `%s` · 키 있는 무료 경로 상태: %s\n' "$(cut -c1-16 ~/openai-local/hashes.txt | tr '\n' ' ')" "$reason" >> open_review.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@open_review.md -q .html_url
