@@ -38,7 +38,111 @@
         ],
         "detail": "no loading screen; preserve street path",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "open frontage",
+          "bounds": [
+            0,
+            0,
+            5,
+            4
+          ],
+          "level0": {
+            "entrance": [
+              2.5,
+              0
+            ],
+            "exit": [
+              2.5,
+              -1.5
+            ],
+            "centralPassage": [
+              1.55,
+              0,
+              3.45,
+              4
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "counter",
+                "rect": [
+                  0.22,
+                  0.22,
+                  1.55,
+                  3.78
+                ],
+                "ceilingHeight": 2.7,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "goods display",
+                "rect": [
+                  3.45,
+                  0.22,
+                  4.78,
+                  2
+                ],
+                "ceilingHeight": 2.7,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "rear stock",
+                "rect": [
+                  3.45,
+                  2,
+                  4.78,
+                  3.78
+                ],
+                "ceilingHeight": 2.7,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  1.55,
+                  2
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  3.45,
+                  1.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  3.45,
+                  2.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "shop": {
         "footprint": [
@@ -66,7 +170,111 @@
         ],
         "detail": "shutters, local products, beams and drawers",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "shop front and storage",
+          "bounds": [
+            0,
+            0,
+            8,
+            12
+          ],
+          "level0": {
+            "entrance": [
+              4,
+              0
+            ],
+            "exit": [
+              4,
+              -1.5
+            ],
+            "centralPassage": [
+              2.8,
+              0,
+              5.2,
+              12
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "sales",
+                "rect": [
+                  0.22,
+                  0.22,
+                  2.8,
+                  11.78
+                ],
+                "ceilingHeight": 2.8,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "display",
+                "rect": [
+                  5.2,
+                  0.22,
+                  7.78,
+                  6
+                ],
+                "ceilingHeight": 2.8,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "rear storage",
+                "rect": [
+                  5.2,
+                  6,
+                  7.78,
+                  11.78
+                ],
+                "ceilingHeight": 2.8,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  2.8,
+                  6
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  5.2,
+                  3.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  5.2,
+                  8.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "tavern": {
         "footprint": [
@@ -96,7 +304,159 @@
         ],
         "detail": "vented hearth, region-local utensils, no modern fixture",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "hall and kitchen",
+          "bounds": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "level0": {
+            "entrance": [
+              6,
+              0
+            ],
+            "exit": [
+              6,
+              -1.5
+            ],
+            "centralPassage": [
+              4.8,
+              0,
+              7.2,
+              16
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "hall",
+                "rect": [
+                  0.22,
+                  0.22,
+                  4.8,
+                  8
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "guest stairs",
+                "rect": [
+                  0.22,
+                  8,
+                  4.8,
+                  15.78
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "service",
+                "rect": [
+                  7.2,
+                  0.22,
+                  11.78,
+                  5.41
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "kitchen",
+                "rect": [
+                  7.2,
+                  5.41,
+                  11.78,
+                  10.59
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_3",
+                "role": "pantry",
+                "rect": [
+                  7.2,
+                  10.59,
+                  11.78,
+                  15.78
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  4.8,
+                  4.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  4.8,
+                  11.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  7.2,
+                  2.81
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  7.2,
+                  8
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_3",
+                "from": "central_passage",
+                "to": "east_3",
+                "point": [
+                  7.2,
+                  13.19
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "warehouse": {
         "footprint": [
@@ -124,7 +484,87 @@
         ],
         "detail": "raised storage in wet ports, beams, crates; no modern machines",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "cargo center with side bays",
+          "bounds": [
+            0,
+            0,
+            14,
+            18
+          ],
+          "level0": {
+            "entrance": [
+              7,
+              0
+            ],
+            "exit": [
+              7,
+              -1.5
+            ],
+            "centralPassage": [
+              5.2,
+              0,
+              8.8,
+              18
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "stock west",
+                "rect": [
+                  0.22,
+                  0.22,
+                  5.2,
+                  17.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "stock east",
+                "rect": [
+                  8.8,
+                  0.22,
+                  13.78,
+                  17.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  5.2,
+                  9
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  8.8,
+                  9
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "workshop": {
         "footprint": [
@@ -154,7 +594,135 @@
         ],
         "detail": "profession-specific tools, runoff and heat separation",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "work bench and service yard",
+          "bounds": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "level0": {
+            "entrance": [
+              6,
+              0
+            ],
+            "exit": [
+              6,
+              -1.5
+            ],
+            "centralPassage": [
+              4.8,
+              0,
+              7.2,
+              16
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "work bench",
+                "rect": [
+                  0.22,
+                  0.22,
+                  4.8,
+                  8
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "finished stock",
+                "rect": [
+                  0.22,
+                  8,
+                  4.8,
+                  15.78
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "materials",
+                "rect": [
+                  7.2,
+                  0.22,
+                  11.78,
+                  8
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "vented yard",
+                "rect": [
+                  7.2,
+                  8,
+                  11.78,
+                  15.78
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  4.8,
+                  4.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  4.8,
+                  11.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  7.2,
+                  4.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  7.2,
+                  11.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "guild": {
         "footprint": [
@@ -183,7 +751,135 @@
         ],
         "detail": "local guild equivalent only; no Western default",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "meeting and archive separated",
+          "bounds": [
+            0,
+            0,
+            16,
+            20
+          ],
+          "level0": {
+            "entrance": [
+              8,
+              0
+            ],
+            "exit": [
+              8,
+              -1.5
+            ],
+            "centralPassage": [
+              6.8,
+              0,
+              9.2,
+              20
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "reception",
+                "rect": [
+                  0.22,
+                  0.22,
+                  6.8,
+                  10
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "archive",
+                "rect": [
+                  0.22,
+                  10,
+                  6.8,
+                  19.78
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "meeting",
+                "rect": [
+                  9.2,
+                  0.22,
+                  15.78,
+                  10
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "optional stairs",
+                "rect": [
+                  9.2,
+                  10,
+                  15.78,
+                  19.78
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  6.8,
+                  5.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  6.8,
+                  14.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  9.2,
+                  5.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  9.2,
+                  14.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "administration": {
         "footprint": [
@@ -212,7 +908,135 @@
         ],
         "detail": "local civic authority, not automated new institution",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "controlled official zones",
+          "bounds": [
+            0,
+            0,
+            18,
+            22
+          ],
+          "level0": {
+            "entrance": [
+              9,
+              0
+            ],
+            "exit": [
+              9,
+              -1.5
+            ],
+            "centralPassage": [
+              7.8,
+              0,
+              10.2,
+              22
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "waiting",
+                "rect": [
+                  0.22,
+                  0.22,
+                  7.8,
+                  11
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "audience",
+                "rect": [
+                  0.22,
+                  11,
+                  7.8,
+                  21.78
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "records",
+                "rect": [
+                  10.2,
+                  0.22,
+                  17.78,
+                  11
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "locked archive",
+                "rect": [
+                  10.2,
+                  11,
+                  17.78,
+                  21.78
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": true,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  7.8,
+                  5.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  7.8,
+                  16.39
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  10.2,
+                  5.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  10.2,
+                  16.39
+                ],
+                "clearWidth": 1.25,
+                "locked": true
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "palace": {
         "footprint": [
@@ -242,7 +1066,135 @@
         ],
         "detail": "historical palace only, no universal European palace template",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "outer court and controlled audience",
+          "bounds": [
+            0,
+            0,
+            26,
+            30
+          ],
+          "level0": {
+            "entrance": [
+              13,
+              0
+            ],
+            "exit": [
+              13,
+              -1.5
+            ],
+            "centralPassage": [
+              11,
+              0,
+              15,
+              30
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "outer court",
+                "rect": [
+                  0.22,
+                  0.22,
+                  11,
+                  15
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "guard waiting",
+                "rect": [
+                  0.22,
+                  15,
+                  11,
+                  29.78
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "council/audience",
+                "rect": [
+                  15,
+                  0.22,
+                  25.78,
+                  15
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "restricted private",
+                "rect": [
+                  15,
+                  15,
+                  25.78,
+                  29.78
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": true,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  11,
+                  7.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  11,
+                  22.39
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  15,
+                  7.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  15,
+                  22.39
+                ],
+                "clearWidth": 1.25,
+                "locked": true
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "religious": {
         "footprint": [
@@ -271,7 +1223,111 @@
         ],
         "detail": "separate mosque/temple/church geometry per documented local religion, not one universal interior",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "provisional abstract precinct; role-specific geometry mandatory",
+          "bounds": [
+            0,
+            0,
+            20,
+            22
+          ],
+          "level0": {
+            "entrance": [
+              10,
+              0
+            ],
+            "exit": [
+              10,
+              -1.5
+            ],
+            "centralPassage": [
+              8.2,
+              0,
+              11.8,
+              22
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "approach",
+                "rect": [
+                  0.22,
+                  0.22,
+                  8.2,
+                  11
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "service area",
+                "rect": [
+                  0.22,
+                  11,
+                  8.2,
+                  21.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "local worship area",
+                "rect": [
+                  11.8,
+                  0.22,
+                  19.78,
+                  21.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  8.2,
+                  5.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  8.2,
+                  16.39
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  11.8,
+                  11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       },
       "house": {
         "footprint": [
@@ -294,7 +1350,12 @@
         ],
         "detail": "no automatic public entry; only specific story/owner buildings",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "HOLD_PRIVATE_RESIDENCE",
+          "levels": [],
+          "reason": "only story/owned home after separately designed and permission checked."
+        }
       },
       "watch": {
         "footprint": [
@@ -322,7 +1383,87 @@
         ],
         "detail": "only current interaction rights",
         "access": "existing permissions and scene only",
-        "status": "HOLD_CONCEPT"
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "small official booth",
+          "bounds": [
+            0,
+            0,
+            6,
+            8
+          ],
+          "level0": {
+            "entrance": [
+              3,
+              0
+            ],
+            "exit": [
+              3,
+              -1.5
+            ],
+            "centralPassage": [
+              1.86,
+              0,
+              4.14,
+              8
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "watch desk",
+                "rect": [
+                  0.22,
+                  0.22,
+                  1.86,
+                  7.78
+                ],
+                "ceilingHeight": 2.6,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "record/gear",
+                "rect": [
+                  4.14,
+                  0.22,
+                  5.78,
+                  7.78
+                ],
+                "ceilingHeight": 2.6,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  1.86,
+                  4
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  4.14,
+                  4
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
       }
     },
     "transition": {
@@ -2651,6 +3792,13 @@
     "noVerifiedWonder": 2,
     "interiorArchetypes": 11,
     "scope": "civic rectangles vs civic and life reservations only, not 3D room layouts or actual portal transitions",
-    "errors": []
+    "errors": [],
+    "floorPlan": {
+      "dimensionedArchetypes": 10,
+      "privateHouseHold": 1,
+      "roomCandidates": 34,
+      "errors": [],
+      "scope": "bounds and positive door width, not actual 3D collision or walking"
+    }
   }
 }
