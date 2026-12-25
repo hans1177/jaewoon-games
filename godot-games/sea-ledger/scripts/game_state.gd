@@ -831,7 +831,9 @@ func title_bonus() -> float:
 	return title * float(data.get("TitleSellBonus", {}).get("value", 0.0))
 
 func has_palace(pid: String) -> bool:
-	return data.get("Palace", {}).has(pid)
+	# Original Facility: normal ports unlock a governor’s residence at harbor level 5.
+	return (not port(pid).is_empty() and (data.get("Palace", {}).has(pid)
+		or (pid not in ["busan", "nagasaki"] and harbor_level(pid) >= 5)))
 
 func title_name(i: int) -> String:
 	return L.t("TITLE_NAME_%d" % (i + 1)) if i >= 0 and i < (data.get("Titles", []) as Array).size() else ""
@@ -853,7 +855,7 @@ func audience() -> Array:
 	title += 1
 	coins += int(nt.coins)
 	save_game()
-	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]
+	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id if data.get("Palace", {}).has(port_id) else "PALACE_GENERIC"), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]
 
 
 # ---------- 항구 투자 — 원판 Shared/Harbor.luau + Services/Harbor.Invest 그대로 ----------
