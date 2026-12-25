@@ -26,6 +26,8 @@ var license := 0                  # 항만청 면허 단계(원판 state.license
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
+var order: Dictionary = {}        # 항구 치안 기록 {항구: {v, day, patrolDay}} (원판 state.order)
+var order_patrols := 0
 var careers: Dictionary = Careers.fresh()  # 원판 state.careers
 var last_level_up: Array = []     # 직전 행동에서 오른 경력(화면 알림)
 var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
@@ -74,6 +76,8 @@ func new_game(nid: String) -> void:
 	rep = {}
 	permits = {}
 	careers = Careers.fresh()
+	order = {}
+	order_patrols = 0
 	permit_q = {}
 	harbor_paid = {}
 	harbor_seen = {}
@@ -115,7 +119,7 @@ func buy_price(pid: String, gid: String) -> int:
 	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
-	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level))
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level)) + order_sell_bonus(pid)
 	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
@@ -256,7 +260,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -312,7 +316,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "order": {}, "order_patrols": 0, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -331,6 +335,12 @@ func load_game() -> bool:
 			return false
 	for gid in staged.basis:
 		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
+			return false
+	if not staged.order is Dictionary or not _save_number(staged.order_patrols, true):
+		return false
+	for k in staged.order:
+		var ov: Variant = staged.order[k]
+		if not _save_known_id(k, "Ports") or not ov is Dictionary or not _save_number(ov.get("v")) or not _save_number(ov.get("day")) or not _save_number(ov.get("patrolDay")):
 			return false
 	if not staged.careers is Dictionary:
 		return false
@@ -404,6 +414,8 @@ func load_game() -> bool:
 	harbor = staged.harbor
 	rep = staged.rep
 	permits = staged.permits
+	order = staged.order
+	order_patrols = int(staged.order_patrols)
 	careers = {}
 	for cid in Careers.IDS:
 		careers[cid] = {"level": int(staged.careers[cid].level), "xp": int(staged.careers[cid].xp)}
@@ -900,6 +912,7 @@ func audience() -> Array:
 		return ["AUD_MAX", {}]
 	var need_inv: Array = data.get("TitleInvestment", {}).get("value", [])
 	var merit := title < need_inv.size() and nation_paid(str(port(port_id).get("country", ""))) >= int(need_inv[title])
+	merit = merit or (title == 0 and nation_patrolled(str(port(port_id).get("country", ""))))  # 원판 courtMerit: 첫 작위는 그 나라 항구 순찰로도
 	if fame < int(nt.fame) and not merit:
 		return ["AUD_NEED", {"fame": int(nt.fame), "inv": int(need_inv[title]) if title < need_inv.size() else 0}]
 	title += 1
@@ -1157,3 +1170,54 @@ func _xp_msgs(msgs: Array, cid: String, amount: int) -> void:
 	last_level_up = []
 	if gain_xp(cid, amount) > 0:
 		msgs.append(["CAREER_UP", {"name": L.t("CAREER_" + cid), "lv": int(careers[cid].level)}])
+
+
+# ---------- 항구 치안 — 원판 Services/Order.luau currentOf·OrderPatrol·sellBonus 그대로 ----------
+# 아직 없는 것: 방어 건물 단계(guard 0), 세계 사건 재해 충격.
+func order_target(pid: String) -> float:
+	var o: Dictionary = data.get("PortOrder", {})
+	var region := str(data.get("HarborGrow", {}).get("region", {}).get(pid, ""))
+	return PortOrder.target(o, region, pid, 1517.0 + day / 365.0, 0, harbor_level(pid))
+
+func order_current(pid: String) -> float:
+	var o: Dictionary = data.get("PortOrder", {})
+	var t := order_target(pid)
+	if not order.has(pid):
+		return t
+	var rec: Dictionary = order[pid]
+	var step := maxf(0.0, day - float(rec.day)) * float(o.DRIFT_PER_DAY)
+	var v := float(rec.v)
+	return minf(t, v + step) if v < t else maxf(t, v - step)
+
+func order_sell_bonus(pid: String) -> float:
+	return (order_current(pid) - 50.0) * float(data.get("PortOrder", {}).get("SELL_PER_POINT", 0.0))
+
+func order_label(v: float) -> String:
+	return L.t("ORDER_LV_%d" % PortOrder.label_idx(data.get("PortOrder", {}), v))
+
+func nation_patrolled(nid: String) -> bool:
+	for pid in order:
+		if str(port(pid).get("country", "")) == nid and float(order[pid].get("patrolDay", -1)) >= 0:
+			return true
+	return false
+
+func order_patrol() -> Array:
+	var o: Dictionary = data.get("PortOrder", {})
+	var rec: Dictionary = order.get(port_id, {})
+	var last := int(rec.get("patrolDay", -1000))
+	var cd := int(o.PATROL_COOLDOWN)
+	if day - last < cd:
+		return ["ORDER_COOLDOWN", {"cd": cd, "left": cd - (day - last)}]
+	if coins < int(o.PATROL_COST):
+		return ["INV_COINS", {}]
+	var cur := order_current(port_id)
+	if cur >= 100:
+		return ["ORDER_MAX", {}]
+	coins -= int(o.PATROL_COST)
+	var nv := clampf(cur + float(o.PATROL_GAIN), 0.0, 100.0)
+	order[port_id] = {"v": nv, "day": day, "patrolDay": day}
+	order_patrols += 1
+	fame += 1
+	save_game()
+	var now := order_current(port_id)
+	return ["ORDER_DONE", {"from": int(floor(cur)), "to": int(floor(now)), "name": order_label(now)}]

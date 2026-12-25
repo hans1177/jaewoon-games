@@ -22,6 +22,7 @@ var yard_mode := false
 var inv_mode := false
 var pq_mode := false
 var pq_btn: Button
+var order_btn: Button
 var inv_btn: Button
 var title: Label
 var banner: TextureRect
@@ -132,6 +133,14 @@ func _ready() -> void:
 		msg.text = ""
 		refresh())
 	svc_actions.add_child(pq_btn)
+	# 항구 치안 순찰(원판 OrderPatrol): 모든 항구, 버튼에 지금 치안
+	order_btn = UISkin.button("", "paper", Vector2(118, 64))
+	order_btn.add_theme_font_size_override("font_size", 15)
+	order_btn.pressed.connect(func():
+		var r: Array = GameState.order_patrol()
+		refresh()
+		msg.text = L.t(r[0], r[1]))
+	svc_actions.add_child(order_btn)
 	# 항만청 면허(원판 BuyLicense): 항만청 있는 항구에서만, 다음 면허 수수료를 버튼에
 	lic_btn = UISkin.button("", "paper", Vector2(118, 64))
 	lic_btn.add_theme_font_size_override("font_size", 16)
@@ -375,6 +384,8 @@ func refresh() -> void:
 	for c in list.get_children():
 		c.queue_free()
 	inv_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if inv_mode else L.t("INV_OPEN")
+	var ov: float = GS.order_current(port_id)
+	order_btn.text = L.t("ORDER_BTN", {"v": int(floor(ov + 0.5)), "name": GS.order_label(ov)})
 	pq_btn.visible = not GS.permit_quest(port_id).is_empty()
 	pq_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if pq_mode else L.t("PQ_BTN")
 	if pq_mode:

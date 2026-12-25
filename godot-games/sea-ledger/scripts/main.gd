@@ -276,6 +276,21 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD careers ", GameState.careers, bmsg, sr0)
+	# 치안: 리스본(유럽 70) 순찰 200 → 82, 10일 쿨, 하루 0.5씩 70으로, 판매 보너스 (v-50)*0.0004, 첫 작위는 순찰로도(원판 Order·courtMerit)
+	GameState.new_game("portugal")
+	GameState.coins = 1000
+	var o0: float = GameState.order_current("lisbon")
+	var op: Array = GameState.order_patrol()
+	var op2: Array = GameState.order_patrol()
+	var o1: float = GameState.order_current("lisbon")
+	GameState.day += 4
+	var o2: float = GameState.order_current("lisbon")
+	var oa: Array = GameState.audience()
+	if is_equal_approx(o0, 70.0) and op[0] == "ORDER_DONE" and op2[0] == "ORDER_COOLDOWN" and is_equal_approx(o1, 82.0) and is_equal_approx(o2, 80.0) and oa[0] == "AUD_GOT" and is_equal_approx(GameState.order_sell_bonus("lisbon"), 30.0 * 0.0004):
+		ok += 1
+	else:
+		bad += 1
+		print("BAD order ", o0, op, op2, o1, " ", o2, oa)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)

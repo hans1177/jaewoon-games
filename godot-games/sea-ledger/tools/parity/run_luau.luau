@@ -7,9 +7,10 @@ local Combat = require("./Combat")
 local SeaCards = require("./SeaCards")
 local Harbor = require("./Harbor")
 local Careers = require("./Careers")
+local PortOrderM = require("./PortOrder")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {}, career = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {}, career = {}, orderTarget = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -66,5 +67,14 @@ for _, seq in CASES.career do
 	local key = table.concat(seq, ",")
 	for _, a in seq do Careers.addXp(cs, "trade", a) end
 	out.career["add|" .. key] = cs.trade.level * 100000 + cs.trade.xp
+end
+-- 항구 치안 목표·이름(원판 Shared/PortOrder)
+for _, c in CASES.order do
+	local key = table.concat({ c[1], c[2], tostring(c[3]), tostring(c[4]), tostring(c[5]) }, "|")
+	out.orderTarget[key] = PortOrderM.target(c[1], c[2], c[3], c[4], c[5])
+	local nm = PortOrderM.labelOf(c[3] - 1500)
+	local idx = 0
+	for j, l in PortOrderM.LABELS do if l.name == nm then idx = j end end
+	out.orderTarget["label|" .. tostring(c[3] - 1500)] = idx
 end
 print("PARITY " .. enc(out))
