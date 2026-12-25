@@ -37,7 +37,7 @@ func _ready() -> void:
 	frame.add_child(book)
 	# 원화 가장자리 삽화(성·새·나침반·배)를 피해 안쪽 빈 종이에만 쓴다.
 	left = _page(0.21, 0.47)
-	right = _page(0.54, 0.79)
+	right = _page(0.54, 0.79, true)
 	toggle = UISkin.button("", "paper", Vector2(130, 64))
 	toggle.anchor_left = 1.0
 	toggle.anchor_right = 1.0
@@ -62,15 +62,28 @@ func _ready() -> void:
 	set_open(not GameState.tutorial_done())
 	refresh()
 
-func _page(x0: float, x1: float) -> VBoxContainer:
+func _page(x0: float, x1: float, scroll_page := false) -> VBoxContainer:
 	var v := VBoxContainer.new()
-	v.anchor_left = x0
-	v.anchor_right = x1
-	v.anchor_top = 0.15
-	v.anchor_bottom = 0.84
 	v.add_theme_constant_override("separation", 10)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	book.add_child(v)
+	if scroll_page:
+		# Keep all records and codex entries inside the original book page.
+		var sc := ScrollContainer.new()
+		sc.anchor_left = x0
+		sc.anchor_right = x1
+		sc.anchor_top = 0.15
+		sc.anchor_bottom = 0.84
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		book.add_child(sc)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(v)
+	else:
+		v.anchor_left = x0
+		v.anchor_right = x1
+		v.anchor_top = 0.15
+		v.anchor_bottom = 0.84
+		book.add_child(v)
 	return v
 
 func set_open(v: bool) -> void:
