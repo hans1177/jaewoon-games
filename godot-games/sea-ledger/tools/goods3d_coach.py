@@ -85,7 +85,7 @@ traj = {'version': 1, 'authority': 'verified-development-trajectory', 'outcome':
         'learningUse': {'positiveWinnerAllowed': True},
         'reviewer': {'role': '수석코치', 'tool': 'godot-games/sea-ledger/tools/goods3d_coach.py', 'separateFromGenerator': True,
                      'ownerDecision': '2026-12-26 오너: 사람 대신 감독·수석코치가 검증 가능'},
-        'metadata': {'taskType': 'general', 'project': 'sea-ledger', 'sourceRevision': sha,
+        'metadata': {'taskType': 'godot', 'project': 'sea-ledger', 'sourceRevision': sha,
                      'winnerOutput': f'교역품 3D {len(adopted)}종 채택(원화 닮음 채점·설정 자동 선택)',
                      'tags': ['3d-asset', 'self-tuning', 'free-model'], 'sourcePaths': ['godot-games/sea-ledger/tools/goods3d_gen.py']},
         'finalEvidence': {'runtimePassed': runtime_ok, 'qaPassed': not qa_bad, 'regressionPassed': reg_ok,
