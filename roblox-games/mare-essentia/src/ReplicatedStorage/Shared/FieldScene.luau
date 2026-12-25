@@ -6579,7 +6579,7 @@ function FieldScene.start(opts)
 			end
 			local basePivot = model:GetPivot()
 			local right = forward:Cross(Vector3.yAxis)
-			local profile = gait[species]
+			local profile = gait[species] or { 3.2, 2.2, 0.45, 0.06, 0.25 }
 			model:SetAttribute("FieldAnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			local _, ext = model:GetBoundingBox()
 			local bodySize = math.max(ext.X, ext.Y, ext.Z)
@@ -6690,10 +6690,14 @@ function FieldScene.start(opts)
 			local canWalk = facingKnown and legCount == requiredLegs
 			model:SetAttribute("AnimalLegGroups", legCount)
 			model:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
+			-- [몸통 보행 2026-12-25] 뼈대 없는 한 덩어리 실물(AI 메시 등)도 정지 상태로 두지 않는다.
+			-- 동물 실물의 정면은 -Z 규약(DevChecks와 같은 기준)이라 그 방향으로 걷고, 다리 대신 몸통 들썩임·좌우 흔들림·풀 뜯기로 움직인다.
+			local bodyGait = not canWalk and #bones + #parts == 0
 			model:SetAttribute("FieldAnimalMotionRig", if canWalk then "WALK_RIG"
-				elseif #bones + #parts > 0 then "IDLE_RIG" else "STATIC_UNRIGGED")
+				elseif #bones + #parts > 0 then "IDLE_RIG" else "BODY_GAIT")
 			table.insert(animals, { model = model, center = basePivot, bornAt = os.clock(),
 				phase = wildlifeRng:NextNumber(0, 7), bones = bones, parts = parts, canWalk = canWalk,
+				bodyGait = bodyGait, bodySize = bodySize,
 				forward = forward, profile = profile, visiblePieces = visiblePieces,
 				heading = 0, travel = 0, step = 0, stepWeight = 0, homeFloor = pos.Y, groundOffset = 0,
 				legSwingScale = if species == "sheep" or species == "elephant" then 0.65 elseif biped then 0.80 else 0.75 })
@@ -6717,15 +6721,17 @@ function FieldScene.start(opts)
 				elseif not root0 or (root0.Position - a.center.Position).Magnitude < (80 + 80 * Pose.visualScale()) then
 					local time = now - a.bornAt
 					local cycle = time * 0.33 + a.phase
-					local target = if a.canWalk then 5.5 * math.sin(cycle) else 0
+					local target = if a.canWalk then 5.5 * math.sin(cycle)
+						elseif a.bodyGait then 4.5 * math.sin(cycle) * (if math.sin(cycle * 0.5 + a.phase) > -0.35 then 1 else 0.2) else 0
 					-- [전진 보행] 실제 남은 이동량을 기준으로 먼저 몸을 돌린 뒤 움직인다.
 					local delta = target - a.travel
 					local want = if delta < -0.025 then math.pi elseif delta > 0.025 then 0 else a.heading
 					local turn = math.atan2(math.sin(want - a.heading), math.cos(want - a.heading))
 					a.heading += math.clamp(turn, -2.8 * elapsed, 2.8 * elapsed)
 					local remainingTurn = math.atan2(math.sin(want - a.heading), math.cos(want - a.heading))
-					local stepDistance = if a.canWalk and math.abs(remainingTurn) < 0.12
-						then math.clamp(delta, -a.profile[2] * elapsed, a.profile[2] * elapsed) else 0
+					local gaitSpeed = if a.bodyGait then a.profile[2] * 0.6 else a.profile[2]
+					local stepDistance = if (a.canWalk or a.bodyGait) and math.abs(remainingTurn) < 0.12
+						then math.clamp(delta, -gaitSpeed * elapsed, gaitSpeed * elapsed) else 0
 					local proposed = a.travel + stepDistance
 					local p = a.center.Position + a.forward * proposed
 					-- 이동할 발밑을 먼저 검사한다. 절벽·구멍·급경사에는 들어가지 않는다.
@@ -6747,6 +6753,23 @@ function FieldScene.start(opts)
 					local rest = 1 - a.stepWeight
 					local breathe = math.sin(time * (if a.canWalk then 1.6 else 1.2) + a.phase) * 0.012 * rest
 					local pivot = CFrame.new(position) * CFrame.Angles(0, a.heading, 0) * CFrame.Angles(breathe, 0, 0) * a.center.Rotation
+					local bodyLift = 0
+					if a.bodyGait then
+						-- 걷기: 걸음마다 몸통이 들썩이고(두 번), 좌우로 체중이 실린다. 쉬기: 두리번거림·풀 뜯기·숨쉬기.
+						local yawW = CFrame.Angles(0, a.heading, 0)
+						local fwdW = yawW:VectorToWorldSpace(a.forward)
+						local rightW = fwdW:Cross(Vector3.yAxis)
+						local walkW = a.stepWeight
+						local graze = math.max(0, math.sin(time * 0.21 + a.phase * 2.3) - 0.55) / 0.45
+						local pitchAmt = -0.16 * graze * rest + math.sin(a.step * 2) * 0.025 * walkW + breathe
+						local roll = math.sin(a.step) * 0.045 * walkW
+						local look = math.sin(time * 0.37 + a.phase * 1.7) * 0.3 * rest * (1 - graze)
+						bodyLift = math.abs(math.sin(a.step)) * math.min(0.35, (a.bodySize or 3) * 0.03) * walkW
+						if rightW.Magnitude > 0.01 then
+							pivot = CFrame.new(position) * CFrame.fromAxisAngle(rightW.Unit, pitchAmt) * CFrame.fromAxisAngle(fwdW, roll)
+								* CFrame.Angles(0, a.heading + look, 0) * a.center.Rotation
+						end
+					end
 					a.model:PivotTo(pivot)
 					-- 꼬리: 걸으면 빨라지고 커지며, 몸을 돌리면 반대쪽으로 늦게 따라 휜다. 머리: 쉴 때 천천히 두리번.
 					a.turnLag = (a.turnLag or 0) + ((-turn * 0.35) - (a.turnLag or 0)) * (1 - math.exp(-4 * elapsed))
@@ -6785,7 +6808,7 @@ function FieldScene.start(opts)
 						end
 					end
 					if low < math.huge then
-						a.model:PivotTo(a.model:GetPivot() + Vector3.new(0, a.homeFloor + a.groundOffset - low, 0))
+						a.model:PivotTo(a.model:GetPivot() + Vector3.new(0, a.homeFloor + a.groundOffset - low + bodyLift, 0))
 					end
 				end
 			end
