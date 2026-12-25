@@ -362,6 +362,11 @@ func _goods_tab() -> void:
 	var ids := goods.map(func(r): return r[0])
 	if sel_gid != "" and not ids.has(sel_gid):
 		sel_gid = ""
+	_cargo_bar()
+	var gh := _label(L.t("MARKET_GOODS_HEAD", {"port": GameState.port_name(port_id)}), 17, INK)
+	if L.title_font:
+		gh.add_theme_font_override("font", L.title_font)
+	list.add_child(gh)
 	var grid := GridContainer.new()
 	grid.columns = maxi(3, int((_compact_content_width() + 8.0) / 150.0))
 	grid.add_theme_constant_override("h_separation", 8)
@@ -447,6 +452,79 @@ func _popup(gid: String, tag: String) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(art_box, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(art_box, "modulate:a", 1.0, 0.18)
+
+# 내 화물 줄(오너 "내 물건 팔 때는? 내 화물 보여?"): 교역 탭 맨 위, 가진 물건마다 그림·수량·이 항구에서 팔면 개당 이익
+func _cargo_bar() -> void:
+	var GS = GameState
+	var bar := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.16, 0.30, 0.52, 0.12)
+	sb.border_color = Color(0.16, 0.30, 0.52, 0.55)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(8)
+	bar.add_theme_stylebox_override("panel", sb)
+	list.add_child(bar)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	bar.add_child(col)
+	var head := _label(L.t("CARGO_HEAD", {"used": GS.cargo_used(), "cap": GS.cargo_cap()}), 17, Color(0.16, 0.30, 0.52))
+	if L.title_font:
+		head.add_theme_font_override("font", L.title_font)
+	col.add_child(head)
+	var ids: Array = GS.cargo.keys().filter(func(g): return int(GS.cargo[g]) > 0)
+	if ids.is_empty():
+		col.add_child(_label(L.t("CARGO_EMPTY"), 15, INK_SOFT))
+		return
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	col.add_child(row)
+	for gid in ids:
+		var have := int(GS.cargo[gid])
+		var basis := float(GS.basis.get(gid, 0.0))
+		var sp: int = GS.sell_price(port_id, gid)
+		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(168, 64)
+		b.focus_mode = Control.FOCUS_NONE
+		var tsb := StyleBoxFlat.new()
+		tsb.bg_color = Color(1.0, 0.97, 0.88, 0.85) if gid != sel_gid else Color(1.0, 0.90, 0.62, 0.95)
+		tsb.border_color = Color(0.18, 0.45, 0.18) if d >= 0 else Color(0.62, 0.15, 0.08)
+		tsb.set_border_width_all(2)
+		tsb.set_corner_radius_all(8)
+		for k in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(k, tsb)
+		b.pressed.connect(func():
+			sel_gid = gid
+			qty = int(GameState.cargo.get(gid, 1))
+			refresh())
+		var h := HBoxContainer.new()
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 6
+		h.offset_right = -6
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_theme_constant_override("separation", 6)
+		b.add_child(h)
+		var ic := TextureRect.new()
+		ic.texture = GoodIcon.texture3d(gid, port_id, false)
+		ic.custom_minimum_size = Vector2(48, 48)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(ic)
+		var v := VBoxContainer.new()
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(v)
+		var n := _label("%s ×%d" % [GS.good_name(gid), have], 14, INK)
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(n)
+		var pl := _label(L.t("CARGO_PL", {"pl": ("▲%d" % d) if d >= 0 else ("▼%d" % -d)}) if basis > 0.0 else L.t("CARGO_SELL_AT", {"n": sp}), 13, Color(0.18, 0.45, 0.18) if d >= 0 else Color(0.62, 0.15, 0.08))
+		pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(pl)
+		row.add_child(b)
 
 func _tag_of(goods: Array, gid: String) -> String:
 	for r in goods:

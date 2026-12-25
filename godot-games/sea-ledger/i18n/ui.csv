@@ -436,3 +436,8 @@ HAG_BACK,교역으로 돌아가기,Back to Trade,交易に戻る,返回交易
 HAG_MSG_WIN,흥정 성공! {good} 다음 구매 {n}% 할인,Deal! {n}% off your next {good} purchase,交渉成功！{good}の次の購入{n}%割引,议价成功！下次购买{good}优惠{n}%
 INFO_CARD,도감 · {name},Codex · {name},図鑑 · {name},图鉴 · {name}
 INFO_SOURCE,출처 {src} · 생산 항구 {np}곳 · 수요 항구 {nd}곳,Source: {src} · Made in {np} ports · Wanted in {nd} ports,出典 {src} · 産出港 {np} · 需要港 {nd},来源 {src} · 产地港口 {np} 个 · 需求港口 {nd} 个
+CARGO_HEAD,"내 화물 {used}/{cap} · 누르면 팔기 (개당 이익 = 이 항구에서 팔 때, 관세 뺀 값)","My Cargo {used}/{cap} · tap to sell (profit each = selling here, after tariff)","積荷 {used}/{cap} · タップで売る（1個の利益 = この港で売る場合、関税差引）","我的货物 {used}/{cap} · 点击出售（每个利润 = 在本港出售，扣除关税）"
+CARGO_EMPTY,화물칸이 비어 있어요,Your hold is empty,船倉は空です,货舱是空的
+CARGO_PL,개당 {pl},{pl} each,1個 {pl},每个 {pl}
+CARGO_SELL_AT,팔 때 {n},Sells for {n},売値 {n},售价 {n}
+MARKET_GOODS_HEAD,{port} 시장,{port} Market,{port}の市場,{port}市场
