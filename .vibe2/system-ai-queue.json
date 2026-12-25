@@ -431297,6 +431297,42 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-2aedee35f0f723fbb8d03e26",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/goods3d_score.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:46f6280b21aaad759994589c34df6d075e4be3ff",
+        "qa-auto-source-head:b43028264fcbd53918c3c541181e9e98a890cac3",
+        "qa-auto-source-blob:22ae8aa75d57eca7c55b7ae99d8c74c0576197e5:godot-games/sea-ledger/tools/goods3d_score.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -434016,6 +434052,11 @@
       "createdAt": "2026-12-25T07:42:11.000Z"
     },
     {
+      "runId": "51749510846",
+      "head": "ccd4285958ac155ce10afb61d10fe8ec36e721bd",
+      "createdAt": "2026-12-25T07:43:36.000Z"
+    },
+    {
       "runId": "51763902508",
       "head": "aecd77aa62fad6ad5a8139046f038bceaed12c5d",
       "createdAt": "2026-12-25T09:35:03.000Z"
@@ -434174,6 +434215,11 @@
       "runId": "51851356635",
       "head": "9e8801de37abf245c9c8c5f7a61c8d8fa6ecec28",
       "createdAt": "2026-12-25T21:34:53.000Z"
+    },
+    {
+      "runId": "51852490040",
+      "head": "b43028264fcbd53918c3c541181e9e98a890cac3",
+      "createdAt": "2026-12-25T21:44:44.000Z"
     }
   ]
 }
