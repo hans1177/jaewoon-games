@@ -1,50 +1,37 @@
 {
-  "runId": "51849496225",
+  "runId": "51849701931",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-11.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-11.json",
-  "scriptSha256": "aa76a8da259c1df4a1d39244f8f5ea0210b829acd7e350e384ef19bec045f660",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/asset-sizes.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
   "sourceRevision": "4594843a7dbeacb10f33400aa1708703c460379a",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51849496225",
+    "name": "studio-frames-51849701931",
     "retentionDays": 1,
-    "runId": "51849496225"
+    "runId": "51849701931"
   },
   "mainFreshness": "CURRENT",
   "mainShaAtArchive": "4594843a7dbeacb10f33400aa1708703c460379a",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 3,
+    "plannedSteps": 9,
+    "completedSteps": 9,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
+    "plannedFrames": 0,
     "capturedFrames": 0,
-    "abortedEarly": true
+    "abortedEarly": false
   },
-  "errors": [
-    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          2
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 7,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
@@ -435,61 +422,51 @@
     },
     {
       "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_pearl_oyster",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_pearl_oyster",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_pearl_oyster_side",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],
