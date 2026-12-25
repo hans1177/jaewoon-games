@@ -82,6 +82,8 @@ func new_game(nid: String) -> void:
 	battles_lost = 0
 	_grow_port = port_id
 	harbor_seen[port_id] = day
+	last_tariff = 0
+	last_rep_up = false
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -112,6 +114,8 @@ var last_done := 0  # 직전 거래에서 실제 처리된 개수
 
 func buy(pid: String, gid: String, n: int) -> String:
 	last_done = 0
+	last_tariff = 0
+	last_rep_up = false
 	var lock := buy_lock(pid, gid)
 	if not lock.is_empty():
 		return L.t(lock[0], lock[1])
@@ -136,12 +140,14 @@ func buy(pid: String, gid: String, n: int) -> String:
 
 func sell(pid: String, gid: String, n: int) -> String:
 	last_done = 0
+	last_tariff = 0
+	last_rep_up = false
+	# Original Trade.Sell rejects excess quantities before any sale is booked.
+	if n <= 0 or n > int(cargo.get(gid, 0)):
+		return "팔 물건이 없어요"
 	var start := ledger.size()
 	for i in n:
 		var have := int(cargo.get(gid, 0))
-		if have <= 0:
-			save_game()
-			return "팔 물건이 없어요"
 		var p := sell_price(pid, gid)
 		var cost := float(basis.get(gid, 0.0))
 		cargo[gid] = have - 1
@@ -152,12 +158,8 @@ func sell(pid: String, gid: String, n: int) -> String:
 		harbor_trade[pid] = int(harbor_trade.get(pid, 0)) + 1  # 원판 Trade: 판매량만큼 harborTrade
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, false)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p, "pl": p - int(round(cost))})
-		if first_profit == 0 and p - int(round(cost)) > 0:
-			first_profit = -1  # 이번 판매 묶음이 끝나면 합계로 채운다
 		last_done += 1
 	# 원판 Trade.Sell: 묶음 매출에 관세(외국 항구) → 우호도 +min(3, 매출/150)
-	last_tariff = 0
-	last_rep_up = false
 	if last_done > 0:
 		var gross := 0
 		for k in range(start, ledger.size()):
@@ -174,11 +176,12 @@ func sell(pid: String, gid: String, n: int) -> String:
 			var before := float(rep.get(country, 0))
 			rep[country] = minf(100.0, before + gain)
 			last_rep_up = floor(float(rep[country]) / 25.0) > floor(before / 25.0)
-	if first_profit == -1:
+	# Only a real post-tariff batch profit qualifies; clear old negative sentinels.
+	if first_profit <= 0:
 		var sum := 0
 		for k in range(start, ledger.size()):
 			sum += int(ledger[k].get("pl", 0))
-		first_profit = max(1, sum)
+		first_profit = maxi(0, sum)
 	save_game()
 	return ""
 
@@ -363,6 +366,8 @@ func load_game() -> bool:
 	_grow_port = port_id
 	if not harbor_seen.has(port_id):
 		harbor_seen[port_id] = day
+	last_tariff = 0
+	last_rep_up = false
 	return true
 
 func ship_def() -> Dictionary:
