@@ -349,7 +349,8 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
-          GOODS3D_MC: 192
+          GOODS3D_MC: 224
+          GOODS3D_MAX_TRIS: 10000
           GOODS3D_IDS: ${{ inputs.goods3d_ids }}
         run: python "$PROJ/tools/goods3d_gen.py" ~/tsr roblox-games/mare-essentia/assets/goods "$RUNNER_TEMP/g3d" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Godot check + 8-stage report + thumbnails
@@ -361,7 +362,7 @@ jobs:
           ls "$RUNNER_TEMP"/g3d/*.glb > "$RUNNER_TEMP/list.txt"
           mkdir -p "$RUNNER_TEMP/g3d/thumbs"
           sudo apt-get install -y -qq xvfb > /dev/null
-          xvfb-run -a "$gd" --path "$proj" --rendering-method gl_compatibility --script res://glb_thumbs.gd -- "$RUNNER_TEMP/list.txt" "$RUNNER_TEMP/g3d/thumbs" 192 clear || true
+          xvfb-run -a "$gd" --path "$proj" --rendering-method gl_compatibility --script res://glb_thumbs.gd -- "$RUNNER_TEMP/list.txt" "$RUNNER_TEMP/g3d/thumbs" 256 clear front || true
           i=0; while read -r f; do n=$(basename "$f" .glb); t="$RUNNER_TEMP/g3d/thumbs/$(printf %04d $i).png"; [ -f "$t" ] && mv "$t" "$RUNNER_TEMP/g3d/thumbs/$n.png"; i=$((i+1)); done < "$RUNNER_TEMP/list.txt"
       - uses: actions/upload-artifact@v4
         with:

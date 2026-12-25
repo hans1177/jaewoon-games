@@ -11,6 +11,7 @@ var i := 0
 var vp: SubViewport
 var holder: Node3D
 var cam: Camera3D
+var front := false   # 5번째 인자 front = 원화 정면(+x, TripoSR 입력 카메라 쪽)에서 찍기(교역품 3D 제작부)
 var frames := 0
 
 
@@ -21,6 +22,7 @@ func _init() -> void:
 	if a.size() > 2:
 		px = int(a[2])
 	var clear := a.size() > 3 and a[3] == "clear"
+	front = a.size() > 4 and a[4] == "front"
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	vp = SubViewport.new()
 	vp.size = Vector2i(px, px)
@@ -92,4 +94,5 @@ func _load(p: String) -> void:
 	cam.fov = 40
 	cam.near = r * 0.01
 	cam.far = r * 20
-	cam.look_at_from_position(c + Vector3(1, 0.7, 1.2).normalized() * r * 2.9, c)
+	var dir := Vector3(1.2, 0.3, 0.35) if front else Vector3(1, 0.7, 1.2)
+	cam.look_at_from_position(c + dir.normalized() * r * 2.9, c)
