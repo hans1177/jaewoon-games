@@ -18,6 +18,8 @@ var port_id := "lisbon"          # 지금 정박·근처 항구
 var hull := 100                  # 선체(로블록스판 State.new: ship.hull)
 var crew := 20
 var supplies := 30               # 시작 보급 30(원판)
+var discovered: Dictionary = {}    # 도감에 오른 카드(원판 state.discovered)
+var card_origins: Dictionary = {}
 var morale := 80                  # 사기(원판 state.morale, 0~100)
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
@@ -51,6 +53,8 @@ func new_game(nid: String) -> void:
 	price_seen = {}
 	fame = 0
 	morale = 80
+	discovered = {}
+	card_origins = {}
 	battles_won = 0
 	battles_lost = 0
 
@@ -180,7 +184,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "morale": morale, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func load_game() -> bool:
@@ -207,6 +211,8 @@ func load_game() -> bool:
 	price_seen = d.get("price_seen", {})
 	fame = int(d.get("fame", 0))
 	morale = clampi(int(d.get("morale", 80)), 0, 100)
+	discovered = d.get("discovered", {})
+	card_origins = d.get("card_origins", {})
 	battles_won = int(d.get("bw", 0))
 	battles_lost = int(d.get("bl", 0))
 	return true
@@ -479,3 +485,42 @@ func resolve_voyage_choice(idx: int, rng: Callable) -> Array:
 	day += 1
 	mor.call(-3)
 	return ["VC_B3", {}]
+
+
+# ---------- 도감(원판 Discovery.grantCard 중 데모 범위: 등록·출처 기록·보상 코인/명성) ----------
+func card_def(id: String) -> Dictionary:
+	return Voyage.sea_data().get("cards", {}).get(id, {})
+
+func grant_card(id: String, method: String, msgs: Array) -> bool:
+	var c := card_def(id)
+	if c.is_empty() or discovered.has(id):
+		return false
+	discovered[id] = true
+	card_origins[id] = {"portId": port_id, "day": day, "method": method}
+	coins += int(c.coins)
+	fame += int(c.fame)
+	msgs.append(["CARD_GOT", {"name": card_name(id), "rarity": rarity_name(str(c.rarity)), "coins": int(c.coins), "fame": int(c.fame)}])
+	changed.emit()
+	return true
+
+# 도착 때 발견(원판 Sailing 순서: 해상 도감 굴림 → 10일 이상이면 35% 해류 카드)
+func voyage_discoveries(from_id: String, to_id: String, days: int, event_kind: String, rng: Callable, msgs: Array) -> void:
+	var a := port(from_id)
+	var b := port(to_id)
+	var sea := Voyage.sea_card_roll(float(a.get("lat", 0)), float(a.get("lon", 0)), float(b.get("lat", 0)), float(b.get("lon", 0)), event_kind, days, rng, discovered)
+	if sea != "":
+		msgs.append(["CARD_SEA_SEEN", {}])
+		grant_card(sea, "voyage", msgs)
+	if days >= 10 and rng.call() < 0.35:
+		grant_card("geo_gulfstream", "voyage", msgs)
+
+
+# 도감 이름·설명·등급 4언어(GPT #21934 용어집 card/card_desc). 저장은 ID 그대로, 보일 때만 번역.
+func card_name(id: String) -> String:
+	return L.name_of("card", id, str(card_def(id).get("name", id)))
+
+func card_desc(id: String) -> String:
+	return L.name_of("card_desc", id, str(card_def(id).get("description", "")))
+
+func rarity_name(r: String) -> String:
+	return L.t("RARITY_" + r.to_upper())

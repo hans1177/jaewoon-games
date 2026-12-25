@@ -101,17 +101,23 @@ func refresh() -> void:
 	left.add_child(_line(L.t("GOALS"), _sz(20), INK))
 	var goals := GS.tutorial_goals()
 	for g in goals:
-		left.add_child(_line(("✔ " if g.done else "□ ") + L.t(g.key, g.args), _sz(19), INK, g.done))
+		left.add_child(_line(("■ " if g.done else "□ ") + L.t(g.key, g.args), _sz(19), INK, g.done))
 	right.add_child(_line(L.t("LEDGER_RECORDS"), _sz(22), INK, false, L.title_font))
 	var rows := GS.profit_rows(7)
 	if rows.is_empty():
 		right.add_child(_line(L.t("LEDGER_EMPTY"), _sz(18), Color(0.40, 0.32, 0.22)))
 	for r in rows:
-		var sign := "+" if r.profit >= 0 else "−"
+		var sign := "+" if r.profit >= 0 else "-"
 		right.add_child(_line(L.t("LEDGER_ROW", {"day": r.day + 1, "port": GS.port_name(r.port), "good": GS.good_name(r.good), "q": r.q, "pl": sign + str(abs(r.profit))}), _sz(17), GOLD_INK if r.profit >= 0 else RED_INK))
 	var total := GS.total_profit()
 	if not rows.is_empty():
-		right.add_child(_line(L.t("LEDGER_TOTAL", {"pl": ("+" if total >= 0 else "−") + str(abs(total))}), _sz(21), GOLD_INK if total >= 0 else RED_INK, false, L.title_font))
+		right.add_child(_line(L.t("LEDGER_TOTAL", {"pl": ("+" if total >= 0 else "-") + str(abs(total))}), _sz(21), GOLD_INK if total >= 0 else RED_INK, false, L.title_font))
+	# 도감(바다에서 본 것) — 최근 3개
+	var seen: Array = GS.discovered.keys()
+	right.add_child(_line(L.t("LEDGER_CODEX", {"n": seen.size(), "all": Voyage.sea_data().get("cards", {}).size()}), _sz(20), INK, false, L.title_font))
+	for id in seen.slice(maxi(0, seen.size() - 3)):
+		var c: Dictionary = GS.card_def(id)
+		right.add_child(_line("· %s [%s]" % [GS.card_name(id), GS.rarity_name(str(c.get("rarity", "")))], _sz(17), INK))
 	if not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true
 		_flash("+%d %s" % [GS.first_profit, L.t("DUCATS")])

@@ -404,6 +404,7 @@ func _arrive() -> void:
 	# 보급 소모·사기 하락(출항 시점 규칙, 원판 Sailing 순서)은 출발 때 이미 처리. 도착 때는 괴혈병만.
 	var arr: Array = []
 	GameState.voyage_scurvy(int(voyage.days), str(voyage.event.kind), arr)
+	GameState.voyage_discoveries(str(voyage.from), str(voyage.to), int(voyage.days), str(voyage.event.kind), func() -> float: return rng.randf(), arr)
 	for m in arr:
 		log_label.text += "\n" + L.t(m[0], m[1])
 	for k in GameState.stock.keys():

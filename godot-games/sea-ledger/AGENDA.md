@@ -52,7 +52,8 @@
 | A13 | S4 해전: 원판 Combat.luau 이식(combat.gd, parity 100전 기록까지 일치) + 해적 조우 화면(naval_ui) + 정산(Battle.luau settle 데모 범위) | Claude | 1차 완료 |
 | A13d | 항해 사건 33종 효과 원판 Sailing 분기 그대로(폭풍·암초는 최대 선체 기준으로 바로잡음) + 사기·보급 부족·괴혈병, 빌드 빠른 검사 | Claude | 완료 |
 | A13e | ① 상선·봉쇄 선택(원판 VoyageChoice 문구·확률·결과 그대로, choice_ui) | Claude | 완료 |
-| A13e2 | ② 도감·일지에 실제로 쌓이는 작은 발견 1종 · ③ 보스전 보류 · 기술·특성·동료 감면은 S5/S6 | Claude/GPT | 다음 |
+| A13e2 | ② 바다 도감 50종(원판 SeaCards·KnowledgeCards 그대로, 등록 보상·출처 기록, 장부에 표시) + 해류 카드 · ③ 보스전 보류 | Claude | 완료(parity 54,169건) |
+| A19 | 글자 빠짐 자동 검사(glyph_check.py, 빌드 단계) — ✔·− 네모 발견·수정 | Claude | 완료 |
 | A18 | 캐릭터 디자인부: 무료 공개 모델(Z-Image Turbo, Apache 2.0)을 빌드 서버 CPU로, 4시간마다 7등신 컨셉 2~3장 → 노출 검사 → 보드 | Claude | 다음 |
 | A13b | 해전 3D 연출·실시간 조작(원판 NavalBattle.play) 이식 검토, 전투 화면 디자인 | GPT 디자인 판단 → Claude | 다음 |
 | A13c | itch.io 데모: 웹 용량 192→약 55MB(건물 그림 256px), 페이지 초안 4언어·표지·스크린샷(docs/itch), butler 자동 업로드(설정 시) | Claude | 준비 완료 — 오너 itch 프로젝트·키 필요 |

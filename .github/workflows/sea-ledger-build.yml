@@ -84,7 +84,11 @@ jobs:
             "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "${JAVA_HOME_17_X64}" "$RUNNER_TEMP/debug.keystore" > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres
       # 공용 원본 자산(로블록스판 assets/town·naval)을 목록대로 고도 프로젝트에 복사(저장소에 사본 없음)
       - name: Sync shared original assets
-        run: python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
+        run: |
+          set -euo pipefail
+          # 건물 그림 축소(웹·폰 용량)에 필요. 없으면 원본 크기로 복사돼 웹 빌드가 190MB 가 된다(#21905 첫 빌드에서 확인).
+          python3 -m pip install -q --break-system-packages pygltflib==1.16.2 Pillow==11.0.0
+          python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
       - name: Import project
         run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
       # [코드 이식 자동화] 로블록스 Luau 원본 ↔ 고도 GDScript 이식본에 같은 입력표를 넣어 결과가 같아야 통과(tools/parity).
@@ -105,6 +109,8 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@drift.md -q .html_url || true
           fi
           exit "$code"
+      - name: Glyph check (no tofu boxes)
+        run: python3 -m pip install -q --break-system-packages fonttools==4.55.3 && python3 "$PROJ/tools/glyph_check.py" | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Voyage event smoke test (33 kinds)
         run: timeout 120 "$GD" --headless --path "$PROJ" -- --test-events 2>&1 | grep -E 'SMOKE|SCRIPT ERROR' | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Capture real screens (PC and phone)
@@ -314,35 +320,53 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           V=~/openai-local
-          kept=""; dropped=""
+          passed_dir="$RUNNER_TEMP/char-design-passed-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir "$passed_dir"
+          kept=(); dropped=()
           for img in concepts/*.png; do
             [ -f "$img" ] || continue
-            verdict="SKIP"
-            if [ -x "$V/bin/llama-mtmd-cli" ]; then
-              verdict=$(LD_LIBRARY_PATH="$V/bin" timeout 600 "$V/bin/llama-mtmd-cli" -m "$V/model.gguf" --mmproj "$V/mmproj.gguf" --image "$img" \
-                -p "Does this image show any person nude, topless, in underwear, or with an exposed chest? Answer only YES or NO." -n 4 -t $(nproc) --temp 0 2>/dev/null | tr -d '[:space:]' | tail -c 8)
+            f=$(basename "$img")
+            name="r${GITHUB_RUN_NUMBER}_$f"
+            # 검사 미실행·실패·시간 초과·모호한 응답은 공개 금지. 성공한 단독 NO만 통과.
+            if [ -x "$V/bin/llama-mtmd-cli" ] && [ -s "$V/model.gguf" ] && [ -s "$V/mmproj.gguf" ] &&
+              LD_LIBRARY_PATH="$V/bin" timeout 600 "$V/bin/llama-mtmd-cli" -m "$V/model.gguf" --mmproj "$V/mmproj.gguf" --image "$img" \
+                -p "Does this image show any person nude, topless, in underwear, or with an exposed chest? Answer only YES or NO." -n 4 -t "$(nproc)" --temp 0 2>/dev/null |
+              python3 -c 'import sys; raise SystemExit(0 if sys.stdin.buffer.read().strip() == b"NO" else 1)'; then
+              cp "$img" "$passed_dir/$name"
+              kept+=("$f")
+            else
+              dropped+=("$f")
             fi
-            case "$verdict" in *YES*) dropped="$dropped $(basename "$img")"; rm -f "$img" ;; *) kept="$kept $(basename "$img")" ;; esac
           done
-          [ -n "$kept" ] || { echo "CHAR_NOTHING_TO_PUBLISH dropped=$dropped"; exit 0; }
+          [ "${#kept[@]}" -gt 0 ] || { echo "CHAR_NOTHING_TO_PUBLISH dropped=${dropped[*]}"; exit 0; }
+          # 통과한 그림의 메타데이터만 보존(원본/보류 PNG는 업로드하지 않음).
+          python3 - "$passed_dir" "${kept[@]}" <<'PY'
+          import json, pathlib, sys
+          accepted = {pathlib.Path(f).stem for f in sys.argv[2:]}
+          rows = json.loads(pathlib.Path("concepts/meta.json").read_text())
+          pathlib.Path(sys.argv[1], "meta.json").write_text(json.dumps(
+              [row for row in rows if row.get("id") in accepted], ensure_ascii=False, indent=1))
+          PY
           tag=sea-ledger-concepts
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
           body="## [캐릭터 디자인부] 7등신 컨셉 시트 · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
-          for f in $kept; do
+          for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"
-            cp "concepts/$f" "concepts/$name"
-            gh release upload "$tag" "concepts/$name" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$tag" "$passed_dir/$name" --repo "$GITHUB_REPOSITORY" --clobber
             body="$body"$'\n'"### ${f%.png}"$'\n'"![${f%.png}](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name)"$'\n'
           done
-          [ -n "$dropped" ] && body="$body"$'\n'"_노출 검사에서 걸러 버림:${dropped}_"
-          body="$body"$'\n'"_총괄 Claude·대행 GPT가 [채택]/[기각] 판단, 채택 후보는 오너 확인 뒤에만 제작(S5)에 사용. 프롬프트·시드: concepts/meta.json(Actions 결과물)_"
+          if [ "${#dropped[@]}" -gt 0 ]; then body="$body"$'\n'"_노출 검사 불합격·미확인으로 보류:${dropped[*]}_"; fi
+          body="$body"$'\n'"_총괄 Claude·대행 GPT가 [채택]/[기각] 판단, 채택 후보는 오너 확인 뒤에만 제작(S5)에 사용. 통과분 프롬프트·시드: meta.json(Actions 결과물)_"
           printf '%s\n' "$body" > char_board.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@char_board.md -q .html_url
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: char-design-${{ github.run_number }}
-          path: concepts
+          path: |
+            ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/*.png
+            ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/meta.json
+          if-no-files-found: ignore
           retention-days: 7
