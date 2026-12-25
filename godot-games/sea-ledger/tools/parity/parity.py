@@ -30,6 +30,20 @@ exp = open(os.path.join(proj, 'tools/export_data.luau')).read()
 enc = exp[exp.index('local function enc('):exp.index('\nlocal keys = {}')].replace('%.6g', '%.17g')  # 비교용은 전체 정밀도
 src = src.replace('local CASES = nil --@@CASES@@', 'local CASES = ' + lua(cases)).replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'parity_run.luau'), 'w').write(src)
+# 해상 도감(data/sea_cards.json)도 원본 SeaCards·KnowledgeCards 에서 매번 새로 뽑는다
+sx = open(os.path.join(proj, 'tools/export_seacards.luau')).read().replace('--@@ENC@@', enc)
+open(os.path.join(tmp, 'export_seacards_run.luau'), 'w').write(sx)
+rs = subprocess.run([luau, 'export_seacards_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=120)
+sl = next((l for l in rs.stdout.splitlines() if l.startswith('SEACARDS ')), None)
+if not sl:
+    print('SEACARDS_EXPORT_FAILED', rs.stderr[-800:]); sys.exit(2)
+snew = json.loads(sl[9:]); spath = os.path.join(proj, 'data/sea_cards.json')
+sold = json.load(open(spath)) if os.path.exists(spath) else None
+if sold != snew:
+    if '--write-drift' in sys.argv or sold is None:
+        json.dump(snew, open(spath, 'w'), ensure_ascii=False, indent=0); print('SEACARDS_DATA_WRITTEN')
+    else:
+        print('DRIFT_SEACARDS data/sea_cards.json 이 원본과 다름 → --write-drift')
 # 해전 스킬 표(data/combat.json)는 원본 Skills.luau 에서 매번 새로 뽑는다(고도에서 손대지 않음)
 cx = open(os.path.join(proj, 'tools/export_combat.luau')).read().replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'export_combat_run.luau'), 'w').write(cx)

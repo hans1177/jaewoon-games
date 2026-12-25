@@ -116,6 +116,10 @@ func _smoke_events() -> void:
 				printerr("SMOKE_BAD ", e[0])
 			else:
 				ok += 1
+	var got: Array = []
+	if not GameState.grant_card("zoo_orca", "voyage", got) or GameState.grant_card("zoo_orca", "voyage", got):
+		bad += 1  # 처음엔 등록되고 두 번째는 막혀야 한다
+		printerr("SMOKE_BAD card")
 	var dep: Array = []
 	GameState.voyage_depart(20, 999, dep)
 	GameState.voyage_scurvy(20, "storm", dep)
@@ -668,7 +672,9 @@ func _physics_process(delta: float) -> void:
 			GameState.port_id = "london"
 			GameState.mark_visit("london")
 			GameState.sell("london", "pepper", 5)
+			GameState.grant_card("zoo_orca", "voyage", [])  # 촬영: 도감 한 줄 보이게
 			ledger_ui.set_open(true)
+			ledger_ui.refresh()
 		if shot_map and shot_frames == 15:
 			ledger_ui.set_open(false)
 			_open_map()

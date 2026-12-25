@@ -4,9 +4,10 @@ local TradeMath = require("./TradeMath")
 local Voyage = require("./Voyage")
 local SeaRoutes = require("./SeaRoutes")
 local Combat = require("./Combat")
+local SeaCards = require("./SeaCards")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -47,5 +48,10 @@ for _, lv in CASES.combat.levels do local w = Combat.pirateReward(lv) out.reward
 for _, sd in CASES.events.seeds do for _, dd in CASES.events.days do for _, wid in CASES.events.weather do for _, kr in CASES.events.kraken do
 	local ev = Voyage.rollEvent(lcg(sd * 7 + dd), dd, wid, kr)
 	out.events[sd .. "|" .. dd .. "|" .. wid .. "|" .. tostring(kr)] = { kind = ev.kind, amount = ev.amount }
+end end end end
+for _, sd in CASES.seacards.seeds do for _, r in CASES.seacards.routes do for _, dd in CASES.seacards.days do for _, ek in CASES.seacards.events do
+	local a, b = Ports.Ports[r[1]], Ports.Ports[r[2]]
+	local got = SeaCards.roll(a.lat, a.lon, b.lat, b.lon, ek, dd, lcg(sd * 13 + dd), {})
+	out.seacards[sd .. "|" .. r[1] .. "|" .. r[2] .. "|" .. dd .. "|" .. ek] = got or "none"
 end end end end
 print("PARITY " .. enc(out))
