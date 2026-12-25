@@ -58,3 +58,16 @@ static func texture_hd(gid: String, pid: String, local_special: bool) -> Texture
 	if k != "" and ResourceLoader.exists(p):
 		return load(p) as Texture2D
 	return texture(gid, pid, local_special)
+
+
+## 팝업 턴테이블용 3D 모델 경로(빌드 동기화 assets/shared/cargo). 없으면 "".
+static func model_path(gid: String) -> String:
+	if _map3d.is_empty():
+		var f := FileAccess.open("res://data/goods3d.json", FileAccess.READ)
+		_map3d = JSON.parse_string(f.get_as_text()) if f else {"_": ""}
+	# 교역품 3D 제작부(TripoSR, 원화 기반)에서 채택해 넣은 모델이 있으면 그것 먼저
+	var made := "res://assets/goods3d_glb/%s.glb" % gid
+	if ResourceLoader.exists(made):
+		return made
+	var m := str(_map3d.get(gid, ""))
+	return "res://assets/shared/cargo/%s.glb" % m if m != "" else ""

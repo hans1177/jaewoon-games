@@ -63,6 +63,10 @@ def required(p):
     try: return json.loads(open(p, 'rb').read()[20:20 + n]).get('extensionsRequired', [])
     except Exception: return []
 jobs = [(g, k) for g in ('town', 'naval') for k in man.get(g, [])]
+# 교역품 3D(팝업에서 실제로 돌아가는 모델, 2026-12-26 오너 "교역품 3D 아닌 거 같다"): data/goods3d.json 의 Cargo 모델
+_g3 = os.path.join(proj, 'data/goods3d.json')
+if os.path.isfile(_g3):
+    jobs += [('cargo', k) for k in sorted(set(json.load(open(_g3)).values()))]
 for group, k in jobs:
     src = os.path.join(root, 'roblox-games/mare-essentia/assets', group)
     dst = os.path.join(proj, 'assets/shared', group); os.makedirs(dst, exist_ok=True)

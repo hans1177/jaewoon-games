@@ -1,0 +1,96 @@
+extends SubViewportContainer
+## 교역품 3D 돌려 보기(턴테이블) — 팝업용. 원판 Cargo 3D 모델(빌드 때 assets/shared/cargo 로 동기화)을 천천히 돌린다.
+## 끌면 직접 돌리고, 손을 떼면 다시 천천히 돈다. 모델이 없으면 false 를 돌려준다(그때는 원화만).
+
+var vp: SubViewport
+var holder: Node3D
+var cam: Camera3D
+var spin := 0.6          # 초당 회전(라디안)
+var dragging := false
+var yaw := 0.6
+
+
+func show_model(path: String, px: int) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	var ps := load(path) as PackedScene
+	if ps == null:
+		return false
+	stretch = true
+	custom_minimum_size = Vector2(px, px)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	vp = SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.size = Vector2i(px, px)
+	add_child(vp)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.85, 0.82, 0.78)
+	e.ambient_light_energy = 0.7
+	env.environment = e
+	vp.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-45, -30, 0)
+	sun.light_energy = 1.3
+	vp.add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-20, 150, 0)
+	fill.light_energy = 0.45
+	vp.add_child(fill)
+	holder = Node3D.new()
+	vp.add_child(holder)
+	var n := ps.instantiate()
+	holder.add_child(n)
+	# 모델 크기에 맞춰 가운데 놓고 카메라 거리 맞추기
+	var box := AABB()
+	var first := true
+	var stack: Array[Node] = [n]
+	while not stack.is_empty():
+		var x: Node = stack.pop_back()
+		for c in x.get_children():
+			stack.append(c)
+		if x is MeshInstance3D and (x as MeshInstance3D).mesh:
+			var mi := x as MeshInstance3D
+			var b := mi.transform * mi.get_aabb()
+			var p := mi.get_parent()
+			while p and p != holder:
+				if p is Node3D:
+					b = (p as Node3D).transform * b
+				p = p.get_parent()
+			box = b if first else box.merge(b)
+			first = false
+	if first:
+		return false
+	(n as Node3D).position = -box.get_center()
+	var r := maxf(box.size.length() * 0.5, 0.01)
+	cam = Camera3D.new()
+	cam.fov = 35
+	cam.near = r * 0.01
+	cam.far = r * 50
+	vp.add_child(cam)
+	cam.position = Vector3(0, r * 0.6, r * 3.6)
+	cam.look_at(Vector3.ZERO, Vector3.UP)
+	return true
+
+
+func _gui_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton:
+		dragging = (ev as InputEventMouseButton).pressed
+	elif ev is InputEventScreenTouch:
+		dragging = (ev as InputEventScreenTouch).pressed
+	elif ev is InputEventMouseMotion and dragging:
+		yaw += (ev as InputEventMouseMotion).relative.x * 0.012
+	elif ev is InputEventScreenDrag:
+		yaw += (ev as InputEventScreenDrag).relative.x * 0.012
+
+
+func _process(d: float) -> void:
+	if holder == null:
+		return
+	if not dragging:
+		yaw += spin * d
+	holder.rotation.y = yaw
