@@ -1,63 +1,44 @@
 {
-  "runId": "51716357998",
-  "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon04-fresh-disposable-native-wear-manual.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-joseon04-fresh-disposable-native-wear-manual.json",
-  "scriptSha256": "880a40f562d0166509d2d7f1b2b4c6d058c642de1930ffd0be35d705c49d5b99",
+  "runId": "51763897394",
+  "kind": "autopilot",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
   "portBatch": null,
-  "sourceRevision": "f67df38e5f4d93baf8f17eded67ba923ee74d89d",
-  "result": "FAIL",
+  "sourceRevision": "aecd77aa62fad6ad5a8139046f038bceaed12c5d",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-51716357998",
+    "name": "studio-frames-51763897394",
     "retentionDays": 1,
-    "runId": "51716357998"
+    "runId": "51763897394"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "f67df38e5f4d93baf8f17eded67ba923ee74d89d",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "a0d3fa8b84711c61d43572ff68667d1d38651469",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 23,
-    "completedSteps": 1,
-    "plannedClicks": 19,
+    "plannedSteps": 5,
+    "completedSteps": 5,
+    "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 1,
+    "capturedFrames": 1,
+    "abortedEarly": false
   },
-  "errors": [
-    "step0:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] 5: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:80: AssistantCommand:55: JOSEON_QA_EXISTING_TITLE_REJECTED | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "JOSEON_QA_EXISTING_TITLE_REJECTED",
-        "count": 1,
-        "steps": [
-          0
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 22,
-    "consoleErrors": [
-      {
-        "type": "studio-console-error",
-        "actionId": null,
-        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://87345009946945 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://118682351555717 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://80853541871778 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://90607300664661 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://87345009946945 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://118682351555717 failed due to: HTTP 403 (Forbidden) [MareEssentia] 모"
-      }
-    ],
+    "remainingSteps": 0,
+    "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "f67df38e5f4d93baf8f17eded67ba923ee74d89d",
+    "sourceRevision": "aecd77aa62fad6ad5a8139046f038bceaed12c5d",
     "exactScript": false,
-    "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
+    "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -214,6 +195,10 @@
     "inventory": [
       {
         "document": "roblox-games/mare-essentia/docs/VIBE_GENERATORS.md",
+        "status": "REQUIREMENTS_NOT_MAPPED"
+      },
+      {
+        "document": "roblox-games/mare-essentia/docs/STEAM_GODOT_EDITION.md",
         "status": "REQUIREMENTS_NOT_MAPPED"
       },
       {
@@ -423,179 +408,79 @@
   "steps": [
     {
       "step": 0,
-      "type": "luau",
-      "name": "fresh_disposable_blank_gate",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 1,
-      "type": "capture",
-      "name": "joseon_qa_fresh_blank_title",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "autopilot-health",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "click_from_luau",
-      "name": "select_joseon",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "ap_game",
+      "status": "PASS",
+      "screenshots": [
+        "ap_game-0.jpg"
+      ]
     },
     {
       "step": 3,
-      "type": "click_from_luau",
-      "name": "select_merchant_origin",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "click_from_luau",
-      "name": "open_fresh_departure_confirmation",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "click_from_luau",
-      "name": "fresh_start_no_restart",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "click_from_luau",
-      "name": "opening_promise",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "click_from_luau",
-      "name": "opening_omen",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "click_from_luau",
-      "name": "opening_disaster",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "click_from_luau",
-      "name": "opening_clue",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "click_from_luau",
-      "name": "opening_creditor",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "click_from_luau",
-      "name": "opening_rival",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "click_from_luau",
-      "name": "opening_native_choice",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "click_from_luau",
-      "name": "opening_keeper",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "click_from_luau",
-      "name": "native_guild_name_default",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "click_from_luau",
-      "name": "native_companion",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "click_from_luau",
-      "name": "native_male_portrait04",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "click_from_luau",
-      "name": "submit_male_portrait04_only",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "click_from_luau",
-      "name": "confirm_real_painter_reveal",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "click_from_luau",
-      "name": "close_native_main_if_open",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "click_from_luau",
-      "name": "native_walk_view_if_overview",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
       "type": "luau",
-      "name": "joseon04_passive_native_wear_receipt",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "joseon04_actual_native_wear",
-      "status": "NOT_RUN",
+      "name": "autopilot-health-2",
+      "status": "PASS",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "ap_game-0.jpg",
+      "sha256": "d4580e9fba1f8dcee38099dcb7e489defae9fd2c4c177f00db53eea6510df583",
+      "comparison": "SAME_BYTES",
+      "width": 1666,
+      "height": 685,
+      "baseline": {
+        "runId": "51756744099",
+        "name": "ap_game-0.jpg",
+        "sha256": "d4580e9fba1f8dcee38099dcb7e489defae9fd2c4c177f00db53eea6510df583",
+        "width": 1666,
+        "height": 685,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51756744099"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51763897394"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "ap_game-0.jpg",
+        "bytes": 163977,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51756744099"
 }
