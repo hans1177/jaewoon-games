@@ -12,6 +12,9 @@ var header: Label
 var msg: Label
 var ship_line: Label
 var svc_btns: Array = []
+var svc_inline: HBoxContainer
+var svc_compact: VBoxContainer
+var svc_actions: HBoxContainer
 var yard_btn: Button
 var yard_mode := false
 var title: Label
@@ -75,37 +78,51 @@ func _ready() -> void:
 	header = _label("", 19, INK)
 	col.add_child(header)
 	# 항구 정비(원판 조선소 수리·선원 충원·보급): 상태 한 줄 + 버튼 3개
-	var svc := HBoxContainer.new()
-	svc.add_theme_constant_override("separation", 8)
-	col.add_child(svc)
+	svc_inline = HBoxContainer.new()
+	svc_inline.add_theme_constant_override("separation", 8)
+	col.add_child(svc_inline)
 	ship_line = _label("", 17, INK)
 	ship_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ship_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	svc.add_child(ship_line)
+	svc_inline.add_child(ship_line)
+	svc_actions = HBoxContainer.new()
+	svc_actions.add_theme_constant_override("separation", 8)
+	svc_inline.add_child(svc_actions)
 	for spec in [["repair", "SVC_BTN_REPAIR"], ["crew", "SVC_BTN_CREW"], ["supplies", "SVC_BTN_SUP"]]:
-		var b := UISkin.button("", "paper", Vector2(118, 54))
+		var b := UISkin.button("", "paper", Vector2(118, 64))
 		b.add_theme_font_size_override("font_size", 16)
 		b.set_meta("key", spec[1])
 		b.pressed.connect(_service.bind(spec[0]))
-		svc.add_child(b)
+		svc_actions.add_child(b)
 		svc_btns.append(b)
 	# 조선소(원판 BuyShip): 조선소 있는 항구에서만 보인다. 누르면 목록이 배 목록으로 바뀐다.
-	yard_btn = UISkin.button("", "ink", Vector2(118, 54))
+	yard_btn = UISkin.button("", "ink", Vector2(118, 64))
 	yard_btn.add_theme_font_size_override("font_size", 16)
 	yard_btn.pressed.connect(func():
 		yard_mode = not yard_mode
 		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
 		refresh())
-	svc.add_child(yard_btn)
+	svc_actions.add_child(yard_btn)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
+	# On a narrow screen the maintenance section scrolls with goods; it never
+	# reserves a second fixed toolbar that obscures the exchange list.
+	var scroll_items := VBoxContainer.new()
+	scroll_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_items.add_theme_constant_override("separation", 8)
+	scroll.add_child(scroll_items)
+	svc_compact = VBoxContainer.new()
+	svc_compact.add_theme_constant_override("separation", 4)
+	svc_compact.hide()
+	scroll_items.add_child(svc_compact)
 	list = VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
-	scroll.add_child(list)
+	scroll_items.add_child(list)
 	msg = _label("", 18, Color(0.58, 0.12, 0.06))
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
 	L.changed.connect(refresh)
 
@@ -188,6 +205,19 @@ func _ship_rows() -> void:
 		row.add_child(b)
 		list.add_child(row)
 
+func _layout_services(nar: bool) -> void:
+	var target: Control = svc_compact if nar else svc_inline
+	if ship_line.get_parent() != target:
+		ship_line.reparent(target, false)
+		svc_actions.reparent(target, false)
+	svc_inline.visible = not nar
+	svc_compact.visible = nar
+	svc_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
+	for b in svc_actions.get_children():
+		(b as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
+		(b as Button).custom_minimum_size = Vector2(96, 64) if nar else Vector2(118, 64)
+
+
 func refresh() -> void:
 	if port_id == "":
 		return
@@ -198,13 +228,11 @@ func refresh() -> void:
 	close_btn.text = L.t("CLOSE")
 	header.text = L.t("FUNDS", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "day": GS.day + 1})
 	var sd: Dictionary = GS.ship_def()
-	# 폰: 정비 줄을 머리글 줄에 붙이고 버튼을 낮게 — 상품 줄이 가려지지 않게
+	# Mobile: full-width status and 64px actions scroll with the goods.
 	var nar := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 	header.visible = not nar
-	for b in svc_btns:
-		(b as Button).custom_minimum_size = Vector2(96, 44) if nar else Vector2(118, 54)
-		(b as Button).add_theme_font_size_override("font_size", 14 if nar else 16)
-	ship_line.add_theme_font_size_override("font_size", 14 if nar else 17)
+	_layout_services(nar)
+	ship_line.add_theme_font_size_override("font_size", 16 if nar else 17)
 	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
 	for b in svc_btns:
 		(b as Button).text = L.t(str((b as Button).get_meta("key")))
@@ -213,7 +241,6 @@ func refresh() -> void:
 	if not has_yard:
 		yard_mode = false
 	yard_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if yard_mode else L.t("SHIPYARD_BTN")
-	yard_btn.custom_minimum_size = Vector2(96, 44) if nar else Vector2(118, 54)
 	for c in list.get_children():
 		c.queue_free()
 	if yard_mode:
