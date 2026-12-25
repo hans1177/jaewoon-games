@@ -6,9 +6,10 @@ local SeaRoutes = require("./SeaRoutes")
 local Combat = require("./Combat")
 local SeaCards = require("./SeaCards")
 local Harbor = require("./Harbor")
+local Careers = require("./Careers")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {}, career = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -58,4 +59,12 @@ end end end end
 -- 항구 파동·축제(원판 Shared/Harbor)
 for _, p in CASES.harbor.ports do for _, d in CASES.harbor.days do out.harborWave[p .. "|" .. d] = Harbor.portWave(p, d) end end
 for _, r in CASES.harbor.regions do for d = 0, 400, 3 do local f = Harbor.festivalAt(r, d) out.harborFest[r .. "|" .. d] = if f then f.day else -1 end end
+-- 경력(원판 Shared/Careers): 다음 레벨 경험치·보너스, 경험치 누적 시나리오
+for lv = 1, 31 do out.career["next|" .. lv] = Careers.xpForNext(lv); out.career["sell|" .. lv] = Careers.sellBonus(lv); out.career["disc|" .. lv] = Careers.discoverBonus(lv) end
+for _, seq in CASES.career do
+	local cs = Careers.new()
+	local key = table.concat(seq, ",")
+	for _, a in seq do Careers.addXp(cs, "trade", a) end
+	out.career["add|" .. key] = cs.trade.level * 100000 + cs.trade.xp
+end
 print("PARITY " .. enc(out))

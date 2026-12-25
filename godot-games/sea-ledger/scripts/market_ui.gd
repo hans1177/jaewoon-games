@@ -475,6 +475,8 @@ func _act(err: String) -> void:
 		msg.text = L.t("TARIFF_PAID", {"n": GameState.last_tariff})
 	if err == "" and GameState.last_rep_up:
 		msg.text += ("\n" if msg.text != "" else "") + L.t("REP_UP")
+	for lu in GameState.last_level_up:
+		msg.text += ("\n" if msg.text != "" else "") + L.t("CAREER_UP", {"name": L.t("CAREER_" + str(lu[0])), "lv": int(lu[1])})
 	if err != "" and GameState.last_done > 0:
 		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
 	refresh()

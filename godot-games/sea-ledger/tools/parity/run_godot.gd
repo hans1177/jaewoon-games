@@ -5,7 +5,7 @@ func _init() -> void:
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
 	TradeMath.setup(data)
-	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}}
+	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}, "career": {}}
 	var pids: Array = data.Ports.keys(); pids.sort()
 	var gids: Array = data.Goods.keys(); gids.sort()
 	for pi in range(0, pids.size(), 9):
@@ -75,6 +75,16 @@ func _init() -> void:
 		for d in range(0, 401, 3):
 			var f := HarborGrow.festival_at(hgf, r, d)
 			out.harborFest["%s|%d" % [r, d]] = int(f.day) if not f.is_empty() else -1
+	for lv in range(1, 32):
+		out.career["next|%d" % lv] = Careers.xp_for_next(lv)
+		out.career["sell|%d" % lv] = Careers.sell_bonus(lv)
+		out.career["disc|%d" % lv] = Careers.discover_bonus(lv)
+	for seq in cases.career:
+		var cs := Careers.fresh()
+		var key := ",".join((seq as Array).map(func(x): return str(int(x)) if float(x) == floor(float(x)) else str(x)))
+		for amt in seq:
+			Careers.add_xp(cs.trade, float(amt))
+		out.career["add|" + key] = int(cs.trade.level) * 100000 + int(cs.trade.xp)
 	var f := FileAccess.open(a[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()
