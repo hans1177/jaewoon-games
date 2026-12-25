@@ -277,6 +277,8 @@ func load_game() -> bool:
 	# Only commit after the entire candidate has passed. Failed reads leave
 	# both the previous runtime state and the file untouched.
 	staged.morale = clampi(staged.morale, 0, 100)
+	staged.license = clampi(staged.license, 0, (data.get("Licenses", []) as Array).size())
+	staged.title = clampi(staged.title, 0, (data.get("Titles", []) as Array).size())
 	nation_id = staged.nation
 	coins = staged.coins
 	ship_id = staged.ship
