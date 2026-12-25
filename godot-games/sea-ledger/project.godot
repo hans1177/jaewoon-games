@@ -7,6 +7,10 @@ config/description="1517, 항구에서 시작해 세계를 장부에 적는 교�
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
