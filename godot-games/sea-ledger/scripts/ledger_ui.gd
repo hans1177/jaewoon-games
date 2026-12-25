@@ -11,6 +11,8 @@ var toggle: Button
 var flash: Label
 var open := true
 var shown_first_profit := false
+var _session_active := false
+var _flash_tween: Tween
 
 const INK := Color(0.18, 0.11, 0.05)
 const GOLD_INK := Color(0.78, 0.55, 0.12)
@@ -86,6 +88,17 @@ func _page(x0: float, x1: float, scroll_page := false) -> VBoxContainer:
 		book.add_child(v)
 	return v
 
+func begin_session() -> void:
+	_session_active = true
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	flash.hide()
+	flash.modulate.a = 1.0
+	flash.scale = Vector2.ONE
+	shown_first_profit = GameState.first_profit > 0
+	set_open(not GameState.tutorial_done())
+	refresh()
+
 func set_open(v: bool) -> void:
 	open = v
 	frame.visible = v
@@ -131,7 +144,7 @@ func refresh() -> void:
 	for id in seen.slice(maxi(0, seen.size() - 3)):
 		var c: Dictionary = GS.card_def(id)
 		right.add_child(_line("· %s [%s]" % [GS.card_name(id), GS.rarity_name(str(c.get("rarity", "")))], _sz(17), INK))
-	if not shown_first_profit and GS.first_profit > 0:
+	if _session_active and not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true
 		_flash("+%d %s" % [GS.first_profit, L.t("DUCATS")])
 
@@ -140,7 +153,8 @@ func _flash(text: String) -> void:
 	flash.visible = true
 	flash.scale = Vector2(0.6, 0.6)
 	flash.pivot_offset = flash.size * 0.5
-	var tw := create_tween()
+	_flash_tween = create_tween()
+	var tw := _flash_tween
 	tw.tween_property(flash, "scale", Vector2(1.15, 1.15), 0.25).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(flash, "scale", Vector2.ONE, 0.15)
 	tw.tween_interval(1.6)
