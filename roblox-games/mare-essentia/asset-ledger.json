@@ -2,12 +2,12 @@
  "schema": 1,
  "tool": "tools/mare_asset_ledger.py",
  "summary": {
-  "total": 3426,
+  "total": 3427,
   "used": 3452,
   "ports": 181,
   "actions": {
    "CHECK_RUNTIME": 919,
-   "REUPLOAD": 2503,
+   "REUPLOAD": 2504,
    "KEEP_PUBLIC": 4
   },
   "evidence": {
@@ -22484,6 +22484,23 @@
    "source": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_r.jpg",
    "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586",
    "license": "CC0-1.0"
+  },
+  {
+   "ledgerNo": "MAT-GEN-0005",
+   "key": "Materials/mat_wall_plaster_beige_bc",
+   "group": "Materials",
+   "category": "GEN",
+   "categoryName": "일반",
+   "used": false,
+   "evidence": "none",
+   "action": "REUPLOAD",
+   "assetType": "Image",
+   "oldAssetId": "94571177676406",
+   "newAssetId": null,
+   "source": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
+   "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+   "license": "CC0-1.0",
+   "note": "2026-12-25 RETIRE 해제: CC0 건축 재질 3종 9맵 세트로 실제 사용(qa 재질 테스트). 자동 점검이 잘못 지우지 않게 상태를 고침"
   },
   {
    "ledgerNo": "MAT-GEN-0006",

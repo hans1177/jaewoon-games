@@ -174,7 +174,7 @@ def main():
         print('  사용불가', x['key'], '|', ', '.join(x['reasons']))
     for k, s, w in warn[:20]:
         print('  경고', k, '|', w)
-    for p in back:
+    for p in back[:40]:
         print('  재유입', p)
     if a.check and (dead or back):
         sys.exit(1)

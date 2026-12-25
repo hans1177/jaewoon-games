@@ -1490,6 +1490,7 @@ return {
 	["Materials/mat_stone_paving_historic_bc"] = 79426473214438,
 	["Materials/mat_stone_paving_historic_n"] = 108514006824714,
 	["Materials/mat_stone_paving_historic_r"] = 94459207161087,
+	["Materials/mat_wall_plaster_beige_bc"] = 94571177676406,
 	["Materials/mat_wall_plaster_beige_n"] = 71684840531216,
 	["Materials/mat_wall_plaster_beige_r"] = 76025202549960,
 	["Materials/mat_wood_planks_worn_bc"] = 77453488293234,
