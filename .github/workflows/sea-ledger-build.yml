@@ -130,6 +130,11 @@ jobs:
         run: python3 -m pip install -q --break-system-packages fonttools==4.55.3 && python3 "$PROJ/tools/glyph_check.py" | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Voyage event smoke test (33 kinds)
         run: timeout 120 "$GD" --headless --path "$PROJ" -- --test-events 2>&1 | grep -E 'SMOKE|SCRIPT ERROR' | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
+      - name: Playtest bot (prologue per nation, report only)
+        continue-on-error: true
+        run: |
+          echo "### 자동 플레이 봇(나라별 서막)" >> "$GITHUB_STEP_SUMMARY"
+          timeout 400 "$GD" --headless --path "$PROJ" -- --playtest 2>&1 | grep -E '^PLAYTEST' | sed 's/"log":\[[^]]*\],//' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Capture real screens (PC and phone)
         run: |
           set -uo pipefail

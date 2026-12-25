@@ -68,8 +68,10 @@ func new_game(nid: String) -> void:
 	day = 0
 	ledger = []
 	first_profit = 0
-	visited = {"lisbon": true}
-	port_id = "lisbon"
+	# 원판 State.new: portId = PortEras.startPortFor(nation, startYear). 고도판 기준 연도 1517(GPT data/port_eras_1517.json 의 effectivePort).
+	# 지금까지 모든 나라가 리스본에서 시작하던 버그(자동 플레이 봇이 찾음: 중국·조선·말라바르·스와힐리 서막이 보급 부족으로 시작 불가).
+	port_id = start_port(nid)
+	visited = {port_id: true}
 	var sd: Dictionary = data.get("Ships", {}).get(ship_id, {})
 	hull = int(sd.get("hull", 100))
 	crew = int(sd.get("crew", 20))
@@ -1421,3 +1423,15 @@ func quest_claim(qid: String) -> Array:
 		msgs.append(["Q_RESULT", {"text": str(q.result)}])
 	save_game()
 	return msgs
+
+
+## 원판 PortEras.startPortFor(nation, 1517)
+func start_port(nid: String) -> String:
+	var f := FileAccess.open("res://data/port_eras_1517.json", FileAccess.READ)
+	if f:
+		var d: Dictionary = JSON.parse_string(f.get_as_text())
+		var e: Dictionary = d.get("nationStartsAt1517", {}).get(nid, {})
+		if e.has("effectivePort") and data.get("Ports", {}).has(str(e.effectivePort)):
+			return str(e.effectivePort)
+	var sp := str(data.get("Nations", {}).get(nid, {}).get("startPort", "lisbon"))
+	return sp if data.get("Ports", {}).has(sp) else "lisbon"
