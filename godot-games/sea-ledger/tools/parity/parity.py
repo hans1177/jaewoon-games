@@ -103,7 +103,7 @@ if jl:
     mt = re.search(r'local TITLE_INVESTMENT = \{([^}]*)\}', fac)
     if mt:
         now['TitleInvestment'] = {'value': [int(x) for x in mt.group(1).split(',')]}
-    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade', 'Licenses', 'Harbormaster', 'Palace', 'Titles', 'TitleSellBonus', 'HarborInvest', 'TitleInvestment', 'HarborGrow', 'Permits'):
+    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade', 'Licenses', 'Harbormaster', 'Palace', 'Titles', 'TitleSellBonus', 'HarborInvest', 'TitleInvestment', 'HarborGrow', 'Permits', 'PortOrder'):
         a, b = now.get(sec, {}), old.get(sec, {})
         if isinstance(a, list): a = {str(i): v for i, v in enumerate(a)}
         if isinstance(b, list): b = {str(i): v for i, v in enumerate(b)}

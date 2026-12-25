@@ -356,3 +356,12 @@ CAREER_adventure,모험,Adventure,冒険,冒险
 CAREER_battle,전투,Battle,戦闘,战斗
 CAREER_UP,{name} 레벨 {lv}!,{name} level {lv}!,{name}レベル{lv}！,{name}等级 {lv}！
 CAREER_LINE,교역 Lv{t} · 모험 Lv{a} · 전투 Lv{b} · 판매 보너스 +{pct}%,Trade Lv{t} · Adventure Lv{a} · Battle Lv{b} · Sell bonus +{pct}%,交易 Lv{t} · 冒険 Lv{a} · 戦闘 Lv{b} · 売値ボーナス +{pct}%,贸易 Lv{t} · 冒险 Lv{a} · 战斗 Lv{b} · 售价加成 +{pct}%
+ORDER_LV_1,무법,Lawless,無法,无法无天
+ORDER_LV_2,불안,Unsettled,不安,不安
+ORDER_LV_3,보통,Fair,普通,一般
+ORDER_LV_4,안정,Stable,安定,安定
+ORDER_LV_5,평온,Peaceful,平穏,太平
+ORDER_COOLDOWN,순찰은 {cd}일에 한 번만 보낼 수 있어요 ({left}일 남음),Patrols can be sent once every {cd} days ({left} days left),巡回は{cd}日に一度だけ送れます（残り{left}日）,每{cd}天只能派一次巡逻（还剩{left}天）
+ORDER_MAX,이미 더할 나위 없이 평온해요,It's already perfectly peaceful,すでにこの上なく平穏です,已经非常太平了
+ORDER_DONE,순찰대를 보냈다. 치안 {from} → {to} ({name}). 시간이 지나면 항구의 기본 치안으로 서서히 돌아가요.,Sent a patrol. Order {from} → {to} ({name}). It slowly returns to the port's usual level over time.,巡回隊を送った。治安 {from} → {to}（{name}）。時間とともに港の本来の治安に戻ります。,派出巡逻队。治安 {from} → {to}（{name}）。随着时间推移会逐渐回到港口原本的治安。
+ORDER_BTN,순찰 · 치안 {v} {name},Patrol · Order {v} {name},巡回 · 治安 {v} {name},巡逻 · 治安 {v} {name}

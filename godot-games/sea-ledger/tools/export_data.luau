@@ -55,6 +55,7 @@ local trade = { PRODUCE_MULT = TradeMath.PRODUCE_MULT, DEMAND_MULT = TradeMath.D
 -- 항만청 면허(원판 Ships.Licenses + Facility.BuyLicense): 항만청이 있는 항구는 원판 Facilities.has 로 판정(발전도 1 기준)
 local Facilities = require("./Facilities")
 local Harbor = require("./Harbor")
+local PortOrder = require("./PortOrder")
 local harbor = {}
 for id in Ports.Ports do
 	if Facilities.has("harbormaster", id, 1, nil) then harbor[id] = true end
@@ -103,7 +104,12 @@ local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations
 	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS },
 	-- 항구 투자(원판 Shared/Harbor.luau + Services/Harbor.Invest): 단계·판매 보너스·정비 할인·투자 금액
 	HarborInvest = { THRESHOLDS = Harbor.THRESHOLDS, SELL_BONUS = Harbor.SELL_BONUS, COST_DISCOUNT = Harbor.COST_DISCOUNT, OPTIONS = Harbor.OPTIONS },
-	HarborGrow = harborGrow, Permits = permits }
+	HarborGrow = harborGrow, Permits = permits,
+	-- 항구 치안(원판 Shared/PortOrder + Services/Order): 상수만, 목표식은 scripts/port_order.gd(parity orderTarget)
+	PortOrder = { BASE = PortOrder.BASE, HAVENS = PortOrder.HAVENS, HAVEN_MALUS = PortOrder.HAVEN_MALUS, PIRATE_ERA = PortOrder.PIRATE_ERA,
+		GUARD_STAGE_BONUS = PortOrder.GUARD_STAGE_BONUS, HARBOR_LEVEL_BONUS = PortOrder.HARBOR_LEVEL_BONUS, DRIFT_PER_DAY = PortOrder.DRIFT_PER_DAY,
+		PATROL_COST = PortOrder.PATROL_COST, PATROL_GAIN = PortOrder.PATROL_GAIN, PATROL_COOLDOWN = PortOrder.PATROL_COOLDOWN, SELL_PER_POINT = PortOrder.SELL_PER_POINT,
+		LABELS_BELOW = { PortOrder.LABELS[1].below, PortOrder.LABELS[2].below, PortOrder.LABELS[3].below, PortOrder.LABELS[4].below, PortOrder.LABELS[5].below } } }
 print("JSON " .. enc(pick))
 
 -- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation

@@ -5,7 +5,7 @@ func _init() -> void:
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
 	TradeMath.setup(data)
-	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}, "career": {}}
+	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}, "career": {}, "orderTarget": {}}
 	var pids: Array = data.Ports.keys(); pids.sort()
 	var gids: Array = data.Goods.keys(); gids.sort()
 	for pi in range(0, pids.size(), 9):
@@ -85,6 +85,11 @@ func _init() -> void:
 		for amt in seq:
 			Careers.add_xp(cs.trade, float(amt))
 		out.career["add|" + key] = int(cs.trade.level) * 100000 + int(cs.trade.xp)
+	var po: Dictionary = data.get("PortOrder", {})
+	for c in cases.order:
+		var key := "%s|%s|%s|%s|%s" % [c[0], c[1], _lnum(c[2]), _lnum(c[3]), _lnum(c[4])]
+		out.orderTarget[key] = PortOrder.target(po, c[0], c[1], float(c[2]), int(c[3]), int(c[4]))
+		out.orderTarget["label|" + _lnum(float(c[2]) - 1500)] = PortOrder.label_idx(po, float(c[2]) - 1500)
 	var f := FileAccess.open(a[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()
@@ -95,3 +100,9 @@ func _init() -> void:
 func _n(v: Variant) -> String:
 	var x := float(v)
 	return str(int(x)) if x == floor(x) else str(x)
+
+
+# Luau tostring 과 같은 숫자 글자(정수는 소수점 없이)
+func _lnum(x: Variant) -> String:
+	var f := float(x)
+	return str(int(f)) if f == floor(f) else str(f)
