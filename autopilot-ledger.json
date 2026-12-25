@@ -161,11 +161,11 @@
     },
     "mare-essentia:poselab": {
       "lastAt": 1798213567939,
-      "pending": true,
+      "pending": false,
       "lastSha": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
-      "runs": 2,
-      "ema": 0.245,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.471,
+      "failStreak": 3,
       "lastResult": "FAILED"
     },
     "mare-essentia:holes": {
@@ -196,9 +196,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:regions": {
-      "lastAt": 1798151505856,
+      "lastAt": 1798214521158,
       "pending": true,
-      "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
+      "lastSha": "eb84aee0c3882103b48f78836dd7d1a4ca916572",
       "runs": 1,
       "ema": 0.35,
       "failStreak": 1,
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51770259128:8916f78876eb5df8bf52246de89c5fb26d98caee"
+    "mare-essentia": "studio:51809364740:7235d5bccbabbb9ae05d19ce81104464afdb236e"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -333,12 +333,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text",
+      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant setti",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798213567938,
-      "seen": 102
+      "lastAt": 1798214521158,
+      "seen": 103
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:ports",
     "mare-essentia:weapons",
     "mare-essentia:health",
     "mare-essentia:combat",
@@ -748,10 +747,11 @@
     "mare-essentia:town",
     "mare-essentia:health",
     "mare-essentia:health",
-    "mare-essentia:poselab"
+    "mare-essentia:poselab",
+    "mare-essentia:regions"
   ],
-  "lastDispatchAt": 1798213567939,
-  "lastDecisionAt": 1798213567939,
+  "lastDispatchAt": 1798214521158,
+  "lastDecisionAt": 1798214521158,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
