@@ -343,6 +343,11 @@ func load_game() -> bool:
 				staged[hk].erase(k)
 				continue
 			staged[hk][k] = clampi(int(staged[hk][k]), 0, limit)
+	# Match original State.restore ship bounds after validating the save.
+	var saved_ship: Dictionary = data.get("Ships", {})[staged.ship]
+	staged.hull = clampi(staged.hull, 1, int(saved_ship.get("hull", 100)))
+	staged.crew = clampi(staged.crew, 1, int(saved_ship.get("crew", 20)))
+	staged.supplies = clampi(staged.supplies, 0, MAX_SUPPLIES)
 	staged.morale = clampi(staged.morale, 0, 100)
 	staged.license = clampi(staged.license, 0, (data.get("Licenses", []) as Array).size())
 	staged.title = clampi(staged.title, 0, (data.get("Titles", []) as Array).size())
