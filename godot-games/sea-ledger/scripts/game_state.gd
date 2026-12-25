@@ -21,6 +21,7 @@ var supplies := 30               # 시작 보급 30(원판)
 var discovered: Dictionary = {}    # 도감에 오른 카드(원판 state.discovered)
 var card_origins: Dictionary = {}
 var morale := 80                  # 사기(원판 state.morale, 0~100)
+var title := 0                    # 왕궁 작위 단계(원판 state.title, 0=없음)
 var license := 0                  # 항만청 면허 단계(원판 state.license, 0=없음)
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
@@ -58,6 +59,7 @@ func new_game(nid: String) -> void:
 	price_seen = {}
 	fame = 0
 	license = 0
+	title = 0
 	morale = 80
 	discovered = {}
 	card_origins = {}
@@ -86,7 +88,7 @@ func buy_price(pid: String, gid: String) -> int:
 	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
-	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0))
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus()
 	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
@@ -193,7 +195,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "license": license, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -249,11 +251,11 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "fame": 0, "license": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
-	for key in ["coins", "day", "first_profit", "hull", "crew", "supplies", "fame", "license", "morale", "bw", "bl"]:
+	for key in ["coins", "day", "first_profit", "hull", "crew", "supplies", "fame", "license", "title", "morale", "bw", "bl"]:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
@@ -292,6 +294,7 @@ func load_game() -> bool:
 	price_seen = staged.price_seen
 	fame = staged.fame
 	license = int(staged.get("license", 0))
+	title = int(staged.get("title", 0))
 	morale = staged.morale
 	discovered = staged.discovered
 	card_origins = staged.card_origins
@@ -740,3 +743,32 @@ func buy_license() -> Array:
 	license += 1
 	save_game()
 	return ["LIC_GOT", {"name": license_name(license - 1), "fee": int(lic.fee), "cls": license + 1}]
+
+
+# ---------- 왕궁 알현·작위 — 원판 Facility.luau Audience + titleBonus 그대로 ----------
+# 원판 자격 = 명성 또는 그 나라 항구 투자·순찰 공헌. 고도판엔 항구 투자·순찰이 아직 없어 명성 조건만 남는다.
+func title_bonus() -> float:
+	return title * float(data.get("TitleSellBonus", {}).get("value", 0.0))
+
+func has_palace(pid: String) -> bool:
+	return data.get("Palace", {}).has(pid)
+
+func title_name(i: int) -> String:
+	return L.t("TITLE_NAME_%d" % (i + 1)) if i >= 0 and i < (data.get("Titles", []) as Array).size() else ""
+
+func next_title() -> Dictionary:
+	var ts: Array = data.get("Titles", [])
+	return ts[title] if title < ts.size() else {}
+
+func audience() -> Array:
+	if not has_palace(port_id):
+		return ["AUD_NO_PALACE", {}]
+	var nt := next_title()
+	if nt.is_empty():
+		return ["AUD_MAX", {}]
+	if fame < int(nt.fame):
+		return ["AUD_NEED", {"fame": int(nt.fame)}]
+	title += 1
+	coins += int(nt.coins)
+	save_game()
+	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]

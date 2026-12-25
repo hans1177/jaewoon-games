@@ -98,7 +98,7 @@ drift = []
 if jl:
     now = json.loads(jl[5:])
     old = json.load(open(os.path.join(proj, 'data/ports.json')))
-    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade', 'Licenses', 'Harbormaster'):
+    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade', 'Licenses', 'Harbormaster', 'Palace', 'Titles', 'TitleSellBonus'):
         a, b = now.get(sec, {}), old.get(sec, {})
         if isinstance(a, list): a = {str(i): v for i, v in enumerate(a)}
         if isinstance(b, list): b = {str(i): v for i, v in enumerate(b)}

@@ -158,6 +158,20 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD license ", l0, l1)
+	# 왕궁 알현: 리스본, 명성 49 거절 → 50이면 기사 +300, 판매가는 0.5% 비율만큼(원판 Audience·titleBonus)
+	GameState.new_game("portugal")
+	GameState.fame = 49
+	var a0: Array = GameState.audience()
+	GameState.fame = 50
+	var c0: int = GameState.coins
+	var sp0: int = GameState.sell_price("lisbon", "spice")
+	var a1: Array = GameState.audience()
+	var sp1: int = GameState.sell_price("lisbon", "spice")
+	if a0[0] == "AUD_NEED" and a1[0] == "AUD_GOT" and GameState.title == 1 and GameState.coins == c0 + 300 and sp1 >= sp0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD audience ", a0, a1, " ", sp0, "->", sp1)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
