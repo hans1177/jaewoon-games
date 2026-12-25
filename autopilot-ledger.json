@@ -166,11 +166,11 @@
     },
     "mare-essentia:holes": {
       "lastAt": 1798163192763,
-      "pending": true,
+      "pending": false,
       "lastSha": "6ab2179a2a619c88de603a527caad4008818750e",
-      "runs": 2,
-      "ema": 0.455,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.619,
+      "failStreak": 3,
       "lastResult": "FAILED"
     },
     "mare-essentia:facilities": {
@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51681372255:f98924ce4dc35e9c7f44c6983f4582ed92aa6af8"
+    "mare-essentia": "studio:51704198453:6ab2179a2a619c88de603a527caad4008818750e"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -329,12 +329,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: NO_STUDIO",
+      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798125220736,
-      "seen": 99
+      "lastAt": 1798167740001,
+      "seen": 100
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -734,7 +734,7 @@
     "mare-essentia:holes"
   ],
   "lastDispatchAt": 1798163192763,
-  "lastDecisionAt": 1798163192763,
+  "lastDecisionAt": 1798167740002,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
