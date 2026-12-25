@@ -17,6 +17,7 @@ var svc_compact: VBoxContainer
 var svc_actions: HBoxContainer
 var yard_btn: Button
 var lic_btn: Button
+var aud_btn: Button
 var yard_mode := false
 var title: Label
 var banner: TextureRect
@@ -112,6 +113,14 @@ func _ready() -> void:
 		refresh()
 		msg.text = L.t(r[0], r[1]))
 	svc_actions.add_child(lic_btn)
+	# 왕궁 알현(원판 Audience): 왕궁 항구에서만, 다음 작위 이름을 버튼에
+	aud_btn = UISkin.button("", "paper", Vector2(118, 64))
+	aud_btn.add_theme_font_size_override("font_size", 16)
+	aud_btn.pressed.connect(func():
+		var r: Array = GameState.audience()
+		refresh()
+		msg.text = L.t(r[0], r[1]))
+	svc_actions.add_child(aud_btn)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -254,6 +263,10 @@ func refresh() -> void:
 	var nl: Dictionary = GS.next_license()
 	lic_btn.text = L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("LIC_BTN", {"fee": _commas(int(nl.fee))})
 	lic_btn.disabled = nl.is_empty()
+	aud_btn.visible = GS.has_palace(port_id)
+	var nt: Dictionary = GS.next_title()
+	aud_btn.text = L.t("AUD_BTN_MAX") if nt.is_empty() else L.t("AUD_BTN", {"name": GS.title_name(GS.title)})
+	aud_btn.disabled = nt.is_empty()
 	for c in list.get_children():
 		c.queue_free()
 	if yard_mode:

@@ -58,7 +58,13 @@ local harbor = {}
 for id in Ports.Ports do
 	if Facilities.has("harbormaster", id, 1, nil) then harbor[id] = true end
 end
-local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor }
+-- 왕궁 작위(원판 Facilities.TITLES·TITLE_SELL_BONUS + Facility.Audience): 왕궁 항구도 원판 Facilities.has 로(발전도 1 기준)
+local palace = {}
+for id in Ports.Ports do
+	if Facilities.has("palace", id, 1, nil) then palace[id] = Facilities.palaceName(id) end
+end
+local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor,
+	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS } }
 print("JSON " .. enc(pick))
 
 -- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation
