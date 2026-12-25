@@ -187,34 +187,106 @@ func save_game() -> void:
 			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
+func _save_number(value: Variant, whole := false) -> bool:
+	# JSON numbers may be floats even when the writer stored an integer.
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	var n := float(value)
+	if not is_finite(n):
+		return false
+	if not whole:
+		return true
+	return typeof(value) == TYPE_INT or (floor(n) == n and n >= -9223372036854775808.0 and n < 9223372036854775808.0)
+
+
+func _save_known_id(value: Variant, collection: String) -> bool:
+	return value is String and data.get(collection, {}).has(value)
+
+
+func _save_ledger_valid(rows: Array) -> bool:
+	for row in rows:
+		if not row is Dictionary:
+			return false
+		if not _save_number(row.get("d"), true) or not _save_known_id(row.get("port"), "Ports"):
+			return false
+		if row.has("event"):
+			# Battle and voyage records have different fields from trade rows.
+			if not row.event is String or row.event.is_empty():
+				return false
+			if row.has("amount") and not _save_number(row.amount):
+				return false
+			if row.has("lv") and not _save_number(row.lv, true):
+				return false
+		else:
+			if not _save_known_id(row.get("good"), "Goods") or not _save_number(row.get("q"), true) or not _save_number(row.get("p"), true):
+				return false
+		if row.has("pl") and not _save_number(row.pl, true):
+			return false
+	return true
+
+
 func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	var d = JSON.parse_string(f.get_as_text()) if f else null
-	if not (d is Dictionary) or int(d.get("v", 0)) != 1:
+	if not d is Dictionary:
 		return false
-	nation_id = str(d.get("nation", "portugal"))
-	coins = int(d.get("coins", 500))
-	ship_id = str(d.get("ship", "caravel"))
-	cargo = d.get("cargo", {})
-	basis = d.get("basis", {})
-	stock = d.get("stock", {})
-	day = int(d.get("day", 0))
-	ledger = d.get("ledger", [])
-	first_profit = int(d.get("first_profit", 0))
-	visited = d.get("visited", {})
-	port_id = str(d.get("port", "lisbon"))
-	hull = int(d.get("hull", 100))
-	crew = int(d.get("crew", 20))
-	supplies = int(d.get("supplies", 30))
-	price_seen = d.get("price_seen", {})
-	fame = int(d.get("fame", 0))
-	morale = clampi(int(d.get("morale", 80)), 0, 100)
-	discovered = d.get("discovered", {})
-	card_origins = d.get("card_origins", {})
-	battles_won = int(d.get("bw", 0))
-	battles_lost = int(d.get("bl", 0))
+	# These nine fields are present in the very first S2 v1 writer. Later
+	# fields remain optional for real legacy saves, not for damaged core data.
+	for key in ["v", "nation", "coins", "ship", "cargo", "basis", "stock", "day", "ledger"]:
+		if not d.has(key):
+			return false
+	if not _save_number(d.v, true) or int(d.v) != 1:
+		return false
+	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
+		"supplies": 30, "price_seen": {}, "fame": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+	staged.merge(d, true)
+	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
+		return false
+	for key in ["coins", "day", "first_profit", "hull", "crew", "supplies", "fame", "morale", "bw", "bl"]:
+		if not _save_number(staged[key], true):
+			return false
+		staged[key] = int(staged[key])
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "discovered", "card_origins"]:
+		if not staged[key] is Dictionary:
+			return false
+	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
+		return false
+	for gid in staged.cargo:
+		var quantity: Variant = staged.cargo[gid]
+		if not _save_known_id(gid, "Goods") or not _save_number(quantity, true) or quantity < 0:
+			return false
+	for gid in staged.basis:
+		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
+			return false
+	for stock_key in staged.stock:
+		if not stock_key is String or not _save_number(staged.stock[stock_key]):
+			return false
+	# Only commit after the entire candidate has passed. Failed reads leave
+	# both the previous runtime state and the file untouched.
+	staged.morale = clampi(staged.morale, 0, 100)
+	nation_id = staged.nation
+	coins = staged.coins
+	ship_id = staged.ship
+	cargo = staged.cargo
+	basis = staged.basis
+	stock = staged.stock
+	day = staged.day
+	ledger = staged.ledger
+	first_profit = staged.first_profit
+	visited = staged.visited
+	port_id = staged.port
+	hull = staged.hull
+	crew = staged.crew
+	supplies = staged.supplies
+	price_seen = staged.price_seen
+	fame = staged.fame
+	morale = staged.morale
+	discovered = staged.discovered
+	card_origins = staged.card_origins
+	battles_won = staged.bw
+	battles_lost = staged.bl
 	return true
 
 func ship_def() -> Dictionary:
