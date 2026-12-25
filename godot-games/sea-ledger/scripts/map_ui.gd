@@ -76,6 +76,24 @@ func _ready() -> void:
 	close_btn.offset_bottom = 78
 	close_btn.pressed.connect(func(): if voyage.is_empty(): closed.emit())
 	add_child(close_btn)
+	var icons := VBoxContainer.new()
+	icons.anchor_left = 0.0
+	icons.anchor_right = 0.0
+	icons.offset_left = 14
+	icons.offset_top = 14
+	icons.add_theme_constant_override("separation", 6)
+	add_child(icons)
+	for spec in [["chart_zoom_in", func(): _zoom(0.8)], ["chart_zoom_out", func(): _zoom(1.25)], ["chart_compass", func(): view_center = _port_frac(GameState.port_id) + Vector2(0.03, 0.04); queue_redraw()]]:
+		var tb := TextureButton.new()
+		tb.texture_normal = load("res://assets/ui/chart/%s.png" % spec[0])
+		tb.ignore_texture_size = true
+		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.custom_minimum_size = Vector2(64, 64)
+		tb.pressed.connect(spec[1])
+		icons.add_child(tb)
+	sail_btn.icon = load("res://assets/ui/chart/chart_departure.png")
+	sail_btn.expand_icon = true
+	sail_btn.add_theme_constant_override("icon_max_width", 40)
 	L.changed.connect(_refresh_text)
 	rng.seed = int(Time.get_unix_time_from_system())
 
@@ -146,15 +164,12 @@ func _draw() -> void:
 			draw_string(font, at + Vector2(9, -6), GameState.port_name(pid), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, c)
 	# 항로 예정선·항해 중인 배
 	if selected != "" and voyage.is_empty():
-		var a := _port_px(GameState.port_id)
-		var b := _port_px(selected)
-		_dash(a, b, Color(0.62, 0.12, 0.08, 0.8))
+		_dash_line(_route_px(GameState.port_id, selected), Color(0.62, 0.12, 0.08, 0.85))
 	if not voyage.is_empty():
-		var a := _port_px(voyage.from)
-		var b := _port_px(voyage.to)
-		_dash(a, b, Color(0.62, 0.12, 0.08, 0.6))
+		var pts := _route_px(voyage.from, voyage.to)
+		_dash_line(pts, Color(0.62, 0.12, 0.08, 0.6))
 		var t: float = float(voyage.day_f) / float(voyage.days)
-		var at := a.lerp(b, clampf(t, 0.0, 1.0))
+		var at := _along(pts, clampf(t, 0.0, 1.0))
 		draw_circle(at, 9, Color(0.95, 0.90, 0.75))
 		draw_circle(at, 6, Color(0.62, 0.12, 0.08))
 	_update_fog()
@@ -162,8 +177,35 @@ func _draw() -> void:
 func _port_px(pid: String) -> Vector2:
 	return frac_to_px(_port_frac(pid))
 
+# 원판 항로 점들(위도, 경도)을 화면 좌표로. 양 끝은 해도 위 항구 자리에 맞춘다.
+func _route_px(from_id: String, to_id: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var path := SeaRoutes.path(from_id, to_id, GameState.data.get("Ports", {}))
+	out.append(_port_px(from_id))
+	for i in range(1, path.size() - 1):
+		var p: Array = path[i]
+		out.append(ll_to_px(float(p[1]), float(p[0])))
+	out.append(_port_px(to_id))
+	return out
+
+func _along(pts: PackedVector2Array, t: float) -> Vector2:
+	var total := 0.0
+	for i in range(pts.size() - 1):
+		total += pts[i].distance_to(pts[i + 1])
+	var goal := total * t
+	for i in range(pts.size() - 1):
+		var d := pts[i].distance_to(pts[i + 1])
+		if goal <= d and d > 0.0:
+			return pts[i].lerp(pts[i + 1], goal / d)
+		goal -= d
+	return pts[pts.size() - 1]
+
+func _dash_line(pts: PackedVector2Array, c: Color) -> void:
+	for i in range(pts.size() - 1):
+		_dash(pts[i], pts[i + 1], c)
+
 func _dash(a: Vector2, b: Vector2, c: Color) -> void:
-	var n := int(a.distance_to(b) / 12.0)
+	var n := maxi(1, int(a.distance_to(b) / 12.0))
 	for i in n:
 		if i % 2 == 0:
 			draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), c, 3.0)
@@ -186,6 +228,10 @@ func _update_fog() -> void:
 	var sm := fog.material as ShaderMaterial
 	sm.set_shader_parameter("reveal", arr)
 	sm.set_shader_parameter("aspect", size.y / max(size.x, 1.0))
+
+func _zoom(k: float) -> void:
+	view_span = clampf(view_span * k, 12.0, 360.0)
+	queue_redraw()
 
 # ---------- 입력: 끌어서 이동, 휠·두 손가락으로 확대, 눌러서 항구 선택 ----------
 func _gui_input(event: InputEvent) -> void:
@@ -231,7 +277,10 @@ func _pick(at: Vector2) -> void:
 func _plan_to(pid: String) -> Dictionary:
 	var a := GameState.port(GameState.port_id)
 	var b := GameState.port(pid)
-	var dist := Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
+	# 로블록스판 Sailing.luau 와 같이 원판 항로 길이(SeaRoutes.lengthKm, GPT #21850 디코더)를 쓴다. 항로가 없으면 직선×1.25.
+	var dist := SeaRoutes.length_km(GameState.port_id, pid, GameState.data.get("Ports", {}))
+	if dist <= 0.0:
+		dist = Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
 	var w := Voyage.weather(GameState.day, GameState.port_id)
 	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
 	var p := Voyage.plan(float(GameState.ship_def().get("speed", 7)), GameState.crew, dist, float(w.wind) * band)
