@@ -25,12 +25,16 @@ var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
 var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
+var _smoke_events_only := false
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/ports.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text()) if f else {}
 	TradeMath.setup(data)
-	if not load_game():
+	# The existing developer smoke command uses a disposable in-memory voyage.
+	# Do not even read the normal profile when that exact flag is present.
+	_smoke_events_only = OS.get_cmdline_user_args().has("--test-events")
+	if _smoke_events_only or not load_game():
 		new_game(nation_id)
 
 func new_game(nid: String) -> void:
@@ -180,6 +184,9 @@ func mark_visit(pid: String) -> void:
 	save_game()
 
 func save_game() -> void:
+	if _smoke_events_only:
+		changed.emit()
+		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
@@ -373,7 +380,7 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 # ---------- 항해 사건 효과 — 원판 Services/Sailing.luau 사건 분기를 그대로 ----------
 # 원판에 있지만 고도판에 아직 없는 것: 기술·선박 특성 감면(0), 의사 동료 감면(0), 지도·도감 카드 지급, 유령선/크라켄 보스전,
 # 상선·봉쇄 선택(VoyageChoice). 이 경우 원판과 같은 문장만 남기고 돈·물건은 주지 않는다(지어내지 않음).
-const MAX_SUPPLIES := 60
+const MAX_SUPPLIES := 300   # 원판 State.MAX_SUPPLIES
 var voyage_choice := {}   # 원판 state.voyageChoice — 상선·봉쇄를 만나면 도착 전에 고른다(저장 안 함)
 
 func morale_add(n: int) -> void:
@@ -596,3 +603,107 @@ func card_desc(id: String) -> String:
 
 func rarity_name(r: String) -> String:
 	return L.t("RARITY_" + r.to_upper())
+
+
+# ---------- 항구 정비 — 원판 Services/Shipyard.luau Repair·HireCrew·BuySupplies·Resupply 그대로 ----------
+# 항구 투자 단계(할인)·선단·선박 특성 수리 배율은 고도판에 아직 없어 원판 기본값(할인 0, 배율 1).
+const REPAIR_COST := 2   # 선체 1당
+const HIRE_COST := 8     # 선원 1명당
+const SUPPLY_COST := 4   # 보급품 1개당
+const FIELD_CAP := 0.6   # 조선소 없는 항구 응급 수리 한도
+const FIELD_MULT := 2
+
+func repair() -> Array:
+	var yard := bool(port(port_id).get("shipyard", false))
+	var max_hull := int(ship_def().get("hull", 100))
+	var cap := max_hull if yard else int(floor(max_hull * FIELD_CAP))
+	var unit := REPAIR_COST * (1 if yard else FIELD_MULT)
+	var missing := maxi(0, cap - hull)
+	if missing <= 0:
+		return ["SVC_REPAIR_NONE" if yard else "SVC_REPAIR_FIELD_CAP", {}]
+	var points := mini(missing, int(floor(coins / float(unit))))
+	if points <= 0:
+		return ["SVC_NO_COINS", {}]
+	var bill := int(floor(points * unit + 0.5))
+	coins -= bill
+	hull += points
+	save_game()
+	return ["SVC_REPAIR_OK" if yard else "SVC_REPAIR_FIELD_OK", {"n": points, "cost": bill}]
+
+func resupply(what: String) -> Array:
+	# Match the original Shipyard.Resupply request allowlist.
+	if what not in ["crew", "supplies", "both"]:
+		return [["SHIP_BAD", {}]]
+	var lines: Array = []
+	if what != "supplies":
+		var n := mini(int(ship_def().get("crew", 20)) - crew, int(floor(coins / float(HIRE_COST))))
+		if n > 0:
+			coins -= n * HIRE_COST
+			crew += n
+			lines.append(["SVC_CREW_OK", {"n": n, "cost": n * HIRE_COST}])
+	if what != "crew":
+		var n := mini(MAX_SUPPLIES - supplies, int(floor(coins / float(SUPPLY_COST))))
+		if n > 0:
+			coins -= n * SUPPLY_COST
+			supplies += n
+			lines.append(["SVC_SUP_OK", {"n": n, "cost": n * SUPPLY_COST}])
+	if lines.is_empty():
+		return [["SVC_FULL", {}]]
+	save_game()
+	return lines
+
+
+# ---------- 조선소 배 구매 — 원판 Services/Shipyard.luau BuyShip + Ships.saleBlock 그대로 ----------
+# 고도판에 아직 없는 것: 기술 연구, 항만청 면허(→ 2등급 이상 막힘), 모험 레벨(1), 동료 정원, 대포·장갑 개조.
+const TRADE_IN_RATE := 0.5
+static var _regions := {}
+
+func port_region(pid: String) -> String:
+	if _regions.is_empty():
+		var f := FileAccess.open("res://data/port_regions.json", FileAccess.READ)
+		_regions = JSON.parse_string(f.get_as_text()) if f else {}
+	return str(_regions.get(pid, ""))
+
+func ship_block(sid: String) -> Array:
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	if d.is_empty():
+		return ["SHIP_BAD", {}]
+	if not bool(port(port_id).get("shipyard", false)):
+		return ["SHIP_NO_YARD", {}]
+	if ship_id == sid:
+		return ["SHIP_OWNED", {}]
+	if d.get("specialPort") != null and str(d.specialPort) != port_id:
+		return ["SHIP_SPECIAL", {}]
+	if d.get("minAdventure") != null and 1 < int(d.minAdventure):
+		return ["SHIP_ADVENTURE", {"lv": int(d.minAdventure)}]
+	if d.get("nation") != null and str(d.nation) != nation_id:
+		return ["SHIP_NATION", {}]
+	if d.get("regions") != null and not (d.regions as Array).has(port_region(port_id)):
+		return ["SHIP_REGION", {}]
+	if d.get("techReq") != null:
+		return ["SHIP_TECH", {}]
+	if int(d.get("class", 1)) >= 2:
+		return ["SHIP_LICENSE", {}]
+	var net := ship_net_price(sid)
+	if net > coins:
+		return ["SHIP_COINS", {"n": net}]
+	if cargo_used() > int(d.get("cargo", 0)):
+		return ["SHIP_CARGO", {}]
+	return []
+
+func ship_net_price(sid: String) -> int:
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	return int(d.get("price", 0)) - int(floor(int(ship_def().get("price", 0)) * TRADE_IN_RATE))
+
+func buy_ship(sid: String) -> Array:
+	var blk := ship_block(sid)
+	if not blk.is_empty():
+		return blk
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	var net := ship_net_price(sid)
+	coins -= net
+	ship_id = sid
+	hull = int(d.get("hull", 100))
+	crew = mini(crew, int(d.get("crew", 20)))
+	save_game()
+	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net}]
