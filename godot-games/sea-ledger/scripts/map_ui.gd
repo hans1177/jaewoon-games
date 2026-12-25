@@ -386,18 +386,28 @@ func _process(delta: float) -> void:
 		_arrive()
 		queue_redraw()
 		return
-	# 하루 = 0.6초로 진행
+	# 하루 = 0.6초. 느린 프레임의 여러 날도 사건/입항 경계를 지킨다.
 	var before := int(voyage.day_f)
-	voyage.day_f = float(voyage.day_f) + delta / 0.6
-	var now := int(voyage.day_f)
-	if now > before:
-		GameState.day += 1
-		if not voyage.applied and now >= int(voyage.event_day):
-			voyage.applied = true
-			_apply_event(voyage.event)
-			if voyage.has("paused"):
-				queue_redraw()
-				return
+	var target := float(voyage.day_f) + maxf(delta, 0.0) / 0.6
+	var capped := minf(target, float(voyage.days))
+	if not voyage.applied and int(capped) >= int(voyage.event_day):
+		# Apply the existing event exactly once, on its own day before moving ahead.
+		var event_at := maxf(float(voyage.day_f), float(voyage.event_day))
+		GameState.day += maxi(0, int(event_at) - before)
+		voyage.day_f = event_at
+		voyage.applied = true
+		_apply_event(voyage.event)
+		if voyage.has("paused"):
+			queue_redraw()
+			return
+		if float(voyage.day_f) >= float(voyage.days):
+			_arrive()
+			queue_redraw()
+			return
+		before = int(voyage.day_f)
+	# Day-changing events may shorten or lengthen the route. Never overshoot arrival.
+	voyage.day_f = maxf(float(voyage.day_f), minf(target, float(voyage.days)))
+	GameState.day += maxi(0, int(voyage.day_f) - before)
 	if float(voyage.day_f) >= float(voyage.days):
 		_arrive()
 	queue_redraw()
