@@ -15,6 +15,21 @@ const NEEDS := ["exploreSite", "cardId", "companionId", "starterGiver", "cardAcq
 static var _all: Array = []
 static var _by: Dictionary = {}
 static var followups: Dictionary = {}
+static var _i18n: Dictionary = {}
+static var _i18n_loaded := false
+
+
+## 이름·사연·결말을 지금 언어로(번역부 data/quests_i18n.json, 없으면 원판 한국어)
+static func text(q: Dictionary, field: String) -> String:
+	var ko := str(q.get(field, "")) if q.get(field) != null else ""
+	if L.lang == "ko":
+		return ko
+	if not _i18n_loaded:
+		_i18n_loaded = true
+		var f := FileAccess.open("res://data/quests_i18n.json", FileAccess.READ)
+		if f:
+			_i18n = JSON.parse_string(f.get_as_text())
+	return str(_i18n.get(str(q.get("id", "")), {}).get(L.lang, {}).get(field, ko))
 
 
 static func all() -> Array:
