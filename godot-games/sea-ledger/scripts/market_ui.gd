@@ -14,11 +14,13 @@ var ship_line: Label
 var svc_btns: Array = []
 var svc_inline: HBoxContainer
 var svc_compact: VBoxContainer
-var svc_actions: GridContainer
+var svc_actions: HFlowContainer  # 버튼이 늘어 넘치면 다음 줄로(정비·조선소·투자·면허·알현)
 var yard_btn: Button
 var lic_btn: Button
 var aud_btn: Button
 var yard_mode := false
+var inv_mode := false
+var inv_btn: Button
 var title: Label
 var banner: TextureRect
 var close_btn: Button
@@ -87,9 +89,9 @@ func _ready() -> void:
 	ship_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ship_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	svc_inline.add_child(ship_line)
-	svc_actions = GridContainer.new()
+	svc_actions = HFlowContainer.new()
 	svc_actions.add_theme_constant_override("h_separation", 8)
-	svc_actions.add_theme_constant_override("v_separation", 8)
+	svc_actions.add_theme_constant_override("v_separation", 6)
 	svc_inline.add_child(svc_actions)
 	for spec in [["repair", "SVC_BTN_REPAIR"], ["crew", "SVC_BTN_CREW"], ["supplies", "SVC_BTN_SUP"]]:
 		var b := UISkin.button("", "paper", Vector2(118, 64))
@@ -103,9 +105,19 @@ func _ready() -> void:
 	yard_btn.add_theme_font_size_override("font_size", 16)
 	yard_btn.pressed.connect(func():
 		yard_mode = not yard_mode
+		inv_mode = false
 		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
 		refresh())
 	svc_actions.add_child(yard_btn)
+	# 항구 투자(원판 Harbor.Invest): 모든 항구, 누르면 목록이 투자 화면으로
+	inv_btn = UISkin.button("", "paper", Vector2(118, 64))
+	inv_btn.add_theme_font_size_override("font_size", 16)
+	inv_btn.pressed.connect(func():
+		inv_mode = not inv_mode
+		yard_mode = false
+		msg.text = ""
+		refresh())
+	svc_actions.add_child(inv_btn)
 	# 항만청 면허(원판 BuyLicense): 항만청 있는 항구에서만, 다음 면허 수수료를 버튼에
 	lic_btn = UISkin.button("", "paper", Vector2(118, 64))
 	lic_btn.add_theme_font_size_override("font_size", 16)
@@ -240,19 +252,6 @@ func _compact_content_width() -> float:
 	return maxf(1.0, size.x * 0.8 - 68.0 - 8.0)
 
 
-func _action_grid_width(buttons: Array[Button], columns: int) -> float:
-	var widths: Array[float] = []
-	widths.resize(columns)
-	widths.fill(0.0)
-	for i in buttons.size():
-		var col := i % columns
-		widths[col] = maxf(widths[col], buttons[i].get_combined_minimum_size().x)
-	var total := 8.0 * (columns - 1)
-	for w in widths:
-		total += w
-	return total
-
-
 func _layout_services(nar: bool) -> void:
 	var target: Control = svc_compact if nar else svc_inline
 	if ship_line.get_parent() != target:
@@ -260,27 +259,38 @@ func _layout_services(nar: bool) -> void:
 		svc_actions.reparent(target, false)
 	svc_inline.visible = not nar
 	svc_compact.visible = nar
-	svc_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
-	var buttons: Array[Button] = []
-	for child in svc_actions.get_children():
-		var b := child as Button
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
-		b.custom_minimum_size = Vector2(96, 64) if nar else Vector2(118, 64)
-		if b.visible:
-			buttons.append(b)
-	var available := _compact_content_width()
-	if not nar:
-		# Keep the inline status readable. Its autowrap minimum is only a
-		# word, which can otherwise leave a tall column and no goods viewport.
-		var status_width := ship_line.get_theme_font("font").get_string_size(ship_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ship_line.get_theme_font_size("font_size")).x
-		available = maxf(1.0, available - minf(status_width, available * 0.4))
-	var columns := maxi(1, buttons.size())
-	if _action_grid_width(buttons, columns) > available:
-		columns = mini(columns, 3)
-		while columns > 1 and _action_grid_width(buttons, columns) > available:
-			columns -= 1
-	svc_actions.columns = columns
+	svc_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# PC: 상태 글자는 왼쪽 고정 폭, 버튼은 오른쪽에서 줄바꿈
+	ship_line.size_flags_horizontal = Control.SIZE_FILL if not nar else Control.SIZE_EXPAND_FILL
+	ship_line.custom_minimum_size = Vector2(0 if nar else 250, 0)
+	svc_actions.alignment = FlowContainer.ALIGNMENT_BEGIN if nar else FlowContainer.ALIGNMENT_END
+	for b in svc_actions.get_children():
+		(b as Button).size_flags_horizontal = Control.SIZE_FILL
+		(b as Button).custom_minimum_size = Vector2(118, 64) if nar else Vector2(116, 64)
 
+
+# 투자 화면: 현재 단계·효과 한 줄 + 원판 투자 금액 버튼(300/1000/3000)
+func _invest_rows() -> void:
+	var GS = GameState
+	var lv: int = GS.harbor_level(port_id)
+	var hi: Dictionary = GS.data.get("HarborInvest", {})
+	var nx: int = GS.harbor_next_at(port_id)
+	var st := _label(L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), 17, INK)
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(st)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 6)
+	for amt in hi.get("OPTIONS", []):
+		var b := UISkin.button(L.t("INV_BTN", {"n": _commas(int(amt))}), "gold" if GS.coins >= int(amt) else "paper", Vector2(180, 64))
+		b.add_theme_font_size_override("font_size", 17)
+		b.disabled = GS.coins < int(amt)
+		b.pressed.connect(func():
+			var r: Array = GS.invest(int(amt))
+			refresh()
+			msg.text = "\n".join(r.map(func(x): return L.t(x[0], x[1]))))
+		row.add_child(b)
+	list.add_child(row)
 
 func refresh() -> void:
 	if port_id == "":
@@ -295,6 +305,7 @@ func refresh() -> void:
 	# Mobile: full-width status and 64px actions scroll with the goods.
 	var nar := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 	header.visible = not nar
+	_layout_services(nar)
 	ship_line.add_theme_font_size_override("font_size", 16 if nar else 17)
 	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
 	for b in svc_btns:
@@ -312,9 +323,13 @@ func refresh() -> void:
 	var nt: Dictionary = GS.next_title()
 	aud_btn.text = L.t("AUD_BTN_MAX") if nt.is_empty() else L.t("AUD_BTN", {"name": GS.title_name(GS.title)})
 	aud_btn.disabled = nt.is_empty()
-	_layout_services(nar)
 	for c in list.get_children():
 		c.queue_free()
+	inv_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if inv_mode else L.t("INV_OPEN")
+	if inv_mode:
+		title.text = L.t("INV_TITLE", {"port": GS.port_name(port_id)})
+		_invest_rows()
+		return
 	if yard_mode:
 		title.text = L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)})
 		_ship_rows()
