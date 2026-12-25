@@ -216,16 +216,12 @@ func _ship_rows() -> void:
 		var blk: Array = GS.ship_block(sid)
 		if not blk.is_empty() and blk[0] in ["SHIP_REGION", "SHIP_NATION", "SHIP_SPECIAL"]:
 			continue  # 다른 지역·나라·특수 조선소 전용 배는 목록에서 뺀다(여기서는 절대 못 사니까)
-		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(0, 64)
-		row.add_theme_constant_override("separation", 10)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var nm := _label(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), 20, INK)
 		info.add_child(nm)
 		info.add_child(_label(L.t("SHIPYARD_ROW", {"cargo": d.cargo, "speed": d.speed, "hull": d.hull, "crew": d.crew, "cannons": d.cannons}), 15, Color(0.35, 0.25, 0.15)))
 		info.add_child(_label(L.t("SHIPYARD_PRICE", {"n": _commas(GS.ship_net_price(sid))}), 15, Color(0.45, 0.30, 0.10)))
-		row.add_child(info)
 		var b := UISkin.button(L.t("SHIPYARD_BUY") if blk.is_empty() else L.t(blk[0], blk[1]), "gold" if blk.is_empty() else "paper", Vector2(200, 56))
 		b.add_theme_font_size_override("font_size", 15)
 		b.disabled = not blk.is_empty()
@@ -233,8 +229,28 @@ func _ship_rows() -> void:
 			var r: Array = GS.buy_ship(sid)
 			refresh()
 			msg.text = L.t(r[0], r[1]))
+		# A ship's stats and long availability reason must fit the compact panel.
+		# Keep the original horizontal row whenever they do; otherwise stack.
+		var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+		var stack := narrow and info.get_combined_minimum_size().x + b.get_combined_minimum_size().x + 10 > _compact_content_width()
+		var row: BoxContainer = VBoxContainer.new() if stack else HBoxContainer.new()
+		row.custom_minimum_size = Vector2(0, 64)
+		row.add_theme_constant_override("separation", 10)
+		if stack:
+			for label in info.get_children():
+				(label as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size.y = 64
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
 		row.add_child(b)
 		list.add_child(row)
+
+
+func _compact_content_width() -> float:
+	# Original panel spans 80% of the logical viewport, with 34px padding
+	# on both sides and room for the existing scroll bar.
+	return maxf(1.0, size.x * 0.8 - 68.0 - 8.0)
+
 
 func _layout_services(nar: bool) -> void:
 	var target: Control = svc_compact if nar else svc_inline
@@ -250,7 +266,7 @@ func _layout_services(nar: bool) -> void:
 	svc_actions.alignment = FlowContainer.ALIGNMENT_BEGIN if nar else FlowContainer.ALIGNMENT_END
 	for b in svc_actions.get_children():
 		(b as Button).size_flags_horizontal = Control.SIZE_FILL
-		(b as Button).custom_minimum_size = Vector2(118, 56) if nar else Vector2(116, 56)
+		(b as Button).custom_minimum_size = Vector2(118, 64) if nar else Vector2(116, 64)
 
 
 # 투자 화면: 현재 단계·효과 한 줄 + 원판 투자 금액 버튼(300/1000/3000)
@@ -262,8 +278,9 @@ func _invest_rows() -> void:
 	var st := _label(L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), 17, INK)
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(st)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 6)
 	for amt in hi.get("OPTIONS", []):
 		var b := UISkin.button(L.t("INV_BTN", {"n": _commas(int(amt))}), "gold" if GS.coins >= int(amt) else "paper", Vector2(180, 64))
 		b.add_theme_font_size_override("font_size", 17)
