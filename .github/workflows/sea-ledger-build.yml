@@ -409,12 +409,20 @@ jobs:
           PY
           # 바이브 자동 채점: 새 정면 썸네일·지금 게임 썸네일을 원화와 비교 → [채택]/[기존 유지]
           python3 src/godot-games/sea-ledger/tools/goods3d_score.py g3d/thumbs src/roblox-games/mare-essentia/assets/goods src/godot-games/sea-ledger/assets/goods3d_ai g3d/goods3d_score.json | tee score.txt
-          (cd g3d && zip -q -r ../goods3d_glb.zip . -i '*.glb' '*.json')
+          (cd g3d && zip -q -r ../goods3d_glb.zip . -i '*.glb' '*.json' 'thumbs/*.png')
+          # 스스로 고른 결과 요약(후보를 더 만든 상품·평균 닮음 점수)
+          python3 - <<'PY' | tee tune.txt
+          import glob, json
+          m = [json.load(open(f)) for f in glob.glob('g3d/*.json') if not f.endswith('goods3d_score.json')]
+          m = [x for x in m if 'score' in x]
+          t = [x['good'] for x in m if len(x.get('candidates', [])) > 1]
+          print(f"스스로 다시 시도 {len(t)}종 · 평균 원화 닮음 {sum(x['score'] for x in m) / max(1, len(m)):.3f} · 지난 설정 재사용 {sum(1 for x in m if x.get('used_prior'))}종")
+          PY
           tag=sea-ledger-goods3d
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 교역품 3D(무료 AI, 검수 전)" --notes "교역품 3D 제작부 결과. 원판 원화 → TripoSR(MIT). 게임 미사용·검수 전."
           gh release upload "$tag" goods3d_sheet.png goods3d_glb.zip --repo "$GITHUB_REPOSITORY" --clobber
           n=$(ls g3d/*.glb 2>/dev/null | wc -l)
-          printf '%s\n' "## [교역품 3D 제작부] 원화→3D 재제작 · 빌드 ${GITHUB_RUN_NUMBER}" "" "무료 공개 모델 TripoSR(MIT, Stability AI·Tripo AI) · 빌드 서버 CPU 4대 · 원판 512px 원화 기반 · 6천 삼각형 정점 색 · **게임 미연결, 검수 전** · ${n}개" "" "![sheet](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/goods3d_sheet.png)" "" "**바이브 자동 채점**(원화와 모양·색 비교): $(cat score.txt) — 상세 goods3d_glb.zip 안 goods3d_score.json" "" "_GLB·메타: release $tag goods3d_glb.zip. 총괄 Claude·대행 GPT가 [채택]/[재생성]/[기존 유지] 판단 → 채택분만 assets/goods3d 교체 PR._" > g3d_board.md
+          printf '%s\n' "## [교역품 3D 제작부] 원화→3D 재제작 · 빌드 ${GITHUB_RUN_NUMBER}" "" "무료 공개 모델 TripoSR(MIT, Stability AI·Tripo AI) · 빌드 서버 CPU 4대 · 원판 512px 원화 기반 · 6천 삼각형 정점 색 · **게임 미연결, 검수 전** · ${n}개" "" "![sheet](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/goods3d_sheet.png)" "" "**바이브 스스로 고르기**: $(cat tune.txt)" "" "**바이브 자동 채점**(원화와 모양·색 비교): $(cat score.txt) — 상세 goods3d_glb.zip 안 goods3d_score.json" "" "_GLB·메타: release $tag goods3d_glb.zip. 총괄 Claude·대행 GPT가 [채택]/[재생성]/[기존 유지] 판단 → 채택분만 assets/goods3d 교체 PR._" > g3d_board.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@g3d_board.md -q .html_url
   # [오너 PC 러너 사양 확인] 오너 2026-12-26 "로컬 스튜디오 안 도니까 러너 여유 있지 않나". 읽기만(설치·변경 없음).
   # GPU 가 있으면 교역품 3D·캐릭터 그림을 PC 러너로 옮겨 더 좋은 무료 모델(Hunyuan3D-2mini 등)을 돌릴지 판단한다.
