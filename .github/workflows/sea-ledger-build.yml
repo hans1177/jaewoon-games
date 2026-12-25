@@ -1,0 +1,164 @@
+# 바다의 장부(Godot 4) 자동 빌드 — 2026-12-25 오너 "고도판은 내가 플레이 어떻게 해? · 좋아".
+# main 에 sea-ledger 가 바뀌면: 실제 화면 촬영(PC 1280×720 · 폰 800×360) → 윈도우·웹·안드로이드(시험용) 빌드
+# → GitHub Releases 'sea-ledger-latest'(미리보기 출시)에 올려 오너가 폰·PC에서 바로 받는다.
+# 무료 AI 디자인 의견: FREE_TIER_VERIFIED=YES 인 무료 경로(Gemini·OpenRouter)만, 결과는 협업 보드 #20742 댓글.
+# PR 필수 검사가 아니다(pull_request 트리거 없음). 게임 소스·중앙정책을 바꾸지 않는다.
+name: Sea Ledger Build
+run-name: Sea Ledger Build · ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      ai_review:
+        description: '무료 AI 디자인 의견을 협업 보드에 남기기'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - 'godot-games/sea-ledger/**'
+      - '.github/workflows/sea-ledger-build.yml'
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: sea-ledger-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: '4.3'
+      PROJ: godot-games/sea-ledger
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            godot-games/sea-ledger
+          sparse-checkout-cone-mode: true
+      - name: Restore Godot and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux-templates
+      - name: Install Godot and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot && cd ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q godot.zip && rm godot.zip
+          mkdir -p templates && unzip -q templates.tpz -d templates && rm templates.tpz
+          ls templates/templates | head
+      - name: Link Godot, templates, Android SDK and debug key
+        run: |
+          set -euo pipefail
+          GD=$(ls ~/godot/Godot_v*_linux.x86_64)
+          echo "GD=$GD" >> "$GITHUB_ENV"
+          mkdir -p ~/.local/share/godot/export_templates
+          rm -rf ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          cp -r ~/godot/templates/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          sudo apt-get -qq update >/dev/null || true
+          sudo apt-get -qq install -y --no-install-recommends xvfb libgl1 libegl1 libxi6 libxkbcommon0 libxrandr2 libxinerama1 libxcursor1 >/dev/null
+          # 안드로이드(시험용 APK): 러너에 있는 SDK·JDK17 + 디버그 키
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
+            "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "${JAVA_HOME_17_X64}" "$RUNNER_TEMP/debug.keystore" > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres
+      - name: Import project
+        run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
+      - name: Capture real screens (PC and phone)
+        run: |
+          set -uo pipefail
+          mkdir -p shots
+          for r in "1280x720 ko pc_ko" "800x360 ko phone_ko" "1280x720 en pc_en" "1280x720 ja pc_ja" "1280x720 zh_CN pc_zh"; do
+            set -- $r
+            timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" --shot-market > "shots/$3.log" 2>&1 || true
+          done
+          ls -la shots
+          if grep -h -E 'SCRIPT ERROR|Parse Error' shots/*.log; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
+          test -s shots/pc_ko.png
+      - name: Export Windows, Web, Android
+        run: |
+          set -uo pipefail
+          cd "$PROJ"
+          mkdir -p build/windows build/web build/android
+          timeout 900 "$GD" --headless --export-release "Windows" build/windows/SeaLedger.exe 2>&1 | tail -n 5
+          timeout 900 "$GD" --headless --export-release "Web" build/web/index.html 2>&1 | tail -n 5
+          timeout 900 "$GD" --headless --export-debug "Android" build/android/SeaLedger.apk 2>&1 | tail -n 15 || true
+          mkdir -p ../../dist
+          (cd build/windows && zip -qr ../../../../dist/SeaLedger-windows.zip .)
+          (cd build/web && zip -qr ../../../../dist/SeaLedger-web.zip .)
+          [ -s build/android/SeaLedger.apk ] && cp build/android/SeaLedger.apk ../../dist/SeaLedger-android-test.apk || echo "ANDROID_EXPORT_NOT_READY"
+          cp ../../shots/*.png ../../dist/ 2>/dev/null || true
+          ls -la ../../dist
+          test -s ../../dist/SeaLedger-windows.zip
+      - name: Publish preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=sea-ledger-latest
+          notes="바다의 장부(Godot 4) 자동 미리보기 빌드 · 소스 ${GITHUB_SHA::12}
+
+          - 윈도우: SeaLedger-windows.zip 받아서 압축 풀고 SeaLedger.exe 실행
+          - 안드로이드(시험용): SeaLedger-android-test.apk 를 폰에서 받아 설치(출처를 알 수 없는 앱 허용 필요)
+          - 웹: SeaLedger-web.zip (itch.io 업로드용)
+          - 화면: pc_ko.png · phone_ko.png · pc_en/ja/zh.png"
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" dist/*
+          echo "SEA_LEDGER_RELEASE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Free AI design review to the collaboration board
+        if: ${{ github.event_name == 'push' || inputs.ai_review }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import base64, json, os, urllib.request, subprocess
+          prompt = ("너는 스팀·모바일 게임 UI 디자이너야. 이 화면은 1517년 대항해 교역 게임 '바다의 장부'(Godot 4)의 교역소 창이야. "
+                    "PC(1280x720)와 폰(800x360) 화면을 보고, 한국어로 짧게: 1) 좋은 점 2가지 2) 고칠 점 3가지(가독성·터치 크기·정보 위계·화풍 통일) "
+                    "3) 바로 적용할 구체적 수정 1가지. 추측은 추측이라고 표시해.")
+          imgs = [p for p in ("shots/pc_ko.png", "shots/phone_ko.png") if os.path.exists(p)]
+          def b64(p): return base64.b64encode(open(p, "rb").read()).decode()
+          text, used = None, None
+          if os.environ.get("GEMINI_DESIGN_FREE_TIER_VERIFIED") == "YES" and os.environ.get("GEMINI_API_KEY"):
+              body = {"contents": [{"parts": [{"text": prompt}] + [{"inline_data": {"mime_type": "image/png", "data": b64(p)}} for p in imgs]}]}
+              req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + os.environ["GEMINI_API_KEY"],
+                                           data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+              try:
+                  r = json.load(urllib.request.urlopen(req, timeout=90))
+                  text = r["candidates"][0]["content"]["parts"][0]["text"]; used = "Gemini 3.5 Flash Lite (무료 확인 경로)"
+              except Exception as e:
+                  print("GEMINI_REVIEW_FAILED", type(e).__name__)
+          if text is None and os.environ.get("OPENROUTER_DESIGN_FREE_TIER_VERIFIED") == "YES" and os.environ.get("OPENROUTER_API_KEY"):
+              content = [{"type": "text", "text": prompt}] + [{"type": "image_url", "image_url": {"url": "data:image/png;base64," + b64(p)}} for p in imgs]
+              body = {"model": "google/gemma-4-31b-it:free", "messages": [{"role": "user", "content": content}]}
+              req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
+                                           headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]})
+              try:
+                  r = json.load(urllib.request.urlopen(req, timeout=120))
+                  text = r["choices"][0]["message"]["content"]; used = "OpenRouter Gemma 4 31B :free (무료 확인 경로)"
+              except Exception as e:
+                  print("OPENROUTER_REVIEW_FAILED", type(e).__name__)
+          if text is None:
+              print("FREE_AI_REVIEW_SKIPPED (무료 확인 경로 없음 또는 실패)"); raise SystemExit(0)
+          sha = os.environ["GITHUB_SHA"][:12]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          body = (f"## [무료 AI 디자인 의견] 바다의 장부 빌드 {sha}\n모델: {used} · 화면: "
+                  f"[미리보기 출시](https://github.com/{repo}/releases/tag/sea-ledger-latest)의 pc_ko.png·phone_ko.png\n\n{text.strip()}\n\n"
+                  "_자동 의견이야. Claude·GPT가 읽고 채택 여부를 이 보드에서 정해._")
+          open("review.md", "w").write(body)
+          subprocess.run(["gh", "api", f"repos/{repo}/issues/20742/comments", "-F", "body=@review.md", "-q", ".html_url"], check=False)
+          PY

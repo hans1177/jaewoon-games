@@ -341,6 +341,8 @@ func _physics_process(delta: float) -> void:
 	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
 	if market and market.visible:
 		hud_prompt.text = ""
+	hud_title.visible = not (market and market.visible)
+	hud_info.visible = hud_title.visible
 	if touch:
 		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
 	if Input.is_action_just_pressed("dock") and (near or docked):

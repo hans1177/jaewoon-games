@@ -56,15 +56,15 @@ func _ready() -> void:
 	title.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.02))
 	title.add_theme_constant_override("outline_size", 8)
 	head.add_child(title)
-	close_btn = UISkin.button("", "paper", Vector2(120, 56))
+	close_btn = UISkin.button("", "paper", Vector2(120, 64))
 	close_btn.anchor_left = 1.0
 	close_btn.anchor_right = 1.0
 	close_btn.anchor_top = 0.5
 	close_btn.anchor_bottom = 0.5
 	close_btn.offset_left = -136
 	close_btn.offset_right = -14
-	close_btn.offset_top = -28
-	close_btn.offset_bottom = 28
+	close_btn.offset_top = -32
+	close_btn.offset_bottom = 32
 	close_btn.pressed.connect(func(): closed.emit())
 	head.add_child(close_btn)
 	header = _label("", 19, INK)
@@ -162,6 +162,8 @@ func refresh() -> void:
 		var name_row := HBoxContainer.new()
 		info.add_child(name_row)
 		var name := _label(GS.good_name(gid), 21, INK)
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if L.title_font:
 			name.add_theme_font_override("font", L.title_font)
 		name_row.add_child(name)
@@ -172,22 +174,22 @@ func refresh() -> void:
 			var pr := _label(profit, 16, Color(0.18, 0.45, 0.18) if profit.begins_with("▲") else Color(0.62, 0.15, 0.08))
 			pr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			line.add_child(pr)
-		var b1 := UISkin.button(L.t("BUY"), "gold", Vector2(116, 58))
+		var b1 := UISkin.button(L.t("BUY"), "gold", Vector2(116, 64))
 		b1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b1.pressed.connect(func(): _act(GS.buy(port_id, gid, 1)))
 		line.add_child(b1)
 		if not narrow:
-			var b5 := UISkin.button("×5", "gold", Vector2(96, 58))
+			var b5 := UISkin.button("×5", "gold", Vector2(96, 64))
 			b5.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			b5.pressed.connect(func(): _act(GS.buy(port_id, gid, 5)))
 			line.add_child(b5)
-		var s1 := UISkin.button(L.t("SELL"), "ink", Vector2(116, 58))
+		var s1 := UISkin.button(L.t("SELL"), "ink", Vector2(116, 64))
 		s1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		s1.disabled = have <= 0
 		s1.pressed.connect(func(): _act(GS.sell(port_id, gid, 1)))
 		line.add_child(s1)
 		if not narrow:
-			var sa := UISkin.button(L.t("SELL_ALL"), "ink", Vector2(104, 58))
+			var sa := UISkin.button(L.t("SELL_ALL"), "ink", Vector2(104, 64))
 			sa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			sa.disabled = have <= 0
 			sa.pressed.connect(func(): _act(GS.sell(port_id, gid, int(GS.cargo.get(gid, 0)))))
@@ -197,6 +199,8 @@ func refresh() -> void:
 func _act(err: String) -> void:
 	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
 	msg.text = L.t(map[err]) if map.has(err) else err
+	if err != "" and GameState.last_done > 0:
+		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
 	refresh()
 
 func _commas(n: int) -> String:

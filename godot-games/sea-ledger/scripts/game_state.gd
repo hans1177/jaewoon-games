@@ -40,10 +40,10 @@ func cargo_used() -> int:
 	return n
 
 func good_name(gid: String) -> String:
-	return str(data.get("Goods", {}).get(gid, {}).get("name", gid))
+	return L.name_of("good", gid, str(data.get("Goods", {}).get(gid, {}).get("name", gid)))
 
 func port_name(pid: String) -> String:
-	return str(data.get("Ports", {}).get(pid, {}).get("name", pid))
+	return L.name_of("port", pid, str(data.get("Ports", {}).get(pid, {}).get("name", pid)))
 
 func stock_mult(pid: String, gid: String) -> float:
 	return float(stock.get(pid + ":" + gid, 1.0))
@@ -55,12 +55,17 @@ func sell_price(pid: String, gid: String) -> int:
 	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0))
 	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
 
+var last_done := 0  # 직전 거래에서 실제 처리된 개수
+
 func buy(pid: String, gid: String, n: int) -> String:
+	last_done = 0
 	for i in n:
 		var p := buy_price(pid, gid)
 		if coins < p:
+			save_game()
 			return "돈이 모자라요"
 		if cargo_used() >= cargo_cap():
+			save_game()
 			return "화물칸이 가득 찼어요"
 		var have := int(cargo.get(gid, 0))
 		basis[gid] = (float(basis.get(gid, 0.0)) * have + p) / float(have + 1)
@@ -68,13 +73,16 @@ func buy(pid: String, gid: String, n: int) -> String:
 		coins -= p
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, true)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": 1, "p": -p})
+		last_done += 1
 	save_game()
 	return ""
 
 func sell(pid: String, gid: String, n: int) -> String:
+	last_done = 0
 	for i in n:
 		var have := int(cargo.get(gid, 0))
 		if have <= 0:
+			save_game()
 			return "팔 물건이 없어요"
 		var p := sell_price(pid, gid)
 		cargo[gid] = have - 1
@@ -84,6 +92,7 @@ func sell(pid: String, gid: String, n: int) -> String:
 		coins += p
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, false)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p})
+		last_done += 1
 	save_game()
 	return ""
 
