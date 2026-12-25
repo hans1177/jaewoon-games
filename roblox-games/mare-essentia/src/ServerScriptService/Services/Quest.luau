@@ -1054,15 +1054,31 @@ return function(D, S)
 	-- 항구에 도착하면 받아 둔 납품 퀘스트의 물건을 자동으로 넘긴다. 조건을 채운 퀘스트는 알려 준다.
 	local function autoDeliver(state, msgs)
 		arrivalHooks(state, msgs)
+		-- Legacy accepted delivery quests may settle during arrival or another
+		-- real watched action. Snapshot the eligible set before any payout so
+		-- unlocking a successor cannot consume its cargo in this same tick.
+		local deliveries = {}
 		for _, quest in D.Quests.Quests do
 			local a = state.quests.active[quest.id]
-			if a and not a.directMode and not state.quests.done[quest.id] and quest.kind == "deliver" and quest.portId == state.portId and a.delivered < quest.amount
-				and (not quest.chapter or visible(state, quest)) then
+			if a and not a.directMode and not state.quests.done[quest.id] and quest.kind == "deliver"
+				and not quest.courtLetter and not quest.cardAcquisitionRegion and quest.portId == state.portId
+				and a.delivered < quest.amount and visible(state, quest) then
+				table.insert(deliveries, quest)
+			end
+		end
+		for _, quest in deliveries do
+			local a = state.quests.active[quest.id]
+			if a and not state.quests.done[quest.id] and visible(state,quest) then
 				local amount = math.min(quest.amount - a.delivered, state.cargo[quest.goodId] or 0)
 				if amount > 0 then
 					S.State.removeCargo(state, quest.goodId, amount)
 					a.delivered += amount
 					table.insert(msgs, string.format("퀘스트 납품: %s %d개 (%d/%d)", D.Ports.Goods[quest.goodId].name, amount, a.delivered, quest.amount))
+					-- The actual final cargo debit is the proof. An old fully
+					-- delivered record still uses the ordinary explicit Claim.
+					if a.delivered >= quest.amount then
+						payout(state,quest,"의뢰 완료",msgs)
+					end
 				end
 			end
 		end
