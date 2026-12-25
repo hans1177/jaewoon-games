@@ -48,6 +48,7 @@ jobs:
           sparse-checkout: |
             godot-games/sea-ledger
             roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            roblox-games/mare-essentia/src/ServerScriptService/Services
           sparse-checkout-cone-mode: true
       - name: Restore Godot and export templates
         id: godot-cache
