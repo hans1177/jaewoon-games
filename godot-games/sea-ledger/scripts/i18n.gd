@@ -9,6 +9,7 @@ var table := {}   # key → {lang: text}
 
 func _ready() -> void:
 	_load_csv("res://i18n/ui.csv")
+	_load_glossary("res://store/glossary.csv")
 	var saved := _load_settings()
 	if saved.has("lang") and LANGS.has(saved.lang):
 		lang = saved.lang
@@ -30,6 +31,25 @@ func _load_csv(path: String) -> void:
 		for i in range(1, min(row.size(), header.size())):
 			entry[header[i]] = row[i]
 		table[row[0]] = entry
+
+# 용어집: type,id,ko,en,ja,zh-Hans → names["port:lisbon"] = {ko, en, ja, zh_CN}
+var names := {}
+func _load_glossary(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return
+	var header := f.get_csv_line()
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() < 6 or row[0] == "":
+			continue
+		names[row[0] + ":" + row[1]] = {"ko": row[2], "en": row[3], "ja": row[4], "zh_CN": row[5]}
+
+## 항구·상품·국가 이름(kind: port/good/nation). 번역이 없으면 원본 한국어 이름.
+func name_of(kind: String, id: String, fallback: String) -> String:
+	var e: Dictionary = names.get(kind + ":" + id, {})
+	var v: String = e.get(lang, "")
+	return v if v != "" else fallback
 
 func t(key: String, args := {}) -> String:
 	var e: Dictionary = table.get(key, {})
