@@ -36,6 +36,42 @@ local PortScene = {}
 PortScene.buildingFinish = require(script.Parent:WaitForChild("PortBuildingFinish")).create(Color3.fromRGB, Enum.Material)
 PortScene.facilityFacade = require(script.Parent:WaitForChild("PortFacilityFacade"))
 
+-- Passive yard job titles are projected in CoreUISafeInsets coordinates, the same
+-- as GuiObject.AbsolutePosition (even when the HUD itself uses DeviceSafeInsets).
+function PortScene.yardRoleOverlapsDock(x, y, width, height, dx, dy, dw, dh)
+ return width > 0 and height > 0 and dw > 0 and dh > 0
+  and x + width/2 > dx and x - width/2 < dx + dw
+  and y + height/2 > dy and y - height/2 < dy + dh
+end
+function PortScene.yardRoleDock(player)
+ local pg=player and player:FindFirstChildOfClass("PlayerGui")
+ local gui=pg and pg:FindFirstChild("MareEssentiaHudTop")
+ local hud=gui and gui:IsA("ScreenGui") and gui.Enabled and gui:FindFirstChild("HudTop")
+ local dock=hud and hud:IsA("Frame") and hud.Visible and hud:FindFirstChild("Dock")
+ return if dock and dock:IsA("ScrollingFrame") and dock.Visible then dock else nil
+end
+function PortScene.updateYardRoleLabel(w, camera, dock)
+ local bb=w.yardRoleLabel
+ if not bb or not bb.Parent then return end
+ local head=bb.Adornee
+ local overlap=false
+ if camera and dock and head and head:IsA("BasePart") and head.Parent
+  and (head.Position-camera.CFrame.Position).Magnitude<=bb.MaxDistance then
+  -- StudsOffset is camera-relative; the created billboard is centered, fixed pixel size.
+  local point=camera:WorldToScreenPoint(head.Position+camera.CFrame:VectorToWorldSpace(bb.StudsOffset))
+  local at,size=dock.AbsolutePosition,dock.AbsoluteSize
+  overlap=point.Z>0 and PortScene.yardRoleOverlapsDock(point.X,point.Y,bb.Size.X.Offset,bb.Size.Y.Offset,
+   at.X,at.Y,size.X,size.Y)
+ end
+ if overlap then
+  if bb.Enabled and not w.yardRoleSuppressed then
+   bb.Enabled=false;w.yardRoleSuppressed=true
+  end
+ elseif w.yardRoleSuppressed then
+  bb.Enabled=true;w.yardRoleSuppressed=nil
+ end
+end
+
 ReplicatedStorage:SetAttribute("MarePortSceneStage", "require-PortCultures")
 local Cultures = require(script.Parent:WaitForChild("PortCultures"))
 local ResidentLife = require(script.Parent:WaitForChild("ResidentLife")) -- [주민 개인 생활] 이름·성격·일정·욕구(연출 전용)
@@ -4791,6 +4827,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						bb.MaxDistance = 55
 						bb.Adornee = head
 						bb.Parent = head
+						-- The title has no click target; keep only this exact label reference.
+						if entry then entry.yardRoleLabel=bb end
 						local tl = Instance.new("TextLabel")
 						tl.Size = UDim2.fromScale(1, 1)
 						tl.BackgroundTransparency = 1
@@ -12549,6 +12587,13 @@ function PortScene.build(info, onFacility)
 		-- [항구 모션 거리] 카메라·거리 기준은 프레임당 한 번만 읽는다. 실측 스튜디오 모션 검사는 보존한다.
 		local motionCamera = workspace.CurrentCamera
 		local motionEye = motionCamera and motionCamera.CFrame.Position
+		-- Mobile HUD label check is throttled, uses the existing scene loop, and never scans models.
+		local checkYardRoles=now >= (info.yardRoleCheckAt or 0)
+		local roleDock
+		if checkYardRoles then
+			info.yardRoleCheckAt=now+0.05
+			if UserInputService.TouchEnabled then roleDock=PortScene.yardRoleDock(Players.LocalPlayer) end
+		end
 		-- 기존 항구 날씨와 실제 플레이어 위치를 프레임당 한 번만 읽는다.
 		local animalWeather = folder:GetAttribute("PortWeatherInput")
 		local animalStorm = animalWeather == "storm"
@@ -12592,6 +12637,7 @@ function PortScene.build(info, onFacility)
 			end
 		end
 		for walkerIndex, w in walkers do
+			if checkYardRoles and w.yardRoleLabel then PortScene.updateYardRoleLabel(w,motionCamera,roleDock) end
 			-- [주민 이동 접지] 생성 시 확인한 발판의 높이를 기준으로 근거리 이동 주민만 분산 질의한다.
 			-- 시간표·이동거리·회전의 원래 좌표에는 보정 높이를 누적하지 않는다.
 			if w.contactFloorY ~= nil and w.model.Parent then
