@@ -3133,7 +3133,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 		if bodyPrefix then
 			specs = table.clone(specs)
 			for _, suffix in { "_legs" } do
-				local name = bodyPrefix .. suffix
+				-- Captain female shares the male modest torso, but CommonWardrobe
+				-- preloads and verifies her own registered leg slot.
+				local name = if captainGender then captainGender .. "_peasant" .. suffix else bodyPrefix .. suffix
 				-- This exact Ranger original has no weighted calf bones. Keep the registered
 				-- moving trousers for Seville guards and sailors while retaining their original top.
 				if sevilleTorso and name == "female_ranger_legs"
