@@ -255,4 +255,35 @@ function Arena.stageStockholmHunt(owner, encounterId)
 	return prepared
 end
 
+-- Disabled composition entry for Hunt.stockholmStagedHost's injected
+-- stage callback. Creates no player event, Workspace model or native receipt.
+function Arena.stageStockholmHuntScene(owner, encounterId)
+	local primitives = require(Shared.StockholmPrivatePrimitives)
+	local geometry = require(Shared.StockholmPrivateGeometry)
+	local layout = primitives.describe(Random.new)
+	local compiled = layout and geometry.compile(layout)
+	if not compiled then return nil end
+	local stage = Arena.stageStockholmHunt(owner, encounterId)
+	if not stage then return nil end
+
+	local function authorized(requester, id)
+		local lease = stockholmStaged[owner]
+		return requester == owner and id == encounterId and owner.Parent == Players
+			and lease ~= nil and lease.staged == stage and stage.folder.Parent == game:GetService("ServerStorage")
+	end
+
+	return table.freeze({
+		folder = stage.folder, moose = stage.moose, terrain = stage.terrain, clear = stage.clear,
+		-- A future owner-only transport can request this from code that gets
+		-- requester from Roblox, not from a payload. No Instance is exposed.
+		snapshotFor = function(requester, id)
+			return if authorized(requester, id) then compiled.snapshot else nil
+		end,
+		-- Only the trusted scene simulation chooses these frame endpoints.
+		allowsServerSweep = function(requester, id, ax, az, bx, bz, bodyRadius)
+			return authorized(requester, id) and compiled.allowsFlatSweep(ax, az, bx, bz, bodyRadius)
+		end,
+	})
+end
+
 return Arena
