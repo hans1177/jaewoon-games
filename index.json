@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51681372255",
+    "runId": "51704198453",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-08.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
     "portBatch": null,
-    "at": "2026-12-24T22:57:25.593Z",
-    "sourceRevision": "f98924ce4dc35e9c7f44c6983f4582ed92aa6af8",
+    "at": "2026-12-25T01:53:49.109Z",
+    "sourceRevision": "6ab2179a2a619c88de603a527caad4008818750e",
     "captureArtifact": {
-      "name": "studio-frames-51681372255",
+      "name": "studio-frames-51704198453",
       "retentionDays": 1,
-      "runId": "51681372255"
+      "runId": "51704198453"
     },
-    "result": "PASS",
-    "frames": 2,
+    "result": "FAIL",
+    "frames": 0,
     "changedFrames": 0,
     "summary": {
       "plannedSteps": 10,
-      "completedSteps": 10,
+      "completedSteps": 2,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
       "plannedFrames": 2,
-      "capturedFrames": 2,
-      "abortedEarly": false
+      "capturedFrames": 0,
+      "abortedEarly": true
     },
-    "path": "runs/51681372255"
+    "path": "runs/51704198453"
   },
-  "lastDeepAt": "2026-12-18T00:42:50.136Z",
+  "lastDeepAt": null,
   "runs": [
+    {
+      "runId": "51704198453",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+      "portBatch": null,
+      "at": "2026-12-25T01:53:49.109Z",
+      "sourceRevision": "6ab2179a2a619c88de603a527caad4008818750e",
+      "captureArtifact": {
+        "name": "studio-frames-51704198453",
+        "retentionDays": 1,
+        "runId": "51704198453"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 2,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51704198453"
+    },
     {
       "runId": "51681372255",
       "kind": "studio",
@@ -164,60 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51678870463"
-    },
-    {
-      "runId": "51676610667",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-battle.json",
-      "portBatch": null,
-      "at": "2026-12-24T22:22:39.752Z",
-      "sourceRevision": "112dc3dcf28cce6da6d3a8a3a31cedfe272d9398",
-      "captureArtifact": {
-        "name": "studio-frames-51676610667",
-        "retentionDays": 1,
-        "runId": "51676610667"
-      },
-      "result": "FAIL",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 6,
-        "completedSteps": 6,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/51676610667"
-    },
-    {
-      "runId": "50194232188",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-18T00:42:50.136Z",
-      "sourceRevision": "da791cf0a25f40bf49969bc93d59313004d9e75f",
-      "captureArtifact": {
-        "name": "studio-frames-50194232188",
-        "retentionDays": 1,
-        "runId": "50194232188"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 1304,
-        "completedSteps": 9,
-        "plannedClicks": 15,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/50194232188"
     }
   ]
 }
