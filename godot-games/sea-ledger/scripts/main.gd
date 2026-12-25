@@ -366,16 +366,25 @@ func _build_camera() -> void:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	# 리스본 데모 선장 초상(GPT #21854, 로블록스판 원화 그대로)
+	var face := TextureRect.new()
+	face.texture = load("res://assets/portraits/hero_portugal_v2_04.png")
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.position = Vector2(16, 14)
+	face.size = Vector2(72, 72)
+	face.clip_contents = true
+	layer.add_child(face)
 	hud_title = Label.new()
 	hud_title.text = L.t("GAME_TITLE") + " · SEA LEDGER 1517"
-	hud_title.position = Vector2(24, 18)
+	hud_title.position = Vector2(100, 18)
 	hud_title.add_theme_font_size_override("font_size", 22)
 	hud_title.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
 	hud_title.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	hud_title.add_theme_constant_override("outline_size", 6)
 	layer.add_child(hud_title)
 	hud_info = Label.new()
-	hud_info.position = Vector2(24, 52)
+	hud_info.position = Vector2(100, 52)
 	hud_info.add_theme_font_size_override("font_size", 16)
 	hud_info.add_theme_color_override("font_color", Color(0.96, 0.90, 0.78))
 	hud_info.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
