@@ -3,10 +3,48 @@
  "art": "oak_cask_cane.png",
  "art_sha256": "4505b94cd9bc359dfb505cd9728d03f60f1c103a551019ea0a19cc5c846d4e1c",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 72008,
- "tris": 6000,
- "seconds": 14.8,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7886,
+   "iou": 0.7073
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7791,
+   "iou": 0.6893
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9411,
+   "iou": 0.9569
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 86292,
+ "backdrop_faces_removed": 1322,
+ "art_projected_vertices": 13998,
+ "score": 0.9411,
+ "iou": 0.9569,
+ "seconds": 55.2,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

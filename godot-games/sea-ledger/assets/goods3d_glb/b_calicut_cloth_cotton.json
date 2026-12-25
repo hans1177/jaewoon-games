@@ -3,10 +3,48 @@
  "art": "b_calicut_cloth_cotton.png",
  "art_sha256": "c6db201151f7c4004408e68f01a86fecb4fa894d8040357448d51020d0202d0d",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 83888,
- "tris": 6000,
- "seconds": 30.2,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.736,
+   "iou": 0.7042
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.6836,
+   "iou": 0.6192
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8985,
+   "iou": 0.9697
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 100904,
+ "backdrop_faces_removed": 420,
+ "art_projected_vertices": 17009,
+ "score": 0.8985,
+ "iou": 0.9697,
+ "seconds": 101.1,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

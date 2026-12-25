@@ -3,10 +3,48 @@
  "art": "p_marble_carving.png",
  "art_sha256": "ded569cbfaf836eed1fc26afb5d9012a8a73ae44a7de8d2331f0b3cfdbb9b7c3",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 98520,
- "tris": 5999,
- "seconds": 14.6,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7421,
+   "iou": 0.6766
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7359,
+   "iou": 0.6658
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9042,
+   "iou": 0.9355
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 130932,
+ "backdrop_faces_removed": 4874,
+ "art_projected_vertices": 19386,
+ "score": 0.9042,
+ "iou": 0.9355,
+ "seconds": 56.6,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

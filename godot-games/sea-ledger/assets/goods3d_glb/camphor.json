@@ -3,11 +3,57 @@
  "art": "camphor.png",
  "art_sha256": "734b42033e0493f26b1201781a446efca3007cddaeb269c2185f544db6ad96be",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 83168,
- "backdrop_faces_removed": 47840,
- "tris": 6000,
- "seconds": 42.9,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7637,
+   "iou": 0.7057
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7549,
+   "iou": 0.6903
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.678,
+   "iou": 0.5587
+  },
+  {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.6512,
+   "iou": 0.5181
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 113656,
+ "backdrop_faces_removed": 65599,
+ "art_projected_vertices": 7142,
+ "score": 0.7637,
+ "iou": 0.7057,
+ "seconds": 133.7,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }
