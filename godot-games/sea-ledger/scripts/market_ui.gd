@@ -429,6 +429,39 @@ func _popup(gid: String, tag: String) -> void:
 	art_col.add_theme_constant_override("separation", 4)
 	art_box.add_child(art_col)
 	art_col.add_child(art)
+	# 3D 돌려 보기: 모델이 있으면 원화 자리에 돌아가는 3D, 원화는 오른쪽 아래 작은 액자로(누르면 서로 바뀜)
+	var mv = load("res://scripts/model_view.gd").new()
+	var px := int(art.custom_minimum_size.x)
+	if mv.show_model(GoodIcon.model_path(gid), px):
+		art.visible = false
+		art_col.add_child(mv)
+		art_col.move_child(mv, 0)
+		var inset := TextureRect.new()
+		inset.texture = art.texture
+		inset.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		inset.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		inset.size = Vector2(px * 0.32, px * 0.32)
+		inset.position = Vector2(px * 0.66, px * 0.66)
+		inset.mouse_filter = Control.MOUSE_FILTER_STOP
+		mv.add_child(inset)
+		var hint := Label.new()
+		hint.text = L.t("MODEL_HINT")
+		hint.add_theme_font_size_override("font_size", 12 if nar else 14)
+		hint.add_theme_color_override("font_color", Color(0.35, 0.25, 0.12))
+		hint.position = Vector2(6, 4)
+		if not nar:
+			mv.add_child(hint)
+		inset.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed:
+				mv.visible = false
+				art.visible = true)
+		art.mouse_filter = Control.MOUSE_FILTER_STOP
+		art.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed:
+				art.visible = false
+				mv.visible = true)
+	else:
+		mv.free()
 	# 품질 등급 띠(원판 도감 카드 희귀도)
 	var rib := Label.new()
 	rib.text = "★".repeat(_rarity_stars(rar)) + "  " + L.t("RARITY_" + rar.to_upper())
