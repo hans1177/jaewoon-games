@@ -346,6 +346,12 @@ func load_game() -> bool:
 	staged.morale = clampi(staged.morale, 0, 100)
 	staged.license = clampi(staged.license, 0, (data.get("Licenses", []) as Array).size())
 	staged.title = clampi(staged.title, 0, (data.get("Titles", []) as Array).size())
+	# Match original State.restore reputation range and UTF-8 key limit.
+	for k in staged.rep.keys():
+		if k.to_utf8_buffer().size() >= 30:
+			staged.rep.erase(k)
+			continue
+		staged.rep[k] = floori(clampf(staged.rep[k], 0.0, 100.0))
 	nation_id = staged.nation
 	coins = staged.coins
 	ship_id = staged.ship
