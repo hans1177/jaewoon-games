@@ -155,7 +155,38 @@ def roughness_of(gid):
     return 0.8
 
 
-def bake_texture(low, high, rgba, size, rough=0.85):
+# 세밀 지시: AI 가 뒷면 재질을 잘못 짚는 상품만 '원화의 이 자리 재질로 뒤를 덮어라'를 적는다(원화 그림 테두리 기준 0~1 좌표)
+_hp = os.path.join(proj, 'data/goods3d_hints.json')
+HINTS = json.load(open(_hp)) if os.path.isfile(_hp) else {}
+
+
+def hint_patch(rgba, blur, at):
+    ys, xs = np.where(rgba[:, :, 3] > 0.5); H, W = rgba.shape[:2]; n = max(24, W // 14)
+    x = int(np.clip(xs.min() + at[0] * np.ptp(xs) - n / 2, 0, W - n)); y = int(np.clip(ys.min() + at[1] * np.ptp(ys) - n / 2, 0, H - n))
+    b = blur[y:y + n, x:x + n]
+    from scipy.ndimage import gaussian_filter
+    q = rgba[y:y + n, x:x + n, :3]; lo = np.stack([gaussian_filter(q[:, :, k], 2.5, mode='reflect') for k in range(3)], 2)
+    return np.clip(q - lo, -0.12, 0.12), b.mean((0, 1))   # 주름 그림자는 빼고 올 무늬만(반복 줄무늬 방지)
+
+
+def best_patch(rgba, blur, target):
+    """뒷면 바탕색과 가장 비슷하고 고른 원화 조각의 세밀한 무늬(원화 - 흐린 원화)만 돌려준다. 없으면 None."""
+    H, W = rgba.shape[:2]; n = max(24, W // 11); best = None
+    for y in range(0, H - n, n // 2):
+        for x in range(0, W - n, n // 2):
+            if rgba[y:y + n, x:x + n, 3].min() < 0.95:
+                continue
+            b = blur[y:y + n, x:x + n]
+            c = float(np.abs(b.mean((0, 1)) - target).mean() + 0.8 * b.std((0, 1)).mean())
+            if best is None or c < best[0]:
+                best = (c, x, y)
+    if best is None or best[0] > 0.22:
+        return None
+    _, x, y = best
+    return np.clip(rgba[y:y + n, x:x + n, :3] - blur[y:y + n, x:x + n], -0.25, 0.25)
+
+
+def bake_texture(low, high, rgba, size, rough=0.85, hint=None):
     """한계 돌파: 정점 색 대신 그림 파일(텍스처)로. xatlas(MIT)로 펼침 좌표(UV)를 만들고 텍셀마다 3D 위치를 구해
     ① 원화 정면에서 보이는 곳 = 원화 화소 그대로(정점 개수와 상관없이 원화 해상도), ② 나머지 = 고해상도 메시(줄이기 전)의 가장 가까운 정점 색.
     TripoSR 입력 카메라(+x, 거리 1.9, 실측 배율 1.25) 기준. 숫자·규칙 없음(그림만)."""
@@ -181,6 +212,16 @@ def bake_texture(low, high, rgba, size, rough=0.85):
     tex = np.zeros((size, size, 3), np.float32); filled = np.zeros((size, size), bool)
     hv = np.asarray(high.vertices); hc = np.asarray(high.visual.vertex_colors)[:, :3].astype(np.float32) / 255.0
     tree = cKDTree(hv)
+    # 뒷면 바탕: 모델이 추정한 색은 줄무늬처럼 얼룩져 있어 이웃 평균으로 고르게 편다
+    hs = hc.copy(); nb = tree.query(hv, k=48)[1]
+    for _ in range(4):
+        hs = hs[nb].mean(1)
+    hn = np.asarray(high.vertex_normals); back = hn[:, 0] < -0.3
+    patch = best_patch(rgba, blur, np.median(hs[back], 0) if back.any() else hs.mean(0))
+    if hint:
+        patch, tone = hint_patch(rgba, blur, hint)
+        lum = hs.mean(1, keepdims=True); lum = lum / max(1e-3, float(np.median(lum)))   # 원래 명암은 조금 남김
+        hs = np.clip(tone * np.clip(lum, 0.6, 1.25) ** 0.5, 0, 1)
     U = uvs * (size - 1)
     for tri in faces:
         a, b, c = U[tri]
@@ -210,10 +251,19 @@ def bake_texture(low, high, rgba, size, rough=0.85):
         art = rgba[np.clip(vv.astype(int), 0, H - 1), np.clip(uu.astype(int), 0, W - 1)]
         ok &= art[:, 3] > 0.9
         wgt = (np.clip((cosv - 0.2) / 0.3, 0, 1) * ok)[:, None]
+        # 원화에서 보이지 않는 곳: 고르게 편 색 + 원화에서 가장 비슷한 재질 조각(삼베 올·비단 결)의 세밀한 무늬
+        hid = np.clip((0.35 - cosv) / 0.3, 0, 1); hid = np.where(dp > zbuf[zi, zj] + 0.03, 1.0, hid)[:, None]
+        base = hs[tree.query(P)[1]]
+        if patch is not None:
+            n = patch.shape[0]; k = f / d   # 원화와 같은 크기로 이어 붙임(거울 반복 → 이음매 없음)
+            fold = lambda q: np.abs((q.astype(int) % (2 * n)) - n + 0.5).astype(int).clip(0, n - 1)
+            flat = np.abs(Nn[:, 1]) > np.abs(Nn[:, 0])
+            base = base + patch[fold(P[:, 2] * k + 4096), fold(np.where(flat, P[:, 0], P[:, 1]) * k + 4096)]
+        col = col * (1 - hid) + np.clip(base, 0, 1) * hid
         # 뒷면·옆면: 같은 자리의 원화 무늬를 거울처럼 비춰 넣되, 모델이 추정한 색과 비슷한 곳에만
         # (도자기·보석·천은 무늬가 이어지고, 자루 뒤에 후추 알이 찍히는 식의 엉뚱한 그림은 색이 달라 걸러짐)
         vi, ui = np.clip(vv.astype(int), 0, H - 1), np.clip(uu.astype(int), 0, W - 1)
-        low_c = blur[vi, ui]; diff = np.abs(low_c - col).mean(1)
+        low_c = blur[vi, ui]; diff = np.abs(low_c - col).mean(1) + (0.12 if hint else 0)
         side = np.abs(Nn[:, 0]) / np.maximum(np.linalg.norm(Nn, axis=1), 1e-6)
         mw = np.clip((0.22 - diff) / 0.12, 0, 1) * np.clip((side - 0.15) / 0.35, 0, 1) * (art[:, 3] > 0.9)
         col = np.clip(col * (1 - mw[:, None]) + (art[:, :3] * 0.8 + (col + art[:, :3] - low_c) * 0.2) * mw[:, None], 0, 1)
@@ -282,7 +332,7 @@ for gid in ids:
     if TEX > 0:
         try:
             art_rgba = np.array(resize_foreground(Image.open(src).convert('RGBA'), cand['fg'])).astype(np.float32) / 255.0
-            mesh = bake_texture(mesh, high, art_rgba, TEX, roughness_of(gid))
+            mesh = bake_texture(mesh, high, art_rgba, TEX, roughness_of(gid), HINTS.get(gid, {}).get('back'))
             info['roughness'] = roughness_of(gid)
             info['texture'] = TEX
         except Exception as e:   # 굽기 실패하면 정점 색 그대로(기록)

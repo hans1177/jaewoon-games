@@ -73,6 +73,20 @@ repo = os.environ.get('GITHUB_REPOSITORY', '')
 lines = [f"## [무료 AI 부서 회의] 바다의 장부 빌드 {sha}",
          f"총괄 {team['governance']['director']} · 대행 {team['governance']['deputy']} · 모델 {team['model']['id']}(공개·무료, 빌드 서버 CPU) · "
          f"화면: [미리보기 출시](https://github.com/{repo}/releases/tag/sea-ledger-latest)", ""]
+
+
+def past_lessons(dep):
+    """지난 작업 사례(병합 기록에서 자동으로 찾음)를 부서 질문에 덧붙인다. 기록을 못 읽으면 조용히 원래 질문만."""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'vibe_case_search.py')
+    try:
+        r = subprocess.run([sys.executable, tool, dep['name'] + ' ' + dep['prompt'][:200], '--fix', '--n=3', '--json'], capture_output=True, text=True, timeout=60)
+        c = [x for x in json.loads(r.stdout) if not x['corrected_later']]
+    except Exception:
+        return ''
+    print(f"AI_TEAM_CASES {dep['id']} {[x['pr'] for x in c]}", flush=True)
+    return ('\n(참고: 이미 고친 문제이니 다시 지적하지 말 것 — ' + ' / '.join(x['title'][:90] for x in c) + ')') if c else ''
+
+
 done = 0
 counts = {'failed': 0, 'timeout': 0, 'skip_image': 0, 'skip_budget': 0}
 budget = float(os.environ.get('AI_TEAM_BUDGET_SEC', '1800'))
@@ -92,12 +106,13 @@ for d in team['departments']:
         continue
     status, reason, text = 'failed', '', ''
     timeout = min(600, left)
+    ask = d['prompt'] + past_lessons(d)
     try:
         r = subprocess.run([cli, '-m', os.path.join(mdir, 'model.gguf'), '--mmproj', os.path.join(mdir, 'mmproj.gguf'),
-                            '--image', img, '-p', d['prompt'], '-n', '320', '-t', str(os.cpu_count() or 2), '--temp', '0.3'],
+                            '--image', img, '-p', ask, '-n', '320', '-t', str(os.cpu_count() or 2), '--temp', '0.3'],
                            capture_output=True, text=True, errors='replace', timeout=timeout, env=env)
         if r.returncode == 0:
-            text = answer_text(r.stdout, d['prompt'])
+            text = answer_text(r.stdout, ask)
             if text:
                 status = 'completed'
             else:
