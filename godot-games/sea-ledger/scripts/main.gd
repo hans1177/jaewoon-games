@@ -146,6 +146,18 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD buy_ship ", by, " coins=", GameState.coins)
+	# 항만청 면허: 리스본, 명성 30·돈 300 → 연안 면허(원판 BuyLicense)
+	GameState.new_game("portugal")
+	GameState.fame = 29
+	var l0: Array = GameState.buy_license()
+	GameState.fame = 30
+	GameState.coins = 300
+	var l1: Array = GameState.buy_license()
+	if l0[0] == "LIC_FAME" and l1[0] == "LIC_GOT" and GameState.license == 1 and GameState.coins == 0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD license ", l0, l1)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -688,6 +700,7 @@ func _physics_process(delta: float) -> void:
 			ledger_ui.set_open(false)
 		if shot_yard and shot_frames == 30:
 			GameState.coins = 3000
+			GameState.license = 1
 			market.yard_mode = true
 			market.refresh()
 		if shot_market and shot_frames == 25 and ledger_ui:

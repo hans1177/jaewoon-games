@@ -239,7 +239,7 @@ SHIP_ADVENTURE,모험 레벨 {lv}부터 구매 가능해요,Requires adventure l
 SHIP_NATION,다른 나라 전용 배예요,Reserved for another nation,他国専用の船です,其他国家专用船
 SHIP_REGION,이 지역 조선소에서는 팔지 않아요,Not sold at shipyards in this region,この地域の造船所では売っていません,本地区造船厂不出售
 SHIP_TECH,연구가 필요해요(정식판),Requires research (full game),研究が必要です（製品版）,需要研究（正式版）
-SHIP_LICENSE,항만청 면허가 필요해요(정식판),Requires a harbor license (full game),港湾庁の免許が必要です（製品版）,需要港务局执照（正式版）
+SHIP_LICENSE,항만청 면허가 필요해요: {name},Requires harbor license: {name},港湾庁の免許が必要です：{name},需要港务局执照：{name}
 SHIP_COINS,두카트가 부족해요 (필요 {n}),Not enough ducats (need {n}),ドゥカートが足りません（必要 {n}）,达克特不足（需要 {n}）
 SHIP_CARGO,화물을 먼저 비워 주세요,Unload your cargo first,先に積荷を降ろしてください,请先卸下货物
 SHIP_BOUGHT,{name} 인수 (-{n} 두카트),Acquired the {name} (-{n} ducats),{name}を入手（-{n}ドゥカート）,购得{name}（-{n}达克特）
@@ -249,3 +249,13 @@ SHIPYARD_ROW,화물 {cargo} · 속도 {speed} · 선체 {hull} · 선원 {crew} 
 SHIPYARD_PRICE,보상 판매 후 {n} 두카트,{n} ducats after trade-in,下取り後 {n}ドゥカート,折旧换购后 {n}达克特
 SHIPYARD_BUY,인수,Buy,購入,购买
 SHIPYARD_NOTE,지금 배를 반값에 넘기고 산다(원판 규칙). 외형은 아직 같은 배로 보여요.,Your current ship is traded in at half price (original rule). The model still looks the same for now.,今の船を半額で下取りして購入（原作ルール）。外見はまだ同じ船です。,现有船只以半价折旧换购（原作规则）。外观暂时仍相同。
+LIC_NAME_1,연안 항해 면허,Coastal Navigation License,沿岸航海免許,沿岸航海执照
+LIC_NAME_2,원양 항해 면허,Ocean Navigation License,遠洋航海免許,远洋航海执照
+LIC_NAME_3,제독 면허,Admiral's License,提督免許,提督执照
+LIC_NO_OFFICE,이 항구에는 항만청이 없어요,This port has no harbor office,この港には港湾庁がありません,此港口没有港务局
+LIC_MAX,이미 최고 면허예요,You already hold the highest license,すでに最高の免許です,已持有最高执照
+LIC_FAME,명성 {need}이 필요해요 (지금 {now}),Requires {need} fame (now {now}),名声{need}が必要です（現在 {now}）,需要名声{need}（当前 {now}）
+LIC_FEE,수수료 {fee} 두카트가 필요해요,Fee of {fee} ducats required,手数料{fee}ドゥカートが必要です,需要手续费{fee}达克特
+LIC_GOT,'{name}'를 받았다 (-{fee}). 등급 {cls} 배를 살 수 있다,Received the {name} (-{fee}). You can buy class {cls} ships,「{name}」を取得（-{fee}）。等級{cls}の船を購入できます,获得「{name}」（-{fee}）。可购买{cls}级船只
+LIC_BTN,면허 · {fee},License · {fee},免許 · {fee},执照 · {fee}
+LIC_BTN_MAX,면허 최고,License max,免許 最高,执照 最高

@@ -13,6 +13,7 @@ var msg: Label
 var ship_line: Label
 var svc_btns: Array = []
 var yard_btn: Button
+var lic_btn: Button
 var yard_mode := false
 var title: Label
 var banner: TextureRect
@@ -97,6 +98,14 @@ func _ready() -> void:
 		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
 		refresh())
 	svc.add_child(yard_btn)
+	# 항만청 면허(원판 BuyLicense): 항만청 있는 항구에서만, 다음 면허 수수료를 버튼에
+	lic_btn = UISkin.button("", "paper", Vector2(118, 54))
+	lic_btn.add_theme_font_size_override("font_size", 16)
+	lic_btn.pressed.connect(func():
+		var r: Array = GameState.buy_license()
+		refresh()
+		msg.text = L.t(r[0], r[1]))
+	svc.add_child(lic_btn)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -161,7 +170,7 @@ func _service(kind: String) -> void:
 func _ship_rows() -> void:
 	var GS = GameState
 	var ships: Dictionary = GS.data.get("Ships", {})
-	var ids: Array = ships.keys().filter(func(k): return int(ships[k].get("class", 1)) == 1)
+	var ids: Array = ships.keys().filter(func(k): return int(ships[k].get("class", 1)) <= GS.license + 2)
 	ids.sort_custom(func(a, b): return int(ships[a].price) < int(ships[b].price))
 	for sid in ids:
 		var d: Dictionary = ships[sid]
@@ -200,11 +209,16 @@ func refresh() -> void:
 	var sd: Dictionary = GS.ship_def()
 	# 폰: 정비 줄을 머리글 줄에 붙이고 버튼을 낮게 — 상품 줄이 가려지지 않게
 	var nar := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
-	header.visible = not nar
+	# 폰: 상태는 머리글 줄 하나로, 정비 줄은 버튼만(버튼 5개가 글자를 짓누르지 않게)
+	header.visible = true
+	ship_line.visible = not nar
 	for b in svc_btns:
-		(b as Button).custom_minimum_size = Vector2(96, 44) if nar else Vector2(118, 54)
-		(b as Button).add_theme_font_size_override("font_size", 14 if nar else 16)
+		(b as Button).custom_minimum_size = Vector2(100, 50) if nar else Vector2(108, 54)
+		(b as Button).add_theme_font_size_override("font_size", 13 if nar else 16)
 	ship_line.add_theme_font_size_override("font_size", 14 if nar else 17)
+	if nar:
+		header.add_theme_font_size_override("font_size", 14)
+		header.text = L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies})
 	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
 	for b in svc_btns:
 		(b as Button).text = L.t(str((b as Button).get_meta("key")))
@@ -213,7 +227,13 @@ func refresh() -> void:
 	if not has_yard:
 		yard_mode = false
 	yard_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if yard_mode else L.t("SHIPYARD_BTN")
-	yard_btn.custom_minimum_size = Vector2(96, 44) if nar else Vector2(118, 54)
+	yard_btn.custom_minimum_size = Vector2(100, 50) if nar else Vector2(108, 54)
+	lic_btn.visible = GS.has_harbormaster(port_id)
+	var nl: Dictionary = GS.next_license()
+	lic_btn.text = L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("LIC_BTN", {"fee": _commas(int(nl.fee))})
+	lic_btn.disabled = nl.is_empty()
+	lic_btn.custom_minimum_size = Vector2(110, 50) if nar else Vector2(128, 54)
+	lic_btn.add_theme_font_size_override("font_size", 13 if nar else 16)
 	for c in list.get_children():
 		c.queue_free()
 	if yard_mode:
