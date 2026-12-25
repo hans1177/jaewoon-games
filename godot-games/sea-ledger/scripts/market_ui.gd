@@ -308,6 +308,11 @@ func refresh() -> void:
 	_layout_services(nar)
 	ship_line.add_theme_font_size_override("font_size", 16 if nar else 17)
 	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
+	# Keep each translated status field together at the desktop width.
+	if not nar:
+		var fields := ship_line.text.split(" · ")
+		if fields.size() == 4:
+			ship_line.text = fields[0] + " · " + fields[1] + "\n" + fields[2] + " · " + fields[3]
 	for b in svc_btns:
 		(b as Button).text = L.t(str((b as Button).get_meta("key")))
 	var has_yard := bool(GS.port(port_id).get("shipyard", false))
