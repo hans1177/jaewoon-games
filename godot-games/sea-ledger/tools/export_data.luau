@@ -86,11 +86,24 @@ do
 		harborGrow.vit0[id] = list
 	end
 end
+-- 길드 허가증 의뢰(원판 Shared/Quests.luau '길드 허가증 의뢰' 블록과 같은 생성 규칙·보상): 항구마다 그 항구 수요품 6개 납품
+local permits = {}
+for id, port in Ports.Ports do
+	if type(port.produces) == "table" and #port.produces >= 1 and type(port.demands) == "table" then
+		local need = nil
+		for _, g in port.demands do
+			if not table.find(port.produces, g) and Ports.Goods[g] then need = g; break end
+		end
+		if need then
+			permits[id] = { goodId = need, amount = 6, rewardCoins = 200, rewardFame = 8, special = port.produces[1] }
+		end
+	end
+end
 local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor,
 	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS },
 	-- 항구 투자(원판 Shared/Harbor.luau + Services/Harbor.Invest): 단계·판매 보너스·정비 할인·투자 금액
 	HarborInvest = { THRESHOLDS = Harbor.THRESHOLDS, SELL_BONUS = Harbor.SELL_BONUS, COST_DISCOUNT = Harbor.COST_DISCOUNT, OPTIONS = Harbor.OPTIONS },
-	HarborGrow = harborGrow }
+	HarborGrow = harborGrow, Permits = permits }
 print("JSON " .. enc(pick))
 
 -- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation

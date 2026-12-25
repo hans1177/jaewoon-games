@@ -42,6 +42,7 @@ var shot_battle := false
 var shot_choice := false
 var shot_yard := false
 var shot_foreign := false
+var shot_permit := false
 var shot_invest := false
 var choice_ui: Control
 var title_ui: Control
@@ -67,6 +68,10 @@ func _ready() -> void:
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
 		if a == "--shot-invest":
 			shot_invest = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-permit":
+			shot_permit = true
 			shot_market = true
 			GameState.new_game("portugal")
 		if a == "--shot-foreign":
@@ -239,6 +244,25 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD rep_tariff ", lgood, " ", locked0, home_ok, " t=", t1, " r=", rp1, " ", open1, " ", GameState.port("london").get("country"))
+	# 길드 허가증: 리스본 명품은 본국이어도 허가증 필요 → 수요품 6개 납품 → 보상 200·명성 8·허가증, 명품은 허가증+(우호도 50 또는 투자 3단계)
+	GameState.new_game("portugal")
+	var pq: Dictionary = GameState.permit_quest("lisbon")
+	var prem := GameState.premium_of("lisbon")
+	var pl0 := not GameState.buy_lock("lisbon", prem).is_empty()
+	GameState.cargo = {str(pq.goodId): 6}
+	var pc0: int = GameState.coins
+	var pf0: int = GameState.fame
+	var ti: Array = GameState.permit_turn_in()
+	var cl: Array = GameState.permit_claim()
+	var pl1 := not GameState.buy_lock("lisbon", prem).is_empty()  # 허가증만으론 아직(우호도·투자 조건)
+	GameState.harbor = {"lisbon": 2000}
+	var pl2 := GameState.buy_lock("lisbon", prem).is_empty()
+	var pepper_ok := GameState.buy_lock("lisbon", "pepper").is_empty()  # 튜토리얼 후추
+	if pl0 and ti[0] == "PQ_DELIVERED" and cl[0] == "PQ_DONE" and GameState.coins == pc0 + 200 and GameState.fame == pf0 + 8 and pl1 and pl2 and pepper_ok:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD permit ", prem, " ", pl0, ti, cl, pl1, pl2, pepper_ok)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -789,6 +813,15 @@ func _physics_process(delta: float) -> void:
 			GameState.invest(1000)
 			market.inv_mode = true
 			market.refresh()
+		if shot_permit and shot_frames == 30:  # 촬영: 리스본 길드 허가증 의뢰(4개 납품한 상태)
+			var pqq: Dictionary = GameState.permit_quest("lisbon")
+			GameState.cargo = {str(pqq.goodId): 4}
+			GameState.permit_turn_in()
+			GameState.cargo[str(pqq.goodId)] = 2
+			market.pq_mode = true
+			market.refresh()
+			if DisplayServer.window_get_size().x < 1000:  # 폰 촬영: 의뢰 본문까지 내려서 보이기
+				market.scroll.scroll_vertical = 150
 		if shot_foreign and shot_frames == 30:  # 촬영: 런던(외국) 교역소 — 특산품 잠금·관세
 			GameState.cargo = {"pepper": 10}
 			GameState.basis = {"pepper": 30.0}
