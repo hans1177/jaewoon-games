@@ -467,8 +467,14 @@ jobs:
           D=~/openai-local; mkdir -p "$D"
           if [ ! -x "$D/bin/llama-server" ]; then
             tag=b13642; mkdir -p "$D/llama" "$D/bin"
-            curl -fsSL --retry 3 -o "$D/l.zip" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/llama-$tag-bin-ubuntu-x64.zip"
-            unzip -q -o "$D/l.zip" -d "$D/llama"; rm -f "$D/l.zip"
+            # 회의 부서와 같은 방식: zip·tar.gz 둘 다 시도(배포본 이름이 판마다 다름)
+            got=""
+            for name in "llama-$tag-bin-ubuntu-x64.zip" "llama-$tag-bin-ubuntu-x64.tar.gz"; do
+              curl -fsSL --retry 3 -o "$D/$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name" && { got="$name"; break; }
+            done
+            [ -n "$got" ] || { echo "TRANSLATE_LLAMA_DOWNLOAD_FAILED"; exit 1; }
+            case "$got" in *.zip) unzip -q -o "$D/$got" -d "$D/llama" ;; *) tar -xzf "$D/$got" -C "$D/llama" ;; esac
+            rm -f "$D/$got"
             srv=$(find "$D/llama" -name llama-server -type f | head -1); cp -r "$(dirname "$srv")"/* "$D/bin/"
           fi
           [ -s "$D/model.gguf" ] || curl -fsSL --retry 3 -o "$D/model.gguf" "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf"
