@@ -74,6 +74,9 @@ jobs:
           mkdir -p ~/.config/godot
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
             "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "${JAVA_HOME_17_X64}" "$RUNNER_TEMP/debug.keystore" > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres
+      # 공용 원본 자산(로블록스판 assets/town·naval)을 목록대로 고도 프로젝트에 복사(저장소에 사본 없음)
+      - name: Sync shared original assets
+        run: python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
       - name: Import project
         run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
       - name: Capture real screens (PC and phone)

@@ -36,6 +36,7 @@ var shot_market := false
 var shot_ledger := false
 var shot_map := false
 var shot_title := false
+var shot_port := false
 var title_ui: Control
 var map_ui: Control
 var map_btn: Button
@@ -52,6 +53,10 @@ func _ready() -> void:
 			shot_path = a.substr(7)
 		if a.begins_with("--lang="):
 			L.set_lang(a.substr(7))
+		if a.begins_with("--port="):
+			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-port":
+			shot_port = true
 		if a == "--shot-title":
 			shot_title = true
 		if a == "--shot-map":
@@ -66,8 +71,7 @@ func _ready() -> void:
 	ports_data = _load_json("res://data/ports.json")
 	_build_environment()
 	_build_ocean()
-	for P in PORTS:
-		_build_port(P.center, P.houses)
+	_build_port(GameState.port_id)
 	_build_ship()
 	_build_camera()
 	_build_hud()
@@ -192,7 +196,7 @@ func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float) -> N
 		push_error("모델 없음: " + path)
 		return null
 	var n: Node3D = scene.instantiate()
-	add_child(n)
+	(port_root if port_root else self).add_child(n)
 	var aabb := _aabb(n)
 	var biggest: float = max(aabb.size.x, max(aabb.size.y, aabb.size.z))
 	if target_size > 0.0 and biggest > 0.001:
@@ -234,6 +238,8 @@ func _fix_roblox_colors(root: Node) -> void:
 				elif nm in ["bronze", "gold", "iron"]:
 					dup.metallic = 0.75 if nm != "iron" else 0.55
 					dup.roughness = 0.38
+				else:
+					dup.metallic = minf(dup.metallic, 0.15)  # 텍스처 없는 건물 재질이 쇠처럼 번쩍이지 않게
 				mi.set_surface_override_material(i, dup)
 
 func _aabb(root: Node3D) -> AABB:
@@ -249,30 +255,63 @@ func _aabb(root: Node3D) -> AABB:
 			out = out.merge(box)
 	return out
 
-func _build_port(port_center: Vector3, houses: Array) -> void:
-	# 부두와 창고 거리. 바다 위로 2m 올린 석조 부두 위에 건물을 줄 세운다.
+# [A7 항구 3D 자동 이식] 로블록스판 항구 자산을 그대로: data/port_kits.json(tools/port_kits.py)이
+# 항구마다 랜드마크·광장·노점·가로등·주택을 고른다(전용 자산이 없으면 같은 문화권 공용). 입항할 때마다 다시 짓는다.
+var port_root: Node3D
+var port_kits := {}
+
+func _build_port(pid: String) -> void:
+	if port_kits.is_empty():
+		var f := FileAccess.open("res://data/port_kits.json", FileAccess.READ)
+		port_kits = (JSON.parse_string(f.get_as_text()) as Dictionary).get("kits", {}) if f else {}
+	if port_root:
+		port_root.queue_free()
+	port_root = Node3D.new()
+	port_root.name = "Port"
+	add_child(port_root)
+	var kit: Dictionary = port_kits.get(pid, port_kits.get("lisbon", {}))
+	var port_center: Vector3 = PORTS[0].center
 	var quay := MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(220, 4, 70)
+	box.size = Vector3(240, 4, 80)
 	quay.mesh = box
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color(0.62, 0.56, 0.47)
 	stone.roughness = 0.95
 	quay.material_override = stone
-	quay.position = port_center + Vector3(0, 0.5, -20)
+	quay.position = port_center + Vector3(0, 0.5, -24)
 	quay.name = "Quay"
-	add_child(quay)
+	port_root.add_child(quay)
 	var top := port_center.y + 2.5
+	var T := "res://assets/shared/town/%s.glb"
+	# 뒷줄 주택
+	var houses: Array = kit.get("houses", [])
 	for i in houses.size():
-		_place("res://assets/town/%s.glb" % houses[i], port_center + Vector3(-80 + i * 32, top, -38), 180.0, 22.0)
-	_place("res://assets/town/veracruz_bld_market_stalls.glb", port_center + Vector3(-20, top, -8), 0.0, 18.0)
-	_place("res://assets/town/london_bld_lighthouse.glb", port_center + Vector3(118, top, 4), 0.0, 40.0)
+		_place(T % houses[i], port_center + Vector3(-70 + i * 30, top, -50), 180.0, 22.0)
+	# 가운데 광장, 양옆 노점
+	if kit.get("plaza"):
+		_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
+	var stalls: Array = kit.get("stalls", [])
+	for i in stalls.size():
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
+	# 부두 가장자리 가로등
+	if kit.get("lamp"):
+		for i in 5:
+			_place(T % kit.lamp, port_center + Vector3(-90 + i * 45, top, 10), 0.0, 7.0)
+	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
+	if kit.get("landmark"):
+		_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
+	else:
+		_place(T % "london_bld_lighthouse", port_center + Vector3(118, top, 4), 0.0, 40.0)
+	var N := "res://assets/shared/naval/%s.glb"
 	for i in 5:
-		_place("res://assets/town/dock-side.glb", port_center + Vector3(-60 + i * 30, top - 1.8, 18), 0.0, 14.0)
+		_place(N % "dock-side", port_center + Vector3(-60 + i * 30, top - 1.8, 22), 0.0, 14.0)
 	for i in 6:
-		_place("res://assets/town/crate.glb", port_center + Vector3(-40 + i * 5.5, top, 6), float(i) * 23.0, 2.2)
-	_place("res://assets/town/buoy.glb", port_center + Vector3(-30, 0, 70), 0.0, 4.0)
-	_place("res://assets/town/buoy.glb", port_center + Vector3(40, 0, 70), 0.0, 4.0)
+		_place(N % "crate", port_center + Vector3(-40 + i * 5.5, top, 8), float(i) * 23.0, 2.2)
+	_place(N % "buoy", port_center + Vector3(-30, 0, 74), 0.0, 4.0)
+	_place(N % "buoy", port_center + Vector3(40, 0, 74), 0.0, 4.0)
+	_fix_roblox_colors(port_root)
 
 # ---------- 배 ----------
 func _build_ship() -> void:
@@ -447,6 +486,7 @@ func _open_map() -> void:
 func _on_arrived(pid: String) -> void:
 	map_ui.visible = false
 	near_port = pid
+	_build_port(pid)
 	ship.position = Vector3(0, 0, -200)
 	ship_heading = 0.0
 	ship_speed = 0.0
@@ -593,6 +633,9 @@ func _physics_process(delta: float) -> void:
 			map_ui.selected = "london"
 			map_ui._refresh_text()
 			map_ui.queue_redraw()
+		if shot_port and shot_frames < 140:
+			ship.position = Vector3(10, 0, -175)  # 항구 가까이(항구 3D 검사용)
+			ship_speed = 0.0
 		if shot_frames == 150:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(shot_path)
