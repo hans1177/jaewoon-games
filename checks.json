@@ -1,58 +1,48 @@
 {
-  "runId": "51809364740",
+  "runId": "51846841121",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptSha256": "97e053bde306ed634482d1dd89c3f51dca13522546e00e44a28d276b4115b868",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-europe.json",
+  "scriptSha256": "17370805d3e42bb4606102fd810b0a52bda4e358a797bac74dcec312eb199a5e",
   "portBatch": null,
-  "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
+  "sourceRevision": "fc9019fc3ec752cf27a0449b0d6c3be295a52ad1",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51809364740",
+    "name": "studio-frames-51846841121",
     "retentionDays": 1,
-    "runId": "51809364740"
+    "runId": "51846841121"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "a89686d02dd565c6c860eeda545bbd07d6f256fa",
+  "failureStage": "STUDIO_GAME_RUNTIME",
+  "failureSignature": "STUDIO_OBSERVED_RUNTIME_WARNINGS",
   "summary": {
-    "plannedSteps": 6,
-    "completedSteps": 2,
+    "plannedSteps": 38,
+    "completedSteps": 38,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 12,
+    "capturedFrames": 12,
+    "abortedEarly": false
   },
-  "errors": [
-    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text",
-    "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
+    "groups": [],
+    "failedSteps": 0,
+    "continuedFailures": 0,
+    "remainingSteps": 0,
+    "consoleErrors": [
       {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          1
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://99833798777723 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://111934704413100 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://116687597710691 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://93113785075709 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://113224794263869 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://89637996085702 failed due to: HTTP 403 (Forbidden) ContentId: rbxa"
       }
     ],
-    "failedSteps": 1,
-    "continuedFailures": 0,
-    "remainingSteps": 4,
-    "consoleErrors": [],
-    "otherErrors": [
-      "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
-    ]
+    "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
+    "sourceRevision": "fc9019fc3ec752cf27a0449b0d6c3be295a52ad1",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -433,49 +423,512 @@
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "capture",
-      "name": "poselab_stage",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "lisbon_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "lisbon_L3_top-0.jpg"
+      ]
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "poselab_probe",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "lisbon_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "lisbon_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "venice_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "venice_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "venice_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "venice_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "rouen_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "rouen_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "rouen_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "rouen_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "london_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "london_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "london_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "london_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "capture",
+      "name": "hamburg_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "hamburg_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "capture",
+      "name": "hamburg_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "hamburg_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "bergen_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "bergen_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "capture",
+      "name": "bergen_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "bergen_L3_street-0.jpg"
+      ]
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "bergen_L3_street-0.jpg",
+      "sha256": "50cbebb52c7536ef5332d5cb028107d13a6b914ab482aaa0f52b4a404dcf5f57",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "bergen_L3_top-0.jpg",
+      "sha256": "b5af18405125f4fd2988837940dfb8fb94088f1f7eb0e8a758a1db5ba9c1ad5a",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "hamburg_L3_street-0.jpg",
+      "sha256": "2e785d91ed6d7ecf8bc6b4f9c081dcf444763cb8a5aaeb372637735f64dd05b1",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "hamburg_L3_top-0.jpg",
+      "sha256": "3764cf6a1672173493a6108f21b14ae2768ee5a0efb31a301a24bc103fa0f076",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "lisbon_L3_street-0.jpg",
+      "sha256": "ab91bcc0d2a7803d8461d2685982349bb038cfba5c325f03be6492133a89fa9e",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "lisbon_L3_top-0.jpg",
+      "sha256": "5263a1b3cb4992a40069dd21d1dc71562f1f54b89ad49c9b74642c8da323e046",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "london_L3_street-0.jpg",
+      "sha256": "3e7a83eaca1d579de7ada03430d07efa3e97d70a16fcff1d0ca98016eb592718",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "london_L3_top-0.jpg",
+      "sha256": "6fe570de0e70cc7f7c3f12dd0de843092c1b5bf31e5661c3b3133747bfd8084b",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "rouen_L3_street-0.jpg",
+      "sha256": "e886dffef84742c3501888223a2b64c76186d3bddc4208b85fb24645dce89d47",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "rouen_L3_top-0.jpg",
+      "sha256": "7cfd20c44711d3ec820eef039707a2e423a058755d9811111712a88a7a6753aa",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "venice_L3_street-0.jpg",
+      "sha256": "e7be1187ca9e8e263098d6660e187a0d5911a6658413231c1136f9e13ab2abad",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    },
+    {
+      "name": "venice_L3_top-0.jpg",
+      "sha256": "f602cd02c29d295fc0f7325938009ff76b50510f5a1d92e5c0e4a80cfab381a5",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51846841121"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 12,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 12,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "bergen_L3_street-0.jpg",
+        "bytes": 152319,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "bergen_L3_top-0.jpg",
+        "bytes": 79691,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "hamburg_L3_street-0.jpg",
+        "bytes": 160969,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "hamburg_L3_top-0.jpg",
+        "bytes": 77272,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "lisbon_L3_street-0.jpg",
+        "bytes": 158735,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "lisbon_L3_top-0.jpg",
+        "bytes": 75941,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "london_L3_street-0.jpg",
+        "bytes": 142952,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "london_L3_top-0.jpg",
+        "bytes": 76090,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "rouen_L3_street-0.jpg",
+        "bytes": 150232,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "rouen_L3_top-0.jpg",
+        "bytes": 70925,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "venice_L3_street-0.jpg",
+        "bytes": 151517,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "venice_L3_top-0.jpg",
+        "bytes": 71896,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
