@@ -58,6 +58,33 @@
       "path": "runs/51722762144"
     },
     {
+      "runId": "51753044777",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
+      "portBatch": null,
+      "at": "2026-12-25T08:15:51.990Z",
+      "sourceRevision": "b011cd602b4374c40d23931211b9e279af3c9b61",
+      "captureArtifact": {
+        "name": "studio-frames-51753044777",
+        "retentionDays": 1,
+        "runId": "51753044777"
+      },
+      "result": "FAIL",
+      "frames": 7,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 58,
+        "completedSteps": 27,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 19,
+        "capturedFrames": 7,
+        "abortedEarly": true
+      },
+      "path": "runs/51753044777"
+    },
+    {
       "runId": "51721691698",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ui.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51714154153"
-    },
-    {
-      "runId": "51704198453",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
-      "portBatch": null,
-      "at": "2026-12-25T01:53:49.109Z",
-      "sourceRevision": "6ab2179a2a619c88de603a527caad4008818750e",
-      "captureArtifact": {
-        "name": "studio-frames-51704198453",
-        "retentionDays": 1,
-        "runId": "51704198453"
-      },
-      "result": "FAIL",
-      "frames": 0,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 2,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 0,
-        "abortedEarly": true
-      },
-      "path": "runs/51704198453"
     }
   ]
 }
