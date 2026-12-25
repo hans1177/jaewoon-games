@@ -5832,33 +5832,66 @@
    "parts": [
     {
      "pos": [
-      0.0033693888690322638,
-      -0.004485726356506348,
-      0.0031391961965709925
+      0.008578364737331867,
+      -0.0027348995208740234,
+      0.002495528431609273
      ],
-     "tex": "rbxassetid://108890067576549",
+     "tex": "rbxassetid://130596785456852",
      "rot": [
       0,
       0,
       0
      ],
-     "mesh": "rbxassetid://114900655884687",
+     "mesh": "rbxassetid://123350048873715",
      "size": [
-      1.5127601623535156,
-      2.9999992847442627,
-      2.0075111389160156
+      2.0022964477539062,
+      3,
+      3.207625389099121
      ]
     }
    ],
    "key": "Animals/zoo_parrot",
    "size": [
-    1.512723445892334,
-    3.0000007152557373,
-    2.007511615753174
+    2.0022964477539062,
+    3,
+    3.207625389099121
    ],
-   "run": 51493488141,
+   "run": 51694782531,
    "wanted": true,
-   "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
+   "reviewHold": "ANIMAL_REWORK_VISUAL_PENDING",
+   "previousReceipt": {
+    "parts": [
+     {
+      "pos": [
+       0.0033693888690322638,
+       -0.004485726356506348,
+       0.0031391961965709925
+      ],
+      "tex": "rbxassetid://108890067576549",
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "mesh": "rbxassetid://114900655884687",
+      "size": [
+       1.5127601623535156,
+       2.9999992847442627,
+       2.0075111389160156
+      ]
+     }
+    ],
+    "key": "Animals/zoo_parrot",
+    "size": [
+     1.512723445892334,
+     3.0000007152557373,
+     2.007511615753174
+    ],
+    "run": 51493488141,
+    "wanted": true,
+    "reviewHold": "WRONG_SPECIES_PIRATE_COSTUME"
+   },
+   "reworkPrompt": "African grey parrot, grey feathers, red tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
   },
   "Animals/zoo_indian_elephant": {
    "parts": [
