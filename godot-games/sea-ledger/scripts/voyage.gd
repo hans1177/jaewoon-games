@@ -4,10 +4,8 @@ const SEA_ROUTE_FACTOR := 1.25
 const KM_PER_KNOT_DAY := 1.852 * 24 * 0.5
 const WEATHERS := [[18, "tail", 1.2], [50, "clear", 1.0], [68, "head", 0.85], [80, "calm", 0.7], [92, "rain", 0.95], [100, "storm", 0.9]]
 # Voyage.luau EVENT_WEIGHTS 전체(kraken은 북해 장거리 전용이라 S3에서는 0).
-const EVENT_WEIGHTS := [["calm", 20], ["tailwind", 15], ["storm", 20], ["pirates", 25], ["drift", 10], ["fever", 8], ["school", 9],
-	["merchant", 10], ["fog", 8], ["reef", 6], ["rescue", 6], ["island", 5], ["ghost", 3], ["blockade", 5], ["dolphins", 7], ["whale", 4],
-	["current", 4], ["wreck", 4], ["rainbow", 4], ["mermaid", 2], ["pigeon", 4], ["bottle", 3], ["rats", 5], ["vortex", 4], ["fire", 4],
-	["mutiny", 4], ["shark", 4], ["cursed", 3], ["phantom", 2], ["kraken", 0], ["volcano", 2], ["meteor", 3], ["rival", 4]]
+# 원판 Voyage.luau EVENT_WEIGHTS 그대로(크라켄 3 = 확인된 북해 장거리 전용, roll_event 에서 조건 처리)
+const EVENT_WEIGHTS := [["calm", 20],["tailwind", 15],["storm", 20],["pirates", 25],["drift", 10],["fever", 8],["school", 9],["merchant", 10],["fog", 8],["reef", 6],["rescue", 6],["island", 5],["ghost", 3],["blockade", 5],["dolphins", 7],["whale", 4],["current", 4],["wreck", 4],["rainbow", 4],["mermaid", 2],["pigeon", 4],["bottle", 3],["rats", 5],["vortex", 4],["fire", 4],["mutiny", 4],["shark", 4],["cursed", 3],["phantom", 2],["kraken", 3],["volcano", 2],["meteor", 3],["rival", 4]]
 
 static func distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 	var p1 := deg_to_rad(lat1)
@@ -55,9 +53,11 @@ static func route_wind_mult(lat1: float, lon1: float, lat2: float, lon2: float) 
 		return 0.85
 	return clampf(1.0 + 0.15 * dir.normalized().dot(w), 0.85, 1.15)
 
-static func roll_event(rng: RandomNumberGenerator, days: int, weather_id: String) -> Dictionary:
-	var chance: float = min(0.85, 0.35 + 0.04 * days)
-	if rng.randf() > chance:
+## 원판 Voyage.rollEvent 를 그대로(난수 호출 순서·크라켄 조건·사건별 양 포함). rng 는 0~1 을 주는 Callable.
+## tools/parity 가 같은 시드로 원본과 비교한다.
+static func roll_event(rng: Callable, days: int, weather_id: String, kraken_route := false) -> Dictionary:
+	var chance: float = minf(0.85, 0.35 + 0.04 * days)
+	if rng.call() > chance:
 		return {"kind": "none", "amount": 0}
 	var boost := {}
 	match weather_id:
@@ -65,26 +65,34 @@ static func roll_event(rng: RandomNumberGenerator, days: int, weather_id: String
 		"rain": boost = {"fog": 2.5, "reef": 1.8, "storm": 1.5}
 		"tail": boost = {"tailwind": 2.0, "calm": 0.5}
 		"calm": boost = {"calm": 2.0, "fever": 1.5}
+	var w_of := func(e: Array) -> float:
+		if e[0] == "kraken" and (not kraken_route or days < 10):
+			return 0.0
+		return float(e[1]) * float(boost.get(e[0], 1.0))
 	var total := 0.0
 	for e in EVENT_WEIGHTS:
-		total += float(e[1]) * float(boost.get(e[0], 1.0))
-	var roll := rng.randf() * total
+		total += w_of.call(e)
+	var roll: float = rng.call() * total
 	var picked := "calm"
 	for e in EVENT_WEIGHTS:
-		roll -= float(e[1]) * float(boost.get(e[0], 1.0))
+		roll -= w_of.call(e)
 		if roll <= 0:
 			picked = e[0]
 			break
 	var amount := 0.0
 	match picked:
-		"storm": amount = 0.05 + 0.10 * rng.randf()
-		"drift": amount = floor(20 + 60 * rng.randf())
-		"fever": amount = 1 + floor(2 * rng.randf())
-		"tailwind", "current": amount = 1
-		"school": amount = 10 + floor(15 * rng.randf())
-		"merchant": amount = floor(40 + 90 * rng.randf())
+		"storm": amount = 0.05 + 0.10 * rng.call()
+		"drift": amount = floor(20 + 60 * rng.call())
+		"fever": amount = 1 + floor(2 * rng.call())
+		"tailwind": amount = 1
+		"school": amount = 10 + floor(15 * rng.call())
+		"merchant": amount = floor(40 + 90 * rng.call())
 		"fog": amount = 1
-		"reef": amount = 0.03 + 0.05 * rng.randf()
-		"rescue": amount = 1 + floor(3 * rng.randf())
-		"island": amount = floor(60 + 140 * rng.randf())
+		"reef": amount = 0.03 + 0.05 * rng.call()
+		"rescue": amount = 1 + floor(3 * rng.call())
+		"island": amount = floor(60 + 140 * rng.call())
+		"ghost": amount = 2
+		"blockade": amount = 0.05 + 0.05 * rng.call()
+		"dolphins": amount = 5
+		"whale": amount = 4
 	return {"kind": picked, "amount": amount}
