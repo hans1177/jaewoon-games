@@ -368,7 +368,7 @@ func refresh() -> void:
 		var sp: int = GS.sell_price(port_id, gid)
 		var profit := ""
 		if have > 0 and basis > 0.0:
-			var d := sp - int(round(basis))
+			var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
 			profit = ("▲%d" % d) if d >= 0 else ("▼%d" % -d)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
