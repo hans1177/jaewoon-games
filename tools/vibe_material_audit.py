@@ -50,7 +50,7 @@ def parse_glb(raw, label="glb"):
     return doc, bytearray(binary)
 
 
-def write_glb(path, doc, binary):
+def encode_glb(doc, binary):
     while len(binary) % 4:
         binary.append(0)
     doc.setdefault("buffers", [{}])[0]["byteLength"] = len(binary)
@@ -58,7 +58,11 @@ def write_glb(path, doc, binary):
     js += b" " * ((4 - len(js) % 4) % 4)
     out = struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js) + 8 + len(binary))
     out += struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(binary), b"BIN\x00") + bytes(binary)
-    Path(path).write_bytes(out)
+    return out
+
+
+def write_glb(path, doc, binary):
+    Path(path).write_bytes(encode_glb(doc, binary))
 
 
 def image_of(doc, binary, tex_index):
@@ -117,12 +121,15 @@ def color_loss(data):
 
 def fix(doc, binary):
     fixed = set()
+    solid = set()
     for name, pi, m, kind, factor, _ in list(audit(doc, binary)):
         if m in fixed:
             continue
         pbr = doc["materials"][m]["pbrMetallicRoughness"]
         srgb = to_srgb(factor)
+        old_info = pbr.get("baseColorTexture")
         if kind == "FACTOR_ONLY":
+            solid.add(m)
             im = Image.new("RGBA", (8, 8), tuple(int(round(v * 255)) for v in srgb) + (255,))
         else:
             im = image_of(doc, binary, pbr["baseColorTexture"]["index"])
@@ -135,15 +142,21 @@ def fix(doc, binary):
         im.save(buf, "PNG")
         view = append(doc, binary, buf.getvalue())
         doc.setdefault("images", []).append({"bufferView": view, "mimeType": "image/png", "name": f"baked_{m}"})
-        doc.setdefault("textures", []).append({"source": len(doc["images"]) - 1})
-        pbr["baseColorTexture"] = {"index": len(doc["textures"]) - 1}
+        new_texture = {"source": len(doc["images"]) - 1}
+        if old_info is not None:
+            old_texture = doc["textures"][old_info["index"]]
+            if "sampler" in old_texture:
+                new_texture["sampler"] = old_texture["sampler"]
+        doc.setdefault("textures", []).append(new_texture)
+        # Preserve UV set and texture transform for a baked existing image.
+        pbr["baseColorTexture"] = dict(old_info or {}, index=len(doc["textures"]) - 1)
         pbr["baseColorFactor"] = [1, 1, 1, pbr.get("baseColorFactor", [1, 1, 1, 1])[3]]
         fixed.add(m)
     # factor-only primitives may have no UVs: give them a constant UV so the solid texture samples
     for mesh in doc.get("meshes", []):
         for prim in mesh["primitives"]:
             m = prim.get("material")
-            if m in fixed and "TEXCOORD_0" not in prim["attributes"]:
+            if m in solid and "TEXCOORD_0" not in prim["attributes"]:
                 count = doc["accessors"][prim["attributes"]["POSITION"]]["count"]
                 view = append(doc, binary, np.full((count, 2), 0.5, np.float32).tobytes(), 34962)
                 doc["accessors"].append({"bufferView": view, "componentType": 5126, "count": count, "type": "VEC2"})
