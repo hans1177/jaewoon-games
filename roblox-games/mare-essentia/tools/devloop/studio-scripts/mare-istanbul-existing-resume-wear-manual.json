@@ -1,5 +1,12 @@
 [
  {
+  "type": "luau",
+  "ctx": "Server",
+  "label": "verify_unpublished_server_scope_before_resume",
+  "timeoutMs": 20000,
+  "code": "local r=game:GetService('RunService')\nassert(r:IsStudio() and r:IsServer() and r:IsRunning(),'ISTANBUL_QA_SERVER_CONTEXT_NOT_RUNNING')\nprint('QA_EXISTING_ISTANBUL_SERVER_SCOPE gameId='..tostring(game.GameId)..' placeId='..tostring(game.PlaceId))\nassert(game.GameId==0 and game.PlaceId==0,'ISTANBUL_QA_SERVER_NOT_UNPUBLISHED')\nlocal players=game:GetService('Players')\nlocal deadline=os.clock()+10\nwhile #players:GetPlayers()==0 and os.clock()<deadline do task.wait(.25) end\nassert(#players:GetPlayers()==1,'ISTANBUL_QA_SERVER_NOT_SINGLE_LOCAL_PLAYER')\nreturn 'ISTANBUL_QA_SERVER_UNPUBLISHED_SCOPE_CONFIRMED'\n"
+ },
+ {
   "type": "click_from_luau",
   "ctx": "Client",
   "label": "resume_existing_istanbul_only",
