@@ -335,3 +335,18 @@ HG_TAX,항구가 번창해 세금 일부를 보내왔다: {n} 두카트,The thri
 LOCK_SPECIAL,특산품 · 우호도 {rep}/{need} 또는 투자 {lv}단계,Specialty · goodwill {rep}/{need} or investment level {lv},特産品 · 友好度 {rep}/{need} または投資 {lv}段階,特产 · 友好度 {rep}/{need} 或投资 {lv} 阶段
 TARIFF_PAID,관세 -{n} 두카트,Tariff -{n} ducats,関税 -{n}ドゥカート,关税 -{n}达克特
 REP_UP,이 나라와의 우호도가 올랐다 (관세 우대 확대),Goodwill with this nation rose (better tariffs),この国との友好度が上がった（関税優遇拡大）,与该国友好度提升（关税优惠扩大）
+LOCK_PREMIUM,명품 · 길드 허가증 {permit} + (우호도 {rep}/{need} 또는 투자 {lv}/{nlv}단계),Premium · guild permit {permit} + (goodwill {rep}/{need} or investment {lv}/{nlv}),名品 · ギルド許可証 {permit} +（友好度 {rep}/{need} または投資 {lv}/{nlv}段階）,名品 · 行会许可证 {permit} +（友好度 {rep}/{need} 或投资 {lv}/{nlv} 阶段）
+YES_MARK,있음,yes,あり,有
+NO_MARK,없음,no,なし,无
+PQ_BTN,길드,Guild,ギルド,行会
+PQ_TITLE,{port} 길드 허가증,{port} Guild Permit,{port} ギルド許可証,{port} 行会许可证
+PQ_STORY,"{port} 길드 서기가 장부를 덮는다. ""우리 특산품은 아무에게나 안 팔아요. 다만 요즘 {good}이(가) 모자라서… 그걸 구해 오는 선장이라면 믿을 수 있겠죠.""","The {port} guild clerk closes the ledger. ""We don't sell our specialties to just anyone. But we're short of {good} these days… a captain who brings some, we could trust.""",{port}のギルド書記が帳簿を閉じる。「うちの特産品は誰にでも売るわけじゃない。ただ最近{good}が足りなくて…それを持ってくる船長なら信用できるだろう」,{port}行会书记合上账簿：“我们的特产可不是谁都卖。不过最近{good}紧缺……能运来的船长，我们信得过。”
+PQ_GOAL,{good} {have}/{need}개 납품 · 보상 {coins} 두카트·명성 {fame}·허가증,"Deliver {good} {have}/{need} · Reward {coins} ducats, fame {fame}, permit",{good} {have}/{need}個納品 · 報酬 {coins}ドゥカート・名声 {fame}・許可証,交付{good} {have}/{need} · 奖励 {coins}达克特·名声 {fame}·许可证
+PQ_DELIVER,납품,Deliver,納品,交付
+PQ_CLAIM,보상 받기,Claim,報酬を受け取る,领取奖励
+PQ_HAS,이 항구의 길드 허가증을 받았어요,You hold this port's guild permit,この港のギルド許可証を持っています,已持有本港行会许可证
+PQ_NONE,이 항구엔 진행할 허가증 의뢰가 없어요,No permit request here,この港に許可証の依頼はありません,本港没有许可证委托
+PQ_NO_GOODS,납품할 물건이 없어요,Nothing to deliver,納品する品がありません,没有可交付的货物
+PQ_DELIVERED,{good} {n}개 납품 ({have}/{need}),Delivered {good} ×{n} ({have}/{need}),{good}を{n}個納品（{have}/{need}）,交付{good} {n}个（{have}/{need}）
+PQ_NOT_YET,아직 실제 조건을 채우지 못했어요,The conditions aren't met yet,まだ条件を満たしていません,尚未满足条件
+PQ_DONE,"{port} 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요 (+{coins} 두카트, 명성 +{fame})","Received the {port} guild permit! You can now buy its specialties and premium goods (+{coins} ducats, fame +{fame})",{port}のギルド許可証を得た！特産品・名品が買えます（+{coins}ドゥカート、名声 +{fame}）,获得{port}行会许可证！现在可购买特产与名品（+{coins}达克特，名声 +{fame}）

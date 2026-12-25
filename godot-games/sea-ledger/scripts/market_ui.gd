@@ -20,6 +20,8 @@ var lic_btn: Button
 var aud_btn: Button
 var yard_mode := false
 var inv_mode := false
+var pq_mode := false
+var pq_btn: Button
 var inv_btn: Button
 var title: Label
 var banner: TextureRect
@@ -106,6 +108,7 @@ func _ready() -> void:
 	yard_btn.pressed.connect(func():
 		yard_mode = not yard_mode
 		inv_mode = false
+		pq_mode = false
 		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
 		refresh())
 	svc_actions.add_child(yard_btn)
@@ -115,9 +118,20 @@ func _ready() -> void:
 	inv_btn.pressed.connect(func():
 		inv_mode = not inv_mode
 		yard_mode = false
+		pq_mode = false
 		msg.text = ""
 		refresh())
 	svc_actions.add_child(inv_btn)
+	# 길드 허가증 의뢰(원판 permit_ 의뢰): 의뢰가 있는 항구에서만
+	pq_btn = UISkin.button("", "paper", Vector2(118, 64))
+	pq_btn.add_theme_font_size_override("font_size", 16)
+	pq_btn.pressed.connect(func():
+		pq_mode = not pq_mode
+		yard_mode = false
+		inv_mode = false
+		msg.text = ""
+		refresh())
+	svc_actions.add_child(pq_btn)
 	# 항만청 면허(원판 BuyLicense): 항만청 있는 항구에서만, 다음 면허 수수료를 버튼에
 	lic_btn = UISkin.button("", "paper", Vector2(118, 64))
 	lic_btn.add_theme_font_size_override("font_size", 16)
@@ -254,6 +268,36 @@ func _layout_services(nar: bool) -> void:
 
 
 # 투자 화면: 현재 단계·효과 한 줄 + 원판 투자 금액 버튼(300/1000/3000)
+func _permit_rows() -> void:
+	var GS = GameState
+	var q: Dictionary = GS.permit_quest(port_id)
+	if GS.permits.get(port_id, false) == true:
+		list.add_child(_label(L.t("PQ_HAS"), 18, INK))
+		return
+	var st := _label(L.t("PQ_STORY", {"port": GS.port_name(port_id), "good": GS.good_name(str(q.goodId))}), 17, INK)
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_child(st)
+	list.add_child(_label(L.t("PQ_GOAL", {"good": GS.good_name(str(q.goodId)), "have": int(GS.permit_q.get(port_id, 0)), "need": int(q.amount), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}), 17, Color(0.45, 0.30, 0.10)))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var ready: bool = int(GS.permit_q.get(port_id, 0)) >= int(q.amount)
+	var bd := UISkin.button(L.t("PQ_DELIVER"), "gold" if int(GS.cargo.get(str(q.goodId), 0)) > 0 and not ready else "paper", Vector2(180, 64))
+	bd.disabled = ready or int(GS.cargo.get(str(q.goodId), 0)) <= 0
+	bd.pressed.connect(func():
+		var r: Array = GS.permit_turn_in()
+		refresh()
+		msg.text = L.t(r[0], r[1]))
+	row.add_child(bd)
+	var bc := UISkin.button(L.t("PQ_CLAIM"), "gold" if ready else "paper", Vector2(180, 64))
+	bc.disabled = not ready
+	bc.pressed.connect(func():
+		var r: Array = GS.permit_claim()
+		refresh()
+		msg.text = L.t(r[0], r[1]))
+	row.add_child(bc)
+	list.add_child(row)
+
 func _invest_rows() -> void:
 	var GS = GameState
 	var lv: int = GS.harbor_level(port_id)
@@ -309,6 +353,12 @@ func refresh() -> void:
 	for c in list.get_children():
 		c.queue_free()
 	inv_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if inv_mode else L.t("INV_OPEN")
+	pq_btn.visible = not GS.permit_quest(port_id).is_empty()
+	pq_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if pq_mode else L.t("PQ_BTN")
+	if pq_mode:
+		title.text = L.t("PQ_TITLE", {"port": GS.port_name(port_id)})
+		_permit_rows()
+		return
 	if inv_mode:
 		title.text = L.t("INV_TITLE", {"port": GS.port_name(port_id)})
 		_invest_rows()

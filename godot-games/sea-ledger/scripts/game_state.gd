@@ -26,6 +26,8 @@ var license := 0                  # 항만청 면허 단계(원판 state.license
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
+var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
+var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)
 var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
 var last_tariff := 0              # 직전 판매 관세(화면 표시용)
 var last_rep_up := false
@@ -68,6 +70,8 @@ func new_game(nid: String) -> void:
 	price_seen = {}
 	harbor = {}
 	rep = {}
+	permits = {}
+	permit_q = {}
 	harbor_paid = {}
 	harbor_seen = {}
 	harbor_trade = {}
@@ -235,7 +239,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -291,7 +295,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -299,7 +303,7 @@ func load_game() -> bool:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
-	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins"]:
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "permits", "permit_q", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins"]:
 		if not staged[key] is Dictionary:
 			return false
 	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
@@ -310,6 +314,12 @@ func load_game() -> bool:
 			return false
 	for gid in staged.basis:
 		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
+			return false
+	for k in staged.permits:
+		if not _save_known_id(k, "Ports") or staged.permits[k] != true:
+			return false
+	for k in staged.permit_q:
+		if not _save_known_id(k, "Ports") or not _save_number(staged.permit_q[k], true) or staged.permit_q[k] < 0:
 			return false
 	for k in staged.rep:
 		if not k is String or not _save_number(staged.rep[k]):
@@ -345,6 +355,8 @@ func load_game() -> bool:
 	price_seen = staged.price_seen
 	harbor = staged.harbor
 	rep = staged.rep
+	permits = staged.permits
+	permit_q = staged.permit_q
 	harbor_paid = staged.harbor_paid
 	harbor_seen = staged.harbor_seen
 	harbor_trade = staged.harbor_trade
@@ -982,8 +994,7 @@ func harbor_grow() -> Array:
 
 
 # ---------- 우호도·관세·특산품 허가 — 원판 Services/Trade.luau repBonus·tariffRate·lockOf 그대로 ----------
-# 아직 없는 것: 길드 허가증(주점 의뢰), 나라 시뮬 관세 정책(동맹·적대 배율), 상회 등급 관세 할인, 선박 특성 관세, 산지 발견 잠금.
-# 허가증이 없어 원판 '명품' 단계는 열 방법이 없으므로, 허가증이 들어올 때까지 명품도 특산품 조건으로 연다(원판보다 느슨, 표시함).
+# 아직 없는 것: 나라 시뮬 관세 정책(동맹·적대 배율), 상회 등급 관세 할인, 선박 특성 관세, 산지 발견 잠금.
 const SPECIAL_REP := 25
 const PREMIUM_REP := 50
 const PREMIUM_LEVEL := 3
@@ -1020,6 +1031,48 @@ func buy_lock(pid: String, gid: String) -> Array:
 	var r := int(rep_of(pid))
 	var lv := harbor_level(pid)
 	var home := str(data.get("Nations", {}).get(nation_id, {}).get("startPort", "")) == pid
-	if home or r >= SPECIAL_REP or lv >= SPECIAL_LEVEL:
+	var permit: bool = permits.get(pid, false) == true
+	if gid == premium_of(pid):
+		if permit and (r >= PREMIUM_REP or lv >= PREMIUM_LEVEL):
+			return []
+		return ["LOCK_PREMIUM", {"permit": L.t("YES_MARK") if permit else L.t("NO_MARK"), "rep": r, "need": PREMIUM_REP, "lv": lv, "nlv": PREMIUM_LEVEL}]
+	if home or permit or r >= SPECIAL_REP or lv >= SPECIAL_LEVEL:
 		return []
 	return ["LOCK_SPECIAL", {"rep": r, "need": SPECIAL_REP, "lv": SPECIAL_LEVEL}]
+
+
+# ---------- 길드 허가증 의뢰 — 원판 Quest.TurnIn·Claim(deliver)·payout(rewardPermit) 그대로 ----------
+# 원판은 주점 게시판에서 보인다. 고도판엔 주점이 아직 없어 교역소 '길드' 화면에서 같은 의뢰를 진행한다.
+# 원판 보상 중 무역 경력 경험치(rewardXp 50)는 경력 체계가 아직 없어 빠진다.
+func permit_quest(pid: String) -> Dictionary:
+	return data.get("Permits", {}).get(pid, {})
+
+func permit_turn_in() -> Array:
+	var q := permit_quest(port_id)
+	if q.is_empty() or permits.get(port_id, false) == true:
+		return ["PQ_NONE", {}]
+	var done_n := int(permit_q.get(port_id, 0))
+	var n := mini(int(q.amount) - done_n, int(cargo.get(str(q.goodId), 0)))
+	if n <= 0:
+		return ["PQ_NO_GOODS", {}]
+	var gid := str(q.goodId)
+	cargo[gid] = int(cargo[gid]) - n
+	if int(cargo[gid]) <= 0:
+		cargo.erase(gid)
+		basis.erase(gid)
+	permit_q[port_id] = done_n + n
+	save_game()
+	return ["PQ_DELIVERED", {"good": good_name(gid), "n": n, "have": done_n + n, "need": int(q.amount)}]
+
+func permit_claim() -> Array:
+	var q := permit_quest(port_id)
+	if q.is_empty() or permits.get(port_id, false) == true:
+		return ["PQ_NONE", {}]
+	if int(permit_q.get(port_id, 0)) < int(q.amount):
+		return ["PQ_NOT_YET", {}]
+	coins += int(q.rewardCoins)
+	fame += int(q.rewardFame)
+	permits[port_id] = true
+	permit_q.erase(port_id)
+	save_game()
+	return ["PQ_DONE", {"port": port_name(port_id), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]
