@@ -66,7 +66,7 @@ void fragment(){
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(sub)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 18)
+	gap.custom_minimum_size = Vector2(0, 6)
 	col.add_child(gap)
 	btn_new = UISkin.button("", "gold", Vector2(300, 64))
 	btn_cont = UISkin.button("", "ink", Vector2(300, 64))
@@ -81,6 +81,27 @@ void fragment(){
 	_build_settings()
 	L.changed.connect(_relabel)
 	_relabel()
+	_fit()
+	get_viewport().size_changed.connect(_fit)
+
+
+# 폰(논리 높이가 낮은 화면): 한 화면에 제목·버튼 3개가 다 들어오게 줄인다.
+func _fit() -> void:
+	# 논리 화면은 늘 1280×720(늘이기 모드)이고 폰은 UI 배율 1.7 이라, 실제 창 높이로 판단한다.
+	var small := OS.has_feature("mobile") or DisplayServer.window_get_size().y < 500
+	col.anchor_top = 0.0
+	col.anchor_bottom = 1.0
+	col.offset_top = 10 if small else 40
+	col.offset_bottom = -10 if small else -40
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.offset_left = 28 if small else 64
+	col.add_theme_constant_override("separation", 4 if small else 10)
+	title.add_theme_font_size_override("font_size", 54 if small else 76)
+	tag.visible = not small
+	sub.add_theme_font_size_override("font_size", 17 if small else 19)
+	for b in [btn_new, btn_cont, btn_set]:
+		b.custom_minimum_size = Vector2(270, 56) if small else Vector2(300, 64)
+		b.add_theme_font_size_override("font_size", 20 if small else 22)
 
 
 func _label(size: int, c: Color, outline: int) -> Label:

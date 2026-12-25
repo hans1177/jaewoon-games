@@ -32,6 +32,8 @@
 | A3 | 동등성 검사: TradeMath·항로거리·보급·이벤트 가중치 Luau↔GDScript 같은 표 | Claude | 다음 |
 | A4 | 데이터 표류 감지: 빌드 때 추출기 재실행·diff → 갱신 PR | Claude | 다음 |
 | A5 | 지도 거리를 원판 항로(#21849/#21850 디코더)로 교체, 경로선 원판 점 | Claude | GPT 디코더 경로 대기 |
+| A5b | 지도 원화를 로블록스판 해도 event_chart_world 로, 항구 위치 자동 맞춤(tools/chart_fit.py) | Claude | 이 PR |
+| A5c | 지도 안개 색·농도, 패널 위치 디자인 검토(오너: Claude 디자인 약함 → GPT·디자인부 판단) | GPT | 요청 |
 | A6 | 지도 아이콘 9개(#21851)·리스본 남녀 초상(#21854) UI 연결 | Claude | 다음 |
 | A7 | 항구 3D: PortScene SIG 랜드마크·문화권 건물·노점 자동 이식 | Claude | 자산 선정 끝(226개) |
 | A8 | 추출기 확장 SeaRoutes·PortEras·StartFallback + 해시 대조 | GPT | 진행 |

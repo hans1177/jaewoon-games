@@ -22,7 +22,7 @@
 | assets/fonts/*-sub.otf | Noto Sans/Serif CJK (부분 글꼴) | SIL OFL 1.1 | 아니오 |
 | assets/ui/ency_bg_book.jpg | roblox-games/mare-essentia/assets/cardart/ency_bg_book.png (JPG 변환) | PROJECT_ORIGINAL_ART (오너 원본, GPT 발견 8056731301) | 확인 필요 |
 | assets/fonts/DejaVuSans-Latin-sub.ttf | DejaVu Sans 라틴 부분 글꼴 | DejaVu Fonts License | 아니오 |
-| assets/ui/ency_map_world.jpg | roblox-games/mare-essentia/assets/cardart/ency_map_world.png (JPG 변환) | PROJECT_ORIGINAL_ART (오너 원본, 로블록스판 백과 지도) | 확인 필요 |
+| assets/ui/event_chart_world.jpg | roblox-games/mare-essentia/assets/cardart/event_chart_world.jpg (동일 파일, 로블록스판 항해 지도) | PROJECT_ORIGINAL_ART (오너 원본, 로블록스판 백과 지도) | 확인 필요 |
 
 ## 2026-12-25: 상품 원화의 AI 출처 확인 (17종)
 
