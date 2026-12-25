@@ -21,6 +21,7 @@ var supplies := 30               # 시작 보급 30(원판)
 var discovered: Dictionary = {}    # 도감에 오른 카드(원판 state.discovered)
 var card_origins: Dictionary = {}
 var morale := 80                  # 사기(원판 state.morale, 0~100)
+var license := 0                  # 항만청 면허 단계(원판 state.license, 0=없음)
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
@@ -56,6 +57,7 @@ func new_game(nid: String) -> void:
 	supplies = 30
 	price_seen = {}
 	fame = 0
+	license = 0
 	morale = 80
 	discovered = {}
 	card_origins = {}
@@ -191,7 +193,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "license": license, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -247,11 +249,11 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "fame": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "fame": 0, "license": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
-	for key in ["coins", "day", "first_profit", "hull", "crew", "supplies", "fame", "morale", "bw", "bl"]:
+	for key in ["coins", "day", "first_profit", "hull", "crew", "supplies", "fame", "license", "morale", "bw", "bl"]:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
@@ -289,6 +291,7 @@ func load_game() -> bool:
 	supplies = staged.supplies
 	price_seen = staged.price_seen
 	fame = staged.fame
+	license = int(staged.get("license", 0))
 	morale = staged.morale
 	discovered = staged.discovered
 	card_origins = staged.card_origins
@@ -682,8 +685,8 @@ func ship_block(sid: String) -> Array:
 		return ["SHIP_REGION", {}]
 	if d.get("techReq") != null:
 		return ["SHIP_TECH", {}]
-	if int(d.get("class", 1)) >= 2:
-		return ["SHIP_LICENSE", {}]
+	if int(d.get("class", 1)) >= 2 and license < int(d.class) - 1:
+		return ["SHIP_LICENSE", {"name": license_name(int(d.class) - 2)}]
 	var net := ship_net_price(sid)
 	if net > coins:
 		return ["SHIP_COINS", {"n": net}]
@@ -707,3 +710,33 @@ func buy_ship(sid: String) -> Array:
 	crew = mini(crew, int(d.get("crew", 20)))
 	save_game()
 	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net}]
+
+
+# ---------- 항만청 면허 — 원판 Facility.luau BuyLicense 그대로 ----------
+func license_name(i: int) -> String:
+	var lics: Array = data.get("Licenses", [])
+	if i < 0 or i >= lics.size():
+		return ""
+	return L.t("LIC_NAME_%d" % (i + 1))
+
+func has_harbormaster(pid: String) -> bool:
+	return data.get("Harbormaster", {}).has(pid)
+
+func next_license() -> Dictionary:
+	var lics: Array = data.get("Licenses", [])
+	return lics[license] if license < lics.size() else {}
+
+func buy_license() -> Array:
+	if not has_harbormaster(port_id):
+		return ["LIC_NO_OFFICE", {}]
+	var lic := next_license()
+	if lic.is_empty():
+		return ["LIC_MAX", {}]
+	if fame < int(lic.fame):
+		return ["LIC_FAME", {"need": int(lic.fame), "now": fame}]
+	if coins < int(lic.fee):
+		return ["LIC_FEE", {"fee": int(lic.fee)}]
+	coins -= int(lic.fee)
+	license += 1
+	save_game()
+	return ["LIC_GOT", {"name": license_name(license - 1), "fee": int(lic.fee), "cls": license + 1}]

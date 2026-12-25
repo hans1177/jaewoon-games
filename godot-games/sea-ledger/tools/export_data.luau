@@ -52,7 +52,13 @@ for id, def in Ships.Ships do
 end
 local trade = { PRODUCE_MULT = TradeMath.PRODUCE_MULT, DEMAND_MULT = TradeMath.DEMAND_MULT, BASE_SELL_RATE = TradeMath.BASE_SELL_RATE, MAX_SELL_RATE = TradeMath.MAX_SELL_RATE,
 	STEP = 0.02, MIN_STOCK_MULT = 0.5, MAX_STOCK_MULT = 2.0, START_COINS = 500, START_SHIP = "caravel" }
-local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade }
+-- 항만청 면허(원판 Ships.Licenses + Facility.BuyLicense): 항만청이 있는 항구는 원판 Facilities.has 로 판정(발전도 1 기준)
+local Facilities = require("./Facilities")
+local harbor = {}
+for id in Ports.Ports do
+	if Facilities.has("harbormaster", id, 1, nil) then harbor[id] = true end
+end
+local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor }
 print("JSON " .. enc(pick))
 
 -- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation

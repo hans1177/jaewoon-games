@@ -16,6 +16,7 @@ var svc_inline: HBoxContainer
 var svc_compact: VBoxContainer
 var svc_actions: HBoxContainer
 var yard_btn: Button
+var lic_btn: Button
 var yard_mode := false
 var title: Label
 var banner: TextureRect
@@ -103,6 +104,14 @@ func _ready() -> void:
 		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
 		refresh())
 	svc_actions.add_child(yard_btn)
+	# 항만청 면허(원판 BuyLicense): 항만청 있는 항구에서만, 다음 면허 수수료를 버튼에
+	lic_btn = UISkin.button("", "paper", Vector2(118, 64))
+	lic_btn.add_theme_font_size_override("font_size", 16)
+	lic_btn.pressed.connect(func():
+		var r: Array = GameState.buy_license()
+		refresh()
+		msg.text = L.t(r[0], r[1]))
+	svc_actions.add_child(lic_btn)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -178,7 +187,7 @@ func _service(kind: String) -> void:
 func _ship_rows() -> void:
 	var GS = GameState
 	var ships: Dictionary = GS.data.get("Ships", {})
-	var ids: Array = ships.keys().filter(func(k): return int(ships[k].get("class", 1)) == 1)
+	var ids: Array = ships.keys().filter(func(k): return int(ships[k].get("class", 1)) <= GS.license + 2)
 	ids.sort_custom(func(a, b): return int(ships[a].price) < int(ships[b].price))
 	for sid in ids:
 		var d: Dictionary = ships[sid]
@@ -241,6 +250,10 @@ func refresh() -> void:
 	if not has_yard:
 		yard_mode = false
 	yard_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if yard_mode else L.t("SHIPYARD_BTN")
+	lic_btn.visible = GS.has_harbormaster(port_id)
+	var nl: Dictionary = GS.next_license()
+	lic_btn.text = L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("LIC_BTN", {"fee": _commas(int(nl.fee))})
+	lic_btn.disabled = nl.is_empty()
 	for c in list.get_children():
 		c.queue_free()
 	if yard_mode:
