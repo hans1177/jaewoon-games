@@ -243,6 +243,48 @@ end
 
 -- The original accessory set contains distinct rigid waist pouches and chest charms.
 local CAPTAIN_CHEST_CHARMS = { china = true, japan = true, malabar = true, ottoman = true, swahili = true }
+-- This exact replacement is a five-piece waist scabbard, not the older trade charm.
+-- Keep the legacy chest target and all unrelated visual accessories unchanged.
+local SWAHILI_WAIST_SOURCE = "captain_source_captain_swahili_accessory_v2"
+local SWAHILI_WAIST_ID = 76753019518149
+local SWAHILI_WAIST_MESHES = {
+ ["Curved scabbard"]=true, ["Hilt"]=true, ["Hilt cap"]=true,
+ ["Scabbard ring"]=true, ["Scabbard ring.001"]=true,
+}
+local function swahiliWaistMeshes(model)
+ if not model or not model:IsA("Model") or model:GetAttribute("RobloxAiReplacement")==true then return nil end
+ local meshes={}
+ for _,part in model:GetDescendants() do
+  if part:IsA("BasePart") and part.Transparency<0.95 then
+   if not part:IsA("MeshPart") or not SWAHILI_WAIST_MESHES[part.Name] or meshes[part.Name]
+    or part.MeshId=="" then return nil end
+   meshes[part.Name]=part
+  elseif part:IsA("Bone") or part:IsA("Accessory") or part:IsA("WrapLayer") then return nil end
+ end
+ for name in SWAHILI_WAIST_MESHES do if not meshes[name] then return nil end end
+ return meshes
+end
+local function swahiliWaistSourceMeshes()
+ if D.AssetIds["People/"..SWAHILI_WAIST_SOURCE]~=SWAHILI_WAIST_ID then return nil end
+ local library=ReplicatedStorage:FindFirstChild("MareAssets")
+ local people=library and library:FindFirstChild("People")
+ return swahiliWaistMeshes(people and people:FindFirstChild(SWAHILI_WAIST_SOURCE))
+end
+local function swahiliWaistMounted(character,item,original)
+ local waist=character:FindFirstChild("LowerTorso")
+ if not original or not waist or not waist:IsA("BasePart") or not item or item.Parent~=character
+  or item:GetAttribute("CaptainSourceKey")~=SWAHILI_WAIST_SOURCE
+  or item:GetAttribute("RegisteredAssetId")~=SWAHILI_WAIST_ID then return false end
+ local meshes=swahiliWaistMeshes(item)
+ if not meshes then return false end
+ for name,part in meshes do
+  local src=original[name]
+  if not src or part.MeshId~=src.MeshId or part.TextureID~=src.TextureID or part.Anchored then return false end
+  local weld=part:FindFirstChildOfClass("WeldConstraint")
+  if not weld or not weld.Enabled or weld.Part0~=waist or weld.Part1~=part then return false end
+ end
+ return true
+end
 
 -- The raw garment pieces are welded to the body, not queryable by physics.
 -- Find their visible front bounds on the same moving joint at the accessory seat.
@@ -723,11 +765,22 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		local visualKey = visualCandidates[1]
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if jobVisualKey then visualId elseif valid then registered else visualId
+		local defaultSwahiliWaist = nationId=="swahili" and slot.suffix=="accessory"
+			and not (roomAccessory and roomAccessory.slot=="accessory")
+			and (roomAccessory or not wardrobe or not wardrobe.roomAccessory or wardrobe.roomAccessory=="")
+		local waistOriginal = defaultSwahiliWaist and swahiliWaistSourceMeshes()
+		local function retainAtCurrentTarget(item, id)
+			if not waistOriginal or id~=SWAHILI_WAIST_ID or item:GetAttribute("MareCaptainRoomModel")==true
+				or item:GetAttribute("CaptainVisualSourceKey")~=SWAHILI_WAIST_SOURCE
+				or item:GetAttribute("CaptainSourceKey")~=SWAHILI_WAIST_SOURCE then return true end
+			return swahiliWaistMounted(character,item,waistOriginal)
+		end
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
 			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
 		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId
 			and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
-			and ((valid and not jobVisualKey) or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
+			and ((valid and not jobVisualKey) or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId)
+			and retainAtCurrentTarget(old,activeId) then continue end
 		local fitted
 		-- Explicit room accessory was handled above. For default accessories prefer a valid job tool,
 		-- then the nation's native/registered fallback, never remove a mounted item before fit works.
@@ -748,7 +801,8 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		if not fitted and not isHair then
 			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
 				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
-				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
+				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId
+				and retainAtCurrentTarget(old,visualId) then continue end
 			local target = if slot.suffix == "hat" then "Head"
 				elseif CAPTAIN_CHEST_CHARMS[nationId] then "UpperTorso" else "LowerTorso"
 			for _, candidate in visualCandidates do
@@ -756,11 +810,15 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				local candidateId = D.AssetIds["People/" .. candidate]
 				if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == candidateId
 					and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
-					and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then
+					and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId
+					and retainAtCurrentTarget(old,candidateId) then
 					fitted = old
 					break
 				end
-				fitted = fitCaptainSource(character, candidate, slot.name, target, nil, garment)
+				local exactWaist = defaultSwahiliWaist and candidate==SWAHILI_WAIST_SOURCE and candidateId==SWAHILI_WAIST_ID
+				if exactWaist and not waistOriginal then continue end
+				fitted = fitCaptainSource(character, candidate, slot.name, if exactWaist then "LowerTorso" else target, nil, garment)
+				if exactWaist and fitted and not swahiliWaistMounted(character,fitted,waistOriginal) then fitted:Destroy(); fitted=nil end
 				if fitted then fitted:SetAttribute("CaptainVisualSourceKey",candidate); break end
 			end
 			if fitted == old and fitted then continue end
