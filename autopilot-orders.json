@@ -3,12 +3,12 @@
     "id": "studio-unreachable",
     "kind": "infra",
     "task": "health",
-    "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index",
+    "text": "Studio 점검이 중간에 멈춤: step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant setti",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:studio-unreachable",
     "firstAt": 1795860213035,
-    "lastAt": 1798167740001,
-    "seen": 100
+    "lastAt": 1798191300202,
+    "seen": 101
   },
   {
     "id": "no-mobs",
@@ -18,8 +18,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:no-mobs",
     "firstAt": 1794371928830,
-    "lastAt": 1798186248955,
-    "seen": 28
+    "lastAt": 1798191300202,
+    "seen": 29
   },
   {
     "id": "sky-missing",
@@ -29,8 +29,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:sky-missing",
     "firstAt": 1794371928830,
-    "lastAt": 1798186248955,
-    "seen": 28
+    "lastAt": 1798191300202,
+    "seen": 29
   },
   {
     "id": "sparse-world",
@@ -40,19 +40,19 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:sparse-world",
     "firstAt": 1794371928830,
-    "lastAt": 1798186248955,
-    "seen": 28
+    "lastAt": 1798191300202,
+    "seen": 29
   },
   {
     "id": "console-errors",
     "kind": "error",
     "task": "health",
-    "text": "콘솔 오류 64건. 첫 오류: MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=106385971146946 because 'could not fetch'",
+    "text": "콘솔 오류 37건. 첫 오류: MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=138982269695819 because 'could not fetch'",
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:console-errors",
     "firstAt": 1794456463187,
-    "lastAt": 1798186248955,
-    "seen": 25
+    "lastAt": 1798191300202,
+    "seen": 26
   },
   {
     "id": "ui-missing",
@@ -62,8 +62,8 @@
     "game": "mare-essentia",
     "fingerprint": "mare-essentia:ui-missing",
     "firstAt": 1794456463187,
-    "lastAt": 1798186248955,
-    "seen": 23
+    "lastAt": 1798191300202,
+    "seen": 24
   },
   {
     "id": "card-ui-issues",
@@ -75,6 +75,32 @@
     "firstAt": 1795899298506,
     "lastAt": 1798130661507,
     "seen": 8
+  },
+  {
+    "id": "asset-fail",
+    "kind": "asset_link",
+    "task": "health",
+    "text": "화면 이미지 13/13 불러오기 실패. ID: 104919049969988,110830147193749,106406827978222,71841132909580,90313817000176,111939894766514,86492002082172,91106383520152",
+    "ids": [
+      "104919049969988",
+      "110830147193749",
+      "106406827978222",
+      "71841132909580",
+      "90313817000176",
+      "111939894766514",
+      "86492002082172",
+      "91106383520152",
+      "117678913448774",
+      "114388109089757",
+      "122219575774638",
+      "138125733202179",
+      "137234405040591"
+    ],
+    "game": "mare-essentia",
+    "fingerprint": "mare-essentia:asset-fail",
+    "firstAt": 1797233081980,
+    "lastAt": 1798191300202,
+    "seen": 4
   },
   {
     "id": "directive-gap-intro-runtime-state-pass",
@@ -218,32 +244,6 @@
     "fingerprint": "mare-essentia:directive-gap-motion-run-contralateral-pass",
     "firstAt": 1796854911804,
     "lastAt": 1797554590015,
-    "seen": 3
-  },
-  {
-    "id": "asset-fail",
-    "kind": "asset_link",
-    "task": "health",
-    "text": "화면 이미지 13/13 불러오기 실패. ID: 91106383520152,71841132909580,110830147193749,138125733202179,90313817000176,114388109089757,117678913448774,122219575774638",
-    "ids": [
-      "91106383520152",
-      "71841132909580",
-      "110830147193749",
-      "138125733202179",
-      "90313817000176",
-      "114388109089757",
-      "117678913448774",
-      "122219575774638",
-      "106406827978222",
-      "86492002082172",
-      "104919049969988",
-      "111939894766514",
-      "137234405040591"
-    ],
-    "game": "mare-essentia",
-    "fingerprint": "mare-essentia:asset-fail",
-    "firstAt": 1797233081980,
-    "lastAt": 1798186248955,
     "seen": 3
   },
   {
