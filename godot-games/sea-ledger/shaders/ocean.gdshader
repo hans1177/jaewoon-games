@@ -7,6 +7,8 @@ uniform vec4 deep_color : source_color = vec4(0.03, 0.14, 0.24, 1.0);
 uniform vec4 shallow_color : source_color = vec4(0.08, 0.36, 0.44, 1.0);
 uniform vec4 sss_color : source_color = vec4(0.10, 0.55, 0.50, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.93, 0.95, 0.95, 1.0);
+uniform float ripple_depth = 0.55;
+uniform float water_roughness = 0.05;
 uniform sampler2D ripple_a : hint_normal;
 uniform sampler2D ripple_b : hint_normal;
 uniform vec4 waves[6];          // dir.xy, steepness, wavelength (GDScript와 같은 값)
@@ -90,7 +92,7 @@ void fragment() {
 	vec3 n1 = texture(ripple_a, uv1).xyz * 2.0 - 1.0;
 	vec3 n2 = texture(ripple_b, uv2).xyz * 2.0 - 1.0;
 	NORMAL_MAP = normalize(vec3(n1.xy + n2.xy * 0.7, 1.0)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = 0.55;
+	NORMAL_MAP_DEPTH = ripple_depth;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 col = mix(deep_color.rgb, shallow_color.rgb, crest * 0.8);
 	col += sss_color.rgb * pow(crest, 3.0) * 0.35;  // 물마루를 빛이 통과하는 느낌
@@ -98,7 +100,7 @@ void fragment() {
 	float foam = clamp(max(crest_foam * 0.7, max(hull_foam(wpos.xz), wake_foam(wpos.xz))), 0.0, 1.0);
 	foam *= smoothstep(0.0, 0.25, foam + n2.y * 0.15);
 	ALBEDO = mix(col, foam_color.rgb, foam);
-	ROUGHNESS = mix(0.05, 0.6, foam);
+	ROUGHNESS = mix(water_roughness, 0.6, foam);
 	METALLIC = 0.0;
 	SPECULAR = mix(0.55, 0.2, foam);
 	EMISSION = col * fres * 0.18;
