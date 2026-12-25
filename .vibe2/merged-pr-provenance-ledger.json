@@ -21,134 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_e2e8335bb8e1d668a627acac",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "ASSISTANT_OR_AUTOMATION_CODING",
-      "task": {
-        "taskId": "merged-pr-2733",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "7b774afc65fe03a64d14d76487d01c30ee468abd",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 2733,
-        "baseBranch": "main",
-        "headBranch": "assistant/roblox-simple-multiplayer-f9",
-        "baseSha": "7b774afc65fe03a64d14d76487d01c30ee468abd",
-        "headSha": "0c13038c84871386d79dbb57f6d8cb538c70f946",
-        "mergeCommitSha": "d5343ea3219f3e937abda4b229633cdaec4e2458",
-        "mergedAt": "2026-09-23T18:54:20Z",
-        "authorLogin": "hans1177",
-        "titleHash": "4ecc39e6f464a20e8d22106ded0d9791b34da85b16959baa712c76f73143e9cd",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "assistant/roblox-simple-multiplayer-f9",
-        "candidateSha": "0c13038c84871386d79dbb57f6d8cb538c70f946"
-      },
-      "changeStats": {
-        "changedFileCount": 7,
-        "codingRelevantFileCount": 7,
-        "addedLineCount": 99,
-        "deletedLineCount": 13,
-        "changedFiles": [
-          ".github/workflows/company-development-roblox-final-review-revalidation.yml",
-          "company-learning/platform-release-roadmap.json",
-          "qa/company-development-roblox-headless-fast-mvp.test.mjs",
-          "qa/company-development-roblox-runtime-foundation.test.mjs",
-          "qa/vibe2-queue-control.test.mjs",
-          "tools/company-development-roblox-headless-fast-mvp.mjs",
-          "tools/company-development-roblox-runtime-foundation.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/company-development-roblox-final-review-revalidation.yml",
-          "company-learning/platform-release-roadmap.json",
-          "qa/company-development-roblox-headless-fast-mvp.test.mjs",
-          "qa/company-development-roblox-runtime-foundation.test.mjs",
-          "qa/vibe2-queue-control.test.mjs",
-          "tools/company-development-roblox-headless-fast-mvp.mjs",
-          "tools/company-development-roblox-runtime-foundation.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:2733",
-        "merge-commit:d5343ea3219f3e937abda4b229633cdaec4e2458",
-        "base-main:7b774afc65fe03a64d14d76487d01c30ee468abd"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_69a695f609a44ce45883b6b7",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -696538,6 +696410,128 @@
         "pull-request:21748",
         "merge-commit:b188f05323d02fb3680ac8e817bae56682cb8ab2",
         "base-main:c9352e54208d9bde637da337f2d6a2de6d6758b0"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_9be4c63d5d5b504dab31163e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-21751",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f90b9ca13d8b65162efcbc7752c042f1845631a3",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 21751,
+        "baseBranch": "main",
+        "headBranch": "gpt/captain-passive-1517-home-wear-qa",
+        "baseSha": "f90b9ca13d8b65162efcbc7752c042f1845631a3",
+        "headSha": "bfe38d0dc514d4cd37640a7015b07900568d53c9",
+        "mergeCommitSha": "c25beceaf65e20ac8f7c25c86693832bc753b0b7",
+        "mergedAt": "2026-12-25T02:55:14Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ce46902df1afee04136f400769108dfd7a31f7ef23b94ee0bdd68258730333f0",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/captain-passive-1517-home-wear-qa",
+        "candidateSha": "bfe38d0dc514d4cd37640a7015b07900568d53c9"
+      },
+      "changeStats": {
+        "changedFileCount": 4,
+        "codingRelevantFileCount": 4,
+        "addedLineCount": 157,
+        "deletedLineCount": 40,
+        "changedFiles": [
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainCommonWardrobe.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-companion-mesh-export.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-passive-1517-home-captain-wear-manual.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainCommonWardrobe.client.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/CaptainEdoNativeGarment.client.luau",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-companion-mesh-export.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-passive-1517-home-captain-wear-manual.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:21751",
+        "merge-commit:c25beceaf65e20ac8f7c25c86693832bc753b0b7",
+        "base-main:f90b9ca13d8b65162efcbc7752c042f1845631a3"
       ],
       "capabilityDomains": [],
       "safety": {
