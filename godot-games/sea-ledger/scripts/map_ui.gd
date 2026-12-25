@@ -381,6 +381,11 @@ func _start_voyage() -> void:
 func _process(delta: float) -> void:
 	if voyage.is_empty() or not visible or voyage.has("paused"):
 		return
+	# A resolved last-day battle must arrive without adding another voyage day.
+	if float(voyage.day_f) >= float(voyage.days):
+		_arrive()
+		queue_redraw()
+		return
 	# 하루 = 0.6초로 진행
 	var before := int(voyage.day_f)
 	voyage.day_f = float(voyage.day_f) + delta / 0.6
@@ -390,6 +395,9 @@ func _process(delta: float) -> void:
 		if not voyage.applied and now >= int(voyage.event_day):
 			voyage.applied = true
 			_apply_event(voyage.event)
+			if voyage.has("paused"):
+				queue_redraw()
+				return
 	if float(voyage.day_f) >= float(voyage.days):
 		_arrive()
 	queue_redraw()
