@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_workshop_fishery",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 186932,
+  "triangles": 690,
+  "sourceSha256": "6aedd75a8e05e633d0e5c2995598420fef6d5c4610a6ca4a49ea66458e3d8aa1",
+  "sha256": "6aedd75a8e05e633d0e5c2995598420fef6d5c4610a6ca4a49ea66458e3d8aa1",
+  "sourceGitBlobSha1": "23bb85399186ed3188baa295949402a6bd743593",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "cb8baf2273369f7ef068e5e5458f5ef38968114a",
+  "workflowRun": "51836281001",
+  "params": {
+    "port": "south",
+    "style": "south",
+    "kind": "workshop_fishery"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 690,
+    "bytes": 186932
+  }
+}
