@@ -18,6 +18,7 @@ var tab := "goods"
 var tab_btns := {}
 var title: Label
 var head_box: Control
+var chips: HFlowContainer   # 상태 칩(돈·화물·선체·선원·보급·날짜)
 var panel_box: PanelContainer
 var banner: TextureRect
 var close_btn: Button
@@ -38,7 +39,7 @@ func _ready() -> void:
 	panel.anchor_right = 0.9
 	panel.anchor_top = 0.05
 	panel.anchor_bottom = 0.95
-	panel.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 90, 34))
+	panel.add_theme_stylebox_override("panel", UISkin.page() if UISkin.small() else UISkin.box("ui_frame_book.png", 90, 34))
 	add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
@@ -79,7 +80,12 @@ func _ready() -> void:
 	close_btn.pressed.connect(func(): closed.emit())
 	head.add_child(close_btn)
 	header = _label("", 19, INK)
+	header.visible = false
 	col.add_child(header)
+	chips = HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 8)
+	chips.add_theme_constant_override("v_separation", 4)
+	col.add_child(chips)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	col.add_child(tabs)
@@ -88,6 +94,8 @@ func _ready() -> void:
 		tb.add_theme_font_size_override("font_size", 18)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.set_meta("key", spec[1])
+		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "yard": "ship", "port": "port"}[spec[0]])
+		tb.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tb.pressed.connect(func():
 			tab = spec[0]
 			msg.text = ""
@@ -202,7 +210,7 @@ func _ship_rows() -> void:
 
 func _compact_content_width() -> float:
 	# 전체 창: 화면 너비에서 장정 테두리 안쪽 여백(양쪽 34)과 스크롤 막대만 뺀다
-	return maxf(1.0, size.x - 68.0 - 8.0)
+	return maxf(1.0, size.x - (20.0 if _narrow() else 68.0) - 8.0)
 
 
 # ---------- 카드: 제목 · 지금 상태(한두 줄) · 할 일 버튼 ----------
@@ -390,6 +398,39 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 	add_child(scene_node)
 	scene_node.play(q, mode, rewards)
 
+## 아이콘 + 숫자 칩. 위험하면(돈 0·화물 가득·선체 40% 아래·선원 절반 아래·보급 20 아래) 붉게.
+func _chips(items: Array) -> void:
+	for c in chips.get_children():
+		c.queue_free()
+	var nar := _narrow()
+	chips.tooltip_text = header.text
+	for it in items:
+		var warn: bool = it[2]
+		var pc := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.52, 0.13, 0.08) if warn else Color(0.27, 0.17, 0.09)
+		sb.border_color = Color(0.80, 0.60, 0.28)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(14)
+		sb.content_margin_left = 9
+		sb.content_margin_right = 12
+		sb.content_margin_top = 2 if nar else 4
+		sb.content_margin_bottom = 2 if nar else 4
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		pc.add_child(h)
+		var ic := TextureRect.new()
+		ic.texture = UISkin.icon(it[0])
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.custom_minimum_size = Vector2(16, 16) if nar else Vector2(20, 20)
+		ic.modulate = Color(0.98, 0.80, 0.42)
+		h.add_child(ic)
+		h.add_child(_label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84)))
+		chips.add_child(pc)
+
 func refresh() -> void:
 	if port_id == "":
 		return
@@ -401,7 +442,9 @@ func refresh() -> void:
 	var sd: Dictionary = GS.ship_def()
 	# 상태 한 줄(돈·화물·선체·선원·보급) — 어느 탭에서나 같은 자리
 	header.text = L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) + " · " + L.t("DAY_N", {"day": GS.day + 1})
-	header.add_theme_font_size_override("font_size", 16 if _narrow() else 19)
+	_chips([["coin", _commas(GS.coins), GS.coins <= 0], ["crate", "%d/%d" % [GS.cargo_used(), GS.cargo_cap()], GS.cargo_used() >= GS.cargo_cap()],
+		["hull", "%d/%d" % [GS.hull, int(sd.get("hull", 100))], GS.hull * 10 < int(sd.get("hull", 100)) * 4], ["crew", str(GS.crew), GS.crew * 2 < int(sd.get("crew", 20))],
+		["food", str(GS.supplies), GS.supplies < 20], ["day", L.t("DAY_N", {"day": GS.day + 1}), false]])
 	# 폰: 배너를 낮춰 교역품 줄이 더 많이 보이게(교역품이 화면의 주인공)
 	head_box.custom_minimum_size.y = 46 if _narrow() else 92
 	# 메뉴 창 = 전체 화면(오너 2026-12-26 "메뉴 창도 전체창 아니야?"): 뒤 3D 가 비치지 않게 화면 끝까지
@@ -410,14 +453,17 @@ func refresh() -> void:
 	panel_box.anchor_left = 0.0
 	panel_box.anchor_right = 1.0
 	title.add_theme_font_size_override("font_size", 22 if _narrow() else 34)
-	close_btn.offset_top = -23 if _narrow() else -32
-	close_btn.offset_bottom = 23 if _narrow() else 32
+	close_btn.custom_minimum_size = Vector2(96, 38) if _narrow() else Vector2(120, 64)
+	close_btn.icon = UISkin.icon("close") if _narrow() else null
+	close_btn.offset_top = -19 if _narrow() else -32
+	close_btn.offset_bottom = 19 if _narrow() else 32
 	for k in tab_btns:
 		(tab_btns[k] as Button).custom_minimum_size.y = 46 if _narrow() else 56
 	for k in tab_btns:
 		var tb: Button = tab_btns[k]
 		tb.text = L.t(str(tb.get_meta("key")))
 		UISkin.restyle(tb, "ink" if k == tab else "paper")
+		UISkin.flat_skin(tb, "ink" if k == tab else "paper")   # 탭은 늘 납작한 판(아이콘이 장식 줄과 겹치지 않게)
 	for c in list.get_children():
 		c.queue_free()
 	if popup and is_instance_valid(popup):
@@ -515,37 +561,41 @@ func _popup(gid: String, tag: String) -> void:
 	art_col.add_theme_constant_override("separation", 4)
 	art_box.add_child(art_col)
 	art_col.add_child(art)
-	# 3D 돌려 보기: 모델이 있으면 원화 자리에 돌아가는 3D, 원화는 오른쪽 아래 작은 액자로(누르면 서로 바뀜)
+	# 진열대: 3D 상품 하나만 크게(오너 2026-12-26 "원화 안 두 개 보여줄 필요 없어"). 3D 가 없는 상품만 원화를 보여 준다.
 	var mv = load("res://scripts/model_view.gd").new()
 	var px := int(art.custom_minimum_size.x)
 	if mv.show_model(GoodIcon.model_path(gid), px):
 		art.visible = false
-		art_col.add_child(mv)
-		art_col.move_child(mv, 0)
-		var inset := TextureRect.new()
-		inset.texture = art.texture
-		inset.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		inset.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		inset.size = Vector2(px * 0.32, px * 0.32)
-		inset.position = Vector2(px * 0.66, px * 0.66)
-		inset.mouse_filter = Control.MOUSE_FILTER_STOP
-		mv.add_child(inset)
-		var hint := Label.new()
+		var stage := TextureRect.new()   # 등급 색이 은은히 도는 조명 배경
+		var grad := Gradient.new()
+		grad.set_color(0, Color(0.93, 0.80, 0.56).lerp(_rarity_color(rar), 0.12))
+		grad.set_color(1, Color(0.20, 0.12, 0.07))
+		var gt := GradientTexture2D.new()
+		gt.gradient = grad
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.42)
+		gt.fill_to = Vector2(0.5, 1.12)
+		gt.width = 256
+		gt.height = 256
+		stage.texture = gt
+		stage.custom_minimum_size = Vector2(px, px)
+		stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art_col.add_child(stage)
+		art_col.move_child(stage, 0)
+		mv.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		stage.add_child(mv)
+		var hint := Label.new()   # 잠깐 보였다 사라지는 안내
 		hint.text = L.t("MODEL_HINT")
-		hint.add_theme_font_size_override("font_size", 12 if nar else 14)
-		hint.add_theme_color_override("font_color", Color(0.35, 0.25, 0.12))
-		hint.position = Vector2(6, 4)
-		if not nar:
-			mv.add_child(hint)
-		inset.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed:
-				mv.visible = false
-				art.visible = true)
-		art.mouse_filter = Control.MOUSE_FILTER_STOP
-		art.gui_input.connect(func(e: InputEvent):
-			if e is InputEventMouseButton and e.pressed:
-				art.visible = false
-				mv.visible = true)
+		hint.add_theme_font_size_override("font_size", 12 if nar else 15)
+		hint.add_theme_color_override("font_color", Color(1.0, 0.94, 0.80))
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.anchor_right = 1.0
+		hint.offset_top = 4
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stage.add_child(hint)
+		var ht := hint.create_tween()
+		ht.tween_interval(2.0)
+		ht.tween_property(hint, "modulate:a", 0.0, 0.8)
 	else:
 		mv.free()
 	# 품질 등급 띠(원판 도감 카드 희귀도)
