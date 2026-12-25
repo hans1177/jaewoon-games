@@ -3,6 +3,9 @@ extends SceneTree
 ## 사용: godot --headless --script res://tools/glb_check.gd -- <목록.txt> <결과.jsonl>
 ## 목록 파일 한 줄에 GLB 절대경로 하나. 결과는 한 줄에 JSON 하나:
 ##   path, ok, error, meshes, tris, bones, anims[], materials, textures, size[x,y,z]
+##   + 단계 실측(2026-12-26 제작기 세분화, 판정은 tools/vibe_stage_report.py 가 함 — 여기선 재기만 한다):
+##   degenerate(넓이 0 삼각형), uv(UV 있는 면 비율), normals, tex_max(가장 큰 텍스처 변), pbr{albedo,normal,orm},
+##   skinned_verts, max_influence(정점당 실제 영향 뼈 수 최대), unweighted(가중치 합<0.01 정점), anim_len{이름:초}
 ## 프로젝트 가져오기(import) 없이 GLTFDocument 로 바로 읽어서 게임 실행 때와 같은 경로를 탄다.
 
 
@@ -26,7 +29,12 @@ func _init() -> void:
 
 
 func _check(path: String) -> Dictionary:
-	var r := {"path": path, "ok": false, "error": "", "meshes": 0, "tris": 0, "bones": 0, "anims": [], "materials": 0, "textures": 0, "size": [0, 0, 0]}
+	var r := {"path": path, "ok": false, "error": "", "meshes": 0, "tris": 0, "bones": 0, "anims": [], "materials": 0, "textures": 0, "size": [0, 0, 0],
+		"degenerate": 0, "uv": 0.0, "normals": 0.0, "tex_max": 0, "pbr": {"albedo": 0, "normal": 0, "orm": 0},
+		"skinned_verts": 0, "max_influence": 0, "unweighted": 0, "anim_len": {}}
+	var surf_n := 0
+	var surf_uv := 0
+	var surf_nrm := 0
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	var need := _required_ext(path)
@@ -65,6 +73,22 @@ func _check(path: String) -> Dictionary:
 					r["tris"] += (idx as PackedInt32Array).size() / 3
 				elif verts is PackedVector3Array:
 					r["tris"] += (verts as PackedVector3Array).size() / 3
+				_measure_surface(r, arr)
+				surf_n += 1
+				var uvs: Variant = arr[Mesh.ARRAY_TEX_UV]
+				if uvs is PackedVector2Array and (uvs as PackedVector2Array).size() > 0:
+					surf_uv += 1
+				var nrm: Variant = arr[Mesh.ARRAY_NORMAL]
+				if nrm is PackedVector3Array and (nrm as PackedVector3Array).size() > 0:
+					surf_nrm += 1
+				var mat := mi.get_active_material(s)
+				if mat is BaseMaterial3D:
+					var bm := mat as BaseMaterial3D
+					for pair in [["albedo", bm.albedo_texture], ["normal", bm.normal_texture if bm.normal_enabled else null], ["orm", bm.roughness_texture if bm.roughness_texture else bm.metallic_texture]]:
+						var t: Texture2D = pair[1]
+						if t:
+							r["pbr"][pair[0]] += 1
+							r["tex_max"] = maxi(int(r["tex_max"]), maxi(t.get_width(), t.get_height()))
 			var b := mi.get_aabb()
 			b = mi.transform * b
 			aabb = b if first else aabb.merge(b)
@@ -77,7 +101,10 @@ func _check(path: String) -> Dictionary:
 			for a in ap.get_animation_list():
 				if a != "RESET":
 					names.append(String(a))
+					r["anim_len"][String(a)] = snappedf(ap.get_animation(a).length, 0.01)
 	root.free()
+	r["uv"] = snappedf(float(surf_uv) / surf_n, 0.01) if surf_n > 0 else 0.0
+	r["normals"] = snappedf(float(surf_nrm) / surf_n, 0.01) if surf_n > 0 else 0.0
 	r["size"] = [snappedf(aabb.size.x, 0.01), snappedf(aabb.size.y, 0.01), snappedf(aabb.size.z, 0.01)]
 	r["nodes"] = st.get_nodes().size()
 	if r["meshes"] == 0 and (int(r["bones"]) > 0 or not (r["anims"] as Array).is_empty() or int(r["nodes"]) >= 10):
@@ -92,6 +119,37 @@ func _check(path: String) -> Dictionary:
 	else:
 		r["ok"] = true
 	return r
+
+
+# 넓이 0 삼각형, 정점당 영향 뼈 수·무가중 정점(스킨 메시만)
+func _measure_surface(r: Dictionary, arr: Array) -> void:
+	var verts: Variant = arr[Mesh.ARRAY_VERTEX]
+	if not verts is PackedVector3Array:
+		return
+	var v := verts as PackedVector3Array
+	var idx: Variant = arr[Mesh.ARRAY_INDEX]
+	var ix: PackedInt32Array = idx if idx is PackedInt32Array and (idx as PackedInt32Array).size() > 0 else PackedInt32Array(range(v.size()))
+	for t in range(0, ix.size() - 2, 3):
+		var a := v[ix[t]]
+		if (v[ix[t + 1]] - a).cross(v[ix[t + 2]] - a).length_squared() < 1e-14:
+			r["degenerate"] += 1
+	var w: Variant = arr[Mesh.ARRAY_WEIGHTS]
+	if not w is PackedFloat32Array or (w as PackedFloat32Array).is_empty():
+		return
+	var wf := w as PackedFloat32Array
+	var per := wf.size() / v.size() if v.size() > 0 else 4
+	r["skinned_verts"] += v.size()
+	for i in v.size():
+		var cnt := 0
+		var sum := 0.0
+		for k in per:
+			var x := wf[i * per + k]
+			sum += x
+			if x > 0.001:
+				cnt += 1
+		r["max_influence"] = maxi(int(r["max_influence"]), cnt)
+		if sum < 0.01:
+			r["unweighted"] += 1
 
 
 func _required_ext(path: String) -> Array:

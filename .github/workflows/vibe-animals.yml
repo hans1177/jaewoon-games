@@ -41,6 +41,8 @@ jobs:
             tools/vibe_tuned
             tools/vibe_animal_stage.py
             tools/vibe_godot_gate.sh
+            tools/vibe_stages.json
+            tools/vibe_stage_report.py
             godot-games/sea-ledger/tools/glb_check.gd
             tools/vibe_revision_loop.py
             tools/vibe_monster_review.py
@@ -119,7 +121,7 @@ jobs:
       - name: Godot gate (뼈·동작까지 고도에서 확인)
         if: ${{ steps.generate.outputs.animals_found == 'true' }}
         shell: bash
-        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/animals" --rigged | tee -a "$GITHUB_STEP_SUMMARY"
+        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/animals" --rigged --kind=animal | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.generate.outputs.animals_found == 'true' }}
         with:

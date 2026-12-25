@@ -47,6 +47,8 @@ jobs:
             tools/vibe_town_landmark.py
             tools/vibe_town_stage.py
             tools/vibe_godot_gate.sh
+            tools/vibe_stages.json
+            tools/vibe_stage_report.py
             godot-games/sea-ledger/tools/glb_check.gd
             tools/vibe_revision_loop.py
             tools/vibe_tuned
@@ -211,7 +213,7 @@ jobs:
       - name: Godot gate (제작기 결과가 고도에서도 열려야 제출)
         if: ${{ steps.build_assets.outputs.passed != '' && steps.build_assets.outputs.passed != '0' }}
         shell: bash
-        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/town/passed" --prune | tee -a "$GITHUB_STEP_SUMMARY"
+        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/town/passed" --prune --kind=town_prop | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ always() && (github.event_name != 'schedule' || steps.plan.outputs.items != '') }}
         with:

@@ -1,0 +1,19 @@
+{
+  "_doc": "바이브 제작기 8단계 공통 뼈대(2026-12-26 Claude·GPT 합의안 #20742). 판정은 tools/vibe_stage_report.py, 실측은 godot-games/sea-ledger/tools/glb_check.gd. 값은 첫 기준이며 GPT가 4·6·7단계 기준을 채운다. 차단 아님(기록·부족 단계 표시만).",
+  "stages": [
+    {"id": "shape", "name": "1 형상", "measure": "size·tris"},
+    {"id": "topology", "name": "2 토폴로지", "measure": "degenerate·meshes"},
+    {"id": "uv_pbr", "name": "3 UV·PBR", "measure": "uv·normals·pbr·tex_max"},
+    {"id": "rig", "name": "4 리그", "measure": "bones"},
+    {"id": "weights", "name": "5 가중치", "measure": "max_influence·unweighted"},
+    {"id": "motion", "name": "6 동작·천", "measure": "anims·anim_len"},
+    {"id": "render", "name": "7 조명·렌더", "measure": "사람 눈 검수(썸네일) — GPT 기준 대기"},
+    {"id": "engine", "name": "8 엔진 통합", "measure": "고도 4.3 열림"}
+  ],
+  "kinds": {
+    "animal": {"name": "동물", "tri_max": 12000, "size_m": [0.05, 8.0], "tex_max": 2048, "need_uv": true, "need_pbr": ["albedo"], "need_rig": true, "bones_min": 8, "max_influence": 4, "need_motion": ["idle", "walk"]},
+    "town_prop": {"name": "마을 소품·건물", "tri_max": 15000, "size_m": [0.1, 40.0], "tex_max": 2048, "need_uv": false, "need_pbr": [], "need_rig": false},
+    "field_backdrop": {"name": "필드 원경", "tri_max": 60000, "size_m": [5.0, 3000.0], "tex_max": 4096, "need_uv": false, "need_pbr": [], "need_rig": false},
+    "character": {"name": "사람(7등신)", "tri_max": 20000, "size_m": [1.4, 2.1], "tex_max": 2048, "need_uv": true, "need_pbr": ["albedo", "normal"], "need_rig": true, "bones_min": 12, "max_influence": 4, "need_motion": ["idle", "walk"]}
+  }
+}
