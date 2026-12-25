@@ -3,10 +3,57 @@
  "art": "oak_cask_grape.png",
  "art_sha256": "0287bfad89b953101693c03dc8a1ad5afecc919d132c8ebd56cf97805c05bfe3",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 118068,
- "tris": 5999,
- "seconds": 32.2,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.85,
+  "strip": false
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7662,
+   "iou": 0.7076
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.6701,
+   "iou": 0.5448
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.7498,
+   "iou": 0.6813
+  },
+  {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.7663,
+   "iou": 0.7076
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 161116,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 15030,
+ "score": 0.7663,
+ "iou": 0.7076,
+ "seconds": 130.2,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

@@ -3,10 +3,48 @@
  "art": "saffron.png",
  "art_sha256": "64ddd746be581a8328dc6ed9990a1a4709d95aae9c1f9fc6f29f261373315349",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 129568,
- "tris": 6000,
- "seconds": 14.8,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7815,
+   "iou": 0.7629
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7319,
+   "iou": 0.6846
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8761,
+   "iou": 0.9193
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 177188,
+ "backdrop_faces_removed": 452,
+ "art_projected_vertices": 24918,
+ "score": 0.8761,
+ "iou": 0.9193,
+ "seconds": 60.2,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

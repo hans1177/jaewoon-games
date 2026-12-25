@@ -3,10 +3,30 @@
  "art": "b_venice_fine_glass.png",
  "art_sha256": "89c6ef9f71579c988ec5c8963787ef8e5a53da636b1ba3a0a3ef2ae1fcb942a9",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 43144,
- "tris": 6000,
- "seconds": 14.8,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.836,
+   "iou": 0.7968
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 58344,
+ "backdrop_faces_removed": 62,
+ "art_projected_vertices": 9671,
+ "score": 0.836,
+ "iou": 0.7968,
+ "seconds": 18.7,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

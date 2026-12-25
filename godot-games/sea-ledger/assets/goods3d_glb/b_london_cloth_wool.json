@@ -3,10 +3,48 @@
  "art": "b_london_cloth_wool.png",
  "art_sha256": "ae3e553296e0a63e9f72dae49e93b655354fa6c2e5b0cc238c226006b94e2250",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 69524,
- "tris": 6000,
- "seconds": 14.8,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7981,
+   "iou": 0.7161
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7833,
+   "iou": 0.6987
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9485,
+   "iou": 0.9642
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 85372,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 17798,
+ "score": 0.9485,
+ "iou": 0.9642,
+ "seconds": 55.9,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

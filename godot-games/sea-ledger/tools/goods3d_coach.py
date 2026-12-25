@@ -20,8 +20,12 @@ adopted = [g for g, v in score.items() if v['verdict'] == '채택']
 fail = []
 
 rows = {}
+import glob
 gc = os.path.join(src, 'godot-check.jsonl')
-if not os.path.isfile(gc):   # 결과 묶음에 없으면 코치가 직접 고도 4.3 으로 다시 연다(실측)
+for extra in sorted(glob.glob(os.path.join(src, 'godot-check-*.jsonl'))):   # 4대 나눠 돌린 결과(대마다 따로)
+    for l in open(extra):
+        r = json.loads(l); rows[os.path.basename(r['path'])[:-4]] = r
+if not rows and not os.path.isfile(gc):   # 결과 묶음에 없으면 코치가 직접 고도 4.3 으로 다시 연다(실측)
     import tempfile, shutil
     tp = tempfile.mkdtemp(); open(os.path.join(tp, 'project.godot'), 'w').write('config_version=5\n')
     shutil.copy(os.path.join(proj, 'tools/glb_check.gd'), tp)

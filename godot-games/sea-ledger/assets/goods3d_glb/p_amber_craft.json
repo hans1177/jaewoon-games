@@ -3,10 +3,30 @@
  "art": "p_amber_craft.png",
  "art_sha256": "4524a2c665ef6e8b7b7474ba8d744f1be637a55ce36b9faf0be0cba12b290d40",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 77392,
- "tris": 5999,
- "seconds": 14.7,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.9044,
+   "iou": 0.9634
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 105560,
+ "backdrop_faces_removed": 48,
+ "art_projected_vertices": 19497,
+ "score": 0.9044,
+ "iou": 0.9634,
+ "seconds": 18.9,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }
