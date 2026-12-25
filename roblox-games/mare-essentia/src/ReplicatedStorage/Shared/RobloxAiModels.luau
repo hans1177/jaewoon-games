@@ -5,6 +5,7 @@ return {
 	["Animals/am_anaconda"] = { parts = { { mesh = "rbxassetid://132871548167326", tex = "rbxassetid://135565538098538", size = { 5.8409, 3, 5.8527 }, pos = { 0.0128, -0.0116, 0.0057 }, rot = { 0, -0, 0 } } } },
 	["Animals/am_cod_grand"] = { parts = { { mesh = "rbxassetid://84470213554553", tex = "rbxassetid://125102733520802", size = { 3.2715, 3.0001, 5.5694 }, pos = { 0.0068, -0.0055, 0.0053 }, rot = { 0, 0, 0 } } } },
 	["Animals/companion_akita"] = { parts = { { mesh = "rbxassetid://80662428499443", tex = "rbxassetid://92712791942635", size = { 4.0002, 9.6613, 10.5459 }, pos = { 0.0103, -0.0096, 0.0162 }, rot = { 0, 0, 0 } } } },
+	["Animals/companion_bloodhound"] = { parts = { { mesh = "rbxassetid://115399559336129", tex = "rbxassetid://87783643628786", size = { 4.0003, 7.9537, 8.6281 }, pos = { 0.0072, -0.0197, 0.0169 }, rot = { 0, -0, 0 } } } },
 	["Animals/companion_borzoi"] = { parts = { { mesh = "rbxassetid://71062804107824", tex = "rbxassetid://102652012496730", size = { 4, 11.6549, 13.3215 }, pos = { 0.0232, -0.0465, 0.0217 }, rot = { 0, 0, 0 } } } },
 	["Animals/companion_greyhound"] = { parts = { { mesh = "rbxassetid://106385971146946", tex = "rbxassetid://137867884457878", size = { 4.0002, 9.1334, 9.8374 }, pos = { 0.011, -0.0174, 0.0101 }, rot = { 0, 0, 0 } } } },
 	["Animals/companion_jindo"] = { parts = { { mesh = "rbxassetid://77630443070351", tex = "rbxassetid://78232015395362", size = { 4.0002, 10.1635, 10.9644 }, pos = { 0.0104, -0.004, 0.0219 }, rot = { 0, -0, 0 } } } },

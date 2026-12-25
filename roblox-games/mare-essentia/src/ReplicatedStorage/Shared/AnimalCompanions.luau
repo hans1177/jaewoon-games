@@ -60,7 +60,7 @@ for _, k in MORE do table.insert(A.KINDS, k) end
 A.GROUP_NAMES = { dog = "개", raptor = "맹금류", beast = "맹수" }
 
 -- [3D 모델 2026-12-25] 오너가 시안을 보고 승인해 등록한 품종(MareAssets/Animals/companion_<id>). 나머지는 이름만.
-A.MODEL = { greyhound = true, saluki = true, borzoi = true, jindo = true, akita = true, mastiff = true, pointer = true, spaniel = true }
+A.MODEL = { bloodhound = true, greyhound = true, saluki = true, borzoi = true, jindo = true, akita = true, mastiff = true, pointer = true, spaniel = true }
 function A.modelAsset(kind: string): string?
 	return if A.MODEL[kind] then "companion_" .. kind else nil
 end
