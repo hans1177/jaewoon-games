@@ -20,6 +20,8 @@ var port_center := Vector3(0, 0, -260)
 var shot_path := ""
 var shot_frames := 0
 var docked := false
+var touch: Control
+var quality := "high"
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -32,6 +34,7 @@ func _ready() -> void:
 	_build_ship()
 	_build_camera()
 	_build_hud()
+	_apply_quality()
 
 func _load_json(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -55,22 +58,22 @@ func _build_environment() -> void:
 	sky.sky_material = mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.86, 0.80, 0.72)
-	env.fog_density = 0.0016
+	env.fog_density = 0.0009
 	env.fog_aerial_perspective = 0.4
 	env.glow_enabled = true
-	env.glow_intensity = 0.4
+	env.glow_intensity = 0.15
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-24, 35, 0)
 	sun.light_color = Color(1.0, 0.92, 0.80)
-	sun.light_energy = 1.3
+	sun.light_energy = 1.7
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 300.0
 	add_child(sun)
@@ -104,6 +107,20 @@ func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float) -> N
 	aabb = _aabb(n)
 	n.position = pos - Vector3(0, aabb.position.y - n.position.y, 0)
 	return n
+
+# 로블록스용으로 만든 원본은 색을 sRGB 값 그대로 glTF 선형 색칸에 적었다. 고도에서 원래 색으로 보이게 되돌린다.
+func _fix_roblox_colors(root: Node) -> void:
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture == null:
+				var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate()
+				dup.albedo_color = dup.albedo_color.srgb_to_linear()
+				dup.roughness = max(dup.roughness, 0.7)
+				mi.set_surface_override_material(i, dup)
 
 func _aabb(root: Node3D) -> AABB:
 	var out := AABB()
@@ -152,6 +169,7 @@ func _build_ship() -> void:
 	var scene: PackedScene = load("res://assets/ships/carrack-v5.glb")
 	var model: Node3D = scene.instantiate()
 	ship.add_child(model)
+	_fix_roblox_colors(model)
 	var aabb := _aabb(model)
 	var length: float = max(aabb.size.x, aabb.size.z)
 	var s: float = 34.0 / max(length, 0.001)
@@ -208,6 +226,10 @@ func _build_hud() -> void:
 	hud_info.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	hud_info.add_theme_constant_override("outline_size", 5)
 	layer.add_child(hud_info)
+	# [모바일 대비] 터치 조작 + 마우스 겸용. 터치 기기에서 마우스 흉내 입력을 켠다.
+	touch = load("res://scripts/touch_controls.gd").new()
+	layer.add_child(touch)
+	touch.dock_pressed.connect(_toggle_dock)
 	hud_prompt = Label.new()
 	hud_prompt.anchor_left = 0.5
 	hud_prompt.anchor_right = 0.5
@@ -221,6 +243,32 @@ func _build_hud() -> void:
 	hud_prompt.add_theme_constant_override("outline_size", 6)
 	layer.add_child(hud_prompt)
 
+func _toggle_dock() -> void:
+	docked = not docked
+	ship_speed = 0.0
+
+# [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
+func _apply_quality() -> void:
+	if OS.has_feature("mobile"):
+		quality = "low"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--quality="):
+			quality = a.substr(10)
+	# 작은 화면(폰)에서는 글자·버튼이 반으로 줄지 않게 UI 배율을 올린다.
+	var vs := Vector2(DisplayServer.window_get_size())
+	if OS.has_feature("mobile") or vs.y < 500.0:
+		get_tree().root.content_scale_factor = 1.7
+	if quality != "low":
+		return
+	for n in find_children("*", "DirectionalLight3D", true, false):
+		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
+	var ocean := get_node_or_null("Ocean") as MeshInstance3D
+	if ocean:
+		var pm := ocean.mesh as PlaneMesh
+		pm.subdivide_width = 110
+		pm.subdivide_depth = 110
+	Engine.max_fps = 30
+
 func _port_name() -> String:
 	var p = ports_data.get("Ports", {}).get(PORT_ID, {})
 	return str(p.get("name", PORT_ID)) if p is Dictionary else PORT_ID
@@ -229,6 +277,9 @@ func _physics_process(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	var throttle := Input.get_axis("throttle_down", "throttle_up")
 	var rudder := Input.get_axis("rudder_right", "rudder_left")
+	if touch and touch.stick != Vector2.ZERO:
+		throttle = touch.stick.y
+		rudder = -touch.stick.x
 	if shot_path != "":
 		throttle = 0.6
 		rudder = 0.15
@@ -251,9 +302,11 @@ func _physics_process(delta: float) -> void:
 	var dist := Vector2(ship.position.x - port_center.x, ship.position.z - port_center.z - 60).length()
 	hud_info.text = "속도 %.1f 노트 · 침로 %03d° · %s까지 %.0f m" % [abs(ship_speed) * 1.94, int(fposmod(-rad_to_deg(ship_heading), 360.0)), _port_name(), dist]
 	hud_prompt.text = ("E — %s 입항" % _port_name()) if dist < 90.0 and not docked else ("%s 항구에 정박 중 (E로 출항)" % _port_name() if docked else "")
-	if Input.is_action_just_pressed("dock") and (dist < 90.0 or docked):
-		docked = not docked
-		ship_speed = 0.0
+	var near := dist < 90.0
+	if touch:
+		touch.set_dock_visible(near or docked, "출항" if docked else "입항")
+	if Input.is_action_just_pressed("dock") and (near or docked):
+		_toggle_dock()
 	if shot_path != "":
 		shot_frames += 1
 		if shot_frames == 150:
