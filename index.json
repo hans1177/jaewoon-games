@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51714154153",
+    "runId": "51715386125",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-companion-mesh-export.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
     "portBatch": null,
-    "at": "2026-12-25T03:10:25.197Z",
-    "sourceRevision": "64d4c4fe5df956632dce79c0713fbc10d717af5a",
+    "at": "2026-12-25T03:18:26.688Z",
+    "sourceRevision": "18e058a07e3826e77ab882c171cc103e8a16ad13",
     "captureArtifact": {
-      "name": "studio-frames-51714154153",
+      "name": "studio-frames-51715386125",
       "retentionDays": 1,
-      "runId": "51714154153"
+      "runId": "51715386125"
     },
     "result": "FAIL",
     "frames": 0,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 3,
+      "plannedSteps": 10,
       "completedSteps": 3,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 0,
+      "plannedFrames": 2,
       "capturedFrames": 0,
-      "abortedEarly": false
+      "abortedEarly": true
     },
-    "path": "runs/51714154153"
+    "path": "runs/51715386125"
   },
   "lastDeepAt": null,
   "runs": [
+    {
+      "runId": "51715386125",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+      "portBatch": null,
+      "at": "2026-12-25T03:18:26.688Z",
+      "sourceRevision": "18e058a07e3826e77ab882c171cc103e8a16ad13",
+      "captureArtifact": {
+        "name": "studio-frames-51715386125",
+        "retentionDays": 1,
+        "runId": "51715386125"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 10,
+        "completedSteps": 3,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51715386125"
+    },
     {
       "runId": "51714154153",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51681372255"
-    },
-    {
-      "runId": "51694782531",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-09.json",
-      "portBatch": null,
-      "at": "2026-12-25T00:38:23.718Z",
-      "sourceRevision": "5b4e288f4580594ea6ecd110fde702be1ae4159b",
-      "captureArtifact": {
-        "name": "studio-frames-51694782531",
-        "retentionDays": 1,
-        "runId": "51694782531"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 10,
-        "completedSteps": 10,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/51694782531"
     }
   ]
 }

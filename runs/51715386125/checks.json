@@ -1,42 +1,55 @@
 {
-  "runId": "51694782531",
+  "runId": "51715386125",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-09.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-06.json",
+  "scriptSha256": "f8df30ffbc1ef3c7f19ac5f5b048a95a35a0229998893645f438367896503aa4",
   "portBatch": null,
-  "sourceRevision": "5b4e288f4580594ea6ecd110fde702be1ae4159b",
-  "result": "PASS",
+  "sourceRevision": "18e058a07e3826e77ab882c171cc103e8a16ad13",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51694782531",
+    "name": "studio-frames-51715386125",
     "retentionDays": 1,
-    "runId": "51694782531"
+    "runId": "51715386125"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "0a29e044f982786a0a4a5d3c8035c2c2e693c656",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "ee3fc93e08002ae98fcd6b721b92680b5e321953",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
     "plannedSteps": 10,
-    "completedSteps": 10,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 2,
-    "capturedFrames": 2,
-    "abortedEarly": false
+    "capturedFrames": 0,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 7,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "5b4e288f4580594ea6ecd110fde702be1ae4159b",
+    "sourceRevision": "18e058a07e3826e77ab882c171cc103e8a16ad13",
     "exactScript": false,
     "mapBlob": "8986211debf2efdeccfd747b5062cf10e7611b67",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -419,110 +432,71 @@
     {
       "step": 2,
       "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_parrot",
-      "status": "PASS",
-      "screenshots": []
+      "name": "robloxai_animal_rework_Animals_zoo_chameleon",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_parrot",
-      "status": "PASS",
-      "screenshots": [
-        "animal_rework_Animals_zoo_parrot-0.jpg"
-      ]
+      "name": "animal_rework_Animals_zoo_chameleon",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_parrot_side",
-      "status": "PASS",
-      "screenshots": [
-        "animal_rework_Animals_zoo_parrot_side-0.jpg"
-      ]
+      "name": "animal_rework_Animals_zoo_chameleon_side",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
-  "screenshotComparison": [
-    {
-      "name": "animal_rework_Animals_zoo_parrot-0.jpg",
-      "sha256": "e90536a48c7264ca6200daf4fc24fa9cc2d883d2a3987bb92c911ab7d18f53f5",
-      "comparison": "NO_BASELINE",
-      "width": 1616,
-      "height": 606,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51694782531"
-    },
-    {
-      "name": "animal_rework_Animals_zoo_parrot_side-0.jpg",
-      "sha256": "1eac4bb81135de519dc892ff293be25dfdb58de9498bffad413c22a1870a7a1b",
-      "comparison": "NO_BASELINE",
-      "width": 1616,
-      "height": 606,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51694782531"
-    }
-  ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "animal_rework_Animals_zoo_parrot-0.jpg",
-        "bytes": 113908,
-        "width": 1616,
-        "height": 606,
-        "status": "PASS"
-      },
-      {
-        "name": "animal_rework_Animals_zoo_parrot_side-0.jpg",
-        "bytes": 128763,
-        "width": 1616,
-        "height": 606,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
