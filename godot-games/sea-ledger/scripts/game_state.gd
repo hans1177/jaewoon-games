@@ -798,7 +798,7 @@ func buy_ship(sid: String) -> Array:
 	hull = int(d.get("hull", 100))
 	crew = mini(crew, int(d.get("crew", 20)))
 	save_game()
-	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net}]
+	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net, "delta": ("+" + str(-net)) if net < 0 else str(-net)}]
 
 
 # ---------- 항만청 면허 — 원판 Facility.luau BuyLicense 그대로 ----------
