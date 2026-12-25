@@ -2,6 +2,7 @@ extends Node
 signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
 const Quests = preload("res://scripts/quests.gd")
+const Knowledge = preload("res://scripts/knowledge.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -34,6 +35,8 @@ var last_level_up: Array = []     # 직전 행동에서 오른 경력(화면 알
 var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
 var quests_active: Dictionary = {} # 원판 state.quests.active {id: {delivered, baseWins}}
 var quests_done: Dictionary = {}   # 원판 state.quests.done {id: true}
+var reported: Dictionary = {}      # 원판 state.reported {지식 id: true} — 학자에게 보고해 이해한 지식
+var era := 1                       # 원판 state.academy.era
 var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)
 var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
 var last_tariff := 0              # 직전 판매 관세(화면 표시용)
@@ -82,6 +85,8 @@ func new_game(nid: String) -> void:
 	permits = {}
 	quests_active = {}
 	quests_done = {}
+	reported = {}
+	era = 1
 	careers = Careers.fresh()
 	order = {}
 	order_patrols = 0
@@ -274,7 +279,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done, "reported": reported, "era": era}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -330,7 +335,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "order": {}, "order_patrols": 0, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0, "quests_active": {}, "quests_done": {}}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "order": {}, "order_patrols": 0, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0, "quests_active": {}, "quests_done": {}, "reported": {}, "era": 1}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -338,7 +343,7 @@ func load_game() -> bool:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
-	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "permits", "permit_q", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins", "quests_active", "quests_done"]:
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "permits", "permit_q", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins", "quests_active", "quests_done", "reported"]:
 		if not staged[key] is Dictionary:
 			return false
 	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
@@ -433,6 +438,11 @@ func load_game() -> bool:
 		var qa = staged.quests_active[qid]
 		if not Quests.by_id(str(qid)).is_empty() and qa is Dictionary and _save_number(qa.get("delivered", 0), true) and _save_number(qa.get("baseWins", 0), true):
 			quests_active[str(qid)] = {"delivered": int(qa.get("delivered", 0)), "baseWins": int(qa.get("baseWins", 0))}
+	reported = {}
+	for kid in staged.reported:
+		if staged.reported[kid] == true and not Knowledge.node(str(kid)).is_empty():
+			reported[str(kid)] = true
+	era = clampi(int(staged.get("era", 1)) if _save_number(staged.get("era", 1), true) else 1, 1, 5)
 	quests_done = {}
 	for qid in staged.quests_done:
 		if not Quests.by_id(str(qid)).is_empty() and staged.quests_done[qid] == true:
@@ -1343,6 +1353,13 @@ func quest_progress(q: Dictionary) -> int:
 			return order_patrols
 		"discover":
 			return discovered.size()
+		"understand":
+			var n := 0
+			for id in reported:
+				var nd := Knowledge.node(str(id))
+				if not nd.is_empty() and (q.get("disc") == null or str(nd.disc) == str(q.disc)):
+					n += 1
+			return n
 	return 0
 
 ## 보이는 퀘스트 목록(완료 제외): [{q, prog, ready, here}]
@@ -1435,3 +1452,62 @@ func start_port(nid: String) -> String:
 			return str(e.effectivePort)
 	var sp := str(data.get("Nations", {}).get(nid, {}).get("startPort", "lisbon"))
 	return sp if data.get("Ports", {}).has(sp) else "lisbon"
+
+
+# ---------- 지식 보고 — 원판 Knowledge.ReportKnowledge(항구 서재 일반 보고 port_report) ----------
+func has_scholar(pid: String) -> bool:
+	var lv = Knowledge.data().get("scholar", {}).get(pid)
+	return lv != null and harbor_level(pid) >= int(lv)
+
+func knowledge_ready() -> Array:
+	var out: Array = []
+	for id in discovered:
+		if Knowledge.status(reported, discovered, str(id)) == "ready":
+			out.append(str(id))
+	return out
+
+## 원판: 새로 이해한 지식 덕에 다음 지식도 이어서 보고(반복). 노드마다 명성 = 등급표, 돈 = 명성×8. 시대가 바뀌면 시대 보상.
+## 원판 Pace(역사 앞당김)·Econ.teach(항구 기술)·Perk 호감도는 고도판에 그 시스템이 없어 0.
+func report_knowledge() -> Array:
+	if not has_scholar(port_id):
+		return [["KN_NO_SCHOLAR", {}]]
+	var kd := Knowledge.data()
+	var fame_t: Dictionary = kd.get("fame", {})
+	var msgs: Array = []
+	var tf := 0
+	var tc := 0
+	for _i in kd.nodes.size():
+		var progressed := false
+		for n in kd.nodes:
+			var id := str(n.id)
+			if reported.get(id) != true and Knowledge.status(reported, discovered, id) == "ready":
+				reported[id] = true
+				progressed = true
+				var f := int(fame_t.get(str(kd.get("rarity", {}).get(id, "Common")), 3))
+				fame += f
+				coins += f * 8
+				tf += f
+				tc += f * 8
+				msgs.append(["KN_REPORTED", {"name": card_name(id), "fx": str(n.fx) if n.get("fx") != null else ""}])
+		if not progressed:
+			break
+	if msgs.is_empty():
+		for id in discovered:
+			if Knowledge.status(reported, discovered, str(id)) == "blocked":
+				var miss: Array = (Knowledge.node(str(id)).needs as Array).filter(func(x): return reported.get(str(x)) != true).map(func(x): return card_name(str(x)))
+				return [["KN_BLOCKED", {"name": card_name(str(id)), "need": ", ".join(miss)}]]
+			if Knowledge.status(reported, discovered, str(id)) == "closed":
+				return [["KN_CLOSED", {"name": card_name(str(id))}]]
+		return [["KN_NONE", {}]]
+	msgs.push_front(["KN_HEAD", {}])
+	msgs.append(["KN_REWARD", {"fame": tf, "coins": tc}])
+	var idx := Knowledge.era_index(reported)
+	while era < idx:
+		era += 1
+		var e: Dictionary = kd.eras[era - 1]
+		var r := int(e.reward)
+		coins += 600 * r * r
+		fame += 30 * r
+		msgs.append(["KN_ERA", {"name": str(e.name), "story": str(e.story), "fame": 30 * r, "coins": 600 * r * r}])
+	save_game()
+	return msgs

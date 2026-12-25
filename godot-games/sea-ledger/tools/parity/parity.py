@@ -59,6 +59,20 @@ if qold != qnew:
         json.dump(qnew, open(qpath, 'w'), ensure_ascii=False, separators=(',', ':')); print('QUESTS_DATA_WRITTEN')
     else:
         print('DRIFT_QUESTS data/quests.json 이 원본과 다름 → --write-drift'); extra_drift.append('quests.json: 원본 Quests 변경')
+# 지식 이해(data/knowledge.json)도 원본 KnowledgeTree·KnowledgeCards·Facilities 에서 매번 새로 뽑는다
+kx = open(os.path.join(proj, 'tools/export_knowledge.luau')).read().replace('--@@ENC@@', enc.replace('%.17g', '%.6g'))
+open(os.path.join(tmp, 'export_knowledge_run.luau'), 'w').write(kx)
+rk = subprocess.run([luau, 'export_knowledge_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=120)
+kl = next((l for l in rk.stdout.splitlines() if l.startswith('KNOWLEDGE ')), None)
+if not kl:
+    print('KNOWLEDGE_EXPORT_FAILED', rk.stderr[-800:]); sys.exit(2)
+knew = json.loads(kl[10:]); kpath = os.path.join(proj, 'data/knowledge.json')
+kold = json.load(open(kpath)) if os.path.exists(kpath) else None
+if kold != knew:
+    if '--write-drift' in sys.argv or kold is None:
+        json.dump(knew, open(kpath, 'w'), ensure_ascii=False, separators=(',', ':')); print('KNOWLEDGE_DATA_WRITTEN')
+    else:
+        print('DRIFT_KNOWLEDGE data/knowledge.json 이 원본과 다름 → --write-drift'); extra_drift.append('knowledge.json: 원본 KnowledgeTree 변경')
 # 해전 스킬 표(data/combat.json)는 원본 Skills.luau 에서 매번 새로 뽑는다(고도에서 손대지 않음)
 cx = open(os.path.join(proj, 'tools/export_combat.luau')).read().replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'export_combat_run.luau'), 'w').write(cx)

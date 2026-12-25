@@ -5,7 +5,7 @@ local P = require("./Ports")
 --@@ENC@@
 local F = {"id","name","summary","kind","goodId","portId","amount","rewardCoins","rewardFame","rewardCareer","rewardXp",
 	"after","afterAny","nation","afterPrologue","strand","story","result","problem","chapter","speaker","line","rewardPermit",
-	"exploreSite","cardId","companionId","starterGiver","cardAcquisitionRegion","cardAcquisitionGoal","needChoice","needNewWorld","storyEventAfter","storyAfter","courtLetter","discoveryClue","techId","questIds","bossId","cause","guide","speakerRole"}
+	"exploreSite","cardId","companionId","starterGiver","cardAcquisitionRegion","cardAcquisitionGoal","needChoice","needNewWorld","storyEventAfter","storyAfter","courtLetter","discoveryClue","techId","questIds","bossId","cause","guide","speakerRole","disc"}
 local out = {}
 for _, q in Q.Quests do
 	local r = {}

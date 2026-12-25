@@ -474,3 +474,14 @@ QS_DONE,완료,Complete,完了,完成
 QS_PROBLEM,지금 문제,The problem,今の問題,当前问题
 QS_NEXT,다음 이야기:,Next:,次の物語：,下一个故事：
 QS_TAP,눌러서 계속,Tap to continue,タップで続ける,点击继续
+KN_CARD,서재 · 발견 보고,Library · Report findings,書斎 · 発見の報告,书斋 · 报告发现
+KN_CARD_DESC,보고할 수 있는 발견 {ready} · 이해한 지식 {done} · 시대: {era},Ready to report {ready} · understood {done} · era: {era},報告できる発見 {ready} · 理解した知識 {done} · 時代：{era},可报告发现 {ready} · 已理解知识 {done} · 时代：{era}
+KN_BTN,보고하기,Report,報告する,报告
+KN_NO_SCHOLAR,이 항구에는 서재가 없어요,No library in this port,この港に書斎はありません,此港口没有书斋
+KN_HEAD,항구 서재에 발견을 보고했다.,Reported findings to the port library.,港の書斎に発見を報告した。,已向港口书斋报告发现。
+KN_REPORTED,보고: {name} {fx},Reported: {name} {fx},報告：{name} {fx},报告：{name} {fx}
+KN_REWARD,"보고 보상: 명성 +{fame}, +{coins}코인","Reward: fame +{fame}, +{coins} coins",報告報酬：名声 +{fame}、+{coins}コイン,报告奖励：名声 +{fame}，+{coins}金币
+KN_ERA,"★ 시대가 바뀌었다: {name}! {story} (명성 +{fame}, +{coins}코인)","★ A new era: {name}! {story} (fame +{fame}, +{coins} coins)",★ 時代が変わった：{name}！{story}（名声 +{fame}、+{coins}コイン）,★ 时代变迁：{name}！{story}（名声 +{fame}，+{coins}金币）
+KN_BLOCKED,아직 이어 설명할 수 없네. {name}: 먼저 {need}을(를) 이해해야 해요,Can't explain yet. {name}: first understand {need},まだ説明できない。{name}：先に{need}を理解する必要があります,还无法说明。{name}：需先理解{need}
+KN_CLOSED,{name}: 이 학문은 아직 열리지 않았어요(뿌리 학문 지식이 더 필요),{name}: this field isn't open yet (needs more root knowledge),{name}：この学問はまだ開かれていません,{name}：该学科尚未开放（需更多基础知识）
+KN_NONE,새로 보고할 발견이 없네. 더 탐험하고 오게.,Nothing new to report. Explore more.,新しく報告する発見はない。もっと探検してきなさい。,没有新的发现可报告。再去探索吧。

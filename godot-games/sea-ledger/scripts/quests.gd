@@ -4,9 +4,9 @@ extends RefCounted
 ## 나머지 종류(지식 이해·카드 대결·생활·현장 탐험 등)는 그 시스템이 아직 이식되지 않아 '미이식'으로 잠근다(가짜 진행 없음).
 ## 서막 4장(understand)이 지식 시스템이라, 원판 afterPrologue 퀘스트도 같은 이유로 잠긴다.
 
-const KINDS := ["deliver", "visit", "win", "order_patrol", "discover"]
+const KINDS := ["deliver", "visit", "win", "order_patrol", "discover", "understand"]
 # 원판 AUTO_KINDS 중 고도판 종류: 수락 없이 상태로 진행도 계산
-const AUTO := ["visit", "order_patrol", "discover"]
+const AUTO := ["visit", "order_patrol", "discover", "understand"]
 # 원판 ACTION_BOUND: 실제 행동으로 시작해야 진행이 쌓임
 const ACTION := ["deliver", "win"]
 # 고도판에 없는 시스템에 걸린 필드(있으면 미이식 잠금)
