@@ -47,10 +47,10 @@ func _ready() -> void:
 	foe_bar = _side(0.54, 0.96)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 30))
-	panel.anchor_left = 0.08
-	panel.anchor_right = 0.92
+	panel.anchor_left = 0.04
+	panel.anchor_right = 0.76
 	panel.anchor_top = 0.36
-	panel.anchor_bottom = 0.86
+	panel.anchor_bottom = 0.96
 	add_child(panel)
 	var v := VBoxContainer.new()
 	panel.add_child(v)
@@ -63,12 +63,16 @@ func _ready() -> void:
 	result_label = _label(22, Color(0.45, 0.12, 0.05), 0)
 	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(result_label)
-	cont_btn = UISkin.button("", "gold", Vector2(260, 60))
-	cont_btn.anchor_left = 0.5
-	cont_btn.anchor_right = 0.5
-	cont_btn.anchor_top = 0.88
-	cont_btn.offset_left = -130
-	cont_btn.offset_right = 130
+	# 오너 규칙: 하단 고정 버튼 금지 → 오른쪽 가운데 안전 영역(GPT A13b P0)
+	cont_btn = UISkin.button("", "gold", Vector2(260, 64))
+	cont_btn.anchor_left = 1.0
+	cont_btn.anchor_right = 1.0
+	cont_btn.anchor_top = 0.6
+	cont_btn.anchor_bottom = 0.6
+	cont_btn.offset_left = -290
+	cont_btn.offset_right = -24
+	cont_btn.offset_top = -32
+	cont_btn.offset_bottom = 32
 	cont_btn.visible = false
 	cont_btn.pressed.connect(func():
 		visible = false
@@ -89,8 +93,10 @@ func _ready() -> void:
 			var box := (side[0] as Label).get_parent() as Control
 			box.anchor_top = 0.15
 			box.anchor_bottom = 0.40
-		panel.anchor_top = 0.42
-		panel.anchor_bottom = 0.84
+		panel.anchor_top = 0.40
+		panel.anchor_bottom = 0.98
+		panel.anchor_right = 0.62
+		log_box.add_theme_font_size_override("normal_font_size", 15)
 
 
 func _label(size: int, c: Color, outline: int) -> Label:
@@ -148,7 +154,7 @@ func start(rng: Callable) -> void:
 	idx = 0
 	timer = 0.0
 	st = {"mh": float(me.hull), "mc": float(me.crew), "fh": float(foe.hull), "fc": float(foe.crew)}
-	banner.text = L.t("BATTLE_BANNER", {"name": foe.name, "lv": level})
+	banner.text = L.t("BATTLE_BANNER", {"name": _nm(str(foe.name)), "lv": level})
 	log_box.text = ""
 	result_label.text = ""
 	cont_btn.visible = false
@@ -161,7 +167,7 @@ func _refresh_bars() -> void:
 	for pair in [[me_bar, me, "mh", "mc"], [foe_bar, foe, "fh", "fc"]]:
 		var ui: Array = pair[0]
 		var f: Dictionary = pair[1]
-		(ui[0] as Label).text = str(f.name)
+		(ui[0] as Label).text = _nm(str(f.name))
 		(ui[1] as ProgressBar).max_value = float(f.maxHull)
 		(ui[1] as ProgressBar).value = st[pair[2]]
 		(ui[2] as ProgressBar).max_value = float(f.maxCrew)
@@ -185,7 +191,7 @@ func _process(delta: float) -> void:
 	timer = 0.0
 	var s: String = lines[idx]
 	idx += 1
-	log_box.append_text(s + "\n")
+	log_box.append_text(_show(s) + "\n")
 	# 기록의 피해 숫자로 막대를 줄인다(판정은 이미 끝났고 표시만)
 	var m := _re_ranged.search(s)
 	if m:
@@ -211,6 +217,48 @@ func _process(delta: float) -> void:
 		result_label.text = "\n".join(out)
 		cont_btn.visible = true
 
+
+# ---------- 전투 기록 표시용 4언어 어댑터(GPT A13b P0) ----------
+# 판정·정본 기록(한국어 원본 문장)은 그대로 두고, 화면에 보일 때만 언어별 틀로 다시 쓴다.
+const TXT := {"포격": "CB_SHOT", "일제 사격": "CB_BROADSIDE", "사슬탄": "CB_CHAIN", "산탄": "CB_GRAPE", "충각 돌진": "CB_RAM",
+	"증기 분사": "CB_STEAM", "응급 수리": "CB_REPAIR", "유물의 가호": "CB_RELIC", "맹수 울음": "CB_DECOY", "해도 항로 차단": "CB_CHART",
+	"별자리 조준": "CB_STAR", "압력 밸브 방출": "CB_VALVE", "만유인력 계산": "CB_GRAVITY", "정밀 항로 차단": "CB_CHRONO", "버팀목 보강": "CB_BUTTRESS",
+	"피뢰침 신호": "CB_ROD", "망원경 관측": "CB_SCOPE", "백병전": "CB_MELEE", "베기 연타": "CB_CUTLASS", "총병 연사": "CB_PISTOL",
+	"사기 고양": "CB_RALLY", "군의관 치료": "CB_SURGEON", "증기 갈고리": "CB_HOOK", "약초 치료": "CB_HERB", "뇌물 공작": "CB_BRIBE"}
+const NAMES := {"우리 배": "CB_N_US", "검은 갈매기호": "CB_N_P1", "붉은 파도호": "CB_N_P2", "안개 속의 늑대호": "CB_N_P3", "녹슨 닻호": "CB_N_P4", "북해의 독수리호": "CB_N_P5"}
+var _re_r2 := RegEx.create_from_string("^\\[(\\d+)\\] (.+?): (.+?)! 선체 -(\\d+), 선원 -(\\d+)$")
+var _re_b2 := RegEx.create_from_string("^\\[(\\d+)\\] (.+?): (.+?)! 적 선원 -(\\d+)$")
+var _re_st := RegEx.create_from_string("^\\[(\\d+)\\] (.+?): 붙잡혀서 움직이지 못한다$")
+var _re_vs := RegEx.create_from_string("^(.+?) vs (.+?), 해전 시작!$")
+
+func _nm(n: String) -> String:
+	return L.t(NAMES[n]) if NAMES.has(n) else n
+
+func _tx(t: String) -> String:
+	return L.t(TXT[t]) if TXT.has(t) else t
+
+func _show(s: String) -> String:
+	if L.lang == "ko":
+		return s
+	var m := _re_r2.search(s)
+	if m:
+		return L.t("CB_LINE_RANGED", {"r": m.get_string(1), "who": _nm(m.get_string(2)), "act": _tx(m.get_string(3)), "h": m.get_string(4), "c": m.get_string(5)})
+	m = _re_b2.search(s)
+	if m:
+		return L.t("CB_LINE_BOARD", {"r": m.get_string(1), "who": _nm(m.get_string(2)), "act": _tx(m.get_string(3)), "c": m.get_string(4)})
+	m = _re_st.search(s)
+	if m:
+		return L.t("CB_LINE_STUN", {"r": m.get_string(1), "who": _nm(m.get_string(2))})
+	m = _re_vs.search(s)
+	if m:
+		return L.t("CB_LINE_VS", {"a": _nm(m.get_string(1)), "b": _nm(m.get_string(2))})
+	if s == "두 배가 접현했다! 백병전 돌입":
+		return L.t("CB_LINE_BOARDING")
+	if s.ends_with(": 항복했다!"):
+		return L.t("CB_LINE_SURRENDER", {"who": _nm(s.trim_suffix(": 항복했다!"))})
+	if s.ends_with(": 선원이 너무 적다. 전장을 이탈한다"):
+		return L.t("CB_LINE_FLEE", {"who": _nm(s.trim_suffix(": 선원이 너무 적다. 전장을 이탈한다"))})
+	return s
 
 ## 촬영·검사용: 기록을 즉시 끝까지 보여 준다
 func skip_to_end() -> void:

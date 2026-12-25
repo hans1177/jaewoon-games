@@ -2,7 +2,53 @@
 """공용 원본 자산을 로블록스판 폴더에서 고도 프로젝트 assets/shared/ 로 복사한다(빌드·로컬 공통, git 에는 안 올림).
 압축(meshopt)·양자화 GLB 는 고도 4.3 이 못 여니 node+glb_godot_ready.mjs 로 풀어서 넣는다(없으면 경고).
 사용: python3 sync_shared_assets.py <저장소 루트>"""
-import json, os, shutil, struct, subprocess, sys
+import io, json, os, shutil, struct, subprocess, sys
+
+# 웹·폰 용량: 건물 GLB 안의 그림을 최대 MAX_TEX 픽셀로 줄인다(모양·재질은 그대로, 원본 파일은 건드리지 않음).
+MAX_TEX = int(os.environ.get('SEA_LEDGER_MAX_TEX', '256'))
+
+def shrink_glb(src, dst):
+    try:
+        from pygltflib import GLTF2
+        from PIL import Image
+    except ImportError:
+        shutil.copy2(src, dst); return False
+    g = GLTF2.load_binary(src)
+    if not g.images or len(g.buffers) != 1:
+        shutil.copy2(src, dst); return False
+    blob = g.binary_blob() or b''
+    repl = {}
+    for im in g.images:
+        if im.bufferView is None:
+            continue
+        bv = g.bufferViews[im.bufferView]
+        data = blob[bv.byteOffset or 0:(bv.byteOffset or 0) + bv.byteLength]
+        try:
+            pic = Image.open(io.BytesIO(data)); pic.load()
+        except Exception:
+            continue
+        if max(pic.size) <= MAX_TEX:
+            continue
+        k = MAX_TEX / max(pic.size)
+        pic = pic.resize((max(1, int(pic.width * k)), max(1, int(pic.height * k))), Image.LANCZOS)
+        out = io.BytesIO()
+        if (im.mimeType or '').endswith('png'):
+            pic.save(out, 'PNG', optimize=True)
+        else:
+            pic.convert('RGB').save(out, 'JPEG', quality=88)
+        repl[im.bufferView] = out.getvalue()
+    if not repl:
+        shutil.copy2(src, dst); return False
+    new = bytearray()
+    for i, bv in enumerate(g.bufferViews):
+        data = repl.get(i) or blob[bv.byteOffset or 0:(bv.byteOffset or 0) + bv.byteLength]
+        while len(new) % 4:
+            new.append(0)
+        bv.byteOffset = len(new); bv.byteLength = len(data); new += data
+    g.buffers[0].byteLength = len(new)
+    g.set_binary_blob(bytes(new))
+    g.save_binary(dst)
+    return True
 
 root = sys.argv[1]
 proj = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,7 +81,7 @@ for group, k in jobs:
         if r.returncode != 0:
             print('GODOT_READY_FAILED', k, r.stderr[-200:]); continue
     else:
-        shutil.copy2(s, t)
+        shrink_glb(s, t)
     copied += 1
     if s.endswith('.src.glb'):
         os.remove(s)

@@ -182,8 +182,6 @@ func _port_px(pid: String) -> Vector2:
 	return frac_to_px(_port_frac(pid))
 
 # 원판 항로 점들(위도, 경도)을 화면 좌표로. 양 끝은 해도 위 항구 자리에 맞춘다.
-# 날짜변경선은 경도 공간에서 나눠 ±180 양쪽에 같은 위도의 점을 만든다.
-# 화면상 연결선/배 이동에는 각 연속 구간만 쓰므로 바다 반대편으로 가로지르지 않는다.
 func _route_px(from_id: String, to_id: String) -> Array[PackedVector2Array]:
 	var segments: Array[PackedVector2Array] = []
 	var path := SeaRoutes.path(from_id, to_id, GameState.data.get("Ports", {}))
@@ -355,10 +353,14 @@ func _start_voyage() -> void:
 	var p := _plan_to(selected)
 	if GameState.supplies < int(p.supplies):
 		return
-	var ev := Voyage.roll_event(rng, int(p.days), str(p.weather.id))
+	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id))
 	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
 		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
 	log_label.text = ""
+	var dep: Array = []
+	GameState.voyage_depart(int(p.days), int(p.supplies), dep)
+	for m in dep:
+		log_label.text += L.t(m[0], m[1]) + "\n"
 	sail_btn.visible = false
 
 func _process(delta: float) -> void:
@@ -379,35 +381,31 @@ func _process(delta: float) -> void:
 
 func _apply_event(ev: Dictionary) -> void:
 	var k := str(ev.kind)
-	var a := float(ev.amount)
-	var GS = GameState
+	# 항해 일수 변화(고도판 진행 표시용): 순풍·해류 -1, 안개·소용돌이 +1
 	match k:
-		"storm", "reef":
-			GS.hull = max(1, GS.hull - int(round(GS.hull * a)))
-		"drift", "merchant", "island":
-			GS.coins += int(a)
-		"fever":
-			GS.crew = max(1, GS.crew - int(a))
-		"rescue":
-			GS.crew += int(a)
-		"school":
-			GS.supplies += int(a)
 		"tailwind", "current":
 			voyage.days = max(1, int(voyage.days) - 1)
-		"fog":
+		"fog", "vortex":
 			voyage.days = int(voyage.days) + 1
 		"pirates":
 			# 원판 Sailing.luau: 해적 사건 → 기존 해전(Battle.encounter). 항해를 멈추고 해전 화면을 띄운다.
 			voyage["paused"] = true
 			naval.start(func() -> float: return rng.randf())
-	if k != "none":
-		var amt := str(int(a)) if a >= 1.0 else str(int(round(a * 100))) + "%"
-		log_label.text = L.t("EV_" + k.to_upper(), {"n": amt})
-		GS.ledger.append({"d": GS.day, "port": voyage.to, "event": k, "amount": a})
+			return
+	# 나머지 사건 효과는 원판 Sailing 분기 그대로(GameState.apply_voyage_event)
+	var lines: Array = []
+	for m in GameState.apply_voyage_event(ev, func() -> float: return rng.randf()):
+		lines.append(L.t(m[0], m[1]))
+	if not lines.is_empty():
+		log_label.text = "\n".join(lines)
 
 func _arrive() -> void:
 	var to: String = voyage.to
-	GameState.supplies = max(0, GameState.supplies - int(voyage.supplies))
+	# 보급 소모·사기 하락(출항 시점 규칙, 원판 Sailing 순서)은 출발 때 이미 처리. 도착 때는 괴혈병만.
+	var arr: Array = []
+	GameState.voyage_scurvy(int(voyage.days), str(voyage.event.kind), arr)
+	for m in arr:
+		log_label.text += "\n" + L.t(m[0], m[1])
 	for k in GameState.stock.keys():
 		GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), float(voyage.days))
 	GameState.port_id = to
