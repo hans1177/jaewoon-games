@@ -552,6 +552,19 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 	-- [명] 기본 모자(베이지 둥근 모자)는 1517 명 복식과 맞지 않는다 → 기본 헤어(상투·쪽)가 장착되면 모자를 쓰지 않는다.
 	local mingGender = if nationId == "china" then character:GetAttribute("CaptainResolvedGender") else nil
 	local explicitHat = roomAccessory and roomAccessory.slot == "hat"
+	-- These eight national defaults have distinct registered male and female v2 originals.
+	-- A female source that is pending or will not fit must not select an unverified male/generic fallback.
+	local femaleHatPair = if not explicitHat and character:GetAttribute("CaptainResolvedGender") == "female"
+		and (roomAccessory or not wardrobe or not wardrobe.roomAccessory or wardrobe.roomAccessory == "") then ({
+		england = { 87532293820392, 87534761562096 },
+		netherlands = { 122184117624519, 78157635044723 },
+		france = { 96833784555142, 110800935041953 },
+		portugal = { 85956576682362, 98652499792900 },
+		spain = { 104527853724306, 77594057604397 },
+		venice = { 71296845024151, 132993602395221 },
+		sweden = { 84446960629885, 127140167284078 },
+		denmark = { 98416776629204, 100684807783306 },
+	})[nationId] else nil
 	local defaultKoreanHat = if koreanGender == "male" and not explicitHat
 		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
 	-- Exact default male morion is a later European helmet, not a 1517 indigenous captain's headwear.
@@ -641,8 +654,11 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if old and (old:GetAttribute("CaptainSlotKey") == key or old:GetAttribute("MareCaptainRoomModel") == true) then old:Destroy() end
 			continue
 		end
+		local femaleDefaultHat = slot.suffix == "hat" and femaleHatPair
+			and D.AssetIds["People/captain_source_" .. key .. "_f_v2"] == femaleHatPair[1]
+			and D.AssetIds["People/captain_source_" .. key .. "_v2"] == femaleHatPair[2]
 		local template, handle, registered
-		if CAPTAIN_WEARABLE_NATIONS[nationId] then
+		if CAPTAIN_WEARABLE_NATIONS[nationId] and not femaleDefaultHat then
 			template, handle, registered = findCaptainWearable(key)
 		end
 		-- 호환되는 본체 부착점이나 네이티브 신발만 기존 Accessory 경로로 장착한다.
@@ -694,8 +710,10 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			if slot.suffix == "hat" and character:GetAttribute("CaptainResolvedGender") == "female" then
 				addVisualCandidate(baseVisualKey .. "_f_v2")
 			end
-			addVisualCandidate(baseVisualKey .. "_v2")
-			addVisualCandidate(baseVisualKey)
+			if not femaleDefaultHat then
+				addVisualCandidate(baseVisualKey .. "_v2")
+				addVisualCandidate(baseVisualKey)
+			end
 		end
 		local visualKey = visualCandidates[1]
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
@@ -753,6 +771,13 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 			fitted:SetAttribute("MareCaptainSlot", true)
 			fitted:SetAttribute("CaptainSlotKey", key)
 			if old then old:Destroy() end
+		elseif femaleDefaultHat then
+			-- Only an exact owned male default is known wrong for this female selection.
+			-- Unknown/custom prior hats are not deleted by this fallback guard.
+			if old and old:GetAttribute("MareCaptainRoomModel") ~= true
+				and old:GetAttribute("CaptainSlotKey") == key
+				and old:GetAttribute("CaptainVisualSourceKey") == baseVisualKey .. "_v2"
+				and old:GetAttribute("RegisteredAssetId") == femaleHatPair[2] then old:Destroy() end
 		elseif old and old:GetAttribute("CaptainSlotKey") ~= key then
 			-- 다른 국가의 소품은 새 실물 실패 때도 잘못 표시하지 않는다.
 			old:Destroy()
