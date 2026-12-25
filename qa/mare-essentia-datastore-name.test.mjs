@@ -6967,7 +6967,8 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
 test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에서만 선택한다', () => {
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
- for(const key of ['havana_bld_house_row','veracruz_bld_hut','veracruz_bld_house_row']) assert.ok(ids.includes('["Town/'+key+'"]'));
+ // 2026-12-25 배 모양 불량 house_row 2종 영구 제거(asset-quality-review.json). 남은 등록 주거만 확인
+ for(const key of ['veracruz_bld_hut']) assert.ok(ids.includes('["Town/'+key+'"]'));
  assert.match(scene,/local portResidence = if scenePortId and scenePortId ~= "london" and currentKey == REGION\[scenePortId\]/);
  assert.match(scene,/residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2/);
  assert.match(scene,/residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3/);
@@ -7005,7 +7006,8 @@ test('등록된 베라크루스 건축물 네 종은 현지 슬롯과 발전 단
 test('런던·아바나·베라크루스의 등록 밧줄 공장은 기존 조선 자재 구역에만 연결한다', () => {
  const scene = read('ReplicatedStorage/Shared/PortScene.luau');
  const ids = read('ReplicatedStorage/Shared/AssetIds.luau');
- for (const port of ['london','havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_ropewalk"]'));
+ // 2026-12-25 london_bld_ropewalk(버섯 덩어리) 영구 제거. 코드는 AssetIds 없으면 건너뜀
+ for (const port of ['havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_ropewalk"]'));
  const block = scene.split('local ropewalkKey = info.portId')[1].split('local ropeSource')[0];
  assert.match(block,/lvl >= 3 and culture == REGION\[info\.portId\] and AssetIds/);
  assert.match(block,/one\("Town", ropewalkKey, 12, bounds\.x - 9, 0, lay\.freightZ \+ 12, true\)/);
@@ -7111,7 +7113,8 @@ test('상위 등록 주택이 없을 때 같은 항구의 사용 가능한 하�
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
  const block=scene.split('local originalHouseSources =')[1].split('local londonResidence')[0];
- for (const key of ['havana_house_1','kingston_house_1','nassau_house_1','amsterdam_house_2','amsterdam_house_3']) assert.ok(ids.includes('["Town/'+key+'"]'));
+ // 2026-12-25 havana/kingston/nassau_house_1(배 모양) 영구 제거
+ for (const key of ['amsterdam_house_2','amsterdam_house_3']) assert.ok(ids.includes('["Town/'+key+'"]'));
  assert.match(block,/for tier = originalHouseTier, 1, -1 do/);
  assert.match(block,/PortScene\.cultureSlot\(scenePortId \.\. "_house_" \.\. tostring\(tier\)\)/);
  assert.match(block,/houseAsset and AssetIds\["Town\/" \.\. houseAsset\] and originalHouseSources:FindFirstChild\(houseAsset\)/);

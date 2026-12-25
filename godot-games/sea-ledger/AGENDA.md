@@ -10,6 +10,12 @@
 - 보고 방식은 같다: PC 1280×720 + 폰 800×360 스크린샷.
 - 촬영 명령: `godot --path godot-games/sea-ledger --rendering-method gl_compatibility --resolution 1280x720 -- --lang=ko --shot=out.png [--shot-title|--shot-market|--shot-ledger|--shot-map]`
 
+## 0-1. 조직 (오너 2026-12-25 "부서별 무료ai 영입자동화, 총괄 감독 너 그다음 대행 지피티")
+- **총괄 감독: Claude** — 방향·채택/기각·병합. **대행: GPT** — Claude 한도 소진·무응답 시 같은 권한.
+- **무료 AI 부서**(키·요금 없음, `tools/ai_team.json`): 디자인부·UX부·QA부·현지화부·기획부. 공개 모델 Gemma 3 4B 비전을 빌드 서버 CPU에서 실행.
+- **24시간 운영**: `Sea Ledger Build` 가 main 변경 때 + 4시간마다 빌드·7장 촬영·부서 회의 → 보드 #20742 에 회의록. 공개 저장소라 러너 시간 무료.
+- 부서 의견은 제안. 총괄이 보드에 `[채택]`/`[기각]` 으로 답하고, 채택분은 작업표에 줄을 추가한다. 부서 추가는 json 한 줄(유료 모델 금지).
+
 ## 1. 공용화 원칙 (로블록스·고도·웹 한 벌)
 - 원본 자산은 `roblox-games/mare-essentia/assets/` 한 곳, 장부 `asset-ledger.json` 해시 기준. 고도·웹은 같은 파일을 쓴다.
 - 자동 점검: `python3 tools/asset_audit.py --check` (폐기·노출 위험·깨짐·눈검사 불량 → 영구 차단 `permanent-blocklist.json`).
@@ -17,28 +23,32 @@
 - 규칙 코드: Luau 원본이 정본. 고도는 같은 입력→같은 출력(동등성 검사)으로만 인정. 코드 기계 번역 그대로 쓰지 않음.
 - 데이터: `tools/export_data.luau` 로 원본에서 JSON 추출(Ports·Goods·Nations·Ships·Trade·Regions, GPT 확장: SeaRoutes·PortEras).
 
-- 15:05 오너 공용화 추가: 기존 기능은 기존 정본을 유지하고, 새 기능의 원본은 최초 책임 엔진/파일을 명시한 뒤 공용 데이터·순수 규칙으로 변환한다. 웹은 현재 같은 Godot 프로젝트의 Web export를 사용한다. 엔진별 UI/렌더/저장/권한은 구분한다. 기존 승인 원화/자산은 생성 한도 전후로 우선 재사용하며 부족분만 신규 제작.
-- 실제 첫 구현(15:13): #21856 `export_data.luau -a --navigation` 기본 stdout 보존 + 선택 JSON lines, #21860 `sync_navigation.py` 기본 preview/명시 `--write`로 변경 7파일만 동기화(기존 exporter 병합 먼저). #21859 `portable_resupply_codegen.py --language luau|gdscript|javascript|all` 순수 수식 IR에서 3개 코드 생성, 각 실제 런타임 4,550건/총13,650건 오류0. 이 도구들은 선택 실행 검증된 PoC이며 아직 PR 대기; 새 필수 검사나 배포 관문이 아니다. 순수 도메인만 자동 생성하고 실제 런타임 연결은 담당자 별도 검증한다.
+- 오너 15:05 공용화 추가: 기존 기능은 기존 정본을 유지하고 새 기능은 최초 책임 엔진/파일을 명시, 공용 데이터·순수 규칙으로 변환한다. 웹은 같은 Godot 프로젝트 Web export 사용. UI/렌더/저장/권한은 플랫폼 어댑터. 기존 원화·자산 우선, 부족분만 신규 제작.
+- 실제 구현: #21856 `export_data.luau -a --navigation` 기존 stdout 보존 + 선택 JSON, #21860 `sync_navigation.py` 기본 preview/명시 `--write`로 7파일 변경분만 반영, #21859 `portable_resupply_codegen.py --language luau|gdscript|javascript|all` 3언어 동일 산식 13,650 PASS. 모두 main, 새 필수 검사/배포 관문 아님. #21875 교역 선택 모드 추가 PR(38,343 PASS); 실제 런타임 연결은 담당자 별도 검증.
 
 ## 2. 작업표
 
 | # | 항목 | 담당 | 상태 |
 |---|---|---|---|
 | A1 | 자산 자동 점검·영구 제거 40개·제작기 고도 관문 (#21853) | Claude | 게이트 수정 중 |
-| A2 | 시작 화면(기존 원화 event_title_ship)·설정(언어 4·품질) | Claude 기본 / GPT 폰 UI 선조치 | #21857 병합; 800×360 설정 잘림 #21867 구조 실행 검증 8조건 PASS, PR/실제 렌더 대기 |
+| A2 | 시작 화면(기존 원화 event_title_ship)·설정(언어 4·품질) | Claude 기본 / GPT 폰 UI 보완 | #21857·#21873 병합, GPT #21877 최신 기반 8조건 PASS; 실제 캡처 대기 |
 | A3 | 동등성 검사: TradeMath·항로거리·보급·이벤트 가중치 Luau↔GDScript 같은 표 | Claude | 다음 |
 | A4 | 데이터 표류 감지: 빌드 때 추출기 재실행·diff → 갱신 PR | Claude | 다음 |
-| A5 | 지도 거리를 원판 항로(#21849/#21850 디코더)로 교체, 경로선 원판 점 | Claude | 두 PR main 병합, 16,290쌍 실제 Godot 전수 검증 0오류; 지도 연결 대기 |
-| A6 | 지도 아이콘 9개(#21851)·리스본 남녀 초상(#21854) UI 연결 | Claude | 아이콘9·리스본 남녀 초상2 main 병합; 실제 UI 미연동 |
+| A5 | 지도 거리를 원판 항로(#21849/#21850 디코더)로 교체, 경로선 원판 점 | Claude | 두 PR main, 16,290쌍 실제 Godot 오류0; 지도 연결 대기 |
+| A5b | 지도 원화를 로블록스판 해도 event_chart_world 로, 항구 위치 자동 맞춤(tools/chart_fit.py) | Claude | 이 PR |
+| A5c | 지도 안개 색·농도, 패널 위치 디자인 검토(오너: Claude 디자인 약함 → GPT·디자인부 판단) | GPT | 실제 새 해도 캡처 검수, shader 한 파일 개선 진행; 패널 map_ui Claude |
+| A6 | 지도 아이콘 9개(#21851)·리스본 남녀 초상(#21854) UI 연결 | Claude | 아이콘9·리스본 남녀2 main; 실제 UI 미연동 |
 | A7 | 항구 3D: PortScene SIG 랜드마크·문화권 건물·노점 자동 이식 | Claude | 자산 선정 끝(226개) |
-| A8 | 추출기 확장 SeaRoutes·PortEras·StartFallback + 해시 대조 | GPT | #21856/#21860 main 병합; 공용 3언어 코드변환 #21859 main 병합; A3 실제 게임 연결 별도 |
-| A9 | reject/fix 목록 2차 검토, veracruz 상자 건물 재제작 방안 | GPT | 37종 헤더 재검토, Veracruz 정·후면 반례/울타리 금속성 수정 비교 완료; #21853 차단 원본 미복원 |
-| A10 | 술집 소문(#21826)·알려진 항구/바람 띠 표 | GPT | #21826/#21827/#21847 main 병합; 실제 UI 연동 별도 |
+| A8 | 추출기 확장 SeaRoutes·PortEras·StartFallback + 해시 대조 | GPT | #21856/#21859/#21860 main, 교역 3언어 순수 코드 #21875(38,343 PASS) PR 대기 |
+| A9 | reject/fix 목록 2차 검토, veracruz 상자 건물 재제작 방안 | GPT | 37종 원본 헤더 확인·정후면 및 금속성0 비교 완료; 원본 차단 우회/복원 없음 |
+| A10 | 술집 소문(#21826)·알려진 항구/바람 띠 표 | GPT | #21826/#21827/#21847 main; 실제 UI 연동 별도 |
 | A11 | 사람/NPC: 모듈 부품+동작 클립 고도 이식(압축 풀기 포함) | Claude | 대기 |
 | A12 | 7등신 주인공 컨셉 시트(12/27 이후 이미지 한도) | GPT | 대기 |
 | A13 | S4 해전 → itch.io 데모 | Claude | 대기 |
 | A14 | S6 이야기·S7 생활·S8 카드배틀·지상전 이식 | 공동 | 대기 |
 | A15 | S9 Steamworks·구글 결제·AAB | Claude | 대기 |
+| A16 | 무료 AI 부서 5개·24시간 회의(4시간마다) | Claude | 이번 PR |
+| A17 | 부서 회의록 채택/기각 답하기(매 회의) | Claude → 대행 GPT | 상시 |
 
 ## 3. 오너만 할 수 있는 것
 - 무료 AI 키 검증값 `GEMINI_DESIGN_FREE_TIER_VERIFIED` / `OPENROUTER_DESIGN_FREE_TIER_VERIFIED` = YES (원하면)

@@ -1,6 +1,6 @@
 extends Control
-## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 오너 지시 "기존 자산 사용해": 로블록스판 백과 세계 지도 원화
-## ency_map_world(2048×1024 정거원통, 오너 원본)를 그대로 깐다. 경위도와 맞아서 항구 좌표를 바로 찍을 수 있다.
+## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 오너 "기존 지도 잇잖아": 로블록스판 항해 지도와 같은
+## 장식 세계 해도 원화 event_chart_world 를 그대로 깐다. 항구 위치는 tools/chart_fit.py 가 그림의 해안선에 맞춰 만든 data/chart_ports.json.
 ## 아는 해역만 보이고 나머지는 안개. 항구를 누르면 거리·예상 일수·보급·마지막 시세(보장 아님)를 보여 주고 출항한다.
 ## 항해는 하루씩 지도 위를 움직이며, 사건은 로블록스판 Voyage 규칙으로 한 번 판정해 장부에 적는다.
 
@@ -8,8 +8,9 @@ signal arrived(port_id: String)
 signal closed
 
 var world_tex: Texture2D
-var view_center := Vector2(5.0, 30.0)   # 경도, 위도
-var view_span := 90.0                   # 화면 가로에 들어가는 경도 폭
+var view_center := Vector2(0.45, 0.3)   # 해도 그림 위 가로·세로 비율(0~1)
+var view_span := 90.0                   # 화면 가로에 들어가는 경도 폭(확대 정도)
+var chart := {}                         # chart_ports.json: fit + 항구별 그림 좌표
 var selected := ""
 var info: Label
 var sail_btn: Button
@@ -29,7 +30,9 @@ const INK := Color(0.20, 0.12, 0.05)
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	world_tex = load("res://assets/ui/ency_map_world.jpg")
+	world_tex = load("res://assets/ui/event_chart_world.jpg")
+	var cf := FileAccess.open("res://data/chart_ports.json", FileAccess.READ)
+	chart = JSON.parse_string(cf.get_as_text()) if cf else {}
 	fog = ColorRect.new()
 	fog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -78,7 +81,7 @@ func _ready() -> void:
 
 func open_map() -> void:
 	var p := GameState.port(GameState.port_id)
-	view_center = Vector2(float(p.get("lon", 0)) + 8.0, float(p.get("lat", 30)) - 6.0)
+	view_center = _port_frac(GameState.port_id) + Vector2(0.03, 0.04)
 	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 	view_span = 75.0 if narrow else 90.0
 	selected = ""
@@ -90,36 +93,48 @@ func open_map() -> void:
 func _scale() -> float:
 	return size.x / view_span
 
-func ll_to_px(lon: float, lat: float) -> Vector2:
-	var s := _scale()
-	return size * 0.5 + Vector2((lon - view_center.x) * s, -(lat - view_center.y) * s)
+# 해도 그림 좌표(0~1). 그림 가로:세로 = 1920:1080 이라 세로 1 은 가로 0.5625 만큼의 화면 길이.
+const AR := 1080.0 / 1920.0
 
-func px_to_ll(p: Vector2) -> Vector2:
-	var s := _scale()
-	var d := (p - size * 0.5) / s
-	return Vector2(view_center.x + d.x, view_center.y - d.y)
+func _fit_sx() -> float:
+	return float(chart.get("fit", {}).get("sx", 0.0029))
+
+func _px_per_frac() -> float:
+	return size.x / (view_span * _fit_sx())
+
+func frac_to_px(f: Vector2) -> Vector2:
+	var k := _px_per_frac()
+	return size * 0.5 + Vector2((f.x - view_center.x) * k, (f.y - view_center.y) * k * AR)
+
+# 항구가 아닌 경위도(항해 중 위치 등)는 맞춤 변환(fit)으로 바꾼다.
+func geo_frac(lon: float, lat: float) -> Vector2:
+	var ft: Dictionary = chart.get("fit", {})
+	return Vector2(float(ft.get("x0", -0.063)) + (lon + 180.0) * float(ft.get("sx", 0.0029)), float(ft.get("y0", 0.542)) - lat * float(ft.get("sy", 0.00573)))
+
+func ll_to_px(lon: float, lat: float) -> Vector2:
+	return frac_to_px(geo_frac(lon, lat))
+
+func _port_frac(pid: String) -> Vector2:
+	var c: Array = chart.get("ports", {}).get(pid, [])
+	if c.size() == 2:
+		return Vector2(float(c[0]), float(c[1]))
+	var p := GameState.port(pid)
+	return geo_frac(float(p.get("lon", 0)), float(p.get("lat", 0)))
 
 # ---------- 그리기 ----------
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), SEA)
 	if world_tex:
-		# 원화 한 장 = 경도 -180~180, 위도 90~-90. 좌우로 한 장씩 더 그려 날짜변경선을 넘어도 이어진다.
-		var tl := ll_to_px(-180, 90)
-		var sz := Vector2(360, 180) * _scale()
-		for k in [-1, 0, 1]:
-			draw_texture_rect(world_tex, Rect2(tl + Vector2(sz.x * k, 0), sz), false)
-	# 경위선 15°
-	for lon in range(-180, 181, 15):
-		draw_line(ll_to_px(lon, 85), ll_to_px(lon, -85), Color(0.45, 0.35, 0.22, 0.12), 1.0)
-	for lat in range(-75, 76, 15):
-		draw_line(ll_to_px(-180, lat), ll_to_px(180, lat), Color(0.45, 0.35, 0.22, 0.12), 1.0)
+		# 로블록스판과 같은 세계 해도 원화 한 장(장식 테두리·나침반·항로 점선 포함)
+		var tl := frac_to_px(Vector2.ZERO)
+		var br := frac_to_px(Vector2.ONE)
+		draw_texture_rect(world_tex, Rect2(tl, br - tl), false)
 	var font := ThemeDB.fallback_font if L.body_font == null else L.body_font
 	for pid in GameState.data.get("Ports", {}):
 		var k: String = GameState.knowledge(pid)
 		if k == "unknown":
 			continue
-		var p := GameState.port(pid)
-		var at := ll_to_px(float(p.lat), float(p.lon)) if false else ll_to_px(float(p.lon), float(p.lat))
+		var at := _port_px(pid)
 		if at.x < -20 or at.y < -20 or at.x > size.x + 20 or at.y > size.y + 20:
 			continue
 		var c := Color(0.62, 0.12, 0.08) if pid == GameState.port_id else (INK if k == "visited" else Color(0.35, 0.26, 0.16, 0.7 if k == "known" else 0.35))
@@ -145,8 +160,7 @@ func _draw() -> void:
 	_update_fog()
 
 func _port_px(pid: String) -> Vector2:
-	var p := GameState.port(pid)
-	return ll_to_px(float(p.get("lon", 0)), float(p.get("lat", 0)))
+	return frac_to_px(_port_frac(pid))
 
 func _dash(a: Vector2, b: Vector2, c: Color) -> void:
 	var n := int(a.distance_to(b) / 12.0)
@@ -191,7 +205,9 @@ func _gui_input(event: InputEvent) -> void:
 				dragging = false
 	elif event is InputEventMouseMotion and dragging:
 		var m := event as InputEventMouseMotion
-		view_center -= Vector2(m.relative.x, -m.relative.y) / _scale()
+		var k := _px_per_frac()
+		view_center -= Vector2(m.relative.x / k, m.relative.y / (k * AR))
+		view_center = view_center.clamp(Vector2.ZERO, Vector2.ONE)
 		queue_redraw()
 	elif event is InputEventMagnifyGesture:
 		view_span = clampf(view_span / (event as InputEventMagnifyGesture).factor, 12.0, 360.0); queue_redraw()

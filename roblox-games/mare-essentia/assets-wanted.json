@@ -4125,19 +4125,6 @@
    "actions": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": [
      "Castle/door",
-     "Castle/metal-gate",
-     "Castle/tower-hexagon-top-wood",
-     "Castle/tower-square-mid-door",
-     "Castle/wall-corner",
-     "Castle/wall-doorway",
-     "Castle/wall-narrow-stairs",
-     "Castle/wall-narrow-wood-fence",
-     "Castle/wall-pillar",
-     "Castle/wall-to-narrow",
-     "Interior/beddouble",
-     "Interior/coatrackstanding",
-     "Interior/sidetable",
-     "Materials/london-dry-mud-field-001-source",
      "Materials/mat_stone_paving_historic_bc",
      "Materials/mat_stone_paving_historic_n",
      "Materials/mat_stone_paving_historic_r",
@@ -4189,10 +4176,7 @@
      "Animals/yak_r2",
      "Animals/zebra",
      "Animals/zebra_r2",
-     "CardArt/af_35",
-     "CardArt/af_36",
      "CardArt/af_37",
-     "CardArt/af_38",
      "CardArt/af_39",
      "CardArt/af_40",
      "CardArt/af_41",
@@ -4589,13 +4573,7 @@
      "CardArt/nav_octant",
      "CardArt/nav_portolan",
      "CardArt/nav_star_compass",
-     "CardArt/nw_01",
-     "CardArt/nw_02",
-     "CardArt/nw_04",
-     "CardArt/nw_05",
      "CardArt/nw_06",
-     "CardArt/nw_07",
-     "CardArt/nw_08",
      "CardArt/nw_09",
      "CardArt/nw_10",
      "CardArt/nw_11",
@@ -4726,7 +4704,6 @@
      "CardArt/sa_35",
      "CardArt/sa_36",
      "CardArt/sa_37",
-     "CardArt/sa_38",
      "CardArt/sa_39",
      "CardArt/sa_40",
      "CardArt/sa_41",
@@ -6509,10 +6486,8 @@
      "Town/gothenburg_street_lamp",
      "Town/greenhouse-source",
      "Town/hamburg_landmark_full",
-     "Town/havana_bld_dock_shed",
      "Town/havana_bld_garden",
      "Town/havana_bld_granary",
-     "Town/havana_bld_house_row",
      "Town/havana_bld_market_stalls",
      "Town/havana_bld_mill",
      "Town/havana_bld_ropewalk",
@@ -6656,7 +6631,6 @@
      "Town/london_bld_carpenter",
      "Town/london_bld_chapel",
      "Town/london_bld_customs",
-     "Town/london_bld_dock_shed",
      "Town/london_bld_exchange",
      "Town/london_bld_fort_wall",
      "Town/london_bld_garden",
@@ -6670,7 +6644,6 @@
      "Town/london_bld_market_stalls",
      "Town/london_bld_mill",
      "Town/london_bld_opera",
-     "Town/london_bld_ropewalk",
      "Town/london_bld_school",
      "Town/london_bld_suburb",
      "Town/london_bld_tannery",
@@ -6714,12 +6687,8 @@
      "Town/london_tavern_3",
      "Town/london_trade_2",
      "Town/london_trade_3",
-     "Town/london_workshop_coal",
      "Town/london_workshop_tin",
      "Town/london_workshop_wool",
-     "Town/london_yard_1",
-     "Town/london_yard_2",
-     "Town/london_yard_3",
      "Town/nagasaki_plaza_center",
      "Town/nagasaki_stall_copper",
      "Town/nagasaki_stall_lacquer",
@@ -6805,17 +6774,14 @@
      "Town/veracruz_bld_bakery",
      "Town/veracruz_bld_bathhouse",
      "Town/veracruz_bld_botanic",
-     "Town/veracruz_bld_carpenter",
      "Town/veracruz_bld_chapel",
      "Town/veracruz_bld_customs",
-     "Town/veracruz_bld_dock_shed",
      "Town/veracruz_bld_exchange",
      "Town/veracruz_bld_fort_wall",
      "Town/veracruz_bld_garden",
      "Town/veracruz_bld_granary",
      "Town/veracruz_bld_guild_row",
      "Town/veracruz_bld_hospital",
-     "Town/veracruz_bld_house_row",
      "Town/veracruz_bld_hut",
      "Town/veracruz_bld_infirmary",
      "Town/veracruz_bld_library",
@@ -6842,11 +6808,8 @@
      "Town/veracruz_diplomacy_1",
      "Town/veracruz_diplomacy_2",
      "Town/veracruz_diplomacy_3",
-     "Town/veracruz_harbor_1",
      "Town/veracruz_harbor_2",
      "Town/veracruz_harbor_3",
-     "Town/veracruz_house_1",
-     "Town/veracruz_house_2",
      "Town/veracruz_house_3",
      "Town/veracruz_house_artisan",
      "Town/veracruz_house_mansion",
@@ -6909,14 +6872,14 @@
     ]
    },
    "counts": {
-    "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 23,
-    "RESOLVE_DYNAMIC_SLOT": 2757,
-    "STATIC_REFERENCE_FOUND": 970
+    "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 10,
+    "RESOLVE_DYNAMIC_SLOT": 2733,
+    "STATIC_REFERENCE_FOUND": 968
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 2757,
+   "dynamicPrefixCandidateCount": 2733,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -6958,8 +6921,8 @@
      "unresolvedReferenceCount": 0
     },
     "CardArt": {
-     "dynamicPrefixCandidateCount": 765,
-     "literalOrPlacementReferenceCount": 275,
+     "dynamicPrefixCandidateCount": 755,
+     "literalOrPlacementReferenceCount": 273,
      "unresolvedReferenceCount": 0
     },
     "Cargo": {
@@ -6970,7 +6933,7 @@
     "Castle": {
      "dynamicPrefixCandidateCount": 0,
      "literalOrPlacementReferenceCount": 21,
-     "unresolvedReferenceCount": 10
+     "unresolvedReferenceCount": 1
     },
     "Goods": {
      "dynamicPrefixCandidateCount": 106,
@@ -6980,12 +6943,12 @@
     "Interior": {
      "dynamicPrefixCandidateCount": 0,
      "literalOrPlacementReferenceCount": 14,
-     "unresolvedReferenceCount": 3
+     "unresolvedReferenceCount": 0
     },
     "Materials": {
      "dynamicPrefixCandidateCount": 0,
      "literalOrPlacementReferenceCount": 0,
-     "unresolvedReferenceCount": 10
+     "unresolvedReferenceCount": 9
     },
     "Menu": {
      "dynamicPrefixCandidateCount": 17,
@@ -7023,29 +6986,16 @@
      "unresolvedReferenceCount": 0
     },
     "Town": {
-     "dynamicPrefixCandidateCount": 489,
+     "dynamicPrefixCandidateCount": 475,
      "literalOrPlacementReferenceCount": 111,
      "unresolvedReferenceCount": 0
     }
    },
-   "literalOrPlacementReferenceCount": 970,
+   "literalOrPlacementReferenceCount": 968,
    "scope": "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT",
-   "unresolvedReferenceCount": 23,
+   "unresolvedReferenceCount": 10,
    "unresolvedReferenceKeys": [
     "Castle/door",
-    "Castle/metal-gate",
-    "Castle/tower-hexagon-top-wood",
-    "Castle/tower-square-mid-door",
-    "Castle/wall-corner",
-    "Castle/wall-doorway",
-    "Castle/wall-narrow-stairs",
-    "Castle/wall-narrow-wood-fence",
-    "Castle/wall-pillar",
-    "Castle/wall-to-narrow",
-    "Interior/beddouble",
-    "Interior/coatrackstanding",
-    "Interior/sidetable",
-    "Materials/london-dry-mud-field-001-source",
     "Materials/mat_stone_paving_historic_bc",
     "Materials/mat_stone_paving_historic_n",
     "Materials/mat_stone_paving_historic_r",
@@ -7060,8 +7010,8 @@
  },
  "registry": {
   "used": 391,
-  "registered": 3750,
-  "unused": 3359
+  "registered": 3711,
+  "unused": 3320
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -8990,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2e48ef27dbaa77124226d25a08056bf636ab3d978a9532a8e0f1397ffd75b488",
-       "bytes": 285089
+       "sha256": "0f86c344a0afe32b804e5d4179b67990a0b7e9c7b25c383610a270c1e99feded",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "2fe9660b2288d7f2f6e185fe20570512995069058611d008f4974dccb5ee26d3",
-       "bytes": 274869
+       "sha256": "c2297489f9a0dd0ac0a28f4cf86c872f02a962833cdcaadee77e8b0400c221dc",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "2ae905908b15949e6233421da7acd02f20ee459441a5d0cf888fbe496f501df8",
-       "bytes": 277192
+       "sha256": "088ac603d3f197e425736b982380553f3d8478efee0c8c6e70eb4fbccb7a1932",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51735192265",
+     "runId": "51737197980",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9016,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51735192265",
+     "runId": "51737197980",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9024,7 +8974,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "c4f8468f10a4bd3cfe356584b4bd6633b102b5c4",
+     "sourceRevision": "3ce3b4c7c816808baee3a357942d46ab91a3c5e4",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9033,17 +8983,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "31cd1d48486178b2bd96c867c18d51fdf5c5a7587faff2600eccc09bdf8f1c9e",
-       "4956f471cc6e8e68f7b85b5317c0a66ddab6e78404d72c8da490ebbd7dac2145",
-       "9e16305fcc33b1e9fc6b3cdb060746bdd667f5adbd3d2048bce3ffe8cabd6935"
+       "0f86c344a0afe32b804e5d4179b67990a0b7e9c7b25c383610a270c1e99feded",
+       "c2297489f9a0dd0ac0a28f4cf86c872f02a962833cdcaadee77e8b0400c221dc",
+       "088ac603d3f197e425736b982380553f3d8478efee0c8c6e70eb4fbccb7a1932"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "31cd1d48486178b2bd96c867c18d51fdf5c5a7587faff2600eccc09bdf8f1c9e",
-      "4956f471cc6e8e68f7b85b5317c0a66ddab6e78404d72c8da490ebbd7dac2145",
-      "9e16305fcc33b1e9fc6b3cdb060746bdd667f5adbd3d2048bce3ffe8cabd6935"
+      "0f86c344a0afe32b804e5d4179b67990a0b7e9c7b25c383610a270c1e99feded",
+      "c2297489f9a0dd0ac0a28f4cf86c872f02a962833cdcaadee77e8b0400c221dc",
+      "088ac603d3f197e425736b982380553f3d8478efee0c8c6e70eb4fbccb7a1932"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9052,44 +9002,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "31cd1d48486178b2bd96c867c18d51fdf5c5a7587faff2600eccc09bdf8f1c9e",
-       "bytes": 285114
-      },
-      {
-       "name": "rear.png",
-       "sha256": "4956f471cc6e8e68f7b85b5317c0a66ddab6e78404d72c8da490ebbd7dac2145",
-       "bytes": 274928
-      },
-      {
-       "name": "side.png",
-       "sha256": "9e16305fcc33b1e9fc6b3cdb060746bdd667f5adbd3d2048bce3ffe8cabd6935",
-       "bytes": 277258
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -9200,7 +9113,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -32191,9 +32104,9 @@
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "portCount": 181,
    "planned": 13914,
-   "registeredModelRights": 277,
-   "heldUnverified": 36,
-   "missingOriginal": 13601,
+   "registeredModelRights": 263,
+   "heldUnverified": 41,
+   "missingOriginal": 13610,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "ports": [
@@ -69525,17 +69438,17 @@
     {
      "portId": "havana",
      "planned": 77,
-     "registeredModelRights": 11,
-     "heldUnverified": 20,
-     "missingOriginal": 46,
+     "registeredModelRights": 8,
+     "heldUnverified": 22,
+     "missingOriginal": 47,
      "stages": {
       "1": {
        "planned": 17,
-       "registeredModelRights": 4
+       "registeredModelRights": 2
       },
       "2": {
        "planned": 13,
-       "registeredModelRights": 4
+       "registeredModelRights": 3
       },
       "3": {
        "planned": 22,
@@ -69578,7 +69491,7 @@
       },
       {
        "assetKey": "Town/havana_bld_dock_shed",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 5: 떠 있는 작은 조각 28개; 뒤집힌 면 의심 114변; 겹친 점 많음 1496 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
        "tier": 1
@@ -69630,7 +69543,7 @@
       },
       {
        "assetKey": "Town/havana_house_1",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 1
       },
@@ -69705,7 +69618,7 @@
       },
       {
        "assetKey": "Town/havana_bld_house_row",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 5: 떠 있는 작은 조각 390개; 겹친 점 많음 15980; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
        "tier": 2
@@ -74668,13 +74581,13 @@
     {
      "portId": "kingston",
      "planned": 77,
-     "registeredModelRights": 1,
+     "registeredModelRights": 0,
      "heldUnverified": 0,
-     "missingOriginal": 76,
+     "missingOriginal": 77,
      "stages": {
       "1": {
        "planned": 17,
-       "registeredModelRights": 1
+       "registeredModelRights": 0
       },
       "2": {
        "planned": 13,
@@ -74768,7 +74681,7 @@
       },
       {
        "assetKey": "Town/kingston_house_1",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 1
       },
@@ -78772,13 +78685,13 @@
     {
      "portId": "london",
      "planned": 90,
-     "registeredModelRights": 80,
+     "registeredModelRights": 74,
      "heldUnverified": 0,
-     "missingOriginal": 10,
+     "missingOriginal": 16,
      "stages": {
       "1": {
        "planned": 18,
-       "registeredModelRights": 13
+       "registeredModelRights": 11
       },
       "2": {
        "planned": 17,
@@ -78786,7 +78699,7 @@
       },
       "3": {
        "planned": 29,
-       "registeredModelRights": 25
+       "registeredModelRights": 22
       },
       "4": {
        "planned": 9,
@@ -78794,7 +78707,7 @@
       },
       "5": {
        "planned": 17,
-       "registeredModelRights": 17
+       "registeredModelRights": 16
       },
       "unspecified": {
        "planned": 0,
@@ -78803,15 +78716,15 @@
      },
      "nextMissing": [
       {
+       "assetKey": "Town/london_bld_dock_shed",
+       "tier": 1
+      },
+      {
        "assetKey": "Town/london_construction_stages",
        "tier": 1
       },
       {
        "assetKey": "Town/london_district_props",
-       "tier": 1
-      },
-      {
-       "assetKey": "Town/london_weather_ground",
        "tier": 1
       }
      ],
@@ -78824,7 +78737,7 @@
       },
       {
        "assetKey": "Town/london_bld_dock_shed",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 1
       },
@@ -78920,7 +78833,7 @@
       },
       {
        "assetKey": "Town/london_yard_1",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 1
       },
@@ -79058,7 +78971,7 @@
       },
       {
        "assetKey": "Town/london_bld_ropewalk",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -79178,7 +79091,7 @@
       },
       {
        "assetKey": "Town/london_workshop_coal",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -79196,7 +79109,7 @@
       },
       {
        "assetKey": "Town/london_yard_2",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 3
       },
@@ -79353,7 +79266,7 @@
       },
       {
        "assetKey": "Town/london_yard_3",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 5
       }
@@ -88560,13 +88473,13 @@
     {
      "portId": "nassau",
      "planned": 74,
-     "registeredModelRights": 1,
+     "registeredModelRights": 0,
      "heldUnverified": 0,
-     "missingOriginal": 73,
+     "missingOriginal": 74,
      "stages": {
       "1": {
        "planned": 17,
-       "registeredModelRights": 1
+       "registeredModelRights": 0
       },
       "2": {
        "planned": 14,
@@ -88666,7 +88579,7 @@
       },
       {
        "assetKey": "Town/nassau_house_1",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXACT_SOURCE_NOT_FOUND",
        "nativeRuntimeVerified": false,
        "tier": 1
       },
@@ -122967,17 +122880,17 @@
     {
      "portId": "veracruz",
      "planned": 92,
-     "registeredModelRights": 82,
-     "heldUnverified": 1,
+     "registeredModelRights": 79,
+     "heldUnverified": 4,
      "missingOriginal": 9,
      "stages": {
       "1": {
        "planned": 21,
-       "registeredModelRights": 17
+       "registeredModelRights": 16
       },
       "2": {
        "planned": 18,
-       "registeredModelRights": 16
+       "registeredModelRights": 14
       },
       "3": {
        "planned": 28,
@@ -123020,7 +122933,7 @@
       },
       {
        "assetKey": "Town/veracruz_bld_dock_shed",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 5: 떠 있는 작은 조각 28개; 뒤집힌 면 의심 114변; 겹친 점 많음 1496 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
        "tier": 1
@@ -123170,7 +123083,7 @@
       },
       {
        "assetKey": "Town/veracruz_bld_carpenter",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 1: 떠 있는 작은 조각 40개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
        "tier": 2
@@ -123184,7 +123097,7 @@
       },
       {
        "assetKey": "Town/veracruz_bld_house_row",
-       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
+       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
        "nativeRuntimeVerified": false,
        "intakeReason": "경고 5: 떠 있는 작은 조각 429개; 겹친 점 많음 15979; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)",
        "tier": 2
@@ -131001,15 +130914,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "51722762144",
-   "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -133708,180 +133613,6 @@
       "9dc34dfd039cff2163e2604df1dbdd5835a1a07c5dca09f3800cea1119f5b45f",
       "921e41352987a81587b511cccd5042368509450a73bf9d6ba7c7cd69d94609eb",
       "6716a12d93ff79293acc86d6c9f8668d311c59475991e26f675a09acbb8e938b"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "registrationApproved": true,
-     "nativeRuntimeVerified": false
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "benguela_landmark_full",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/benguela_landmark_full"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/benguela_landmark_full.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "requiredSubjectDetailsMissing": false,
-    "sourceProofSha256": "2a149ac5b588e64ee4d87624fb70b47026d3ba965df5388202ecf090b611eae6",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/benguela.md",
-    "portBriefSha256": "0c006308e0a98afd29ee55abf3c372fca18db213684cb363a9f75a53bd863d9c",
-    "modelMembers": [
-     {
-      "member": "benguela_landmark_full.glb",
-      "format": "GLB",
-      "bytes": 201364,
-      "sha256": "f8f67aa836050b6b017e20455a33dd7c7cb2305700c94507f26699ccd814816b"
-     }
-    ],
-    "sourceSha256": "f8f67aa836050b6b017e20455a33dd7c7cb2305700c94507f26699ccd814816b",
-    "bytes": 201364,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/castle-kit",
-    "geometry": {
-     "triangles": 1698,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "lastSourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "sourceMemberSha256": "f8f67aa836050b6b017e20455a33dd7c7cb2305700c94507f26699ccd814816b",
-     "triangles": 5374,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "e7c63987dde947eee4740bee3cdb9e86ca1702400b8d6d2fd7a1fea78c1c7c61",
-       "bytes": 291896
-      },
-      {
-       "name": "rear.png",
-       "sha256": "c07557860611be403a542b15fd9e01af6936c1fcbf18607dba45f5d1d088df70",
-       "bytes": 291113
-      },
-      {
-       "name": "side.png",
-       "sha256": "4d3c88620a09a421f1f809235d21efea3a18eaaf4734a211ca9c543e9830f7a2",
-       "bytes": 267218
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "e7c63987dde947eee4740bee3cdb9e86ca1702400b8d6d2fd7a1fea78c1c7c61",
-        "mean": 105.048,
-        "contrast": 18.063,
-        "flat": 0.6528,
-        "flag": "",
-        "colorSignature": "00000000010304020102010204be110c0a06000000000000000000000000000000000202030301020406070a0eb90d0300000000000000000000000000000000000102040304050607090c0608b3070000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d67696d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6a5d6a62676c6d6e6f70706f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f706f6a604b4564406d716e6b696d6a6d6b6c6e6e6b65636c6f6f6f6f6f6f706d665c47312231553361686b6f6c5f7073736f666d5e5e5566706f6f6f6c605f5e5c3121202d4d5d555e5d5c5c554e5e6061655e50365c5765706f6f6f6b6d6261645a4c526567656665645f5459565c5f5a4b37271e454f68706f6f6f6a685e5a7175767571706d6c6a68635c595e56533425202743626f706f6f6f6f6b5e5a595e5f606265696c6f7273755b66735d401f2b496671706f6f6f6f6f6f6f707171706e6d6b69666361605f614f516550444e6971706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707170706f6e6a635e6a72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "c07557860611be403a542b15fd9e01af6936c1fcbf18607dba45f5d1d088df70",
-        "mean": 100.583,
-        "contrast": 21.981,
-        "flat": 0.6389,
-        "flag": "",
-        "colorSignature": "00000002060202020203050e0bc40b01010000000000000000000000000000000001020502020407060d090a06b4070000000000000000000000000000000000010206030605070d0a0a030202b1080000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d63656c7170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f694e5b576268696c6d6e6f707070706f7070716f6f6f6f6f6f6f6f6f706f675843384d4136465a595b5a5d5f6364696c675d5d6b6f6f6f6f6f70716d63543d2717295e5e29365557595b5b5c5b5b586254483f66706f6f6f6c5855544f281716213a5a5c2d3a48464546484a4c5353442c434066706f6f6f6c5c455050493f41555452514c5050525755504c4e412a1c14313e67706f6f706a55404a5c5e5e5d605c5c5a56555453595f4b412a1b151c375c6e706f6f6f6f6c56494b4c4b4a4c4c3d56585a5c5c475a5d4130141f3e6070716f6f6f6f6f6f6f7171706e6b68635e5a5b524e4b4b3c454f3635446471716f6f6f6f6f6f6f6f6f6f6f6f6f707070717170706f6d6a68635b576772716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "4d3c88620a09a421f1f809235d21efea3a18eaaf4734a211ca9c543e9830f7a2",
-        "mean": 107.413,
-        "contrast": 13.027,
-        "flat": 0.5764,
-        "flag": "",
-        "colorSignature": "00000000000101010101010203ae1413100e0201000000000000000000000000000000000101020205060c0d0faf13050100000000000000000000000000000000000001010505090d0c090a0da8070000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71706f6f6f6f6d63645e6c6e6f6f6e6f6f6f6f6f6f6f6f6f6f6f6f6f6e6b5c615468706f6f6f6f766b5868645e6867686868686867686767686768686969675f3f66706f6f6f7171675f4f565f68797575797678787378787779767569605e674f69706f6f6f6d5f5f51464c51515163666565666565666565666566615b5e614963706f6f6f6e78693a536459615c5e625f60615f61615f61605f626167796a3b62706f6f6f6d857a42667b777778757478767777737777767875746873887a4064706f6f6f6c736a314d6568686968696967696968696867696869535b736a3362716f6f6f6d645c49576160605f605f5f5f5f5f5f5f5f5f5f5e5e595d64594568706f6f6f6f6f707272717171717171717171717170707070707071716f6f71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "50880464762",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "7a64eb8e7980fbc67000f4e29dd02d01d92a5381",
-     "sourceMemberSha256": "f8f67aa836050b6b017e20455a33dd7c7cb2305700c94507f26699ccd814816b",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "localInput": {
-      "layout": "FRONT_REAR_SIDE_3X1",
-      "tilePixels": 448,
-      "inputSha256": "817a92ff3cc5003e396cf84855d4db1b6d359e2ba71e8ebce8ab4ce36c646a25",
-      "frameSha256": [
-       "e7c63987dde947eee4740bee3cdb9e86ca1702400b8d6d2fd7a1fea78c1c7c61",
-       "c07557860611be403a542b15fd9e01af6936c1fcbf18607dba45f5d1d088df70",
-       "4d3c88620a09a421f1f809235d21efea3a18eaaf4734a211ca9c543e9830f7a2"
-      ]
-     },
-     "model": "qwen3-vl:2b-instruct",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "frameSha256": [
-      "e7c63987dde947eee4740bee3cdb9e86ca1702400b8d6d2fd7a1fea78c1c7c61",
-      "c07557860611be403a542b15fd9e01af6936c1fcbf18607dba45f5d1d088df70",
-      "4d3c88620a09a421f1f809235d21efea3a18eaaf4734a211ca9c543e9830f7a2"
-     ],
-     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "subjectMatch": true,
-     "targetAssetKey": "Town/benguela_landmark_full",
-     "regionalAdaptationRequired": false,
-     "reviewScope": "SOURCE_OBSERVATION_ONLY",
-     "nativeRuntimeVerified": false,
-     "derivedPortModel": true,
-     "sourceProofSha256": "2a149ac5b588e64ee4d87624fb70b47026d3ba965df5388202ecf090b611eae6",
-     "portBriefPath": "roblox-games/mare-essentia/docs/ports/benguela.md",
-     "portBriefSha256": "0c006308e0a98afd29ee55abf3c372fca18db213684cb363a9f75a53bd863d9c",
-     "visualQuality": true,
-     "historicalFit": true
-    },
-    "sourceVisualContentReview": {
-     "reviewScope": "SOURCE_REGISTRATION_ONLY",
-     "method": "VIBE_AGENT_VISUAL_REVIEW",
-     "reviewer": "vibe",
-     "provider": "local:qwen3-vl:2b-instruct",
-     "derivedPortModel": true,
-     "targetAssetKey": "Town/benguela_landmark_full",
-     "sourceSha256": "f8f67aa836050b6b017e20455a33dd7c7cb2305700c94507f26699ccd814816b",
-     "sourceRevision": "7a64eb8e7980fbc67000f4e29dd02d01d92a5381",
-     "sourceProofSha256": "2a149ac5b588e64ee4d87624fb70b47026d3ba965df5388202ecf090b611eae6",
-     "portBriefPath": "roblox-games/mare-essentia/docs/ports/benguela.md",
-     "portBriefSha256": "0c006308e0a98afd29ee55abf3c372fca18db213684cb363a9f75a53bd863d9c",
-     "subjectMatch": true,
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "visualQuality": true,
-     "historicalFit": true,
-     "uncertain": false,
-     "frameSha256": [
-      "e7c63987dde947eee4740bee3cdb9e86ca1702400b8d6d2fd7a1fea78c1c7c61",
-      "c07557860611be403a542b15fd9e01af6936c1fcbf18607dba45f5d1d088df70",
-      "4d3c88620a09a421f1f809235d21efea3a18eaaf4734a211ca9c543e9830f7a2"
      ],
      "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
      "registrationApproved": true,
@@ -137343,8 +137074,8 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "51736148848",
-   "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+   "runId": "51737197980",
+   "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "51722762144",
     "sourceRevision": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
@@ -137353,11 +137084,15 @@
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
-   "sceneDatasetSources": {},
+   "sceneDatasetSources": {
+    "ottoman_house_1": "NO_CC0_DATASET_MATCH",
+    "seasia_house_1": "NO_CC0_DATASET_MATCH",
+    "desert_house_1": "NO_CC0_DATASET_MATCH"
+   },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
-   "downloadAttempts": 0,
+   "downloadAttempts": 2,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
@@ -137373,7 +137108,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
