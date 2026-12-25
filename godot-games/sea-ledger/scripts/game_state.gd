@@ -18,6 +18,7 @@ var port_id := "lisbon"          # 지금 정박·근처 항구
 var hull := 100                  # 선체(로블록스판 State.new: ship.hull)
 var crew := 20
 var supplies := 30               # 시작 보급 30(원판)
+var morale := 80                  # 사기(원판 state.morale, 0~100)
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
@@ -49,6 +50,7 @@ func new_game(nid: String) -> void:
 	supplies = 30
 	price_seen = {}
 	fame = 0
+	morale = 80
 	battles_won = 0
 	battles_lost = 0
 
@@ -178,7 +180,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "morale": morale, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func load_game() -> bool:
@@ -204,6 +206,7 @@ func load_game() -> bool:
 	supplies = int(d.get("supplies", 30))
 	price_seen = d.get("price_seen", {})
 	fame = int(d.get("fame", 0))
+	morale = clampi(int(d.get("morale", 80)), 0, 100)
 	battles_won = int(d.get("bw", 0))
 	battles_lost = int(d.get("bl", 0))
 	return true
@@ -286,4 +289,148 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 		msgs.append(["BATTLE_DRAW", {}])
 	ledger.append({"d": day, "port": port_id, "event": "battle", "winner": result.winner, "reason": result.reason, "lv": level})
 	save_game()
+	return msgs
+
+
+# ---------- 항해 사건 효과 — 원판 Services/Sailing.luau 사건 분기를 그대로 ----------
+# 원판에 있지만 고도판에 아직 없는 것: 기술·선박 특성 감면(0), 의사 동료 감면(0), 지도·도감 카드 지급, 유령선/크라켄 보스전,
+# 상선·봉쇄 선택(VoyageChoice). 이 경우 원판과 같은 문장만 남기고 돈·물건은 주지 않는다(지어내지 않음).
+const MAX_SUPPLIES := 60
+
+func morale_add(n: int) -> void:
+	if n < 0:
+		n = int(floor(n * (1 - 0.0) - 0.5))
+	morale = clampi(morale + n, 0, 100)
+
+# 출항할 때(원판: 보급 소모 → 장거리 사기 하락 → 괴혈병)
+func voyage_depart(days: int, need: int, msgs: Array) -> void:
+	if supplies >= need:
+		supplies -= need
+	else:
+		var missing := need - supplies
+		supplies = 0
+		var loss := mini(crew - 1, int(ceil(missing / 3.0)))
+		crew -= loss
+		msgs.append(["VE_SUPPLY_SHORT", {"n": loss}])
+	morale_add(-int(floor(days * 1.5 + 0.5)))
+
+func voyage_scurvy(days: int, event_kind: String, msgs: Array) -> void:
+	var fresh := int(cargo.get("fish", 0)) + int(cargo.get("dates", 0)) + int(cargo.get("raisins", 0))
+	if days >= 15 and fresh == 0 and event_kind != "school":
+		var loss := mini(crew - 1, int(floor(1 + crew * 0.08)))
+		if loss > 0:
+			crew -= loss
+			morale_add(-8)
+			msgs.append(["VE_SCURVY", {"n": loss}])
+
+func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
+	var msgs: Array = []
+	var k := str(ev.kind)
+	var amt: float = float(ev.amount)
+	var def := ship_def()
+	var max_hull := int(def.get("hull", 100))
+	match k:
+		"calm":
+			msgs.append(["VE_CALM", {}])
+		"tailwind":
+			msgs.append(["VE_TAILWIND", {}])
+		"storm":
+			var dmg := int(floor(max_hull * amt))
+			hull = maxi(1, hull - dmg); msgs.append(["VE_STORM", {"n": dmg}]); morale_add(-6)
+		"drift":
+			coins += int(amt); msgs.append(["VE_DRIFT", {"n": int(amt)}])
+		"fever":
+			var loss := mini(int(amt), crew - 1)
+			if loss > 0:
+				crew -= loss; msgs.append(["VE_FEVER", {"n": loss}])
+		"school":
+			var n := maxi(0, mini(int(amt), MAX_SUPPLIES - supplies))
+			supplies += n; msgs.append(["VE_SCHOOL", {"n": n}]); morale_add(6)
+		"merchant":
+			msgs.append(["VE_MERCHANT", {}])
+		"fog":
+			msgs.append(["VE_FOG", {}]); morale_add(-3)
+		"reef":
+			var dmg := maxi(1, int(floor(max_hull * amt)))
+			hull = maxi(1, hull - dmg); msgs.append(["VE_REEF", {"n": dmg}])
+		"rescue":
+			var n := mini(int(amt), int(def.get("crew", 20)) - crew)
+			if n > 0:
+				crew += n; msgs.append(["VE_RESCUE", {"n": n}])
+			else:
+				coins += 30; msgs.append(["VE_RESCUE_PAY", {}])
+		"island":
+			coins += int(amt); fame += 1; msgs.append(["VE_ISLAND", {"n": int(amt)}]); morale_add(8)
+			rng.call()  # 원판: 35% 지도 판정(지도 체계 없음, 난수 순서만 맞춤)
+		"blockade":
+			msgs.append(["VE_BLOCKADE", {}])
+		"ghost":
+			fame += int(amt); msgs.append(["VE_GHOST", {"n": int(amt)}]); morale_add(-8)
+			rng.call()  # 원판: 50% 유령선 보스전 판정(보스전 없음)
+		"dolphins":
+			msgs.append(["VE_DOLPHINS", {}]); morale_add(int(amt))
+		"whale":
+			fame += 1; msgs.append(["VE_WHALE", {}]); morale_add(int(amt))
+		"current":
+			msgs.append(["VE_CURRENT", {}]); morale_add(4)
+		"wreck":
+			var c := int(floor(80 + 170 * rng.call()))
+			coins += c; msgs.append(["VE_WRECK", {"n": c}])
+			rng.call()
+		"rainbow":
+			fame += 1; msgs.append(["VE_RAINBOW", {}]); morale_add(6)
+		"mermaid":
+			msgs.append(["VE_MERMAID", {}]); morale_add(10)
+			rng.call()
+		"pigeon":
+			coins += 25; msgs.append(["VE_PIGEON", {}]); morale_add(3)
+		"bottle":
+			msgs.append(["VE_BOTTLE", {}])
+		"rats":
+			var lost := mini(supplies, int(floor(8 + 12 * rng.call())))
+			supplies -= lost; msgs.append(["VE_RATS", {"n": lost}]); morale_add(-3)
+		"vortex":
+			msgs.append(["VE_VORTEX", {}]); morale_add(-3)
+		"fire":
+			var dmg := maxi(1, int(floor(max_hull * 0.05)))
+			hull = maxi(1, hull - dmg); msgs.append(["VE_FIRE", {"n": dmg}]); morale_add(-4)
+		"mutiny":
+			if morale < 50:
+				var loss := mini(crew - 1, 1 + int(floor(2 * rng.call())))
+				if loss > 0:
+					crew -= loss
+				msgs.append(["VE_MUTINY", {"n": maxi(loss, 0)}]); morale_add(-10)
+			else:
+				msgs.append(["VE_MUTINY_CALM", {}]); morale_add(-3)
+		"shark":
+			var loss := 1 if crew > 2 and rng.call() < 0.5 else 0
+			crew -= loss
+			supplies -= mini(supplies, 5)
+			msgs.append(["VE_SHARK_LOSS" if loss > 0 else "VE_SHARK", {}]); morale_add(-3)
+		"cursed":
+			var c := int(floor(150 + 150 * rng.call()))
+			coins += c; msgs.append(["VE_CURSED", {"n": c}]); morale_add(-12)
+		"phantom":
+			var c := int(floor(100 + 150 * rng.call()))
+			coins += c; fame += 1; msgs.append(["VE_PHANTOM", {"n": c}]); morale_add(-4)
+			rng.call()
+		"kraken":
+			if hull > max_hull * 0.6:
+				fame += 3; msgs.append(["VE_KRAKEN_WIN", {}]); morale_add(6)
+				rng.call()
+			else:
+				var dmg := maxi(1, int(floor(max_hull * 0.25)))
+				hull = maxi(1, hull - dmg); msgs.append(["VE_KRAKEN_HURT", {"n": dmg}]); morale_add(-8)
+		"volcano":
+			fame += 2; coins += 50; msgs.append(["VE_VOLCANO", {}]); morale_add(5)
+		"meteor":
+			fame += 1; msgs.append(["VE_METEOR", {}]); morale_add(5)
+		"rival":
+			if rng.call() < 0.5:
+				coins += 100; fame += 1; msgs.append(["VE_RIVAL_WIN", {}]); morale_add(5)
+			else:
+				var c := mini(coins, 50)
+				coins -= c; msgs.append(["VE_RIVAL_LOSE", {"n": c}]); morale_add(-3)
+	if k != "none":
+		ledger.append({"d": day, "port": port_id, "event": k, "amount": amt})
 	return msgs

@@ -143,3 +143,42 @@ CB_LINE_VS,"{a} vs {b}, 해전 시작!",{a} vs {b} — battle begins!,{a} 対 {b
 CB_LINE_BOARDING,두 배가 접현했다! 백병전 돌입,The ships are alongside! Boarding!,両船が接舷！白兵戦に突入,两船接舷！进入白刃战
 CB_LINE_SURRENDER,{who}: 항복했다!,{who} surrendered!,{who}：降伏した！,{who}：投降了！
 CB_LINE_FLEE,{who}: 선원이 너무 적다. 전장을 이탈한다,{who}: too few crew — withdrawing,{who}：船員が足りない。離脱する,{who}：船员太少，撤离战场
+VE_SUPPLY_SHORT,보급품이 부족했다! 선원 {n}명을 잃었다,Supplies ran short! Lost {n} crew,補給が足りない！船員{n}名を失った,补给不足！失去{n}名船员
+VE_SCURVY,괴혈병이 번졌다! 선원 {n}명을 잃었다 (신선한 생선·과일을 실으면 막을 수 있어요),Scurvy spread! Lost {n} crew (carry fresh fish or fruit to prevent it),壊血病が広がった！船員{n}名を失った（新鮮な魚や果物で防げます）,坏血病蔓延！失去{n}名船员（携带新鲜鱼或水果可预防）
+VE_CALM,바다는 잔잔했다,The sea was calm,海は穏やかだった,海面风平浪静
+VE_TAILWIND,순풍을 타고 하루를 아꼈다,A tailwind saved a day,追い風で一日早まった,顺风节省了一天
+VE_STORM,폭풍! 선체 -{n},Storm! Hull -{n},嵐！船体 -{n},风暴！船体 -{n}
+VE_DRIFT,표류물을 건져 {n} 두카트를 얻었다,Salvaged flotsam worth {n} ducats,漂流物を拾い{n}ドゥカートを得た,打捞漂流物获得{n}达克特
+VE_FEVER,열병으로 선원 {n}명을 잃었다,Lost {n} crew to fever,熱病で船員{n}名を失った,热病夺走{n}名船员
+VE_SCHOOL,물고기떼를 만나 그물을 던졌다! 보급품 +{n},A school of fish! Supplies +{n},魚の群れに網を投げた！補給 +{n},遇到鱼群撒网！补给 +{n}
+VE_MERCHANT,항해 중 상선을 만났다,Met a merchant ship at sea,航海中に商船と出会った,航行中遇到商船
+VE_FOG,짙은 안개에 갇혀 하루를 더 보냈다,Trapped in thick fog for an extra day,濃霧に閉ざされ一日余計にかかった,被浓雾困住多耽搁一天
+VE_REEF,암초를 스쳤다! 선체 -{n},Scraped a reef! Hull -{n},暗礁をかすめた！船体 -{n},擦过暗礁！船体 -{n}
+VE_RESCUE,표류하던 선원 {n}명을 구했다. 그들이 합류했다,"Rescued {n} castaways, who joined the crew",漂流者{n}名を救い、仲間に加わった,救起{n}名漂流者，他们加入船队
+VE_RESCUE_PAY,표류하던 사람들을 구했다. 사례금 30 두카트를 받았다,Rescued castaways and received a 30-ducat reward,漂流者を救い、謝礼30ドゥカートを受け取った,救起漂流者，获得30达克特谢礼
+VE_ISLAND,"지도에 없는 섬을 발견했다! 명성 +1, {n} 두카트","Found an uncharted island! Fame +1, {n} ducats",地図にない島を発見！名声 +1、{n}ドゥカート,发现地图上没有的岛！名声 +1，{n}达克特
+VE_BLOCKADE,해군이 항로를 봉쇄했다,A navy blockaded the route,海軍が航路を封鎖した,海军封锁了航路
+VE_GHOST,안개 속에서 유령선을 보았다... 뱃사람들의 이야깃거리가 되었다 (명성 +{n}),Saw a ghost ship in the fog... a tale for sailors (fame +{n}),霧の中に幽霊船を見た…船乗りの語り草に（名声 +{n}）,在雾中看见幽灵船……成了水手们的谈资（名声 +{n}）
+VE_DOLPHINS,돌고래 떼가 뱃머리를 따라왔다! 선원들의 사기가 올랐다,Dolphins followed the bow! Morale rose,イルカの群れが舳先についてきた！士気が上がった,海豚群跟随船头！士气高涨
+VE_WHALE,멀리서 거대한 고래가 물을 뿜었다! 선원들이 환호했다 (명성 +1),A great whale spouted in the distance! (fame +1),遠くで巨大なクジラが潮を吹いた！（名声 +1）,远处巨鲸喷水！船员欢呼（名声 +1）
+VE_CURRENT,숨은 해류를 타고 하루를 아꼈다! 선원들이 환호했다,A hidden current saved a day!,隠れた海流に乗り一日早まった！,借助暗流节省了一天！
+VE_WRECK,침몰선을 발견해 보물 상자를 건졌다! {n} 두카트,Found a wreck and raised a chest! {n} ducats,沈没船から宝箱を引き上げた！{n}ドゥカート,发现沉船捞起宝箱！{n}达克特
+VE_RAINBOW,하늘에 쌍무지개가 걸렸다. 길조라며 모두 기뻐했다 (명성 +1),A double rainbow—a good omen! (fame +1),空に二重の虹。吉兆だと皆喜んだ（名声 +1）,天空出现双彩虹，大家都说是吉兆（名声 +1）
+VE_MERMAID,어디선가 인어의 노래가 들렸다... 선원들의 마음이 한껏 들떴다,A mermaid's song drifted over the waves... spirits soared,どこからか人魚の歌が…船員たちの心が浮き立った,不知何处传来人鱼之歌……船员们心潮澎湃
+VE_PIGEON,전서구가 항구 소식을 물어다 주었다. 정보 사례로 25 두카트를 벌었다,A carrier pigeon brought port news—25 ducats for the tip,伝書鳩が港の知らせを運んだ。情報料25ドゥカート,信鸽带来港口消息，获得25达克特情报费
+VE_BOTTLE,옛 선장의 병 편지를 건졌다. 지도 한 장이 들어 있었다,Fished out an old captain's bottle letter with a map inside,昔の船長の瓶の手紙を拾った。地図が一枚入っていた,捞起老船长的漂流瓶，里面有一张地图
+VE_RATS,쥐떼가 창고를 갉아먹었다! 보급품 -{n},Rats gnawed the stores! Supplies -{n},ネズミが倉庫をかじった！補給 -{n},老鼠啃食仓库！补给 -{n}
+VE_VORTEX,거대한 소용돌이에 휘말려 항로를 벗어났다. 하루가 더 걸렸다,Caught in a great whirlpool—an extra day lost,巨大な渦に巻き込まれ一日余計にかかった,卷入巨大漩涡偏离航线，多花一天
+VE_FIRE,선상 화재! 불은 껐지만 선체 -{n},"Fire on board! Put out, but hull -{n}",船上火災！消し止めたが船体 -{n},船上失火！扑灭了但船体 -{n}
+VE_MUTINY,사기가 바닥난 선원들이 반란을 일으켰다! {n}명이 배를 떠났다,Demoralized crew mutinied! {n} left the ship,士気が尽きた船員が反乱！{n}名が船を去った,士气低落的船员哗变！{n}人离船
+VE_MUTINY_CALM,불만이 터졌지만 선장의 설득으로 반란을 가라앉혔다,"Grumbling broke out, but the captain talked them down",不満が爆発したが船長の説得で収まった,不满爆发，但船长劝住了哗变
+VE_SHARK,상어 떼가 그물을 찢고 달아났다,Sharks tore the nets and fled,サメの群れが網を破って去った,鲨鱼群撕破渔网逃走
+VE_SHARK_LOSS,상어 떼가 덮쳤다! 선원 1명을 잃고 그물이 찢어졌다,Sharks attacked! Lost 1 crew and the nets,サメの群れが襲った！船員1名と網を失った,鲨鱼群袭击！失去1名船员，渔网被撕破
+VE_CURSED,"저주받은 보물을 손에 넣었다. {n} 두카트, 그러나 선원들이 수군거린다...","Took a cursed treasure: {n} ducats, but the crew whisper...",呪われた宝を手にした。{n}ドゥカート、だが船員がざわつく…,得到被诅咒的宝藏：{n}达克特，但船员们窃窃私语……
+VE_PHANTOM,"유령선을 따라가 보니 숨은 보물이 있었다! {n} 두카트, 명성 +1","Followed a phantom ship to hidden treasure! {n} ducats, fame +1",幽霊船を追うと隠された宝が！{n}ドゥカート、名声 +1,跟随幽灵船找到隐藏宝藏！{n}达克特，名声 +1
+VE_KRAKEN_WIN,크라켄이 나타났다! 대포를 쏘아 물리쳤다 (명성 +3),The kraken appeared! Driven off by cannon (fame +3),クラーケン出現！砲撃で撃退した（名声 +3）,海怪出现！开炮击退（名声 +3）
+VE_KRAKEN_HURT,크라켄이 나타났다! 간신히 도망쳤지만 선체 -{n},"The kraken appeared! Escaped, but hull -{n}",クラーケン出現！辛くも逃げたが船体 -{n},海怪出现！勉强逃脱但船体 -{n}
+VE_VOLCANO,"바다에서 화산이 솟아 새 섬이 생겼다! 이름을 붙였다 (명성 +2, 50 두카트)","A volcano rose from the sea—we named the new island! (fame +2, 50 ducats)",海から火山が噴き出し新しい島が！名付けた（名声 +2、50ドゥカート）,海中火山喷发形成新岛！为它命名（名声 +2，50达克特）
+VE_METEOR,밤하늘에 별똥별이 쏟아졌다. 모두 소원을 빌었다 (명성 +1),Shooting stars filled the night sky (fame +1),夜空に流れ星が降り注いだ（名声 +1）,夜空流星如雨，大家许下心愿（名声 +1）
+VE_RIVAL_WIN,"라이벌 선장과 항해 경주를 벌여 이겼다! 100 두카트, 명성 +1","Won a race against a rival captain! 100 ducats, fame +1",ライバル船長との競争に勝った！100ドゥカート、名声 +1,与对手船长竞速获胜！100达克特，名声 +1
+VE_RIVAL_LOSE,라이벌 선장과 경주에서 졌다. 내기 돈 {n} 두카트를 잃었다,Lost a race to a rival captain and {n} ducats of wager,ライバル船長との競争に負け、賭け金{n}ドゥカートを失った,输给对手船长，损失赌注{n}达克特
