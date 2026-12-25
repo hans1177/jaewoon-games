@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""로블록스(Luau 원본) ↔ 고도(GDScript 이식) 동등성 검사. 같은 입력표(cases.json)를 양쪽에 넣고 결과를 비교한다.
+정수(가격·일수·보급)는 정확히 같아야 하고, 실수는 1e-6 상대오차 안이어야 한다. 하나라도 다르면 종료코드 1.
+사용: python3 parity.py <저장소 루트> <luau 실행파일> <godot 실행파일>"""
+import json, os, re, shutil, subprocess, sys, tempfile
+
+root, luau, godot = sys.argv[1:4]
+here = os.path.dirname(os.path.abspath(__file__))
+proj = os.path.abspath(os.path.join(here, '..', '..'))
+shared = os.path.join(root, 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared')
+cases = json.load(open(os.path.join(here, 'cases.json')))
+
+def lua(v):
+    if isinstance(v, bool): return 'true' if v else 'false'
+    if isinstance(v, (int, float)): return repr(v)
+    if isinstance(v, str): return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, list): return '{' + ','.join(lua(x) for x in v) + '}'
+    if isinstance(v, dict): return '{' + ','.join(f"[{json.dumps(k, ensure_ascii=False)}]={lua(x)}" for k, x in v.items()) + '}'
+    return 'nil'
+
+tmp = tempfile.mkdtemp()
+# 로블록스 전용 require(script.Parent.X) 를 CLI 용 require("./X") 로만 바꿔 복사한다(로직은 그대로).
+for f in os.listdir(shared):
+    if f.endswith('.luau'):
+        code = open(os.path.join(shared, f), encoding='utf-8').read()
+        code = re.sub(r'require\(script\.Parent\.(\w+)\)', r'require("./\1")', code)
+        open(os.path.join(tmp, f), 'w', encoding='utf-8').write(code)
+src = open(os.path.join(here, 'run_luau.luau')).read()
+exp = open(os.path.join(proj, 'tools/export_data.luau')).read()
+enc = exp[exp.index('local function enc('):exp.index('\nlocal keys = {}')].replace('%.6g', '%.17g')  # 비교용은 전체 정밀도
+src = src.replace('local CASES = nil --@@CASES@@', 'local CASES = ' + lua(cases)).replace('--@@ENC@@', enc)
+open(os.path.join(tmp, 'parity_run.luau'), 'w').write(src)
+r = subprocess.run([luau, 'parity_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=300)
+line = next((l for l in r.stdout.splitlines() if l.startswith('PARITY ')), None)
+if not line:
+    print('PARITY_LUAU_FAILED', r.stderr[-1500:]); sys.exit(2)
+L = json.loads(line[7:])
+gout = os.path.join(tmp, 'godot.json')
+r = subprocess.run([godot, '--headless', '--path', proj, '--script', 'res://tools/parity/run_godot.gd', '--', os.path.join(here, 'cases.json'), gout],
+                   capture_output=True, text=True, timeout=300)
+if not os.path.exists(gout):
+    print('PARITY_GODOT_FAILED', (r.stdout + r.stderr)[-1500:]); sys.exit(2)
+G = json.load(open(gout))
+bad, total = [], 0
+for sec in L:
+    for k, lv in L[sec].items():
+        total += 1
+        gv = G.get(sec, {}).get(k)
+        def same(a, b):
+            if isinstance(a, dict):
+                return isinstance(b, dict) and all(same(a[x], b.get(x)) for x in a)
+            if isinstance(a, str): return a == b
+            if b is None: return False
+            return abs(float(a) - float(b)) <= 1e-6 * max(1.0, abs(float(a)))
+        if not same(lv, gv):
+            bad.append((sec, k, lv, gv))
+print(f'PARITY total={total} mismatch={len(bad)}')
+by = {}
+for sec, k, lv, gv in bad:
+    by.setdefault(sec, []).append((k, lv, gv))
+for sec, rows in by.items():
+    print(f'  [{sec}] {len(rows)}개 다름, 예: ' + '; '.join(f'{k}: 원본 {lv} / 고도 {gv}' for k, lv, gv in rows[:3]))
+
+# ---- 데이터 표류 감지(A4): 지금 Luau 원본에서 추출한 값 vs 고도에 커밋된 data/ports.json ----
+open(os.path.join(tmp, 'export_now.luau'), 'w').write(exp)
+r = subprocess.run([luau, 'export_now.luau'], cwd=tmp, capture_output=True, text=True, timeout=300)
+jl = next((l for l in r.stdout.splitlines() if l.startswith('JSON ')), None)
+drift = []
+if jl:
+    now = json.loads(jl[5:])
+    old = json.load(open(os.path.join(proj, 'data/ports.json')))
+    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade'):
+        a, b = now.get(sec, {}), old.get(sec, {})
+        add = sorted(set(a) - set(b)); rem = sorted(set(b) - set(a))
+        chg = sorted(k for k in set(a) & set(b) if json.dumps(a[k], sort_keys=True) != json.dumps(b[k], sort_keys=True))
+        if add or rem or chg:
+            drift.append(f'{sec}: 추가 {len(add)} {add[:4]} · 삭제 {len(rem)} {rem[:4]} · 변경 {len(chg)} {chg[:4]}')
+    if drift and '--write-drift' in sys.argv:
+        keep = {k: v for k, v in old.items() if k not in now}
+        now.update(keep)
+        json.dump(now, open(os.path.join(proj, 'data/ports.json'), 'w'), ensure_ascii=False)
+        print('DRIFT_WRITTEN data/ports.json')
+else:
+    drift.append('추출 실패: ' + r.stderr[-300:])
+print('DRIFT ' + ('없음' if not drift else str(len(drift)) + '개 구역'))
+for d in drift:
+    print('  ' + d)
+sys.exit(1 if bad else 0)
