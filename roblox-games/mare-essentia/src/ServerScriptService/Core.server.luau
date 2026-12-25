@@ -509,7 +509,7 @@ local function resolveCaptainHairFallback(character, roomHair)
 	return D.MareWardrobe.roomChoice("hair", "hair_buzzed"), true, false
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe)
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe, year)
 	local slotMissing = false
 	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
 	local defaultHair = false
@@ -554,12 +554,24 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 	local explicitHat = roomAccessory and roomAccessory.slot == "hat"
 	local defaultKoreanHat = if koreanGender == "male" and not explicitHat
 		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
+	-- Exact default male morion is a later European helmet, not a 1517 indigenous captain's headwear.
+	-- Its registered GLB has named Morion brim/bowl/comb and rivets. Do not substitute an unverified legacy hat.
+	local earlyNewSpainMorion = nationId == "new_spain" and year == 1517
+		and character:GetAttribute("CaptainResolvedGender") == "male" and not explicitHat
+		and D.AssetIds["People/captain_source_captain_new_spain_hat_v2"] == 140209085463408
 	local sharedHairMounted = false
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
 		if slot.shoe then continue end -- paired path below
 		if accessoryOnly and slot.suffix ~= "accessory" then continue end
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
+		if earlyNewSpainMorion and slot.suffix == "hat" then
+			-- Clear only this exact owned default; do not touch a saved/custom or otherwise mounted hat.
+			if old and old:GetAttribute("CaptainSlotKey") == "captain_new_spain_hat"
+				and old:GetAttribute("CaptainVisualSourceKey") == "captain_source_captain_new_spain_hat_v2"
+				and old:GetAttribute("RegisteredAssetId") == 140209085463408 then old:Destroy() end
+			continue
+		end
 		if (suppressHat or sharedHairMounted) and slot.suffix == "hat" then
 			if old then old:Destroy() end
 			continue
@@ -1066,7 +1078,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 				if body and body:IsA("BasePart") and joint ~= "Head" then body.Color = row[2] end
 			end
 			captainWearLog(character,"MOUNTED",portrait,chosenWardrobe.source,fitted:GetAttribute("RegisteredAssetId"),fitted,"wardrobe")
-			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted, nil, state.wardrobe)
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted, nil, state.wardrobe, S.State.year(state))
 			character:SetAttribute("CaptainPortraitLook", portrait)
 			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
@@ -1083,7 +1095,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			or (not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
 				and old:GetAttribute("RegisteredAssetId") == sourceId)) then
 			captainWearLog(character,"MOUNTED",portrait,sourceKey,old:GetAttribute("RegisteredAssetId"),old,"retained current fit")
-			applyCaptainSeparateSlots(character, human, nationId, nil, old, nil, state.wardrobe)
+			applyCaptainSeparateSlots(character, human, nationId, nil, old, nil, state.wardrobe, S.State.year(state))
 			return
 		end
 	end
@@ -1093,7 +1105,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		if old and old ~= completeGarment then old:Destroy() end
 		captainWearLog(character,"MOUNTED",portrait,sourceKey,completeGarment:GetAttribute("RegisteredAssetId"),completeGarment,
 			if completeGarment:IsA("Accessory") then "layered" else "rigid source")
-		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment, nil, state.wardrobe)
+		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment, nil, state.wardrobe, S.State.year(state))
 		character:SetAttribute("CaptainPortraitLook", portrait)
 		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
@@ -1107,7 +1119,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	if not fallback and (not nativeEdo or westSkinName ~= nil) and (gender == "male" or gender == "female") then
 		character:SetAttribute("MareCommonCaptainGender", gender)
 	end
-	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe)
+	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe, S.State.year(state))
 	character:SetAttribute("CaptainPortraitLook", fallback and fallback:GetAttribute("PortraitId") or nil)
 	character:SetAttribute("CaptainWearableStatus", if fallback then "previous_garment_retained" else "whole_garment_pending")
 	return "OUTFIT_PENDING"
