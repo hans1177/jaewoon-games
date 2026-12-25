@@ -11,4 +11,4 @@
 | assets/fonts/*-sub.otf | Noto Sans/Serif CJK (부분 글꼴) | SIL OFL 1.1 | 아니오 |
 | assets/ui/ency_bg_book.jpg | roblox-games/mare-essentia/assets/cardart/ency_bg_book.png (JPG 변환) | PROJECT_ORIGINAL_ART (오너 원본, GPT 발견 8056731301) | 확인 필요 |
 | assets/fonts/DejaVuSans-Latin-sub.ttf | DejaVu Sans 라틴 부분 글꼴 | DejaVu Fonts License | 아니오 |
-| data/land.json | Natural Earth 1:110m land (ne_110m_land.geojson, 소수 둘째 자리 반올림) | 퍼블릭 도메인 | 아니오 |
+| assets/ui/ency_map_world.jpg | roblox-games/mare-essentia/assets/cardart/ency_map_world.png (JPG 변환) | PROJECT_ORIGINAL_ART (오너 원본, 로블록스판 백과 지도) | 확인 필요 |

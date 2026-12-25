@@ -1,12 +1,13 @@
 extends Control
-## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 양피지 위 정거원통 지도, Natural Earth 110m 육지(퍼블릭 도메인).
+## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 오너 지시 "기존 자산 사용해": 로블록스판 백과 세계 지도 원화
+## ency_map_world(2048×1024 정거원통, 오너 원본)를 그대로 깐다. 경위도와 맞아서 항구 좌표를 바로 찍을 수 있다.
 ## 아는 해역만 보이고 나머지는 안개. 항구를 누르면 거리·예상 일수·보급·마지막 시세(보장 아님)를 보여 주고 출항한다.
 ## 항해는 하루씩 지도 위를 움직이며, 사건은 로블록스판 Voyage 규칙으로 한 번 판정해 장부에 적는다.
 
 signal arrived(port_id: String)
 signal closed
 
-var land: Array = []
+var world_tex: Texture2D
 var view_center := Vector2(5.0, 30.0)   # 경도, 위도
 var view_span := 90.0                   # 화면 가로에 들어가는 경도 폭
 var selected := ""
@@ -28,11 +29,7 @@ const INK := Color(0.20, 0.12, 0.05)
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var f := FileAccess.open("res://data/land.json", FileAccess.READ)
-	if f:
-		var d = JSON.parse_string(f.get_as_text())
-		if d is Dictionary:
-			land = d.get("polys", [])
+	world_tex = load("res://assets/ui/ency_map_world.jpg")
 	fog = ColorRect.new()
 	fog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -105,23 +102,17 @@ func px_to_ll(p: Vector2) -> Vector2:
 # ---------- 그리기 ----------
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), SEA)
+	if world_tex:
+		# 원화 한 장 = 경도 -180~180, 위도 90~-90. 좌우로 한 장씩 더 그려 날짜변경선을 넘어도 이어진다.
+		var tl := ll_to_px(-180, 90)
+		var sz := Vector2(360, 180) * _scale()
+		for k in [-1, 0, 1]:
+			draw_texture_rect(world_tex, Rect2(tl + Vector2(sz.x * k, 0), sz), false)
 	# 경위선 15°
 	for lon in range(-180, 181, 15):
-		var a := ll_to_px(lon, 85)
-		var b := ll_to_px(lon, -85)
-		draw_line(a, b, Color(0.55, 0.45, 0.30, 0.18), 1.0)
+		draw_line(ll_to_px(lon, 85), ll_to_px(lon, -85), Color(0.45, 0.35, 0.22, 0.12), 1.0)
 	for lat in range(-75, 76, 15):
-		draw_line(ll_to_px(-180, lat), ll_to_px(180, lat), Color(0.55, 0.45, 0.30, 0.18), 1.0)
-	for poly in land:
-		var pts := PackedVector2Array()
-		for q in poly:
-			pts.append(ll_to_px(float(q[0]), float(q[1])))
-		if pts.size() >= 3:
-			var cols := PackedColorArray([LAND])
-			if Geometry2D.triangulate_polygon(pts).size() > 0:
-				draw_polygon(pts, cols)
-			pts.append(pts[0])
-			draw_polyline(pts, COAST, 1.5, true)
+		draw_line(ll_to_px(-180, lat), ll_to_px(180, lat), Color(0.45, 0.35, 0.22, 0.12), 1.0)
 	var font := ThemeDB.fallback_font if L.body_font == null else L.body_font
 	for pid in GameState.data.get("Ports", {}):
 		var k: String = GameState.knowledge(pid)
