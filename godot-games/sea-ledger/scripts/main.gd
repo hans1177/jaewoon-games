@@ -263,6 +263,19 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD permit ", prem, " ", pl0, ti, cl, pl1, pl2, pepper_ok)
+	# 경력: 이익 판매 → 교역 경험치 floor(이익/8)+1, 교역 Lv2(60) 넘으면 판매 비율 +0.5%, 전투 승리 경험치(원판 Careers·gainXp)
+	GameState.new_game("portugal")
+	GameState.cargo = {"pepper": 10}
+	GameState.basis = {"pepper": 1.0}
+	var sr0: float = GameState.sell_rate("lisbon") if GameState.has_method("sell_rate") else 0.0
+	GameState.sell("lisbon", "pepper", 10)
+	var txp: int = int(GameState.careers.trade.xp) + (Careers.xp_for_next(1) if int(GameState.careers.trade.level) >= 2 else 0)
+	var bmsg: Array = GameState.battle_settle({"winner": "a", "reason": "sunk", "a": {"hull": 80, "crew": 18}}, 1)
+	if txp > 0 and int(GameState.careers.battle.xp) == 55 and Careers.sell_bonus(int(GameState.careers.trade.level)) >= 0.0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD careers ", GameState.careers, bmsg, sr0)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)

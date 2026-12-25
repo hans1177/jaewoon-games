@@ -26,6 +26,8 @@ var license := 0                  # 항만청 면허 단계(원판 state.license
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
+var careers: Dictionary = Careers.fresh()  # 원판 state.careers
+var last_level_up: Array = []     # 직전 행동에서 오른 경력(화면 알림)
 var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
 var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)
 var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
@@ -71,6 +73,7 @@ func new_game(nid: String) -> void:
 	harbor = {}
 	rep = {}
 	permits = {}
+	careers = Careers.fresh()
 	permit_q = {}
 	harbor_paid = {}
 	harbor_seen = {}
@@ -88,6 +91,7 @@ func new_game(nid: String) -> void:
 	harbor_seen[port_id] = day
 	last_tariff = 0
 	last_rep_up = false
+	last_level_up = []
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -111,7 +115,7 @@ func buy_price(pid: String, gid: String) -> int:
 	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
-	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid)
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level))
 	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
@@ -174,6 +178,12 @@ func sell(pid: String, gid: String, n: int) -> String:
 			ledger[ledger.size() - 1].p = int(ledger[ledger.size() - 1].p) - tariff
 			ledger[ledger.size() - 1].pl = int(ledger[ledger.size() - 1].get("pl", 0)) - tariff
 			last_tariff = tariff
+		# 원판 Trade.Sell: 실제 순이익이 있으면 교역 경험치 floor(이익/8)+1
+		var profit := 0
+		for k in range(start, ledger.size()):
+			profit += int(ledger[k].get("pl", 0))
+		if profit > 0:
+			gain_xp("trade", int(floor(profit / 8.0)) + 1)
 		var country := str(port(pid).get("country", ""))
 		var gain := mini(3, int(floor((gross - tariff) / 150.0)))
 		if gain > 0:
@@ -246,7 +256,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -302,7 +312,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -321,6 +331,12 @@ func load_game() -> bool:
 			return false
 	for gid in staged.basis:
 		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
+			return false
+	if not staged.careers is Dictionary:
+		return false
+	for cid in Careers.IDS:
+		var cv: Variant = staged.careers.get(cid)
+		if not cv is Dictionary or not _save_number(cv.get("level"), true) or not _save_number(cv.get("xp"), true) or int(cv.level) < 1 or int(cv.level) > Careers.MAX_LEVEL or int(cv.xp) < 0:
 			return false
 	for k in staged.permits:
 		if not _save_known_id(k, "Ports") or staged.permits[k] != true:
@@ -388,6 +404,9 @@ func load_game() -> bool:
 	harbor = staged.harbor
 	rep = staged.rep
 	permits = staged.permits
+	careers = {}
+	for cid in Careers.IDS:
+		careers[cid] = {"level": int(staged.careers[cid].level), "xp": int(staged.careers[cid].xp)}
 	permit_q = staged.permit_q
 	harbor_paid = staged.harbor_paid
 	harbor_seen = staged.harbor_seen
@@ -469,6 +488,7 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 		fame += int(reward.fame)
 		battles_won += 1
 		msgs.append(["BATTLE_WIN", {"coins": got, "fame": reward.fame}])
+		_xp_msgs(msgs, "battle", int(reward.xp))
 	elif result.winner == "b":
 		var lost := int(floor(coins * 0.1))
 		coins -= lost
@@ -482,8 +502,10 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 		hull = maxi(1, int(floor(int(ship_def().get("hull", 100)) * 0.2)))
 		battles_lost += 1
 		msgs.append(["BATTLE_LOSE", {"coins": lost}])
+		_xp_msgs(msgs, "battle", int(floor(int(reward.xp) / 4.0)))
 	else:
 		msgs.append(["BATTLE_DRAW", {}])
+		_xp_msgs(msgs, "battle", int(floor(int(reward.xp) / 5.0)))
 	ledger.append({"d": day, "port": port_id, "event": "battle", "winner": result.winner, "reason": result.reason, "lv": level})
 	save_game()
 	return msgs
@@ -1083,7 +1105,6 @@ func buy_lock(pid: String, gid: String) -> Array:
 
 # ---------- 길드 허가증 의뢰 — 원판 Quest.TurnIn·Claim(deliver)·payout(rewardPermit) 그대로 ----------
 # 원판은 주점 게시판에서 보인다. 고도판엔 주점이 아직 없어 교역소 '길드' 화면에서 같은 의뢰를 진행한다.
-# 원판 보상 중 무역 경력 경험치(rewardXp 50)는 경력 체계가 아직 없어 빠진다.
 func permit_quest(pid: String) -> Dictionary:
 	return data.get("Permits", {}).get(pid, {})
 
@@ -1114,5 +1135,25 @@ func permit_claim() -> Array:
 	fame += int(q.rewardFame)
 	permits[port_id] = true
 	permit_q.erase(port_id)
+	gain_xp("trade", 50)  # 원판 rewardCareer trade · rewardXp 50
 	save_game()
 	return ["PQ_DONE", {"port": port_name(port_id), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]
+
+
+# ---------- 경력 경험치 — 원판 State.gainXp 그대로(나라 배율: 모험·전투) ----------
+func gain_xp(cid: String, amount: int) -> int:
+	var nat: Dictionary = data.get("Nations", {}).get(nation_id, {})
+	var mult := 1.0
+	if cid == "adventure":
+		mult = float(nat.get("adventureXpMult", 1))
+	elif cid == "battle":
+		mult = float(nat.get("battleXpMult", 1))
+	var got := Careers.add_xp(careers[cid], amount * mult)
+	if got > 0:
+		last_level_up.append([cid, int(careers[cid].level)])
+	return got
+
+func _xp_msgs(msgs: Array, cid: String, amount: int) -> void:
+	last_level_up = []
+	if gain_xp(cid, amount) > 0:
+		msgs.append(["CAREER_UP", {"name": L.t("CAREER_" + cid), "lv": int(careers[cid].level)}])
