@@ -120,6 +120,15 @@ func _smoke_events() -> void:
 	if not GameState.grant_card("zoo_orca", "voyage", got) or GameState.grant_card("zoo_orca", "voyage", got):
 		bad += 1  # 처음엔 등록되고 두 번째는 막혀야 한다
 		printerr("SMOKE_BAD card")
+	GameState.new_game("portugal")
+	GameState.hull = 10
+	GameState.crew = 5
+	GameState.supplies = 0
+	var r1: Array = GameState.repair()
+	var r2: Array = GameState.resupply("both")
+	if r1[0] != "SVC_REPAIR_OK" or GameState.hull <= 10 or GameState.crew <= 5 or GameState.supplies <= 0 or GameState.coins < 0:
+		bad += 1
+		printerr("SMOKE_BAD services ", r1, " ", r2)
 	var dep: Array = []
 	GameState.voyage_depart(20, 999, dep)
 	GameState.voyage_scurvy(20, "storm", dep)
