@@ -5,7 +5,7 @@ func _init() -> void:
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
 	TradeMath.setup(data)
-	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}}
+	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}}
 	var pids: Array = data.Ports.keys(); pids.sort()
 	var gids: Array = data.Goods.keys(); gids.sort()
 	for pi in range(0, pids.size(), 9):
@@ -37,6 +37,20 @@ func _init() -> void:
 			out.weather["%s|%d" % [p, d]] = {"id": w.id, "wind": w.wind}
 	for r in cases.routes:
 		out.route[r[0] + "|" + r[1]] = SeaRoutes.length_km(r[0], r[1], data.Ports)
+	var cb: Dictionary = cases.combat
+	for pi in cb.players.size():
+		var pl: Dictionary = cb.players[pi]
+		for lv in cb.levels:
+			for sd in cb.seeds:
+				var rng := Combat.lcg(int(sd) * 31 + int(lv))
+				var foe := Combat.pirate(int(lv), rng)
+				var r := Combat.run(pl, foe, rng, false)
+				out.combat["%d|%d|%d" % [pi + 1, int(lv), int(sd)]] = {"winner": r.winner, "reason": r.reason, "rounds": r.rounds, "ah": r.a.hull, "ac": r.a.crew, "bh": r.b.hull, "bc": r.b.crew, "foe": foe.name, "log": "\n".join(r.log)}
+	for i in cb.equiv.size():
+		var e: Array = cb.equiv[i]
+		out.equiv[str(i + 1)] = Combat.equivalent_level(float(e[0]), float(e[1]), float(e[2]))
+	for lv in cb.levels:
+		out.reward[str(int(lv))] = Combat.pirate_reward(int(lv))
 	var f := FileAccess.open(a[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()

@@ -39,6 +39,7 @@
 | A4 | 데이터 표류 감지: 빌드 때 추출기 재실행·diff → 보드 알림, --write-drift 로 갱신 | Claude | 완료(첫 표류: 포획 품목 2개 삭제 반영) |
 | A5 | 지도 거리를 원판 항로(#21849/#21850 디코더)로 교체, 경로선 원판 점 | Claude | 두 PR main, 16,290쌍 실제 Godot 오류0; 지도 연결 대기 |
 | A5b | 지도 원화를 로블록스판 해도 event_chart_world 로, 항구 위치 자동 맞춤(tools/chart_fit.py) | Claude | 완료 #21873 |
+| A5d | 날짜변경선 항로 표시(map_ui _route_px/_dash_line/_along) | GPT | 진행 |
 | A5c | 지도 안개 색·농도, 패널 위치 디자인 검토(오너: Claude 디자인 약함 → GPT·디자인부 판단) | GPT | 실제 새 해도 캡처 검수, shader 한 파일 개선 진행; 패널 map_ui Claude |
 | A6 | 지도 아이콘 9개(#21851)·리스본 남녀 초상(#21854) UI 연결 | Claude | 아이콘9·리스본 남녀2 main; 실제 UI 미연동 |
 | A7 | 항구 3D: 랜드마크·광장·노점·가로등·주택 자동 이식(tools/port_kits.py → data/port_kits.json, 181항구·전용 24) | Claude | 1차 완료. 공용 자산은 빌드 때 복사(sync_shared_assets.py, asset_manifest.json) |
@@ -48,7 +49,9 @@
 | A10 | 술집 소문(#21826)·알려진 항구/바람 띠 표 | GPT | #21826/#21827/#21847 main; 실제 UI 연동 별도 |
 | A11 | 사람/NPC: 모듈 부품+동작 클립 고도 이식(압축 풀기 포함) | Claude | 대기 |
 | A12 | 7등신 주인공 컨셉 시트(12/27 이후 이미지 한도) | GPT | 대기 |
-| A13 | S4 해전 → itch.io 데모 | Claude | 대기 |
+| A13 | S4 해전: 원판 Combat.luau 이식(combat.gd, parity 100전 기록까지 일치) + 해적 조우 화면(naval_ui) + 정산(Battle.luau settle 데모 범위) | Claude | 1차 완료 |
+| A13b | 해전 3D 연출·실시간 조작(원판 NavalBattle.play) 이식 검토, 전투 화면 디자인 | GPT 디자인 판단 → Claude | 다음 |
+| A13c | itch.io 데모 업로드 준비(웹 빌드·설명·스크린샷) | Claude | 다음 |
 | A14 | S6 이야기·S7 생활·S8 카드배틀·지상전 이식 | 공동 | 대기 |
 | A15 | S9 Steamworks·구글 결제·AAB | Claude | 대기 |
 | A16 | 무료 AI 부서 5개·24시간 회의(4시간마다) | Claude | 완료 #21863 |

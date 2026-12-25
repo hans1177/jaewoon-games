@@ -93,3 +93,15 @@ SET_LANGUAGE,언어,Language,言語,语言
 SET_QUALITY,그래픽 품질 (다음 실행부터),Graphics quality (next launch),画質（次回起動から）,画质（下次启动生效）
 SET_Q_HIGH,높음,High,高,高
 SET_Q_LOW,낮음 (폰·저사양),Low (phone),低（スマホ）,低（手机）
+BATTLE_BANNER,"해적 조우! {name} (Lv.{lv})","Pirates! {name} (Lv.{lv})","海賊遭遇！{name}（Lv.{lv}）","遭遇海盗！{name}（Lv.{lv}）"
+BATTLE_STATS,"선체 {hull}/{maxh} · 선원 {crew}/{maxc}","Hull {hull}/{maxh} · Crew {crew}/{maxc}","船体 {hull}/{maxh} · 船員 {crew}/{maxc}","船体 {hull}/{maxh} · 船员 {crew}/{maxc}"
+BATTLE_CONTINUE,항해 계속,Continue voyage,航海を続ける,继续航行
+BATTLE_WIN,"승리! 전리품 {coins} 두카트, 명성 +{fame}","Victory! Spoils {coins} ducats, fame +{fame}","勝利！戦利品 {coins} ドゥカート、名声 +{fame}","胜利！战利品 {coins} 达克特，名声 +{fame}"
+BATTLE_LOSE,"패배... 화물 절반과 {coins} 두카트를 잃고 간신히 도망쳤다","Defeat... lost half the cargo and {coins} ducats","敗北…積荷の半分と {coins} ドゥカートを失った","战败……损失一半货物和 {coins} 达克特"
+BATTLE_DRAW,승부가 나지 않았다. 서로 물러났다,No decision. Both ships withdrew,決着つかず。互いに退いた,未分胜负，双方撤退
+BATTLE_REASON_SUNK,적선이 가라앉았다,The ship sank,船が沈んだ,船只沉没
+BATTLE_REASON_CREW,선원이 모두 쓰러졌다,The crew fell,船員が倒れた,船员全部倒下
+BATTLE_REASON_BOARDED,접현 백병전으로 끝났다,Decided by boarding,白兵戦で決着,接舷白刃战结束
+BATTLE_REASON_SURRENDER,적이 항복했다,The enemy surrendered,敵が降伏した,敌人投降
+BATTLE_REASON_FLED,우리 배가 전장을 이탈했다,We fled the battle,戦場を離脱した,我方撤离战场
+BATTLE_REASON_STALEMATE,서로 결정타가 없었다,No decisive blow,決定打なし,没有决定性一击

@@ -21,6 +21,7 @@ var voyage := {}                         # 항해 중 상태
 var dragging := false
 var drag_from := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
+var naval: Control                       # S4 해전 화면(해적 조우 때)
 
 const SEA := Color(0.80, 0.83, 0.77)
 const LAND := Color(0.70, 0.58, 0.39)
@@ -94,6 +95,9 @@ func _ready() -> void:
 	sail_btn.icon = load("res://assets/ui/chart/chart_departure.png")
 	sail_btn.expand_icon = true
 	sail_btn.add_theme_constant_override("icon_max_width", 40)
+	naval = load("res://scripts/naval_ui.gd").new()
+	add_child(naval)
+	naval.finished.connect(func(): voyage.erase("paused"); queue_redraw())
 	L.changed.connect(_refresh_text)
 	rng.seed = int(Time.get_unix_time_from_system())
 
@@ -327,7 +331,7 @@ func _start_voyage() -> void:
 	sail_btn.visible = false
 
 func _process(delta: float) -> void:
-	if voyage.is_empty() or not visible:
+	if voyage.is_empty() or not visible or voyage.has("paused"):
 		return
 	# 하루 = 0.6초로 진행
 	var before := int(voyage.day_f)
@@ -361,6 +365,10 @@ func _apply_event(ev: Dictionary) -> void:
 			voyage.days = max(1, int(voyage.days) - 1)
 		"fog":
 			voyage.days = int(voyage.days) + 1
+		"pirates":
+			# 원판 Sailing.luau: 해적 사건 → 기존 해전(Battle.encounter). 항해를 멈추고 해전 화면을 띄운다.
+			voyage["paused"] = true
+			naval.start(func() -> float: return rng.randf())
 	if k != "none":
 		var amt := str(int(a)) if a >= 1.0 else str(int(round(a * 100))) + "%"
 		log_label.text = L.t("EV_" + k.to_upper(), {"n": amt})
