@@ -25,6 +25,8 @@ var near_port := ""
 var last_port := "lisbon"
 var market: Control
 var shot_market := false
+var shot_ledger := false
+var ledger_ui: Control
 var shot_path := ""
 var shot_frames := 0
 var docked := false
@@ -37,6 +39,9 @@ func _ready() -> void:
 			shot_path = a.substr(7)
 		if a.begins_with("--lang="):
 			L.set_lang(a.substr(7))
+		if a == "--shot-ledger":
+			shot_ledger = true
+			GameState.new_game("portugal")
 		if a == "--shot-market":
 			shot_market = true
 			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
@@ -247,6 +252,8 @@ func _build_hud() -> void:
 	market.visible = false
 	layer.add_child(market)
 	market.closed.connect(_toggle_dock)
+	ledger_ui = load("res://scripts/ledger_ui.gd").new()
+	layer.add_child(ledger_ui)
 	hud_prompt = Label.new()
 	hud_prompt.anchor_left = 0.5
 	hud_prompt.anchor_right = 0.5
@@ -271,6 +278,7 @@ func _toggle_dock() -> void:
 				GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), 3.0)
 			last_port = near_port
 			GameState.save_game()
+		GameState.mark_visit(near_port)
 		market.open(near_port)
 	market.visible = docked
 
@@ -306,7 +314,7 @@ func _physics_process(delta: float) -> void:
 	if touch and touch.stick != Vector2.ZERO:
 		throttle = touch.stick.y
 		rudder = -touch.stick.x
-	if shot_path != "" and not shot_market:
+	if shot_path != "" and not shot_market and not shot_ledger:
 		throttle = 0.6
 		rudder = 0.15
 	if not docked:
@@ -341,7 +349,7 @@ func _physics_process(delta: float) -> void:
 	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
 	if market and market.visible:
 		hud_prompt.text = ""
-	hud_title.visible = not (market and market.visible)
+	hud_title.visible = not (market and market.visible) and not (ledger_ui and ledger_ui.open)
 	hud_info.visible = hud_title.visible
 	if touch:
 		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
@@ -354,6 +362,15 @@ func _physics_process(delta: float) -> void:
 			near_port = "lisbon"
 			GameState.buy("lisbon", "salt", 3)
 			_toggle_dock()
+		if shot_market and shot_frames == 25 and ledger_ui:
+			ledger_ui.set_open(false)
+		if shot_ledger and shot_frames == 20:
+			# 튜토리얼 한 바퀴를 실제 규칙으로 실행: 리스본 후추 5개 → 런던 입항 → 판매
+			GameState.buy("lisbon", "pepper", 5)
+			GameState.day += 3
+			GameState.mark_visit("london")
+			GameState.sell("london", "pepper", 5)
+			ledger_ui.set_open(true)
 		if shot_frames == 150:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(shot_path)

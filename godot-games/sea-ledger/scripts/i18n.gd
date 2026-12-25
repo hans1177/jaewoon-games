@@ -81,6 +81,9 @@ func _apply_fonts() -> void:
 		if f: sans.append(f)
 	if sans.is_empty():
 		return
+	var latin := load("res://assets/fonts/DejaVuSans-Latin-sub.ttf") as FontFile
+	if latin:
+		sans.append(latin)  # İ 등 CJK 글꼴에 없는 라틴 확장 글자
 	var serif_kr := _font("NotoSerifKR-Bold-sub.otf")
 	title_font = (serif_kr if (lang == "ko" or lang == "en") and serif_kr else sans[0] as FontFile).duplicate()
 	title_font.fallbacks = sans

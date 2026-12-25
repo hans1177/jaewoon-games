@@ -1,4 +1,5 @@
 extends Node
+signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
 const SAVE_PATH := "user://sea_ledger_save.json"
 
@@ -11,6 +12,8 @@ var basis: Dictionary = {}       # 상품 id → 평균 매입가(장부)
 var stock: Dictionary = {}       # "항구:상품" → 재고 계수
 var day := 0
 var ledger: Array = []           # 거래 장부 기록
+var first_profit := 0            # 처음 낸 실제 이익(장부 기록 기준, 연출용)
+var visited: Dictionary = {}     # 들른 항구
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/ports.json", FileAccess.READ)
@@ -29,6 +32,8 @@ func new_game(nid: String) -> void:
 	stock = {}
 	day = 0
 	ledger = []
+	first_profit = 0
+	visited = {"lisbon": true}
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -79,28 +84,84 @@ func buy(pid: String, gid: String, n: int) -> String:
 
 func sell(pid: String, gid: String, n: int) -> String:
 	last_done = 0
+	var start := ledger.size()
 	for i in n:
 		var have := int(cargo.get(gid, 0))
 		if have <= 0:
 			save_game()
 			return "팔 물건이 없어요"
 		var p := sell_price(pid, gid)
+		var cost := float(basis.get(gid, 0.0))
 		cargo[gid] = have - 1
 		if cargo[gid] <= 0:
 			cargo.erase(gid)
 			basis.erase(gid)
 		coins += p
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, false)
-		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p})
+		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p, "pl": p - int(round(cost))})
+		if first_profit == 0 and p - int(round(cost)) > 0:
+			first_profit = -1  # 이번 판매 묶음이 끝나면 합계로 채운다
 		last_done += 1
+	if first_profit == -1:
+		var sum := 0
+		for k in range(start, ledger.size()):
+			sum += int(ledger[k].get("pl", 0))
+		first_profit = max(1, sum)
 	save_game()
 	return ""
+
+# ---------- 장부 요약·튜토리얼 ----------
+func profit_rows(limit: int) -> Array:
+	# 같은 날·항구·상품의 판매를 한 줄로 묶는다(실제 기록만).
+	var out: Array = []
+	for e in ledger:
+		if int(e.get("q", 0)) >= 0 or not e.has("pl"):
+			continue
+		var last: Dictionary = out[-1] if out.size() > 0 else {}
+		if not last.is_empty() and last.day == int(e.d) and last.port == e.port and last.good == e.good:
+			last.q += 1
+			last.profit += int(e.pl)
+		else:
+			out.append({"day": int(e.d), "port": e.port, "good": e.good, "q": 1, "profit": int(e.pl)})
+	return out.slice(max(0, out.size() - limit))
+
+func total_profit() -> int:
+	var t := 0
+	for e in ledger:
+		if e.has("pl"):
+			t += int(e.pl)
+	return t
+
+func tutorial_goals() -> Array:
+	var bought := false
+	var sold_profit := false
+	for e in ledger:
+		if e.get("good") == "pepper" and e.get("port") == "lisbon" and int(e.get("q", 0)) > 0:
+			bought = true
+		if e.get("good") == "pepper" and e.get("port") == "london" and int(e.get("q", 0)) < 0:
+			sold_profit = true
+	return [
+		{"key": "GOAL_BUY", "args": {"good": good_name("pepper"), "port": port_name("lisbon")}, "done": bought},
+		{"key": "GOAL_SAIL", "args": {"port": port_name("london")}, "done": visited.has("london")},
+		{"key": "GOAL_SELL", "args": {"good": good_name("pepper")}, "done": sold_profit},
+	]
+
+func tutorial_done() -> bool:
+	for g in tutorial_goals():
+		if not g.done:
+			return false
+	return true
+
+func mark_visit(pid: String) -> void:
+	visited[pid] = true
+	save_game()
 
 func save_game() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
-			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200))}))
+			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited}))
+	changed.emit()
 
 func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -117,4 +178,6 @@ func load_game() -> bool:
 	stock = d.get("stock", {})
 	day = int(d.get("day", 0))
 	ledger = d.get("ledger", [])
+	first_profit = int(d.get("first_profit", 0))
+	visited = d.get("visited", {})
 	return true
