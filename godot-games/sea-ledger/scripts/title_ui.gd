@@ -22,6 +22,16 @@ var settings_scroll: ScrollContainer
 var lang_grid: GridContainer
 var quality_grid: GridContainer
 var btn_set_close: Button
+var save_modal: Control
+var save_panel: PanelContainer
+var save_heading: Label
+var save_message: Label
+var save_scroll: ScrollContainer
+var save_actions: GridContainer
+var save_cancel: Button
+var save_confirm: Button
+var _save_dialog_kind := ""
+var _starting := false
 var t0 := 0.0
 
 
@@ -90,6 +100,7 @@ void fragment(){
 	btn_cont.pressed.connect(_on_continue)
 	btn_set.pressed.connect(_toggle_settings)
 	_build_settings()
+	_build_save_dialog()
 	L.changed.connect(_relabel)
 	resized.connect(_layout)
 	_relabel()
@@ -113,7 +124,8 @@ func _relabel() -> void:
 	btn_new.text = L.t("TITLE_NEW")
 	btn_cont.text = L.t("TITLE_CONTINUE")
 	btn_set.text = L.t("TITLE_SETTINGS")
-	btn_cont.disabled = not FileAccess.file_exists(GameState.SAVE_PATH)
+	_refresh_start_buttons()
+	_relabel_save_dialog()
 	_refresh_settings()
 	_layout()
 
@@ -167,6 +179,8 @@ func _layout() -> void:
 	settings.size = Vector2(panel_width, panel_height)
 	lang_grid.columns = 1 if panel_width < 420.0 else 2
 	quality_grid.columns = lang_grid.columns
+	if save_modal != null:
+		_layout_save_dialog(safe)
 
 
 # Korean UI copy uses spaces between words. The default CJK line breaker may
@@ -220,14 +234,142 @@ func _process(d: float) -> void:
 	bg.scale = Vector2(s, s)
 
 
+# Existing saves can only be replaced by an explicit second action.
+# A failed load remains on the title without deleting or replacing the file.
+func _refresh_start_buttons() -> void:
+	var blocked := _starting or not _save_dialog_kind.is_empty()
+	btn_new.disabled = blocked
+	btn_cont.disabled = blocked or not FileAccess.file_exists(GameState.SAVE_PATH)
+	btn_set.disabled = blocked
+
+
+func _build_save_dialog() -> void:
+	save_modal = Control.new()
+	save_modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	save_modal.mouse_filter = Control.MOUSE_FILTER_STOP
+	save_modal.hide()
+	add_child(save_modal)
+	var shade := ColorRect.new()
+	shade.color = Color(0.04, 0.03, 0.02, 0.72)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	save_modal.add_child(shade)
+	save_panel = PanelContainer.new()
+	save_panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 34))
+	save_modal.add_child(save_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	save_panel.add_child(v)
+	save_heading = _label(26, Color(0.3, 0.15, 0.05), 0)
+	save_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(save_heading)
+	save_scroll = ScrollContainer.new()
+	save_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	save_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	save_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(save_scroll)
+	save_message = _label(20, Color(0.25, 0.14, 0.06), 0)
+	save_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	save_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	save_scroll.add_child(save_message)
+	save_actions = GridContainer.new()
+	v.add_child(save_actions)
+	save_cancel = UISkin.button("", "paper", Vector2(0, 64))
+	save_confirm = UISkin.button("", "gold", Vector2(0, 64))
+	for b in [save_cancel, save_confirm]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		save_actions.add_child(b)
+	save_cancel.pressed.connect(_dismiss_save_dialog)
+	save_confirm.pressed.connect(_confirm_new)
+
+
+func _layout_save_dialog(safe: Rect2) -> void:
+	var width := minf(530.0, safe.size.x)
+	var compact := width < 430.0
+	save_actions.columns = 1 if compact else 2
+	if not save_confirm.visible:
+		save_actions.columns = 1
+	var height := minf(360.0 if compact else 300.0, safe.size.y)
+	save_panel.position = safe.get_center() - Vector2(width, height) * 0.5
+	save_panel.size = Vector2(width, height)
+
+
+func _relabel_save_dialog() -> void:
+	if save_modal == null:
+		return
+	var restart := _save_dialog_kind == "restart"
+	save_heading.text = L.t("TITLE_NEW" if restart else "TITLE_CONTINUE")
+	save_message.text = L.t("TITLE_RESTART_WARNING" if restart else "TITLE_RESUME_ERROR")
+	save_cancel.text = L.t("TITLE_RESTART_CANCEL" if restart else "CLOSE")
+	save_confirm.text = L.t("TITLE_RESTART_CONFIRM")
+	save_confirm.visible = restart
+
+
+func _show_save_dialog(kind: String) -> void:
+	_save_dialog_kind = kind
+	settings.hide()
+	save_modal.show()
+	_relabel_save_dialog()
+	_refresh_start_buttons()
+	_layout()
+	save_scroll.scroll_vertical = 0
+	# Enter starts on the safe, non-destructive action.
+	save_cancel.grab_focus()
+
+
+func _dismiss_save_dialog() -> void:
+	var was_restart := _save_dialog_kind == "restart"
+	_save_dialog_kind = ""
+	save_modal.hide()
+	_refresh_start_buttons()
+	if not _starting:
+		if was_restart or btn_cont.disabled:
+			btn_new.grab_focus()
+		else:
+			btn_cont.grab_focus()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _save_dialog_kind.is_empty() and event.is_action_pressed("ui_cancel"):
+		_dismiss_save_dialog()
+		get_viewport().set_input_as_handled()
+
+
 func _on_new() -> void:
+	if _starting or not _save_dialog_kind.is_empty():
+		return
+	if FileAccess.file_exists(GameState.SAVE_PATH):
+		_show_save_dialog("restart")
+		return
+	_begin_new()
+
+
+func _confirm_new() -> void:
+	if _save_dialog_kind != "restart" or _starting:
+		return
+	_save_dialog_kind = ""
+	save_modal.hide()
+	_begin_new()
+
+
+func _begin_new() -> void:
+	if _starting:
+		return
+	_starting = true
+	_refresh_start_buttons()
 	GameState.new_game("portugal")
 	GameState.save_game()
 	_close()
 
 
 func _on_continue() -> void:
-	GameState.load_game()
+	if _starting or not _save_dialog_kind.is_empty():
+		return
+	if not GameState.load_game():
+		_show_save_dialog("error")
+		return
+	_starting = true
+	_refresh_start_buttons()
 	_close()
 
 
