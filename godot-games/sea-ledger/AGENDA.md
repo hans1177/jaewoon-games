@@ -14,7 +14,7 @@
 
 ## 0-1. 조직 (오너 2026-12-25 "부서별 무료ai 영입자동화, 총괄 감독 너 그다음 대행 지피티")
 - **총괄 감독: Claude** — 방향·채택/기각·병합. **대행: GPT** — Claude 한도 소진·무응답 시 같은 권한.
-- **무료 AI 부서**(키·요금 없음, `tools/ai_team.json`): 디자인부·건축부·UX부·QA부·현지화부·기획부. 공개 모델 Gemma 3 4B 비전을 빌드 서버 CPU에서 실행.
+- **무료 AI 부서**(키·요금 없음, `tools/ai_team.json`): 디자인부·건축부·UX부·QA부·현지화부·기획부·전투부 + 캐릭터 디자인부(그림 생성). 공개 모델 Gemma 3 4B 비전을 빌드 서버 CPU에서 실행.
 - **24시간 운영**: `Sea Ledger Build` 가 main 변경 때 + 4시간마다 빌드·7장 촬영·부서 회의 → 보드 #20742 에 회의록. 공개 저장소라 러너 시간 무료.
 - 부서 의견은 제안. 총괄이 보드에 `[채택]`/`[기각]` 으로 답하고, 채택분은 작업표에 줄을 추가한다. 부서 추가는 json 한 줄(유료 모델 금지).
 
@@ -60,6 +60,8 @@
 | A15 | S9 Steamworks·구글 결제·AAB | Claude | 대기 |
 | A16 | 무료 AI 부서 5개·24시간 회의(4시간마다) | Claude | 완료 #21863 |
 | A17 | 부서 회의록 채택/기각 답하기(매 회의) | Claude → 대행 GPT | 상시 |
+
+| A18 | 캐릭터 디자인부: Z-Image Turbo(Apache 2.0)+Qwen3-4B, stable-diffusion.cpp CPU, 4시간마다 2장 → Gemma 노출 검사 → 릴리스 sea-ledger-concepts + 보드. 게임 미연결 | Claude | 이 PR |
 
 ## 3. 오너만 할 수 있는 것
 - itch.io: 프로젝트 만들기(HTML·무료, docs/itch/PAGE.md 문구) → API 키를 시크릿 `BUTLER_API_KEY`, 주소를 변수 `ITCH_TARGET`(예: 사용자/sea-ledger)에
