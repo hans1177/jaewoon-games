@@ -1941,6 +1941,33 @@ local RESIDENT_SHARED_CLOTH_COLORS = {
 	colonial = Color3.fromRGB(167, 101, 77),
 	nordic = Color3.fromRGB(132, 66, 68),
 }
+-- Exact starting ports with the existing assigned national cloth palette but
+-- no shared-torso regional dye. Preserve existing regional garments/underlayers.
+do
+	local plainNationPorts = {
+		london = { "england", "britain" },
+		amsterdam = { "netherlands", "brick" },
+		rouen = { "france", "france" },
+		venice = { "venice", "italy" },
+		istanbul = { "ottoman", "ottoman" },
+		zanzibar = { "swahili", "swahili" },
+		calicut = { "malabar", "malabar" },
+		nagasaki = { "japan", "japan" },
+		lisbon = { "portugal", "iberia" },
+	}
+	function Pose.plainNationFallbackAllowed(model, culture, specs, cultureSlots)
+		local port = model:GetAttribute("AppearancePortId")
+		local rule = plainNationPorts[port]
+		if not rule or culture ~= rule[2] or model:GetAttribute("NpcNationAttire") ~= rule[1] then return false end
+		-- Zanzibar's exact existing gray repair is unchanged.
+		if port == "zanzibar" then return true end
+		if type(specs) ~= "table" or type(cultureSlots) ~= "table" then return false end
+		for _, item in specs do
+			if item[2] == "UpperTorso" and cultureSlots[item[1]] then return false end
+		end
+		return true
+	end
+end
 local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_vest = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
 	outfit_coat = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
@@ -4784,9 +4811,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 						else
 							part.Color = part.Color:Lerp(dye, 0.48)
 						end
-					elseif not captainGender and citizenResident and culture == "swahili" and year == 1517
-						and model:GetAttribute("AppearancePortId") == "zanzibar"
-						and model:GetAttribute("NpcNationAttire") == "swahili"
+					elseif not captainGender and citizenResident and year == 1517 and regionalDye == nil
+						and Pose.plainNationFallbackAllowed(model, culture, specs, cultureSlots)
 						and assetName == "male_peasant_plain_body" and registeredId == 105933050752249
 						and source:GetAttribute("RobloxAiReplacement") ~= true
 						and part:IsA("MeshPart") and part.Name == "Male_Peasant_Body" and part.MeshId ~= ""
