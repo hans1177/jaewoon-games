@@ -41,6 +41,7 @@ var shot_port := false
 var shot_battle := false
 var shot_choice := false
 var shot_yard := false
+var shot_foreign := false
 var shot_invest := false
 var choice_ui: Control
 var title_ui: Control
@@ -66,6 +67,10 @@ func _ready() -> void:
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
 		if a == "--shot-invest":
 			shot_invest = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-foreign":
+			shot_foreign = true
 			shot_market = true
 			GameState.new_game("portugal")
 		if a == "--shot-yard":
@@ -211,6 +216,28 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD harbor_grow ", hm, " inv=", hv, " coins=", GameState.coins - hc0)
+	# 우호도·관세·특산품: 포르투갈로 런던(외국) 특산은 잠김 → 판매 관세 5%, 매출/150 만큼 우호도 → 25 되면 열림(원판 Trade)
+	GameState.new_game("portugal")
+	var lgood := ""
+	for g in GameState.port("london").get("produces", []):
+		if GameState.data.Goods.has(g):
+			lgood = g
+			break
+	var locked0 := not GameState.buy_lock("london", lgood).is_empty()
+	var home_ok := GameState.buy_lock("lisbon", "salt").is_empty()
+	GameState.cargo = {"pepper": 10}
+	GameState.basis = {"pepper": 1.0}
+	var cb: int = GameState.coins
+	GameState.sell("london", "pepper", 10)
+	var t1: int = GameState.last_tariff
+	var rp1: float = GameState.rep_of("london")
+	GameState.rep["england"] = 25.0
+	var open1 := GameState.buy_lock("london", lgood).is_empty()
+	if locked0 and home_ok and t1 > 0 and rp1 > 0.0 and open1 and GameState.coins > cb:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD rep_tariff ", lgood, " ", locked0, home_ok, " t=", t1, " r=", rp1, " ", open1, " ", GameState.port("london").get("country"))
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -759,6 +786,13 @@ func _physics_process(delta: float) -> void:
 			GameState.invest(1000)
 			market.inv_mode = true
 			market.refresh()
+		if shot_foreign and shot_frames == 30:  # 촬영: 런던(외국) 교역소 — 특산품 잠금·관세
+			GameState.cargo = {"pepper": 10}
+			GameState.basis = {"pepper": 30.0}
+			market.open("london")
+			GameState.sell("london", "pepper", 10)
+			market.refresh()
+			market._act("")
 		if shot_yard and shot_frames == 30:
 			GameState.coins = 3000
 			GameState.license = 1
