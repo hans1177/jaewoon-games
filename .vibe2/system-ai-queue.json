@@ -424720,6 +424720,44 @@
       },
       "createdAt": "2026-12-25T02:08:13.719Z",
       "updatedAt": "2026-12-25T02:08:37.072Z"
+    },
+    {
+      "id": "sys-qa-source-sync-feca793632aa14c343e97de5",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/robloxai_order_rules.mjs",
+        "tools/robloxai_wanted_orders.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:29ccb0c6fef65511fa0aaff328e31cf27352d3c6",
+        "qa-auto-source-head:1fdbd3317e78db77577befad3736127266402b4d",
+        "qa-auto-source-blob:fc2674d009d3639e3a543410912df6c1ab09f97a:tools/robloxai_order_rules.mjs",
+        "qa-auto-source-blob:c69e9c5b74b397eb25ca5bc56a3766c5dea09daf:tools/robloxai_wanted_orders.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -427002,6 +427040,16 @@
       "runId": "51551793443",
       "head": "4f58b4bc54acd283a69e9e5abd4834c88caf8311",
       "createdAt": "2026-12-24T09:05:38.000Z"
+    },
+    {
+      "runId": "51553620972",
+      "head": "29ccb0c6fef65511fa0aaff328e31cf27352d3c6",
+      "createdAt": "2026-12-24T09:16:16.000Z"
+    },
+    {
+      "runId": "51553728229",
+      "head": "1fdbd3317e78db77577befad3736127266402b4d",
+      "createdAt": "2026-12-24T09:16:54.000Z"
     },
     {
       "runId": "51554653849",
