@@ -119,7 +119,9 @@ local function southernHatReady(char)
  local sourceKey="captain_source_"..rule.key.."_v2"
  local item,head=char:FindFirstChild("CaptainHat"),char:FindFirstChild("Head")
  local source=people:FindFirstChild(sourceKey)
- if AssetIds["People/"..sourceKey]~=rule.id or not source or not item or not item:IsA("Model")
+ if AssetIds["People/"..sourceKey]~=rule.id or not source or not source:IsA("Model")
+  or source:GetAttribute("RobloxAiReplacement")==true or not item or not item:IsA("Model")
+  or item:GetAttribute("RobloxAiReplacement")==true
   or not head or not head:IsA("BasePart") or item:GetAttribute("MareCaptainSlot")~=true
   or item:GetAttribute("MareCaptainRoomModel")==true or item:GetAttribute("CaptainSlotKey")~=rule.key
   or item:GetAttribute("CaptainVisualSourceKey")~=sourceKey or item:GetAttribute("RegisteredAssetId")~=rule.id then return false end
