@@ -19,6 +19,10 @@ var ship_length := 20.0
 var ship_draft := 0.0
 var ship_beam := 8.0
 var ocean_mat: ShaderMaterial
+var local_environment: Environment
+var local_sun: DirectionalLight3D
+var local_weather_port := ""
+var local_weather_day := -1
 var trail: Array = []        # 항적 점 [x, z, 생성 시각, 속도]
 var trail_timer := 0.0
 var bow_spray: CPUParticles3D
@@ -107,6 +111,7 @@ func _ready() -> void:
 	ports_data = _load_json("res://data/ports.json")
 	_build_environment()
 	_build_ocean()
+	_refresh_local_weather()
 	_build_port(GameState.port_id)
 	_build_ship()
 	_build_camera()
@@ -126,6 +131,7 @@ func _build_title() -> void:
 	tl.add_child(title_ui)
 	title_ui.started.connect(func():
 		if ledger_ui: ledger_ui.begin_session()
+		_refresh_local_weather()
 		if market: market.refresh())
 
 # 빠른 검사: 항해 사건 33종 효과를 양 끝 값으로 한 번씩 적용해 값이 망가지지 않는지(빌드 서버에서도 실행)
@@ -328,6 +334,7 @@ func _build_environment() -> void:
 	env.glow_intensity = 0.15
 	var we := WorldEnvironment.new()
 	we.environment = env
+	local_environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-24, 35, 0)
@@ -335,6 +342,7 @@ func _build_environment() -> void:
 	sun.light_energy = 1.7
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 300.0
+	local_sun = sun
 	add_child(sun)
 
 func _build_ocean() -> void:
@@ -356,6 +364,17 @@ func _build_ocean() -> void:
 	mi.material_override = sm
 	mi.name = "Ocean"
 	add_child(mi)
+
+func _refresh_local_weather() -> void:
+	# Location-local visuals only; map travel continues with its own departure snapshot.
+	var day := int(GameState.day)
+	var pid := GameState.port_id
+	if local_weather_day == day and local_weather_port == pid:
+		return
+	var w := Voyage.weather(day,pid)
+	LocalWeatherVisual.apply(str(w.id),local_environment,local_sun,ocean_mat)
+	local_weather_day = day
+	local_weather_port = pid
 
 func _ripple_tex(freq: float, seed_n: int) -> NoiseTexture2D:
 	var n := FastNoiseLite.new()
@@ -394,13 +413,13 @@ func _wood_tex() -> NoiseTexture2D:
 	return t
 
 # ---------- 항구 ----------
-func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float) -> Node3D:
+func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float, parent: Node3D = null) -> Node3D:
 	var scene: PackedScene = load(path)
 	if scene == null:
 		push_error("모델 없음: " + path)
 		return null
 	var n: Node3D = scene.instantiate()
-	(port_root if port_root else self).add_child(n)
+	(parent if parent else (port_root if port_root else self)).add_child(n)
 	var aabb := _aabb(n)
 	var biggest: float = max(aabb.size.x, max(aabb.size.y, aabb.size.z))
 	if target_size > 0.0 and biggest > 0.001:
@@ -463,6 +482,9 @@ func _aabb(root: Node3D) -> AABB:
 # 항구마다 랜드마크·광장·노점·가로등·주택을 고른다(전용 자산이 없으면 같은 문화권 공용). 입항할 때마다 다시 짓는다.
 var port_root: Node3D
 var port_kits := {}
+var port_growth_root: Node3D
+var rendered_port_id := ""
+var rendered_port_level := 0
 
 func _build_port(pid: String) -> void:
 	if port_kits.is_empty():
@@ -499,10 +521,6 @@ func _build_port(pid: String) -> void:
 	for i in stalls.size():
 		var side := -1.0 if i % 2 == 0 else 1.0
 		_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
-	# 부두 가장자리 가로등
-	if kit.get("lamp"):
-		for i in 5:
-			_place(T % kit.lamp, port_center + Vector3(-90 + i * 45, top, 10), 0.0, 7.0)
 	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
 	if kit.get("landmark"):
 		_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
@@ -514,11 +532,40 @@ func _build_port(pid: String) -> void:
 		if dock != null:
 			# Dock-side는 석축 모듈: 상단을 부두 상단에 맞추고 수평 배치·크기는 유지.
 			dock.position.y += top - _aabb(dock).end.y
-	for i in 6:
-		_place(N % "crate", port_center + Vector3(-40 + i * 5.5, top, 8), float(i) * 23.0, 2.2)
-	_place(N % "buoy", port_center + Vector3(-30, 0, 74), 0.0, 4.0)
-	_place(N % "buoy", port_center + Vector3(40, 0, 74), 0.0, 4.0)
 	_fix_roblox_colors(port_root)
+	port_growth_root = null
+	rendered_port_id = pid
+	rendered_port_level = 0
+	_refresh_port_growth(pid)
+
+func _refresh_port_growth(pid: String) -> void:
+	if not is_instance_valid(port_root) or rendered_port_id != pid:
+		return
+	var level := clampi(GameState.harbor_level(pid),1,5)
+	if level == rendered_port_level and is_instance_valid(port_growth_root):
+		return
+	if is_instance_valid(port_growth_root):
+		port_root.remove_child(port_growth_root)
+		port_growth_root.queue_free()
+	port_growth_root = Node3D.new()
+	port_growth_root.name = "PortGrowthVisuals"
+	port_root.add_child(port_growth_root)
+	var kit: Dictionary = port_kits.get(pid,port_kits.get("lisbon",{}))
+	var center: Vector3 = PORTS[0].center
+	var ground := center + Vector3(0,2.5,0)
+	var p := PortVisualGrowth.plan(level)
+	if kit.get("lamp"):
+		for i in int(p.lamps):
+			var lamp := _place("res://assets/shared/town/%s.glb" % kit.lamp,ground+PortVisualGrowth.lamp_offset(i,int(p.lamps)),0.0,7.0,port_growth_root)
+			if lamp: lamp.name = "GrowthLamp%d" % i
+	for i in int(p.cargo):
+		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,2.2,port_growth_root)
+		if crate: crate.name = "GrowthCargo%d" % i
+	for i in int(p.buoys):
+		var buoy := _place("res://assets/shared/naval/buoy.glb",center+PortVisualGrowth.buoy_offset(i),0.0,4.0,port_growth_root)
+		if buoy: buoy.name = "GrowthBuoy%d" % i
+	_fix_roblox_colors(port_growth_root)
+	rendered_port_level = level
 
 # ---------- 배 ----------
 func _build_ship() -> void:
@@ -687,6 +734,8 @@ func _toggle_dock() -> void:
 		GameState.mark_visit(near_port)
 		GameState.remember_prices(near_port)
 		market.open(near_port)
+	else:
+		_refresh_port_growth(GameState.port_id)
 	market.visible = docked
 
 func _open_map() -> void:
@@ -700,6 +749,7 @@ func _on_arrived(pid: String) -> void:
 	map_ui.visible = false
 	near_port = pid
 	_build_port(pid)
+	_refresh_local_weather()
 	ship.position = Vector3(0, 0, -200)
 	ship_heading = 0.0
 	ship_speed = 0.0
@@ -741,6 +791,8 @@ func _physics_process(delta: float) -> void:
 		choice_ui.open(str(GameState.voyage_choice.kind))
 	if title_ui and title_ui.visible and not shot_title:
 		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
+	if map_ui and not map_ui.visible:
+		_refresh_local_weather()
 	var t := Time.get_ticks_msec() / 1000.0
 	var throttle := Input.get_axis("throttle_down", "throttle_up")
 	var rudder := Input.get_axis("rudder_right", "rudder_left")
