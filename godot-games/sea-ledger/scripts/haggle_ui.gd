@@ -288,12 +288,14 @@ func _on_lever() -> void:
 		bubble.text = L.t("HAG_TALK_SPIN")
 		_face(1, 2)
 		_pull_anim()
+		Sfx.play("lever")
 		return
 	var r := stops.find(-1.0)
 	if r < 0:
 		return
 	var e := _elapsed(r)
 	if e < TradeMath.REEL_INPUT_START:
+		Sfx.play("deny", -4.0)
 		_shake(reel_boxes[r], 4.0)
 		bubble.text = L.t("HAG_TOO_EARLY")
 		return
@@ -314,6 +316,7 @@ func _stop_reel(r: int, e: float) -> void:
 	var hit: bool = int(grades[r]) > 0
 	(lamps[r] as Panel).add_theme_stylebox_override("panel", _round(HIT if hit else MISS, 9))
 	_flash(reel_boxes[r], HIT if hit else MISS)
+	Sfx.play("reel_hit" if hit else "reel_miss", 0.0, 1.0 + 0.06 * r)
 	_shake(reel_boxes[r], 3.0 if hit else 7.0)
 	if hit:
 		_coins(reel_boxes[r], 5 if int(grades[r]) >= 12 else 3)
@@ -331,6 +334,7 @@ func _settle() -> void:
 	_face(0 if won else 2, 1 if won else 0)
 	bubble.text = L.t("HAG_TALK_WIN", {"n": pct}) if won else L.t("HAG_TALK_LOSE")
 	payline.color = HIT if won else MISS
+	Sfx.play("win" if won else "lose")
 	if won:
 		_coins(cabinet, 14 if pct >= 12 else 8)
 	else:

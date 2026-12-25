@@ -379,6 +379,7 @@ func _start_voyage() -> void:
 		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
 	log_label.text = ""
 	var dep: Array = []
+	Sfx.play("bell")
 	GameState.voyage_depart(int(p.days), int(p.supplies), dep)
 	for m in dep:
 		log_label.text += L.t(m[0], m[1]) + "\n"
