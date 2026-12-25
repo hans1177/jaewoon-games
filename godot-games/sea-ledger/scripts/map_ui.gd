@@ -178,31 +178,62 @@ func _port_px(pid: String) -> Vector2:
 	return frac_to_px(_port_frac(pid))
 
 # 원판 항로 점들(위도, 경도)을 화면 좌표로. 양 끝은 해도 위 항구 자리에 맞춘다.
-func _route_px(from_id: String, to_id: String) -> PackedVector2Array:
-	var out := PackedVector2Array()
+# 날짜변경선은 경도 공간에서 나눠 ±180 양쪽에 같은 위도의 점을 만든다.
+# 화면상 연결선/배 이동에는 각 연속 구간만 쓰므로 바다 반대편으로 가로지르지 않는다.
+func _route_px(from_id: String, to_id: String) -> Array[PackedVector2Array]:
+	var segments: Array[PackedVector2Array] = []
 	var path := SeaRoutes.path(from_id, to_id, GameState.data.get("Ports", {}))
-	out.append(_port_px(from_id))
-	for i in range(1, path.size() - 1):
-		var p: Array = path[i]
-		out.append(ll_to_px(float(p[1]), float(p[0])))
-	out.append(_port_px(to_id))
-	return out
+	var segment := PackedVector2Array([_port_px(from_id)])
+	if path.size() < 2:
+		segment.append(_port_px(to_id))
+		segments.append(segment)
+		return segments
+	for i in range(1, path.size()):
+		var a: Array = path[i - 1]
+		var b: Array = path[i]
+		var a_lon := float(a[1])
+		var b_lon := float(b[1])
+		var delta_lon := b_lon - a_lon
+		if absf(delta_lon) > 180.0:
+			var edge := -180.0 if delta_lon > 0.0 else 180.0
+			var unwrapped_b := b_lon - 360.0 if delta_lon > 0.0 else b_lon + 360.0
+			var span := unwrapped_b - a_lon
+			# ±180 자체에서 위도만 달라지는 경우에도 같은 위도에서 연결한다.
+			var fraction := clampf((edge - a_lon) / span, 0.0, 1.0) if span != 0.0 else 0.5
+			var lat := lerpf(float(a[0]), float(b[0]), fraction)
+			segment.append(ll_to_px(edge, lat))
+			segments.append(segment)
+			segment = PackedVector2Array([ll_to_px(-edge, lat)])
+		var at := _port_px(to_id) if i == path.size() - 1 else ll_to_px(b_lon, float(b[0]))
+		segment.append(at)
+	segments.append(segment)
+	return segments
 
-func _along(pts: PackedVector2Array, t: float) -> Vector2:
+func _along(segments: Array[PackedVector2Array], t: float) -> Vector2:
+	if segments.is_empty():
+		return Vector2.ZERO
+	if t <= 0.0:
+		return segments[0][0]
+	var last_segment := segments[segments.size() - 1]
+	if t >= 1.0:
+		return last_segment[last_segment.size() - 1]
 	var total := 0.0
-	for i in range(pts.size() - 1):
-		total += pts[i].distance_to(pts[i + 1])
+	for pts in segments:
+		for i in range(pts.size() - 1):
+			total += pts[i].distance_to(pts[i + 1])
 	var goal := total * t
-	for i in range(pts.size() - 1):
-		var d := pts[i].distance_to(pts[i + 1])
-		if goal <= d and d > 0.0:
-			return pts[i].lerp(pts[i + 1], goal / d)
-		goal -= d
-	return pts[pts.size() - 1]
+	for pts in segments:
+		for i in range(pts.size() - 1):
+			var d := pts[i].distance_to(pts[i + 1])
+			if goal <= d and d > 0.0:
+				return pts[i].lerp(pts[i + 1], goal / d)
+			goal -= d
+	return last_segment[last_segment.size() - 1]
 
-func _dash_line(pts: PackedVector2Array, c: Color) -> void:
-	for i in range(pts.size() - 1):
-		_dash(pts[i], pts[i + 1], c)
+func _dash_line(segments: Array[PackedVector2Array], c: Color) -> void:
+	for pts in segments:
+		for i in range(pts.size() - 1):
+			_dash(pts[i], pts[i + 1], c)
 
 func _dash(a: Vector2, b: Vector2, c: Color) -> void:
 	var n := maxi(1, int(a.distance_to(b) / 12.0))
