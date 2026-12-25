@@ -142,7 +142,20 @@ def sil_score(mesh, rgba, n=128):
 TEX = int(os.environ.get('GOODS3D_TEX', '1024'))   # 0 = 텍스처 없이 정점 색(예전 방식)
 
 
-def bake_texture(low, high, rgba, size):
+# 재질 느낌(타 엔진의 '스마트 재질' 방식): 원화 색은 그대로, 빛 받는 성질만 상품 종류별로
+GLOSSY = ('glass', 'porcelain', 'gem', 'amber', 'pearl', 'lacquer', 'jade', 'ivory', 'coral', 'mirror', 'faience', 'enamel')
+SATIN = ('silk', 'gold', 'silver', 'copper', 'tin', 'iron', 'steel', 'brass', 'wine', 'oil', 'honey', 'wax', 'leather')
+MATTE = ('wool', 'cotton', 'cloth', 'linen', 'flour', 'rice', 'wheat', 'salt', 'sugar', 'feather', 'fur', 'paper', 'coal')
+
+
+def roughness_of(gid):
+    for keys, v in ((GLOSSY, 0.28), (SATIN, 0.5), (MATTE, 0.97)):
+        if any(k in gid for k in keys):
+            return v
+    return 0.8
+
+
+def bake_texture(low, high, rgba, size, rough=0.85):
     """한계 돌파: 정점 색 대신 그림 파일(텍스처)로. xatlas(MIT)로 펼침 좌표(UV)를 만들고 텍셀마다 3D 위치를 구해
     ① 원화 정면에서 보이는 곳 = 원화 화소 그대로(정점 개수와 상관없이 원화 해상도), ② 나머지 = 고해상도 메시(줄이기 전)의 가장 가까운 정점 색.
     TripoSR 입력 카메라(+x, 거리 1.9, 실측 배율 1.25) 기준. 숫자·규칙 없음(그림만)."""
@@ -152,6 +165,10 @@ def bake_texture(low, high, rgba, size):
     V = np.asarray(low.vertices)[vmap]; N = np.asarray(low.vertex_normals)[vmap]
     H, W = rgba.shape[:2]; d = 1.9; f = 1.25 * 0.5 * H / math.tan(math.radians(20))
     # 원화 쪽에서 본 깊이 지도(가려짐 판정)
+    # 뒷면 묘사용: 원화의 큰 색 흐름(흐린 판)과 세밀한 무늬를 나눠 둔다
+    from scipy.ndimage import gaussian_filter
+    al = rgba[:, :, 3:4]; sg = max(W, H) / 40.0
+    blur = np.stack([gaussian_filter(rgba[:, :, k] * al[:, :, 0], sg) for k in range(3)], 2) / np.maximum(gaussian_filter(al[:, :, 0], sg), 1e-3)[:, :, None]
     zs = 256; zbuf = np.full((zs, zs), 9.0)
     dep = d - V[:, 0]; pu = (W / 2 + f * V[:, 1] / np.maximum(dep, 1e-3)) / W * zs; pv = (H / 2 - f * V[:, 2] / np.maximum(dep, 1e-3)) / H * zs
     for tri in faces:
@@ -193,6 +210,13 @@ def bake_texture(low, high, rgba, size):
         art = rgba[np.clip(vv.astype(int), 0, H - 1), np.clip(uu.astype(int), 0, W - 1)]
         ok &= art[:, 3] > 0.9
         wgt = (np.clip((cosv - 0.2) / 0.3, 0, 1) * ok)[:, None]
+        # 뒷면·옆면: 같은 자리의 원화 무늬를 거울처럼 비춰 넣되, 모델이 추정한 색과 비슷한 곳에만
+        # (도자기·보석·천은 무늬가 이어지고, 자루 뒤에 후추 알이 찍히는 식의 엉뚱한 그림은 색이 달라 걸러짐)
+        vi, ui = np.clip(vv.astype(int), 0, H - 1), np.clip(uu.astype(int), 0, W - 1)
+        low_c = blur[vi, ui]; diff = np.abs(low_c - col).mean(1)
+        side = np.abs(Nn[:, 0]) / np.maximum(np.linalg.norm(Nn, axis=1), 1e-6)
+        mw = np.clip((0.22 - diff) / 0.12, 0, 1) * np.clip((side - 0.15) / 0.35, 0, 1) * (art[:, 3] > 0.9)
+        col = np.clip(col * (1 - mw[:, None]) + (art[:, :3] * 0.8 + (col + art[:, :3] - low_c) * 0.2) * mw[:, None], 0, 1)
         col = col * (1 - wgt) + art[:, :3] * wgt
         xs, ys = px[m, 0].astype(int), px[m, 1].astype(int)
         inb = (xs >= 0) & (xs < size) & (ys >= 0) & (ys < size)
@@ -204,7 +228,7 @@ def bake_texture(low, high, rgba, size):
     img = Image.fromarray((np.clip(tex, 0, 1) * 255).astype(np.uint8))
     import io   # JPEG 로 넣어 용량을 줄인다(PNG 는 하나에 1.4MB → 110종이면 150MB)
     buf = io.BytesIO(); img.save(buf, 'JPEG', quality=88); buf.seek(0); img = Image.open(buf); img.load()
-    mat = trimesh.visual.material.PBRMaterial(baseColorTexture=img, metallicFactor=0.0, roughnessFactor=0.85)
+    mat = trimesh.visual.material.PBRMaterial(baseColorTexture=img, metallicFactor=0.0, roughnessFactor=rough)
     out = trimesh.Trimesh(vertices=V, faces=faces, vertex_normals=N, process=False)
     out.visual = trimesh.visual.TextureVisuals(uv=uvs, material=mat)
     return out
@@ -258,7 +282,8 @@ for gid in ids:
     if TEX > 0:
         try:
             art_rgba = np.array(resize_foreground(Image.open(src).convert('RGBA'), cand['fg'])).astype(np.float32) / 255.0
-            mesh = bake_texture(mesh, high, art_rgba, TEX)
+            mesh = bake_texture(mesh, high, art_rgba, TEX, roughness_of(gid))
+            info['roughness'] = roughness_of(gid)
             info['texture'] = TEX
         except Exception as e:   # 굽기 실패하면 정점 색 그대로(기록)
             info['texture_error'] = f'{type(e).__name__}: {e}'[:200]

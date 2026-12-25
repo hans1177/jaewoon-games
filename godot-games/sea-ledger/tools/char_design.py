@@ -1,33 +1,71 @@
 #!/usr/bin/env python3
-"""캐릭터 디자인부 실행기: char_design.json 에서 이번 차례 인물 per_run 명을 골라 sd-cli(stable-diffusion.cpp)로 컨셉 시트를 뽑는다.
-차례는 빌드 번호(GITHUB_RUN_NUMBER)로 돌아가며 정해서 10명이 고르게 나온다. 결과: <out>/<id>.png + meta.json(프롬프트·모델·시드).
+"""캐릭터 디자인부 실행기: 무료 공개 모델(Z-Image Turbo)을 sd-cli(stable-diffusion.cpp)로 CPU 에서 돌려 컨셉 시트를 뽑는다.
+상용 그림 도구처럼 '초안 여러 장 → 자동 채점으로 선택 → 고른 초안을 크게 다시 그림' 순서(2026-12-26).
+  ① 384x256 초안 최대 3장(점수 0.9 이상이면 바로 멈춤) ② char_sheet_score.py 로 선택 ③ 고른 초안을 밑그림으로 768x512 본판
+  ④ 본판이 초안보다 나쁘면(사람 수가 달라지는 등) 같은 문장으로 처음부터 한 번 더, 둘 중 나은 것
+차례: 4시간 칸마다 다음 사람(빌드 번호로 고르면 같은 사람만 다시 나오는 일이 있었음). 결과: <out>/<id>.png + meta.json.
 사용: python3 char_design.py <char_design.json> <sd-cli> <모델 폴더> <출력 폴더>"""
-import json, os, subprocess, sys, time, zlib
+import json, os, subprocess, sys, tempfile, time, zlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from char_sheet_score import score
+except ImportError as e:   # numpy·Pillow 가 없으면 예전처럼 한 장만
+    print('CHAR_SCORE_OFF', e); score = None
 
 cfg, cli, mdir, out = sys.argv[1:5]
-d = json.load(open(cfg))
-os.makedirs(out, exist_ok=True)
-n = int(os.environ.get('GITHUB_RUN_NUMBER', '0'))
-subs = d['subjects']
-pick = [subs[(n * d['per_run'] + i) % len(subs)] for i in range(d['per_run'])]
-budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000'))
-t0 = time.time()
-meta = []
-for s in pick:
-    if time.time() - t0 > budget:
-        break
-    prompt = s['text'] + ', ' + d['always']
-    seed = (n * 7919 + zlib.crc32(s["id"].encode())) % 2147483647
-    png = os.path.join(out, s['id'] + '.png')
+d = json.load(open(cfg)); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtemp()
+slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
+subs = d['subjects']; pick = [subs[(slot * d['per_run'] + i) % len(subs)] for i in range(d['per_run'])]
+budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
+left = lambda: budget - (time.time() - t0)
+
+
+def draw(prompt, seed, w, h, png, init=None):
     cmd = [cli, '--diffusion-model', os.path.join(mdir, 'dit.gguf'), '--llm', os.path.join(mdir, 'llm.gguf'), '--vae', os.path.join(mdir, 'vae.safetensors'),
-           '-p', prompt, '-n', d['negative'], '--cfg-scale', '1.0', '--steps', '8', '-W', '768', '-H', '512', '-s', str(seed),
-           '-t', str(os.cpu_count() or 4), '-o', png]
-    t = time.time()
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(60, budget - (time.time() - t0)))
-    ok = r.returncode == 0 and os.path.exists(png)
-    meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': prompt, 'negative': d['negative'], 'seed': seed, 'ok': ok, 'sec': int(time.time() - t), 'model': d['model']})
-    print(f"CHAR {s['id']} ok={ok} sec={int(time.time() - t)}", flush=True)
-    if not ok:
-        print(r.stderr[-1500:])
+           '-p', prompt, '-n', d['negative'], '--cfg-scale', '1.0', '--steps', '8', '-W', str(w), '-H', str(h), '-s', str(seed),
+           '-t', str(os.cpu_count() or 4), '-o', png] + (['--init-img', init, '--strength', '0.6'] if init else [])
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(60, left()))
+    except subprocess.TimeoutExpired:
+        return False
+    if r.returncode or not os.path.exists(png):
+        print(r.stderr[-800:]); return False
+    return True
+
+
+meta = []
+for k, s in enumerate(pick):
+    share = left() / (len(pick) - k); ts = time.time(); used = lambda: time.time() - ts
+    if left() < 300:
+        break
+    prompt = s['text'] + ', ' + d['always']; png = os.path.join(out, s['id'] + '.png')
+    base = (slot * 7919 + zlib.crc32(s['id'].encode())) % 2147483000
+    drafts, best, final = [], None, None
+    for i in range(3 if score else 0):
+        if used() > share * 0.35:
+            break
+        f = os.path.join(tmp, f"{s['id']}_{i}.png")
+        if draw(prompt, base + i, 384, 256, f):
+            sc = score(f); drafts.append({'seed': base + i, 'score': sc['total'], 'figures': sc['figures']})
+            if best is None or sc['total'] > best[1]:
+                best = (f, sc['total'], base + i)
+            if sc['total'] >= 0.9:
+                break
+    cands = []
+    if best:
+        from PIL import Image
+        big = os.path.join(tmp, 'init.png'); Image.open(best[0]).convert('RGB').resize((768, 512), Image.LANCZOS).save(big)
+        f = os.path.join(tmp, s['id'] + '_final.png')
+        if draw(prompt, best[2], 768, 512, f, big):
+            cands.append((score(f)['total'], 'draft-refined', f))
+    if not cands or (cands[0][0] < best[1] - 0.08 and share - used() > 700):
+        f = os.path.join(tmp, s['id'] + '_direct.png')
+        if draw(prompt, base + 7, 768, 512, f):
+            cands.append((score(f)['total'] if score else 0, 'direct', f))
+    if cands:
+        final = max(cands); open(png, 'wb').write(open(final[2], 'rb').read())
+    meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': prompt, 'negative': d['negative'], 'seed': best[2] if best else base + 7, 'ok': bool(final), 'sec': int(used()),
+                 'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model']})
+    print(f"CHAR {s['id']} ok={bool(final)} score={final[0] if final else None} way={final[1] if final else None} drafts={[x['score'] for x in drafts]} sec={int(used())}", flush=True)
 json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), ensure_ascii=False, indent=1)
 print('CHAR_DONE', sum(1 for m in meta if m['ok']), '/', len(pick))

@@ -42,8 +42,9 @@ func show_model(path: String, px: int) -> bool:
 	env.environment = e
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-45, -30, 0)
-	sun.light_energy = 1.0
+	sun.rotation_degrees = Vector3(-58, -28, 0)
+	sun.light_energy = 0.85
+	sun.shadow_enabled = true
 	vp.add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, 150, 0)
@@ -75,13 +76,29 @@ func show_model(path: String, px: int) -> bool:
 		return false
 	(n as Node3D).position = -box.get_center()
 	var r := maxf(box.size.length() * 0.5, 0.01)
+	# 둥근 나무 진열대(상품은 돌고 받침은 그대로)
+	var rad := maxf(box.size.x, box.size.z) * 0.62
+	for part in [[rad, r * 0.10, 0.0, Color(0.24, 0.13, 0.07)], [rad * 1.03, r * 0.035, r * 0.10, Color(0.52, 0.36, 0.14)]]:
+		var disc := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = part[0]
+		cm.bottom_radius = part[0]
+		cm.height = part[1]
+		cm.radial_segments = 48
+		var dm := StandardMaterial3D.new()
+		dm.albedo_color = part[3]
+		dm.roughness = 0.6
+		cm.material = dm
+		disc.mesh = cm
+		disc.position.y = -box.size.y * 0.5 - float(part[2]) - float(part[1]) * 0.5
+		vp.add_child(disc)
 	cam = Camera3D.new()
 	cam.fov = 35
 	cam.near = r * 0.01
 	cam.far = r * 50
 	vp.add_child(cam)
 	# 아직 트리 밖이라 look_at 대신 변환을 직접 만든다(look_at 은 트리 안에서만 동작)
-	cam.transform = Transform3D(Basis(), Vector3(0, r * 1.0, r * 3.1)).looking_at(Vector3.ZERO, Vector3.UP)
+	cam.transform = Transform3D(Basis(), Vector3(0, r * 0.75, r * 2.95)).looking_at(Vector3(0, -r * 0.08, 0), Vector3.UP)
 	return true
 
 
