@@ -213,8 +213,11 @@ func tutorial_goals() -> Array:
 	for e in ledger:
 		if e.get("good") == "pepper" and e.get("port") == "lisbon" and int(e.get("q", 0)) > 0:
 			bought = true
-		if e.get("good") == "pepper" and e.get("port") == "london" and int(e.get("q", 0)) < 0:
+	# Match the actual net profit shown by the grouped ledger, not any sale.
+	for row in profit_rows(ledger.size()):
+		if row.good == "pepper" and row.port == "london" and int(row.profit) > 0:
 			sold_profit = true
+			break
 	return [
 		{"key": "GOAL_BUY", "args": {"good": good_name("pepper"), "port": port_name("lisbon")}, "done": bought},
 		{"key": "GOAL_SAIL", "args": {"port": port_name("london")}, "done": visited.has("london")},
