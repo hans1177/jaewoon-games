@@ -72,7 +72,6 @@ func new_game(nid: String) -> void:
 	harbor_seen = {}
 	harbor_trade = {}
 	harbor_boost = {}
-	_grow_port = ""
 	fame = 0
 	license = 0
 	title = 0
@@ -81,6 +80,8 @@ func new_game(nid: String) -> void:
 	card_origins = {}
 	battles_won = 0
 	battles_lost = 0
+	_grow_port = port_id
+	harbor_seen[port_id] = day
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -351,7 +352,6 @@ func load_game() -> bool:
 	harbor_seen = staged.harbor_seen
 	harbor_trade = staged.harbor_trade
 	harbor_boost = staged.harbor_boost
-	_grow_port = ""
 	fame = staged.fame
 	license = int(staged.get("license", 0))
 	title = int(staged.get("title", 0))
@@ -360,6 +360,9 @@ func load_game() -> bool:
 	card_origins = staged.card_origins
 	battles_won = staged.bw
 	battles_lost = staged.bl
+	_grow_port = port_id
+	if not harbor_seen.has(port_id):
+		harbor_seen[port_id] = day
 	return true
 
 func ship_def() -> Dictionary:
