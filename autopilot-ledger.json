@@ -169,9 +169,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:holes": {
-      "lastAt": 1798163192763,
-      "pending": false,
-      "lastSha": "6ab2179a2a619c88de603a527caad4008818750e",
+      "lastAt": 1798235843243,
+      "pending": true,
+      "lastSha": "eabfb9b442ba200820dd56b4bf1e441410ce29b4",
       "runs": 3,
       "ema": 0.619,
       "failStreak": 3,
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51849496225:4594843a7dbeacb10f33400aa1708703c460379a"
+    "mare-essentia": "studio:51849701931:4594843a7dbeacb10f33400aa1708703c460379a"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:holes",
     "mare-essentia:ui2",
     "mare-essentia:health",
     "mare-essentia:town",
@@ -748,10 +747,11 @@
     "mare-essentia:ships",
     "mare-essentia:health",
     "mare-essentia:europe",
-    "mare-essentia:assetsizes"
+    "mare-essentia:assetsizes",
+    "mare-essentia:holes"
   ],
-  "lastDispatchAt": 1798233641960,
-  "lastDecisionAt": 1798233641960,
+  "lastDispatchAt": 1798235843243,
+  "lastDecisionAt": 1798235843243,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
