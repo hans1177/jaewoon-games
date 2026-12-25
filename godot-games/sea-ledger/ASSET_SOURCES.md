@@ -54,3 +54,8 @@
 | assets/ui/strip_battle.jpg | roblox-games/mare-essentia/assets/cardart/ui_strip_battle.png (축소) | PROJECT_ORIGINAL_ART (로블록스판 해전 띠) | 확인 필요 |
 | assets/ui/choice_harbor.jpg | roblox-games/mare-essentia/assets/cardart/menu_harbor_01.jpg (축소) | PROJECT_ORIGINAL_ART (로블록스판 메뉴 원화) | 확인 필요 |
 | assets/ui/choice_sea.jpg | roblox-games/mare-essentia/assets/cardart/event_title_sea.jpg (축소) | PROJECT_ORIGINAL_ART (로블록스판 이벤트 원화) | 확인 필요 |
+
+## 상품 아이콘 보충 (2026-12-26)
+- `assets/goods/apple.png`, `milk.png`, `potato.png`: 로블록스판 Cargo 3D 원본(`roblox-games/mare-essentia/assets/cargo/*.glb`, PROJECT_ORIGINAL_ART)을 고도 `tools/glb_thumbs.gd ... clear` 로 찍은 128px 아이콘. 원판도 이 3D 모델을 상품 그림으로 쓴다(Game.client GOOD_ICON).
+- `assets/goods/capture_mahi.png`, `capture_swordfish.png`: 로블록스판 도감 원화 `assets/cardart/zoo_mahi.png`·`zoo_swordfish.png`(PROJECT_ORIGINAL_ART, 오너 원화)를 가운데 잘라 128px.
+- 술·가공 술·특산 브랜드는 새 그림 없이 기존 참나무 통 원화(`oak_cask_*`)를 원판 규칙대로 고른다(`scripts/good_icon.gd`).

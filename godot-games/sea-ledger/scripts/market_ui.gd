@@ -143,8 +143,7 @@ func _goods_for_port() -> Array:
 	return out
 
 func _icon(gid: String) -> Texture2D:
-	var p := "res://assets/goods/%s.png" % gid
-	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+	return GoodIcon.texture(gid, port_id, (GameState.port(port_id).get("produces", []) as Array).has(gid))
 
 func _service(kind: String) -> void:
 	var out: Array = []
