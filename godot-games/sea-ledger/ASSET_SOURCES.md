@@ -52,3 +52,5 @@
 | assets/ui/title_ship.jpg | roblox-games/mare-essentia/assets/cardart/event_title_ship.jpg (재압축) | PROJECT_ORIGINAL_ART (오너 원본, 로블록스판 이벤트 제목 그림) | 확인 필요 |
 | assets/ui/battle_dawn.jpg | roblox-games/mare-essentia/assets/cardart/ui_battle_dawn.png (JPG 변환) | PROJECT_ORIGINAL_ART (로블록스판 해전 배경) | 확인 필요 |
 | assets/ui/strip_battle.jpg | roblox-games/mare-essentia/assets/cardart/ui_strip_battle.png (축소) | PROJECT_ORIGINAL_ART (로블록스판 해전 띠) | 확인 필요 |
+| assets/ui/choice_harbor.jpg | roblox-games/mare-essentia/assets/cardart/menu_harbor_01.jpg (축소) | PROJECT_ORIGINAL_ART (로블록스판 메뉴 원화) | 확인 필요 |
+| assets/ui/choice_sea.jpg | roblox-games/mare-essentia/assets/cardart/event_title_sea.jpg (축소) | PROJECT_ORIGINAL_ART (로블록스판 이벤트 원화) | 확인 필요 |

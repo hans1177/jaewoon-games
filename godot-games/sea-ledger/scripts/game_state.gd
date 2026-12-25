@@ -296,6 +296,7 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 # 원판에 있지만 고도판에 아직 없는 것: 기술·선박 특성 감면(0), 의사 동료 감면(0), 지도·도감 카드 지급, 유령선/크라켄 보스전,
 # 상선·봉쇄 선택(VoyageChoice). 이 경우 원판과 같은 문장만 남기고 돈·물건은 주지 않는다(지어내지 않음).
 const MAX_SUPPLIES := 60
+var voyage_choice := {}   # 원판 state.voyageChoice — 상선·봉쇄를 만나면 도착 전에 고른다(저장 안 함)
 
 func morale_add(n: int) -> void:
 	if n < 0:
@@ -348,6 +349,7 @@ func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
 			supplies += n; msgs.append(["VE_SCHOOL", {"n": n}]); morale_add(6)
 		"merchant":
 			msgs.append(["VE_MERCHANT", {}])
+			voyage_choice = {"kind": "merchant", "amount": amt}
 		"fog":
 			msgs.append(["VE_FOG", {}]); morale_add(-3)
 		"reef":
@@ -364,6 +366,7 @@ func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
 			rng.call()  # 원판: 35% 지도 판정(지도 체계 없음, 난수 순서만 맞춤)
 		"blockade":
 			msgs.append(["VE_BLOCKADE", {}])
+			voyage_choice = {"kind": "blockade", "amount": amt}
 		"ghost":
 			fame += int(amt); msgs.append(["VE_GHOST", {"n": int(amt)}]); morale_add(-8)
 			rng.call()  # 원판: 50% 유령선 보스전 판정(보스전 없음)
@@ -434,3 +437,45 @@ func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
 	if k != "none":
 		ledger.append({"d": day, "port": port_id, "event": k, "amount": amt})
 	return msgs
+
+
+# 원판 Sailing.luau handlers.VoyageChoice 그대로. idx 1~3. 돌려주는 값: [문구 키, 값]
+func resolve_voyage_choice(idx: int, rng: Callable) -> Array:
+	var vc := voyage_choice
+	voyage_choice = {}
+	if vc.is_empty() or idx < 1 or idx > 3:
+		return ["VC_NONE", {}]
+	var max_hull := int(ship_def().get("hull", 100))
+	var mor := func(n: int) -> void: morale = clampi(morale + n, 0, 100)
+	var amount := int(vc.amount)
+	if vc.kind == "merchant":
+		if idx == 1:
+			coins += amount
+			return ["VC_M1", {"n": amount}]
+		elif idx == 2:
+			if rng.call() < 0.55:
+				coins += amount * 2
+				mor.call(-4)
+				return ["VC_M2_OK", {"n": amount * 2}]
+			var dmg := maxi(1, int(floor(max_hull * 0.12)))
+			hull = maxi(1, hull - dmg)
+			fame = maxi(0, fame - 1)
+			return ["VC_M2_FAIL", {"n": dmg}]
+		fame += 1
+		mor.call(5)
+		return ["VC_M3", {}]
+	var toll := mini(200, int(floor(coins * float(vc.amount))))
+	if idx == 1:
+		coins -= toll
+		return ["VC_B1", {"n": toll}]
+	elif idx == 2:
+		if rng.call() < 0.5:
+			fame += 2
+			return ["VC_B2_OK", {}]
+		var dmg := maxi(1, int(floor(max_hull * 0.2)))
+		hull = maxi(1, hull - dmg)
+		coins -= toll
+		return ["VC_B2_FAIL", {"n": dmg, "toll": toll}]
+	day += 1
+	mor.call(-3)
+	return ["VC_B3", {}]

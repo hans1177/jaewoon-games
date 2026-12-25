@@ -182,3 +182,26 @@ VE_VOLCANO,"바다에서 화산이 솟아 새 섬이 생겼다! 이름을 붙였
 VE_METEOR,밤하늘에 별똥별이 쏟아졌다. 모두 소원을 빌었다 (명성 +1),Shooting stars filled the night sky (fame +1),夜空に流れ星が降り注いだ（名声 +1）,夜空流星如雨，大家许下心愿（名声 +1）
 VE_RIVAL_WIN,"라이벌 선장과 항해 경주를 벌여 이겼다! 100 두카트, 명성 +1","Won a race against a rival captain! 100 ducats, fame +1",ライバル船長との競争に勝った！100ドゥカート、名声 +1,与对手船长竞速获胜！100达克特，名声 +1
 VE_RIVAL_LOSE,라이벌 선장과 경주에서 졌다. 내기 돈 {n} 두카트를 잃었다,Lost a race to a rival captain and {n} ducats of wager,ライバル船長との競争に負け、賭け金{n}ドゥカートを失った,输给对手船长，损失赌注{n}达克特
+VC_M_TITLE,상선 조우,Merchant Ship,商船との遭遇,遭遇商船
+VC_M_NPC,상선 선장,Merchant captain,商船の船長,商船船长
+VC_M_L1,수평선에서 상선 한 척이 다가온다. 돛에는 낯선 깃발이 달려 있다.,"A merchant ship approaches from the horizon, flying a strange flag.",水平線から商船が近づいてくる。帆には見慣れぬ旗。,地平线上驶来一艘商船，帆上挂着陌生的旗帜。
+VC_M_L2,"""이쪽은 짐이 많소. 서로 이문을 나눌 수 있지 않겠소?""","""We carry plenty of goods. Shall we share a profit?""",「こちらは荷が多い。互いに儲けを分け合わんか？」,“我们货很多，不如互惠互利？”
+VC_M_C1,공정하게 거래한다,Trade fairly,公正に取引する,公平交易
+VC_M_C2,대포를 겨누고 짐을 요구한다 (위험),Aim the cannons and demand the cargo (risky),大砲を向けて荷を要求する（危険）,炮口相向索要货物（危险）
+VC_M_C3,정중히 인사하고 보낸다,Greet them politely and let them go,丁重に挨拶して見送る,礼貌致意后放行
+VC_B_TITLE,해상 봉쇄,Naval Blockade,海上封鎖,海上封锁
+VC_B_NPC,해군 장교,Naval officer,海軍士官,海军军官
+VC_B_L1,해군 함선들이 항로를 막고 있다. 깃발이 신호를 보낸다.,Warships block the route. Flags signal from the masts.,海軍の艦船が航路を塞いでいる。旗が合図を送る。,海军舰船封锁了航路，旗帜在发出信号。
+VC_B_L2,"""통행료를 내시오. 아니면 되돌아가시오.""","""Pay the toll, or turn back.""",「通行料を払え。さもなくば引き返せ」,“交通行费，否则掉头。”
+VC_B_C1,통행료를 낸다,Pay the toll,通行料を払う,缴纳通行费
+VC_B_C2,돌파를 시도한다 (위험),Try to break through (risky),突破を試みる（危険）,尝试突破（危险）
+VC_B_C3,먼 길로 돌아간다 (하루 지연),Take the long way around (1 day delay),遠回りする（一日遅れ）,绕远路（延误一天）
+VC_M1,공정하게 물물교환을 했다. +{n} 두카트,Traded fairly. +{n} ducats,公正に物々交換した。+{n}ドゥカート,公平交换货物。+{n}达克特
+VC_M2_OK,상선이 겁먹고 짐을 내놓았다. +{n} 두카트 (선원들 마음이 불편하다),The merchant gave up the cargo in fear. +{n} ducats (the crew feel uneasy),商船は怯えて荷を差し出した。+{n}ドゥカート（船員は気まずい）,商船吓得交出货物。+{n}达克特（船员心里不安）
+VC_M2_FAIL,"상선이 맞서 반격했다! 선체 -{n}, 명성 -1","The merchant fought back! Hull -{n}, fame -1",商船が反撃してきた！船体 -{n}、名声 -1,商船奋起反击！船体 -{n}，名声 -1
+VC_M3,"상선을 정중히 보냈다. 소문이 좋게 퍼졌다 (명성 +1, 사기 +5)","Let them go politely—word spread well (fame +1, morale +5)",商船を丁重に見送った。評判が広まった（名声 +1、士気 +5）,礼送商船，好名声传开（名声 +1，士气 +5）
+VC_B1,통행료 {n} 두카트를 내고 지나갔다,Paid a {n}-ducat toll and passed,通行料{n}ドゥカートを払って通過した,缴纳{n}达克特通行费后通过
+VC_B2_OK,봉쇄선을 돌파했다! 무사히 빠져나왔다 (명성 +2),Broke the blockade and slipped through! (fame +2),封鎖線を突破した！無事に抜け出した（名声 +2）,突破封锁线，安然脱身！（名声 +2）
+VC_B2_FAIL,"돌파에 실패했다. 선체 -{n}, 통행료 {toll} 두카트","The breakout failed. Hull -{n}, toll {toll} ducats",突破失敗。船体 -{n}、通行料{toll}ドゥカート,突破失败。船体 -{n}，通行费{toll}达克特
+VC_B3,먼 길로 돌아 봉쇄를 피했다. 하루가 더 걸렸다,Went the long way around the blockade—one more day,遠回りして封鎖を避けた。一日余計にかかった,绕远路避开封锁，多花一天
+VC_NONE,고를 수 있는 상황이 아니에요,There is nothing to choose now,選べる状況ではありません,现在无可选择
