@@ -8940,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "25cb5284c6af195d84108a08cd2e21621abd1c9ace603535e8b3a9c0fbbc0985",
-       "bytes": 285114
+       "sha256": "5a2561a577f460f996010d1900d45cf693fe45f1426c46fc1e540ffa47e9c4ea",
+       "bytes": 285089
       },
       {
        "name": "rear.png",
-       "sha256": "ee185ae0d607c0a3390824e075b7fe127855ae79db4c82e7ae279e425eb4a21b",
-       "bytes": 274928
+       "sha256": "33e1f4135c9f3e4c877946f39832a704a4a1b4bf7e9f2514c7980f6b214bdef4",
+       "bytes": 274869
       },
       {
        "name": "side.png",
-       "sha256": "8b95bf962ce0ae7b19f6d99bb2a301c54dcc6765a668a7abeeabea0e00207ff5",
-       "bytes": 277258
+       "sha256": "e91ba7d10f100d75a561023a98bdc29d989774e0a3a1fa87b0848310a3f6056b",
+       "bytes": 277192
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51862778905",
+     "runId": "51863795623",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8966,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51862778905",
+     "runId": "51863795623",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9002,44 +9002,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "5a2561a577f460f996010d1900d45cf693fe45f1426c46fc1e540ffa47e9c4ea",
-       "bytes": 285089
-      },
-      {
-       "name": "rear.png",
-       "sha256": "33e1f4135c9f3e4c877946f39832a704a4a1b4bf7e9f2514c7980f6b214bdef4",
-       "bytes": 274869
-      },
-      {
-       "name": "side.png",
-       "sha256": "e91ba7d10f100d75a561023a98bdc29d989774e0a3a1fa87b0848310a3f6056b",
-       "bytes": 277192
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -9150,7 +9113,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -130951,15 +130914,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "51853924144",
-   "sourceRevision": "f96c62f26acf79c145295ef0f3a950b45bc0c56c",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -137149,7 +137104,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
