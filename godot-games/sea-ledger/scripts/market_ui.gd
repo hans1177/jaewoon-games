@@ -1,5 +1,6 @@
 extends Control
 const Quests = preload("res://scripts/quests.gd")
+const Knowledge = preload("res://scripts/knowledge.gd")
 ## 교역소 창(S2 디자인판). 로블록스판 UI 원화를 그대로 쓴다: 장정 테두리(ui_frame_book), 교역 배너(ui_strip_trade),
 ## 양피지 줄, 금박(사기)·남색(팔기)·종이(닫기) 버튼, 상품 아이콘. 4개 언어(L.t).
 ## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
@@ -288,6 +289,11 @@ func _port_tab() -> void:
 	var po: Dictionary = GS.data.get("PortOrder", {})
 	_card(L.t("CARD_ORDER") + " · %d %s" % [int(floor(ov + 0.5)), GS.order_label(ov)], L.t("CARD_ORDER_DESC", {"cost": int(po.get("PATROL_COST", 0)), "gain": int(po.get("PATROL_GAIN", 0)), "cd": int(po.get("PATROL_COOLDOWN", 0))}),
 		[_btn(L.t("CARD_PATROL"), "gold", ov < 100.0, func(): return GS.order_patrol())])
+	# 서재(지식 보고, 원판 ReportKnowledge port_report)
+	if GS.has_scholar(port_id):
+		var kr: Array = GS.knowledge_ready()
+		_card(L.t("KN_CARD"), L.t("KN_CARD_DESC", {"ready": kr.size(), "done": Knowledge.understood_count(GS.reported), "era": str(Knowledge.data().eras[GS.era - 1].name)}),
+			[_btn(L.t("KN_BTN"), "gold", true, func(): return GS.report_knowledge())])
 	# 길드 허가증
 	var q: Dictionary = GS.permit_quest(port_id)
 	if not q.is_empty():

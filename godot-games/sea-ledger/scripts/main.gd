@@ -363,11 +363,31 @@ func _smoke_events() -> void:
 	var qt2: Array = GameState.quest_turn_in("pr_portugal_1")
 	var qcoins := GameState.coins
 	var qc1: Array = GameState.quest_claim("pr_portugal_1")
-	if qv0 == "Q_NEED_AFTER" and qe == "Q_NEED_NATION" and qu == "Q_UNPORTED_KIND" and qt0[0] == "Q_NEED_PORT" and qt1[0] == "Q_DELIVERED" and qc0[0] == "Q_NOT_YET" and int(qt2[1].n) == 2 and int(GameState.cargo.get("salt", 0)) == 7 and qc1[0][0] == "Q_DONE_MSG" and GameState.coins == qcoins + int(qz.rewardCoins) and GameState.quest_visible(Quests.by_id("pr_portugal_2")) == "":
+	if qv0 == "Q_NEED_AFTER" and qe == "Q_NEED_NATION" and qu == "Q_NEED_AFTER" and qt0[0] == "Q_NEED_PORT" and qt1[0] == "Q_DELIVERED" and qc0[0] == "Q_NOT_YET" and int(qt2[1].n) == 2 and int(GameState.cargo.get("salt", 0)) == 7 and qc1[0][0] == "Q_DONE_MSG" and GameState.coins == qcoins + int(qz.rewardCoins) and GameState.quest_visible(Quests.by_id("pr_portugal_2")) == "":
 		ok += 1
 	else:
 		bad += 1
 		print("BAD quest ", qv0, qe, qu, qt0, qt1, qc0, qt2, qc1)
+	# 지식 보고: 처음부터 열린 천문학의 선행 없는 지식 3장 발견(지금 고도판 항해 발견은 지리·동물·신화뿐이라 그 학문들은 원판대로 닫혀 있음) → 서재 보고 → 이해 3·명성=등급표·돈=명성×8, 서막 4장(understand 3) 완수 가능(원판 ReportKnowledge·status)
+	GameState.new_game("portugal")
+	var kmy: Array = []
+	for kn in GameState.Knowledge.data().nodes:
+		if str(kn.disc) == "astronomy" and (kn.needs as Array).is_empty() and GameState.Knowledge.discipline_open({}, "astronomy") and kmy.size() < 3:
+			kmy.append(str(kn.id))
+	for kid in kmy:
+		GameState.discovered[kid] = true
+	var kf0 := GameState.fame
+	var kc0 := GameState.coins
+	var kr: Array = GameState.report_knowledge()
+	var kexp := 0
+	for kid in kmy:
+		kexp += int(GameState.Knowledge.data().fame.get(str(GameState.Knowledge.data().rarity.get(kid, "Common")), 3))
+	var kq := Quests.by_id("pr_portugal_4")
+	if kmy.size() == 3 and kr[0][0] == "KN_HEAD" and GameState.Knowledge.understood_count(GameState.reported) == 3 and GameState.fame - kf0 == kexp and GameState.coins - kc0 == kexp * 8 and GameState.quest_progress(kq) >= 3 and GameState.report_knowledge()[0][0] == "KN_NONE":
+		ok += 1
+	else:
+		bad += 1
+		print("BAD knowledge ", kmy, kr, GameState.fame - kf0, kexp)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
