@@ -136,9 +136,9 @@
       "lastSha": "d1c9d5407013cc1ff377b31dfd681d372981ee73"
     },
     "mare-essentia:assetsizes": {
-      "lastAt": 1798127229589,
+      "lastAt": 1798233641960,
       "pending": true,
-      "lastSha": "d89dc17b415ed3d385ad42b26176a224ba616541"
+      "lastSha": "4594843a7dbeacb10f33400aa1708703c460379a"
     },
     "fantasy-survival:light": {
       "lastAt": 1794454476398,
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51809364740:7235d5bccbabbb9ae05d19ce81104464afdb236e"
+    "mare-essentia": "studio:51849496225:4594843a7dbeacb10f33400aa1708703c460379a"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -333,12 +333,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant setti",
+      "text": "Studio 점검이 중간에 멈춤: step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798214521158,
-      "seen": 103
+      "lastAt": 1798233641959,
+      "seen": 104
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:regions",
     "mare-essentia:holes",
     "mare-essentia:ui2",
     "mare-essentia:health",
@@ -748,10 +747,11 @@
     "mare-essentia:regions",
     "mare-essentia:ships",
     "mare-essentia:health",
-    "mare-essentia:europe"
+    "mare-essentia:europe",
+    "mare-essentia:assetsizes"
   ],
-  "lastDispatchAt": 1798232179705,
-  "lastDecisionAt": 1798232179705,
+  "lastDispatchAt": 1798233641960,
+  "lastDecisionAt": 1798233641960,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
