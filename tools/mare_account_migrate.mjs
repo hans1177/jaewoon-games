@@ -295,7 +295,11 @@ if (has('audio')) {
       source: 'roblox-games/mare-essentia/audio/out/' + name + '.ogg'}));
 }
 // [제재 보호 2026-12-22] 예전 계정 제재 원화(nw_01)와 같은 화풍(nw_02~04), 중앙정책 차단 목록은 새 계정에 다시 올리지 않는다.
-const SKIP = new Set(['CardArt/nw_01', 'CardArt/nw_02', 'CardArt/nw_03', 'CardArt/nw_04']);
+// [노출 후보 2026-12-25] docs/ART_EXPOSURE_RULE.md 육안 검사에서 맨살 상체가 보인 원화도 새 계정에 올리지 않는다(상의 입은 버전으로 다시 그린 뒤 등록).
+const SKIP = new Set(['CardArt/nw_01', 'CardArt/nw_02', 'CardArt/nw_03', 'CardArt/nw_04',
+  'CardArt/nw_05', 'CardArt/nw_07', 'CardArt/nw_08', 'CardArt/nw_39', 'CardArt/nw_41',
+  'CardArt/af_08', 'CardArt/af_35', 'CardArt/af_36', 'CardArt/af_38',
+  'CardArt/sa_05', 'CardArt/sa_14', 'CardArt/sa_38', 'CardArt/sa_41']);
 const policy = JSON.parse(await fs.readFile(path.join(ROOT, 'company-learning/platform-release-roadmap.json'), 'utf8'));
 const blocked = policy.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety?.blockedAssets || [];
 const blockedIds = new Set(blocked.flatMap(b => b.assetIds || []).map(String));
