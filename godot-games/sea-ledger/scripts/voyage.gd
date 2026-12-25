@@ -18,10 +18,16 @@ static func distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> f
 static func supplies_per_day(crew: int) -> int:
 	return max(1, int(ceil(crew / 10.0)))
 
-static func plan(speed_knots: float, crew: int, dist_km: float, wind_mult: float) -> Dictionary:
+static func plan(speed_knots: float, crew: int, dist_km: float, wind_mult: float, supply_factor := 1.0) -> Dictionary:
 	var km_day := speed_knots * KM_PER_KNOT_DAY
 	var days: int = max(1, int(ceil(dist_km / (km_day * wind_mult))))
-	return {"distance": dist_km, "days": days, "supplies": max(1, supplies_per_day(crew) * days)}
+	return {"distance": dist_km, "days": days, "supplies": maxi(1, ceili(supplies_per_day(crew) * days * supply_factor))}
+
+# Shared sailing-only trait plan. Existing route band remains an explicit input.
+static func ship_plan(base_speed: float, crew: int, dist_km: float, weather_wind: float, band: float, ship_traits := {}) -> Dictionary:
+	var wind := weather_wind + absf(weather_wind - 1.0) * float(ship_traits.get("wind", 0.0))
+	var speed_bonus := float(ship_traits.get("sail", 0.0)) + (float(ship_traits.get("long", 0.0)) if dist_km >= 2000.0 else 0.0)
+	return plan(base_speed * (1.0 + speed_bonus), crew, dist_km, wind * band, 1.0 + float(ship_traits.get("supplies", 0.0)))
 
 static func weather(day: int, port_id: String) -> Dictionary:
 	var h := day * 131 + 7
