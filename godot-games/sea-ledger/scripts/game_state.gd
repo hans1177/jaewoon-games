@@ -641,3 +641,59 @@ func resupply(what: String) -> Array:
 		return [["SVC_FULL", {}]]
 	save_game()
 	return lines
+
+
+# ---------- 조선소 배 구매 — 원판 Services/Shipyard.luau BuyShip + Ships.saleBlock 그대로 ----------
+# 고도판에 아직 없는 것: 기술 연구, 항만청 면허(→ 2등급 이상 막힘), 모험 레벨(1), 동료 정원, 대포·장갑 개조.
+const TRADE_IN_RATE := 0.5
+static var _regions := {}
+
+func port_region(pid: String) -> String:
+	if _regions.is_empty():
+		var f := FileAccess.open("res://data/port_regions.json", FileAccess.READ)
+		_regions = JSON.parse_string(f.get_as_text()) if f else {}
+	return str(_regions.get(pid, ""))
+
+func ship_block(sid: String) -> Array:
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	if d.is_empty():
+		return ["SHIP_BAD", {}]
+	if not bool(port(port_id).get("shipyard", false)):
+		return ["SHIP_NO_YARD", {}]
+	if ship_id == sid:
+		return ["SHIP_OWNED", {}]
+	if d.get("specialPort") != null and str(d.specialPort) != port_id:
+		return ["SHIP_SPECIAL", {}]
+	if d.get("minAdventure") != null and 1 < int(d.minAdventure):
+		return ["SHIP_ADVENTURE", {"lv": int(d.minAdventure)}]
+	if d.get("nation") != null and str(d.nation) != nation_id:
+		return ["SHIP_NATION", {}]
+	if d.get("regions") != null and not (d.regions as Array).has(port_region(port_id)):
+		return ["SHIP_REGION", {}]
+	if d.get("techReq") != null:
+		return ["SHIP_TECH", {}]
+	if int(d.get("class", 1)) >= 2:
+		return ["SHIP_LICENSE", {}]
+	var net := ship_net_price(sid)
+	if net > coins:
+		return ["SHIP_COINS", {"n": net}]
+	if cargo_used() > int(d.get("cargo", 0)):
+		return ["SHIP_CARGO", {}]
+	return []
+
+func ship_net_price(sid: String) -> int:
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	return int(d.get("price", 0)) - int(floor(int(ship_def().get("price", 0)) * TRADE_IN_RATE))
+
+func buy_ship(sid: String) -> Array:
+	var blk := ship_block(sid)
+	if not blk.is_empty():
+		return blk
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	var net := ship_net_price(sid)
+	coins -= net
+	ship_id = sid
+	hull = int(d.get("hull", 100))
+	crew = mini(crew, int(d.get("crew", 20)))
+	save_game()
+	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net}]
