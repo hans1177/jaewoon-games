@@ -118,40 +118,80 @@ def strip_backdrop(mesh):
     return keep, int(gray.sum())
 
 
+def sil_score(mesh, rgba, n=128):
+    """원화와 얼마나 닮았나(0~1): 정면 투영 실루엣 IoU 0.6 + 앞면 투영 색 일치 0.4. 사람이 보던 '판이 붙었다/모양 깨졌다'를 숫자로."""
+    import math
+    V = np.asarray(mesh.vertices); H, W = rgba.shape[:2]; d = 1.9; f = 1.25 * 0.5 * H / math.tan(math.radians(20))
+    dep = np.maximum(d - V[:, 0], 1e-3)
+    u = W / 2 + f * V[:, 1] / dep; v = H / 2 - f * V[:, 2] / dep
+    grid = np.zeros((n, n), bool)
+    ui = np.clip((u / W * n).astype(int), 0, n - 1); vi = np.clip((v / H * n).astype(int), 0, n - 1)
+    grid[vi, ui] = True
+    from scipy.ndimage import binary_closing, binary_fill_holes
+    grid = binary_fill_holes(binary_closing(grid, iterations=2))
+    al = np.array(Image.fromarray((rgba[:, :, 3] * 255).astype(np.uint8)).resize((n, n))) > 127
+    iou = (grid & al).sum() / max(1, (grid | al).sum())
+    C = np.asarray(mesh.visual.vertex_colors)[:, :3].astype(np.float32) / 255.0
+    ok = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+    px = rgba[v[ok].astype(int), u[ok].astype(int)]
+    m = px[:, 3] > 0.9
+    col = 1 - float(np.abs(px[m, :3] - C[ok][m]).mean()) if m.any() else 0.0
+    return round(0.6 * float(iou) + 0.4 * col, 4), round(float(iou), 4)
+
+
+# 바이브 스스로 고르기: 기본 설정이 원화와 덜 닮으면(TUNE_BELOW 미만) 다른 설정 후보를 더 만들어 가장 닮은 것을 고른다.
+# 지난번에 이긴 설정(data/goods3d_params.json)이 있으면 그것부터 — 결과가 쌓일수록 첫 시도가 맞는다(학습).
+TUNE_BELOW = float(os.environ.get('GOODS3D_TUNE_BELOW', '0.80'))
+CANDS = [{'fg': FG, 'strip': STRIP}, {'fg': 0.75, 'strip': True}, {'fg': 0.95, 'strip': True}, {'fg': FG, 'strip': False}]
+_pp = os.path.join(proj, 'data/goods3d_params.json')
+PRIOR = json.load(open(_pp)) if os.path.isfile(_pp) else {}
+
+
+def build(gid, src, cand):
+    im = resize_foreground(Image.open(src).convert('RGBA'), cand['fg'])
+    rgba = np.array(im).astype(np.float32) / 255.0
+    a = rgba[:, :, :3] * rgba[:, :, 3:4] + (1 - rgba[:, :, 3:4]) * 0.5
+    with torch.no_grad():
+        codes = model([Image.fromarray((a * 255.0).astype(np.uint8))], device='cpu')
+    mesh = model.extract_mesh(codes, True, resolution=MC_RES)[0]
+    info = {'tris_raw': len(mesh.faces), 'backdrop_faces_removed': 0, 'art_projected_vertices': 0}
+    if cand['strip']:
+        mesh, info['backdrop_faces_removed'] = strip_backdrop(mesh)
+    if SMOOTH > 0:   # 울퉁불퉁한 표면 결 줄이기(Taubin: 부피 줄어듦 없이)
+        import trimesh
+        trimesh.smoothing.filter_taubin(mesh, iterations=SMOOTH)
+    if PROJECT:
+        mesh, info['art_projected_vertices'] = project_art(mesh, rgba)
+    info['score'], info['iou'] = sil_score(mesh, rgba)
+    return mesh, info
+
+
 done = []
 for gid in ids:
     src = os.path.join(art_dir, art_key(gid) + '.png')
     if not os.path.isfile(src):
         print('GOODS3D_NO_ART', gid); continue
     t0 = time.time()
-    im = Image.open(src).convert('RGBA')
-    im = resize_foreground(im, FG)
-    a = np.array(im).astype(np.float32) / 255.0
-    a = a[:, :, :3] * a[:, :, 3:4] + (1 - a[:, :, 3:4]) * 0.5
-    img = Image.fromarray((a * 255.0).astype(np.uint8))
-    with torch.no_grad():
-        codes = model([img], device='cpu')
-    mesh = model.extract_mesh(codes, True, resolution=MC_RES)[0]
-    raw = len(mesh.faces)
-    stripped = 0
-    if STRIP:
-        mesh, stripped = strip_backdrop(mesh)
-    if SMOOTH > 0:   # 울퉁불퉁한 표면 결 줄이기(Taubin: 부피 줄어듦 없이)
-        import trimesh
-        trimesh.smoothing.filter_taubin(mesh, iterations=SMOOTH)
-    projected = 0
-    if PROJECT:
-        mesh, projected = project_art(mesh, np.array(im).astype(np.float32) / 255.0)
+    order = ([PRIOR[gid]] if gid in PRIOR else []) + [c for c in CANDS if c != PRIOR.get(gid)]
+    tried = []; best = None
+    for k, cand in enumerate(order):
+        mesh, info = build(gid, src, cand)
+        tried.append({'id': f"fg{cand['fg']}-strip{int(bool(cand['strip']))}", 'params': cand, 'score': info['score'], 'iou': info['iou']})
+        if best is None or info['score'] > best[1]['score']:
+            best = (mesh, info, cand)
+        if info['score'] >= TUNE_BELOW:
+            break
+    mesh, info, cand = best
     mesh = decimate(mesh, MAX_TRIS)
     # TripoSR 좌표(z 위) → glTF(y 위)
     mesh.apply_transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], dtype=float))
-    out = os.path.join(out_dir, gid + '.glb')
-    mesh.export(out)
+    mesh.export(os.path.join(out_dir, gid + '.glb'))
     meta = {'good': gid, 'art': os.path.basename(src), 'art_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(),
-            'model': 'stabilityai/TripoSR (MIT)', 'mc_resolution': MC_RES, 'foreground': FG,
-            'tris_raw': raw, 'backdrop_faces_removed': stripped, 'art_projected_vertices': projected, 'smooth': SMOOTH, 'tris': len(mesh.faces), 'seconds': round(time.time() - t0, 1),
+            'model': 'stabilityai/TripoSR (MIT)', 'mc_resolution': MC_RES, 'smooth': SMOOTH, 'tris': len(mesh.faces),
+            'chosen': cand, 'candidates': tried, 'used_prior': gid in PRIOR, **info,
+            'seconds': round(time.time() - t0, 1),
             'license_note': 'AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상'}
     json.dump(meta, open(os.path.join(out_dir, gid + '.json'), 'w'), ensure_ascii=False, indent=1)
     done.append(gid)
-    print('GOODS3D_OK', gid, meta['tris'], meta['seconds'], flush=True)
+    print('GOODS3D_OK', gid, meta['tris'], meta['score'], len(tried), meta['seconds'], flush=True)
 print('GOODS3D_DONE', len(done), '/', len(ids))
