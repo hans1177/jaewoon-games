@@ -936,10 +936,10 @@ func _physics_process(delta: float) -> void:
 			if DisplayServer.window_get_size().x < 1000:  # 폰 촬영: 의뢰 본문까지 내려서 보이기
 				market.scroll.scroll_vertical = 150
 		if shot_foreign and shot_frames == 30:  # 촬영: 런던(외국) 교역소 — 특산품 잠금·관세
-			GameState.cargo = {"pepper": 10}
-			GameState.basis = {"pepper": 30.0}
+			GameState.cargo = {"pepper": 10, "salt": 6, "sugar": 3}
+			GameState.basis = {"pepper": 30.0, "salt": 13.0, "sugar": 60.0}
 			market.open("london")
-			GameState.sell("london", "pepper", 10)
+			GameState.sell("london", "pepper", 4)
 			market.refresh()
 			market._act("")
 		if shot_yard and shot_frames == 30:
