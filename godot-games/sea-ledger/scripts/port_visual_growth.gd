@@ -3,7 +3,8 @@ extends RefCounted
 ## Presentation only, based on original PortBuildings HarborGrowth cargo/signals
 ## and StreetGrowth plazaLamps. Existing quay, berth, buildings and trade stay.
 const CARGO := [2,4,6,8,10]
-const LAMPS := [0,4,6,8,10]
+# No regular streetlamp row at the 1517 start; local door/watch lights are separate.
+const LAMPS := [0,0,0,0,0]
 const SIGNALS := [0,1,2,3,4]
 static func plan(level: int) -> Dictionary:
 	var i := clampi(level,1,5)-1
