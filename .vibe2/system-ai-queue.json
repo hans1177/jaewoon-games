@@ -426599,6 +426599,134 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-f38a340455144a10c0d1176d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/tools/export_data.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:dbf6f0ba35bd6087f7bfbfc02cd268defa2a80ee",
+        "qa-auto-source-head:8646ccbd4ccd04f8eb1af6e525c4eeabd91f9033",
+        "qa-auto-source-blob:08f2db78aab416f54ba7ecdb524c93d0b657959b:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:bfc968b1f5061633fb546db1cf7fbe771a6a0299:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:5892c38e1ae05dbbed5417b77dc50c91ceda46d2:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:f888adaaadf42f49fa0e8febfbd004dbe42f4a9d:godot-games/sea-ledger/tools/export_data.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-361baf2d86e440f4a095cc48",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Bounties.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/People.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TradeFun.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Harbor.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/MarketOperator.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Social.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4a54da54f68dfd9754d69e89b8b0ab701b9916da",
+        "qa-auto-source-head:e64a0bb8a114209ef647fbd8c2ad7bf14ddb3083",
+        "qa-auto-source-blob:0de1164486bdd03b1bcd6255ed03f6a42027934e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Bounties.luau",
+        "qa-auto-source-blob:344cf7b466b5c5a237c42239927c771851344055:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/People.luau",
+        "qa-auto-source-blob:52618193adcabc6b0b8295285cc76b01551cf5cd:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TradeFun.luau",
+        "qa-auto-source-blob:1f1561aee4556979dd375bed22a7e70e75569b80:roblox-games/mare-essentia/src/ServerScriptService/Services/Econ.luau",
+        "qa-auto-source-blob:cb2ff0c2eb7a65617103b0a7b1f7c5100a377352:roblox-games/mare-essentia/src/ServerScriptService/Services/Harbor.luau",
+        "qa-auto-source-blob:cbf5809dd02ebe98ae4268af04f2d64fc1b5000c:roblox-games/mare-essentia/src/ServerScriptService/Services/MarketOperator.luau",
+        "qa-auto-source-blob:999b74bdf4118ed3ee8cd409fabb85d8872b24f5:roblox-games/mare-essentia/src/ServerScriptService/Social.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-0ce860bf16f8414cf8dc5ccb",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4a54da54f68dfd9754d69e89b8b0ab701b9916da",
+        "qa-auto-source-head:e64a0bb8a114209ef647fbd8c2ad7bf14ddb3083",
+        "qa-auto-source-blob:be30bc5908c64c8faeec55f62877ab914dab6a76:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau",
+        "qa-auto-source-blob:6a7ea6adb8d4296f2e41864e602217560f078515:roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -428903,6 +429031,11 @@
       "createdAt": "2026-12-24T08:13:00.000Z"
     },
     {
+      "runId": "51544412471",
+      "head": "e64a0bb8a114209ef647fbd8c2ad7bf14ddb3083",
+      "createdAt": "2026-12-24T08:20:38.000Z"
+    },
+    {
       "runId": "51546837215",
       "head": "dd9d9e3334ed16635380fad8e9e320a8fe814466",
       "createdAt": "2026-12-24T08:35:20.000Z"
@@ -429131,6 +429264,11 @@
       "runId": "51775824721",
       "head": "6c47abd401699e1095d476d1a578596df9f8d016",
       "createdAt": "2026-12-25T11:11:28.000Z"
+    },
+    {
+      "runId": "51779642699",
+      "head": "8646ccbd4ccd04f8eb1af6e525c4eeabd91f9033",
+      "createdAt": "2026-12-25T11:42:58.000Z"
     }
   ],
   "updatedAt": "2026-12-25T10:44:44.214Z"
