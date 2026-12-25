@@ -153,7 +153,14 @@ jobs:
               except Exception as e:
                   print("OPENROUTER_REVIEW_FAILED", type(e).__name__)
           if text is None:
-              print("FREE_AI_REVIEW_SKIPPED (무료 확인 경로 없음 또는 실패)"); raise SystemExit(0)
+              reasons = []
+              for k in ("GEMINI", "OPENROUTER"):
+                  v = os.environ.get(f"{k}_DESIGN_FREE_TIER_VERIFIED", "")
+                  has = bool(os.environ.get(f"{k}_API_KEY"))
+                  reasons.append(f"{k}: verified={v or '(없음)'} key={'있음' if has else '없음'}")
+              print("FREE_AI_KEYED_SKIPPED " + " | ".join(reasons))
+              open("keyed_skipped", "w").write(" | ".join(reasons))
+              raise SystemExit(0)
           sha = os.environ["GITHUB_SHA"][:12]
           repo = os.environ["GITHUB_REPOSITORY"]
           body = (f"## [무료 AI 디자인 의견] 바다의 장부 빌드 {sha}\n모델: {used} · 화면: "
@@ -161,4 +168,51 @@ jobs:
                   "_자동 의견이야. Claude·GPT가 읽고 채택 여부를 이 보드에서 정해._")
           open("review.md", "w").write(body)
           subprocess.run(["gh", "api", f"repos/{repo}/issues/20742/comments", "-F", "body=@review.md", "-q", ".html_url"], check=False)
+          open("keyed_done", "w").write("1")
           PY
+      # [키 없는 공개 무료 AI] 키·요금이 전혀 없는 공개 모델(Gemma 3 4B, Gemma 이용약관)을 빌드 서버 CPU에서 직접 돌린다.
+      # GPT가 쓰는 Qwen3 로컬 검수와 같은 방식. 키 있는 무료 API가 이미 의견을 남겼으면 건너뛴다.
+      - name: Restore open model cache
+        if: ${{ github.event_name == 'push' || inputs.ai_review }}
+        uses: actions/cache@v4
+        with:
+          path: ~/openai-local
+          key: open-vlm-gemma3-4b-q4km-v1
+      - name: Open free AI design review (no key, runs on the build server)
+        if: ${{ github.event_name == 'push' || inputs.ai_review }}
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          [ -f keyed_done ] && { echo "OPEN_AI_REVIEW_NOT_NEEDED (키 있는 무료 경로가 이미 의견을 남김)"; exit 0; }
+          D=~/openai-local; mkdir -p "$D"; cd "$D"
+          if [ ! -x bin/llama-mtmd-cli ]; then
+            url=$(gh api repos/ggml-org/llama.cpp/releases/latest --jq '.assets[] | select(.name | test("bin-ubuntu-x64\\.zip$")) | .browser_download_url' | head -1)
+            [ -n "$url" ] || { echo "OPEN_AI_LLAMA_RELEASE_NOT_FOUND"; exit 0; }
+            curl -fsSL --retry 3 -o llama.zip "$url" && unzip -q -o llama.zip -d llama && rm llama.zip
+            mkdir -p bin && cp -r llama/build/bin/* bin/ 2>/dev/null || cp -r llama/*/bin/* bin/ 2>/dev/null || true
+            ls bin | head -20
+          fi
+          HF=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main
+          [ -s model.gguf ] || curl -fsSL --retry 3 -o model.gguf "$HF/gemma-3-4b-it-Q4_K_M.gguf"
+          [ -s mmproj.gguf ] || curl -fsSL --retry 3 -o mmproj.gguf "$HF/mmproj-model-f16.gguf"
+          sha256sum model.gguf mmproj.gguf | tee hashes.txt
+          cd "$GITHUB_WORKSPACE"
+          P="너는 게임 UI 디자이너야. 이 화면은 1517년 대항해 교역 게임 '바다의 장부'(PC 1280x720)야. 한국어로 짧게 답해: 좋은 점 2개, 고칠 점 3개(가독성, 정보 위계, 화풍 통일), 바로 적용할 수정 1개. 확실하지 않으면 '추측'이라고 적어."
+          out=""
+          for img in shots/pc_ko.png shots/phone_ko.png; do
+            [ -f "$img" ] || continue
+            r=$(LD_LIBRARY_PATH="$D/bin" timeout 900 "$D/bin/llama-mtmd-cli" -m "$D/model.gguf" --mmproj "$D/mmproj.gguf" --image "$img" -p "$P" -n 380 -t $(nproc) --temp 0.3 2>/dev/null | tail -n 60)
+            out="$out"$'\n\n'"### $(basename "$img")"$'\n'"$r"
+          done
+          [ -n "$(echo "$out" | tr -d '[:space:]#')" ] || { echo "OPEN_AI_REVIEW_EMPTY"; exit 0; }
+          reason=$(cat keyed_skipped 2>/dev/null || echo "-")
+          { echo "## [무료 공개 AI 디자인 의견] 바다의 장부 빌드 ${GITHUB_SHA::12}"
+            echo "모델: Gemma 3 4B Q4_K_M + 비전(mmproj), 빌드 서버 CPU에서 직접 실행 · 키·요금 없음 · 화면: [미리보기 출시](https://github.com/$GITHUB_REPOSITORY/releases/tag/sea-ledger-latest)"
+            echo "모델 해시: \`$(cut -c1-16 ~/openai-local/hashes.txt | tr '\n' ' ')\`"
+            echo "$out"
+            echo
+            echo "_작은 공개 모델의 자동 의견이라 틀릴 수 있어. Claude·GPT가 채택 여부를 정해. (키 있는 무료 경로 상태: ${reason})_"; } > open_review.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@open_review.md -q .html_url
