@@ -50,8 +50,12 @@ func _ready() -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 10)
 	scroll.add_child(content)
+	# Inset only the title from the upper-left parchment leaf; keep choice widths.
+	var title_inset := MarginContainer.new()
+	title_inset.add_theme_constant_override("margin_left", 20)
+	content.add_child(title_inset)
 	title = _label(30, Color(0.35, 0.12, 0.04))
-	content.add_child(title)
+	title_inset.add_child(title)
 	npc = _label(18, Color(0.45, 0.3, 0.15))
 	content.add_child(npc)
 	body = _label(19, Color(0.22, 0.12, 0.05))
