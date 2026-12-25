@@ -43,6 +43,7 @@ var shot_choice := false
 var shot_yard := false
 var shot_foreign := false
 var shot_permit := false
+var shot_detail := false
 var shot_invest := false
 var choice_ui: Control
 var title_ui: Control
@@ -70,6 +71,9 @@ func _ready() -> void:
 			shot_invest = true
 			shot_market = true
 			GameState.new_game("portugal")
+		if a == "--shot-detail":
+			shot_detail = true
+			shot_market = true
 		if a == "--shot-permit":
 			shot_permit = true
 			shot_market = true
@@ -824,6 +828,9 @@ func _physics_process(delta: float) -> void:
 		map_btn.text = L.t("MAP_OPEN")
 		map_btn.visible = not (market and market.visible) and not (map_ui and map_ui.visible)
 	hud_info.visible = hud_title.visible
+	# 교역소가 열려 있으면 장부 버튼을 숨긴다(창의 닫기 버튼과 겹치지 않게, 한 화면 한 창)
+	if ledger_ui and ledger_ui.toggle:
+		ledger_ui.toggle.visible = not (market and market.visible)
 	if touch:
 		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
 	if Input.is_action_just_pressed("dock") and (near or docked):
@@ -840,6 +847,10 @@ func _physics_process(delta: float) -> void:
 			GameState.coins = 2500
 			GameState.invest(1000)
 			market.tab = "port"
+			market.refresh()
+		if shot_detail and shot_frames == 30:  # 촬영: 상품 하나 상세(폰은 격자 대신 상세)
+			market.sel_gid = "pepper"
+			market.qty = 3
 			market.refresh()
 		if shot_permit and shot_frames == 30:  # 촬영: 리스본 길드 허가증 의뢰(4개 납품한 상태)
 			var pqq: Dictionary = GameState.permit_quest("lisbon")

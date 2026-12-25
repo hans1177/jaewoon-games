@@ -16,6 +16,7 @@ var tab := "goods"
 var tab_btns := {}
 var title: Label
 var head_box: Control
+var panel_box: PanelContainer
 var banner: TextureRect
 var close_btn: Button
 
@@ -26,10 +27,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.06, 0.45)
+	dim.color = Color(0.05, 0.035, 0.02, 1.0)  # 전체 창: 바탕을 완전히 가린다
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var panel := PanelContainer.new()
+	panel_box = panel
 	panel.anchor_left = 0.1
 	panel.anchor_right = 0.9
 	panel.anchor_top = 0.05
@@ -108,6 +110,10 @@ func open(pid: String) -> void:
 	var changed_port := port_id != pid
 	port_id = pid
 	msg.text = ""
+	if changed_port:
+		sel_gid = ""
+		qty = 1
+		tab = "goods"
 	refresh()
 	# A new exchange starts at its first goods; same-port refresh/reopen keeps reading position.
 	if changed_port:
@@ -194,9 +200,8 @@ func _ship_rows() -> void:
 
 
 func _compact_content_width() -> float:
-	# Original panel spans 80% of the logical viewport, with 34px padding
-	# on both sides and room for the existing scroll bar.
-	return maxf(1.0, size.x * 0.8 - 68.0 - 8.0)
+	# 전체 창: 화면 너비에서 장정 테두리 안쪽 여백(양쪽 34)과 스크롤 막대만 뺀다
+	return maxf(1.0, size.x - 68.0 - 8.0)
 
 
 # ---------- 카드: 제목 · 지금 상태(한두 줄) · 할 일 버튼 ----------
@@ -317,10 +322,17 @@ func refresh() -> void:
 	header.text = L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) + " · " + L.t("DAY_N", {"day": GS.day + 1})
 	header.add_theme_font_size_override("font_size", 16 if _narrow() else 19)
 	# 폰: 배너를 낮춰 교역품 줄이 더 많이 보이게(교역품이 화면의 주인공)
-	head_box.custom_minimum_size.y = 58 if _narrow() else 92
-	title.add_theme_font_size_override("font_size", 26 if _narrow() else 34)
+	head_box.custom_minimum_size.y = 46 if _narrow() else 92
+	# 메뉴 창 = 전체 화면(오너 2026-12-26 "메뉴 창도 전체창 아니야?"): 뒤 3D 가 비치지 않게 화면 끝까지
+	panel_box.anchor_top = 0.0
+	panel_box.anchor_bottom = 1.0
+	panel_box.anchor_left = 0.0
+	panel_box.anchor_right = 1.0
+	title.add_theme_font_size_override("font_size", 22 if _narrow() else 34)
+	close_btn.offset_top = -23 if _narrow() else -32
+	close_btn.offset_bottom = 23 if _narrow() else 32
 	for k in tab_btns:
-		(tab_btns[k] as Button).custom_minimum_size.y = 54 if _narrow() else 56
+		(tab_btns[k] as Button).custom_minimum_size.y = 46 if _narrow() else 56
 	for k in tab_btns:
 		var tb: Button = tab_btns[k]
 		tb.text = L.t(str(tb.get_meta("key")))
@@ -333,84 +345,251 @@ func refresh() -> void:
 	if tab == "port":
 		_port_tab()
 		return
-	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
-	var odd := false
-	for row in _goods_for_port():
-		var gid: String = row[0]
-		odd = not odd
-		var bg := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.55, 0.40, 0.22, 0.10 if odd else 0.0)
-		sb.border_color = Color(0.55, 0.40, 0.22, 0.35)
-		sb.border_width_bottom = 1
-		sb.content_margin_left = 6
-		sb.content_margin_right = 6
-		bg.add_theme_stylebox_override("panel", sb)
-		var line := HBoxContainer.new()
-		line.custom_minimum_size = Vector2(0, 72)
-		line.add_theme_constant_override("separation", 10)
-		bg.add_child(line)
-		var icon := TextureRect.new()
-		icon.texture = _icon(gid)
-		icon.custom_minimum_size = Vector2(56, 56)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		line.add_child(icon)
-		var have := int(GS.cargo.get(gid, 0))
-		var basis := float(GS.basis.get(gid, 0.0))
-		var sp: int = GS.sell_price(port_id, gid)
-		var profit := ""
-		if have > 0 and basis > 0.0:
-			var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
-			profit = ("▲%d" % d) if d >= 0 else ("▼%d" % -d)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.alignment = BoxContainer.ALIGNMENT_CENTER
-		line.add_child(info)
-		var name_row := HBoxContainer.new()
-		info.add_child(name_row)
-		var name := _label(GS.good_name(gid), 21, INK)
-		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if L.title_font:
-			name.add_theme_font_override("font", L.title_font)
-		name_row.add_child(name)
-		var tag_color := Color(0.62, 0.38, 0.10) if row[1] == "TAG_PRODUCE" else (Color(0.16, 0.34, 0.52) if row[1] == "TAG_DEMAND" else INK_SOFT)
-		name_row.add_child(_label("  " + L.t(row[1]), 15, tag_color))
-		info.add_child(_label(L.t("PRICE_LINE", {"buy": GS.buy_price(port_id, gid), "sell": sp}) + "   " + L.t("HAVE", {"n": have}), 16, INK_SOFT))
-		if profit != "":
-			var pr := _label(profit, 16, Color(0.18, 0.45, 0.18) if profit.begins_with("▲") else Color(0.62, 0.15, 0.08))
-			pr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			line.add_child(pr)
-		var lock: Array = GS.buy_lock(port_id, gid)
-		if not lock.is_empty():
-			var lk := _label(L.t(lock[0], lock[1]), 14, Color(0.55, 0.20, 0.10))
-			lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			info.add_child(lk)
-		var b1 := UISkin.button(L.t("BUY"), "gold" if lock.is_empty() else "paper", Vector2(116, 64))
-		b1.disabled = not lock.is_empty()
-		b1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b1.pressed.connect(func(): _act(GS.buy(port_id, gid, 1)))
-		line.add_child(b1)
-		if not narrow:
-			var b5 := UISkin.button("×5", "gold", Vector2(96, 64))
-			b5.disabled = not lock.is_empty()
-			b5.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			b5.pressed.connect(func(): _act(GS.buy(port_id, gid, 5)))
-			line.add_child(b5)
-		var s1 := UISkin.button(L.t("SELL"), "ink", Vector2(116, 64))
-		s1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		s1.disabled = have <= 0
-		s1.pressed.connect(func(): _act(GS.sell(port_id, gid, 1)))
-		line.add_child(s1)
-		if not narrow:
-			var sa := UISkin.button(L.t("SELL_ALL"), "ink", Vector2(104, 64))
-			sa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			sa.disabled = have <= 0
-			sa.pressed.connect(func(): _act(GS.sell(port_id, gid, int(GS.cargo.get(gid, 0)))))
-			line.add_child(sa)
-		list.add_child(bg)
+	_goods_tab()
+
+# ---------- 교역 탭: 상품이 주인공(오너 2026-12-26 "구매행위 정렬보다 제품에 포커스") ----------
+# 왼쪽 = 상품 타일 격자(큰 그림·이름·값·특산/수요 표시·보유), 오른쪽 = 고른 상품 하나의 상세(큰 그림·값·원가·이익·수량·사기/팔기).
+# 폰은 격자만 보이다가 타일을 누르면 상세가 격자 자리를 덮는다(뒤로 = 격자). 하단 고정 버튼 없음.
+var sel_gid := ""
+var qty := 1
+
+func _goods_tab() -> void:
+	var GS = GameState
+	var goods := _goods_for_port()
+	if goods.is_empty():
+		return
+	var nar := _narrow()
+	var ids := goods.map(func(r): return r[0])
+	if sel_gid != "" and not ids.has(sel_gid):
+		sel_gid = ""
+	if not nar and sel_gid == "":
+		sel_gid = str(goods[0][0])
+	if nar and sel_gid != "":
+		_detail(sel_gid, _tag_of(goods, sel_gid), true)
+		return
+	var wrap := HBoxContainer.new()
+	wrap.add_theme_constant_override("separation", 12)
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_child(wrap)
+	var grid := GridContainer.new()
+	var avail := _compact_content_width() - (0.0 if nar else 380.0)
+	grid.columns = maxi(2, int((avail + 8.0) / 150.0))
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrap.add_child(grid)
+	for row in goods:
+		grid.add_child(_tile(str(row[0]), str(row[1])))
+	if not nar:
+		var side := VBoxContainer.new()
+		side.custom_minimum_size = Vector2(368, 0)
+		wrap.add_child(side)
+		_detail_into(side, sel_gid, _tag_of(goods, sel_gid), false)
+
+func _tag_of(goods: Array, gid: String) -> String:
+	for r in goods:
+		if r[0] == gid:
+			return str(r[1])
+	return "TAG_HELD"
+
+func _tag_color(tag: String) -> Color:
+	return Color(0.62, 0.38, 0.10) if tag == "TAG_PRODUCE" else (Color(0.16, 0.34, 0.52) if tag == "TAG_DEMAND" else INK_SOFT)
+
+func _tile(gid: String, tag: String) -> Control:
+	var GS = GameState
+	var lock: Array = GS.buy_lock(port_id, gid)
+	var have := int(GS.cargo.get(gid, 0))
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(120, 122) if _narrow() else Vector2(142, 150)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_NONE
+	var sb := StyleBoxFlat.new()
+	var chosen := gid == sel_gid and not _narrow()
+	sb.bg_color = Color(1.0, 0.97, 0.88, 0.55) if not chosen else Color(1.0, 0.90, 0.62, 0.85)
+	sb.border_color = _tag_color(tag) if not chosen else Color(0.55, 0.32, 0.05)
+	sb.set_border_width_all(3 if chosen else 1)
+	sb.set_corner_radius_all(8)
+	for k in ["normal", "hover", "pressed", "focus"]:
+		var st := sb.duplicate() as StyleBoxFlat
+		if k == "hover":
+			st.bg_color = st.bg_color.lightened(0.15)
+		b.add_theme_stylebox_override(k, st)
+	b.pressed.connect(func():
+		sel_gid = gid
+		qty = 1
+		refresh())
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 6
+	v.offset_right = -6
+	v.offset_top = 4
+	v.offset_bottom = -4
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 0)
+	b.add_child(v)
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(top)
+	var tg := _label(L.t(tag), 13, _tag_color(tag))
+	tg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(tg)
+	if have > 0:
+		top.add_child(_label("×%d" % have, 14, INK))
+	var icon := TextureRect.new()
+	icon.texture = _icon(gid)
+	icon.custom_minimum_size = Vector2(0, 50 if _narrow() else 68)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not lock.is_empty():
+		icon.modulate = Color(0.55, 0.55, 0.55, 0.8)
+	v.add_child(icon)
+	var nm := _label(GS.good_name(gid), 16, INK)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if L.title_font:
+		nm.add_theme_font_override("font", L.title_font)
+	v.add_child(nm)
+	var pr := _label(L.t("TILE_PRICE", {"n": GS.buy_price(port_id, gid)}) if lock.is_empty() else L.t("TILE_LOCKED"), 14, Color(0.45, 0.30, 0.10) if lock.is_empty() else Color(0.55, 0.20, 0.10))
+	pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(pr)
+	for c in v.get_children():
+		if c is Control:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+func _detail(gid: String, tag: String, nar: bool) -> void:
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_child(box)
+	_detail_into(box, gid, tag, nar)
+
+func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> void:
+	var GS = GameState
+	var bg := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.96, 0.86, 0.75)
+	sb.border_color = Color(0.55, 0.40, 0.22, 0.6)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(12)
+	bg.add_theme_stylebox_override("panel", sb)
+	box.add_child(bg)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	bg.add_child(col)
+	var headr := HBoxContainer.new()
+	headr.add_theme_constant_override("separation", 12)
+	col.add_child(headr)
+	if nar:  # 폰: 화면이 낮아 한 줄에 [뒤로·그림·이름·값]을 몰아 둔다
+		var back := UISkin.button("<", "paper", Vector2(52, 52))
+		back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		back.pressed.connect(func():
+			sel_gid = ""
+			refresh())
+		headr.add_child(back)
+	var icon := TextureRect.new()
+	icon.texture = _icon(gid)
+	icon.custom_minimum_size = Vector2(72, 72) if nar else Vector2(112, 112)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	headr.add_child(icon)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hv.alignment = BoxContainer.ALIGNMENT_CENTER
+	headr.add_child(hv)
+	var nm := _label(GS.good_name(gid), 22 if nar else 26, INK)
+	if L.title_font:
+		nm.add_theme_font_override("font", L.title_font)
+	hv.add_child(nm)
+	var gd: Dictionary = GS.data.get("Goods", {}).get(gid, {})
+	hv.add_child(_label(L.t(tag) + " · " + L.t("RK_" + str(gd.get("resourceKind", "manufactured"))), 15, _tag_color(tag)))
+	var have := int(GS.cargo.get(gid, 0))
+	var basis := float(GS.basis.get(gid, 0.0))
+	var bp: int = GS.buy_price(port_id, gid)
+	var sp: int = GS.sell_price(port_id, gid)
+	var base := float(gd.get("basePrice", bp))
+	var cheap := bp < base * 0.9
+	var dear := bp > base * 1.1
+	hv.add_child(_label(L.t("DETAIL_CHEAP") if cheap else (L.t("DETAIL_DEAR") if dear else L.t("DETAIL_FAIR")), 15, Color(0.18, 0.45, 0.18) if cheap else (Color(0.62, 0.15, 0.08) if dear else INK_SOFT)))
+	var prices := HBoxContainer.new()
+	prices.add_theme_constant_override("separation", 18)
+	if nar:
+		prices.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		headr.add_child(prices)
+	else:
+		col.add_child(prices)
+	prices.add_child(_price_box(L.t("BUY"), bp, Color(0.55, 0.33, 0.05)))
+	prices.add_child(_price_box(L.t("SELL"), sp, Color(0.16, 0.30, 0.52)))
+	var info := L.t("HAVE", {"n": have})
+	if have > 0 and basis > 0.0:
+		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
+		info += "  ·  " + L.t("DETAIL_BASIS", {"n": int(round(basis))}) + "  ·  " + (("▲%d" % d) if d >= 0 else ("▼%d" % -d))
+	col.add_child(_label(info, 16, INK))
+	var lock: Array = GS.buy_lock(port_id, gid)
+	if not lock.is_empty():
+		var lk := _label(L.t(lock[0], lock[1]), 15, Color(0.55, 0.20, 0.10))
+		lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(lk)
+	# 수량: - n +  (최대 = 살 수 있는 만큼 / 가진 만큼)
+	var max_buy := 0
+	if bp > 0:
+		max_buy = mini(int(GS.coins / bp), GS.cargo_cap() - GS.cargo_used())
+	var max_n := maxi(1, maxi(max_buy, have))
+	qty = clampi(qty, 1, max_n)
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 8)
+	qrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(qrow)
+	var minus := UISkin.button("-", "paper", Vector2(64, 52))
+	minus.pressed.connect(func():
+		qty = maxi(1, qty - 1)
+		refresh())
+	qrow.add_child(minus)
+	var ql := _label(L.t("QTY_N", {"n": qty}), 20, INK)
+	ql.custom_minimum_size = Vector2(70, 0)
+	ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qrow.add_child(ql)
+	var plus := UISkin.button("+", "paper", Vector2(64, 52))
+	plus.pressed.connect(func():
+		qty = mini(max_n, qty + 1)
+		refresh())
+	qrow.add_child(plus)
+	var mx := UISkin.button(L.t("QTY_MAX"), "paper", Vector2(84, 52))
+	mx.add_theme_font_size_override("font_size", 15)
+	mx.pressed.connect(func():
+		qty = max_n
+		refresh())
+	qrow.add_child(mx)
+	var act := HBoxContainer.new()
+	act.add_theme_constant_override("separation", 10)
+	if nar:  # 폰: 수량과 사기·팔기를 한 줄에
+		qrow.add_child(act)
+		act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		col.add_child(act)
+	var bb := UISkin.button(L.t("BUY_N", {"n": qty, "total": _commas(bp * qty)}), "gold" if lock.is_empty() else "paper", Vector2(160, 60))
+	bb.add_theme_font_size_override("font_size", 16)
+	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bb.disabled = not lock.is_empty() or max_buy <= 0
+	bb.pressed.connect(func(): _act(GS.buy(port_id, gid, qty)))
+	act.add_child(bb)
+	var sbtn := UISkin.button(L.t("SELL_N", {"n": mini(qty, maxi(have, 1))}), "ink", Vector2(140, 60))
+	sbtn.add_theme_font_size_override("font_size", 16)
+	sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sbtn.disabled = have <= 0
+	sbtn.pressed.connect(func(): _act(GS.sell(port_id, gid, mini(qty, int(GS.cargo.get(gid, 0))))))
+	act.add_child(sbtn)
+
+func _price_box(label: String, n: int, color: Color) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -2)
+	v.add_child(_label(label, 14, INK_SOFT))
+	var p := _label(L.t("TILE_PRICE", {"n": n}), 28, color)
+	if L.title_font:
+		p.add_theme_font_override("font", L.title_font)
+	v.add_child(p)
+	return v
 
 func _act(err: String) -> void:
 	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
