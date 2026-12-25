@@ -117,7 +117,7 @@ func refresh() -> void:
 	right.add_child(_line(L.t("LEDGER_CODEX", {"n": seen.size(), "all": Voyage.sea_data().get("cards", {}).size()}), _sz(20), INK, false, L.title_font))
 	for id in seen.slice(maxi(0, seen.size() - 3)):
 		var c: Dictionary = GS.card_def(id)
-		right.add_child(_line("· %s [%s]" % [c.get("name", id), c.get("rarity", "")], _sz(17), INK))
+		right.add_child(_line("· %s [%s]" % [GS.card_name(id), GS.rarity_name(str(c.get("rarity", "")))], _sz(17), INK))
 	if not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true
 		_flash("+%d %s" % [GS.first_profit, L.t("DUCATS")])
