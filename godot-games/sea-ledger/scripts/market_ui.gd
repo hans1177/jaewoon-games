@@ -12,6 +12,8 @@ var header: Label
 var msg: Label
 var ship_line: Label
 var svc_btns: Array = []
+var yard_btn: Button
+var yard_mode := false
 var title: Label
 var banner: TextureRect
 var close_btn: Button
@@ -87,6 +89,14 @@ func _ready() -> void:
 		b.pressed.connect(_service.bind(spec[0]))
 		svc.add_child(b)
 		svc_btns.append(b)
+	# 조선소(원판 BuyShip): 조선소 있는 항구에서만 보인다. 누르면 목록이 배 목록으로 바뀐다.
+	yard_btn = UISkin.button("", "ink", Vector2(118, 54))
+	yard_btn.add_theme_font_size_override("font_size", 16)
+	yard_btn.pressed.connect(func():
+		yard_mode = not yard_mode
+		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
+		refresh())
+	svc.add_child(yard_btn)
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -147,6 +157,37 @@ func _service(kind: String) -> void:
 	refresh()
 	msg.text = "\n".join(lines)
 
+# 조선소 목록: 1등급(면허 없이 살 수 있는 배)을 값 순으로, 못 사는 배는 이유를 버튼에
+func _ship_rows() -> void:
+	var GS = GameState
+	var ships: Dictionary = GS.data.get("Ships", {})
+	var ids: Array = ships.keys().filter(func(k): return int(ships[k].get("class", 1)) == 1)
+	ids.sort_custom(func(a, b): return int(ships[a].price) < int(ships[b].price))
+	for sid in ids:
+		var d: Dictionary = ships[sid]
+		var blk: Array = GS.ship_block(sid)
+		if not blk.is_empty() and blk[0] in ["SHIP_REGION", "SHIP_NATION", "SHIP_SPECIAL"]:
+			continue  # 다른 지역·나라·특수 조선소 전용 배는 목록에서 뺀다(여기서는 절대 못 사니까)
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(0, 64)
+		row.add_theme_constant_override("separation", 10)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var nm := _label(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), 20, INK)
+		info.add_child(nm)
+		info.add_child(_label(L.t("SHIPYARD_ROW", {"cargo": d.cargo, "speed": d.speed, "hull": d.hull, "crew": d.crew, "cannons": d.cannons}), 15, Color(0.35, 0.25, 0.15)))
+		info.add_child(_label(L.t("SHIPYARD_PRICE", {"n": _commas(GS.ship_net_price(sid))}), 15, Color(0.45, 0.30, 0.10)))
+		row.add_child(info)
+		var b := UISkin.button(L.t("SHIPYARD_BUY") if blk.is_empty() else L.t(blk[0], blk[1]), "gold" if blk.is_empty() else "paper", Vector2(200, 56))
+		b.add_theme_font_size_override("font_size", 15)
+		b.disabled = not blk.is_empty()
+		b.pressed.connect(func():
+			var r: Array = GS.buy_ship(sid)
+			refresh()
+			msg.text = L.t(r[0], r[1]))
+		row.add_child(b)
+		list.add_child(row)
+
 func refresh() -> void:
 	if port_id == "":
 		return
@@ -167,8 +208,18 @@ func refresh() -> void:
 	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
 	for b in svc_btns:
 		(b as Button).text = L.t(str((b as Button).get_meta("key")))
+	var has_yard := bool(GS.port(port_id).get("shipyard", false))
+	yard_btn.visible = has_yard
+	if not has_yard:
+		yard_mode = false
+	yard_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if yard_mode else L.t("SHIPYARD_BTN")
+	yard_btn.custom_minimum_size = Vector2(96, 44) if nar else Vector2(118, 54)
 	for c in list.get_children():
 		c.queue_free()
+	if yard_mode:
+		title.text = L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)})
+		_ship_rows()
+		return
 	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 	var odd := false
 	for row in _goods_for_port():

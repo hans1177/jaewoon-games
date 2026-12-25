@@ -39,6 +39,7 @@ var shot_title := false
 var shot_port := false
 var shot_battle := false
 var shot_choice := false
+var shot_yard := false
 var choice_ui: Control
 var title_ui: Control
 var map_ui: Control
@@ -61,6 +62,10 @@ func _ready() -> void:
 			return
 		if a.begins_with("--port="):
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-yard":
+			shot_yard = true
+			shot_market = true
+			GameState.new_game("portugal")
 		if a == "--shot-choice":
 			shot_choice = true
 			GameState.new_game("portugal")
@@ -132,6 +137,15 @@ func _smoke_events() -> void:
 	var dep: Array = []
 	GameState.voyage_depart(20, 999, dep)
 	GameState.voyage_scurvy(20, "storm", dep)
+	# 조선소: 리스본에서 플루트선 = 1800 - floor(0*0.5), 원판 BuyShip
+	GameState.new_game("portugal")
+	GameState.coins = 3000
+	var by: Array = GameState.buy_ship("fluyt")
+	if by[0] == "SHIP_BOUGHT" and GameState.coins == 1200 and GameState.ship_id == "fluyt" and GameState.hull == 120:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD buy_ship ", by, " coins=", GameState.coins)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -672,6 +686,10 @@ func _physics_process(delta: float) -> void:
 			_toggle_dock()
 		if not shot_market and not shot_ledger and shot_frames == 3 and ledger_ui:
 			ledger_ui.set_open(false)
+		if shot_yard and shot_frames == 30:
+			GameState.coins = 3000
+			market.yard_mode = true
+			market.refresh()
 		if shot_market and shot_frames == 25 and ledger_ui:
 			ledger_ui.set_open(false)
 		if shot_ledger and shot_frames == 20:

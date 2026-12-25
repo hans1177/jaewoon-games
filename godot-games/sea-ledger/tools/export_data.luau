@@ -45,7 +45,9 @@ print("KEYS " .. table.concat(keys, ","))
 local ships = {}
 for id, def in Ships.Ships do
 	if type(def) == "table" and type(def.cargo) == "number" then
-		ships[id] = { id = def.id, name = def.name, class = def.class, price = def.price, cargo = def.cargo, speed = def.speed, hull = def.hull, cannons = def.cannons, crew = def.crew }
+		ships[id] = { id = def.id, name = def.name, class = def.class, price = def.price, cargo = def.cargo, speed = def.speed, hull = def.hull, cannons = def.cannons, crew = def.crew,
+			-- 조선소 판매 조건(원판 Ships.saleBlock·BuyShip): 고도판 조선소가 같은 규칙으로 막는다
+			specialPort = def.specialPort, minAdventure = def.minAdventure, nation = def.nation, regions = def.regions, techReq = def.techReq, visual = def.visual, steam = def.steam }
 	end
 end
 local trade = { PRODUCE_MULT = TradeMath.PRODUCE_MULT, DEMAND_MULT = TradeMath.DEMAND_MULT, BASE_SELL_RATE = TradeMath.BASE_SELL_RATE, MAX_SELL_RATE = TradeMath.MAX_SELL_RATE,

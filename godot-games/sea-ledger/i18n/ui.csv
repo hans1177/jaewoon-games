@@ -231,3 +231,21 @@ SVC_CREW_OK,선원 {n}명 충원 (-{cost} 두카트),Hired {n} crew (-{cost} duc
 SVC_SUP_OK,보급품 {n}개 보급 (-{cost} 두카트),Bought {n} supplies (-{cost} ducats),補給品{n}個を補給（-{cost}ドゥカート）,补给{n}份（-{cost}达克特）
 SVC_FULL,이미 가득 찼거나 두카트가 부족해요,"Already full, or not enough ducats",すでに満杯か、ドゥカートが足りません,已满或达克特不足
 SVC_STATUS_SHORT,{coins}두카트 · 화물 {used}/{cap} · 선체 {hull}/{maxh} · 선원 {crew} · 보급 {sup},{coins} duc · Cargo {used}/{cap} · Hull {hull}/{maxh} · Crew {crew} · Sup {sup},{coins}ドゥカート · 積荷 {used}/{cap} · 船体 {hull}/{maxh} · 船員 {crew} · 補給 {sup},{coins}达克特 · 货舱 {used}/{cap} · 船体 {hull}/{maxh} · 船员 {crew} · 补给 {sup}
+SHIP_BAD,잘못된 요청,Invalid request,無効な要求,无效请求
+SHIP_NO_YARD,이 항구에는 조선소가 없어요,This port has no shipyard,この港には造船所がありません,此港口没有造船厂
+SHIP_OWNED,이미 이 배를 가지고 있어요,You already own this ship,すでにこの船を持っています,你已拥有这艘船
+SHIP_SPECIAL,특수 제작 선박: 지정 조선소에서만 취급해요,Special build: sold only at its own shipyard,特注船：指定の造船所でのみ扱います,特制船：仅在指定造船厂出售
+SHIP_ADVENTURE,모험 레벨 {lv}부터 구매 가능해요,Requires adventure level {lv},冒険レベル{lv}から購入できます,冒险等级{lv}起可购买
+SHIP_NATION,다른 나라 전용 배예요,Reserved for another nation,他国専用の船です,其他国家专用船
+SHIP_REGION,이 지역 조선소에서는 팔지 않아요,Not sold at shipyards in this region,この地域の造船所では売っていません,本地区造船厂不出售
+SHIP_TECH,연구가 필요해요(정식판),Requires research (full game),研究が必要です（製品版）,需要研究（正式版）
+SHIP_LICENSE,항만청 면허가 필요해요(정식판),Requires a harbor license (full game),港湾庁の免許が必要です（製品版）,需要港务局执照（正式版）
+SHIP_COINS,두카트가 부족해요 (필요 {n}),Not enough ducats (need {n}),ドゥカートが足りません（必要 {n}）,达克特不足（需要 {n}）
+SHIP_CARGO,화물을 먼저 비워 주세요,Unload your cargo first,先に積荷を降ろしてください,请先卸下货物
+SHIP_BOUGHT,{name} 인수 (-{n} 두카트),Acquired the {name} (-{n} ducats),{name}を入手（-{n}ドゥカート）,购得{name}（-{n}达克特）
+SHIPYARD_BTN,조선소,Shipyard,造船所,造船厂
+SHIPYARD_TITLE,{port} 조선소,{port} Shipyard,{port} 造船所,{port} 造船厂
+SHIPYARD_ROW,화물 {cargo} · 속도 {speed} · 선체 {hull} · 선원 {crew} · 대포 {cannons},Cargo {cargo} · Speed {speed} · Hull {hull} · Crew {crew} · Guns {cannons},積荷 {cargo} · 速度 {speed} · 船体 {hull} · 船員 {crew} · 大砲 {cannons},货舱 {cargo} · 速度 {speed} · 船体 {hull} · 船员 {crew} · 火炮 {cannons}
+SHIPYARD_PRICE,보상 판매 후 {n} 두카트,{n} ducats after trade-in,下取り後 {n}ドゥカート,折旧换购后 {n}达克特
+SHIPYARD_BUY,인수,Buy,購入,购买
+SHIPYARD_NOTE,지금 배를 반값에 넘기고 산다(원판 규칙). 외형은 아직 같은 배로 보여요.,Your current ship is traded in at half price (original rule). The model still looks the same for now.,今の船を半額で下取りして購入（原作ルール）。外見はまだ同じ船です。,现有船只以半价折旧换购（原作规则）。外观暂时仍相同。
