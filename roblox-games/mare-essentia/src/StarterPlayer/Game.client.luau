@@ -30635,11 +30635,13 @@ titleGui.Enabled = false
 	shade.Name = "TitleHeadingScrim"
 	shade.ZIndex = 2
 	local fade = Instance.new("UIGradient")
+	-- [시작 화면 재구성] 제목 기둥이 가운데로 옮겨져 그늘도 가운데가 진하고 양옆은 바다 원화가 보이게 한다.
 	fade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.10),
-		NumberSequenceKeypoint.new(0.36, 0.28),
-		NumberSequenceKeypoint.new(0.68, 1),
-		NumberSequenceKeypoint.new(1, 1),
+		NumberSequenceKeypoint.new(0, 0.92),
+		NumberSequenceKeypoint.new(0.30, 0.55),
+		NumberSequenceKeypoint.new(0.50, 0.38),
+		NumberSequenceKeypoint.new(0.70, 0.55),
+		NumberSequenceKeypoint.new(1, 0.92),
 	})
 	fade.Parent = shade
 	local function syncArtwork()
@@ -30825,12 +30827,22 @@ function H.titleButton(parent, text, tone, size, onClick)
 	return b
 end
 
+-- [게임 제목 2026-12-25 오너 "게임제목도 바꾸자 · 니가 정해"] 제목은 이 한 곳에서만 바꾼다.
+H.GAME_TITLE = "바다의 장부"
+H.GAME_TITLE_EN = "SEA LEDGER · 1517"
 renderTitle = function()
 	local previousScroll = H.titlePendingScroll or titleScroll.CanvasPosition.Y
 	H.titlePendingScroll = nil
 	local oldFooter = titlePanel:FindFirstChild("TitleActionFooter")
 	if oldFooter then oldFooter:Destroy() end
 	titleScroll.Size = UDim2.new(1, -8, 1, -8)
+	titleScroll.AnchorPoint = Vector2.zero
+	titleScroll.Position = UDim2.fromOffset(4, 4)
+	local titleList = titleScroll:FindFirstChildOfClass("UIListLayout")
+	if titleList then
+		titleList.HorizontalAlignment = Enum.HorizontalAlignment.Left
+		titleList.VerticalAlignment = Enum.VerticalAlignment.Top
+	end
 	for _, c in titleScroll:GetChildren() do
 		if not c:IsA("UIListLayout") and not c:IsA("UIPadding") then
 			c:Destroy()
@@ -30871,20 +30883,44 @@ renderTitle = function()
 	local titleInk = if quietCover then Color3.fromRGB(255, 243, 214) else INK
 	local pale = if quietCover then Color3.fromRGB(234, 211, 177) else INK_SOFT
 	if quietCover then
-	local head = tLabel(titleScroll, "마레 에센시아", 34, titleInk, true, nxt())
-	head.Font = Enum.Font.GothamBold
-	head.TextXAlignment = Enum.TextXAlignment.Left
-	tLabel(titleScroll, if view then "항구에서 시작해, 세계로." else "첫 항해 준비", 17, pale, false, nxt())
-	do
-		local rule = Instance.new("Frame")
-		rule.Size = UDim2.new(1, 0, 0, 2)
-		rule.BackgroundColor3 = GOLD
-		rule.BackgroundTransparency = 0.35
-		rule.BorderSizePixel = 0
-		rule.LayoutOrder = nxt()
-		rule.ZIndex = 12
-		rule.Parent = titleScroll
-	end
+		-- [시작 화면 재구성 2026-12-25] 바다 원화는 그대로 보이고, 가운데 한 줄 기둥에 제목·기록·버튼만 둔다.
+		-- 화면 아래 고정 버튼 없음(시야 보호). 좁은 폰(800×360)에서도 기둥 폭은 화면 안에 들어온다.
+		titlePanel.BackgroundTransparency = 1
+		local width = math.max(260, math.min(440, (titleGui.AbsoluteSize.X > 0 and titleGui.AbsoluteSize.X or 800) - 32))
+		titleScroll.AnchorPoint = Vector2.new(0.5, 0)
+		titleScroll.Position = UDim2.new(0.5, 0, 0, 4)
+		titleScroll.Size = UDim2.new(0, width, 1, -8)
+		if titleList then
+			titleList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			titleList.VerticalAlignment = Enum.VerticalAlignment.Center
+		end
+		local compact = (titleGui.AbsoluteSize.Y > 0 and titleGui.AbsoluteSize.Y or 720) < 420
+		local en = tLabel(titleScroll, H.GAME_TITLE_EN, if compact then 12 else 14, GOLD, true, nxt())
+		en.TextColor3 = Color3.fromRGB(232, 196, 120)
+		en.TextXAlignment = Enum.TextXAlignment.Center
+		local head = tLabel(titleScroll, H.GAME_TITLE, if compact then 40 else 54, titleInk, true, nxt())
+		head.Font = Enum.Font.Garamond
+		head.TextXAlignment = Enum.TextXAlignment.Center
+		local glow = Instance.new("UIStroke")
+		glow.Color = Color3.fromRGB(20, 14, 8)
+		glow.Thickness = 2
+		glow.Transparency = 0.35
+		glow.Parent = head
+		do
+			-- 금박 장식선: 가운데가 진하고 양끝이 사라지는 한 줄.
+			local rule = Instance.new("Frame")
+			rule.Size = UDim2.new(0.7, 0, 0, 2)
+			rule.BackgroundColor3 = GOLD
+			rule.BorderSizePixel = 0
+			rule.LayoutOrder = nxt()
+			rule.ZIndex = 12
+			rule.Parent = titleScroll
+			local g = Instance.new("UIGradient")
+			g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.05), NumberSequenceKeypoint.new(1, 1) })
+			g.Parent = rule
+		end
+		local tag = tLabel(titleScroll, if view then "항구에서 시작해, 세계를 장부에 적는다." else "첫 항해 준비", if compact then 14 else 17, pale, false, nxt())
+		tag.TextXAlignment = Enum.TextXAlignment.Center
 	end
 	if message ~= "" then
 		tLabel(titleScroll, message, 17, if messageOk then GOLD else COLORS.red, true, nxt())
@@ -30893,8 +30929,9 @@ renderTitle = function()
 	-- 이어하기와 설정은 시작 표지에서만 제공한다.
 	if quietCover and view then
 		local current = view.player
-		tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
-			current.portName, current.year, H.commas(current.coins)), 17, pale, false, nxt())
+		local saveLine = tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
+			current.portName, current.year, H.commas(current.coins)), 16, pale, false, nxt())
+		saveLine.TextXAlignment = Enum.TextXAlignment.Center
 		local firstActions = Instance.new("Frame")
 		firstActions.Name = "TitleQuickActions"
 		firstActions.BackgroundTransparency = 1
