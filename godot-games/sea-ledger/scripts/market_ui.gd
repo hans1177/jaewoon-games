@@ -10,21 +10,12 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var header: Label
 var msg: Label
-var ship_line: Label
-var svc_btns: Array = []
-var svc_inline: HBoxContainer
-var svc_compact: VBoxContainer
-var svc_actions: HFlowContainer  # 버튼이 늘어 넘치면 다음 줄로(정비·조선소·투자·면허·알현)
-var yard_btn: Button
-var lic_btn: Button
-var aud_btn: Button
-var yard_mode := false
-var inv_mode := false
-var pq_mode := false
-var pq_btn: Button
-var order_btn: Button
-var inv_btn: Button
+# 탭 3개(오너 2026-12-26 "버튼 쓸데없이 많이… 직관 버튼"): 교역 · 조선소 · 항구.
+# 시설 버튼을 한 줄에 늘어놓지 않고, 탭 안에서 시설마다 카드(제목·지금 상태·할 일 버튼 하나)로 보여 준다.
+var tab := "goods"
+var tab_btns := {}
 var title: Label
+var head_box: Control
 var banner: TextureRect
 var close_btn: Button
 
@@ -49,6 +40,7 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 	var head := Control.new()
+	head_box = head
 	head.custom_minimum_size = Vector2(0, 92)
 	head.clip_contents = true
 	col.add_child(head)
@@ -84,97 +76,29 @@ func _ready() -> void:
 	head.add_child(close_btn)
 	header = _label("", 19, INK)
 	col.add_child(header)
-	# 항구 정비(원판 조선소 수리·선원 충원·보급): 상태 한 줄 + 버튼 3개
-	svc_inline = HBoxContainer.new()
-	svc_inline.add_theme_constant_override("separation", 8)
-	col.add_child(svc_inline)
-	ship_line = _label("", 17, INK)
-	ship_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ship_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	svc_inline.add_child(ship_line)
-	svc_actions = HFlowContainer.new()
-	svc_actions.add_theme_constant_override("h_separation", 8)
-	svc_actions.add_theme_constant_override("v_separation", 6)
-	svc_inline.add_child(svc_actions)
-	for spec in [["repair", "SVC_BTN_REPAIR"], ["crew", "SVC_BTN_CREW"], ["supplies", "SVC_BTN_SUP"]]:
-		var b := UISkin.button("", "paper", Vector2(118, 64))
-		b.add_theme_font_size_override("font_size", 16)
-		b.set_meta("key", spec[1])
-		b.pressed.connect(_service.bind(spec[0]))
-		svc_actions.add_child(b)
-		svc_btns.append(b)
-	# 조선소(원판 BuyShip): 조선소 있는 항구에서만 보인다. 누르면 목록이 배 목록으로 바뀐다.
-	yard_btn = UISkin.button("", "ink", Vector2(118, 64))
-	yard_btn.add_theme_font_size_override("font_size", 16)
-	yard_btn.pressed.connect(func():
-		yard_mode = not yard_mode
-		inv_mode = false
-		pq_mode = false
-		msg.text = L.t("SHIPYARD_NOTE") if yard_mode else ""
-		refresh())
-	svc_actions.add_child(yard_btn)
-	# 항구 투자(원판 Harbor.Invest): 모든 항구, 누르면 목록이 투자 화면으로
-	inv_btn = UISkin.button("", "paper", Vector2(118, 64))
-	inv_btn.add_theme_font_size_override("font_size", 16)
-	inv_btn.pressed.connect(func():
-		inv_mode = not inv_mode
-		yard_mode = false
-		pq_mode = false
-		msg.text = ""
-		refresh())
-	svc_actions.add_child(inv_btn)
-	# 길드 허가증 의뢰(원판 permit_ 의뢰): 의뢰가 있는 항구에서만
-	pq_btn = UISkin.button("", "paper", Vector2(118, 64))
-	pq_btn.add_theme_font_size_override("font_size", 16)
-	pq_btn.pressed.connect(func():
-		pq_mode = not pq_mode
-		yard_mode = false
-		inv_mode = false
-		msg.text = ""
-		refresh())
-	svc_actions.add_child(pq_btn)
-	# 항구 치안 순찰(원판 OrderPatrol): 모든 항구, 버튼에 지금 치안
-	order_btn = UISkin.button("", "paper", Vector2(118, 64))
-	order_btn.add_theme_font_size_override("font_size", 15)
-	order_btn.pressed.connect(func():
-		var r: Array = GameState.order_patrol()
-		refresh()
-		msg.text = L.t(r[0], r[1]))
-	svc_actions.add_child(order_btn)
-	# 항만청 면허(원판 BuyLicense): 항만청 있는 항구에서만, 다음 면허 수수료를 버튼에
-	lic_btn = UISkin.button("", "paper", Vector2(118, 64))
-	lic_btn.add_theme_font_size_override("font_size", 16)
-	lic_btn.pressed.connect(func():
-		var r: Array = GameState.buy_license()
-		refresh()
-		msg.text = L.t(r[0], r[1]))
-	svc_actions.add_child(lic_btn)
-	# 왕궁 알현(원판 Audience): 왕궁 항구에서만, 다음 작위 이름을 버튼에
-	aud_btn = UISkin.button("", "paper", Vector2(118, 64))
-	aud_btn.add_theme_font_size_override("font_size", 16)
-	aud_btn.pressed.connect(func():
-		var r: Array = GameState.audience()
-		refresh()
-		msg.text = L.t(r[0], r[1]))
-	svc_actions.add_child(aud_btn)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	col.add_child(tabs)
+	for spec in [["goods", "TAB_GOODS"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
+		var tb := UISkin.button("", "paper", Vector2(150, 56))
+		tb.add_theme_font_size_override("font_size", 18)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.set_meta("key", spec[1])
+		tb.pressed.connect(func():
+			tab = spec[0]
+			msg.text = ""
+			refresh()
+			scroll.scroll_vertical = 0)
+		tabs.add_child(tb)
+		tab_btns[spec[0]] = tb
 	scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
-	# On a narrow screen the maintenance section scrolls with goods; it never
-	# reserves a second fixed toolbar that obscures the exchange list.
-	var scroll_items := VBoxContainer.new()
-	scroll_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll_items.add_theme_constant_override("separation", 8)
-	scroll.add_child(scroll_items)
-	svc_compact = VBoxContainer.new()
-	svc_compact.add_theme_constant_override("separation", 4)
-	svc_compact.hide()
-	scroll_items.add_child(svc_compact)
 	list = VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 4)
-	scroll_items.add_child(list)
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
 	msg = _label("", 18, Color(0.58, 0.12, 0.06))
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
@@ -275,75 +199,110 @@ func _compact_content_width() -> float:
 	return maxf(1.0, size.x * 0.8 - 68.0 - 8.0)
 
 
-func _layout_services(nar: bool) -> void:
-	var target: Control = svc_compact if nar else svc_inline
-	if ship_line.get_parent() != target:
-		ship_line.reparent(target, false)
-		svc_actions.reparent(target, false)
-	svc_inline.visible = not nar
-	svc_compact.visible = nar
-	svc_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# PC: 상태 글자는 왼쪽 고정 폭, 버튼은 오른쪽에서 줄바꿈
-	ship_line.size_flags_horizontal = Control.SIZE_FILL if not nar else Control.SIZE_EXPAND_FILL
-	ship_line.custom_minimum_size = Vector2(0 if nar else 250, 0)
-	svc_actions.alignment = FlowContainer.ALIGNMENT_BEGIN if nar else FlowContainer.ALIGNMENT_END
-	for b in svc_actions.get_children():
-		(b as Button).size_flags_horizontal = Control.SIZE_FILL
-		(b as Button).custom_minimum_size = Vector2(118, 64) if nar else Vector2(116, 64)
+# ---------- 카드: 제목 · 지금 상태(한두 줄) · 할 일 버튼 ----------
+func _narrow() -> bool:
+	return OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 
+func _card(head: String, body: String, buttons: Array) -> void:
+	var bg := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.55, 0.40, 0.22, 0.10)
+	sb.border_color = Color(0.55, 0.40, 0.22, 0.45)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(10)
+	bg.add_theme_stylebox_override("panel", sb)
+	var nar := _narrow()
+	var row: BoxContainer = VBoxContainer.new() if nar else HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	bg.add_child(row)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	var h := _label(head, 21, INK)
+	if L.title_font:
+		h.add_theme_font_override("font", L.title_font)
+	info.add_child(h)
+	if body != "":
+		var b := _label(body, 16, INK_SOFT)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(b)
+	row.add_child(info)
+	if not buttons.is_empty():
+		var br := HBoxContainer.new()
+		br.add_theme_constant_override("separation", 8)
+		br.alignment = BoxContainer.ALIGNMENT_END
+		br.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		for bt in buttons:
+			if nar:
+				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			br.add_child(bt)
+		row.add_child(br)
+	list.add_child(bg)
 
-# 투자 화면: 현재 단계·효과 한 줄 + 원판 투자 금액 버튼(300/1000/3000)
-func _permit_rows() -> void:
-	var GS = GameState
-	var q: Dictionary = GS.permit_quest(port_id)
-	if GS.permits.get(port_id, false) == true:
-		list.add_child(_label(L.t("PQ_HAS"), 18, INK))
-		return
-	var st := _label(L.t("PQ_STORY", {"port": GS.port_name(port_id), "good": GS.good_name(str(q.goodId))}), 17, INK)
-	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_child(st)
-	list.add_child(_label(L.t("PQ_GOAL", {"good": GS.good_name(str(q.goodId)), "have": int(GS.permit_q.get(port_id, 0)), "need": int(q.amount), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}), 17, Color(0.45, 0.30, 0.10)))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	var ready: bool = int(GS.permit_q.get(port_id, 0)) >= int(q.amount)
-	var bd := UISkin.button(L.t("PQ_DELIVER"), "gold" if int(GS.cargo.get(str(q.goodId), 0)) > 0 and not ready else "paper", Vector2(180, 64))
-	bd.disabled = ready or int(GS.cargo.get(str(q.goodId), 0)) <= 0
-	bd.pressed.connect(func():
-		var r: Array = GS.permit_turn_in()
+func _btn(text: String, style: String, enabled: bool, on_press: Callable, w := 150) -> Button:
+	var b := UISkin.button(text, style if enabled else "paper", Vector2(w, 58))
+	b.add_theme_font_size_override("font_size", 16)
+	b.disabled = not enabled
+	b.pressed.connect(func():
+		var r: Variant = on_press.call()
+		var out: Array = r if r is Array and not r.is_empty() and r[0] is Array else [r]
 		refresh()
-		msg.text = L.t(r[0], r[1]))
-	row.add_child(bd)
-	var bc := UISkin.button(L.t("PQ_CLAIM"), "gold" if ready else "paper", Vector2(180, 64))
-	bc.disabled = not ready
-	bc.pressed.connect(func():
-		var r: Array = GS.permit_claim()
-		refresh()
-		msg.text = L.t(r[0], r[1]))
-	row.add_child(bc)
-	list.add_child(row)
+		msg.text = "\n".join(out.map(func(x): return L.t(x[0], x[1]))))
+	return b
 
-func _invest_rows() -> void:
+# 조선소 탭: 정비 카드(수리·충원·보급) + 배 목록(조선소 항구)
+func _yard_tab() -> void:
 	var GS = GameState
+	var sd: Dictionary = GS.ship_def()
+	var yard := bool(GS.port(port_id).get("shipyard", false))
+	_card(L.t("CARD_MAINT"), L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}) + ("" if yard else "\n" + L.t("CARD_FIELD_REPAIR")), [
+		_btn(L.t("SVC_BTN_REPAIR"), "gold", GS.hull < int(sd.get("hull", 100)), func(): return GS.repair(), 110),
+		_btn(L.t("SVC_BTN_CREW"), "gold", GS.crew < int(sd.get("crew", 20)), func(): return GS.resupply("crew"), 110),
+		_btn(L.t("SVC_BTN_SUP"), "gold", GS.supplies < GS.MAX_SUPPLIES, func(): return GS.resupply("supplies"), 110)])
+	if yard:
+		var h := _label(L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)}) + " · " + L.t("SHIPYARD_NOTE"), 16, INK_SOFT)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(h)
+		_ship_rows()
+
+# 항구 탭: 시설마다 카드 하나(있는 시설만)
+func _port_tab() -> void:
+	var GS = GameState
+	# 투자
 	var lv: int = GS.harbor_level(port_id)
 	var hi: Dictionary = GS.data.get("HarborInvest", {})
 	var nx: int = GS.harbor_next_at(port_id)
-	var st := _label(L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), 17, INK)
-	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	list.add_child(st)
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 12)
-	row.add_theme_constant_override("v_separation", 6)
+	var inv_btns: Array = []
 	for amt in hi.get("OPTIONS", []):
-		var b := UISkin.button(L.t("INV_BTN", {"n": _commas(int(amt))}), "gold" if GS.coins >= int(amt) else "paper", Vector2(180, 64))
-		b.add_theme_font_size_override("font_size", 17)
-		b.disabled = GS.coins < int(amt)
-		b.pressed.connect(func():
-			var r: Array = GS.invest(int(amt))
-			refresh()
-			msg.text = "\n".join(r.map(func(x): return L.t(x[0], x[1]))))
-		row.add_child(b)
-	list.add_child(row)
+		var a := int(amt)
+		inv_btns.append(_btn(_commas(a), "gold", GS.coins >= a, func(): return GS.invest(a), 96))
+	_card(L.t("CARD_INVEST") + " · " + L.t("HARBOR_LV_%d" % lv), L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), inv_btns)
+	# 치안
+	var ov: float = GS.order_current(port_id)
+	var po: Dictionary = GS.data.get("PortOrder", {})
+	_card(L.t("CARD_ORDER") + " · %d %s" % [int(floor(ov + 0.5)), GS.order_label(ov)], L.t("CARD_ORDER_DESC", {"cost": int(po.get("PATROL_COST", 0)), "gain": int(po.get("PATROL_GAIN", 0)), "cd": int(po.get("PATROL_COOLDOWN", 0))}),
+		[_btn(L.t("CARD_PATROL"), "gold", ov < 100.0, func(): return GS.order_patrol())])
+	# 길드 허가증
+	var q: Dictionary = GS.permit_quest(port_id)
+	if not q.is_empty():
+		if GS.permits.get(port_id, false) == true:
+			_card(L.t("PQ_BTN"), L.t("PQ_HAS"), [])
+		else:
+			var ready: bool = int(GS.permit_q.get(port_id, 0)) >= int(q.amount)
+			var g := str(q.goodId)
+			_card(L.t("PQ_TITLE", {"port": GS.port_name(port_id)}), L.t("PQ_STORY", {"port": GS.port_name(port_id), "good": GS.good_name(g)}) + "\n" + L.t("PQ_GOAL", {"good": GS.good_name(g), "have": int(GS.permit_q.get(port_id, 0)), "need": int(q.amount), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}),
+				[_btn(L.t("PQ_CLAIM"), "gold", true, func(): return GS.permit_claim())] if ready else [_btn(L.t("PQ_DELIVER"), "gold", int(GS.cargo.get(g, 0)) > 0, func(): return GS.permit_turn_in())])
+	# 항만청 면허
+	if GS.has_harbormaster(port_id):
+		var nl: Dictionary = GS.next_license()
+		_card(L.t("CARD_LICENSE") + ("" if GS.license == 0 else " · " + GS.license_name(GS.license - 1)), L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("CARD_LICENSE_DESC", {"name": GS.license_name(GS.license), "fame": int(nl.fame), "fee": _commas(int(nl.fee)), "cls": GS.license + 2}),
+			[] if nl.is_empty() else [_btn(L.t("CARD_LICENSE_GET"), "gold", true, func(): return GS.buy_license())])
+	# 왕궁 알현
+	if GS.has_palace(port_id):
+		var nt: Dictionary = GS.next_title()
+		_card(L.t("PALACE_" + port_id) + ("" if GS.title == 0 else " · " + GS.title_name(GS.title - 1)), L.t("AUD_MAX") if nt.is_empty() else L.t("CARD_AUD_DESC", {"name": GS.title_name(GS.title), "fame": int(nt.fame), "coins": _commas(int(nt.coins))}),
+			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", true, func(): return GS.audience())])
 
 func refresh() -> void:
 	if port_id == "":
@@ -353,52 +312,26 @@ func refresh() -> void:
 		title.add_theme_font_override("font", L.title_font)
 	title.text = L.t("MARKET_TITLE", {"port": GS.port_name(port_id)})
 	close_btn.text = L.t("CLOSE")
-	header.text = L.t("FUNDS", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "day": GS.day + 1})
 	var sd: Dictionary = GS.ship_def()
-	# Mobile: full-width status and 64px actions scroll with the goods.
-	var nar := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
-	header.visible = not nar
-	_layout_services(nar)
-	ship_line.add_theme_font_size_override("font_size", 16 if nar else 17)
-	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
-	# Keep each translated status field together at the desktop width.
-	if not nar:
-		var fields := ship_line.text.split(" · ")
-		if fields.size() == 4:
-			ship_line.text = fields[0] + " · " + fields[1] + "\n" + fields[2] + " · " + fields[3]
-	for b in svc_btns:
-		(b as Button).text = L.t(str((b as Button).get_meta("key")))
-	var has_yard := bool(GS.port(port_id).get("shipyard", false))
-	yard_btn.visible = has_yard
-	if not has_yard:
-		yard_mode = false
-	yard_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if yard_mode else L.t("SHIPYARD_BTN")
-	lic_btn.visible = GS.has_harbormaster(port_id)
-	var nl: Dictionary = GS.next_license()
-	lic_btn.text = L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("LIC_BTN", {"fee": _commas(int(nl.fee))})
-	lic_btn.disabled = nl.is_empty()
-	aud_btn.visible = GS.has_palace(port_id)
-	var nt: Dictionary = GS.next_title()
-	aud_btn.text = L.t("AUD_BTN_MAX") if nt.is_empty() else L.t("AUD_BTN", {"name": GS.title_name(GS.title)})
-	aud_btn.disabled = nt.is_empty()
+	# 상태 한 줄(돈·화물·선체·선원·보급) — 어느 탭에서나 같은 자리
+	header.text = L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) + " · " + L.t("DAY_N", {"day": GS.day + 1})
+	header.add_theme_font_size_override("font_size", 16 if _narrow() else 19)
+	# 폰: 배너를 낮춰 교역품 줄이 더 많이 보이게(교역품이 화면의 주인공)
+	head_box.custom_minimum_size.y = 58 if _narrow() else 92
+	title.add_theme_font_size_override("font_size", 26 if _narrow() else 34)
+	for k in tab_btns:
+		(tab_btns[k] as Button).custom_minimum_size.y = 54 if _narrow() else 56
+	for k in tab_btns:
+		var tb: Button = tab_btns[k]
+		tb.text = L.t(str(tb.get_meta("key")))
+		UISkin.restyle(tb, "ink" if k == tab else "paper")
 	for c in list.get_children():
 		c.queue_free()
-	inv_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if inv_mode else L.t("INV_OPEN")
-	var ov: float = GS.order_current(port_id)
-	order_btn.text = L.t("ORDER_BTN", {"v": int(floor(ov + 0.5)), "name": GS.order_label(ov)})
-	pq_btn.visible = not GS.permit_quest(port_id).is_empty()
-	pq_btn.text = L.t("MARKET_TITLE", {"port": ""}).strip_edges() if pq_mode else L.t("PQ_BTN")
-	if pq_mode:
-		title.text = L.t("PQ_TITLE", {"port": GS.port_name(port_id)})
-		_permit_rows()
+	if tab == "yard":
+		_yard_tab()
 		return
-	if inv_mode:
-		title.text = L.t("INV_TITLE", {"port": GS.port_name(port_id)})
-		_invest_rows()
-		return
-	if yard_mode:
-		title.text = L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)})
-		_ship_rows()
+	if tab == "port":
+		_port_tab()
 		return
 	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 	var odd := false

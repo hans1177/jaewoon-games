@@ -839,14 +839,14 @@ func _physics_process(delta: float) -> void:
 		if shot_invest and shot_frames == 30:
 			GameState.coins = 2500
 			GameState.invest(1000)
-			market.inv_mode = true
+			market.tab = "port"
 			market.refresh()
 		if shot_permit and shot_frames == 30:  # 촬영: 리스본 길드 허가증 의뢰(4개 납품한 상태)
 			var pqq: Dictionary = GameState.permit_quest("lisbon")
 			GameState.cargo = {str(pqq.goodId): 4}
 			GameState.permit_turn_in()
 			GameState.cargo[str(pqq.goodId)] = 2
-			market.pq_mode = true
+			market.tab = "port"
 			market.refresh()
 			if DisplayServer.window_get_size().x < 1000:  # 폰 촬영: 의뢰 본문까지 내려서 보이기
 				market.scroll.scroll_vertical = 150
@@ -860,7 +860,7 @@ func _physics_process(delta: float) -> void:
 		if shot_yard and shot_frames == 30:
 			GameState.coins = 3000
 			GameState.license = 1
-			market.yard_mode = true
+			market.tab = "yard"
 			market.refresh()
 		if shot_market and shot_frames == 25 and ledger_ui:
 			ledger_ui.set_open(false)
