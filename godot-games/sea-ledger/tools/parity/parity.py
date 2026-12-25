@@ -9,6 +9,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 proj = os.path.abspath(os.path.join(here, '..', '..'))
 shared = os.path.join(root, 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared')
 cases = json.load(open(os.path.join(here, 'cases.json')))
+extra_drift = []  # 도감·해전 데이터 표류도 DRIFT 요약에 넣어 보드 알림이 가게
 
 def lua(v):
     if isinstance(v, bool): return 'true' if v else 'false'
@@ -43,7 +44,7 @@ if sold != snew:
     if '--write-drift' in sys.argv or sold is None:
         json.dump(snew, open(spath, 'w'), ensure_ascii=False, indent=0); print('SEACARDS_DATA_WRITTEN')
     else:
-        print('DRIFT_SEACARDS data/sea_cards.json 이 원본과 다름 → --write-drift')
+        print('DRIFT_SEACARDS data/sea_cards.json 이 원본과 다름 → --write-drift'); extra_drift.append('sea_cards.json: 원본 SeaCards/KnowledgeCards 변경')
 # 해전 스킬 표(data/combat.json)는 원본 Skills.luau 에서 매번 새로 뽑는다(고도에서 손대지 않음)
 cx = open(os.path.join(proj, 'tools/export_combat.luau')).read().replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'export_combat_run.luau'), 'w').write(cx)
@@ -57,7 +58,7 @@ if cold != cnew:
     if '--write-drift' in sys.argv or cold is None:
         json.dump(cnew, open(cpath, 'w'), ensure_ascii=False, indent=0); print('COMBAT_DATA_WRITTEN')
     else:
-        print('DRIFT_COMBAT data/combat.json 이 원본 Skills 와 다름 → --write-drift')
+        print('DRIFT_COMBAT data/combat.json 이 원본 Skills 와 다름 → --write-drift'); extra_drift.append('combat.json: 원본 Skills 변경')
 r = subprocess.run([luau, 'parity_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=300)
 line = next((l for l in r.stdout.splitlines() if l.startswith('PARITY ')), None)
 if not line:
@@ -110,6 +111,7 @@ if jl:
         print('DRIFT_WRITTEN data/ports.json')
 else:
     drift.append('추출 실패: ' + r.stderr[-300:])
+drift += extra_drift
 print('DRIFT ' + ('없음' if not drift else str(len(drift)) + '개 구역'))
 for d in drift:
     print('  ' + d)
