@@ -99,7 +99,7 @@ local function koreanShoesReady(char)
  return koreanSlotReady(char,"CaptainLeftShoe","shoe_left","LeftFoot")
   and koreanSlotReady(char,"CaptainRightShoe","shoe_right","RightFoot")
 end
--- Keep only exact mounted national male hats while the common body is in use.
+-- Keep only exact mounted national hats while the common body is in use.
 -- These source GLBs have distinct headwear meshes; the stock Spain hat is fallback
 -- until the server's registered country slot, original meshes and live welds are ready.
 local southernHats={
@@ -111,12 +111,19 @@ local southernHats={
  captain_source_malabar={key="captain_malabar_hat",id=132603647728230,names={
   ["Head wrap"]=true,["Wrap end"]=true,["Wrap border"]=true}},
 }
+-- Ottoman women's scarf is the exact existing separate female source. Its cap
+-- seats independently of the hanging drape; never substitute the men's wrap.
+local ottomanFemaleHat={key="captain_ottoman_hat",id=92302894934339,seat="Head scarf",rim=0.14,names={
+ ["Head scarf"]=true,["Scarf drape"]=true,["Scarf band"]=true}}
 local function southernHatReady(char)
- if not char or char:GetAttribute("MareCommonCaptainGender")~="male"
-  or char:GetAttribute("CaptainResolvedGender")~="male" then return false end
- local rule=southernHats[char:GetAttribute("CaptainDesiredSource")]
+ if not char then return false end
+ local gender=char:GetAttribute("MareCommonCaptainGender")
+ if gender~=char:GetAttribute("CaptainResolvedGender") then return false end
+ local desired=char:GetAttribute("CaptainDesiredSource")
+ local rule=if gender=="male" then southernHats[desired]
+  elseif gender=="female" and desired=="captain_source_ottoman" then ottomanFemaleHat else nil
  if not rule then return false end
- local sourceKey="captain_source_"..rule.key.."_v2"
+ local sourceKey="captain_source_"..rule.key..(if rule.seat then "_f_v2" else "_v2")
  local item,head=char:FindFirstChild("CaptainHat"),char:FindFirstChild("Head")
  local source=people:FindFirstChild(sourceKey)
  if AssetIds["People/"..sourceKey]~=rule.id or not source or not source:IsA("Model")
@@ -124,7 +131,8 @@ local function southernHatReady(char)
   or item:GetAttribute("RobloxAiReplacement")==true
   or not head or not head:IsA("BasePart") or item:GetAttribute("MareCaptainSlot")~=true
   or item:GetAttribute("MareCaptainRoomModel")==true or item:GetAttribute("CaptainSlotKey")~=rule.key
-  or item:GetAttribute("CaptainVisualSourceKey")~=sourceKey or item:GetAttribute("RegisteredAssetId")~=rule.id then return false end
+  or item:GetAttribute("CaptainVisualSourceKey")~=sourceKey or item:GetAttribute("RegisteredAssetId")~=rule.id
+  or (rule.seat and item:GetAttribute("MareCaptainHatSeat")~=true) then return false end
  local original,seen,attached={},{},{}
  local lo=math.huge
  for _,p in source:GetDescendants() do
@@ -146,10 +154,12 @@ local function southernHatReady(char)
     if not texOk or texStatus~=Enum.AssetFetchStatus.Success then return false end
    end
    seen[p.Name]=p
-   local cf,half=p.CFrame,p.Size/2
-   for _,sx in {-1,1} do for _,sy in {-1,1} do for _,sz in {-1,1} do
-    lo=math.min(lo,head.CFrame:PointToObjectSpace(cf*Vector3.new(sx*half.X,sy*half.Y,sz*half.Z)).Y)
-   end end end
+   if not rule.seat or p.Name==rule.seat then
+    local cf,half=p.CFrame,p.Size/2
+    for _,sx in {-1,1} do for _,sy in {-1,1} do for _,sz in {-1,1} do
+     lo=math.min(lo,head.CFrame:PointToObjectSpace(cf*Vector3.new(sx*half.X,sy*half.Y,sz*half.Z)).Y)
+    end end end
+   end
   elseif p:IsA("BasePart") and p.Transparency<0.95 then return false
   elseif p:IsA("JointInstance") or p:IsA("WeldConstraint") then
    if p.Enabled and p.Active then
@@ -161,7 +171,10 @@ local function southernHatReady(char)
  for name in rule.names do
   if not seen[name] or not attached[seen[name]] then return false end
  end
- -- Existing common fallback brow/crown bounds. Every source part must be seated.
+ -- The existing female fit stamps this exact scarf cap at 0.14 of head height.
+ -- Its drape can legitimately hang lower; all three parts still require their own live weld.
+ if rule.seat then return math.abs(lo-head.Size.Y*rule.rim)<=0.03 end
+ -- Existing common fallback brow/crown bounds for the three male hats.
  return lo>=head.Size.Y*0.15-0.03 and lo<=head.Size.Y/2+0.25
 end
 local function regionalHatReady(char)
