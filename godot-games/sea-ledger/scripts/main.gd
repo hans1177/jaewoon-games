@@ -73,6 +73,17 @@ func _ready() -> void:
 		if a == "--test-events":
 			_smoke_events()
 			return
+		if a == "--playtest":
+			var bot = load("res://scripts/playtest_bot.gd").new()
+			add_child(bot)
+			var all_ok := true
+			for nid in GameState.data.get("Nations", {}).keys():
+				var res: Dictionary = bot.run(str(nid))
+				print("PLAYTEST " + JSON.stringify(res))
+				all_ok = all_ok and str(res.stuck).contains("Q_UNPORTED")
+			print("PLAYTEST_SUMMARY prologue_reachable=%s" % all_ok)
+			get_tree().quit()
+			return
 		if a.begins_with("--port="):
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
 		if a == "--shot-invest":
