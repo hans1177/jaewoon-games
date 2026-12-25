@@ -11,6 +11,9 @@ var yaw := 0.6
 
 
 func show_model(path: String, px: int) -> bool:
+	# 교역품 3D 제작부 모델은 원화 정면이 +x → 처음에 정면이 카메라(+z)를 보게 돌려 둔다
+	if path.contains("goods3d_glb"):
+		yaw = -PI / 2 + 0.35
 	if not ResourceLoader.exists(path):
 		return false
 	var ps := load(path) as PackedScene

@@ -26,7 +26,7 @@ from tsr.utils import resize_foreground
 
 MC_RES = int(os.environ.get('GOODS3D_MC', '256'))   # 표면 해상도(높을수록 세밀, 느림)
 FG = float(os.environ.get('GOODS3D_FG', '0.85'))
-MAX_TRIS = int(os.environ.get('GOODS3D_MAX_TRIS', '6000'))  # 게임용 예산(vibe_stages town_prop 보다 작게)
+MAX_TRIS = int(os.environ.get('GOODS3D_MAX_TRIS', '10000'))  # 게임용 예산(vibe_stages town_prop 보다 작게)
 
 if not ids:
     # 다시 만들 것만(GOODS3D_IDS, 예: 보류분) 또는 전체 대기열 → SHARD/SHARDS 로 나눔
@@ -66,6 +66,34 @@ def decimate(mesh, limit):
 
 
 STRIP = os.environ.get('GOODS3D_STRIP', '1') == '1'
+PROJECT = os.environ.get('GOODS3D_PROJECT', '1') == '1'
+SMOOTH = int(os.environ.get('GOODS3D_SMOOTH', '6'))
+
+
+def project_art(mesh, rgba):
+    """원화 선명하게 입히기: TripoSR 입력 카메라(+x 쪽, 거리 1.9, 실측 배율 1.25)로 정점을 원화에 투영해
+    앞을 보는 정점은 원화 색을 그대로(정면일수록 강하게), 옆·뒤는 모델이 만든 색 유지. 실측: 후추 정면 색 오차 0.15."""
+    import math
+    V = np.asarray(mesh.vertices); Nn = np.asarray(mesh.vertex_normals)
+    C = np.asarray(mesh.visual.vertex_colors).astype(np.float32)
+    H, W = rgba.shape[:2]; d = 1.9; f = 1.25 * 0.5 * H / math.tan(math.radians(20))
+    to_cam = np.array([d, 0, 0]) - V
+    cosv = (to_cam * Nn).sum(1) / np.maximum(np.linalg.norm(to_cam, axis=1), 1e-6)
+    dep = np.maximum(d - V[:, 0], 1e-3)
+    u = (W / 2 + f * V[:, 1] / dep).astype(int); v = (H / 2 - f * V[:, 2] / dep).astype(int)
+    ok = (cosv > 0.25) & (u >= 0) & (u < W) & (v >= 0) & (v < H)
+    px = np.zeros((len(V), 4), np.float32); px[ok] = rgba[v[ok], u[ok]]
+    ok &= px[:, 3] > 0.9
+    # 가려진 정점(앞에 다른 면이 있음) 거르기: 같은 화소에서 카메라에 가장 가까운 깊이 근처만
+    key = v * W + u; zbuf = {}
+    for i in np.where(ok)[0]:
+        k = key[i]; zbuf[k] = min(zbuf.get(k, 9.0), dep[i])
+    near = np.array([ok[i] and dep[i] <= zbuf.get(key[i], 9.0) + 0.04 for i in range(len(V))])
+    w = np.clip((cosv - 0.25) / 0.35, 0, 1) * near
+    C[:, :3] = C[:, :3] * (1 - w[:, None]) + px[:, :3] * 255.0 * w[:, None]
+    import trimesh
+    mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=np.clip(C, 0, 255).astype(np.uint8))
+    return mesh, int(near.sum())
 
 
 def strip_backdrop(mesh):
@@ -108,6 +136,12 @@ for gid in ids:
     stripped = 0
     if STRIP:
         mesh, stripped = strip_backdrop(mesh)
+    if SMOOTH > 0:   # 울퉁불퉁한 표면 결 줄이기(Taubin: 부피 줄어듦 없이)
+        import trimesh
+        trimesh.smoothing.filter_taubin(mesh, iterations=SMOOTH)
+    projected = 0
+    if PROJECT:
+        mesh, projected = project_art(mesh, np.array(im).astype(np.float32) / 255.0)
     mesh = decimate(mesh, MAX_TRIS)
     # TripoSR 좌표(z 위) → glTF(y 위)
     mesh.apply_transform(np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], dtype=float))
@@ -115,7 +149,7 @@ for gid in ids:
     mesh.export(out)
     meta = {'good': gid, 'art': os.path.basename(src), 'art_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(),
             'model': 'stabilityai/TripoSR (MIT)', 'mc_resolution': MC_RES, 'foreground': FG,
-            'tris_raw': raw, 'backdrop_faces_removed': stripped, 'tris': len(mesh.faces), 'seconds': round(time.time() - t0, 1),
+            'tris_raw': raw, 'backdrop_faces_removed': stripped, 'art_projected_vertices': projected, 'smooth': SMOOTH, 'tris': len(mesh.faces), 'seconds': round(time.time() - t0, 1),
             'license_note': 'AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상'}
     json.dump(meta, open(os.path.join(out_dir, gid + '.json'), 'w'), ensure_ascii=False, indent=1)
     done.append(gid)
