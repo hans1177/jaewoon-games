@@ -25,12 +25,16 @@ var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
 var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
+var _smoke_events_only := false
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/ports.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text()) if f else {}
 	TradeMath.setup(data)
-	if not load_game():
+	# The existing developer smoke command uses a disposable in-memory voyage.
+	# Do not even read the normal profile when that exact flag is present.
+	_smoke_events_only = OS.get_cmdline_user_args().has("--test-events")
+	if _smoke_events_only or not load_game():
 		new_game(nation_id)
 
 func new_game(nid: String) -> void:
@@ -180,6 +184,9 @@ func mark_visit(pid: String) -> void:
 	save_game()
 
 func save_game() -> void:
+	if _smoke_events_only:
+		changed.emit()
+		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
@@ -624,6 +631,9 @@ func repair() -> Array:
 	return ["SVC_REPAIR_OK" if yard else "SVC_REPAIR_FIELD_OK", {"n": points, "cost": bill}]
 
 func resupply(what: String) -> Array:
+	# Match the original Shipyard.Resupply request allowlist.
+	if what not in ["crew", "supplies", "both"]:
+		return [["SHIP_BAD", {}]]
 	var lines: Array = []
 	if what != "supplies":
 		var n := mini(int(ship_def().get("crew", 20)) - crew, int(floor(coins / float(HIRE_COST))))
