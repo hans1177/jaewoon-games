@@ -212,7 +212,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51714154153:64d4c4fe5df956632dce79c0713fbc10d717af5a"
+    "mare-essentia": "studio:51716357998:f67df38e5f4d93baf8f17eded67ba923ee74d89d"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -717,6 +717,17 @@
       "firstAt": 1798148247255,
       "lastAt": 1798148247255,
       "seen": 1
+    },
+    "mare-essentia:studio-unbound-joseon-qa-existing-title-rejected": {
+      "id": "studio-unbound-joseon-qa-existing-title-rejected",
+      "kind": "infra",
+      "task": "health",
+      "text": "Studio 검사 0단계 JOSEON_QA_EXISTING_TITLE_REJECTED 실패. 책임 코드 또는 자산 연결 확인 필요.",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:studio-unbound-joseon-qa-existing-title-rejected",
+      "firstAt": 1798169273178,
+      "lastAt": 1798169273178,
+      "seen": 1
     }
   },
   "history": [
@@ -734,7 +745,7 @@
     "mare-essentia:holes"
   ],
   "lastDispatchAt": 1798163192763,
-  "lastDecisionAt": 1798168579970,
+  "lastDecisionAt": 1798169273179,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
