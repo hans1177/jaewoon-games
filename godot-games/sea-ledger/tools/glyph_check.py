@@ -11,11 +11,15 @@ for f in os.listdir(os.path.join(proj, 'assets/fonts')):
     if f.endswith(('.otf', '.ttf')):
         cmap |= set(TTFont(os.path.join(proj, 'assets/fonts', f)).getBestCmap())
 texts = []
+# 화면에 나오는 언어 칸만 본다(메모·출처 칸은 화면에 안 나옴)
+LANG_COLS = {'ko', 'en', 'ja', 'zh_cn', 'zh-hans', 'zh'}
 for path in ('i18n/ui.csv', 'store/glossary.csv'):
     p = os.path.join(proj, path)
     if os.path.exists(p):
-        for row in csv.reader(open(p, encoding='utf-8')):
-            texts.extend(row[1:])
+        rows = list(csv.reader(open(p, encoding='utf-8')))
+        cols = [i for i, h in enumerate(rows[0]) if h.strip().lower() in LANG_COLS]
+        for row in rows[1:]:
+            texts.extend(row[i] for i in cols if i < len(row))
 for path in ('data/sea_cards.json', 'data/combat.json'):
     p = os.path.join(proj, path)
     if os.path.exists(p):
