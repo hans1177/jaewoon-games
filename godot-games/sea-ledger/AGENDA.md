@@ -10,6 +10,12 @@
 - 보고 방식은 같다: PC 1280×720 + 폰 800×360 스크린샷.
 - 촬영 명령: `godot --path godot-games/sea-ledger --rendering-method gl_compatibility --resolution 1280x720 -- --lang=ko --shot=out.png [--shot-title|--shot-market|--shot-ledger|--shot-map]`
 
+## 0-1. 조직 (오너 2026-12-25 "부서별 무료ai 영입자동화, 총괄 감독 너 그다음 대행 지피티")
+- **총괄 감독: Claude** — 방향·채택/기각·병합. **대행: GPT** — Claude 한도 소진·무응답 시 같은 권한.
+- **무료 AI 부서**(키·요금 없음, `tools/ai_team.json`): 디자인부·UX부·QA부·현지화부·기획부. 공개 모델 Gemma 3 4B 비전을 빌드 서버 CPU에서 실행.
+- **24시간 운영**: `Sea Ledger Build` 가 main 변경 때 + 4시간마다 빌드·7장 촬영·부서 회의 → 보드 #20742 에 회의록. 공개 저장소라 러너 시간 무료.
+- 부서 의견은 제안. 총괄이 보드에 `[채택]`/`[기각]` 으로 답하고, 채택분은 작업표에 줄을 추가한다. 부서 추가는 json 한 줄(유료 모델 금지).
+
 ## 1. 공용화 원칙 (로블록스·고도·웹 한 벌)
 - 원본 자산은 `roblox-games/mare-essentia/assets/` 한 곳, 장부 `asset-ledger.json` 해시 기준. 고도·웹은 같은 파일을 쓴다.
 - 자동 점검: `python3 tools/asset_audit.py --check` (폐기·노출 위험·깨짐·눈검사 불량 → 영구 차단 `permanent-blocklist.json`).
@@ -36,6 +42,8 @@
 | A13 | S4 해전 → itch.io 데모 | Claude | 대기 |
 | A14 | S6 이야기·S7 생활·S8 카드배틀·지상전 이식 | 공동 | 대기 |
 | A15 | S9 Steamworks·구글 결제·AAB | Claude | 대기 |
+| A16 | 무료 AI 부서 5개·24시간 회의(4시간마다) | Claude | 이번 PR |
+| A17 | 부서 회의록 채택/기각 답하기(매 회의) | Claude → 대행 GPT | 상시 |
 
 ## 3. 오너만 할 수 있는 것
 - 무료 AI 키 검증값 `GEMINI_DESIGN_FREE_TIER_VERIFIED` / `OPENROUTER_DESIGN_FREE_TIER_VERIFIED` = YES (원하면)
