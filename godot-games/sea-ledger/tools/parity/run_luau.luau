@@ -10,7 +10,7 @@ local Careers = require("./Careers")
 local PortOrderM = require("./PortOrder")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {}, career = {}, orderTarget = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {}, career = {}, orderTarget = {}, reel = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -77,4 +77,6 @@ for _, c in CASES.order do
 	for j, l in PortOrderM.LABELS do if l.name == nm then idx = j end end
 	out.orderTarget["label|" .. tostring(c[3] - 1500)] = idx
 end
+-- 흥정 회전판(원판 TradeMath.reelPosition·reelGrade): 0~3.8초 0.01초 간격
+for k = 0, 380 do local e = k / 100; out.reel["pos|" .. k] = TradeMath.reelPosition(e); out.reel["grade|" .. k] = TradeMath.reelGrade(e) end
 print("PARITY " .. enc(out))

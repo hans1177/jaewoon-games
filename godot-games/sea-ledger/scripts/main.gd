@@ -44,6 +44,7 @@ var shot_yard := false
 var shot_foreign := false
 var shot_permit := false
 var shot_detail := false
+var shot_haggle := ""
 var shot_invest := false
 var choice_ui: Control
 var title_ui: Control
@@ -71,6 +72,9 @@ func _ready() -> void:
 			shot_invest = true
 			shot_market = true
 			GameState.new_game("portugal")
+		if a.begins_with("--shot-haggle="):
+			shot_haggle = a.substr(14)
+			shot_market = true
 		if a == "--shot-detail":
 			shot_detail = true
 			shot_market = true
@@ -295,6 +299,25 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD order ", o0, op, op2, o1, " ", o2, oa)
+	# 흥정: 리스본 후추 한 번만, 12% 성공 → 다음 구매 합계 floor(합*0.88), 한 번 쓰면 사라짐(원판 HagglePlay·Buy deal)
+	GameState.new_game("portugal")
+	GameState.coins = 5000
+	var hgs1 := GameState.haggle_start("pepper")
+	var hgs2 := GameState.haggle_start("pepper")
+	GameState.haggle_finish("pepper", 12)
+	var hgp: int = GameState.buy_price("lisbon", "pepper")
+	var hgc0: int = GameState.coins
+	GameState.buy("lisbon", "pepper", 1)
+	var hgpaid: int = hgc0 - GameState.coins
+	var hgp2: int = GameState.buy_price("lisbon", "pepper")
+	var hgc1: int = GameState.coins
+	GameState.buy("lisbon", "pepper", 1)
+	var hgpaid2: int = hgc1 - GameState.coins
+	if hgs1 and not hgs2 and hgpaid == maxi(1, int(floor(hgp * 0.88))) and hgpaid2 == hgp2 and GameState.haggle_deal_pct("pepper") == 0 and TradeMath.reel_grade(3.0) == 12 and TradeMath.reel_grade(1.0) == 0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD haggle ", hgs1, hgs2, " ", hgp, " ", hgpaid, " ", hgpaid2)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -848,6 +871,10 @@ func _physics_process(delta: float) -> void:
 			GameState.invest(1000)
 			market.tab = "port"
 			market.refresh()
+		if shot_haggle != "" and shot_frames == 30:  # 촬영: 흥정 회전판(spin/win/lose)
+			var hg = market._open_haggle("pepper")
+			if hg:
+				hg.call_deferred("debug_state", shot_haggle)
 		if shot_detail and shot_frames == 30:  # 촬영: 상품 하나 상세(폰은 격자 대신 상세)
 			market.sel_gid = "pepper"
 			market.qty = 3

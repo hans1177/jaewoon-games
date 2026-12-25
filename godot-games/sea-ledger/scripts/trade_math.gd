@@ -37,3 +37,21 @@ static func next_stock_mult(current: float, amount: int, buying: bool) -> float:
 static func recover(current: float, dt_days: float) -> float:
 	var r := 0.01 * dt_days
 	return max(1.0, current - r) if current > 1.0 else min(1.0, current + r)
+
+
+# ---------- 흥정 회전판 — 원판 TradeMath.reelPosition·reelGrade 그대로(parity reel 구역) ----------
+const REEL_DURATION := 3.65
+const REEL_INPUT_START := 2.35
+const REEL_TARGET := 3.0
+
+static func reel_position(elapsed: float) -> float:
+	if elapsed <= REEL_TARGET:
+		var t := clampf(elapsed / REEL_TARGET, 0.0, 1.0)
+		return 24.0 * (1.0 - pow(1.0 - t, 3)) + 6.0 * t * t * (t - 1.0)
+	return 24.0 + minf(elapsed - REEL_TARGET, REEL_DURATION - REEL_TARGET) * 2.0
+
+static func reel_grade(elapsed: float) -> int:
+	if elapsed < REEL_INPUT_START or elapsed > REEL_DURATION:
+		return 0
+	var err := absf(reel_position(elapsed) - 24.0)
+	return 12 if err <= 0.23 else (8 if err <= 0.47 else (4 if err <= 0.78 else 0))

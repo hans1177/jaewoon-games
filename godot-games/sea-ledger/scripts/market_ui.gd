@@ -560,6 +560,16 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 		qty = max_n
 		refresh())
 	qrow.add_child(mx)
+	# 흥정(원판 Trade.Haggle 미니게임): 물건마다 이 항구에서 한 번, 성공하면 다음 구매 합계 할인
+	var dpct: int = GS.haggle_deal_pct(gid)
+	var hblk: String = GS.haggle_block(gid)
+	if dpct > 0:
+		col.add_child(_label(L.t("HAG_DEAL_ON", {"n": dpct}), 16, Color(0.18, 0.45, 0.18)))
+	var hb := UISkin.button(L.t("HAG_BTN") if hblk == "" else L.t(hblk), "ink" if hblk == "" else "paper", Vector2(160, 52))
+	hb.add_theme_font_size_override("font_size", 15)
+	hb.disabled = hblk != ""
+	hb.pressed.connect(func(): _open_haggle(gid))
+	col.add_child(hb)
 	var act := HBoxContainer.new()
 	act.add_theme_constant_override("separation", 10)
 	if nar:  # 폰: 수량과 사기·팔기를 한 줄에
@@ -580,6 +590,18 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	sbtn.pressed.connect(func(): _act(GS.sell(port_id, gid, mini(qty, int(GS.cargo.get(gid, 0))))))
 	act.add_child(sbtn)
 
+func _open_haggle(gid: String) -> Control:
+	if not GameState.haggle_start(gid):
+		return null
+	var h = load("res://scripts/haggle_ui.gd").new()
+	h.setup(gid, port_id)
+	h.finished.connect(func(pct: int):
+		GameState.haggle_finish(gid, pct)
+		refresh()
+		msg.text = L.t("HAG_MSG_WIN", {"good": GameState.good_name(gid), "n": pct}) if pct > 0 else L.t("HAG_RES_LOSE"))
+	add_child(h)
+	return h
+
 func _price_box(label: String, n: int, color: Color) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", -2)
@@ -593,6 +615,8 @@ func _price_box(label: String, n: int, color: Color) -> Control:
 func _act(err: String) -> void:
 	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
 	msg.text = L.t(map[err]) if map.has(err) else err
+	if err == "" and GameState.last_haggle_saved > 0:
+		msg.text = L.t("HAG_SAVED", {"n": GameState.last_haggle_saved})
 	if err == "" and GameState.last_tariff > 0:
 		msg.text = L.t("TARIFF_PAID", {"n": GameState.last_tariff})
 	if err == "" and GameState.last_rep_up:
