@@ -19,10 +19,10 @@ on:
       goods3d:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
         type: boolean
+        default: false
       pc_probe:
         description: '오너 PC 러너(스튜디오 안 쓸 때) 사양만 읽기 — GPU·코어·디스크. 아무것도 설치 안 함'
         type: boolean
-        default: false
         default: false
   # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
   schedule:
