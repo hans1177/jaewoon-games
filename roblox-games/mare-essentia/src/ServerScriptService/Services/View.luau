@@ -507,6 +507,11 @@ return function(D, S)
 		end
 		-- [생활 숙련] 직접 활동 누적으로 분야별 칭호(읽기 전용)
 		if D.LifeMastery then view.lifeMastery = D.LifeMastery.summary(state.stats) end
+		-- [생활 디테일] 계절·도구 손때·이웃 주문·장터·첫 기록(읽기 전용)
+		if D.LifeDetail then
+			local okW, w = pcall(D.Voyage.weather, state.day or 0, state.portId or "")
+			view.lifeDetail = D.LifeDetail.summary(state, D.Ports.Goods, okW and w and w.id or nil)
+		end
 		-- [동물 동료] 들일 수 있는 종·기르는 동물·탐험 동행(서버 판정 결과만)
 		if D.AnimalCompanions then
 			local AC = D.AnimalCompanions
@@ -527,7 +532,7 @@ return function(D, S)
 				local k = AC.ById[a.kind]
 				table.insert(av.list, { id = a.id, kind = a.kind, kindName = AC.breedName(a), name = a.name, stats = a.stats, gen = a.gen, bond = a.bond,
 					active = an.active == a.id, bredToday = a.bredDay == state.day, role = k and k.role, group = k and k.group, mix = a.mix ~= nil, parents = a.parents,
-					model = AC.modelAsset(a.kind) })
+					model = AC.modelAsset(a.kind), trait = D.LifeDetail and D.LifeDetail.traitOf(a.id) or nil })
 			end
 			view.animals = av
 		end

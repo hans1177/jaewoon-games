@@ -947,6 +947,27 @@ return function(D)
 				end
 				(s.stats :: any).life = life
 			end
+			-- [생활 디테일 복원] 첫 기록 일지·이웃 단골 관계·오늘 건넨 주문
+			if type(saved.stats.lifeFirsts) == "table" then
+				local firsts, n = {}, 0
+				for key, rec in saved.stats.lifeFirsts do
+					if type(key) == "string" and #key <= 60 and type(rec) == "table" and n < 300 then firsts[key] = { d = math.floor(num(rec.d, 0, 0, 1e7)) }; n += 1 end
+				end
+				(s.stats :: any).lifeFirsts = firsts
+			end
+			if type(saved.stats.neighbors) == "table" then
+				local nb, n = {}, 0
+				for key, v in saved.stats.neighbors do
+					if type(key) == "string" and #key <= 40 and n < 400 then nb[key] = math.floor(num(v, 0, 0, 1e6)); n += 1 end
+				end
+				(s.stats :: any).neighbors = nb
+			end
+			local nd = saved.stats.neighborDone
+			if type(nd) == "table" and type(nd.port) == "string" and type(nd.ids) == "table" then
+				local ids = {}
+				for k, v in nd.ids do if (k == "1" or k == "2") and v == true then ids[k] = true end end
+				(s.stats :: any).neighborDone = { day = math.floor(num(nd.day, 0, 0, 1e7)), port = string.sub(nd.port, 1, 40), ids = ids }
+			end
 			if type(saved.stats.hunted) == "table" and D.LifeHunt then
 				local hunted = {}
 				for sp, v in saved.stats.hunted do
