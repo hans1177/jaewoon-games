@@ -4746,6 +4746,22 @@ function Pose.applyRegisteredMobOutfit(model, throttled, captainGender)
 						part.Reflectance = 0
 					end
 				end
+				-- The modest female common torso intentionally uses the male-named plain
+				-- source. Its exact GLB has one uncolored MI_Peasant material; the older
+				-- decorated torso is not eligible. Restore only the existing female neutral tint.
+				if captainGender == "female" and model:GetAttribute("MareCommonCaptainGender") == "female"
+					and model:GetAttribute("MareWardrobeEquipped") == nil
+					and (model:GetAttribute("MareOutfitDye") == nil or model:GetAttribute("MareOutfitDye") == "")
+					and boneName == "UpperTorso" and assetName == "male_peasant_plain_body"
+					and registeredId == 105933050752249 and source:GetAttribute("RobloxAiReplacement") ~= true
+					and part:IsA("MeshPart") and part.Name == "Male_Peasant_Body" and part.MeshId ~= ""
+					and part.Transparency < 0.95 and not textured and not surface and sourceColor == nil
+					and defaultImportGray and part.Color == Color3.fromRGB(163, 162, 165)
+					and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic) then
+					part.Material = Enum.Material.SmoothPlastic
+					part.Color = Color3.fromRGB(173, 145, 113)
+					part.Reflectance = 0
+				end
 				if captainGender and assetName == "captain_source_captain_spain_hat" and not textured and defaultImportGray then
 					part.Color = Color3.fromRGB(93, 70, 49)
 					part.Material = Enum.Material.SmoothPlastic
