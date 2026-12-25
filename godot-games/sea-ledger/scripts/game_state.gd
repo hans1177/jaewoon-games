@@ -76,7 +76,6 @@ func new_game(nid: String) -> void:
 	harbor_seen = {}
 	harbor_trade = {}
 	harbor_boost = {}
-	_grow_port = ""
 	fame = 0
 	license = 0
 	title = 0
@@ -85,6 +84,10 @@ func new_game(nid: String) -> void:
 	card_origins = {}
 	battles_won = 0
 	battles_lost = 0
+	_grow_port = port_id
+	harbor_seen[port_id] = day
+	last_tariff = 0
+	last_rep_up = false
 
 func cargo_cap() -> int:
 	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
@@ -115,6 +118,8 @@ var last_done := 0  # 직전 거래에서 실제 처리된 개수
 
 func buy(pid: String, gid: String, n: int) -> String:
 	last_done = 0
+	last_tariff = 0
+	last_rep_up = false
 	var lock := buy_lock(pid, gid)
 	if not lock.is_empty():
 		return L.t(lock[0], lock[1])
@@ -139,12 +144,14 @@ func buy(pid: String, gid: String, n: int) -> String:
 
 func sell(pid: String, gid: String, n: int) -> String:
 	last_done = 0
+	last_tariff = 0
+	last_rep_up = false
+	# Original Trade.Sell rejects excess quantities before any sale is booked.
+	if n <= 0 or n > int(cargo.get(gid, 0)):
+		return "팔 물건이 없어요"
 	var start := ledger.size()
 	for i in n:
 		var have := int(cargo.get(gid, 0))
-		if have <= 0:
-			save_game()
-			return "팔 물건이 없어요"
 		var p := sell_price(pid, gid)
 		var cost := float(basis.get(gid, 0.0))
 		cargo[gid] = have - 1
@@ -155,12 +162,8 @@ func sell(pid: String, gid: String, n: int) -> String:
 		harbor_trade[pid] = int(harbor_trade.get(pid, 0)) + 1  # 원판 Trade: 판매량만큼 harborTrade
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, false)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p, "pl": p - int(round(cost))})
-		if first_profit == 0 and p - int(round(cost)) > 0:
-			first_profit = -1  # 이번 판매 묶음이 끝나면 합계로 채운다
 		last_done += 1
 	# 원판 Trade.Sell: 묶음 매출에 관세(외국 항구) → 우호도 +min(3, 매출/150)
-	last_tariff = 0
-	last_rep_up = false
 	if last_done > 0:
 		var gross := 0
 		for k in range(start, ledger.size()):
@@ -177,11 +180,12 @@ func sell(pid: String, gid: String, n: int) -> String:
 			var before := float(rep.get(country, 0))
 			rep[country] = minf(100.0, before + gain)
 			last_rep_up = floor(float(rep[country]) / 25.0) > floor(before / 25.0)
-	if first_profit == -1:
+	# Only a real post-tariff batch profit qualifies; clear old negative sentinels.
+	if first_profit <= 0:
 		var sum := 0
 		for k in range(start, ledger.size()):
 			sum += int(ledger[k].get("pl", 0))
-		first_profit = max(1, sum)
+		first_profit = maxi(0, sum)
 	save_game()
 	return ""
 
@@ -213,8 +217,11 @@ func tutorial_goals() -> Array:
 	for e in ledger:
 		if e.get("good") == "pepper" and e.get("port") == "lisbon" and int(e.get("q", 0)) > 0:
 			bought = true
-		if e.get("good") == "pepper" and e.get("port") == "london" and int(e.get("q", 0)) < 0:
+	# Match the actual net profit shown by the grouped ledger, not any sale.
+	for row in profit_rows(ledger.size()):
+		if row.good == "pepper" and row.port == "london" and int(row.profit) > 0:
 			sold_profit = true
+			break
 	return [
 		{"key": "GOAL_BUY", "args": {"good": good_name("pepper"), "port": port_name("lisbon")}, "done": bought},
 		{"key": "GOAL_SAIL", "args": {"port": port_name("london")}, "done": visited.has("london")},
@@ -337,7 +344,32 @@ func load_game() -> bool:
 			return false
 	# Only commit after the entire candidate has passed. Failed reads leave
 	# both the previous runtime state and the file untouched.
+	# Match the original State.restore map bounds after all strict shape/type checks.
+	for hk in ["harbor", "harbor_paid", "harbor_seen", "harbor_trade", "harbor_boost"]:
+		var limit := 10000000 if hk in ["harbor_seen", "harbor_boost"] else 1000000000
+		for k in staged[hk].keys():
+			if hk == "harbor_boost":
+				if k.to_utf8_buffer().size() >= 60:
+					staged[hk].erase(k)
+					continue
+			elif hk in ["harbor_seen", "harbor_trade"] and not _save_known_id(k, "Ports"):
+				staged[hk].erase(k)
+				continue
+			staged[hk][k] = clampi(int(staged[hk][k]), 0, limit)
+	# Match original State.restore ship bounds after validating the save.
+	var saved_ship: Dictionary = data.get("Ships", {})[staged.ship]
+	staged.hull = clampi(staged.hull, 1, int(saved_ship.get("hull", 100)))
+	staged.crew = clampi(staged.crew, 1, int(saved_ship.get("crew", 20)))
+	staged.supplies = clampi(staged.supplies, 0, MAX_SUPPLIES)
 	staged.morale = clampi(staged.morale, 0, 100)
+	staged.license = clampi(staged.license, 0, (data.get("Licenses", []) as Array).size())
+	staged.title = clampi(staged.title, 0, (data.get("Titles", []) as Array).size())
+	# Match original State.restore reputation range and UTF-8 key limit.
+	for k in staged.rep.keys():
+		if k.to_utf8_buffer().size() >= 30:
+			staged.rep.erase(k)
+			continue
+		staged.rep[k] = floori(clampf(staged.rep[k], 0.0, 100.0))
 	nation_id = staged.nation
 	coins = staged.coins
 	ship_id = staged.ship
@@ -361,7 +393,6 @@ func load_game() -> bool:
 	harbor_seen = staged.harbor_seen
 	harbor_trade = staged.harbor_trade
 	harbor_boost = staged.harbor_boost
-	_grow_port = ""
 	fame = staged.fame
 	license = int(staged.get("license", 0))
 	title = int(staged.get("title", 0))
@@ -370,6 +401,11 @@ func load_game() -> bool:
 	card_origins = staged.card_origins
 	battles_won = staged.bw
 	battles_lost = staged.bl
+	_grow_port = port_id
+	if not harbor_seen.has(port_id):
+		harbor_seen[port_id] = day
+	last_tariff = 0
+	last_rep_up = false
 	return true
 
 func ship_def() -> Dictionary:
@@ -694,13 +730,15 @@ func repair() -> Array:
 	var max_hull := int(ship_def().get("hull", 100))
 	var cap := max_hull if yard else int(floor(max_hull * FIELD_CAP))
 	var unit := svc_cost(REPAIR_COST) * (1 if yard else FIELD_MULT)
+	# Original Shipyard repair trait, without unimplemented wharf/fleet modifiers.
+	var repair_mult := 1.0 + float(ship_def().get("trait", {}).get("repair", 0.0))
 	var missing := maxi(0, cap - hull)
 	if missing <= 0:
 		return ["SVC_REPAIR_NONE" if yard else "SVC_REPAIR_FIELD_CAP", {}]
-	var points := mini(missing, int(floor(coins / float(unit))))
+	var points := mini(missing, floori(coins / (float(unit) * repair_mult)))
 	if points <= 0:
 		return ["SVC_NO_COINS", {}]
-	var bill := int(floor(points * unit + 0.5))
+	var bill := floori(points * unit * repair_mult + 0.5)
 	coins -= bill
 	hull += points
 	save_game()
@@ -782,7 +820,7 @@ func buy_ship(sid: String) -> Array:
 	hull = int(d.get("hull", 100))
 	crew = mini(crew, int(d.get("crew", 20)))
 	save_game()
-	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net}]
+	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net, "delta": ("+" + str(-net)) if net < 0 else str(-net)}]
 
 
 # ---------- 항만청 면허 — 원판 Facility.luau BuyLicense 그대로 ----------
@@ -821,7 +859,9 @@ func title_bonus() -> float:
 	return title * float(data.get("TitleSellBonus", {}).get("value", 0.0))
 
 func has_palace(pid: String) -> bool:
-	return data.get("Palace", {}).has(pid)
+	# Original Facility: normal ports unlock a governor’s residence at harbor level 5.
+	return (not port(pid).is_empty() and (data.get("Palace", {}).has(pid)
+		or (pid not in ["busan", "nagasaki"] and harbor_level(pid) >= 5)))
 
 func title_name(i: int) -> String:
 	return L.t("TITLE_NAME_%d" % (i + 1)) if i >= 0 and i < (data.get("Titles", []) as Array).size() else ""
@@ -843,7 +883,7 @@ func audience() -> Array:
 	title += 1
 	coins += int(nt.coins)
 	save_game()
-	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]
+	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id if data.get("Palace", {}).has(port_id) else "PALACE_GENERIC"), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]
 
 
 # ---------- 항구 투자 — 원판 Shared/Harbor.luau + Services/Harbor.Invest 그대로 ----------

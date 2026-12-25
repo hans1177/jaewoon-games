@@ -242,7 +242,7 @@ SHIP_TECH,연구가 필요해요(정식판),Requires research (full game),研究
 SHIP_LICENSE,항만청 면허가 필요해요: {name},Requires harbor license: {name},港湾庁の免許が必要です：{name},需要港务局执照：{name}
 SHIP_COINS,두카트가 부족해요 (필요 {n}),Not enough ducats (need {n}),ドゥカートが足りません（必要 {n}）,达克特不足（需要 {n}）
 SHIP_CARGO,화물을 먼저 비워 주세요,Unload your cargo first,先に積荷を降ろしてください,请先卸下货物
-SHIP_BOUGHT,{name} 인수 (-{n} 두카트),Acquired the {name} (-{n} ducats),{name}を入手（-{n}ドゥカート）,购得{name}（-{n}达克特）
+SHIP_BOUGHT,{name} 인수 ({delta} 두카트),Acquired the {name} ({delta} ducats),{name}を入手（{delta}ドゥカート）,购得{name}（{delta}达克特）
 SHIPYARD_BTN,조선소,Shipyard,造船所,造船厂
 SHIPYARD_TITLE,{port} 조선소,{port} Shipyard,{port} 造船所,{port} 造船厂
 SHIPYARD_ROW,화물 {cargo} · 속도 {speed} · 선체 {hull} · 선원 {crew} · 대포 {cannons},Cargo {cargo} · Speed {speed} · Hull {hull} · Crew {crew} · Guns {cannons},積荷 {cargo} · 速度 {speed} · 船体 {hull} · 船員 {crew} · 大砲 {cannons},货舱 {cargo} · 速度 {speed} · 船体 {hull} · 船员 {crew} · 火炮 {cannons}
@@ -274,7 +274,7 @@ PALACE_stockholm,스웨덴 왕궁,Swedish Royal Palace,スウェーデン王宮,
 PALACE_venice,총독궁,Doge's Palace,ドゥカーレ宮殿,总督宫
 AUD_NO_PALACE,이 항구에는 왕궁이 없어요,This port has no palace,この港には王宮がありません,此港口没有王宫
 AUD_MAX,이미 최고 작위예요,You already hold the highest title,すでに最高の爵位です,已是最高爵位
-AUD_NEED,"명성 {fame} 또는 이 나라 항구 투자 {inv} 두카트가 필요해요","Requires {fame} fame or {inv} ducats invested in this nation's ports","名声{fame}、またはこの国の港への投資{inv}ドゥカートが必要です","需要名声{fame}或在本国港口投资{inv}达克特"
+AUD_NEED,"명성 {fame} 또는 이 나라 항구 투자 {inv} 두카트가 필요해요","Requires {fame} fame or {inv} ducats invested in this nation's ports","名声{fame}、またはこの国の港への投資{inv}ドゥカートが必要です","需要名声{fame}或在该国港口投资{inv}达克特"
 AUD_GOT,"{palace}에서 알현했다. '{name}' 작위를 받았다! (+{coins} 두카트, 판매 비율 +{pct}%)","Audience at the {palace}. You were made {name}! (+{coins} ducats, sell rate +{pct}%)",{palace}で謁見し、「{name}」の爵位を授かった！（+{coins}ドゥカート、売値率 +{pct}%）,在{palace}觐见，获封「{name}」！（+{coins}达克特，售价比例 +{pct}%）
 AUD_BTN,알현 · {name},Audience · {name},謁見 · {name},觐见 · {name}
 AUD_BTN_MAX,작위 최고,Title max,爵位 最高,爵位 最高
@@ -289,7 +289,7 @@ INV_DONE,{port}에 {n} 두카트를 투자했다,Invested {n} ducats in {port},{
 INV_FAME,명성 +{n},Fame +{n},名声 +{n},名声 +{n}
 INV_LEVEL,항구가 '{name}'(으)로 발전했다!,The port grew into a {name}!,港が「{name}」に発展した！,港口发展为「{name}」！
 INV_BTN,투자 {n},Invest {n},投資 {n},投资 {n}
-INV_STATUS,{name} · 누적 투자 {inv} · 다음 단계 {next} · 판매 +{sell}% · 정비 할인 {disc}%,{name} · Invested {inv} · Next {next} · Sell +{sell}% · Service -{disc}%,{name} · 累計投資 {inv} · 次段階 {next} · 売値 +{sell}% · 整備割引 {disc}%,{name} · 累计投资 {inv} · 下一阶段 {next} · 售价 +{sell}% · 整备折扣 {disc}%
+INV_STATUS,{name} · 항구 발전 {inv} · 다음 기준 {next} · 판매 +{sell}% · 정비 할인 {disc}%,{name} · Development {inv} · Next threshold {next} · Sell +{sell}% · Service -{disc}%,{name} · 港の発展 {inv} · 次の基準 {next} · 売値 +{sell}% · 整備割引 {disc}%,{name} · 港口发展值 {inv} · 下一阶段门槛 {next} · 售价 +{sell}% · 整备折扣 {disc}%
 INV_TITLE,{port} 투자,{port} Investment,{port} 投資,{port} 投资
 INV_OPEN,투자,Invest,投資,投资
 INV_MAXED,최고 단계,Max level,最高段階,最高阶段
@@ -350,3 +350,4 @@ PQ_NO_GOODS,납품할 물건이 없어요,Nothing to deliver,納品する品が�
 PQ_DELIVERED,{good} {n}개 납품 ({have}/{need}),Delivered {good} ×{n} ({have}/{need}),{good}を{n}個納品（{have}/{need}）,交付{good} {n}个（{have}/{need}）
 PQ_NOT_YET,아직 실제 조건을 채우지 못했어요,The conditions aren't met yet,まだ条件を満たしていません,尚未满足条件
 PQ_DONE,"{port} 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요 (+{coins} 두카트, 명성 +{fame})","Received the {port} guild permit! You can now buy its specialties and premium goods (+{coins} ducats, fame +{fame})",{port}のギルド許可証を得た！特産品・名品が買えます（+{coins}ドゥカート、名声 +{fame}）,获得{port}行会许可证！现在可购买特产与名品（+{coins}达克特，名声 +{fame}）
+PALACE_GENERIC,총독 관저,Governor's Residence,総督官邸,总督府

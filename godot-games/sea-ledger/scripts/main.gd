@@ -117,6 +117,7 @@ func _ready() -> void:
 # 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
 func _build_title() -> void:
 	if shot_path != "" and not shot_title:
+		if ledger_ui: ledger_ui.begin_session()
 		return
 	var tl := CanvasLayer.new()
 	tl.layer = 20
@@ -124,7 +125,7 @@ func _build_title() -> void:
 	title_ui = load("res://scripts/title_ui.gd").new()
 	tl.add_child(title_ui)
 	title_ui.started.connect(func():
-		if ledger_ui: ledger_ui.refresh()
+		if ledger_ui: ledger_ui.begin_session()
 		if market: market.refresh())
 
 # 빠른 검사: 항해 사건 33종 효과를 양 끝 값으로 한 번씩 적용해 값이 망가지지 않는지(빌드 서버에서도 실행)
@@ -624,7 +625,7 @@ func _build_hud() -> void:
 	map_ui.arrived.connect(_on_arrived)
 	# 항해 중 선택(상선·봉쇄): 지도 위에 띄우고, 고르는 동안 항해를 멈춘다(원판 VoyageChoice)
 	choice_ui = load("res://scripts/choice_ui.gd").new()
-	map_ui.add_child(choice_ui)
+	layer.add_child(choice_ui)
 	choice_ui.finished.connect(func(): map_ui.voyage.erase("paused"))
 	map_btn = UISkin.button("", "paper", Vector2(130, 64))
 	map_btn.anchor_left = 1.0
@@ -647,6 +648,8 @@ func _build_hud() -> void:
 	hud_prompt.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	hud_prompt.add_theme_constant_override("outline_size", 6)
 	layer.add_child(hud_prompt)
+	# Keep pending voyage choices above the exchange after the map closes.
+	layer.move_child(choice_ui, -1)
 
 func _toggle_dock() -> void:
 	docked = not docked
