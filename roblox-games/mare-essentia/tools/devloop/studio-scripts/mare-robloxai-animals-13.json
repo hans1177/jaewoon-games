@@ -1,0 +1,174 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_zoo_flamingo",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European flamingo, Age of Sail era (1500-1700), game-ready animal, realistic anatomy, about 6.05 x 4.76 x 3.94 units, under 2500 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Animals/zoo_flamingo\nlocal KEY=\"Animals/zoo_flamingo\"\nlocal ORIG=126678621466328\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_zoo_flamingo"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_zoo_flying_fish",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European flying fish, Age of Sail era (1500-1700), game-ready animal, realistic anatomy, about 3.79 x 1.09 x 3.04 units, under 2600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Animals/zoo_flying_fish\nlocal KEY=\"Animals/zoo_flying_fish\"\nlocal ORIG=112141409586749\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_zoo_flying_fish"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_zoo_frigatebird",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European frigatebird, Age of Sail era (1500-1700), game-ready animal, realistic anatomy, about 7.53 x 1.19 x 4.36 units, under 2300 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Animals/zoo_frigatebird\nlocal KEY=\"Animals/zoo_frigatebird\"\nlocal ORIG=112907610264048\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_zoo_frigatebird"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_zoo_gannet",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European gannet, Age of Sail era (1500-1700), game-ready animal, realistic anatomy, about 6.24 x 1.52 x 3.75 units, under 2300 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Animals/zoo_gannet\nlocal KEY=\"Animals/zoo_gannet\"\nlocal ORIG=125560391746601\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_zoo_gannet"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_zoo_giant_panda",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European giant panda, Age of Sail era (1500-1700), game-ready animal, realistic anatomy, about 2.50 x 4.14 x 5.64 units, under 2100 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Animals/zoo_giant_panda\nlocal KEY=\"Animals/zoo_giant_panda\"\nlocal ORIG=135235159905508\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_zoo_giant_panda"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_zoo_gull",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European gull, Age of Sail era (1500-1700), game-ready animal, realistic anatomy, about 4.89 x 1.10 x 2.45 units, under 2300 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Animals/zoo_gull\nlocal KEY=\"Animals/zoo_gull\"\nlocal ORIG=89621591786197\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_zoo_gull"
+ }
+]

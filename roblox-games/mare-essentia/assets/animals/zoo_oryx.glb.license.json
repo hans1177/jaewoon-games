@@ -1,0 +1,102 @@
+{
+  "targetAssetKey": "Animals/zoo_oryx",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical mesh deformation, paired horn surface modeling, coat recoloring and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "projectInternalInputs": [
+    {
+      "file": "zoo_elk.glb",
+      "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1"
+    }
+  ],
+  "originalFiles": [
+    "zoo_elk.glb"
+  ],
+  "modification": "Oryx gazella draft: changed torso, neck, facial and leg proportions; replaced branched antlers with paired tapered ridged horns; added species markings via vertex colors and neutralized inherited fur atlas; adapted rest pose and bind matrices; reused QUAD motion curves.",
+  "sourceSha256": "30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438",
+  "sha256": "30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438",
+  "sourceGitBlobSha1": "98a91fc7b5b3954bb958b45ccf71d973be6b1a59",
+  "bytes": 2380608,
+  "triangles": 2938,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived draft only; species silhouette, horn attachment, coat mask, import of vertex colors, animation retargeting, foot planting and runtime not visually verified. Existing texture normal and roughness reused. No registration approval. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "062ef6c1c0ff98e76d025baf9e1c38a18ae81d710044aef7c98d13837097f217",
+    "previousSourceGitBlobSha1": "f074e8084136db5c5d0249fa876e921132ff4784",
+    "previousRevision": "0ec346fbb66e3f368c3d3e6b5c250c5ca3e058bb",
+    "scalarBoundsConverted": 166,
+    "binaryChunkSha256": "96ce52af7eab867d40ee7c8c8da626e8450b1fb93fde45d4fa9e4a8a0fd6431d",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  },
+  "reviewedSha256": "30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_oryx",
+    "sourceSha256": "30f4fad93464941599eb3c0c3fb78fc06e4e4684591fd5a9a85ef1d6242bb438",
+    "sourceProofSha256": "9155661d6d6357618fb4301d865fd4ccd906065cfe0584e054691cc3b529f0a9",
+    "sourceRevision": "ecbdea2774a19def8694beaf761be71ac28c1d6b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "bf247205d09ea75ef1453cb407b922aff74e9adda8ecbdc88741eae91f9dee13",
+      "36da8600ffa0b1e7c854bd5c4c2258418fc7d5d0022214ecbe9fd6f224053a59",
+      "ad37d15751d13e07933e6b73e926f8d4896a8c14f7a5305acd09bf48e741b44e"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

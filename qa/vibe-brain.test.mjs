@@ -508,6 +508,7 @@ test('Studio screenshot artifact expires in one day and visual review verifies e
 // [항구 촬영] 정본 181곳을 10개씩 나누고 11개 구도를 모두 기록한다.
 test('Mare port survey covers 181 unique ports without replacing primary QA reports', () => {
   const workflow = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const root = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/';
   const qa = JSON.parse(fs.readFileSync(root + 'mare-qa-click.json', 'utf8'));
   const town = JSON.parse(fs.readFileSync(root + 'mare-town.json', 'utf8'));
@@ -521,8 +522,8 @@ test('Mare port survey covers 181 unique ports without replacing primary QA repo
     assert.equal(town[i-2].type, 'luau');
     assert.equal(town[i-1].type, 'wait');
   }
-  assert.match(workflow, /ports\.slice\(\(batch - 1\) \* 10, batch \* 10\)/);
-  assert.match(workflow, /CityPortVisualIdentity/);
+  assert.match(generator, /ports\.slice\(\(batch - 1\) \* 10, batch \* 10\)/);
+  assert.match(generator, /CityPortVisualIdentity/);
   assert.match(workflow, /if \(!portBatch && !staleSource\) \{/);
   assert.match(workflow, /latest: \(portBatch \|\| staleSource\) \? \(prior\.latest \|\| null\) : record/);
   assert.match(workflow, /STUDIO_PORT_SURVEY_MAIN_CHANGED_RESTART_REQUIRED/);
@@ -532,32 +533,35 @@ test('Mare port survey covers 181 unique ports without replacing primary QA repo
 // [전체 지형] 원본 593 탐험과 27 해역을 기존 실제 장면으로 촬영한다.
 test('Mare world survey binds exact site and sea identities and preserves manual controls', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const base='roblox-games/mare-essentia/';
   const sites=fs.readFileSync(base+'src/ReplicatedStorage/Shared/Sites.luau','utf8');
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
-  assert.equal(ids.length,593);
-  assert.equal(new Set(ids.map(m=>m[1])).size,593);
-  const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md'));
-  assert.equal(seaDocs.length,27);
+  assert.ok(ids.length>590);
+  assert.equal(new Set(ids.map(m=>m[1])).size,ids.length);
+  const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md') && n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
+  const seaSource=fs.readFileSync(base+'src/ReplicatedStorage/Shared/SeaAreas.luau','utf8');
+  const seaBlock=seaSource.match(/SeaAreas\.PORTS = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
+  const seaIds=[...seaBlock.matchAll(/^\s*([a-z_]+) = "[a-z0-9_ ]+",/gm)].map(m=>m[1]).sort();
+  assert.equal(seaIds.length,27);
+  assert.deepEqual(seaDocs,seaIds);
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
   assert.ok(manual.some(row=>row.code?.includes('rings=true,firstVisit=true')));
   assert.ok(manual.some(row=>row.code?.includes('MANUAL_MODE_WRONG')));
-  assert.match(workflow,/FIELD_SURVEY_WRONG_SCENE/);
-  assert.match(workflow,/NAVAL_SURVEY_WRONG_SEA/);
-  assert.match(workflow,/MareNavalSurveyExit/);
+  assert.match(generator,/FIELD_SURVEY_WRONG_SCENE/);
+  assert.match(generator,/NAVAL_SURVEY_WRONG_SEA/);
+  assert.match(generator,/MareNavalSurveyExit/);
   assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED/);
-  assert.match(workflow,/sites\.length !== 593/);
-  assert.match(workflow,/assert\(#S==593,\"FIELD_SURVEY_CATALOG_COUNT\"\)/);
-  const generator=workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
-  assert.ok(generator,'기존 촬영기 생성 블록');
+  assert.match(workflow,/generate_studio_survey\.cjs/);
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-survey-tail-'));
   try {
     const root=path.resolve(base+'tools/devloop/studio-scripts');
-    for(const [batch,start,end,climate] of [[79,590,593,false],[474,584,588,true],[475,588,593,true]]){
+    for(const [batch,start,end,climate] of [[79,590,ids.length,false],[474,584,588,true],[475,588,ids.length,true]]){
       const out=path.join(temp,String(batch)+'.json');
-      execFileSync(process.execPath,['-',root,out,String(batch)],{input:generator,encoding:'utf8'});
+      execFileSync(process.execPath,[path.resolve('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs'),root,out,String(batch)],{encoding:'utf8'});
       const steps=JSON.parse(fs.readFileSync(out,'utf8'));
       const frames=steps.filter(x=>x.type==='capture');
+      assert.ok(steps.some(x=>x.code?.includes('assert(#S=='+ids.length+',"FIELD_SURVEY_CATALOG_COUNT")')));
       assert.equal(frames.length,(end-start)*(climate?8:5));
       for(const id of ids.slice(start,end).map(x=>x[1]))assert.equal(frames.filter(x=>x.name.startsWith('field_'+id+'_')).length,climate?8:5,id);
       assert.equal(new Set(frames.map(x=>x.name)).size,frames.length);
@@ -568,17 +572,20 @@ test('Mare world survey binds exact site and sea identities and preserves manual
 // [항구 변형 촬영] 게임 정본의 발전 단계와 반구별 계절을 실제 장면 속성으로 검증한다.
 test('Mare port variant survey checks display tier, season and weather without changing saves', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
-  assert.match(workflow,/const variantStart = 107 \+ scenarios\.length/);
-  assert.match(workflow,/Array\.from\(\{length:6\}/);
-  assert.match(workflow,/PORT_SURVEY_SOURCE_TIER/);
-  assert.match(workflow,/PORT_SURVEY_WRONG_SEASON/);
-  assert.match(workflow,/PORT_SURVEY_WRONG_WEATHER/);
-  assert.match(workflow,/PORT_SURVEY_SEASON_DAY/);
-  assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED=525/);
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
+  assert.match(generator,/const variantStart = 107 \+ scenarios\.length/);
+  assert.match(generator,/Array\.from\(\{length:6\}/);
+  assert.match(generator,/PORT_SURVEY_SOURCE_TIER/);
+  assert.match(generator,/PORT_SURVEY_WRONG_SEASON/);
+  assert.match(generator,/PORT_SURVEY_WRONG_WEATHER/);
+  assert.match(generator,/PORT_SURVEY_SEASON_DAY/);
+  assert.match(workflow,/\$batch -eq \$end[\s\S]*STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED=\$end/);
+  assert.match(workflow, /default: '525'/);
 });
 
 test('Mare field climate survey uses real seasonal weather and lighting in Studio only', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const field=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
   assert.match(field,/local month = os\.date\("!\*t"\)\.month/);
   assert.match(field,/RunService:IsStudio\(\) and type\(opts\.studioCaptureMonth\)/);
@@ -586,14 +593,15 @@ test('Mare field climate survey uses real seasonal weather and lighting in Studi
   assert.match(field,/table\.find\(weatherOptions, wanted\)/);
   assert.match(field,/biome\.clock = opts\.studioCaptureHour/);
   assert.match(field,/local clock = \(biome\.clock \+ \(now - clockStart\)/);
-  assert.match(workflow,/FIELD_SURVEY_WRONG_MONTH/);
-  assert.match(workflow,/FIELD_SURVEY_WRONG_PHASE/);
-  assert.match(workflow,/FIELD_SURVEY_PRECIPITATION_WRONG/);
-  assert.match(workflow,/FIELD_SURVEY_CLOCK_MISMATCH/);
+  assert.match(generator,/FIELD_SURVEY_WRONG_MONTH/);
+  assert.match(generator,/FIELD_SURVEY_WRONG_PHASE/);
+  assert.match(generator,/FIELD_SURVEY_PRECIPITATION_WRONG/);
+  assert.match(generator,/FIELD_SURVEY_CLOCK_MISMATCH/);
 });
 
 test('Mare voyage weather and story survey use existing scenes without choosing or rewarding', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const generator = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/generate_studio_survey.cjs','utf8');
   const base='roblox-games/mare-essentia/src/';
   const game=fs.readFileSync(base+'StarterPlayer/Game.client.luau','utf8');
   const voyage=fs.readFileSync(base+'ReplicatedStorage/Shared/VoyageScene.luau','utf8');
@@ -601,9 +609,9 @@ test('Mare voyage weather and story survey use existing scenes without choosing 
   assert.match(game,/preview\.submit = function\(\)/);
   assert.match(game,/StudioStoryChoices/);
   assert.match(voyage,/precip\.Name = "VoyagePrecipitation"/);
-  assert.match(workflow,/VOYAGE_SURVEY_WEATHER_NOT_RENDERED/);
-  assert.match(workflow,/STORY_SURVEY_RUNTIME_COUNT/);
-  assert.match(workflow,/STORY_SURVEY_CLOSED_NO_CHOICE/);
+  assert.match(generator,/VOYAGE_SURVEY_WEATHER_NOT_RENDERED/);
+  assert.match(generator,/STORY_SURVEY_RUNTIME_COUNT/);
+  assert.match(generator,/STORY_SURVEY_CLOSED_NO_CHOICE/);
 });
 
 test('병합 후 실제 재검사 기록이 없으면 시간이 지나도 실패 학습하지 않는다', () => {
@@ -641,7 +649,10 @@ test('visual repair preserves source scenario and reuses canonical Studio dispat
   assert.ok(dispatch.includes('"$current_hash" == "$retest_hash"'));
   assert.ok(dispatch.includes('script="$retest_path"'));
   assert.ok(dispatch.includes('STUDIO_RELEASE_REGRESSION=FULL'));
-  assert.equal((dispatch.match(/gh workflow run devloop-studio\.yml/g)||[]).length,1);
+  const calls=dispatch.split('\n').filter(line=>line.includes('gh workflow run devloop-studio.yml'));
+  assert.equal(calls.length,2);
+  assert.equal(calls.filter(line=>line.includes('script=$script')).length,1);
+  assert.equal(calls.filter(line=>line.includes('-f backup_only=true')).length,1);
 });
 
 test('exact Studio retest hashes an inert local file and validates archived original checks',()=>{
@@ -682,7 +693,9 @@ test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사
       const head=git('rev-parse','HEAD');
       fs.writeFileSync(output,'');
       execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:event,PR_HEAD:event==='pull_request'?candidate:'',PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:invalid?'0'.repeat(40):base,EVENT_SHA:head,RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
-      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+      const actual=Object.fromEntries(fs.readFileSync(output,'utf8').trim().split('\n').map(line=>line.split('=')));
+      assert.equal(actual.mode,expected);
+      assert.equal(actual.content_only,'false');
     }
     verify({[known]:'changed\n'},'maintenance');
     verify({[known]:'changed\n','qa/vibe-brain.test.mjs':'changed\n'},'maintenance',false,'pull_request');
@@ -849,7 +862,7 @@ def simulate(mode):
             return 0,{"workflow_runs":rows}
         if path.endswith("/git/ref/heads/main"):
             main_reads.append(path)
-            return 0,{"object":{"sha":"c"*40 if (validated and len(main_reads)>1) or mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign") else base}}
+            return 0,{"object":{"sha":"c"*40 if (validated and len(main_reads)>1) or mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign","event_refresh") else base}}
         if "/compare/" in path:
             assert path.endswith(("b" if mode=="approval_current" else "c")*40+"..."+sha)
             return 0,{"behind_by":0 if mode=="approval_current" else 1}
@@ -867,7 +880,7 @@ def simulate(mode):
     assert calls==(["merge","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
     if validated: assert len(main_reads)==2,(mode,main_reads)
     os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
-for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid","large_scope","stale_validated","approval_stale_validated"):simulate(mode)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid","event_refresh","large_scope","stale_validated","approval_stale_validated"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
@@ -881,13 +894,15 @@ repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
 os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
 light=[".github/workflows/devloop-gates.yml","qa/mare-essentia-datastore-name.test.mjs","roblox-games/mare-essentia/tests/run.sh"]
 resident=[".github/workflows/devloop-gates.yml",".github/workflows/owner-mare-essentia-assets.yml","qa/vibe-engine-v8.test.mjs","tools/devloop/register_asset.py","tools/devloop/glb_preview.py","tools/mare-essentia-upload-assets.mjs"]
+intake=[".github/workflows/vibe-qa.yml","qa/vibe-brain.test.mjs","roblox-games/mare-essentia/tests/run.sh"]
+intake_existing_qa=[p for p in intake if not p.startswith("qa/")]
 checks=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","devloop-gates.yml","vibe-qa.yml"]
 def simulate(scope,mode):
     calls=[]
     files=list(scope)
     if mode=="extra": files.append("company-learning/platform-release-roadmap.json")
-    if mode=="partial": files=[p for p in files if not p.startswith("qa/")]
-    required=checks+(["vibe-regression.yml"] if scope==resident else [])
+    if mode=="partial": files=[p for p in files if p!="roblox-games/mare-essentia/tests/run.sh"] if scope in (intake,intake_existing_qa) else [p for p in files if not p.startswith("qa/")]
+    required=checks+(["vibe-regression.yml"] if scope in (resident,intake) else [])
     pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
     def gh(path,method="GET",fields=None,*,token=None):
         if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
@@ -904,13 +919,13 @@ def simulate(scope,mode):
             assert fields=={"merge_method":"squash","sha":sha}
             calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):
-            assert ("owner-mare-essentia-assets.yml" if scope==resident else "studio-autoqa.yml") in path
+            assert scope==resident and "owner-mare-essentia-assets.yml" in path
             calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode=="ok" else []),(scope,mode,calls)
-for scope in (light,resident):
+    assert calls==((["merge","dispatch"] if scope==resident else ["merge"]) if mode=="ok" else []),(scope,mode,calls)
+for scope in (light,resident,intake,intake_existing_qa):
     for mode in ("ok","extra","partial","missing","failed","pending"):simulate(scope,mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});

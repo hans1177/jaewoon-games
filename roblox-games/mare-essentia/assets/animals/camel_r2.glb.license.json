@@ -1,0 +1,94 @@
+{
+  "targetAssetKey": "Animals/camel",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "camel.glb",
+  "ownerDirective": "2026-12-14",
+  "tool": "Python glTF additive motion authoring; project original rigs",
+  "projectOriginal": true,
+  "externalInputs": [],
+  "derived": true,
+  "parentSourceSha256": "81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d",
+  "sourceSha256": "47fa7d78144d700e1f3626f7efe39a5b11d3e57fe4dd74437760312985a090c0",
+  "sourceGitBlobSha1": "846d50ffb66b877c6597d4e8f904c0678abaf267",
+  "bytes": 1765192,
+  "triangles": 1680,
+  "rigBones": 31,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Walk",
+    "Gallop",
+    "Alert",
+    "Drink",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "preservedOriginalBinaryBytes": 1728976,
+  "newAnimations": [
+    {
+      "name": "Attack",
+      "channels": 8
+    },
+    {
+      "name": "Hit",
+      "channels": 7
+    },
+    {
+      "name": "Death",
+      "channels": 15
+    }
+  ],
+  "motionGrounding": "Sampled deformed Blender bounds at half-frame resolution (24 fps); applied a vertical skeleton-root track only for clips with floor penetration.",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "date": "2026-12-20",
+  "sha256": "aec38851a3440777945697bcc8cfbe147af9cf1644086d3bc153dbf8760eaa43",
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "originalFiles": [
+    {
+      "file": "camel.glb",
+      "sha256": "81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d",
+      "gitBlobSha1": "060b82ba26e6bf6bb1866539c519eb0ac8a836ee",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.",
+  "reviewedSha256": "47fa7d78144d700e1f3626f7efe39a5b11d3e57fe4dd74437760312985a090c0",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/camel",
+    "sourceSha256": "47fa7d78144d700e1f3626f7efe39a5b11d3e57fe4dd74437760312985a090c0",
+    "sourceProofSha256": "6278229fc1c5bc9589e3c6b025566dcc0da56f3153998d1ab789997344b8ae14",
+    "sourceRevision": "a5feae14f8b73e8b80599da07c8aa27f882a82b4",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "b6ec9fdcd77e4604cd150248aecbdd43091f060e687d0a091266b18bee603a4f",
+      "c1fd88303643f023eeace7009588750d51a04feca5b7980b57d48b41e5c0b260",
+      "f3ea5f7efeac00d7baa1f964eb9198b5a59d5bf4209205aba6d6ce61d3b95874"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

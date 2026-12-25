@@ -1,0 +1,95 @@
+{
+  "targetAssetKey": "Animals/turkey",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "turkey.glb",
+  "ownerDirective": "2026-12-14",
+  "tool": "Python glTF additive motion authoring; project original rigs",
+  "projectOriginal": true,
+  "externalInputs": [],
+  "derived": true,
+  "parentSourceSha256": "8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1",
+  "sourceSha256": "aade6ade24134d8ff78b5f87fbbae76f538e8f75d31598787ed6792664a1bc59",
+  "sourceGitBlobSha1": "5257880601345fb38a3912a74f46c929ee607ce1",
+  "bytes": 2179028,
+  "triangles": 2692,
+  "rigBones": 22,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Peck",
+    "Walk",
+    "Run",
+    "Fly_Flap",
+    "Alert",
+    "Drink",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "preservedOriginalBinaryBytes": 2143856,
+  "newAnimations": [
+    {
+      "name": "Attack",
+      "channels": 10
+    },
+    {
+      "name": "Hit",
+      "channels": 7
+    },
+    {
+      "name": "Death",
+      "channels": 13
+    }
+  ],
+  "motionGrounding": "Sampled deformed Blender bounds at half-frame resolution (24 fps); applied a vertical skeleton-root track only for clips with floor penetration.",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "date": "2026-12-20",
+  "sha256": "8b07aa5bac8e9ea48b57ca57d10a8165b2c8005648ba673bc35d9745aca56f0b",
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "originalFiles": [
+    {
+      "file": "turkey.glb",
+      "sha256": "8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1",
+      "gitBlobSha1": "fc79a0b690b8a785b0b2d68d6a6c042cbc51f3ae",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.",
+  "reviewedSha256": "aade6ade24134d8ff78b5f87fbbae76f538e8f75d31598787ed6792664a1bc59",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/turkey",
+    "sourceSha256": "aade6ade24134d8ff78b5f87fbbae76f538e8f75d31598787ed6792664a1bc59",
+    "sourceProofSha256": "b3473d4de0d11ca2c5993310b28351c397f794d58cf20d657c3a7b7ff3ed8a96",
+    "sourceRevision": "a5feae14f8b73e8b80599da07c8aa27f882a82b4",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "bc33c44e4aea6134de3c743acc28adbbdec7a64d5aad9504a941b15c06163cd9",
+      "de5da7f24156685d38f1fe93f300e8917581b24622f70244facb44348d9de409",
+      "a8216c9e143d369c8b504d49b70f1fd605ee850318bc5f30c8c07a022147510d"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

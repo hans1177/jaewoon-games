@@ -1314,7 +1314,8 @@ test('Studio QA failure uses exact source evidence and canonical source intake b
 test('Studio QA evidence feeds the existing recovery queue and preserves reports before failure',()=>{
   const studio=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
-  assert.match(studio,/run-name: Devloop Studio Capture/);
+  assert.match(studio,/^name: Devloop Studio Capture$/m);
+  assert.match(studio,/^run-name: \$\{\{ [^\r\n]*inputs\.backup_only && 'MYBOX Official Originals' \|\| 'Devloop Studio Capture' \}\} · /m);
   assert.match(studio,/STUDIO_QA_FAILURE_STAGE=\$qaStage/);
   assert.match(studio,/STUDIO_QA_FAILURE_SIGNATURE=\$qaSignature/);
   assert.match(studio,/STUDIO_MCP_TOOL_TIMEOUT/);
@@ -1339,7 +1340,7 @@ test('Studio QA evidence feeds the existing recovery queue and preserves reports
   assert.match(studio,/\$qaSignature = 'STUDIO_GRAPHICS_DEVICE_LOST'/);
   assert.match(studio,/if \(-not \$rpcStalled -and -not \$graphicsRetry\) \{ break \}/);
   assert.match(studio,/for \(\$studioAttempt = 1; \$studioAttempt -le 2; \$studioAttempt\+\+\)/);
-  assert.match(studio,/if \(\$studioAttempt -ge 2\) \{ break \}/);
+  assert.match(studio,/if \(\$videoOnly -or \$studioAttempt -ge 2\) \{ break \}/);
   assert.match(studio,/\$rpcStalled = \$attemptErrors.Count -gt 0 -and/);
   assert.match(studio,/\[string\]\$_ -notmatch 'MCP timeout: tools\/call\|MCP process exited code=\|ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action .*Target is not reachable'/);
   assert.match(studio,/STUDIO_SCRIPT_PROCESS_EXIT=\$studioNodeExitCode/);

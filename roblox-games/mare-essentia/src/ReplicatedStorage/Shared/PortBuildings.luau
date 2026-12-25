@@ -100,6 +100,81 @@ B.CityPlots = { plotScale = { 1.38, 1.46, 1.54, 1.62, 1.70 }, areaScale = { 1.0,
 -- [왕궁 도시] 일반 도시 위에 곱해지는 추가 대지 확대를 억제하되 본관/별관의 실제 안전 경계는 보존한다.
 -- 왕실 건축은 화면용이고 경제·항구 투자·건설 저장 구조는 수정하지 않는다.
 B.RoyalCityPlots = { plotScale = { 1.12, 1.14, 1.16, 1.19, 1.22 }, districtScale = { 1.0, 1.04, 1.08, 1.12, 1.16 } }
+-- [왕궁 1~6단계 조립 계획] 승인 전에는 좌표·수량만 공개한다. 등록되지 않은 자산 이름/ID를 만들지 않는다.
+-- 좌표 단위: 제작 주문의 실제 스터드. x는 앞(+X)/뒤(-X), z는 좌우. 원본 앞=-Z는 모델 로드시 +X로 회전.
+-- 시가지 왕궁 예약 영역(-630<X<-215, |Z|<320) 안에서 원본 일괄 축척 2배 이내로 배치한다.
+B.RoyalAssemblyProfiles = {
+	korea = { layout = "JOSEON_ADMIN_COURTS_REAR_GARDEN", gateZ = 0, rearGateZ = 0, hallZ = 0, rearHallZ = 0, gardenFirstX = -19, corridorZ = 27, gardenOffset = 5 },
+	china = { layout = "MING_SYMMETRIC_OUTER_INNER_COURTS", gateZ = 0, rearGateZ = 0, hallZ = 0, rearHallZ = 0, gardenFirstX = -19, corridorZ = 26, gardenOffset = 0 },
+	japan = { layout = "MUROMACHI_OFFSET_RESIDENCE", gateZ = 6, rearGateZ = -5, hallZ = 4, rearHallZ = -4, gardenFirstX = -19, corridorZ = 28, gardenOffset = -5 },
+	ottoman = { layout = "OTTOMAN_SEQUENTIAL_COURTS_KIOSKS", gateZ = 0, rearGateZ = 4, hallZ = -2, rearHallZ = 3, gardenFirstX = 45, corridorZ = 30, gardenOffset = 3 },
+	malabar = { layout = "MALABAR_QUADRANGULAR_VERANDA", gateZ = 0, rearGateZ = 0, hallZ = 0, rearHallZ = 0, gardenFirstX = 45, corridorZ = 29, gardenOffset = 0 },
+	swahili = { layout = "SWAHILI_CORAL_STONE_COURT", gateZ = -5, rearGateZ = 5, hallZ = 3, rearHallZ = -3, gardenFirstX = 45, corridorZ = 25, gardenOffset = -4 },
+	europe = { layout = "GOTHIC_RENAISSANCE_CIVIC_COURT", gateZ = 0, rearGateZ = 0, hallZ = 0, rearHallZ = 0, gardenFirstX = 45, corridorZ = 24, gardenOffset = 0 },
+}
+-- 주문 규격(가로 × 세로 × 높이), 월드 기준 가로는 z축. 회랑/측벽은 x축으로 돌린다.
+local RoyalFootprint = {
+	gate = { w = 14, d = 6, h = 14 }, hall = { w = 30, d = 20, h = 22 },
+	corridor = { w = 16, d = 5, h = 8 }, pavilion = { w = 10, d = 10, h = 10 },
+	wall = { w = 16, d = 2, h = 7 },
+}
+function B.royalDisplayTier(cityTier, prosperity)
+	local stage = math.clamp(math.floor(tonumber(cityTier) or 1), 1, 6)
+	local wealth = math.clamp(tonumber(prosperity) or 1, 0.25, 1.4)
+	return math.max(1, math.min(stage, math.floor(stage * (0.72 + wealth * 0.28) + 0.5)))
+end
+function B.royalAssemblyProfile(nation, culture)
+	if nation == "korea" or nation == "china" or nation == "japan" or nation == "ottoman"
+		or nation == "malabar" or nation == "swahili" then return nation end
+	if culture == "britain" or culture == "france" or culture == "hanse" or culture == "italy"
+		or culture == "iberia" or culture == "med" or culture == "nordic" or culture == "dutch"
+		or nation == "england" or nation == "netherlands" or nation == "france" or nation == "denmark"
+		or nation == "sweden" or nation == "venice" or nation == "spain" or nation == "portugal" then
+		return "europe"
+	end
+	return nil
+end
+function B.royalAssemblyPlan(profile, tier)
+	local plan = B.RoyalAssemblyProfiles[profile]
+	if not plan then return nil end
+	local stage = math.clamp(math.floor(tonumber(tier) or 1), 1, 6)
+	local parts, counts = {}, { gate = 0, hall = 0, corridor = 0, pavilion = 0, wall = 0 }
+	local function add(minStage, role, x, z, longAlongX)
+		if stage < minStage then return end
+		local size = RoyalFootprint[role]
+		counts[role] += 1
+		table.insert(parts, { stage = minStage, role = role, x = x, z = z,
+			widthX = if longAlongX then size.w else size.d,
+			widthZ = if longAlongX then size.d else size.w,
+			height = size.h, yaw = if longAlongX then 0 else -90 })
+	end
+	add(1, "gate", 60, 0, false) -- 외부 동선의 정문
+	add(1, "hall", 0, plan.hallZ, false)
+	add(4, "gate", 24, plan.gateZ, false) -- 제2중정
+	add(6, "gate", -22, plan.rearGateZ, false) -- 내부 중정/관저
+	add(5, "hall", -38, plan.rearHallZ, false) -- 제2전각, 비수도에서는 관리/접견용
+	local secondaryGardenX = if plan.gardenFirstX > 0 then -19 else 45
+	for _, side in { -1, 1 } do
+		for n = 1, 5 do
+			add(n + 1, "corridor", 44 - n * 16, side * plan.corridorZ, true)
+		end
+		add(if side > 0 then 3 else 4, "pavilion", plan.gardenFirstX + side * plan.gardenOffset, side * 39, false)
+		add(6, "pavilion", secondaryGardenX, side * 39, false)
+		for n = 1, 3 do
+			-- 정문 양옆 7스터드에서 담장을 이어 놓으므로 중앙 14스터드 입구를 막지 않는다.
+			add(n, "wall", 60, side * (15 + (n - 1) * 16), false)
+		end
+		for n = 1, 7 do
+			local required = if n <= 2 then n + 1 elseif n <= 4 then 4 elseif n <= 6 then 5 else 6
+			add(required, "wall", 68 - n * 16, side * 49, true)
+		end
+	end
+	for n = 1, 6 do
+		add(6, "wall", -52, -56 + n * 16, false)
+	end
+	return { profile = profile, stage = stage, layout = plan.layout, counts = counts, parts = parts, maxScale = 2 }
+end
+
 -- [농촌 필지 규격] 항구와 주거지 서쪽에 독립된 대형 농장·목장 구획을 둔다.
 -- 면적 확대는 화면과 향후 건축 필지 전용이다. 기존 실제 농업 생산·가축·저장·시설 수량은 변경하지 않는다.
 -- [발전도별 종합 필지표 · 2026-11-29 오너: "항구별 발전도에 따라 종합 필지가 정해져야"]

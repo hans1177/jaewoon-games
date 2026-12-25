@@ -1,0 +1,107 @@
+keys,ko,en,ja,zh_CN
+GAME_TITLE,바다의 장부,Sea Ledger,海の台帳,海之账簿
+MARKET_TITLE,{port} 교역소,{port} Exchange,{port} 交易所,{port} 交易所
+CLOSE,닫기,Close,閉じる,关闭
+FUNDS,"자금 {coins} 두카트 · 화물 {used}/{cap} · {day}일째","Funds {coins} ducats · Cargo {used}/{cap} · Day {day}","資金 {coins} ドゥカート · 積荷 {used}/{cap} · {day}日目","资金 {coins} 达克特 · 货舱 {used}/{cap} · 第{day}天"
+TAG_PRODUCE,특산,Local,特産,特产
+TAG_DEMAND,수요,Wanted,需要,紧缺
+TAG_HELD,보유,Held,所持,持有
+PRICE_LINE,"살 때 {buy} · 팔 때 {sell}","Buy {buy} · Sell {sell}","買値 {buy} · 売値 {sell}","买入 {buy} · 卖出 {sell}"
+HAVE,보유 {n},Held {n},所持 {n},持有 {n}
+BUY,사기,Buy,買う,买入
+SELL,팔기,Sell,売る,卖出
+SELL_ALL,전부,All,全部,全部
+ERR_COINS,돈이 모자라요,Not enough money,お金が足りません,资金不足
+ERR_CARGO,화물칸이 가득 찼어요,The hold is full,積荷がいっぱいです,货舱已满
+ERR_NONE,팔 물건이 없어요,Nothing to sell,売る品物がありません,没有可卖的货物
+HUD_SAIL,"속도 {kn} 노트 · 침로 {hdg}° · {port}까지 {dist} m","{kn} knots · Heading {hdg}° · {dist} m to {port}","速度 {kn} ノット · 針路 {hdg}° · {port}まで {dist} m","航速 {kn} 节 · 航向 {hdg}° · 距{port} {dist} 米"
+HUD_FUNDS,"자금 {coins} 두카트 · 화물 {used}/{cap}","Funds {coins} ducats · Cargo {used}/{cap}","資金 {coins} ドゥカート · 積荷 {used}/{cap}","资金 {coins} 达克特 · 货舱 {used}/{cap}"
+DOCK,입항,Dock,入港,入港
+UNDOCK,출항,Set sail,出港,出港
+DOCK_PROMPT,E — {port} 입항,E — Dock at {port},E — {port}に入港,E — 驶入{port}
+DOCKED_PROMPT,{port} 항구에 정박 중 (E로 출항),Docked at {port} (E to set sail),{port}に停泊中（Eで出港）,停泊于{port}（按E出港）
+PARTIAL,({n}개는 거래됨),({n} traded),（{n}個は取引済み）,（已成交{n}件）
+LEDGER_OPEN,장부,Ledger,台帳,账簿
+LEDGER_CLOSE,장부 덮기,Close ledger,台帳を閉じる,合上账簿
+LEDGER_TITLE,선장의 장부,Captain's Ledger,船長の台帳,船长的账簿
+GOALS,첫 항해의 목표,Goals of the first voyage,初航海の目標,首航目标
+GOAL_BUY,{port}에서 {good} 사기,Buy {good} in {port},{port}で{good}を買う,在{port}买入{good}
+GOAL_SAIL,{port}에 입항하기,Dock at {port},{port}に入港する,驶入{port}
+GOAL_SELL,{good}를 팔아 이익을 장부에 적기,Sell {good} and record the profit,{good}を売って利益を台帳に記す,卖出{good}并记下利润
+LEDGER_RECORDS,거래 기록,Trade records,取引記録,交易记录
+LEDGER_EMPTY,아직 판매 기록이 없어요,No sales recorded yet,まだ売却の記録がありません,尚无卖出记录
+LEDGER_ROW,"{day}일 · {port} · {good} {q}개 · {pl}","Day {day} · {port} · {good} ×{q} · {pl}","{day}日目 · {port} · {good} {q}個 · {pl}","第{day}天 · {port} · {good} {q}件 · {pl}"
+LEDGER_TOTAL,누계 손익 {pl} 두카트,Total {pl} ducats,累計損益 {pl} ドゥカート,累计盈亏 {pl} 达克特
+DUCATS,두카트,ducats,ドゥカート,达克特
+MAP_OPEN,지도,Map,地図,地图
+MAP_HINT,"{port} 정박 중 · 보급 {sup} · 선체 {hull}
+지도를 끌어서 이동, 휠·두 손가락으로 확대. 가고 싶은 항구를 눌러요.","Docked at {port} · Supplies {sup} · Hull {hull}
+Drag to pan, wheel or pinch to zoom. Tap a port to plan.","{port}に停泊中 · 補給 {sup} · 船体 {hull}
+ドラッグで移動、ホイールやピンチで拡大。行きたい港をタップ。","停泊于{port} · 补给 {sup} · 船体 {hull}
+拖动地图移动，滚轮或双指缩放。点击想去的港口。"
+MAP_DEST,목적지 {port},Destination {port},目的地 {port},目的地 {port}
+MAP_PLAN,"거리 {km} km · 예상 {days}일 · 보급 {sup} 필요(보유 {have})","{km} km · about {days} days · needs {sup} supplies (have {have})","距離 {km} km · 約{days}日 · 補給 {sup} 必要（所持 {have}）","距离 {km} 公里 · 约{days}天 · 需补给 {sup}（持有 {have}）"
+MAP_WEATHER,"오늘 날씨 {w} · 바람 띠 {band} (다년 평균 경향, 예상치)","Weather today {w} · Wind belt {band} (long-term tendency, estimate)","今日の天気 {w} · 風帯 {band}（長期平均の傾向・予想）","今日天气 {w} · 风带 {band}（多年平均趋势，预估）"
+MAP_NO_PRICES,이 항구의 시세는 아직 몰라요,No prices known for this port yet,この港の相場はまだ不明です,尚不清楚该港行情
+MAP_PRICES_SEEN,"{day}일째에 본 시세(지금은 다를 수 있음)","Prices seen on day {day} (may have changed)","{day}日目に見た相場（今は違うかも）","第{day}天看到的行情（现在可能不同）"
+MAP_SAIL,출항,Set sail,出港,出港
+MAP_NEED_SUP,보급이 모자라요,Not enough supplies,補給が足りません,补给不足
+W_TAIL,순풍,Tailwind,追い風,顺风
+W_CLEAR,맑음,Clear,晴れ,晴
+W_HEAD,역풍,Headwind,向かい風,逆风
+W_CALM,무풍,Calm,無風,无风
+W_RAIN,비,Rain,雨,雨
+W_STORM,폭풍 접근,Storm coming,嵐の接近,风暴将至
+EV_CALM,바람이 잦아들어 배가 느려졌다,The wind died down,風が止み船足が落ちた,风停了，船速变慢
+EV_TAILWIND,순풍을 타 하루 앞당겼다,A tailwind saved a day,追い風で一日早まった,顺风让航程缩短一天
+EV_STORM,폭풍에 선체가 {n} 상했다,A storm damaged the hull by {n},嵐で船体が{n}損傷,风暴使船体受损{n}
+EV_PIRATES,해적선을 보고 항로를 돌려 피했다(해전은 S4),Spotted pirates and evaded (battles come in S4),海賊を見つけ針路を変えて回避（海戦はS4）,发现海盗并改道避开（海战在S4）
+EV_DRIFT,표류물에서 {n} 두카트를 건졌다,Salvaged {n} ducats from drifting cargo,漂流物から{n}ドゥカートを回収,从漂流物中捞得{n}达克特
+EV_FEVER,열병으로 선원 {n}명을 잃었다,Lost {n} crew to fever,熱病で船員{n}人を失った,热病夺走了{n}名船员
+EV_SCHOOL,물고기 떼를 만나 보급 {n}을 얻었다,Caught fish: +{n} supplies,魚群に出会い補給{n}を得た,遇到鱼群，获得补给{n}
+EV_MERCHANT,상선과 거래해 {n} 두카트를 벌었다,Traded with a merchant ship: +{n} ducats,商船と取引し{n}ドゥカート得た,与商船交易赚得{n}达克特
+EV_FOG,짙은 안개로 하루 늦어졌다,Thick fog delayed us a day,濃霧で一日遅れた,浓雾使航程推迟一天
+EV_REEF,암초에 긁혀 선체가 {n} 상했다,Scraped a reef: hull damaged by {n},暗礁で船体が{n}損傷,擦到暗礁，船体受损{n}
+EV_RESCUE,조난자 {n}명을 구해 선원이 되었다,Rescued {n} castaways who joined the crew,遭難者{n}人を救い船員に,救起{n}名遇难者加入船员
+EV_ISLAND,미지의 섬에서 {n} 두카트어치를 찾았다,Found {n} ducats' worth on an unknown island,未知の島で{n}ドゥカート分を発見,在未知岛屿找到价值{n}达克特之物
+EV_GHOST,안개 속에서 유령선 같은 그림자를 보았다(전승),A ghostly shape in the mist (legend),霧の中に幽霊船のような影（伝承）,雾中似有幽灵船的影子（传说）
+EV_BLOCKADE,해상 봉쇄를 지나갔다,Passed through a blockade,海上封鎖を通過した,通过了海上封锁
+EV_DOLPHINS,돌고래 떼가 뱃머리를 따라왔다,Dolphins raced the bow,イルカの群れが舳先を追ってきた,海豚群追随船头
+EV_WHALE,고래가 숨을 뿜는 것을 보았다,We saw a whale spout,鯨の潮吹きを見た,看到鲸鱼喷水
+EV_CURRENT,숨은 해류를 타 하루 앞당겼다,A hidden current saved a day,隠れた海流で一日早まった,暗流让航程缩短一天
+EV_WRECK,난파선 잔해를 지나쳤다,We passed a shipwreck,難破船の残骸を通り過ぎた,经过了沉船残骸
+EV_RAINBOW,쌍무지개가 떴다,A double rainbow appeared,二重の虹が出た,出现了双彩虹
+EV_MERMAID,밤바다에서 노랫소리를 들었다(전승),Singing over the night sea (legend),夜の海で歌声を聞いた（伝承）,夜海上传来歌声（传说）
+EV_PIGEON,전서구가 날아와 소식을 전했다,A carrier pigeon brought news,伝書鳩が知らせを運んできた,信鸽送来了消息
+EV_BOTTLE,병 편지를 건졌다,We fished out a message in a bottle,瓶の手紙を拾った,捞到一封瓶中信
+EV_RATS,선창에 쥐가 들끓었다,Rats overran the hold,船倉にネズミが湧いた,船舱鼠患成灾
+EV_VORTEX,소용돌이를 피해 돌아갔다,We steered around a whirlpool,渦潮を避けて回り道した,绕开了漩涡
+EV_FIRE,선상 화재를 서둘러 껐다,We put out a fire on deck,船上火災を急いで消した,迅速扑灭了船上火灾
+EV_MUTINY,선원들의 불만을 달랬다,We calmed a grumbling crew,船員の不満をなだめた,安抚了船员的不满
+EV_SHARK,상어 떼가 배 주위를 맴돌았다,Sharks circled the ship,サメの群れが船を囲んだ,鲨鱼群围着船打转
+EV_CURSED,저주받은 보물 이야기를 들었다(전승),Heard tales of cursed treasure (legend),呪われた宝の話を聞いた（伝承）,听闻被诅咒的宝藏（传说）
+EV_PHANTOM,바다 위 기이한 불빛을 보았다(전승),Strange lights over the sea (legend),海の上の怪しい光を見た（伝承）,海面上出现奇异光芒（传说）
+EV_KRAKEN,거대한 그림자가 배 밑을 지나갔다(전승),A vast shadow passed beneath us (legend),巨大な影が船の下を通った（伝承）,巨大阴影从船下掠过（传说）
+EV_VOLCANO,수평선 너머 화산 연기를 보았다,Volcanic smoke beyond the horizon,水平線の向こうに火山の煙,地平线外可见火山烟
+EV_METEOR,밤하늘에 유성이 쏟아졌다,Meteors streaked the night sky,夜空に流星が降り注いだ,夜空流星如雨
+EV_RIVAL,라이벌 선장의 배와 나란히 달렸다,We raced a rival captain,ライバル船長の船と並走した,与对手船长并驾齐驱
+TITLE_TAGLINE,"1517년 리스본. 낡은 카라벨 한 척과 빈 장부 한 권으로 세계의 바다를 건다.","Lisbon, 1517. One worn caravel, one empty ledger, and every sea of the world.","1517年、リスボン。古びたキャラベル一隻と白紙の台帳で、世界の海に挑む。","1517年，里斯本。一艘旧卡拉维尔船，一本空白账簿，驶向世界之海。"
+TITLE_NEW,새 항해,New Voyage,新たな航海,新航程
+TITLE_CONTINUE,이어하기,Continue,続きから,继续航程
+TITLE_SETTINGS,설정,Settings,設定,设置
+SET_LANGUAGE,언어,Language,言語,语言
+SET_QUALITY,그래픽 품질 (다음 실행부터),Graphics quality (next launch),画質（次回起動から）,画质（下次启动生效）
+SET_Q_HIGH,높음,High,高,高
+SET_Q_LOW,낮음 (폰·저사양),Low (phone),低（スマホ）,低（手机）
+BATTLE_BANNER,"해적 조우! {name} (Lv.{lv})","Pirates! {name} (Lv.{lv})","海賊遭遇！{name}（Lv.{lv}）","遭遇海盗！{name}（Lv.{lv}）"
+BATTLE_STATS,"선체 {hull}/{maxh} · 선원 {crew}/{maxc}","Hull {hull}/{maxh} · Crew {crew}/{maxc}","船体 {hull}/{maxh} · 船員 {crew}/{maxc}","船体 {hull}/{maxh} · 船员 {crew}/{maxc}"
+BATTLE_CONTINUE,항해 계속,Continue voyage,航海を続ける,继续航行
+BATTLE_WIN,"승리! 전리품 {coins} 두카트, 명성 +{fame}","Victory! Spoils {coins} ducats, fame +{fame}","勝利！戦利品 {coins} ドゥカート、名声 +{fame}","胜利！战利品 {coins} 达克特，名声 +{fame}"
+BATTLE_LOSE,"패배... 화물 절반과 {coins} 두카트를 잃고 간신히 도망쳤다","Defeat... lost half the cargo and {coins} ducats","敗北…積荷の半分と {coins} ドゥカートを失った","战败……损失一半货物和 {coins} 达克特"
+BATTLE_DRAW,승부가 나지 않았다. 서로 물러났다,No decision. Both ships withdrew,決着つかず。互いに退いた,未分胜负，双方撤退
+BATTLE_REASON_SUNK,적선이 가라앉았다,The ship sank,船が沈んだ,船只沉没
+BATTLE_REASON_CREW,선원이 모두 쓰러졌다,The crew fell,船員が倒れた,船员全部倒下
+BATTLE_REASON_BOARDED,접현 백병전으로 끝났다,Decided by boarding,白兵戦で決着,接舷白刃战结束
+BATTLE_REASON_SURRENDER,적이 항복했다,The enemy surrendered,敵が降伏した,敌人投降
+BATTLE_REASON_FLED,우리 배가 전장을 이탈했다,We fled the battle,戦場を離脱した,我方撤离战场
+BATTLE_REASON_STALEMATE,서로 결정타가 없었다,No decisive blow,決定打なし,没有决定性一击

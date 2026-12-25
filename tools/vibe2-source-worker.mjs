@@ -821,7 +821,7 @@ export function executeDeclaredNativeDccAuthoringVerification({cwd=process.cwd()
         const moduleName=clean(recipe?.module||'auto').toLowerCase();
         if(moduleName!=='auto'){
           const proof=evidence?.openSourceModule;
-          const validKinds=['mesh-ai','human','clothing','object','design','medical','animation','video'];
+          const validKinds=['mesh-ai','human','clothing','hair','object','design','medical','animation','video'];
           if(!validKinds.includes(moduleName)||proof?.kind!==moduleName
             ||proof.runtimeVerified!==false||typeof proof.source?.source!=='string'
             ||proof.source.source.length<10||proof.source.license===undefined){

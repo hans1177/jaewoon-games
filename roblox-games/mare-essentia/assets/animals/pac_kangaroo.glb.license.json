@@ -1,0 +1,81 @@
+{
+  "targetAssetKey": "Animals/pac_kangaroo",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical surface lofts, original fur textures, joint rest pose and authored motion curves, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "am_sloth.glb",
+      "sha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d"
+    }
+  ],
+  "modification": "Reused QUAD joint hierarchy only. Red kangaroo anatomical mesh, rest coordinates, fur texture and hopping curves authored separately.",
+  "sourceSha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
+  "sha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
+  "sourceGitBlobSha1": "4e336ad72ba7bd10de87e439084b58dd88e9a3ad",
+  "bytes": 3510404,
+  "triangles": 2748,
+  "rigBones": 31,
+  "animations": [
+    "Hop",
+    "Run",
+    "Walk",
+    "Flee_Start",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Drink",
+    "Alert",
+    "Threat",
+    "Hit",
+    "Attack",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Anatomical draft only: separate surface lofts, partly rigid weights, generic and hop curves, contact and body joins unverified. Markers, root motion, death ground contact, and Studio runtime unverified. No gameplay approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/pac_kangaroo",
+    "sourceSha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
+    "sourceProofSha256": "38297f8454d7d4e1ada284fcb9b07109f5eb5f8e79b7bfbab87d35c10798d01b",
+    "sourceRevision": "22f59c2d4a3ec1b49d8249637a630457bad612fa",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "fd9170a290df55353068f61642980345629e951bfa46077772964c90951d1732",
+      "5db3af42c4c092e4254add50bd708d297512fea4ea00b533ba04d5883727587c",
+      "374ad818fd42e401132f1f4366d1715c0ecd8b6c8a5d9366081f8f512cf28f8c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_stall_barrel",
+  "bytes": 140512,
+  "triangles": 691,
+  "sourceSha256": "91cfecf1d10654ea53dfc574d74b0303ed7203eb3409c9475207c1735b0d4303",
+  "sha256": "91cfecf1d10654ea53dfc574d74b0303ed7203eb3409c9475207c1735b0d4303",
+  "sourceGitBlobSha1": "48802cbb4e3cfdcd31151ae2adf3fd95dc929c15",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "west",
+    "style": "north",
+    "good": "barrel"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 691,
+    "bytes": 140512
+  }
+}

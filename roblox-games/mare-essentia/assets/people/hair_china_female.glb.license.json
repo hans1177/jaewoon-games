@@ -2,7 +2,7 @@
   "license": "PROJECT_ORIGINAL_ART",
   "author": "hans1177 (owner)",
   "source": "dropbox:/Vibe2Transfer/inbox/People/hair_china_female.glb",
-  "sha256": "875865fc6d69791578559158f70086a1e28dda017afda8d13141ac99dbd928d5",
+  "sha256": "a3c58cb24ee61427732004393a2c89cd4330518f2df238dc5c0ee549dbbbe931",
   "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
   "dropboxOriginalProof": {
     "license": "PROJECT_ORIGINAL_ART",
@@ -12,9 +12,9 @@
     "date": "2026-12-01",
     "ownerDirective": "2026-11-30",
     "projectOriginal": true,
-    "sourceSha256": "875865fc6d69791578559158f70086a1e28dda017afda8d13141ac99dbd928d5",
-    "sourceGitBlobSha1": "26f9f9079373b221a5808a927c271b3d000aa697",
-    "bytes": 5000940,
+    "sourceSha256": "a3c58cb24ee61427732004393a2c89cd4330518f2df238dc5c0ee549dbbbe931",
+    "sourceGitBlobSha1": "ab45552d2a79c4259b578c2f74842ce967d41fee",
+    "bytes": 5433352,
     "triangles": 2380,
     "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
     "localChecks": {
@@ -36,6 +36,28 @@
     "parentSourceSha256": "48f53db0dab4dc0f22226241f6c5e743dd5cb641b9ccae43833c0eb3c3d5cdf0",
     "parentSourceGitBlobSha1": "9b9b9b36eb96bbfc8ef2af8258e2e126a0c8e1ad",
     "derived": true,
-    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained",
+    "pbrColorMap": [
+      "3ec80e904b937cecbc3b2c982366f5b2762a06cee2bbafb35a53dce0cfa5dca1",
+      "80f69fe7b394ae1b1e939a2e6eb202d0a32b66ba651b855725c0967524502593",
+      "e5120a531692627c881388766933ae3617b69dacc167ec4637fce64945ff35df"
+    ],
+    "pbrNormalMap": [
+      "829cb8a8564dca6612aa10866a68ac2718555886d3dc43aed6f62b41d0511eec",
+      "8c25ed46ff890d717fe8063cde29a478f228b10678ff8ff3e658c31f9d030ce4",
+      "d5740ce2aea6f189c50f041a307d9eaf08ec8bd077ab4cb19ce0214683c42caf"
+    ],
+    "pbrRoughnessMetallicMap": [
+      "18b9bb8d4cfc58e8a5d57277752598a12ae41938662656ea2395dd3659411cdf",
+      "250683284f631af4c6226a1b662d40d0edc19f73643755c02f6e404012a6bb88",
+      "bc20b82e50d1e8bb62749eb6f09b8fadcefe128f148a2bc651549c7c5601d1b2"
+    ],
+    "pbrVersion": 5,
+    "materialRepair": {
+      "previousSourceSha256": "875865fc6d69791578559158f70086a1e28dda017afda8d13141ac99dbd928d5",
+      "method": "authored normal and roughness textures for independent trim surfaces",
+      "trianglesPreserved": true,
+      "nativeWearVerified": false
+    }
   }
 }

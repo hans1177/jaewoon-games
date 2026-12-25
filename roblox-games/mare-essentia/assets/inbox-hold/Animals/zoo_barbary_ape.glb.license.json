@@ -1,0 +1,66 @@
+{
+  "targetAssetKey": "Animals/zoo_barbary_ape",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical mesh deformation, inverse bind update, vertex pigmentation and glTF export; project original indexed mesh and species-specific 1024 PBR UV atlas refinement",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "zoo_orangutan.glb",
+      "sha256": "7c937a32c75204c2ec5c3584b404699fb4e911be6b62412ea95405a42edc2563"
+    }
+  ],
+  "modification": "Shortened arms, narrowed body, repositioned and reduced cheek pads to ear forms, extended lower muzzle, adjusted skin and coat pigment, changed bind translations and normals. Reused source texture maps and 14 rotation clips.; transferred corresponding refined parent surface delta on homologous vertices and applied independent Barbary coat/muzzle atlas.",
+  "sourceSha256": "f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362",
+  "sha256": "f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362",
+  "sourceGitBlobSha1": "d17759f22adc47da6d5adaf73d2ce18fbc505e47",
+  "bytes": 1703412,
+  "triangles": 2904,
+  "rigBones": 16,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Eat",
+    "Groom",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Climb",
+    "Sniff"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived project draft, not a visually verified species model. Ear shape, quadrupedal gait, skin deformation, motion contacts, source texture seams and runtime remain unverified; archive only. Refined source for existing visual review; no runtime or registration approval claimed.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "qualityRefinement": {
+    "previousSourceSha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
+    "previousGitBlobSha1": "4ded877031d3fe03dbb21d69e50cd3d4a2fb36ce",
+    "method": "scalar accessor correction, localized existing anatomical surfaces/face detailing, species coat color atlas, fine fur normal and roughness maps, buffer repack; original joints, skin weights and 14 clips preserved",
+    "blenderImportVerified": true,
+    "threeViewRendered": true,
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false,
+    "previousParentSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754"
+  }
+}

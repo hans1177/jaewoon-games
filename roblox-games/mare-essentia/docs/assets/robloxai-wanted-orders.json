@@ -1,0 +1,1494 @@
+{
+ "schema": 1,
+ "note": "부족 자산 장부의 이름 있는 3D 빈자리 → 로블록스 AI 주문. 하베스트가 먼저 돌린다.",
+ "orders": [
+  {
+   "key": "Animals/zoo_sea_bream",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "gilthead seabream (Sparus aurata), silver oval body, gold band between eyes, black patch above gill cover, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane, tail straight behind body, fins separated and visible, no legs, no boat or other props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_anchovy",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "anchovy, slender silver fish, pointed snout and large mouth, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane, tail straight behind body, fins separated and visible, no legs, no boat or other props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_skipjack",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "skipjack tuna, streamlined blue silver fish, dark longitudinal stripes on lower belly, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane, tail straight behind body, fins separated and visible, no legs, no boat or other props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_eel",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "eel, long slender brown olive body, continuous dorsal and anal fins, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane, tail straight behind body, fins separated and visible, no legs, no boat or other props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_silkworm",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "silkworm larva, cream segmented cylindrical body, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single silkworm larva, pale segmented cylindrical body on a horizontal belly, head facing -Z, short true legs and abdominal prolegs, straight or gently curved neutral crawling pose, no leaf or pedestal, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_cochineal",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "cochineal scale insect, small oval segmented body with pale wax coating, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single cochineal scale insect, flattened oval segmented body, natural low horizontal pose, short legs, no giant wings, no cactus or pedestal, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/wafrica_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "wafrica house 1 (West African coastal village, one-storey commoner house, red mud walls, round conical thatched roof, low walled courtyard, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/wafrica_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "wafrica house 2 (West African coastal village, two-storey artisan merchant house, red mud walls, round conical thatched roof, low walled courtyard, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/wafrica_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "wafrica house 3 (West African coastal village, three-storey wealthy house with courtyard, red mud walls, round conical thatched roof, low walled courtyard, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/wafrica_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "wafrica plaza center (West African coastal village, town square centerpiece (fountain, well, shrine or tower), red mud walls, round conical thatched roof, low walled courtyard, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/wafrica_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "wafrica street lamp (West African coastal village, street lantern on a post, red mud walls, round conical thatched roof, low walled courtyard, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman house 1 (Ottoman port town, one-storey commoner house, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman house 2 (Ottoman port town, two-storey artisan merchant house, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman house 3 (Ottoman port town, three-storey wealthy house with courtyard, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman bld market stalls (Ottoman port town, row of market stalls with awnings, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman plaza center (Ottoman port town, town square centerpiece (fountain, well, shrine or tower), projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman street lamp (Ottoman port town, street lantern on a post, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman bld well (Ottoman port town, village water well, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/ottoman_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman bld mill (Ottoman port town, grain mill building, projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia house 1 (Southeast Asian port town, one-storey commoner house, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia house 2 (Southeast Asian port town, two-storey artisan merchant house, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia house 3 (Southeast Asian port town, three-storey wealthy house with courtyard, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia bld market stalls (Southeast Asian port town, row of market stalls with awnings, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia plaza center (Southeast Asian port town, town square centerpiece (fountain, well, shrine or tower), stilt house raised on posts, steep palm-thatch roof, bamboo walls, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia street lamp (Southeast Asian port town, street lantern on a post, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia bld well (Southeast Asian port town, village water well, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/seasia_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "seasia bld mill (Southeast Asian port town, grain mill building, stilt house raised on posts, steep palm-thatch roof, bamboo walls, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert house 1 (Arabian desert port town, one-storey commoner house, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert house 2 (Arabian desert port town, two-storey artisan merchant house, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert house 3 (Arabian desert port town, three-storey wealthy house with courtyard, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert bld market stalls (Arabian desert port town, row of market stalls with awnings, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert plaza center (Arabian desert port town, town square centerpiece (fountain, well, shrine or tower), flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert street lamp (Arabian desert port town, street lantern on a post, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert bld well (Arabian desert port town, village water well, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/desert_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "desert bld mill (Arabian desert port town, grain mill building, flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific house 1 (Pacific island village, one-storey commoner house, low oval thatched house on posts, vine-tied roof ends, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific house 2 (Pacific island village, two-storey artisan merchant house, low oval thatched house on posts, vine-tied roof ends, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific house 3 (Pacific island village, three-storey wealthy house with courtyard, low oval thatched house on posts, vine-tied roof ends, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific bld market stalls (Pacific island village, row of market stalls with awnings, low oval thatched house on posts, vine-tied roof ends, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific plaza center (Pacific island village, town square centerpiece (fountain, well, shrine or tower), low oval thatched house on posts, vine-tied roof ends, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific street lamp (Pacific island village, street lantern on a post, low oval thatched house on posts, vine-tied roof ends, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific bld well (Pacific island village, village water well, low oval thatched house on posts, vine-tied roof ends, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/pacific_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "pacific bld mill (Pacific island village, grain mill building, low oval thatched house on posts, vine-tied roof ends, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar house 1 (Malabar Indian coast town, one-storey commoner house, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar house 2 (Malabar Indian coast town, two-storey artisan merchant house, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar house 3 (Malabar Indian coast town, three-storey wealthy house with courtyard, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar bld market stalls (Malabar Indian coast town, row of market stalls with awnings, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar plaza center (Malabar Indian coast town, town square centerpiece (fountain, well, shrine or tower), layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar street lamp (Malabar Indian coast town, street lantern on a post, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar bld well (Malabar Indian coast town, village water well, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/malabar_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar bld mill (Malabar Indian coast town, grain mill building, layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili house 1 (Swahili coast town, one-storey commoner house, white coral-stone walls, carved wooden door, flat roof with parapet, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili house 2 (Swahili coast town, two-storey artisan merchant house, white coral-stone walls, carved wooden door, flat roof with parapet, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili house 3 (Swahili coast town, three-storey wealthy house with courtyard, white coral-stone walls, carved wooden door, flat roof with parapet, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili bld market stalls (Swahili coast town, row of market stalls with awnings, white coral-stone walls, carved wooden door, flat roof with parapet, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili plaza center (Swahili coast town, town square centerpiece (fountain, well, shrine or tower), white coral-stone walls, carved wooden door, flat roof with parapet, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili street lamp (Swahili coast town, street lantern on a post, white coral-stone walls, carved wooden door, flat roof with parapet, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili bld well (Swahili coast town, village water well, white coral-stone walls, carved wooden door, flat roof with parapet, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/swahili_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili bld mill (Swahili coast town, grain mill building, white coral-stone walls, carved wooden door, flat roof with parapet, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china house 1 (Ming Chinese port town, one-storey commoner house, upturned eaves, grey roof tiles, red pillars, walled courtyard, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china house 2 (Ming Chinese port town, two-storey artisan merchant house, upturned eaves, grey roof tiles, red pillars, walled courtyard, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china house 3 (Ming Chinese port town, three-storey wealthy house with courtyard, upturned eaves, grey roof tiles, red pillars, walled courtyard, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china bld market stalls (Ming Chinese port town, row of market stalls with awnings, upturned eaves, grey roof tiles, red pillars, walled courtyard, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china plaza center (Ming Chinese port town, town square centerpiece (fountain, well, shrine or tower), upturned eaves, grey roof tiles, red pillars, walled courtyard, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china street lamp (Ming Chinese port town, street lantern on a post, upturned eaves, grey roof tiles, red pillars, walled courtyard, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china bld well (Ming Chinese port town, village water well, upturned eaves, grey roof tiles, red pillars, walled courtyard, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/china_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china bld mill (Ming Chinese port town, grain mill building, upturned eaves, grey roof tiles, red pillars, walled courtyard, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial house 1 (Spanish colonial port town, one-storey commoner house, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial house 2 (Spanish colonial port town, two-storey artisan merchant house, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial house 3 (Spanish colonial port town, three-storey wealthy house with courtyard, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial bld market stalls (Spanish colonial port town, row of market stalls with awnings, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial plaza center (Spanish colonial port town, town square centerpiece (fountain, well, shrine or tower), pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial street lamp (Spanish colonial port town, street lantern on a post, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial bld well (Spanish colonial port town, village water well, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/colonial_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "colonial bld mill (Spanish colonial port town, grain mill building, pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/creole_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "creole house 1 (Caribbean creole port town, one-storey commoner house, raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/creole_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "creole house 2 (Caribbean creole port town, two-storey artisan merchant house, raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/creole_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "creole house 3 (Caribbean creole port town, three-storey wealthy house with courtyard, raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/creole_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "creole plaza center (Caribbean creole port town, town square centerpiece (fountain, well, shrine or tower), raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/creole_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "creole bld well (Caribbean creole port town, village water well, raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/creole_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "creole bld mill (Caribbean creole port town, grain mill building, raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/japan_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan house 1 (Edo Japanese port town, one-storey commoner house, tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/japan_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan house 2 (Edo Japanese port town, two-storey artisan merchant house, tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/japan_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan house 3 (Edo Japanese port town, three-storey wealthy house with courtyard, tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/japan_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan bld market stalls (Edo Japanese port town, row of market stalls with awnings, tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/japan_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan bld well (Edo Japanese port town, village water well, tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/japan_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan bld mill (Edo Japanese port town, grain mill building, tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea house 1 (Joseon Korean port village, one-storey commoner house, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea house 2 (Joseon Korean port village, two-storey artisan merchant house, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea house 3 (Joseon Korean port village, three-storey wealthy house with courtyard, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea bld market stalls (Joseon Korean port village, row of market stalls with awnings, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea plaza center (Joseon Korean port village, town square centerpiece (fountain, well, shrine or tower), thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea street lamp (Joseon Korean port village, street lantern on a post, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea bld well (Joseon Korean port village, village water well, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/korea_bld_mill",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea bld mill (Joseon Korean port village, grain mill building, thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_house_1",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic house 1 (tropical trading post, one-storey commoner house, palm-thatch roof, timber stilts, open sides, 10x10x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_house_2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic house 2 (tropical trading post, two-storey artisan merchant house, palm-thatch roof, timber stilts, open sides, 12x12x14 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_house_3",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic house 3 (tropical trading post, three-storey wealthy house with courtyard, palm-thatch roof, timber stilts, open sides, 16x16x20 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_bld_market_stalls",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic bld market stalls (tropical trading post, row of market stalls with awnings, palm-thatch roof, timber stilts, open sides, 14x8x6 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_plaza_center",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic plaza center (tropical trading post, town square centerpiece (fountain, well, shrine or tower), palm-thatch roof, timber stilts, open sides, 8x8x9 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_street_lamp",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic street lamp (tropical trading post, street lantern on a post, palm-thatch roof, timber stilts, open sides, 1x1x5 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/tropic_bld_well",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "tropic bld well (tropical trading post, village water well, palm-thatch roof, timber stilts, open sides, 4x4x4 studs), Age of Sail era (1500-1700), historically accurate architecture, complete building, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, under 6000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_puffin",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "Atlantic puffin seabird, black and white, bright orange striped beak, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_stork",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "white stork, long red beak and legs, black wing tips, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_eider",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "adult male common eider (Somateria mollissima), long straight wedge-shaped bill continuing the sloping forehead from near the crown to the tip, no rounded forehead or upturned spatula bill, black cap, white chest and back, black belly, pale green nape, greenish to yellow-orange bill, webbed feet, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single common eider with horizontal heavy sea-duck body in neutral resting posture on webbed feet, wedge forehead to bill facing -Z, both feet visible and separated, wings folded naturally against body with defined wing roots and visible tail, no spread or raised wings, no perch, water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_octopus",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "common octopus, reddish brown skin, eight distinct sucker-lined arms, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single octopus, mantle upright naturally with arm bases below, front facing -Z, eight sucker-lined arms gently spread without crossings, tips free, no legs, no water plane, rock or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_sea_lion",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "true sea lion (eared seal, Otariidae), sleek brown fur, long tapered doglike muzzle, black nose, small visible external ear flaps, fine flexible whiskers, long flat front flippers, paired short rear flippers, closed mouth without protruding canines or tusks, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single real sea lion in low neutral belly-down resting pose, natural raised tapered muzzle facing -Z, visible small external ears, two long separate foreflippers and paired hind flippers visible, no tusks, no walrus face, no human feet or legs, no rock, water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_chameleon",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "chameleon, green scales, turret eyes, opposing toes and prehensile tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single reptile in natural low quadrupedal rest pose, head facing -Z, four distinct feet, tail gently curved and free with no crossings, no branch, rock or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_parrot",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "African grey parrot, grey feathers, red tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_indian_elephant",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "Indian elephant, small ears, grey wrinkled skin, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, neutral standing pose for auto-rigging: legs straight and separated, tail and limbs not touching the body, mouth closed, no base or ground plate, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_sea_snake",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "banded sea krait, black and pale blue bands and flattened paddle tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected sea krait, horizontal swimming pose, gentle uncoiled curvature, head facing -Z, flattened paddle tail free, no legs, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_pearl_oyster",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "pearl oyster, partly open two hinged valves with iridescent inner nacre, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single bivalve in natural resting orientation, partly open hinged shell and visible mantle, paired valves distinct for later articulation, no legs, no separate display base or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_crane",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "red-crowned crane, white body, black neck, red crown, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_koi",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "koi carp fish, orange white and black patches, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane, tail straight behind body, fins separated and visible, no legs, no boat or other props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_bird_paradise",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "greater bird of paradise, yellow plumes, brown body, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_cormorant",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "great cormorant, black seabird, hooked beak, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_lobster_blue",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "blue lobster, big claws, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single lobster, horizontal anatomical resting pose, head facing -Z, walking legs, swimmerets, antennae and tail distinct; preserve species-specific claw anatomy, no water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_skate",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "thornback skate ray, flat diamond body, long tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single ray, flat horizontal neutral swimming pose, dorsal side up, head facing -Z, broad pectoral fins spread, long tail free, no legs, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_seahorse",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "seahorse, curled tail, yellow, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single seahorse in natural upright swimming posture, head facing -Z, armored ringed trunk, free curved prehensile tail, small visible fins, no legs, no water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_blue_whale",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "blue whale, enormous blue grey body, small dorsal fin, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single animal, horizontal neutral swimming pose, dorsal side up, head facing -Z, pectoral flippers separated from body, no legs, tail fluke or paddle free, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_tern",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "common tern, white seabird, black cap, forked tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single identifiable bird, natural upright resting pose, head facing -Z, both feet visible and separated, wings slightly separated from torso for later rigging, tail feathers visible, no perch or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_manta",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "manta ray, wide wings, black back white belly, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single ray, flat horizontal neutral swimming pose, dorsal side up, head facing -Z, broad pectoral fins spread, long tail free, no legs, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_giant_clam",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "giant clam, wavy shell edges, blue mantle, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single bivalve in natural resting orientation, partly open hinged shell and visible mantle, paired valves distinct for later articulation, no legs, no separate display base or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_cuttlefish",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "cuttlefish, short tentacles, striped mantle with fin, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single cuttlefish, horizontal neutral swimming pose, mantle behind head, head facing -Z, eight short arms and two distinct longer feeding tentacles, lateral mantle fins, no legs, no water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_sea_cucumber",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "sea cucumber, bumpy dark body, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single sea cucumber, natural horizontal elongated body, oral end facing -Z, tube feet and surface papillae, no paired legs, no stand, water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/zoo_nautilus",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "chambered nautilus, striped spiral shell, tentacles, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single chambered nautilus, natural vertical spiral shell in neutral swimming pose, opening facing -Z, fine tentacles distinct at shell opening, no legs, no stand, water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/am_manatee_carib",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "West Indian manatee, grey rounded body, paddle tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single animal, horizontal neutral swimming pose, dorsal side up, head facing -Z, pectoral flippers separated from body, no legs, tail fluke or paddle free, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/am_iguana",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "green iguana lizard, spiny crest, long tail, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single reptile in natural low quadrupedal rest pose, head facing -Z, four distinct feet, tail gently curved and free with no crossings, no branch, rock or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/am_piranha",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "red-bellied piranha fish, sharp teeth, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected fish body, horizontal neutral swimming pose, dorsal side up, snout facing -Z, no stand or water plane, tail straight behind body, fins separated and visible, no legs, no boat or other props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/am_llama",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "llama, woolly white and brown coat, long neck, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, neutral standing pose for auto-rigging: legs straight and separated, tail and limbs not touching the body, mouth closed, no base or ground plate, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/am_manowar_jelly",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "Portuguese man-of-war colonial siphonophore, blue purple gas float and trailing tentacles, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single man-of-war colony, gas float above, natural suspended orientation, long trailing tentacles separated without knots, no legs, no water plane, ship, stand or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/am_lobster_spiny",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "Caribbean spiny lobster, long antennae, no claws, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single lobster, horizontal anatomical resting pose, head facing -Z, walking legs, swimmerets, antennae and tail distinct; preserve species-specific claw anatomy, no water plane or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/pac_giant_tortoise",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "Galapagos giant tortoise, domed shell, long neck, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single tortoise grounded naturally, shell dorsal side up, head facing -Z, four distinct feet, extended visible neck, tail free, no pedestal or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/pac_humpback",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "humpback whale, long white pectoral fins, knobbly head, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single animal, horizontal neutral swimming pose, dorsal side up, head facing -Z, pectoral flippers separated from body, no legs, tail fluke or paddle free, no water plane, boat or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Animals/pac_birdwing",
+   "kind": "Animals",
+   "height": 3,
+   "prompt": "birdwing butterfly, large green and black wings, realistic animal anatomy, natural unadorned wild animal, no clothing, hats, jewelry, accessories, humanoid or pirate costume, game-ready animal mesh, realistic proportions, single birdwing butterfly, horizontal body, head facing -Z, four separated wings spread symmetrically in neutral flight pose, six distinct legs and two antennae, no flower, stand or props, under 5000 triangles, single baked color texture, no transparency cutouts"
+  },
+  {
+   "key": "Town/town_gate_double_v2",
+   "kind": "Town",
+   "height": 12,
+   "prompt": "town gate double v2 (European town gate, double wooden gate doors in a stone arch with iron bands, 10x3x12 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/observatory_dome_v2",
+   "kind": "Town",
+   "height": 18,
+   "prompt": "observatory dome v2 (Ottoman/European observatory, round observatory with copper dome, stone drum with windows, 16x16x18 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/castle_tower_france_v2",
+   "kind": "Town",
+   "height": 26,
+   "prompt": "castle tower france v2 (French chateau, round stone tower with slate conical roof and dormer windows, 8x8x26 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/castle_tower_britain_v2",
+   "kind": "Town",
+   "height": 28,
+   "prompt": "castle tower britain v2 (English town, grey flint church tower with pointed spire and lancet windows, 8x8x28 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/castle_tower_brick_v2",
+   "kind": "Town",
+   "height": 26,
+   "prompt": "castle tower brick v2 (Hanseatic brick town, red brick square tower with stepped gable roof and arched windows, 8x8x26 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/castle_tower_nordic_v2",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "castle tower nordic v2 (Nordic harbor, timber watchtower with wooden shingle roof and lookout windows, 7x7x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/watchtower_britain_v2",
+   "kind": "Town",
+   "height": 24,
+   "prompt": "watchtower britain v2 (English coast, stone watchtower with crenellations and wooden roof, 7x7x24 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/small_square_tower_v2",
+   "kind": "Town",
+   "height": 16,
+   "prompt": "small square tower v2 (European town, small square stone tower with tiled roof and shuttered windows, 6x6x16 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/small_tower_stone_v2",
+   "kind": "Town",
+   "height": 16,
+   "prompt": "small tower stone v2 (European town, small round stone tower with conical tile roof, 6x6x16 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/town_wall_bricks_v2",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "town wall bricks v2 (Hanseatic brick town, brick town wall segment with walkway and stone coping, 16x3x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/town_wall_gate_bricks_v2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "town wall gate bricks v2 (Hanseatic brick town, brick town wall gatehouse with arched gate and tiled roof, 16x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/korea_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "korea palace gate (Joseon palace, main ceremonial gate, dancheong painted eaves, hip-and-gable giwa tile roof, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/korea_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "korea palace main hall (Joseon palace, main throne hall, dancheong painted eaves, hip-and-gable giwa tile roof, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/korea_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "korea palace corridor (Joseon palace, covered corridor / arcade segment, dancheong painted eaves, hip-and-gable giwa tile roof, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/korea_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "korea palace pavilion (Joseon palace, garden pavilion, dancheong painted eaves, hip-and-gable giwa tile roof, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/korea_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "korea palace wall (Joseon palace, palace enclosure wall segment, dancheong painted eaves, hip-and-gable giwa tile roof, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/china_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "china palace gate (Guangzhou Ming provincial administrative residence c.1517, ceremonial timber gateway, charcoal-gray unglazed clay-tile gable roof, modest red-brown posts, gray brick plinth and wooden doors, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/china_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "china palace main hall (Guangzhou Ming provincial administrative residence c.1517, provincial audience hall, charcoal-gray tiled hipped-gable roof with restrained upturned eaves, bracketed timber beams, red-brown posts and lattice shutters, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/china_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "china palace corridor (Guangzhou Ming provincial administrative residence c.1517, covered courtyard corridor, gray curved tile roof, restrained timber posts and brackets, brick plinth and paved floor, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/china_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "china palace pavilion (Guangzhou Ming provincial administrative residence c.1517, small garden pavilion, gray tiled modest hipped roof, timber posts and optional restrained green-glazed decorative accents appropriate to local rank, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/china_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "china palace wall (Guangzhou Ming provincial administrative residence c.1517, provincial compound enclosure wall, gray brick and pale lime-plaster panels, gray clay-tile coping and timber trim where applicable, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/japan_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "japan palace gate (Muromachi-period daimyo residence c.1517, roofed timber compound gate, modest pitched shingle roof, dark wooden doors and pale earthen plaster infill, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/japan_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "japan palace main hall (Muromachi-period daimyo residence c.1517, low shoin-style audience hall, exposed timber framing, single hipped-gable cypress-bark roof, raised wooden veranda and sliding paper or wooden screens, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/japan_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "japan palace corridor (Muromachi-period daimyo residence c.1517, covered timber veranda corridor, simple shingle-roof eaves, exposed posts and raised wooden floor with screens where appropriate, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/japan_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "japan palace pavilion (Muromachi-period daimyo residence c.1517, Higashiyama-style garden pavilion, modest timber structure with hipped-gable cypress-bark roof, raised floor and plain wooden screens, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/japan_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "japan palace wall (Muromachi-period daimyo residence c.1517, earthen-plaster compound enclosure wall on low stone footing, timber supports and modest shingle or clay-tile coping, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/ottoman_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "ottoman palace gate (Ottoman palace, main ceremonial gate, lead domes, arched marble colonnade, tiled kiosk, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/ottoman_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "ottoman palace main hall (Ottoman palace, main throne hall, lead domes, arched marble colonnade, tiled kiosk, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/ottoman_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "ottoman palace corridor (Ottoman palace, covered corridor / arcade segment, lead domes, arched marble colonnade, tiled kiosk, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/ottoman_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "ottoman palace pavilion (Ottoman palace, garden pavilion, lead domes, arched marble colonnade, tiled kiosk, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/ottoman_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "ottoman palace wall (Ottoman palace, palace enclosure wall segment, lead domes, arched marble colonnade, tiled kiosk, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/malabar_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "malabar palace gate (Malabar coastal ruler residence c.1517, local roofed ceremonial gateway, raised laterite masonry base, carved timber posts and deep sloping red clay-tiled roof suited to monsoon rain, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/malabar_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "malabar palace main hall (Malabar coastal ruler residence c.1517, regional audience hall around a courtyard, carved timber columns and beams, deep sloping terracotta tile roof, shaded veranda and raised laterite plinth, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/malabar_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "malabar palace corridor (Malabar coastal ruler residence c.1517, covered courtyard veranda segment, carved wooden posts and rafters, deep terracotta-tiled eaves and raised laterite plinth, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/malabar_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "malabar palace pavilion (Malabar coastal ruler residence c.1517, small courtyard garden pavilion, open timber posts, steep sloping terracotta tile roof and carved wooden eaves on a raised platform, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/malabar_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "malabar palace wall (Malabar coastal ruler residence c.1517, laterite compound enclosure wall, pale limewash where appropriate, simple clay-tile coping and local timber trim, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/swahili_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "swahili palace gate (Swahili sultan palace, main ceremonial gate, coral stone, carved doors, flat roofs with parapets, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/swahili_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "swahili palace main hall (Swahili sultan palace, main throne hall, coral stone, carved doors, flat roofs with parapets, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/swahili_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "swahili palace corridor (Swahili sultan palace, covered corridor / arcade segment, coral stone, carved doors, flat roofs with parapets, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/swahili_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "swahili palace pavilion (Swahili sultan palace, garden pavilion, coral stone, carved doors, flat roofs with parapets, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/swahili_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "swahili palace wall (Swahili sultan palace, palace enclosure wall segment, coral stone, carved doors, flat roofs with parapets, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/europe_palace_gate",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "europe palace gate (European court residence c.1517, late Gothic and early Renaissance, late Gothic ceremonial masonry gateway, pointed or Tudor-style arch, dressed stone trim, brick or limestone masonry and steep pitched slate or clay-tile roof where applicable, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/europe_palace_main_hall",
+   "kind": "Town",
+   "height": 22,
+   "prompt": "europe palace main hall (European court residence c.1517, late Gothic and early Renaissance, court audience great hall, brick and dressed stone facade, steep pitched gabled roof, stone mullioned windows and restrained early Renaissance details, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/europe_palace_corridor",
+   "kind": "Town",
+   "height": 8,
+   "prompt": "europe palace corridor (European court residence c.1517, late Gothic and early Renaissance, covered courtyard arcade, late Gothic pointed arches or early Renaissance round arches, masonry columns, pitched roof and stone paving, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/europe_palace_pavilion",
+   "kind": "Town",
+   "height": 10,
+   "prompt": "europe palace pavilion (European court residence c.1517, late Gothic and early Renaissance, small early Renaissance garden loggia pavilion, restrained arch openings and stone columns, pitched clay-tile or slate roof, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/europe_palace_wall",
+   "kind": "Town",
+   "height": 7,
+   "prompt": "europe palace wall (European court residence c.1517, late Gothic and early Renaissance, brick or dressed stone enclosure wall, simple stone coping, restrained late Gothic buttresses and no oversized palace facade attached, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), early Age of Sail, c.1517, historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "italy house 1 (Italian port town, one-storey commoner house, terracotta roof tiles, ochre plaster, green shutters, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "italy house 2 (Italian port town, two-storey artisan merchant house, terracotta roof tiles, ochre plaster, green shutters, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "italy house 3 (Italian port town, three-storey wealthy house, terracotta roof tiles, ochre plaster, green shutters, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "italy bld market stalls (Italian port town, row of market stalls with awnings, terracotta roof tiles, ochre plaster, green shutters, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "italy plaza center (Italian port town, town square fountain or market cross, terracotta roof tiles, ochre plaster, green shutters, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "italy street lamp (Italian port town, street lantern on a post, terracotta roof tiles, ochre plaster, green shutters, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "italy bld well (Italian port town, town well, terracotta roof tiles, ochre plaster, green shutters, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/italy_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "italy bld mill (Italian port town, grain mill, terracotta roof tiles, ochre plaster, green shutters, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "iberia house 1 (Iberian port town, one-storey commoner house, white walls, red clay tiles, iron balconies, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "iberia house 2 (Iberian port town, two-storey artisan merchant house, white walls, red clay tiles, iron balconies, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "iberia house 3 (Iberian port town, three-storey wealthy house, white walls, red clay tiles, iron balconies, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "iberia bld market stalls (Iberian port town, row of market stalls with awnings, white walls, red clay tiles, iron balconies, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "iberia plaza center (Iberian port town, town square fountain or market cross, white walls, red clay tiles, iron balconies, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "iberia street lamp (Iberian port town, street lantern on a post, white walls, red clay tiles, iron balconies, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "iberia bld well (Iberian port town, town well, white walls, red clay tiles, iron balconies, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/iberia_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "iberia bld mill (Iberian port town, grain mill, white walls, red clay tiles, iron balconies, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "france house 1 (French port town, one-storey commoner house, slate roofs, cream limestone, dormer windows, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "france house 2 (French port town, two-storey artisan merchant house, slate roofs, cream limestone, dormer windows, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "france house 3 (French port town, three-storey wealthy house, slate roofs, cream limestone, dormer windows, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "france bld market stalls (French port town, row of market stalls with awnings, slate roofs, cream limestone, dormer windows, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "france plaza center (French port town, town square fountain or market cross, slate roofs, cream limestone, dormer windows, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "france street lamp (French port town, street lantern on a post, slate roofs, cream limestone, dormer windows, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "france bld well (French port town, town well, slate roofs, cream limestone, dormer windows, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/france_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "france bld mill (French port town, grain mill, slate roofs, cream limestone, dormer windows, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/britain_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "britain house 1 (English port town, one-storey commoner house, half-timber upper floor, slate or thatch roof, chimneys, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/britain_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "britain house 2 (English port town, two-storey artisan merchant house, half-timber upper floor, slate or thatch roof, chimneys, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/britain_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "britain house 3 (English port town, three-storey wealthy house, half-timber upper floor, slate or thatch roof, chimneys, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "hanse house 1 (Hanseatic port town, one-storey commoner house, stepped brick gables, tall narrow houses, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "hanse house 2 (Hanseatic port town, two-storey artisan merchant house, stepped brick gables, tall narrow houses, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "hanse house 3 (Hanseatic port town, three-storey wealthy house, stepped brick gables, tall narrow houses, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "hanse bld market stalls (Hanseatic port town, row of market stalls with awnings, stepped brick gables, tall narrow houses, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "hanse plaza center (Hanseatic port town, town square fountain or market cross, stepped brick gables, tall narrow houses, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "hanse street lamp (Hanseatic port town, street lantern on a post, stepped brick gables, tall narrow houses, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "hanse bld well (Hanseatic port town, town well, stepped brick gables, tall narrow houses, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/hanse_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "hanse bld mill (Hanseatic port town, grain mill, stepped brick gables, tall narrow houses, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "nordic house 1 (Nordic harbor town, one-storey commoner house, red-painted timber, turf or shingle roofs, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "nordic house 2 (Nordic harbor town, two-storey artisan merchant house, red-painted timber, turf or shingle roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "nordic house 3 (Nordic harbor town, three-storey wealthy house, red-painted timber, turf or shingle roofs, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "nordic bld market stalls (Nordic harbor town, row of market stalls with awnings, red-painted timber, turf or shingle roofs, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "nordic plaza center (Nordic harbor town, town square fountain or market cross, red-painted timber, turf or shingle roofs, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "nordic street lamp (Nordic harbor town, street lantern on a post, red-painted timber, turf or shingle roofs, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "nordic bld well (Nordic harbor town, town well, red-painted timber, turf or shingle roofs, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/nordic_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "nordic bld mill (Nordic harbor town, grain mill, red-painted timber, turf or shingle roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "stone house 1 (Atlantic stone town, one-storey commoner house, grey granite walls, slate roofs, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "stone house 2 (Atlantic stone town, two-storey artisan merchant house, grey granite walls, slate roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "stone house 3 (Atlantic stone town, three-storey wealthy house, grey granite walls, slate roofs, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "stone bld market stalls (Atlantic stone town, row of market stalls with awnings, grey granite walls, slate roofs, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "stone plaza center (Atlantic stone town, town square fountain or market cross, grey granite walls, slate roofs, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "stone street lamp (Atlantic stone town, street lantern on a post, grey granite walls, slate roofs, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "stone bld well (Atlantic stone town, town well, grey granite walls, slate roofs, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/stone_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "stone bld mill (Atlantic stone town, grain mill, grey granite walls, slate roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "med house 1 (Mediterranean harbor, one-storey commoner house, whitewashed walls, flat roofs, blue doors, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "med house 2 (Mediterranean harbor, two-storey artisan merchant house, whitewashed walls, flat roofs, blue doors, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "med house 3 (Mediterranean harbor, three-storey wealthy house, whitewashed walls, flat roofs, blue doors, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "med bld market stalls (Mediterranean harbor, row of market stalls with awnings, whitewashed walls, flat roofs, blue doors, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "med plaza center (Mediterranean harbor, town square fountain or market cross, whitewashed walls, flat roofs, blue doors, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "med street lamp (Mediterranean harbor, street lantern on a post, whitewashed walls, flat roofs, blue doors, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "med bld well (Mediterranean harbor, town well, whitewashed walls, flat roofs, blue doors, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/med_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "med bld mill (Mediterranean harbor, grain mill, whitewashed walls, flat roofs, blue doors, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_house_1",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "brick house 1 (Dutch brick town, one-storey commoner house, red brick, white window frames, bell gables, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_house_2",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "brick house 2 (Dutch brick town, two-storey artisan merchant house, red brick, white window frames, bell gables, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_house_3",
+   "kind": "Town",
+   "height": 20,
+   "prompt": "brick house 3 (Dutch brick town, three-storey wealthy house, red brick, white window frames, bell gables, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_bld_market_stalls",
+   "kind": "Town",
+   "height": 6,
+   "prompt": "brick bld market stalls (Dutch brick town, row of market stalls with awnings, red brick, white window frames, bell gables, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_plaza_center",
+   "kind": "Town",
+   "height": 9,
+   "prompt": "brick plaza center (Dutch brick town, town square fountain or market cross, red brick, white window frames, bell gables, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_street_lamp",
+   "kind": "Town",
+   "height": 5,
+   "prompt": "brick street lamp (Dutch brick town, street lantern on a post, red brick, white window frames, bell gables, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_bld_well",
+   "kind": "Town",
+   "height": 4,
+   "prompt": "brick bld well (Dutch brick town, town well, red brick, white window frames, bell gables, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  },
+  {
+   "key": "Town/brick_bld_mill",
+   "kind": "Town",
+   "height": 14,
+   "prompt": "brick bld mill (Dutch brick town, grain mill, red brick, white window frames, bell gables, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured), Age of Sail era (1500-1700), historically accurate architectural asset, model only the named component or complete house as specified, physically distinct roof, wall, window and trim material regions where applicable, UV mapped, front facing -Z, upright and grounded at base, realistic proportions, under 6000 triangles, opaque game-ready textures, no transparency cutouts, no extra scenery"
+  }
+ ]
+}

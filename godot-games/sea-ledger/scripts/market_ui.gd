@@ -1,0 +1,212 @@
+extends Control
+## 교역소 창(S2 디자인판). 로블록스판 UI 원화를 그대로 쓴다: 장정 테두리(ui_frame_book), 교역 배너(ui_strip_trade),
+## 양피지 줄, 금박(사기)·남색(팔기)·종이(닫기) 버튼, 상품 아이콘. 4개 언어(L.t).
+## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
+
+signal closed
+
+var port_id := ""
+var list: VBoxContainer
+var header: Label
+var msg: Label
+var title: Label
+var banner: TextureRect
+var close_btn: Button
+
+const INK := Color(0.20, 0.12, 0.05)
+const INK_SOFT := Color(0.38, 0.27, 0.15)
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.04, 0.06, 0.45)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.1
+	panel.anchor_right = 0.9
+	panel.anchor_top = 0.05
+	panel.anchor_bottom = 0.95
+	panel.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 90, 34))
+	add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	panel.add_child(col)
+	var head := Control.new()
+	head.custom_minimum_size = Vector2(0, 92)
+	head.clip_contents = true
+	col.add_child(head)
+	banner = TextureRect.new()
+	banner.texture = UISkin.tex("strip_trade.jpg")
+	banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	head.add_child(banner)
+	var shade := ColorRect.new()
+	shade.color = Color(0.08, 0.05, 0.02, 0.38)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	head.add_child(shade)
+	title = Label.new()
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title.offset_left = 18
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_color_override("font_color", Color(1.0, 0.94, 0.80))
+	title.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.02))
+	title.add_theme_constant_override("outline_size", 8)
+	head.add_child(title)
+	close_btn = UISkin.button("", "paper", Vector2(120, 64))
+	close_btn.anchor_left = 1.0
+	close_btn.anchor_right = 1.0
+	close_btn.anchor_top = 0.5
+	close_btn.anchor_bottom = 0.5
+	close_btn.offset_left = -136
+	close_btn.offset_right = -14
+	close_btn.offset_top = -32
+	close_btn.offset_bottom = 32
+	close_btn.pressed.connect(func(): closed.emit())
+	head.add_child(close_btn)
+	header = _label("", 19, INK)
+	col.add_child(header)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	list = VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+	msg = _label("", 18, Color(0.58, 0.12, 0.06))
+	col.add_child(msg)
+	L.changed.connect(refresh)
+
+func open(pid: String) -> void:
+	port_id = pid
+	msg.text = ""
+	refresh()
+
+func _label(t: String, size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+func _goods_for_port() -> Array:
+	var GS = GameState
+	var port: Dictionary = GS.data.get("Ports", {}).get(port_id, {})
+	var out: Array = []
+	var seen := {}
+	for tag in [["produces", "TAG_PRODUCE"], ["demands", "TAG_DEMAND"]]:
+		for gid in port.get(tag[0], []):
+			if GS.data.get("Goods", {}).has(gid) and not seen.has(gid):
+				seen[gid] = true
+				out.append([gid, tag[1]])
+	for gid in GS.cargo.keys():
+		if not seen.has(gid):
+			seen[gid] = true
+			out.append([gid, "TAG_HELD"])
+	return out
+
+func _icon(gid: String) -> Texture2D:
+	var p := "res://assets/goods/%s.png" % gid
+	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+
+func refresh() -> void:
+	if port_id == "":
+		return
+	var GS = GameState
+	if L.title_font:
+		title.add_theme_font_override("font", L.title_font)
+	title.text = L.t("MARKET_TITLE", {"port": GS.port_name(port_id)})
+	close_btn.text = L.t("CLOSE")
+	header.text = L.t("FUNDS", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "day": GS.day + 1})
+	for c in list.get_children():
+		c.queue_free()
+	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	var odd := false
+	for row in _goods_for_port():
+		var gid: String = row[0]
+		odd = not odd
+		var bg := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.55, 0.40, 0.22, 0.10 if odd else 0.0)
+		sb.border_color = Color(0.55, 0.40, 0.22, 0.35)
+		sb.border_width_bottom = 1
+		sb.content_margin_left = 6
+		sb.content_margin_right = 6
+		bg.add_theme_stylebox_override("panel", sb)
+		var line := HBoxContainer.new()
+		line.custom_minimum_size = Vector2(0, 72)
+		line.add_theme_constant_override("separation", 10)
+		bg.add_child(line)
+		var icon := TextureRect.new()
+		icon.texture = _icon(gid)
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(icon)
+		var have := int(GS.cargo.get(gid, 0))
+		var basis := float(GS.basis.get(gid, 0.0))
+		var sp: int = GS.sell_price(port_id, gid)
+		var profit := ""
+		if have > 0 and basis > 0.0:
+			var d := sp - int(round(basis))
+			profit = ("▲%d" % d) if d >= 0 else ("▼%d" % -d)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(info)
+		var name_row := HBoxContainer.new()
+		info.add_child(name_row)
+		var name := _label(GS.good_name(gid), 21, INK)
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if L.title_font:
+			name.add_theme_font_override("font", L.title_font)
+		name_row.add_child(name)
+		var tag_color := Color(0.62, 0.38, 0.10) if row[1] == "TAG_PRODUCE" else (Color(0.16, 0.34, 0.52) if row[1] == "TAG_DEMAND" else INK_SOFT)
+		name_row.add_child(_label("  " + L.t(row[1]), 15, tag_color))
+		info.add_child(_label(L.t("PRICE_LINE", {"buy": GS.buy_price(port_id, gid), "sell": sp}) + "   " + L.t("HAVE", {"n": have}), 16, INK_SOFT))
+		if profit != "":
+			var pr := _label(profit, 16, Color(0.18, 0.45, 0.18) if profit.begins_with("▲") else Color(0.62, 0.15, 0.08))
+			pr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.add_child(pr)
+		var b1 := UISkin.button(L.t("BUY"), "gold", Vector2(116, 64))
+		b1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b1.pressed.connect(func(): _act(GS.buy(port_id, gid, 1)))
+		line.add_child(b1)
+		if not narrow:
+			var b5 := UISkin.button("×5", "gold", Vector2(96, 64))
+			b5.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b5.pressed.connect(func(): _act(GS.buy(port_id, gid, 5)))
+			line.add_child(b5)
+		var s1 := UISkin.button(L.t("SELL"), "ink", Vector2(116, 64))
+		s1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		s1.disabled = have <= 0
+		s1.pressed.connect(func(): _act(GS.sell(port_id, gid, 1)))
+		line.add_child(s1)
+		if not narrow:
+			var sa := UISkin.button(L.t("SELL_ALL"), "ink", Vector2(104, 64))
+			sa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			sa.disabled = have <= 0
+			sa.pressed.connect(func(): _act(GS.sell(port_id, gid, int(GS.cargo.get(gid, 0)))))
+			line.add_child(sa)
+		list.add_child(bg)
+
+func _act(err: String) -> void:
+	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
+	msg.text = L.t(map[err]) if map.has(err) else err
+	if err != "" and GameState.last_done > 0:
+		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
+	refresh()
+
+func _commas(n: int) -> String:
+	var s := str(abs(n))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out

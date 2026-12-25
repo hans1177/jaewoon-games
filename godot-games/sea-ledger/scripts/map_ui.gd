@@ -1,0 +1,386 @@
+extends Control
+## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 오너 "기존 지도 잇잖아": 로블록스판 항해 지도와 같은
+## 장식 세계 해도 원화 event_chart_world 를 그대로 깐다. 항구 위치는 tools/chart_fit.py 가 그림의 해안선에 맞춰 만든 data/chart_ports.json.
+## 아는 해역만 보이고 나머지는 안개. 항구를 누르면 거리·예상 일수·보급·마지막 시세(보장 아님)를 보여 주고 출항한다.
+## 항해는 하루씩 지도 위를 움직이며, 사건은 로블록스판 Voyage 규칙으로 한 번 판정해 장부에 적는다.
+
+signal arrived(port_id: String)
+signal closed
+
+var world_tex: Texture2D
+var view_center := Vector2(0.45, 0.3)   # 해도 그림 위 가로·세로 비율(0~1)
+var view_span := 90.0                   # 화면 가로에 들어가는 경도 폭(확대 정도)
+var chart := {}                         # chart_ports.json: fit + 항구별 그림 좌표
+var selected := ""
+var info: Label
+var sail_btn: Button
+var close_btn: Button
+var log_label: Label
+var fog: ColorRect
+var voyage := {}                         # 항해 중 상태
+var dragging := false
+var drag_from := Vector2.ZERO
+var rng := RandomNumberGenerator.new()
+var naval: Control                       # S4 해전 화면(해적 조우 때)
+
+const SEA := Color(0.80, 0.83, 0.77)
+const LAND := Color(0.70, 0.58, 0.39)
+const COAST := Color(0.36, 0.25, 0.14)
+const INK := Color(0.20, 0.12, 0.05)
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	world_tex = load("res://assets/ui/event_chart_world.jpg")
+	var cf := FileAccess.open("res://data/chart_ports.json", FileAccess.READ)
+	chart = JSON.parse_string(cf.get_as_text()) if cf else {}
+	fog = ColorRect.new()
+	fog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/map_fog.gdshader")
+	fog.material = sm
+	add_child(fog)
+	var panel := PanelContainer.new()
+	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	panel.anchor_left = 0.52 if narrow else 0.68
+	panel.anchor_right = 0.99
+	panel.anchor_top = 0.0
+	panel.anchor_bottom = 0.0
+	panel.offset_top = 90
+	panel.offset_bottom = 90
+	panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 34))
+	add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	panel.add_child(col)
+	info = Label.new()
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size = Vector2(200, 0)
+	info.add_theme_font_size_override("font_size", 18)
+	info.add_theme_color_override("font_color", INK)
+	col.add_child(info)
+	sail_btn = UISkin.button("", "gold", Vector2(200, 64))
+	sail_btn.pressed.connect(_start_voyage)
+	col.add_child(sail_btn)
+	log_label = Label.new()
+	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	log_label.add_theme_font_size_override("font_size", 16)
+	log_label.add_theme_color_override("font_color", Color(0.45, 0.18, 0.08))
+	col.add_child(log_label)
+	close_btn = UISkin.button("", "paper", Vector2(130, 64))
+	close_btn.anchor_left = 1.0
+	close_btn.anchor_right = 1.0
+	close_btn.offset_left = -150
+	close_btn.offset_right = -16
+	close_btn.offset_top = 14
+	close_btn.offset_bottom = 78
+	close_btn.pressed.connect(func(): if voyage.is_empty(): closed.emit())
+	add_child(close_btn)
+	var icons := VBoxContainer.new()
+	icons.anchor_left = 0.0
+	icons.anchor_right = 0.0
+	icons.offset_left = 14
+	icons.offset_top = 14
+	icons.add_theme_constant_override("separation", 6)
+	add_child(icons)
+	for spec in [["chart_zoom_in", func(): _zoom(0.8)], ["chart_zoom_out", func(): _zoom(1.25)], ["chart_compass", func(): view_center = _port_frac(GameState.port_id) + Vector2(0.03, 0.04); queue_redraw()]]:
+		var tb := TextureButton.new()
+		tb.texture_normal = load("res://assets/ui/chart/%s.png" % spec[0])
+		tb.ignore_texture_size = true
+		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.custom_minimum_size = Vector2(64, 64)
+		tb.pressed.connect(spec[1])
+		icons.add_child(tb)
+	sail_btn.icon = load("res://assets/ui/chart/chart_departure.png")
+	sail_btn.expand_icon = true
+	sail_btn.add_theme_constant_override("icon_max_width", 40)
+	naval = load("res://scripts/naval_ui.gd").new()
+	add_child(naval)
+	naval.finished.connect(func(): voyage.erase("paused"); queue_redraw())
+	L.changed.connect(_refresh_text)
+	rng.seed = int(Time.get_unix_time_from_system())
+
+func open_map() -> void:
+	var p := GameState.port(GameState.port_id)
+	view_center = _port_frac(GameState.port_id) + Vector2(0.03, 0.04)
+	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	view_span = 75.0 if narrow else 90.0
+	selected = ""
+	log_label.text = ""
+	_refresh_text()
+	queue_redraw()
+
+# ---------- 좌표 ----------
+func _scale() -> float:
+	return size.x / view_span
+
+# 해도 그림 좌표(0~1). 그림 가로:세로 = 1920:1080 이라 세로 1 은 가로 0.5625 만큼의 화면 길이.
+const AR := 1080.0 / 1920.0
+
+func _fit_sx() -> float:
+	return float(chart.get("fit", {}).get("sx", 0.0029))
+
+func _px_per_frac() -> float:
+	return size.x / (view_span * _fit_sx())
+
+func frac_to_px(f: Vector2) -> Vector2:
+	var k := _px_per_frac()
+	return size * 0.5 + Vector2((f.x - view_center.x) * k, (f.y - view_center.y) * k * AR)
+
+# 항구가 아닌 경위도(항해 중 위치 등)는 맞춤 변환(fit)으로 바꾼다.
+func geo_frac(lon: float, lat: float) -> Vector2:
+	var ft: Dictionary = chart.get("fit", {})
+	return Vector2(float(ft.get("x0", -0.063)) + (lon + 180.0) * float(ft.get("sx", 0.0029)), float(ft.get("y0", 0.542)) - lat * float(ft.get("sy", 0.00573)))
+
+func ll_to_px(lon: float, lat: float) -> Vector2:
+	return frac_to_px(geo_frac(lon, lat))
+
+func _port_frac(pid: String) -> Vector2:
+	var c: Array = chart.get("ports", {}).get(pid, [])
+	if c.size() == 2:
+		return Vector2(float(c[0]), float(c[1]))
+	var p := GameState.port(pid)
+	return geo_frac(float(p.get("lon", 0)), float(p.get("lat", 0)))
+
+# ---------- 그리기 ----------
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), SEA)
+	if world_tex:
+		# 로블록스판과 같은 세계 해도 원화 한 장(장식 테두리·나침반·항로 점선 포함)
+		var tl := frac_to_px(Vector2.ZERO)
+		var br := frac_to_px(Vector2.ONE)
+		draw_texture_rect(world_tex, Rect2(tl, br - tl), false)
+	var font := ThemeDB.fallback_font if L.body_font == null else L.body_font
+	for pid in GameState.data.get("Ports", {}):
+		var k: String = GameState.knowledge(pid)
+		if k == "unknown":
+			continue
+		var at := _port_px(pid)
+		if at.x < -20 or at.y < -20 or at.x > size.x + 20 or at.y > size.y + 20:
+			continue
+		var c := Color(0.62, 0.12, 0.08) if pid == GameState.port_id else (INK if k == "visited" else Color(0.35, 0.26, 0.16, 0.7 if k == "known" else 0.35))
+		var r := 7.0 if pid == selected else (5.0 if k != "rumored" else 3.5)
+		draw_circle(at, r, c)
+		if pid == selected:
+			draw_arc(at, 13, 0, TAU, 32, Color(0.78, 0.55, 0.12), 3.0)
+		if k == "visited" or pid == selected or view_span < 50:
+			draw_string(font, at + Vector2(9, -6), GameState.port_name(pid), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, c)
+	# 항로 예정선·항해 중인 배
+	if selected != "" and voyage.is_empty():
+		_dash_line(_route_px(GameState.port_id, selected), Color(0.62, 0.12, 0.08, 0.85))
+	if not voyage.is_empty():
+		var pts := _route_px(voyage.from, voyage.to)
+		_dash_line(pts, Color(0.62, 0.12, 0.08, 0.6))
+		var t: float = float(voyage.day_f) / float(voyage.days)
+		var at := _along(pts, clampf(t, 0.0, 1.0))
+		draw_circle(at, 9, Color(0.95, 0.90, 0.75))
+		draw_circle(at, 6, Color(0.62, 0.12, 0.08))
+	_update_fog()
+
+func _port_px(pid: String) -> Vector2:
+	return frac_to_px(_port_frac(pid))
+
+# 원판 항로 점들(위도, 경도)을 화면 좌표로. 양 끝은 해도 위 항구 자리에 맞춘다.
+func _route_px(from_id: String, to_id: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var path := SeaRoutes.path(from_id, to_id, GameState.data.get("Ports", {}))
+	out.append(_port_px(from_id))
+	for i in range(1, path.size() - 1):
+		var p: Array = path[i]
+		out.append(ll_to_px(float(p[1]), float(p[0])))
+	out.append(_port_px(to_id))
+	return out
+
+func _along(pts: PackedVector2Array, t: float) -> Vector2:
+	var total := 0.0
+	for i in range(pts.size() - 1):
+		total += pts[i].distance_to(pts[i + 1])
+	var goal := total * t
+	for i in range(pts.size() - 1):
+		var d := pts[i].distance_to(pts[i + 1])
+		if goal <= d and d > 0.0:
+			return pts[i].lerp(pts[i + 1], goal / d)
+		goal -= d
+	return pts[pts.size() - 1]
+
+func _dash_line(pts: PackedVector2Array, c: Color) -> void:
+	for i in range(pts.size() - 1):
+		_dash(pts[i], pts[i + 1], c)
+
+func _dash(a: Vector2, b: Vector2, c: Color) -> void:
+	var n := maxi(1, int(a.distance_to(b) / 12.0))
+	for i in n:
+		if i % 2 == 0:
+			draw_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), c, 3.0)
+
+# 안개: 아는 항구·들른 항구 주변만 맑게(셰이더에 최대 96점).
+func _update_fog() -> void:
+	var pts := PackedVector3Array()
+	for pid in GameState.data.get("Ports", {}):
+		var k: String = GameState.knowledge(pid)
+		if k == "unknown":
+			continue
+		var at := _port_px(pid)
+		var radius := _scale() * (9.0 if k == "visited" else (6.0 if k == "known" else 3.0))
+		pts.append(Vector3(at.x / max(size.x, 1.0), at.y / max(size.y, 1.0), radius / max(size.x, 1.0)))
+		if pts.size() >= 96:
+			break
+	var arr: Array = []
+	for i in 96:
+		arr.append(pts[i] if i < pts.size() else Vector3(-5, -5, 0))
+	var sm := fog.material as ShaderMaterial
+	sm.set_shader_parameter("reveal", arr)
+	sm.set_shader_parameter("aspect", size.y / max(size.x, 1.0))
+
+func _zoom(k: float) -> void:
+	view_span = clampf(view_span * k, 12.0, 360.0)
+	queue_redraw()
+
+# ---------- 입력: 끌어서 이동, 휠·두 손가락으로 확대, 눌러서 항구 선택 ----------
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var e := event as InputEventMouseButton
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
+			view_span = clampf(view_span * 0.85, 12.0, 360.0); queue_redraw()
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
+			view_span = clampf(view_span / 0.85, 12.0, 360.0); queue_redraw()
+		elif e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				dragging = true
+				drag_from = e.position
+			else:
+				if dragging and e.position.distance_to(drag_from) < 8.0:
+					_pick(e.position)
+				dragging = false
+	elif event is InputEventMouseMotion and dragging:
+		var m := event as InputEventMouseMotion
+		var k := _px_per_frac()
+		view_center -= Vector2(m.relative.x / k, m.relative.y / (k * AR))
+		view_center = view_center.clamp(Vector2.ZERO, Vector2.ONE)
+		queue_redraw()
+	elif event is InputEventMagnifyGesture:
+		view_span = clampf(view_span / (event as InputEventMagnifyGesture).factor, 12.0, 360.0); queue_redraw()
+
+func _pick(at: Vector2) -> void:
+	if not voyage.is_empty():
+		return
+	var best := ""
+	var bd := 28.0
+	for pid in GameState.data.get("Ports", {}):
+		if GameState.knowledge(pid) == "unknown" or pid == GameState.port_id:
+			continue
+		var d := _port_px(pid).distance_to(at)
+		if d < bd:
+			bd = d
+			best = pid
+	selected = best
+	_refresh_text()
+	queue_redraw()
+
+func _plan_to(pid: String) -> Dictionary:
+	var a := GameState.port(GameState.port_id)
+	var b := GameState.port(pid)
+	# 로블록스판 Sailing.luau 와 같이 원판 항로 길이(SeaRoutes.lengthKm, GPT #21850 디코더)를 쓴다. 항로가 없으면 직선×1.25.
+	var dist := SeaRoutes.length_km(GameState.port_id, pid, GameState.data.get("Ports", {}))
+	if dist <= 0.0:
+		dist = Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
+	var w := Voyage.weather(GameState.day, GameState.port_id)
+	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
+	var p := Voyage.plan(float(GameState.ship_def().get("speed", 7)), GameState.crew, dist, float(w.wind) * band)
+	p["weather"] = w
+	p["band"] = band
+	return p
+
+func _refresh_text() -> void:
+	close_btn.text = L.t("CLOSE")
+	if selected == "":
+		info.text = L.t("MAP_HINT", {"port": GameState.port_name(GameState.port_id), "sup": GameState.supplies, "hull": GameState.hull})
+		sail_btn.visible = false
+		return
+	var p := _plan_to(selected)
+	var lines := [L.t("MAP_DEST", {"port": GameState.port_name(selected)}),
+		L.t("MAP_PLAN", {"km": int(p.distance), "days": p.days, "sup": p.supplies, "have": GameState.supplies}),
+		L.t("MAP_WEATHER", {"w": L.t("W_" + str(p.weather.id).to_upper()), "band": ("+" if p.band >= 1.0 else "") + str(int(round((p.band - 1.0) * 100))) + "%"})]
+	var seen: Dictionary = GameState.price_seen.get(selected, {})
+	if seen.is_empty():
+		lines.append(L.t("MAP_NO_PRICES"))
+	else:
+		lines.append(L.t("MAP_PRICES_SEEN", {"day": int(seen.day) + 1}))
+		var n := 0
+		for gid in seen.goods:
+			if GameState.cargo.has(gid) and n < 4:
+				var pr: Array = seen.goods[gid]
+				lines.append("· " + GameState.good_name(gid) + "  " + L.t("SELL") + " " + str(pr[1]))
+				n += 1
+	info.text = "\n".join(lines)
+	sail_btn.visible = true
+	sail_btn.disabled = GameState.supplies < int(p.supplies)
+	sail_btn.text = L.t("MAP_SAIL") if not sail_btn.disabled else L.t("MAP_NEED_SUP")
+
+func _start_voyage() -> void:
+	if selected == "" or not voyage.is_empty():
+		return
+	var p := _plan_to(selected)
+	if GameState.supplies < int(p.supplies):
+		return
+	var ev := Voyage.roll_event(rng, int(p.days), str(p.weather.id))
+	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
+		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
+	log_label.text = ""
+	sail_btn.visible = false
+
+func _process(delta: float) -> void:
+	if voyage.is_empty() or not visible or voyage.has("paused"):
+		return
+	# 하루 = 0.6초로 진행
+	var before := int(voyage.day_f)
+	voyage.day_f = float(voyage.day_f) + delta / 0.6
+	var now := int(voyage.day_f)
+	if now > before:
+		GameState.day += 1
+		if not voyage.applied and now >= int(voyage.event_day):
+			voyage.applied = true
+			_apply_event(voyage.event)
+	if float(voyage.day_f) >= float(voyage.days):
+		_arrive()
+	queue_redraw()
+
+func _apply_event(ev: Dictionary) -> void:
+	var k := str(ev.kind)
+	var a := float(ev.amount)
+	var GS = GameState
+	match k:
+		"storm", "reef":
+			GS.hull = max(1, GS.hull - int(round(GS.hull * a)))
+		"drift", "merchant", "island":
+			GS.coins += int(a)
+		"fever":
+			GS.crew = max(1, GS.crew - int(a))
+		"rescue":
+			GS.crew += int(a)
+		"school":
+			GS.supplies += int(a)
+		"tailwind", "current":
+			voyage.days = max(1, int(voyage.days) - 1)
+		"fog":
+			voyage.days = int(voyage.days) + 1
+		"pirates":
+			# 원판 Sailing.luau: 해적 사건 → 기존 해전(Battle.encounter). 항해를 멈추고 해전 화면을 띄운다.
+			voyage["paused"] = true
+			naval.start(func() -> float: return rng.randf())
+	if k != "none":
+		var amt := str(int(a)) if a >= 1.0 else str(int(round(a * 100))) + "%"
+		log_label.text = L.t("EV_" + k.to_upper(), {"n": amt})
+		GS.ledger.append({"d": GS.day, "port": voyage.to, "event": k, "amount": a})
+
+func _arrive() -> void:
+	var to: String = voyage.to
+	GameState.supplies = max(0, GameState.supplies - int(voyage.supplies))
+	for k in GameState.stock.keys():
+		GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), float(voyage.days))
+	GameState.port_id = to
+	GameState.mark_visit(to)
+	voyage = {}
+	selected = ""
+	arrived.emit(to)

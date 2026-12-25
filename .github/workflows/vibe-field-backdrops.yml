@@ -1,0 +1,398 @@
+# 바이브 지상 원경 생성기 (오너 지시 2026-12-21: 바이브 엔진 자체 제작, 건축물 제외 자연 경관부터).
+# tools/vibe_field_backdrop.py 를 블렌더 4.2 LTS 헤드리스로 돌려 field_<지점>.glb 와 미리보기 2장을 만든다.
+# 결과는 1일 만료 Actions 결과물로 남긴다. review 단계가 같은 유형끼리 실루엣이 겹치는 지점을 자동으로 다시 만들고,
+# submit=true 면 검수 통과분만 기존 mare-dropbox-inbox-<번호> 후보 PR로 올린다. 병합·등록·AssetIds 반영은 기존
+# owner-mare-essentia-assets 흐름이 검사 통과 후 맡고, 게임은 AssetIds 에 생긴 Terrain/field_<지점>을 그대로 불러온다.
+name: Vibe Field Backdrops
+run-name: Vibe Field Backdrops · ${{ github.event_name == 'schedule' && 'scheduled next 24' || inputs.sites || format('plan {0}', inputs.limit) }}
+on:
+  # [무인 순환] 3시간마다 아직 없는 지점 24곳을 만들고 검수 통과분을 후보 PR로 제출한다.
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: '지점:유형[:팔레트] 목록, 쉼표 구분. 비우면 tools/vibe_field_sites.py 계획 앞에서부터 limit 개'
+        required: false
+        default: ''
+        type: string
+      limit:
+        description: '계획에서 가져올 개수(sites 가 비었을 때)'
+        required: false
+        default: '12'
+        type: string
+      preview:
+        description: '미리보기 렌더 포함'
+        required: false
+        default: true
+        type: boolean
+      submit:
+        description: '검수 통과분을 등록 후보 PR로 제출(기존 자동 병합·등록 경로)'
+        required: false
+        default: false
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: vibe-field-backdrops
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/vibe_field_sites.py
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortCultures.luau
+            roblox-games/mare-essentia/docs/auto_placement_needed.csv
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json
+            roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json
+          sparse-checkout-cone-mode: false
+      - id: split
+        env:
+          SITES: ${{ inputs.sites }}
+          LIMIT: ${{ inputs.limit || '24' }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # 앞 회차 후보 PR이 아직 열려 있으면 이번 정기 회차는 쉰다(중복 제출·쌓임 방지).
+          if [ "$EVENT" = schedule ]; then
+            open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '[.[]|select(.title|startswith("Mare Essentia: vibe field backdrops"))]|length')
+            if [ "$open" != "0" ]; then echo "VIBE_FIELD_WAIT_OPEN_CANDIDATE=$open"; echo "shards=[]" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
+          set -euo pipefail
+          # 최대 6개 묶음으로 나눠 병렬 실행한다. 이름은 소문자·숫자·밑줄만 허용.
+          python3 - <<'PY'
+          import json, os, re
+          import subprocess
+          raw = os.environ["SITES"].strip()
+          if not raw:
+              # skip sites that already have a file, a registry row or a manifest entry
+              import pathlib
+              reg = json.loads(pathlib.Path("roblox-games/mare-essentia/assets-registered.json").read_text())
+              reg = reg.get("assets", reg)
+              mp = pathlib.Path("roblox-games/mare-essentia/assets/terrain/vibe-field-manifest.json")
+              made = {r["file"] for r in json.loads(mp.read_text())["files"]} if mp.exists() else set()
+              plan = subprocess.check_output(["python3", "tools/vibe_field_sites.py", "--spec", "999"], text=True).strip()
+              def key(site):
+                  return ("Naval/" + site) if site.startswith("sea_") else ("Terrain/field_" + site)
+              nmp = pathlib.Path("roblox-games/mare-essentia/assets/naval/vibe-field-manifest.json")
+              if nmp.exists():
+                  made |= {r["file"] for r in json.loads(nmp.read_text())["files"]}
+              def in_repo(site):
+                  # another worker's original already waiting in assets/<kind> or inbox-hold: do not compete with it
+                  name = key(site).split("/")[1] + ".glb"
+                  kind = "naval" if site.startswith("sea_") else "terrain"
+                  hold = "Naval" if site.startswith("sea_") else "Terrain"
+                  for path in (f"roblox-games/mare-essentia/assets/{kind}/{name}", f"roblox-games/mare-essentia/assets/inbox-hold/{hold}/{name}"):
+                      r = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/contents/{path}", "--silent"],
+                                         capture_output=True)
+                      if r.returncode == 0:
+                          return True
+                  return False
+              todo = [x for x in plan.split(",") if x and key(x.split(':')[0]) not in reg
+                      and key(x.split(':')[0]).split("/")[1] + ".glb" not in made]
+              todo = [x for x in todo[:int(os.environ["LIMIT"] or 24) * 2] if not in_repo(x.split(':')[0])]
+              print("VIBE_FIELD_REMAINING=" + str(len(todo)))
+              raw = ",".join(todo[:int(os.environ["LIMIT"] or 24)])
+              if not raw:
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                      f.write("shards=[]\n")
+                  raise SystemExit(0)
+          items = [s.strip() for s in raw.split(",") if s.strip()]
+          print("VIBE_FIELD_PLAN=" + ",".join(items))
+          for s in items:
+              if not re.fullmatch(r"[a-z0-9_]+:[a-z_]+(:[a-z]+(:[a-z+-]+)?)?", s):
+                  raise SystemExit("BAD_SITE_SPEC " + s)
+          n = min(6, max(1, len(items)))
+          shards = [",".join(items[i::n]) for i in range(n)]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("shards=" + json.dumps([s for s in shards if s]) + "\n")
+          PY
+  build:
+    needs: plan
+    if: ${{ needs.plan.outputs.shards != '[]' && needs.plan.outputs.shards != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    env:
+      VIBE_BLENDER_VERSION: '4.2.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/vibe_field_backdrop.py
+            tools/vibe_godot_gate.sh
+            godot-games/sea-ledger/tools/glb_check.gd
+          sparse-checkout-cone-mode: false
+      - name: Restore cached Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
+      - name: Install Blender LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 -qq update >/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -qq install -y --no-install-recommends libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libegl1 >/dev/null
+          dir="$HOME/blender-lts"
+          if [[ ! -x "$dir/blender" ]]; then
+            name="blender-${VIBE_BLENDER_VERSION}-linux-x64"
+            base="https://download.blender.org/release/Blender${VIBE_BLENDER_VERSION%.*}"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name.tar.xz" "$base/$name.tar.xz"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/blender.sha256" "$base/blender-${VIBE_BLENDER_VERSION}.sha256"
+            want=$(awk -v f="$name.tar.xz" '$2==f{print $1}' "$RUNNER_TEMP/blender.sha256")
+            have=$(sha256sum "$RUNNER_TEMP/$name.tar.xz" | cut -d' ' -f1)
+            if [[ -z "$want" || "$want" != "$have" ]]; then echo "BLENDER_SHA256_MISMATCH"; exit 1; fi
+            mkdir -p "$dir"
+            tar -xJf "$RUNNER_TEMP/$name.tar.xz" -C "$dir" --strip-components=1
+          fi
+          printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
+      - name: Generate backdrops
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          PREVIEW: ${{ inputs.preview || 'true' }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/field"
+          mkdir -p "$out"
+          fail=0
+          IFS=',' read -ra items <<< "$SHARD"
+          for item in "${items[@]}"; do
+            IFS=':' read -r site arch palette crop <<< "$item"
+            flags=()
+            [ -n "${palette:-}" ] && flags+=(--palette "$palette")
+            case "${crop:-}" in
+              ""|-) ;;
+              cliff|bluff|low) flags+=(--coast "$crop") ;;
+              cones|cones+terraces|+terraces) [[ "$crop" == *cones* ]] && flags+=(--cones); [[ "$crop" == *terraces* ]] && flags+=(--terraces) ;;
+              *) flags+=(--crop "$crop") ;;
+            esac
+            [ "$PREVIEW" = "true" ] && flags+=(--preview)
+            if ! "$VIBE_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 --threads 0 \
+                --python tools/vibe_field_backdrop.py -- --site "$site" --archetype "$arch" --out "$out" "${flags[@]}" \
+                > "$out/$site.log" 2>&1; then
+              echo "::error::VIBE_FIELD_FAILED $site"; tail -n 15 "$out/$site.log"; fail=1
+            fi
+            grep -h '^VIBE_FIELD_BACKDROP' "$out/$site.log" || true
+          done
+          echo "VIBE_SHARD_DIR=$out" >> "$GITHUB_ENV"
+          exit $fail
+      - name: Restore cached Godot (gate)
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux-gate
+      - name: Godot gate (원경이 고도에서도 열려야 제출)
+        shell: bash
+        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/field" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep results for one day
+        if: ${{ always() && env.VIBE_SHARD_DIR != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: vibe-field-${{ strategy.job-index }}
+          path: ${{ env.VIBE_SHARD_DIR }}
+          retention-days: 1
+
+  review:
+    needs: build
+    if: ${{ always() && needs.build.result != 'cancelled' && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      VIBE_BLENDER_VERSION: '4.2.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vibe-field-*
+          path: ${{ runner.temp }}/field
+          merge-multiple: true
+      - name: Restore cached Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
+      # [불량 자동 수정] 같은 유형끼리 실루엣이 거의 같으면(상관 0.97 이상) 새 시드로 최대 2번 다시 만든다.
+      # 예산·크기 초과나 생성 실패는 FAIL 로 남기고 제출하지 않는다.
+      - name: Review batch and regenerate look-alikes
+        shell: bash
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/field"
+          bl="$HOME/blender-lts/blender"
+          python3 - "$out" "$bl" <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          import itertools
+          out, bl = Path(sys.argv[1]), sys.argv[2]
+          rows = {}
+          for f in sorted([*out.glob("field_*.json"), *out.glob("sea_*.json")]):
+              r = json.loads(f.read_text())
+              rows[r["site"]] = r
+          def corr(a, b):
+              n = len(a)
+              ma, mb = sum(a) / n, sum(b) / n
+              va = sum((x - ma) ** 2 for x in a) ** .5
+              vb = sum((y - mb) ** 2 for y in b) ** .5
+              return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (va * vb + 1e-9)
+          def twins():
+              bad = set()
+              for a, b in itertools.combinations(sorted(rows), 2):
+                  ra, rb = rows[a], rows[b]
+                  if ra["archetype"] == rb["archetype"] and corr(ra["silhouette"], rb["silhouette"]) >= 0.97:
+                      bad.add(b)
+              return bad
+          for attempt in (1, 2):
+              bad = twins()
+              print("VIBE_REVIEW_TWINS", attempt, sorted(bad))
+              if not bad or not Path(bl).exists():
+                  break
+              for site in bad:
+                  r = rows[site]
+                  args = [bl, "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+                          "--python", "tools/vibe_field_backdrop.py", "--", "--site", site, "--archetype", r["archetype"],
+                          "--palette", r["palette"], "--seed", str(r["seed"] + 1009 * attempt), "--out", str(out), "--preview"]
+                  if r.get("crop"):
+                      args += ["--crop", r["crop"]]
+                  if r.get("coast"):
+                      args += ["--coast", r["coast"]]
+                  stem = site if site.startswith("sea_") else f"field_{site}"
+                  ok = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+                  if ok:
+                      rows[site] = json.loads((out / f"{stem}.json").read_text())
+                      rows[site]["autofix"] = f"reseeded {attempt}"
+          bad = twins()
+          for site, r in rows.items():
+              glb = out / (f"{site}.glb" if site.startswith("sea_") else f"field_{site}.glb")
+              r["qa"] = "PASS" if glb.exists() and site not in bad and r["triangles"] <= 2500 and r["bytes"] <= 2_000_000 else "FAIL"
+          (out / "review.json").write_text(json.dumps(rows, ensure_ascii=False))
+          print("VIBE_REVIEW=" + json.dumps({s: (r["qa"], r.get("autofix", "")) for s, r in rows.items()}, ensure_ascii=False))
+          PY
+      - name: Keep reviewed results for one day
+        uses: actions/upload-artifact@v4
+        with:
+          name: vibe-field-reviewed
+          path: ${{ runner.temp }}/field
+          retention-days: 1
+      - name: Create candidate PR app token
+        id: app
+        if: ${{ inputs.submit || github.event_name == 'schedule' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+      # [자동 승인 제출] PASS 이고 저장소·등록표에 아직 없는 지점만 올린다. 기존 원본은 덮어쓰지 않는다.
+      - name: Submit passing backdrops as a candidate PR
+        if: ${{ inputs.submit || github.event_name == 'schedule' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/field"
+          dest=roblox-games/mare-essentia/assets/terrain
+          branch="mare-dropbox-inbox-${GITHUB_RUN_ID}"
+          added=$(python3 - "$out" "$dest" "$GITHUB_RUN_ID" "$(git rev-parse HEAD)" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          out, dest, run, head = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+          review = json.loads((out / "review.json").read_text())
+          registered = json.loads(Path("roblox-games/mare-essentia/assets-registered.json").read_text())
+          registered = registered.get("assets", registered)
+          manifests = {}
+          def manifest_for(d):
+              if d not in manifests:
+                  mp = d / "vibe-field-manifest.json"
+                  manifests[d] = json.loads(mp.read_text()) if mp.exists() else {"generator": "tools/vibe_field_backdrop.py", "files": []}
+              return manifests[d]
+          added = []
+          for site, r in sorted(review.items()):
+              naval = site.startswith("sea_")
+              name = f"{site}.glb" if naval else f"field_{site}.glb"
+              dest = Path("roblox-games/mare-essentia/assets/naval") if naval else Path(sys.argv[2])
+              key = ("Naval/" + site) if naval else f"Terrain/field_{site}"
+              manifest = manifest_for(dest)
+              have = {row["file"] for row in manifest["files"]}
+              if r.get("qa") != "PASS" or (dest / name).exists() or name in have or key in registered:
+                  continue
+              data = (out / name).read_bytes()
+              sha = hashlib.sha256(data).hexdigest()
+              blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+              (dest / name).write_bytes(data)
+              proof = {"source": "vibe-field-backdrop-generator", "author": "Mare Essentia project original (vibe generator)",
+                       "ownerDirective": "2026-12-21-vibe-field-generator", "license": "PROJECT_ORIGINAL_ART",
+                       "projectOriginal": True, "derived": False, "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+                       "bytes": len(data), "triangles": r["triangles"], "sourceSha256": sha, "sha256": sha,
+                       "sourceGitBlobSha1": blob, "targetAssetKey": key,
+                       "sourceScript": "tools/vibe_field_backdrop.py", "generatorCommit": head, "workflowRun": run,
+                       "params": {k: r.get(k) for k in ("archetype", "palette", "crop", "coast", "seed")},
+                       "automatedQa": {"result": "PASS", "triangles": r["triangles"], "bytes": len(data),
+                                       "autofix": r.get("autofix", "")}, "externalSources": []}
+              (dest / (name + ".license.json")).write_text(json.dumps(proof, ensure_ascii=False, indent=2) + "\n")
+              manifest["files"].append({"file": name, "sha256": sha, "gitBlobSha1": blob, "bytes": len(data),
+                                        "triangles": r["triangles"], "qa": "PASS", "workflowRun": run})
+              added.append(site)
+          for d, m in manifests.items():
+              (d / "vibe-field-manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n")
+          print(" ".join(added))
+          PY
+          )
+          if [ -z "$added" ]; then echo "VIBE_SUBMIT_NOTHING_NEW"; exit 0; fi
+          echo "VIBE_SUBMIT_SITES=$added"
+          # Same as the existing intake: build the candidate commit with the Git data API (no shallow push).
+          python3 - "$dest" "$branch" "$(git rev-parse HEAD)" <<'PY'
+          import base64, json, os, subprocess, sys
+          from pathlib import Path
+          dest, branch, head = sys.argv[1], sys.argv[2], sys.argv[3]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def gh(path, body):
+              r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/{path}", "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
+              if r.returncode:
+                  raise SystemExit("VIBE_SUBMIT_API_FAILED " + path + " " + r.stderr[-300:])
+              return json.loads(r.stdout)
+          changed = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--", dest,
+                                             "roblox-games/mare-essentia/assets/naval"], text=True).splitlines()
+          entries = []
+          for line in changed:
+              path = line[3:].strip().strip('"')
+              raw = Path(path).read_bytes()
+              blob = gh("git/blobs", {"content": base64.b64encode(raw).decode(), "encoding": "base64"})
+              entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+          base_tree = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/git/commits/{head}"], text=True))["tree"]["sha"]
+          tree = gh("git/trees", {"base_tree": base_tree, "tree": entries})
+          commit = gh("git/commits", {"message": f"Mare Essentia: vibe field backdrops ({len(entries)} files) from run {os.environ['GITHUB_RUN_ID']}",
+                                      "tree": tree["sha"], "parents": [head]})
+          gh("git/refs", {"ref": "refs/heads/" + branch, "sha": commit["sha"]})
+          print("VIBE_SUBMIT_BRANCH", branch, commit["sha"], len(entries))
+          PY
+          if [ -z "${APP_TOKEN:-}" ]; then echo "VIBE_SUBMIT_APP_TOKEN_UNAVAILABLE branch=$branch"; exit 1; fi
+          GH_TOKEN="$APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "Mare Essentia: vibe field backdrops from run ${GITHUB_RUN_ID}" \
+            --body "Generated by tools/vibe_field_backdrop.py, automated review PASS (budget <= 2,500 triangles, <= 2 MB, no look-alike silhouettes). Sites: $added. The existing intake merges after checks and registers through tools/mare-essentia-upload-assets.mjs."

@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_sekibune",
+  "bytes": 22672,
+  "triangles": 740,
+  "sourceSha256": "a8c04775e197f007fd20887b550c2269eee42fc9a77badde6626178a7a915e83",
+  "sha256": "a8c04775e197f007fd20887b550c2269eee42fc9a77badde6626178a7a915e83",
+  "sourceGitBlobSha1": "330d924be896602f3f0f70e1cb6bffe1d960f6f8",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "sekibune",
+    "parent": "roblox-games/mare-essentia/assets/naval/sekibune-v5.glb",
+    "parentSha256": "91cb4da09529ebe128d9e7353f8df1d16f839d277f8e9c11ce13c89ca10947f4"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 740,
+    "bytes": 22672
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/sekibune-v5.glb",
+      "sha256": "91cb4da09529ebe128d9e7353f8df1d16f839d277f8e9c11ce13c89ca10947f4",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

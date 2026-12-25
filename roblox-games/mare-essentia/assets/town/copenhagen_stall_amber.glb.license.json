@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/copenhagen_stall_amber",
+  "bytes": 158528,
+  "triangles": 701,
+  "sourceSha256": "b7883edc1cbf5f10a6ea373d4c6029b3b997f8087e881fd88e0dbcb66cce0a21",
+  "sha256": "b7883edc1cbf5f10a6ea373d4c6029b3b997f8087e881fd88e0dbcb66cce0a21",
+  "sourceGitBlobSha1": "ca5a7f3cc89921cdac99e7afde59568dc7f50e6f",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "copenhagen",
+    "style": "north",
+    "good": "amber"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 701,
+    "bytes": 158528
+  }
+}

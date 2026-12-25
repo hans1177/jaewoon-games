@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 143472,
+  "triangles": 2400,
+  "sourceSha256": "e7b2d3166b2bbd4ed8aeba18f902b243a41fadb9edee99b3aa7b8d4e26fc9667",
+  "sha256": "e7b2d3166b2bbd4ed8aeba18f902b243a41fadb9edee99b3aa7b8d4e26fc9667",
+  "sourceGitBlobSha1": "59540955ab62122101dc00afa0c34e4151630a2e",
+  "targetAssetKey": "Naval/sea_atlantic_islands_far",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "65928e1340baf569aeb6897f9b73c9c18b735f46",
+  "workflowRun": "50880199631",
+  "params": {
+    "archetype": "sea_far",
+    "palette": "volcanic",
+    "crop": null,
+    "coast": null,
+    "seed": 1468
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 143472,
+    "autofix": ""
+  },
+  "externalSources": []
+}

@@ -1,0 +1,652 @@
+extends Node3D
+## 바다의 장부 S1 첫 장면: 바다·하늘·항구·배 조종·입항.
+## 데이터는 로블록스판 Luau에서 뽑은 data/ports.json 을 읽는다(숫자를 여기서 고치지 않는다).
+
+# 바다 v2: 큰 너울 → 잔물결 6겹(방향·가파름·파장). 셰이더와 배 부력이 같은 값을 쓴다.
+const WAVES := [Vector4(1.0, 0.35, 0.10, 62.0), Vector4(0.7, 0.9, 0.09, 41.0), Vector4(-0.5, 1.0, 0.08, 27.0),
+	Vector4(0.2, -1.0, 0.06, 17.0), Vector4(-0.9, -0.3, 0.05, 11.0), Vector4(0.6, -0.6, 0.04, 7.0)]
+# S2: 두 항구 사이 왕복 교역(세계 지도·항로는 S3). 위치는 장면 좌표(m).
+# S3: 3D 장면에는 지금 머무는 항구 하나만 둔다. 먼 바다 이동은 세계 지도(map_ui)에서 하루씩 진행한다.
+const PORTS := [
+	{"id": "home", "center": Vector3(0, 0, -260), "houses": ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]},
+]
+
+var ports_data: Dictionary = {}
+var ship: Node3D
+var ship_speed := 0.0
+var ship_heading := 0.0
+var ship_length := 20.0
+var ship_draft := 0.0
+var ship_beam := 8.0
+var ocean_mat: ShaderMaterial
+var trail: Array = []        # 항적 점 [x, z, 생성 시각, 속도]
+var trail_timer := 0.0
+var bow_spray: CPUParticles3D
+var heave_vel := 0.0
+var cam: Camera3D
+var cam_yaw := 0.0
+var hud_title: Label
+var hud_info: Label
+var hud_prompt: Label
+var port_center := Vector3(0, 0, -260)
+var near_port := ""
+var last_port := "lisbon"
+var market: Control
+var shot_market := false
+var shot_ledger := false
+var shot_map := false
+var shot_title := false
+var shot_port := false
+var shot_battle := false
+var title_ui: Control
+var map_ui: Control
+var map_btn: Button
+var ledger_ui: Control
+var shot_path := ""
+var shot_frames := 0
+var docked := false
+var touch: Control
+var quality := "high"
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot="):
+			shot_path = a.substr(7)
+		if a.begins_with("--lang="):
+			L.set_lang(a.substr(7))
+		if a.begins_with("--port="):
+			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-battle":
+			shot_battle = true
+			GameState.new_game("portugal")
+		if a == "--shot-port":
+			shot_port = true
+		if a == "--shot-title":
+			shot_title = true
+		if a == "--shot-map":
+			shot_map = true
+			GameState.new_game("portugal")
+		if a == "--shot-ledger":
+			shot_ledger = true
+			GameState.new_game("portugal")
+		if a == "--shot-market":
+			shot_market = true
+			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
+	ports_data = _load_json("res://data/ports.json")
+	_build_environment()
+	_build_ocean()
+	_build_port(GameState.port_id)
+	_build_ship()
+	_build_camera()
+	_build_hud()
+	_build_title()
+	_apply_quality()
+
+# 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
+func _build_title() -> void:
+	if shot_path != "" and not shot_title:
+		return
+	var tl := CanvasLayer.new()
+	tl.layer = 20
+	add_child(tl)
+	title_ui = load("res://scripts/title_ui.gd").new()
+	tl.add_child(title_ui)
+	title_ui.started.connect(func():
+		if ledger_ui: ledger_ui.refresh()
+		if market: market.refresh())
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("데이터 없음: " + path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+# ---------- 환경 ----------
+func _build_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var mat := ProceduralSkyMaterial.new()
+	mat.sky_top_color = Color(0.30, 0.48, 0.72)
+	mat.sky_horizon_color = Color(0.93, 0.80, 0.62)
+	mat.ground_horizon_color = Color(0.70, 0.66, 0.60)
+	mat.ground_bottom_color = Color(0.12, 0.20, 0.26)
+	mat.sun_angle_max = 30.0
+	sky.sky_material = mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.45
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.86, 0.80, 0.72)
+	env.fog_density = 0.0009
+	env.fog_aerial_perspective = 0.4
+	env.glow_enabled = true
+	env.glow_intensity = 0.15
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-24, 35, 0)
+	sun.light_color = Color(1.0, 0.92, 0.80)
+	sun.light_energy = 1.7
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 300.0
+	add_child(sun)
+
+func _build_ocean() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1600, 1600)
+	plane.subdivide_width = 220
+	plane.subdivide_depth = 220
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/ocean.gdshader")
+	var wv: Array = []
+	for w in WAVES:
+		wv.append(w)
+	sm.set_shader_parameter("waves", wv)
+	sm.set_shader_parameter("ripple_a", _ripple_tex(0.012, 7))
+	sm.set_shader_parameter("ripple_b", _ripple_tex(0.03, 21))
+	ocean_mat = sm
+	var mi := MeshInstance3D.new()
+	mi.mesh = plane
+	mi.material_override = sm
+	mi.name = "Ocean"
+	add_child(mi)
+
+func _ripple_tex(freq: float, seed_n: int) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = freq
+	n.seed = seed_n
+	n.fractal_octaves = 3
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.as_normal_map = true
+	t.bump_strength = 6.0
+	t.noise = n
+	return t
+
+# 나무결: 한 방향으로 길게 늘인 잡음을 세 방향 투영으로 곱해 판자 결과 얼룩을 만든다.
+var _wood_grain: NoiseTexture2D
+func _wood_tex() -> NoiseTexture2D:
+	if _wood_grain:
+		return _wood_grain
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_PERLIN
+	n.frequency = 0.02
+	n.fractal_octaves = 4
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 128
+	t.seamless = true
+	t.noise = n
+	var g := Gradient.new()
+	g.set_color(0, Color(0.70, 0.66, 0.60))
+	g.set_color(1, Color(1.08, 1.04, 0.98))
+	t.color_ramp = g
+	_wood_grain = t
+	return t
+
+# ---------- 항구 ----------
+func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float) -> Node3D:
+	var scene: PackedScene = load(path)
+	if scene == null:
+		push_error("모델 없음: " + path)
+		return null
+	var n: Node3D = scene.instantiate()
+	(port_root if port_root else self).add_child(n)
+	var aabb := _aabb(n)
+	var biggest: float = max(aabb.size.x, max(aabb.size.y, aabb.size.z))
+	if target_size > 0.0 and biggest > 0.001:
+		n.scale = Vector3.ONE * (target_size / biggest)
+	n.rotation_degrees.y = yaw_deg
+	aabb = _aabb(n)
+	n.position = pos - Vector3(0, aabb.position.y - n.position.y, 0)
+	return n
+
+# 로블록스용으로 만든 원본은 색을 sRGB 값 그대로 glTF 선형 색칸에 적었다. 고도에서 원래 색으로 보이게 되돌린다.
+func _fix_roblox_colors(root: Node) -> void:
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture == null:
+				var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate()
+				dup.albedo_color = dup.albedo_color.srgb_to_linear()
+				dup.roughness = max(dup.roughness, 0.7)
+				var nm := String(mat.resource_name).to_lower()
+				if nm.begins_with("sail"):
+					# 돛: 양면, 리넨 천(빛이 비치는 느낌은 약한 뒷빛)
+					dup.cull_mode = BaseMaterial3D.CULL_DISABLED
+					dup.roughness = 0.95
+					dup.backlight_enabled = true
+					dup.backlight = Color(0.35, 0.30, 0.22)
+				elif nm in ["darkwood", "hull", "hull2", "seam", "wood", "pale", "decklight", "deck", "window", "rig", "rope"]:
+					# 나무: 판자 결 + 거칠기 차이(세 방향 투영이라 원본 UV가 없어도 된다)
+					dup.detail_enabled = true
+					dup.detail_mask = null
+					dup.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+					dup.detail_albedo = _wood_tex()
+					dup.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+					dup.uv1_triplanar = true
+					dup.uv1_scale = Vector3(0.6, 2.4, 0.6)
+					dup.roughness = 0.82
+				elif nm in ["bronze", "gold", "iron"]:
+					dup.metallic = 0.75 if nm != "iron" else 0.55
+					dup.roughness = 0.38
+				else:
+					dup.metallic = minf(dup.metallic, 0.15)  # 텍스처 없는 건물 재질이 쇠처럼 번쩍이지 않게
+				mi.set_surface_override_material(i, dup)
+
+func _aabb(root: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		if first:
+			out = box
+			first = false
+		else:
+			out = out.merge(box)
+	return out
+
+# [A7 항구 3D 자동 이식] 로블록스판 항구 자산을 그대로: data/port_kits.json(tools/port_kits.py)이
+# 항구마다 랜드마크·광장·노점·가로등·주택을 고른다(전용 자산이 없으면 같은 문화권 공용). 입항할 때마다 다시 짓는다.
+var port_root: Node3D
+var port_kits := {}
+
+func _build_port(pid: String) -> void:
+	if port_kits.is_empty():
+		var f := FileAccess.open("res://data/port_kits.json", FileAccess.READ)
+		port_kits = (JSON.parse_string(f.get_as_text()) as Dictionary).get("kits", {}) if f else {}
+	if port_root:
+		port_root.queue_free()
+	port_root = Node3D.new()
+	port_root.name = "Port"
+	add_child(port_root)
+	var kit: Dictionary = port_kits.get(pid, port_kits.get("lisbon", {}))
+	var port_center: Vector3 = PORTS[0].center
+	var quay := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(240, 4, 80)
+	quay.mesh = box
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.62, 0.56, 0.47)
+	stone.roughness = 0.95
+	quay.material_override = stone
+	quay.position = port_center + Vector3(0, 0.5, -24)
+	quay.name = "Quay"
+	port_root.add_child(quay)
+	var top := port_center.y + 2.5
+	var T := "res://assets/shared/town/%s.glb"
+	# 뒷줄 주택
+	var houses: Array = kit.get("houses", [])
+	for i in houses.size():
+		_place(T % houses[i], port_center + Vector3(-70 + i * 30, top, -50), 180.0, 22.0)
+	# 가운데 광장, 양옆 노점
+	if kit.get("plaza"):
+		_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
+	var stalls: Array = kit.get("stalls", [])
+	for i in stalls.size():
+		var side := -1.0 if i % 2 == 0 else 1.0
+		_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
+	# 부두 가장자리 가로등
+	if kit.get("lamp"):
+		for i in 5:
+			_place(T % kit.lamp, port_center + Vector3(-90 + i * 45, top, 10), 0.0, 7.0)
+	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
+	if kit.get("landmark"):
+		_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
+	else:
+		_place(T % "london_bld_lighthouse", port_center + Vector3(118, top, 4), 0.0, 40.0)
+	var N := "res://assets/shared/naval/%s.glb"
+	for i in 5:
+		_place(N % "dock-side", port_center + Vector3(-60 + i * 30, top - 1.8, 22), 0.0, 14.0)
+	for i in 6:
+		_place(N % "crate", port_center + Vector3(-40 + i * 5.5, top, 8), float(i) * 23.0, 2.2)
+	_place(N % "buoy", port_center + Vector3(-30, 0, 74), 0.0, 4.0)
+	_place(N % "buoy", port_center + Vector3(40, 0, 74), 0.0, 4.0)
+	_fix_roblox_colors(port_root)
+
+# ---------- 배 ----------
+func _build_ship() -> void:
+	ship = Node3D.new()
+	ship.name = "PlayerShip"
+	add_child(ship)
+	var scene: PackedScene = load("res://assets/ships/carrack-v5.glb")
+	var model: Node3D = scene.instantiate()
+	ship.add_child(model)
+	_fix_roblox_colors(model)
+	var aabb := _aabb(model)
+	var length: float = max(aabb.size.x, aabb.size.z)
+	var s: float = 34.0 / max(length, 0.001)
+	model.scale = Vector3.ONE * s
+	aabb = _aabb(model)
+	# 원본은 X축이 길면 90도 돌려 뱃머리가 -Z(앞)를 보게 한다.
+	if aabb.size.x > aabb.size.z:
+		model.rotation_degrees.y = 90.0
+		aabb = _aabb(model)
+	ship_length = max(aabb.size.x, aabb.size.z)
+	ship_beam = min(aabb.size.x, aabb.size.z)
+	_build_spray()
+	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
+	ship_draft = aabb.position.y + aabb.size.y * 0.18
+	model.position.y -= ship_draft
+	ship.position = Vector3(0, 0, 60)
+
+func _wave_height(p: Vector2, t: float) -> Dictionary:
+	# 셰이더와 같은 게르스트너 식(배가 파도를 탄다).
+	var h := 0.0
+	var nx := 0.0
+	var nz := 0.0
+	for w in WAVES:
+		var k: float = TAU / w.w
+		var c: float = sqrt(9.8 / k)
+		var d := Vector2(w.x, w.y).normalized()
+		var f: float = k * (d.dot(p) - c * t)
+		var a: float = w.z / k
+		h += a * sin(f)
+		nx += d.x * w.z * cos(f)
+		nz += d.y * w.z * cos(f)
+	return {"h": h, "nx": nx, "nz": nz}
+
+# 뱃머리 물보라: 속도에 비례해 흰 물방울이 튄다(호환 렌더러에서도 도는 CPU 입자).
+func _build_spray() -> void:
+	bow_spray = CPUParticles3D.new()
+	bow_spray.amount = 90
+	bow_spray.lifetime = 1.1
+	bow_spray.local_coords = false
+	bow_spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bow_spray.emission_box_extents = Vector3(ship_beam * 0.35, 0.2, 0.8)
+	bow_spray.direction = Vector3(0, 1, -0.4)
+	bow_spray.spread = 35.0
+	bow_spray.initial_velocity_min = 2.5
+	bow_spray.initial_velocity_max = 5.5
+	bow_spray.gravity = Vector3(0, -9.8, 0)
+	bow_spray.scale_amount_min = 0.5
+	bow_spray.scale_amount_max = 1.3
+	var q := QuadMesh.new()
+	q.size = Vector2(0.9, 0.9)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	var grad := GradientTexture2D.new()
+	grad.fill = GradientTexture2D.FILL_RADIAL
+	grad.fill_from = Vector2(0.5, 0.5)
+	grad.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.95))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	grad.gradient = g
+	m.albedo_texture = grad
+	q.material = m
+	bow_spray.mesh = q
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 0.9))
+	cr.set_color(1, Color(1, 1, 1, 0.0))
+	bow_spray.color_ramp = cr
+	bow_spray.position = Vector3(0, 0.4, -ship_length * 0.47)
+	ship.add_child(bow_spray)
+
+# ---------- 카메라 ----------
+func _build_camera() -> void:
+	cam = Camera3D.new()
+	cam.fov = 55.0
+	cam.far = 2500.0
+	add_child(cam)
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	# 리스본 데모 선장 초상(GPT #21854, 로블록스판 원화 그대로)
+	var face := TextureRect.new()
+	face.texture = load("res://assets/portraits/hero_portugal_v2_04.png")
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.position = Vector2(16, 14)
+	face.size = Vector2(72, 72)
+	face.clip_contents = true
+	layer.add_child(face)
+	hud_title = Label.new()
+	hud_title.text = L.t("GAME_TITLE") + " · SEA LEDGER 1517"
+	hud_title.position = Vector2(100, 18)
+	hud_title.add_theme_font_size_override("font_size", 22)
+	hud_title.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
+	hud_title.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
+	hud_title.add_theme_constant_override("outline_size", 6)
+	layer.add_child(hud_title)
+	hud_info = Label.new()
+	hud_info.position = Vector2(100, 52)
+	hud_info.add_theme_font_size_override("font_size", 16)
+	hud_info.add_theme_color_override("font_color", Color(0.96, 0.90, 0.78))
+	hud_info.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
+	hud_info.add_theme_constant_override("outline_size", 5)
+	layer.add_child(hud_info)
+	# [모바일 대비] 터치 조작 + 마우스 겸용. 터치 기기에서 마우스 흉내 입력을 켠다.
+	touch = load("res://scripts/touch_controls.gd").new()
+	layer.add_child(touch)
+	touch.dock_pressed.connect(_toggle_dock)
+	market = load("res://scripts/market_ui.gd").new()
+	market.visible = false
+	layer.add_child(market)
+	market.closed.connect(_toggle_dock)
+	ledger_ui = load("res://scripts/ledger_ui.gd").new()
+	layer.add_child(ledger_ui)
+	map_ui = load("res://scripts/map_ui.gd").new()
+	map_ui.visible = false
+	layer.add_child(map_ui)
+	map_ui.closed.connect(func(): map_ui.visible = false)
+	map_ui.arrived.connect(_on_arrived)
+	map_btn = UISkin.button("", "paper", Vector2(130, 64))
+	map_btn.anchor_left = 1.0
+	map_btn.anchor_right = 1.0
+	map_btn.offset_left = -290
+	map_btn.offset_right = -156
+	map_btn.offset_top = 14
+	map_btn.offset_bottom = 78
+	map_btn.pressed.connect(_open_map)
+	layer.add_child(map_btn)
+	hud_prompt = Label.new()
+	hud_prompt.anchor_left = 0.5
+	hud_prompt.anchor_right = 0.5
+	hud_prompt.anchor_top = 0.3
+	hud_prompt.position = Vector2(-200, 0)
+	hud_prompt.size = Vector2(400, 40)
+	hud_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_prompt.add_theme_font_size_override("font_size", 20)
+	hud_prompt.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
+	hud_prompt.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
+	hud_prompt.add_theme_constant_override("outline_size", 6)
+	layer.add_child(hud_prompt)
+
+func _toggle_dock() -> void:
+	docked = not docked
+	ship_speed = 0.0
+	if docked:
+		near_port = GameState.port_id
+		GameState.mark_visit(near_port)
+		GameState.remember_prices(near_port)
+		market.open(near_port)
+	market.visible = docked
+
+func _open_map() -> void:
+	if market.visible:
+		return
+	map_ui.visible = true
+	map_ui.open_map()
+
+# 먼 바다 항해를 마치고 새 항구에 닿으면: 배를 항구 앞바다에 두고 교역소를 연다.
+func _on_arrived(pid: String) -> void:
+	map_ui.visible = false
+	near_port = pid
+	_build_port(pid)
+	ship.position = Vector3(0, 0, -200)
+	ship_heading = 0.0
+	ship_speed = 0.0
+	docked = false
+	_toggle_dock()
+
+# [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
+func _apply_quality() -> void:
+	if OS.has_feature("mobile"):
+		quality = "low"
+	quality = str(L._load_settings().get("quality", quality))  # 시작 화면 설정
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--quality="):
+			quality = a.substr(10)
+	# 작은 화면(폰)에서는 글자·버튼이 반으로 줄지 않게 UI 배율을 올린다.
+	var vs := Vector2(DisplayServer.window_get_size())
+	if OS.has_feature("mobile") or vs.y < 500.0:
+		get_tree().root.content_scale_factor = 1.7
+	if quality != "low":
+		return
+	for n in find_children("*", "DirectionalLight3D", true, false):
+		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
+	var ocean := get_node_or_null("Ocean") as MeshInstance3D
+	if ocean:
+		var pm := ocean.mesh as PlaneMesh
+		pm.subdivide_width = 110
+		pm.subdivide_depth = 110
+	Engine.max_fps = 30
+
+func _port_name(pid := "") -> String:
+	return GameState.port_name(pid if pid != "" else near_port)
+
+func _physics_process(delta: float) -> void:
+	if title_ui and title_ui.visible and not shot_title:
+		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
+	var t := Time.get_ticks_msec() / 1000.0
+	var throttle := Input.get_axis("throttle_down", "throttle_up")
+	var rudder := Input.get_axis("rudder_right", "rudder_left")
+	if touch and touch.stick != Vector2.ZERO:
+		throttle = touch.stick.y
+		rudder = -touch.stick.x
+	if shot_path != "" and not shot_market and not shot_ledger:
+		throttle = 0.8
+		rudder = 0.0 if shot_frames < 100 else 0.12
+	if not docked:
+		ship_speed = move_toward(ship_speed, throttle * 14.0, delta * 4.0)
+		ship_heading += rudder * delta * 0.5 * clamp(abs(ship_speed) / 6.0, 0.2, 1.0)
+	var fwd := Vector3(-sin(ship_heading), 0, -cos(ship_heading))
+	ship.position += fwd * ship_speed * delta
+	# 바다 판은 배를 따라 움직인다(셰이더가 세계 좌표로 파도를 그려서 이음매가 없다).
+	var ocean := get_node_or_null("Ocean") as Node3D
+	if ocean:
+		ocean.position = Vector3(snappedf(ship.position.x, 8.0), 0, snappedf(ship.position.z, 8.0))
+	# [부력 4점] 뱃머리·고물·좌현·우현 수면 높이로 기울기·높이를 정하고, 스프링으로 부드럽게 따라간다.
+	var right := Vector3(cos(ship_heading), 0, -sin(ship_heading))
+	var half := ship_length * 0.42
+	var hb := float(_wave_height(Vector2(ship.position.x + fwd.x * half, ship.position.z + fwd.z * half), t).h)
+	var hs := float(_wave_height(Vector2(ship.position.x - fwd.x * half, ship.position.z - fwd.z * half), t).h)
+	var hp := float(_wave_height(Vector2(ship.position.x - right.x * ship_beam * 0.5, ship.position.z - right.z * ship_beam * 0.5), t).h)
+	var hr := float(_wave_height(Vector2(ship.position.x + right.x * ship_beam * 0.5, ship.position.z + right.z * ship_beam * 0.5), t).h)
+	var target_y := (hb + hs + hp + hr) * 0.25
+	heave_vel += ((target_y - ship.position.y) * 14.0 - heave_vel * 4.5) * delta
+	ship.position.y += heave_vel * delta
+	var pitch: float = clamp(atan2(hb - hs, half * 2.0) * 0.9, -0.14, 0.14)
+	var roll: float = clamp(atan2(hp - hr, ship_beam) * 0.7 - rudder * ship_speed * 0.006, -0.18, 0.18)
+	ship.rotation.x = lerp_angle(ship.rotation.x, pitch, clamp(delta * 3.0, 0.0, 1.0))
+	ship.rotation.z = lerp_angle(ship.rotation.z, roll, clamp(delta * 2.5, 0.0, 1.0))
+	ship.rotation.y = ship_heading
+	# [항적] 0.25초마다 배 고물 위치를 기록해 셰이더가 갈라지는 물길·거품을 그린다.
+	trail_timer += delta
+	if trail_timer >= 0.25:
+		trail_timer = 0.0
+		var stern := ship.position - fwd * half
+		trail.push_front([stern.x, stern.z, t, abs(ship_speed)])
+		if trail.size() > 24:
+			trail.resize(24)
+	if ocean_mat:
+		var pts: Array = []
+		for i in 24:
+			if i < trail.size():
+				var e: Array = trail[i]
+				pts.append(Vector4(e[0], e[1], t - float(e[2]), e[3]))
+			else:
+				pts.append(Vector4(0, 0, -1, 0))
+		ocean_mat.set_shader_parameter("trail", pts)
+		ocean_mat.set_shader_parameter("ship_pos", ship.position)
+		ocean_mat.set_shader_parameter("ship_fwd", Vector2(fwd.x, fwd.z))
+		ocean_mat.set_shader_parameter("ship_speed", abs(ship_speed))
+		ocean_mat.set_shader_parameter("ship_len", ship_length)
+		ocean_mat.set_shader_parameter("ship_beam", ship_beam)
+	if bow_spray:
+		bow_spray.emitting = abs(ship_speed) > 2.0
+		var k: float = clamp(abs(ship_speed) / 14.0, 0.0, 1.0)
+		bow_spray.initial_velocity_min = 1.5 + 2.0 * k
+		bow_spray.initial_velocity_max = 2.5 + 4.5 * k
+	# 카메라: 배 뒤 비스듬히 위에서 부드럽게 따라간다.
+	cam_yaw = lerp_angle(cam_yaw, ship_heading, delta * 1.5)
+	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
+	var want := ship.position + back * ship_length * 1.6 + Vector3(0, ship_length * 0.55, 0) + back.cross(Vector3.UP) * ship_length * 0.35
+	cam.position = cam.position.lerp(want, clamp(delta * 3.0, 0.0, 1.0)) if cam.position.length() > 1.0 else want
+	cam.look_at(ship.position + Vector3(0, ship_length * 0.12, 0) - back * ship_length * 0.4, Vector3.UP)
+	var dist := 1e9
+	var near := false
+	for P in PORTS:
+		var d := Vector2(ship.position.x - P.center.x, ship.position.z - P.center.z - 60).length()
+		if d < dist:
+			dist = d
+	near_port = GameState.port_id
+	near = dist < 90.0
+	hud_info.text = L.t("HUD_SAIL", {"kn": "%.1f" % (abs(ship_speed) * 1.94), "hdg": "%03d" % int(fposmod(-rad_to_deg(ship_heading), 360.0)), "port": _port_name(), "dist": int(dist)}) + "\n" + L.t("HUD_FUNDS", {"coins": GameState.coins, "used": GameState.cargo_used(), "cap": GameState.cargo_cap()})
+	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
+	if market and market.visible:
+		hud_prompt.text = ""
+	hud_title.visible = not (market and market.visible) and not (ledger_ui and ledger_ui.open) and not (map_ui and map_ui.visible)
+	if map_btn:
+		map_btn.text = L.t("MAP_OPEN")
+		map_btn.visible = not (market and market.visible) and not (map_ui and map_ui.visible)
+	hud_info.visible = hud_title.visible
+	if touch:
+		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
+	if Input.is_action_just_pressed("dock") and (near or docked):
+		_toggle_dock()
+	if shot_path != "":
+		shot_frames += 1
+		if shot_market and shot_frames == 20 and not docked:
+			ship.position = Vector3(0, 0, -200)
+			GameState.buy("lisbon", "salt", 3)
+			_toggle_dock()
+		if not shot_market and not shot_ledger and shot_frames == 3 and ledger_ui:
+			ledger_ui.set_open(false)
+		if shot_market and shot_frames == 25 and ledger_ui:
+			ledger_ui.set_open(false)
+		if shot_ledger and shot_frames == 20:
+			# 튜토리얼 한 바퀴를 실제 규칙으로 실행: 리스본 후추 5개 → 런던 입항 → 판매
+			GameState.buy("lisbon", "pepper", 5)
+			GameState.day += 3
+			GameState.port_id = "london"
+			GameState.mark_visit("london")
+			GameState.sell("london", "pepper", 5)
+			ledger_ui.set_open(true)
+		if shot_map and shot_frames == 15:
+			ledger_ui.set_open(false)
+			_open_map()
+			map_ui.selected = "london"
+			map_ui._refresh_text()
+			map_ui.queue_redraw()
+		if shot_port and shot_frames < 140:
+			ship.position = Vector3(10, 0, -175)  # 항구 가까이(항구 3D 검사용)
+			ship_speed = 0.0
+		if shot_battle and shot_frames == 10:
+			ledger_ui.set_open(false)
+			_open_map()
+			map_ui.naval.start(Combat.lcg(4242))
+		if shot_battle and shot_frames == 40:
+			map_ui.naval.skip_to_end()
+		if shot_frames == 150:
+			var img := get_viewport().get_texture().get_image()
+			img.save_png(shot_path)
+			get_tree().quit()

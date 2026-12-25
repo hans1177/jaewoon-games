@@ -12,7 +12,7 @@ export type Card = {
 	description: string,
 	source: string, -- 발견 방법 (표시용)
 	fromYear: number?, -- 실제 등장 시기 이전 연구/발견 방지(명시된 카드만)
-	research: { found: { string }?, reported: { string }?, quest: string?, assistDisc: string?, allowReported: string? }?, -- 단계형 연구 과정(신규 카드만)
+	research: { found: { string }?, reported: { string }?, quest: string?, assistDisc: string?, allowReported: string?, studyOnly: boolean? }?, -- 단계형 연구 과정(신규 카드만)
 	visitPort: string?, -- 단순 방문으로 등록되는 카드만 명시. 기존 지점의 드롭률은 바꾸지 않는다.
 	meta: {
 		kind: string?, -- 오인 분류 방지: 신규/애매한 개체는 명시 종류가 기존 이름 유추보다 우선한다.
@@ -51,6 +51,11 @@ end
 
 local Rows: { { any } } = {
 	-- [세계 백과 14영역] 기존 저장·보상·발견 경로 재사용. 대표 카드 24장을 유형/무형 혼합 등록한다.
+	-- 학자 개인의 기록. 실물/성과 지식과 다른 ID이며 해당 학자의 실제 연구 보고를 끝낸 뒤에만 입고된다.
+	-- 1554 Cruijdeboeck: https://www.rijksmuseum.nl/en/collection/object/Dodoens-Cruijdeboeck-met-voorstellingen-van-planten--b5a8edf94b3751e1cc832f6e9729d844
+	{ "person_dodoens", "렘베르트 도도엔스", "Botany", "Uncommon", "식물과 약초를 분류하고 그림과 설명으로 전한 근세의 식물학자이자 의사다. 1554년 약초서 《크라우데보크》의 저자다.", "도도엔스의 인물 연구 기록", 0, 0, 1554, { found = { "med_willow_bark" }, reported = { "med_willow_bark" } }, nil, { kind = "person", topic = "people", discipline = "botany", entityType = "person", personId = "dodoens", evidence = "documented", era = "16세기", region = "antwerp", relations = { { type = "associatedWith", target = "med_herb_garden" } } } },
+	-- 1628 De motu cordis: https://wellcomecollection.org/works/hmteb4fd
+	{ "person_harvey", "윌리엄 하비", "Medicine", "Uncommon", "심장과 혈액이 움직이는 방식을 관찰과 실험으로 검토한 의사다. 1628년 《심장과 혈액의 운동》을 출판했다.", "하비의 인물 연구 기록", 0, 0, 1628, { found = { "med_blood_circulation" }, reported = { "med_blood_circulation" } }, nil, { kind = "person", topic = "people", discipline = "medicine", entityType = "person", personId = "harvey", evidence = "documented", era = "17세기", region = "london", relations = { { type = "associatedWith", target = "med_blood_circulation" } } } },
 	{ "person_erasmus", "에라스뮈스", "Philosophy", "Common", "유럽 각지의 고전 문헌과 교육 문제를 연구한 르네상스 인문주의 학자. 1516년 그리스어 신약 성경의 인쇄본을 펴냈다.", "항구 기록·현장 조사", 5, 12, 1517, nil, "antwerp", { kind = "person", topic = "people", discipline = "philosophy", entityType = "person", evidence = "documented", era = "16세기", region = "antwerp", relatedDisciplines = { "linguistics", "religious_studies" }, relations = { { type = "influences", target = "lang_translation" }, { type = "locatedAt", target = "port:antwerp" } }, tags = { "인물", "인문주의", "인쇄" } } },
 	{ "nation_venice", "베네치아 공화국", "Site", "Common", "베네치아를 중심으로 상업·해운을 발전시킨 해양 공화국. 도시의 정치 제도와 항로가 지중해 무역에 깊이 연결됐다.", "항구 기록·현장 조사", 5, 12, 1517, nil, "venice", { kind = "nation", topic = "society", discipline = "history", entityType = "polity", evidence = "documented", era = "중세~1797년", region = "venice", relatedDisciplines = { "political_science", "commerce" }, relations = { { type = "locatedAt", target = "port:venice" }, { type = "influences", target = "geo_venice_lagoon" }, { type = "associatedWith", target = "arch_arsenal" } }, tags = { "국가", "공화국", "해운" } } },
 	{ "org_hanseatic_league", "한자동맹", "Goods", "Common", "북해와 발트해 도시·상인들이 상업 특권과 항로 안전을 위해 형성한 교역 네트워크.", "항구 기록·현장 조사", 5, 12, 1517, nil, "antwerp", { kind = "organization", topic = "society", discipline = "commerce", entityType = "organization", evidence = "documented", era = "중세~근세", region = "antwerp", relatedDisciplines = { "economics", "history" }, relations = { { type = "associatedWith", target = "lang_hanse_trade" }, { type = "associatedWith", target = "relic_hansa_seal" }, { type = "locatedAt", target = "port:antwerp" } }, tags = { "길드", "도시 동맹", "무역" } } },
@@ -77,7 +82,7 @@ local Rows: { { any } } = {
 	{ "algorithm_euclidean", "유클리드 호제법", "Philosophy", "Uncommon", "두 자연수의 최대공약수를 나머지를 반복해 구하는 고대 수학 절차. 명확한 단계가 있는 알고리즘의 예다.", "수학 문헌 해독과 학자 보고", 15, 45, 1517, { found = { "math_place_value" }, reported = { "math_place_value" } }, "venice", { kind = "algorithm", topic = "formal", discipline = "mathematics", entityType = "process", evidence = "documented", era = "고대 그리스~근세", region = "venice", relatedDisciplines = { "trigonometry", "commerce" }, relations = { { type = "requires", target = "math_place_value" }, { type = "relatedTo", target = "lang_ledger" } }, tags = { "수학", "계산 절차", "최대공약수" } } },
 	-- [무형 지식 5계열] 항구 현장 발견 → 학자 보고 → 문헌 조사 → 재보고 → 비교 연구.
 	-- 기존 발견 보상·확률·저장키에 손대지 않고 기존 방문/연구 루프에서 단계별 획득한다.
-	{ "lang_port_interview", "항구 상인의 현지어", "Language", "Common", "안트베르펜 상인의 인사말과 거래 용어를 듣고 언어가 물품과 사람에 따라 달라짐을 기록한다.", "현지인과 항구 교류", 5, 12, nil, nil, "antwerp", { kind = "language", discipline = "linguistics", entityType = "intangible", era = "16~18세기", region = "antwerp", relatedDisciplines = { "commerce", "philology" }, relations = { { type = "relatedTo", target = "lang_hanse_trade" }, { type = "locatedAt", target = "port:antwerp" } }, tags = { "언어", "항구", "대화" } } },
+	{ "lang_port_interview", "항구 상인의 현지어", "Language", "Common", "안트베르펀 상인의 인사말과 거래 용어를 듣고 언어가 물품과 사람에 따라 달라짐을 기록한다.", "현지인과 항구 교류", 5, 12, nil, nil, "antwerp", { kind = "language", discipline = "linguistics", entityType = "intangible", era = "16~18세기", region = "antwerp", relatedDisciplines = { "commerce", "philology" }, relations = { { type = "relatedTo", target = "lang_hanse_trade" }, { type = "locatedAt", target = "port:antwerp" } }, tags = { "언어", "항구", "대화" } } },
 	{ "lang_manuscript_reading", "항구 문헌 해독", "Language", "Uncommon", "상인들의 거래 기록과 라틴어 문서를 대조해 단어 뜻과 문장 구조를 해독한다.", "도서관 문헌 해독", 15, 45, nil, { found = { "lang_port_interview" }, reported = { "lang_port_interview" } }, "antwerp", { kind = "language", discipline = "philology", entityType = "work", era = "16~18세기", region = "antwerp", relatedDisciplines = { "linguistics", "history" }, relations = { { type = "studies", target = "lang_latin" }, { type = "studies", target = "lang_port_interview" } }, tags = { "문자", "문헌", "해독" } } },
 	{ "lang_translation_method", "다국어 번역 연구", "Language", "Rare", "현지 상업어와 기록 언어를 나란히 비교하여 뜻이 바뀌는 표현과 번역 원칙을 정리한다.", "번역 비교 연구", 40, 120, nil, { found = { "lang_manuscript_reading" }, reported = { "lang_manuscript_reading" } }, "antwerp", { kind = "language", discipline = "philology", entityType = "process", era = "16~18세기", region = "antwerp", relatedDisciplines = { "linguistics", "commerce" }, relations = { { type = "studies", target = "lang_manuscript_reading" }, { type = "relatedTo", target = "lang_translation" } }, tags = { "번역", "언어비교", "문헌학" } } },
 	{ "faith_rite_observation", "성당 의례 관찰", "Religion", "Common", "베네치아의 성당에서 행해지는 예식과 공동체의 역할을 관찰하고 기록한다.", "종교 건물·의례 관찰", 5, 12, nil, nil, "venice", { kind = "religion", discipline = "religious_studies", entityType = "practice", era = "16~18세기", region = "venice", relatedDisciplines = { "architecture", "history" }, relations = { { type = "associatedWith", target = "arch_cathedral" }, { type = "locatedAt", target = "port:venice" } }, tags = { "의례", "종교", "예배" } } },
@@ -93,7 +98,7 @@ local Rows: { { any } } = {
 	{ "culture_oral_history", "지역 구술 전통 기록", "Culture", "Uncommon", "축제에서 들은 이야기와 주민 전승을 문자 기록과 비교하여 전해지는 방식을 살핀다.", "구술 자료 조사", 15, 45, nil, { found = { "culture_festival_observation" }, reported = { "culture_festival_observation" } }, "seville", { kind = "custom", discipline = "anthropology", entityType = "work", era = "16~18세기", region = "seville", relatedDisciplines = { "linguistics", "mythology" }, relations = { { type = "studies", target = "culture_festival_observation" }, { type = "relatedTo", target = "lang_latin" } }, tags = { "구술", "민속", "기억" } } },
 	{ "culture_comparative_customs", "지역 문화 비교 연구", "Culture", "Rare", "언어·의례·생활 관습이 서로 영향을 주는 방식을 다른 항구의 문헌과 대조한다.", "인류학·문화 비교 연구", 40, 120, nil, { found = { "culture_oral_history" }, reported = { "culture_oral_history" } }, "seville", { kind = "custom", discipline = "anthropology", entityType = "process", era = "16~18세기", region = "seville", relatedDisciplines = { "religious_studies", "linguistics", "history" }, relations = { { type = "studies", target = "culture_oral_history" }, { type = "relatedTo", target = "faith_rite_observation" } }, tags = { "인류학", "문화 비교", "지역" } } },
 	-- [단순 발견] 입항하면 역사·지형을 알아본다. 탐험 확률·퀘스트·연구 조건은 없으며 보상은 최초 1회만.
-	{ "geo_scheldt_estuary", "스헬더강 하구", "Geography", "Common", "스헬더강이 북해로 흘러드는 하구. 안트베르펜의 내륙 항로와 국제 무역을 이어 주는 지형이다.", "항구 첫 방문", 5, 10, 1517, nil, "antwerp", { entityType = "place", kind = "terrain", tags = { "하구", "강", "해안", "교역" }, relations = { { type = "locatedAt", target = "port:antwerp" } } } },
+	{ "geo_scheldt_estuary", "스헬더강 하구", "Geography", "Common", "스헬더강이 북해로 흘러드는 하구. 안트베르펀의 내륙 항로와 국제 무역을 이어 주는 지형이다.", "항구 첫 방문", 5, 10, 1517, nil, "antwerp", { entityType = "place", kind = "terrain", tags = { "하구", "강", "해안", "교역" }, relations = { { type = "locatedAt", target = "port:antwerp" } } } },
 	{ "geo_venice_lagoon", "베네치아 석호", "Geography", "Common", "얕은 바다와 작은 섬들이 만든 석호. 물길과 섬 위에 베네치아 도시가 발달했다.", "항구 첫 방문", 5, 10, 1517, nil, "venice", { entityType = "place", tags = { "석호", "해안", "도시", "항로" }, relations = { { type = "locatedAt", target = "port:venice" } } } },
 	{ "site_london_old_bridge", "옛 런던 브리지", "Site", "Uncommon", "중세에 세워진 템스강의 다리. 한때 다리 위에 상점과 집들이 이어져 있어 도시 건축을 관찰할 수 있었다.", "항구 첫 방문", 10, 25, 1517, nil, "london", { entityType = "place", kind = "building", subkind = "다리·교량", tags = { "교량", "도시", "역사 건축" }, relations = { { type = "locatedAt", target = "port:london" } } } },
 	-- 기존 선박 실물은 관찰 카드로, 선체 설계도·부품은 별도 연구 카드로 남긴다. 보유 선박/선박 구매 규칙은 변경하지 않는다.
@@ -103,6 +108,8 @@ local Rows: { { any } } = {
 	{ "bot_willow", "강변 버드나무", "Botany", "Common", "강가의 버드나무 잎과 껍질을 관찰하고 채집한 표본. 당시에는 약용 식물을 형태와 쓰임으로 기록했다.", "강변 현장 관찰", 5, 12, 1500, nil, nil, { entityType = "taxon", subkind = "나무·수목", wikidata = "Q36050", aliases = { "버드나무속", "살릭스" }, tags = { "나무", "강변", "약용 식물" }, relations = { { type = "studiedAs", target = "bot_willow_notes" }, { type = "usedIn", target = "med_willow_bark" } } } },
 	{ "bot_willow_notes", "버드나무 표본 비교 기록", "Botany", "Uncommon", "채집한 버드나무 잎과 껍질을 수도원 약초원에서 말리고 기록한 비교 관찰장.", "수도원 약초원 기록", 15, 40, 1500, { found = { "bot_willow" } } },
 	{ "med_willow_bark", "버드나무 껍질 약용 기록", "Medicine", "Rare", "버드나무 껍질의 전통적 사용과 관찰을 약방에서 비교해 적은 기록. 16세기에는 살리신 분리나 현대 아스피린 제조법을 알지 못했다.", "약방 의학 검증", 40, 115, 1554, { found = { "bot_willow_notes", "med_herb_garden" }, quest = "q_willow_notes", assistDisc = "medicine", allowReported = "med_herb_garden" }, nil, { entityType = "process", tags = { "약초", "약학", "전통 관찰", "연구" }, relations = { { type = "studies", target = "bot_willow" } } } },
+	-- [학문 융합] 일반 방문·탐험 드롭이 아니라 학자의 서재 문헌 연구 전용.
+	{ "med_dodoens_herbal_comparison", "도도엔스 약초서 대조", "Medicine", "Uncommon", "도도엔스의 1554년 약초서에서 식물의 생김새와 옛 용도 기록을 비교한다. 형태를 확인하는 근거와 약효 주장은 서로 다른 자료다.", "안트베르펀 학자의 서재 · 표본과 약초서 대조", 0, 0, 1554, { reported = {} }, "antwerp", { discipline = "medicinal_botany", entityType = "work", kind = "archive", topic = "health", era = "16세기", region = "antwerp", evidence = "documented", relatedDisciplines = { "botany", "medicine" }, tags = { "약초서", "표본 대조", "문헌 연구" }, relations = { { type = "associatedWith", target = "person_dodoens" }, { type = "studies", target = "bot_willow" } } } },
 	{ "bot_oak", "유럽 참나무", "Botany", "Common", "서유럽 숲의 대표 활엽수. 목재는 조선과 건축에 쓰인다.", "숲 채집", 5, 10 },
 	{ "bot_foxglove", "폭스글러브", "Botany", "Uncommon", "약용으로 연구된 식물. 독성이 있어 사용에 주의가 필요하다.", "들판 채집", 15, 30 },
 	{ "bot_tulip", "튤립", "Botany", "Uncommon", "17세기 네덜란드에서 구근 값이 폭등할 만큼 유행한 꽃.", "정원 관찰", 15, 40 },
@@ -449,7 +456,7 @@ local Rows: { { any } } = {
 	{ "relic_amber_room", "호박 조각 상자", "Relic", "Uncommon", "호박 조각을 이어 붙여 만든 작은 상자. 왕궁 선물로 인기가 높았다.", "수집가의 진열실", 15, 36 },
 	{ "site_bergen_wharf", "베르겐 브뤼겐 부두", "Site", "Rare", "한자 상인들의 목조 창고가 늘어선 부두. 말린 대구가 이곳에서 팔려 나갔다.", "항구 탐방", 40, 110 },
 	{ "site_copenhagen_castle", "크론보르 성", "Site", "Rare", "외레순 해협을 내려다보는 성. 통과하는 배마다 통행세를 거뒀다.", "도시 탐방", 40, 110 },
-	{ "site_antwerp_cathedral", "안트베르펜 대성당", "Site", "Rare", "높이 솟은 탑을 가진 성당. 거리의 상인과 화가를 함께 품었다.", "도시 탐방", 40, 110 },
+	{ "site_antwerp_cathedral", "안트베르펀 대성당", "Site", "Rare", "높이 솟은 탑을 가진 성당. 거리의 상인과 화가를 함께 품었다.", "도시 탐방", 40, 110 },
 	{ "site_bordeaux_quay", "보르도 포도주 부두", "Site", "Uncommon", "가론 강변에 줄지어 선 포도주 창고. 통 실은 배가 매일 떠났다.", "항구 탐방", 15, 36 },
 	{ "site_hamburg_speicher", "함부르크 창고 거리", "Site", "Uncommon", "운하 위에 붉은 벽돌로 지은 창고들. 한자 상인의 부를 보여 준다.", "항구 탐방", 15, 36 },
 	{ "geo_white_cliffs", "하얀 절벽", "Geography", "Uncommon", "도버 해협의 백악 절벽. 영국으로 돌아오는 배의 첫 인사다.", "연안 항해", 15, 36 },
@@ -560,7 +567,7 @@ local Rows: { { any } } = {
 	{ "geo_persian_gulf", "페르시아 만", "Geography", "Uncommon", "진주 어장과 뜨거운 햇볕의 얕은 바다.", "연안 항해", 15, 36 },
 	{ "geo_malacca_strait", "말라카 해협", "Geography", "Rare", "동서 바다를 잇는 좁은 물길. 향신료 교역의 목줄이다.", "해협 항해", 40, 110 },
 	{ "geo_ganges_delta", "갠지스 삼각주", "Geography", "Uncommon", "수많은 물길이 갈라지는 거대한 강어귀.", "연안 항해", 15, 36 },
-	{ "geo_maldives_atoll", "몰디브 환초", "Geography", "Rare", "고리 모양으로 이어진 산호섬.", "항해 기록", 40, 110 },
+	{ "geo_maldives_atoll", "몰디브 환초", "Geography", "Rare", "몰디브의 고리 모양 산호섬을 답사한 기록이다.", "콜롬보 출발 · 몰디브 환초 조사", 40, 110 },
 	{ "geo_coromandel_coast", "코로만델 해안", "Geography", "Common", "파도가 거센 모래 해안. 배가 직접 닿기 어렵다.", "연안 항해", 5, 12 },
 	{ "geo_mozambique_channel", "모잠비크 해협", "Geography", "Uncommon", "아프리카와 마다가스카르 사이의 긴 바다.", "연안 항해", 15, 36 },
 	{ "zoo_giant_panda", "대왕판다", "Zoology", "Rare", "대나무 숲 깊은 곳의 흑백 곰. 서양 사람은 오래도록 몰랐다.", "내륙 기록", 40, 110 },
@@ -578,6 +585,30 @@ local Rows: { { any } } = {
 	{ "bot_ginseng_root", "인삼", "Botany", "Rare", "사람 모양으로 자란 뿌리 약재.", "산 채집", 40, 110 },
 	{ "bot_rafflesia", "라플레시아", "Botany", "Rare", "열대 숲에서 피는 세상에서 가장 큰 꽃.", "삼림 채집", 40, 110 },
 	{ "bot_rice_paddy", "논벼", "Botany", "Common", "물을 대어 키우는 아시아의 주식.", "농장 견학", 5, 12 },
+	{ "bot_busan_paddy_specimen", "부산 논벼 관찰기", "Botany", "Common",
+		"농장지기가 논두렁에서 보여 준 볍씨와 물길을 비교한 기록. 장터의 쌀만 보아서는 어느 논에서 어떻게 키웠는지 알 수 없다.",
+		"부산 논두렁의 농장 견학", 0, 0, nil, nil, nil,
+		{ kind = "plant", discipline = "botany", region = "busan", era = "조선 전기", evidence = "documented",
+			tags = { "벼", "현지 표본", "농업" }, relations = { { type = "relatedTo", target = "bot_rice_paddy" } } } },
+	{ "bot_busan_paddy_cultivation", "부산 논의 직파와 물길", "Botany", "Common",
+		"1429년 농사직설은 논에 씨를 바로 뿌리는 수경과 건경을 구분했다. 현지 논의 물을 대고 빼는 조건과 농서의 설명을 부산 서재에서 대조한다.",
+		"부산 서재: 현지 논벼 보고 후 농사직설 종도조 대조", 0, 0, 1429,
+		{ found = { "bot_busan_paddy_specimen" }, reported = { "bot_busan_paddy_specimen" }, studyOnly = true }, "busan",
+		{ discipline = "botany", entityType = "process", region = "busan", era = "조선 전기", evidence = "documented",
+			tags = { "벼", "직파", "농사직설" }, relations = { { type = "requires", target = "bot_busan_paddy_specimen" } } } },
+	-- Charleston County Public Library: commercial rice exports documented by the late 1690s.
+	-- https://www.ccpl.org/charleston-time-machine/brewing-beer-carolina-station-during-era-captain-george-anson
+	{ "bot_charleston_rice_specimen", "찰스턴 쌀밭 관찰기", "Botany", "Common",
+		"찰스턴 인근 쌀밭에서 벼 이삭과 재배 흔적을 관찰한 기록. 거래한 쌀과 달리 어디서 관찰했는지 기록돼 있다.",
+		"찰스턴 쌀밭 현지 관찰", 0, 0, 1700, nil, nil,
+		{ kind = "plant", discipline = "botany", region = "charleston", era = "18세기", evidence = "documented",
+			tags = { "벼", "현지 표본", "로컨트리" }, relations = { { type = "relatedTo", target = "bot_rice_paddy" } } } },
+	{ "bot_charleston_rice_cultivation", "찰스턴 쌀밭과 재배 장부", "Botany", "Common",
+		"18세기 초 찰스턴의 쌀은 주요 수출품이 되었다. 초기 로컨트리 쌀 농업은 강제로 끌려온 아프리카인의 노동과 재배 지식에 크게 의존했다. 서재에서 현지 관찰 기록을 대조하되, 구체적인 품종이나 조수 관개는 이 표본만으로 단정하지 않는다.",
+		"찰스턴 서재: 현지 쌀밭 관찰 보고와 재배 기록 대조", 0, 0, 1700,
+		{ found = { "bot_charleston_rice_specimen" }, reported = { "bot_charleston_rice_specimen" }, studyOnly = true }, "charleston",
+		{ discipline = "botany", entityType = "process", region = "charleston", era = "18세기", evidence = "documented",
+			tags = { "벼", "농업", "로컨트리" }, relations = { { type = "requires", target = "bot_charleston_rice_specimen" } } } },
 	{ "bot_sandalwood_tree", "백단나무", "Botany", "Uncommon", "향기로운 속살을 가진 나무.", "향나무 채집", 15, 36 },
 	{ "bot_orchid", "난초", "Botany", "Uncommon", "우아한 꽃을 피우는 귀한 풀.", "정원 채집", 15, 36 },
 	{ "min_jade_raw", "원석 옥", "Mineral", "Rare", "부드러운 초록 빛을 가진 단단한 돌.", "시장 견학", 40, 110 },
@@ -941,6 +972,14 @@ do
 	end
 end
 
+local RegionalResearch = require(script.Parent.KnowledgeRegionalResearch) :: any
+for _, row in RegionalResearch.Rows do table.insert(Rows,row) end
+local WorkshopStudy = require(script.Parent.WorkshopStudyData) :: any
+for _, row in WorkshopStudy.Rows do table.insert(Rows,row) end
+
+local TavernRecipes = require(script.Parent.TavernRecipeCards) :: any
+for _, row in TavernRecipes.Rows do table.insert(Rows,row) end
+
 local Cards: { Card } = {}
 for _, r in Rows do
 	table.insert(Cards, card(r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12]))
@@ -1179,6 +1218,7 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 	bot_willow = { topic = "Salix", details = "버드나무는 강가와 습한 땅에 흔한 나무이며, 길고 좁은 잎과 유연한 가지가 특징이다.", context = "옛 사람들은 버드나무의 잎과 껍질을 채집해 용도를 살폈다. 당시의 약용 기록은 관찰과 경험의 모음이지 현대 임상시험 결과는 아니다.", history = "버드나무 껍질의 전통적 약용 이용은 오래되었지만, 살리신을 순수하게 분리한 것은 19세기다." },
 	bot_willow_notes = { topic = "Salix", details = "약초원에서는 잎과 껍질 표본을 말리고 채집 장소와 형태를 적어 비교했다.", context = "표본 대조는 비슷한 나무를 구분하고 약재를 잘못 쓰는 일을 줄이려는 당대의 연구 방식이다.", history = "말린 표본을 수집하고 비교하는 방법은 근세 식물 연구와 함께 체계화되었다. 표본의 형태만으로 약효가 확정되지는 않으므로 당시 연구자들은 기록과 관찰을 함께 남겼다." },
 	med_willow_bark = { topic = "Willow", details = "버드나무 껍질의 전통적인 약용 관찰을 남긴 기록이다. 전통적 경험과 현대적으로 확인된 효과를 구별해야 한다.", context = "16세기 약방은 표본과 증언을 대조하고 제조 방법을 기록할 수 있었지만 살리신을 화학적으로 분리하지 못했다.", history = "살리신의 분리는 1828년경, 현대적 아스피린의 등장은 더 뒤의 일이다." },
+	med_dodoens_herbal_comparison = { topic = "Rembert_Dodoens", details = "도도엔스는 식물의 이름과 특징을 글과 그림으로 기록하고, 식물의 성질과 당시 알려진 쓰임을 정리했다.", context = "잎이나 줄기의 모양을 기록하고 책의 삽화와 견주어 식물을 가려낸다. 쓰임의 기록은 형태의 확인과 구분해 읽으며, 책에 실렸다고 현대적인 약효가 증명되는 것은 아니다.", history = "렘베르트 도도엔스의 《크라우데보크》 초판은 1554년 안트베르펀에서 얀 판 데르 로에가 출판했다.", sources = { "Rijksmuseum · Dodoens Cruijdeboeck: https://www.rijksmuseum.nl/en/collection/object/Dodoens-Cruijdeboeck-met-voorstellingen-van-planten--b5a8edf94b3751e1cc832f6e9729d844", "KU Leuven Special Collections · Cruydeboeck 1554: https://theo.kuleuven.be/apps/press/theologyresearchnews/2022/09/29/a-botanists-tool-rembert-dodoens-cruydeboeck/" } },
 	med_cinchona = { topic = "Cinchona", details = "기나나무는 남아메리카 안데스 산지에서 자라는 상록수다. 껍질에는 퀴닌이라는 쓴 성분이 들어 있어 열을 내리고 말라리아 증상을 다스리는 데 쓰였다.", context = "껍질을 말려 가루를 내어 술이나 물에 타 마셨다. 말라리아가 흔한 지역에서는 이 껍질이 큰 상품이 되어 배로 유럽에 실려 갔다.", history = "17세기 예수회 선교사들이 유럽에 널리 소개해 '예수회의 가루'로 불렸다. 퀴닌은 19세기에 껍질에서 분리되어 오랫동안 말라리아 치료의 기본 약이 되었다." },
 	myth_sea_serpent = { topic = "Sea_serpent", details = "바다뱀은 길고 구불구불한 몸으로 수면 위를 헤엄친다고 전해지는 괴물이다. 목격담마다 길이와 모습이 달라 하나의 생물로 보기는 어렵다.", context = "먼 바다에서 본 해초 더미, 헤엄치는 큰 물고기나 바다표범의 줄, 대왕오징어 등을 잘못 본 것이라는 해석이 있다. 안개 낀 바다에서는 거리를 판단하기 어려운 것도 한몫했다.", history = "16세기 북유럽 지도에는 바다뱀이 그려졌고, 1700년대 노르웨이 선교사 한스 에게데도 바다뱀을 보았다고 기록했다. 이후에도 선원들의 목격담이 신문에 실리며 화제가 되었다." },
 	bot_herbarium = { topic = "Herbarium", details = "식물 표본집은 식물을 눌러 말려 종이에 붙이고 이름과 채집 장소, 날짜를 적어 보관한 수집이다. 같은 종이라도 지역과 시기에 따른 차이를 나중에 비교해 볼 수 있다.", context = "식물을 직접 가지고 다닐 수 없을 때 표본은 연구자 사이에서 교환되고 비교되었다. 새로운 식물을 이름 짓고 분류할 때 기준이 되는 증거로 쓰였다.", history = "한스 슬론은 자메이카를 포함한 여러 곳에서 모은 방대한 식물 표본과 수집품을 남겼다. 사후 이 수집품은 영국 박물관이 세워지는 바탕이 되었다." },
@@ -1264,7 +1304,12 @@ local Articles: { [string]: { topic: string, details: string, context: string, h
 	body_human_heart = { topic = "", summary = "심장은 네 개의 방이 번갈아 열리고 닫히며 혈액을 폐와 온몸으로 보내는 근육 기관이다.", looks = "위쪽 두 방은 혈액을 받는 심방, 아래쪽 두 방은 혈액을 내보내는 심실이다. 방과 혈관 사이의 판막은 혈액이 흐르는 방향을 일정하게 유지한다.", details = "온몸에서 돌아온 피는 오른쪽 심장을 거쳐 폐로 간다. 폐에서 산소를 받은 피는 왼쪽 심장으로 돌아와 대동맥을 통해 온몸으로 나간다. 두 경로는 이어져 있지만 심장에서 맡는 역할은 다르다.", context = "구조를 보는 해부 기록과 혈액이 실제로 흐르는 방향을 설명하는 순환 연구는 서로 다른 질문에 답한다. 게임에서는 이 항목과 별도로 ‘혈액 순환 연구’에서 1628년의 설명을 다룬다.", sources = { "미국 국립심폐혈액연구소(NHLBI), How the Heart Works" } },
 }
 
+for id, article in RegionalResearch.Articles do Articles[id]=article end
+for id, article in WorkshopStudy.Articles do Articles[id]=article end
+
 return {
+	RegionalResearchIds = RegionalResearch.ById,
+	TavernRecipeLessons = TavernRecipes.ByCard,
 	Wiki = require(script.Parent.KnowledgeWiki).Wiki :: any, -- [백과 위키 해설] 추가 데이터. 읽기 퀴즈 포함(타입 검사 복잡도 한계 회피용 any)
 	QuizReward = require(script.Parent.KnowledgeWiki).QuizReward :: any,
 	GradeQuiz = require(script.Parent.KnowledgeWiki).Grade :: any,

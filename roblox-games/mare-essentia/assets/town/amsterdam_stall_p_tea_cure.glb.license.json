@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/amsterdam_stall_p_tea_cure",
+  "bytes": 155432,
+  "triangles": 868,
+  "sourceSha256": "896dc3e2be4c7da731659047943b0c2237da623df4870bd748fcce29b20e1c5b",
+  "sha256": "896dc3e2be4c7da731659047943b0c2237da623df4870bd748fcce29b20e1c5b",
+  "sourceGitBlobSha1": "159964ef8ccab6744cbccfe733ef5a5dc4964bc2",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "amsterdam",
+    "style": "north",
+    "good": "p_tea_cure"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 868,
+    "bytes": 155432
+  }
+}

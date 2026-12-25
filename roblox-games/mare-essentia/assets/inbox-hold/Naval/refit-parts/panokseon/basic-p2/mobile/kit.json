@@ -1,0 +1,98 @@
+{
+  "ship": "panokseon",
+  "variant": "mobile",
+  "sourceSHA256": "7ff40cc88ba909e1add522f35a46ed03c9aef7f3df466020890a7d49928dbc76",
+  "baseSHA256": "9964fffb4d0de1fb552c7dc0b6018ce7de5bb9d5d97c206706ac180ce8e4f40e",
+  "sourceLicense": "PROJECT_ORIGINAL_ART",
+  "cannon": "basic",
+  "plating": 2,
+  "anchor": "source-ship-origin",
+  "robloxRegistered": false,
+  "runtimeVerified": false,
+  "parts": [
+    {
+      "slot": "armor",
+      "file": "armor.glb",
+      "sha256": "4656f10ba25af121abe20abc6d21218ea40eb0f08a34eef9f4809881c5ef388e",
+      "triangles": 2304,
+      "roles": [
+        "armor"
+      ]
+    },
+    {
+      "slot": "cannon_visual",
+      "file": "cannon_visual.glb",
+      "sha256": "16daf78388d418a9b2d976afbb4aaca48d3565263c3edf4a3ed536a947c396d6",
+      "triangles": 624,
+      "roles": [
+        "cannons"
+      ]
+    },
+    {
+      "slot": "deck",
+      "file": "deck.glb",
+      "sha256": "25be5ff96409907b2d21149bc7e822d0df1a7f58f80ef315597486692f9eee36",
+      "triangles": 8496,
+      "roles": [
+        "deck",
+        "fittings",
+        "railings"
+      ]
+    },
+    {
+      "slot": "decoration",
+      "file": "decoration.glb",
+      "sha256": "99a1a539e82a62a5cf200d7e268c7287a8e57e691e45b9bd188b655721060479",
+      "triangles": 476,
+      "roles": [
+        "ornament"
+      ]
+    },
+    {
+      "slot": "flags",
+      "file": "flags.glb",
+      "sha256": "f689dcb1399c982c7269a62b7d734aff8e563450791a53ffe29985e51e06bc60",
+      "triangles": 34,
+      "roles": [
+        "flags"
+      ]
+    },
+    {
+      "slot": "hull",
+      "file": "hull.glb",
+      "sha256": "a9b89d87199737d4f797d78b95ffc707bbabe16822f34f2272bb39073830e6d8",
+      "triangles": 11912,
+      "roles": [
+        "hull"
+      ]
+    },
+    {
+      "slot": "oars",
+      "file": "oars.glb",
+      "sha256": "7dbe6905a80a0141c40c0c5582c2ac28359ae2ff0fd2bea31f1910143f82d3d2",
+      "triangles": 616,
+      "roles": [
+        "oars"
+      ]
+    },
+    {
+      "slot": "rigging",
+      "file": "rigging.glb",
+      "sha256": "e064bad8a1382253d4f44ac8db018061bd32cdd8b0abb6d4bd7c7c9b7b92aceb",
+      "triangles": 1684,
+      "roles": [
+        "masts",
+        "rigging"
+      ]
+    },
+    {
+      "slot": "sails",
+      "file": "sails.glb",
+      "sha256": "1e88450fb50a1a2aa247761d56fcee8cf673d43096b9570cd44496d5638ee69d",
+      "triangles": 448,
+      "roles": [
+        "sails"
+      ]
+    }
+  ]
+}

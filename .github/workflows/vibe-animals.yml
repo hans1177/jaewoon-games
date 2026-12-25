@@ -1,0 +1,188 @@
+# 바이브 동물 생성기 (오너 지시 2026-12-21 "동물먼저"): tools/vibe_animal.py 를 블렌더 4.2 LTS 헤드리스로 돌려
+# 표준 SWIM 골격·필수 동작·색 텍스처가 든 Animals/<카드>.glb 와 미리보기를 만든다.
+# 결과는 3일 만료 Actions 결과물로 남기고, submit=true 면 검수 PASS·아직 없는 종만 tools/vibe_animal_stage.py 로
+# assets/inbox-hold/Animals 보관 원본(오너 지시 2026-12-21 무인 자동화, 정확 해시 매니페스트)으로 후보 PR을 올린다.
+# 이후 시각 검수·등록·AssetIds 는 기존 owner-mare-essentia-assets 동물 원본 경로가 그대로 맡는다.
+name: Vibe Animals
+run-name: Vibe Animals · ${{ inputs.species || 'all swim' }}
+on:
+  workflow_dispatch:
+    inputs:
+      species:
+        description: '쉼표 구분 카드 id. 비우면 생성기가 아는 전부'
+        required: false
+        default: ''
+        type: string
+      submit:
+        description: '검수 통과분을 보관 원본 후보 PR로 제출'
+        required: false
+        default: false
+        type: boolean
+  # 검사 최소화(2026-12-22 오너): 생성기 PR마다 블렌더 전체 생성을 돌리지 않는다. 수동·정기 실행에서 같은 검수를 한다.
+permissions:
+  contents: read
+concurrency:
+  group: vibe-animals-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # 수동 일괄 실행은 줄 세우기(취소 금지)
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      VIBE_BLENDER_VERSION: '4.2.3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/vibe_animal.py
+            tools/vibe_tuned
+            tools/vibe_animal_stage.py
+            tools/vibe_godot_gate.sh
+            godot-games/sea-ledger/tools/glb_check.gd
+            tools/vibe_revision_loop.py
+            tools/vibe_monster_review.py
+            tools/vibe_material_audit.py
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md
+            roblox-games/mare-essentia/assets/inbox-hold/Animals/*.json
+            roblox-games/mare-essentia/assets/inbox/Animals/*.json
+            roblox-games/mare-essentia/assets/animals/*.json
+          sparse-checkout-cone-mode: false
+      - name: Restore cached Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
+      - name: Install Blender LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 -qq update >/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -qq install -y --no-install-recommends libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libegl1 >/dev/null
+          dir="$HOME/blender-lts"
+          if [[ ! -x "$dir/blender" ]]; then
+            name="blender-${VIBE_BLENDER_VERSION}-linux-x64"
+            base="https://download.blender.org/release/Blender${VIBE_BLENDER_VERSION%.*}"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name.tar.xz" "$base/$name.tar.xz"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/blender.sha256" "$base/blender-${VIBE_BLENDER_VERSION}.sha256"
+            want=$(awk -v f="$name.tar.xz" '$2==f{print $1}' "$RUNNER_TEMP/blender.sha256")
+            have=$(sha256sum "$RUNNER_TEMP/$name.tar.xz" | cut -d' ' -f1)
+            if [[ -z "$want" || "$want" != "$have" ]]; then echo "BLENDER_SHA256_MISMATCH"; exit 1; fi
+            mkdir -p "$dir"
+            tar -xJf "$RUNNER_TEMP/$name.tar.xz" -C "$dir" --strip-components=1
+          fi
+          printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
+      - name: Generate animals
+        id: generate
+        shell: bash
+        env:
+          SPECIES: ${{ inputs.species }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/animals"; mkdir -p "$out"
+          if [[ -z "$SPECIES" ]]; then
+            SPECIES=$(python3 -c "import re;print(','.join(re.findall(r'^    \"(zoo_[a-z_]+|am_[a-z_]+)\": dict', open('tools/vibe_animal.py').read(), re.M)))")
+          fi
+          fail=0
+          animals_found=false
+          IFS=',' read -ra items <<< "$SPECIES"
+          for s in "${items[@]}"; do
+            if [[ ! "$s" =~ ^[a-z][a-z0-9_]{0,79}$ ]]; then
+              echo "::error::Invalid species identifier"; fail=1; continue
+            fi
+            if [[ "$s" == pred_* || "$s" == insect_* ]]; then
+              # Never put Monsters bytes, renders, or reports in the public Animals upload.
+              dest="$RUNNER_TEMP/monster-generated"
+              mkdir -p "$dest"
+              "$VIBE_BLENDER_BINARY" -b --factory-startup --python tools/vibe_animal.py -- --species "$s" --out "$dest" --preview > "$dest/$s.log" 2>&1
+              if ! grep -q '^VIBE_ANIMAL=.*"problems":\[\]' "$dest/$s.log"; then
+                echo "::error::Monster source generation failed"; fail=1
+              fi
+              continue
+            fi
+            animals_found=true
+            "$VIBE_BLENDER_BINARY" -b --factory-startup --python tools/vibe_animal.py -- --species "$s" --out "$out" --preview > "$out/$s.log" 2>&1
+            line=$(grep -h '^VIBE_ANIMAL=' "$out/$s.log" || true)
+            if [[ -z "$line" ]] || ! grep -q '"problems":\[\]' <<< "$line"; then echo "::error::$s ${line:-no report}"; fail=1; tail -20 "$out/$s.log"; fi
+            echo "$line" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          echo "animals_found=$animals_found" >> "$GITHUB_OUTPUT"
+          exit $fail
+      - name: Restore cached Godot (gate)
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux-gate
+      - name: Godot gate (뼈·동작까지 고도에서 확인)
+        if: ${{ steps.generate.outputs.animals_found == 'true' }}
+        shell: bash
+        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/animals" --rigged | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.generate.outputs.animals_found == 'true' }}
+        with:
+          name: vibe-animals
+          path: ${{ runner.temp }}/animals
+          retention-days: 3
+      - name: Stage private Monster review candidates (no transfer)
+        if: ${{ inputs.submit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d "$RUNNER_TEMP/monster-generated" ]]; then exit 0; fi
+          mkdir -p "$RUNNER_TEMP/monster-review"
+          python3 tools/vibe_monster_review.py "$RUNNER_TEMP/monster-generated" "$RUNNER_TEMP/monster-review" \
+            "$GITHUB_RUN_ID" "$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Monster HOLD bytes are runner-local and expire with this job. Use a verified private MYBOX sink for durable intake; no Roblox submission here." >> "$GITHUB_STEP_SUMMARY"
+      - name: Create candidate PR app token
+        id: app
+        if: ${{ inputs.submit && steps.generate.outputs.animals_found == 'true' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+      - name: Submit passing animals as held originals
+        if: ${{ inputs.submit && steps.generate.outputs.animals_found == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          staged=$(python3 tools/vibe_animal_stage.py "$RUNNER_TEMP/animals" "$GITHUB_RUN_ID" "$(git rev-parse HEAD)")
+          if [ -z "$staged" ]; then echo "VIBE_ANIMAL_SUBMIT_NOTHING_NEW"; exit 0; fi
+          branch="mare-dropbox-inbox-${GITHUB_RUN_ID}"
+          python3 - "$branch" "$(git rev-parse HEAD)" <<'PY'
+          import base64, json, os, subprocess, sys
+          from pathlib import Path
+          branch, head = sys.argv[1], sys.argv[2]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def gh(path, body):
+              r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/{path}", "--input", "-"],
+                                 input=json.dumps(body), capture_output=True, text=True)
+              if r.returncode:
+                  raise SystemExit("VIBE_SUBMIT_API_FAILED " + path + " " + r.stderr[-300:])
+              return json.loads(r.stdout)
+          changed = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--",
+                                             "roblox-games/mare-essentia/assets/inbox-hold/Animals"], text=True).splitlines()
+          entries = []
+          for line in changed:
+              path = line[3:].strip().strip('"')
+              blob = gh("git/blobs", {"content": base64.b64encode(Path(path).read_bytes()).decode(), "encoding": "base64"})
+              entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+          base_tree = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/git/commits/{head}"], text=True))["tree"]["sha"]
+          tree = gh("git/trees", {"base_tree": base_tree, "tree": entries})
+          commit = gh("git/commits", {"message": f"Mare Essentia: vibe animals ({len(entries)} files) from run {os.environ['GITHUB_RUN_ID']}",
+                                      "tree": tree["sha"], "parents": [head]})
+          gh("git/refs", {"ref": "refs/heads/" + branch, "sha": commit["sha"]})
+          print("VIBE_SUBMIT_BRANCH", branch, commit["sha"], len(entries))
+          PY
+          if [ -z "${APP_TOKEN:-}" ]; then echo "VIBE_SUBMIT_APP_TOKEN_UNAVAILABLE branch=$branch"; exit 1; fi
+          GH_TOKEN="$APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "Mare Essentia: vibe animals from run ${GITHUB_RUN_ID}" \
+            --body "Generated by tools/vibe_animal.py, automated QA PASS (1k-3k triangles, <=50 bones, all vertices skinned, base colour + metal-roughness + normal maps, required clips). Held originals: $staged. Visual review and registration go through the existing animal original route."

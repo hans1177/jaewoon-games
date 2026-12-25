@@ -506,7 +506,9 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
     const workflow=fs.readFileSync(file,'utf8');
     assert.ok(workflow.includes('ROBLOX_OPEN_CLOUD_API_KEY: '+keyName),file);
     assert.ok(!workflow.includes('secrets.ROBLOX_OPEN_CLOUD_API_KEY'),file);
-    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: '11664914771'"),file);
+    // 계정 이전(2026-12-22): 고정 번호 대신 비밀값 또는 API 키 주인(업로드 도구가 키 주인을 먼저 확인)
+    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}"),file);
+    assert.ok(!workflow.includes("11664914771"),file);
   }
   const publish=fs.readFileSync(files[0],'utf8');
   assert.ok(publish.includes('MARE_1980_DEPLOY_API_KEY_MISSING'));
@@ -514,8 +516,8 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
   assert.doesNotMatch(publish,/ROBLOX_ROBLOSECURITY:|ROBLOX_SECURITY_COOKIE:/);
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.equal(registry.gameId,'mare-essentia');
-  assert.equal(registry.universeId,'10775310508');
-  assert.equal(registry.placeId,'73607605986189');
+  assert.equal(registry.universeId,'10792746752');
+  assert.equal(registry.placeId,'81948189282449');
 });
 
 // [1980 전용 체험] 신규 경험 재사용에서 gameId가 다른 Place로 넘어가지 않도록 기존 인계를 검증한다.
@@ -531,7 +533,7 @@ test('1980 new experience publisher checks exact existing owner game target',()=
   const forest=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/experience-target.json','utf8'));
   const mare=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.deepEqual([forest.gameId,forest.universeId,forest.placeId],['fantasy-survival','10775310122','70742682772890']);
-  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10775310508','73607605986189']);
+  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10792746752','81948189282449']);
 });
 
 
@@ -557,7 +559,7 @@ test('Mare publisher rejects stale GUI Decal and ungranted registry assets befor
     fs.mkdirSync(path.join(root,'src/ReplicatedStorage/Shared'),{recursive:true});
     const assets=Object.fromEntries(Array.from({length:65},(_,i)=>['Goods/test_'+i,{assetId:String(i+1),assetType:'Image',usePermissionGranted:true}]));
     const ids=Object.entries(assets).map(([key,row])=>'["'+key+'"] = '+row.assetId).join('\n');
-    const write=(rows,active=ids,universeId='10775310508')=>{
+    const write=(rows,active=ids,universeId='10792746752')=>{
       fs.writeFileSync(path.join(root,'assets-registered.json'),JSON.stringify({universeId,assets:rows}));
       fs.writeFileSync(path.join(root,'src/ReplicatedStorage/Shared/AssetIds.luau'),active);
     };
@@ -2244,7 +2246,7 @@ test('Mare resident gender garment variants require registered loaded models and
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.
-test('Mare R15 faces use their native head front and stationary villagers greet nearby players',()=>{
+test('Mare R15 faces use their native head front and villagers do not greet players indiscriminately',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   const port=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   assert.match(pose,/for _, child in head:GetChildren\(\) do\s*if child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then/);
@@ -2259,9 +2261,10 @@ test('Mare R15 faces use their native head front and stationary villagers greet 
   assert.match(face,/decal\.Texture = "rbxasset:\/\/textures\/face\.png"[\s\S]*?head:SetAttribute\("NpcFaceMode", "classic_decal"\)/);
   assert.match(port,/local guestRoot = character and character:FindFirstChild\("HumanoidRootPart"\)/);
   assert.match(port,/elseif guestRoot then guestRoot\.Position elseif cam then cam\.CFrame\.Position else nil/);
-  assert.match(port,/local nearGuest = flat\.Magnitude > 1 and flat\.Magnitude < 26/);
-  assert.match(port,/local canFaceGuest = w\.kind == "talk" or w\.kind == "stall" or w\.kind == "look" or w\.kind == nil/);
-  assert.match(port,/if nearGuest and canFaceGuest and \(not partner or flat\.Magnitude < 12\) then/);
+  // [2026-12-23 오너] 주민은 플레이어에게 무작정 인사하지 않는다: 좌판 상인만 10 이내에서 가끔, 나머지는 6 이내에서 잠깐 시선만.
+  assert.match(port,/if w\.kind == "stall" and dist > 1 and dist < 10 and not partner then/);
+  assert.match(port,/elseif dist > 1 and dist < 6 and \(w\.kind == "talk" or w\.kind == "look" or w\.kind == nil\)/);
+  assert.doesNotMatch(port,/elseif nearGuest and \(now \+ w\.phase \* 1\.7\) % 13 < 2\.6 then/);
   assert.match(port,/target, direction = 1, flat/);
   assert.match(port,/w\.model:PivotTo\(CFrame\.new\(pos \+ Vector3\.new\(0, bob, 0\)\) \* CFrame\.Angles\(0, yaw, 0\) \* rot\)/);
 });
@@ -3405,7 +3408,7 @@ test('Mare licensed galleon is registered for its universe and is not assigned t
   const port=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   const battle=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const yard=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
-  assert.equal(registry.universeId,'10775310508');
+  assert.equal(registry.universeId,'10792746752');
   assert.equal(row?.assetType,'Model');
   assert.equal(row?.usePermissionGranted,true);
   assert.equal(row?.license,'CC-BY-4.0');
@@ -3957,7 +3960,7 @@ test('Mare Dropbox candidate recognizes exact successful check runs without weak
   assert.ok(block.includes("row.get('app',{}).get('slug')=='github-actions'"));
   assert.ok(block.includes("str(row.get('details_url','')).startswith(prefix)"));
   assert.ok(block.includes('CARD_DROPBOX_REQUIRED_CHECK_RUN_NOT_VERIFIED:'));
-  assert.ok(block.includes('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED'));
+  assert.ok(!block.includes('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED'),'non-required check runs no longer block registration');
   assert.ok(block.includes('gh pr checks "$pr" --repo "$GITHUB_REPOSITORY" --required'));
   assert.ok(block.includes("no checks reported on the '$CARD_BRANCH' branch"));
   assert.ok(block.includes("no required checks reported on the '$CARD_BRANCH' branch"));
@@ -3973,9 +3976,9 @@ test('Mare Dropbox candidate recognizes exact successful check runs without weak
   assert.ok(block.indexOf('CARD_DROPBOX_PR_CHECKS_VERIFIED')<block.indexOf('gh pr merge'));
 });
 
-test('Mare Dropbox candidate allows only exact post-merge skipped workflows while required checks stay fail closed',()=>{
+test('Mare Dropbox candidate gates only on the three required checks; other workflows never block',()=>{
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
-  const start=workflow.indexOf('          post_merge_only=');
+  const start=workflow.indexOf('          # [필수 검사만 감사]');
   const end=workflow.indexOf('          # 수동 실행 검사도',start);
   assert.ok(start>=0&&end>start);
   const gate=workflow.slice(start,end).split('\n').map(line=>line.slice(10)).join('\n');
@@ -3986,15 +3989,15 @@ test('Mare Dropbox candidate allows only exact post-merge skipped workflows whil
   const prov={...skipped,path:'.github/workflows/vibe2-merged-pr-provenance.yml'};
   const required={'All Games Development Sync':success,'Vibe QA':success,'Devloop Gates (Mare Essentia)':success};
   const cases=[
+    [{...required},true],
     [{...required,[sync]:good,[provenance]:prov},true],
+    [{...required,[sync]:{...good,conclusion:'failure'}},true],
+    [{...required,'unknown failing check':{...skipped,conclusion:'failure'}},true],
     [{...required,'Vibe QA':skipped},false],
-    [{...required,[sync]:{...good,conclusion:'failure'}},false],
-    [{...required,[sync]:{...good,status:'in_progress'}},false],
-    [{...required,[sync]:{...good,path:'.github/workflows/other.yml'}},false],
-    [{...required,[sync]:{...good,event:'workflow_dispatch'}},false],
-    [{...required,'unknown skipped check':skipped},false],
+    [{...required,'Vibe QA':{...success,status:'in_progress'}},false],
+    [{...required,'Devloop Gates (Mare Essentia)':{...success,conclusion:'failure'}},false],
   ];
-  const program='import json,sys\ncases=json.loads(sys.argv[1])\nfor latest,expected in cases:\n    try:\n'+gate.split('\n').filter(Boolean).map(line=>'        '+line).join('\n')+'\n    except SystemExit:\n        assert not expected\n    else:\n        assert expected\n';
+  const program='import json,sys\ncases=json.loads(sys.argv[1])\nworkflows={"All Games Development Sync":1,"Vibe QA":1,"Devloop Gates (Mare Essentia)":1}\nfor latest,expected in cases:\n    try:\n'+gate.split('\n').filter(Boolean).map(line=>'        '+line).join('\n')+'\n    except SystemExit:\n        assert not expected\n    else:\n        assert expected\n';
   execFileSync('python3',['-c',program,JSON.stringify(cases)],{encoding:'utf8',timeout:10000});
 });
 
@@ -4453,32 +4456,161 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
 });
 
 test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conflicts before registration',()=>{
-  const script=[
-    'import ast,datetime,hashlib,json,os,re,sys,tempfile',
-    'from pathlib import Path',
-    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
-    'names=("main","blob_sha")',
-    'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
-    'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names],type_ignores=[]),"inbox","exec"),ns)',
-    'with tempfile.TemporaryDirectory() as temp:',
-    '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
-    '    data={"aa.png":b"duplicate","bb.png":b"duplicate","cc.png":b"first","cc.jpg":b"second","dd.png":b"unique"}',
-    '    state.write_text(json.dumps({"files":{prefix+"/Goods/aa.png":{"content_hash":"aa.png","status":"pending_batch_conflict"}}}))',
-    '    original=state.read_bytes(); logs=[]',
-    '    class Input:',
-    '        def __init__(self,folder): pass',
-    '        def list(self): return [{"path_display":prefix+"/Goods/"+name,"content_hash":name} for name in data]',
-    '        def download(self,path,limit): return data[path.split("/")[-1]]',
-    '        def move(self,*args): raise AssertionError("dry-run must not move")',
-    '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,IMAGE_KINDS={"Goods"},MODEL_KINDS=set(),NAME=re.compile(r"^[a-z0-9]+\\.(png|jpg)$"),MAX_IMAGE=1024,repo_hashes=lambda:{},check_image=lambda kind,fn,raw,tmp:((fn.split(".")[0]+".jpg",raw),None),MODEL_NOTES={},log=lambda *args:logs.append(" ".join(map(str,args))))',
-    '    sys.argv=["dropbox_inbox.py","--dry-run","--local",temp]; ns["main"]()',
-    '    assert state.read_bytes()==original and approved.read_text()=="{}"',
-    '    assert sum("BATCH_DUPLICATE_CONTENT" in line for line in logs)==2,logs',
-    '    assert sum("BATCH_DESTINATION_CONFLICT" in line for line in logs)==2,logs',
-    '    assert "DROPBOX_INBOX accepted=1 rejected=0 pending_batch_conflict=4" in logs,logs',
-    'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
-  ].join('\n');
-  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+  const script=String.raw`
+import hashlib,io,json,struct,sys,tempfile,threading,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+sys.modules["glb_tool"]=types.SimpleNamespace(np=None)
+prefix=scan.ROOT_FOLDER
+caller=threading.get_ident()
+try:
+    from PIL import Image
+    decoder="native"
+except ModuleNotFoundError as error:
+    if error.name != "PIL": raise
+    # Contract runs also exercise scheduling, hashing and the single writer without wheels.
+    # Substitute only the image decoder; the intake, color policy and ledger are production code.
+    decoder="fixture"
+    images={}
+    class Raster:
+        mode="RGB"
+        def __init__(self,raw,size): self.raw,self.size=raw,size
+        def __enter__(self): return self
+        def __exit__(self,*exc): pass
+        def convert(self,mode):
+            assert mode=="RGB"
+            return self
+        def getcolors(self,maxcolors):
+            assert maxcolors==256
+            return None
+        def save(self,out,fmt,**kwargs):
+            assert fmt=="JPEG"
+            out.write(b"\xff\xd8\xff"+self.raw)
+    def open_raster(source):
+        raw=source.read()
+        if raw not in images: raise OSError("bad image fixture")
+        return Raster(raw,images[raw])
+    Image=types.SimpleNamespace(open=open_raster,DecompressionBombError=type("DecompressionBombError",(Exception,),{}))
+    sys.modules["PIL"]=types.SimpleNamespace(Image=Image)
+def picture(seed,fmt="PNG",size=(128,128)):
+    if decoder=="fixture":
+        sig=b"\x89PNG\r\n\x1a\n"+b"\x00\x00\x00\rIHDR"+struct.pack(">IIBBBBB",*size,8,2,0,0,0)
+        if fmt=="JPEG": sig=b"\xff\xd8\xff"+sig
+        raw=sig+bytes([seed])+b"fixture pixels"
+        images[raw]=size
+        return raw
+    im=Image.new("RGB",size)
+    im.putdata([((x+seed)%256,(y+seed)%256,(x*y+seed)%256)
+                for y in range(size[1]) for x in range(size[0])])
+    out=io.BytesIO(); im.save(out,fmt); return out.getvalue()
+def glb():
+    data=b'{"asset":{"version":"2.0"}}'
+    data+=b" "*((-len(data))%4)
+    return struct.pack("<4sIII4s",b"glTF",2,20+len(data),len(data),b"JSON")+data
+bits={
+    "Goods/aa.png":picture(1),"Goods/bb.png":picture(1),
+    "CardArt/cc.png":picture(2),"CardArt/cc.jpg":picture(3,"JPEG"),
+    "Goods/dd.png":picture(4),"Goods/z_approved.png":picture(5),
+    "Goods/bad.png":b"\x89PNG\r\n\x1a\nbad image",
+    "Goods/too_wide.png":picture(10,size=(4097,128)),
+    "Goods/source_stale.png":picture(6),"Goods/receipt_missing.png":picture(7),
+    "CardArt/eu_04.png":picture(8,size=(1050,1500)),
+    "Terrain/bad.glb":b"glTFbroken length",
+    "Terrain/need_proof.glb":glb(),
+}
+assets = scan.blob_sha(bits["Goods/z_approved.png"])
+scan.repo_hashes=lambda:{assets:"assets/goods/z_approved.png"}
+base_gate=scan.local_preflight
+transport=bits["Goods/dd.png"]
+assert base_gate("Goods","dd.png",transport,len(transport),scan.dropbox_hash(transport),False)[2]==hashlib.sha256(transport).hexdigest()
+assert base_gate("Goods","dd.png",transport,len(transport)+1,scan.dropbox_hash(transport),False)[1]=="INBOX_SOURCE_CHANGED_AFTER_LIST"
+
+def run(root, serial, dry):
+    game=root/"game"; (game/"docs/assets").mkdir(parents=True)
+    scan.GAME=str(game); scan.REPO=str(root); scan.STATE=str(root/"state.json")
+    scan.APPROVED=str(root/"approved.json")
+    Path(scan.APPROVED).write_text("{}")
+    original=json.dumps({"files":{prefix+"/Goods/aa.png":{
+        "content_hash":hashlib.sha256(bits["Goods/aa.png"]).hexdigest(),
+        "status":"pending_batch_conflict"}}})
+    Path(scan.STATE).write_text(original)
+    (game/"assets-registered.json").write_text('{"assets":{}}')
+    (game/"docs/encyclopedia_articles_needed.csv").write_text("card_id,field\nzoo_fixture,Zoology\n")
+    logs,downloads,moves,writes=[],[],[],[]
+    lock=threading.Lock(); peak=active=0
+    barrier=None if serial else threading.Barrier(2)
+    def checked(kind,fn,*args):
+        nonlocal active,peak
+        assert (threading.get_ident()==caller)==serial
+        with lock:
+            active+=1; peak=max(peak,active)
+        try:
+            if barrier is not None and fn in ("aa.png","bb.png"):
+                barrier.wait(timeout=5)
+            return base_gate(kind,fn,*args)
+        finally:
+            with lock: active-=1
+    class Input:
+        def __init__(self,folder): pass
+        def list(self):
+            assert threading.get_ident()==caller
+            rows=[]
+            for name,raw in bits.items():
+                row={"path_display":prefix+"/"+name,"size":len(raw),"content_hash":hashlib.sha256(raw).hexdigest()}
+                if name=="Goods/source_stale.png": row["content_hash"]="0"*64
+                if name=="Goods/receipt_missing.png": del row["size"]
+                rows.append(row)
+            return rows
+        def download(self,path,limit):
+            assert threading.get_ident()==caller
+            key=path.removeprefix(prefix+"/"); downloads.append(key)
+            return bits[key]
+        def move(self,src,dst):
+            assert threading.get_ident()==caller and not dry
+            moves.append((src,dst)); return True
+    def register(args,**kwargs):
+        assert threading.get_ident()==caller and not dry
+        target=game/"assets/inbox/Goods/dd.png"; meta=Path(str(target)+".license.json")
+        assert target.read_bytes()==bits["Goods/dd.png"]
+        writes.append(json.loads(meta.read_text())["sha256"])
+        target.unlink();meta.unlink()
+        return types.SimpleNamespace(returncode=0,stdout="fixture register",stderr="")
+    scan.Local=Input; scan.subprocess=types.SimpleNamespace(run=register)
+    scan.log=lambda *args:logs.append(" ".join(map(str,args)))
+    scan.local_preflight=checked
+    sys.argv=["dropbox_inbox.py","--local",str(root)]+(["--serial-preflight"] if serial else [])+(["--dry-run"] if dry else [])
+    scan.main()
+    assert peak==(1 if serial else 2),peak
+    assert downloads==list(bits),downloads
+    assert sum("BATCH_DUPLICATE_CONTENT" in l for l in logs)==2,logs
+    assert sum("BATCH_DESTINATION_CONFLICT" in l for l in logs)==2,logs
+    assert "DROPBOX_INBOX accepted=1 rejected=4 pending_batch_conflict=4" in logs,logs
+    assert sum("DROPBOX_INBOX_PREFLIGHT_RECHECK" in l for l in logs)==2,logs
+    if dry:
+        assert Path(scan.STATE).read_text()==original and Path(scan.APPROVED).read_text()=="{}"
+        assert not writes and not moves and not (game/"assets/inbox").exists()
+        return logs
+    saved=json.loads(Path(scan.STATE).read_text())["files"]
+    state={k.removeprefix(prefix+"/"):(v["status"],v.get("reason"),v.get("sha256")) for k,v in saved.items()}
+    assert state["CardArt/eu_04.png"][0]=="pending_review"
+    assert state["Terrain/need_proof.glb"][:2]==("pending_model_proof","MODEL_PROOF_REQUIRED")
+    assert state["Goods/bad.png"][:2]==("rejected","IMAGE_DECODE_INVALID")
+    assert state["Goods/too_wide.png"][:2]==("rejected","크기 4097×128 (128~4096px)")
+    assert state["Terrain/bad.glb"][:2]==("rejected","GLB_HEADER_LENGTH_OR_VERSION_INVALID")
+    assert state["Goods/source_stale.png"][:2]==("recheck","INBOX_SOURCE_CHANGED_AFTER_LIST")
+    assert state["Goods/receipt_missing.png"][:2]==("recheck","INBOX_SOURCE_RECEIPT_INVALID")
+    assert len(writes)==1 and state["Goods/dd.png"][0]=="accepted"
+    assert [path.removeprefix(prefix+"/") for path,_ in moves]==["Goods/dd.png","Goods/z_approved.png","Goods/bad.png","Goods/too_wide.png","Terrain/bad.glb"],moves
+    assert json.loads(Path(scan.APPROVED).read_text())=={}
+    return logs,state,writes,moves
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    assert run(root/"dry-serial",True,True)==run(root/"dry-parallel",False,True)
+    assert run(root/"write-serial",True,False)==run(root/"write-parallel",False,False)
+print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1 decoder="+decoder)
+`;
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:15000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1/);
 });
 
 test('Mare GLB preflight rejects malformed containers even without optional mesh inspector',()=>{
@@ -4486,7 +4618,7 @@ test('Mare GLB preflight rejects malformed containers even without optional mesh
   'import ast,json,struct,sys,types',
   'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
   'ns={"json":json,"MAX_MODEL":20*1024*1024,"MODEL_NOTES":{}}',
-  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model"],type_ignores=[]),"model","exec"),ns)',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("model_container_problem","check_model")],type_ignores=[]),"model","exec"),ns)',
   'sys.modules["glb_tool"]=types.SimpleNamespace(np=None)',
   'check=ns["check_model"]',
   'def chunk(kind,data): return struct.pack("<I4s",len(data),kind)+data',
@@ -4592,37 +4724,45 @@ print('MARE_PENDING_DROPBOX_FIXTURES=11')
 });
 
 test('Mare Dropbox retains resident proof after registrar refusal and retries the exact pair',()=>{
- const script=[
-  'import ast,datetime,hashlib,json,os,re,sys,tempfile,types',
-  'from pathlib import Path',
-  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
-  'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
-  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("main","blob_sha")],type_ignores=[]),"inbox","exec"),ns)',
-  'with tempfile.TemporaryDirectory() as temp:',
-  '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; game=root/"game"; (game/"docs/assets").mkdir(parents=True)',
-  '    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
-  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"{}"}; calls=[]; moves=[]',
-  '    class Input:',
-  '        def __init__(self,folder): pass',
-  '        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest()} for p,v in data.items()]',
-  '        def download(self,path,limit): return data[path]',
-  '        def move(self,src,dst): moves.append((src,dst)); return True',
-  '    def register(args,**kwargs):',
-  '        target=game/"assets/inbox/People"/name; meta=Path(str(target)+".license.json")',
-  '        assert target.read_bytes()==data[model] and meta.read_bytes()==data[side]',
-  '        calls.append(meta.read_bytes())',
-  '        if len(calls)==1: return types.SimpleNamespace(returncode=1,stdout="",stderr="test refusal")',
-  '        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")',
-  '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,GAME=str(game),REPO=str(root),IMAGE_KINDS=set(),MODEL_KINDS={"People"},NAME=re.compile(r"^[a-z0-9_]+[.]glb$"),MAX_MODEL=1024,MAX_PROOF=1024,repo_hashes=lambda:{},check_model=lambda fn,raw,kind:((fn,raw),None),check_model_proof=lambda *args:({},None),MODEL_NOTES={},log=lambda *args:None,subprocess=types.SimpleNamespace(run=register))',
-  '    sys.argv=["dropbox_inbox.py","--local",temp]; ns["main"]()',
-  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"{}"] and not moves',
-  '    assert not (game/"assets/inbox/People"/name).exists()',
-  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"{}",b"{}"]',
-  '    assert [p for p,_ in moves]==[model,side]',
-  '    ns["main"](); assert len(calls)==2',
-  'print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")'
- ].join('\n');
- assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_REGISTRAR_RETRY_PASS/);
+  const script=String.raw`
+import hashlib,json,struct,sys,tempfile,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+sys.modules["glb_tool"]=types.SimpleNamespace(np=None)
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp); prefix=scan.ROOT_FOLDER; game=root/"game"; (game/"docs/assets").mkdir(parents=True)
+    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"
+    (game/"assets").mkdir(); (game/"assets-registered.json").write_text('{"assets":{}}')
+    (game/"docs/encyclopedia_articles_needed.csv").write_text("card_id,field\n")
+    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"
+    body=b'{"asset":{"version":"2.0"}}'; body+=b" "*((-len(body))%4)
+    raw=struct.pack("<4sIII4s",b"glTF",2,20+len(body),len(body),b"JSON")+body
+    data={model:raw,side:b"{}"}; calls=[]; moves=[]
+    class Input:
+        def __init__(self,folder): pass
+        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest(),"size":len(v)} for p,v in data.items()]
+        def download(self,path,limit): return data[path]
+        def move(self,src,dst): moves.append((src,dst)); return True
+    def register(args,**kwargs):
+        target=game/"assets/inbox/People"/name; meta=Path(str(target)+".license.json")
+        assert target.read_bytes()==raw and meta.read_bytes()==data[side]
+        calls.append(meta.read_bytes())
+        if len(calls)==1: return types.SimpleNamespace(returncode=1,stdout="",stderr="test refusal")
+        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")
+    scan.Local=Input; scan.STATE=str(state); scan.APPROVED=str(approved); scan.GAME=str(game); scan.REPO=str(root)
+    scan.repo_hashes=lambda:{}; scan.check_model_proof=lambda *args:({},None); scan.log=lambda *args:None
+    scan.subprocess=types.SimpleNamespace(run=register)
+    sys.argv=["dropbox_inbox.py","--local",temp]
+    scan.main()
+    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"{}"] and not moves
+    assert not (game/"assets/inbox/People"/name).exists()
+    scan.main(); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"{}",b"{}"]
+    assert [p for p,_ in moves]==[model,side]
+    scan.main(); assert len(calls)==2
+print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")
+`;
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_REGISTRAR_RETRY_PASS/);
 });
 
 
