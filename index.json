@@ -2,23 +2,23 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "51770259128",
+    "runId": "51809364740",
     "kind": "studio",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-10.json",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
     "portBatch": null,
-    "at": "2026-12-25T10:29:38.506Z",
-    "sourceRevision": "8916f78876eb5df8bf52246de89c5fb26d98caee",
+    "at": "2026-12-25T15:49:45.248Z",
+    "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
     "captureArtifact": {
-      "name": "studio-frames-51770259128",
+      "name": "studio-frames-51809364740",
       "retentionDays": 1,
-      "runId": "51770259128"
+      "runId": "51809364740"
     },
     "result": "FAIL",
     "frames": 0,
     "changedFrames": 0,
     "summary": {
-      "plannedSteps": 10,
-      "completedSteps": 3,
+      "plannedSteps": 6,
+      "completedSteps": 2,
       "plannedClicks": 0,
       "successfulClicks": 0,
       "skippedOptionalClicks": 0,
@@ -26,10 +26,37 @@
       "capturedFrames": 0,
       "abortedEarly": true
     },
-    "path": "runs/51770259128"
+    "path": "runs/51809364740"
   },
   "lastDeepAt": null,
   "runs": [
+    {
+      "runId": "51809364740",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
+      "portBatch": null,
+      "at": "2026-12-25T15:49:45.248Z",
+      "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
+      "captureArtifact": {
+        "name": "studio-frames-51809364740",
+        "retentionDays": 1,
+        "runId": "51809364740"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 6,
+        "completedSteps": 2,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 2,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/51809364740"
+    },
     {
       "runId": "51770259128",
       "kind": "studio",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/51722762144"
-    },
-    {
-      "runId": "51753044777",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-town.json",
-      "portBatch": null,
-      "at": "2026-12-25T08:15:51.990Z",
-      "sourceRevision": "b011cd602b4374c40d23931211b9e279af3c9b61",
-      "captureArtifact": {
-        "name": "studio-frames-51753044777",
-        "retentionDays": 1,
-        "runId": "51753044777"
-      },
-      "result": "FAIL",
-      "frames": 7,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 58,
-        "completedSteps": 27,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 19,
-        "capturedFrames": 7,
-        "abortedEarly": true
-      },
-      "path": "runs/51753044777"
     }
   ]
 }

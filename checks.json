@@ -1,24 +1,24 @@
 {
-  "runId": "51770259128",
+  "runId": "51809364740",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-10.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-10.json",
-  "scriptSha256": "f44119a06c7a082a0e31d4f179e053a7215dafccb94579e4b43d1eb212fe355e",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
+  "scriptSha256": "97e053bde306ed634482d1dd89c3f51dca13522546e00e44a28d276b4115b868",
   "portBatch": null,
-  "sourceRevision": "8916f78876eb5df8bf52246de89c5fb26d98caee",
+  "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51770259128",
+    "name": "studio-frames-51809364740",
     "retentionDays": 1,
-    "runId": "51770259128"
+    "runId": "51809364740"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a31877bdb7e331fbc80d35f792d01595fb1089c2",
+  "mainShaAtArchive": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 3,
+    "plannedSteps": 6,
+    "completedSteps": 2,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
@@ -27,7 +27,8 @@
     "abortedEarly": true
   },
   "errors": [
-    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text",
+    "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
   ],
   "compositeErrors": {
     "groups": [
@@ -35,7 +36,7 @@
         "signature": "UNCLASSIFIED_STEP_FAILURE",
         "count": 1,
         "steps": [
-          2
+          1
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,12 +45,14 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 7,
+    "remainingSteps": 4,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "8916f78876eb5df8bf52246de89c5fb26d98caee",
+    "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -430,13 +433,6 @@
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_indian_elephant",
       "status": "FAIL",
       "screenshots": [],
       "failureScreenshots": [],
@@ -444,9 +440,16 @@
       "failureScreenshotError": null
     },
     {
-      "step": 3,
+      "step": 2,
       "type": "wait",
       "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "capture",
+      "name": "poselab_stage",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -459,36 +462,8 @@
     },
     {
       "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_indian_elephant",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_indian_elephant_side",
+      "name": "poselab_probe",
       "status": "NOT_RUN",
       "screenshots": []
     }

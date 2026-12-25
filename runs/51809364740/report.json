@@ -1,0 +1,93 @@
+{
+ "sourceRevision": "7235d5bccbabbb9ae05d19ce81104464afdb236e",
+ "log": [],
+ "errors": [
+  "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text",
+  "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
+ ],
+ "stepFailures": [
+  {
+   "step": 1,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 30010
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 18
+  }
+ ],
+ "consoleCapture": {
+  "captured": false,
+  "contexts": [],
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 6,
+  "completedSteps": 2,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 2,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "video": {
+  "status": "START_FAILED",
+  "error": "STUDIO_FALLBACK_WINDOW_UNVERIFIED"
+ },
+ "abortDiagnostics": {
+  "step": 1,
+  "type": "luau",
+  "elapsedMs": 9,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {
+   "Client": {
+    "reachable": false,
+    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text"
+   },
+   "Server": {
+    "reachable": false,
+    "error": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     1
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 4,
+  "consoleErrors": [],
+  "otherErrors": [
+   "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
+  ]
+ }
+}
