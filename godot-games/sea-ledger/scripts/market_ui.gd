@@ -489,19 +489,21 @@ func _popup(gid: String, tag: String) -> void:
 # 내 화물 줄(오너 "내 물건 팔 때는? 내 화물 보여?"): 교역 탭 맨 위, 가진 물건마다 그림·수량·이 항구에서 팔면 개당 이익
 func _cargo_bar() -> void:
 	var GS = GameState
+	var nar := _narrow()
 	var bar := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.16, 0.30, 0.52, 0.12)
 	sb.border_color = Color(0.16, 0.30, 0.52, 0.55)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(8)
+	sb.set_content_margin_all(4 if nar else 8)
 	bar.add_theme_stylebox_override("panel", sb)
 	list.add_child(bar)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	bar.add_child(col)
-	var head := _label(L.t("CARGO_HEAD", {"used": GS.cargo_used(), "cap": GS.cargo_cap()}), 17, Color(0.16, 0.30, 0.52))
+	# 폰: 한 줄 짧은 제목 + 작은 화물 칸(시장 상품이 첫 화면에 보이게, 2026-12-26 800x360 촬영에서 상품이 가려짐)
+	var head := _label(L.t("CARGO_HEAD_SHORT" if nar else "CARGO_HEAD", {"used": GS.cargo_used(), "cap": GS.cargo_cap()}), 14 if nar else 17, Color(0.16, 0.30, 0.52))
 	if L.title_font:
 		head.add_theme_font_override("font", L.title_font)
 	col.add_child(head)
@@ -519,7 +521,7 @@ func _cargo_bar() -> void:
 		var sp: int = GS.sell_price(port_id, gid)
 		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(168, 64)
+		b.custom_minimum_size = Vector2(150, 46) if nar else Vector2(168, 64)
 		b.focus_mode = Control.FOCUS_NONE
 		var tsb := StyleBoxFlat.new()
 		tsb.bg_color = Color(1.0, 0.97, 0.88, 0.85) if gid != sel_gid else Color(1.0, 0.90, 0.62, 0.95)
@@ -541,7 +543,7 @@ func _cargo_bar() -> void:
 		b.add_child(h)
 		var ic := TextureRect.new()
 		ic.texture = GoodIcon.texture3d(gid, port_id, false)
-		ic.custom_minimum_size = Vector2(48, 48)
+		ic.custom_minimum_size = Vector2(36, 36) if nar else Vector2(48, 48)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER

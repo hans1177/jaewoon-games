@@ -45,6 +45,10 @@ static func texture3d(gid: String, pid: String, local_special: bool) -> Texture2
 	if _map3d.is_empty():
 		var f := FileAccess.open("res://data/goods3d.json", FileAccess.READ)
 		_map3d = JSON.parse_string(f.get_as_text()) if f else {"_": ""}
+	# 교역품 3D 제작부(원판 원화 → TripoSR) 채택분이 있으면 그것 먼저(2026-12-26 오너 "원화 보고 재제작")
+	var ai := "res://assets/goods3d_ai/%s.png" % gid
+	if ResourceLoader.exists(ai):
+		return load(ai) as Texture2D
 	var m := str(_map3d.get(gid, ""))
 	var p := "res://assets/goods3d/%s.png" % m
 	if m != "" and ResourceLoader.exists(p):
