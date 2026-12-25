@@ -67,3 +67,11 @@
 - 초상: `Portraits/companion_<id>` (512 정사각, 투명 배경 금지 규칙은 ASSET_MANAGEMENT 따름).
 - 로블록스 AI 1차 시안 주문: `tools/devloop/studio-scripts/mare-robloxai-companions-01.json`(개), `-02.json`(맹금류·맹수). 시안은 사람이 눈으로 확인한 뒤 등록(APPROVED_IMAGES 규칙과 동일한 사람 확인).
 - 등록 전에는 게임이 기존 동물 키(사냥 동물)를 대신 쓰지 않는다. 모델이 없으면 초상 자리는 비우고 이름만 보인다.
+
+## 7. 현재 상태와 뼈대·움직임 (2026-12-25)
+
+- 로블록스 AI(generate_mesh) 시안은 **뼈대 없는 정지 메시**다. 오너 승인 등록 9품종(개)은 선장실 목록에서 3D로 보이지만 움직이지 않는다.
+- 움직임은 `discoveries/ANIMAL_RIG_MOTION.md` 표준을 따른다: 개·맹수 = **QUAD**(30~45뼈), 맹금류 = **FLYER**(26~36뼈), AnimationController + Animator, 정면 -Z.
+- 품종마다 따로 리깅하지 않는다: **개 공통 QUAD 뼈대 1개 + 맹금류 FLYER 1개 + 고양잇과 QUAD 1개**를 만들고, 품종 메시는 같은 기준 자세로 맞춰 스키닝한다.
+- 필수 모션: 개·맹수 = 대기·걷기·달리기·물기(덮침)·피격·앉기·냄새 맡기 / 맹금류 = 횃대 대기·날개 펼치기·선회·급강하·덮치기·착지.
+- 입고: `/Vibe2Transfer/inbox/Animals/companion_<id>.glb` (뼈대·모션을 GLB 안에 보존) → 기존 자동 검사·등록 경로. 리깅 원본이 들어오기 전까지 게임은 정지 모델을 쓴다.
