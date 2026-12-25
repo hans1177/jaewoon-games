@@ -243,39 +243,41 @@ end
 
 -- The original accessory set contains distinct rigid waist pouches and chest charms.
 local CAPTAIN_CHEST_CHARMS = { china = true, japan = true, malabar = true, ottoman = true, swahili = true }
--- This exact replacement is a five-piece waist scabbard, not the older trade charm.
--- Keep the legacy chest target and all unrelated visual accessories unchanged.
-local SWAHILI_WAIST_SOURCE = "captain_source_captain_swahili_accessory_v2"
-local SWAHILI_WAIST_ID = 76753019518149
-local SWAHILI_WAIST_MESHES = {
+-- These two exact replacements are five-piece waist scabbards, not the older trade charms.
+-- Keep legacy chest targets and all unrelated visual accessories unchanged.
+local WAIST_ACCESSORY_RULES = {
+ swahili={key="captain_source_captain_swahili_accessory_v2",id=76753019518149},
+ ottoman={key="captain_source_captain_ottoman_accessory_v2",id=116009855580849},
+}
+local WAIST_ACCESSORY_MESHES = {
  ["Curved scabbard"]=true, ["Hilt"]=true, ["Hilt cap"]=true,
  ["Scabbard ring"]=true, ["Scabbard ring.001"]=true,
 }
-local function swahiliWaistMeshes(model)
+local function waistAccessoryMeshes(model)
  if not model or not model:IsA("Model") or model:GetAttribute("RobloxAiReplacement")==true then return nil end
  local meshes={}
  for _,part in model:GetDescendants() do
   if part:IsA("BasePart") and part.Transparency<0.95 then
-   if not part:IsA("MeshPart") or not SWAHILI_WAIST_MESHES[part.Name] or meshes[part.Name]
+   if not part:IsA("MeshPart") or not WAIST_ACCESSORY_MESHES[part.Name] or meshes[part.Name]
     or part.MeshId=="" then return nil end
    meshes[part.Name]=part
   elseif part:IsA("Bone") or part:IsA("Accessory") or part:IsA("WrapLayer") then return nil end
  end
- for name in SWAHILI_WAIST_MESHES do if not meshes[name] then return nil end end
+ for name in WAIST_ACCESSORY_MESHES do if not meshes[name] then return nil end end
  return meshes
 end
-local function swahiliWaistSourceMeshes()
- if D.AssetIds["People/"..SWAHILI_WAIST_SOURCE]~=SWAHILI_WAIST_ID then return nil end
+local function waistAccessorySourceMeshes(rule)
+ if not rule or D.AssetIds["People/"..rule.key]~=rule.id then return nil end
  local library=ReplicatedStorage:FindFirstChild("MareAssets")
  local people=library and library:FindFirstChild("People")
- return swahiliWaistMeshes(people and people:FindFirstChild(SWAHILI_WAIST_SOURCE))
+ return waistAccessoryMeshes(people and people:FindFirstChild(rule.key))
 end
-local function swahiliWaistMounted(character,item,original)
+local function waistAccessoryMounted(character,item,original,rule)
  local waist=character:FindFirstChild("LowerTorso")
- if not original or not waist or not waist:IsA("BasePart") or not item or item.Parent~=character
-  or item:GetAttribute("CaptainSourceKey")~=SWAHILI_WAIST_SOURCE
-  or item:GetAttribute("RegisteredAssetId")~=SWAHILI_WAIST_ID then return false end
- local meshes=swahiliWaistMeshes(item)
+ if not rule or not original or not waist or not waist:IsA("BasePart") or not item or item.Parent~=character
+  or item:GetAttribute("CaptainSourceKey")~=rule.key
+  or item:GetAttribute("RegisteredAssetId")~=rule.id then return false end
+ local meshes=waistAccessoryMeshes(item)
  if not meshes then return false end
  for name,part in meshes do
   local src=original[name]
@@ -765,15 +767,16 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		local visualKey = visualCandidates[1]
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
 		local activeId = if jobVisualKey then visualId elseif valid then registered else visualId
-		local defaultSwahiliWaist = nationId=="swahili" and slot.suffix=="accessory"
+		local waistRule = if slot.suffix=="accessory"
 			and not (roomAccessory and roomAccessory.slot=="accessory")
 			and (roomAccessory or not wardrobe or not wardrobe.roomAccessory or wardrobe.roomAccessory=="")
-		local waistOriginal = defaultSwahiliWaist and swahiliWaistSourceMeshes()
+			then WAIST_ACCESSORY_RULES[nationId] else nil
+		local waistOriginal = waistRule and waistAccessorySourceMeshes(waistRule)
 		local function retainAtCurrentTarget(item, id)
-			if not waistOriginal or id~=SWAHILI_WAIST_ID or item:GetAttribute("MareCaptainRoomModel")==true
-				or item:GetAttribute("CaptainVisualSourceKey")~=SWAHILI_WAIST_SOURCE
-				or item:GetAttribute("CaptainSourceKey")~=SWAHILI_WAIST_SOURCE then return true end
-			return swahiliWaistMounted(character,item,waistOriginal)
+			if not waistOriginal or id~=waistRule.id or item:GetAttribute("MareCaptainRoomModel")==true
+				or item:GetAttribute("CaptainVisualSourceKey")~=waistRule.key
+				or item:GetAttribute("CaptainSourceKey")~=waistRule.key then return true end
+			return waistAccessoryMounted(character,item,waistOriginal,waistRule)
 		end
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
 			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
@@ -815,10 +818,10 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 					fitted = old
 					break
 				end
-				local exactWaist = defaultSwahiliWaist and candidate==SWAHILI_WAIST_SOURCE and candidateId==SWAHILI_WAIST_ID
+				local exactWaist = waistRule and candidate==waistRule.key and candidateId==waistRule.id
 				if exactWaist and not waistOriginal then continue end
 				fitted = fitCaptainSource(character, candidate, slot.name, if exactWaist then "LowerTorso" else target, nil, garment)
-				if exactWaist and fitted and not swahiliWaistMounted(character,fitted,waistOriginal) then fitted:Destroy(); fitted=nil end
+				if exactWaist and fitted and not waistAccessoryMounted(character,fitted,waistOriginal,waistRule) then fitted:Destroy(); fitted=nil end
 				if fitted then fitted:SetAttribute("CaptainVisualSourceKey",candidate); break end
 			end
 			if fitted == old and fitted then continue end
