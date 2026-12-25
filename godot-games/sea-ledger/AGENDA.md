@@ -51,12 +51,13 @@
 | A12 | 7등신 주인공 컨셉 시트(12/27 이후 이미지 한도) | GPT | 대기 |
 | A13 | S4 해전: 원판 Combat.luau 이식(combat.gd, parity 100전 기록까지 일치) + 해적 조우 화면(naval_ui) + 정산(Battle.luau settle 데모 범위) | Claude | 1차 완료 |
 | A13b | 해전 3D 연출·실시간 조작(원판 NavalBattle.play) 이식 검토, 전투 화면 디자인 | GPT 디자인 판단 → Claude | 다음 |
-| A13c | itch.io 데모 업로드 준비(웹 빌드·설명·스크린샷) | Claude | 다음 |
+| A13c | itch.io 데모: 웹 용량 192→약 55MB(건물 그림 256px), 페이지 초안 4언어·표지·스크린샷(docs/itch), butler 자동 업로드(설정 시) | Claude | 준비 완료 — 오너 itch 프로젝트·키 필요 |
 | A14 | S6 이야기·S7 생활·S8 카드배틀·지상전 이식 | 공동 | 대기 |
 | A15 | S9 Steamworks·구글 결제·AAB | Claude | 대기 |
 | A16 | 무료 AI 부서 5개·24시간 회의(4시간마다) | Claude | 완료 #21863 |
 | A17 | 부서 회의록 채택/기각 답하기(매 회의) | Claude → 대행 GPT | 상시 |
 
 ## 3. 오너만 할 수 있는 것
+- itch.io: 프로젝트 만들기(HTML·무료, docs/itch/PAGE.md 문구) → API 키를 시크릿 `BUTLER_API_KEY`, 주소를 변수 `ITCH_TARGET`(예: 사용자/sea-ledger)에
 - 무료 AI 키 검증값 `GEMINI_DESIGN_FREE_TIER_VERIFIED` / `OPENROUTER_DESIGN_FREE_TIER_VERIFIED` = YES (원하면)
 - 새 로블록스 계정 시크릿·유니버스/플레이스 ID, 러너 PC 재로그인

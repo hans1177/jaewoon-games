@@ -141,6 +141,20 @@ jobs:
           gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" dist/*
           echo "SEA_LEDGER_RELEASE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+      # [itch.io 데모 자동 업로드] 오너가 itch 프로젝트를 만들고 BUTLER_API_KEY(시크릿)·ITCH_TARGET(변수, 예: 사용자/sea-ledger)를 넣었을 때만.
+      # butler·itch 업로드는 무료. 없으면 이유만 남기고 건너뜀.
+      - name: Push web demo to itch.io (only when configured)
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -uo pipefail
+          if [ -z "${BUTLER_API_KEY:-}" ] || [ -z "${ITCH_TARGET:-}" ]; then echo "ITCH_SKIPPED (BUTLER_API_KEY/ITCH_TARGET 미설정 — 오너가 itch 프로젝트 만든 뒤 설정)"; exit 0; fi
+          curl -fsSL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q -o butler.zip -d butler && chmod +x butler/butler
+          ./butler/butler push dist/SeaLedger-web.zip "$ITCH_TARGET:html5" --userversion "${GITHUB_SHA::7}"
       - name: Free AI design review to the collaboration board
         if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
         continue-on-error: true
