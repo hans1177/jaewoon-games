@@ -328,6 +328,18 @@ func load_game() -> bool:
 			return false
 	# Only commit after the entire candidate has passed. Failed reads leave
 	# both the previous runtime state and the file untouched.
+	# Match the original State.restore map bounds after all strict shape/type checks.
+	for hk in ["harbor", "harbor_paid", "harbor_seen", "harbor_trade", "harbor_boost"]:
+		var limit := 10000000 if hk in ["harbor_seen", "harbor_boost"] else 1000000000
+		for k in staged[hk].keys():
+			if hk == "harbor_boost":
+				if k.to_utf8_buffer().size() >= 60:
+					staged[hk].erase(k)
+					continue
+			elif hk in ["harbor_seen", "harbor_trade"] and not _save_known_id(k, "Ports"):
+				staged[hk].erase(k)
+				continue
+			staged[hk][k] = clampi(int(staged[hk][k]), 0, limit)
 	staged.morale = clampi(staged.morale, 0, 100)
 	staged.license = clampi(staged.license, 0, (data.get("Licenses", []) as Array).size())
 	staged.title = clampi(staged.title, 0, (data.get("Titles", []) as Array).size())
