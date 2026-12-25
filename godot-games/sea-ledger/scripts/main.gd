@@ -600,7 +600,7 @@ func _build_hud() -> void:
 	map_ui.arrived.connect(_on_arrived)
 	# 항해 중 선택(상선·봉쇄): 지도 위에 띄우고, 고르는 동안 항해를 멈춘다(원판 VoyageChoice)
 	choice_ui = load("res://scripts/choice_ui.gd").new()
-	map_ui.add_child(choice_ui)
+	layer.add_child(choice_ui)
 	choice_ui.finished.connect(func(): map_ui.voyage.erase("paused"))
 	map_btn = UISkin.button("", "paper", Vector2(130, 64))
 	map_btn.anchor_left = 1.0
@@ -623,6 +623,8 @@ func _build_hud() -> void:
 	hud_prompt.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	hud_prompt.add_theme_constant_override("outline_size", 6)
 	layer.add_child(hud_prompt)
+	# Keep pending voyage choices above the exchange after the map closes.
+	layer.move_child(choice_ui, -1)
 
 func _toggle_dock() -> void:
 	docked = not docked
