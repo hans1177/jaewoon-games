@@ -5,7 +5,7 @@ func _init() -> void:
 	var cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json"))
 	TradeMath.setup(data)
-	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}, "career": {}, "orderTarget": {}}
+	var out := {"price": {}, "sellPrice": {}, "sellRate": {}, "stock": {}, "recover": {}, "supplies": {}, "plan": {}, "weather": {}, "route": {}, "combat": {}, "equiv": {}, "reward": {}, "events": {}, "seacards": {}, "harborWave": {}, "harborFest": {}, "career": {}, "orderTarget": {}, "reel": {}}
 	var pids: Array = data.Ports.keys(); pids.sort()
 	var gids: Array = data.Goods.keys(); gids.sort()
 	for pi in range(0, pids.size(), 9):
@@ -90,6 +90,10 @@ func _init() -> void:
 		var key := "%s|%s|%s|%s|%s" % [c[0], c[1], _lnum(c[2]), _lnum(c[3]), _lnum(c[4])]
 		out.orderTarget[key] = PortOrder.target(po, c[0], c[1], float(c[2]), int(c[3]), int(c[4]))
 		out.orderTarget["label|" + _lnum(float(c[2]) - 1500)] = PortOrder.label_idx(po, float(c[2]) - 1500)
+	for k in range(0, 381):
+		var e := k / 100.0
+		out.reel["pos|%d" % k] = TradeMath.reel_position(e)
+		out.reel["grade|%d" % k] = TradeMath.reel_grade(e)
 	var f := FileAccess.open(a[1], FileAccess.WRITE)
 	f.store_string(JSON.stringify(out))
 	f.close()

@@ -59,3 +59,6 @@
 - `assets/goods/apple.png`, `milk.png`, `potato.png`: 로블록스판 Cargo 3D 원본(`roblox-games/mare-essentia/assets/cargo/*.glb`, PROJECT_ORIGINAL_ART)을 고도 `tools/glb_thumbs.gd ... clear` 로 찍은 128px 아이콘. 원판도 이 3D 모델을 상품 그림으로 쓴다(Game.client GOOD_ICON).
 - `assets/goods/capture_mahi.png`, `capture_swordfish.png`: 로블록스판 도감 원화 `assets/cardart/zoo_mahi.png`·`zoo_swordfish.png`(PROJECT_ORIGINAL_ART, 오너 원화)를 가운데 잘라 128px.
 - 술·가공 술·특산 브랜드는 새 그림 없이 기존 참나무 통 원화(`oak_cask_*`)를 원판 규칙대로 고른다(`scripts/good_icon.gd`).
+
+## 흥정 미니게임 원화 (2026-12-26)
+- `assets/ui/haggle/bg.jpg`, `merchant_sheet.png`, `coin_color.png`, `coin_stamp.png`: 로블록스판 `assets/cardart/ui_haggle_*.png`(원판 흥정 창 원화)를 크기만 줄여 옮김. 원판 라이선스 파일 그대로 따름.

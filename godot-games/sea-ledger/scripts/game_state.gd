@@ -131,12 +131,16 @@ func buy(pid: String, gid: String, n: int) -> String:
 	var lock := buy_lock(pid, gid)
 	if not lock.is_empty():
 		return L.t(lock[0], lock[1])
+	var spent := 0
+	var got := 0
 	for i in n:
 		var p := buy_price(pid, gid)
 		if coins < p:
+			_apply_haggle_deal(pid, gid, spent, got)
 			save_game()
 			return "돈이 모자라요"
 		if cargo_used() >= cargo_cap():
+			_apply_haggle_deal(pid, gid, spent, got)
 			save_game()
 			return "화물칸이 가득 찼어요"
 		var have := int(cargo.get(gid, 0))
@@ -147,6 +151,9 @@ func buy(pid: String, gid: String, n: int) -> String:
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, true)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": 1, "p": -p})
 		last_done += 1
+		spent += p
+		got += 1
+	_apply_haggle_deal(pid, gid, spent, got)
 	save_game()
 	return ""
 
@@ -1221,3 +1228,61 @@ func order_patrol() -> Array:
 	save_game()
 	var now := order_current(port_id)
 	return ["ORDER_DONE", {"from": int(floor(cur)), "to": int(floor(now)), "name": order_label(now)}]
+
+
+# ---------- 흥정 — 원판 Trade.HaggleStart·HagglePlay·Buy(deal) 그대로 ----------
+# 물건마다 항구에서 한 번(다른 항구에 가면 다시), 성공하면 그 물건 '다음 구매 한 번'의 합계가 pct% 싸진다.
+# 원판 견적 유효 120초는 고도판에선 '이 항구에 있는 동안'(창을 닫고 다시 와도 유지).
+var haggle := {"port": "", "tried": {}, "deal": {}}
+var last_haggle_saved := 0
+
+func _haggle_state() -> Dictionary:
+	if str(haggle.port) != port_id:
+		haggle = {"port": port_id, "tried": {}, "deal": {}}
+	return haggle
+
+func haggle_block(gid: String) -> String:
+	var h := _haggle_state()
+	if not buy_lock(port_id, gid).is_empty():
+		return "HAG_LOCKED"
+	if not h.deal.is_empty() and str(h.deal.goodId) == gid:
+		return "HAG_HAVE_DEAL"
+	if h.tried.has(gid):
+		return "HAG_TRIED"
+	if not h.deal.is_empty():
+		return "HAG_OTHER_DEAL"
+	return ""
+
+func haggle_start(gid: String) -> bool:
+	if haggle_block(gid) != "":
+		return false
+	_haggle_state().tried[gid] = true
+	return true
+
+func haggle_finish(gid: String, pct: int) -> void:
+	pct = clampi(pct, 0, 12)
+	if pct > 0:
+		_haggle_state().deal = {"goodId": gid, "mult": 1.0 - pct / 100.0, "pct": pct}
+
+func haggle_deal_pct(gid: String) -> int:
+	var h := _haggle_state()
+	return int(h.deal.get("pct", 0)) if not h.deal.is_empty() and str(h.deal.goodId) == gid else 0
+
+func _apply_haggle_deal(pid: String, gid: String, spent: int, got: int) -> void:
+	last_haggle_saved = 0
+	if got <= 0 or pid != port_id:
+		return
+	var h := _haggle_state()
+	if h.deal.is_empty() or str(h.deal.goodId) != gid:
+		return
+	var after := maxi(1, int(floor(spent * float(h.deal.mult))))
+	var save := spent - after
+	h.deal = {}
+	if save <= 0:
+		return
+	coins += save
+	ledger[ledger.size() - 1].p = int(ledger[ledger.size() - 1].p) + save
+	var have := int(cargo.get(gid, 0))
+	if have > 0:
+		basis[gid] = maxf(0.0, (float(basis.get(gid, 0.0)) * have - save) / have)
+	last_haggle_saved = save

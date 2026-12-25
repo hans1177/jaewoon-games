@@ -407,3 +407,30 @@ QTY_N,{n}개,×{n},{n}個,{n}个
 QTY_MAX,최대,Max,最大,最大
 BUY_N,{n}개 사기 · {total},Buy {n} · {total},{n}個買う · {total},买{n}个 · {total}
 SELL_N,{n}개 팔기,Sell {n},{n}個売る,卖{n}个
+HAG_BTN,흥정하기,Haggle,値切る,讨价还价
+HAG_LOCKED,흥정 불가(잠김),Can't haggle (locked),値切れない（ロック）,不可议价（未解锁）
+HAG_HAVE_DEAL,흥정 성공 · 다음 구매 할인,Deal ready · next purchase,交渉成立 · 次の購入割引,议价成功 · 下次购买优惠
+HAG_TRIED,이 항구에선 이미 흥정함,Already haggled here,この港では交渉済み,本港已议价
+HAG_OTHER_DEAL,받은 견적부터 쓰세요,Use your current deal first,先に今の見積もりを使って,请先使用当前报价
+HAG_DEAL_ON,흥정가 -{n}% · 이 상품 다음 구매 한 번,Haggled -{n}% · on your next purchase of this,交渉価格 -{n}% · この品の次の購入1回,议价 -{n}% · 本商品下一次购买
+HAG_SAVED,흥정 가격으로 {n} 두카트 아꼈다,Saved {n} ducats with the haggled price,交渉価格で{n}ドゥカート節約,议价省下{n}达克特
+HAG_TITLE,흥정 · 주문품 {good},Haggle · Order: {good},値切り · 注文品 {good},议价 · 订购品 {good}
+HAG_HINT,"레버를 당기고, 주문품이 가운데 금줄에 올 때 왼쪽 릴부터 하나씩 멈추세요. 셋 다 맞추면 할인!","Pull the lever, then stop each reel from the left when the ordered good hits the gold line. Match all three for a discount!",レバーを引き、注文品が金の線に来たら左から一つずつ止めて。3つ揃えば割引！,拉下拉杆，订购品到达金线时从左依次停下转轮。三个对齐即可打折！
+HAG_PULL,레버 당기기,Pull Lever,レバーを引く,拉下拉杆
+HAG_SPINNING,돌아가는 중…,Spinning…,回転中…,旋转中…
+HAG_STOP,멈추기 {i}/{n},Stop {i}/{n},止める {i}/{n},停止 {i}/{n}
+HAG_DONE,판정 끝,Done,判定終了,判定结束
+HAG_LEAVE,그만두기,Leave,やめる,放弃
+HAG_TOO_EARLY,아직이에요! 천천히 멈출 때까지 기다려요,Too early! Wait until it slows,まだ早い！減速するまで待って,太早了！等它慢下来
+HAG_GRADE,-{n}%,-{n}%,-{n}%,-{n}%
+HAG_MISS,빗나감,Miss,はずれ,偏了
+HAG_FULL_PRICE,정가,Full price,定価,原价
+HAG_TALK_START,"""오늘 장사는 운에 맡겨 볼까? 주문품 셋을 맞추면 값을 깎아 주지.""","""Shall we leave today's deal to luck? Line up three of your order and I'll knock the price down.""",「今日の商いは運次第といこうか。注文品を3つ揃えたら値引きしよう」,“今天的买卖就看运气吧？对齐三个订购品，我就给你便宜点。”
+HAG_TALK_SPIN,"""자, 돌아간다… 눈 떼지 말라고.""","""There it goes… don't take your eyes off it.""",「さあ回るぞ…目を離すなよ」,“转起来了……别眨眼。”
+HAG_TALK_WIN,"""허허, 졌소! {n}% 깎아 드리지.""","""Ha, you've got me! {n}% off.""",「はは、参った！{n}%まけよう」,“哈哈，服了！便宜{n}%。”
+HAG_TALK_LOSE,"""아쉽구려. 값은 장부대로 받겠소.""","""Too bad. The ledger price it is.""",「残念だな。値段は帳簿どおりだ」,“可惜了。还是照账本价。”
+HAG_RES_WIN,흥정 성공! {good} 다음 구매가 {n}% 싸져요,Deal! Your next {good} purchase is {n}% cheaper,交渉成功！{good}の次の購入が{n}%安くなります,议价成功！下次购买{good}便宜{n}%
+HAG_RES_LOSE,정가대로 사요 (손해는 없어요),Full price then (no loss),定価で買います（損はありません）,按原价购买（没有损失）
+HAG_RES_PRICE,1개 {a} → {b} 두카트,1 unit {a} → {b} ducats,1個 {a} → {b}ドゥカート,1个 {a} → {b}达克特
+HAG_BACK,교역으로 돌아가기,Back to Trade,交易に戻る,返回交易
+HAG_MSG_WIN,흥정 성공! {good} 다음 구매 {n}% 할인,Deal! {n}% off your next {good} purchase,交渉成功！{good}の次の購入{n}%割引,议价成功！下次购买{good}优惠{n}%
