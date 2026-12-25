@@ -47,7 +47,8 @@ permissions:
   issues: write
 concurrency:
   # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
-  group: sea-ledger-build-${{ github.event_name }}
+  # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
+  group: sea-ledger-build-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || 'main' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
   build:
