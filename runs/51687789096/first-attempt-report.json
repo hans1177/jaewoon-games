@@ -1,0 +1,201 @@
+{
+ "sourceRevision": "011ec8007f73b3345aa4f983cf8a2371ea2b26a0",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "INTRO step=name name=true comp=true nation=ottoman portrait=true 초상화가 완성되었다 dialogsLeft=0\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "EXIT nil\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "STAGE origin staged merchant\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "TITLE_CLOSED 2 Tab:quest true nil\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "RESET ResetUI true reset 2\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "HOME buy=true 목조 2층집을(를) 마련했다 (-15000코인) garden=true kitchen=true map=true\ntext"
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "HOMEVIEW here=로지아 2층집 fac=9 decor=53\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "GEARPAGE CaptainPage true nil\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "SHELF mastiff=true kraken=true hourglass=true\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Client",
+   "out": "POPUPS closed=0\ntext"
+  }
+ ],
+ "errors": [
+  "step14:MCP timeout: tools/call",
+  "stop:MCP timeout: tools/call"
+ ],
+ "stepFailures": [
+  {
+   "step": 14,
+   "type": "capture",
+   "context": null,
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35003
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 9025
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 41184
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 4018
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 3994
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 10724
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 3004
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 3216
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 2567
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 15135
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 4682
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 3566
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 733
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 683
+  },
+  {
+   "step": 14,
+   "type": "capture",
+   "elapsedMs": 45078
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 32,
+  "completedSteps": 15,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 7,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "video": {
+  "status": "START_FAILED",
+  "error": "STUDIO_FALLBACK_WINDOW_UNVERIFIED"
+ },
+ "abortDiagnostics": {
+  "step": 14,
+  "type": "capture",
+  "elapsedMs": 45061,
+  "context": null,
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     14
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 17,
+  "consoleErrors": [],
+  "otherErrors": [
+   "stop:MCP timeout: tools/call"
+  ]
+ }
+}
