@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798148247255,
-      "pending": false,
-      "lastSha": "418ddeae44323e2e1cb2e00869858204c857a25e",
+      "lastAt": 1798172022991,
+      "pending": true,
+      "lastSha": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
       "runs": 22,
       "ema": 0.999,
       "failStreak": 6,
@@ -89,8 +89,12 @@
     },
     "mare-essentia:ui2": {
       "lastAt": 1798171517954,
-      "pending": true,
-      "lastSha": "fe7ff0b37d60aba228fe10f1762f5230d74753f1"
+      "pending": false,
+      "lastSha": "fe7ff0b37d60aba228fe10f1762f5230d74753f1",
+      "runs": 1,
+      "ema": 0.65,
+      "failStreak": 1,
+      "lastResult": "FAILED"
     },
     "fantasy-survival:region": {
       "lastAt": 1794413805174,
@@ -212,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51716357998:f67df38e5f4d93baf8f17eded67ba923ee74d89d"
+    "mare-essentia": "studio:51721691698:3ca437d7d59824dea5e36ead493f52dafa2f2298"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -307,12 +311,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: User does not have permission to include all dependent assets when creating this asset. ErrorCode: PermissionDenied Detai",
+      "text": "콘솔 오류 1건. 첫 오류: [TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://111642528908288 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://99385286354344 failed due to: HTTP 403 (Forbidden) ContentId: rbxass",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798151505856,
-      "seen": 23
+      "lastAt": 1798172022990,
+      "seen": 24
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -731,7 +735,6 @@
     }
   },
   "history": [
-    "mare-essentia:assetsizes",
     "mare-essentia:facilities",
     "mare-essentia:cards",
     "mare-essentia:health",
@@ -742,10 +745,11 @@
     "mare-essentia:combat",
     "mare-essentia:regions",
     "mare-essentia:holes",
-    "mare-essentia:ui2"
+    "mare-essentia:ui2",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798171517954,
-  "lastDecisionAt": 1798171517954,
+  "lastDispatchAt": 1798172022991,
+  "lastDecisionAt": 1798172022991,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
