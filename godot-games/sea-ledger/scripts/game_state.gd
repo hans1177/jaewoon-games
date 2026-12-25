@@ -26,6 +26,8 @@ var license := 0                  # 항만청 면허 단계(원판 state.license
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
+var harbor: Dictionary = {}       # 항구별 누적 투자(원판 state.harbor)
+var harbor_paid: Dictionary = {}  # 개인 납부 투자(원판 state.harborPaid, 작위 공헌 근거)
 var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
 var _smoke_events_only := false
 
@@ -57,6 +59,8 @@ func new_game(nid: String) -> void:
 	crew = int(sd.get("crew", 20))
 	supplies = 30
 	price_seen = {}
+	harbor = {}
+	harbor_paid = {}
 	fame = 0
 	license = 0
 	title = 0
@@ -88,7 +92,7 @@ func buy_price(pid: String, gid: String) -> int:
 	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
-	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus()
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid)
 	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
@@ -195,7 +199,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "harbor_paid": harbor_paid, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -251,7 +255,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "harbor_paid": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -259,7 +263,7 @@ func load_game() -> bool:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
-	for key in ["cargo", "basis", "stock", "visited", "price_seen", "discovered", "card_origins"]:
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "discovered", "card_origins"]:
 		if not staged[key] is Dictionary:
 			return false
 	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
@@ -271,6 +275,10 @@ func load_game() -> bool:
 	for gid in staged.basis:
 		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
 			return false
+	for hk in ["harbor", "harbor_paid"]:
+		for pid in staged[hk]:
+			if not _save_known_id(pid, "Ports") or not _save_number(staged[hk][pid], true) or staged[hk][pid] < 0:
+				return false
 	for stock_key in staged.stock:
 		if not stock_key is String or not _save_number(staged.stock[stock_key]):
 			return false
@@ -292,6 +300,8 @@ func load_game() -> bool:
 	crew = staged.crew
 	supplies = staged.supplies
 	price_seen = staged.price_seen
+	harbor = staged.harbor
+	harbor_paid = staged.harbor_paid
 	fame = staged.fame
 	license = int(staged.get("license", 0))
 	title = int(staged.get("title", 0))
@@ -612,7 +622,7 @@ func rarity_name(r: String) -> String:
 
 
 # ---------- 항구 정비 — 원판 Services/Shipyard.luau Repair·HireCrew·BuySupplies·Resupply 그대로 ----------
-# 항구 투자 단계(할인)·선단·선박 특성 수리 배율은 고도판에 아직 없어 원판 기본값(할인 0, 배율 1).
+# 항구 투자 단계 할인은 원판 cost() 그대로(아래 svc_cost). 선단·선박 특성 수리 배율은 아직 없어 1.
 const REPAIR_COST := 2   # 선체 1당
 const HIRE_COST := 8     # 선원 1명당
 const SUPPLY_COST := 4   # 보급품 1개당
@@ -623,7 +633,7 @@ func repair() -> Array:
 	var yard := bool(port(port_id).get("shipyard", false))
 	var max_hull := int(ship_def().get("hull", 100))
 	var cap := max_hull if yard else int(floor(max_hull * FIELD_CAP))
-	var unit := REPAIR_COST * (1 if yard else FIELD_MULT)
+	var unit := svc_cost(REPAIR_COST) * (1 if yard else FIELD_MULT)
 	var missing := maxi(0, cap - hull)
 	if missing <= 0:
 		return ["SVC_REPAIR_NONE" if yard else "SVC_REPAIR_FIELD_CAP", {}]
@@ -642,17 +652,17 @@ func resupply(what: String) -> Array:
 		return [["SHIP_BAD", {}]]
 	var lines: Array = []
 	if what != "supplies":
-		var n := mini(int(ship_def().get("crew", 20)) - crew, int(floor(coins / float(HIRE_COST))))
+		var n := mini(int(ship_def().get("crew", 20)) - crew, int(floor(coins / float(svc_cost(HIRE_COST)))))
 		if n > 0:
-			coins -= n * HIRE_COST
+			coins -= n * svc_cost(HIRE_COST)
 			crew += n
-			lines.append(["SVC_CREW_OK", {"n": n, "cost": n * HIRE_COST}])
+			lines.append(["SVC_CREW_OK", {"n": n, "cost": n * svc_cost(HIRE_COST)}])
 	if what != "crew":
-		var n := mini(MAX_SUPPLIES - supplies, int(floor(coins / float(SUPPLY_COST))))
+		var n := mini(MAX_SUPPLIES - supplies, int(floor(coins / float(svc_cost(SUPPLY_COST)))))
 		if n > 0:
-			coins -= n * SUPPLY_COST
+			coins -= n * svc_cost(SUPPLY_COST)
 			supplies += n
-			lines.append(["SVC_SUP_OK", {"n": n, "cost": n * SUPPLY_COST}])
+			lines.append(["SVC_SUP_OK", {"n": n, "cost": n * svc_cost(SUPPLY_COST)}])
 	if lines.is_empty():
 		return [["SVC_FULL", {}]]
 	save_game()
@@ -766,9 +776,67 @@ func audience() -> Array:
 	var nt := next_title()
 	if nt.is_empty():
 		return ["AUD_MAX", {}]
-	if fame < int(nt.fame):
-		return ["AUD_NEED", {"fame": int(nt.fame)}]
+	var need_inv: Array = data.get("TitleInvestment", {}).get("value", [])
+	var merit := title < need_inv.size() and nation_paid(str(port(port_id).get("country", ""))) >= int(need_inv[title])
+	if fame < int(nt.fame) and not merit:
+		return ["AUD_NEED", {"fame": int(nt.fame), "inv": int(need_inv[title]) if title < need_inv.size() else 0}]
 	title += 1
 	coins += int(nt.coins)
 	save_game()
 	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]
+
+
+# ---------- 항구 투자 — 원판 Shared/Harbor.luau + Services/Harbor.Invest 그대로 ----------
+# 아직 없는 것: 새 특산품 해금(newlyOpen), 공사 단축, 무역 숙련, 항구 자연 성장·세금. 숫자는 바꾸지 않는다.
+func _hi(key: String) -> Array:
+	return data.get("HarborInvest", {}).get(key, [])
+
+func harbor_level(pid: String) -> int:
+	var inv := int(harbor.get(pid, 0))
+	var lv := 1
+	var th := _hi("THRESHOLDS")
+	for i in th.size():
+		if inv >= int(th[i]):
+			lv = i + 1
+	return lv
+
+func harbor_sell_bonus(pid: String) -> float:
+	var sb := _hi("SELL_BONUS")
+	var lv := harbor_level(pid)
+	return float(sb[lv - 1]) if lv - 1 < sb.size() else 0.0
+
+func svc_cost(base: int) -> int:
+	var cd := _hi("COST_DISCOUNT")
+	var lv := harbor_level(port_id)
+	var disc := float(cd[lv - 1]) if lv - 1 < cd.size() else 0.0
+	return maxi(1, int(floor(base * (1.0 - disc))))
+
+func nation_paid(nid: String) -> int:
+	var total := 0
+	for pid in harbor_paid:
+		if str(port(pid).get("country", "")) == nid:
+			total += int(harbor_paid[pid])
+	return total
+
+func harbor_next_at(pid: String) -> int:
+	var th := _hi("THRESHOLDS")
+	var lv := harbor_level(pid)
+	return int(th[lv]) if lv < th.size() else -1
+
+func invest(amount: int) -> Array:
+	if not _hi("OPTIONS").any(func(o): return int(o) == amount):  # JSON 숫자는 float
+		return [["INV_BAD", {}]]
+	if amount > coins:
+		return [["INV_COINS", {}]]
+	var before := harbor_level(port_id)
+	coins -= amount
+	harbor[port_id] = int(harbor.get(port_id, 0)) + amount
+	harbor_paid[port_id] = int(harbor_paid.get(port_id, 0)) + amount
+	var got := int(floor(amount / 100.0))
+	fame += got
+	var msgs: Array = [["INV_DONE", {"port": port_name(port_id), "n": amount}], ["INV_FAME", {"n": got}]]
+	var after := harbor_level(port_id)
+	if after > before:
+		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+	save_game()
+	return msgs
