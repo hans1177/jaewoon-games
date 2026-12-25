@@ -43,7 +43,7 @@ func setup(good_id: String, port_id: String) -> void:
 	var GS = GameState
 	var port: Dictionary = GS.port(pid)
 	for g in port.get("produces", []) + port.get("demands", []):
-		if GS.data.get("Goods", {}).has(g) and not strip_ids.has(g) and GoodIcon.key_for(g, pid, false) != GoodIcon.key_for(gid, pid, false):
+		if GS.data.get("Goods", {}).has(g) and not strip_ids.has(g) and GoodIcon.texture3d(g, pid, false) != GoodIcon.texture3d(gid, pid, false):
 			strip_ids.append(g)
 		if strip_ids.size() >= 5:
 			break
@@ -457,7 +457,7 @@ func _paint_all(_x: float) -> void:
 			var tb: Panel = t.box
 			tb.size = Vector2(box.size.x * 0.84, th * 0.92)
 			tb.position = Vector2(box.size.x * 0.08, box.size.y * 0.5 + (index - pos) * th - tb.size.y * 0.5)
-			var tex := GoodIcon.texture(id, pid, false) if id != "" else null
+			var tex := GoodIcon.texture3d(id, pid, false) if id != "" else null
 			if (t.icon as TextureRect).texture != tex:
 				(t.icon as TextureRect).texture = tex
 			# 빠를수록 흐릿하고 길쭉하게(회전 잔상)

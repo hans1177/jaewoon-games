@@ -86,4 +86,34 @@ for group, k in jobs:
     copied += 1
     if s.endswith('.src.glb'):
         os.remove(s)
-print(f'SHARED_SYNC copied={copied} converted={need_fix} missing={len(missing)} {missing[:5]}')
+# 교역품 큰 원화(2026-12-26 오너 "상세 선택 시 원화 크게, 팝업"): 로블록스판 assets/goods/*.png(512px)를 그대로 assets/shared/goods_hd/ 로.
+# 고도판 assets/goods/ 는 128px 목록용, 이건 팝업용. 희소 체크아웃이면 git 객체에서 꺼낸다.
+hd_src = 'roblox-games/mare-essentia/assets/goods'
+hd_dst = os.path.join(proj, 'assets/shared/goods_hd'); os.makedirs(hd_dst, exist_ok=True)
+r = subprocess.run(['git', '-C', root, 'ls-tree', '--name-only', 'HEAD', hd_src + '/'], capture_output=True, text=True)
+names = [os.path.basename(x) for x in r.stdout.split() if x.endswith('.png')] if r.returncode == 0 else []
+if not names and os.path.isdir(os.path.join(root, hd_src)):
+    names = [f for f in os.listdir(os.path.join(root, hd_src)) if f.endswith('.png')]
+hd = 0
+for n in names:
+    t = os.path.join(hd_dst, n)
+    if os.path.isfile(t):
+        continue
+    s_ = os.path.join(root, hd_src, n)
+    if os.path.isfile(s_):
+        shutil.copy2(s_, t)
+    else:
+        r = subprocess.run(['git', '-C', root, 'show', 'HEAD:' + hd_src + '/' + n], capture_output=True)
+        if r.returncode != 0:
+            continue
+        open(t, 'wb').write(r.stdout)
+    # 웹·폰 용량: 팝업 크기(최대 288px)로 줄인다
+    try:
+        from PIL import Image
+        im = Image.open(t); im.load()
+        if max(im.size) > 288:
+            im.resize((288, 288), Image.LANCZOS).save(t, optimize=True)
+    except Exception:
+        pass
+    hd += 1
+print(f'SHARED_SYNC copied={copied} converted={need_fix} missing={len(missing)} {missing[:5]} goods_hd={hd}')

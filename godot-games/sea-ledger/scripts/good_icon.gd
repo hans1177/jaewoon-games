@@ -35,3 +35,26 @@ static func key_for(gid: String, pid: String, local_special: bool) -> String:
 static func texture(gid: String, pid: String, local_special: bool) -> Texture2D:
 	var k := key_for(gid, pid, local_special)
 	return load("res://assets/goods/%s.png" % k) as Texture2D if k != "" else null
+
+
+# ---------- 3D 교역품(목록·회전판) / 큰 원화(팝업) — 2026-12-26 오너 "3D 교역품으로 대체, 상세는 원화 크게 팝업" ----------
+static var _map3d := {}
+
+## 목록 타일·흥정 회전판: 로블록스판 Cargo 3D 모델을 고도에서 찍은 그림(assets/goods3d, 짝은 data/goods3d.json). 없으면 2D 원화.
+static func texture3d(gid: String, pid: String, local_special: bool) -> Texture2D:
+	if _map3d.is_empty():
+		var f := FileAccess.open("res://data/goods3d.json", FileAccess.READ)
+		_map3d = JSON.parse_string(f.get_as_text()) if f else {"_": ""}
+	var m := str(_map3d.get(gid, ""))
+	var p := "res://assets/goods3d/%s.png" % m
+	if m != "" and ResourceLoader.exists(p):
+		return load(p) as Texture2D
+	return texture(gid, pid, local_special)
+
+## 팝업: 원판 512px 원화(빌드 때 assets/shared/goods_hd 로 동기화, 288px). 없으면 목록용 원화.
+static func texture_hd(gid: String, pid: String, local_special: bool) -> Texture2D:
+	var k := key_for(gid, pid, local_special)
+	var p := "res://assets/shared/goods_hd/%s.png" % k
+	if k != "" and ResourceLoader.exists(p):
+		return load(p) as Texture2D
+	return texture(gid, pid, local_special)

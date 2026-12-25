@@ -62,3 +62,7 @@
 
 ## 흥정 미니게임 원화 (2026-12-26)
 - `assets/ui/haggle/bg.jpg`, `merchant_sheet.png`, `coin_color.png`, `coin_stamp.png`: 로블록스판 `assets/cardart/ui_haggle_*.png`(원판 흥정 창 원화)를 크기만 줄여 옮김. 원판 라이선스 파일 그대로 따름.
+
+## 3D 교역품 그림·큰 원화 (2026-12-26)
+- `assets/goods3d/*.png`(77개): 로블록스판 `assets/cargo/*.glb`(Cargo 3D 원본)를 고도 `tools/glb_thumbs.gd ... clear` 로 찍은 192px. 상품↔모델 짝은 `tools/goods3d_map.py` → `data/goods3d.json`(원판 GOOD_ICON·술 통 규칙 우선).
+- 팝업 큰 원화는 빌드 때 로블록스판 `assets/goods/*.png`(512px 원판 원화)를 `assets/shared/goods_hd/`(288px)로 동기화(`tools/sync_shared_assets.py`), git 에는 안 올림.

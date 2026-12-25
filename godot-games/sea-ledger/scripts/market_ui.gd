@@ -338,6 +338,9 @@ func refresh() -> void:
 		UISkin.restyle(tb, "ink" if k == tab else "paper")
 	for c in list.get_children():
 		c.queue_free()
+	if popup and is_instance_valid(popup):
+		popup.queue_free()
+	popup = null
 	if tab == "yard":
 		_yard_tab()
 		return
@@ -353,37 +356,80 @@ var sel_gid := ""
 var qty := 1
 
 func _goods_tab() -> void:
-	var GS = GameState
 	var goods := _goods_for_port()
 	if goods.is_empty():
 		return
-	var nar := _narrow()
 	var ids := goods.map(func(r): return r[0])
 	if sel_gid != "" and not ids.has(sel_gid):
 		sel_gid = ""
-	if not nar and sel_gid == "":
-		sel_gid = str(goods[0][0])
-	if nar and sel_gid != "":
-		_detail(sel_gid, _tag_of(goods, sel_gid), true)
-		return
-	var wrap := HBoxContainer.new()
-	wrap.add_theme_constant_override("separation", 12)
-	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_child(wrap)
 	var grid := GridContainer.new()
-	var avail := _compact_content_width() - (0.0 if nar else 380.0)
-	grid.columns = maxi(2, int((avail + 8.0) / 150.0))
+	grid.columns = maxi(3, int((_compact_content_width() + 8.0) / 150.0))
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	wrap.add_child(grid)
+	list.add_child(grid)
 	for row in goods:
 		grid.add_child(_tile(str(row[0]), str(row[1])))
-	if not nar:
-		var side := VBoxContainer.new()
-		side.custom_minimum_size = Vector2(368, 0)
-		wrap.add_child(side)
-		_detail_into(side, sel_gid, _tag_of(goods, sel_gid), false)
+	if sel_gid != "":
+		_popup(sel_gid, _tag_of(goods, sel_gid))
+
+# 상품 팝업(오너 "팝업창에서 구매, 내 물건 판매도 마찬가지"): 큰 원화 + 값·보유·이익 + 수량 + 사기·팔기·흥정
+var popup: Control
+
+func _popup(gid: String, tag: String) -> void:
+	var nar := _narrow()
+	popup = Control.new()
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	popup.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(popup)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.01, 0.0, 0.62)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed:
+			sel_gid = ""
+			refresh())
+	popup.add_child(dim)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 70, 30))
+	card.anchor_left = 0.04 if nar else 0.14
+	card.anchor_right = 0.96 if nar else 0.86
+	card.anchor_top = 0.03 if nar else 0.10
+	card.anchor_bottom = 0.97 if nar else 0.90
+	popup.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18 if not nar else 10)
+	card.add_child(row)
+	# 왼쪽: 큰 원화(원판 512px 원화) — 살짝 떠오르는 등장
+	var art_box := PanelContainer.new()
+	var asb := StyleBoxFlat.new()
+	asb.bg_color = Color(1.0, 0.96, 0.86, 0.9)
+	asb.border_color = _tag_color(tag)
+	asb.set_border_width_all(3)
+	asb.set_corner_radius_all(12)
+	asb.set_content_margin_all(8)
+	asb.shadow_color = Color(0, 0, 0, 0.35)
+	asb.shadow_size = 8
+	art_box.add_theme_stylebox_override("panel", asb)
+	art_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(art_box)
+	var art := TextureRect.new()
+	art.texture = GoodIcon.texture_hd(gid, port_id, (GameState.port(port_id).get("produces", []) as Array).has(gid))
+	art.custom_minimum_size = Vector2(150, 150) if nar else Vector2(300, 300)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art_box.add_child(art)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(right)
+	_detail_into(right, gid, tag, nar)
+	art_box.pivot_offset = art.custom_minimum_size * 0.5
+	art_box.scale = Vector2(0.8, 0.8)
+	art_box.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(art_box, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(art_box, "modulate:a", 1.0, 0.18)
 
 func _tag_of(goods: Array, gid: String) -> String:
 	for r in goods:
@@ -403,7 +449,7 @@ func _tile(gid: String, tag: String) -> Control:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_NONE
 	var sb := StyleBoxFlat.new()
-	var chosen := gid == sel_gid and not _narrow()
+	var chosen := gid == sel_gid
 	sb.bg_color = Color(1.0, 0.97, 0.88, 0.55) if not chosen else Color(1.0, 0.90, 0.62, 0.85)
 	sb.border_color = _tag_color(tag) if not chosen else Color(0.55, 0.32, 0.05)
 	sb.set_border_width_all(3 if chosen else 1)
@@ -435,7 +481,7 @@ func _tile(gid: String, tag: String) -> Control:
 	if have > 0:
 		top.add_child(_label("×%d" % have, 14, INK))
 	var icon := TextureRect.new()
-	icon.texture = _icon(gid)
+	icon.texture = GoodIcon.texture3d(gid, port_id, (GameState.port(port_id).get("produces", []) as Array).has(gid))
 	icon.custom_minimum_size = Vector2(0, 50 if _narrow() else 68)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -467,9 +513,9 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var GS = GameState
 	var bg := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1.0, 0.96, 0.86, 0.75)
-	sb.border_color = Color(0.55, 0.40, 0.22, 0.6)
-	sb.set_border_width_all(1)
+	sb.bg_color = Color(1.0, 0.96, 0.86, 0.0)
+	sb.border_color = Color(0.55, 0.40, 0.22, 0.0)
+	sb.set_border_width_all(0)
 	sb.set_corner_radius_all(10)
 	sb.set_content_margin_all(12)
 	bg.add_theme_stylebox_override("panel", sb)
@@ -480,19 +526,7 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var headr := HBoxContainer.new()
 	headr.add_theme_constant_override("separation", 12)
 	col.add_child(headr)
-	if nar:  # 폰: 화면이 낮아 한 줄에 [뒤로·그림·이름·값]을 몰아 둔다
-		var back := UISkin.button("<", "paper", Vector2(52, 52))
-		back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		back.pressed.connect(func():
-			sel_gid = ""
-			refresh())
-		headr.add_child(back)
-	var icon := TextureRect.new()
-	icon.texture = _icon(gid)
-	icon.custom_minimum_size = Vector2(72, 72) if nar else Vector2(112, 112)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	headr.add_child(icon)
+
 	var hv := VBoxContainer.new()
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -500,7 +534,16 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var nm := _label(GS.good_name(gid), 22 if nar else 26, INK)
 	if L.title_font:
 		nm.add_theme_font_override("font", L.title_font)
-	hv.add_child(nm)
+	var nmrow := HBoxContainer.new()
+	hv.add_child(nmrow)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nmrow.add_child(nm)
+	var xb := UISkin.button(L.t("CLOSE"), "paper", Vector2(104, 54))
+	xb.add_theme_font_size_override("font_size", 15)
+	xb.pressed.connect(func():
+		sel_gid = ""
+		refresh())
+	nmrow.add_child(xb)
 	var gd: Dictionary = GS.data.get("Goods", {}).get(gid, {})
 	hv.add_child(_label(L.t(tag) + " · " + L.t("RK_" + str(gd.get("resourceKind", "manufactured"))), 15, _tag_color(tag)))
 	var have := int(GS.cargo.get(gid, 0))
