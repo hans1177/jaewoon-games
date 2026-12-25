@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798187955596,
+      "lastAt": 1798191300203,
       "pending": true,
-      "lastSha": "12e864d8feadb7233480eb80942259423d939b55",
+      "lastSha": "25b3ff6a8fd91eb60cc9c085193bff5aa9dfd236",
       "runs": 23,
       "ema": 0.999,
       "failStreak": 7,
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51722762144:b8388f365ff0d2496953c7db3acd0dbb022d0c91"
+    "mare-essentia": "studio:51756744099:12e864d8feadb7233480eb80942259423d939b55"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -239,8 +239,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:no-mobs",
       "firstAt": 1794371928830,
-      "lastAt": 1798186248955,
-      "seen": 28
+      "lastAt": 1798191300202,
+      "seen": 29
     },
     "mare-essentia:sky-missing": {
       "id": "sky-missing",
@@ -250,8 +250,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sky-missing",
       "firstAt": 1794371928830,
-      "lastAt": 1798186248955,
-      "seen": 28
+      "lastAt": 1798191300202,
+      "seen": 29
     },
     "mare-essentia:sparse-world": {
       "id": "sparse-world",
@@ -261,8 +261,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sparse-world",
       "firstAt": 1794371928830,
-      "lastAt": 1798186248955,
-      "seen": 28
+      "lastAt": 1798191300202,
+      "seen": 29
     },
     "fantasy-survival:asset-fail": {
       "id": "asset-fail",
@@ -311,12 +311,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 64건. 첫 오류: MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=106385971146946 because 'could not fetch'",
+      "text": "콘솔 오류 37건. 첫 오류: MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=138982269695819 because 'could not fetch'",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798186248955,
-      "seen": 25
+      "lastAt": 1798191300202,
+      "seen": 26
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -326,19 +326,19 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:ui-missing",
       "firstAt": 1794456463187,
-      "lastAt": 1798186248955,
-      "seen": 23
+      "lastAt": 1798191300202,
+      "seen": 24
     },
     "mare-essentia:studio-unreachable": {
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index",
+      "text": "Studio 점검이 중간에 멈춤: step4:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant setti",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798167740001,
-      "seen": 100
+      "lastAt": 1798191300202,
+      "seen": 101
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -647,27 +647,27 @@
       "id": "asset-fail",
       "kind": "asset_link",
       "task": "health",
-      "text": "화면 이미지 13/13 불러오기 실패. ID: 91106383520152,71841132909580,110830147193749,138125733202179,90313817000176,114388109089757,117678913448774,122219575774638",
+      "text": "화면 이미지 13/13 불러오기 실패. ID: 104919049969988,110830147193749,106406827978222,71841132909580,90313817000176,111939894766514,86492002082172,91106383520152",
       "ids": [
-        "91106383520152",
-        "71841132909580",
-        "110830147193749",
-        "138125733202179",
-        "90313817000176",
-        "114388109089757",
-        "117678913448774",
-        "122219575774638",
-        "106406827978222",
-        "86492002082172",
         "104919049969988",
+        "110830147193749",
+        "106406827978222",
+        "71841132909580",
+        "90313817000176",
         "111939894766514",
+        "86492002082172",
+        "91106383520152",
+        "117678913448774",
+        "114388109089757",
+        "122219575774638",
+        "138125733202179",
         "137234405040591"
       ],
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:asset-fail",
       "firstAt": 1797233081980,
-      "lastAt": 1798186248955,
-      "seen": 3
+      "lastAt": 1798191300202,
+      "seen": 4
     },
     "mare-essentia:card-console-errors": {
       "id": "card-console-errors",
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:town",
     "mare-essentia:ports",
     "mare-essentia:weapons",
@@ -748,10 +747,11 @@
     "mare-essentia:ui2",
     "mare-essentia:health",
     "mare-essentia:town",
+    "mare-essentia:health",
     "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798187955596,
-  "lastDecisionAt": 1798187955596,
+  "lastDispatchAt": 1798191300203,
+  "lastDecisionAt": 1798191300203,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
