@@ -448,6 +448,82 @@ def textured_material(name, img, rough=0.9):
     bsdf.inputs["Roughness"].default_value = rough
     return m
 
+
+def terrain_detail_maps(fn, seed, info, res=512):
+    """Independent macro-material masks + micro relief, not luminance-as-height.
+    Same planar/cliff atlas as the existing color texture. World-space scales
+    make the texture detail stable across resolutions and site seeds.
+    """
+    rows = int(res * PLANAR_V)
+    ys, xs = np.mgrid[0:rows, 0:res]
+    X = (xs / (res - 1) - 0.5) * W
+    Y = ys / (rows - 1) * D
+    H, tinfo = fn(X, Y, seed)
+    dy, dx = D / (rows - 1), W / (res - 1)
+    gy, gx = np.gradient(H, dy, dx)
+    slope = np.hypot(gx, gy)
+    rock = smoothstep(.55, 1.1, slope)
+    if info.get("ash"):
+        rock = np.maximum(rock, smoothstep(8, 17, H))
+    wet = 1 - smoothstep(info.get("water", -99) + .15, info.get("water", -99) + 1.5, H)
+    forest = tinfo.get("forest", np.zeros_like(H))
+    snow = np.zeros_like(H)
+    if "snow_line" in info:
+        snow = smoothstep(info["snow_line"]-3,info["snow_line"]+2,H) * (1-smoothstep(1.4,2.2,slope))
+    if info.get("palette") == "winter":
+        snow = np.maximum(snow, 1-rock)
+    # Rock grains are coarser than soil. Wet banks smooth micro-relief,
+    # and under-canopy surfaces remain matte rather than mirror-like.
+    soil = (fbm(X/.62,Y/.62,seed+810,3)-.5)*.045
+    stone = (ridged(X/.95,Y/.95,seed+811,3)-.5)*.14
+    micro = (soil*(1-rock) + stone*rock) * (1-.60*wet) * (1-.55*snow)
+    micro *= 1-.25*forest
+    rough = np.clip(.92-.09*rock-.32*wet-.10*snow+.03*forest, .48,.96)
+    def normals(relief, sy, sx):
+        ry,rx = np.gradient(relief,sy,sx)
+        n = np.stack([-rx,-ry,np.ones_like(rx)],axis=2)
+        n /= np.linalg.norm(n,axis=2,keepdims=True)
+        return n*.5+.5
+    top_normal = normals(micro, dy, dx)
+    # Side-facing atlas has its own meters-per-texel and anisotropic strata.
+    srows=res-rows
+    zs,xs2=np.mgrid[0:srows,0:res]
+    SX=(xs2/(res-1)-.5)*W
+    zlo,zhi=info["zrange"]
+    SZ=zlo+zs/(srows-1)*(zhi-zlo)
+    stripe=(fbm(SX/1.8,SZ/.65,seed+812,3)-.5)*.09
+    if info.get("strata"):
+        stripe += .035*np.sin(SZ*2.3+fbm(SX/2.5,SZ/.9,seed+90,3)*3)
+    side_normal=normals(stripe,max((zhi-zlo)/(srows-1),1e-4),dx)
+    side_rough=np.clip(.84+.07*(fbm(SX/2.5,SZ/.9,seed+813,3)-.5),.75,.92)
+    normal=np.concatenate([top_normal,side_normal],axis=0)
+    # A one-pixel flat seam avoids cross-island normal sampling at atlas joins.
+    normal[rows-1:rows+1,:,:]=(.5,.5,1)
+    roughness=np.repeat(np.concatenate([rough,side_rough],axis=0)[...,None],3,axis=2)
+    return normal, roughness
+
+
+def add_terrain_detail(material, fn, seed, info):
+    normal, rough = terrain_detail_maps(fn, seed, info)
+    if not (np.isfinite(normal).all() and np.isfinite(rough).all()):
+        raise ValueError("non-finite terrain detail")
+    nt=material.node_tree
+    bsdf=nt.nodes.get("Principled BSDF")
+    for name,arr in (("terrain_micro_normal",normal),("terrain_roughness",rough)):
+        image=image_from_array(name,arr)
+        image.colorspace_settings.name="Non-Color"
+        tex=nt.nodes.new("ShaderNodeTexImage")
+        tex.image=image
+        tex.interpolation="Linear"
+        if name.endswith("normal"):
+            n=nt.nodes.new("ShaderNodeNormalMap")
+            n.inputs["Strength"].default_value=.65
+            nt.links.new(tex.outputs["Color"],n.inputs["Color"])
+            nt.links.new(n.outputs["Normal"],bsdf.inputs["Normal"])
+        else:
+            nt.links.new(tex.outputs["Color"],bsdf.inputs["Roughness"])
+
+
 # ----------------------------------------------------------------- meshes ---
 
 
@@ -847,6 +923,7 @@ def main():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", default="build/field")
     ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--pbr-detail", action="store_true", help="opt-in terrain height/slope micro-normal and roughness; private compare first")
     ap.add_argument("--budget", type=int, default=2400,
                     help="total triangles; the Mare registrar accepts horizon backdrops up to 2,500")
     a = ap.parse_args(argv)
@@ -860,6 +937,8 @@ def main():
     COAST_STYLE, SEA_CONES, SEA_TERRACES = a.coast, a.cones, a.terraces
     # Naval horizon pieces keep their own key (sea_<area>_far); land backdrops are field_<site>.
     stem = a.site if a.site.startswith("sea_") else f"field_{a.site}"
+    if a.pbr_detail and any((out / f"{stem}{suffix}").exists() for suffix in (".glb", ".json", "_near.png", "_far.png")):
+        sys.exit("PBR_DETAIL_REQUIRES_NEW_CANDIDATE_DESTINATION")
     base_fn = arch["fn"]
     flip = -1.0 if (seed * 7919) % 2 else 1.0  # mirror half of the sites left/right
 
@@ -880,7 +959,10 @@ def main():
     veg_budget = int(a.budget * 0.3)
     vegs, trees, kind = low_vegetation(planned, H, xs, ys, info, arch, pal, seed, veg_budget)
     col = paint_canopy(col, [t for t in planned if t[3] > 0.55], pal, kind, seed)  # a few lone trees outside woods
-    ter.data.materials.append(textured_material("terrain_mat", image_from_array("terrain_tex", col)))
+    terrain_mat = textured_material("terrain_mat", image_from_array("terrain_tex", col))
+    if a.pbr_detail:
+        add_terrain_detail(terrain_mat, fn, seed, info)
+    ter.data.materials.append(terrain_mat)
     atlas, _ = atlas_image(pal)
     veg_mat = textured_material("vegetation_mat", image_from_array("vegetation_tex", atlas), rough=0.8)
     for v in vegs:
@@ -913,6 +995,8 @@ def main():
                   triangles=tris, trees=trees, paintedTrees=len(planned), budget=a.budget,
                   silhouette=sky, relief=relief, forestShare=round(float((info.get("forest", np.zeros(1)) > 0.5).mean()), 3),
                   bytes=glb.stat().st_size, meshes=len(objs), maxMeshTriangles=max(per_mesh.values()))
+    if a.pbr_detail:
+        report["pbrDetail"] = "height-slope-micro-relief-v1"
     # Roblox mesh import limit: keep every single mesh under 20k triangles.
     if report["maxMeshTriangles"] > 20000 or tris > a.budget + 100 or report["bytes"] > 2_000_000:
         print("VIBE_FIELD_BACKDROP_FAILED=over budget " + json.dumps(dict(per_mesh, bytes=report["bytes"])))
