@@ -189,10 +189,20 @@ jobs:
           [ -f keyed_done ] && { echo "OPEN_AI_REVIEW_NOT_NEEDED (키 있는 무료 경로가 이미 의견을 남김)"; exit 0; }
           D=~/openai-local; mkdir -p "$D"; cd "$D"
           if [ ! -x bin/llama-mtmd-cli ]; then
-            url=$(gh api repos/ggml-org/llama.cpp/releases/latest --jq '.assets[] | select(.name | test("bin-ubuntu-x64\\.zip$")) | .browser_download_url' | head -1)
-            [ -n "$url" ] || { echo "OPEN_AI_LLAMA_RELEASE_NOT_FOUND"; exit 0; }
-            curl -fsSL --retry 3 -o llama.zip "$url" && unzip -q -o llama.zip -d llama && rm llama.zip
-            mkdir -p bin && cp -r llama/build/bin/* bin/ 2>/dev/null || cp -r llama/*/bin/* bin/ 2>/dev/null || true
+            # 배포 파일 이름이 zip/tar.gz로 바뀌어도 찾는다(CPU용 ubuntu-x64, vulkan·cuda 제외).
+            gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name, (.assets[].name)' > assets.txt || true
+            head -1 assets.txt; grep -i ubuntu assets.txt | head -8
+            name=$(grep -E 'bin-ubuntu-x64\.(zip|tar\.gz)$' assets.txt | head -1)
+            tag=$(head -1 assets.txt)
+            [ -n "$name" ] || { echo "OPEN_AI_LLAMA_RELEASE_NOT_FOUND"; exit 0; }
+            curl -fsSL --retry 3 -o "$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name"
+            mkdir -p llama
+            case "$name" in *.zip) unzip -q -o "$name" -d llama ;; *) tar -xzf "$name" -C llama ;; esac
+            rm -f "$name"
+            mkdir -p bin
+            cli=$(find llama -name 'llama-mtmd-cli' -type f | head -1)
+            [ -n "$cli" ] || { echo "OPEN_AI_MTMD_CLI_MISSING"; find llama -maxdepth 3 | head -20; exit 0; }
+            cp -r "$(dirname "$cli")"/* bin/
             ls bin | head -20
           fi
           HF=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main
