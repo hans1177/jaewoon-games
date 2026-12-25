@@ -1,5 +1,7 @@
 -- 바다의 장부(고도판) 데이터 추출: 로블록스판 Luau 원본 → JSON. 숫자를 고도에서 따로 고치지 않는다.
 local Ports = require("./Ports")
+local Ships = require("./Ships")
+local TradeMath = require("./TradeMath")
 local function enc(v, seen)
 	local t = type(v)
 	if t == "nil" then return "null" elseif t == "boolean" then return tostring(v)
@@ -40,5 +42,13 @@ local keys = {}
 for k in Ports do table.insert(keys, k) end
 table.sort(keys)
 print("KEYS " .. table.concat(keys, ","))
-local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations }
+local ships = {}
+for id, def in Ships.Ships do
+	if type(def) == "table" and type(def.cargo) == "number" then
+		ships[id] = { id = def.id, name = def.name, class = def.class, price = def.price, cargo = def.cargo, speed = def.speed, hull = def.hull, cannons = def.cannons, crew = def.crew }
+	end
+end
+local trade = { PRODUCE_MULT = TradeMath.PRODUCE_MULT, DEMAND_MULT = TradeMath.DEMAND_MULT, BASE_SELL_RATE = TradeMath.BASE_SELL_RATE, MAX_SELL_RATE = TradeMath.MAX_SELL_RATE,
+	STEP = 0.02, MIN_STOCK_MULT = 0.5, MAX_STOCK_MULT = 2.0, START_COINS = 500, START_SHIP = "caravel" }
+local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade }
 print("JSON " .. enc(pick))

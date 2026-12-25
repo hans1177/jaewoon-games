@@ -3,7 +3,11 @@ extends Node3D
 ## 데이터는 로블록스판 Luau에서 뽑은 data/ports.json 을 읽는다(숫자를 여기서 고치지 않는다).
 
 const WAVES := [Vector4(1.0, 0.4, 0.16, 46.0), Vector4(-0.6, 1.0, 0.12, 27.0), Vector4(0.3, -0.9, 0.08, 13.0)]
-const PORT_ID := "lisbon"
+# S2: 두 항구 사이 왕복 교역(세계 지도·항로는 S3). 위치는 장면 좌표(m).
+const PORTS := [
+	{"id": "lisbon", "center": Vector3(0, 0, -260), "houses": ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]},
+	{"id": "london", "center": Vector3(520, 0, -900), "houses": ["amsterdam_house_3", "amsterdam_house_2", "amsterdam_house_3", "amsterdam_house_2", "amsterdam_house_3", "amsterdam_house_2"]},
+]
 
 var ports_data: Dictionary = {}
 var ship: Node3D
@@ -17,6 +21,10 @@ var hud_title: Label
 var hud_info: Label
 var hud_prompt: Label
 var port_center := Vector3(0, 0, -260)
+var near_port := ""
+var last_port := "lisbon"
+var market: Control
+var shot_market := false
 var shot_path := ""
 var shot_frames := 0
 var docked := false
@@ -27,10 +35,14 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			shot_path = a.substr(7)
+		if a == "--shot-market":
+			shot_market = true
+			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
 	ports_data = _load_json("res://data/ports.json")
 	_build_environment()
 	_build_ocean()
-	_build_port()
+	for P in PORTS:
+		_build_port(P.center, P.houses)
 	_build_ship()
 	_build_camera()
 	_build_hud()
@@ -135,7 +147,7 @@ func _aabb(root: Node3D) -> AABB:
 			out = out.merge(box)
 	return out
 
-func _build_port() -> void:
+func _build_port(port_center: Vector3, houses: Array) -> void:
 	# 부두와 창고 거리. 바다 위로 2m 올린 석조 부두 위에 건물을 줄 세운다.
 	var quay := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -149,7 +161,6 @@ func _build_port() -> void:
 	quay.name = "Quay"
 	add_child(quay)
 	var top := port_center.y + 2.5
-	var houses := ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]
 	for i in houses.size():
 		_place("res://assets/town/%s.glb" % houses[i], port_center + Vector3(-80 + i * 32, top, -38), 180.0, 22.0)
 	_place("res://assets/town/veracruz_bld_market_stalls.glb", port_center + Vector3(-20, top, -8), 0.0, 18.0)
@@ -230,6 +241,10 @@ func _build_hud() -> void:
 	touch = load("res://scripts/touch_controls.gd").new()
 	layer.add_child(touch)
 	touch.dock_pressed.connect(_toggle_dock)
+	market = load("res://scripts/market_ui.gd").new()
+	market.visible = false
+	layer.add_child(market)
+	market.closed.connect(_toggle_dock)
 	hud_prompt = Label.new()
 	hud_prompt.anchor_left = 0.5
 	hud_prompt.anchor_right = 0.5
@@ -246,6 +261,16 @@ func _build_hud() -> void:
 func _toggle_dock() -> void:
 	docked = not docked
 	ship_speed = 0.0
+	if docked:
+		# 다른 항구에 닿으면 항해한 날만큼 날짜가 흐르고 시세가 기준으로 돌아간다(로블록스판 recover 규칙).
+		if near_port != last_port:
+			GameState.day += 3
+			for k in GameState.stock.keys():
+				GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), 3.0)
+			last_port = near_port
+			GameState.save_game()
+		market.open(near_port)
+	market.visible = docked
 
 # [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
 func _apply_quality() -> void:
@@ -269,9 +294,8 @@ func _apply_quality() -> void:
 		pm.subdivide_depth = 110
 	Engine.max_fps = 30
 
-func _port_name() -> String:
-	var p = ports_data.get("Ports", {}).get(PORT_ID, {})
-	return str(p.get("name", PORT_ID)) if p is Dictionary else PORT_ID
+func _port_name(pid := "") -> String:
+	return GameState.port_name(pid if pid != "" else near_port)
 
 func _physics_process(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
@@ -280,7 +304,7 @@ func _physics_process(delta: float) -> void:
 	if touch and touch.stick != Vector2.ZERO:
 		throttle = touch.stick.y
 		rudder = -touch.stick.x
-	if shot_path != "":
+	if shot_path != "" and not shot_market:
 		throttle = 0.6
 		rudder = 0.15
 	if not docked:
@@ -288,6 +312,10 @@ func _physics_process(delta: float) -> void:
 		ship_heading += rudder * delta * 0.5 * clamp(abs(ship_speed) / 6.0, 0.2, 1.0)
 	var fwd := Vector3(-sin(ship_heading), 0, -cos(ship_heading))
 	ship.position += fwd * ship_speed * delta
+	# 바다 판은 배를 따라 움직인다(셰이더가 세계 좌표로 파도를 그려서 이음매가 없다).
+	var ocean := get_node_or_null("Ocean") as Node3D
+	if ocean:
+		ocean.position = Vector3(snappedf(ship.position.x, 8.0), 0, snappedf(ship.position.z, 8.0))
 	var w := _wave_height(Vector2(ship.position.x, ship.position.z), t)
 	ship.position.y = lerp(ship.position.y, float(w.h) * 0.85, 0.2)
 	var pitch: float = clamp(-float(w.nz) * 0.25, -0.12, 0.12)
@@ -299,16 +327,28 @@ func _physics_process(delta: float) -> void:
 	var want := ship.position + back * ship_length * 1.6 + Vector3(0, ship_length * 0.55, 0) + back.cross(Vector3.UP) * ship_length * 0.35
 	cam.position = cam.position.lerp(want, clamp(delta * 3.0, 0.0, 1.0)) if cam.position.length() > 1.0 else want
 	cam.look_at(ship.position + Vector3(0, ship_length * 0.12, 0) - back * ship_length * 0.4, Vector3.UP)
-	var dist := Vector2(ship.position.x - port_center.x, ship.position.z - port_center.z - 60).length()
-	hud_info.text = "속도 %.1f 노트 · 침로 %03d° · %s까지 %.0f m" % [abs(ship_speed) * 1.94, int(fposmod(-rad_to_deg(ship_heading), 360.0)), _port_name(), dist]
+	var dist := 1e9
+	for P in PORTS:
+		var d := Vector2(ship.position.x - P.center.x, ship.position.z - P.center.z - 60).length()
+		if d < dist:
+			dist = d
+			near_port = P.id
+	hud_info.text = "속도 %.1f 노트 · 침로 %03d° · %s까지 %.0f m\n자금 %d 두카트 · 화물 %d/%d" % [abs(ship_speed) * 1.94, int(fposmod(-rad_to_deg(ship_heading), 360.0)), _port_name(), dist, GameState.coins, GameState.cargo_used(), GameState.cargo_cap()]
 	hud_prompt.text = ("E — %s 입항" % _port_name()) if dist < 90.0 and not docked else ("%s 항구에 정박 중 (E로 출항)" % _port_name() if docked else "")
+	if market and market.visible:
+		hud_prompt.text = ""
 	var near := dist < 90.0
 	if touch:
-		touch.set_dock_visible(near or docked, "출항" if docked else "입항")
+		touch.set_dock_visible((near or docked) and not (market and market.visible), "출항" if docked else "입항")
 	if Input.is_action_just_pressed("dock") and (near or docked):
 		_toggle_dock()
 	if shot_path != "":
 		shot_frames += 1
+		if shot_market and shot_frames == 20 and not docked:
+			ship.position = Vector3(0, 0, -200)
+			near_port = "lisbon"
+			GameState.buy("lisbon", "salt", 3)
+			_toggle_dock()
 		if shot_frames == 150:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(shot_path)
