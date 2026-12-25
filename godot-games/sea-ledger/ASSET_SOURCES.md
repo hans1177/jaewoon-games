@@ -69,3 +69,5 @@
 
 ## 교역품 3D 제작부 (2026-12-26, 검수 전·게임 미연결)
 - `tools/goods3d_gen.py` + Sea Ledger Build `goods3d` 작업: 원판 상품 원화(PROJECT_ORIGINAL_ART) → **TripoSR**(MIT, Stability AI·Tripo AI, 무료 공개 모델) CPU 로 3D. AI 생성물이라 채택 시 Steam AI 공개 대상.
+- **채택 98종(2026-12-26)**: `assets/goods3d_glb/<상품>.glb`(팝업 턴테이블) + `assets/goods3d_ai/<상품>.png`(목록 썸네일, 고도 렌더). 각 GLB 옆 `.json` 에 원화 해시·모델·생성 시간. 모음: `docs/goods3d_ai_sheet.png`. **AI 생성 3D — Steam AI 공개 대상.**
+- 보류(바닥 회색 판·형태 깨짐 13종, 기존 원판 Cargo 유지): camphor cinnamon cloves cochineal feathers guano gum_arabic nitrate nutmeg lacquer sealskin vanilla whale_oil

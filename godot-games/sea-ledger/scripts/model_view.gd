@@ -30,16 +30,16 @@ func show_model(path: String, px: int) -> bool:
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.85, 0.82, 0.78)
-	e.ambient_light_energy = 0.7
+	e.ambient_light_energy = 1.0
 	env.environment = e
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, -30, 0)
-	sun.light_energy = 1.3
+	sun.light_energy = 1.6
 	vp.add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, 150, 0)
-	fill.light_energy = 0.45
+	fill.light_energy = 0.8
 	vp.add_child(fill)
 	holder = Node3D.new()
 	vp.add_child(holder)
@@ -72,8 +72,8 @@ func show_model(path: String, px: int) -> bool:
 	cam.near = r * 0.01
 	cam.far = r * 50
 	vp.add_child(cam)
-	cam.position = Vector3(0, r * 0.6, r * 3.6)
-	cam.look_at(Vector3.ZERO, Vector3.UP)
+	# 아직 트리 밖이라 look_at 대신 변환을 직접 만든다(look_at 은 트리 안에서만 동작)
+	cam.transform = Transform3D(Basis(), Vector3(0, r * 1.0, r * 3.1)).looking_at(Vector3.ZERO, Vector3.UP)
 	return true
 
 
