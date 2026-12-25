@@ -26,6 +26,9 @@ var license := 0                  # 항만청 면허 단계(원판 state.license
 var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
+var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
+var last_tariff := 0              # 직전 판매 관세(화면 표시용)
+var last_rep_up := false
 var harbor: Dictionary = {}       # 항구별 누적 투자(원판 state.harbor)
 var harbor_seen: Dictionary = {}  # 항구별 마지막 들른 날(원판 harborSeen)
 var harbor_trade: Dictionary = {} # 항구별 최근 교역량(원판 harborTrade)
@@ -64,6 +67,7 @@ func new_game(nid: String) -> void:
 	supplies = 30
 	price_seen = {}
 	harbor = {}
+	rep = {}
 	harbor_paid = {}
 	harbor_seen = {}
 	harbor_trade = {}
@@ -100,13 +104,16 @@ func buy_price(pid: String, gid: String) -> int:
 	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
-	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid)
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid)
 	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
 
 func buy(pid: String, gid: String, n: int) -> String:
 	last_done = 0
+	var lock := buy_lock(pid, gid)
+	if not lock.is_empty():
+		return L.t(lock[0], lock[1])
 	for i in n:
 		var p := buy_price(pid, gid)
 		if coins < p:
@@ -147,6 +154,25 @@ func sell(pid: String, gid: String, n: int) -> String:
 		if first_profit == 0 and p - int(round(cost)) > 0:
 			first_profit = -1  # 이번 판매 묶음이 끝나면 합계로 채운다
 		last_done += 1
+	# 원판 Trade.Sell: 묶음 매출에 관세(외국 항구) → 우호도 +min(3, 매출/150)
+	last_tariff = 0
+	last_rep_up = false
+	if last_done > 0:
+		var gross := 0
+		for k in range(start, ledger.size()):
+			gross += int(ledger[k].p)
+		var tariff := int(floor(gross * tariff_rate(pid)))
+		if tariff > 0:
+			coins -= tariff
+			ledger[ledger.size() - 1].p = int(ledger[ledger.size() - 1].p) - tariff
+			ledger[ledger.size() - 1].pl = int(ledger[ledger.size() - 1].get("pl", 0)) - tariff
+			last_tariff = tariff
+		var country := str(port(pid).get("country", ""))
+		var gain := mini(3, int(floor((gross - tariff) / 150.0)))
+		if gain > 0:
+			var before := float(rep.get(country, 0))
+			rep[country] = minf(100.0, before + gain)
+			last_rep_up = floor(float(rep[country]) / 25.0) > floor(before / 25.0)
 	if first_profit == -1:
 		var sum := 0
 		for k in range(start, ledger.size()):
@@ -209,7 +235,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -265,7 +291,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -273,7 +299,7 @@ func load_game() -> bool:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
-	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins"]:
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins"]:
 		if not staged[key] is Dictionary:
 			return false
 	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
@@ -284,6 +310,9 @@ func load_game() -> bool:
 			return false
 	for gid in staged.basis:
 		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
+			return false
+	for k in staged.rep:
+		if not k is String or not _save_number(staged.rep[k]):
 			return false
 	for hk in ["harbor_seen", "harbor_trade", "harbor_boost"]:
 		for k in staged[hk]:
@@ -315,6 +344,7 @@ func load_game() -> bool:
 	supplies = staged.supplies
 	price_seen = staged.price_seen
 	harbor = staged.harbor
+	rep = staged.rep
 	harbor_paid = staged.harbor_paid
 	harbor_seen = staged.harbor_seen
 	harbor_trade = staged.harbor_trade
@@ -949,3 +979,47 @@ func harbor_grow() -> Array:
 			msgs.append(["HG_TAX", {"n": tax}])
 	save_game()
 	return msgs
+
+
+# ---------- 우호도·관세·특산품 허가 — 원판 Services/Trade.luau repBonus·tariffRate·lockOf 그대로 ----------
+# 아직 없는 것: 길드 허가증(주점 의뢰), 나라 시뮬 관세 정책(동맹·적대 배율), 상회 등급 관세 할인, 선박 특성 관세, 산지 발견 잠금.
+# 허가증이 없어 원판 '명품' 단계는 열 방법이 없으므로, 허가증이 들어올 때까지 명품도 특산품 조건으로 연다(원판보다 느슨, 표시함).
+const SPECIAL_REP := 25
+const PREMIUM_REP := 50
+const PREMIUM_LEVEL := 3
+const SPECIAL_LEVEL := 2
+
+func rep_of(pid: String) -> float:
+	return float(rep.get(str(port(pid).get("country", "")), 0))
+
+func rep_bonus(pid: String) -> float:
+	return minf(0.03, rep_of(pid) / 100.0 * 0.03)
+
+func tariff_rate(pid: String) -> float:
+	if str(port(pid).get("country", "")) == nation_id:
+		return 0.0
+	return maxf(0.0, 0.05 - rep_of(pid) / 100.0 * 0.05)
+
+func premium_of(pid: String) -> String:
+	var prod: Array = port(pid).get("produces", [])
+	if prod.size() < 2:
+		return ""
+	var best := ""
+	var price := -1.0
+	for g in prod:
+		var d: Dictionary = data.get("Goods", {}).get(g, {})
+		if not d.is_empty() and float(d.get("basePrice", 0)) > price:
+			best = g
+			price = float(d.get("basePrice", 0))
+	return best
+
+func buy_lock(pid: String, gid: String) -> Array:
+	var prod: Array = port(pid).get("produces", [])
+	if not prod.has(gid):
+		return []
+	var r := int(rep_of(pid))
+	var lv := harbor_level(pid)
+	var home := str(data.get("Nations", {}).get(nation_id, {}).get("startPort", "")) == pid
+	if home or r >= SPECIAL_REP or lv >= SPECIAL_LEVEL:
+		return []
+	return ["LOCK_SPECIAL", {"rep": r, "need": SPECIAL_REP, "lv": SPECIAL_LEVEL}]

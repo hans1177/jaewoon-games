@@ -367,12 +367,19 @@ func refresh() -> void:
 			var pr := _label(profit, 16, Color(0.18, 0.45, 0.18) if profit.begins_with("▲") else Color(0.62, 0.15, 0.08))
 			pr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			line.add_child(pr)
-		var b1 := UISkin.button(L.t("BUY"), "gold", Vector2(116, 64))
+		var lock: Array = GS.buy_lock(port_id, gid)
+		if not lock.is_empty():
+			var lk := _label(L.t(lock[0], lock[1]), 14, Color(0.55, 0.20, 0.10))
+			lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(lk)
+		var b1 := UISkin.button(L.t("BUY"), "gold" if lock.is_empty() else "paper", Vector2(116, 64))
+		b1.disabled = not lock.is_empty()
 		b1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b1.pressed.connect(func(): _act(GS.buy(port_id, gid, 1)))
 		line.add_child(b1)
 		if not narrow:
 			var b5 := UISkin.button("×5", "gold", Vector2(96, 64))
+			b5.disabled = not lock.is_empty()
 			b5.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			b5.pressed.connect(func(): _act(GS.buy(port_id, gid, 5)))
 			line.add_child(b5)
@@ -392,6 +399,10 @@ func refresh() -> void:
 func _act(err: String) -> void:
 	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
 	msg.text = L.t(map[err]) if map.has(err) else err
+	if err == "" and GameState.last_tariff > 0:
+		msg.text = L.t("TARIFF_PAID", {"n": GameState.last_tariff})
+	if err == "" and GameState.last_rep_up:
+		msg.text += ("\n" if msg.text != "" else "") + L.t("REP_UP")
 	if err != "" and GameState.last_done > 0:
 		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
 	refresh()
