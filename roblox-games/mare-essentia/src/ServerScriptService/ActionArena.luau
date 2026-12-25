@@ -255,4 +255,105 @@ function Arena.stageStockholmHunt(owner, encounterId)
 	return prepared
 end
 
+-- Disabled composition entry for Hunt.stockholmStagedHost's injected
+-- stage callback. Creates no player event, Workspace model or native receipt.
+function Arena.stageStockholmHuntScene(owner, encounterId)
+	local primitives = require(Shared.StockholmPrivatePrimitives)
+	local geometry = require(Shared.StockholmPrivateGeometry)
+	local layout = primitives.describe(Random.new)
+	local compiled = layout and geometry.compile(layout)
+	if not compiled then return nil end
+	local stage = Arena.stageStockholmHunt(owner, encounterId)
+	if not stage then return nil end
+
+	local function authorized(requester, id)
+		local lease = stockholmStaged[owner]
+		return requester == owner and id == encounterId and owner.Parent == Players
+			and lease ~= nil and lease.staged == stage and stage.folder.Parent == game:GetService("ServerStorage")
+	end
+
+	local preview
+	local function presentPreview(requester, id)
+		if not authorized(requester, id) then return false end
+		local playerGui = owner:FindFirstChildOfClass("PlayerGui")
+		if not playerGui then return false end
+		if preview and preview.Parent == playerGui then return true end
+
+		local screen = Instance.new("ScreenGui")
+		local ok = pcall(function()
+			screen.Name = "StockholmPrivateHuntPreview"
+			screen.ResetOnSpawn = true
+			local viewport = Instance.new("ViewportFrame")
+			viewport.Size = UDim2.fromScale(0.8, 0.68)
+			viewport.Position = UDim2.fromScale(0.1, 0.12)
+			viewport.BackgroundColor3 = Color3.fromRGB(84, 106, 120)
+			viewport.Parent = screen
+			local world = Instance.new("WorldModel")
+			world.Parent = viewport
+			local function proxy(name, shape, x, y, z, sx, sy, sz, color)
+				local part = Instance.new("Part")
+				part.Name, part.Shape = name, shape
+				part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+				part.Size, part.Position, part.Color = Vector3.new(sx, sy, sz), Vector3.new(x, y, z), color
+				part.Parent = world
+			end
+			local snapshot = compiled.snapshot
+			local g, v = snapshot.ground.center, snapshot.ground.size
+			proxy("ground", Enum.PartType.Block, g.x, g.y, g.z, v.x, v.y, v.z, Color3.fromRGB(174, 184, 172))
+			for _, ball in ipairs(snapshot.spheres) do
+				local d = ball.radius * 2
+				proxy(ball.id, Enum.PartType.Ball, ball.x, ball.y, ball.z, d, d, d, Color3.fromRGB(106, 131, 112))
+			end
+			local moose = stage.moose:Clone()
+			moose.Parent = world
+			local box, size = moose:GetBoundingBox()
+			local spawnZ = snapshot.nominalSpawn.z
+			local actorZ = spawnZ - 12
+			-- Candidate visual spawn uses the same conservative world geometry
+			-- as future server movement; size comes from the exact staged model.
+			-- This does not approve a private encounter or an outcome.
+			local radius = math.sqrt(size.X * size.X + size.Z * size.Z) / 2
+			if not compiled.allowsFlatSweep(0, actorZ, 0, actorZ, radius) then return end
+			local target = Vector3.new(0, size.Y / 2, actorZ)
+			moose:PivotTo(moose:GetPivot() + (target - box.Position))
+			local camera = Instance.new("Camera")
+			camera.CFrame = CFrame.lookAt(Vector3.new(20, math.max(12, size.Y * 2), spawnZ + 13), target)
+			camera.Parent = viewport
+			viewport.CurrentCamera = camera
+			local label = Instance.new("TextLabel")
+			label.Size, label.Position = UDim2.fromScale(0.8, 0.07), UDim2.fromScale(0.1, 0.81)
+			label.BackgroundColor3, label.TextColor3 = Color3.fromRGB(26, 34, 40), Color3.fromRGB(237, 242, 236)
+			label.Text = "스톡홀름 개인 장면 미리보기 · 사냥 미개방"
+			label.TextScaled = true
+			label.Parent = screen
+			if not authorized(requester, id) or playerGui.Parent ~= owner then return end
+			screen.Parent = playerGui
+		end)
+		if not ok or screen.Parent ~= playerGui then screen:Destroy(); return false end
+		preview = screen
+		stage.folder.Destroying:Once(function()
+			if preview == screen then preview = nil end
+			screen:Destroy()
+		end)
+		return true
+	end
+
+	return table.freeze({
+		folder = stage.folder, moose = stage.moose, terrain = stage.terrain, clear = stage.clear,
+		presentPreview = presentPreview,
+		spawnFor = function(requester, id, bodyRadius)
+			return if authorized(requester, id) then compiled.spawnOnFlat(bodyRadius) else nil
+		end,
+		-- A future owner-only transport can request this from code that gets
+		-- requester from Roblox, not from a payload. No Instance is exposed.
+		snapshotFor = function(requester, id)
+			return if authorized(requester, id) then compiled.snapshot else nil
+		end,
+		-- Only the trusted scene simulation chooses these frame endpoints.
+		allowsServerSweep = function(requester, id, ax, az, bx, bz, bodyRadius)
+			return authorized(requester, id) and compiled.allowsFlatSweep(ax, az, bx, bz, bodyRadius)
+		end,
+	})
+end
+
 return Arena
