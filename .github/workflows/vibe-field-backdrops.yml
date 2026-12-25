@@ -137,6 +137,8 @@ jobs:
           sparse-checkout: |
             tools/vibe_field_backdrop.py
             tools/vibe_godot_gate.sh
+            tools/vibe_stages.json
+            tools/vibe_stage_report.py
             godot-games/sea-ledger/tools/glb_check.gd
           sparse-checkout-cone-mode: false
       - name: Restore cached Blender
@@ -201,7 +203,7 @@ jobs:
           key: godot-4.3-stable-linux-gate
       - name: Godot gate (원경이 고도에서도 열려야 제출)
         shell: bash
-        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/field" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/field" --kind=field_backdrop | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep results for one day
         if: ${{ always() && env.VIBE_SHARD_DIR != '' }}
         uses: actions/upload-artifact@v4
