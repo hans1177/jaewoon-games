@@ -38,6 +38,8 @@ var shot_map := false
 var shot_title := false
 var shot_port := false
 var shot_battle := false
+var shot_choice := false
+var choice_ui: Control
 var title_ui: Control
 var map_ui: Control
 var map_btn: Button
@@ -59,6 +61,9 @@ func _ready() -> void:
 			return
 		if a.begins_with("--port="):
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-choice":
+			shot_choice = true
+			GameState.new_game("portugal")
 		if a == "--shot-battle":
 			shot_battle = true
 			GameState.new_game("portugal")
@@ -471,6 +476,10 @@ func _build_hud() -> void:
 	layer.add_child(map_ui)
 	map_ui.closed.connect(func(): map_ui.visible = false)
 	map_ui.arrived.connect(_on_arrived)
+	# 항해 중 선택(상선·봉쇄): 지도 위에 띄우고, 고르는 동안 항해를 멈춘다(원판 VoyageChoice)
+	choice_ui = load("res://scripts/choice_ui.gd").new()
+	map_ui.add_child(choice_ui)
+	choice_ui.finished.connect(func(): map_ui.voyage.erase("paused"))
 	map_btn = UISkin.button("", "paper", Vector2(130, 64))
 	map_btn.anchor_left = 1.0
 	map_btn.anchor_right = 1.0
@@ -549,6 +558,10 @@ func _port_name(pid := "") -> String:
 func _physics_process(delta: float) -> void:
 	if ship == null:
 		return
+	if choice_ui and not GameState.voyage_choice.is_empty() and not choice_ui.visible:
+		if not map_ui.voyage.is_empty():
+			map_ui.voyage["paused"] = true
+		choice_ui.open(str(GameState.voyage_choice.kind))
 	if title_ui and title_ui.visible and not shot_title:
 		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
 	var t := Time.get_ticks_msec() / 1000.0
@@ -665,6 +678,12 @@ func _physics_process(delta: float) -> void:
 		if shot_port and shot_frames < 140:
 			ship.position = Vector3(10, 0, -175)  # 항구 가까이(항구 3D 검사용)
 			ship_speed = 0.0
+		if shot_choice and shot_frames == 10:
+			ledger_ui.set_open(false)
+			_open_map()
+			GameState.voyage_choice = {"kind": "merchant", "amount": 85}
+		if shot_choice and shot_frames == 60:
+			choice_ui._pick(1)
 		if shot_battle and shot_frames == 10:
 			ledger_ui.set_open(false)
 			_open_map()
