@@ -425,6 +425,9 @@ func _arrive() -> void:
 	for k in GameState.stock.keys():
 		GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), float(voyage.days))
 	GameState.port_id = to
+	# 원판 Core: 행동 뒤 Harbor.grow — 고도판은 입항 순간 한 번(같은 항구에선 다시 안 돎)
+	for m in GameState.harbor_grow():
+		log_label.text += "\n" + L.t(m[0], m[1])
 	GameState.mark_visit(to)
 	voyage = {}
 	selected = ""

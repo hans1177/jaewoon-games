@@ -5,9 +5,10 @@ local Voyage = require("./Voyage")
 local SeaRoutes = require("./SeaRoutes")
 local Combat = require("./Combat")
 local SeaCards = require("./SeaCards")
+local Harbor = require("./Harbor")
 local CASES = nil --@@CASES@@
 --@@ENC@@
-local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {} }
+local out = { price = {}, sellPrice = {}, sellRate = {}, stock = {}, recover = {}, supplies = {}, plan = {}, weather = {}, route = {}, combat = {}, equiv = {}, reward = {}, events = {}, seacards = {}, harborWave = {}, harborFest = {} }
 local pids = {} for id in Ports.Ports do table.insert(pids, id) end table.sort(pids)
 local gids = {} for id in Ports.Goods do table.insert(gids, id) end table.sort(gids)
 for pi = 1, #pids, 9 do -- 항구 9곳마다 하나(약 20곳) × 모든 품목
@@ -54,4 +55,7 @@ for _, sd in CASES.seacards.seeds do for _, r in CASES.seacards.routes do for _,
 	local got = SeaCards.roll(a.lat, a.lon, b.lat, b.lon, ek, dd, lcg(sd * 13 + dd), {})
 	out.seacards[sd .. "|" .. r[1] .. "|" .. r[2] .. "|" .. dd .. "|" .. ek] = got or "none"
 end end end end
+-- 항구 파동·축제(원판 Shared/Harbor)
+for _, p in CASES.harbor.ports do for _, d in CASES.harbor.days do out.harborWave[p .. "|" .. d] = Harbor.portWave(p, d) end end
+for _, r in CASES.harbor.regions do for d = 0, 400, 3 do local f = Harbor.festivalAt(r, d) out.harborFest[r .. "|" .. d] = if f then f.day else -1 end end
 print("PARITY " .. enc(out))

@@ -27,6 +27,10 @@ var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
 var battles_won := 0
 var battles_lost := 0
 var harbor: Dictionary = {}       # 항구별 누적 투자(원판 state.harbor)
+var harbor_seen: Dictionary = {}  # 항구별 마지막 들른 날(원판 harborSeen)
+var harbor_trade: Dictionary = {} # 항구별 최근 교역량(원판 harborTrade)
+var harbor_boost: Dictionary = {} # "항구|부흥" → 끝나는 날(원판 harborBoost)
+var _grow_port := ""               # 원판 state._growPort(저장 안 함)
 var harbor_paid: Dictionary = {}  # 개인 납부 투자(원판 state.harborPaid, 작위 공헌 근거)
 var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
 var _smoke_events_only := false
@@ -61,6 +65,10 @@ func new_game(nid: String) -> void:
 	price_seen = {}
 	harbor = {}
 	harbor_paid = {}
+	harbor_seen = {}
+	harbor_trade = {}
+	harbor_boost = {}
+	_grow_port = ""
 	fame = 0
 	license = 0
 	title = 0
@@ -111,6 +119,7 @@ func buy(pid: String, gid: String, n: int) -> String:
 		basis[gid] = (float(basis.get(gid, 0.0)) * have + p) / float(have + 1)
 		cargo[gid] = have + 1
 		coins -= p
+		harbor_trade[pid] = int(harbor_trade.get(pid, 0)) + 1  # 원판 Trade: 구매량만큼 harborTrade
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, true)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": 1, "p": -p})
 		last_done += 1
@@ -132,6 +141,7 @@ func sell(pid: String, gid: String, n: int) -> String:
 			cargo.erase(gid)
 			basis.erase(gid)
 		coins += p
+		harbor_trade[pid] = int(harbor_trade.get(pid, 0)) + 1  # 원판 Trade: 판매량만큼 harborTrade
 		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, false)
 		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p, "pl": p - int(round(cost))})
 		if first_profit == 0 and p - int(round(cost)) > 0:
@@ -199,7 +209,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "harbor_paid": harbor_paid, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -255,7 +265,7 @@ func load_game() -> bool:
 	if not _save_number(d.v, true) or int(d.v) != 1:
 		return false
 	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
-		"supplies": 30, "price_seen": {}, "harbor": {}, "harbor_paid": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
+		"supplies": 30, "price_seen": {}, "harbor": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0}
 	staged.merge(d, true)
 	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
 		return false
@@ -263,7 +273,7 @@ func load_game() -> bool:
 		if not _save_number(staged[key], true):
 			return false
 		staged[key] = int(staged[key])
-	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "discovered", "card_origins"]:
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins"]:
 		if not staged[key] is Dictionary:
 			return false
 	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
@@ -275,6 +285,10 @@ func load_game() -> bool:
 	for gid in staged.basis:
 		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
 			return false
+	for hk in ["harbor_seen", "harbor_trade", "harbor_boost"]:
+		for k in staged[hk]:
+			if not k is String or not _save_number(staged[hk][k], true):
+				return false
 	for hk in ["harbor", "harbor_paid"]:
 		for pid in staged[hk]:
 			if not _save_known_id(pid, "Ports") or not _save_number(staged[hk][pid], true) or staged[hk][pid] < 0:
@@ -302,6 +316,10 @@ func load_game() -> bool:
 	price_seen = staged.price_seen
 	harbor = staged.harbor
 	harbor_paid = staged.harbor_paid
+	harbor_seen = staged.harbor_seen
+	harbor_trade = staged.harbor_trade
+	harbor_boost = staged.harbor_boost
+	_grow_port = ""
 	fame = staged.fame
 	license = int(staged.get("license", 0))
 	title = int(staged.get("title", 0))
@@ -838,5 +856,96 @@ func invest(amount: int) -> Array:
 	var after := harbor_level(port_id)
 	if after > before:
 		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+	save_game()
+	return msgs
+
+
+# ---------- 항구 자연 성장·세금 — 원판 Services/Harbor.luau grow 그대로 ----------
+# 고도판에 없는 것은 원판에서도 값이 0/없음인 경우와 같다: 학자 기술(techSum 0 → 문화·학술·해양 부흥 조건 불가, 자율 연구 없음),
+# 세계 사건(spillover·windfall 1, 재해·행운 없음). 특산품 해금 메시지는 아직 없음.
+const REVIVAL_BAD := ["depression", "bust", "deflation", "recession"]
+
+func year() -> int:
+	return 1517 + int(floor(day / 365.0))
+
+func harbor_grow() -> Array:
+	var msgs: Array = []
+	if _grow_port == port_id:
+		return msgs
+	var first := _grow_port == ""
+	_grow_port = port_id
+	var hg: Dictionary = data.get("HarborGrow", {})
+	var had := harbor_seen.has(port_id)
+	var seen := int(harbor_seen.get(port_id, 0))
+	harbor_seen[port_id] = day
+	if first or not had:
+		return msgs
+	var elapsed := mini(day - seen, 180)
+	if elapsed <= 0:
+		harbor_seen[port_id] = seen
+		return msgs
+	var inv := int(harbor.get(port_id, 0))
+	var before := harbor_level(port_id)
+	var y := year()
+	var regime_row: Array = []
+	for r in hg.get("regime", []):
+		if y >= int(r[0]):
+			regime_row = r
+	var regime_id := str(regime_row[1]) if not regime_row.is_empty() else "normal"
+	var regime_kind := str(regime_row[2]) if not regime_row.is_empty() else "normal"
+	var prev_kind := "normal"
+	for r in hg.get("regime", []):
+		if y - 3 >= int(r[0]):
+			prev_kind = str(r[2])
+	var activity := float(harbor_trade.get(port_id, 0)) / 150.0
+	harbor_trade.erase(port_id)
+	var region := str(hg.get("region", {}).get(port_id, ""))
+	var vit := float(HarborGrow.at_year(hg.get("vit0", {}).get(port_id, []), y)) * (1.0 + 0.8 * clampf(activity, 0.0, 1.0))
+	# 부흥: 원판 조건을 고도판 상태로 그대로 평가(학자 기술이 아직 없어 0)
+	var tech := 0
+	var nav_tech := 0
+	for rv in hg.get("REVIVALS", []):
+		var key := port_id + "|" + str(rv.id)
+		var cond := false
+		match str(rv.id):
+			"culture": cond = before >= 3 and tech >= 12
+			"economic": cond = prev_kind in REVIVAL_BAD and not (regime_kind in REVIVAL_BAD) and activity >= 0.3
+			"scholarly": cond = tech >= 18 and before >= 4
+			"fair": cond = activity >= 0.8 and before >= 2
+			"maritime": cond = bool(port(port_id).get("shipyard", false)) and nav_tech >= 2
+		if harbor_boost.has(key) and int(harbor_boost[key]) >= day:
+			vit *= float(rv.vit)
+		elif (not harbor_boost.has(key) or day >= int(harbor_boost[key]) + int(hg.get("REVIVAL_COOLDOWN", 365))) and cond:
+			harbor_boost[key] = day + int(rv.days)
+			vit *= float(rv.vit)
+			msgs.append(["HG_REVIVAL", {"port": port_name(port_id), "name": L.t("REVIVAL_" + str(rv.id)), "text": L.t("REVIVAL_TXT_" + str(rv.id))}])
+	vit *= HarborGrow.port_wave(port_id, day)
+	var fest := HarborGrow.festival_at(hg.get("FESTIVALS", {}), region, day)
+	if not fest.is_empty():
+		vit *= 1.25
+		msgs.append(["HG_FEST", {"port": port_name(port_id), "name": L.t("FEST_%s_%d" % [region, int(fest.day)])}])
+	var cap := int(hg.get("SELF_GROW_CAP", 5999))
+	if vit >= 0.5 and inv < cap:
+		var gain := int(floor(elapsed * (1.2 + before * 1.5) * vit))
+		if gain > 0:
+			harbor[port_id] = mini(cap, inv + gain)
+			msgs.append(["HG_GROW", {"port": port_name(port_id), "regime": L.t("REGIME_" + regime_id), "n": gain}])
+	elif vit < 0.5:
+		var floor_at := int(harbor_paid.get(port_id, 0))
+		var loss := int(floor(elapsed * (0.8 + before * 0.6) * (0.5 - vit)))
+		if loss > 0 and inv > floor_at:
+			harbor[port_id] = maxi(floor_at, inv - loss)
+			msgs.append(["HG_SHRINK", {"port": port_name(port_id), "regime": L.t("REGIME_" + regime_id), "n": mini(loss, inv - floor_at)}])
+	var after := harbor_level(port_id)
+	if after > before:
+		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+	elif after < before:
+		msgs.append(["HG_DOWN", {"name": L.t("HARBOR_LV_%d" % after)}])
+	var stake := int(harbor.get(port_id, 0))
+	if stake >= int(_hi("OPTIONS")[0]):
+		var tax := int(floor(stake * 0.0006 * mini(elapsed, 120)))
+		if tax > 0:
+			coins += tax
+			msgs.append(["HG_TAX", {"n": tax}])
 	save_game()
 	return msgs
