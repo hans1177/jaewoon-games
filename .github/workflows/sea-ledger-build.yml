@@ -19,6 +19,10 @@ on:
       goods3d:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
         type: boolean
+      pc_probe:
+        description: '오너 PC 러너(스튜디오 안 쓸 때) 사양만 읽기 — GPU·코어·디스크. 아무것도 설치 안 함'
+        type: boolean
+        default: false
         default: false
   # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
   schedule:
@@ -395,6 +399,26 @@ jobs:
           n=$(ls g3d/*.glb 2>/dev/null | wc -l)
           printf '%s\n' "## [교역품 3D 제작부] 원화→3D 재제작 · 빌드 ${GITHUB_RUN_NUMBER}" "" "무료 공개 모델 TripoSR(MIT, Stability AI·Tripo AI) · 빌드 서버 CPU 4대 · 원판 512px 원화 기반 · 6천 삼각형 정점 색 · **게임 미연결, 검수 전** · ${n}개" "" "![sheet](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/goods3d_sheet.png)" "" "_GLB·메타: release $tag goods3d_glb.zip. 총괄 Claude·대행 GPT가 [채택]/[재생성]/[기존 유지] 판단 → 채택분만 assets/goods3d 교체 PR._" > g3d_board.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@g3d_board.md -q .html_url
+  # [오너 PC 러너 사양 확인] 오너 2026-12-26 "로컬 스튜디오 안 도니까 러너 여유 있지 않나". 읽기만(설치·변경 없음).
+  # GPU 가 있으면 교역품 3D·캐릭터 그림을 PC 러너로 옮겨 더 좋은 무료 모델(Hunyuan3D-2mini 등)을 돌릴지 판단한다.
+  pc_probe:
+    if: ${{ inputs.pc_probe }}
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    timeout-minutes: 10
+    steps:
+      - name: Read specs only
+        shell: powershell
+        run: |
+          $o = @()
+          $o += "CPU: " + (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name) + " / 논리코어 " + [Environment]::ProcessorCount
+          $o += "RAM GB: " + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $o += "GPU: " + ((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ", ")
+          try { $o += "nvidia-smi: " + ((& nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader) -join " | ") } catch { $o += "nvidia-smi: 없음" }
+          $o += "디스크 여유 GB: " + ((Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Name)=" + [math]::Round($_.Free / 1GB) }) -join " ")
+          try { $o += "python: " + (& python --version 2>&1) } catch { $o += "python: 없음" }
+          try { $o += "git bash: " + (Test-Path "C:\Program Files\Git\bin\bash.exe") } catch {}
+          $o | ForEach-Object { Write-Output $_ }
+          $o | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
   # 4시간 정기 실행 때와 수동(char_design=true)일 때만. 결과는 보드 검수용(게임 미연결), 노출 검사(Gemma) 통과분만 공개.
   char_design:
     if: ${{ github.event_name == 'schedule' || inputs.char_design }}
