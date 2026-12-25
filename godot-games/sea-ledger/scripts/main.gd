@@ -35,6 +35,8 @@ var market: Control
 var shot_market := false
 var shot_ledger := false
 var shot_map := false
+var shot_title := false
+var title_ui: Control
 var map_ui: Control
 var map_btn: Button
 var ledger_ui: Control
@@ -50,6 +52,8 @@ func _ready() -> void:
 			shot_path = a.substr(7)
 		if a.begins_with("--lang="):
 			L.set_lang(a.substr(7))
+		if a == "--shot-title":
+			shot_title = true
 		if a == "--shot-map":
 			shot_map = true
 			GameState.new_game("portugal")
@@ -67,7 +71,21 @@ func _ready() -> void:
 	_build_ship()
 	_build_camera()
 	_build_hud()
+	_build_title()
 	_apply_quality()
+
+# 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
+func _build_title() -> void:
+	if shot_path != "" and not shot_title:
+		return
+	var tl := CanvasLayer.new()
+	tl.layer = 20
+	add_child(tl)
+	title_ui = load("res://scripts/title_ui.gd").new()
+	tl.add_child(title_ui)
+	title_ui.started.connect(func():
+		if ledger_ui: ledger_ui.refresh()
+		if market: market.refresh())
 
 func _load_json(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -430,6 +448,7 @@ func _on_arrived(pid: String) -> void:
 func _apply_quality() -> void:
 	if OS.has_feature("mobile"):
 		quality = "low"
+	quality = str(L._load_settings().get("quality", quality))  # 시작 화면 설정
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quality="):
 			quality = a.substr(10)
@@ -452,6 +471,8 @@ func _port_name(pid := "") -> String:
 	return GameState.port_name(pid if pid != "" else near_port)
 
 func _physics_process(delta: float) -> void:
+	if title_ui and title_ui.visible and not shot_title:
+		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
 	var t := Time.get_ticks_msec() / 1000.0
 	var throttle := Input.get_axis("throttle_down", "throttle_up")
 	var rudder := Input.get_axis("rudder_right", "rudder_left")

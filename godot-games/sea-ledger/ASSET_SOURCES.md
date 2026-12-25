@@ -38,3 +38,4 @@
 | assets/goods/tea.png | `3160f8725ca19eb40cdf7e5ddb46a2243a4d1877f5433b7d4a12f21e77be9871` | `6f304ae8344ebdbca1741083856a965d4a33913d7382f001e3ed2a8f753371ee` | 예(ChatGPT) |
 
 이 표는 출처 공개 기록이고 게임 내 역사성·실제 실행을 승인하지 않는다. 예: 설탕 아이콘에 각설탕 모양이 있어 1517 표현은 별도 검토 의견으로 남겼다. 원본을 풀컬러로 보존하며 모바일용 파생본을 덮어쓰지 않는다. 새 이미지, 원화 복제, 데이터 변경, 강제 검사, 게시 없음.
+| assets/ui/title_ship.jpg | roblox-games/mare-essentia/assets/cardart/event_title_ship.jpg (재압축) | PROJECT_ORIGINAL_ART (오너 원본, 로블록스판 이벤트 제목 그림) | 확인 필요 |
