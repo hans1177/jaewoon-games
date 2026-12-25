@@ -165,6 +165,10 @@ func enter(port_id: String, building_id: String, source: Variant, exterior: Node
 		return await _abort_enter(&"invalid_interior_anchor", control_before)
 	_previous_camera = actor.get_viewport().get_camera_3d()
 	host.add_child(cell)
+	# Wait for at least one completed physics step before the caller tests the
+	# new room's collision shapes. Movement remains locked and the fade opaque.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	if (not _live(cell) or not _live(entry) or not _live(actor) or not _live(exterior)
 			or not _live(return_anchor) or not _live(_previous_camera)
 			or not _spawn_ok(actor, entry.global_transform, cell)
@@ -202,10 +206,25 @@ func _abort_enter(reason: StringName, control_before: bool) -> bool:
 	_phase(Phase.EXTERIOR)
 	return _fail(reason)
 
+func _return_abort(reason: StringName, control_before: bool) -> bool:
+	# The exterior may have been temporarily reactivated to synchronize its
+	# collisions. Keep it suspended until a safe return actually succeeds.
+	if _live(_exterior):
+		_exterior.process_mode = Node.PROCESS_MODE_DISABLED
+	await _fade_to(0.0)
+	if _set_control.is_valid():
+		_set_control.call(control_before)
+	_phase(Phase.INTERIOR)
+	return _fail(reason)
+
+func _return_available() -> bool:
+	return (_live(_actor) and _live(_exterior) and _live(_interior)
+		and _live(_previous_camera) and _control_ok())
+
 func exit() -> bool:
 	if phase != Phase.INTERIOR:
 		return _fail(&"not_inside_or_busy")
-	if not _live(_actor) or not _live(_exterior) or not _live(_interior) or not _live(_previous_camera) or not _control_ok():
+	if not _return_available():
 		return _fail(&"return_unavailable")
 	if not _safe_transform(_return_transform):
 		return _fail(&"invalid_return_transform")
@@ -213,12 +232,18 @@ func exit() -> bool:
 	_phase(Phase.EXITING)
 	_set_control.call(false)
 	await _fade_to(1.0)
-	if not _live(_actor) or not _live(_exterior) or not _live(_interior) or not _live(_previous_camera):
-		await _fade_to(0.0)
-		if _set_control.is_valid():
-			_set_control.call(control_before)
-		_phase(Phase.INTERIOR)
-		return _fail(&"return_unavailable")
+	if not _return_available():
+		return await _return_abort(&"return_unavailable", control_before)
+	# Godot CollisionObject3D's default DISABLE_MODE_REMOVE removes physics
+	# bodies while their ancestor's process mode is disabled. Reactivate the
+	# exterior while the screen remains opaque, and let one physics step
+	# complete BEFORE a return-placement query. The controller must gate
+	# simulation by phase if its own scripts have gameplay side effects.
+	_exterior.process_mode = _exterior_process_mode
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not _return_available():
+		return await _return_abort(&"return_unavailable", control_before)
 	var target := _return_transform
 	# A valid still-present marker can move with its exterior; otherwise use the
 	# validated snapshot from entering, never the interior spawn or origin.
@@ -226,16 +251,10 @@ func exit() -> bool:
 			and _safe_transform(_return_anchor.global_transform)):
 		target = _return_anchor.global_transform
 	if not _spawn_ok(_actor, target, _exterior):
-		await _fade_to(0.0)
-		if _set_control.is_valid():
-			_set_control.call(control_before)
-		_phase(Phase.INTERIOR)
-		return _fail(&"return_spawn_rejected")
+		return await _return_abort(&"return_spawn_rejected", control_before)
 	_exterior.visible = _exterior_visible
-	_exterior.process_mode = _exterior_process_mode
 	_actor.global_transform = target
-	if _live(_previous_camera):
-		_previous_camera.make_current()
+	_previous_camera.make_current()
 	_interior.queue_free()
 	_interior = null
 	_return_anchor = null
