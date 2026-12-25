@@ -1,0 +1,8 @@
+# 자산 출처 (스팀 AI 사용 공개용 기록)
+
+| 파일 | 원본 경로 | 라이선스·출처 | AI 생성 |
+|---|---|---|---|
+| assets/ships/carrack-v5.glb | roblox-games/mare-essentia/assets/naval/carrack-v5.glb | PROJECT_ORIGINAL_ART (절차형 원본 형상) | 아니오 |
+| assets/ships/ship-pirate-small.glb | roblox-games/mare-essentia/assets/naval/ship-pirate-small.glb | 원본 license.json 참조 | 확인 필요 |
+| assets/town/*.glb | roblox-games/mare-essentia/assets/town·naval/ | CC0-1.0 Kenney 기반 가공 등(각 원본 license.json) | 아니오 |
+| shaders/ocean.gdshader | 자체 작성 | 프로젝트 원본 | 아니오 |
