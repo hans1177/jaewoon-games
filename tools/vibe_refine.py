@@ -49,12 +49,17 @@ def tex_bytes(doc, binary, tex_index):
     return img, bytes(binary[s:s + bv["byteLength"]])
 
 
-def add_image(doc, binary, im, name, fmt="PNG"):
+def add_image(doc, binary, im, name, fmt="PNG", source_texture=None):
     buf = io.BytesIO()
     im.save(buf, fmt, **({"quality": 90} if fmt == "JPEG" else {}))
     view = mat.append(doc, binary, buf.getvalue())
     doc.setdefault("images", []).append({"bufferView": view, "mimeType": "image/png" if fmt == "PNG" else "image/jpeg", "name": name})
-    doc.setdefault("textures", []).append({"source": len(doc["images"]) - 1})
+    texture = {"source": len(doc["images"]) - 1}
+    if source_texture is not None:
+        original_texture = doc["textures"][source_texture]
+        if "sampler" in original_texture:
+            texture["sampler"] = original_texture["sampler"]
+    doc.setdefault("textures", []).append(texture)
     return len(doc["textures"]) - 1
 
 
@@ -90,14 +95,20 @@ def refine(raw):
             small = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB").resize(
                 (max(1, int(im.size[0] * scale)), max(1, int(im.size[1] * scale))), Image.LANCZOS)
             pbr["baseColorTexture"] = dict(base, index=add_image(doc, binary, small, f"refined_base_{mi}",
-                                                                 "PNG" if small.mode == "RGBA" else "JPEG"))
+                                                                 "PNG" if small.mode == "RGBA" else "JPEG", base["index"]))
             im = small
             shrunk += 1
         if "normalTexture" not in m and min(im.size) >= 64:
-            nrm = derive_normal(im.convert("RGB").resize((min(im.size[0], 1024), min(im.size[1], 1024))))
-            m["normalTexture"] = {"index": add_image(doc, binary, nrm, f"refined_normal_{mi}"), "scale": 0.6}
+            normal_scale = min(1.0, 1024 / max(im.size))
+            normal_size = tuple(max(1, int(dim * normal_scale)) for dim in im.size)
+            nrm = derive_normal(im.convert("RGB").resize(normal_size, Image.LANCZOS))
+            m["normalTexture"] = {"index": add_image(doc, binary, nrm, f"refined_normal_{mi}",
+                                                         source_texture=base["index"]), "scale": 0.6}
             if "texCoord" in base:
                 m["normalTexture"]["texCoord"] = base["texCoord"]
+            transform = base.get("extensions", {}).get("KHR_texture_transform")
+            if transform is not None:
+                m["normalTexture"]["extensions"] = {"KHR_texture_transform": transform}
             normals += 1
     if shrunk:
         ops.append(f"shrink:{shrunk}")
@@ -105,10 +116,8 @@ def refine(raw):
         ops.append(f"normal:{normals}")
     if not ops:
         return None, []
-    out = io.BytesIO()
-    tmp = Path("/tmp/_vibe_refine.glb")
-    mat.write_glb(tmp, doc, binary)
-    return tmp.read_bytes(), ops
+    # Encode in memory; parallel jobs must not share a temporary GLB path.
+    return mat.encode_glb(doc, binary), ops
 
 
 def no_derivatives(proof):
