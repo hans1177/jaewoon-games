@@ -35,6 +35,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			shot_path = a.substr(7)
+		if a.begins_with("--lang="):
+			L.set_lang(a.substr(7))
 		if a == "--shot-market":
 			shot_market = true
 			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
@@ -223,7 +225,7 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud_title = Label.new()
-	hud_title.text = "바다의 장부 · SEA LEDGER 1517"
+	hud_title.text = L.t("GAME_TITLE") + " · SEA LEDGER 1517"
 	hud_title.position = Vector2(24, 18)
 	hud_title.add_theme_font_size_override("font_size", 22)
 	hud_title.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
@@ -328,18 +330,19 @@ func _physics_process(delta: float) -> void:
 	cam.position = cam.position.lerp(want, clamp(delta * 3.0, 0.0, 1.0)) if cam.position.length() > 1.0 else want
 	cam.look_at(ship.position + Vector3(0, ship_length * 0.12, 0) - back * ship_length * 0.4, Vector3.UP)
 	var dist := 1e9
+	var near := false
 	for P in PORTS:
 		var d := Vector2(ship.position.x - P.center.x, ship.position.z - P.center.z - 60).length()
 		if d < dist:
 			dist = d
 			near_port = P.id
-	hud_info.text = "속도 %.1f 노트 · 침로 %03d° · %s까지 %.0f m\n자금 %d 두카트 · 화물 %d/%d" % [abs(ship_speed) * 1.94, int(fposmod(-rad_to_deg(ship_heading), 360.0)), _port_name(), dist, GameState.coins, GameState.cargo_used(), GameState.cargo_cap()]
-	hud_prompt.text = ("E — %s 입항" % _port_name()) if dist < 90.0 and not docked else ("%s 항구에 정박 중 (E로 출항)" % _port_name() if docked else "")
+	near = dist < 90.0
+	hud_info.text = L.t("HUD_SAIL", {"kn": "%.1f" % (abs(ship_speed) * 1.94), "hdg": "%03d" % int(fposmod(-rad_to_deg(ship_heading), 360.0)), "port": _port_name(), "dist": int(dist)}) + "\n" + L.t("HUD_FUNDS", {"coins": GameState.coins, "used": GameState.cargo_used(), "cap": GameState.cargo_cap()})
+	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
 	if market and market.visible:
 		hud_prompt.text = ""
-	var near := dist < 90.0
 	if touch:
-		touch.set_dock_visible((near or docked) and not (market and market.visible), "출항" if docked else "입항")
+		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
 	if Input.is_action_just_pressed("dock") and (near or docked):
 		_toggle_dock()
 	if shot_path != "":

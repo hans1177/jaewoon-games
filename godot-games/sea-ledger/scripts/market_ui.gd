@@ -1,6 +1,7 @@
 extends Control
-## 교역소 창(S2). 터치 우선: 줄 높이 64px, 버튼 최소 64px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
-## 가격·재고 규칙은 TradeMath(로블록스판과 동일), 상태·저장은 GameState.
+## 교역소 창(S2 디자인판). 로블록스판 UI 원화를 그대로 쓴다: 장정 테두리(ui_frame_book), 교역 배너(ui_strip_trade),
+## 양피지 줄, 금박(사기)·남색(팔기)·종이(닫기) 버튼, 상품 아이콘. 4개 언어(L.t).
+## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
 
 signal closed
 
@@ -9,61 +10,76 @@ var list: VBoxContainer
 var header: Label
 var msg: Label
 var title: Label
+var banner: TextureRect
+var close_btn: Button
 
-const INK := Color(0.16, 0.10, 0.05)
-const PAPER := Color(0.93, 0.86, 0.72)
-const BRASS := Color(0.78, 0.60, 0.30)
+const INK := Color(0.20, 0.12, 0.05)
+const INK_SOFT := Color(0.38, 0.27, 0.15)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.35)
+	dim.color = Color(0.03, 0.04, 0.06, 0.45)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var panel := PanelContainer.new()
-	panel.anchor_left = 0.12
-	panel.anchor_right = 0.88
-	panel.anchor_top = 0.08
-	panel.anchor_bottom = 0.92
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = PAPER
-	sb.border_color = Color(0.42, 0.28, 0.14)
-	sb.set_border_width_all(4)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.anchor_left = 0.1
+	panel.anchor_right = 0.9
+	panel.anchor_top = 0.05
+	panel.anchor_bottom = 0.95
+	panel.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 90, 34))
 	add_child(panel)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
-	var top := HBoxContainer.new()
-	col.add_child(top)
-	title = _label("", 28, INK)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	var close := _button("닫기 ✕", Color(0.36, 0.24, 0.14), Color(1, 0.95, 0.85))
-	close.pressed.connect(func(): closed.emit())
-	top.add_child(close)
-	header = _label("", 18, INK)
+	var head := Control.new()
+	head.custom_minimum_size = Vector2(0, 92)
+	head.clip_contents = true
+	col.add_child(head)
+	banner = TextureRect.new()
+	banner.texture = UISkin.tex("strip_trade.jpg")
+	banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	head.add_child(banner)
+	var shade := ColorRect.new()
+	shade.color = Color(0.08, 0.05, 0.02, 0.38)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	head.add_child(shade)
+	title = Label.new()
+	title.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title.offset_left = 18
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_color_override("font_color", Color(1.0, 0.94, 0.80))
+	title.add_theme_color_override("font_outline_color", Color(0.12, 0.06, 0.02))
+	title.add_theme_constant_override("outline_size", 8)
+	head.add_child(title)
+	close_btn = UISkin.button("", "paper", Vector2(120, 56))
+	close_btn.anchor_left = 1.0
+	close_btn.anchor_right = 1.0
+	close_btn.anchor_top = 0.5
+	close_btn.anchor_bottom = 0.5
+	close_btn.offset_left = -136
+	close_btn.offset_right = -14
+	close_btn.offset_top = -28
+	close_btn.offset_bottom = 28
+	close_btn.pressed.connect(func(): closed.emit())
+	head.add_child(close_btn)
+	header = _label("", 19, INK)
 	col.add_child(header)
-	var rule := ColorRect.new()
-	rule.color = BRASS
-	rule.custom_minimum_size = Vector2(0, 2)
-	col.add_child(rule)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
 	list = VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 4)
 	scroll.add_child(list)
-	msg = _label("", 18, Color(0.55, 0.12, 0.08))
+	msg = _label("", 18, Color(0.58, 0.12, 0.06))
 	col.add_child(msg)
+	L.changed.connect(refresh)
 
 func open(pid: String) -> void:
 	port_id = pid
@@ -77,29 +93,12 @@ func _label(t: String, size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_color", color)
 	return l
 
-func _button(t: String, bg: Color, fg: Color) -> Button:
-	var b := Button.new()
-	b.text = t
-	b.custom_minimum_size = Vector2(84, 56)
-	b.add_theme_font_size_override("font_size", 18)
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = bg.lightened(0.12) if state == "hover" else (bg.darkened(0.2) if state == "pressed" else (bg.lerp(Color(0.6, 0.6, 0.6), 0.6) if state == "disabled" else bg))
-		s.set_corner_radius_all(8)
-		s.content_margin_left = 10
-		s.content_margin_right = 10
-		b.add_theme_stylebox_override(state, s)
-	b.add_theme_color_override("font_color", fg)
-	b.add_theme_color_override("font_hover_color", fg)
-	b.add_theme_color_override("font_pressed_color", fg)
-	return b
-
 func _goods_for_port() -> Array:
 	var GS = GameState
 	var port: Dictionary = GS.data.get("Ports", {}).get(port_id, {})
 	var out: Array = []
 	var seen := {}
-	for tag in [["produces", "특산"], ["demands", "수요"]]:
+	for tag in [["produces", "TAG_PRODUCE"], ["demands", "TAG_DEMAND"]]:
 		for gid in port.get(tag[0], []):
 			if GS.data.get("Goods", {}).has(gid) and not seen.has(gid):
 				seen[gid] = true
@@ -107,70 +106,97 @@ func _goods_for_port() -> Array:
 	for gid in GS.cargo.keys():
 		if not seen.has(gid):
 			seen[gid] = true
-			out.append([gid, "보유"])
+			out.append([gid, "TAG_HELD"])
 	return out
 
+func _icon(gid: String) -> Texture2D:
+	var p := "res://assets/goods/%s.png" % gid
+	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+
 func refresh() -> void:
+	if port_id == "":
+		return
 	var GS = GameState
-	title.text = "%s 교역소" % GS.port_name(port_id)
-	header.text = "자금 %s 두카트 · 화물 %d/%d · %d일째" % [_commas(GS.coins), GS.cargo_used(), GS.cargo_cap(), GS.day + 1]
+	if L.title_font:
+		title.add_theme_font_override("font", L.title_font)
+	title.text = L.t("MARKET_TITLE", {"port": GS.port_name(port_id)})
+	close_btn.text = L.t("CLOSE")
+	header.text = L.t("FUNDS", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "day": GS.day + 1})
 	for c in list.get_children():
 		c.queue_free()
-	# 좁은 화면(폰): 분류 칸·×5·전부 버튼을 숨기고 이름과 가격을 두 줄로 보여 준다.
-	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000 or get_viewport_rect().size.x < 1000.0
+	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	var odd := false
 	for row in _goods_for_port():
 		var gid: String = row[0]
+		odd = not odd
+		var bg := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.55, 0.40, 0.22, 0.10 if odd else 0.0)
+		sb.border_color = Color(0.55, 0.40, 0.22, 0.35)
+		sb.border_width_bottom = 1
+		sb.content_margin_left = 6
+		sb.content_margin_right = 6
+		bg.add_theme_stylebox_override("panel", sb)
 		var line := HBoxContainer.new()
-		line.custom_minimum_size = Vector2(0, 64)
-		line.add_theme_constant_override("separation", 8)
-		var tag := _label(row[1], 15, Color(0.45, 0.30, 0.12) if row[1] == "특산" else (Color(0.20, 0.35, 0.50) if row[1] == "수요" else INK))
-		tag.custom_minimum_size = Vector2(46, 0)
-		if not narrow:
-			line.add_child(tag)
-		var name := _label(GS.good_name(gid), 20, INK)
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name.clip_text = true
-		line.add_child(name)
+		line.custom_minimum_size = Vector2(0, 72)
+		line.add_theme_constant_override("separation", 10)
+		bg.add_child(line)
+		var icon := TextureRect.new()
+		icon.texture = _icon(gid)
+		icon.custom_minimum_size = Vector2(56, 56)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(icon)
 		var have := int(GS.cargo.get(gid, 0))
 		var basis := float(GS.basis.get(gid, 0.0))
 		var sp: int = GS.sell_price(port_id, gid)
 		var profit := ""
 		if have > 0 and basis > 0.0:
 			var d := sp - int(round(basis))
-			profit = ("  +%d" % d) if d >= 0 else ("  %d" % d)
-		var price_text := "살 때 %d · 팔 때 %d%s" % [GS.buy_price(port_id, gid), sp, profit]
-		if narrow:
-			name.text = "%s  (보유 %d)\n%s" % [GS.good_name(gid), have, price_text]
-			name.add_theme_font_size_override("font_size", 16)
-		else:
-			var prices := _label(price_text, 17, INK)
-			prices.custom_minimum_size = Vector2(230, 0)
-			line.add_child(prices)
-			var owned := _label("보유 %d" % have, 17, INK)
-			owned.custom_minimum_size = Vector2(70, 0)
-			line.add_child(owned)
-		var b1 := _button("사기", Color(0.78, 0.60, 0.30), INK)
+			profit = ("▲%d" % d) if d >= 0 else ("▼%d" % -d)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_child(info)
+		var name_row := HBoxContainer.new()
+		info.add_child(name_row)
+		var name := _label(GS.good_name(gid), 21, INK)
+		if L.title_font:
+			name.add_theme_font_override("font", L.title_font)
+		name_row.add_child(name)
+		var tag_color := Color(0.62, 0.38, 0.10) if row[1] == "TAG_PRODUCE" else (Color(0.16, 0.34, 0.52) if row[1] == "TAG_DEMAND" else INK_SOFT)
+		name_row.add_child(_label("  " + L.t(row[1]), 15, tag_color))
+		info.add_child(_label(L.t("PRICE_LINE", {"buy": GS.buy_price(port_id, gid), "sell": sp}) + "   " + L.t("HAVE", {"n": have}), 16, INK_SOFT))
+		if profit != "":
+			var pr := _label(profit, 16, Color(0.18, 0.45, 0.18) if profit.begins_with("▲") else Color(0.62, 0.15, 0.08))
+			pr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.add_child(pr)
+		var b1 := UISkin.button(L.t("BUY"), "gold", Vector2(116, 58))
+		b1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		b1.pressed.connect(func(): _act(GS.buy(port_id, gid, 1)))
 		line.add_child(b1)
-		var b5 := _button("×5", Color(0.78, 0.60, 0.30), INK)
-		b5.custom_minimum_size = Vector2(64, 56)
-		b5.pressed.connect(func(): _act(GS.buy(port_id, gid, 5)))
 		if not narrow:
+			var b5 := UISkin.button("×5", "gold", Vector2(96, 58))
+			b5.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b5.pressed.connect(func(): _act(GS.buy(port_id, gid, 5)))
 			line.add_child(b5)
-		var s1 := _button("팔기", Color(0.30, 0.42, 0.50), Color(1, 0.97, 0.9))
+		var s1 := UISkin.button(L.t("SELL"), "ink", Vector2(116, 58))
+		s1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		s1.disabled = have <= 0
 		s1.pressed.connect(func(): _act(GS.sell(port_id, gid, 1)))
 		line.add_child(s1)
-		var sa := _button("전부", Color(0.30, 0.42, 0.50), Color(1, 0.97, 0.9))
-		sa.custom_minimum_size = Vector2(64, 56)
-		sa.disabled = have <= 0
-		sa.pressed.connect(func(): _act(GS.sell(port_id, gid, int(GS.cargo.get(gid, 0)))))
 		if not narrow:
+			var sa := UISkin.button(L.t("SELL_ALL"), "ink", Vector2(104, 58))
+			sa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			sa.disabled = have <= 0
+			sa.pressed.connect(func(): _act(GS.sell(port_id, gid, int(GS.cargo.get(gid, 0)))))
 			line.add_child(sa)
-		list.add_child(line)
+		list.add_child(bg)
 
 func _act(err: String) -> void:
-	msg.text = err
+	var map := {"돈이 모자라요": "ERR_COINS", "화물칸이 가득 찼어요": "ERR_CARGO", "팔 물건이 없어요": "ERR_NONE"}
+	msg.text = L.t(map[err]) if map.has(err) else err
 	refresh()
 
 func _commas(n: int) -> String:
