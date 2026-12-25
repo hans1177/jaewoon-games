@@ -404,8 +404,10 @@ func _popup(gid: String, tag: String) -> void:
 	var art_box := PanelContainer.new()
 	var asb := StyleBoxFlat.new()
 	asb.bg_color = Color(1.0, 0.96, 0.86, 0.9)
-	asb.border_color = _tag_color(tag)
-	asb.set_border_width_all(3)
+	var info: Dictionary = GameState.data.get("GoodsInfo", {}).get(gid, {})
+	var rar := str(info.get("rarity", "Common"))
+	asb.border_color = _rarity_color(rar)
+	asb.set_border_width_all(5)
 	asb.set_corner_radius_all(12)
 	asb.set_content_margin_all(8)
 	asb.shadow_color = Color(0, 0, 0, 0.35)
@@ -415,16 +417,31 @@ func _popup(gid: String, tag: String) -> void:
 	row.add_child(art_box)
 	var art := TextureRect.new()
 	art.texture = GoodIcon.texture_hd(gid, port_id, (GameState.port(port_id).get("produces", []) as Array).has(gid))
-	art.custom_minimum_size = Vector2(150, 150) if nar else Vector2(300, 300)
+	art.custom_minimum_size = Vector2(150, 150) if nar else Vector2(330, 330)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art_box.add_child(art)
+	var art_col := VBoxContainer.new()
+	art_col.add_theme_constant_override("separation", 4)
+	art_box.add_child(art_col)
+	art_col.add_child(art)
+	# 품질 등급 띠(원판 도감 카드 희귀도)
+	var rib := Label.new()
+	rib.text = "★".repeat(_rarity_stars(rar)) + "  " + L.t("RARITY_" + rar.to_upper())
+	rib.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rib.add_theme_font_size_override("font_size", 15 if nar else 18)
+	rib.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
+	var rsb := StyleBoxFlat.new()
+	rsb.bg_color = _rarity_color(rar)
+	rsb.set_corner_radius_all(6)
+	rsb.set_content_margin_all(4)
+	rib.add_theme_stylebox_override("normal", rsb)
+	art_col.add_child(rib)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
 	_detail_into(right, gid, tag, nar)
-	art_box.pivot_offset = art.custom_minimum_size * 0.5
+	art_box.pivot_offset = art.custom_minimum_size * 0.5 + Vector2(0, 16)
 	art_box.scale = Vector2(0.8, 0.8)
 	art_box.modulate.a = 0.0
 	var tw := create_tween().set_parallel(true)
@@ -553,6 +570,32 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var base := float(gd.get("basePrice", bp))
 	var cheap := bp < base * 0.9
 	var dear := bp > base * 1.1
+	# 도감 설명(원판 KnowledgeCards: 상품의 지식 카드) — 용도·이야기, 출처, 생산·수요 항구 수
+	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
+	if not gi.is_empty():
+		var dbox := PanelContainer.new()
+		var dsb := StyleBoxFlat.new()
+		dsb.bg_color = Color(0.55, 0.40, 0.22, 0.10)
+		dsb.set_corner_radius_all(8)
+		dsb.set_content_margin_all(8)
+		dbox.add_theme_stylebox_override("panel", dsb)
+		var dv := VBoxContainer.new()
+		dv.add_theme_constant_override("separation", 2)
+		dbox.add_child(dv)
+		var dt := _label(L.t("INFO_CARD", {"name": _gi_text(str(gi.get("cardName", "")))}), 14 if nar else 15, Color(0.45, 0.30, 0.10))
+		dv.add_child(dt)
+		var dd := _label(_gi_text(str(gi.get("desc", ""))), 14 if nar else 17, INK)
+		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dv.add_child(dd)
+		var np := 0
+		var nd := 0
+		for p_ in GS.data.get("Ports", {}).values():
+			if (p_.get("produces", []) as Array).has(gid):
+				np += 1
+			if (p_.get("demands", []) as Array).has(gid):
+				nd += 1
+		dv.add_child(_label(L.t("INFO_SOURCE", {"src": _gi_text(str(gi.get("source", ""))), "np": np, "nd": nd}), 13 if nar else 14, INK_SOFT))
+		col.add_child(dbox)
 	hv.add_child(_label(L.t("DETAIL_CHEAP") if cheap else (L.t("DETAIL_DEAR") if dear else L.t("DETAIL_FAIR")), 15, Color(0.18, 0.45, 0.18) if cheap else (Color(0.62, 0.15, 0.08) if dear else INK_SOFT)))
 	var prices := HBoxContainer.new()
 	prices.add_theme_constant_override("separation", 18)
@@ -644,6 +687,28 @@ func _open_haggle(gid: String) -> Control:
 		msg.text = L.t("HAG_MSG_WIN", {"good": GameState.good_name(gid), "n": pct}) if pct > 0 else L.t("HAG_RES_LOSE"))
 	add_child(h)
 	return h
+
+static var _gi_tr := {}
+
+## 도감 문장 번역: 원판 한국어 원문 → data/goods_info_i18n.json(없으면 원문)
+func _gi_text(ko: String) -> String:
+	if L.lang == "ko" or ko == "":
+		return ko
+	if _gi_tr.is_empty():
+		var f := FileAccess.open("res://data/goods_info_i18n.json", FileAccess.READ)
+		_gi_tr = JSON.parse_string(f.get_as_text()) if f else {"_": {}}
+	return str(_gi_tr.get(ko, {}).get(L.lang, ko))
+
+func _rarity_color(r: String) -> Color:
+	match r:
+		"Uncommon": return Color(0.22, 0.52, 0.28)
+		"Rare": return Color(0.18, 0.38, 0.70)
+		"Epic": return Color(0.48, 0.25, 0.62)
+		"Legendary": return Color(0.80, 0.55, 0.10)
+	return Color(0.48, 0.38, 0.26)
+
+func _rarity_stars(r: String) -> int:
+	return {"Common": 1, "Uncommon": 2, "Rare": 3, "Epic": 4, "Legendary": 5}.get(r, 1)
 
 func _price_box(label: String, n: int, color: Color) -> Control:
 	var v := VBoxContainer.new()

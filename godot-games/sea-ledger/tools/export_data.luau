@@ -100,11 +100,23 @@ for id, port in Ports.Ports do
 		end
 	end
 end
+-- 교역품 설명·품질 등급(원판 KnowledgeCards: 상품마다 knowledgeId 카드 — 희귀도·설명·출처·분류·태그, 있으면 Articles 상세)
+local KC = require("./KnowledgeCards")
+local goodsInfo = {}
+for gid, g in Ports.Goods do
+	local c = g.knowledgeId and KC.ById[g.knowledgeId]
+	if c then
+		local art = KC.Articles and (KC.Articles[g.knowledgeId] or KC.Articles["good_" .. gid])
+		local meta = c.meta or {}
+		goodsInfo[gid] = { card = c.id, cardName = c.name, rarity = c.rarity, desc = c.description, source = c.source, subkind = meta.subkind,
+			tags = meta.tags, details = art and art.details, context = art and art.context, history = art and art.history }
+	end
+end
 local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor,
 	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS },
 	-- 항구 투자(원판 Shared/Harbor.luau + Services/Harbor.Invest): 단계·판매 보너스·정비 할인·투자 금액
 	HarborInvest = { THRESHOLDS = Harbor.THRESHOLDS, SELL_BONUS = Harbor.SELL_BONUS, COST_DISCOUNT = Harbor.COST_DISCOUNT, OPTIONS = Harbor.OPTIONS },
-	HarborGrow = harborGrow, Permits = permits,
+	HarborGrow = harborGrow, Permits = permits, GoodsInfo = goodsInfo,
 	-- 항구 치안(원판 Shared/PortOrder + Services/Order): 상수만, 목표식은 scripts/port_order.gd(parity orderTarget)
 	PortOrder = { BASE = PortOrder.BASE, HAVENS = PortOrder.HAVENS, HAVEN_MALUS = PortOrder.HAVEN_MALUS, PIRATE_ERA = PortOrder.PIRATE_ERA,
 		GUARD_STAGE_BONUS = PortOrder.GUARD_STAGE_BONUS, HARBOR_LEVEL_BONUS = PortOrder.HARBOR_LEVEL_BONUS, DRIFT_PER_DAY = PortOrder.DRIFT_PER_DAY,
