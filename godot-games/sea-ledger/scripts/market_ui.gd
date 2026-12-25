@@ -14,7 +14,7 @@ var ship_line: Label
 var svc_btns: Array = []
 var svc_inline: HBoxContainer
 var svc_compact: VBoxContainer
-var svc_actions: HBoxContainer
+var svc_actions: GridContainer
 var yard_btn: Button
 var lic_btn: Button
 var aud_btn: Button
@@ -87,8 +87,9 @@ func _ready() -> void:
 	ship_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ship_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	svc_inline.add_child(ship_line)
-	svc_actions = HBoxContainer.new()
-	svc_actions.add_theme_constant_override("separation", 8)
+	svc_actions = GridContainer.new()
+	svc_actions.add_theme_constant_override("h_separation", 8)
+	svc_actions.add_theme_constant_override("v_separation", 8)
 	svc_inline.add_child(svc_actions)
 	for spec in [["repair", "SVC_BTN_REPAIR"], ["crew", "SVC_BTN_CREW"], ["supplies", "SVC_BTN_SUP"]]:
 		var b := UISkin.button("", "paper", Vector2(118, 64))
@@ -203,16 +204,12 @@ func _ship_rows() -> void:
 		var blk: Array = GS.ship_block(sid)
 		if not blk.is_empty() and blk[0] in ["SHIP_REGION", "SHIP_NATION", "SHIP_SPECIAL"]:
 			continue  # 다른 지역·나라·특수 조선소 전용 배는 목록에서 뺀다(여기서는 절대 못 사니까)
-		var row := HBoxContainer.new()
-		row.custom_minimum_size = Vector2(0, 64)
-		row.add_theme_constant_override("separation", 10)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var nm := _label(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), 20, INK)
 		info.add_child(nm)
 		info.add_child(_label(L.t("SHIPYARD_ROW", {"cargo": d.cargo, "speed": d.speed, "hull": d.hull, "crew": d.crew, "cannons": d.cannons}), 15, Color(0.35, 0.25, 0.15)))
 		info.add_child(_label(L.t("SHIPYARD_PRICE", {"n": _commas(GS.ship_net_price(sid))}), 15, Color(0.45, 0.30, 0.10)))
-		row.add_child(info)
 		var b := UISkin.button(L.t("SHIPYARD_BUY") if blk.is_empty() else L.t(blk[0], blk[1]), "gold" if blk.is_empty() else "paper", Vector2(200, 56))
 		b.add_theme_font_size_override("font_size", 15)
 		b.disabled = not blk.is_empty()
@@ -220,8 +217,41 @@ func _ship_rows() -> void:
 			var r: Array = GS.buy_ship(sid)
 			refresh()
 			msg.text = L.t(r[0], r[1]))
+		# A ship's stats and long availability reason must fit the compact panel.
+		# Keep the original horizontal row whenever they do; otherwise stack.
+		var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+		var stack := narrow and info.get_combined_minimum_size().x + b.get_combined_minimum_size().x + 10 > _compact_content_width()
+		var row: BoxContainer = VBoxContainer.new() if stack else HBoxContainer.new()
+		row.custom_minimum_size = Vector2(0, 64)
+		row.add_theme_constant_override("separation", 10)
+		if stack:
+			for label in info.get_children():
+				(label as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size.y = 64
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
 		row.add_child(b)
 		list.add_child(row)
+
+
+func _compact_content_width() -> float:
+	# Original panel spans 80% of the logical viewport, with 34px padding
+	# on both sides and room for the existing scroll bar.
+	return maxf(1.0, size.x * 0.8 - 68.0 - 8.0)
+
+
+func _action_grid_width(buttons: Array[Button], columns: int) -> float:
+	var widths: Array[float] = []
+	widths.resize(columns)
+	widths.fill(0.0)
+	for i in buttons.size():
+		var col := i % columns
+		widths[col] = maxf(widths[col], buttons[i].get_combined_minimum_size().x)
+	var total := 8.0 * (columns - 1)
+	for w in widths:
+		total += w
+	return total
+
 
 func _layout_services(nar: bool) -> void:
 	var target: Control = svc_compact if nar else svc_inline
@@ -231,9 +261,25 @@ func _layout_services(nar: bool) -> void:
 	svc_inline.visible = not nar
 	svc_compact.visible = nar
 	svc_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
-	for b in svc_actions.get_children():
-		(b as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
-		(b as Button).custom_minimum_size = Vector2(96, 64) if nar else Vector2(118, 64)
+	var buttons: Array[Button] = []
+	for child in svc_actions.get_children():
+		var b := child as Button
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
+		b.custom_minimum_size = Vector2(96, 64) if nar else Vector2(118, 64)
+		if b.visible:
+			buttons.append(b)
+	var available := _compact_content_width()
+	if not nar:
+		# Keep the inline status readable. Its autowrap minimum is only a
+		# word, which can otherwise leave a tall column and no goods viewport.
+		var status_width := ship_line.get_theme_font("font").get_string_size(ship_line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ship_line.get_theme_font_size("font_size")).x
+		available = maxf(1.0, available - minf(status_width, available * 0.4))
+	var columns := maxi(1, buttons.size())
+	if _action_grid_width(buttons, columns) > available:
+		columns = mini(columns, 3)
+		while columns > 1 and _action_grid_width(buttons, columns) > available:
+			columns -= 1
+	svc_actions.columns = columns
 
 
 func refresh() -> void:
@@ -249,7 +295,6 @@ func refresh() -> void:
 	# Mobile: full-width status and 64px actions scroll with the goods.
 	var nar := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 	header.visible = not nar
-	_layout_services(nar)
 	ship_line.add_theme_font_size_override("font_size", 16 if nar else 17)
 	ship_line.text = (L.t("SVC_STATUS_SHORT", {"coins": _commas(GS.coins), "used": GS.cargo_used(), "cap": GS.cargo_cap(), "hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "sup": GS.supplies}) if nar else L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}))
 	for b in svc_btns:
@@ -267,6 +312,7 @@ func refresh() -> void:
 	var nt: Dictionary = GS.next_title()
 	aud_btn.text = L.t("AUD_BTN_MAX") if nt.is_empty() else L.t("AUD_BTN", {"name": GS.title_name(GS.title)})
 	aud_btn.disabled = nt.is_empty()
+	_layout_services(nar)
 	for c in list.get_children():
 		c.queue_free()
 	if yard_mode:
