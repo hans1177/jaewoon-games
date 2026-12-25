@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "scope": "S3 demo map geometry; not a navigational chart or exact historical voyage",
+  "coordinate_order": [
+    "longitude",
+    "latitude"
+  ],
+  "source": {
+    "ports_blob": "9e85501f710e286a7f024a1d40972584a861563d",
+    "land_blob": "067bd83972d46a634ff741bf09d1513184446253",
+    "land": "Natural Earth 1:110m land, repository data/land.json",
+    "url": "https://www.naturalearthdata.com",
+    "historical_context": "docs/S3_WIND_CURRENT_HISTORY.md"
+  },
+  "rules": {
+    "display": "Draw ocean_polyline as sea route; port_approach as separate dotted schematic connectors, not sea path. Fit all route vertices to unobscured map rectangle. Reverse the arrays for reverse travel.",
+    "distance": "Keep current Voyage.distance_km and supply/economy calculations unchanged until supervisor integration decision. geometry_km is illustrative geometry only. Never call this a historically exact 1517 route.",
+    "other_routes": "No route substitution; routes without matching entry retain current supported behavior and show approximate label.",
+    "limits": "Coarse coastline omits Tagus/Thames river detail. Port approaches are schematic connections, not validated navigable river geometry."
+  },
+  "routes": {
+    "lisbon:london": {
+      "from": "lisbon",
+      "to": "london",
+      "reversible": true,
+      "origin_port": [
+        -9.14,
+        38.72
+      ],
+      "destination_port": [
+        -0.13,
+        51.51
+      ],
+      "ocean_polyline": [
+        [
+          -9.55,
+          38.65
+        ],
+        [
+          -10,
+          40
+        ],
+        [
+          -10,
+          43.8
+        ],
+        [
+          -8.7,
+          46.8
+        ],
+        [
+          -6,
+          48.9
+        ],
+        [
+          -4.2,
+          49.4
+        ],
+        [
+          -2,
+          49.8
+        ],
+        [
+          0.5,
+          50.4
+        ],
+        [
+          1.8,
+          51.05
+        ],
+        [
+          1.6,
+          51.5
+        ]
+      ],
+      "port_approaches": [
+        {
+          "port": "lisbon",
+          "coordinates": [
+            [
+              -9.14,
+              38.72
+            ],
+            [
+              -9.55,
+              38.65
+            ]
+          ],
+          "style": "schematic_dotted"
+        },
+        {
+          "port": "london",
+          "coordinates": [
+            [
+              1.6,
+              51.5
+            ],
+            [
+              -0.13,
+              51.51
+            ]
+          ],
+          "style": "schematic_dotted"
+        }
+      ],
+      "geometry": {
+        "ocean_km": 1900,
+        "approach_km": 156,
+        "total_km": 2057,
+        "legacy_game_distance_km_floor": 1981
+      },
+      "validation": {
+        "ocean_segments": 9,
+        "coast_edges_examined": 45819,
+        "coast_intersections": 0,
+        "samples_step_in_degrees": 0.01,
+        "land_samples": 0,
+        "approaches_excluded": true
+      }
+    }
+  }
+}
