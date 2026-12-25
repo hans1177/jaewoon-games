@@ -98,7 +98,12 @@ drift = []
 if jl:
     now = json.loads(jl[5:])
     old = json.load(open(os.path.join(proj, 'data/ports.json')))
-    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade', 'Licenses', 'Harbormaster', 'Palace', 'Titles', 'TitleSellBonus'):
+    # 작위 투자 공헌 기준(원판 Services/Facility.luau 지역 상수 TITLE_INVESTMENT)은 모듈 밖으로 안 나와 원문에서 읽는다
+    fac = open(os.path.join(root, 'roblox-games/mare-essentia/src/ServerScriptService/Services/Facility.luau')).read()
+    mt = re.search(r'local TITLE_INVESTMENT = \{([^}]*)\}', fac)
+    if mt:
+        now['TitleInvestment'] = {'value': [int(x) for x in mt.group(1).split(',')]}
+    for sec in ('Ports', 'Goods', 'Nations', 'Ships', 'Trade', 'Licenses', 'Harbormaster', 'Palace', 'Titles', 'TitleSellBonus', 'HarborInvest', 'TitleInvestment'):
         a, b = now.get(sec, {}), old.get(sec, {})
         if isinstance(a, list): a = {str(i): v for i, v in enumerate(a)}
         if isinstance(b, list): b = {str(i): v for i, v in enumerate(b)}

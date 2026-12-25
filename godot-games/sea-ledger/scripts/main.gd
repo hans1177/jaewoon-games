@@ -40,6 +40,7 @@ var shot_port := false
 var shot_battle := false
 var shot_choice := false
 var shot_yard := false
+var shot_invest := false
 var choice_ui: Control
 var title_ui: Control
 var map_ui: Control
@@ -62,6 +63,10 @@ func _ready() -> void:
 			return
 		if a.begins_with("--port="):
 			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-invest":
+			shot_invest = true
+			shot_market = true
+			GameState.new_game("portugal")
 		if a == "--shot-yard":
 			shot_yard = true
 			shot_market = true
@@ -172,6 +177,19 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD audience ", a0, a1, " ", sp0, "->", sp1)
+	# 항구 투자: 리스본 300+300 → 600 = 교역 거점(500), 명성 +6, 선원 단가 floor(8*0.95)=7, 작위는 투자 300으로도(원판 Invest·cost·courtTitle)
+	GameState.new_game("portugal")
+	GameState.coins = 1000
+	var f0: int = GameState.fame
+	GameState.invest(300)
+	var iv: Array = GameState.invest(300)
+	var bad_amt: Array = GameState.invest(500)
+	var aud: Array = GameState.audience()
+	if GameState.harbor_level("lisbon") == 2 and GameState.fame == f0 + 6 and GameState.svc_cost(8) == 7 and bad_amt[0][0] == "INV_BAD" and iv.size() == 3 and aud[0] == "AUD_GOT":
+		ok += 1
+	else:
+		bad += 1
+		print("BAD invest lv=", GameState.harbor_level("lisbon"), " ", iv, bad_amt, aud)
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -715,6 +733,11 @@ func _physics_process(delta: float) -> void:
 			_toggle_dock()
 		if not shot_market and not shot_ledger and shot_frames == 3 and ledger_ui:
 			ledger_ui.set_open(false)
+		if shot_invest and shot_frames == 30:
+			GameState.coins = 2500
+			GameState.invest(1000)
+			market.inv_mode = true
+			market.refresh()
 		if shot_yard and shot_frames == 30:
 			GameState.coins = 3000
 			GameState.license = 1

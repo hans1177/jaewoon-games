@@ -54,6 +54,7 @@ local trade = { PRODUCE_MULT = TradeMath.PRODUCE_MULT, DEMAND_MULT = TradeMath.D
 	STEP = 0.02, MIN_STOCK_MULT = 0.5, MAX_STOCK_MULT = 2.0, START_COINS = 500, START_SHIP = "caravel" }
 -- 항만청 면허(원판 Ships.Licenses + Facility.BuyLicense): 항만청이 있는 항구는 원판 Facilities.has 로 판정(발전도 1 기준)
 local Facilities = require("./Facilities")
+local Harbor = require("./Harbor")
 local harbor = {}
 for id in Ports.Ports do
 	if Facilities.has("harbormaster", id, 1, nil) then harbor[id] = true end
@@ -64,7 +65,9 @@ for id in Ports.Ports do
 	if Facilities.has("palace", id, 1, nil) then palace[id] = Facilities.palaceName(id) end
 end
 local pick = { Ports = Ports.Ports, Goods = Ports.Goods, Nations = Ports.Nations, Ships = ships, Trade = trade, Licenses = Ships.Licenses, Harbormaster = harbor,
-	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS } }
+	Palace = palace, Titles = Facilities.TITLES, TitleSellBonus = { value = Facilities.TITLE_SELL_BONUS },
+	-- 항구 투자(원판 Shared/Harbor.luau + Services/Harbor.Invest): 단계·판매 보너스·정비 할인·투자 금액
+	HarborInvest = { THRESHOLDS = Harbor.THRESHOLDS, SELL_BONUS = Harbor.SELL_BONUS, COST_DISCOUNT = Harbor.COST_DISCOUNT, OPTIONS = Harbor.OPTIONS } }
 print("JSON " .. enc(pick))
 
 -- Optional navigation export (Luau CLI): luau export_data.luau -a --navigation

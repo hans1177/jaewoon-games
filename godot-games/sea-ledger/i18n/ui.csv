@@ -274,7 +274,22 @@ PALACE_stockholm,스웨덴 왕궁,Swedish Royal Palace,スウェーデン王宮,
 PALACE_venice,총독궁,Doge's Palace,ドゥカーレ宮殿,总督宫
 AUD_NO_PALACE,이 항구에는 왕궁이 없어요,This port has no palace,この港には王宮がありません,此港口没有王宫
 AUD_MAX,이미 최고 작위예요,You already hold the highest title,すでに最高の爵位です,已是最高爵位
-AUD_NEED,명성 {fame}이 필요해요(정식판은 항구 공헌으로도 가능),Requires {fame} fame (full game also accepts port contributions),名声{fame}が必要です（製品版は港への貢献でも可）,需要名声{fame}（正式版也可凭港口贡献）
+AUD_NEED,"명성 {fame} 또는 이 나라 항구 투자 {inv} 두카트가 필요해요","Requires {fame} fame or {inv} ducats invested in this nation's ports","名声{fame}、またはこの国の港への投資{inv}ドゥカートが必要です","需要名声{fame}或在本国港口投资{inv}达克特"
 AUD_GOT,"{palace}에서 알현했다. '{name}' 작위를 받았다! (+{coins} 두카트, 판매 비율 +{pct}%)","Audience at the {palace}. You were made {name}! (+{coins} ducats, sell rate +{pct}%)",{palace}で謁見し、「{name}」の爵位を授かった！（+{coins}ドゥカート、売値率 +{pct}%）,在{palace}觐见，获封「{name}」！（+{coins}达克特，售价比例 +{pct}%）
 AUD_BTN,알현 · {name},Audience · {name},謁見 · {name},觐见 · {name}
 AUD_BTN_MAX,작위 최고,Title max,爵位 最高,爵位 最高
+HARBOR_LV_1,작은 정박지,Small Anchorage,小さな停泊地,小锚地
+HARBOR_LV_2,교역 거점,Trading Post,交易拠点,贸易据点
+HARBOR_LV_3,활기찬 항구,Bustling Port,活気ある港,繁忙港口
+HARBOR_LV_4,번영하는 항구,Prosperous Port,繁栄する港,繁荣港口
+HARBOR_LV_5,무역 중심지,Trade Hub,貿易の中心地,贸易中心
+INV_BAD,잘못된 투자 금액이에요,Invalid investment amount,無効な投資額です,无效的投资金额
+INV_COINS,두카트가 부족해요,Not enough ducats,ドゥカートが足りません,达克特不足
+INV_DONE,{port}에 {n} 두카트를 투자했다,Invested {n} ducats in {port},{port}に{n}ドゥカートを投資した,向{port}投资了{n}达克特
+INV_FAME,명성 +{n},Fame +{n},名声 +{n},名声 +{n}
+INV_LEVEL,항구가 '{name}'(으)로 발전했다!,The port grew into a {name}!,港が「{name}」に発展した！,港口发展为「{name}」！
+INV_BTN,투자 {n},Invest {n},投資 {n},投资 {n}
+INV_STATUS,{name} · 누적 투자 {inv} · 다음 단계 {next} · 판매 +{sell}% · 정비 할인 {disc}%,{name} · Invested {inv} · Next {next} · Sell +{sell}% · Service -{disc}%,{name} · 累計投資 {inv} · 次段階 {next} · 売値 +{sell}% · 整備割引 {disc}%,{name} · 累计投资 {inv} · 下一阶段 {next} · 售价 +{sell}% · 整备折扣 {disc}%
+INV_TITLE,{port} 투자,{port} Investment,{port} 投資,{port} 投资
+INV_OPEN,투자,Invest,投資,投资
+INV_MAXED,최고 단계,Max level,最高段階,最高阶段
