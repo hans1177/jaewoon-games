@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798172022991,
-      "pending": false,
-      "lastSha": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
+      "lastAt": 1798187955596,
+      "pending": true,
+      "lastSha": "12e864d8feadb7233480eb80942259423d939b55",
       "runs": 23,
       "ema": 0.999,
       "failStreak": 7,
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:cards",
     "mare-essentia:health",
     "mare-essentia:town",
     "mare-essentia:ports",
@@ -748,10 +747,11 @@
     "mare-essentia:holes",
     "mare-essentia:ui2",
     "mare-essentia:health",
-    "mare-essentia:town"
+    "mare-essentia:town",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798186248956,
-  "lastDecisionAt": 1798186248956,
+  "lastDispatchAt": 1798187955596,
+  "lastDecisionAt": 1798187955596,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
