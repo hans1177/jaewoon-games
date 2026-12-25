@@ -499,7 +499,7 @@ func grant_card(id: String, method: String, msgs: Array) -> bool:
 	card_origins[id] = {"portId": port_id, "day": day, "method": method}
 	coins += int(c.coins)
 	fame += int(c.fame)
-	msgs.append(["CARD_GOT", {"name": str(c.name), "rarity": str(c.rarity), "coins": int(c.coins), "fame": int(c.fame)}])
+	msgs.append(["CARD_GOT", {"name": card_name(id), "rarity": rarity_name(str(c.rarity)), "coins": int(c.coins), "fame": int(c.fame)}])
 	changed.emit()
 	return true
 
@@ -513,3 +513,14 @@ func voyage_discoveries(from_id: String, to_id: String, days: int, event_kind: S
 		grant_card(sea, "voyage", msgs)
 	if days >= 10 and rng.call() < 0.35:
 		grant_card("geo_gulfstream", "voyage", msgs)
+
+
+# 도감 이름·설명·등급 4언어(GPT #21934 용어집 card/card_desc). 저장은 ID 그대로, 보일 때만 번역.
+func card_name(id: String) -> String:
+	return L.name_of("card", id, str(card_def(id).get("name", id)))
+
+func card_desc(id: String) -> String:
+	return L.name_of("card_desc", id, str(card_def(id).get("description", "")))
+
+func rarity_name(r: String) -> String:
+	return L.t("RARITY_" + r.to_upper())
