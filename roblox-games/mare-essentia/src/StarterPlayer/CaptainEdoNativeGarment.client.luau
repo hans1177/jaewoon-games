@@ -293,6 +293,42 @@ local function prepare(char, old, source, sourceKey, profile)
    end
   end
  end
+ -- The exact registered Joseon and Ming originals also bind their collar/ribbon
+ -- trim solely to UpperTorso. The torso-only expansion occludes their authored
+ -- layers; preserve the original relative fit with the same affine as the body.
+ -- Require the complete exact named set and aligned axes, never fit loose trim.
+ local trimGroups
+ if sourceKey=="captain_source_joseon_m" and registeredId==78314310193844 then
+  trimGroups={{"jeogori folded collar"},{"goreum ribbon"},{"goreum second tail"}}
+ elseif sourceKey=="captain_source_joseon_f" and registeredId==92763089687628 then
+  trimGroups={{"jeogori folded collar","jeogori folded collar.001"},{"goreum ribbon","goreum ribbon.001"},{"goreum second tail","goreum second tail.001"}}
+ elseif sourceKey=="captain_source_ming_m" and registeredId==81093976476253 then
+  trimGroups={{"round-collar yuanlingpao"},{"discreet wrap seam"}}
+ elseif sourceKey=="captain_source_ming_f" and registeredId==138723677109704 then
+  trimGroups={{"cloth collar line","cloth collar line.002"},{"inner collar","inner collar.002"}}
+ end
+ if trimGroups then
+  local exactTrim={}
+  local valid=true
+  for _,aliases in trimGroups do
+   local found
+   for _,piece in cloth do
+    if table.find(aliases,piece.Name:lower()) then
+     if found then valid=false; break end
+     found=piece
+    end
+   end
+   if not found then valid=false; break end
+   local cf=found.CFrame
+   if not (localFactor(cf.RightVector) and localFactor(cf.UpVector) and localFactor(cf.LookVector)) then
+    valid=false; break
+   end
+   table.insert(exactTrim,found)
+  end
+  if valid and #exactTrim==#trimGroups then
+   for _,piece in exactTrim do table.insert(torsoFitParts,piece) end
+  end
+ end
  for _,a in torsoFitParts do
   local cf=a.CFrame
   local sx,sy,sz=localFactor(cf.RightVector),localFactor(cf.UpVector),localFactor(cf.LookVector)
