@@ -45,6 +45,20 @@ if sold != snew:
         json.dump(snew, open(spath, 'w'), ensure_ascii=False, indent=0); print('SEACARDS_DATA_WRITTEN')
     else:
         print('DRIFT_SEACARDS data/sea_cards.json 이 원본과 다름 → --write-drift'); extra_drift.append('sea_cards.json: 원본 SeaCards/KnowledgeCards 변경')
+# 퀘스트(data/quests.json)도 원본 Quests.luau 에서 매번 새로 뽑는다
+qx = open(os.path.join(proj, 'tools/export_quests.luau')).read().replace('--@@ENC@@', enc.replace('%.17g', '%.6g'))
+open(os.path.join(tmp, 'export_quests_run.luau'), 'w').write(qx)
+rq = subprocess.run([luau, 'export_quests_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=120)
+ql = next((l for l in rq.stdout.splitlines() if l.startswith('QUESTS ')), None)
+if not ql:
+    print('QUESTS_EXPORT_FAILED', rq.stderr[-800:]); sys.exit(2)
+qnew = json.loads(ql[7:]); qpath = os.path.join(proj, 'data/quests.json')
+qold = json.load(open(qpath)) if os.path.exists(qpath) else None
+if qold != qnew:
+    if '--write-drift' in sys.argv or qold is None:
+        json.dump(qnew, open(qpath, 'w'), ensure_ascii=False, separators=(',', ':')); print('QUESTS_DATA_WRITTEN')
+    else:
+        print('DRIFT_QUESTS data/quests.json 이 원본과 다름 → --write-drift'); extra_drift.append('quests.json: 원본 Quests 변경')
 # 해전 스킬 표(data/combat.json)는 원본 Skills.luau 에서 매번 새로 뽑는다(고도에서 손대지 않음)
 cx = open(os.path.join(proj, 'tools/export_combat.luau')).read().replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'export_combat_run.luau'), 'w').write(cx)
