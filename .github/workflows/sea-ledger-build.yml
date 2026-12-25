@@ -409,7 +409,7 @@ jobs:
           PY
           # 바이브 자동 채점: 새 정면 썸네일·지금 게임 썸네일을 원화와 비교 → [채택]/[기존 유지]
           python3 src/godot-games/sea-ledger/tools/goods3d_score.py g3d/thumbs src/roblox-games/mare-essentia/assets/goods src/godot-games/sea-ledger/assets/goods3d_ai g3d/goods3d_score.json | tee score.txt
-          (cd g3d && zip -q -r ../goods3d_glb.zip . -i '*.glb' '*.json' 'thumbs/*.png')
+          (cd g3d && zip -q -r ../goods3d_glb.zip . -i '*.glb' '*.json' '*.jsonl' 'thumbs/*.png')
           # 스스로 고른 결과 요약(후보를 더 만든 상품·평균 닮음 점수)
           python3 - <<'PY' | tee tune.txt
           import glob, json
