@@ -39,12 +39,47 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 		m.metallic_specular = q[2]
 		parts[q[0]].material_override = m
 	for c in clips: anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR if clips[c].loop else Animation.LOOP_NONE
+	_leap = _unroot("pounce")
 	anim.animation_finished.connect(func(c):
 		ended.emit(str(c))
 		if c == "knock_down": play("get_up", 0.0)
 		elif c != "die" and c != "sit": play("guard" if c in ["bite", "snap", "claw", "pounce", "growl", "hit", "stagger", "get_up", "howl"] else "idle", 0.25))
 	play("idle")
 	return self
+
+## 덮치기의 전진(2m 남짓)을 동작에서 떼어 몸 자체를 옮긴다. 전에는 끝나면 제자리로 미끄러져 돌아왔다
+signal glide(dist: float)
+var _leap: Array = []             # [[시각, 앞으로 나간 거리]…]
+var _went := 0.0
+func _unroot(c: String) -> Array:
+	if not anim.has_animation(c): return []
+	var a := anim.get_animation(c)
+	if a.has_meta("leap"): return a.get_meta("leap")
+	var l: Array = []
+	for t in a.get_track_count():
+		if a.track_get_type(t) != Animation.TYPE_POSITION_3D: continue
+		var z0: float = (a.track_get_key_value(t, 0) as Vector3).z
+		for k in a.track_get_key_count(t):
+			var v: Vector3 = a.track_get_key_value(t, k)
+			l.append([a.track_get_key_time(t, k), v.z - z0])
+			v.z = z0
+			a.track_set_key_value(t, k, v)
+		break
+	a.set_meta("leap", l)
+	return l
+
+func _glide() -> void:
+	if _state != "pounce" or _leap.is_empty() or not anim.is_playing(): return
+	var t := anim.current_animation_position
+	var z: float = _leap[-1][1]
+	for i in range(1, _leap.size()):
+		if float(_leap[i][0]) >= t:
+			z = lerpf(_leap[i - 1][1], _leap[i][1], inverse_lerp(_leap[i - 1][0], _leap[i][0], t))
+			break
+	var dz := (z - _went) * scale.x
+	_went = z
+	if glide.get_connections().is_empty(): position += global_basis.z.normalized() * dz
+	else: glide.emit(dz)
 
 func _fur(n: int, k: float, tint: Color) -> ShaderMaterial:
 	var first: ShaderMaterial
@@ -77,6 +112,9 @@ var fx: Node3D                    # 효과를 빌려 쓸 사람(human.gd)
 func guard() -> void: play("guard", 0.25)
 func is_act(s: String) -> bool: return clips.has(s) and not clips[s].loop
 func attack(n := 0) -> void: play(["bite", "claw", "pounce"][n % 3], 0.1)
+func hit_in(secs: float) -> void:   # 웅크렸다가 제 빠르기로 덮친다
+	_wind = [float(HIT_AT.get(_state, 0.4)), secs]
+var _wind: Array = []
 func die(_how := "") -> void: play("die", 0.08)
 func hit_mark(w: Dictionary) -> void:
 	if fx and not w.is_empty(): fx._sparks(global_position + Vector3(0, 0.65 * scale.y, 0) + global_basis.z * 0.2, Vector3.UP, 16, Color(w.tint[0], w.tint[1], w.tint[2]), 3.0, "blade")
@@ -105,6 +143,8 @@ func play(c: String, blend := 0.18) -> void:
 	if c == _state and clips[c].loop: return
 	_state = c
 	pace = 1.0
+	_wind.clear()
+	_went = 0.0
 	anim.play(c, blend)
 	if not clips[c].loop: anim.seek(0.0)
 
@@ -123,6 +163,14 @@ func move(v: float) -> void:
 func _process(d: float) -> void:
 	if anim == null or d <= 0.0: return
 	anim.speed_scale = pace
+	if not _wind.is_empty():
+		_wind[1] -= d
+		var p := anim.current_animation_position
+		if p >= _wind[0]: _wind.clear()
+		elif p < _wind[0] * 0.45: anim.speed_scale = 1.0
+		elif _wind[1] > (_wind[0] - p) / 1.2: anim.speed_scale = 0.05
+		else: anim.speed_scale = 1.2
+	_glide()
 	var here := global_position
 	if _last == Vector3.INF: _last = here
 	var v := (here - _last) / d

@@ -504,6 +504,35 @@ func _smoke_story() -> Array:
 	var ld: Array = LR.damage(le, 1.0, {"blocked": true})
 	var lb: Dictionary = LR.new_enemy("boss")
 	lb.hp = lb.max * 0.3
+	# 바다 전설(원판 Boss.luau): 조건 → 수기 → 항적 → 결전 → 정산·다시 만나는 날수
+	var LG = GameState.Legends
+	var keep: Dictionary = GameState.saga.legends
+	var was := [GameState.port_id, GameState.day, int(GameState.careers.battle.level), GameState.hull, GameState.coins, GameState.fame, GameState.crew, GameState.battles_won]
+	GameState.saga.legends = {}
+	GameState.port_id = "porto"
+	GameState.hull = int(GameState.ship_def().hull)
+	GameState.careers.battle.level = 7
+	var g1: bool = LG.can_read("leviathan") and LG.read("leviathan")[0] == "LG_CLUE" and LG.follow_block("leviathan")[0] == "LG_NEED_CLUE"
+	var gm: Array = []
+	LG.arrive("porto", "lisbon", gm)
+	GameState.port_id = "lisbon"
+	var g2: bool = gm.size() == 1 and LG.follow_block("leviathan")[0] == "LG_LEVEL"
+	GameState.careers.battle.level = 8
+	var gd: int = GameState.day
+	var g3: bool = LG.follow_block("leviathan").is_empty() and LG.begin("leviathan", false) and GameState.day == gd + 2
+	var gc: int = GameState.coins
+	LG.settle("leviathan", {"winner": "a", "reason": "sunk", "a": {"hull": 80, "crew": 18}})
+	var g4: bool = GameState.coins >= gc + 1500 and LG.stage("leviathan") == "complete" and LG.follow_block("leviathan")[0] == "LG_WAIT" and LG.phase(0.7) == 2 and LG.phase(0.71) == 1 and LG.phase(0.15) == 4
+	check.call("sea_legends", g1 and g2 and g3 and g4)
+	GameState.saga.legends = keep
+	GameState.port_id = was[0]
+	GameState.day = was[1]
+	GameState.careers.battle.level = was[2]
+	GameState.hull = was[3]
+	GameState.coins = was[4]
+	GameState.fame = was[5]
+	GameState.crew = was[6]
+	GameState.battles_won = was[7]
 	check.call("land_rules", l3 == [1.0, 1.0, 1.6, 1.0] and lh1 == [0, true] and lh2 == [6, false] and lh3 == [0, false] and is_equal_approx(lp.stamina, 90.0) and LR.enemy_hp("grunt") == 94 and LR.enemy_hp("boss") == 1980 and ld[0] == 3 and LR.boss_grow(lb).size() == 3 and LR.phase(lb) == 3 and LR.category("해군 포수") == "gunner", [l3, lh1, lh2, lh3, ld])
 	var CLk = load("res://scripts/captain_look.gd")
 	var lk0: Dictionary = load("res://scripts/human.gd").for_nation("korea")
@@ -1712,6 +1741,37 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(v)
 		v.open(GameState.explore_begin(s, func(): return 0.1))
 		wait = 14
+	elif what.begins_with("legend_") and what != "legend_cards":   # 촬영: 바다 전설(legend_<id> · 끝에 _hit 공격 순간 · _long 영상)
+		var lid := what.trim_prefix("legend_").trim_suffix("_long").trim_suffix("_hit")
+		GameState.no_save = true
+		GameState.ship_id = "caravel"
+		GameState.hull = int(GameState.ship_def().hull)
+		GameState.crew = int(GameState.ship_def().crew)
+		GameState.careers.battle.level = 10
+		seed(7)
+		_open_map()
+		await get_tree().process_frame
+		map_ui.naval.start_legend(lid, true, Combat.lcg(4242))
+		set_physics_process(true)
+		var nv: Control = map_ui.naval
+		nv.foe.position = ship.position + Vector3(56, 0, -8)
+		ship_heading = 0.1
+		nv.foe_h = PI * 0.5
+		nv.next_hit = 1e9 if not what.contains("_hit") and not what.contains("_long") else 2.6
+		var n := 620 if what.contains("_long") else 100
+		for i in n:
+			if what.contains("_long") and i % 70 == 69:   # 옆면이 맞으면 쏜다
+				nv._down("fire")
+			if what.contains("_long") and i % 70 == 30 and nv.hold != "": nv._up("fire")
+			if what.contains("_long") and i == 300:
+				nv.rules.b.f.hull = float(nv.rules.b.f.maxHull) * 0.38
+			if what.contains("_long") and i == 520:
+				nv._end(["a", "sunk"])
+			if what.contains("_hit") and nv.warn.has("t") and float(nv.warn.t) < 0.10: break
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+		return
 	elif what.begins_with("folk"):   # 촬영: 부두 주민(folk · folk_work · folk_port_<항구> · 끝에 _long 이면 영상)
 		for c in get_children():
 			if c is CanvasLayer and c.name != "Grade": c.visible = false
@@ -1959,6 +2019,15 @@ func _shot_ui(what: String) -> void:
 			market.scene_node._show(market.scene_node.pages.size() - 1)
 			market.scene_node._finish_line()
 			wait = 14
+	elif what.begins_with("legend_cards"):   # 촬영: 바다 전설 카드(읽기 전 · 단서 · 결전 가능)
+		GameState.careers.battle.level = 10
+		GameState.saga.legends = {"siren": {"defeated": 0, "last": -1000, "clue": "naples"}, "leviathan": {"defeated": 0, "last": -1000, "clue": "lisbon", "from": "porto", "to": "lisbon"}}
+		market.visible = true
+		market.open("lisbon")
+		market.tab = "explore"
+		market.refresh()
+		for i in 10: await get_tree().process_frame
+		market.scroll.scroll_vertical = 100000
 	elif what == "explore_tab":
 		market.visible = true
 		market.open("lisbon")

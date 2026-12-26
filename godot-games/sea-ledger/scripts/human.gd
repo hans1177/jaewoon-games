@@ -86,8 +86,26 @@ const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기
 	"caftan": {"doublet": ["linen", Color(0.62, 0.58, 0.49), 9.0], "caftan": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_skirt": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_trim": ["satin", Color(0.50, 0.33, 0.10), 1.0], "sash": ["satin", Color(0.48, 0.13, 0.05), 1.0], "wide": ["linen", Color(0.46, 0.40, 0.31), 9.0]},
 	"jeogori": {"doublet": ["satin", Color(0.40, 0.48, 0.50), 6.0], "git": ["linen", Color(0.74, 0.72, 0.68), 1.0], "goreum": ["satin", Color(0.16, 0.055, 0.075), 1.0], "wide": ["linen", Color(0.62, 0.60, 0.54), 9.0], "sash": ["linen", Color(0.10, 0.12, 0.18), 1.0]},
 	"pirate": {"pirate_shirt": ["linen", Color(0.48, 0.42, 0.32), 9.0], "sash": ["linen", Color(0.33, 0.045, 0.035), 1.0], "hose": ["linen", Color(0.11, 0.10, 0.095), 9.0]},
+	# --- 나라별 일꾼·살림 옷
+	"cooper": {"doublet": ["linen", Color(0.50, 0.45, 0.35), 9.0], "hose": ["linen", Color(0.12, 0.10, 0.08), 9.0], "apron_long": ["leather", Color(0.20, 0.11, 0.055), 0.8]},
+	"dockhand": {"doublet": ["linen", Color(0.42, 0.36, 0.26), 9.0], "jerkin": ["wool", Color(0.12, 0.13, 0.15), 0.8], "hose": ["linen", Color(0.14, 0.12, 0.10), 9.0], "sash": ["linen", Color(0.30, 0.06, 0.04), 1.0]},
+	"wife": {"doublet": ["linen", Color(0.26, 0.10, 0.08), 9.0], "gown_skirt": ["wool", Color(0.10, 0.14, 0.20), 1.2], "apron": ["linen", Color(0.62, 0.58, 0.49), 2.0]},
+	"fishwife": {"doublet": ["linen", Color(0.46, 0.41, 0.32), 9.0], "gown_skirt": ["wool", Color(0.22, 0.12, 0.07), 1.2], "shawl": ["wool", Color(0.24, 0.05, 0.04), 1.0], "shawl_trim": ["wool", Color(0.40, 0.30, 0.16), 1.0], "apron": ["linen", Color(0.34, 0.32, 0.27), 2.0]},
+	"farmer": {"doublet": ["wool", Color(0.24, 0.20, 0.13), 7.0], "tunic_skirt": ["wool", Color(0.24, 0.20, 0.13), 2.6], "hose": ["linen", Color(0.11, 0.09, 0.07), 9.0], "belt": ["leather", Color(0.09, 0.05, 0.03), 1.0], "buckle": "iron"},
+	"lungi": {"doublet": ["linen", Color(0.60, 0.55, 0.44), 9.0], "lungi_skirt": ["linen", Color(0.40, 0.12, 0.05), 1.6], "sash": ["linen", Color(0.50, 0.33, 0.10), 1.0]},
+	"kurta": {"doublet": ["linen", Color(0.58, 0.54, 0.44), 9.0], "tunic_skirt": ["linen", Color(0.58, 0.54, 0.44), 1.6], "wide": ["linen", Color(0.40, 0.36, 0.28), 9.0], "sash": ["linen", Color(0.36, 0.08, 0.05), 1.0]},
+	"sari": {"doublet": ["satin", Color(0.40, 0.07, 0.10), 6.0], "gown_skirt": ["satin", Color(0.44, 0.17, 0.04), 1.6], "shawl": ["satin", Color(0.50, 0.24, 0.05), 1.0], "shawl_trim": ["satin", Color(0.58, 0.42, 0.12), 1.0]},
+	"minbok": {"doublet": ["linen", Color(0.60, 0.60, 0.57), 9.0], "git": ["linen", Color(0.52, 0.49, 0.42), 1.0], "goreum": ["linen", Color(0.52, 0.49, 0.42), 1.0], "wide": ["linen", Color(0.56, 0.53, 0.46), 9.0], "leg_wrap": ["linen", Color(0.44, 0.41, 0.34), 2.0], "sash": ["linen", Color(0.38, 0.35, 0.29), 1.0]},
+	"chima": {"doublet": ["linen", Color(0.50, 0.56, 0.54), 9.0], "git": ["linen", Color(0.66, 0.64, 0.58), 1.0], "goreum": ["satin", Color(0.28, 0.05, 0.08), 1.0], "gown_skirt": ["linen", Color(0.10, 0.15, 0.24), 1.6], "apron": ["linen", Color(0.62, 0.60, 0.54), 2.0]},
+	"happi": {"doublet": ["linen", Color(0.05, 0.08, 0.17), 9.0], "git": ["linen", Color(0.55, 0.53, 0.47), 1.0], "tunic_skirt": ["linen", Color(0.05, 0.08, 0.17), 1.6], "hose": ["linen", Color(0.16, 0.15, 0.13), 9.0], "leg_wrap": ["linen", Color(0.09, 0.11, 0.17), 2.0], "sash": ["linen", Color(0.34, 0.31, 0.24), 1.0]},
+	"kosode": {"doublet": ["linen", Color(0.28, 0.10, 0.10), 9.0], "git": ["linen", Color(0.62, 0.60, 0.54), 1.0], "gown_skirt": ["linen", Color(0.28, 0.10, 0.10), 1.6], "sash": ["satin", Color(0.08, 0.11, 0.17), 1.0]},
+	"porter": {"doublet": ["linen", Color(0.13, 0.18, 0.24), 9.0], "git": ["linen", Color(0.09, 0.12, 0.17), 1.0], "wide": ["linen", Color(0.15, 0.17, 0.19), 9.0], "leg_wrap": ["linen", Color(0.40, 0.36, 0.28), 2.0], "sash": ["linen", Color(0.34, 0.27, 0.17), 1.0]},
 	"soldier": {"gambeson": ["linen", Color(0.33, 0.24, 0.14), 7.0], "hose": ["linen", Color(0.15, 0.08, 0.07), 9.0], "belt": ["leather", Color(0.10, 0.055, 0.03), 1.0], "buckle": "iron", "pouch": ["leather", Color(0.14, 0.075, 0.04), 1.0]}}
-const HATS := {"": {}, "beret": {"hat_beret": ["velvet", Color(0.10, 0.03, 0.04), 1.0], "hat_plume": ["satin", Color(0.72, 0.68, 0.58), 1.0], "hat_pin": "gold"}, "knit": {"hat_knit": ["knit", Color(0.30, 0.065, 0.05), 0.35]}, "wide": {"hat_wide": ["leather", Color(0.13, 0.095, 0.065), 0.6], "hat_band": ["leather", Color(0.30, 0.17, 0.08), 1.0], "hat_buckle": "brass", "hat_edge": ["leather", Color(0.26, 0.16, 0.08), 1.0]}, "bandana": {"hat_bandana": ["linen", Color(0.34, 0.05, 0.045), 1.0]}, "gat": {"hat_gat": ["mesh", Color(0.016, 0.015, 0.016), 0.5], "gat_beads": ["satin", Color(0.10, 0.04, 0.015), 1.0], "gat_band": ["satin", Color(0.02, 0.02, 0.022), 1.0], "gat_string": ["satin", Color(0.05, 0.05, 0.06), 1.0]}, "square": {"hat_square": ["linen", Color(0.03, 0.032, 0.045), 2.0]}, "turban": {"hat_turban": ["linen", Color(0.66, 0.63, 0.55), 1.0], "hat_gem": "gold"}}
+const HATS := {"": {}, "beret": {"hat_beret": ["velvet", Color(0.10, 0.03, 0.04), 1.0], "hat_plume": ["satin", Color(0.72, 0.68, 0.58), 1.0], "hat_pin": "gold"}, "knit": {"hat_knit": ["knit", Color(0.30, 0.065, 0.05), 0.35]}, "wide": {"hat_wide": ["leather", Color(0.13, 0.095, 0.065), 0.6], "hat_band": ["leather", Color(0.30, 0.17, 0.08), 1.0], "hat_buckle": "brass", "hat_edge": ["leather", Color(0.26, 0.16, 0.08), 1.0]}, "bandana": {"hat_bandana": ["linen", Color(0.34, 0.05, 0.045), 1.0]}, "gat": {"hat_gat": ["mesh", Color(0.016, 0.015, 0.016), 0.5], "gat_beads": ["satin", Color(0.10, 0.04, 0.015), 1.0], "gat_band": ["satin", Color(0.02, 0.02, 0.022), 1.0], "gat_string": ["satin", Color(0.05, 0.05, 0.06), 1.0]}, "square": {"hat_square": ["linen", Color(0.03, 0.032, 0.045), 2.0]}, "cone": {"hat_cone": ["linen", Color(0.46, 0.34, 0.16), 2.5]}, "pyrae": {"hat_pyrae": ["linen", Color(0.40, 0.30, 0.15), 2.5]}, "cap": {"hat_cap": ["wool", Color(0.50, 0.46, 0.38), 0.7]}, "barret": {"hat_barret": ["knit", Color(0.36, 0.035, 0.03), 0.35]}, "hachi": {"hat_hachi": ["linen", Color(0.66, 0.63, 0.57), 1.0]}, "coif": {"hat_coif": ["linen", Color(0.66, 0.63, 0.56), 2.0]}, "veil": {"hat_veil": ["linen", Color(0.40, 0.33, 0.22), 2.0]}, "turban": {"hat_turban": ["linen", Color(0.66, 0.63, 0.55), 1.0], "hat_gem": "gold"}}
+const LOOSE := ["jeogori", "minbok", "chima", "happi", "kosode", "porter", "lungi", "kurta", "sari", "wife", "fishwife"]
+const BEARDS := ["", "full", "mous", "goat", "long", "wisp"]
+## 신발: 맨발에 신는 것들. 짚신·가죽끈신·나막신·맨발
+const SHOES := {"sandal": {"sandal_sole": ["leather", Color(0.17, 0.09, 0.045), 1.0], "sandal_strap": ["leather", Color(0.20, 0.10, 0.05), 1.0]}, "straw": {"sandal_sole": ["linen", Color(0.44, 0.33, 0.16), 3.0], "sandal_strap": ["linen", Color(0.38, 0.28, 0.13), 3.0]}, "clogs": {"clogs": ["linen", Color(0.42, 0.28, 0.13), 0.7]}, "bare": {}}
 const ACC := {"collar": ["linen", Color(0.74, 0.72, 0.67), 2.0], "cross": "gold", "manggeon": ["linen", Color(0.028, 0.026, 0.028), 3.0], "earring": "gold", "necklace": "gold", "eyepatch": ["leather", Color(0.035, 0.028, 0.024), 1.0]}
 const METAL := {"brass": [Color(0.62, 0.43, 0.17), 0.36], "gold": [Color(0.90, 0.62, 0.22), 0.24], "iron": [Color(0.34, 0.34, 0.35), 0.48]}
 ## 무기(id = 원본 Weapons.luau): [오른손, 왼손, 허리, 드는 자세, 나오는 해]. 총은 시대가 와야 고를 수 있다
@@ -187,13 +205,13 @@ func _sway_mat(n: String, kind: String, c: Color, scale_: float) -> ShaderMateri
 	m.set_shader_parameter("tint", c)
 	m.set_shader_parameter("uvs", scale_)
 	m.set_shader_parameter("flex", FLEX[kind])
-	m.set_shader_parameter("reach", {"jerkin_skirt": 1.35, "coat_skirt": 2.4, "caftan_skirt": 3.0}.get(n, 2.0))
+	m.set_shader_parameter("reach", {"jerkin_skirt": 1.35, "coat_skirt": 2.4, "caftan_skirt": 3.0, "gown_skirt": 4.2, "lungi_skirt": 4.0, "tunic_skirt": 2.2}.get(n, 2.0))
 	m.set_shader_parameter("rim", 0.3 if kind == "velvet" else 0.0)
 	m.set_shader_parameter("wear", _worn())
 	return m
 
 ## 옷 상태: 뱃일꾼·사냥꾼은 낡고 흙 묻은 옷, 상인·예복은 덜하다. look.wear 가 있으면 그것을 쓴다
-const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "voyager": 0.75, "jeogori": 0.55, "caftan": 0.42, "merchant": 0.35}
+const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "voyager": 0.75, "jeogori": 0.55, "caftan": 0.42, "merchant": 0.35, "cooper": 1.0, "dockhand": 1.0, "farmer": 0.9, "fishwife": 0.9, "wife": 0.55, "lungi": 0.8, "kurta": 0.6, "sari": 0.4, "minbok": 0.7, "chima": 0.45, "happi": 0.75, "kosode": 0.4, "porter": 0.9}
 func _worn() -> float:
 	return clampf(float(look.get("wear", WEAR.get(look.outfit, 0.6))), 0.0, 1.0)
 
@@ -277,13 +295,16 @@ func apply() -> void:
 	apply_shape()
 	for n in parts:
 		var mi: MeshInstance3D = parts[n]
-		mi.visible = n in ["body", "eyes", "lashes", "brow"] or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or n == ("shoes_low" if CLOTH[look.outfit].has("wide") else str(look.shoes).replace("fold", "tall"))   # 통바지엔 낮은 신
+		mi.visible = n in ["body", "eyes", "lashes", "brow"] or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or not SHOES.has(look.shoes) and n == ("shoes_low" if CLOTH[look.outfit].has("wide") else str(look.shoes).replace("fold", "tall"))   # 통바지엔 낮은 신
 	var on := {}
 	on.merge(CLOTH[look.outfit])
 	on.merge(HATS[look.hat])
 	for k in look.acc:
 		on[k] = ACC[k]
-	if CLOTH[look.outfit].has("wide") or look.shoes == "shoes_low":
+	if SHOES.has(look.shoes) and parts.has("feet"):
+		on.merge(SHOES[look.shoes])
+		parts.feet.visible = true
+	elif CLOTH[look.outfit].has("wide") or look.shoes == "shoes_low":
 		on["shoe_strap"] = ["leather", Color(0.10, 0.055, 0.03), 1.0]
 		on["shoe_buckle"] = "brass"
 	else:
@@ -292,7 +313,7 @@ func apply() -> void:
 		if look.shoes == "boots_fold": on["boot_cuff"] = ["leather", Color(0.24, 0.13, 0.065), 0.8]
 	if TIES.has(look.hair):
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
-	var booted: bool = look.shoes != "shoes_low" and not CLOTH[look.outfit].has("wide")
+	var booted: bool = look.shoes != "shoes_low" and not SHOES.has(look.shoes) and not CLOTH[look.outfit].has("wide")
 	if on.has("hose") and parts.has("breeches"):   # 헐렁한 반바지 + 정강이 천(GPT 가공)
 		on["breeches"] = on["hose"]
 		on.erase("hose")
@@ -301,9 +322,17 @@ func apply() -> void:
 		if on.has(q) and not parts.has(q):
 			on["doublet"] = on[q]
 			on.erase(q)
-	if look.outfit == "sailor" and parts.has("shirt"):   # 겉옷이 없으면 주름 잡힌 헐렁한 윗옷(GPT 가공)
+	if look.outfit in ["sailor", "lungi", "kurta", "cooper"] and parts.has("shirt"):   # 겉옷이 없으면 주름 잡힌 헐렁한 윗옷(GPT 가공)
 		on["shirt"] = on["doublet"]
 		on.erase("doublet")
+	if look.outfit in LOOSE and parts.has("loose_top"):   # 몸에 붙지 않는 저고리·적삼
+		on["loose_top"] = on.get("shirt", on.get("doublet"))
+		on.erase("shirt")
+		on.erase("doublet")
+		for q in ["git", "goreum"]:
+			if on.has(q):
+				on[q + "_l"] = on[q]
+				on.erase(q)
 	if on.has("doublet") and not on.has("jerkin"): on["doublet_in"] = on["doublet"]
 	for n in on:
 		if not parts.has(n):
@@ -312,7 +341,7 @@ func apply() -> void:
 		if on[n] is String:
 			_mat(n, metal(on[n]))
 		else:
-			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson"] else (look.dye.get("hose", on[n][1]) if n == "breeches" else on[n][1]))
+			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson", "loose_top"] else (look.dye.get("hose", on[n][1]) if n == "breeches" else on[n][1]))
 			if n.ends_with("_skirt"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
 			else:
 				var fm := _cloth_mat(on[n][0], dc, on[n][2])
@@ -331,11 +360,12 @@ func apply() -> void:
 	b.set_shader_parameter("tone", sk[1])
 	b.set_shader_parameter("grain", tex("fab_leather_dif.jpg"))
 	_mat("body", b)
+	if parts.has("feet"): _mat("feet", b)
 	var hc: Color = (HAIR[look.hair_col] as Color).lerp(HAIR.gray, clampf(float(look.age) * 1.4 - 0.5, 0.0, 0.85))
 	for n in parts:
 		if n.begins_with("hair_") or n.begins_with("beard_"):
-			var hm := _hair_mat(n + ".png" if ResourceLoader.exists(TEX + n + ".png") else "hair_plain.png", hc, 0.35)
-			hm.set_shader_parameter("lid", {"": 99.0, "gat": 1.6, "square": 1.2}.get(look.hat, 0.25))
+			var hm := _hair_mat("beard_full.png" if n.begins_with("beard_") else n + ".png" if ResourceLoader.exists(TEX + n + ".png") else "hair_plain.png", hc, 0.35)
+			hm.set_shader_parameter("lid", {"": 99.0, "gat": 1.6, "square": 1.2, "cone": 0.8, "pyrae": 0.5, "hachi": 99.0}.get(look.hat, 0.25))
 			_mat(n, hm)
 	_mat("brow", _hair_mat("brow_%s.png" % sx, hc.darkened(0.15), 0.3))
 	_mat("lashes", _hair_mat("lash_%s.png" % sx, Color(0.02, 0.015, 0.012), 0.35))
@@ -374,11 +404,14 @@ var _fl := 0.0
 func _process(d: float) -> void:
 	if skel == null or d <= 0.0:
 		return
+	_tempo()
+	_step_anim(d)
 	_trail(d)
 	_beats()
+	_glide()
 	_ult_fx()
-	_tempo()
 	_status_tick(d)
+	if body: body.tick(d)
 	_tool_tick()
 	var here := global_position
 	if _last == Vector3.INF: _last = here
@@ -409,7 +442,7 @@ func _process(d: float) -> void:
 		if (str(n).begins_with("hair_") or str(n) == "tie_daenggi") and parts[n].visible and parts[n].material_override is ShaderMaterial:
 			parts[n].material_override.set_shader_parameter("sway", _sw * 1.3)
 			parts[n].material_override.set_shader_parameter("root_y", hy)
-	for n in ["jerkin_skirt", "coat_skirt", "caftan_skirt"]:
+	for n in ["jerkin_skirt", "coat_skirt", "caftan_skirt", "gown_skirt", "lungi_skirt", "tunic_skirt"]:
 		if parts.has(n) and parts[n].visible:
 			var m: ShaderMaterial = parts[n].material_override
 			if m == null: continue
@@ -417,6 +450,55 @@ func _process(d: float) -> void:
 			m.set_shader_parameter("stir", maxf(_stir, clampf(_sv.length() * 0.5, 0.0, 1.0)))
 			m.set_shader_parameter("flare", _fl * (0.35 + 0.65 * float(m.get_shader_parameter("flex"))))
 			m.set_shader_parameter("mid", skel.get_bone_global_pose(pb).origin)
+
+## 살아 있는 몸놀림(발 디디기·바라보기·밀림·숨). alive() 를 부른 사람만 쓴다
+const Body = preload("res://scripts/body_layer.gd")
+var body: Body
+func alive(ground := Callable()) -> void:
+	body = Body.new(self)
+	body.ground = ground
+
+## 동작을 직접 한 칸씩 넘긴다: 먼저 녹화 자세를 놓고, 그 위에 몸놀림을 얹는다.
+## (전에는 얹은 것이 다음 장면에 지워지거나, 동작이 끝난 뒤 계속 쌓여 골격이 틀어졌다)
+var _pose0 := {}
+func _full() -> bool:
+	var c: Dictionary = CLOTH.get(look.outfit, {})
+	return c.has("gown_skirt") or c.has("lungi_skirt") or c.has("tunic_skirt")
+
+func _step_anim(d: float) -> void:
+	if anim == null: return
+	if anim.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL: anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if anim.is_playing():
+		anim.advance(d)
+		if _state in ["idle", "walk"] and _full():   # 폭 넓은 치마를 입으면 팔이 옷을 파고들지 않게 조금 벌린다
+			for q in [["upperarm_l", 0.13], ["upperarm_r", -0.13]]:
+				var ub := skel.find_bone(q[0])
+				var pr := skel.get_bone_global_pose(skel.get_bone_parent(ub)).basis.orthonormalized()
+				skel.set_bone_pose_rotation(ub, (pr.inverse() * Basis(Vector3(0, 0, 1), q[1]) * pr).get_rotation_quaternion() * skel.get_bone_pose_rotation(ub))
+		_pose0.clear()
+		if body:
+			for n in body.ix:
+				var b: int = body.ix[n]
+				if b >= 0: _pose0[b] = [skel.get_bone_pose_rotation(b), skel.get_bone_pose_position(b)]
+	elif body:
+		for b in _pose0:
+			skel.set_bone_pose_rotation(b, _pose0[b][0])
+			skel.set_bone_pose_position(b, _pose0[b][1])
+
+## 동작에 담긴 만큼 앞으로 나아간다(발이 미끄러지지 않게). 받는 쪽이 부딪침을 보고 옮긴다
+signal glide(dist: float)
+var _go := 0.0
+func _glide() -> void:
+	var g: Dictionary = gait.get(_state, {})
+	if not g.has("go") or not anim.is_playing(): return
+	var l: Array = g.go
+	var x := clampf(anim.current_animation_position * 20.0, 0.0, l.size() - 1.001)
+	var z := lerpf(float(l[int(x)]), float(l[int(x) + 1]), x - int(x)) * 0.001 * skel.motion_scale
+	var dz := z - _go
+	_go = z
+	if absf(dz) < 0.0001 or absf(dz) > 0.5: return
+	glide.emit(dz)
+	if self_move: position += global_basis.z.normalized() * dz
 
 ## 생활 동작마다 손에 드는 도구
 const TOOLS := {"sweep": "broom", "hammer": "mallet", "saw": "handsaw", "dig": "spade", "plant": "spade", "fish_cast": "rod", "fish_reel": "rod", "chop": "axe"}
@@ -471,6 +553,10 @@ func play(s: String, blend := 0.35) -> void:
 	if anim == null: return
 	_tool(TOOLS.get(s, ""))
 	var clip := s
+	_wind_at = -1.0
+	_go = 0.0
+	if s == "hit" and randf() < 0.5: clip = "hit_head"
+	if s == "block" and FAMILY.get(look.arms, "") == "shield": clip = "block_shield"
 	var h: String = str(ARMS[look.arms][3])
 	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
 	if anim.has_animation(clip) and (clip != anim.current_animation or is_act(s)):
@@ -483,7 +569,7 @@ func play(s: String, blend := 0.35) -> void:
 
 ## 무기 계열마다 세 번 이어지는 공격(tools/people/action.py)
 const FAMILY := {"rapier": "blade", "cutlass": "blade", "dao": "blade", "shamshir": "blade", "talwar": "blade", "katana": "katana", "hwando": "katana", "dagger": "dagger", "axe": "shield", "mace": "shield", "doubleaxe": "heavy", "warhammer": "heavy", "spear": "pole", "staff": "pole"}
-const REACT := ["dodge", "hit", "block", "down", "parry", "riposte", "behind", "die_back", "die_front", "die_spin", "die_launch", "stagger", "guard_break", "kneel", "knock_down", "get_up", "taunt", "victory"]
+const REACT := ["dodge", "hit", "block", "down", "parry", "riposte", "behind", "die_back", "die_front", "die_spin", "die_launch", "stagger", "guard_break", "kneel", "knock_down", "get_up", "hit_head", "block_shield", "taunt", "victory"]
 ## 무기 숙련(원본 Weapons.MasteryXp): 명중 경험치 → 1~10단. 단수 = 이어지는 타 수. 피해 배율은 바꾸지 않는다
 const MASTERY := [0, 8, 26, 55, 100, 170, 260, 380, 530, 720]
 static func rank_of(xp: int) -> int:
@@ -494,15 +580,36 @@ static func rank_of(xp: int) -> int:
 static func grade_of(rank: int) -> int:   # 원본 masteryVisualGrade
 	return 3 if rank >= 8 else (2 if rank >= 4 else 1)
 
-## 멈칫(히트스톱)과 파고들기. 이동은 step_in 신호로 알리고, self_move 면 스스로 움직인다
-signal step_in(dist: float)
+## 멈칫(히트스톱)과 파고들기. 이동은 glide 신호로 알리고, self_move 면 스스로 움직인다
 var self_move := false
 var _stop := 0.0
 var pace := 1.0             # 이번 동작의 빠르기(적이 예고 시간에 맞출 때). play 하면 1로 돌아간다
 func _tempo() -> void:
 	if not anim or not is_act(_state): return
-	_stop = maxf(0.0, _stop - get_process_delta_time())
-	anim.speed_scale = 0.06 if _stop > 0.0 else pace
+	var d := get_process_delta_time()
+	_stop = maxf(0.0, _stop - d)
+	var sp := pace
+	if _wind_at >= 0.0:   # 예고: 빠르게 몸을 감고 → 그대로 버티다 → 제 빠르기로 터뜨린다(늘어지지 않게)
+		_wind_left -= d
+		var p := anim.current_animation_position
+		if p >= _wind_at: _wind_at = -1.0
+		elif p < _wind_at * 0.55: sp = 1.0
+		elif _wind_left > (_wind_at - p) / 1.2: sp = 0.05
+		else: sp = 1.2
+	anim.speed_scale = 0.06 if _stop > 0.0 else sp
+
+var _wind_at := -1.0
+var _wind_left := 0.0
+## 지금 동작의 타격이 secs 초 뒤에 닿게 한다
+func hit_in(secs: float) -> void:
+	var g: Dictionary = gait.get(_state, {})
+	var sw: Array = g.get("swing", [])
+	_wind_at = (float(sw[0]) + float(sw[1])) * 0.5 if sw.size() == 2 else anim.current_animation_length * 0.4
+	_wind_left = secs
+	pace = 1.0
+	if secs < _wind_at:
+		pace = clampf(_wind_at / maxf(0.1, secs), 1.0, 1.6)
+		_wind_at = -1.0
 signal struck(beat: int, last: bool)            # 한 타가 닿는 순간
 var chain_to := 0                          # 몇 타까지 이어 갈지
 var beat_i := 0
@@ -526,8 +633,6 @@ func _beats() -> void:
 		beat_i += 1
 		_burst(beat_i, beat_i == chain_to)
 		_stop = 0.10 if beat_i == chain_to and beat_i > 2 else 0.035
-		step_in.emit(0.32)
-		if self_move: create_tween().tween_property(self, "position", position + global_basis.z.normalized() * 0.32, 0.14).set_ease(Tween.EASE_OUT)
 		struck.emit(beat_i, beat_i == chain_to)
 	if chain_to < 10 and t >= float(b[chain_to - 1][3]) - 0.01:
 		chain_to = 0

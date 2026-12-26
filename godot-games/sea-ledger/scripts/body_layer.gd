@@ -1,0 +1,139 @@
+extends RefCounted
+## 몸 덧입힘: 녹화 동작 위에 매 순간 얹는 살아 있는 몸놀림(동작 자료는 그대로).
+## 1) 너무 주저앉은 자세를 일으키고 2) 두 발을 실제 땅 높이에 디디고 3) 머리·가슴이 상대를 바라보고 4) 맞은 방향으로 몸이 밀렸다 돌아오고 5) 숨을 쉰다.
+## 다리는 두 마디를 다시 풀어서(엉덩이·무릎·발목) 발이 미끄러지거나 뜨지 않는다. 구르기·눕기·쓰러짐에서는 스스로 꺼진다.
+const LOOSE := ["down", "knock_down", "get_up", "kneel", "duck", "jump", "leap", "climb", "stun"]
+var man: Node3D
+var ground: Callable                 # (x, z) → 땅 높이. 없으면 평지
+var gaze := Vector3.INF               # 바라볼 곳(세계 좌표)
+var rise := 0.0                       # 주저앉은 만큼을 이만큼 일으킨다
+var tired := 0.0                      # 숨찬 정도 0~1
+var on := 1.0
+var look := Vector2.ZERO
+var lift := Vector2.ZERO
+var sink := 0.0
+var jolt := Vector3.ZERO
+var jolt_v := Vector3.ZERO
+var t := 0.0
+var sk: Skeleton3D
+var ix := {}
+var rest := {}
+
+
+func _init(m: Node3D) -> void:
+	man = m
+	sk = m.skel
+	for n in ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r", "hip_h_l", "hip_h_r", "knee_h_l", "knee_h_r", "ankle_h_l", "ankle_h_r"]:
+		ix[n] = sk.find_bone(n)
+		rest[n] = sk.get_bone_global_rest(ix[n]).origin
+	t = randf() * 10.0
+
+
+## 맞음: dir = 세계에서 밀리는 쪽
+func hit(dir: Vector3, power := 1.0) -> void:
+	var l := man.global_basis.orthonormalized().inverse() * dir.normalized()
+	jolt_v += Vector3(l.z, l.x * 0.7, -l.x) * 5.5 * power
+
+
+func tick(d: float) -> void:
+	if sk == null or not is_instance_valid(sk) or d <= 0.0: return
+	d = minf(d, 0.05)
+	t += d
+	var st: String = man._state
+	var loose: bool = st in LOOSE or st.begins_with("die_") or st.begins_with("dg_") or st.begins_with("ult_") or man._gone
+	on = move_toward(on, 0.0 if loose else 1.0, d * (9.0 if loose else 4.0))
+	jolt_v += (-jolt * 130.0 - jolt_v * 13.0) * d
+	jolt += jolt_v * d
+	if on < 0.01: return
+	_legs(d)
+	_torso(d, st)
+
+
+func _legs(d: float) -> void:
+	var pb: int = ix.pelvis
+	var pp := sk.get_bone_pose_position(pb)
+	var hold := {}
+	for s in ["l", "r"]:
+		var th := sk.get_bone_global_pose(ix["thigh_" + s])
+		var ca := sk.get_bone_global_pose(ix["calf_" + s])
+		var fo := sk.get_bone_global_pose(ix["foot_" + s])
+		hold[s] = [fo, (ca.origin - (th.origin + fo.origin) * 0.5)]
+	var inv := sk.global_transform
+	var g := Vector2.ZERO
+	if ground.is_valid():
+		for i in 2:
+			var w: Vector3 = inv * (hold["lr"[i]][0] as Transform3D).origin
+			g[i] = clampf((float(ground.call(w.x, w.z)) - man.global_position.y) / man.scale.y, -0.32, 0.32)
+	lift = lift.lerp(g, 1.0 - exp(-d * 16.0))
+	var drop: float = maxf(0.0, float(rest.pelvis.y) * float(man.skel.motion_scale) - pp.y - 0.02)
+	sink = lerpf(sink, drop * rise + minf(0.0, minf(lift.x, lift.y)) * 0.85, 1.0 - exp(-d * 14.0))
+	pp.y += sink * on
+	sk.set_bone_pose_position(pb, pp)
+	for i in 2:
+		var s: String = "lr"[i]
+		var fo: Transform3D = hold[s][0]
+		var goal := fo.origin + Vector3(0, lift[i] * on, 0)
+		_leg(s, goal, hold[s][1], fo.basis, lift[1 - i] - lift[i])
+
+
+func _leg(s: String, goal: Vector3, pole: Vector3, foot: Basis, _tilt: float) -> void:
+	var th: int = ix["thigh_" + s]
+	var ca: int = ix["calf_" + s]
+	var fo: int = ix["foot_" + s]
+	var l1: float = (rest["thigh_" + s] as Vector3).distance_to(rest["calf_" + s])
+	var l2: float = (rest["calf_" + s] as Vector3).distance_to(rest["foot_" + s])
+	var a := sk.get_bone_global_pose(th).origin
+	var v := goal - a
+	var dd := clampf(v.length(), 0.15, (l1 + l2) * 0.997)
+	var dir := v.normalized()
+	var h := (l1 * l1 - l2 * l2 + dd * dd) / (2.0 * dd)
+	var p := pole - dir * pole.dot(dir)
+	if p.length() < 0.02: p = Vector3(0, 0, 1) - dir * dir.z
+	var knee := a + dir * h + p.normalized() * sqrt(maxf(0.0, l1 * l1 - h * h))
+	_aim(th, ca, knee)
+	_aim(ca, fo, a + dir * dd)
+	var pb := sk.get_bone_global_pose(ca).basis
+	sk.set_bone_pose_rotation(fo, (pb.inverse() * foot).get_rotation_quaternion())
+	for q in [["hip_h_", "thigh_"], ["knee_h_", "calf_"], ["ankle_h_", "foot_"]]:   # 살이 접히지 않게 하는 반 뼈
+		if ix[q[0] + s] >= 0: sk.set_bone_pose_rotation(ix[q[0] + s], Quaternion.IDENTITY.slerp(sk.get_bone_pose_rotation(ix[q[1] + s]), 0.5))
+
+
+func _aim(b: int, child: int, at: Vector3) -> void:
+	var g := sk.get_bone_global_pose(b)
+	var now := (sk.get_bone_global_pose(child).origin - g.origin).normalized()
+	var to := (at - g.origin).normalized()
+	if now.cross(to).length() < 0.0001: return
+	var par := sk.get_bone_global_pose(sk.get_bone_parent(b)).basis
+	sk.set_bone_pose_rotation(b, (par.inverse() * Basis(Quaternion(now, to)) * g.basis).get_rotation_quaternion())
+
+
+## 뼈를 골격 좌표 축으로 더 돌린다
+func _turn(n: String, q: Quaternion) -> void:
+	var b: int = ix[n]
+	var par := sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.orthonormalized()
+	var g := sk.get_bone_global_pose(b).basis.orthonormalized()
+	sk.set_bone_pose_rotation(b, (par.inverse() * Basis(q) * g).get_rotation_quaternion())
+
+
+func _torso(d: float, st: String) -> void:
+	var want := Vector2.ZERO
+	if gaze != Vector3.INF:
+		var hd := sk.get_bone_global_pose(ix.head)
+		var l := sk.global_transform.affine_inverse() * gaze - hd.origin
+		var cur := hd.basis.z
+		want.x = clampf(wrapf(atan2(l.x, l.z) - atan2(cur.x, cur.z), -PI, PI), -0.9, 0.9)
+		want.y = clampf(atan2(l.y, Vector2(l.x, l.z).length()) - asin(clampf(cur.y, -1.0, 1.0)), -0.55, 0.62)
+	look = look.lerp(want, 1.0 - exp(-d * 7.0))
+	var act: bool = man.is_act(st)
+	var yaw := look.x * on * (0.45 if act else 1.0)
+	var pit := look.y * on
+	var br := sin(t * lerpf(1.7, 4.2, tired)) * lerpf(0.012, 0.045, tired) * (0.3 if act else 1.0)
+	var sway := sin(t * 0.63) * 0.014 * (0.0 if act else 1.0)
+	for q in [["spine_02", 0.14, 0.16, 0.45], ["spine_03", 0.18, 0.20, 0.55], ["neck_01", 0.26, 0.26, -0.25], ["head", 0.34, 0.34, -0.45]]:
+		var x := Vector3(cos(yaw), 0, -sin(yaw))
+		var r := Quaternion(Vector3.UP, yaw * q[1] + sway) * Quaternion(x, -pit * q[2] - br * q[3])
+		var j: Vector3 = jolt * float(q[3]) * on
+		if j.length() > 0.0005: r = Quaternion(j.normalized(), minf(j.length(), 0.6)) * r
+		_turn(q[0], r)
+	for s in ["l", "r"]:   # 숨 쉴 때 어깨가 함께 오르내린다
+		_turn("clavicle_" + s, Quaternion(Vector3(0, 0, 1), (1.0 if s == "l" else -1.0) * maxf(0.0, br) * 1.2))

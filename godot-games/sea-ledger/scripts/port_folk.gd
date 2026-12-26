@@ -2,6 +2,23 @@ extends Node3D
 ## 부두 주민: 그 고장 사람들이 비질·망치질·톱질·밧줄·낚시·짐 나르기·수다를 한다. 보이기만 하고 돈·저장·의뢰는 건드리지 않는다.
 ## 멀면 만들지도 움직이지도 않는다. 한 화면 틀에 한 명씩 만들어 끊기지 않게 한다.
 const Human = preload("res://scripts/human.gd")
+## 고장마다 다른 차림. [옷, 쓸 것들, 신발]. dye = 그 고장에서 흔한 물감빛, jobs = 하는 일에 따른 옷
+const WEAR := {
+	"portugal": {"m": [["sailor", ["barret", "", "knit"], "bare"], ["pirate", ["barret", "bandana"], "sandal"], ["dockhand", ["knit", "barret"], "shoes_low"]], "f": [["fishwife", ["veil", "coif"], "bare"], ["wife", ["veil"], "shoes_low"]], "rich_m": [["voyager", ["beret"], "boots_tall"], ["merchant", ["beret"], "shoes_low"]], "guard": ["soldier", ["wide"], "boots_tall"], "jobs": {"hammer": ["cooper", ["barret", ""], "shoes_low"], "saw": ["cooper", ["knit", ""], "shoes_low"]}, "beard": ["full", "mous", "goat", "", "mous"], "dye": ["#7a3b22", "#2f4a63", "#8a6a34", "#5b2420", "#6d6a5a"]},
+	"venice": {"m": [["sailor", ["barret", "cap"], "sandal"], ["pirate", ["", "cap"], "bare"], ["dockhand", ["cap", ""], "shoes_low"]], "f": [["wife", ["veil", ""], "shoes_low"], ["fishwife", ["veil", ""], "sandal"]], "rich_m": [["merchant", ["beret"], "shoes_low"]], "guard": ["soldier", ["beret"], "shoes_low"], "jobs": {"hammer": ["cooper", ["cap"], "shoes_low"], "saw": ["cooper", ["", "cap"], "sandal"]}, "beard": ["goat", "", "full", "mous"], "dye": ["#8c2f24", "#2c5f63", "#a5793a", "#3b4b2c", "#6b3550"]},
+	"england": {"m": [["dockhand", ["knit", "knit", ""], "shoes_low"], ["farmer", ["wide", "knit"], "boots_tall"], ["sailor", ["knit"], "shoes_low"]], "f": [["wife", ["coif"], "shoes_low"], ["fishwife", ["coif", "wide"], "clogs"]], "rich_m": [["voyager", ["wide", "beret"], "boots_tall"]], "guard": ["soldier", ["wide"], "boots_tall"], "jobs": {"hammer": ["cooper", ["coif", "knit"], "shoes_low"], "saw": ["cooper", ["knit"], "boots_tall"]}, "beard": ["full", "full", "", "goat"], "dye": ["#5a4a30", "#3d4a35", "#6b4a2c", "#4a4f57", "#6a2f25"]},
+	"netherlands": {"m": [["dockhand", ["cap", "knit"], "clogs"], ["farmer", ["wide", "cap"], "clogs"], ["sailor", ["cap", "knit"], "clogs"]], "f": [["wife", ["coif"], "clogs"], ["fishwife", ["coif"], "clogs"]], "rich_m": [["merchant", ["wide"], "shoes_low"]], "guard": ["soldier", ["wide"], "boots_tall"], "jobs": {"hammer": ["cooper", ["cap"], "clogs"], "saw": ["cooper", ["cap"], "clogs"]}, "beard": ["mous", "goat", "", "full"], "dye": ["#25344d", "#3b3a3a", "#6b5a3a", "#7c3a22", "#54624a"]},
+	"denmark": {"m": [["farmer", ["knit", "knit", ""], "boots_tall"], ["hunter", ["knit"], "boots_tall"], ["dockhand", ["knit"], "boots_tall"]], "f": [["wife", ["veil", "coif"], "clogs"], ["fishwife", ["veil"], "boots_tall"]], "guard": ["soldier", ["knit"], "boots_tall"], "jobs": {"hammer": ["cooper", ["knit"], "boots_tall"], "saw": ["cooper", ["knit"], "boots_tall"]}, "beard": ["long", "full", "full", "long", "mous"], "dye": ["#4b5560", "#6d5b3e", "#3a4636", "#6a2b22", "#5c4c3c"]},
+	"ottoman": {"m": [["kurta", ["cap", "turban"], "sandal"], ["sailor", ["cap", "turban"], "sandal"], ["caftan", ["turban"], "shoes_low"]], "f": [["caftan", ["veil"], "shoes_low"], ["wife", ["veil"], "shoes_low"]], "rich_m": [["caftan", ["turban"], "shoes_low"]], "guard": ["caftan", ["turban"], "boots_tall"], "jobs": {"hammer": ["cooper", ["cap"], "sandal"], "saw": ["kurta", ["cap"], "sandal"]}, "beard": ["mous", "full", "long", "mous"], "dye": ["#8a2f24", "#2f6b64", "#a3742c", "#3a4f78", "#6e6250"]},
+	"swahili": {"m": [["kurta", ["cap", "cap", "turban"], "sandal"], ["lungi", ["cap", ""], "bare"], ["caftan", ["cap"], "sandal"]], "f": [["sari", ["veil", "bandana"], "sandal"], ["sari", ["veil"], "bare"]], "guard": ["kurta", ["turban"], "sandal"], "beard": ["", "goat", "full", ""], "dye": ["#d8cfb8", "#8f3a1e", "#c08a2c", "#2c4c6b", "#e4ddca"]},
+	"west_africa": {"m": [["kurta", ["cap", ""], "bare"], ["lungi", ["", "cap"], "bare"], ["kurta", ["cone"], "sandal"]], "f": [["sari", ["bandana"], "bare"], ["sari", ["bandana", "veil"], "sandal"]], "guard": ["kurta", ["cap"], "sandal"], "beard": ["", "goat", ""], "dye": ["#1f3a6b", "#b8862c", "#9a3c1c", "#ded2b4", "#2d5a45"]},
+	"malabar": {"m": [["lungi", ["turban", "bandana", ""], "bare"], ["lungi", ["turban", ""], "bare"], ["kurta", ["turban", "cap"], "sandal"]], "f": [["sari", ["veil", ""], "bare"], ["sari", [""], "bare"]], "rich_m": [["caftan", ["turban"], "sandal"]], "guard": ["kurta", ["turban"], "sandal"], "beard": ["mous", "mous", "", "full"], "dye": ["#b85a1c", "#d9cfae", "#8e2a35", "#c99a34", "#2f6a58"]},
+	"se_asia": {"m": [["lungi", ["cone", "bandana", ""], "bare"], ["lungi", ["bandana", "cap"], "bare"], ["kurta", ["bandana", "cone"], "sandal"]], "f": [["sari", ["cone", ""], "bare"], ["sari", ["", "veil"], "sandal"]], "guard": ["kurta", ["bandana"], "sandal"], "beard": ["", "", "wisp", "mous"], "dye": ["#6b2c1c", "#31506a", "#9a7a34", "#503a28", "#3a5c3c"]},
+	"new_spain": {"m": [["pirate", ["wide", "bandana"], "sandal"], ["kurta", ["wide"], "sandal"], ["dockhand", ["wide", "knit"], "shoes_low"]], "f": [["fishwife", ["veil", "wide"], "sandal"], ["wife", ["veil", ""], "bare"]], "rich_m": [["merchant", ["wide"], "shoes_low"]], "guard": ["soldier", ["wide"], "boots_tall"], "beard": ["mous", "goat", "", "full"], "dye": ["#a5422a", "#d6c9a5", "#34566b", "#8d6a30", "#56442f"]},
+	"china": {"m": [["porter", ["cone", "cone", ""], "straw"], ["porter", ["bandana", "cone"], "shoes_low"], ["minbok", ["cone"], "straw"]], "f": [["chima", ["", "cone"], "shoes_low"], ["kosode", [""], "shoes_low"]], "rich_m": [["caftan", ["square"], "shoes_low"]], "guard": ["porter", ["cone"], "shoes_low"], "beard": ["", "wisp", "wisp", "", "mous"], "dye": ["#33495f", "#5a5648", "#6a4a34", "#3d5a52", "#2b3038"]},
+	"korea": {"m": [["minbok", ["pyrae", "", "hachi"], "straw"], ["minbok", ["", "hachi"], "straw"], ["minbok", ["cone", "pyrae"], "straw"]], "f": [["chima", [""], "straw"], ["chima", [""], "shoes_low"]], "rich_m": [["jeogori", ["gat"], "shoes_low"]], "guard": ["minbok", ["pyrae"], "straw"], "beard": ["wisp", "", "wisp", "long", ""], "dye": ["#dfe0dc", "#c4cbc8", "#a9b9b6", "#6f8590", "#d6d8d4", "#5c6f86"]},
+	"japan": {"m": [["happi", ["hachi", "hachi", ""], "straw"], ["happi", ["cone", ""], "straw"], ["kosode", ["", "cone"], "clogs"]], "f": [["kosode", ["", ""], "clogs"], ["kosode", ["cone", ""], "straw"]], "rich_m": [["kosode", [""], "clogs"]], "guard": ["happi", ["cone"], "straw"], "beard": ["", "", "mous", "wisp"], "dye": ["#22365a", "#3a4a5e", "#5d2f2c", "#5a5440", "#2b2f3a"]}}
+const WEAR_AS := {"spain": "portugal", "france": "england", "sweden": "denmark", "portugal": "portugal"}
 const NEAR := 170.0
 ## 항구 나라 → 옷차림 본. 없는 나라는 바다 구역으로 고른다. 원주민 지역의 옛 옷은 아직 없어 정착지 뱃사람 차림으로 둔다.
 const KIN := {"norway": "denmark", "finland": "sweden", "russia": "sweden", "gotland": "sweden", "scotland": "england", "ireland": "england", "germany": "netherlands", "poland": "netherlands", "prussia": "netherlands", "livonia": "netherlands", "estonia": "netherlands",
@@ -234,27 +251,26 @@ func look(i: int, job: String) -> Dictionary:
 	b.sex = sex
 	var l: Dictionary = Human.nation_look(nid, b)
 	var east: bool = nid in ["korea", "japan", "china"]
-	var south: bool = nid in ["ottoman", "swahili", "malabar"]
-	var kit: Array = ["jeogori"] if east else (["sailor", "caftan", "sailor"] if south else ["pirate", "sailor", "pirate", "hunter", "voyager"])
-	if job == "talk" and not east: kit = ["caftan"] if south else ["merchant", "voyager", "pirate"]
-	if job == "guard": kit = ["jeogori"] if east else (["caftan"] if south else ["soldier"])
-	var had: String = l.outfit
-	l.outfit = kit[rng.randi() % kit.size()]
-	if l.outfit != had: l.dye = {}
-	l.acc = []
+	var w: Dictionary = WEAR.get(kin, WEAR[WEAR_AS.get(nid, "portugal")])
+	var kit: Array = w[sex]
+	if job == "talk" and w.has("rich_" + sex): kit = w["rich_" + sex]
+	if sex == "m" and w.get("jobs", {}).has(job): kit = [w.jobs[job]]
+	if job == "guard": kit = [w.guard]
+	var q: Array = kit[rng.randi() % kit.size()]   # [옷, 모자들, 신발]
+	if l.outfit != q[0]: l.dye = {}
+	l.outfit = q[0]
+	l.hat = str(q[1][rng.randi() % (q[1] as Array).size()])
+	if low and l.hat == "turban": l.hat = "cap"   # 겹이 많은 두건은 폰에서 무겁다
+	l.shoes = q[2]
+	l.acc = (["manggeon"] if nid == "korea" and sex == "m" else [])
+	if nid in ["malabar", "swahili"] and sex == "f": l.acc = ["earring", "necklace"]
 	if kin in ["se_asia", "west_africa"]:
 		var t: Dictionary = Human.TYPES[kin]
 		l.merge({"type": kin, "skin": t.skin, "hair_col": t.hair}, true)
-	if l.outfit in ["sailor", "caftan", "jeogori"]: l.shoes = "shoes_low"
-	elif rng.randf() < 0.6: l.shoes = "shoes_low"
-	var hats: Array = ["", l.hat] if east else ((["bandana", ""] if kin == "se_asia" or low else ["turban", "bandana", ""]) if south else ["", "knit", "wide", "bandana", "knit"])
-	if nid == "korea" and sex == "f": hats = [""]
-	l.hat = str(hats[rng.randi() % hats.size()])
-	if nid == "korea" and job not in ["talk", "guard"]: hats = [""]   # 일꾼은 갓을 쓰지 않는다
-	l.hat = str(hats[rng.randi() % hats.size()])
-	if job == "guard" and not east: l.hat = "wide" if not south else ("bandana" if low else "turban")
-	if not east: l.hair = Human.HAIRS[sex][rng.randi() % (3 if sex == "m" else 4)]
-	if sex == "m" and not east and rng.randf() < 0.45: l.beard = "full"
+	if not east: l.hair = Human.HAIRS[sex][rng.randi() % 3]
+	elif nid == "korea" and sex == "f": l.hair = ["daenggi", "jjok", "jjok"][rng.randi() % 3]
+	elif nid == "japan": l.hair = (["chonmage", "sohatsu"] if sex == "m" else ["suihatsu", "sohatsu"])[rng.randi() % 2]
+	l.beard = str(w.beard[rng.randi() % (w.beard as Array).size()]) if sex == "m" else ""
 	l.age = rng.randf_range(0.0, 0.9)
 	if l.age > 0.7: l.hair_col = "gray"
 	l.build = rng.randf_range(-0.4, 0.6)
@@ -264,8 +280,21 @@ func look(i: int, job: String) -> Dictionary:
 	l.arms = "spear" if job == "guard" else ""
 	for k in l.dye:   # 같은 고장 사람도 물 빠진 정도가 다르다
 		l.dye[k] = (l.dye[k] as Color).lerp(Color(0.30, 0.26, 0.20), rng.randf_range(0.05, 0.45))
-	if east and job != "talk":   # 일꾼 옷은 물들이지 않은 삼베·무명 빛이 많다
-		for k in ["doublet", "wide"]: l.dye[k] = (l.dye.get(k, Color(0.5, 0.48, 0.42)) as Color).lerp(Color(0.58, 0.54, 0.45) if nid != "japan" else Color(0.10, 0.14, 0.24), rng.randf_range(0.6, 0.95))
+	var c: Dictionary = Human.CLOTH[l.outfit]
+	var tones: Array = w.dye
+	for k in ["doublet", "jerkin", "gown_skirt", "lungi_skirt", "hose", "wide", "shawl", "caftan"]:   # 고장마다 흔한 물감이 다르다
+		if not c.has(k) or l.outfit in ["merchant", "voyager"]: continue
+		var hue := Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear()
+		var base: Color = l.dye.get(k, c[k][1])
+		l.dye[k] = base.lerp(hue, rng.randf_range(0.35, 0.9) * (0.45 if k in ["hose", "wide"] else 1.0)) * rng.randf_range(0.75, 1.1)
+		l.dye[k].a = 1.0
+	for q2 in [["tunic_skirt", "doublet"], ["caftan_skirt", "caftan"]]:   # 이어진 옷은 같은 빛
+		if c.has(q2[0]) and l.dye.has(q2[1]): l.dye[q2[0]] = l.dye[q2[1]]
+	if l.hat in ["cap", "veil", "coif", "turban", "knit"]:   # 두건·모자도 사람마다 빛깔이 다르다
+		var hk: String = Human.HATS[l.hat].keys()[0]
+		l.dye[hk] = (Human.HATS[l.hat][hk][1] as Color).lerp(Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear(), rng.randf_range(0.0, 0.8 if l.hat != "coif" else 0.25)) * rng.randf_range(0.6, 1.0)
+		l.dye[hk].a = 1.0
+	if l.outfit == "kosode": l.dye["gown_skirt"] = l.dye["doublet"]
 	for k in ["pirate_shirt", "doublet", "hose", "wide"]:
 		if not l.dye.has(k) and Human.CLOTH[l.outfit].has(k):
 			l.dye[k] = (Human.CLOTH[l.outfit][k][1] as Color).lerp([Color(0.34, 0.22, 0.12), Color(0.16, 0.20, 0.24), Color(0.42, 0.38, 0.30), Color(0.20, 0.22, 0.12), Color(0.30, 0.10, 0.07)][rng.randi() % 5], rng.randf_range(0.2, 0.75))

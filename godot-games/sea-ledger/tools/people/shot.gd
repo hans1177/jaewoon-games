@@ -1,5 +1,10 @@
 extends SceneTree
 ## 사람 검수 사진: godot --path . -s tools/people/shot.gd -- 이름 (face|body|walk|types)
+const FIGHT := [
+	[["rapier", "blade_guard", 0.2], ["rapier", "blade_1", 0.15], ["rapier", "blade_1", 0.35], ["rapier", "blade_2", 0.2], ["rapier", "blade_3", 0.3], ["rapier", "blade_stab", 0.3], ["katana", "katana_guard", 0.2], ["katana", "katana_1", 0.2], ["katana", "katana_1", 0.4], ["katana", "katana_2", 0.25], ["katana", "katana_3", 0.3], ["katana", "katana_3", 0.5]],
+	[["doubleaxe", "heavy_guard", 0.2], ["doubleaxe", "heavy_1", 0.25], ["doubleaxe", "heavy_1", 0.5], ["doubleaxe", "heavy_2", 0.3], ["doubleaxe", "heavy_3", 0.3], ["doubleaxe", "heavy_3", 0.55], ["axe", "shield_guard", 0.2], ["axe", "shield_1", 0.2], ["axe", "shield_1", 0.4], ["axe", "shield_2", 0.3], ["axe", "shield_3", 0.3], ["axe", "block", 0.3]],
+	[["spear", "pole_guard", 0.2], ["spear", "pole_1", 0.2], ["spear", "pole_1", 0.4], ["spear", "pole_2", 0.3], ["spear", "pole_3", 0.3], ["spear", "pole_3", 0.5], ["dagger", "dagger_guard", 0.2], ["dagger", "dagger_1", 0.2], ["dagger", "dagger_2", 0.25], ["dagger", "dagger_3", 0.3], ["dagger", "parry", 0.25], ["dagger", "riposte", 0.3]],
+	[["rapier", "dodge", 0.2], ["rapier", "hit", 0.2], ["rapier", "stagger", 0.4], ["rapier", "guard_break", 0.4], ["rapier", "kneel", 0.8], ["rapier", "get_up", 0.7], ["rapier", "dg_roll", 0.3], ["rapier", "dg_slide", 0.3], ["rapier", "run_blade", 0.2], ["rapier", "walk_blade", 0.4], ["crossbow", "idle_bow", 0.5], ["matchlock_musket", "fire", 0.4]]]
 func _initialize() -> void:
 	_go.call_deferred()
 func _go() -> void:
@@ -29,6 +34,14 @@ func _go() -> void:
 	w.add_child(cam)
 	cam.fov = 26
 	var list: Array = []
+	if what.begins_with("seq-"):   # 한 동작을 24장으로 펼쳐 보기: seq-무기-동작-처음-끝
+		var sq := what.split("-")
+		for i in 24: list.append({"arms": sq[1], "outfit": "pirate", "beard": "full", "sex": "m", "hair": "short02"})
+	if what.begins_with("folk-"):   # 항구 주민 차림: folk-나라
+		var pf = load("res://scripts/port_folk.gd").new()
+		pf.kin = what.trim_prefix("folk-")
+		pf.rng.seed = 11
+		for i in 14: list.append(pf.look(i, ["sweep", "hammer", "carry", "talk", "rope", "fish", "guard"][i % 7]))
 	match what:
 		"types":
 			for sx in ["m", "f"]:
@@ -56,6 +69,8 @@ func _go() -> void:
 				list.append({"sex": "f" if hr in ["braid01", "daenggi"] else "m", "hat": hat, "hair": hr, "hair_col": ["dark", "blond", "brown", "chestnut", "red", "black", "black", "black"][i], "beard": "full" if i in [0, 2] and what != "zshoe" else "", "shoes": ["boots_fold", "shoes_low", "boots_tall", "boots_fold"][i % 4]})
 		"zjoint":   # 관절 확인: 크게 굽히고 비트는 순간
 			for q in [["rapier", "blade_chain", 0.9], ["katana", "katana_2", 0.35], ["doubleaxe", "heavy_1", 0.3], ["spear", "pole_3", 0.5], ["rapier", "kneel", 0.8]]: list.append({"arms": q[0], "outfit": "sailor", "beard": "full"})
+		"zfight0", "zfight1", "zfight2", "zfight3":   # 전투 자세 점검: 무기마다 자세·휘두름 여러 순간
+			for q in FIGHT[int(what.substr(6))]: list.append({"arms": q[0], "outfit": ["pirate", "sailor", "soldier", "pirate"][list.size() % 4], "beard": "full", "sex": "m" if list.size() % 3 != 2 else "f", "hair": "short02" if list.size() % 3 != 2 else "braid01"})
 		"znew":
 			for q in [["pirate", "m", "bandana", "cutlass"], ["pirate", "f", "knit", "dagger"], ["soldier", "m", "wide", "spear"], ["sailor", "m", "knit", ""], ["sailor", "f", "", ""]]: list.append({"outfit": q[0], "sex": q[1], "hat": q[2], "arms": q[3], "beard": "full" if q[1] == "m" else ""})
 		"zgrip", "zgrip2":
@@ -72,7 +87,7 @@ func _go() -> void:
 				var q: Array = o[i % 6]
 				var d: Dictionary = H.TYPES[q[3]]
 				list.append({"sex": "m" if i < 6 else "f", "outfit": q[0], "hat": q[1], "arms": q[2], "type": q[3], "shoes": q[4], "skin": d.skin, "hair_col": d.hair, "eye": d.eye, "hair": (["short02", "short04", "short01"][i % 3] if i < 6 else ["braid01", "ponytail01", "long01"][i % 3]), "beard": ["full", "full", "full", "", "full", ""][i % 6] if i < 6 else "", "acc": [["necklace"], ["earring"], ["necklace"], ["eyepatch"], [], []][i % 6]})
-		_:
+		_ when list.is_empty():
 			list = [{"sex": "m", "beard": "full", "arms": "rapier"}, {"sex": "f", "hair": "braid01", "arms": "axe"}]
 	var hs: Array = []
 	for i in list.size():
@@ -81,6 +96,28 @@ func _go() -> void:
 		h.build(list[i])
 		hs.append(h)
 	await process_frame
+	if what.begins_with("folk-"):
+		fl.visible = false
+		for i in hs.size():
+			hs[i].position = Vector3((i % 7 - 3) * 0.92, -(i / 7) * 2.08, 0)
+			hs[i].rotation_degrees.y = [18, -22, 30, -12, 24, -28, 10][i % 7]
+			hs[i].play("idle", 0.0)
+		cam.position = Vector3(0, -0.12, 11.0)
+		cam.fov = 21.5
+		cam.look_at(Vector3(0, -0.12, 0))
+	if what.begins_with("seq-"):
+		var sq := what.split("-")
+		fl.visible = false
+		for i in hs.size():
+			hs[i].position = Vector3((i % 8 - 3.5) * 1.75, -(i / 8) * 2.35, 0)
+			hs[i].rotation_degrees.y = 55
+			hs[i].play("idle", 0.0)
+			hs[i].anim.play(sq[2], 0.0)
+			hs[i].anim.seek(lerpf(float(sq[3]), float(sq[4]), i / 23.0), true)
+			hs[i].anim.pause()
+		cam.position = Vector3(0, -1.35, 16)
+		cam.fov = 29.0
+		cam.look_at(Vector3(0, -1.35, 0))
 	match what:
 		"types":
 			for i in hs.size(): hs[i].position = Vector3((i % 7 - 3) * 0.44, -(i / 7) * 0.62, 0)
@@ -96,6 +133,18 @@ func _go() -> void:
 				hs[i].anim.seek(hs[i].anim.current_animation_length * (i % 5) / 5.0, true)
 				hs[i].anim.pause()
 			cam.position = Vector3(0, 1.7, 9.0); cam.look_at(Vector3(0, 0.85, -0.5)); cam.fov = 27
+		"zfight0", "zfight1", "zfight2", "zfight3":
+			var fq: Array = FIGHT[int(what.substr(6))]
+			for i in hs.size():
+				hs[i].play("idle", 0.0)
+				hs[i].anim.play(fq[i][1], 0.0)
+				hs[i].anim.seek(fq[i][2], true)
+				hs[i].anim.pause()
+				hs[i].position = Vector3((i % 6 - 2.5) * 1.75, -(i / 6) * 2.35, 0)
+				hs[i].rotation_degrees.y = 38
+			cam.position = Vector3(0, -0.15, 12.5)
+			cam.fov = 21
+			cam.look_at(Vector3(0, -0.15, 0))
 		"zjoint":
 			var zq := [["blade_chain", 0.9], ["katana_2", 0.35], ["heavy_1", 0.3], ["pole_3", 0.5], ["kneel", 0.8]]
 			for i in hs.size():
@@ -206,7 +255,7 @@ func _go() -> void:
 			for i in 2: hs[i].position.x = i * 0.46 - 0.23; hs[i].rotation_degrees.y = 14 - i * 28
 			hs[1].position.y = 0.13
 			cam.position = Vector3(0, 1.62, 2.1); cam.look_at(Vector3(0, 1.60, 0)); cam.fov = 21
-		_:
+		_ when not what.begins_with("seq-") and not what.begins_with("folk-"):
 			for i in 2: hs[i].position.x = i * 1.1 - 0.55; hs[i].rotation_degrees.y = 18 - i * 36
 			cam.position = Vector3(0, 1.1, 5.4); cam.look_at(Vector3(0, 0.88, 0)); cam.fov = 24
 	if a.size() > 2 and a[2].begins_with("show"):   # 영상: show_combo · show_dodge · show_ult · show_die

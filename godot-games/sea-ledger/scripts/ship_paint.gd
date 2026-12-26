@@ -68,3 +68,10 @@ static func lamps(ship: Node3D, ln: float, bm: float, lit: bool) -> void:
 		o.omni_range = 20.0
 		o.position = Vector3(0, ln * 0.20, ln * 0.40)
 		ship.add_child(o)
+
+
+## 유령선: 비치는 푸른 잿빛 몸, 가장자리만 빛난다
+static func ghost(ship: Node3D) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ghost_ship.gdshader")
+	for n in ship.find_children("*", "MeshInstance3D", true, false): (n as MeshInstance3D).material_overlay = m

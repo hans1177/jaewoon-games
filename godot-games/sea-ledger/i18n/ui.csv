@@ -1158,6 +1158,11 @@ LB_K_HEAL,상처는 내가 맡지!,Let me tend that wound!,傷は任せて！,�
 LB_K_ARMOR,내가 막아 주겠어!,I will shield you!,私が守る！,我来挡住！
 LB_K_READ,지금이 빈틈이야!,Now is the opening!,今が隙だ！,现在有破绽！
 LB_K_LUCK,기운을 되찾아!,Catch your breath!,元気を出して！,打起精神！
+LB_D_WARN,멍! 큰 공격이 온다!,Woof! Big attack coming!,ワン！大技が来る！,汪！大招来了！
+LB_D_GUARD,크르릉! 주인을 지킨다,Grr! Guarding you,グルル！主人を守る,呜噜！守护主人
+LB_D_POUNCE,덮치기!,Pounce!,飛びかかり！,飞扑！
+LB_D_BITE,물고 흔들기!,Bite and shake!,噛みつき！,撕咬！
+LB_D_CLAW,발목 노리기!,Going for the ankle!,足首狙い！,直取脚踝！
 LB_PET,동물,Animal,動物,动物
 LB_NOBODY,동료,Mate,仲間,伙伴
 LB_WOLF,늑대,Wolf,狼,狼
@@ -1181,3 +1186,46 @@ LB_SKELETON_PIRATE,해골 해적,Skeleton pirate,骸骨の海賊,骷髅海盗
 LB_GHOUL,구울,Ghoul,グール,食尸鬼
 LB_PERSIAN_DIV,디브,Div,ディーヴ,迪弗
 LB_TENGU,텐구,Tengu,天狗,天狗
+LG_N_KRAKEN,크라켄,Kraken,クラーケン,克拉肯
+LG_N_SEA_SERPENT,바다뱀,Sea Serpent,大海蛇,大海蛇
+LG_N_SIREN,세이렌,Siren,セイレーン,塞壬
+LG_N_GHOST_SHIP,유령선,Ghost Ship,幽霊船,幽灵船
+LG_N_CHARYBDIS,카리브디스,Charybdis,カリュブディス,卡律布狄斯
+LG_N_LEVIATHAN,리바이어던,Leviathan,リヴァイアサン,利维坦
+LG_N_SEA_MONK,바다 수도사,Sea Monk,海の修道士,海修士
+LG_N_ASPIDOCHELONE,섬 고래,Aspidochelone,島鯨,岛鲸
+LG_N_UMIBOZU,우미보즈,Umibozu,海坊主,海坊主
+LG_N_IMUGI,이무기,Imugi,イムギ,螭龙
+LG_N_MAKARA,마카라,Makara,マカラ,摩伽罗
+LG_N_SEA_DRAGON_KING,용왕,Dragon King,竜王,龙王
+LG_N_BARBAROSSA,붉은 수염 바르바로스,Barbarossa,バルバロッサ,巴巴罗萨
+LG_N_GRACE_OMALLEY,해적 여왕 그레이스,Grace O'Malley,女海賊グレイス,海盗女王格蕾丝
+LG_N_STORTEBEKER,황금 돛대의 슈퇴르테베커,Störtebeker,シュテルテベーカー,施特尔特贝克
+LG_N_WOKOU,왜구 대두목,Wokou Chief,倭寇の大頭目,倭寇大头目
+LG_N_ZHENG_ZHILONG,해상왕 정지룡,Zheng Zhilong,鄭芝龍,郑芝龙
+LG_N_CHING_SHIH,붉은 깃발의 정일수,Zheng Yi Sao,鄭一嫂,郑一嫂
+LG_N_BLACKBEARD,검은 수염,Blackbeard,黒ひげ,黑胡子
+LG_HEAD,바다 전설,Sea legends,海の伝説,海上传说
+LG_READ,수기 읽기,Read the notes,手記を読む,阅读手记
+LG_GO,결전에 나서기 (2일),Seek it out (2 days),決戦へ(2日),前往决战（2天）
+LG_REWARD,보상 {coins} 두카트 · 명성 +{fame},Reward {coins} ducats · Fame +{fame},報酬 {coins}ドゥカート・名声+{fame},奖励 {coins} 杜卡特 · 声望 +{fame}
+LG_NOT_HERE,이 해역에서는 만날 수 없어,Not found in these waters,この海域では出会えない,这片海域遇不到
+LG_LEVEL,전투 Lv.{n} 필요,Battle Lv.{n} needed,戦闘Lv.{n}が必要,需要战斗 Lv.{n}
+LG_WAIT,{n}일 뒤에 다시 나타나,Returns in {n} days,{n}日後にまた現れる,{n} 天后再次出现
+LG_REPAIR,선체를 절반 이상 수리해야 해,Repair the hull to at least half,船体を半分以上修理して,船体需修复到一半以上
+LG_SEA_ONLY,항해 중 안개 속에서만 만날 수 있어,Only met in fog at sea,航海中の霧でのみ出会える,只能在航行的雾中遇到
+LG_NEED_CLUE,수기를 읽고 그 해역으로 항해해,Read the notes and sail to those waters,手記を読んでその海域へ,先读手记再驶向那片海域
+LG_CLUE,【{title}】 {text},[{title}] {text},【{title}】{text},【{title}】{text}
+LG_TRACKED,【{title}】 수기에 적힌 항적을 확인했다. 탐험에서 결전에 나설 수 있어,[{title}] The track in the notes is confirmed. You can seek it out from Explore,【{title}】手記の航跡を確かめた。探検から決戦に行ける,【{title}】已确认手记中的航迹。可在探索中前往决战
+LG_SIGHT,【{title}】 방금 본 것을 항해일지에 남겼다,[{title}] The sighting is written in the log,【{title}】今見たものを航海日誌に残した,【{title}】已将所见写入航海日志
+LG_RISE,{name}이(가) 모습을 드러냈다!,{name} rises!,{name}が姿を現した!,{name}现身了！
+LG_PHASE,{n}단계 · {name},Stage {n} · {name},{n}段階・{name},第{n}阶段 · {name}
+LG_DODGE,피했다!,Dodged!,かわした!,躲开了！
+LG_PULL,소용돌이에 끌려간다!,Pulled by the whirlpool!,渦に引かれる!,被漩涡拉走！
+LG_COIL,휘감겨 느려졌다!,Coiled and slowed!,巻きつかれ減速!,被缠住减速！
+LG_DAZE,홀렸다! 키가 반대로 돈다,Dazed! The helm is reversed,惑わされた! 舵が逆に,被迷惑！舵向相反
+LG_DOWN,{name}이(가) 물러난다!,{name} withdraws!,{name}が退いていく!,{name}退去了！
+LG_WIN,{name}을(를) 물리쳤다! {coins} 두카트 · 명성 +{fame},{name} defeated! {coins} ducats · Fame +{fame},{name}を退けた! {coins}ドゥカート・名声+{fame},击退了{name}！{coins} 杜卡特 · 声望 +{fame}
+LG_END,{text},{text},{text},{text}
+LG_LOSE,밀려나 {coins} 두카트를 잃고 달아났다,Driven off. Lost {coins} ducats,押し返され{coins}ドゥカートを失って逃げた,被击退，损失 {coins} 杜卡特后逃离
+LG_DRAW,바다 속으로 사라졌다. 승부는 나지 않았다,It vanished into the sea. No victor,海に消えた。勝負はつかなかった,它消失在海中，胜负未分

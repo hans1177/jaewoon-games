@@ -88,7 +88,7 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	hero = _man(l, mid + Vector3(0, 0, 4.5))
 	hero.rotation.y = PI
 	hero.struck.connect(_on_beat)
-	hero.step_in.connect(func(d): _lunge(d))
+	hero.glide.connect(func(z): _glide(hero, z, target))
 	hero.slammed.connect(func(): _area("ult"))
 	hero.guard()
 	yaw = PI
@@ -121,6 +121,7 @@ func _man(l: Dictionary, at: Vector3) -> Node3D:
 	world.add_child(m)
 	m.build(l)
 	m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
+	m.alive(ex.ground)
 	return m
 
 
@@ -142,6 +143,7 @@ func _mate() -> void:
 	l.arms = ALLY_ARMS[role]
 	mate = {"id": best, "name": str(c.name), "role": role, "ready": {}, "tex": Faces.crew(best), "man": _man(l, mid + Vector3(1.6, 0, 5.4)), "act": 0.0, "spar": 3.0, "line": ""}
 	mate.man.job = role
+	mate.man.glide.connect(func(z): _glide(mate.man, z, _near(mate.man)))
 	mate.man.rotation.y = PI
 	mate.man.guard()
 
@@ -155,46 +157,97 @@ func _pet() -> void:
 	b.position = hero.position + Vector3(-1.4, 0, 0.8)
 	b.rotation.y = PI
 	b.guard()
-	pet = {"man": b, "next": 4.0, "tex": load("res://assets/portraits/pet_dog.webp"), "line_t": -1.0}
+	b.glide.connect(func(z): _glide(b, z, _near(b)))
+	pet = {"man": b, "next": 1.5, "tex": load("res://assets/portraits/pet_dog.webp"), "line_t": -1.0}
 
+## 개: 스스로 판단해 싸운다. 피해는 없고(원본에 수치가 없다) 상대를 잠깐 비틀거리게 할 뿐이다.
+## 덮치기 · 물고 흔들기 · 발목 물기 · 위험 알리기 · 주인 지키기 · 협공(비틀거리는 적에게 바로 달려든다)
 func _dog(d: float) -> void:
 	if pet.is_empty(): return
 	var b: Node3D = pet.man
-	if b.busy(): return
-	var foe := {}
-	var bd := 99.0
+	var foe := _near(b)
+	var cast := {}
 	for e in foes:
-		if e.ac.dead or e.boss: continue
-		var x: float = (e.man.position - b.position).length()
-		if x < bd:
-			bd = x
+		if not e.ac.dead and not (e.cast as Dictionary).is_empty(): cast = e
+		if not e.ac.dead and e.ac.state == "stagger" and e.man.position.distance_to(b.position) < 9.0 and now - float(pet.get("hit_t", -9.0)) > 2.2:
 			foe = e
-	var spot: Vector3 = hero.position - hero.global_basis.x.normalized() * 1.6 - hero.global_basis.z.normalized() * 0.4
-	if not foe.is_empty() and now >= pet.next: spot = foe.man.position + (b.position - foe.man.position).normalized() * 1.9
+			pet.next = minf(pet.next, now + 0.15)
+	if b.busy(): return
+	if foe.is_empty():
+		b.guard()
+		return
+	var weak: bool = pl.hp / pl.max < 0.35
+	if not cast.is_empty() and now >= pet.get("bark", 0.0):   # 큰 기술을 먼저 알아채고 짖는다
+		pet.bark = now + 9.0
+		b.rotation.y = _yaw_to(b.position, cast.man.position)
+		b.play("snap", 0.06)
+		_dog_say("WARN")
+		return
+	var fp: Vector3 = foe.man.position
+	var girth: float = 0.55 + 0.45 * foe.man.scale.x
+	var side: Vector3 = hero.global_basis.x.normalized()
+	var spot: Vector3 = hero.position - side * 1.6 - hero.global_basis.z.normalized() * 0.4
+	var go: bool = now >= pet.next and cast.is_empty()
+	if not cast.is_empty(): spot = hero.position + (b.position - fp).normalized() * 3.2   # 바닥 예고에서 물러난다
+	elif weak and not go: spot = hero.position + (fp - hero.position).normalized() * 1.3
+	elif go: spot = fp + (b.position - fp).normalized() * (girth + pet.get("reach", 2.2))
+	else:   # 노리며 상대 둘레를 돈다
+		var a := atan2(b.position.x - fp.x, b.position.z - fp.z) + 0.7 * float(pet.get("turn", 1.0))
+		spot = fp + Vector3(sin(a), 0, cos(a)) * (girth + 2.4)
 	var g := spot - b.position
 	g.y = 0.0
-	if not foe.is_empty() and now >= pet.next and g.length() < 0.5:
-		pet.next = now + rng.randf_range(5.0, 8.0)
-		b.rotation.y = _yaw_to(b.position, foe.man.position)
-		b.play("pounce" if rng.randf() < 0.6 else "bite", 0.08)
-		pet.line_t = now + 1.6
-		var tw := create_tween()
-		tw.tween_property(b, "position", b.position, 0.01).set_delay(1.4)
-		get_tree().create_timer(0.75).timeout.connect(func():
-			if is_instance_valid(b) and not foe.ac.dead and foe.ac.state in ["chase", "recover", "idle"]:
-				foe.react = now + 0.7
-				foe.man.play("stagger", 0.05)
-				foe.kb = (foe.man.position - b.position).normalized() * 2.5
-				b.hit_mark(Human.links().weapons.dagger))
+	if go and g.length() < 0.6:
+		_dog_act(b, foe, weak)
 		return
-	if g.length() > 0.5:
-		var v := g.normalized() * clampf(g.length() * 2.2, 1.2, 6.5)
+	if g.length() > 0.35:
+		var v := g.normalized() * clampf(g.length() * 2.6, 1.4, 7.0 if go else 3.0)
 		_move(b, v * d)
-		b.rotation.y = lerp_angle(b.rotation.y, atan2(v.x, v.z), 1.0 - exp(-d * 9.0))
+		var want := atan2(v.x, v.z)
+		if not go and v.length() < 1.6: want = _yaw_to(b.position, fp)
+		b.rotation.y = lerp_angle(b.rotation.y, want, 1.0 - exp(-d * 9.0))
 		b.move(v.length())
 	else:
 		b.guard()
-		if not foe.is_empty(): b.rotation.y = lerp_angle(b.rotation.y, _yaw_to(b.position, foe.man.position), 1.0 - exp(-d * 5.0))
+		b.rotation.y = lerp_angle(b.rotation.y, _yaw_to(b.position, fp), 1.0 - exp(-d * 7.0))
+
+
+func _dog_act(b: Node3D, foe: Dictionary, weak: bool) -> void:
+	var n: int = int(pet.get("n", 0))
+	pet.n = n + 1
+	pet.hit_t = now
+	pet.turn = 1.0 if rng.randf() < 0.5 else -1.0
+	pet.next = now + rng.randf_range(2.6, 4.2)
+	pet.reach = [0.35, 2.2, 0.35][pet.n % 3]
+	b.rotation.y = _yaw_to(b.position, foe.man.position)
+	var far: bool = b.position.distance_to(foe.man.position) > 1.9 + 0.45 * foe.man.scale.x
+	var kind := "pounce" if far else ("bite" if n % 2 == 0 else "claw")
+	b.play(kind, 0.07)
+	_dog_say("GUARD" if weak else {"pounce": "POUNCE", "bite": "BITE", "claw": "CLAW"}[kind])
+	_dog_land(b, foe, float(Beast.HIT_AT[kind]))
+	if kind == "bite":   # 물고 흔든 뒤 한 번 더 덥석
+		get_tree().create_timer(1.0).timeout.connect(func():
+			if is_instance_valid(b) and not foe.ac.dead and not over and b._state in ["bite", "guard"]:
+				b.play("snap", 0.05)
+				_dog_land(b, foe, 0.22))
+
+
+func _dog_land(b: Node3D, foe: Dictionary, at: float) -> void:
+	get_tree().create_timer(at).timeout.connect(func():
+		if not is_instance_valid(b) or not is_instance_valid(foe.man) or foe.ac.dead or over: return
+		if b.position.distance_to(foe.man.position) > 2.2 + 0.6 * foe.man.scale.x: return
+		b.hit_mark(Human.links().weapons.dagger)
+		foe.man.hit_mark(Human.links().weapons.dagger)
+		Sfx.play("reel_hit", -9.0, 1.5)
+		if not (foe.man is Beast) and foe.man.body: foe.man.body.hit(foe.man.position - b.position, 0.6)
+		if not foe.boss and foe.ac.state in ["chase", "recover", "idle"]:
+			foe.react = now + 0.7
+			foe.man.play("stagger", 0.05)
+			foe.kb = (foe.man.position - b.position).normalized() * 2.5)
+
+
+func _dog_say(k: String) -> void:
+	pet.line_t = now + 1.8
+	pet.line = L.t("LB_D_" + k)
 
 func _foe_look(kind: String, i: int, nids: Array) -> Dictionary:
 	var l: Dictionary = Human.for_nation(nids[i % nids.size()])
@@ -257,6 +310,7 @@ func _spawn(port: String, theme: String) -> void:
 				m = Ogre.new()
 				world.add_child(m)
 				m.build({"kind": og})
+				m.alive(ex.ground)
 				m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
 				sp = og
 			else: m = _man(_foe_look(k, i, nids), at)
@@ -275,6 +329,7 @@ func _spawn(port: String, theme: String) -> void:
 		m.rank = 3 if e.elite else (8 if e.boss else 1)
 		m.guard()
 		foes.append(e)
+		m.glide.connect(func(z): if not over and not e.ac.dead: _glide(m, z, {"man": hero, "ac": {"dead": false}}))
 var hud_boss: Dictionary = {}
 
 
@@ -379,6 +434,17 @@ func _lunge(d: float) -> void:   # 파고들기: 멀면 더 깊이, 붙어 있�
 	var k := d
 	if not target.is_empty(): k = clampf(_gap(target) - 1.5, 0.0, 1.5)
 	push += hero.global_basis.z.normalized() * k * 5.5
+
+
+## 공격 동작의 발걸음만큼 나아간다. 멀면 더 성큼, 상대 코앞이면 멈춘다
+func _glide(m: Node3D, z: float, foe: Dictionary) -> void:
+	var k := 1.0
+	if not foe.is_empty() and not foe.ac.dead:
+		var to: Vector3 = foe.man.position - m.position
+		to.y = 0.0
+		var room: float = to.length() - (1.25 + 0.35 * (foe.man.scale.x if foe.man is Ogre else 1.0))
+		k = clampf(room / 0.5, 0.0, 3.0) if z > 0.0 else 1.0
+	_move(m, m.global_basis.z.normalized() * z * k)
 
 
 # ---------- 때리기 ----------
@@ -515,6 +581,7 @@ func _hurt(e: Dictionary, mult: float, knock: float, stag: bool, beat: int, mine
 		if ac.state in ["chase", "recover", "idle"] and not e.boss:   # 치려는 중엔 예고 동작을 끊지 않는다
 			e.react = now + 0.25
 			m.play("hit", 0.04)
+	if m is Human and m.body: m.body.hit(away, 0.45 if e.boss else clampf(0.7 + knock * 0.12, 0.7, 1.5))
 	if not e.boss: e.kb += away * knock * 0.55
 	if e.boss:
 		for k in R.boss_grow(ac):
@@ -569,6 +636,37 @@ func close() -> void:
 
 
 # ---------- 매 장면 ----------
+## 서로를 바라보고(큰 괴물은 올려다보고), 지치면 숨이 가빠진다
+var glow: OmniLight3D
+func _eye_of(m: Node3D) -> Vector3:
+	return m.position + Vector3(0, (float(Ogre.info(m.kind).height) * 0.86 if m is Ogre else (0.8 if m is Beast else 1.55)) * m.scale.y, 0)
+
+func _eyes() -> void:
+	var near: Node3D = null
+	var best := 1e9
+	for e in foes:
+		if e.ac.dead: continue
+		var q: float = e.man.position.distance_to(hero.position)
+		if q < best:
+			best = q
+			near = e.man
+		if e.man is Human and e.man.body: e.man.body.gaze = _eye_of(hero)
+	if hero.body:
+		hero.body.gaze = _eye_of(near) if near else Vector3.INF
+		hero.body.tired = 1.0 - clampf(float(pl.stamina) / R.STAMINA_MAX, 0.0, 1.0)
+	if mate.has("man") and mate.man.body: mate.man.body.gaze = _eye_of(near) if near else _eye_of(hero)
+	if glow == null:   # 역광에서도 주인공 팔다리가 또렷하게
+		glow = OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.93, 0.82)
+		glow.light_energy = 1.5
+		glow.omni_range = 5.5
+		glow.omni_attenuation = 0.8
+		glow.shadow_enabled = false
+		world.add_child(glow)
+	var to := (cam.global_position - hero.position)
+	to.y = 0.0
+	glow.position = hero.position + to.normalized() * 1.9 + Vector3(0, 2.3, 0)
+
 func _process(d: float) -> void:
 	if hero == null or hud == null: return
 	d = minf(d, 0.05)
@@ -581,6 +679,7 @@ func _process(d: float) -> void:
 		_ally(d)
 		_dog(d)
 	_apart()
+	_eyes()
 	_ground_life()
 	_place_cam(1.0 - exp(-d * 6.0))
 	_panel()
@@ -654,6 +753,17 @@ func _foe(e: Dictionary, d: float) -> void:
 
 
 ## 자리 잡기: 방패는 앞을 막고, 칼잡이는 좌우로 돌고, 돌격병은 바깥에서, 사수는 거리를 둔다. 같은 편끼리 겹치지 않는다
+func _near(m: Node3D) -> Dictionary:
+	var best := {}
+	var bd := 1e9
+	for e in foes:
+		if e.ac.dead: continue
+		var x: float = e.man.position.distance_to(m.position)
+		if x < bd:
+			bd = x
+			best = e
+	return best
+
 func _tactic(e: Dictionary, dist: float) -> Vector3:
 	var m: Node3D = e.man
 	var sp: float = float(e.ac.def.speed) * STUD
@@ -688,10 +798,7 @@ func _tactic(e: Dictionary, dist: float) -> Vector3:
 func _act(e: Dictionary, secs: float) -> void:   # 예고 시간에 맞춰 휘두르기 속도를 조절한다
 	var m: Node3D = e.man
 	m.attack(rng.randi() % 3)
-	var g: Dictionary = m.gait.get(m._state, {})
-	var hit := 0.4
-	if g.has("swing"): hit = (float(g.swing[0]) + float(g.swing[1])) * 0.5
-	m.pace = clampf(hit / maxf(0.1, secs), 0.3, 1.4)
+	m.hit_in(secs)
 	e.act_end = now + secs
 
 
@@ -719,6 +826,7 @@ func _take(dmg: float, e: Dictionary) -> bool:
 		hero._ring(hero.position + Vector3(0, 0.9, 0), 1.6, Color(0.5, 0.75, 1.0), 0.5)
 		return false
 	var r := R.take_hit(pl, dmg, now)
+	if hero.body: hero.body.hit(hero.position - e.man.position, 1.2 if e.boss else 0.8)
 	if r[1]:
 		_gain(18.0)
 		pl.stamina = minf(R.STAMINA_MAX, pl.stamina + 25.0)
@@ -812,7 +920,7 @@ func _boss(e: Dictionary, dist: float) -> void:
 	e.cast = c
 	_mark(c, float(s[2]))
 	m.play(BOSS_ACT.get(s[0], "heavy_1"), 0.12)
-	m.pace = clampf(0.42 / float(s[2]), 0.3, 1.0)
+	m.hit_in(float(s[2]))
 	hud.say(L.t("LB_S_" + str(s[0]).to_upper()), _tint(e), float(s[2]))
 
 
@@ -939,8 +1047,8 @@ func _ally(d: float) -> void:
 	else:
 		if m._state in ["walk", "run", "idle"]: m.guard()
 		if now >= mate.spar and bd < 2.4 and not ranged:
-			mate.spar = now + rng.randf_range(2.2, 3.6)
-			m.combo(3)
+			mate.spar = now + rng.randf_range(1.6, 3.0)
+			m.combo(rng.randi_range(2, 5))
 
 
 func _help(id: String, foe: Dictionary) -> bool:
@@ -1210,7 +1318,9 @@ func _marks(h: Control) -> void:   # 적 머리 위 예고, 동료·동물 초�
 			if now < float(mate.get("line_t", -1.0)): h._text(r.position + Vector2(s * 2 + 20, s * 0.6), str(mate.line), 13 if low else 18, Color(0.66, 0.95, 0.88))
 		elif i == 1 and not pet.is_empty():
 			if pet.tex: h.draw_texture_rect(pet.tex, r, false)
-			if now < pet.line_t: h.draw_rect(r.grow(2), Color(1.0, 0.78, 0.4), false, 3.0)
+			if now < pet.line_t:
+				h.draw_rect(r.grow(2), Color(1.0, 0.78, 0.4), false, 3.0)
+				h._text(r.position + Vector2(s + 12, s * 0.98), str(pet.get("line", "")), 13 if low else 18, Color(1.0, 0.86, 0.56))
 		else:
 			h._text(r.position + Vector2(0, s * 0.62), L.t("LB_PET" if i == 1 else "LB_NOBODY"), 10 if low else 13, Color(0.75, 0.72, 0.65), HORIZONTAL_ALIGNMENT_CENTER, s)
 		h.draw_rect(r, Color(0.90, 0.72, 0.36, 1.0 if (not mate.is_empty() if i == 0 else not pet.is_empty()) else 0.45), false, 2.0)
