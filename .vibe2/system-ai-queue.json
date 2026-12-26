@@ -434147,6 +434147,48 @@
       "impactComponents": null,
       "createdAt": "2026-12-26T04:30:09.654Z",
       "updatedAt": "2026-12-26T04:30:09.654Z"
+    },
+    {
+      "id": "sys-qa-source-sync-28594405fcafa2ff5e2cf39f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/avatar_customization_panel.gd",
+        "godot-games/sea-ledger/scripts/avatar_turntable_preview_safe.gd",
+        "godot-games/sea-ledger/scripts/wardrobe_access_router.gd",
+        "godot-games/sea-ledger/scripts/wardrobe_capture_gate.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:64b3deaa576555b5c67f06f220096cb6c7949846",
+        "qa-auto-source-head:5f7c62ebacaa88ecc3c9b1b06c4e6510c414e8b5",
+        "qa-auto-source-blob:58dc91a277a1614df1b4a804e1e51f1fb10f74ba:godot-games/sea-ledger/scripts/avatar_customization_panel.gd",
+        "qa-auto-source-blob:4f9ee068967f210512f2843e43286737411faeda:godot-games/sea-ledger/scripts/avatar_turntable_preview_safe.gd",
+        "qa-auto-source-blob:6969e0fd996e132c667c6cd38806fbc0d4fc7c7f:godot-games/sea-ledger/scripts/wardrobe_access_router.gd",
+        "qa-auto-source-blob:fe9f1aeafb0f7146008dba87e29c4879283da7c6:godot-games/sea-ledger/scripts/wardrobe_capture_gate.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -437066,6 +437108,11 @@
       "createdAt": "2026-12-25T16:45:06.000Z"
     },
     {
+      "runId": "51816696476",
+      "head": "594b08b3f643a9b7819722abcfc130be97569cf8",
+      "createdAt": "2026-12-25T16:45:28.000Z"
+    },
+    {
       "runId": "51816790965",
       "head": "f8a8921b2708523a22278cf47df81a8014990bc9",
       "createdAt": "2026-12-25T16:46:13.000Z"
@@ -437214,6 +437261,11 @@
       "runId": "51895120795",
       "head": "27f333e2cea4d14d8f3228fbe5c24df68ab632d1",
       "createdAt": "2026-12-26T04:12:47.000Z"
+    },
+    {
+      "runId": "51897195400",
+      "head": "5f7c62ebacaa88ecc3c9b1b06c4e6510c414e8b5",
+      "createdAt": "2026-12-26T04:32:23.000Z"
     }
   ]
 }
