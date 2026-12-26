@@ -108,7 +108,7 @@ func _go() -> void:
 	add_child(rw)
 	if out.card != "":
 		var c: Dictionary = GameState.card_def(out.card)
-		rw.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(out.card), "rarity": str(c.rarity), "rarity_name": GameState.rarity_name(str(c.rarity)), "desc": GameState.card_desc(out.card),
+		rw.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(out.card), "rarity": str(c.rarity), "field": str(c.get("field", "")), "rarity_name": GameState.rarity_name(str(c.rarity)), "desc": GameState.card_desc(out.card),
 			"icon": Explore.art(out.card), "why": Explore.why_at(out.card, str(run.site.name)), "coins": out.coins, "fame": out.fame, "xp": out.xp})
 	else:
 		rw.play({"title": L.t("EX_FAIL"), "xp": out.xp, "button": L.t("EX_DONE")})

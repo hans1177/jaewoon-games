@@ -2,6 +2,7 @@ extends Control
 ## 보상 연출(공용): 봉인된 카드가 떠오름 → 희귀도 색 빛줄기 → 뒤집혀 정체 공개 → 얻은 까닭 → 두카트·명성·경험치가 차오름.
 ## 까닭 없이 주는 보상은 이 장면을 쓸 수 없다(why 가 비면 카드를 그리지 않는다). 누르면 바로 다 보이고, 한 번 더 누르면 닫힌다.
 signal closed
+const RevealFx := preload("res://scripts/reveal_fx.gd")
 const RAR := {"Common": Color(0.80, 0.74, 0.62), "Uncommon": Color(0.42, 0.74, 0.40), "Rare": Color(0.34, 0.60, 0.95), "Epic": Color(0.72, 0.42, 0.92), "Legendary": Color(1.0, 0.74, 0.22)}
 const RANK := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
 var col := Color(1, 0.8, 0.4)
@@ -18,7 +19,7 @@ var tw: Tween
 var center := Vector2.ZERO
 
 
-## d = {title, name, rarity, desc, icon(Texture2D), why, coins, fame, xp, button}
+## d = {title, name, rarity, field(원판 분류: 발견 장면을 고른다), desc, icon(Texture2D), why, coins, fame, xp, button}
 func play(d: Dictionary) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -124,6 +125,12 @@ func play(d: Dictionary) -> void:
 	info.modulate.a = 0.0
 	for c in counts:
 		(c[0] as Label).text = "0"
+	var fx: Control = null
+	if with_card and RevealFx.has(str(d.get("field", ""))):   # 분류별 발견 순간
+		fx = RevealFx.new()
+		add_child(fx)
+		fx.start(str(d.field), Rect2(center - cs * 0.5, cs))
+		if not fx.OVER.has(fx.kind): move_child(fx, card.get_index())
 	tw = create_tween()
 	tw.tween_property(self, "modulate:a", 1.0, 0.25)
 	if with_card:
@@ -135,6 +142,7 @@ func play(d: Dictionary) -> void:
 		for i in 3 + rank:   # 귀할수록 오래 두근거린다
 			tw.tween_property(card, "scale", Vector2.ONE * (1.03 + 0.015 * i), 0.10)
 			tw.tween_property(card, "scale", Vector2.ONE, 0.10)
+		if fx: tw.tween_interval(maxf(0.05, RevealFx.SECONDS * 0.92 - 0.8 - 0.2 * (3 + rank)))
 		tw.tween_property(card, "scale:x", 0.02, 0.16).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func():
 			back.visible = false
