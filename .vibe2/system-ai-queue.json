@@ -439437,6 +439437,50 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-31f12a4914d0315c68915ea6",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/lisbon_65_jerkin.py",
+        "tools/lisbon_face_presets/build_female_presets.py",
+        "tools/lisbon_face_presets/build_male_presets.py",
+        "tools/lisbon_linen_coif/build_coif.py",
+        "tools/lisbon_linen_coif/generate_coif.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e00c9f476498117d546d11b154d2bfa20801eea8",
+        "qa-auto-source-head:e8698100bf0b06253680875d09e32b1ffab84f22",
+        "qa-auto-source-blob:9f9f3b9166bf8a6e7b49c5f8d86dbece1a3dbc1b:tools/lisbon_65_jerkin.py",
+        "qa-auto-source-blob:2cb56fa81224f0589d667648321310ce17caf7f0:tools/lisbon_face_presets/build_female_presets.py",
+        "qa-auto-source-blob:5c4958ee391269279d10718d41efe9b482eedaaf:tools/lisbon_face_presets/build_male_presets.py",
+        "qa-auto-source-blob:c72949421b02e62430643829f020ed8fc90b98bb:tools/lisbon_linen_coif/build_coif.py",
+        "qa-auto-source-blob:fbc0b0c320b132115ae7b7ee2139ec17d00a93f6:tools/lisbon_linen_coif/generate_coif.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -442694,6 +442738,16 @@
       "runId": "51832840057",
       "head": "fe9f4556bd465f6d2f213df2a19209f8842b60da",
       "createdAt": "2026-12-25T18:58:07.000Z"
+    },
+    {
+      "runId": "51833623878",
+      "head": "bc68c0ad014bd4faa0e553916b0cd8baf821a775",
+      "createdAt": "2026-12-25T19:04:27.000Z"
+    },
+    {
+      "runId": "51834352532",
+      "head": "e8698100bf0b06253680875d09e32b1ffab84f22",
+      "createdAt": "2026-12-25T19:10:28.000Z"
     },
     {
       "runId": "51834378772",
