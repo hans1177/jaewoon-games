@@ -950,6 +950,11 @@ func _build_port(pid: String) -> void:
 		ocean_mat.set_shader_parameter("deep_color", Color(wc[0]))
 		ocean_mat.set_shader_parameter("shallow_color", Color(wc[1]))
 		ocean_mat.set_shader_parameter("sss_color", Color(wc[2]))
+	var folk: Node3D = load("res://scripts/port_folk.gd").new()
+	folk.name = "PortFolk"
+	folk.setup(pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), quality == "low", auto_tier)
+	folk.position = port_center + Vector3(0, top, 0)
+	port_root.add_child(folk)
 	var T := "res://assets/shared/town/%s.glb"
 	# 가운데 광장, 양옆 노점
 	if kit.get("plaza"):
@@ -1001,7 +1006,7 @@ func _refresh_port_growth(pid: String) -> void:
 	var ground := center + Vector3(0,2.5,0)
 	var p := PortVisualGrowth.plan(level)
 	for i in int(p.cargo):
-		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,2.2,port_growth_root)
+		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,1.5,port_growth_root)
 		if crate: crate.name = "GrowthCargo%d" % i
 		else:quay_growth_ready=false
 	for i in int(p.buoys):
@@ -1009,6 +1014,9 @@ func _refresh_port_growth(pid: String) -> void:
 		if buoy: buoy.name = "GrowthBuoy%d" % i
 		else:quay_growth_ready=false
 	_fix_roblox_colors(port_growth_root)
+	for c in port_growth_root.get_children():   # 짐 상자: 분홍 장난감 색 대신 나무결
+		if str(c.name).begins_with("GrowthCargo"):
+			for m in c.find_children("*", "MeshInstance3D", true, false): m.material_override = load("res://scripts/port_folk.gd").wood()
 	rendered_port_level = level
 
 # ---------- 배 ----------
@@ -1704,6 +1712,58 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(v)
 		v.open(GameState.explore_begin(s, func(): return 0.1))
 		wait = 14
+	elif what.begins_with("folk"):   # 촬영: 부두 주민(folk · folk_work · folk_port_<항구> · 끝에 _long 이면 영상)
+		for c in get_children():
+			if c is CanvasLayer and c.name != "Grade": c.visible = false
+		for p in ["korea", "malabar", "china", "ottoman", "japan", "swahili", "england"]:
+			if what.contains(p):
+				for q in GameState.data.Ports:
+					if str(GameState.data.Ports[q].get("country", "")) == p:
+						GameState.port_id = q
+						_build_port(q)
+						break
+		var fc := Camera3D.new()
+		add_child(fc)
+		fc.fov = 42
+		fc.current = true
+		var at := Vector3(0, 2.5, -260)
+		var path := [at + Vector3(-16, 3.2, 21), at + Vector3(-2, 1.0, 4), at + Vector3(2, 3.0, 20), at + Vector3(6, 1.0, 4)]
+		if what.contains("work"): path = [at + Vector3(20, 2.2, 13), at + Vector3(27, 0.9, 3), at + Vector3(24, 2.0, 10), at + Vector3(28, 0.9, 3)]
+		if what.contains("carry"): path = [at + Vector3(-15, 1.7, 14), at + Vector3(-12.5, 1.0, 8), at + Vector3(-5, 1.7, 15), at + Vector3(-2, 1.0, 9)]
+		var n := 420 if what.contains("_long") else (150 if what.contains("carry") else 60)
+		for f in port_root.get_children():
+			if f.name == "PortFolk": f.want = 8 if what.contains("carry") else 18
+		if what.contains("see"):   # 일꾼 여섯을 가까이서 한 장에
+			var crew: Node3D = port_root.get_node("PortFolk")
+			fc.position = at + Vector3(0, 2, 16)
+			fc.look_at(at)
+			for i in 60: await get_tree().process_frame
+			var sheet := Image.create(1920, 1080, false, Image.FORMAT_RGB8)
+			var jobs := [0, 3, 4, 6, 8, 9]
+			for j in 6:
+				for i in 14:
+					var m: Node3D = crew.folk[jobs[j]].m
+					fc.position = m.global_position + m.global_basis.orthonormalized() * Vector3(2.2, 0, 2.6) + Vector3(0, 1.5, 0)
+					fc.look_at(m.global_position + Vector3(0, 0.95, 0))
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image()
+				im.convert(Image.FORMAT_RGB8)
+				var w := im.get_height() * 640 / 540
+				var cut := im.get_region(Rect2i((im.get_width() - w) / 2, 0, w, im.get_height()))
+				cut.resize(640, 540)
+				sheet.blit_rect(cut, Rect2i(0, 0, 640, 540), Vector2i((j % 3) * 640, (j / 3) * 540))
+			sheet.save_png(shot_path)
+			get_tree().quit()
+			return
+		for i in n:
+			var k := smoothstep(0.0, 1.0, float(i) / n)
+			fc.position = path[0].lerp(path[2], k)
+			fc.look_at(path[1].lerp(path[3], k))
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+		return
 	elif what.begins_with("land"):   # 촬영: 지상전(land 무리 · land_boss 두목 · land_long 영상용)
 		GameState.discovered.clear()
 		GameState.saga.captain = "선장"
