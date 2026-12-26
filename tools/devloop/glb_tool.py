@@ -4552,11 +4552,44 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
                 valid = ~invalid
                 if not valid.any():
                     raise ValueError("유효 노멀 없음")
-                # 기존 법선의 기울기에 약한 세부 기울기만 더하고 단위 길이를 회복한다.
-                nv = n[valid] / length[valid, None]
-                nv[:, :2] += 0.15 * d[valid, :2]
+                # 기존 색상 아틀라스의 얼굴·눈·무늬 경계와 기존 거칠기를 보존한다.
+                # 섬유/깃털/비늘은 명시된 재질 역할만 사용하며 종·해부학을 색으로 추측하지 않는다.
+                gain = np.full(length.shape, 0.15, dtype=np.float64)
+                color_texture = g.j["textures"][base_info["index"]]
+                if not color_texture.get("extensions") and "source" in color_texture:
+                    color_image = g.j["images"][color_texture["source"]]
+                    with Image.open(io.BytesIO(g.view_bytes(color_image["bufferView"]))) as authored:
+                        if min(authored.size) >= 1 and max(authored.size) <= 2048:
+                            colors = np.asarray(authored.convert("RGB").resize(base.size, Image.Resampling.BILINEAR),
+                                                dtype=np.float64) / 255.
+                            # 양쪽 경계 모두 보존: 고대비 픽셀에는 새 결을 거의 추가하지 않는다.
+                            edge = np.maximum.reduce([np.max(np.abs(colors - np.roll(colors, shift, axis=axis)), axis=2)
+                                                      for axis in (0, 1) for shift in (-1, 1)])
+                            gain *= 1.0 - 0.95 * np.clip(edge / 0.12, 0., 1.)
+                roughness = np.full(length.shape, float(pbr.get("roughnessFactor", 1.0)))
+                rough_info = pbr.get("metallicRoughnessTexture", {})
+                if rough_info and not rough_info.get("extensions") and rough_info.get("texCoord", 0) == 0:
+                    rough_texture = g.j["textures"][rough_info["index"]]
+                    if not rough_texture.get("extensions") and "source" in rough_texture:
+                        rough_image = g.j["images"][rough_texture["source"]]
+                        with Image.open(io.BytesIO(g.view_bytes(rough_image["bufferView"]))) as authored:
+                            if min(authored.size) >= 1 and max(authored.size) <= 2048:
+                                roughness *= np.asarray(authored.convert("RGB").resize(base.size, Image.Resampling.BILINEAR),
+                                                        dtype=np.float64)[:, :, 1] / 255.
+                # 반짝이는 눈·젖은 피부 등 원본이 지정한 매끈한 영역의 결을 줄인다.
+                lo, hi = {"fur": (.48, .80), "feather": (.35, .72),
+                          "scale": (.25, .58), "skin": (.25, .60)}[role]
+                t = np.clip((roughness - lo) / (hi - lo), 0., 1.)
+                gain *= t*t*(3.-2.*t)
+                # 이미 가파른 원본 노멀은 미세결을 덜 더해 얼굴 굴곡과 기존 요철을 보존한다.
+                gain *= np.clip((n[:, :, 2] / np.maximum(length, 1e-9) - .35) / .65, 0., 1.)
+                active = valid & (gain > 1e-8)
+                nv = n[active] / length[active, None]
+                nv[:, :2] += gain[active, None] * d[active, :2]
                 nv /= np.maximum(np.linalg.norm(nv, axis=1, keepdims=True), 1e-9)
-                rgb[valid] = np.rint(np.clip((nv + 1) * 127.5, 0, 255)).astype(np.uint8)
+                rgb[active] = np.rint(np.clip((nv + 1) * 127.5, 0, 255)).astype(np.uint8)
+                normal_protected = int(np.count_nonzero(valid & (gain <= .015)))
+                normal_mean_gain = float(gain[valid].mean())
                 buf = io.BytesIO()
                 Image.fromarray(rgb, "RGB").save(buf, format="PNG")
             selected_maps = [("normal", buf.getvalue())]
@@ -4573,6 +4606,8 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         if normal_only:
             mat["normalTexture"] = {**normal_info, "index": ids[0]} if blend_normal else {"index": ids[0], "scale": .65}
             changes.append({"material":mi,"role":role,"maps":1,"originalTexturesPreserved":True,"normalDetailBlended":blend_normal})
+            if blend_normal:
+                changes[-1].update(normalDetailProtectedPixels=normal_protected, normalDetailMeanGain=normal_mean_gain)
         else:
             pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
             mat["normalTexture"] = {"index": ids[1]}
