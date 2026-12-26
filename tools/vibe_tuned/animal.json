@@ -55,5 +55,181 @@
   },
   "round": 1,
   "score": 64.3
+ },
+ "zoo_seahorse": {
+  "base": {},
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "Snout is too long and straight for a short-snouted seahorse",
+    "Tail is not prehensile/curled properly",
+    "Missing dorsal and pectoral fins"
+   ]
+  },
+  "history": [
+   {
+    "after": 60.9,
+    "before": 60.9
+   }
+  ],
+  "params": {},
+  "plan": "chain",
+  "round": 1,
+  "score": 60.9,
+  "tabu": []
+ },
+ "zoo_seal": {
+  "base": {
+   "hw": 0.9
+  },
+  "donor": null,
+  "gemini": {
+   "after": 3,
+   "before": 3,
+   "issues": [
+    "Model resembles a cetacean or whale rather than a seal",
+    "Tail is shaped like a horizontal whale fluke instead of rear flippers",
+    "Missing distinct seal head shape with a defined snout and vibrissae"
+   ]
+  },
+  "history": [
+   {
+    "after": 82.8,
+    "before": 82.8
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 82.8,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ]
+  ]
+ },
+ "zoo_skate": {
+  "base": {
+   "hw": 1.0
+  },
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "Body shape is too rigid and boxy",
+    "Lack of distinct pectoral fin curvature",
+    "Tail is overly thin and stiff"
+   ]
+  },
+  "history": [
+   {
+    "after": 68.8,
+    "before": 68.8
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 68.8,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ]
+  ]
+ },
+ "zoo_stingray": {
+  "base": {
+   "hw": 1.0
+  },
+  "donor": null,
+  "gemini": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "body is a bit too angular and boxy",
+    "eyes placement is slightly asymmetrical or odd"
+   ]
+  },
+  "history": [
+   {
+    "after": 59.1,
+    "before": 59.1
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 59.1,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
  }
 }
