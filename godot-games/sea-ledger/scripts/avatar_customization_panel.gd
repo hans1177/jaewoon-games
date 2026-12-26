@@ -41,6 +41,24 @@ const WORDS:={
 	"busy":["확인 중…","Checking…","確認中…","检查中…"],
 	"preview_loaded":["승인 모델 미리보기 준비","Approved model preview staged","承認モデル表示準備","已审核模型预览就绪"]
 }
+const CULTURE_LABELS:={
+	"england":["잉글랜드","England","イングランド","英格兰"],"netherlands":["네덜란드","Netherlands","ネーデルラント","尼德兰"],"france":["프랑스","France","フランス","法国"],
+	"portugal":["포르투갈","Portugal","ポルトガル","葡萄牙"],"spain":["에스파냐","Spain","スペイン","西班牙"],"venice":["베네치아","Venice","ヴェネツィア","威尼斯"],
+	"sweden":["스웨덴","Sweden","スウェーデン","瑞典"],"denmark":["덴마크","Denmark","デンマーク","丹麦"],"ottoman":["오스만","Ottoman","オスマン","奥斯曼"],
+	"swahili":["스와힐리","Swahili","スワヒリ","斯瓦希里"],"malabar":["말라바르","Malabar","マラバール","马拉巴尔"],"china":["명","Ming","明","明朝"],
+	"korea":["조선","Joseon","朝鮮","朝鲜"],"japan":["일본","Japan","日本","日本"],"new_spain":["메소아메리카","Mesoamerica","メソアメリカ","中部美洲"]
+}
+func _option_label(item:Dictionary)->String:
+	var label:=String(item.label)
+	var origins:Variant=item.get("culture_origins",[])
+	if not origins is Array or origins.is_empty() or origins.size()>2:return label
+	var names:=PackedStringArray()
+	var i:=Access.LANGS.find(_lang)
+	if i<0:return label
+	for origin:Variant in origins:
+		if CULTURE_LABELS.has(origin):names.append(String(CULTURE_LABELS[origin][i]))
+	return label if names.is_empty() else "/".join(names)+" · "+label
+
 const INK:=Color(0.24,0.15,0.075)
 const PAPER:=Color(0.93,0.87,0.73)
 const GOLD:=Color(0.68,0.47,0.16)
@@ -336,7 +354,7 @@ func _populate_options()->void:
 			picker.disabled=true
 			continue
 		for item:Dictionary in choices:
-			picker.add_item(item.label)
+			picker.add_item(_option_label(item))
 			var i:=picker.item_count-1
 			picker.set_item_metadata(i,item.id)
 			if item.id==t.selection[slot]:picker.select(i)
