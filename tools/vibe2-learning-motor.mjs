@@ -1409,8 +1409,16 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
   const normalizedExperience=createVibeExperienceMemory(experienceInput);
   const normalizedExperienceById=new Map((normalizedExperience.records||[]).map(row=>[clean(row.id),row]));
   // Clothing fitting tasks should not be led by unrelated generic Roblox history.
-  const fittingScope=/clothing[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|rouen-wardrobe|복장[ \t]*피팅|의상[ \t]*관통/i;
+  const fittingScope=/clothing[ _-]clipping|garment[ _-]clipping|wardrobe[ _-]clipping|wearable[ _-]fit|wardrobe[ _-]fit|accessory[ _-]fit|headwear[ _-]fit|rouen-wardrobe|복장[ \t]*(?:피팅|관통)|의상[ \t]*관통|장신구[ \t]*피팅|모자[ \t]*피팅/i;
   const fittingTask=fittingScope.test(codingScopeText);
+  const sourceFittingTask=fittingTask&&engine==='roblox'&&gameId==='mare-essentia';
+  // 기존 학습 증거의 원본 해시를 사용한다. 다중 또는 잘못된 해시는
+  // 특정 의상에 대한 재가공 지시가 아니며 임의로 하나를 고르지 않는다.
+  const fittingSourceMarkers=sourceFittingTask?(task.evidence||[]).map(clean)
+    .filter(v=>/^(?:asset-source-sha256|asset-sha256):/i.test(v)):[];
+  const fittingSourceHashes=uniq(fittingSourceMarkers.filter(v=>/^(?:asset-source-sha256|asset-sha256):[0-9a-f]{64}$/.test(v)).map(v=>v.split(':')[1]));
+  const fittingSourceSha256=fittingSourceHashes.length===1&&fittingSourceMarkers.every(v=>/^(?:asset-source-sha256|asset-sha256):[0-9a-f]{64}$/.test(v))
+    ?fittingSourceHashes[0]:null;
   const explicitHairTask=engine==='roblox'&&gameId==='mare-essentia'&&task.assetAuthoring?.module==='hair';
   const buildingScope=/building[ _-]grammar|building[ _-]authoring|architectural[ _-]mesh|건축[물]?[ \t]*(?:제작|모델|메시|구조|실패|경량화|재질)/i;
   const buildingTask=engine==='roblox'&&gameId==='mare-essentia'
@@ -1451,8 +1459,31 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     const overlap=overlapScore(qWords,rWords);
     if(overlap){score+=Math.min(20,overlap*2);reasons.push('keyword-overlap:'+overlap);}
     const fittingRecord=fittingScope.test([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[]),...(record.evidence||[])].join(' '));
+    const fitEvidence=(record.evidence||[]).map(clean);
+    const clippingMarker=fitEvidence.some(v=>/^(?:verified-marker:)?VERIFIED_CLOTHING_CLIPPING_FAILURE$/i.test(v));
+    const sourceMarkers=fitEvidence.filter(v=>/^(?:asset-source-sha256|asset-sha256):/i.test(v));
+    const sourceBoundClipping=upper(record.outcome)==='FAIL'&&(clippingMarker||(
+      sourceMarkers.length>0&&/clothing[ _-]clipping|garment[ _-]clipping|wardrobe[ _-]clipping|복장[ \t]*관통|의상[ \t]*관통/i.test(clean(record.failureCause))));
+    let exactFittingFailure=false;
+    if(sourceFittingTask&&sourceBoundClipping){
+      // Source-specific correction is retrieved only from the existing
+      // independently verified evidence contract, never from a similar garment.
+      const hashes=uniq(sourceMarkers.filter(v=>/^(?:asset-source-sha256|asset-sha256):[0-9a-f]{64}$/.test(v)).map(v=>v.split(':')[1]));
+      const revisions=uniq(fitEvidence.filter(v=>/^source-revision:[0-9a-f]{40}$/.test(v)));
+      const artifacts=uniq(fitEvidence.filter(v=>/^artifact-id:\S+$/.test(v)));
+      exactFittingFailure=Boolean(sameGame&&lower(record.engine)===engine&&clippingMarker&&fittingSourceSha256
+        &&hashes.length===1&&hashes[0]===fittingSourceSha256
+        &&sourceMarkers.every(v=>/^(?:asset-source-sha256|asset-sha256):[0-9a-f]{64}$/.test(v))
+        &&revisions.length===1&&artifacts.length===1
+        &&fitEvidence.some(v=>/^(?:actions-run|qa-run):[1-9][0-9]*$/.test(v))
+        &&fitEvidence.some(v=>/^(?:runtime-evidence-ref|qa-evidence-ref):\S+$/.test(v))
+        &&record.infrastructureFailure!==true
+        &&!fitEvidence.some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(v)));
+      if(!exactFittingFailure)return {record,score:0,reasons:[]};
+      score+=260;reasons.push('same-source-verified-clothing-clipping');
+    }
     if(fittingTask&&fittingRecord&&engine&&lower(record.engine)===engine){score+=60;reasons.push('same-verified-fitting-domain');}
-    if(fittingTask&&!fittingRecord&&!sameFailure&&!sameAssetMotion&&!overlap)return {record,score:0,reasons:[]};
+    if(fittingTask&&!fittingRecord&&!exactFittingFailure&&!sameFailure&&!sameAssetMotion&&!overlap)return {record,score:0,reasons:[]};
     if(assetTask){
       const buildingRecord=buildingScope.test([record.problem,record.goal,record.change,record.failureCause,
         ...(record.evidence||[]),...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].map(clean).join(' '));
@@ -1472,7 +1503,7 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
       const assetDomains=inferDomains([record.problem,record.goal,record.change,record.failureCause,...(record.reusablePatterns||[]),...(record.avoidPatterns||[])].join(' '),'');
       const relevantAsset=assetDomains.some(d=>ROBLOX_CLOUD_ASSET_RUNTIME_REQUIRED_DOMAINS.has(d));
       const verifiedAssetPass=upper(record.outcome)==='PASS'&&relevantAsset&&nativePositiveMasteryAllowed(record,'ASSET_PRODUCTION');
-      const verifiedAssetFailure=upper(record.outcome)==='FAIL'&&relevantAsset
+      const verifiedAssetFailure=upper(record.outcome)==='FAIL'&&(relevantAsset||exactFittingFailure)
         &&record.infrastructureFailure!==true&&!(record.evidence||[]).some(v=>/^(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)$/i.test(clean(v)));
       // 실제 자산 실패/성공을 먼저 전달한다. 일반 클라우드 성공은 자산 제작 성과로 추천하지 않는다.
       if(verifiedAssetPass||verifiedAssetFailure){score+=80;reasons.push('verified-asset-production-feedback');}
@@ -1604,7 +1635,8 @@ export function retrieveUnifiedLearning({task={},experienceInput={},codePatterns
     failureFingerprint,
     domainClassification,
     ...(buildingTask?{buildingFeedbackScope:'VERIFIED_SAME_GAME_BUILDING_OUTCOMES_ONLY'}:{}),
-    failureLocalMemory:ranked.filter(x=>x.reasons.includes('same-game-same-failure')||x.reasons.includes('same-failure')).slice(0,5).map(x=>({id:x.record.id,gameId:x.record.gameId,engine:x.record.engine,outcome:x.record.outcome,failureCause:x.record.failureCause,reusablePatterns:x.record.reusablePatterns,avoidPatterns:x.record.avoidPatterns,relevance:x.score,reasons:x.reasons,verified:true,reusable:true})),
+    ...(sourceFittingTask?{fittingFeedbackScope:'EXACT_SOURCE_VERIFIED_CLIPPING_ONLY',fittingSourceSha256}:{}),
+    failureLocalMemory:ranked.filter(x=>x.reasons.includes('same-game-same-failure')||x.reasons.includes('same-failure')||x.reasons.includes('same-source-verified-clothing-clipping')).slice(0,5).map(x=>({id:x.record.id,gameId:x.record.gameId,engine:x.record.engine,outcome:x.record.outcome,failureCause:x.record.failureCause,reusablePatterns:x.record.reusablePatterns,avoidPatterns:x.record.avoidPatterns,relevance:x.score,reasons:x.reasons,verified:true,reusable:true})),
     // [자체 제작 환류] 승인된 같은 게임의 실제 자산 증거를 기존 경험 조회에서 전달한다.
     // 원본 제작 수치는 메인 제작 계획에서 실제 GLB/제작 영수증과 다시 대조한다.
     nativeAssetRecipeEvidence:assetTask?ranked.flatMap(({record})=>{
@@ -1654,6 +1686,10 @@ export function learningGuidance(context={}){
   const lines=['[VIBE VERIFIED LEARNING MOTOR]',exactAssetMotionPriority?'우선순위=exact-asset+motion > same-game+same-failure > Roblox target이면 verified Open Cloud runtime > same-failure > same-game > same-engine > system-match > general. Studio-local 또는 캐시된 로컬 증거는 cloud production runtime PASS를 대신하지 않는다.':'우선순위=same-game+same-failure > Roblox target이면 verified Open Cloud runtime > same-failure > same-game > same-engine > system-match > general. Studio-local 또는 캐시된 로컬 증거는 cloud production runtime PASS를 대신하지 않는다.'];
   if(context.buildingFeedbackScope==='VERIFIED_SAME_GAME_BUILDING_OUTCOMES_ONLY')
     lines.push('- building-feedback: prefer same-game verified building successes and failure causes; preserve explicit dimensions, style, purpose, openings and collision; compare fresh actual asset/runtime evidence; no automatic parameter promotion from static or private unreviewed outputs.');
+  if(context.fittingFeedbackScope==='EXACT_SOURCE_VERIFIED_CLIPPING_ONLY')
+    lines.push(context.fittingSourceSha256
+      ?'- wardrobe-feedback: apply bounded rework only to the exact source '+context.fittingSourceSha256+' with verified clipping evidence; preserve rig, UV and existing fitting budget; compare actual native wear before learning success.'
+      :'- wardrobe-feedback: exact source identity unavailable or ambiguous; use general verified fitting principles only, not source-specific clearance changes.');
   if(context.failureFingerprint)lines.push(`- current-failure-fingerprint=${context.failureFingerprint}`);
   if(/UNITY_3D_SPATIAL|READINESS_NATIVE_3D_MESH_EVIDENCE_REQUIRED|UNITY_WEB_(?:2D_GAMEPLAY_FORBIDDEN_REDEVELOP_3D|3D_ONLY_POLICY_REQUIRED|NATIVE_3D_ONLY_POLICY_REQUIRED)/.test(clean(context.failureFingerprint)))
     lines.push('- unity-native-3d-repair: prefer verified same-game real-MeshFilter mesh/triangle/material causality; reject 2D/2.5D final surfaces and synthetic PASS. Verify WebGL gameplay/mobile/save regression before positive learning.');
