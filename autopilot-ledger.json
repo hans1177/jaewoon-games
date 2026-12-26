@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798248128652,
-      "pending": false,
-      "lastSha": "45853f27ed8c477499a0b1dd0f72f8f15a6c7df8",
+      "lastAt": 1798299677467,
+      "pending": true,
+      "lastSha": "a31a6828cb51310eebdad7edb091f1d8efe04880",
       "runs": 24,
       "ema": 0.999,
       "failStreak": 8,
@@ -89,11 +89,11 @@
     },
     "mare-essentia:ui2": {
       "lastAt": 1798295315714,
-      "pending": true,
+      "pending": false,
       "lastSha": "8e98ab6710217fb6dd7abd865e9a3fed3ec72a92",
-      "runs": 1,
-      "ema": 0.65,
-      "failStreak": 1,
+      "runs": 2,
+      "ema": 0.755,
+      "failStreak": 2,
       "lastResult": "FAILED"
     },
     "fantasy-survival:region": {
@@ -220,7 +220,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51956946424:a6a35a4dce3239bd45deb28e682cdd767e890583"
+    "mare-essentia": "studio:51961253803:9ed1752ff5d6df0d14ad16aa561cedea17f13882"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -337,12 +337,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step44:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] antUI.Util.CommandExecution:80: AssistantCommand:1: PORT_CAPTURE_BUILD_FAI",
+      "text": "Studio 점검이 중간에 멈춤: MCP timeout: tools/call",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798275288530,
-      "seen": 108
+      "lastAt": 1798299677467,
+      "seen": 109
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -741,7 +741,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:europe",
     "mare-essentia:assetsizes",
     "mare-essentia:holes",
@@ -752,10 +751,11 @@
     "mare-essentia:ports",
     "mare-essentia:regions",
     "mare-essentia:poselab",
-    "mare-essentia:ui2"
+    "mare-essentia:ui2",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798295315714,
-  "lastDecisionAt": 1798295315714,
+  "lastDispatchAt": 1798299677467,
+  "lastDecisionAt": 1798299677467,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
