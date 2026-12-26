@@ -1,41 +1,41 @@
 {
-  "runId": "51915383531",
+  "runId": "51915578277",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
-  "scriptSha256": "afcec38603f1da996c1f319897d1289c0cb09127b684fb387814f7ba3f1fe8ec",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-startports.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-startports.json",
+  "scriptSha256": "527c46e9e7a22d2c47713a34707943d1d3ed80620060a0a3fef60661d1dce0b6",
   "portBatch": null,
   "sourceRevision": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51915383531",
+    "name": "studio-frames-51915578277",
     "retentionDays": 1,
-    "runId": "51915383531"
+    "runId": "51915578277"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
+  "mainShaAtArchive": "aa2f306e32f44d35cbfb5e0c3f1282db950e27a4",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 3,
+    "plannedSteps": 80,
+    "completedSteps": 45,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 0,
+    "plannedFrames": 26,
+    "capturedFrames": 14,
     "abortedEarly": true
   },
   "errors": [
-    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+    "step44:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] antUI.Util.CommandExecution:80: AssistantCommand:1: PORT_CAPTURE_BUILD_FAILED:nagasaki:ReplicatedStorage.Shared.PortScene:339: attempt to index nil with 'IsA' | text"
   ],
   "compositeErrors": {
     "groups": [
       {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "signature": "PORT_CAPTURE_BUILD_FAILED",
         "count": 1,
         "steps": [
-          2
+          44
         ],
         "screenshots": [],
         "screenshotFiles": [],
@@ -44,8 +44,14 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 7,
-    "consoleErrors": [],
+    "remainingSteps": 35,
+    "consoleErrors": [
+      {
+        "type": "studio-asset-load-error",
+        "actionId": null,
+        "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://76705486185021 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://76705486185021 failed due to: HTTP 403 (Forbidden) Failed to load animation with sanitized ID rbxassetid://76705486185021: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=76705486185021&serverplaceid=0 ContentId: rbxassetid://116278721499101 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://114223415926197 failed due to: HTTP"
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
@@ -435,8 +441,330 @@
     },
     {
       "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_bird_paradise",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 3,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "capture",
+      "name": "london_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "london_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "london_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "london_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "amsterdam_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "amsterdam_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "amsterdam_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "amsterdam_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "rouen_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "rouen_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "rouen_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "rouen_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "lisbon_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "lisbon_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "capture",
+      "name": "lisbon_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "lisbon_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 26,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "capture",
+      "name": "istanbul_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "istanbul_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "capture",
+      "name": "istanbul_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "istanbul_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 32,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "capture",
+      "name": "zanzibar_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "zanzibar_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "capture",
+      "name": "zanzibar_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "zanzibar_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 38,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "capture",
+      "name": "calicut_L3_top",
+      "status": "PASS",
+      "screenshots": [
+        "calicut_L3_top-0.jpg"
+      ]
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 42,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 43,
+      "type": "capture",
+      "name": "calicut_L3_street",
+      "status": "PASS",
+      "screenshots": [
+        "calicut_L3_street-0.jpg"
+      ]
+    },
+    {
+      "step": 44,
+      "type": "luau",
+      "name": "",
       "status": "FAIL",
       "screenshots": [],
       "failureScreenshots": [],
@@ -444,63 +772,513 @@
       "failureScreenshotError": null
     },
     {
-      "step": 3,
+      "step": 45,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 46,
+      "type": "capture",
+      "name": "nagasaki_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 47,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 5,
+      "step": 48,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 6,
+      "step": 49,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_bird_paradise",
+      "name": "nagasaki_L3_street",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 7,
+      "step": 50,
       "type": "luau",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 8,
+      "step": 51,
       "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
-      "step": 9,
+      "step": 52,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_bird_paradise_side",
+      "name": "veracruz_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 53,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 54,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 55,
+      "type": "capture",
+      "name": "veracruz_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 56,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 57,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 58,
+      "type": "capture",
+      "name": "busan_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 59,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 60,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 61,
+      "type": "capture",
+      "name": "busan_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 62,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 63,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "capture",
+      "name": "canton_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 65,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 66,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 67,
+      "type": "capture",
+      "name": "canton_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 68,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 69,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 70,
+      "type": "capture",
+      "name": "sydney_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 71,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 72,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 73,
+      "type": "capture",
+      "name": "sydney_L3_street",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 74,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 75,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 76,
+      "type": "capture",
+      "name": "cartagena_indias_L3_top",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 77,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 78,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 79,
+      "type": "capture",
+      "name": "cartagena_indias_L3_street",
       "status": "NOT_RUN",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "amsterdam_L3_street-0.jpg",
+      "sha256": "1aba504168de1914a241d4434ef47724a14aa591b5ec14065d992bdf7a58a1cb",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "amsterdam_L3_top-0.jpg",
+      "sha256": "0958a12f8dbb9de64a99abcfa61bc222929ad89f33a52041a03899e039a2adb7",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "calicut_L3_street-0.jpg",
+      "sha256": "3496ca3a5e9f4753bca6912268a35bd53de8f681312e2eed49218ee7fb76ad78",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "calicut_L3_top-0.jpg",
+      "sha256": "91af38afcbff54ffd9079a8db0dad69fc186ebbbb46d3723f72a6ba1f204e643",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "istanbul_L3_street-0.jpg",
+      "sha256": "fb03a3cf6a61614c85d6c0d9bd3356f7d01d32dfb59008a8fd8e8ada9f2001a4",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "istanbul_L3_top-0.jpg",
+      "sha256": "a9894d1ebf07c4910aca8f3e0f6a18b2c141b739d0e690bd9b844b4b4ddd7a9d",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "lisbon_L3_street-0.jpg",
+      "sha256": "da94d1a68d2434e04212b49155b346339c4a9975d6055ea6c4e3de14c39ac6aa",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "lisbon_L3_top-0.jpg",
+      "sha256": "225de0cac338d03050ad48b596cda264a86a9cf3d3aba1777f01874e0d56dba5",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "london_L3_street-0.jpg",
+      "sha256": "fa74f0ce82d65647d256b5240f44649d6f25762d02a5b270abab69a6500ef4eb",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "london_L3_top-0.jpg",
+      "sha256": "5926f9bcdd4c15895442190ad6f000cfbd11533f09238fd97995fcf5f552cdec",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "rouen_L3_street-0.jpg",
+      "sha256": "8da23773d7ec3d5830368870944814d2513baf032938e4a005ec761bbe581b46",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "rouen_L3_top-0.jpg",
+      "sha256": "aedd17062d42d5de51d828998f539be46e1bd39c8cde8f7e0752ddd668d2fb63",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "zanzibar_L3_street-0.jpg",
+      "sha256": "5ebd6bb7f73b68e42cfbee2311b4e8a1432ec169c27b5b1397d03d7057118914",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    },
+    {
+      "name": "zanzibar_L3_top-0.jpg",
+      "sha256": "8514da9a463ec87fea444cd8f46031e947a5408f76dc26d522fcddfc39390898",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51915578277"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 14,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 14,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "amsterdam_L3_street-0.jpg",
+        "bytes": 157882,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "amsterdam_L3_top-0.jpg",
+        "bytes": 77088,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "calicut_L3_street-0.jpg",
+        "bytes": 142664,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "calicut_L3_top-0.jpg",
+        "bytes": 64497,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "istanbul_L3_street-0.jpg",
+        "bytes": 164638,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "istanbul_L3_top-0.jpg",
+        "bytes": 72532,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "lisbon_L3_street-0.jpg",
+        "bytes": 159971,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "lisbon_L3_top-0.jpg",
+        "bytes": 73308,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "london_L3_street-0.jpg",
+        "bytes": 143490,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "london_L3_top-0.jpg",
+        "bytes": 77298,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "rouen_L3_street-0.jpg",
+        "bytes": 148953,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "rouen_L3_top-0.jpg",
+        "bytes": 70140,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "zanzibar_L3_street-0.jpg",
+        "bytes": 152516,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      },
+      {
+        "name": "zanzibar_L3_top-0.jpg",
+        "bytes": 68085,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
