@@ -77,7 +77,7 @@ static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 			if HATS[l.hat][k] is Array and k != "hat_plume" and l.hat != "gat": l.dye[k] = h
 	return l
 ## 한 번만 하고 돌아오는 동작 / 싸움 동작
-const ONCE := ["jump", "leap", "duck", "slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "fish_cast", "plant", "pickup", "drink"]
+const ONCE := ["jump", "leap", "duck", "slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "fish_cast", "plant", "pickup", "drink", "farm_harvest", "farm_seed", "farm_water", "give"]
 const FIGHT := ["slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "duck"]
 const MOVES := ["idle", "walk", "run", "jump", "leap", "duck", "dodge", "block", "hit", "down", "fish_cast", "fish_reel", "chop", "dig", "hammer", "saw", "row", "sweep", "rope", "cook", "plant", "pickup", "drink", "climb", "push"]
 const TIES := {"sangtu": ["linen", Color(0.03, 0.03, 0.035)], "ming": ["satin", Color(0.10, 0.22, 0.20)], "ssang": ["satin", Color(0.45, 0.05, 0.06)], "chonmage": ["linen", Color(0.75, 0.73, 0.68)], "sohatsu": ["linen", Color(0.40, 0.06, 0.05)], "daenggi": ["satin", Color(0.42, 0.03, 0.05)], "jjok": ["satin", Color(0.55, 0.62, 0.56)], "suihatsu": ["linen", Color(0.80, 0.78, 0.72)]}
@@ -334,21 +334,21 @@ const FACES := {
 
 ## 나라마다 두드러지는 결(평균적인 인상일 뿐, 한 나라 안에서도 여섯 사람이 모두 다르다): 피부·머리빛·눈빛·수염·이목구비
 const NATION_FACE := {
-	"korea": {"type": "east_asia", "skin": [1, 0, 1, 1, 2, 0], "hair": ["black", "black", "black", "black", "black", "dark"], "eye": ["brown"], "beard": ["short", "wisp", "", "mous", "full", "goat"], "m": {"cheek": 0.35, "eye_lid": 0.35, "eye_tilt": 0.10, "nose_long": 0.10, "jaw": 0.22, "lips": -0.10}},
-	"japan": {"type": "east_asia", "skin": [1, 1, 2, 0, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["thin", "", "mous", "goat", "thin", "short"], "m": {"face_long": 0.38, "eye_lid": -0.40, "nose_bridge": 0.42, "nose_long": 0.28, "chin": -0.28, "brow": -0.28, "cheek": -0.25, "eye_deep": 0.30}},
-	"china": {"type": "east_asia", "skin": [1, 2, 3, 1, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["sage", "", "wisp", "goat", "sage", "mous"], "m": {"eye_tilt": 0.42, "forehead": 0.32, "jaw_line": -0.30, "brow_angle": 0.35, "nose_wide": 0.18, "face_wide": 0.12}},
-	"portugal": {"type": "med", "skin": [2, 3, 2, 3, 1, 2], "hair": ["black", "dark", "dark", "black", "brown", "dark"], "eye": ["brown", "brownlight"], "beard": ["full", "short", "mous", "full", "", "goat"], "m": {"nose_bridge": 0.22, "eye_deep": 0.25, "face_long": -0.15, "nostril": 0.15}},
-	"spain": {"type": "med", "skin": [2, 2, 3, 1, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown"], "beard": ["vandyke", "curl", "vandyke", "goat", "", "full"], "m": {"face_long": 0.35, "cheek_full": -0.25, "brow": -0.25, "nose_long": 0.20, "chin": 0.25}},
-	"france": {"type": "north", "skin": [1, 0, 1, 2, 1, 0], "hair": ["chestnut", "brown", "dark", "brown", "chestnut", "dark"], "eye": ["brownlight", "green", "grey"], "beard": ["curl", "thin", "", "vandyke", "mous", "short"], "m": {"nose_long": 0.42, "nose_tip": -0.25, "lips": 0.25, "mouth_wide": -0.15, "cheek": 0.15}},
-	"venice": {"type": "med", "skin": [2, 1, 2, 2, 3, 1], "hair": ["brown", "dark", "chestnut", "black", "dark", "brown"], "eye": ["brownlight", "green", "brown"], "beard": ["short", "full", "", "curtain", "long", "vandyke"], "m": {"nose_bridge": 0.55, "eye_size": 0.20, "forehead": 0.25, "jaw": -0.15}},
-	"england": {"type": "north", "skin": [0, 0, 1, 0, 1, 0], "hair": ["chestnut", "brown", "chestnut", "blond", "dark", "brown"], "eye": ["grey", "green", "blue"], "beard": ["", "short", "mous", "", "curtain", "full"], "m": {"cheek_full": 0.35, "nose_tip": 0.30, "nose_wide": 0.20, "ear": 0.30, "jaw_line": 0.15}},
-	"netherlands": {"type": "north", "skin": [0, 1, 0, 0, 1, 0], "hair": ["blond", "brown", "blond", "chestnut", "blond", "brown"], "eye": ["blue", "grey", "green"], "beard": ["curtain", "", "vandyke", "short", "goat", "curtain"], "m": {"forehead": 0.40, "jaw": 0.30, "chin": 0.20, "eye_gap": 0.20, "nose_long": 0.15}},
-	"denmark": {"type": "north", "skin": [0, 0, 1, 0, 0, 1], "hair": ["blond", "blond", "chestnut", "blond", "brown", "blond"], "eye": ["blue", "blue", "grey"], "beard": ["full", "long", "short", "", "full", "curtain"], "m": {"jaw_line": 0.55, "brow": -0.30, "eye_deep": 0.35, "nose_wide": 0.25, "cheek": 0.15}},
-	"sweden": {"type": "north", "skin": [0, 0, 0, 1, 0, 0], "hair": ["blond", "blond", "brown", "blond", "chestnut", "blond"], "eye": ["blue", "grey", "blue"], "beard": ["long", "", "curtain", "short", "full", "mous"], "m": {"face_long": 0.40, "cheek": 0.42, "nose_wide": -0.25, "lips": -0.15, "eye_tilt": 0.20}},
-	"ottoman": {"type": "west_asia", "skin": [3, 2, 4, 3, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown", "brownlight"], "beard": ["full", "long", "curl", "mous", "short", "full"], "m": {"nose_bridge": 0.18, "brow": -0.20, "eye_open": 0.15}},
-	"malabar": {"type": "south_asia", "skin": [5, 4, 6, 5, 4, 5], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["mous", "curl", "", "full", "short", "mous"], "m": {"eye_size": 0.12, "lips": 0.15}},
-	"swahili": {"type": "west_africa", "skin": [7, 6, 7, 5, 6, 7], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["short", "goat", "", "curtain", "full", "short"], "m": {"cheek": 0.20, "forehead": 0.15, "nose_bridge": 0.20}},
-	"new_spain": {"type": "med", "skin": [3, 4, 3, 2, 4, 3], "hair": ["black", "black", "dark", "black", "dark", "black"], "eye": ["brown"], "beard": ["mous", "short", "", "goat", "full", "vandyke"], "m": {"cheek": 0.30, "eye_tilt": 0.20, "face_wide": 0.20, "nose_wide": 0.20, "eye_fold": 0.15}}}
+	"korea": {"type": "east_asia", "skin": [1, 0, 1, 1, 2, 0], "hair": ["black", "black", "black", "black", "black", "dark"], "eye": ["brown"], "beard": ["short", "wisp", "", "mous", "full", "goat"], "m": {"cheek": 0.58, "eye_lid": 0.58, "eye_tilt": 0.17, "nose_long": 0.17, "jaw": 0.36, "lips": -0.17}},
+	"japan": {"type": "east_asia", "skin": [1, 1, 2, 0, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["thin", "", "mous", "goat", "thin", "short"], "m": {"face_long": 0.63, "eye_lid": -0.66, "nose_bridge": 0.69, "nose_long": 0.46, "chin": -0.46, "brow": -0.46, "cheek": -0.41, "eye_deep": 0.49}},
+	"china": {"type": "east_asia", "skin": [1, 2, 3, 1, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["sage", "", "wisp", "goat", "sage", "mous"], "m": {"eye_tilt": 0.69, "forehead": 0.53, "jaw_line": -0.49, "brow_angle": 0.58, "nose_wide": 0.30, "face_wide": 0.20}},
+	"portugal": {"type": "med", "skin": [2, 3, 2, 3, 1, 2], "hair": ["black", "dark", "dark", "black", "brown", "dark"], "eye": ["brown", "brownlight"], "beard": ["full", "short", "mous", "full", "", "goat"], "m": {"nose_bridge": 0.36, "eye_deep": 0.41, "face_long": -0.25, "nostril": 0.25}},
+	"spain": {"type": "med", "skin": [2, 2, 3, 1, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown"], "beard": ["vandyke", "curl", "vandyke", "goat", "", "full"], "m": {"face_long": 0.58, "cheek_full": -0.41, "brow": -0.41, "nose_long": 0.33, "chin": 0.41}},
+	"france": {"type": "north", "skin": [1, 0, 1, 2, 1, 0], "hair": ["chestnut", "brown", "dark", "brown", "chestnut", "dark"], "eye": ["brownlight", "green", "grey"], "beard": ["curl", "thin", "", "vandyke", "mous", "short"], "m": {"nose_long": 0.69, "nose_tip": -0.41, "lips": 0.41, "mouth_wide": -0.25, "cheek": 0.25}},
+	"venice": {"type": "med", "skin": [2, 1, 2, 2, 3, 1], "hair": ["brown", "dark", "chestnut", "black", "dark", "brown"], "eye": ["brownlight", "green", "brown"], "beard": ["short", "full", "", "curtain", "long", "vandyke"], "m": {"nose_bridge": 0.91, "eye_size": 0.33, "forehead": 0.41, "jaw": -0.25}},
+	"england": {"type": "north", "skin": [0, 0, 1, 0, 1, 0], "hair": ["chestnut", "brown", "chestnut", "blond", "dark", "brown"], "eye": ["grey", "green", "blue"], "beard": ["", "short", "mous", "", "curtain", "full"], "m": {"cheek_full": 0.58, "nose_tip": 0.49, "nose_wide": 0.33, "ear": 0.49, "jaw_line": 0.25}},
+	"netherlands": {"type": "north", "skin": [0, 1, 0, 0, 1, 0], "hair": ["blond", "brown", "blond", "chestnut", "blond", "brown"], "eye": ["blue", "grey", "green"], "beard": ["curtain", "", "vandyke", "short", "goat", "curtain"], "m": {"forehead": 0.66, "jaw": 0.49, "chin": 0.33, "eye_gap": 0.33, "nose_long": 0.25}},
+	"denmark": {"type": "north", "skin": [0, 0, 1, 0, 0, 1], "hair": ["blond", "blond", "chestnut", "blond", "brown", "blond"], "eye": ["blue", "blue", "grey"], "beard": ["full", "long", "short", "", "full", "curtain"], "m": {"jaw_line": 0.91, "brow": -0.49, "eye_deep": 0.58, "nose_wide": 0.41, "cheek": 0.25}},
+	"sweden": {"type": "north", "skin": [0, 0, 0, 1, 0, 0], "hair": ["blond", "blond", "brown", "blond", "chestnut", "blond"], "eye": ["blue", "grey", "blue"], "beard": ["long", "", "curtain", "short", "full", "mous"], "m": {"face_long": 0.66, "cheek": 0.69, "nose_wide": -0.41, "lips": -0.25, "eye_tilt": 0.33}},
+	"ottoman": {"type": "west_asia", "skin": [3, 2, 4, 3, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown", "brownlight"], "beard": ["full", "long", "curl", "mous", "short", "full"], "m": {"nose_bridge": 0.30, "brow": -0.33, "eye_open": 0.25}},
+	"malabar": {"type": "south_asia", "skin": [5, 4, 6, 5, 4, 5], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["mous", "curl", "", "full", "short", "mous"], "m": {"eye_size": 0.20, "lips": 0.25}},
+	"swahili": {"type": "west_africa", "skin": [7, 6, 7, 5, 6, 7], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["short", "goat", "", "curtain", "full", "short"], "m": {"cheek": 0.33, "forehead": 0.25, "nose_bridge": 0.33}},
+	"new_spain": {"type": "med", "skin": [3, 4, 3, 2, 4, 3], "hair": ["black", "black", "dark", "black", "dark", "black"], "eye": ["brown"], "beard": ["mous", "short", "", "goat", "full", "vandyke"], "m": {"cheek": 0.49, "eye_tilt": 0.33, "face_wide": 0.33, "nose_wide": 0.33, "eye_fold": 0.25}}}
 
 ## 얼굴본을 입힌다. r 이 있으면 사람마다 조금씩 흔든다.
 static func face_look(l: Dictionary, i: int, r: RandomNumberGenerator = null) -> void:
@@ -371,7 +371,7 @@ static func nation_face(l: Dictionary, nid: String, i: int, r: RandomNumberGener
 	l.type = n.type
 	face_look(l, i, r)
 	l.nation = nid
-	for k in n.m: l.morph[k] = clampf(float(l.morph.get(k, 0.0)) * 0.8 + float(n.m[k]) * (r.randf_range(0.7, 1.3) if r else 1.0), -1.0, 1.0)
+	for k in n.m: l.morph[k] = clampf(float(l.morph.get(k, 0.0)) * 0.7 + float(n.m[k]) * (r.randf_range(0.7, 1.3) if r else 1.0), -1.0, 1.0)
 	var q := posmod(i, 6)
 	l.skin = n.skin[q]
 	l.hair_col = n.hair[q]
@@ -556,7 +556,7 @@ func _process(d: float) -> void:
 	var v := global_basis.inverse() * (here - _last) / d
 	_last = here
 	var walk := 0.0
-	if anim and _state in ["walk", "run"]:
+	if anim and _state in ["walk", "run", "sprint", "carry_walk"]:
 		walk = float(gait[_state].speed) * anim.speed_scale
 		if v.length() < 0.2: v = Vector3(0, 0, walk)   # 제자리걸음 미리보기
 	_stir = lerpf(_stir, clampf(walk / 3.0, 0.0, 1.0), 1.0 - exp(-d * 5.0))
@@ -1277,9 +1277,9 @@ func move(speed: float) -> void:
 		play("idle")
 		anim.speed_scale = 1.0
 		return
-	var s := "walk" if speed < (float(gait.walk.speed) + float(gait.run.speed)) * 0.5 else "run"
+	var s := "walk" if speed < (float(gait.walk.speed) + float(gait.run.speed)) * 0.5 else ("run" if speed < 4.5 or not gait.has("sprint") or str(look.arms) != "" else "sprint")
 	var ph := -1.0
-	if _state in ["walk", "run"] and _state != s: ph = anim.current_animation_position / maxf(0.01, anim.current_animation_length)
+	if _state in ["walk", "run", "sprint"] and _state != s: ph = anim.current_animation_position / maxf(0.01, anim.current_animation_length)
 	play(s, 0.3)
 	if ph >= 0.0: anim.seek(ph * anim.current_animation_length)   # 같은 발에서 이어진다
 	anim.speed_scale = clampf(speed / (float(gait[s].speed) * scale.x), 0.5, 1.8)

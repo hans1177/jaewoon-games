@@ -75,9 +75,11 @@ func open(j: Dictionary) -> void:
 	stage.add_child(man)
 	man.build(l)
 	man.play("idle", 0.0)
+	if pals: pals.watch = man
 	_beats()
 	_stand(0, true)
 	_lamp(origin + Vector3(1.5, 3.2, -4.5), Color(1.0, 0.93, 0.84), 1.6 if j.kind in ["craft", "cook"] else 0.9, 12.0)
+	if j.kind in ["craft", "cook"]: _lamp(Vector3(-0.7, 1.35, -2.4), Color(1.0, 0.90, 0.78), 1.5, 4.5)   # 고개 숙인 얼굴이 어둡지 않게
 	hud = Control.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -104,11 +106,11 @@ func _beats() -> void:
 	var k := str(job.kind)
 	match k:
 		"plant", "harvest":
-			for i in 8: beats.append({"kind": "ring", "at": _spot(i) + Vector3(0, 0.1 if k == "plant" else 0.55, 0), "i": i, "anim": "plant" if k == "plant" else ("dig" if str(job.good) == "potato" else "pickup")})
+			for i in 8: beats.append({"kind": "ring", "at": _spot(i) + Vector3(0, 0.1 if k == "plant" else 0.55, 0), "i": i, "anim": "farm_seed" if k == "plant" else ("dig" if str(job.good) == "potato" else "farm_harvest")})
 		"tend":
-			for i in 8: beats.append({"kind": "hold", "at": _spot(i) + Vector3(0, 0.35, 0), "i": i, "anim": "plant"})
+			for i in 8: beats.append({"kind": "hold", "at": _spot(i) + Vector3(0, 0.35, 0), "i": i, "anim": "farm_water"})
 		"orchard":
-			for i in 8: beats.append({"kind": "ring", "at": (plants[i] as Node3D).global_position, "i": i, "anim": "pickup" if i % 3 == 2 else "chop"})
+			for i in 8: beats.append({"kind": "ring", "at": (plants[i] as Node3D).global_position, "i": i, "anim": "farm_harvest" if i % 3 == 2 else "give"})
 		"craft":
 			for i in 10: beats.append({"kind": "ring", "at": origin + Vector3(-0.05 + 0.16 * sin(i * 2.4), 1.0, -0.62), "i": i, "anim": "hammer"})
 		"cook":
@@ -164,10 +166,11 @@ func _judge(q: float) -> void:
 	var pr := Detail.praise(combo)
 	if pr != "" and combo in [4, 6, 8]: flash = pr
 	flash_t = 0.9
-	man.play(str(b.anim), 0.10)
-	var hit := {"plant": 0.40, "dig": 0.42, "pickup": 0.34, "chop": 0.36, "hammer": 0.20, "cook": 0.15}.get(str(b.anim), 0.3) as float
+	if b.kind != "hold": man.play(str(b.anim), 0.18)
+	if str(b.anim).begins_with("farm") or b.anim == "give": man.pace = 1.7
+	var hit := {"farm_seed": 0.62, "farm_harvest": 0.55, "give": 0.42, "plant": 0.40, "dig": 0.42, "pickup": 0.34, "chop": 0.36, "hammer": 0.20, "cook": 0.15}.get(str(b.anim), 0.3) as float
 	get_tree().create_timer(hit).timeout.connect(_effect.bind(at, q))
-	wait = {"craft": 0.42, "cook": 0.6, "orchard": 1.15}.get(str(job.kind), 1.35)
+	wait = {"craft": 0.42, "cook": 0.6, "orchard": 1.3}.get(str(job.kind), 1.5)
 
 ## 손이 닿는 순간 벌어지는 일
 func _effect(n: int, q: float) -> void:
@@ -287,7 +290,7 @@ func _process(d: float) -> void:
 		"hold":
 			if auto: held = true
 			if held:
-				if man._state != "plant": man.play("plant", 0.2)
+				if man._state != "farm_water": man.play("farm_water", 0.25)
 				pour.global_position = Vector3(b.at.x + 0.05, b.at.y + 0.62, b.at.z + 0.22)
 				fill += d * 0.72 * (1.0 + 0.05 * at)
 				if auto and fill >= 0.82: _release()
@@ -382,7 +385,7 @@ func _draw_hud() -> void:
 
 # ---------- 밭과 과수원 ----------
 func _soil_y(x: float, z: float) -> float:
-	return ex.ground(x, z) + 0.10
+	return ex.ground(x, z) + 0.20
 
 func _field() -> void:
 	var spec: Dictionary = Land.spec(GameState.port_id).duplicate()
@@ -393,6 +396,7 @@ func _field() -> void:
 	origin = Vector3(ex.path_x(0.0), 0, 0)
 	origin.y = ex.ground(origin.x, 0.0)
 	_clear(Rect2(origin.x - 6.2, -4.6, 12.4, 10.4))
+	_mow(Rect2(origin.x - 6.4, 5.8, 12.8, 6.0))
 	if job.kind == "orchard":
 		_orchard()
 		return
@@ -406,7 +410,7 @@ func _field() -> void:
 	var H := func(x: float, z: float) -> float:
 		var edge := minf(minf(x - (origin.x - 5.6), origin.x + 5.6 - x), minf(z + 2.2, 5.0 - z))
 		var lump: float = ex.nz.get_noise_2d(x * 90.0, z * 90.0) * 0.035 + ex.nz.get_noise_2d(x * 260.0, z * 260.0) * 0.020
-		return ex.ground(x, z) + 0.02 + 0.085 * (0.5 + 0.5 * cos((z - 0.0) * TAU / 1.2)) * smoothstep(0.0, 0.5, edge) + lump * smoothstep(0.0, 0.3, edge) - 0.10 * (1.0 - smoothstep(0.0, 0.35, edge))
+		return ex.ground(x, z) + 0.12 + 0.085 * (0.5 + 0.5 * cos((z - 0.0) * TAU / 1.2)) * smoothstep(0.0, 0.5, edge) + lump * smoothstep(0.0, 0.3, edge) - 0.30 * (1.0 - smoothstep(0.0, 0.35, edge))
 	for i in nx + 1:
 		for j2 in nz + 1:
 			var x: float = X.call(i)
@@ -415,7 +419,7 @@ func _field() -> void:
 			var e := 0.05
 			s.set_normal(Vector3(H.call(x - e, z) - H.call(x + e, z), 2.0 * e, H.call(x, z - e) - H.call(x, z + e)).normalized())
 			var k: float = 0.78 + 0.30 * (0.5 + 0.5 * cos(z * TAU / 1.2)) + 0.25 * ex.nz.get_noise_2d(x * 40.0, z * 40.0)
-			s.set_color(Color(0.42 * k, 0.29 * k, 0.185 * k))
+			s.set_color(Color(0.30 * k, 0.205 * k, 0.135 * k))
 			s.set_uv(Vector2(x, z) * 0.6)
 			s.add_vertex(Vector3(x, y, z))
 	for i in nx:
@@ -426,7 +430,7 @@ func _field() -> void:
 	soil.vertex_color_use_as_albedo = true
 	soil.vertex_color_is_srgb = true
 	soil.albedo_texture = load("res://assets/env/one_plaster.webp")
-	soil.albedo_color = Color(1.5, 1.45, 1.4)
+	soil.albedo_color = Color(1.05, 1.0, 0.96)
 	soil.normal_enabled = true
 	soil.normal_texture = load("res://assets/env/one_stone_n.webp")
 	soil.normal_scale = 1.6
@@ -458,6 +462,7 @@ func _field() -> void:
 			c2.position = Vector3(x, _soil_y(x, z), z)
 			c2.scale *= rng.randf_range(0.88, 1.1)
 	_fence(-6.1, 6.1, 5.6)
+	_pasture(Rect2(origin.x - 5.5, 6.4, 11.0, 4.6))
 	basket = _basket()
 	stage.add_child(basket)
 	basket.position = Vector3(origin.x + 4.9, _soil_y(origin.x + 4.9, -1.1), -1.1)
@@ -465,8 +470,30 @@ func _field() -> void:
 	pour.direction = Vector3(0, -1, -0.15)
 	pour.gravity = Vector3(0, -7, 0)
 	stage.add_child(pour)
-	cam_to = origin + Vector3(-0.9, 2.25, -5.9)
+	cam_to = origin + Vector3(-0.9, 2.75, -5.9)
 	cam_look = origin + Vector3(0.15, 0.72, 0.5)
+
+## 울타리 너머 목장: 고장에 맞는 가축이 풀을 뜯고, 개나 고양이가 곁을 지킨다
+func _pasture(r: Rect2, near := Vector2.INF) -> void:
+	var L2 = load("res://scripts/livestock.gd")
+	var herd: Node3D = L2.new()
+	herd.rng.seed = rng.seed
+	herd.pen = r
+	herd.ground = ex.ground
+	stage.add_child(herd)
+	herd.watch = man
+	var east := str(GameState.port(GameState.port_id).get("country", "")) in ["korea", "japan", "china"]
+	var who: Array = ["cow", "goat", "cow"] if east else ["cow", "sheep", "sheep", "goat", "sheep"]
+	if small: who = who.slice(0, 2)
+	for i in who.size(): herd.add(who[i], r.position + Vector2(r.size.x * (i + 0.6) / who.size(), r.size.y * rng.randf_range(0.2, 0.8)), 4 if small else 9)
+	pals = L2.new()
+	pals.rng.seed = rng.seed + 3
+	pals.ground = ex.ground
+	pals.pen = Rect2(origin.x + 2.6, -2.6, 3.0, 1.4) if near == Vector2.INF else Rect2(near - Vector2(1.6, 1.0), Vector2(3.2, 1.6))
+	stage.add_child(pals)
+	pals.add("dog" if rng.randf() < 0.5 else "cat", pals.pen.get_center(), 5 if small else 12)
+
+var pals: Node3D
 
 ## 밭 자리의 풀·바위를 치운다
 func _clear(r: Rect2) -> void:
@@ -479,6 +506,15 @@ func _clear(r: Rect2) -> void:
 			var p := g * x.origin
 			if r.has_point(Vector2(p.x, p.z)): mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), x.origin - Vector3(0, 50, 0)))
 
+func _mow(r: Rect2) -> void:   # 뜯어 먹어 낮아진 풀밭
+	for n in ex.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh
+		if mm == null: continue
+		for i in mm.instance_count:
+			var x := mm.get_instance_transform(i)
+			var p: Vector3 = (n as Node3D).transform * x.origin
+			if r.has_point(Vector2(p.x, p.z)): mm.set_instance_transform(i, Transform3D(x.basis * Basis.from_scale(Vector3(0.6, 0.28, 0.6)), x.origin))
+
 func _paddy() -> void:   # 논물
 	var q := PlaneMesh.new()
 	q.size = Vector2(10.8, 6.8)
@@ -490,7 +526,7 @@ func _paddy() -> void:   # 논물
 	q.material = m
 	var mi := MeshInstance3D.new()
 	mi.mesh = q
-	mi.position = origin + Vector3(0, 0.065, 1.4)
+	mi.position = origin + Vector3(0, 0.165, 1.4)
 	stage.add_child(mi)
 
 func _fence(x0: float, x1: float, z: float) -> void:   # 통나무 울타리
@@ -618,7 +654,7 @@ func _yield_mesh() -> Node3D:
 				var rr := 0.036 * sin(PI * (0.18 + 0.78 * k / 14.0))
 				Arch.dome(s, Vector3(cos(an) * rr, k * 0.0165, sin(an) * rr), 0.0105, 0.011, Color("eab93a").darkened(rng.randf() * 0.12))
 			for k in 6: _blade(s, Vector3.ZERO, Vector3(cos(k * 1.05), 0.5, sin(k * 1.05)), 0.17, 0.03, 0.5, Color("8ea24f"), Color("cdca8c"), 1, 6)
-		_: Folk._lathe(s, Vector3.ZERO, [[0.0, 0.0], [0.035, 0.008], [0.055, 0.035], [0.058, 0.065], [0.042, 0.10], [0.0, 0.115]], Color("b08a58"), 12, 0.10, rng.randf() * 9.0)
+		_: Folk._lathe(s, Vector3.ZERO, [[0.0, 0.0], [0.008, 0.035], [0.035, 0.055], [0.065, 0.058], [0.10, 0.042], [0.115, 0.0]], Color("b08a58"), 12, 0.10, rng.randf() * 9.0)
 	var mi := MeshInstance3D.new()
 	mi.mesh = s.commit()
 	mi.material_override = _cmat() if good != "potato" else Folk._stuff_mat("jar")
@@ -652,7 +688,7 @@ func _basket() -> Node3D:
 		var a := TAU * (k + 0.5) / 24.0
 		Folk._tube(s, [Vector3(cos(a) * 0.23, 0, sin(a) * 0.23), Vector3(cos(a) * 0.305, 0.37, sin(a) * 0.305)], 0.009, Color("8a6638"), 5)
 	Folk._coil(s, Vector3(0, 0.375, 0), 0.31, 1.0, 0.004, 0.022, Color("b78e57"))
-	Folk._lathe(s, Vector3.ZERO, [[0.0, 0.015], [0.24, 0.015]], Color("5b4326"), 24)
+	Folk._lathe(s, Vector3.ZERO, [[0.015, 0.0], [0.016, 0.24]], Color("5b4326"), 24)
 	var h: Array = []
 	for k in 17: h.append(Vector3(cos(PI * k / 16.0) * 0.30, 0.36 + sin(PI * k / 16.0) * 0.30, 0))
 	Folk._tube(s, h, 0.017, Color("9c7443"), 7)
@@ -766,9 +802,10 @@ func _orchard() -> void:
 		a.scale = Vector3.ONE * 1.3
 	basket = _basket()
 	stage.add_child(basket)
-	basket.position = origin + Vector3(-0.9, 0, -1.3)
+	basket.position = origin + Vector3(-2.5, 0, -0.9)
 	basket.position.y = ex.ground(basket.position.x, basket.position.z)
 	basket.scale = Vector3.ONE * 1.15
+	_pasture(Rect2(origin.x - 6.0, 5.4, 12.0, 4.0), Vector2(origin.x - 2.9, -1.2))
 	cam_to = origin + Vector3(-0.6, 1.55, -5.6)
 	cam_look = origin + Vector3(0.45, 1.55, 0.6)
 
@@ -930,7 +967,7 @@ func _kitchen() -> void:
 	iron.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	Folk._lathe(s, Vector3(0, 0.46, -0.72), [[0.0, 0.0], [0.20, 0.02], [0.33, 0.13], [0.37, 0.27], [0.33, 0.40], [0.30, 0.44], [0.34, 0.48], [0.31, 0.49], [0.27, 0.44], [0.33, 0.27], [0.0, 0.22]], Color.WHITE, 40)
+	Folk._lathe(s, Vector3(0, 0.46, -0.72), [[0.0, 0.0], [0.02, 0.20], [0.13, 0.33], [0.27, 0.37], [0.40, 0.33], [0.44, 0.31], [0.48, 0.355], [0.495, 0.33], [0.44, 0.285], [0.27, 0.34], [0.22, 0.0]], Color.WHITE, 40)
 	for i in 3:
 		var a := TAU * i / 3.0 + 0.5
 		Folk._tube(s, [Vector3(cos(a) * 0.24, 0.52, -0.72 + sin(a) * 0.24), Vector3(cos(a) * 0.32, 0.20, -0.72 + sin(a) * 0.32)], 0.028, Color.WHITE, 8)

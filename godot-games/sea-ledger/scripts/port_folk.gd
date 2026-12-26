@@ -345,7 +345,9 @@ func _add(i: int) -> void:
 	match f.job:
 		"sweep", "hammer", "saw", "rope": m.play(f.job, 0.0)
 		"fish": m.play("fish_reel", 0.0)
-		_: m.play("idle", 0.0)
+		"talk": m.play(["talk", "idle_b"][i % 2], 0.0)
+		"guard": m.play("idle", 0.0)
+		_: m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.0)
 	if m.anim.current_animation != "": m.anim.seek(rng.randf() * m.anim.current_animation_length, true)
 	match f.job:   # 일감
 		"hammer": _box(m.position + m.basis.z * 0.62, Vector3(1.0, 0.72, 0.6), f.yaw)
@@ -429,6 +431,10 @@ func _live(f: Dictionary, d: float) -> void:
 	var m = f.m
 	f.t -= d
 	match f.job:
+		"talk":   # 말하고, 듣고, 팔짱 끼고. 번갈아 가며
+			if f.t <= 0.0:
+				m.play(["talk", "talk", "idle_b", "idle_fold"][rng.randi() % 4], 0.8)
+				f.t = rng.randf_range(4.0, 9.0)
 		"walk":
 			if f.step == 0:
 				if f.t <= 0.0:
@@ -437,7 +443,8 @@ func _live(f: Dictionary, d: float) -> void:
 					f.goal = Vector3(x, 0, f.home.z + rng.randf_range(-0.8, 0.8))
 					f.step = 1
 			elif _go(f, d):
-				m.move(0.0)
+				m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.6)
+				m.anim.speed_scale = 1.0
 				f.t = rng.randf_range(3.0, 9.0)
 				f.step = 0
 			if f.step == 0: _turn(f, f.yaw, d)

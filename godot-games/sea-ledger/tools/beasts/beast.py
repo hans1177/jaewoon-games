@@ -42,11 +42,11 @@ SPEC={'wolf':dict(WOLF,ref='wolf',scale=1.,thick=1.10,head=1.10,ear=.92,mane=1.7
 
 HOOF=dict(hoof=1,claw=0.,tailr=.55,earside=1.,fur=.30,mane=.6,tailfur=.5,round=0.,coat='hoof')
 SPEC.update({
- 'cat':dict(WOLF,name='cat',ref='cat',scale=.43,thick=1.22,head=.98,mw=1.05,ear=.92,fur=.62,mane=.8,tailfur=.55,tailr=.95,coat='cat',stand=(-.055,-.030)),
- 'dog':dict(WOLF,name='dog',ref='dog',scale=.86,thick=.98,head=1.02,mw=1.02,ear=.95,flop=1.,fur=.42,mane=.6,tailfur=1.1,tailr=.8,coat='dog',stand=(0,-.06)),
- 'cow':dict(WOLF,**dict(HOOF,name='cow',ref='cow',scale=1.90,thick=1.04,head=.92,mw=1.30,ear=1.05,horn='cow',udder=1.,tailr=.30,tailfur=1.0,reach=1.62)),
- 'goat':dict(WOLF,**dict(HOOF,name='goat',ref='goat',scale=1.06,thick=.92,head=.98,mw=1.02,ear=1.0,horn='goat',udder=.55,beard=1.,reach=1.42,fur=.72,mane=.9,tailfur=.9,stand=(-.09,-.05))),
- 'sheep':dict(WOLF,**dict(HOOF,name='sheep',ref='sheep',scale=1.10,thick=.92,head=1.02,mw=1.02,ear=.95,fur=1.35,mane=1.0,tailfur=1.1,tailr=1.0,wool=1.,reach=1.50,stand=(-.11,-.06)))})
+ 'cat':dict(WOLF,name='cat',ref='cat',scale=.43,thick=1.22,head=.98,mw=1.05,ear=.92,fur=.62,mane=.8,tailfur=.55,tailr=.95,reach=1.5,coat='cat',stand=(-.055,-.030)),
+ 'dog':dict(WOLF,name='dog',ref='dog',scale=.86,thick=.98,head=1.02,mw=1.02,ear=.95,flop=1.,fur=.42,mane=.6,tailfur=1.1,tailr=.8,reach=1.45,coat='dog',stand=(0,-.06)),
+ 'cow':dict(WOLF,**dict(HOOF,name='cow',ref='cow',scale=1.90,thick=1.04,head=.92,mw=1.30,ear=1.05,horn='cow',udder=1.,tailr=.30,tailfur=1.0,reach=1.85)),
+ 'goat':dict(WOLF,**dict(HOOF,name='goat',ref='goat',scale=1.06,thick=.92,head=.98,mw=1.02,ear=1.0,horn='goat',udder=.55,beard=1.,reach=1.65,fur=.72,mane=.9,tailfur=.9,stand=(-.09,-.05))),
+ 'sheep':dict(WOLF,**dict(HOOF,name='sheep',ref='sheep',scale=1.10,thick=.92,head=1.02,mw=1.02,ear=.95,fur=1.35,mane=1.0,tailfur=1.1,tailr=1.0,wool=1.,reach=1.70,stand=(-.11,-.06)))})
 
 
 def rig(s):
@@ -108,7 +108,7 @@ def torso(s,J):
     for x in np.linspace(a,b,7 if not s.get('hoof') else 11):
         c=np.where(fg[:,int(x/1000*w)])[0]
         if len(c)<4: continue
-        run=np.split(c,np.where(np.diff(c)>2)[0]+1)[0]; top,bot=run[0]/h*500,run[-1]/h*500; out.append(((x0-x)*r['m'],(r['g']-top)*r['m'],(r['g']-bot)*r['m']))
+        run=np.split(c,np.where(np.diff(c)>(60 if s.get('wool') else 2))[0]+1)[0]; top,bot=run[0]/h*500,run[-1]/h*500; out.append(((x0-x)*r['m'],(r['g']-top)*r['m'],(r['g']-bot)*r['m']))
     if s.get('hoof'):
         o_=np.array(out); q=np.polyfit(np.linspace(-1,1,len(o_)),o_[:,1:],3); X_=np.linspace(-1,1,len(o_)); f_=np.stack([np.polyval(q[:,i],X_) for i in(0,1)],1); out=[(z,float(t),float(b_)) for z,(t,b_) in zip(o_[:,0],f_)]
     md=np.median([o[1]-o[2] for o in out]); out=[(z,t,max(b_,t-md*1.18)) for z,t,b_ in out]; return out
@@ -117,7 +117,7 @@ def flesh(s,J):   # (함수, 뼈, 붙는 부드러움). 해부 순서: 몸통 �
     def C(a,b,ra,rb,bone,k=.05): a=j(a) if isinstance(a,str) else a; b=j(b) if isinstance(b,str) else b; A(lambda p:cone(p,a,b,ra*S*T,rb*S*T),bone,k)
     def E(c,r,bone,k=.05,rot=None): c=j(c) if isinstance(c,str) else c; A(lambda p:egg(p,c,np.array(r)*S*T,rot),bone,k)
     if s.get('ref'):   # 윤곽에 맞춘 몸통: 등선과 배선 사이를 타원 덩이로 채운다
-        f_=.030*s['fur']*S; tz=torso(s,J); E(j('pelvis')+v(0,-.050,.0),(.088,.095,.135),'pelvis')
+        f_=(.030*s['fur'] if not s.get('wool') else .012)*S; tz=torso(s,J); E(j('pelvis')+v(0,-.050,.0),(.088,.095,.135),'pelvis')
         for z,tp,bt in tz:
             hh=(tp-bt)/2-f_*.8; cy=(tp+bt)/2+f_*.15; bn='spine1' if z<J['spine1'][2]*.5+J['spine2'][2]*.5 else ('spine2' if z<J['spine2'][2]*.45+J['chest'][2]*.55 else 'chest'); A((lambda c_,r_:lambda p:egg(p,c_,r_))(np.array([0,cy,z]),np.array([hh*.74,hh,.135*S*T**.5])),bn,.07)
         z,tp,bt=tz[0]; hh=(tp-bt)/2-f_; E(np.array([0,(tp+bt)/2,J['chest'][2]-.02*S]),(hh*.76/S/T,hh*1.02/S/T,.17/T**.5),'chest',.08); E(j('chest')+v(0,-.105*T,.10),(.092,.115,.10),'chest',.07)
@@ -353,7 +353,7 @@ def clips(sp):
     hf=sp.get('hoof',0); D=-1.0*sp.get('reach',1.)
     fr=[]
     for i in range(8*FPS+1):   # 풀 뜯기: 고개를 숙여 뜯고, 씹고, 반 걸음 옮기고, 가끔 고개를 든다
-        t=i/FPS; k={a:np.array(b,float) for a,b in K0.items()}; dn=float(sm(0,.9,t)*(1-sm(5.7,6.5,t))); nib=max(0,br(t,.62)); k['neck']=np.array([-.05+D*dn+.05*dn*br(t,1.24),.20*dn*br(t,4.)]); k['head']=np.array([(-.12 if hf else -.28)*dn+.07*dn*br(t,.62),.10*dn*br(t,2.),.05*dn*br(t,1.3)]); k['jaw'][0]=(.07+.10*nib)*(1. if dn>.5 else .8); k['root']=np.array([0,-.030*dn,.03*dn]); k['body'][0]=-.10*dn; k['fr'][2]=.10*dn; k['fr'][1]=.05*float(np.exp(-((t-.45)/.18)**2)); k['fl'][2]=-.05*dn; k['tail']=np.array([-.05,.34*br(t,1.6)*(.4+.6*max(0,br(t,8.))),.10*br(t,.8)]); k['ear'][0]=.35*float(sm(2.,2.1,t)*(1-sm(2.3,2.4,t)))+.3*float(sm(6.8,6.9,t)*(1-sm(7.1,7.2,t))); fr.append(k)
+        t=i/FPS; k={a:np.array(b,float) for a,b in K0.items()}; dn=float(sm(0,.9,t)*(1-sm(5.7,6.5,t))); nib=max(0,br(t,.62)); k['neck']=np.array([-.05+D*dn+.05*dn*br(t,1.24),.20*dn*br(t,4.)]); k['head']=np.array([(.22 if hf else -.20)*dn+.07*dn*br(t,.62),.10*dn*br(t,2.),.05*dn*br(t,1.3)]); k['jaw'][0]=(.07+.10*nib)*(1. if dn>.5 else .8); k['root']=np.array([0,-.030*dn,.03*dn]); k['body'][0]=(-.16 if hf else -.12)*dn; k['fr'][2]=.10*dn; k['fr'][1]=.05*float(np.exp(-((t-.45)/.18)**2)); k['fl'][2]=-.05*dn; k['tail']=np.array([-.05,.34*br(t,1.6)*(.4+.6*max(0,br(t,8.))),.10*br(t,.8)]); k['ear'][0]=.35*float(sm(2.,2.1,t)*(1-sm(2.3,2.4,t)))+.3*float(sm(6.8,6.9,t)*(1-sm(7.1,7.2,t))); fr.append(k)
     C['graze']=(fr,8.,True,0)
     LY=dict(root=(0,-.40 if hf else -.36,0),fl=(.035,.02,.16,-.1),fr=(-.035,.02,.12,-.1),hl=(.06,.02,.22,0),hr=(-.06,.02,.20,0),neck=(.10,0),tail=(-.30,.35,-.1))
     fr=[]

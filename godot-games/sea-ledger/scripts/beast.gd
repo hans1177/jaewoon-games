@@ -44,6 +44,7 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 		ended.emit(str(c))
 		if c == "knock_down": play("get_up", 0.0)
 		elif c != "die" and c != "sit": play("guard" if c in ["bite", "snap", "claw", "pounce", "growl", "hit", "stagger", "get_up", "howl"] else "idle", 0.25))
+	process_priority = 10   # 녹화 자세가 놓인 다음에 몸놀림을 얹는다
 	play("idle")
 	return self
 
@@ -180,3 +181,32 @@ func _process(d: float) -> void:
 	_sw += _sv * minf(d, 0.04)
 	var loc := global_basis.inverse() * _sw
 	for m in fur: m.set_shader_parameter("sway", loc)
+	_supple(d)
+
+
+## 부드러운 몸놀림(녹화 동작 위에 얹는다): 돌 때 척추가 휘고, 꼬리는 늦게 따라오며 출렁이고, 가까운 사람을 바라본다
+var gaze := Vector3.INF
+var _yaw := INF
+var _turn := 0.0
+var _tl := [0.0, 0.0]              # 꼬리 늦음: 각, 각속도
+var _gz := [0.0, 0.0]              # 바라보는 각(좌우, 위아래)
+const CALM := ["idle", "walk", "trot", "lie", "sit_loop", "guard", "sit"]
+func _supple(d: float) -> void:
+	var y := global_rotation.y
+	if _yaw == INF: _yaw = y
+	var w := clampf(angle_difference(_yaw, y) / d, -4.0, 4.0)
+	_yaw = y
+	_turn = lerpf(_turn, w, 1.0 - exp(-6.0 * d))
+	var h := minf(d, 0.04)
+	_tl[1] += ((-_turn * 0.22 - _tl[0]) * 60.0 - _tl[1] * 6.5) * h
+	_tl[0] = clampf(_tl[0] + _tl[1] * h, -0.7, 0.7)
+	var want := Vector2.ZERO
+	if gaze != Vector3.INF and _state in CALM:
+		var l := global_transform.affine_inverse() * gaze - skel.get_bone_global_pose(skel.find_bone("head")).origin
+		if l.z > -0.4 * l.length(): want = Vector2(clampf(atan2(l.x, maxf(0.05, l.z)), -1.15, 1.15), clampf(atan2(l.y, Vector2(l.x, l.z).length()), -0.5, 0.6))
+	for i in 2: _gz[i] = lerpf(_gz[i], want[i], 1.0 - exp(-3.2 * d))
+	if absf(_turn) + absf(_tl[0]) + absf(_gz[0]) + absf(_gz[1]) < 0.004: return
+	for q in [["spine1", _turn * 0.045, 0.0], ["spine2", _turn * 0.045, 0.0], ["neck1", _turn * 0.05 + _gz[0] * 0.28, -_gz[1] * 0.25], ["neck2", _turn * 0.05 + _gz[0] * 0.30, -_gz[1] * 0.25], ["head", _gz[0] * 0.38, -_gz[1] * 0.45],
+			["tail1", _tl[0] * 0.5, 0.0], ["tail2", _tl[0] * 0.6, 0.0], ["tail3", _tl[0] * 0.7, 0.0], ["tail4", _tl[0] * 0.8, 0.0], ["tail5", _tl[0] * 0.8, 0.0]]:
+		var b := skel.find_bone(q[0])
+		if b >= 0: skel.set_bone_pose_rotation(b, (Quaternion(Vector3.UP, q[1]) * Quaternion(Vector3.RIGHT, q[2]) * skel.get_bone_pose_rotation(b)).normalized())

@@ -1,5 +1,5 @@
 from build import *
-import stance, action, joints
+import stance, action, joints, daily
 from PIL import Image
 OUT=sys.argv[2] if len(sys.argv)>2 else 'out'; os.makedirs(OUT,exist_ok=True)
 BODYF=[(q) for q,g in zip(BF,BG) if g=='body']; BVI=np.array(sorted({a for q in BODYF for a,_ in q}))
@@ -73,8 +73,8 @@ class Maker:
         r2={'names':NAMES,'parent':r['parent'],'head':H,'tail':r['tail']}
         info={}
         for nm,(f,seg,cyc) in clips.items():
-            Q,root,sp,L,e=convert(f'cmu/{f}.bvh',r2,seg,cyc)
-            if nm in('walk','run'): Q,root=stance.even(stance.soften(Q,2),root); Q,root=stance.gait(r2,Q,root,nm=='run'); Q=stance.plant(r2,Q,root,sp,L)
+            Q,root,sp,L,e=convert(f'cmu/{f}.bvh',r2,seg,cyc) if not f.startswith('ual:') else (lambda q:(q[0],q[1],q[3],q[2],0.))(daily.get(r2,f[4:]))
+            if nm in('walk','run'): Q,root=stance.even(stance.soften(Q,2),root); Q,root=stance.gait(r2,Q,root,nm=='run'); Q,root=daily.torso(r2,Q,root,nm=='run',*((.13,.20,.035,.20) if nm=='run' else (.115,.17,.055,.045))); Q=stance.plant(r2,Q,root,sp,L)
             sets=[(nm,Q,root)]
             if nm=='idle': sets=[('idle'+('_'+k if k else ''),*stance.stand(r2,Q,root,k)) for k in ['']+stance.HOLDS]+[(k2,*stance.stand(r2,{n:q[:60] for n,q in Q.items()},root[:60],k2)) for k2 in ('fire','pfire')]
             for nm2,Q,root in sets:
@@ -104,6 +104,8 @@ class Maker:
             put(nm,Q,root,L); info[nm]={'speed':0,'length':round(L,3),'loop_error':0,'swing':x.get('swing',[]),**{k:v for k,v in x.items() if k!='swing'}}
             if nm.endswith('_chain') or nm.startswith('ult_') or x.get('swing') and nm[-2:] in('_1','_2','_3') or nm in('parry','riposte'): paths[nm]=path_of(Q,root); info[nm]['go']=[int(round(v*1000)) for v in tv[::3,2]]
             if nm.startswith('dg_') and nm!='dg_fwd': Qm,rm=action.mirror(Q,root); put(nm+'_r',Qm,rm,L); info[nm+'_r']=dict(info[nm])
+        for nm,(Q,root,L,sp_) in daily.clips(r2).items():
+            low=min(min(fk(r2,Q,root,t)[1][x+'_'+d][1]-H[x+'_'+d][1] for x in ('foot','ball') for d in 'lr') for t in range(0,len(root),3)); root=root.copy(); root[:,1]-=low; put(nm,Q,root,L); info[nm]={'speed':round(sp_,3),'length':round(L,3),'loop_error':0}
         for nm,(base,keys,win) in action.A.items():
             if nm in FC: continue
             Q,root,_,L,_=action.play(r2,[(t,dict(k)) for t,k in keys],base); put(nm,Q,root,L); info[nm]={'speed':0,'length':round(L,3),'loop_error':0,'swing':win}

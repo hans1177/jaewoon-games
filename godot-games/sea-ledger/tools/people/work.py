@@ -41,7 +41,7 @@ if not F_:   # 수염 더: 콧수염+턱수염 · 턱선만 · 짧게 다듬은 
     def trim(v):
         t=np.clip((ml-.15-v[:,1])/(ml-.15-y0_),0,1); v=v.copy(); v[:,1]+=.22*t**1.2; v[:,2]-=.07*t; v[:,0]*=1-.05*t; return v
     bcut('beard_short',lambda c:c[:,1]<99,trim)
-    bcut('beard_thin',mo_,lambda v:np.stack([v[:,0]*.92,ml+.015+(v[:,1]-ml-.015)*.42,v[:,2]-.012],1))
+    bcut('beard_thin',mo_,lambda v:np.stack([v[:,0]*.92,ml+.015+(v[:,1]-ml-.015)*.70,v[:,2]+.004],1))
     def lip(x): q=bv[(np.abs(np.abs(bv[:,0])-abs(x))<.10)&(np.abs(bv[:,1]-ml)<.14)]; return np.array([x,ml+.03,(q[:,2].max() if len(q) else zf_-.2)+.015])
     chin=bv[(np.abs(bv[:,0])<.12)&(bv[:,1]<ml-.35)]; ch0=np.array([0,ml-.52,chin[np.abs(chin[:,1]-(ml-.52))<.2][:,2].max()-.02])
     def strand(P_,r0,n=26): P_=np.array(P_); t=np.linspace(0,1,n); u=np.linspace(0,1,len(P_)); q=np.stack([np.interp(t,u,P_[:,i]) for i in range(3)],1); q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4; q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4; return sweep(q,r0,r0*.8,7,taper=np.linspace(1,.12,n)**.8)
@@ -51,7 +51,7 @@ if not F_:   # 수염 더: 콧수염+턱수염 · 턱선만 · 짧게 다듬은 
             o=np.array([0,(k-2)*.028,-.012*abs(k-2)]); a_,b_,c_=[lip(sg*x)+o for x in(.03,.20,.36)]
             g.append(strand([a_,b_,c_+np.array([sg*.02,-.03,.02]),c_+np.array([sg*.15,-.01,.03]),c_+np.array([sg*.24,.10,.03]),c_+np.array([sg*.25,.21,.02]),c_+np.array([sg*.18,.27,.01])],.052))
             h.append(strand([a_,b_,c_,c_+np.array([sg*.05,-.22,-.03]),c_+np.array([sg*.05,-.62,-.04]),c_+np.array([sg*(.01+.02*k),-1.10-.05*k,.0])],.040))
-    for k in range(11): x=(k-5)*.030; h.append(strand([ch0+np.array([x,.04,-.03*abs(k-5)/5]),ch0+np.array([x*1.1,-.35,.05]),ch0+np.array([x*.9,-.95,.04]),ch0+np.array([x*.3,-1.55-.04*(5-abs(k-5)),.0])],.045))
+    for k in range(11): x=(k-5)*.030; h.append(strand([ch0+np.array([x,.04,-.03*abs(k-5)/5]),ch0+np.array([x*1.1,-.35,.05]),ch0+np.array([x*.9,-.95,.04]),ch0+np.array([x*.3,-1.35-.09*(5-abs(k-5))+.12*((k*7)%3-1),.0])],.036))
     hw_=lambda q:(lambda z:(z.__setitem__((slice(None),JI['head']),1),z)[1])(np.zeros((len(q[0]),W.shape[1]))); q=join(*g); w.piece('beard_curl',q,hw_(q)); q=join(*h); w.piece('beard_sage',q,hw_(q))
 # --- 앞치마: 허리끈 + 앞자락 + (가죽 앞치마용) 가슴판
 def apron(nm,y1,wdth,mg,bib,fl=.42):

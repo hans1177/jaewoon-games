@@ -119,3 +119,11 @@
 - `assets/ogres/*.glb`(트롤·오니·미노타우로스·골렘·키클롭스·락샤사·디브·텐구·드라우그·늑대인간·구울): `tools/ogres/ogre.py` 가 만든 자체 모양. 뼈대·동작은 사람(MakeHuman CC0 + CMU)과 같다. `*_skin.jpg` 와 `tools/ogres/ref/*.png` 는 Z-Image Turbo(Apache 2.0) 참고 그림에서 옴 → **스팀 AI 사용 공개 대상**. 해골 해적 시트는 알려진 영화 인물과 닮아 쓰지 않음.
 - `assets/people/arm_{broom,mallet,handsaw,spade,rod}.glb`, 부두 소품(통·수레·독·그물 등): 코드로 만든 자체 모양
 - `assets/seabeasts/*`(크라켄·바다뱀·이무기·용왕·리바이어던·마카라 머리와 살결): 이 저장소 주문으로 ChatGPT가 그린 원화(PR #22228~#22233, AI 생성)를 tools/seabeasts 가 입체로 만듦. AI 생성 자산으로 표시.
+
+## 2026-12-27 추가
+- **동아시아 옷 6벌**(`assets/people/tex/art_*.webp`, 조각 `jo_*·mi_*·ed_*`): 원화 = ChatGPT 직접 제작(#22255, `tools/people/ref/east/`), 재단·입히기 = `tools/people/artwear.py`. **Steam AI 공개 대상.** 옛 깃 있는 동양 옷은 뺐다.
+- **개·고양이·젖소·양·염소**(`assets/beasts/`): 원화 = ChatGPT 직접 제작(#22243 · #22256, `tools/beasts/ref/`), 몸·뼈대·동작 = `tools/beasts/beast.py`. **Steam AI 공개 대상.**
+- **해골 해적·우미보즈 정면 원화**(#22227 · #22235)와 바다 괴수 다리·공격 동작: 같은 방식.
+- 생활 동작(씨뿌리기·수확·물주기·팔짱·말하기·질주 등) = Quaternius Universal Animation Library 1·2(CC0), `tools/people/daily.py`.
+- 밭 작물·사과나무·바구니·공방·부엌은 `scripts/work_view.gd` 가 만드는 자체 모양. 글·규칙은 원판 `LifeDetail.luau`(`tools/life_detail.py` 가 추출).
+- 3D 초상(`tools/people/booth.gd`): 도구만 넣었고 아직 켜지 않음. 지금 대화창 얼굴은 기존 그림.
