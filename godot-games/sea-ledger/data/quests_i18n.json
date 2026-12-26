@@ -3503,39 +3503,64 @@
 }
 },
 "pr_korea_1": {
-"en": {
-"ending": "The tavernkeeper says: The red anchor seal isn’t a formal pass, it’s a code for the smuggling organization. My father’s *Haunho* – the smuggling ship – went out to catch those smuggling vessels and fell into a trap."
-},
-"ja": {
-"name": "貿易証",
-"hook": "「債を返そう、道賢が言う。」\n「赤く染まった錨の刻印が、虎珀が仁川インサングクジュで取引の証として使われているという。」\n「人参を5個納品して客主と会おう。」\n「関連記録：人参（参照記録）」"
-}
+  "en": {
+    "ending": "The merchant confesses that the red-anchor hopae is no official pass but a code used by a smuggling organization. Father's ship, Haeunho, sailed to capture the smugglers' vessel and fell into a trap.",
+    "name": "Token of the smuggling trade",
+    "hook": "After the debt is repaid, Dohyeon explains that a hopae identity tag branded with a red anchor is used as a trading token by a ginseng merchant in Incheon. Deliver 5 units of ginseng and meet the merchant.\nRelated encyclopedia: Ginseng (reference record).",
+    "summary": "Prologue · Half a hopae — Deliver 5 units of ginseng to Incheon"
+  },
+  "ja": {
+    "name": "密貿易の証",
+    "hook": "借金を返すと、ドヒョンは赤い錨の焼印が入った号牌が仁川の人参問屋で取引の証として使われていると話す。人参5個を納品し、問屋の主人に会おう。\n関連百科事典：高麗人参（参考記録）。",
+    "summary": "序幕・半分の号牌 — 人参5個を仁川に納品する",
+    "ending": "問屋の主人が打ち明ける。赤い錨の号牌は正式な通行証ではなく、密貿易組織の暗号だ。父の船ヘウン号は密貿易船を捕らえるために出航し、罠にはまったのだった。"
+  },
+  "zh_CN": {
+    "name": "走私交易的信物",
+    "hook": "偿还债务后，道贤说，烙有红锚印记的号牌在仁川的人参客商处被用作交易信物。交付5份人参，与客商见面吧。\n相关百科：人参（参考记录）。",
+    "summary": "序幕·半块号牌 — 向仁川交付5份人参",
+    "ending": "客商坦言，红锚号牌不是正式通行证，而是走私组织的暗号。父亲的海云号出海追捕走私船，却落入了圈套。"
+  }
 },
 "pr_korea_2": {
-"en": {
-"name": "False mobilization order.",
-"ending": "The ship attacking the Haewonho was not a pirate ship, but one hired by the Crimson Anchor. The Haewonho deployment order was also a forgery."
-},
-"ja": {
-"name": "偽造された出動命令",
-"hook": "第2段階。半分の宝鏡を使う者たちを、港の4か所から追跡しろ。許允が客主の帳簿をまず消去して動き回る。\n関連用語: 嵐（参照記録）。"
-},
-"zh_CN": {
-"name": "伪造的紧急出动命令"
-}
+  "en": {
+    "name": "Forged sailing orders",
+    "ending": "The ship that attacked Haeunho was not a Japanese raider but a vessel hired by the Red Anchor. Haeunho's deployment orders were forged too.",
+    "hook": "Stage 2. Track the people using half a hopae across four ports. Heo Yun has been arriving ahead of you and erasing merchants' ledger entries.\nRelated encyclopedia: Thunderstorms (reference record).",
+    "summary": "Prologue · Half a hopae — Visit 4 different ports"
+  },
+  "ja": {
+    "name": "偽造された出動命令",
+    "hook": "第2段階。半分の号牌を使う者たちを四つの港で追跡しよう。ホ・ユンが先回りして問屋の帳簿を消して回っている。\n関連百科事典：雷雨（参考記録）。",
+    "summary": "序幕・半分の号牌 — 異なる港を4か所訪れる",
+    "ending": "ヘウン号を襲ったのは倭寇ではなく、赤い錨が雇った船だった。ヘウン号への出動命令書も偽造されていた。"
+  },
+  "zh_CN": {
+    "name": "伪造的出动命令",
+    "hook": "第二阶段。在四个港口追查使用半块号牌的人。许允抢先到各处抹去客商的账册记录。\n相关百科：雷暴（参考记录）。",
+    "summary": "序幕·半块号牌 — 到访4个不同港口",
+    "ending": "袭击海云号的并非倭寇，而是红锚雇佣的船只。海云号的出动命令书也是伪造的。"
+  }
 },
 "pr_korea_3": {
-"en": {
-"name": "Nagasaki’s signature",
-"hook": "Stage 3. The end of the spice trade is Nagasaki through the intermediary of Amagasaki merchants. Hand over 6 ginseng pieces and verify the ledger.\n\nRelated glossary: Ginseng (refer to record).",
-"ending": "The ledger bears the signature of Heo Cheon-ji. Heo Yun kneels. “My father borrowed the name because of debt. He suffered terribly, knowing about the Haunho business and agonizing every night. I will testify.”"
-},
-"ja": {
-"name": "長崎の署名"
-},
-"zh_CN": {
-"name": "鹿島的簽名"
-}
+  "en": {
+    "name": "The signature in Nagasaki",
+    "hook": "Stage 3. The smuggling trail leads to a Tsushima broker connected to Nagasaki. Hand over 6 units of ginseng and inspect the ledger.\nRelated encyclopedia: Ginseng (reference record).",
+    "ending": "The ledger bears the signature of Cheomji Heo. Heo Yun falls to his knees. \"My father lent his name because of debt. He knows what happened to Haeunho and suffers every night. I'll testify.\"",
+    "summary": "Prologue · Half a hopae — Deliver 6 units of ginseng to Nagasaki"
+  },
+  "ja": {
+    "name": "長崎の署名",
+    "hook": "第3段階。密貿易の行き着く先は長崎につながる対馬の仲介商だ。人参6個を渡し、帳簿を確認しよう。\n関連百科事典：高麗人参（参考記録）。",
+    "summary": "序幕・半分の号牌 — 人参6個を長崎に納品する",
+    "ending": "帳簿にはホ僉知の署名がある。ホ・ユンは膝をつく。「父は借金のために名前を貸したんだ。ヘウン号のことを知って、毎晩苦しんでいる。僕が証言する。」"
+  },
+  "zh_CN": {
+    "name": "长崎的签名",
+    "hook": "第三阶段。走私线索最终指向与长崎有联系的对马岛中间商。交付6份人参并查阅账册吧。\n相关百科：人参（参考记录）。",
+    "summary": "序幕·半块号牌 — 向长崎交付6份人参",
+    "ending": "账册上有许佥知的签名。许允跪了下来。\"父亲因为欠债而借出了自己的名义。他知道海云号的遭遇，每晚都痛苦不已。我会作证。\""
+  }
 },
 "pr_malabar_1": {
 "en": {
@@ -7020,5 +7045,25 @@
 "zh_CN": {
 "ending": "达成目标了。朱马没有消除两首歌之间的差异，并将其记录下来。现在，他要学习季风与航海知识之间的关系。"
 }
-}
+},
+  "pr_korea_4": {
+    "en": {
+      "name": "The promise behind the hopae",
+      "hook": "Stage 4. Take the half hopae to the scholar. Report 3 pieces of knowledge and decipher the scratches on its reverse.\nRelated encyclopedia: Scientific method (reference record).",
+      "summary": "Prologue · Half a hopae — Report and understand 3 pieces of knowledge with the scholar",
+      "ending": "The scratches were the secret sign agreed upon with Father. The sketch on the back of the hopae points to Tsushima. Father survived the sinking ship."
+    },
+    "ja": {
+      "name": "号牌の裏の約束",
+      "hook": "第4段階。半分の号牌を学者に持っていこう。知識を三つ報告し、号牌の裏の傷を読み解こう。\n関連百科事典：科学的方法（参考記録）。",
+      "summary": "序幕・半分の号牌 — 学者に知識を3つ報告して理解する",
+      "ending": "傷は父と決めた秘密の約束の印だった。号牌の裏の略図は対馬を指している。父は沈む船から生き延びたのだ。"
+    },
+    "zh_CN": {
+      "name": "号牌背后的约定",
+      "hook": "第四阶段。将半块号牌带给学者。报告三项知识，解读号牌背面的划痕。\n相关百科：科学方法（参考记录）。",
+      "summary": "序幕·半块号牌 — 向学者报告并理解3项知识",
+      "ending": "划痕是与父亲约定的秘密标记。号牌背面的简图指向对马岛。父亲从沉船中活了下来。"
+    }
+  }
 }
