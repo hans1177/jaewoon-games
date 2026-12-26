@@ -8,6 +8,10 @@ var lang := "ko"
 var table := {}   # key → {lang: text}
 
 func _ready() -> void:
+	get_tree().node_added.connect(_wrap)
+	changed.connect(func():
+		for t in ["Label", "Button", "RichTextLabel"]:
+			for n in get_tree().root.find_children("*", t, true, false): _wrap(n))
 	_load_csv("res://i18n/ui.csv")
 	_load_glossary("res://store/glossary.csv")
 	var saved := _load_settings()
@@ -17,6 +21,11 @@ func _ready() -> void:
 		var sys := OS.get_locale()
 		lang = "ko" if sys.begins_with("ko") else ("ja" if sys.begins_with("ja") else ("zh_CN" if sys.begins_with("zh") else "en"))
 	_apply_fonts()
+
+## 한국어는 낱말 중간에서 줄을 바꾸지 않는다("필/요한" 방지). 글자 언어에 구절 단위 줄바꿈을 붙인다.
+func _wrap(n: Node) -> void:
+	if n is Label or n is Button or n is RichTextLabel:
+		n.language = "ko@lw=phrase" if lang == "ko" else ""
 
 func _load_csv(path: String) -> void:
 	var f := FileAccess.open(path, FileAccess.READ)
