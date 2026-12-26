@@ -21,6 +21,7 @@ uniform vec2 ship_fwd = vec2(0.0, -1.0);
 uniform float ship_speed = 0.0;
 uniform float ship_len = 30.0;
 uniform float ship_beam = 8.0;
+uniform vec4 whirl = vec4(0.0);     // 카리브디스 소용돌이: x, z, 반지름, 세기
 uniform vec4 trail[24];         // x, z, 나이(초), 그때 속도
 
 varying float crest;
@@ -53,6 +54,14 @@ void vertex() {
 	}
 	VERTEX += off;
 	NORMAL = normalize(cross(b, t));
+	if (whirl.w > 0.0) {
+		vec2 k = p.xz - whirl.xy; float r = length(k) / whirl.z;
+		if (r < 1.0) {
+			VERTEX.y += whirl.w * (0.9 * smoothstep(1.0, 0.82, r) - 10.0 * pow(1.0 - r, 2.0)) - off.y * (1.0 - r);
+			vec2 o = k / max(length(k), 0.01);
+			NORMAL = normalize(NORMAL - vec3(o.x, 0.0, o.y) * whirl.w * 20.0 * (1.0 - r) / whirl.z);
+		}
+	}
 	crest = clamp(off.y * 0.30 / max(sc, 0.45) + 0.25, 0.0, 1.0);
 	steep = clamp(1.0 - (t.x * b.z - t.z * b.x), 0.0, 1.0);   // 물이 모이는 곳(부서지는 마루)
 	wpos = p + off;
@@ -126,6 +135,17 @@ void fragment() {
 	float quay = smoothstep(7.0, 0.5, abs(q.y - shore_z - 1.0 + lap * 0.4)) * smoothstep(128.0, 118.0, abs(q.x - port_pos.x));
 	float amount = clamp(max(max(cap, quay * 0.75), max(hull_foam(q), wake_foam(q))), 0.0, 1.0);
 	float foam = smoothstep(1.0 - amount * 1.05, 1.0 - amount * 0.55 + 0.12, lace + amount * 0.45) * step(0.02, amount);
+	if (whirl.w > 0.0) {   // 소용돌이 팔: 안으로 감겨 도는 거품 결
+		vec2 k = q - whirl.xy; float r = length(k) / whirl.z;
+		if (r < 1.0) {
+			float sw = atan(k.y, k.x) + 5.5 * pow(1.0 - r, 1.3) + TIME * (0.5 + 1.9 * (1.0 - r)); vec2 w2 = vec2(cos(sw), sin(sw));
+			float l2 = texture(foam_tex, w2 * (0.35 + r * 0.25) + r * 0.9).r * 0.65 + texture(foam_tex, w2 * 0.9 + r * 2.3).r * 0.45;
+			float arm = pow(0.5 + 0.5 * sin(sw * 4.0), 2.0) * 0.55 + 0.35;
+			float in_ = smoothstep(1.0, 0.85, r);
+			col = mix(col, mix(vec3(0.003, 0.014, 0.018), col, smoothstep(0.0, 0.75, r)), in_ * whirl.w);
+			foam = max(foam * (1.0 - in_ * 0.6), smoothstep(1.0 - arm, 1.15 - arm * 0.5, l2) * in_ * whirl.w * smoothstep(0.03, 0.3, r));
+		}
+	}
 	col = mix(col, col * 1.9 + 0.03, amount * 0.5);                                // 거품 아래 뿌연 물
 	ALBEDO = mix(col, foam_color.rgb, foam);
 	ROUGHNESS = mix(mix(water_roughness + gust * 0.05, 0.22, far), 0.75, foam);

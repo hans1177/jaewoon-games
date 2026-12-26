@@ -15,6 +15,11 @@ const Fx = preload("res://scripts/sea_fx.gd")
 const Scene = preload("res://scripts/sea_scene.gd")
 const Paint = preload("res://scripts/ship_paint.gd")
 const Kit = preload("res://scripts/sea_kit.gd")
+const Legends = preload("res://scripts/legends.gd")
+const Beast = preload("res://scripts/sea_beast.gd")
+## 전설: 배를 타고 나오는 이는 배 모형으로(id → [배, 바다 모습]), 괴물은 sea_beast
+const LEGEND_SHIP := {"ghost_ship": ["galleon", "battle_fog"], "barbarossa": ["galley", "battle_dusk"], "grace_omalley": ["galley", "battle_rain"], "stortebeker": ["carrack", "battle"], "wokou": ["sekibune", "battle_dusk"], "zheng_zhilong": ["junk", "battle"], "ching_shih": ["junk", "battle_dusk"], "blackbeard": ["brigantine", "battle_fog"]}
+const LEGEND_SEA := {"kraken": "battle_storm", "sea_serpent": "battle_rain", "siren": "battle_dusk", "charybdis": "battle_storm", "leviathan": "battle_storm", "sea_monk": "battle_fog", "aspidochelone": "battle", "umibozu": "battle_night", "imugi": "battle_rain", "makara": "battle_dusk", "sea_dragon_king": "battle_storm"}
 const RELOAD := 3.0        # 한쪽 옆면을 다시 채우는 데 걸리는 배수(원판 재장전 × 3 — 양쪽 옆면을 번갈아 쓰게)
 const WINDUP := 0.9        # 원판 NavalFeel: 적 포격 예고
 const COUNTER := 1.85      # 원판 NavalFeel: 피한 뒤 반격 틈
@@ -90,6 +95,16 @@ var top_box: VBoxContainer
 var bag := {}              # 이번 일제 사격으로 들어간 피해(숫자 한 번에 띄우기)
 var map_was := false
 var smoked := {}
+var legend := ""           # 바다 전설과의 결전이면 그 id
+var legend_sea := false    # 바다에서 만난 것(크라켄·유령선)
+var beast: Node3D          # 괴물이면 그 몸
+var stage_no := 1
+var next_hit := 0.0
+var pull_t := 0.0
+var drag_t := 0.0
+var daze_t := 0.0
+var gone_t := 0.0          # 잠수·안개로 맞지 않는 동안
+var decoys: Array = []
 
 
 func _ready() -> void:
@@ -98,14 +113,23 @@ func _ready() -> void:
 	visible = false
 
 
+func start_legend(id: String, at_sea: bool, rng: Callable) -> bool:
+	if not Legends.begin(id, at_sea): return false
+	legend = id
+	legend_sea = at_sea
+	start(rng)
+	return true
+
+
 func start(rng: Callable) -> void:
 	main = get_tree().current_scene
-	level = GameState.enemy_level(rng)
-	foe_f = Combat.pirate(level, rng)
+	level = GameState.enemy_level(rng) if legend == "" else 10
+	foe_f = Combat.pirate(level, rng) if legend == "" else Legends.fighter(legend)
+	whole = legend != ""
 	me_f = GameState.player_fighter()
 	rules = Rules.new()
 	rules.setup(me_f, foe_f, rng, level)
-	foe_id = foe_ship(level)
+	foe_id = foe_ship(level) if legend == "" else str(LEGEND_SHIP.get(legend, ["galleon"])[0])
 	my_id = GameState.ship_id
 	gun = Feel.GUN[Feel.gun(my_id)]
 	my_kind = str(GameState.Refit.st().cannon)
@@ -119,6 +143,7 @@ func start(rng: Callable) -> void:
 	if main.built_ship != GameState.ship_id:
 		main._swap_ship()
 	var act: Dictionary = Scene.quest_stage() if look == "" else {"look": "", "props": props, "quest": {}}
+	if legend != "" and look == "": act = {"look": str(LEGEND_SHIP[legend][1]) if LEGEND_SHIP.has(legend) else str(LEGEND_SEA.get(legend, "battle")), "props": [], "quest": {}}
 	var lk: String = look if look != "" else (str(act.look) if act.look != "" else Scene.look(GameState.day, GameState.port_id))
 	main.cine(lk)
 	main.cinema.director = _drive
@@ -137,9 +162,21 @@ func start(rng: Callable) -> void:
 	sea.build(main, lk, main.ship.position, GameState.port_id, act.props)
 	foe = Node3D.new()
 	stage.add_child(foe)
-	foe_len = 28.0 if foe_id == "ship-pirate-small" else Feel.length(foe_id)
-	foe_beam = _model(foe, foe_id, foe_len)
-	_pirate_dress()
+	if legend != "" and not LEGEND_SHIP.has(legend):
+		beast = Beast.new()
+		foe.add_child(beast)
+		beast.build(legend, self)
+		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else 1.3)
+		foe_len = beast.length
+		foe_beam = beast.beam
+		foe.set_meta("top", 14.0)
+		_key_lamp()
+	else:
+		foe_len = 28.0 if foe_id == "ship-pirate-small" else Feel.length(foe_id)
+		if legend != "": foe_len = maxf(foe_len, 38.0)   # 원판 전설 배 길이 54
+		foe_beam = _model(foe, foe_id, foe_len)
+		_pirate_dress()
+		if legend == "ghost_ship": Paint.ghost(foe)
 	base_len = main.ship_length   # 배 크기도 선체에 따라 다르게(26~44 m)
 	var k := Feel.length(my_id) / base_len
 	main.ship.scale = Vector3.ONE * k
@@ -173,7 +210,7 @@ func start(rng: Callable) -> void:
 		allies[i].n.position = _slot(i)
 	fx.wind = wind
 	fx.wake(main.ship, main.ship_length, main.ship_beam)
-	fx.wake(foe, foe_len, foe_beam)
+	if beast == null: fx.wake(foe, foe_len, foe_beam)
 	for al in allies:
 		fx.wake(al.n, al.len, al.beam)
 	ring_n = _ring(Color(1.0, 0.16, 0.08))
@@ -218,7 +255,11 @@ func start(rng: Callable) -> void:
 	phase = "duel"
 	t = 0.0
 	hud.tip = L.t("NB_GUN", {"name": L.t("RG_" + my_kind.to_upper()) if my_kind != Feel.gun(my_id) else L.t("SG_" + my_kind.to_upper()), "n": int(float(gun[0]) * M)}) + "  ·  " + L.t(special.name)
-	hud.say(L.t("BATTLE_BANNER", {"name": _nm(str(foe_f.name)), "lv": level}), Color(1.0, 0.70, 0.42), 2.6)
+	hud.say(L.t("BATTLE_BANNER", {"name": _nm(str(foe_f.name)), "lv": level}) if legend == "" else L.t("LG_RISE", {"name": Legends.name(legend)}), Color(1.0, 0.70, 0.42), 2.6)
+	if legend != "":
+		stage_no = 1
+		next_hit = 2.4
+		hud.tip = L.t("LG_PHASE", {"n": 1, "name": Legends.tx(legend, "p1")}) + "\n" + str(hud.tip)
 	if not act.quest.is_empty():
 		hud.tip = L.t("NB_QUEST", {"name": GameState.Quests.text(act.quest, "name")}) + "\n" + str(hud.tip)
 	Sfx.play("bell", -4.0, 0.8)
@@ -244,6 +285,7 @@ static func foe_ship(lv: int) -> String:
 
 
 func _nm(n: String) -> String:
+	if legend != "" and n == str(foe_f.name): return Legends.name(legend)
 	return L.t(Names.NAMES[n]) if Names.NAMES.has(n) else n
 
 
@@ -270,6 +312,15 @@ func _pirate_dress() -> void:
 	Paint.skin(foe, 1.0, Color(0.42, 0.20, 0.17) if level % 2 else Color(0.30, 0.29, 0.30))   # 낡은 널빤지, 검붉거나 먹빛 돛
 	foe_guns = Paint.guns(foe, foe_id, foe_len, int(foe_f.cannons))
 	Paint.lamps(foe, foe_len, foe_beam, main.quality != "low")
+	_key_lamp()
+	var top: float = foe.get_meta("top")
+	if legend != "ghost_ship":
+		_flag(foe, Vector3(0, top + 0.6, -foe_len * 0.02), 5.2)
+		_flag(foe, Vector3(0, foe_len * 0.24, foe_len * 0.47), 3.2)
+	_port_glow()
+
+
+func _key_lamp() -> void:
 	var lamp := OmniLight3D.new()   # 역광에서도 적선의 모양이 읽히게 내 쪽에서 비추는 약한 빛
 	lamp.light_color = Color(0.86, 0.90, 1.0)
 	lamp.light_energy = 5.5
@@ -278,9 +329,9 @@ func _pirate_dress() -> void:
 	lamp.shadow_enabled = false
 	stage.add_child(lamp)
 	key = lamp
-	var top: float = foe.get_meta("top")
-	_flag(foe, Vector3(0, top + 0.6, -foe_len * 0.02), 5.2)
-	_flag(foe, Vector3(0, foe_len * 0.24, foe_len * 0.47), 3.2)
+
+
+func _port_glow() -> void:
 	var n := clampi(int(foe_f.cannons) / 2, 2, 8)
 	for sd in [-1.0, 1.0]:
 		for i in n:
@@ -561,7 +612,7 @@ func _inside(b: Dictionary, p: Vector3) -> bool:
 func _land(b: Dictionary, p: Vector3) -> void:
 	var tgt: Node3D = foe if b.mine else main.ship
 	var ln: float = foe_len if b.mine else float(main.ship_length)
-	var hit := _inside(b, p)
+	var hit: bool = _inside(b, p) and not (b.mine and gone_t > 0.0)
 	var acc: Dictionary = bag.get(b.v.no, {"h": 0.0, "c": 0.0, "left": 1, "mine": b.mine, "at": Vector3.ZERO})
 	if hit and phase in ["duel", "grapple"]:
 		if not b.mine and special.id == "guard" and spec_t > 0.0:   # 원판 2초 철벽: 피해를 막고 불티만
@@ -620,6 +671,7 @@ func _wounds() -> void:
 		var f: Dictionary = (rules.a if w[0] == "a" else rules.b).f
 		var k := float(f.hull) / float(f.maxHull)
 		var lv := 2 if k < 0.30 else (1 if k < 0.60 else 0)
+		if w[0] == "b" and beast: continue
 		if lv > int(smoked.get(w[0], 0)):
 			smoked[w[0]] = lv
 			var z := randf_range(-0.25, 0.25) * float(w[2])
@@ -661,7 +713,7 @@ func _duel(d: float) -> void:
 	var st: Vector2 = hud.stick
 	throttle = clampf(throttle + st.y * d * 0.8, 0.0, 1.0)
 	if absf(st.x) > 0.12:
-		main.ship_heading -= st.x * d * Feel.turn(my_id) * (1.73 if evade_t > 0.0 else 1.0)   # 원판 2.6 : 1.5
+		main.ship_heading -= (-1.0 if daze_t > 0.0 else 1.0) * st.x * d * Feel.turn(my_id) * (1.73 if evade_t > 0.0 else 1.0)   # 원판 2.6 : 1.5
 	elif dash:   # 돌진: 뱃머리를 적에게
 		main.ship_heading = rotate_toward(main.ship_heading, head(gap), d * 1.4)
 	elif dist < 80.0:
@@ -670,7 +722,7 @@ func _duel(d: float) -> void:
 		var w := w1 if absf(wrapf(w1 - main.ship_heading, -PI, PI)) < absf(wrapf(w2 - main.ship_heading, -PI, PI)) else w2
 		main.ship_heading = rotate_toward(main.ship_heading, w, d * 0.26)
 	var top := (12.0 + float(rules.a.f.speed) * 1.2) * M * 0.62
-	main.ship_speed = move_toward(main.ship_speed, top * (1.0 if dash else throttle) * _wind_f(my_id, main.ship_heading) * (1.0 - float(rules.a.speedDebuff)) * (2.0 if dash else (1.3 if evade_t > 0.0 else 1.0)) * (0.62 if slow_t > 0.0 else 1.0), d * 5.0)
+	main.ship_speed = move_toward(main.ship_speed, top * (1.0 if dash else throttle) * _wind_f(my_id, main.ship_heading) * (1.0 - float(rules.a.speedDebuff)) * (2.0 if dash else (1.3 if evade_t > 0.0 else 1.0)) * (0.62 if slow_t > 0.0 else 1.0) * (0.65 if drag_t > 0.0 else 1.0), d * 5.0)
 	# 적: 원판처럼 거리를 재며 옆면을 대고 맴돈다
 	var bear := head(-gap)
 	var pref := 66.0 * M
@@ -684,7 +736,9 @@ func _duel(d: float) -> void:
 	ship.position += sea.push(ship.position, main.ship_beam)   # 섬·암초
 	foe.position += sea.push(foe.position, foe_beam)
 	# 적 포격: 예고 → 발사
-	if warn.is_empty():
+	if legend != "":
+		_legend(d, dist)
+	elif warn.is_empty():
 		var b := beam_of(foe_h, -gap)
 		if t > 2.4 and float(b[1]) < ARC and foe_reload[b[0]] <= 0.0 and dist < float(foe_gun[0]) * M:
 			var fly := float(foe_gun[1]) * 1.5 * clampf(dist / (float(foe_gun[0]) * M), 0.35, 1.6) + 0.22
@@ -698,7 +752,7 @@ func _duel(d: float) -> void:
 			warn = {}
 	ring_n.visible = not warn.is_empty()
 	if ring_n.visible:
-		_mark(ring_n, warn.p, RING, 1.0 - float(warn.t) / WINDUP)
+		_mark(ring_n, warn.p, RING if legend == "" else _hit_r(), 1.0 - float(warn.t) / WINDUP)
 	# 조준
 	var mb := beam_of(main.ship_heading, gap)
 	var ready: bool = reload[mb[0]] <= 0.0
@@ -750,6 +804,118 @@ func _duel(d: float) -> void:
 	var o: Array = rules.down()
 	if not o.is_empty() and balls.is_empty():
 		_end(o)
+
+
+## 전설의 공격(원판 Bosses.Patterns): 단계마다 이름·넓이·간격·앞지름이 다르다. 붉은 원이 뜨고 0.9초 뒤 그 안에 있으면 맞는다.
+func _hit_r() -> float:   # 원판 NavalFeel.radius: 회피 중이면 11/20
+	return (0.55 if evade_t > 0.0 else 1.0) * float(warn.r) * M
+
+func _legend(d: float, dist: float) -> void:
+	pull_t -= d
+	drag_t -= d
+	daze_t -= d
+	gone_t -= d
+	next_hit -= d
+	if pull_t > 0.0 and dist > 40.0 * M:   # 소용돌이에 끌려간다
+		main.ship.position += _gap().normalized() * minf(8.0 * M * d, dist - 40.0 * M)
+	var ph := Legends.phase(float(rules.b.f.hull) / float(rules.b.f.maxHull))
+	if ph > stage_no and float(rules.b.f.hull) > 0.0:
+		stage_no = ph
+		next_hit = maxf(next_hit, 0.5)
+		hud.say(L.t("LG_PHASE", {"n": ph, "name": Legends.tx(legend, "p%d" % ph)}), Color(1.0, 0.76, 0.41), 2.2)
+		hud.tip = L.t("LG_PHASE", {"n": ph, "name": Legends.tx(legend, "p%d" % ph)})
+		shake = maxf(shake, 1.2)
+		Sfx.play("bell", -2.0, 0.6)
+		if beast: beast.rage(ph)
+	if warn.is_empty():
+		if next_hit <= 0.0 and dist < 105.0 * M:
+			var p := Legends.pattern(legend, stage_no)
+			next_hit = float(p.interval)
+			warn = {"t": WINDUP, "at": main.ship.position, "r": float(p.radius), "ph": stage_no, "p": flat(main.ship.position + fwd(main.ship_heading) * float(main.ship_speed) * float(p.lead))}
+			hud.say(Legends.tx(legend, "p%d" % stage_no) + "!", Color(1.0, 0.59, 0.41), 0.9)
+			Sfx.play("bell", -9.0, 1.7)
+			if beast: beast.strike(stage_no, warn.p, WINDUP, float(p.radius) * M)
+			else: _salvo(warn.p, float(p.radius) * M)
+			if legend == "sea_serpent" and stage_no == 3:
+				gone_t = 0.9
+			elif legend == "ghost_ship" and stage_no == 2:
+				gone_t = 0.9
+			elif legend == "siren" and stage_no == 3:   # 환영 둘: 다치지 않는 가짜 원
+				var cross := Vector3(cos(main.ship_heading), 0, -sin(main.ship_heading))
+				for s in [-1.0, 1.0]:
+					var g := _ring(Color(0.86, 0.36, 0.80))
+					decoys.append([g, flat(warn.p + cross * float(p.radius) * M * 2.2 * s), WINDUP, float(p.radius) * M])
+	else:
+		warn.t -= d
+		if warn.t <= 0.0: _legend_hit()
+	for q in decoys.duplicate():
+		q[2] -= d
+		_mark(q[0], q[1], q[3], 1.0 - q[2] / WINDUP)
+		if q[2] <= 0.0:
+			q[0].queue_free()
+			decoys.erase(q)
+	if t > 200.0 and balls.is_empty(): _end(["draw", "stalemate"])
+
+
+func _legend_hit() -> void:
+	var w := warn
+	var r := _hit_r()
+	warn = {}
+	var hit := flat(main.ship.position - (w.p as Vector3)).length() <= r
+	for i in 7:   # 떨어진 자리의 물기둥
+		var a := TAU * i / 7.0
+		var q: Vector3 = w.p + Vector3(cos(a), 0, sin(a)) * r * (0.0 if i == 0 else randf_range(0.35, 0.9))
+		q.y = _water(q)
+		fx.splash(q, 1.5 if i == 0 else 0.7)
+	Sfx.play("splash", 0.0, 0.6)
+	shake = maxf(shake, 0.7)
+	if legend == "sea_serpent" and int(w.ph) == 3:   # 배 밑을 지나 반대편으로
+		foe.position = main.ship.position - _gap()
+		fx.splash(foe.position, 1.6)
+	if not hit:
+		hud.say(L.t("LG_DODGE"), Color(0.62, 0.90, 1.0), 0.8)
+		return
+	if special.id == "guard" and spec_t > 0.0:
+		fx.clang(main.ship.position + Vector3(0, 3, 0), Vector3.UP)
+		hud.say(L.t("NB_GUARDED"), Color(0.62, 0.90, 1.0), 1.0)
+		return
+	var f: Dictionary = rules.b.f
+	var n: float = float(f.cannons) * 1.6 * float(f.cannonMult) * (0.85 + 0.3 * float(rules.rng.call())) * float(Legends.data().sim.volley)
+	rules.a.f.hull = maxf(0.0, float(rules.a.f.hull) - n)
+	rules.a.f.crew = maxf(1.0, float(rules.a.f.crew) - n * 0.06)
+	hud.hurt = maxf(hud.hurt, 0.8)
+	shake = maxf(shake, 1.6)
+	fx.hit(main.ship.position + Vector3(0, 3, 0), Vector3.UP, main.ship)
+	hud.pop_text(main.cam.unproject_position(main.ship.position + Vector3(0, main.ship_length * 0.4, 0)), "-%d" % roundi(n), Color(1.0, 0.40, 0.30))
+	if OS.has_feature("mobile"): Input.vibrate_handheld(60)
+	match "%s%d" % [legend, int(w.ph)]:
+		"kraken3":
+			pull_t = 2.0
+			hud.say(L.t("LG_PULL"), Color(0.51, 0.82, 1.0), 1.4)
+		"kraken4":
+			main.cinema._puff(Vector3(0, 3, 0), 40, 3.0, Vector2(2, 5), Vector2(4, 9), [Color(0.02, 0.02, 0.03, 0.0), Color(0.02, 0.02, 0.03, 0.8), Color(0.05, 0.05, 0.06, 0.0)], false, 6.0, main.ship)
+		"sea_serpent2":
+			drag_t = 2.0
+			hud.say(L.t("LG_COIL"), Color(0.51, 0.82, 1.0), 1.4)
+		"siren2":
+			daze_t = 2.0
+			hud.say(L.t("LG_DAZE"), Color(1.0, 0.67, 0.86), 1.4)
+	_bars()
+
+
+## 배를 탄 전설: 예고한 자리로 포화가 날아간다(맞고 안 맞고는 붉은 원이 정한다)
+func _salvo(at: Vector3, r: float) -> void:
+	for i in mini(foe_guns.size(), 8):
+		var gp: Dictionary = foe_guns[i]
+		if not is_instance_valid(gp.n): continue
+		var o: Vector3 = (gp.n.get_parent() as Node3D).to_global(gp.mouth)
+		var out := (at - o)
+		out.y = 0.0
+		get_tree().create_timer(0.05 * i).timeout.connect(func():
+			if phase != "duel" or not is_instance_valid(fx): return
+			fx.muzzle(o, (out.normalized() + Vector3(0, 0.1, 0)).normalized(), 1.0, foe_kind)
+			gp.kick = 1.0
+			Sfx.play("shot", -9.0, randf_range(0.5, 0.6)))
 
 
 func _recoil(d: float) -> void:
@@ -903,6 +1069,10 @@ func _mark(n: MeshInstance3D, p: Vector3, r: float, k: float) -> void:
 func _float_foe(d: float) -> void:
 	if phase == "sink" and outcome[0] == "a" and str(outcome[1]) == "sunk":
 		foe.rotation.y = foe_h
+	elif beast:
+		foe.rotation = Vector3(0, foe_h, 0)
+		foe.position.y = 0.0
+		beast.tick(d, float(foe_v))
 	else:
 		_ride(foe, foe_h, foe_len, foe_beam, d)
 	_sail_allies(d)
@@ -941,6 +1111,9 @@ func _camera(d: float) -> void:
 		var more := 1.0 + 0.16 * allies.size()   # 함대가 있으면 더 높고 멀리서
 		eye = s + back * 47.0 * more + Vector3(0, 25.0 * more * more, 0)
 		look = s.lerp(foe.position, 0.52) + Vector3(0, 3.0, 0)
+		if beast:   # 거대한 괴물: 내 배를 한쪽에 두고 더 멀리서 올려다본다
+			eye = s - to.rotated(Vector3.UP, 0.86) * 50.0 * more + Vector3(0, 12.5 * more, 0)
+			look = s.lerp(foe.position, 0.60) + Vector3(0, 9.5, 0)
 		fov = 58.0 - (6.0 * aim if hold != "" else 0.0)
 	eye.y = maxf(eye.y, _water(eye) + 1.6)
 	shake = maxf(0.0, shake - d * 1.9)
@@ -961,7 +1134,7 @@ func _bars() -> void:
 	var blue := Color(0.26, 0.50, 0.80)
 	hud.sides[0] = {"name": L.t("CB_N_US"), "tex": Faces.hero(), "tag": hud.sides[0].get("tag", ""),
 		"bars": [[a.hull, a.maxHull, red, L.t("NB_HULL", {"n": ceili(a.hull), "m": int(a.maxHull)})], [a.crew, a.maxCrew, blue, L.t("NB_CREWS", {"n": ceili(a.crew), "m": int(a.maxCrew)})]]}
-	hud.sides[1] = {"name": "%s  Lv.%d" % [_nm(str(foe_f.name)), level], "tex": null, "tag": hud.sides[1].get("tag", ""),
+	hud.sides[1] = {"name": ("%s  Lv.%d" % [_nm(str(foe_f.name)), level] if legend == "" else Legends.name(legend)), "tex": null, "tag": hud.sides[1].get("tag", ""),
 		"bars": [[b.hull, b.maxHull, red, L.t("NB_HULL", {"n": ceili(b.hull), "m": int(b.maxHull)})], [b.crew, b.maxCrew, blue, L.t("NB_CREWS", {"n": ceili(b.crew), "m": int(b.maxCrew)})]]}
 
 
@@ -1115,8 +1288,8 @@ func _end(o: Array) -> void:
 	hud.wind = Vector3.ZERO
 	top_box.visible = false
 	_bars()
-	hud.say(L.t("BATTLE_REASON_" + str(o[1]).to_upper()), Color(1.0, 0.88, 0.5), 3.0)
-	if str(o[1]) == "sunk":
+	hud.say(L.t("BATTLE_REASON_" + str(o[1]).to_upper()) if beast == null or o[0] != "a" else L.t("LG_DOWN", {"name": Legends.name(legend)}), Color(1.0, 0.88, 0.5), 3.0)
+	if str(o[1]) == "sunk" and not (beast and o[0] == "a"):
 		var at: Node3D = foe if o[0] == "a" else main.ship
 		for i in 4:
 			fx.hit(at.position + Vector3(randf_range(-4, 4), randf_range(3, 9), randf_range(-4, 4)), Vector3.UP, null)
@@ -1128,7 +1301,10 @@ func _sink(d: float) -> void:
 	end_t += d
 	main.ship_speed = move_toward(main.ship_speed, 0.0, d * 4.0)
 	foe_v = move_toward(foe_v, 0.0, d * 3.0)
-	if outcome[0] == "a" and str(outcome[1]) == "sunk":   # 뱃머리부터 기울며 가라앉음
+	if beast:
+		if end_t - d <= 0.0: beast.leave(outcome[0] == "a")
+		beast.tick(d, 0.0)
+	elif outcome[0] == "a" and str(outcome[1]) == "sunk":   # 뱃머리부터 기울며 가라앉음
 		var k := clampf(end_t / 6.0, 0.0, 1.0)
 		foe.rotation.z = lerp_angle(foe.rotation.z, 0.75 * k * side, clampf(d * 2.0, 0, 1))
 		foe.rotation.x = lerp_angle(foe.rotation.x, -0.42 * k, clampf(d * 2.0, 0, 1))
@@ -1159,8 +1335,9 @@ func _result() -> void:
 	v.custom_minimum_size.x = 320 if nar else 460
 	v.add_theme_constant_override("separation", 6 if nar else 10)
 	p.add_child(v)
-	var lines: Array = [[L.t("NB_WIN" if win else ("NB_LOSE" if outcome[0] == "b" else "NB_DRAW")), 24 if nar else 38, Color(0.45, 0.22, 0.06)], [L.t("BATTLE_REASON_" + str(outcome[1]).to_upper()), 14 if nar else 18, Color(0.35, 0.24, 0.13)]]
-	for msg in GameState.battle_settle(rules.result(outcome), level):
+	var lines: Array = [[L.t("NB_WIN" if win else ("NB_LOSE" if outcome[0] == "b" else "NB_DRAW")), 24 if nar else 38, Color(0.45, 0.22, 0.06)], [(L.t("BATTLE_REASON_" + str(outcome[1]).to_upper()) if beast == null else Legends.tx(legend, "title")), 14 if nar else 18, Color(0.35, 0.24, 0.13)]]
+	var said: Array = GameState.battle_settle(rules.result(outcome), level) if legend == "" else Legends.settle(legend, rules.result(outcome))
+	for msg in said:
 		lines.append([L.t(msg[0], msg[1]), 15 if nar else 19, Color(0.24, 0.14, 0.06)])
 	for i in lines.size():
 		var l := Label.new()
@@ -1216,6 +1393,11 @@ func _close() -> void:
 	reload = {"L": 0.0, "R": 0.0}
 	foe_reload = {"L": 1.6, "R": 1.6}
 	outcome = []
+	legend = ""
+	beast = null
+	whole = false
+	decoys.clear()
+	for k in ["pull_t", "drag_t", "daze_t", "gone_t"]: set(k, 0.0)
 	finished.emit()
 
 

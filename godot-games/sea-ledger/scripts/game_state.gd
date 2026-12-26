@@ -8,6 +8,7 @@ const Saga = preload("res://scripts/saga.gd")
 const AppearanceHint = preload("res://scripts/captain_appearance_hint.gd")
 const Life = preload("res://scripts/life.gd")
 const Fleet = preload("res://scripts/fleet.gd")
+const Legends = preload("res://scripts/legends.gd")
 const Refit = preload("res://scripts/refit.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 

@@ -532,6 +532,45 @@ func _explore_tab() -> void:
 			[Color(0.86, 0.60, 0.16), Color(0.66, 0.54, 0.38), Color(0.42, 0.52, 0.30)][r[0]])
 	if rows.is_empty():
 		list.add_child(_label(L.t("EX_NONE"), 16, INK_SOFT))
+	_legend_cards()
+
+
+## 바다 전설(원판 항해일지): 수기 읽기 → 항적 → 결전
+func _legend_cards() -> void:
+	var LG = GameState.Legends
+	var ids: Array = LG.here()
+	if ids.is_empty(): return
+	list.add_child(_label(L.t("LG_HEAD"), 18, INK_SOFT))
+	for id in ids:
+		var st: String = LG.stage(id)
+		var why: Array = LG.follow_block(id)
+		var btns: Array = []
+		var body := ""
+		match st:
+			"unread":
+				body = LG.tx(id, "region")
+				btns.append(_btn(L.t("LG_READ"), "gold", LG.can_read(id), func(): return LG.read(id)))
+			"clue": body = LG.tx(id, "clue") + "\n" + LG.tx(id, "lead")
+			_: 
+				body = LG.tx(id, "clue") if st == "tracked" else LG.tx(id, "ending")
+				var b: Dictionary = LG.boss(id)
+				body += "\n" + L.t("LG_REWARD", {"coins": _commas(int(b.rewardCoins)), "fame": int(b.rewardFame)}) + ("" if why.is_empty() else "  " + L.t(why[0], why[1]))
+				btns.append(_btn(L.t("LG_GO"), "gold", why.is_empty(), func():
+					_legend_go(id)
+					return ["", {}]))
+		_card("%s · %s" % [LG.tx(id, "title"), LG.name(id)], body, btns, UISkin.icon("ship"), {"unread": Color(0.66, 0.54, 0.38), "clue": Color(0.20, 0.33, 0.52), "tracked": Color(0.70, 0.20, 0.14), "complete": Color(0.42, 0.52, 0.30)}[st])
+
+
+func _legend_go(id: String) -> void:
+	var game := get_tree().current_scene
+	var nv = game.map_ui.naval
+	visible = false
+	if not nv.start_legend(id, false, func() -> float: return randf()):
+		visible = true
+		return
+	nv.finished.connect(func():
+		visible = true
+		refresh(), CONNECT_ONE_SHOT)
 
 
 func _explore_go(site: Dictionary) -> void:

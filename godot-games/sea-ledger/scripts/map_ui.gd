@@ -376,7 +376,7 @@ func _start_voyage() -> void:
 	var p := _plan_to(selected)
 	if GameState.supplies < int(p.supplies):
 		return
-	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id))
+	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
 	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
 		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
 	log_label.text = ""
@@ -438,6 +438,21 @@ func _apply_event(ev: Dictionary) -> void:
 			voyage["paused"] = true
 			naval.start(func() -> float: return rng.randf())
 			return
+		"kraken", "ghost":   # 원판 Sailing.luau: 싸울 형편이 되면 바다 전설과 실제로 싸운다
+			var LG = GameState.Legends
+			var id := "kraken" if k == "kraken" else "ghost_ship"
+			var fight: bool = LG.block(id, true).is_empty() and (k == "kraken" or rng.randf() < 0.5)
+			var out: Array = []
+			if k == "ghost" or not fight:
+				out = GameState.apply_voyage_event(ev, func() -> float: return rng.randf())
+			else:
+				GameState.morale = clampi(GameState.morale - 4, 0, 100)
+			LG.sight(id, str(voyage.from), str(voyage.to), out)
+			log_label.text = "\n".join(out.map(func(m): return L.t(m[0], m[1])))
+			if fight:
+				voyage["paused"] = true
+				naval.start_legend(id, true, func() -> float: return rng.randf())
+			return
 	# 나머지 사건 효과는 원판 Sailing 분기 그대로(GameState.apply_voyage_event)
 	var lines: Array = []
 	for m in GameState.apply_voyage_event(ev, func() -> float: return rng.randf()):
@@ -452,6 +467,7 @@ func _arrive() -> void:
 	GameState.voyage_scurvy(int(voyage.days), str(voyage.event.kind), arr)
 	GameState.voyage_discoveries(str(voyage.from), str(voyage.to), int(voyage.days), str(voyage.event.kind), func() -> float: return rng.randf(), arr)
 	GameState.Fleet.upkeep(int(voyage.days), arr)
+	GameState.Legends.arrive(str(voyage.from), str(voyage.to), arr)
 	for m in arr:
 		log_label.text += "\n" + L.t(m[0], m[1])
 	for k in GameState.stock.keys():
