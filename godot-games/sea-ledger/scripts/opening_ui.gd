@@ -11,6 +11,24 @@ var name_in: LineEdit
 var info: VBoxContainer
 var grid: GridContainer
 var root: Control
+var wardrobe_router: Control
+var _appearance_step: PanelContainer
+var _appearance_continue: Button
+var _appearance_status: Label
+var _appearance_face: TextureRect
+var _started_story:=false
+const APPEARANCE_WORDS:={
+	"title":["선장 외형 (선택)","Captain appearance (optional)","船長の外見（任意）","船长外观（可选）"],
+	"detail":["승인된 무료 기본 외형만 선택할 수 있습니다. 출신 국가는 변경되지 않습니다.","Only approved free starter looks. Your chosen nation is unchanged.","承認済みの無料初期外見のみ。選んだ国は変わりません。","仅可选择已审核的免费初始外观，不改变所选国家。"],
+	"quick":["빠른 조합 미리보기","Quick look preview","クイック試着","快速搭配预览"],
+	"custom":["직접 꾸미기","Customize","自分で設定","自定义"],
+	"skip":["기존 얼굴로 진행","Skip · use existing portrait","スキップ・既存の肖像","跳过·使用现有肖像"],
+	"continue":["선택한 외형으로 진행","Continue with selected look","選んだ外見で進む","使用所选外观继续"],
+	"pending":["검증된 외형 선택 완료","Verified appearance selected","承認外見を選択済み","已选择验证通过的外观"],
+	"none":["미리보기만 해도 됩니다. 언제든 건너뛸 수 있습니다.","Preview if you like. You can always skip.","試着だけでも大丈夫。いつでもスキップできます。","可以只预览，随时可跳过。"],
+}
+func _appearance_word(key:String)->String:
+	return APPEARANCE_WORDS[key][maxi(0,["ko","en","ja","zh_CN"].find(L.lang))]
 
 
 func _ready() -> void:
@@ -111,6 +129,86 @@ func _select(nid: String) -> void:
 
 
 func _start() -> void:
+	if _started_story or is_instance_valid(_appearance_step):return
+	if is_instance_valid(wardrobe_router) and wardrobe_router.initial_free_available():
+		_show_appearance_step()
+		return
+	_commit_start()
+
+func _show_appearance_step()->void:
+	root.hide()
+	_appearance_step=PanelContainer.new()
+	_appearance_step.name="OptionalInitialAppearance"
+	_appearance_step.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_appearance_step.add_theme_stylebox_override("panel",UISkin.page())
+	add_child(_appearance_step)
+	var scroll:=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	_appearance_step.add_child(scroll)
+	var center:=CenterContainer.new()
+	center.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	var box:=VBoxContainer.new()
+	box.add_theme_constant_override("separation",8)
+	box.custom_minimum_size.x=minf(440.0,maxf(200.0,get_viewport_rect().size.x-80.0))
+	center.add_child(box)
+	box.add_child(_t(_appearance_word("title"),24,Color(0.35,0.18,0.06),true))
+	box.add_child(_t(_appearance_word("detail"),16))
+	_appearance_face=TextureRect.new()
+	_appearance_face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	_appearance_face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_appearance_face.custom_minimum_size=Vector2(100,100)
+	box.add_child(_appearance_face)
+	_appearance_status=_t("",16)
+	box.add_child(_appearance_status)
+	var quick:=UISkin.button(_appearance_word("quick"),"paper",Vector2(0,44))
+	quick.name="InitialQuickPreview"
+	quick.pressed.connect(func():_open_initial_appearance(true))
+	box.add_child(quick)
+	var custom:=UISkin.button(_appearance_word("custom"),"gold",Vector2(0,44))
+	custom.name="InitialCustomize"
+	custom.pressed.connect(func():_open_initial_appearance(false))
+	box.add_child(custom)
+	_appearance_continue=UISkin.button(_appearance_word("continue"),"gold",Vector2(0,44))
+	_appearance_continue.name="InitialContinue"
+	_appearance_continue.pressed.connect(func():_finish_appearance_step(false))
+	box.add_child(_appearance_continue)
+	var skip:=UISkin.button(_appearance_word("skip"),"paper",Vector2(0,44))
+	skip.name="InitialSkip"
+	skip.pressed.connect(func():_finish_appearance_step(true))
+	box.add_child(skip)
+	wardrobe_router.pending_portrait_changed.connect(_refresh_appearance_step)
+	_refresh_appearance_step(null)
+
+func _refresh_appearance_step(_texture:Texture2D)->void:
+	if not is_instance_valid(_appearance_step):return
+	var pending:bool=wardrobe_router.has_pending_free_starter()
+	_appearance_face.texture=wardrobe_router.pending_portrait_or(null) if pending else null
+	_appearance_face.visible=pending
+	_appearance_continue.disabled=not pending
+	_appearance_status.text=_appearance_word("pending" if pending else "none")
+
+func _open_initial_appearance(quick:bool)->void:
+	if not is_instance_valid(_appearance_step) or _started_story:return
+	var faces:=Faces.heroes(pick)
+	var fallback:Texture2D=Faces._tex(str(faces[clampi(face_i,0,faces.size()-1)])) if not faces.is_empty() else null
+	wardrobe_router.open_initial_free(L.lang,fallback,quick)
+
+func _finish_appearance_step(skip:bool)->void:
+	if not is_instance_valid(_appearance_step) or _started_story or wardrobe_router.visible:return
+	if not skip and not wardrobe_router.has_pending_free_starter():return
+	wardrobe_router.pending_portrait_changed.disconnect(_refresh_appearance_step)
+	if skip:wardrobe_router.discard_pending_appearance()
+	remove_child(_appearance_step)
+	_appearance_step.queue_free()
+	_appearance_step=null
+	_commit_start()
+
+func _commit_start()->void:
+	if _started_story:return
+	_started_story=true
 	GameState.new_game(pick)
 	var nm := name_in.text.strip_edges()
 	GameState.saga.captain = nm if nm != "" else L.t("OP_DEFAULT")

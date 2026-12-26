@@ -318,7 +318,7 @@ func _port_tab() -> void:
 			b.set_meta("facility_id", wardrobe_router.facility_id(location))
 			b.pressed.connect(func():
 				if wardrobe_docked.call():
-					wardrobe_router.open_location(location, L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if GameState.nation_id == "portugal" and ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, port_id, false, true, true, _wardrobe_port_state()))
+					wardrobe_router.open_location(location, L.lang, wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()), port_id, false, true, true, _wardrobe_port_state()))
 			_card(wardrobe_router.label(location, L.lang), wardrobe_router.label("preview", L.lang), [b])
 			b.custom_minimum_size.y = maxf(44.0, b.custom_minimum_size.y)
 	# 투자

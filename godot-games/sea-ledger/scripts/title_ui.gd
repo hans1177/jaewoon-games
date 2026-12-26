@@ -33,6 +33,8 @@ var save_confirm: Button
 var _save_dialog_kind := ""
 var wardrobe_router: Control
 var wardrobe_btn: Button
+var wardrobe_portrait: TextureRect
+var wardrobe_portrait_label: Label
 var _starting := false
 var t0 := 0.0
 
@@ -105,13 +107,30 @@ void fragment(){
 	col.move_child(wardrobe_btn, btn_new.get_index() + 1)
 	wardrobe_btn.hide()
 	wardrobe_btn.pressed.connect(_open_optional_wardrobe)
+	wardrobe_portrait=TextureRect.new()
+	wardrobe_portrait.name="VerifiedNewCaptainPortrait"
+	wardrobe_portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	wardrobe_portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	wardrobe_portrait.custom_minimum_size=Vector2(84,84)
+	wardrobe_portrait.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	wardrobe_portrait.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	wardrobe_portrait.hide()
+	col.add_child(wardrobe_portrait)
+	col.move_child(wardrobe_portrait,wardrobe_btn.get_index()+1)
+	wardrobe_portrait_label=_label(16,Color(0.95,0.9,0.8),2)
+	wardrobe_portrait_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	wardrobe_portrait_label.hide()
+	col.add_child(wardrobe_portrait_label)
+	col.move_child(wardrobe_portrait_label,wardrobe_portrait.get_index()+1)
 	btn_new.pressed.connect(_on_new)
 	btn_cont.pressed.connect(_on_continue)
 	btn_set.pressed.connect(_toggle_settings)
 	_build_settings()
 	_build_save_dialog()
 	L.changed.connect(_relabel)
-	if is_instance_valid(wardrobe_router): wardrobe_router.availability_changed.connect(_relabel)
+	if is_instance_valid(wardrobe_router):
+		wardrobe_router.availability_changed.connect(_relabel)
+		wardrobe_router.pending_portrait_changed.connect(_set_pending_portrait)
 	resized.connect(_layout)
 	_relabel()
 
@@ -136,6 +155,7 @@ func _relabel() -> void:
 	btn_set.text = L.t("TITLE_SETTINGS")
 	if is_instance_valid(wardrobe_router):
 		wardrobe_btn.text = wardrobe_router.label("start", L.lang)
+		wardrobe_portrait_label.text = wardrobe_router.label("new_only", L.lang)
 		wardrobe_btn.visible = wardrobe_router.available("start", "", true)
 	_refresh_start_buttons()
 	_relabel_save_dialog()
@@ -349,9 +369,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _set_pending_portrait(texture:Texture2D)->void:
+	wardrobe_portrait.texture=texture
+	wardrobe_portrait.visible=texture!=null
+	wardrobe_portrait_label.visible=texture!=null
+
 func _open_optional_wardrobe() -> void:
 	if _starting or not _save_dialog_kind.is_empty() or not is_instance_valid(wardrobe_router): return
-	wardrobe_router.open_location("start", L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, "", true)
+	wardrobe_router.open_location("start", L.lang, wardrobe_router.pending_portrait_or(null), "", true)
 
 
 func _on_new() -> void:
@@ -377,8 +402,14 @@ func _begin_new() -> void:
 	_starting = true
 	_refresh_start_buttons()
 	var op: Control = load("res://scripts/opening_ui.gd").new()
+	op.wardrobe_router=wardrobe_router
 	add_child(op)
 	op.staged.connect(func():   # 나라를 고르면 시작 그림을 치우고 3D 무대를 보여 준다
+		# opening_ui has just called GameState.new_game(pick). Keep the
+		# actual chosen nation/story, activate only a verified pending look.
+		if is_instance_valid(wardrobe_router):
+			wardrobe_router.begin_new_appearance_session()
+			GameState.appearance_hint=wardrobe_router.active_appearance_hint()
 		for c in get_children():
 			if c != op:
 				(c as CanvasItem).visible = false)
@@ -393,6 +424,9 @@ func _on_continue() -> void:
 	if not GameState.load_game():
 		_show_save_dialog("error")
 		return
+	if is_instance_valid(wardrobe_router):
+		wardrobe_router.clear_appearance_session()
+		wardrobe_router.call_deferred("restore_saved_appearance",GameState.appearance_hint.duplicate(true))
 	_starting = true
 	_refresh_start_buttons()
 	_close()

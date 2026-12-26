@@ -5,9 +5,12 @@ const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 const Saga = preload("res://scripts/saga.gd")
+const AppearanceHint = preload("res://scripts/captain_appearance_hint.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
+# Optional v1 hint only; no image, entitlement, price or stats.
+var appearance_hint: Dictionary = {}
 var nation_id := "portugal"
 var coins := 0
 var ship_id := "caravel"
@@ -65,6 +68,7 @@ func _ready() -> void:
 		new_game(nation_id)
 
 func new_game(nid: String) -> void:
+	appearance_hint = {}
 	nation_id = nid
 	var nation: Dictionary = data.get("Nations", {}).get(nid, {})
 	coins = int(data.get("Trade", {}).get("START_COINS", 500)) + int(nation.get("startCoins", 0))
@@ -281,7 +285,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done, "reported": reported, "era": era, "saga": saga}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done, "reported": reported, "era": era, "saga": saga, "appearance_hint": AppearanceHint.sanitize(appearance_hint)}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -419,6 +423,8 @@ func load_game() -> bool:
 			staged.rep.erase(k)
 			continue
 		staged.rep[k] = floori(clampf(staged.rep[k], 0.0, 100.0))
+	# Optional hint errors never invalidate an otherwise valid legacy v1 save.
+	appearance_hint = AppearanceHint.sanitize(staged.get("appearance_hint", {}))
 	nation_id = staged.nation
 	coins = staged.coins
 	ship_id = staged.ship
