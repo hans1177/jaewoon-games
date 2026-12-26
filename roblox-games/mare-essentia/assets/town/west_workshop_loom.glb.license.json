@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_workshop_loom",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 149800,
+  "triangles": 302,
+  "sourceSha256": "cb3f3ad1e5c470f82ad01f90b6f4aa5e21cc7355dac68e9c47f809cf598825fe",
+  "sha256": "cb3f3ad1e5c470f82ad01f90b6f4aa5e21cc7355dac68e9c47f809cf598825fe",
+  "sourceGitBlobSha1": "429a6388e69dd71c4dfece0eeb5eb709067f3262",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "36200ed9386c45f17e5e933fc33cc250a76523c9",
+  "workflowRun": "51279163581",
+  "params": {
+    "port": "west",
+    "style": "west",
+    "kind": "workshop_loom"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 302,
+    "bytes": 149800
+  }
+}
