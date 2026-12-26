@@ -205,13 +205,13 @@ static func multi(parent: Node3D, mesh: Mesh, xf: Array, tint: Array, mat: Mater
 ## ---------- 나무 ----------
 ## 잎 카드 한 장. cell: 0 넓은잎 1 솔잎 2 측백 3 야자 / 4 가문비 5 대나무 6 큰잎·고사리 7 풀
 static func card(s: SurfaceTool, o: Vector3, r: Vector3, u: Vector3, cell: int, core: Vector3, tint: Color, occ: float) -> void:
-	var uv0 := Vector2((cell % 4) * 0.25, (cell / 4) * 0.5)
+	var uv0 := Vector2((cell % 4) * 0.25, (cell / 4) / 3.0)
 	var c := tint
 	for k in [[-1, 1], [1, 1], [1, -1], [-1, 1], [1, -1], [-1, -1]]:
 		var p: Vector3 = o + r * float(k[0]) + u * float(k[1])
 		c.a = clampf(occ * (1.0 if k[1] > 0 else 0.70), 0.0, 1.0)
 		s.set_color(c)
-		s.set_uv(uv0 + Vector2((k[0] + 1) * 0.125, (1 - k[1]) * 0.25))
+		s.set_uv(uv0 + Vector2((k[0] + 1) * 0.125, (1 - k[1]) / 6.0))
 		s.set_normal((p - core).normalized())
 		s.add_vertex(p)
 
@@ -254,7 +254,7 @@ static func fronds(s: SurfaceTool, p: Vector3, n: int, ln: float, w: float, cell
 		for k in 4:
 			for v in [[k, -1], [k + 1, -1], [k + 1, 1], [k, -1], [k + 1, 1], [k, 1]]:
 				s.set_color(Color(0.95, 1, 0.85, 0.70 + 0.3 * v[0] / 4.0))
-				s.set_uv(Vector2(0.75 + 0.25 * v[0] / 4.0, cell_y + 0.25 * v[1]))
+				s.set_uv(Vector2(0.75 + 0.25 * v[0] / 4.0, (cell_y + 0.25 * v[1]) * 2.0 / 3.0))
 				s.set_normal((Vector3.UP * 1.2 + dir * 0.5).normalized())
 				s.add_vertex((pts[v[0]] as Vector3) + side * w * float(v[1]) - Vector3.UP * 0.35 * w / 1.5)
 
@@ -366,7 +366,24 @@ static func tree(kind: String, rng: RandomNumberGenerator) -> ArrayMesh:
 		"fern":
 			for i in 3:
 				var a := PI * i / 3.0
-				card(s, Vector3(0, 0.95, 0), Vector3(cos(a), 0, sin(a)) * 1.3, Vector3.UP * 1.05, 6, Vector3(0, -1, 0), W, 0.95)
+				card(s, Vector3(0, 0.72, 0), Vector3(cos(a), 0, sin(a)) * 1.15, Vector3.UP * 0.80, 8, Vector3(0, -1.5, 0), W, 0.95)
+		"herb":
+			for i in 2:
+				var a := PI * i / 2.0 + 0.3
+				card(s, Vector3(0, 0.45, 0), Vector3(cos(a), 0, sin(a)) * 0.6, Vector3.UP * 0.5, 9, Vector3(0, -2, 0), W, 1.0)
+		"oak":        # 가까이서 보는 활엽수: 갈라진 큰 가지 + 크기가 다른 잎 뭉치 여럿
+			trunk(s, Vector3.ZERO, Vector3(0.1, 0.7, 0), 0.62, 0.42, bark, 10)
+			trunk(s, Vector3(0.1, 0.7, 0), Vector3(0.25, 3.0, 0.1), 0.42, 0.34, bark, 10)
+			for i in 7:
+				var a := i * 2.39996
+				var up := 4.2 + (i % 4) * 0.95
+				var e := Vector3(cos(a) * (2.4 - (i % 4) * 0.35), up, sin(a) * (2.4 - (i % 4) * 0.35))
+				var mid := Vector3(0.25, 2.8, 0.1).lerp(e, 0.5) + Vector3.UP * 0.25
+				trunk(s, Vector3(0.25, 2.8, 0.1), mid, 0.20, 0.13, bark, 6)
+				trunk(s, mid, e, 0.13, 0.05, bark, 5)
+				var r := rng.randf_range(0.95, 1.45)
+				crown(s, e + Vector3.UP * 0.2, Vector3(r, r * 0.62, r), 11, rng.randf_range(0.75, 1.0), 0, Color(rng.randf_range(0.86, 1.0), 1.0, rng.randf_range(0.75, 0.95)), rng)
+			crown(s, Vector3(0.2, 7.3, 0), Vector3(1.3, 0.8, 1.3), 10, 0.9, 0, W, rng)
 		"bush":
 			crown(s, Vector3(0, 0.7, 0), Vector3(0.9, 0.5, 0.9), 7, 0.85, 0, Color(0.85, 0.92, 0.8), rng)
 		_:

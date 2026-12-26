@@ -152,6 +152,8 @@ func _ready() -> void:
 	_build_title()
 	_apply_quality()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot-explore="):   # 촬영: 탐험 지형(아직 게임 메뉴에는 연결 안 됨)
+			_shot_explore(a.substr(15))
 		if a.begins_with("--gallery="):   # 항구 화보·성능 측정(노트북 GPU)
 			var g: Node = load("res://scripts/port_gallery.gd").new()
 			g.out = a.substr(10)
@@ -1140,3 +1142,33 @@ func _physics_process(delta: float) -> void:
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(shot_path)
 			get_tree().quit()
+
+# 촬영 전용: 탐험 장소 한 곳을 눈높이에서 본다. 발견·보상 규칙은 아직 옮기지 않아 게임 메뉴에는 없다.
+func _shot_explore(site_id: String) -> void:
+	var S = load("res://scripts/explore_scene.gd")
+	var site: Dictionary = S.sites().get(site_id, {})
+	if site.is_empty():
+		push_error("탐험 장소 없음: " + site_id)
+		return
+	for c in get_children():
+		if c is CanvasLayer and c.name != "Grade":
+			(c as CanvasLayer).visible = false
+		elif c is Node3D and not (c is Light3D):
+			(c as Node3D).visible = false
+	set_physics_process(false)
+	var ex: Node3D = S.new()
+	add_child(ex)
+	ex.build(site, PortCity.Land.spec(str(site.port)), quality == "low")
+	local_environment.fog_density = 0.005
+	local_sun.rotation_degrees = Vector3(-38, 130, 0)
+	local_sun.directional_shadow_max_distance = 90.0
+	var y: float = ex.ground(ex.path_x(8.0), 8.0)
+	cam.fov = 62.0
+	cam.position = Vector3(ex.path_x(8.0), y + 2.0, 8.0)
+	cam.look_at(Vector3(ex.path_x(-16.0) - 1.5, y + 1.7, -16.0))
+	for i in 12:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if shot_path != "":
+		get_viewport().get_texture().get_image().save_png(shot_path)
+	get_tree().quit()

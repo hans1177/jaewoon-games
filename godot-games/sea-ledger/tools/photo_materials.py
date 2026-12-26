@@ -33,8 +33,8 @@ for name, src in {"fair": "kloppenheim_06_puresky", "sunny": "kloofendal_48d_par
 rng = random.Random(7)
 def leaf(kind):
     N = 1024; im = Image.new("RGBA", (N, N), (70, 96, 44, 0)); dr = ImageDraw.Draw(im); L = []
-    for _ in range({"round": 1500, "pine": 420, "cypress": 1300}[kind]):
-        a, r = rng.random() * math.tau, math.sqrt(rng.random()) * N * .44
+    for _ in range({"round": 980, "pine": 420, "cypress": 1300}[kind]):
+        a, r = rng.random() * math.tau, (math.sqrt(rng.random()) if kind != "round" else rng.random() ** .72) * N * .47
         if kind == "cypress": x, y = N/2 + math.cos(a) * r * .8, N/2 + math.sin(a) * r
         else: x, y = N/2 + math.cos(a) * r, N/2 + math.sin(a) * r * .82
         L.append((rng.random(), x, y))
@@ -88,8 +88,28 @@ def strokes(kind):
         for _ in range(260):
             x = N/2 + rng.uniform(-.40, .40) * N; b = rng.uniform(.6, 1.15); blade(x, N * .99, -math.pi/2 + rng.uniform(-.35, .35), rng.uniform(300, 820), 15, (int(142*b), int(150*b), int(78*b), 255), rng.uniform(-.6, .6))
     return im.resize((512, 512), Image.LANCZOS)
-A = Image.new("RGBA", (2048, 1024))
-for i, im in enumerate([leaf("round"), leaf("pine"), leaf("cypress"), frond()] + [strokes(k) for k in ("spruce", "bamboo", "fern", "grass")]): A.paste(im, (i % 4 * 512, i // 4 * 512))
+def fern():                                                   # 깃꼴 고사리: 한 포기에서 부챗살로 퍼진 잎줄기
+    N = 1024; im = Image.new("RGBA", (N, N), (64, 92, 44, 0)); dr = ImageDraw.Draw(im)
+    for k in range(11):
+        t = -math.pi + math.pi * (k + .5) / 11 + rng.uniform(-.1, .1); x, y = N/2, N * .97; ln = rng.uniform(.62, .92) * N * (.62 if abs(math.cos(t)) > .8 else .9); bd = (.8 if math.cos(t) > 0 else -.8) * rng.uniform(.5, 1.1); b = rng.uniform(.65, 1.15)
+        for q in range(46):
+            f = q / 45; a = t + bd * f; x += math.cos(a) * ln / 46; y += math.sin(a) * ln / 46; w = 92 * math.sin(math.pi * min(1, .10 + f * .92)) ** .8
+            for sd in (-1, 1):
+                e = a + sd * 1.15; px, py = x + math.cos(e) * w, y + math.sin(e) * w
+                dr.polygon([(x - math.cos(a)*5, y - math.sin(a)*5), (x + math.cos(a)*7, y + math.sin(a)*7), (px, py)], fill=(int((86 + 22*f)*b), int((124 + 14*f)*b), int(56*b), 255))
+            dr.ellipse((x-3, y-3, x+3, y+3), fill=(int(110*b), int(120*b), int(62*b), 255))
+    return im.resize((512, 512), Image.LANCZOS)
+def herbs():                                                  # 들풀: 이삭·잎 넓은 풀·작은 흰 꽃이 섞인 포기
+    N = 1024; im = strokes("grass").resize((N, N)); im.putalpha(im.getchannel("A").point(lambda v: v if v > 128 else 0)); dr = ImageDraw.Draw(im)
+    for _ in range(26):
+        x = N/2 + rng.uniform(-.38, .38) * N; top = rng.uniform(.10, .45) * N; b = rng.uniform(.7, 1.1); tx = x + rng.uniform(-70, 70)
+        dr.line((x, N, tx, top), fill=(int(120*b), int(128*b), int(66*b), 255), width=5)
+        for q in range(14):
+            f = q / 14; yy = top + f * 130; xx = tx + (x - tx) * f * .1
+            dr.ellipse((xx - 11, yy - 8, xx + 11, yy + 8), fill=(int(186*b), int(166*b), int(104*b), 255))
+    return im.resize((512, 512), Image.LANCZOS)
+A = Image.new("RGBA", (2048, 1536))
+for i, im in enumerate([leaf("round"), leaf("pine"), leaf("cypress"), frond()] + [strokes(k) for k in ("spruce", "bamboo", "fern", "grass")] + [fern(), herbs()]): A.paste(im, (i % 4 * 512, i // 4 * 512))
 A.save(O/"leaves.png")
 # 외부에서 온 모델(배·노점·광장)에 입힐 낱장: 무늬만(회색) + 요철
 for name, i, n in (("wood", 2, "raw_plank_wall"), ("stone", 6, "old_stone_wall"), ("plaster", 0, "beige_wall_001"), ("cloth", 14, "rough_linen")):
