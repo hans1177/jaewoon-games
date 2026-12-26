@@ -314416,7 +314416,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -314445,7 +314445,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -314456,7 +314456,7 @@
       "knownGoodRevision": null,
       "repairRisk": 1,
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-26T04:40:06.685Z",
+      "sourceMutationBaseline": "2026-12-26T14:12:34.004Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
@@ -314464,7 +314464,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -317629,7 +317629,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-26T16:12:20.388Z"
+      "updatedAt": "2026-12-26T16:16:03.923Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -438070,6 +438083,86 @@
       },
       "createdAt": "2026-12-26T15:54:36.101Z",
       "updatedAt": "2026-12-26T15:55:01.686Z"
+    },
+    {
+      "id": "sys-qa-source-sync-a5ecb7f0a9749d0f156d74e2",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/beast.gd",
+        "godot-games/sea-ledger/scripts/body_layer.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/legends.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/map_ui.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/port_folk.gd",
+        "godot-games/sea-ledger/scripts/sea_battle_view.gd",
+        "godot-games/sea-ledger/scripts/sea_beast.gd",
+        "godot-games/sea-ledger/scripts/ship_paint.gd",
+        "godot-games/sea-ledger/tools/people/fight.py",
+        "godot-games/sea-ledger/tools/people/ft.py",
+        "godot-games/sea-ledger/tools/people/human.py",
+        "godot-games/sea-ledger/tools/people/make.py",
+        "godot-games/sea-ledger/tools/people/shot.gd",
+        "godot-games/sea-ledger/tools/people/ual_view.py",
+        "godot-games/sea-ledger/tools/people/ual.py",
+        "godot-games/sea-ledger/tools/people/work.py",
+        "godot-games/sea-ledger/tools/seabeasts/sea.py",
+        "godot-games/sea-ledger/tools/seabeasts/shot.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f5021775ba35f67ba8887303b34ad809e2f51a9f",
+        "qa-auto-source-head:30028fc939c1aac58c4894469a9578a15ac37af5",
+        "qa-auto-source-blob:b629bfc7e9e4834627f514956fc18fccffd315b3:godot-games/sea-ledger/scripts/beast.gd",
+        "qa-auto-source-blob:eb90478bbafb90e81e6c671f14c2de2cb8f24fe7:godot-games/sea-ledger/scripts/body_layer.gd",
+        "qa-auto-source-blob:94575e46e901708ea209455baa4a693e81111334:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:b5caad1ffec98272df1a32913457dc267050d472:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:958bb39fe15f34d8fffc4d599672d04549611497:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:e437dd5cc48a23b8e9a710f821203e0f2367cb9d:godot-games/sea-ledger/scripts/legends.gd",
+        "qa-auto-source-blob:479361c8603cc7512d401b1f9bce1f45b3e5717a:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:26225cd8f64921bc3d4f3d95322fd7262e4b9d6f:godot-games/sea-ledger/scripts/map_ui.gd",
+        "qa-auto-source-blob:b684787db12cf113930edf014bbfe393b95346e1:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:3ee5b27765f4c89e851a11d029d492b77c93fd23:godot-games/sea-ledger/scripts/port_folk.gd",
+        "qa-auto-source-blob:0ee7e0ab08056222978d7e555ae8a30a3280ec92:godot-games/sea-ledger/scripts/sea_battle_view.gd",
+        "qa-auto-source-blob:4426a87e6f66a166db63e1e4aed8f61ab2213eb9:godot-games/sea-ledger/scripts/sea_beast.gd",
+        "qa-auto-source-blob:f821c239b27a8e5a6ca01dd8132f19a3874ca142:godot-games/sea-ledger/scripts/ship_paint.gd",
+        "qa-auto-source-blob:51fe7d814dd5d1d15a205f67411d6e787e68c4b8:godot-games/sea-ledger/tools/people/fight.py",
+        "qa-auto-source-blob:c4c350f594427ebd76b81b46a039bb26af4e99aa:godot-games/sea-ledger/tools/people/ft.py",
+        "qa-auto-source-blob:ee2ee29f99342c8442cc6e1188f850f41df5f8e0:godot-games/sea-ledger/tools/people/human.py",
+        "qa-auto-source-blob:bdb22abcf17414e179882dbbeda6e908ee367e52:godot-games/sea-ledger/tools/people/make.py",
+        "qa-auto-source-blob:8a76888b50ab77371e79c83d2944d93dd6c1b420:godot-games/sea-ledger/tools/people/shot.gd",
+        "qa-auto-source-blob:4fc658f69574b0c250477a44a0529d65e844a646:godot-games/sea-ledger/tools/people/ual_view.py",
+        "qa-auto-source-blob:796cea3a8dd1f926e5217c12fa6cf5a19b94b402:godot-games/sea-ledger/tools/people/ual.py",
+        "qa-auto-source-blob:0f6014c33a6f754f096cd6ddac246258acd0b241:godot-games/sea-ledger/tools/people/work.py",
+        "qa-auto-source-blob:41cd87aebcf5ad071143a506341cff7278cd14b8:godot-games/sea-ledger/tools/seabeasts/sea.py",
+        "qa-auto-source-blob:a8deb42d02bcb927832b58e07baaaf8d0c0d170a:godot-games/sea-ledger/tools/seabeasts/shot.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -440359,6 +440452,11 @@
       "createdAt": "2026-12-24T06:09:11.000Z"
     },
     {
+      "runId": "51523930142",
+      "head": "ec9da6480cf6f716695b637fc3bc31ef728affb1",
+      "createdAt": "2026-12-24T06:09:14.000Z"
+    },
+    {
       "runId": "51524270590",
       "head": "3fee40e0eccac6410cf5967b46a1f7b3db15f2a0",
       "createdAt": "2026-12-24T06:11:24.000Z"
@@ -441377,6 +441475,11 @@
       "runId": "51967467621",
       "head": "f183199c97ded36c181e85273db987143e032f25",
       "createdAt": "2026-12-26T15:21:50.000Z"
+    },
+    {
+      "runId": "51972588587",
+      "head": "30028fc939c1aac58c4894469a9578a15ac37af5",
+      "createdAt": "2026-12-26T16:05:24.000Z"
     }
   ]
 }
