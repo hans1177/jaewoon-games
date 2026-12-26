@@ -3692,6 +3692,9 @@ function FieldScene.start(opts)
 			if ok and portScene.Signatures then signature = portScene.Signatures[opts.portId] end
 		end
 		local original = (opts.portId or "") .. "_landmark_full"
+		-- [원경 단순판] 400스터드 밖 실루엣이라 같은 형태의 면 수 줄인 생성기 단순판(_landmark_lod)이 등록돼 있으면 그것을 쓴다.
+		local lodOriginal = (opts.portId or "") .. "_landmark_lod"
+		if AssetIds["Town/" .. lodOriginal] then original = lodOriginal end
 		local horizonZ = -math.max(400, half + 150) -- 실제 400스터드 밖의 항구 실루엣
 		local primarySiteBackdrop = false
 		folder:SetAttribute("FieldHorizonPlaced", 0)
