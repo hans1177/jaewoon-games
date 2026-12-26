@@ -442,7 +442,7 @@ func _glide(m: Node3D, z: float, foe: Dictionary) -> void:
 	if not foe.is_empty() and not foe.ac.dead:
 		var to: Vector3 = foe.man.position - m.position
 		to.y = 0.0
-		var room: float = to.length() - (1.25 + 0.35 * (foe.man.scale.x if foe.man is Ogre else 1.0))
+		var room: float = to.length() - (1.60 + (0.62 * (float(Ogre.info(foe.man.kind).height) * foe.man.scale.x - 1.7) if foe.man is Ogre else 0.0))
 		k = clampf(room / 0.5, 0.0, 3.0) if z > 0.0 else 1.0
 	_move(m, m.global_basis.z.normalized() * z * k)
 
@@ -1246,7 +1246,7 @@ func _apart() -> void:   # 몸끼리 겹치지 않게 조금씩 밀어낸다(주
 			_move(b, -u * (want - n) * 0.35 * l[j][1] / w)
 
 func _girth(m: Node3D) -> float:
-	return m.scale.x * (1.7 if m is Ogre else 1.0)
+	return m.scale.x * (2.3 if m is Ogre else 1.0)
 
 func _screen(m: Node3D, h: float) -> Vector2:
 	var vp := cam.get_viewport() as SubViewport

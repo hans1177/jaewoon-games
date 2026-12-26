@@ -58,6 +58,13 @@ func _init() -> void:
 		if a[1] == "face":
 			cam.position = Vector3(-15, 9, -24)
 			cam.look_at(Vector3(0, 4.5, -1))
+			if b.head and B.LONG.has(ks[i]):   # 긴 몸은 머리를 따라간다
+				for z in 30:
+					b.tick(1.0 / 30.0, 0.0)
+				var hp: Vector3 = b.head.global_position
+				var dd := 3.4 + float(B.LONG[ks[i]][0]) * 3.6
+				cam.position = hp + Vector3(-0.80, 0.18, -0.95) * dd
+				cam.look_at(hp + b.head.global_basis * Vector3(0, 0, -float(B.LONG[ks[i]][0]) * 0.9))
 		if a[1] == "hit": b.strike(2, Vector3(-16, 0, -22), 1.0, 14.0)
 		for f in 12: 
 			b.tick(0.08 if a[1] == "hit" else 0.02, 0.0)

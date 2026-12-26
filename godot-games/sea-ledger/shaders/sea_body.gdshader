@@ -11,11 +11,13 @@ uniform float belly = 0.0;                          // 촉수 빨판 줄
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 strip = vec4(0.5, 0.95, 0.2, 0.8);    // 그림에서 목이 있는 자리 u0 u1 v등 v배
 uniform float rep = 8.0;
+uniform float arc[24];                              // 등뼈를 따라 잰 길이(무늬 폭 기준). 굽은 곳에서도 비늘이 늘어나지 않는다
+uniform float arc_on = 0.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 aura : source_color = vec3(0.0);
 uniform float gone = 0.0;
 uniform float sea_y = 0.0;
-varying vec2 q; varying vec3 rest; varying float wy; varying vec3 nx; varying vec3 nu; varying vec3 nt;
+varying vec2 q; varying float run; varying vec3 rest; varying float wy; varying vec3 nx; varying vec3 nu; varying vec3 nt;
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p) { vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -40,16 +42,17 @@ void vertex() {
 	vec3 d = X * sin(a) + U * cos(a);
 	VERTEX = p + d * (r * low + bump) + U * spike;
 	NORMAL = normalize(mix(d, X * sign(a) , min(1.0, ridge * step(0.001, fin) * step(0.001, abs(a)))));
+	{ float x = clamp(t, 0.0, 1.0) * 23.0; int i = int(min(floor(x), 22.0)); run = mix(t * rep, mix(arc[i], arc[i + 1], x - float(i)), arc_on); }
 	q = vec2(t, a); rest = vec3(t * 60.0, sin(a) * r, cos(a) * r);
 	mat3 mv = mat3(MODELVIEW_MATRIX); nx = normalize(mv * X); nu = normalize(mv * U); nt = normalize(mv * T);
 	wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 void fragment() {
 	if (gone > 0.0 && n3(rest * 1.3) < gone * 1.1) discard;
-	float m = abs(fract(q.x * rep * 0.5) * 2.0 - 1.0);
+	float m = abs(fract(run * 0.5) * 2.0 - 1.0);
 	float v = clamp((1.0 - cos(q.y)) * 0.5, 0.02, 0.98);
 	vec2 uv = vec2(mix(strip.x, strip.y, m), mix(strip.z, strip.w, v));
-	vec3 c = textureGrad(skin, uv, dFdx(vec2(q.x * rep * (strip.y - strip.x), v * (strip.w - strip.z))), dFdy(vec2(q.x * rep * (strip.y - strip.x), v * (strip.w - strip.z)))).rgb;
+	vec3 c = textureGrad(skin, uv, dFdx(vec2(run * (strip.y - strip.x), v * (strip.w - strip.z))), dFdy(vec2(run * (strip.y - strip.x), v * (strip.w - strip.z)))).rgb;
 	vec2 e = vec2(1.6) / vec2(textureSize(skin, 0));
 	float hx = dot(texture(skin, uv + vec2(e.x, 0.0)).rgb - texture(skin, uv - vec2(e.x, 0.0)).rgb, vec3(0.33));
 	float hy = dot(texture(skin, uv + vec2(0.0, e.y)).rgb - texture(skin, uv - vec2(0.0, e.y)).rgb, vec3(0.33));
