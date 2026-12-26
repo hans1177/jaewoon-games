@@ -436900,6 +436900,84 @@
       "learningCandidate": true,
       "createdAt": "2026-12-26T11:57:14.206Z",
       "updatedAt": "2026-12-26T11:57:14.206Z"
+    },
+    {
+      "id": "sys-qa-source-sync-97f94e2237f99ae59c05f4d9",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/port_folk.gd",
+        "godot-games/sea-ledger/tools/people/arms.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:662ec0aba5eec37088a935142a4b7205d66d6c83",
+        "qa-auto-source-head:740a1d4ef199ff7ce33cd2484cb46506cadde6a1",
+        "qa-auto-source-blob:0dd1d4242cd276f51c2fc3ed39bb394b529eedc3:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:f03aa147e606cd872ad4a5c9057bd395ffb9eb76:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:648c29109354a66470ac54a0586619529076fb64:godot-games/sea-ledger/scripts/port_folk.gd",
+        "qa-auto-source-blob:79d622f1ed176059377d846e66078cbe252d30f5:godot-games/sea-ledger/tools/people/arms.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-4b26766cccd7f5aebf228368",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe_field_backdrop.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9c394b9fef9cbe9601040764c1827b8a097684db",
+        "qa-auto-source-head:57db54de300736d4e7ef6f6585e02aab7d554f41",
+        "qa-auto-source-blob:a0148d713a139e40fe5338efb8a8cde38830d899:tools/vibe_field_backdrop.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -439954,6 +440032,11 @@
       "createdAt": "2026-12-25T17:19:33.000Z"
     },
     {
+      "runId": "51820976699",
+      "head": "57db54de300736d4e7ef6f6585e02aab7d554f41",
+      "createdAt": "2026-12-25T17:20:20.000Z"
+    },
+    {
       "runId": "51821801945",
       "head": "94ad9ebedfc8152fab96e740ac7a7ef1447b9c39",
       "createdAt": "2026-12-25T17:27:04.000Z"
@@ -440117,6 +440200,11 @@
       "runId": "51930021806",
       "head": "fbd76cae29be3da37fef568b324e25a0c70f6af7",
       "createdAt": "2026-12-26T09:44:54.000Z"
+    },
+    {
+      "runId": "51948249962",
+      "head": "740a1d4ef199ff7ce33cd2484cb46506cadde6a1",
+      "createdAt": "2026-12-26T12:32:49.000Z"
     }
   ]
 }
