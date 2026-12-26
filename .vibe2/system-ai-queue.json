@@ -432979,6 +432979,46 @@
       "impactComponents": null,
       "createdAt": "2026-12-26T01:54:43.101Z",
       "updatedAt": "2026-12-26T01:54:43.101Z"
+    },
+    {
+      "id": "sys-qa-source-sync-5f6dcd1aef897048692dd310",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/avatar_appearance_registry_access.gd",
+        "godot-games/sea-ledger/scripts/avatar_appearance_registry.gd",
+        "godot-games/sea-ledger/scripts/avatar_customization_panel.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c39b24009b66666002f9bc89291560436b7d9d7d",
+        "qa-auto-source-head:4a7df5d45228e9d40e5560238a10271417895708",
+        "qa-auto-source-blob:e9c8cdc90e35cd01d09dbd969031e8bae85b6dc9:godot-games/sea-ledger/scripts/avatar_appearance_registry_access.gd",
+        "qa-auto-source-blob:7a7446d0a3e03136d5e3374d387935cc8f3581dc:godot-games/sea-ledger/scripts/avatar_appearance_registry.gd",
+        "qa-auto-source-blob:cf5d893df5b172decec53fbb6f46d1cfa1b8ac69:godot-games/sea-ledger/scripts/avatar_customization_panel.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -435838,6 +435878,11 @@
       "createdAt": "2026-12-25T13:21:54.000Z"
     },
     {
+      "runId": "51792434916",
+      "head": "65904b945ed3203cb3c860c9d17ee482e3a59918",
+      "createdAt": "2026-12-25T13:28:40.000Z"
+    },
+    {
       "runId": "51792736225",
       "head": "0981739893a8f6cadd969cf6dcba03038f16f239",
       "createdAt": "2026-12-25T13:31:06.000Z"
@@ -435986,6 +436031,11 @@
       "runId": "51878301027",
       "head": "afc4bbec46fa47ffd145cbd402d328ad3d200b53",
       "createdAt": "2026-12-26T01:35:08.000Z"
+    },
+    {
+      "runId": "51886181075",
+      "head": "4a7df5d45228e9d40e5560238a10271417895708",
+      "createdAt": "2026-12-26T02:48:26.000Z"
     }
   ]
 }
