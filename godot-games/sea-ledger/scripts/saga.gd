@@ -587,6 +587,69 @@ static func choice_met(need: String) -> bool:
 	return kv.size() == 2 and str(GameState.saga.choices.get(kv[0], "")) == kv[1]
 
 
+# 길잡이 표시 이름만 번역한다. 저장·인물 ID·이야기 판정에는 원문을 유지한다.
+const GUIDE_NAME_LANGS := ["en", "ja", "zh_CN"]
+const GUIDE_PERSON_NAMES := {
+	"겐": ["Gen","ゲン","源"],
+	"겐지": ["Genji","ゲンジ","源治"],
+	"구스타프 렌": ["Gustav Ren","グスタフ・レン","古斯塔夫·伦"],
+	"길드 서기": ["Guild clerk","ギルド書記","行会书记"],
+	"닐스": ["Niels","ニールス","尼尔斯"],
+	"도현": ["Do-hyeon","ドヒョン","道贤"],
+	"돈 페르난도": ["Don Fernando","ドン・フェルナンド","堂·费尔南多"],
+	"두아르트 코엘류": ["Duarte Coelho","ドゥアルテ・コエリョ","杜阿尔特·科埃略"],
+	"뒤발": ["Duval","デュヴァル","迪瓦尔"],
+	"라마": ["Rama","ラーマ","拉玛"],
+	"로드리고 데 메나": ["Rodrigo de Mena","ロドリゴ・デ・メナ","罗德里戈·德·梅纳"],
+	"로랑": ["Laurent","ローラン","洛朗"],
+	"로렌초 단돌로": ["Lorenzo Dandolo","ロレンツォ・ダンドロ","洛伦佐·丹多洛"],
+	"린": ["Lin","リン","林"],
+	"마르코": ["Marco","マルコ","马尔科"],
+	"마사": ["Martha","マーサ","玛莎"],
+	"미라": ["Mira","ミラ","米拉"],
+	"바스쿠 로부": ["Vasco Lobo","ヴァスコ・ロボ","瓦斯科·洛博"],
+	"베르트": ["Bert","ベルト","贝尔特"],
+	"베아트리스": ["Beatriz","ベアトリス","贝阿特丽丝"],
+	"브로디": ["Brodie","ブロディ","布罗迪"],
+	"비토": ["Vito","ヴィト","维托"],
+	"세빔 아아": ["Sevim Agha","セヴィム・アー","塞维姆阿迦"],
+	"아룬": ["Arun","アルン","阿伦"],
+	"아흐메드 알 바르와니": ["Ahmed al-Barwani","アフメド・アルバルワニ","艾哈迈德·巴尔瓦尼"],
+	"알론소": ["Alonso","アロンソ","阿隆索"],
+	"얀센": ["Jansen","ヤンセン","扬森"],
+	"에드먼드 크레인": ["Edmund Crane","エドマンド・クレイン","埃德蒙·克兰"],
+	"에리크": ["Erik","エリク","埃里克"],
+	"엘레나": ["Elena","エレナ","埃莱娜"],
+	"왕 대인": ["Master Wang","王大人","王大人"],
+	"왕궁 서기관": ["Palace scribe","王宮書記官","王宫书记官"],
+	"요도야": ["Yodoya","ヨドヤ","淀屋"],
+	"은행원": ["Bank clerk","銀行員","银行职员"],
+	"이사벨": ["Isabel","イサベル","伊莎贝尔"],
+	"이츠엘": ["Itzel","イツェル","伊策尔"],
+	"잉그리드": ["Ingrid","イングリッド","英格丽德"],
+	"장비 담당자": ["Equipment steward","装備係","装备管理员"],
+	"제독": ["Admiral","提督","海军上将"],
+	"조선공": ["Shipwright","造船職人","造船工"],
+	"주마": ["Juma","ジュマ","朱马"],
+	"주점 주인": ["Tavern keeper","酒場の主人","酒馆老板"],
+	"카드 교관": ["Card instructor","カード指南役","卡牌教官"],
+	"카심": ["Qasim","カシム","卡西姆"],
+	"탐험 교관": ["Exploration instructor","探検指南役","探险教官"],
+	"판 데르 베일": ["Van der Veil","ファン・デル・ヴェイル","范德韦尔"],
+	"페데르 스코우": ["Peder Skou","ペーダー・スコウ","佩德尔·斯科乌"],
+	"페레이라": ["Pereira","ペレイラ","佩雷拉"],
+	"하루": ["Haru","ハル","春"],
+	"학자": ["Scholar","学者","学者"],
+	"허 첨지": ["Cheomji Heo","ホ・チョムジ","许佥知"],
+	"헨드릭 보스": ["Hendrik Bos","ヘンドリク・ボス","亨德里克·博斯"],
+}
+
+static func _guide_person(name: String) -> String:
+	var index := GUIDE_NAME_LANGS.find(L.lang)
+	if index == -1 or not GUIDE_PERSON_NAMES.has(name):
+		return name
+	return str(GUIDE_PERSON_NAMES[name][index])
+
 # ---------- 길잡이: 지금 이야기에서 할 일 하나 ----------
 ## {who, text, port, tab, quest} — 이미 있는 의뢰·빚 상태에서만 계산한다(가짜 목표 없음)
 static func guide() -> Dictionary:
@@ -595,15 +658,15 @@ static func guide() -> Dictionary:
 	if not d.is_empty() and not d.paid:
 		if GameState.coins >= int(d.debt):
 			var home: bool = GameState.port_id == str(d.port)
-			return {"who": str(n.keeper), "text": L.t("GD_PAY_HERE" if home else "GD_PAY_GO", {"who": str(n.creditor), "port": GameState.port_name(str(d.port))}), "port": str(d.port), "tab": "people", "quest": ""}
+			return {"who": _guide_person(str(n.keeper)), "text": L.t("GD_PAY_HERE" if home else "GD_PAY_GO", {"who": _guide_person(str(n.creditor)), "port": GameState.port_name(str(d.port))}), "port": str(d.port), "tab": "people", "quest": ""}
 		for row in GameState.quest_board():   # 입문 의뢰를 끝냈으면 보상부터(빚에 보탠다)
 			if row.ready and row.here and row.q.get("starterGiver") != null:
 				return _guide_quest(row)
 		for st in stages():
 			if not st.done:
-				return _guide_stage(str(st.id), str(n.keeper))
+				return _guide_stage(str(st.id), _guide_person(str(n.keeper)))
 		var plan := best_trade()
-		return {"who": str(n.keeper), "text": L.t("GD_EARN", {"n": int(d.debt) - GameState.coins, "days": maxi(0, int(d.deadline) - GameState.day)}) + (" " + plan.text if not plan.is_empty() else ""), "port": str(plan.get("port", "")), "tab": "goods", "quest": ""}
+		return {"who": _guide_person(str(n.keeper)), "text": L.t("GD_EARN", {"n": int(d.debt) - GameState.coins, "days": maxi(0, int(d.deadline) - GameState.day)}) + (" " + plan.text if not plan.is_empty() else ""), "port": str(plan.get("port", "")), "tab": "goods", "quest": ""}
 	# 서막과 그 뒤 본편: 우리 나라 큰 줄기 → 진행 중인 의뢰 → 이 항구에서 할 수 있는 의뢰
 	var pick: Dictionary = {}
 	for row in GameState.quest_board():
@@ -640,7 +703,7 @@ static func _guide_stage(id: String, who: String) -> Dictionary:
 
 static func _guide_quest(row: Dictionary) -> Dictionary:
 	var q: Dictionary = row.q
-	var who := str(q.speaker) if q.get("speaker") != null else (str(nation().keeper) if q.get("nation") != null else "")
+	var who := _guide_person(str(q.speaker)) if q.get("speaker") != null else (_guide_person(str(nation().keeper)) if q.get("nation") != null else "")
 	var pid := str(q.portId) if q.get("portId") != null else ""
 	var pn: String = GameState.port_name(pid) if pid != "" else ""
 	var name: String = Quests.text(q, "name")
