@@ -194,6 +194,7 @@ func _build_title() -> void:
 	title_ui.started.connect(func():
 		if ledger_ui: ledger_ui.begin_session()
 		_set_captain_hud_portrait(wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()) if is_instance_valid(wardrobe_router) else load("res://scripts/faces.gd").hero())
+		_snap_captain()
 		near_port = GameState.port_id
 		_build_port(GameState.port_id)   # 고른 나라의 항구에서 시작
 		_refresh_local_weather()
@@ -490,6 +491,12 @@ func _smoke_story() -> Array:
 	check.call("chapters open", after > before + 20, [before, after])
 	# 갈래: 고르면 완수, 두 번 고를 수 없음
 	var cq: Dictionary = {}
+	var CLk = load("res://scripts/captain_look.gd")
+	var lk0: Dictionary = load("res://scripts/human.gd").for_nation("korea")
+	lk0.dye["hose"] = Color(0.2, 0.3, 0.4)
+	var lk1: Dictionary = CLk.clean(JSON.parse_string(JSON.stringify(CLk.pack(lk0))))
+	var lk2: Dictionary = CLk.clean({"sex": "../x", "arms": "nuke", "morph": {"jaw": 99}, "height": 9.0, "dye": {"hose": "red"}, "acc": [1, "zzz"], "hair": 3})
+	check.call("captain_look", lk1.hair == lk0.hair and lk1.outfit == lk0.outfit and lk1.dye.hose.is_equal_approx(Color(0.2, 0.3, 0.4)) and lk2.sex == "m" and lk2.arms == "" and lk2.morph.jaw == 1.0 and lk2.height <= 1.1 and lk2.dye.is_empty() and lk2.acc.is_empty() and CLk.clean([]).is_empty(), lk2)
 	for q in Quests.all():
 		if str(q.kind) == "choice" and Quests.unported(q) == "" and q.get("after") == null:
 			if q.get("portId") != null: G.port_id = str(q.portId)
@@ -1102,6 +1109,37 @@ func _build_camera() -> void:
 	cam.far = 2500.0
 	add_child(cam)
 
+## 꾸민 선장: 장부에서 다시 꾸미기 → 저장 → 초상 새로 찍기
+var _look_room: Control
+func _open_captain_look() -> void:
+	if is_instance_valid(_look_room): return
+	var top := CanvasLayer.new()
+	top.layer = 24
+	add_child(top)
+	_look_room = load("res://scripts/human_room.gd").new()
+	top.add_child(_look_room)
+	var CL = load("res://scripts/captain_look.gd")
+	var now: Dictionary = CL.clean(GameState.saga.get("look", {}))
+	_look_room.open(now if not now.is_empty() else load("res://scripts/human.gd").for_nation(GameState.nation_id))
+	_look_room.done.connect(func(l):
+		GameState.saga["look"] = CL.pack(l)
+		GameState.save_game()
+		top.queue_free()
+		_snap_captain())
+	_look_room.closed.connect(top.queue_free)
+
+func _snap_captain() -> void:
+	var CL = load("res://scripts/captain_look.gd")
+	CL.portrait = null
+	var l: Dictionary = CL.clean(GameState.saga.get("look", {}))
+	if l.is_empty() or DisplayServer.get_name() == "headless": return
+	var v = CL.new()
+	add_child(v)
+	v.shot.connect(func(t):
+		_set_captain_hud_portrait(wardrobe_router.active_portrait_or(t) if is_instance_valid(wardrobe_router) else t)
+		if is_instance_valid(market) and market.has_method("refresh"): market.refresh())
+	v.snap(l)
+
 # Keep ring, layout and other HUD data untouched. Only the verified active
 # generated portrait replaces the captain image, not a pending starter draft.
 func _set_captain_hud_portrait(texture: Texture2D)->void:
@@ -1186,6 +1224,7 @@ func _build_hud() -> void:
 	market.closed.connect(_toggle_dock)
 	ledger_ui = load("res://scripts/ledger_ui.gd").new()
 	ledger_ui.wardrobe_router = wardrobe_router
+	ledger_ui.captain_look.connect(_open_captain_look)
 	layer.add_child(ledger_ui)
 	map_ui = load("res://scripts/map_ui.gd").new()
 	map_ui.visible = false
@@ -1651,6 +1690,13 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(v)
 		v.open(GameState.explore_begin(s, func(): return 0.1))
 		wait = 14
+	elif what == "mylook":   # 촬영: 꾸민 선장의 초상이 화면에 쓰이는지
+		var CLs = load("res://scripts/captain_look.gd")
+		var lks: Dictionary = load("res://scripts/human.gd").for_nation("ottoman")
+		lks.beard = "full"
+		GameState.saga["look"] = CLs.pack(lks)
+		_snap_captain()
+		wait = 40
 	elif what.begins_with("captain"):   # 촬영: captain_face·captain_hair… — 선장 꾸미기 화면
 		var rm: Control = load("res://scripts/human_room.gd").new()
 		layer.add_child(rm)
@@ -1873,7 +1919,7 @@ func _shot_wardrobe()->void:
 
 # Optional quay promenade. Never modifies save, economy, quest, voyage, or ship.
 func _quay_other_modal()->bool:
-	return (is_instance_valid(title_ui) and title_ui.visible) or (is_instance_valid(wardrobe_router) and wardrobe_router.visible) or (is_instance_valid(map_ui) and map_ui.visible) or (is_instance_valid(choice_ui) and choice_ui.visible) or (is_instance_valid(ledger_ui) and ledger_ui.open) or (is_instance_valid(cinema) and cinema.active()) or (is_instance_valid(market) and is_instance_valid(market.scene_node))
+	return (is_instance_valid(title_ui) and title_ui.visible) or (is_instance_valid(wardrobe_router) and wardrobe_router.visible) or is_instance_valid(_look_room) or (is_instance_valid(map_ui) and map_ui.visible) or (is_instance_valid(choice_ui) and choice_ui.visible) or (is_instance_valid(ledger_ui) and ledger_ui.open) or (is_instance_valid(cinema) and cinema.active()) or (is_instance_valid(market) and is_instance_valid(market.scene_node))
 
 func _quay_context()->bool:
 	if not QUAY_NATIVE_WEAR_REVIEWED or GameState.no_save or shot_path!="" or _quay_other_modal():return false

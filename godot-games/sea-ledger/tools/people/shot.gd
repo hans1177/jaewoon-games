@@ -38,6 +38,11 @@ func _go() -> void:
 		"walk", "run", "idle":
 			for i in 5: list.append({"sex": "m"})
 			for i in 5: list.append({"sex": "f", "hair": "braid01"})
+		"act1", "act2", "act3":
+			for q in ({"act1": [["rapier", "f"], ["katana", "m"]], "act2": [["doubleaxe", "m"], ["axe", "f"]], "act3": [["spear", "f"], ["dagger", "m"]]}[what]):
+				for i in 24: list.append({"arms": q[0], "sex": q[1], "outfit": "voyager" if q[1] == "m" else "hunter", "hair": "short04" if q[1] == "m" else "ponytail01", "beard": "full" if q[1] == "m" else ""})
+		"loco":
+			for i in 24: list.append({"sex": "m" if i < 12 else "f", "hair": "short04" if i < 12 else "ponytail01", "outfit": "hunter"})
 		"moves", "moves2":
 			for n in (H.MOVES.slice(3, 13) if what == "moves" else H.MOVES.slice(13)):
 				for j in 3: list.append({"sex": "m" if list.size() / 3 % 2 == 0 else "f", "arms": "rapier" if n in ["guard", "slash1", "slash2", "slash3", "thrust"] else ("crossbow" if n == "aim" else ""), "outfit": ["voyager", "sailor", "hunter"][list.size() / 3 % 3], "hair": "short02"})
@@ -93,6 +98,35 @@ func _go() -> void:
 				hs[i].rotation_degrees.y = (18 if i % 2 else -14) + (180 if what == "wear_back" else 0)
 			fl.visible = false
 			cam.position = Vector3(0, 0.0, 11.0); cam.look_at(Vector3(0, -0.08, 0)); cam.fov = 21.5
+		"act1", "act2", "act3":
+			for i in hs.size():
+				hs[i].position = Vector3((i % 8 - 3.5) * 1.75, -(i / 8) * 2.3, 0)
+				hs[i].rotation_degrees.y = 38
+				var cn: String = "%s_%d" % [H.FAMILY[hs[i].look.arms], i % 24 / 8 + 1]
+				hs[i].play(cn, 0.0)
+				var ln: float = hs[i].anim.current_animation_length
+				for s2 in 5:   # 궤적까지 보이게 직전 몇 장을 흘려보낸다
+					hs[i].anim.seek(maxf(0, ln * (i % 8) / 8.6 - 0.10 + s2 * 0.025), true)
+					hs[i].skel.force_update_all_bone_transforms()
+					hs[i]._trail(0.025)
+				hs[i].anim.pause()
+				hs[i].set_process(false)
+			fl.visible = false
+			cam.position = Vector3(0, -4.7, 26); cam.look_at(Vector3(0, -4.8, 0)); cam.fov = 31
+		"loco":   # 옆에서 본 걷기 6장·달리기 6장, 첫 칸은 서기 앞·옆
+			for i in hs.size():
+				var k: int = i % 12
+				hs[i].position = Vector3((k % 12 - 5.5) * 1.02, -(i / 12) * 2.05, 0)
+				hs[i].rotation_degrees.y = 90
+				if k < 2:
+					hs[i].rotation_degrees.y = 0 if k == 0 else 90
+					continue
+				var c2: String = "walk" if k < 7 else "run"
+				hs[i].play(c2, 0.0)
+				hs[i].anim.seek(hs[i].anim.current_animation_length * ((k - 2) % 5) / 5.0, true)
+				hs[i].anim.pause()
+			fl.visible = false
+			cam.position = Vector3(0, -0.12, 22); cam.look_at(Vector3(0, -0.12, 0)); cam.fov = 11.5
 		"moves", "moves2":
 			var ms: Array = H.MOVES.slice(3, 13) if what == "moves" else H.MOVES.slice(13)
 			for i in hs.size():
@@ -155,16 +189,121 @@ func _go() -> void:
 		_:
 			for i in 2: hs[i].position.x = i * 1.1 - 0.55; hs[i].rotation_degrees.y = 18 - i * 36
 			cam.position = Vector3(0, 1.1, 5.4); cam.look_at(Vector3(0, 0.88, 0)); cam.fov = 24
-	if a.size() > 2:   # 영상: 여러 동작을 이어서
-		for n in ["idle", "walk", "run", "jump", "guard", "slash1", "slash2", "slash3", "fish_cast", "chop", "sweep"]:
-			for h in hs: h.play(n, 0.25)
+	if a.size() > 2 and a[2].begins_with("show"):   # 영상: show_combo · show_dodge · show_ult · show_die
+		cam.fov = 34
+		var shake := [0.0]
+		var plan: Array = []
+		match a[2]:
+			"show_combo": plan = [["rapier", "combo"], ["katana", "combo"], ["doubleaxe", "combo"], ["axe", "combo"], ["spear", "combo"], ["dagger", "combo"]]
+			"show_dodge": plan = [["rapier", "dg_roll"], ["rapier", "dg_tumble"], ["rapier", "dg_aerial"], ["rapier", "dg_slide"], ["rapier", "dg_cart"], ["rapier", "dg_high"], ["rapier", "dg_fwd"], ["rapier", "parry"], ["rapier", "riposte"], ["rapier", "behind"]]
+			"show_ult": plan = [["rapier", "ult"], ["katana", "ult"], ["doubleaxe", "ult"], ["axe", "ult"], ["spear", "ult"], ["dagger", "ult"]]
+			"show_die": plan = [["rapier", "stagger"], ["rapier", "guard_break"], ["rapier", "stun"], ["rapier", "knock_down"], ["rapier", "kneel"], ["rapier", "freeze"], ["rapier", "victory"], ["rapier", "die_back"], ["rapier", "die_front"], ["rapier", "die_spin"], ["rapier", "die_launch"]]
+		hs[1].visible = false
+		var h = hs[0]
+		h.look.outfit = "merchant" if a[2] == "show_ult" else "voyager"
+		h.look.arms = "rapier"
+		h.apply()
+		h.struck.connect(func(_n, last): shake[0] = 0.10 if last else 0.035)
+		h.slammed.connect(func(): shake[0] = 0.22)
+		var ang := 0.5
+		var run := func(n: int) -> void:
+			for f in n:
+				ang += 0.004
+				shake[0] = maxf(0.0, shake[0] - 0.008)
+				var tgt: Vector3 = h.position + Vector3(0, 1.0, 0)
+				var want: Vector3 = tgt + Vector3(sin(ang) * 4.4, 0.75, cos(ang) * 4.4)
+				cam.position = cam.position.lerp(want, 0.10) + Vector3(randf() - 0.5, randf() - 0.5, 0) * shake[0]
+				cam.look_at(cam.position + (tgt - cam.position), Vector3.UP)
+				await process_frame
+		cam.position = Vector3(2.1, 1.75, 3.8)
+		for q in plan:
+			h.look.arms = q[0]
+			h.apply()
+			h.position = Vector3.ZERO
+			h.rotation = Vector3.ZERO
+			h.self_move = true
+			h.guard()
+			await run.call(14)
+			if q[1] == "combo":
+				h.combo(10)
+				await run.call(int(h.anim.current_animation_length * 30) + 18)
+			elif q[1] == "ult":
+				h.ultimate()
+				await run.call(int(h.anim.current_animation_length * 30) + 8)
+			elif str(q[1]).begins_with("dg_"):
+				for side in (["", "_r"] if not q[1] in ["dg_fwd", "dg_tumble"] else [""]):
+					h.job = "navigator"
+					h.play(q[1] + side, 0.06)
+					for i in 3: create_timer(0.08 + i * 0.09).timeout.connect(func(): h._ghost(Color(0.4, 0.9, 0.85), 0.3 - i * 0.06))
+					var mv := Vector3(2.0 if side == "" else -2.0, 0, 0)
+					if q[1] == "dg_fwd": mv = Vector3(0, 0, 2.4)
+					if q[1] == "dg_tumble": mv = Vector3(0, 0, -2.2)
+					create_tween().tween_property(h, "position", h.position + mv, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+					await run.call(26)
+			elif q[1] == "parry":
+				h.parry_ok()
+				await run.call(12)
+			elif q[1] in ["stun", "freeze"]:
+				h.status(q[1], 1.9)
+				await run.call(66)
+			elif q[1] == "knock_down":
+				h.play(q[1], 0.05)
+				await run.call(int((1.05 + 1.3) * 30) + 8)
+			else:
+				h.play(q[1], 0.05)
+				await run.call(int(h.anim.current_animation_length * 30) + 6)
+				if str(q[1]).begins_with("die_"):
+					h.fade(["dust", "light", "ash", "foam"][plan.find(q) % 4])
+					await run.call(52)
+					h.visible = true
+					h.apply()
+		quit()
+		return
+	if a.size() > 2 and a[2] == "ranks":   # 영상: 숙련 1·3·5·7·10단
+		cam.position = Vector3(0, 1.3, 5.4); cam.look_at(Vector3(0, 0.95, 0)); cam.fov = 32
+		for r in [1, 3, 5, 7, 10]:
+			for i in 2:
+				hs[i].look.arms = ["katana", "rapier"][i]
+				hs[i].apply()
+				hs[i].position.x = i * 2.3 - 1.15
+				hs[i].rotation_degrees.y = 25
+				hs[i].combo(r)
+			for f in int(26 + r * 11.5): await process_frame
+		quit()
+		return
+	if a.size() > 2 and a[2] == "combo":   # 영상: 무기를 바꿔 가며 연속기
+		cam.position = Vector3(0, 1.25, 5.6); cam.look_at(Vector3(0, 0.92, 0)); cam.fov = 30
+		var sets := [["rapier", "katana"], ["doubleaxe", "axe"], ["spear", "dagger"], ["matchlock_musket", "wheellock_pistol"]]
+		for q in sets:
+			for i in 2:
+				hs[i].look.arms = q[i]
+				hs[i].apply()
+				hs[i].position.x = i * 2.1 - 1.05
+				hs[i].rotation_degrees.y = 28 - i * 10
+				hs[i].guard()
+			for f in 14: await process_frame
+			var left := [0.0, 0.0]
+			var n := [0, 0]
+			for i in 2: hs[i].combo(10)
+			for f in (150 if q[0] != "matchlock_musket" else 60): await process_frame
+		quit()
+		return
+	if a.size() > 2:   # 영상: 여러 동작(맨손)
+		for h in hs:
+			h.look.arms = ""
+			h.apply()
+		# 여러 동작을 이어서
+		for n in ["idle", "walk", "run", "jump", "dodge", "fish_cast", "fish_reel", "chop", "row", "sweep", "hammer", "pickup"]:
+			for h in hs:
+				h.play(n, 0.3)
+				h.rotation_degrees.y = 55.0 if n in ["walk", "run"] else h.rotation_degrees.y
 			for i in int(minf(2.4, hs[0].anim.get_animation(n).length if n in H.ONCE else 1.9) * 24): await process_frame
 		quit()
 		return
 	if what.begins_with("zgrip"):   # 손을 네 방향에서 크게
 		root.get_texture()
-		var im := Image.create(1280, 1280, false, Image.FORMAT_RGB8)
-		root.size = Vector2i(320, 320)
+		var im := Image.create(1600, 1600, false, Image.FORMAT_RGB8)
+		root.size = Vector2i(400, 400)
 		fl.visible = false
 		for i in 4:
 			for h in hs: h.visible = false
@@ -174,19 +313,19 @@ func _go() -> void:
 			var bn: int = hs[i].skel.find_bone("middle_01_" + ("l" if arch else "r"))
 			var c: Vector3 = hs[i].skel.global_transform * hs[i].skel.get_bone_global_pose(bn).origin
 			for v in 4:
-				var o: Vector3 = [Vector3(-1, 0.15, 0.25), Vector3(0.15, 0.1, 1), Vector3(0.9, 0.5, 0.7), Vector3(-0.5, 0.9, 0.7)][v]
+				var o: Vector3 = [Vector3(-1, 0.15, 0.25), Vector3(0.15, 0.1, 1), Vector3(1, 0.1, 0.25), Vector3(-0.3, -0.7, 0.7)][v]
 				if arch: o.x = -o.x
 				if H.ARMS[hs[i].look.arms][3] == "bow" and v == 2:   # 받치는 왼손
 					c = hs[i].skel.global_transform * hs[i].skel.get_bone_global_pose(hs[i].skel.find_bone("middle_01_l")).origin
 					o = Vector3(0.7, -0.35, 1)
 				cam.position = c + o.normalized() * 1.0
-				cam.look_at(c); cam.fov = 17
+				cam.look_at(c); cam.fov = 13.5
 				for f in 3: await process_frame
 				await RenderingServer.frame_post_draw
 				var g := root.get_texture().get_image()
 				g.convert(Image.FORMAT_RGB8)
-				g.resize(320, 320)
-				im.blit_rect(g, Rect2i(0, 0, 320, 320), Vector2i(v * 320, i * 320))
+				g.resize(400, 400)
+				im.blit_rect(g, Rect2i(0, 0, 400, 400), Vector2i(v * 400, i * 400))
 		im.save_png(a[1])
 		quit()
 		return

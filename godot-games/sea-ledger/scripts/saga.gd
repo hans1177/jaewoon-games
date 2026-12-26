@@ -38,7 +38,7 @@ static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
 		"life": {}, "life_day": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
-		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}}
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -53,6 +53,7 @@ static func restore(v: Variant) -> Dictionary:
 		elif v.has(k) and out[k] is int and v[k] is float:
 			out[k] = int(v[k])
 	out.captain = str(out.captain).substr(0, 12)
+	if not out.look.is_empty(): out.look = load("res://scripts/captain_look.gd").pack(out.look)
 	out.companions = (out.companions as Array).filter(func(id): return _comp.has(str(id)))
 	for st in (out.stations as Dictionary).keys():
 		if not out.companions.has(out.stations[st]):

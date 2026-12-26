@@ -41,6 +41,9 @@ const OUTER := ["jerkin", "jerkin_skirt", "coat", "coat_skirt", "caftan", "cafta
 const FLEX := {"leather": 0.10, "velvet": 0.40, "wool": 0.35, "linen": 0.65, "brocade": 0.45, "satin": 1.0}
 static var _pal := {}
 
+static func for_nation(nid: String) -> Dictionary:
+	return nation_look(nid, DEFAULT) if NATION.has(nid) else DEFAULT.duplicate(true)
+
 static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 	var n: Dictionary = NATION[nid]
 	var l := base.duplicate(true)
@@ -73,7 +76,7 @@ static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 ## 한 번만 하고 돌아오는 동작 / 싸움 동작
 const ONCE := ["jump", "leap", "duck", "slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "fish_cast", "plant", "pickup", "drink"]
 const FIGHT := ["slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "duck"]
-const MOVES := ["idle", "walk", "run", "jump", "leap", "duck", "guard", "slash1", "slash2", "slash3", "thrust", "aim", "fish_cast", "fish_reel", "chop", "dig", "hammer", "saw", "row", "sweep", "rope", "cook", "plant", "pickup", "drink", "climb", "push"]
+const MOVES := ["idle", "walk", "run", "jump", "leap", "duck", "dodge", "block", "hit", "down", "fish_cast", "fish_reel", "chop", "dig", "hammer", "saw", "row", "sweep", "rope", "cook", "plant", "pickup", "drink", "climb", "push"]
 const TIES := {"sangtu": ["linen", Color(0.03, 0.03, 0.035)], "ming": ["satin", Color(0.10, 0.22, 0.20)], "ssang": ["satin", Color(0.45, 0.05, 0.06)], "chonmage": ["linen", Color(0.75, 0.73, 0.68)], "sohatsu": ["linen", Color(0.40, 0.06, 0.05)], "daenggi": ["satin", Color(0.42, 0.03, 0.05)], "jjok": ["satin", Color(0.55, 0.62, 0.56)], "suihatsu": ["linen", Color(0.80, 0.78, 0.72)]}
 const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기]
 	"voyager": {"doublet": ["linen", Color(0.13, 0.19, 0.30), 9.0], "jerkin": ["leather", Color(0.27, 0.14, 0.07), 0.6], "jerkin_skirt": ["leather", Color(0.27, 0.14, 0.07), 0.6], "jerkin_trim": ["leather", Color(0.12, 0.065, 0.035), 1.0], "buttons": "brass", "hose": ["linen", Color(0.15, 0.13, 0.11), 9.0], "belt": ["leather", Color(0.09, 0.05, 0.03), 1.0], "buckle": "brass", "pouch": ["leather", Color(0.22, 0.115, 0.055), 1.0]},
@@ -137,10 +140,17 @@ func build(l: Dictionary) -> Node3D:
 	skel = s.find_children("*", "Skeleton3D", true, false)[0]
 	anim = s.find_children("*", "AnimationPlayer", true, false)[0]
 	for a in anim.get_animation_list():
-		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ONCE else Animation.LOOP_LINEAR
-	anim.animation_finished.connect(func(_n): play("guard" if ARMS[look.arms][3] in ["blade", "shield"] and _state in ["slash1", "slash2", "slash3", "thrust"] else "idle", 0.3))
+		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if is_act(a) else Animation.LOOP_LINEAR
+	anim.animation_finished.connect(func(_n):
+		if _state == "down" or _state.begins_with("die_"): return
+		if _state == "knock_down":
+			play("get_up", 0.0)
+			return
+		if FAMILY.has(look.arms) and _state != "idle" and is_act(_state): guard()
+		else: play("idle", 0.35))
 	var gf := FileAccess.open(DIR + "gait.json", FileAccess.READ)
 	gait = JSON.parse_string(gf.get_as_text())[look.sex]
+	process_priority = 20   # 움직임이 정해진 뒤에 자락·궤적을 계산
 	apply()
 	play("idle")
 	return self
@@ -241,6 +251,7 @@ func apply_shape() -> void:
 
 ## 지금 look 을 몸에 반영
 func apply() -> void:
+	_gone = false
 	var sx: String = look.sex
 	var w := _weights()
 	apply_shape()
@@ -261,6 +272,9 @@ func apply() -> void:
 		if look.shoes == "boots_fold": on["boot_cuff"] = ["leather", Color(0.24, 0.13, 0.065), 0.8]
 	if TIES.has(look.hair):
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
+	var booted: bool = look.shoes != "shoes_low" and not CLOTH[look.outfit].has("wide")
+	if on.has("hose") and not booted: on["hose_low"] = on["hose"]
+	if on.has("doublet") and not on.has("jerkin"): on["doublet_in"] = on["doublet"]
 	for n in on:
 		if not parts.has(n):
 			continue
@@ -268,11 +282,11 @@ func apply() -> void:
 		if on[n] is String:
 			_mat(n, metal(on[n]))
 		else:
-			var dc: Color = look.dye.get(n, on[n][1])
+			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), on[n][1])
 			if n.ends_with("_skirt"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
 			else:
 				var fm := fabric(on[n][0], dc, on[n][2])
-				var own := tex("%s_%s_nor.jpg" % [n, look.sex])   # 그 옷만의 주름 노멀맵(1024)이 있으면 쓴다
+				var own := tex("%s_%s_nor.jpg" % [str(n).trim_suffix("_in"), look.sex])   # 그 옷만의 주름 노멀맵(1024)이 있으면 쓴다
 				if own != null and fm is StandardMaterial3D:
 					fm.detail_enabled = false
 					fm.normal_texture = own
@@ -311,7 +325,7 @@ func apply() -> void:
 			m.normal_texture = tex("shoe_low_nor.jpg")
 		_mat(q[0], m)
 	_arm()
-	if _state != "": play(_state if not _state in ONCE else "idle", 0.25)
+	if _state != "": play(_state if not is_act(_state) else "idle", 0.25)
 	grip()
 
 func _mat(n: String, m: Material) -> void:
@@ -324,9 +338,17 @@ var _sw := Vector3.ZERO
 var _sv := Vector3.ZERO
 var _last := Vector3.INF
 var _stir := 0.0
+var _pp := Vector3.INF
+var _py := 0.0
+var _fl := 0.0
 func _process(d: float) -> void:
 	if skel == null or d <= 0.0:
 		return
+	_trail(d)
+	_beats()
+	_ult_fx()
+	_tempo()
+	_status_tick(d)
 	var here := global_position
 	if _last == Vector3.INF: _last = here
 	var v := global_basis.inverse() * (here - _last) / d
@@ -336,41 +358,492 @@ func _process(d: float) -> void:
 		walk = float(gait[_state].speed) * anim.speed_scale
 		if v.length() < 0.2: v = Vector3(0, 0, walk)   # 제자리걸음 미리보기
 	_stir = lerpf(_stir, clampf(walk / 3.0, 0.0, 1.0), 1.0 - exp(-d * 5.0))
-	var pel := skel.get_bone_pose_rotation(skel.find_bone("pelvis")).get_euler()
-	var want := (Vector3(-v.x, 0, -v.z) * 0.045 + Vector3(pel.y * 0.25, 0, 0)).limit_length(0.16)
+	var pb := skel.find_bone("pelvis")
+	var pp := skel.get_bone_pose_position(pb)
+	var pq := skel.get_bone_pose_rotation(pb)
+	var pv := (pp - _pp) / d if _pp != Vector3.INF else Vector3.ZERO
+	var fz := pq * Vector3(0, 0, 1)
+	var yaw_now := atan2(fz.x, fz.z)
+	var yr := wrapf(yaw_now - _py, -PI, PI) / d if _pp != Vector3.INF else 0.0
+	_pp = pp
+	_py = yaw_now
+	var vv := (v + pv).limit_length(6.0)
+	var want := (Vector3(-vv.x, clampf(-vv.y * 0.6, -0.4, 1.6), -vv.z) * 0.045 + Vector3(cos(yaw_now), 0, -sin(yaw_now)) * clampf(-yr, -9, 9) * 0.006).limit_length(0.22)
 	_sv += ((want - _sw) * 90.0 - _sv * 9.0) * minf(d, 0.04)
 	_sw += _sv * minf(d, 0.04)
+	_fl = lerpf(_fl, clampf(absf(yr) * 0.016 + maxf(0.0, -pv.y) * 0.05, 0.0, 0.26), 1.0 - exp(-d * (14.0 if absf(yr) * 0.016 > _fl else 4.0)))
+	if _gone: return
+	var hy: float = skel.get_bone_global_pose(skel.find_bone("neck_01")).origin.y
+	for n in parts:   # 긴 머리·댕기·띠 끝·깃털도 같이 흔들린다
+		if (str(n).begins_with("hair_") or str(n) == "tie_daenggi") and parts[n].visible and parts[n].material_override is ShaderMaterial:
+			parts[n].material_override.set_shader_parameter("sway", _sw * 1.3)
+			parts[n].material_override.set_shader_parameter("root_y", hy)
 	for n in ["jerkin_skirt", "coat_skirt", "caftan_skirt"]:
 		if parts.has(n) and parts[n].visible:
 			var m: ShaderMaterial = parts[n].material_override
 			if m == null: continue
 			m.set_shader_parameter("sway", _sw * (0.25 + 0.75 * float(m.get_shader_parameter("flex"))))
-			m.set_shader_parameter("stir", _stir)
+			m.set_shader_parameter("stir", maxf(_stir, clampf(_sv.length() * 0.5, 0.0, 1.0)))
+			m.set_shader_parameter("flare", _fl * (0.35 + 0.65 * float(m.get_shader_parameter("flex"))))
+			m.set_shader_parameter("mid", skel.get_bone_global_pose(pb).origin)
 
 func play(s: String, blend := 0.35) -> void:
 	if anim == null: return
 	var clip := s
 	var h: String = str(ARMS[look.arms][3])
 	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
-	if anim.has_animation(clip) and (clip != anim.current_animation or s in ONCE):
+	if anim.has_animation(clip) and (clip != anim.current_animation or is_act(s)):
 		_state = s
 		anim.speed_scale = 1.0
 		anim.play(clip, blend)
-		if s in ONCE: anim.seek(0.0)
+		if is_act(s): anim.seek(0.0)
 		grip()
 
-## 든 무기에 맞는 공격: 장총·쇠뇌 = 어깨에 대고 쏘기, 권총 = 팔 뻗어 쏘기, 활 = 당기기, 나머지 = 베기
+## 무기 계열마다 세 번 이어지는 공격(tools/people/action.py)
+const FAMILY := {"rapier": "blade", "cutlass": "blade", "dao": "blade", "shamshir": "blade", "talwar": "blade", "katana": "katana", "hwando": "katana", "dagger": "dagger", "axe": "shield", "mace": "shield", "doubleaxe": "heavy", "warhammer": "heavy", "spear": "pole", "staff": "pole"}
+const REACT := ["dodge", "hit", "block", "down", "parry", "riposte", "behind", "die_back", "die_front", "die_spin", "die_launch", "stagger", "guard_break", "kneel", "knock_down", "get_up", "taunt", "victory"]
+## 무기 숙련(원본 Weapons.MasteryXp): 명중 경험치 → 1~10단. 단수 = 이어지는 타 수. 피해 배율은 바꾸지 않는다
+const MASTERY := [0, 8, 26, 55, 100, 170, 260, 380, 530, 720]
+static func rank_of(xp: int) -> int:
+	var r := 1
+	for i in MASTERY.size():
+		if xp >= MASTERY[i]: r = i + 1
+	return r
+static func grade_of(rank: int) -> int:   # 원본 masteryVisualGrade
+	return 3 if rank >= 8 else (2 if rank >= 4 else 1)
+
+## 멈칫(히트스톱)과 파고들기. 이동은 step_in 신호로 알리고, self_move 면 스스로 움직인다
+signal step_in(dist: float)
+var self_move := false
+var _stop := 0.0
+func _tempo() -> void:
+	if not anim or not is_act(_state): return
+	_stop = maxf(0.0, _stop - get_process_delta_time())
+	anim.speed_scale = 0.06 if _stop > 0.0 else 1.0
+signal struck(beat: int, last: bool)            # 한 타가 닿는 순간
+var chain_to := 0                          # 몇 타까지 이어 갈지
+var beat_i := 0
+var rank := 1
+## 이어 치기: 한 번 부르면 rank 만큼 연속으로, 도중에 멈추면 그 타에서 준비 자세로 돌아간다
+func combo(r: int, hits := -1) -> void:
+	rank = clampi(r, 1, 10)
+	var fam: String = FAMILY.get(look.arms, "")
+	if fam == "":
+		attack(0)
+		return
+	chain_to = clampi(hits if hits > 0 else rank, 1, 10)
+	beat_i = 0
+	play(fam + "_chain", 0.08)
+
+func _beats() -> void:
+	if not _state.ends_with("_chain"): return
+	var b: Array = gait[_state].beats
+	var t := anim.current_animation_position
+	while beat_i < chain_to and t >= (float(b[beat_i][1]) + float(b[beat_i][2])) * 0.5:
+		beat_i += 1
+		_burst(beat_i, beat_i == chain_to)
+		_stop = 0.10 if beat_i == chain_to and beat_i > 2 else 0.035
+		step_in.emit(0.32)
+		if self_move: create_tween().tween_property(self, "position", position + global_basis.z.normalized() * 0.32, 0.14).set_ease(Tween.EASE_OUT)
+		struck.emit(beat_i, beat_i == chain_to)
+	if chain_to < 10 and t >= float(b[chain_to - 1][3]) - 0.01:
+		chain_to = 0
+		guard()
+
 func attack(n := 0) -> void:
 	var a: String = look.arms
-	if a.ends_with("pistol") or a == "ottoman_kubur": play("pfire", 0.15)
-	elif ARMS[a][3] == "bow": play("fire", 0.15)
+	if a.ends_with("pistol") or a == "ottoman_kubur": play("pfire", 0.12)
+	elif ARMS[a][3] == "bow": play("fire", 0.12)
 	elif ARMS[a][3] == "arch": play("aim", 0.15)
-	elif ARMS[a][3] == "pole": play("thrust", 0.15)
-	else: play(["slash1", "slash2", "slash3"][n % 3], 0.15)
+	elif FAMILY.has(a): play("%s_%d" % [FAMILY[a], n % 3 + 1], 0.09)
+	else: play("slash1", 0.12)
+
+## 직업별 회피(원본 FieldDodgeStyle 7직업 · 묘기 6종). 첫 번째가 그 직업의 대표 묘기, 이어서 피하면 다음 것
+const DODGES := {"warrior": ["dg_roll", "dg_fwd", "dg_slide"], "gunner": ["dg_tumble", "dg_roll", "dg_aerial"], "navigator": ["dg_aerial", "dg_cart", "dg_tumble"], "merchant": ["dg_slide", "dg_roll", "dg_cart"], "doctor": ["dg_cart", "dg_slide", "dg_high"], "clergy": ["dg_high", "dg_slide", "dg_aerial"], "scholar": ["dg_high", "dg_cart", "dg_slide"]}
+const DODGE_TINT := {"warrior": Color(0.43, 0.80, 0.96), "gunner": Color(1.0, 0.78, 0.44), "navigator": Color(0.37, 0.90, 0.83), "merchant": Color(1.0, 0.81, 0.38), "doctor": Color(0.44, 0.90, 0.71), "clergy": Color(0.99, 0.85, 0.49), "scholar": Color(0.70, 0.67, 0.96)}
+var job := "warrior"
+var _dg := 0
+## dir: 몸 기준 방향(x 왼쪽 +, z 앞 +). 앞 = 앞구르기, 뒤 = 백덤블링, 옆 = 직업 묘기. 움직일 거리는 부르는 쪽이 정한다
+func dodge(dir := Vector3.ZERO) -> String:
+	var l: Array = DODGES.get(job, DODGES.warrior)
+	var n: String = l[_dg % l.size()]
+	if dir.z > 0.7: n = "dg_fwd"
+	elif dir.z < -0.7: n = "dg_tumble"
+	elif not n in ["dg_fwd", "dg_tumble"] and dir.x < 0.0: n += "_r"
+	_dg += 1
+	play(n, 0.06)
+	var c: Color = DODGE_TINT.get(job, Color.WHITE)
+	_ring(global_position + Vector3(0, 0.03, 0), 1.1, Color(0.72, 0.64, 0.52, 0.5), 0.4)
+	for i in 3:
+		get_tree().create_timer(0.08 + i * 0.09).timeout.connect(func(): _ghost(c, 0.30 - i * 0.06))
+	return n
+
+## 상태 이상: 몸빛과 움직임이 달라진다. 지속 시간·피해는 부르는 쪽(원본 규칙)이 정한다
+const STATUS := {"stun": Color(1.0, 0.9, 0.5), "freeze": Color(0.55, 0.85, 1.0), "poison": Color(0.55, 0.9, 0.35), "burn": Color(1.0, 0.45, 0.15), "slow": Color(0.6, 0.6, 0.85)}
+var _stat := ""
+var _stat_t := 0.0
+func status(k: String, secs: float) -> void:
+	_stat = k
+	_stat_t = secs
+	if k == "stun": play("stun", 0.15)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/status_skin.gdshader")
+	m.set_shader_parameter("tint", STATUS[k])
+	m.set_shader_parameter("frost", 1.0 if k == "freeze" else 0.0)
+	for n in parts: (parts[n] as MeshInstance3D).material_overlay = m if k != "stun" else null
+	if k == "stun":
+		var top: float = skel.get_bone_global_pose(skel.find_bone("head")).origin.y + 0.30
+		var ring := Node3D.new()
+		add_child(ring)
+		ring.position = Vector3(0, top, 0.05)
+		ring.rotation.x = 0.28
+		for i in 5:   # 별빛 다섯이 머리 위를 돈다
+			var q := _fx_quad(Vector2(0.17, 0.17) * (1.0 if i % 2 == 0 else 0.65), 2.0, STATUS.stun, secs)
+			q.top_level = false
+			q.reparent(ring, false)
+			q.position = Vector3(cos(i * TAU / 5.0), 0, sin(i * TAU / 5.0)) * 0.24
+		var tw := create_tween()
+		tw.tween_method(func(x: float): if is_instance_valid(ring): ring.basis = Basis(Vector3.RIGHT, 0.28) * Basis(Vector3.UP, x), 0.0, secs * 5.5, secs)
+		tw.tween_callback(ring.queue_free)
+
+func _status_tick(d: float) -> void:
+	if _stat == "": return
+	_stat_t -= d
+	if _stat == "freeze": anim.speed_scale = 0.0
+	elif _stat == "slow": anim.speed_scale = 0.5
+	if _stat_t <= 0.0:
+		for n in parts: (parts[n] as MeshInstance3D).material_overlay = null
+		if _stat == "freeze": _sparks(global_position + Vector3(0, 1.0, 0), Vector3.UP, 40, STATUS.freeze, 3.0, "")
+		if _stat == "stun": guard()
+		_stat = ""
+		anim.speed_scale = 1.0
+
+## 맞는 쪽 반응: 때린 무기와 몇 번째 타인지에 따라 다르게(data/weapon_links.json). 판정은 부르는 쪽이 원본 규칙으로
+static var _links: Dictionary = {}
+static func links() -> Dictionary:
+	if _links.is_empty(): _links = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapon_links.json"))
+	return _links
+
+func struck_by(fam: String, beat: int, boss := false, can_fall := true) -> String:
+	var w: Dictionary = links().weapons.get(fam, links().weapons.blade)
+	var kind: String = w.beats[beat % w.beats.size()]
+	var r: String = links().react[kind]
+	if r == "knock_down" and not can_fall: r = "stagger"
+	if boss and r in ["knock_down", "guard_break"]: r = "kneel"
+	if boss and r == "stagger": r = "hit"
+	play(r, 0.04)
+	hit_mark(w)
+	return r
+
+func hit_mark(w: Dictionary) -> void:
+	var c := Color(w.tint[0], w.tint[1], w.tint[2])
+	var at: Vector3 = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("spine_03"))).origin + global_transform.basis.z * 0.16
+	match str(w.hit):
+		"cut": _sparks(at, global_transform.basis.x, 14, c, 3.2, "blade")
+		"crush":
+			_sparks(at, Vector3.UP, 26, c, 2.6, "heavy")
+			_ring(at, 0.9, c, 0.35)
+		"bash":
+			_sparks(at, global_transform.basis.z, 20, c, 3.0, "shield")
+			_ring(at, 0.6, c, 0.25)
+		"pierce": _sparks(at, -global_transform.basis.z, 18, c, 4.2, "pole")
+		_: _sparks(at, global_transform.basis.z, 18, c, 2.4, "")
+
+## 쓰러짐: 맞은 방식대로 고르고, 무기를 떨어뜨린다. 끝나면 fade 로 흩어진다
+func die(how := "") -> void:
+	var l := ["die_back", "die_front", "die_spin"]
+	play(how if how != "" else l[randi() % l.size()], 0.08)
+
+signal faded()
+var _gone := false                         # 흩어지는 중
+func fade(kind := "dust") -> void:   # dust 사람 · foam 바다 · ash 괴수 · light 망령
+	var c: Color = {"dust": Color(0.72, 0.64, 0.52), "foam": Color(0.75, 0.92, 1.0), "ash": Color(1.0, 0.5, 0.2), "light": Color(0.8, 0.9, 1.0)}[kind]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/dissolve.gdshader")
+	m.set_shader_parameter("tint", c)
+	_gone = true
+	for x in skel.find_children("*", "MeshInstance3D", true, false):   # 무기도 함께
+		if parts.values().has(x): continue
+		var am: ShaderMaterial = m.duplicate()
+		am.set_shader_parameter("base", Color(0.42, 0.40, 0.38))
+		(x as MeshInstance3D).material_override = am
+		create_tween().tween_method(func(k: float): am.set_shader_parameter("k", k), 0.0, 1.0, 1.3)
+	for n in parts:
+		var src: Material = (parts[n] as MeshInstance3D).material_override
+		var mm: ShaderMaterial = m.duplicate()
+		var col := Color(0.4, 0.3, 0.22)
+		if src is StandardMaterial3D:
+			col = src.albedo_color
+			if src.albedo_texture:
+				mm.set_shader_parameter("tex", src.albedo_texture)
+				mm.set_shader_parameter("uvs", Vector2(src.uv1_scale.x, src.uv1_scale.y))
+		elif src is ShaderMaterial and src.get_shader_parameter("tint") != null: col = src.get_shader_parameter("tint")
+		elif n == "body": col = Color(0.72, 0.52, 0.42)
+		mm.set_shader_parameter("base", col)
+		(parts[n] as MeshInstance3D).material_override = mm
+		create_tween().tween_method(func(x: float): mm.set_shader_parameter("k", x), 0.0, 1.0, 1.3)
+	for i in 5:
+		get_tree().create_timer(0.1 + i * 0.2).timeout.connect(func(): _sparks(skel.global_transform * skel.get_bone_global_pose(skel.find_bone(["pelvis", "spine_03", "head", "thigh_l", "thigh_r"][i])).origin, Vector3.UP, 16, c, 1.2, "pole" if kind == "light" else ""))
+	get_tree().create_timer(1.6).timeout.connect(func():
+		visible = false
+		faded.emit())
+
+func parry_ok() -> void:   # 완벽 방어 성공: 번쩍 + 튕김
+	play("parry", 0.03)
+	if blade_at:
+		var at: Vector3 = blade_at.global_transform * Vector3(0, float(edge[1]) * 0.55, 0)
+		_sparks(at, global_basis.z, 34, Color(1.0, 0.9, 0.62), 5.0, "")
+		_ring(at, 0.9, Color(1.0, 0.92, 0.7, 0.9), 0.22, true)
+
+## 필살기: 기 모으기 → 도약·돌진 → 연속 회전 → 대폭발
+func ultimate() -> bool:
+	var fam: String = FAMILY.get(look.arms, "")
+	if fam == "" or not anim.has_animation("ult_" + fam): return false
+	rank = maxi(rank, 8)
+	_ult = 0
+	play("ult_" + fam, 0.08)
+	return true
+var _ult := -1
+signal slammed()
+func _ult_fx() -> void:
+	if not _state.begins_with("ult_") or _ult < 0: return
+	var i: Dictionary = gait[_state]
+	var t := anim.current_animation_position
+	var c: Color = AURA[FAMILY[look.arms]]
+	var ch := float(i.charge)
+	var sl := float(i.slam)
+	if _ult == 0:
+		_ult = 1
+		_pillar(c, ch + 0.25)
+	while _ult < 5 and t > ch * _ult / 5.0:   # 기 모으기: 안으로 조여드는 고리
+		_ring(global_position + Vector3(0, 0.05 + 0.25 * _ult, 0), 1.5 - 0.2 * _ult, Color(c, 0.9), 0.35)
+		_ult += 1
+	if _ult >= 5 and _ult < 40 and t > ch + (_ult - 5) * 0.11 and t < sl - 0.1:
+		_ghost(c, 0.34)
+		if _ult % 2 == 0 and blade_at: _sparks(blade_at.global_transform * Vector3(0, float(edge[1]), 0), global_basis.z, 14, c, 3.6, FAMILY[look.arms])
+		_ult += 1
+	if _ult < 90 and t >= sl - 0.03:
+		_ult = 99
+		var at := global_position + global_basis.z.normalized() * 0.9
+		for k in 3: get_tree().create_timer(k * 0.07 + 0.001).timeout.connect(func(): _ring(at + Vector3(0, 0.04 + k * 0.02, 0), 2.6 + k * 1.3, Color(c, 0.95), 0.6))
+		_ring(at + Vector3(0, 1.0, 0), 2.8, Color(c, 0.9), 0.4, true)
+		_crack(at, c)
+		_sparks(at + Vector3(0, 0.2, 0), Vector3(0, 1, 0), 70, c, 7.0, FAMILY[look.arms])
+		_sparks(at + Vector3(0, 0.1, 0), Vector3(0, 1, 0), 36, Color(0.75, 0.68, 0.58), 4.5, "")
+		_flash(at + Vector3(0, 1.2, 0), c, 12.0, 0.5)
+		slammed.emit()
+
+func _flash(at: Vector3, c: Color, e: float, secs: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = c
+	l.light_energy = e
+	l.omni_range = 9.0
+	l.top_level = true
+	add_child(l)
+	l.global_position = at
+	var tw := create_tween()
+	tw.tween_property(l, "light_energy", 0.0, secs).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(l.queue_free)
+
+func _fx_quad(size: Vector2, mode: float, c: Color, secs: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = size
+	mi.mesh = pm
+	mi.top_level = true
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ult_fx.gdshader")
+	m.set_shader_parameter("mode", mode)
+	m.set_shader_parameter("tint", c)
+	mi.material_override = m
+	add_child(mi)
+	var tw := create_tween()
+	tw.tween_method(func(x: float): m.set_shader_parameter("k", x), 0.0, 1.0, secs)
+	tw.tween_callback(mi.queue_free)
+	return mi
+
+func _crack(at: Vector3, c: Color) -> void:   # 땅이 갈라지며 빛이 샌다
+	_fx_quad(Vector2(5.2, 5.2), 0.0, c, 1.5).global_position = at + Vector3(0, 0.02, 0)
+
+func _pillar(c: Color, secs: float) -> void:   # 기 모을 때 몸을 감고 오르는 빛
+	for i in 2:
+		var q := _fx_quad(Vector2(1.7, 2.6), 1.0, c, secs)
+		q.global_basis = Basis(Vector3.UP, i * PI * 0.5 + 0.4) * Basis(Vector3(1, 0, 0), PI * 0.5)
+		q.global_position = global_position + Vector3(0, 1.3, 0)
+
+func guard() -> void:
+	play(str(FAMILY.get(look.arms, "")) + "_guard" if FAMILY.has(look.arms) else "idle", 0.25)
+
+func is_act(s: String) -> bool:
+	return s in ONCE or s in REACT or (s.length() > 2 and s.substr(s.length() - 2) in ["_1", "_2", "_3"]) or s.ends_with("_stab") or s.ends_with("_chain") or s.begins_with("dg_") or s.begins_with("ult_")
+
+## 날이 지나간 자리: 휘두르는 동안 날 두 점을 모아 얇은 빛 띠를 만든다
+const TRAIL := {"blade": Color(0.85, 0.92, 1.0), "katana": Color(0.75, 0.88, 1.0), "dagger": Color(0.95, 0.95, 0.9), "shield": Color(1.0, 0.82, 0.58), "heavy": Color(1.0, 0.66, 0.36), "pole": Color(0.80, 1.0, 0.86)}
+var trail: MeshInstance3D
+var edge := [0.1, 0.8]
+static var _path := {}
+func _path_of(st: String) -> Array:
+	if not _path.has(look.sex):
+		var f := FileAccess.open(DIR + "swing_%s.json" % look.sex, FileAccess.READ)
+		_path[look.sex] = JSON.parse_string(f.get_as_text())
+	return (_path[look.sex] as Dictionary).get(st, [])
+
+func _edge_at(p: Array, t: float, far: bool) -> Vector3:   # 60장/초 자료를 사이값까지 부드럽게
+	var n: int = p.size() / 6
+	var x := clampf(t * 60.0, 0.0, n - 1.001)
+	var i := int(x)
+	var pt := func(j: int) -> Vector3:
+		var k := clampi(j, 0, n - 1) * 6
+		var o := Vector3(p[k], p[k + 1], p[k + 2]) * 0.001
+		return o + Vector3(p[k + 3], p[k + 4], p[k + 5]) * 0.001 * (float(edge[1]) if far else float(edge[0]))
+	return (pt.call(i) as Vector3).cubic_interpolate(pt.call(i + 1), pt.call(i - 1), pt.call(i + 2), x - i)
+
+func _trail(_d: float) -> void:
+	if trail == null:
+		trail = MeshInstance3D.new()
+		trail.mesh = ImmediateMesh.new()
+		trail.extra_cull_margin = 4.0
+		trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/blade_trail.gdshader")
+		trail.material_override = m
+		add_child(trail)
+	var im: ImmediateMesh = trail.mesh
+	im.clear_surfaces()
+	var fam: String = FAMILY.get(look.arms, "")
+	if fam == "" or not is_act(_state): return
+	var p := _path_of(_state)
+	if p.is_empty(): return
+	var g := 3 if _state.begins_with("ult_") else grade_of(rank)
+	var life: float = [0.12, 0.17, 0.24][g - 1]
+	var t := anim.current_animation_position
+	var wins: Array = []
+	if _state.ends_with("_chain"):
+		for i in mini(chain_to, 10): wins.append([float(gait[_state].beats[i][1]) - 0.05, float(gait[_state].beats[i][2]) + 0.04])
+	else: wins = [gait[_state].get("swing", [])]
+	var tm: ShaderMaterial = trail.material_override
+	tm.set_shader_parameter("tint", (TRAIL.get(fam, Color.WHITE) as Color).lerp(AURA.get(fam, Color.WHITE), [0.0, 0.45, 1.0][g - 1]))
+	tm.set_shader_parameter("grade", float(g))
+	for w in wins:
+		if w.size() < 2: continue
+		var a := maxf(t - life, float(w[0]))
+		var b := minf(t, float(w[1]))
+		if b - a < 0.012: continue
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		var n := int(ceil((b - a) * 150.0)) + 1
+		for i in n + 1:
+			var x := lerpf(a, b, float(i) / n)
+			var age := clampf((t - x) / life, 0.0, 1.0)
+			for e in 2:
+				im.surface_set_uv(Vector2(age, e))
+				im.surface_add_vertex(_edge_at(p, x, e == 1))
+		im.surface_end()
+var blade_at: Node3D
+
+## 숙련 등급별 타격 효과. 1 = 불꽃 몇 점, 2 = 불꽃 + 발밑 먼지 고리 + 잔상, 3 = 무기 고유 색의 큰 터짐
+const AURA := {"blade": Color(0.42, 0.74, 1.0), "katana": Color(1.0, 0.36, 0.42), "dagger": Color(0.72, 0.45, 1.0), "shield": Color(1.0, 0.78, 0.32), "heavy": Color(1.0, 0.46, 0.14), "pole": Color(0.42, 1.0, 0.72)}
+func _burst(n: int, last: bool) -> void:
+	if blade_at == null or not is_inside_tree(): return
+	var g := grade_of(rank)
+	var fam: String = FAMILY.get(look.arms, "blade")
+	var c: Color = Color(1.0, 0.86, 0.62).lerp(AURA[fam], [0.0, 0.5, 1.0][g - 1])
+	var tip: Vector3 = blade_at.global_transform * Vector3(0, float(edge[1]) * 0.85, 0)
+	var fw := global_basis.z.normalized()
+	var big := last and n >= 3
+	_sparks(tip, fw, [6, 14, 26][g - 1] * (2 if big else 1), c, [2.2, 3.2, 4.4][g - 1] * (1.4 if big else 1.0), fam if g == 3 else "")
+	if g >= 2: _ring(global_position + fw * 0.5 + Vector3(0, 0.03, 0), [0.0, 0.9, 1.4][g - 1] * (1.7 if big else 1.0), Color(0.72, 0.64, 0.52, 0.5) if g == 2 else Color(c, 0.8), 0.45)
+	if g >= 2 and (n % 2 == 0 or g == 3): _ghost(c, 0.16 if g == 2 else 0.30)
+	if g == 3 and big:
+		_ring(global_position + fw * 0.7 + Vector3(0, 0.9, 0), 1.9, c, 0.34, true)
+		var l := OmniLight3D.new()
+		l.light_color = c
+		l.light_energy = 5.0
+		l.omni_range = 6.0
+		l.top_level = true
+		add_child(l)
+		l.global_position = tip
+		create_tween().tween_property(l, "light_energy", 0.0, 0.30).set_ease(Tween.EASE_OUT)
+		get_tree().create_timer(0.4).timeout.connect(l.queue_free)
+
+func _sparks(at: Vector3, dir: Vector3, n: int, c: Color, v: float, fam: String) -> void:
+	var p := CPUParticles3D.new()
+	p.top_level = true
+	p.one_shot = true
+	p.explosiveness = 0.92
+	p.amount = n
+	p.lifetime = 0.42 if fam == "" else 0.75
+	p.direction = dir + Vector3(0, 0.5, 0)
+	p.spread = 62.0
+	p.initial_velocity_min = v * 0.4
+	p.initial_velocity_max = v
+	p.gravity = Vector3(0, -5.5 if fam in ["", "heavy", "blade"] else (-1.2 if fam == "katana" else 0.6), 0)
+	p.damping_min = 1.5
+	p.damping_max = 4.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.2
+	p.angle_max = 360.0
+	p.angular_velocity_max = 420.0 if fam == "katana" else 0.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(minf(1, c.r * 1.3 + 0.2), minf(1, c.g * 1.3 + 0.2), minf(1, c.b * 1.3 + 0.2), 1))
+	ramp.set_color(1, Color(c, 0.0))
+	p.color_ramp = ramp
+	var q := QuadMesh.new()
+	q.size = {"katana": Vector2(0.045, 0.030), "heavy": Vector2(0.030, 0.030), "pole": Vector2(0.012, 0.14)}.get(fam, Vector2(0.010, 0.075))
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/hit_spark.gdshader")
+	m.set_shader_parameter("petal", 1.0 if fam == "katana" else 0.0)
+	q.material = m
+	p.mesh = q
+	p.particle_flag_align_y = fam != "katana"
+	add_child(p)
+	p.global_position = at
+	p.emitting = true
+	get_tree().create_timer(p.lifetime + 0.3).timeout.connect(p.queue_free)
+
+func _ring(at: Vector3, r: float, c: Color, secs: float, stand := false) -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(2, 2)
+	mi.mesh = pm
+	mi.top_level = true
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/hit_ring.gdshader")
+	m.set_shader_parameter("tint", c)
+	m.set_shader_parameter("dust", 0.0 if stand or grade_of(rank) == 3 else 1.0)
+	mi.material_override = m
+	add_child(mi)
+	mi.global_position = at
+	mi.global_basis = (global_basis.orthonormalized() * Basis(Vector3(1, 0, 0), PI * 0.5) if stand else Basis.IDENTITY).scaled(Vector3.ONE * r)
+	var tw := create_tween()
+	tw.tween_method(func(x: float): m.set_shader_parameter("k", x), 0.0, 1.0, secs).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_callback(mi.queue_free)
+
+## 잔상: 지금 자세를 굳혀 옅게 남긴다
+func _ghost(c: Color, a: float) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/after_image.gdshader")
+	m.set_shader_parameter("tint", c)
+	m.set_shader_parameter("alpha", a)
+	var h: Skeleton3D = skel.duplicate(0)
+	h.top_level = true
+	for ch in h.get_children():
+		if ch is MeshInstance3D and ch.visible and not (str(ch.name) in ["eyes", "lashes", "brow"]):
+			ch.material_override = m
+			(ch as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			h.remove_child(ch)
+			ch.queue_free()
+	add_child(h)
+	h.global_transform = skel.global_transform
+	var tw := create_tween()
+	tw.tween_method(func(x: float): m.set_shader_parameter("alpha", x), a, 0.0, 0.28)
+	tw.tween_callback(h.queue_free)
 
 ## 손가락: 힘 뺀 손 / 자루를 쥔 손(든 것이 있거나 도구를 쓰는 동작)
 const BOTH_HANDS := ["guard", "slash1", "slash2", "slash3", "thrust", "fish_cast", "fish_reel", "chop", "dig", "saw", "row", "sweep", "rope", "climb"]
-const GRIP_R := {"rapier": 0.012, "cutlass": 0.013, "dagger": 0.011, "katana": 0.013, "hwando": 0.013, "dao": 0.013, "shamshir": 0.012, "talwar": 0.012, "axe": 0.015, "doubleaxe": 0.015, "mace": 0.015, "warhammer": 0.016, "spear": 0.0145, "staff": 0.0145, "crossbow": 0.021, "shield": 0.013}
+const GRIP_R := {"rapier": 0.012, "cutlass": 0.013, "dagger": 0.011, "katana": 0.013, "hwando": 0.013, "dao": 0.013, "shamshir": 0.012, "talwar": 0.012, "axe": 0.015, "doubleaxe": 0.015, "mace": 0.015, "warhammer": 0.016, "spear": 0.0145, "staff": 0.0145, "crossbow": 0.0225, "shield": 0.013}
 func grip() -> void:
 	if skel == null: return
 	var l: Array = ARMS[look.arms]
@@ -379,10 +852,11 @@ func grip() -> void:
 		var sd := "r" if i == 0 else "l"
 		var thing := str(l[i])
 		if i == 1 and two: thing = str(l[0])
+		if i == 1 and FAMILY.get(look.arms, "") in ["katana", "heavy", "pole"] and _state.begins_with(str(FAMILY[look.arms])): thing = str(l[0])
 		var tool: bool = _state in BOTH_HANDS or (_state == "hammer" and i == 0)
 		var armed := thing != "" and thing != "astrolabe"
-		var r: float = GRIP_R.get(thing, 0.0165 if armed else 0.016)
-		if i == 1 and two: r = 0.018
+		var r: float = GRIP_R.get(thing, 0.0205 if ARM_GROUPS.gun.has(thing) else (0.0155 if armed else 0.015))
+		if i == 1 and two: r = 0.0215
 		var trigger: bool = i == 0 and (two or ARM_GROUPS.gun.has(thing))
 		_fingers(sd, i == 0, armed or tool, r, trigger, thing == "astrolabe")
 
@@ -391,36 +865,44 @@ func grip() -> void:
 func _fingers(sd: String, right: bool, hold: bool, r: float, trigger: bool, pinch: bool) -> void:
 	var at := func(n: String) -> Vector3: return skel.get_bone_global_rest(skel.find_bone(n + "_" + sd)).origin
 	var hand: Vector3 = at.call("hand")
-	var ax: Vector3 = (at.call("middle_01") - hand).normalized()
-	var out: Vector3 = at.call("thumb_02") - hand
-	out = (out - ax * out.dot(ax)).normalized()
+	var out: Vector3 = (at.call("index_01") - at.call("pinky_01")).normalized()   # 자루 = 손가락 마디 줄과 나란히
+	var ax: Vector3 = at.call("middle_01") - hand
+	ax = (ax - out * ax.dot(out)).normalized()
 	var back: Vector3 = ax.cross(out) * (1.0 if right else -1.0)   # 손등
 	var inn := -back                                              # 손바닥
-	var c: Vector3 = hand + (at.call("middle_01") - hand) * 0.80 + inn * 0.026   # 자루가 지나는 점, 방향 = out
-	var loose := {"index": 0.16, "middle": 0.24, "ring": 0.31, "pinky": 0.38}
+	var c: Vector3 = hand + (at.call("middle_01") - hand) * 0.82 + inn * (r + 0.0115)   # 자루가 지나는 점, 방향 = out
+	var fist: float = 2.6 if _state == "run" and not hold else 1.0
+	var loose := {"index": 0.24 * fist, "middle": 0.33 * fist, "ring": 0.40 * fist, "pinky": 0.46 * fist}
+	var mid_dir: Vector3 = (at.call("middle_02") - at.call("middle_01")).normalized()
 	for f in loose:
 		var p: Array = [at.call(f + "_01"), at.call(f + "_02"), at.call(f + "_03")]
 		p.append(p[2] + (p[2] - p[1]) * 0.85)
-		var turn := Basis.IDENTITY
-		var pos: Vector3 = p[0]
+		var axes: Array = []
+		for j in 3:   # 이 축으로 + 돌리면 손바닥 쪽
+			var x: Vector3 = (p[j + 1] - p[j]).cross(inn).normalized()
+			axes.append((x - ax * x.dot(ax)).normalized())
+		var a: Array = [loose[f] * 0.8, loose[f] * 1.25, loose[f] * 0.9]
+		if pinch: a = [0.55, 0.75, 0.45]
+		if hold:   # 세 마디가 함께 굽다가, 닿으면 끝마디만 마저 감는다
+			var k := 0.30
+			while k < 1.0 and _gap(p, axes, [1.30 * (k + 0.02), 1.55 * (k + 0.02), 0.95 * (k + 0.02)], c, out) > r + 0.0055:
+				k += 0.02
+			a = [1.30 * k, 1.55 * k, 0.95 * k]
+			for j in [1, 2]:
+				var lim: float = [0.0, 1.75, 1.05][j]
+				while a[j] < lim:
+					var b: Array = a.duplicate()
+					b[j] += 0.03
+					if _gap(p, axes, b, c, out) < r + 0.0045: break
+					a = b
+			if trigger and f == "index": a = [0.55, 0.85, 0.40]
+		var near := Quaternion.IDENTITY   # 벌어진 손가락을 가운뎃손가락 쪽으로 모은다
+		if not hold and f != "middle":
+			var fd: Vector3 = (p[1] - p[0]).normalized()
+			near = Quaternion.IDENTITY.slerp(Quaternion(fd, mid_dir), 0.75)
 		for j in 3:
-			var seg: Vector3 = p[j + 1] - p[j]
-			var axis: Vector3 = seg.cross(inn).normalized()   # 이 축으로 + 돌리면 손바닥 쪽
-			axis = (axis - ax * axis.dot(ax)).normalized()
-			var a: float = loose[f] * (0.8 if j == 0 else 1.15)
-			if pinch: a = 0.55 if j == 0 else 0.75
-			if hold:
-				a = 0.0
-				var lim: float = [1.35, 1.75, 1.15][j]
-				while a < lim:
-					var tip: Vector3 = pos + turn * Basis(axis, a + 0.04) * seg
-					var midp: Vector3 = pos + turn * Basis(axis, a + 0.04) * seg * 0.55
-					if minf(_off(tip, c, out), _off(midp, c, out)) < r + 0.0085: break
-					a += 0.04
-				if trigger and f == "index": a = [0.42, 0.75, 0.35][j]
-			skel.set_bone_pose_rotation(skel.find_bone("%s_0%d_%s" % [f, j + 1, sd]), Quaternion(axis, a))
-			turn = turn * Basis(axis, a)
-			pos += turn * seg
+			var qj := Quaternion(axes[j], a[j])
+			skel.set_bone_pose_rotation(skel.find_bone("%s_0%d_%s" % [f, j + 1, sd]), qj * near if j == 0 else qj)
 	# 엄지: 자루를 사이에 두고 손가락 반대쪽에서 감싼다
 	var t: Array = [at.call("thumb_01"), at.call("thumb_02"), at.call("thumb_03")]
 	t.append(t[2] + (t[2] - t[1]) * 0.9)
@@ -437,6 +919,19 @@ func _fingers(sd: String, right: bool, hold: bool, r: float, trigger: bool, pinc
 		skel.set_bone_pose_rotation(skel.find_bone("thumb_0%d_%s" % [j + 1, sd]), turn2)
 		tb = tb * Basis(turn2)
 
+## 굽힌 손가락과 자루 중심선 사이의 가장 가까운 거리(첫 마디 시작은 뺀다)
+func _gap(p: Array, axes: Array, a: Array, c: Vector3, d: Vector3) -> float:
+	var turn := Basis.IDENTITY
+	var pos: Vector3 = p[0]
+	var m := 9.0
+	for j in 3:
+		turn = turn * Basis(axes[j], a[j])
+		var seg: Vector3 = turn * (p[j + 1] - p[j])
+		for q in ([0.6, 1.0] if j == 0 else [0.35, 0.7, 1.0]):
+			m = minf(m, _off(pos + seg * q, c, d))
+		pos += seg
+	return m
+
 func _off(p: Vector3, c: Vector3, d: Vector3) -> float:
 	var v := p - c
 	return (v - d * v.dot(d)).length()
@@ -448,7 +943,10 @@ func move(speed: float) -> void:
 		anim.speed_scale = 1.0
 		return
 	var s := "walk" if speed < (float(gait.walk.speed) + float(gait.run.speed)) * 0.5 else "run"
-	play(s, 0.25)
+	var ph := -1.0
+	if _state in ["walk", "run"] and _state != s: ph = anim.current_animation_position / maxf(0.01, anim.current_animation_length)
+	play(s, 0.3)
+	if ph >= 0.0: anim.seek(ph * anim.current_animation_length)   # 같은 발에서 이어진다
 	anim.speed_scale = clampf(speed / (float(gait[s].speed) * scale.x), 0.5, 1.8)
 
 
@@ -471,6 +969,12 @@ func _arm() -> void:
 		for m in g.find_children("*", "MeshInstance3D", true, false):
 			(m as MeshInstance3D).material_override = _arm_mat(str(m.name))
 		_pose(g, str(l[i]), i)
+		if i == 0:
+			blade_at = g
+			var top := 0.1
+			for m in g.find_children("*", "MeshInstance3D", true, false):
+				top = maxf(top, (m as MeshInstance3D).get_aabb().end.y)
+			edge = [top * (0.30 if FAMILY.get(l[i], "") in ["blade", "katana", "dagger"] else 0.72), top]
 
 func _arm_mat(k: String) -> Material:
 	if ARM_MAT.has(k):
@@ -494,14 +998,13 @@ func _pose(g: Node3D, k: String, slot: int) -> void:
 	var arch: bool = ARM_GROUPS.bow.has(k) and k != "crossbow"
 	var hand := skel.get_bone_global_rest(skel.find_bone("hand_" + sd)).origin
 	var mid := skel.get_bone_global_rest(skel.find_bone("middle_01_" + sd)).origin
-	var thumb := skel.get_bone_global_rest(skel.find_bone("thumb_02_" + sd)).origin
+	var out: Vector3 = (skel.get_bone_global_rest(skel.find_bone("index_01_" + sd)).origin - skel.get_bone_global_rest(skel.find_bone("pinky_01_" + sd)).origin).normalized()
 	if slot == 2:   # 허리 왼쪽에 비스듬히
 		g.basis = Basis(Vector3(1, 0, 0), -2.62) * Basis(Vector3(0, 1, 0), PI * 0.5)
 		g.position = Vector3(0.13, 0.075, 0.03)
 		return
-	var ax := (mid - hand).normalized()          # 손목 → 손가락
-	var out := (thumb - hand)
-	out = (out - ax * out.dot(ax)).normalized()   # 엄지 쪽 = 날이 나가는 쪽
+	var ax := mid - hand                          # 손목 → 손가락
+	ax = (ax - out * ax.dot(out)).normalized()    # out = 엄지 쪽 = 날이 나가는 쪽
 	var palm := ax.cross(out).normalized() * (1.0 if slot == 0 else -1.0)
 	if k == "shield":
 		var fore := skel.get_bone_global_rest(skel.find_bone("lowerarm_l")).origin
@@ -513,9 +1016,9 @@ func _pose(g: Node3D, k: String, slot: int) -> void:
 	var up := out if k != "astrolabe" else -ax   # 자루는 손가락과 직각으로 쥔다
 	var xx := up.cross(palm).normalized()
 	g.basis = Basis(xx, up, xx.cross(up)).orthonormalized()
-	g.position = (mid - hand) * 0.80 + palm * -0.026 + up * float(SLIDE.get(k, 0.0))
+	var rr: float = GRIP_R.get(k, 0.0205 if ARM_GROUPS.gun.has(k) else 0.0155)
+	g.position = (mid - hand) * 0.82 + palm * -(rr + 0.0115) + up * float(SLIDE.get(k, 0.0))
 	if k == "astrolabe":
 		g.position = mid - hand + ax * 0.045
 	if arch:   # 시위가 몸 쪽으로 오게
 		g.basis = Basis(ax * -1.0, up, (ax * -1.0).cross(up)).orthonormalized()
-		g.position = (mid - hand) * 0.80 + palm * -0.024

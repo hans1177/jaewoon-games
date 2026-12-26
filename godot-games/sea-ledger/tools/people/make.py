@@ -1,5 +1,5 @@
 from build import *
-import stance
+import stance, action
 from PIL import Image
 OUT=sys.argv[2] if len(sys.argv)>2 else 'out'; os.makedirs(OUT,exist_ok=True)
 BODYF=[(q) for q,g in zip(BF,BG) if g=='body']; BVI=np.array(sorted({a for q in BODYF for a,_ in q}))
@@ -71,6 +71,7 @@ class Maker:
         info={}
         for nm,(f,seg,cyc) in clips.items():
             Q,root,sp,L,e=convert(f'cmu/{f}.bvh',r2,seg,cyc)
+            if nm in('walk','run'): Q,root=stance.even(stance.soften(Q,2),root); Q,root=stance.gait(r2,Q,root,nm=='run'); Q=stance.plant(r2,Q,root,sp,L)
             sets=[(nm,Q,root)]
             if nm=='idle': sets=[('idle'+('_'+k if k else ''),*stance.stand(r2,Q,root,k)) for k in ['']+stance.HOLDS]+[(k2,*stance.stand(r2,{n:q[:60] for n,q in Q.items()},root[:60],k2)) for k2 in ('fire','pfire')]
             for nm2,Q,root in sets:
@@ -83,7 +84,24 @@ class Maker:
                     for n in Q3: ch(n,'rotation',Q3[n],'VEC4')
                     ch('pelvis','translation',ro,'VEC3'); J['animations'].append(an)
             info[nm]={'speed':round(float(sp),3),'length':round(L,3),'loop_error':round(float(e),4)}
-        g.save(path); return info
+        paths={}; pz=stance.Pose(r2)
+        def put(nm,Q,root,L):
+            ti=g.acc(np.linspace(0,L,len(root)).astype('<f4').reshape(-1),'SCALAR',5126,True); an={'name':nm,'samplers':[],'channels':[]}
+            def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JI[n]+1,'path':path_}})
+            for n in Q: ch(n,'rotation',Q[n],'VEC4')
+            ch('pelvis','translation',root,'VEC3'); J['animations'].append(an)
+        for nm,(base,keys,win) in action.A.items():
+            Q,root,_,L,_=action.play(r2,[(t,dict(k)) for t,k in keys],base); put(nm,Q,root,L); info[nm]={'speed':0,'length':round(L,3),'loop_error':0,'swing':win}
+            if nm.endswith('_chain'): info[nm]['beats']=[list(map(float,x)) for x in action.CHAIN[nm[:-6]]]
+            if nm.startswith('ult_'): info[nm]['charge'],info[nm]['slam']=[round(float(x),3) for x in action.ULT[nm[4:]]]
+            if win or nm.endswith('_chain'):   # 칼이 지나는 길(손 자리 mm, 방향 x1000): 궤적 띠를 매끈하게 그리는 데 쓴다
+                pp=[]
+                for t in range(len(root)):
+                    Gd,Pd=fk(r2,Q,root,t); o_=Pd['hand_r']+Gd['hand_r']@(pz.C['r'][0]+pz.C['r'][1]*.0245); d_=Gd['hand_r']@pz.K['r'][:,1]; pp+=[int(x) for x in np.round(np.concatenate([o_,d_])*1000)]
+                paths[nm]=pp
+            if nm.startswith('dg_'): Qm,rm=action.mirror(Q,root); put(nm+'_r',Qm,rm,L); info[nm+'_r']=dict(info[nm])
+        json.dump(paths,open(os.path.join(os.path.dirname(path),f'swing_{s.sex}.json'),'w'),separators=(',',':'))
+        g.save(path); s.r2=r2; return info
 def fing(Q,n):   # 손가락: 힘 뺀 자연스러운 굽힘
     for sd,sg in (('l',-1),('r',1)):
         for f,k in (('index',.28),('middle',.36),('ring',.42),('pinky',.46),('thumb',.12)):

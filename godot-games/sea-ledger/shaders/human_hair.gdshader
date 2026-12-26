@@ -4,6 +4,12 @@ uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 tint : source_color = vec3(0.2, 0.12, 0.07);
 uniform sampler2D strand : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float cut : hint_range(0, 1) = 0.45;
+uniform vec3 sway = vec3(0.0);
+uniform float root_y = 0.0;
+void vertex() {   // 목 아래로 내려온 긴 머리만 흔들린다
+	float k = clamp((root_y + 0.02 - VERTEX.y) * 2.4, 0.0, 1.0);
+	VERTEX += sway * k * k * 1.2 + vec3(sin(TIME * 2.3 + VERTEX.y * 9.0), 0.0, 0.0) * 0.004 * k;
+}
 uniform float lid = 99.0;   // 모자 밑단보다 위(dm)는 숨긴다
 void fragment() {
 	if (UV2.x > lid) discard;
