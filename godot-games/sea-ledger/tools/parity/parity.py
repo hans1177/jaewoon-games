@@ -116,6 +116,20 @@ if kold != knew:
         json.dump(knew, open(kpath, 'w'), ensure_ascii=False, separators=(',', ':')); print('KNOWLEDGE_DATA_WRITTEN')
     else:
         print('DRIFT_KNOWLEDGE data/knowledge.json 이 원본과 다름 → --write-drift'); extra_drift.append('knowledge.json: 원본 KnowledgeTree 변경')
+# 바다 전설(data/bosses.json)도 원본에서 매번 새로 뽑는다
+ex = open(os.path.join(proj, 'tools/export_bosses.luau')).read().replace('--@@ENC@@', enc.replace('%.17g', '%.6g'))
+open(os.path.join(tmp, 'export_bosses_run.luau'), 'w').write(ex)
+re_ = subprocess.run([luau, 'export_bosses_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=120)
+el = next((l for l in re_.stdout.splitlines() if l.startswith('BOSSES ')), None)
+if not el:
+    print('BOSSES_EXPORT_FAILED', re_.stderr[-800:]); sys.exit(2)
+enew = json.loads(el[7:]); epath = os.path.join(proj, 'data/bosses.json')
+eold = json.load(open(epath)) if os.path.exists(epath) else None
+if eold != enew:
+    if '--write-drift' in sys.argv or eold is None:
+        json.dump(enew, open(epath, 'w'), ensure_ascii=False, separators=(',', ':')); print('BOSSES_DATA_WRITTEN', len(enew['bosses']), len(enew['cards']))
+    else:
+        print('DRIFT_BOSSES data/bosses.json 이 원본과 다름 → --write-drift'); extra_drift.append('bosses.json: 원본 Bosses 변경')
 # 해전 스킬 표(data/combat.json)는 원본 Skills.luau 에서 매번 새로 뽑는다(고도에서 손대지 않음)
 cx = open(os.path.join(proj, 'tools/export_combat.luau')).read().replace('--@@ENC@@', enc)
 open(os.path.join(tmp, 'export_combat_run.luau'), 'w').write(cx)

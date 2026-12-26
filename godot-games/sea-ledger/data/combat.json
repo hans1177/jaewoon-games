@@ -1,9 +1,77 @@
 {
+"Cannons": [
+{
+"id": "basic",
+"mult": 0,
+"name": "철제 6파운드포",
+"price": 0,
+"summary": "기본 대포",
+"weight": 0
+},
+{
+"id": "culverin",
+"mult": 0.08,
+"name": "장거리 컬버린",
+"price": 1200,
+"summary": "멀리 나가는 긴 포신",
+"weight": 0.02
+},
+{
+"id": "demi",
+"mult": 0.18,
+"name": "데미 캐논",
+"price": 3500,
+"summary": "무겁고 강한 중포",
+"weight": 0.05
+},
+{
+"id": "carronade",
+"mult": 0.3,
+"name": "카로네이드",
+"price": 6000,
+"storyReq": "smith_1",
+"summary": "짧고 굵은 근거리 대포 (스톡홀름 주조공의 비법)",
+"weight": 0.07
+},
+{
+"id": "steam_gun",
+"mult": 0.5,
+"name": "증기 압축포",
+"price": 12000,
+"summary": "증기압으로 쏘는 신형 대포",
+"techReq": "steam_cannon",
+"weight": 0.1
+}
+],
 "DefaultLoadout": [
 "broadside",
 "grapeshot",
 "cutlass_flurry",
 "pistol_volley"
+],
+"Plating": [
+{
+"hull": 0.08,
+"name": "목재 보강",
+"price": 800,
+"speed": 0,
+"weight": 0.01
+},
+{
+"hull": 0.16,
+"name": "구리 피복",
+"price": 2500,
+"speed": 0.03,
+"weight": 0.02
+},
+{
+"hull": 0.3,
+"name": "철판 장갑",
+"price": 7000,
+"speed": -0.04,
+"techReq": "steam_boiler",
+"weight": 0.06
+}
 ],
 "Skills": {
 "bribe_gunners": {

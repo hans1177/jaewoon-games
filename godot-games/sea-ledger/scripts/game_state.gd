@@ -8,6 +8,7 @@ const Saga = preload("res://scripts/saga.gd")
 const AppearanceHint = preload("res://scripts/captain_appearance_hint.gd")
 const Life = preload("res://scripts/life.gd")
 const Fleet = preload("res://scripts/fleet.gd")
+const Refit = preload("res://scripts/refit.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -126,7 +127,7 @@ func trait_of(k: String) -> float:
 	return float(tr.get(k, 0.0)) if tr is Dictionary else 0.0
 
 func cargo_cap() -> int:
-	return int(floor(float(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20)) * (1.0 + trait_of("cargo")) + Fleet.cargo() + 1e-6))
+	return int(floor(float(ship_def().get("cargo", 20)) * (1.0 + trait_of("cargo")) + Fleet.cargo() + 1e-6))
 
 func cargo_used() -> int:
 	var n := 0
@@ -490,8 +491,9 @@ func load_game() -> bool:
 	last_rep_up = false
 	return true
 
-func ship_def() -> Dictionary:
-	return data.get("Ships", {}).get(ship_id, {})
+func ship_def() -> Dictionary:   # 원판 State.shipDef: 대포·보강이 반영된 배
+	var d: Dictionary = data.get("Ships", {}).get(ship_id, {})
+	return d if d.is_empty() else Refit.fit(d, str(Refit.st().cannon), int(Refit.st().plating))
 
 func port(pid: String) -> Dictionary:
 	return data.get("Ports", {}).get(pid, {})
@@ -551,7 +553,7 @@ func player_fighter() -> Dictionary:
 	var lv := int(careers.battle.level)   # 원판 Services/Battle.fighter: 전투 레벨 + 배 고유 성능
 	return {"name": "우리 배" if Fleet.size() == 0 else "우리 선단(%d척)" % (Fleet.size() + 1), "hull": hull + Fleet.hull(), "maxHull": int(def.get("hull", 100)) + Fleet.hull(), "crew": crew, "maxCrew": int(def.get("crew", 20)),
 		"cannons": int(def.get("cannons", 4)) + Fleet.cannons(), "speed": float(def.get("speed", 7)) * (1.0 + trait_of("sail")), "steam": false, "fuel": 0,
-		"cannonMult": 1.0 + Saga.cannon_bonus() + 0.02 * (lv - 1) + trait_of("cannon"), "meleeMult": 1.0 + 0.03 * (lv - 1) + trait_of("melee"), "pumpReduction": 0.0, "skills": skills, "level": lv}
+		"cannonMult": 1.0 + Saga.cannon_bonus() + Refit.bonus() + 0.02 * (lv - 1) + trait_of("cannon"), "meleeMult": 1.0 + 0.03 * (lv - 1) + trait_of("melee"), "pumpReduction": 0.0, "skills": skills, "level": lv}
 
 func enemy_level(rng: Callable) -> int:
 	var def := ship_def()
@@ -1038,6 +1040,7 @@ func buy_ship(sid: String) -> Array:
 	var net := ship_net_price(sid)
 	coins -= net
 	ship_id = sid
+	saga.refit = {"cannon": "basic", "plating": 0}   # 원판 BuyShip: 새 배는 기본 대포·보강 없음
 	hull = int(d.get("hull", 100))
 	crew = mini(crew, int(d.get("crew", 20)))
 	save_game()

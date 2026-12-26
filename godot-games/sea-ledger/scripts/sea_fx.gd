@@ -173,22 +173,34 @@ func _wakes(d: float) -> void:
 
 
 # ---------- 포구 ----------
-func muzzle(at: Vector3, dir: Vector3, big := 1.0) -> void:
-	var f := _part(12, 0.18, dir, 12.0, 10.0, 40.0, Vector3.ZERO, 1.2 * big, 3.2 * big, _mat(soft(), true))   # 혀처럼 뻗는 불
-	f.color_ramp = ramp([Color(1.0, 0.95, 0.70, 1.0), Color(1.0, 0.55, 0.16, 0.9), Color(0.8, 0.2, 0.05, 0.0)])
-	_once(f, at, 1.0)
-	var s := _part(16, 5.2, dir, 15.0, 4.0, 21.0, Vector3(wind.x, 0.25, wind.y) * 1.5, 3.6 * big, 6.8 * big, _mat(soft()))   # 바람에 길게 흐르는 포연
+## 포마다 다른 불꽃(원판 fitted 서명): [크기, 불꽃 빠르기, 불꽃 퍼짐, 연기 퍼짐, 연기 양, 색]
+const BLAST := {"swivel": [0.55, 30.0, 14.0, 14.0, 7, Color(1.0, 0.92, 0.72)], "demi": [1.0, 38.0, 13.0, 19.0, 16, Color(1.0, 0.80, 0.52)], "culverin": [0.92, 66.0, 5.0, 8.0, 18, Color(1.0, 0.88, 0.62)],
+	"mortar": [1.45, 26.0, 26.0, 34.0, 20, Color(1.0, 0.70, 0.42)], "carronade": [1.25, 30.0, 30.0, 32.0, 18, Color(1.0, 0.66, 0.38)], "steam_gun": [0.95, 44.0, 9.0, 24.0, 20, Color(1.0, 1.0, 1.0)]}
+
+func muzzle(at: Vector3, dir: Vector3, k := 1.0, kind := "demi") -> void:
+	var q: Array = BLAST.get(kind, BLAST.demi)
+	var big: float = float(q[0]) * k
+	var steam := kind == "steam_gun"
+	if not steam:
+		var f := _part(14, 0.20 if kind != "culverin" else 0.26, dir, float(q[2]), 6.0, float(q[1]), Vector3.ZERO, 1.1 * big, 3.0 * big, _mat(soft(), true))   # 혀처럼 뻗는 불
+		f.color_ramp = ramp([Color(1.0, 0.96, 0.74, 1.0), Color(1.0, 0.56, 0.16, 0.9), Color(0.8, 0.2, 0.05, 0.0)])
+		_once(f, at, 1.0)
+	var s := _part(int(q[4]), 6.0 if kind in ["mortar", "carronade"] else 4.8, dir, float(q[3]), 3.0, 21.0 if kind != "swivel" else 12.0, Vector3(wind.x, 0.9 if steam else 0.25, wind.y) * 1.5, 3.4 * big, 6.6 * big, _mat(soft()))   # 바람에 길게 흐르는 포연
 	s.damping_min = 5.0
 	s.damping_max = 9.0
 	s.scale_amount_curve = _grow(0.45, 2.3)
 	s.angular_velocity_min = -20.0
 	s.angular_velocity_max = 20.0
-	s.color_ramp = ramp([Color(1.0, 0.84, 0.60, 0.95), Color(0.93, 0.91, 0.87, 0.80), Color(0.82, 0.83, 0.84, 0.42), Color(0.72, 0.74, 0.76, 0.0)])
+	var c: Color = q[5]
+	s.color_ramp = ramp([Color(c.r, c.g, c.b, 0.95), Color(0.93, 0.91, 0.87, 0.80) if not steam else Color(0.98, 0.99, 1.0, 0.7), Color(0.82, 0.83, 0.84, 0.42), Color(0.72, 0.74, 0.76, 0.0)])
 	_once(s, at + dir * 0.6)
-	var e := _part(8, 0.7, dir, 26.0, 6.0, 20.0, Vector3(0, -9, 0), 0.05, 0.16, _mat(null, true))   # 타다 만 화약 불티
-	e.color_ramp = ramp([Color(1.0, 0.86, 0.5, 1.0), Color(1.0, 0.4, 0.1, 0.0)])
-	_once(e, at)
-	flash(at + dir * 2.0, Color(1.0, 0.70, 0.36), 7.0 * big, 26.0, 0.16)
+	if not steam:
+		var e := _part(8 if kind != "carronade" else 22, 0.7, dir, 26.0, 6.0, 20.0, Vector3(0, -9, 0), 0.05, 0.16, _mat(null, true))   # 타다 만 화약 불티
+		e.color_ramp = ramp([Color(1.0, 0.86, 0.5, 1.0), Color(1.0, 0.4, 0.1, 0.0)])
+		_once(e, at)
+	if kind == "mortar" and water.is_valid():   # 구포 반동이 수면을 때림
+		ring(Vector3(at.x, float(water.call(at)), at.z), 6.0, 1.2)
+	flash(at + dir * 2.0, Color(1.0, 0.70, 0.36) if not steam else Color(0.9, 0.95, 1.0), 7.0 * big, 26.0, 0.16)
 
 
 ## 순간 불빛(바다와 뱃전을 물들인다)
@@ -207,14 +219,14 @@ func flash(at: Vector3, c: Color, e: float, r: float, secs: float) -> void:
 
 # ---------- 포탄 ----------
 ## kind: "" 둥근 탄 · chain_shot 사슬탄 · grapeshot 산탄
-func ball(kind: String, r: float) -> Node3D:
+func ball(kind: String, r: float, g := "demi") -> Node3D:
 	var n := Node3D.new()
 	var iron := StandardMaterial3D.new()
 	iron.albedo_color = Color(0.06, 0.06, 0.07)
 	iron.metallic = 0.7
 	iron.roughness = 0.38
 	iron.emission_enabled = true
-	iron.emission = Color(0.55, 0.14, 0.03)
+	iron.emission = Color(0.10, 0.03, 0.01)
 	var pts: Array = [Vector3.ZERO]
 	if kind == "chain_shot": pts = [Vector3(-r * 2.6, 0, 0), Vector3(r * 2.6, 0, 0)]
 	elif kind == "grapeshot":
@@ -238,7 +250,7 @@ func ball(kind: String, r: float) -> Node3D:
 		b.material = iron
 		c.mesh = b
 		n.add_child(c)
-	var t := _part(20, 0.55, Vector3.UP, 180.0, 0.0, 0.3, Vector3(0, 0.3, 0), r * 1.5, r * 2.6, _mat(soft()))   # 연기 꼬리
+	var t := _part({"culverin": 34, "mortar": 26, "swivel": 10}.get(g, 20), {"culverin": 0.95, "mortar": 0.8, "swivel": 0.28}.get(g, 0.55), Vector3.UP, 180.0, 0.0, 0.3, Vector3(0, 0.3, 0), r * 1.5, r * 2.6, _mat(soft()))   # 연기 꼬리
 	t.scale_amount_curve = _grow(1.0, 1.9)
 	t.color_ramp = ramp([Color(0.95, 0.90, 0.82, 0.42), Color(0.82, 0.83, 0.85, 0.0)])
 	n.add_child(t)
@@ -247,6 +259,25 @@ func ball(kind: String, r: float) -> Node3D:
 
 
 # ---------- 물에 떨어짐 ----------
+## 폭발통·기뢰
+func blast(at: Vector3, big := 1.0) -> void:
+	var f := _part(26, 0.5, Vector3.UP, 80.0, 4.0, 22.0 * big, Vector3(0, 4, 0), 3.0 * big, 6.5 * big, _mat(soft(), true))
+	f.damping_min = 14.0
+	f.damping_max = 22.0
+	f.color_ramp = ramp([Color(1.0, 0.95, 0.7, 1.0), Color(1.0, 0.50, 0.12, 0.95), Color(0.5, 0.10, 0.03, 0.0)])
+	_once(f, at + Vector3(0, 1, 0), 1.0)
+	var s := _part(18, 4.2, Vector3.UP, 46.0, 3.0, 14.0 * big, Vector3(wind.x, 1.2, wind.y), 3.6 * big, 7.0 * big, _mat(soft()))
+	s.damping_min = 4.0
+	s.damping_max = 8.0
+	s.scale_amount_curve = _grow(0.5, 2.0)
+	s.color_ramp = ramp([Color(0.40, 0.26, 0.16, 0.9), Color(0.17, 0.15, 0.14, 0.75), Color(0.3, 0.3, 0.3, 0.0)])
+	_once(s, at + Vector3(0, 1.5, 0))
+	splash(at, 1.5 * big)
+	hit(at + Vector3(0, 1.2, 0), Vector3.UP, null)
+	ring(at, 15.0 * big, 1.4)
+	flash(at + Vector3(0, 4, 0), Color(1.0, 0.62, 0.28), 14.0, 60.0, 0.35)
+
+
 func splash(at: Vector3, big := 1.0) -> void:
 	at.y = float(water.call(at))
 	var c := _part(40, 1.7, Vector3.UP, 5.0, 6.0 * big, 20.0 * big, Vector3(0, -15, 0), 1.3 * big, 3.0 * big, _mat(foam_tex()))   # 곧게 솟는 물기둥

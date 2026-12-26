@@ -992,6 +992,7 @@ func _refresh_port_growth(pid: String) -> void:
 
 # ---------- 배 ----------
 var built_ship := ""
+var main_cam_shot := Vector3.ZERO   # 촬영용 카메라 자리
 
 ## 배를 사거나 다른 저장을 열면 모델도 바뀐다
 func _swap_ship() -> void:
@@ -1026,6 +1027,7 @@ func _build_ship() -> void:
 	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
 	ship_draft = aabb.position.y + minf(aabb.size.y * 0.18, ship_length * 0.075)   # 돛대가 높은 배가 물에 잠기지 않게 길이로도 묶는다
 	model.position.y -= ship_draft
+	load("res://scripts/ship_paint.gd").skin(ship)
 	ship.position = Vector3(0, 0, 60)
 
 func _wave_height(p: Vector2, t: float) -> Dictionary:
@@ -1656,9 +1658,12 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(op)
 		if what == "drama":
 			op._start()
-			for i in 6:
+			for i in 30:   # 첫 쪽이 다 뜬 뒤에 넘긴다
 				await get_tree().process_frame
-			var sc: Control = op.get_child(op.get_child_count() - 1)
+			var sc: Control = null
+			for ch in op.get_children():
+				if ch.has_method("_finish_line"):
+					sc = ch
 			sc._show(int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 5)
 			sc._finish_line()
 			for i in 4:
@@ -1719,6 +1724,14 @@ func _shot_ui(what: String) -> void:
 		if what.contains("@"):
 			GameState.port_id = what.get_slice("@", 1)
 			what = what.get_slice("@", 0)
+		if what.contains("+"):   # 촬영: sea_gun+galleon
+			GameState.ship_id = what.get_slice("+", 1)
+			GameState.hull = int(GameState.ship_def().hull)
+			what = what.get_slice("+", 0)
+		if what.contains("&"):   # 촬영: sea&burn&convoy — 의뢰 무대 소품
+			map_ui.naval.props = Array(what.split("&")).slice(1)
+			what = what.get_slice("&", 0)
+			if map_ui.naval.look == "": map_ui.naval.look = "battle"
 		map_ui.naval.start(Combat.lcg(4242))
 		var nv: Control = map_ui.naval
 		nv.foe.position = ship.position + Vector3(46, 0, -8)
@@ -1742,6 +1755,24 @@ func _shot_ui(what: String) -> void:
 			nv.aim = 0.7
 			nv.hud.buttons.fire.held = true
 			wait = 2
+		elif what.begins_with("sea_gun"):   # 배·포별 불꽃 가까이
+			nv.hud.cue_t = 0.0
+			nv.hud.t = 9.0
+			nv.hold = ""
+			main_cam_shot = ship.position + Vector3(30, 8, 33)
+			nv._broadside(true, "", 1.0)
+			for i in 5: await get_tree().process_frame
+			wait = 0
+		elif what == "sea_items":
+			nv.hud.cue_t = 0.0
+			nv.hud.t = 9.0
+			for k in ["water", "mine", "barrel"]:
+				nv._drop(k)
+			var spots := [Vector3(-12, 0, -26), Vector3(8, 0, -30), Vector3(24, 0, 20)]
+			for i in nv.items.size():
+				nv.items[i].n.position = ship.position + spots[i]
+			for i in 8: await get_tree().process_frame
+			wait = 0
 		elif what == "sea_board":
 			nv._grapple()
 			nv.pause = 0.05

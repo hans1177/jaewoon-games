@@ -1,0 +1,70 @@
+extends RefCounted
+## 배 겉모습 끌어올리기: 모형의 원래 색을 읽어 널빤지·돛천·젖은 띠 재질(ship_skin)로 바꾸고, 종류에 맞는 대포·등불·깃발을 단다. 모든 배에 한 번에 걸린다.
+const Kit = preload("res://scripts/sea_kit.gd")
+const Feel = preload("res://scripts/ship_feel.gd")
+static var _sh: Shader
+
+
+static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
+	if _sh == null:
+		_sh = load("res://shaders/ship_skin.gdshader")
+	var inv := ship.global_transform.orthonormalized().affine_inverse()
+	for m in ship.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null or mi.is_in_group("dress"):
+			continue
+		var to := inv * mi.global_transform
+		for i in mi.mesh.get_surface_count():
+			var old: Material = mi.get_active_material(i)
+			if not old is StandardMaterial3D or (old as StandardMaterial3D).metallic > 0.5 or (old as StandardMaterial3D).emission_enabled:
+				continue
+			var o := old as StandardMaterial3D
+			var n := ShaderMaterial.new()
+			n.shader = _sh
+			n.set_shader_parameter("tint", o.albedo_color)
+			if o.albedo_texture:
+				n.set_shader_parameter("skin", o.albedo_texture)
+			n.set_shader_parameter("vcol", o.vertex_color_use_as_albedo)
+			n.set_shader_parameter("srgb_v", o.vertex_color_is_srgb)
+			for k in ["wood", "cloth"]:
+				n.set_shader_parameter(k, load("res://assets/env/one_%s.webp" % k))
+				n.set_shader_parameter(k + "_n", load("res://assets/env/one_%s_n.webp" % k))
+			n.set_shader_parameter("to_ship", Projection(to))
+			n.set_shader_parameter("worn", worn)
+			n.set_shader_parameter("sail_dye", dye)
+			mi.set_surface_override_material(i, n)
+
+
+## 뱃전 대포. 돌려주는 값: [{n 대포, side ±1, z}]
+static func guns(ship: Node3D, id: String, ln: float, count: int, fitted := "basic") -> Array:
+	var kind := fitted if fitted in ["culverin", "demi", "carronade", "steam_gun"] else Feel.gun(id)
+	var wide := Kit.hull_shape(ship, ln)
+	var side := clampi(ceili(count / 2.0), 1, 9)
+	var out: Array = []
+	var k := clampf(ln / 34.0, 0.75, 1.25) * 1.15
+	for sd in [-1.0, 1.0]:
+		for i in side:
+			var z := (float(i) / maxf(1.0, side - 1) - 0.5) * ln * 0.50 if side > 1 else 0.0
+			var b := clampi(int((z / ln + 0.5) * wide.size()), 0, wide.size() - 1)
+			var hw: float = wide[b] if wide[b] > 0.6 else ln * 0.10
+			var g := Kit.gun(kind)
+			ship.add_child(g)
+			for m in g.find_children("*", "MeshInstance3D", true, false):
+				m.add_to_group("dress")
+			g.scale = Vector3.ONE * k
+			g.rotation.y = -PI * 0.5 * sd
+			var reach: float = float(g.get_meta("len")) * k
+			g.position = Vector3(sd * (hw - reach * (0.42 if kind != "mortar" else 0.9)), ln * 0.078, z)
+			g.set_meta("home", g.position)
+			out.append({"n": g, "side": sd, "z": z, "kick": 0.0, "mouth": Vector3(sd * (hw + reach * 0.55), ln * 0.078 + (0.8 if kind == "mortar" else 0.0), z)})
+	return out
+
+
+static func lamps(ship: Node3D, ln: float, bm: float, lit: bool) -> void:
+	if lit:
+		var o := OmniLight3D.new()
+		o.light_color = Color(1.0, 0.66, 0.32)
+		o.light_energy = 3.0
+		o.omni_range = 20.0
+		o.position = Vector3(0, ln * 0.20, ln * 0.40)
+		ship.add_child(o)
