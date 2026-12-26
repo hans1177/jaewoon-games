@@ -941,7 +941,8 @@ func _build_ship() -> void:
 	add_child(ship)
 	built_ship = GameState.ship_id   # 지금 타는 배의 모델(tools/adopt_assets.py 가 연결). 없는 배만 캐랙으로
 	var sp := "res://assets/ships/%s.glb" % built_ship
-	var scene: PackedScene = load(sp if ResourceLoader.exists(sp) else "res://assets/ships/carrack-v5.glb")
+	var has_own_model := ResourceLoader.exists(sp)
+	var scene: PackedScene = load(sp if has_own_model else "res://assets/ships/carrack-v5.glb")
 	var model: Node3D = scene.instantiate()
 	ship.add_child(model)
 	_fix_roblox_colors(model)
@@ -959,6 +960,11 @@ func _build_ship() -> void:
 	_build_spray()
 	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
 	ship_draft = aabb.position.y + aabb.size.y * 0.18
+	# The caravel's tall rig made the old full-height fraction submerge its hull.
+	# Match the original VoyageScene rest waterline: keel 0.9 below the sea.
+	# This only offsets the visual child; preserve every other ship/fallback.
+	if built_ship == "caravel" and has_own_model:
+		ship_draft = aabb.position.y + 0.9
 	model.position.y -= ship_draft
 	ship.position = Vector3(0, 0, 60)
 
