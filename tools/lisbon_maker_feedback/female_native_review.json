@@ -1,0 +1,38 @@
+{
+  "authority": "PRIVATE_ADVISORY_ONLY",
+  "production_approval": false,
+  "xp": 0,
+  "visual_verdict": "HOLD",
+  "surface": "NATIVE_ISOLATED_REVIEW",
+  "variant": "PERSISTED_SOURCE_ORIGINAL",
+  "display_override_evidence_sha256": null,
+  "source_archive_sha256": "805578990e9e6a41aeada0226c990938ff652ba84a0bbb5a2a3419f1fe907d53",
+  "scene_archive_sha256": "2bdb574319dabaa6e533e8758419ecc577e7eb43ec2fa49d94872a4516d5e6a7",
+  "scene_member": "project/assets/optional_lisbon_matte_lowbun_HOLD.tscn",
+  "scene_sha256": "04e0869254829c39bdde61bbea6f8ab05c11ae3ca0bd312b3aefc603f17ba450",
+  "screenshot_sha256": "8806c6728197eabc830d9044436b12893b235f41444d4017a3ba283234d4f82a",
+  "dimensions": [
+    1280,
+    720
+  ],
+  "engine": "Godot 4.3 Windows Intel UHD isolated native renderer; not gameplay",
+  "reviewed_roi": {
+    "hair": [
+      152,
+      421,
+      181,
+      431
+    ],
+    "brow": [
+      144,
+      467,
+      156,
+      470
+    ]
+  },
+  "observed_issues": [
+    "BROW_PALETTE_MISMATCH",
+    "ANGULAR_SKIRT_SILHOUETTE",
+    "FANTASY_CUFF_BRACER"
+  ]
+}
