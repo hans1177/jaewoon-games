@@ -438033,7 +438033,7 @@
     },
     {
       "id": "sys-qa-source-sync-d510cae9b71e4f1722661230",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -438065,8 +438065,8 @@
       "failureStage": null,
       "failureSignature": null,
       "failureClass": null,
-      "handoffCount": 0,
-      "previousReservationId": null,
+      "handoffCount": 1,
+      "previousReservationId": "system-ai:51969804661:1",
       "blastRadius": "game-qa:mare-essentia",
       "knownGoodRevision": null,
       "repairRisk": 2,
@@ -438074,12 +438074,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": "system-ai:51969804661:1",
-      "reservedAt": "2026-12-26T15:55:01.686Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
-      "blocker": null,
+      "blocker": "stale-system-ai-reservation-reclaimed",
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:54d38d996b2def8709b998817d3044314a55bda3",
@@ -438087,7 +438087,15 @@
         "qa-auto-source-blob:555e236bc93ef24027e17b29db118477f1b40493:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
         "system-ai-impact-score:152",
         "system-ai-blocked-task-count:0",
-        "system-ai-common-bottleneck:NO"
+        "system-ai-common-bottleneck:NO",
+        "system-ai-stale-reservation-reclaimed:YES",
+        "stale-reservation-cause:LEASE_EXPIRED",
+        "system-ai-handoff-state:STALE_RECLAIM",
+        "system-ai-handoff-from-reservation:system-ai:51969804661:1",
+        "system-ai-handoff-to-reservation:PENDING",
+        "system-ai-exact-checkpoint-resume:YES",
+        "retry-budget-consumed:NO",
+        "learning-penalty:NO"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 152,
@@ -438103,7 +438111,7 @@
         "repairRisk": 2
       },
       "createdAt": "2026-12-26T15:54:36.101Z",
-      "updatedAt": "2026-12-26T15:55:01.686Z"
+      "updatedAt": "2026-12-26T16:29:39.447Z"
     },
     {
       "id": "sys-qa-source-sync-a5ecb7f0a9749d0f156d74e2",
