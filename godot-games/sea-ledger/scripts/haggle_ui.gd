@@ -24,6 +24,11 @@ var done := false
 var reel_boxes: Array = []
 var reel_tiles: Array = []     # [릴][5] = {box, icon}
 var lamps: Array = []
+var lamp_labels: Array = []
+var lamp_states: Array = []
+var result_sent := false
+var result_open := false
+var giveup: Button
 var payline: ColorRect
 var lever: Button
 var handle: Control
@@ -67,31 +72,33 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	var nar := size.x < 1000 or DisplayServer.window_get_size().x < 1000
+	var compact := size.x < 700 or size.y < 400
 	var root := HBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 18
-	root.offset_right = -18
-	root.offset_top = 14
-	root.offset_bottom = -14
-	root.add_theme_constant_override("separation", 16)
+	root.offset_left = 8 if compact else 18
+	root.offset_right = -root.offset_left
+	root.offset_top = 8 if compact else 14
+	root.offset_bottom = -root.offset_top
+	root.add_theme_constant_override("separation", 8 if compact else 16)
 	add_child(root)
 	# 왼쪽: 상인(원판 표정 시트) + 말풍선
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(150 if nar else 230, 0)
+	left.custom_minimum_size = Vector2(108 if compact else (160 if nar else 230), 0)
+	left.add_theme_constant_override("separation", 5 if compact else 10)
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(left)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 40, 10))
+	frame.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 24 if compact else 40, 6 if compact else 10))
 	left.add_child(frame)
 	merchant = TextureRect.new()
-	merchant.custom_minimum_size = Vector2(120, 120) if nar else Vector2(190, 190)
+	merchant.custom_minimum_size = Vector2(78, 78) if compact else (Vector2(126, 126) if nar else Vector2(190, 190))
 	merchant.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	merchant.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	frame.add_child(merchant)
 	_face(1, 0)
 	bubble = Label.new()
 	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bubble.add_theme_font_size_override("font_size", 14 if nar else 17)
+	bubble.add_theme_font_size_override("font_size", 13 if compact else (14 if nar else 17))
 	bubble.add_theme_color_override("font_color", Color(1, 0.95, 0.85))
 	bubble.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
 	bubble.add_theme_constant_override("outline_size", 6)
@@ -100,24 +107,27 @@ func _ready() -> void:
 	# 가운데: 금박 테두리 회전판 상자
 	cabinet = PanelContainer.new()
 	cabinet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cabinet.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 70, 40))
+	cabinet.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 24 if compact else (40 if nar else 70), 10 if compact else (18 if nar else 32)))
 	root.add_child(cabinet)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 6)
+	col.add_theme_constant_override("separation", 4 if compact else 8)
 	cabinet.add_child(col)
 	var head := HBoxContainer.new()
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
-	head.add_theme_constant_override("separation", 10)
+	head.add_theme_constant_override("separation", 4 if compact else 10)
 	col.add_child(head)
 	var oi := TextureRect.new()
 	oi.texture = GoodIcon.texture(gid, pid, false)
-	oi.custom_minimum_size = Vector2(40, 40) if nar else Vector2(54, 54)
+	oi.custom_minimum_size = Vector2(28, 28) if compact else (Vector2(40, 40) if nar else Vector2(54, 54))
 	oi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	oi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	head.add_child(oi)
 	var tl := Label.new()
 	tl.text = L.t("HAG_TITLE", {"good": GameState.good_name(gid)})
-	tl.add_theme_font_size_override("font_size", 20 if nar else 26)
+	tl.add_theme_font_size_override("font_size", 16 if compact else (20 if nar else 26))
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tl.add_theme_color_override("font_color", INK)
 	if L.title_font:
 		tl.add_theme_font_override("font", L.title_font)
@@ -130,27 +140,36 @@ func _ready() -> void:
 	# 릴 창
 	var win := Control.new()
 	win.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	win.custom_minimum_size = Vector2(0, 90 if nar else 180)
+	win.custom_minimum_size = Vector2(0, 96 if compact else (140 if nar else 180))
 	col.add_child(win)
 	var reels := HBoxContainer.new()
 	reels.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	reels.add_theme_constant_override("separation", 10)
+	reels.add_theme_constant_override("separation", 5 if compact else 10)
 	win.add_child(reels)
 	for r in REELS:
 		var lamp_holder := CenterContainer.new()
 		lamp_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lamp_row.add_child(lamp_holder)
 		var lamp := Panel.new()
-		lamp.custom_minimum_size = Vector2(18, 18)
-		lamp.add_theme_stylebox_override("panel", _round(Color(0.35, 0.25, 0.12), 9))
+		lamp.custom_minimum_size = Vector2(64 if compact else 92, 25 if compact else 34)
 		lamp_holder.add_child(lamp)
 		lamps.append(lamp)
+		var marker := Label.new()
+		marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		marker.add_theme_font_size_override("font_size", 13 if compact else 17)
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lamp.add_child(marker)
+		lamp_labels.append(marker)
+		lamp_states.append("")
+		_lamp_state(r, "wait")
 		var box := Panel.new()
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		box.clip_contents = true
 		var sb := _round(Color(0.11, 0.08, 0.06), 10)
 		sb.border_color = Color(0.72, 0.52, 0.18)
-		sb.set_border_width_all(3)
+		sb.set_border_width_all(2 if compact else 3)
 		sb.shadow_color = Color(0, 0, 0, 0.5)
 		sb.shadow_size = 6
 		box.add_theme_stylebox_override("panel", sb)
@@ -204,17 +223,17 @@ func _ready() -> void:
 	hint.text = L.t("HAG_HINT")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.add_theme_font_size_override("font_size", 13 if nar else 16)
+	hint.add_theme_font_size_override("font_size", 12 if compact else (14 if nar else 16))
 	hint.add_theme_color_override("font_color", Color(0.35, 0.25, 0.12))
 	col.add_child(hint)
 	# 오른쪽: 레버(손잡이 + 큰 금박 버튼)
 	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(130 if nar else 190, 0)
+	right.custom_minimum_size = Vector2(112 if compact else (144 if nar else 190), 0)
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_theme_constant_override("separation", 10)
+	right.add_theme_constant_override("separation", 5 if compact else 10)
 	root.add_child(right)
 	var mount := Control.new()
-	mount.custom_minimum_size = Vector2(0, 110 if nar else 190)
+	mount.custom_minimum_size = Vector2(0, 60 if compact else (110 if nar else 190))
 	right.add_child(mount)
 	var shaft := ColorRect.new()
 	shaft.color = Color(0.62, 0.45, 0.16)
@@ -231,11 +250,11 @@ func _ready() -> void:
 	handle.position = Vector2(0, 0)
 	mount.add_child(handle)
 	mount.resized.connect(func(): if started_at < 0: handle.position = Vector2(mount.size.x * 0.5 - 22, 4))
-	lever = UISkin.button(L.t("HAG_PULL"), "gold", Vector2(150, 64))
-	lever.add_theme_font_size_override("font_size", 17 if nar else 19)
+	lever = UISkin.button(L.t("HAG_PULL"), "gold", Vector2(112 if compact else 150, 64))
+	lever.add_theme_font_size_override("font_size", 14 if compact else (17 if nar else 19))
 	lever.pressed.connect(_on_lever)
 	right.add_child(lever)
-	var giveup := UISkin.button(L.t("HAG_LEAVE"), "paper", Vector2(150, 50))
+	giveup = UISkin.button(L.t("HAG_LEAVE"), "paper", Vector2(112 if compact else 150, 50))
 	giveup.add_theme_font_size_override("font_size", 15)
 	giveup.pressed.connect(func(): _finish_now())
 	right.add_child(giveup)
@@ -245,6 +264,55 @@ func _ready() -> void:
 	add_child(fx_layer)
 	t0 = Time.get_ticks_msec() / 1000.0
 	_paint_all(0.0)
+
+
+func _emit_result_once(pct: int) -> void:
+	if result_sent:
+		return
+	result_sent = true
+	finished.emit(pct)
+	queue_free()
+
+
+# A stable numbered badge persists after every stop; colour is supplementary.
+func _lamp_state(r: int, state: String) -> void:
+	if lamp_states[r] == state:
+		return
+	lamp_states[r] = state
+	var bg := Color(0.29, 0.20, 0.11)
+	var edge := Color(0.68, 0.48, 0.21)
+	var fg := Color(0.93, 0.82, 0.60)
+	var tx := str(r + 1)
+	match state:
+		"ready":
+			bg = Color(0.19, 0.36, 0.20)
+			edge = HIT
+			fg = Color.WHITE
+			tx += "  >"
+		"spin":
+			edge = GOLD
+			tx += "  …"
+		"hit":
+			bg = Color(0.19, 0.36, 0.20)
+			edge = HIT
+			fg = Color.WHITE
+			tx = L.t("HAG_GRADE", {"n": grades[r]})
+		"miss":
+			bg = Color(0.38, 0.17, 0.12)
+			edge = MISS
+			fg = Color.WHITE
+			tx = "0%"
+	var style := _round(bg, 6)
+	style.border_color = edge
+	style.set_border_width_all(2)
+	(lamps[r] as Panel).add_theme_stylebox_override("panel", style)
+	(lamp_labels[r] as Label).text = tx
+	(lamp_labels[r] as Label).add_theme_color_override("font_color", fg)
+	if r < reel_boxes.size():
+		var reel_style := (reel_boxes[r] as Panel).get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		reel_style.border_color = edge
+		reel_style.set_border_width_all(3 if state == "ready" else 2)
+		(reel_boxes[r] as Panel).add_theme_stylebox_override("panel", reel_style)
 
 
 func _round(c: Color, r: int) -> StyleBoxFlat:
@@ -305,7 +373,7 @@ func _on_lever() -> void:
 func _pull_anim() -> void:
 	var tw := create_tween()
 	var p0 := handle.position
-	tw.tween_property(handle, "position", p0 + Vector2(0, 70), 0.14).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(handle, "position", p0 + Vector2(0, minf(70, maxf(12, handle.get_parent().size.y - handle.size.y - 4))), 0.14).set_trans(Tween.TRANS_QUAD)
 	tw.tween_property(handle, "position", p0, 0.32).set_trans(Tween.TRANS_BACK)
 	_shake(cabinet, 5.0)
 
@@ -314,7 +382,7 @@ func _stop_reel(r: int, e: float) -> void:
 	stops[r] = minf(e, TradeMath.REEL_DURATION)
 	grades[r] = TradeMath.reel_grade(e)
 	var hit: bool = int(grades[r]) > 0
-	(lamps[r] as Panel).add_theme_stylebox_override("panel", _round(HIT if hit else MISS, 9))
+	_lamp_state(r, "hit" if hit else "miss")
 	_flash(reel_boxes[r], HIT if hit else MISS)
 	Sfx.play("reel_hit" if hit else "reel_miss", 0.0, 1.0 + 0.06 * r)
 	_shake(reel_boxes[r], 3.0 if hit else 7.0)
@@ -329,6 +397,7 @@ func _settle() -> void:
 	done = true
 	var pct: int = grades.min()
 	lever.disabled = true
+	giveup.disabled = true
 	lever.text = L.t("HAG_DONE")
 	var won := pct > 0
 	_face(0 if won else 2, 1 if won else 0)
@@ -347,8 +416,7 @@ func _finish_now() -> void:
 	# 중간에 그만두면 정가(원판도 판정 전 종료 = 할인 0)
 	var pct: int = int(grades.min()) if done else 0
 	done = true
-	finished.emit(pct)
-	queue_free()
+	_emit_result_once(pct)
 
 
 ## 촬영용: "spin" = 레버 당기고 1.2초 / "win" = 세 릴 모두 판정선(12) / "lose" = 하나 빗나감
@@ -367,6 +435,9 @@ func debug_state(kind: String) -> void:
 
 
 func _result(pct: int) -> void:
+	if result_open or result_sent:
+		return
+	result_open = true
 	var GS = GameState
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
@@ -374,15 +445,17 @@ func _result(pct: int) -> void:
 	fx_layer.add_child(dim)
 	fx_layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 70, 26))
+	var cw := minf(460.0, size.x - 24.0)
+	var ch := minf(260.0, size.y - 20.0)
+	card.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 28 if size.y < 400 else 50, 12 if size.y < 400 else 22))
 	card.anchor_left = 0.5
 	card.anchor_right = 0.5
 	card.anchor_top = 0.5
 	card.anchor_bottom = 0.5
-	card.offset_left = -230
-	card.offset_right = 230
-	card.offset_top = -130
-	card.offset_bottom = 130
+	card.offset_left = -cw * 0.5
+	card.offset_right = cw * 0.5
+	card.offset_top = -ch * 0.5
+	card.offset_bottom = ch * 0.5
 	fx_layer.add_child(card)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -392,7 +465,7 @@ func _result(pct: int) -> void:
 	h.text = L.t("HAG_RES_WIN", {"good": GS.good_name(gid), "n": pct}) if pct > 0 else L.t("HAG_RES_LOSE")
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	h.add_theme_font_size_override("font_size", 22)
+	h.add_theme_font_size_override("font_size", 18 if size.y < 400 else 22)
 	h.add_theme_color_override("font_color", INK)
 	if L.title_font:
 		h.add_theme_font_override("font", L.title_font)
@@ -416,11 +489,9 @@ func _result(pct: int) -> void:
 		pl.add_theme_color_override("font_color", Color(0.18, 0.45, 0.18))
 		row.add_child(pl)
 	var back := UISkin.button(L.t("HAG_BACK"), "gold", Vector2(240, 60))
-	back.pressed.connect(func():
-		finished.emit(pct)
-		queue_free())
+	back.pressed.connect(func(): _emit_result_once(pct))
 	v.add_child(back)
-	card.pivot_offset = Vector2(230, 130)
+	card.pivot_offset = Vector2(cw, ch) * 0.5
 	card.scale = Vector2(0.85, 0.85)
 	create_tween().tween_property(card, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 
@@ -434,7 +505,7 @@ func _process(_d: float) -> void:
 		if cur >= 0:
 			var ready := _elapsed(cur) >= TradeMath.REEL_INPUT_START
 			lever.text = L.t("HAG_STOP", {"i": cur + 1, "n": REELS}) if ready else L.t("HAG_SPINNING")
-			(lamps[cur] as Panel).add_theme_stylebox_override("panel", _round(Color(0.55, 0.95, 0.6) if ready and int(_now() * 6) % 2 == 0 else Color(0.35, 0.25, 0.12), 9))
+			_lamp_state(cur, "ready" if ready else "spin")
 	# 판정선 맥동
 	var pulse := 0.5 + 0.5 * sin(_now() * 7.0)
 	if not done:
@@ -520,6 +591,7 @@ func _coins(from: Control, count: int) -> void:
 func _pop_text(over: Control, text: String, c: Color) -> void:
 	var l := Label.new()
 	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", 26)
 	l.add_theme_color_override("font_color", c)
 	l.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
@@ -544,6 +616,7 @@ func _stamp(pct: int) -> void:
 	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx_layer.add_child(st)
 	var lab := Label.new()
+	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lab.text = ("-%d%%" % pct) if pct > 0 else L.t("HAG_FULL_PRICE")
 	lab.add_theme_font_size_override("font_size", 34)
 	lab.add_theme_color_override("font_color", Color(1, 0.97, 0.85))
