@@ -119,10 +119,14 @@ func _ids(location: String, port_id: String, at_title: bool, session_active: boo
 func available(location: String, port_id := "", at_title := false, session_active := false, docked := false, port_state: Dictionary = {}) -> bool:
 	return not _ids(location, port_id, at_title, session_active, docked, port_state).is_empty()
 
-func open_location(location: String, lang: String, portrait: Texture2D, port_id := "", at_title := false, session_active := false, docked := false, port_state: Dictionary = {}) -> bool:
+func open_location(location: String, lang: String, portrait: Texture2D, port_id := "", at_title := false, session_active := false, docked := false, port_state: Dictionary = {}, initial_free_only := false) -> bool:
 	if visible or not available(location, port_id, at_title, session_active, docked, port_state): return false
 	_restore_generation+=1
 	var ids := _ids(location, port_id, at_title, session_active, docked, port_state)
+	if initial_free_only:
+		if location!=START:return false
+		ids=_initial_free_ids()
+		if ids.is_empty():return false
 	_registry = Registry.new()
 	if not _registry.open_location_catalog(_catalog_path, _catalog_sha, ids, _diagnostic): return false
 	var first: String = _initial_id if _initial_id in ids else String(ids[0])
@@ -254,4 +258,29 @@ func restore_saved_appearance(hint:Variant)->bool:
 	_initial_id=id
 	if free_starter: _session_starter_id=id
 	active_portrait_changed.emit(_portraits.active_texture())
+	return true
+
+## Initial nation-pick step is optional and only offers the current trusted,
+## explicitly reviewed free starter records. Legacy title menu remains.
+func _initial_free_ids()->Array:
+	if _catalog_path.is_empty() or FileAccess.get_sha256(_catalog_path)!=_catalog_sha:return []
+	var result:Array=[]
+	for id:String in _starter:
+		if AppearanceHint.reviewed_free_starter(id,_starter,_offer_rows):result.append(id)
+	return result
+
+func initial_free_available()->bool:
+	return not _initial_free_ids().is_empty()
+
+func has_pending_free_starter()->bool:
+	var pending:=_portraits.pending_identity()
+	return pending.get("appearance_catalog_sha256")==_catalog_sha and pending.get("appearance_id") in _initial_free_ids()
+
+func discard_pending_appearance()->void:
+	_portraits.clear_pending()
+	pending_portrait_changed.emit(null)
+
+func open_initial_free(lang:String,fallback:Texture2D,quick:=false)->bool:
+	if not initial_free_available() or not open_location(START,lang,pending_portrait_or(fallback),"",true,false,false,{},true):return false
+	if quick:preview_random_choice(lang,RandomNumberGenerator.new())
 	return true

@@ -43,6 +43,9 @@ func begin_new()->void:
 	_active=_pending
 	_pending={}
 
+func clear_pending()->void:
+	_pending={}
+
 func clear()->void:
 	_pending={};_active={}
 

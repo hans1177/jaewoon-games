@@ -402,6 +402,7 @@ func _begin_new() -> void:
 	_starting = true
 	_refresh_start_buttons()
 	var op: Control = load("res://scripts/opening_ui.gd").new()
+	op.wardrobe_router=wardrobe_router
 	add_child(op)
 	op.staged.connect(func():   # 나라를 고르면 시작 그림을 치우고 3D 무대를 보여 준다
 		# opening_ui has just called GameState.new_game(pick). Keep the
