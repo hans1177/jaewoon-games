@@ -1,0 +1,101 @@
+{
+ "sourceRevision": "55b1301d1ca527393e28a9028019bd14fbfe44bd",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_BEGIN manual_native_scene London and Istanbul / same L3 and 1700\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "PORTCOMPARE_BUILD_OBSERVED london stamp=london\ntext"
+  }
+ ],
+ "errors": [
+  "step3:MCP timeout: tools/call",
+  "STUDIO_VIDEO_CAPTURE_FAILED"
+ ],
+ "stepFailures": [
+  {
+   "step": 3,
+   "type": "luau",
+   "context": "Client",
+   "signature": "UNCLASSIFIED_STEP_FAILURE",
+   "detail": "MCP timeout: tools/call",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 30004
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 1767
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 45011
+  }
+ ],
+ "consoleCapture": {
+  "captured": false
+ },
+ "summary": {
+  "plannedSteps": 25,
+  "completedSteps": 4,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 4,
+  "capturedFrames": 0,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 3,
+  "type": "luau",
+  "elapsedMs": 45010,
+  "context": "Client",
+  "lastScreenshot": null,
+  "lastClick": null,
+  "probes": {},
+  "transportUnavailable": true
+ },
+ "video": {
+  "status": "FAILED",
+  "error": "STUDIO_VIDEO_COVERAGE_INCOMPLETE"
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "UNCLASSIFIED_STEP_FAILURE",
+    "count": 1,
+    "steps": [
+     3
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 21,
+  "consoleErrors": [],
+  "otherErrors": [
+   "STUDIO_VIDEO_CAPTURE_FAILED"
+  ]
+ }
+}
