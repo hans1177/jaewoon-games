@@ -491,6 +491,20 @@ func _smoke_story() -> Array:
 	check.call("chapters open", after > before + 20, [before, after])
 	# 갈래: 고르면 완수, 두 번 고를 수 없음
 	var cq: Dictionary = {}
+	var LR = load("res://scripts/land_rules.gd")
+	var lp: Dictionary = LR.new_player()
+	var l3 := [LR.try_move(lp, "rush", 0.0)[1], LR.try_move(lp, "rush", 0.3)[1], LR.try_move(lp, "rush", 0.6)[1], LR.try_move(lp, "rush", 0.9)[1]]
+	lp.parry_at = 1.0
+	var lh1: Array = LR.take_hit(lp, 20.0, 1.2)
+	lp.guard = true
+	var lh2: Array = LR.take_hit(lp, 20.0, 2.0)
+	LR.try_move(lp, "dodge", 3.0)
+	var lh3: Array = LR.take_hit(lp, 20.0, 3.3)
+	var le: Dictionary = LR.new_enemy("shield")
+	var ld: Array = LR.damage(le, 1.0, {"blocked": true})
+	var lb: Dictionary = LR.new_enemy("boss")
+	lb.hp = lb.max * 0.3
+	check.call("land_rules", l3 == [1.0, 1.0, 1.6, 1.0] and lh1 == [0, true] and lh2 == [6, false] and lh3 == [0, false] and is_equal_approx(lp.stamina, 90.0) and LR.enemy_hp("grunt") == 94 and LR.enemy_hp("boss") == 1980 and ld[0] == 3 and LR.boss_grow(lb).size() == 3 and LR.phase(lb) == 3 and LR.category("해군 포수") == "gunner", [l3, lh1, lh2, lh3, ld])
 	var CLk = load("res://scripts/captain_look.gd")
 	var lk0: Dictionary = load("res://scripts/human.gd").for_nation("korea")
 	lk0.dye["hose"] = Color(0.2, 0.3, 0.4)
@@ -1690,6 +1704,22 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(v)
 		v.open(GameState.explore_begin(s, func(): return 0.1))
 		wait = 14
+	elif what.begins_with("land"):   # 촬영: 지상전(land 무리 · land_boss 두목 · land_long 영상용)
+		GameState.discovered.clear()
+		GameState.saga.captain = "선장"
+		GameState.saga.companions = ["n_korea"]
+		GameState.saga["mastery"] = {"rapier": 800}
+		var st: Dictionary = (Explore.at("lisbon")[0] as Dictionary).duplicate()
+		st["minLevel"] = 3 if what.contains("boss") else 2
+		st["days"] = 1
+		var vb = load("res://scripts/explore_view.gd").new()
+		layer.add_child(vb)
+		vb.open({"site": st, "card": str(st.pool[0])})
+		vb.z = vb.goal_z
+		vb._go()
+		vb.war.bot = true
+		vb.war.ult = 100.0 if what.contains("ult") else 40.0
+		wait = 1500 if what.contains("long") else (110 if not what.contains("ult") else 100)
 	elif what == "mylook":   # 촬영: 꾸민 선장의 초상이 화면에 쓰이는지
 		var CLs = load("res://scripts/captain_look.gd")
 		var lks: Dictionary = load("res://scripts/human.gd").for_nation("ottoman")

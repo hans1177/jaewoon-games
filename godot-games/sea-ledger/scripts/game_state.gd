@@ -45,6 +45,7 @@ var no_save := _is_test_run()     # 자동 검사·봇·촬영은 진짜 저장 
 var quests_active: Dictionary = {} # 원판 state.quests.active {id: {delivered, baseWins}}
 var quests_done: Dictionary = {}   # 원판 state.quests.done {id: true}
 var reported: Dictionary = {}      # 원판 state.reported {지식 id: true} — 학자에게 보고해 이해한 지식
+var no_fight := false   # 시험에서 전투를 건너뛸 때
 var saga: Dictionary = Saga.fresh()  # 이야기 상태(오프닝·동료·항구 이야기·역사 사건·인물)
 var era := 1                       # 원판 state.academy.era
 var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)

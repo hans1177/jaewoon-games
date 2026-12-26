@@ -12,6 +12,7 @@ var theme := "bot"
 var low := false
 var relief := 1.0
 var grass_mat: ShaderMaterial
+var glade := Vector3.INF   # 싸움터: 밟혀 드러난 풀밭(가운데는 비우고 가장자리로 갈수록 우거진다)
 var wild: Node3D   # 살아 있는 배경(scripts/wild_life.gd)
 
 
@@ -111,6 +112,9 @@ func _scatter(n: int, dmin: float, dmax: float, zfar: float, pw := 1.0) -> Array
 		var x := path_x(z) + d * (1.0 if rng.randf() < 0.5 else -1.0)
 		if absf(x) > HALF - 2.0 or (has_stream() and absf(x - stream_x(z)) < 2.6):
 			continue
+		if glade != Vector3.INF and dmin >= 0.5:
+			var gd := Vector2(x - glade.x, z - glade.z).length()
+			if gd < 7.5 and rng.randf() > smoothstep(3.0, 9.5, gd): continue
 		out.append(Vector3(x, ground(x, z), z))
 	return out
 

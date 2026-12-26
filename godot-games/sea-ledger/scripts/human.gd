@@ -84,7 +84,9 @@ const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기
 	"merchant": {"doublet": ["satin", Color(0.32, 0.045, 0.05), 6.0], "coat": ["velvet", Color(0.055, 0.075, 0.065), 0.6], "coat_skirt": ["velvet", Color(0.055, 0.075, 0.065), 0.6], "coat_trim": ["velvet", Color(0.30, 0.19, 0.10), 1.6], "hose": ["linen", Color(0.075, 0.065, 0.06), 9.0], "belt": ["leather", Color(0.07, 0.04, 0.025), 1.0], "buckle": "brass", "pouch": ["leather", Color(0.18, 0.09, 0.045), 1.0]},
 	"hunter": {"doublet": ["linen", Color(0.30, 0.27, 0.19), 9.0], "jerkin": ["leather", Color(0.10, 0.075, 0.05), 0.6], "jerkin_trim": ["leather", Color(0.24, 0.15, 0.08), 1.0], "hose": ["linen", Color(0.13, 0.145, 0.09), 9.0], "belt": ["leather", Color(0.15, 0.08, 0.04), 1.0], "buckle": "iron", "pouch": ["leather", Color(0.15, 0.08, 0.04), 1.0]},
 	"caftan": {"doublet": ["linen", Color(0.62, 0.58, 0.49), 9.0], "caftan": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_skirt": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_trim": ["satin", Color(0.50, 0.33, 0.10), 1.0], "sash": ["satin", Color(0.48, 0.13, 0.05), 1.0], "wide": ["linen", Color(0.46, 0.40, 0.31), 9.0]},
-	"jeogori": {"doublet": ["satin", Color(0.40, 0.48, 0.50), 6.0], "git": ["linen", Color(0.74, 0.72, 0.68), 1.0], "goreum": ["satin", Color(0.16, 0.055, 0.075), 1.0], "wide": ["linen", Color(0.62, 0.60, 0.54), 9.0], "sash": ["linen", Color(0.10, 0.12, 0.18), 1.0]}}
+	"jeogori": {"doublet": ["satin", Color(0.40, 0.48, 0.50), 6.0], "git": ["linen", Color(0.74, 0.72, 0.68), 1.0], "goreum": ["satin", Color(0.16, 0.055, 0.075), 1.0], "wide": ["linen", Color(0.62, 0.60, 0.54), 9.0], "sash": ["linen", Color(0.10, 0.12, 0.18), 1.0]},
+	"pirate": {"pirate_shirt": ["linen", Color(0.48, 0.42, 0.32), 9.0], "sash": ["linen", Color(0.33, 0.045, 0.035), 1.0], "hose": ["linen", Color(0.11, 0.10, 0.095), 9.0]},
+	"soldier": {"gambeson": ["linen", Color(0.33, 0.24, 0.14), 7.0], "hose": ["linen", Color(0.15, 0.08, 0.07), 9.0], "belt": ["leather", Color(0.10, 0.055, 0.03), 1.0], "buckle": "iron", "pouch": ["leather", Color(0.14, 0.075, 0.04), 1.0]}}
 const HATS := {"": {}, "beret": {"hat_beret": ["velvet", Color(0.10, 0.03, 0.04), 1.0], "hat_plume": ["satin", Color(0.72, 0.68, 0.58), 1.0], "hat_pin": "gold"}, "knit": {"hat_knit": ["knit", Color(0.30, 0.065, 0.05), 0.35]}, "wide": {"hat_wide": ["leather", Color(0.13, 0.095, 0.065), 0.6], "hat_band": ["leather", Color(0.30, 0.17, 0.08), 1.0], "hat_buckle": "brass", "hat_edge": ["leather", Color(0.26, 0.16, 0.08), 1.0]}, "bandana": {"hat_bandana": ["linen", Color(0.34, 0.05, 0.045), 1.0]}, "gat": {"hat_gat": ["mesh", Color(0.016, 0.015, 0.016), 0.5], "gat_beads": ["satin", Color(0.10, 0.04, 0.015), 1.0], "gat_band": ["satin", Color(0.02, 0.02, 0.022), 1.0], "gat_string": ["satin", Color(0.05, 0.05, 0.06), 1.0]}, "square": {"hat_square": ["linen", Color(0.03, 0.032, 0.045), 2.0]}, "turban": {"hat_turban": ["linen", Color(0.66, 0.63, 0.55), 1.0], "hat_gem": "gold"}}
 const ACC := {"collar": ["linen", Color(0.74, 0.72, 0.67), 2.0], "cross": "gold", "manggeon": ["linen", Color(0.028, 0.026, 0.028), 3.0], "earring": "gold", "necklace": "gold", "eyepatch": ["leather", Color(0.035, 0.028, 0.024), 1.0]}
 const METAL := {"brass": [Color(0.62, 0.43, 0.17), 0.36], "gold": [Color(0.90, 0.62, 0.22), 0.24], "iron": [Color(0.34, 0.34, 0.35), 0.48]}
@@ -187,6 +189,24 @@ func _sway_mat(n: String, kind: String, c: Color, scale_: float) -> ShaderMateri
 	m.set_shader_parameter("flex", FLEX[kind])
 	m.set_shader_parameter("reach", {"jerkin_skirt": 1.35, "coat_skirt": 2.4, "caftan_skirt": 3.0}.get(n, 2.0))
 	m.set_shader_parameter("rim", 0.3 if kind == "velvet" else 0.0)
+	m.set_shader_parameter("wear", _worn())
+	return m
+
+## 옷 상태: 뱃일꾼·사냥꾼은 낡고 흙 묻은 옷, 상인·예복은 덜하다. look.wear 가 있으면 그것을 쓴다
+const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "voyager": 0.75, "jeogori": 0.55, "caftan": 0.42, "merchant": 0.35}
+func _worn() -> float:
+	return clampf(float(look.get("wear", WEAR.get(look.outfit, 0.6))), 0.0, 1.0)
+
+func _cloth_mat(kind: String, c: Color, scale_: float) -> Material:
+	if kind == "mesh": return fabric(kind, c, scale_)
+	var m := _shader("cloth")
+	m.set_shader_parameter("tex", tex("fab_%s_dif.jpg" % ("linen" if kind == "wool" else kind)))
+	m.set_shader_parameter("nor", tex("fab_%s_nor.jpg" % kind))
+	m.set_shader_parameter("rou", tex("fab_%s_rou.jpg" % kind))
+	m.set_shader_parameter("tint", c)
+	m.set_shader_parameter("uvs", scale_)
+	m.set_shader_parameter("rim", 0.3 if kind in ["velvet", "wool"] else 0.0)
+	m.set_shader_parameter("wear", _worn())
 	return m
 
 static func metal(k: String) -> StandardMaterial3D:
@@ -274,6 +294,13 @@ func apply() -> void:
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
 	var booted: bool = look.shoes != "shoes_low" and not CLOTH[look.outfit].has("wide")
 	if on.has("hose") and not booted: on["hose_low"] = on["hose"]
+	for q in ["pirate_shirt", "gambeson"]:   # 아직 굽지 않은 성별이면 기본 윗옷으로
+		if on.has(q) and not parts.has(q):
+			on["doublet"] = on[q]
+			on.erase(q)
+	if look.outfit == "sailor" and parts.has("shirt"):   # 겉옷이 없으면 주름 잡힌 헐렁한 윗옷(GPT 가공)
+		on["shirt"] = on["doublet"]
+		on.erase("doublet")
 	if on.has("doublet") and not on.has("jerkin"): on["doublet_in"] = on["doublet"]
 	for n in on:
 		if not parts.has(n):
@@ -282,15 +309,14 @@ func apply() -> void:
 		if on[n] is String:
 			_mat(n, metal(on[n]))
 		else:
-			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), on[n][1])
+			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson"] else on[n][1])
 			if n.ends_with("_skirt"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
 			else:
-				var fm := fabric(on[n][0], dc, on[n][2])
+				var fm := _cloth_mat(on[n][0], dc, on[n][2])
 				var own := tex("%s_%s_nor.jpg" % [str(n).trim_suffix("_in"), look.sex])   # 그 옷만의 주름 노멀맵(1024)이 있으면 쓴다
-				if own != null and fm is StandardMaterial3D:
-					fm.detail_enabled = false
-					fm.normal_texture = own
-					fm.uv1_scale = Vector3.ONE
+				if own != null and fm is ShaderMaterial:
+					fm.set_shader_parameter("own", own)
+					fm.set_shader_parameter("own_k", 1.0)
 				_mat(n, fm)
 	var sk: Array = SKINS[int(look.skin)]
 	var b := _shader("human_skin")
@@ -315,14 +341,15 @@ func apply() -> void:
 	e.roughness = 0.08
 	e.metallic_specular = 0.6
 	_mat("eyes", e)
-	for q in [["shoes_low", "shoe_low.jpg"], ["boots_tall", "boot_tall.jpg"]]:
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = tex(q[1])
-		m.roughness = 0.62
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		if q[0] == "shoes_low":
-			m.normal_enabled = true
-			m.normal_texture = tex("shoe_low_nor.jpg")
+	for q in [["shoes_low", "shoe_low.jpg"], ["boots_tall", "boot_tall.jpg"]]:   # 신발도 같은 때가 탄다
+		var m := _shader("cloth")
+		m.set_shader_parameter("tex", tex(q[1]))
+		m.set_shader_parameter("nor", tex("shoe_low_nor.jpg") if q[0] == "shoes_low" else tex("fab_leather_nor.jpg"))
+		m.set_shader_parameter("tint", Color.WHITE)
+		m.set_shader_parameter("gain", 1.0)
+		m.set_shader_parameter("uvs", 1.0)
+		m.set_shader_parameter("rough", 0.62)
+		m.set_shader_parameter("wear", _worn())
 		_mat(q[0], m)
 	_arm()
 	if _state != "": play(_state if not is_act(_state) else "idle", 0.25)
@@ -394,6 +421,7 @@ func play(s: String, blend := 0.35) -> void:
 	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
 	if anim.has_animation(clip) and (clip != anim.current_animation or is_act(s)):
 		_state = s
+		pace = 1.0
 		anim.speed_scale = 1.0
 		anim.play(clip, blend)
 		if is_act(s): anim.seek(0.0)
@@ -416,10 +444,11 @@ static func grade_of(rank: int) -> int:   # 원본 masteryVisualGrade
 signal step_in(dist: float)
 var self_move := false
 var _stop := 0.0
+var pace := 1.0             # 이번 동작의 빠르기(적이 예고 시간에 맞출 때). play 하면 1로 돌아간다
 func _tempo() -> void:
 	if not anim or not is_act(_state): return
 	_stop = maxf(0.0, _stop - get_process_delta_time())
-	anim.speed_scale = 0.06 if _stop > 0.0 else 1.0
+	anim.speed_scale = 0.06 if _stop > 0.0 else pace
 signal struck(beat: int, last: bool)            # 한 타가 닿는 순간
 var chain_to := 0                          # 몇 타까지 이어 갈지
 var beat_i := 0
@@ -577,7 +606,11 @@ func fade(kind := "dust") -> void:   # dust 사람 · foam 바다 · ash 괴수 
 			if src.albedo_texture:
 				mm.set_shader_parameter("tex", src.albedo_texture)
 				mm.set_shader_parameter("uvs", Vector2(src.uv1_scale.x, src.uv1_scale.y))
-		elif src is ShaderMaterial and src.get_shader_parameter("tint") != null: col = src.get_shader_parameter("tint")
+		elif src is ShaderMaterial and src.get_shader_parameter("tint") != null:
+			col = src.get_shader_parameter("tint")
+			if src.get_shader_parameter("uvs") != null and src.get_shader_parameter("tex") != null:
+				mm.set_shader_parameter("tex", src.get_shader_parameter("tex"))
+				mm.set_shader_parameter("uvs", Vector2.ONE * float(src.get_shader_parameter("uvs")))
 		elif n == "body": col = Color(0.72, 0.52, 0.42)
 		mm.set_shader_parameter("base", col)
 		(parts[n] as MeshInstance3D).material_override = mm

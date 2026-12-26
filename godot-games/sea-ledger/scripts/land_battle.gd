@@ -1,0 +1,1037 @@
+extends Control
+## 지상전: 탐험 길목에서 무리와 싸운다. 주인공 1 + 동료 1 + 동물 1(동물은 뼈대 Q 가 끝나면 들어온다).
+## 규칙·수치는 land_rules.gd(원본 ActionCombat·FieldScene), 동작·효과는 human.gd. 이기면 원래 탐험 정산을 이어 갈 뿐 전투 보상은 따로 없다(원본과 같음).
+signal ended(win: bool)
+const R = preload("res://scripts/land_rules.gd")
+const Human = preload("res://scripts/human.gd")
+const Look = preload("res://scripts/captain_look.gd")
+const Hud = preload("res://scripts/battle_hud.gd")
+const Faces = preload("res://scripts/faces.gd")
+const STUD := 0.30                 # 원본 1스터드 = 화면 0.30 m
+const U := STUD * 2.0              # 규칙 거리 1
+const ARENA := 11.0
+const WOMEN := ["c_merian", "t_nun", "t_bhikkhuni", "t_gunner", "t_surgeon", "t_mate", "t_master_gunner", "h_england", "h_france", "h_ottoman", "h_japan", "h_portugal"]
+const ALLY_ARMS := {"warrior": "axe", "gunner": "wheellock_pistol", "clergy": "staff", "doctor": "rapier", "navigator": "axe", "merchant": "cutlass", "scholar": "rapier"}
+const REGION_NATION := {"east_asia": ["china", "korea", "japan"], "southeast_asia": ["malabar", "china"], "south_asia": ["malabar"], "red_sea": ["ottoman"], "west_africa": ["swahili"], "east_africa": ["swahili"], "north_sea": ["england", "denmark", "netherlands"], "americas": ["new_spain", "spain"], "mediterranean": ["venice", "spain", "ottoman"]}
+const FOE_ARMS := {"grunt": ["blade", "dagger", "mace", "cutlass"], "archer": ["bow", "crossbow", "wheellock_pistol"], "shield": ["axe", "mace"], "charger": ["doubleaxe", "spear", "warhammer"], "boss": ["doubleaxe", "warhammer"]}
+const BOSS_TINT := {"hunter": Color(0.44, 0.85, 0.45), "mountain": Color(0.56, 0.84, 1.0), "pirate": Color(1.0, 0.68, 0.28), "looter": Color(0.79, 0.62, 1.0)}
+const BOSS_ACT := {"wave": "heavy_1", "rupture": "heavy_1", "sweep": "heavy_3", "charge": "heavy_2", "roar": "taunt", "rally": "taunt", "frenzy": "taunt", "ambush": "heavy_2", "volley": "slash1", "crossfire": "slash1", "snare": "slash1"}
+var ex: Node3D
+var world: Node
+var cam: Camera3D
+var mid := Vector3.ZERO
+var hero: Node3D
+var pl := {}
+var arms := "rapier"
+var wpn: Array = []
+var rank := 1
+var danger := 1
+var foes: Array = []
+var mate := {}
+var hud: Control
+var fill: DirectionalLight3D
+var now := 0.0
+var over := false
+var yaw := 0.0
+var vel := Vector3.ZERO
+var push := Vector3.ZERO           # 회피·파고들기로 미끄러지는 힘
+var target: Dictionary = {}
+var held := false
+var gauge := 0.0                   # 동료 지원 게이지
+var ult := 0.0
+var next_ult := 0.0
+var next_help := 0.0
+var streak := 0
+var streak_t := -100.0
+var hits := 0                      # 숙련 경험치(원본: 평타가 실제로 닿은 수)
+var last_auto := -100.0
+var basic := 0
+var slow_until := -1.0             # 완벽 회피 느린 시간
+var slowed := -1.0                 # 내가 둔해짐
+var poison := -1.0
+var poison_next := 0.0
+var next_turn := 0.0
+var skill := ""                    # 지금 나가는 기술(heavy·sweep·ult·riposte·behind)
+var skill_at := 0.0
+var shake := 0.0
+var rng := RandomNumberGenerator.new()
+var low := false
+var bot := false                   # 시험·촬영: 스스로 싸운다
+
+
+func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: String, theme := "") -> void:
+	ex = scene
+	world = scene.get_parent()
+	cam = camera
+	mid = center
+	danger = maxi(1, dgr)
+	low = UISkin.small()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	rng.randomize()
+	var l: Dictionary = Look.clean(GameState.saga.get("look", {}))
+	if l.is_empty(): l = Human.for_nation(GameState.nation_id)
+	if not Human.FAMILY.has(l.arms): l.arms = Human.NATION_SWORD.get(GameState.nation_id, "rapier")
+	arms = l.arms
+	wpn = R.weapon(arms)
+	rank = Human.rank_of(int((GameState.saga.get("mastery", {}) as Dictionary).get(arms, 0)))
+	pl = R.new_player()
+	hero = _man(l, mid + Vector3(0, 0, 4.5))
+	hero.rotation.y = PI
+	hero.struck.connect(_on_beat)
+	hero.step_in.connect(func(d): _lunge(d))
+	hero.slammed.connect(func(): _area("ult"))
+	hero.guard()
+	yaw = PI
+	_mate()
+	_spawn(port, theme)
+	fill = DirectionalLight3D.new()   # 역광에서도 얼굴과 옷이 보이게 카메라 쪽에서 은은히
+	fill.light_color = Color(0.86, 0.90, 1.0)
+	fill.light_energy = 0.75
+	fill.light_specular = 0.15
+	fill.shadow_enabled = false
+	world.add_child(fill)
+	hud = Hud.new()
+	add_child(hud)
+	hud.put("hit", 0, "field_attack", L.t("LB_HIT"), KEY_F)
+	hud.put("dodge", 1, "field_dodge", L.t("LB_DODGE"), KEY_R)
+	hud.put("guard", 2, "field_weapon", L.t("LB_GUARD"), KEY_G)
+	hud.put("ult", 3, "naval_skill", L.t("LB_ULT"), KEY_Q)
+	hud.down.connect(_down)
+	hud.up.connect(func(id): if id == "hit": held = false)
+	hud.over = _marks
+	hud.hint = "" if low else L.t("LB_KEYS")
+	hud.say(L.t("LB_START"), Color(1.0, 0.86, 0.55), 1.8)
+	Sfx.play("bell", -6.0, 0.8)
+	_place_cam(1.0)
+
+
+func _man(l: Dictionary, at: Vector3) -> Node3D:
+	var m: Node3D = Human.new()
+	world.add_child(m)
+	m.build(l)
+	m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
+	return m
+
+
+func _mate() -> void:
+	var ids: Array = GameState.saga.companions
+	if ids.is_empty(): return
+	var best := str(ids[0])
+	for id in ids:
+		if R.category(str(GameState.Saga.comp(str(id)).get("role", ""))) == "warrior": best = str(id)
+	var c: Dictionary = GameState.Saga.comp(best)
+	var role := R.category(str(c.get("role", "")))
+	var nid := str(c.get("nation", best.trim_prefix("h_") if best.begins_with("h_") else GameState.nation_id))
+	var l: Dictionary = Human.for_nation(nid if Human.NATION.has(nid) else GameState.nation_id)
+	if best in WOMEN:
+		l.sex = "f"
+		l.beard = ""
+		l.hair = Human.HAIRS.f[absi(hash(best)) % 4]
+		l.hat = "" if l.hat == "gat" else l.hat
+	l.arms = ALLY_ARMS[role]
+	mate = {"id": best, "name": str(c.name), "role": role, "ready": {}, "tex": Faces.crew(best), "man": _man(l, mid + Vector3(1.6, 0, 5.4)), "act": 0.0, "spar": 3.0, "line": ""}
+	mate.man.job = role
+	mate.man.rotation.y = PI
+	mate.man.guard()
+
+
+func _foe_look(kind: String, i: int, nids: Array) -> Dictionary:
+	var l: Dictionary = Human.for_nation(nids[i % nids.size()])
+	l.outfit = "soldier" if kind == "shield" else (["pirate", "sailor", "hunter"][(i + danger) % 3] if kind != "charger" else "pirate")
+	l.hat = ["bandana", "knit", "", "bandana"][i % 4]
+	l.acc = ["earring"] if i % 2 == 0 else (["eyepatch"] if i % 3 == 0 else [])
+	var cloth: Color = [Color(0.36, 0.13, 0.08), Color(0.46, 0.36, 0.18), Color(0.10, 0.17, 0.28), Color(0.16, 0.22, 0.13), Color(0.30, 0.20, 0.13)][(i * 2 + danger) % 5]
+	l.dye = {"doublet": cloth, "hat_bandana": Color(0.40, 0.05, 0.04) if i % 2 == 0 else Color(0.08, 0.10, 0.16), "wide": Color(0.17, 0.15, 0.13)}
+	l.beard = ["full", "", "full"][i % 3]
+	l.build = rng.randf_range(-0.3, 0.5)
+	l.strong = rng.randf_range(0.0, 0.7)
+	l.height = rng.randf_range(0.95, 1.06)
+	for k in ["jaw", "face_wide", "nose_long", "brow"]: l.morph[k] = rng.randf_range(-0.6, 0.8)
+	var a: String = FOE_ARMS[kind][i % (FOE_ARMS[kind] as Array).size()]
+	if a == "blade": a = Human.NATION_SWORD.get(nids[i % nids.size()], "rapier")
+	if a == "bow": a = Human.NATION_BOW.get(nids[i % nids.size()], "crossbow")
+	l.arms = a
+	if kind == "boss":   # 두목: 덩치·긴 겉옷·넓은 모자·금붙이로 한눈에 다르게
+		l.outfit = ["merchant", "hunter", "caftan"][danger % 3] if nids[0] != "ottoman" else "caftan"
+		l.hat = "wide" if l.outfit != "caftan" else "turban"
+		l.acc = ["necklace", "eyepatch"] if i % 2 == 0 else ["necklace", "earring"]
+		l.beard = "full"
+		l.build = 0.8
+		l.strong = 1.0
+		l.height = 1.08
+		l.wear = 0.85
+		var red := Color(0.34, 0.035, 0.03)
+		l.dye = {"coat": red, "coat_skirt": red, "caftan": red, "caftan_skirt": red, "jerkin": Color(0.16, 0.07, 0.04), "jerkin_skirt": Color(0.16, 0.07, 0.04), "doublet": Color(0.09, 0.075, 0.07), "hat_wide": Color(0.05, 0.04, 0.04)}
+	return l
+
+
+func _spawn(port: String, theme: String) -> void:
+	var regs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_regions.json"))
+	var nids: Array = REGION_NATION.get(str(regs.get(port, "")), ["portugal", "spain"])
+	var ks := R.kinds(danger)
+	ks = ks.slice(0, 3 if low else 5)   # 원본은 20명 넘게 흩어져 있다 → 스팀판은 한 구역 한 무리(사람마다 실사 몸)
+	if danger >= 3: ks = ks.slice(0, 2 if low else 3) + ["boss"]
+	for i in ks.size():
+		var k: String = ks[i]
+		var a := lerpf(-0.9, 0.9, (i + 0.5) / ks.size())
+		var at := mid + Vector3(sin(a) * 5.0, 0, -2.0 - cos(a) * (4.5 if k == "archer" else (4.0 if k == "boss" else 2.4)))
+		var m := _man(_foe_look(k, i, nids), at)
+		var e := {"ac": R.new_enemy(k), "man": m, "kind": k, "boss": k == "boss", "elite": k in ["shield", "charger"], "ready": {}, "side": 1.0 if i % 2 == 0 else -1.0, "turn": 0.0, "fall": -100.0, "rise": 0.0, "dodge": -100.0, "parry": 0.0,
+			"counter": 0.0, "slow": 0.0, "venom": 0.0, "kb": Vector3.ZERO, "react": 0.0, "act": 0.0, "goal": at, "think": 0.0, "weak": 0.0, "armor": 0.0, "cast": {}, "next": 2.0, "last_skill": "", "phase": 1, "role": theme if R.BOSS.has(theme) else "giant", "disarm": 0, "disarmed": 0.0}
+		if e.elite: m.scale = Vector3.ONE * 1.12
+		if e.boss:
+			m.scale = Vector3.ONE * 1.42
+			var glow := ShaderMaterial.new()   # 고유 색 테두리 빛
+			glow.shader = load("res://shaders/status_skin.gdshader")
+			glow.set_shader_parameter("tint", _tint(e) * 0.45)
+			for n in m.parts: (m.parts[n] as MeshInstance3D).material_overlay = glow
+			hud_boss = e
+		m.rank = 3 if e.elite else (8 if e.boss else 1)
+		m.guard()
+		foes.append(e)
+var hud_boss: Dictionary = {}
+
+
+# ---------- 손 ----------
+func _down(id: String) -> void:
+	if over: return
+	match id:
+		"hit":
+			held = true
+			_swing()
+		"dodge": _dodge()
+		"guard":
+			var r := R.try_move(pl, "parry", now)
+			if not r[0] or _busy(): return
+			pl.parry_at = now
+			pl.guard = true
+			guard_end = now + 1.2
+			hero.play("parry", 0.05)
+			hud.cool("guard", R.MOVES.parry.cd)
+			Sfx.play("whoosh", -8.0, 1.3)
+		"ult": _ultimate()
+var guard_end := -1.0
+
+
+func _busy() -> bool:   # 큰 기술·쓰러짐 중에는 새 동작을 받지 않는다
+	return skill != "" or hero._state in ["knock_down", "get_up"] or hero._state.begins_with("dg_") and now < dodge_end
+
+
+func _swing() -> void:
+	if _busy() or over: return
+	pl.guard = false
+	_aim()
+	if not target.is_empty() and _gap(target) < 3.4:   # 빈틈이면 특별한 한 방
+		if now < pl.counter or target.ac.stagger > 0.9:
+			var back: bool = not _front(target)
+			skill = "behind" if back else "riposte"
+			skill_at = now + 0.32
+			hero.play(skill, 0.06)
+			return
+	if hero._state.ends_with("_chain"):
+		hero.chain_to = mini(rank if rank > 1 else 3, hero.chain_to + 1)   # 다시 누르면 다음 타로 이어진다
+		return
+	hero.combo(maxi(rank, 1), 1)
+
+
+func _dodge() -> void:
+	if skill == "ult" or over: return
+	var r := R.try_move(pl, "dodge", now)
+	if not r[0]: return
+	skill = ""
+	pl.guard = false
+	var w := _wish()
+	if w.length() < 0.2: w = hero.global_basis.z * -1.0
+	w = w.normalized()
+	hero.dodge(hero.global_basis.inverse() * w)
+	push = w * 9.0
+	dodge_end = now + 0.42
+	hud.cool("dodge", R.MOVES.dodge.cd)
+	hud.fired("dodge", 0.7)
+	Sfx.play("whoosh", -3.0, 1.1)
+var dodge_end := -1.0
+
+
+func _ultimate() -> void:
+	if ult < 100.0 or now < next_ult or _busy() or foes.all(func(e): return e.ac.dead or _gap(e) > 30.0 * U): return
+	_aim()
+	if not hero.ultimate(): return
+	hero.rank = rank
+	ult = 0.0
+	next_ult = now + 18.0
+	skill = "ult"
+	skill_at = now + 99.0
+	pl.safe = maxf(pl.safe, now + 0.4)
+	hud.fired("ult", 1.6)
+	hud.say(L.t("LB_ULT"), Color(1.0, 0.86, 0.53), 1.4)
+	Sfx.play("bell", -2.0, 0.7)
+
+
+func _wish() -> Vector3:   # 화면 기준 방향
+	var s: Vector2 = hud.stick if not bot else Vector2.ZERO
+	var f := Vector3(-sin(yaw), 0, -cos(yaw)) * -1.0
+	return f * s.y + f.cross(Vector3.UP) * s.x
+
+
+func _aim() -> void:
+	var best := {}
+	var bd := 99.0
+	for e in foes:
+		if e.ac.dead: continue
+		var d := _gap(e) - (0.8 if e == target else 0.0)
+		if d < bd:
+			bd = d
+			best = e
+	target = best
+	if not best.is_empty() and bd < 7.0: face = _yaw_to(hero.position, best.man.position)
+var face := PI
+
+
+func _lunge(d: float) -> void:   # 파고들기: 멀면 더 깊이, 붙어 있으면 제자리
+	var k := d
+	if not target.is_empty(): k = clampf(_gap(target) - 1.5, 0.0, 1.5)
+	push += hero.global_basis.z.normalized() * k * 5.5
+
+
+# ---------- 때리기 ----------
+func _on_beat(beat: int, _last: bool) -> void:
+	basic = beat
+	var r := R.try_move(pl, "rush", now)
+	var m: float = r[1]
+	if beat >= 3 and streak >= beat - 1 and now - streak_t <= 1.1: m *= 1.0 + minf(0.12, (beat - 2) * 0.015)
+	var third: bool = pl.combo >= 3
+	_strike(m, float(wpn[2]) if not wpn[1] else 5.0, 120.0, 6.0 if third else 2.5, third or wpn[0] == "blunt", beat, true)
+	Sfx.play("whoosh", -9.0, 1.0 + 0.04 * beat)
+
+
+func _area(kind: String) -> void:   # 강타·회전 베기·필살기
+	var id := kind
+	var m := 1.0
+	if kind == "ult":
+		var near := foes.filter(func(e): return not e.ac.dead and _gap(e) < 12.0 * U).size()
+		id = "sweep" if rank >= 4 and near >= 2 else "heavy"
+		m = R.ult_mult(rank)
+		skill = ""
+		shake = 0.5
+	var mv: Dictionary = R.MOVES[id]
+	_strike(float(mv.mult) * m, maxf(float(mv.range), float(wpn[2])), float(mv.arc), 5.0, mv.has("stagger") or kind == "ult", 9, false)
+	Sfx.play("shot", -6.0, 0.7)
+
+
+func _strike(mult: float, reach: float, arc: float, knock: float, stag: bool, beat: int, plain: bool) -> void:
+	var got := 0
+	for e in foes:
+		if e.ac.dead: continue
+		var to: Vector3 = e.man.position - hero.position
+		to.y = 0.0
+		var ang := rad_to_deg(absf(wrapf(_yaw_to(hero.position, e.man.position) - hero.rotation.y, -PI, PI)))
+		if to.length() / U > reach + (1.0 if e.boss else 0.0) or (arc < 360.0 and ang > arc * 0.5): continue
+		if _hurt(e, mult, knock, stag, beat, true, float(wpn[3])): got += 1
+	if got == 0: return
+	shake = maxf(shake, 0.05 + 0.02 * minf(beat, 6))
+	Sfx.play("reel_hit", -4.0, randf_range(0.8, 1.0))
+	if plain:
+		streak = streak + 1 if now - streak_t < 3.0 else 1
+		streak_t = now
+		hits += 1
+		_gain(7.0)
+		if streak % 5 == 0: hud.say(L.t("LB_STREAK", {"n": streak}), Color(1.0, 0.73, 0.36) if streak < 10 else Color(1.0, 0.49, 0.41), 0.9)
+		if now - last_auto >= 4.0 and rng.randf() < R.skill_chance(rank):   # 숙련 기술은 저절로 나간다(원본)
+			last_auto = now
+			var near := foes.filter(func(e): return not e.ac.dead and _gap(e) < 14.0 * STUD).size()
+			var id := "sweep" if rank >= 4 and near >= 2 and rng.randf() < 0.5 else "heavy"
+			if R.try_move(pl, id, now)[0]:
+				skill = id
+				skill_at = now + 0.40
+				hero.play("%s_%d" % [Human.FAMILY[arms], 3 if id == "sweep" else 1], 0.08)
+				hud.say(L.t("LB_" + id.to_upper()), Color(0.62, 0.90, 1.0), 0.9)
+
+
+func _gain(g: float) -> void:
+	if not mate.is_empty(): gauge = minf(100.0, gauge + g)
+	ult = minf(100.0, ult + g)
+
+
+func _hurt(e: Dictionary, mult: float, knock: float, stag: bool, beat: int, mine: bool, power: float) -> bool:
+	var ac: Dictionary = e.ac
+	var m: Node3D = e.man
+	var from: Vector3 = hero.position if mine else (mate.man as Node3D).position
+	var away: Vector3 = m.position - from
+	away.y = 0.0
+	away = away.normalized()
+	var ready: bool = ac.state in ["chase", "recover"]
+	if mine and not stag and ready and e.kind in ["archer", "grunt", "boss"] and now - e.dodge >= (5.2 if e.kind == "archer" else 7.0) and rng.randf() < (0.10 if e.boss else (0.22 if e.kind == "archer" else 0.14)):
+		e.dodge = now
+		e.react = now + 0.5
+		m.play("dodge", 0.05)
+		e.kb = (away if e.kind == "archer" else away.cross(Vector3.UP) * e.side) * 6.0
+		_pop(e, L.t("LB_MISS"), Color(0.8, 0.85, 0.9))
+		return false
+	var fr := _front(e, from)
+	var block: bool = ac.def.has("front") and fr and not stag and ac.state != "stagger"
+	var par: bool = mine and not stag and not block and not wpn[1] and e.kind in ["grunt", "charger", "boss"] and fr and ready and now >= e.disarmed and now >= e.parry and rng.randf() < (0.16 if e.boss else (0.20 if e.kind == "charger" else 0.13))
+	var wk := R.weakness(ac, fr, _gap(e) / U)
+	if e.boss and now < e.weak and wk[0] < 1.8: wk = [1.8, "LB_W_SLAM"]
+	if block or par: wk = [1.0, ""]
+	var cnt: bool = mine and now < pl.counter
+	if cnt: pl.counter = -1.0
+	var out := R.damage(ac, mult, {"power": power, "buffed": now < pl.buff, "parried": par, "weak": wk[0], "counter": cnt, "armored": e.boss and now < e.armor, "blocked": block, "stagger": stag})
+	var c := Color(1.0, 0.95, 0.80)
+	if wk[1] != "": c = Color(1.0, 0.76, 0.35)
+	if cnt: c = Color(0.48, 0.94, 0.96)
+	_pop(e, str(out[0]) + ("!" if wk[1] != "" or cnt else ""), c)
+	if wk[1] != "" and rng.randf() < 0.5: hud.say(L.t(wk[1]), Color(1.0, 0.76, 0.35), 0.9)
+	var fam: String = Human.FAMILY.get(arms if mine else mate.man.look.arms, "blade")
+	if out[1]:
+		_fall(e, away, knock >= 5.0 and rng.randf() < 0.5 or skill == "ult")
+		return true
+	if par:
+		e.parry = now + (6.0 if e.boss else 4.5)
+		e.react = now + 0.37
+		e.counter = now + 2.2
+		m.play("parry", 0.04)
+		hero._sparks(m.position + Vector3(0, 1.3, 0) - away * 0.4, Vector3.UP, 18, Color(1.0, 0.82, 0.45), 3.0, "shield")
+		Sfx.play("lever", -2.0, 1.5)
+		return true
+	if block:
+		e.react = now + 0.37
+		m.play("block", 0.04)
+		hero._sparks(m.position + Vector3(0, 1.2, 0) - away * 0.4, Vector3.UP, 14, Color(1.0, 0.82, 0.45), 2.6, "shield")
+		Sfx.play("lever", -2.0, 1.1)
+		return true
+	if stag and not e.boss and knock >= 4.0 and now - e.fall >= 3.5:   # 넘어졌다 일어난다: 0.78 + 0.79초
+		e.fall = now
+		e.rise = now + 1.57
+		ac.stagger = maxf(ac.stagger, 1.57)
+		e.react = now + 1.57
+		m.play("knock_down", 0.04)
+		m.pace = 1.5
+		m.hit_mark(Human.links().weapons.get(fam, {}))
+		e.kb = away * 5.0
+	elif stag:
+		e.react = now + (0.42 if e.boss else 0.8)
+		m.play("kneel" if e.boss else "stagger", 0.04)
+		m.hit_mark(Human.links().weapons.get(fam, {}))
+		if e.boss: e.act = now + 0.42
+		else:
+			e.disarm += 1
+			if e.disarm >= 2 and e.kind != "archer":
+				e.disarm = 0
+				e.disarmed = now + 3.0
+				_pop(e, L.t("LB_DISARM"), Color(0.57, 0.88, 0.96))
+	else:
+		m.hit_mark(Human.links().weapons.get(fam, {}))
+		if ac.state in ["chase", "recover", "idle"] and not e.boss:   # 치려는 중엔 예고 동작을 끊지 않는다
+			e.react = now + 0.25
+			m.play("hit", 0.04)
+	if not e.boss: e.kb += away * knock * 0.55
+	if e.boss:
+		for k in R.boss_grow(ac):
+			hud.say(L.t(k), Color(1.0, 0.43, 0.31), 1.4)
+			m._ring(m.position + Vector3(0, 0.05, 0), 4.0, _tint(e), 0.8)
+	return true
+
+
+func _fall(e: Dictionary, away: Vector3, big: bool) -> void:
+	var m: Node3D = e.man
+	m.die("die_launch" if big else "")
+	m.rotation.y = _yaw_to(Vector3.ZERO, -away)
+	e.kb = away * (5.0 if big else 2.0)
+	e.cast = {}
+	Sfx.play("flop", -4.0, 0.9)
+	get_tree().create_timer(2.2).timeout.connect(func(): if is_instance_valid(m): m.fade("dust"))
+	if foes.all(func(x): return x.ac.dead): _finish(true)
+
+
+func _finish(win: bool) -> void:
+	if over: return
+	over = true
+	held = false
+	if hits > 0:
+		var ms: Dictionary = GameState.saga.get("mastery", {})
+		var was := Human.rank_of(int(ms.get(arms, 0)))
+		ms[arms] = mini(9999, int(ms.get(arms, 0)) + hits)
+		GameState.saga["mastery"] = ms
+		GameState.save_game()
+		if Human.rank_of(int(ms[arms])) > was: hud.hint = L.t("LB_RANK", {"n": Human.rank_of(int(ms[arms]))})
+	hud.say(L.t("LB_WIN" if win else "LB_LOSE"), Color(1.0, 0.86, 0.5) if win else Color(0.9, 0.5, 0.42), 3.0)
+	for b in hud.buttons.values(): b.show = false
+	if win:
+		Sfx.play("win", -4.0)
+		get_tree().create_timer(0.7).timeout.connect(func(): if is_instance_valid(hero): hero.play("victory", 0.2))
+	else:
+		hero.die()
+		Sfx.play("lose", -4.0)
+	get_tree().create_timer(3.2).timeout.connect(func(): ended.emit(win))
+
+
+## 사람들을 치우고 카메라를 돌려준다
+func close() -> void:
+	fill.queue_free()
+	hero.queue_free()
+	if not mate.is_empty(): mate.man.queue_free()
+	for e in foes: e.man.queue_free()
+	queue_free()
+
+
+# ---------- 매 장면 ----------
+func _process(d: float) -> void:
+	if hero == null or hud == null: return
+	d = minf(d, 0.05)
+	now += d
+	var ed := d * (0.24 if now < slow_until else 1.0)
+	if bot: _auto()
+	if not over: _hero(d)
+	for e in foes: _foe(e, ed)
+	if not over: _ally(d)
+	_apart()
+	_place_cam(1.0 - exp(-d * 6.0))
+	_panel()
+
+
+func _hero(d: float) -> void:
+	R.regen(pl, d)
+	if pl.guard and now >= guard_end: pl.guard = false
+	if poison > now and now >= poison_next:   # 두목 독: 4초 동안 1초마다 2
+		poison_next += 1.0
+		pl.hp = maxf(0.0, pl.hp - 2)
+		hud.pop_text(_screen(hero, 1.9), "2", Color(0.55, 0.9, 0.35))
+	if skill != "" and now >= skill_at:
+		var s := skill
+		skill = ""
+		if s in ["heavy", "sweep"]: _area(s)
+		elif s in ["riposte", "behind"]:
+			_lunge(0.3)
+			_strike(1.0, 6.0, 140.0, 2.5, false, 5, true)
+			hud.say(L.t("LB_" + s.to_upper()), Color(0.48, 0.94, 0.96), 0.9)
+	elif skill == "ult" and not hero._state.begins_with("ult_"): skill = ""
+	if held and not _busy() and not hero._state.ends_with("_chain"): _swing()
+	elif held and hero._state.ends_with("_chain") and hero.beat_i >= hero.chain_to: hero.chain_to = mini(maxi(rank, 3), hero.chain_to + 1)
+	var w := _wish()
+	var acting: bool = hero.is_act(hero._state) and hero.anim.is_playing()
+	var speed := 18.0 * STUD * (0.65 if now < slowed else 1.0) * (0.45 if pl.guard else 1.0)
+	var goal := w * speed if not acting else Vector3.ZERO
+	vel = vel.lerp(goal, 1.0 - exp(-d * 12.0))
+	push *= exp(-d * 6.5)
+	_move(hero, (vel + push) * d)
+	if not acting:
+		if vel.length() > 0.4:
+			face = atan2(vel.x, vel.z)
+			hero.move(vel.length())
+		elif hero._state in ["walk", "run", "idle"]: hero.guard()
+	hero.rotation.y = lerp_angle(hero.rotation.y, face, 1.0 - exp(-d * (18.0 if acting else 11.0)))
+	if pl.hp <= 0.0: _finish(false)
+
+
+func _foe(e: Dictionary, d: float) -> void:
+	var m: Node3D = e.man
+	var ac: Dictionary = e.ac
+	e.kb *= exp(-d * 7.0)
+	_move(m, e.kb * d)
+	if ac.dead or over:
+		if not ac.dead and m._state in ["walk", "run"]: m.guard()
+		return
+	var to: Vector3 = hero.position - m.position
+	to.y = 0.0
+	var dist := to.length() / U
+	if e.boss: _boss(e, dist)
+	if not (e.cast as Dictionary).is_empty(): return
+	var live := foes.filter(func(x): return x.ac.state in ["windup", "active"] or not (x.cast as Dictionary).is_empty()).size()
+	var may: bool = live < R.MELEE_TOKENS and now >= next_turn and now >= e.turn and now >= e.react and now >= e.act
+	var ev := R.step(ac, d, dist, may)
+	if ev[0] == "telegraph":
+		next_turn = now + clampf(ac.def.windup + 0.2, 0.8, 1.3)
+		e.turn = now + maxf(2.2, ac.def.windup + ac.def.active + ac.def.recover + 0.3)
+		e.warn = now + ac.def.windup
+		_act(e, ac.def.windup)
+		if ac.def.has("aoe"): m._ring(m.position + Vector3(0, 0.05, 0), ac.def.range * U, Color(1.0, 0.3, 0.2), ac.def.windup)
+	elif ev[0] == "strike": _foe_hit(e, ev[1])
+	if now >= e.react and ac.state != "stagger":
+		var ang := _yaw_to(m.position, hero.position)
+		if ac.state in ["chase", "idle", "windup"]: m.rotation.y = lerp_angle(m.rotation.y, ang, 1.0 - exp(-d * (4.0 if ac.state == "windup" else 8.0)))
+		var want := _tactic(e, dist)
+		if want.length() > 0.05 and ac.state == "chase":
+			_move(m, want * d)
+			if not m.is_act(m._state) or not m.anim.is_playing(): m.move(want.length())
+		elif m._state in ["walk", "run", "idle"]: m.guard()
+
+
+## 자리 잡기: 방패는 앞을 막고, 칼잡이는 좌우로 돌고, 돌격병은 바깥에서, 사수는 거리를 둔다. 같은 편끼리 겹치지 않는다
+func _tactic(e: Dictionary, dist: float) -> Vector3:
+	var m: Node3D = e.man
+	var sp: float = float(e.ac.def.speed) * STUD
+	var wish := R.wish(e.ac, dist)
+	if now >= e.think:
+		e.think = now + 0.65 + rng.randf() * 0.25
+		var f: Vector3 = hero.global_basis.z.normalized()
+		var side: Vector3 = f.cross(Vector3.UP) * e.side
+		var r: float = e.ac.def.range * U * 0.85
+		match e.kind:
+			"shield": e.goal = hero.position + f * r
+			"grunt": e.goal = hero.position + (side * 0.85 - f * 0.35).normalized() * r
+			"charger": e.goal = hero.position + (side * 0.9 + f * 0.6).normalized() * r
+			"archer": e.goal = hero.position + (f * 0.8 + side * 0.6).normalized() * 9.0
+			_: e.goal = hero.position + (m.position - hero.position).normalized() * r
+	var v := Vector3.ZERO
+	var g: Vector3 = e.goal - m.position
+	g.y = 0.0
+	if wish < 0: v = (m.position - hero.position).normalized() * sp
+	elif g.length() > 0.5: v = g.normalized() * (sp if dist > 7.0 or wish > 0 else 1.3)
+	for x in foes:
+		if x == e or x.ac.dead: continue
+		var a: Vector3 = m.position - x.man.position
+		a.y = 0.0
+		if a.length() < 1.5: v += a.normalized() * (1.5 - a.length()) * 2.5
+	var h: Vector3 = m.position - hero.position
+	h.y = 0.0
+	if h.length() < 1.3: v += h.normalized() * 2.0
+	return v
+
+
+func _act(e: Dictionary, secs: float) -> void:   # 예고 시간에 맞춰 휘두르기 속도를 조절한다
+	var m: Node3D = e.man
+	m.attack(rng.randi() % 3)
+	var g: Dictionary = m.gait.get(m._state, {})
+	var hit := 0.4
+	if g.has("swing"): hit = (float(g.swing[0]) + float(g.swing[1])) * 0.5
+	m.pace = clampf(hit / maxf(0.1, secs), 0.3, 1.4)
+	e.act_end = now + secs
+
+
+func _foe_hit(e: Dictionary, hit: bool) -> void:
+	var m: Node3D = e.man
+	m.pace = 1.0
+	if e.ac.def.has("charge"): e.kb += m.global_basis.z.normalized() * clampf(_gap(e) - 1.2, 0.0, 6.0) * 6.8
+	if e.kind == "archer": _shot(m.position + Vector3(0, 1.4, 0), hero.position + Vector3(0, 1.2, 0), m.look.arms)
+	if not hit: return
+	_take(float(e.ac.def.dmg), e)
+
+
+func _take(dmg: float, e: Dictionary) -> bool:
+	if now < pl.safe:   # 무적 회피 중 맞을 뻔 = 완벽 회피
+		if now > slow_until:
+			slow_until = now + 0.72
+			pl.counter = now + 1.6
+			_gain(18.0)
+			hud.say(L.t("LB_PERFECT"), Color(0.48, 0.94, 0.96), 1.2)
+			Sfx.play("coin", -4.0, 1.4)
+		return false
+	if pl.ward:
+		pl.ward = false
+		hud.say(L.t("LB_WARD"), Color(0.6, 0.8, 1.0), 1.0)
+		hero._ring(hero.position + Vector3(0, 0.9, 0), 1.6, Color(0.5, 0.75, 1.0), 0.5)
+		return false
+	var r := R.take_hit(pl, dmg, now)
+	if r[1]:
+		_gain(18.0)
+		pl.stamina = minf(R.STAMINA_MAX, pl.stamina + 25.0)
+		e.ac.stagger = 1.4
+		e.ac.state = "stagger"
+		e.react = now + 1.4
+		if e.boss: e.man.play("kneel", 0.05)
+		else:
+			e.man.play("guard_break", 0.05)
+			get_tree().create_timer(0.55).timeout.connect(func(): if is_instance_valid(e.man) and not e.ac.dead and e.ac.stagger > 0.3: e.man.status("stun", e.ac.stagger))
+		hero.parry_ok()
+		slow_until = now + 0.25
+		hud.say(L.t("LB_PARRY"), Color(1.0, 0.86, 0.5), 1.1)
+		Sfx.play("lever", 2.0, 1.8)
+		return false
+	if r[0] <= 0: return false
+	streak = 0
+	hud.hurt = 1.0
+	shake = maxf(shake, 0.12)
+	hud.pop_text(_screen(hero, 1.9), str(r[0]), Color(1.0, 0.45, 0.36))
+	Sfx.play("reel_miss", -2.0, 0.8)
+	if not pl.guard and skill == "" and not hero._state.ends_with("_chain"):
+		hero.play("knock_down" if dmg >= 20.0 and pl.hp > 0.0 else "hit", 0.04)
+		push = (hero.position - e.man.position).normalized() * 3.0
+	elif pl.guard: hero.play("block", 0.04)
+	if not pl.guard and e.elite and now >= e.slow:
+		e.slow = now + 8.0
+		slowed = now + 3.0
+		hero.status("slow", 3.0)
+		hud.say(L.t("LB_SLOW"), Color(0.55, 0.75, 1.0), 1.0)
+	elif not pl.guard and e.boss and now >= e.venom and now >= poison:
+		e.venom = now + 10.0
+		poison = now + 4.0
+		poison_next = now + 1.0
+		hero.status("poison", 4.0)
+		hud.say(L.t("LB_POISON"), Color(0.55, 0.9, 0.35), 1.0)
+	return true
+
+
+# ---------- 두목 기술 ----------
+func _tint(e: Dictionary) -> Color:
+	return BOSS_TINT.get(e.role, Color(1.0, 0.43, 0.28))
+
+func _boss(e: Dictionary, dist: float) -> void:
+	var ac: Dictionary = e.ac
+	var m: Node3D = e.man
+	var ph := R.phase(ac)
+	if not e.get("intro") and dist <= 18.0:
+		e.intro = true
+		e.act = now + 1.0
+		m.play("taunt", 0.1)
+		m._ring(m.position + Vector3(0, 0.05, 0), 6.0, _tint(e), 0.9)
+		hud.say(L.t("LB_BOSS"), _tint(e), 1.8)
+		Sfx.play("bell", 0.0, 0.5)
+	if ph > e.phase:
+		e.phase = ph
+		m._ring(m.position + Vector3(0, 0.05, 0), 5.0, _tint(e), 0.7)
+		if ph >= 4:
+			e.armor = now + 6.0
+			hud.say(L.t("LB_LAST"), Color(1.0, 0.3, 0.25), 1.4)
+	var c: Dictionary = e.cast
+	if not c.is_empty():
+		if c.id == "charge" and now < c.at: m.rotation.y = lerp_angle(m.rotation.y, _yaw_to(Vector3.ZERO, c.dir), 0.2)
+		if now >= c.at: _boss_go(e, c)
+		return
+	if not ac.state in ["chase", "idle"] or now < e.weak or now < next_turn or now < e.act or dist > 28.0 or now < e.next: return
+	var l: Array = (R.BOSS[e.role] as Array).filter(func(s): return s[1] <= ph and now >= float(e.ready.get(s[0], 0.0)))
+	if l.is_empty(): return
+	var s: Array = l[rng.randi() % l.size()]
+	for x in l:
+		if x[0] != e.last_skill: s = x
+	for x in l:
+		if x[1] == ph and not e.ready.has(x[0]): s = x
+	e.last_skill = s[0]
+	e.ready[s[0]] = now + float(s[3])
+	e.next = now + [8.0, 8.0, 6.5, 5.0, 3.5][ph]
+	c = {"id": s[0], "at": now + float(s[2]), "from": now, "o": m.position, "points": [], "r": 0.0, "dir": (hero.position - m.position).normalized()}
+	match s[0]:
+		"wave", "sweep": c.r = 9.0 * U
+		"roar": c.r = 6.0 * U
+		"charge": c.len = clampf(_gap(e) + 6.0 * STUD, 12.0 * STUD, 34.0 * STUD)
+		"ambush", "volley", "rupture", "crossfire", "snare":
+			c.r = (5.0 if s[0] == "ambush" else 3.5) * U
+			var a: Vector3 = hero.position
+			var f: Vector3 = c.dir
+			var sd := f.cross(Vector3.UP)
+			c.points = [a]
+			if s[0] == "volley": c.points += [a + sd * c.r * 1.5, a - sd * c.r * 1.5]
+			elif s[0] == "rupture": c.points += [a + f * c.r * 1.5, a - f * c.r * 1.5]
+			elif s[0] == "crossfire": c.points += [a + sd * c.r * 1.8, a - sd * c.r * 1.8, a + f * c.r * 1.8, a - f * c.r * 1.8]
+	e.cast = c
+	_mark(c, float(s[2]))
+	m.play(BOSS_ACT.get(s[0], "heavy_1"), 0.12)
+	m.pace = clampf(0.42 / float(s[2]), 0.3, 1.0)
+	hud.say(L.t("LB_S_" + str(s[0]).to_upper()), _tint(e), float(s[2]))
+
+
+func _mark(c: Dictionary, secs: float) -> void:   # 바닥 예고: 차오르는 붉은 원
+	var pts: Array = c.points if not (c.points as Array).is_empty() else [c.o]
+	if c.id == "charge":
+		pts = []
+		for i in 6: pts.append(c.o + c.dir * c.len * (i + 1) / 6.0)
+	if c.id in ["frenzy", "guard", "rally"]: return
+	for p in pts:
+		var mi := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		var r: float = c.r if c.r > 0.0 else 1.5
+		pm.size = Vector2.ONE * r * 2.0
+		pm.subdivide_width = 12
+		pm.subdivide_depth = 12
+		mi.mesh = pm
+		var mt := ShaderMaterial.new()
+		mt.shader = load("res://shaders/ground_warn.gdshader")
+		mt.set_shader_parameter("inner", 3.0 / 9.0 if c.id == "sweep" else 0.0)
+		mi.material_override = mt
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(mi)
+		mi.position = Vector3(p.x, ex.ground(p.x, p.z) + 0.10, p.z)
+		var tw := mi.create_tween()
+		tw.tween_method(func(k: float): mt.set_shader_parameter("k", k), 0.0, 1.0, secs)
+		tw.tween_callback(mi.queue_free)
+
+
+func _boss_go(e: Dictionary, c: Dictionary) -> void:
+	e.cast = {}
+	var m: Node3D = e.man
+	m.pace = 1.0
+	if e.ac.stagger > 0.0: return
+	e.weak = now + (1.9 if c.id == "charge" else 1.3)
+	e.ac.state = "recover"
+	e.ac.t = 0.0
+	e.next = maxf(e.next, e.weak)
+	var dmg: float = e.ac.def.dmg * float(R.BOSS_DMG.get(c.id, 0.0))
+	var flat := hero.position - (c.o as Vector3)
+	flat.y = 0.0
+	shake = maxf(shake, 0.3)
+	Sfx.play("shot", -3.0, 0.5)
+	match c.id:
+		"wave", "sweep", "roar":
+			m._ring(c.o + Vector3(0, 0.06, 0), c.r, _tint(e), 0.5)
+			if c.id == "wave": m._crack(c.o, _tint(e))
+			var hit: bool = flat.length() <= c.r and (c.id != "sweep" or flat.length() >= 3.0 * U)
+			if hit and _take(dmg, e) and c.id == "roar": slowed = now + 2.5
+		"ambush", "volley", "rupture", "crossfire", "snare":
+			var hit := false
+			for p in c.points:
+				m._ring(p + Vector3(0, 0.06, 0), c.r, _tint(e), 0.45)
+				m._sparks(p + Vector3(0, 0.2, 0), Vector3.UP, 16, _tint(e), 4.0, "heavy")
+				if Vector2(hero.position.x - p.x, hero.position.z - p.z).length() <= c.r: hit = true
+			if c.id == "ambush":   # 뛰어들어 덮친다
+				var q: Vector3 = c.points[0]
+				e.kb = (q - m.position).limit_length(8.0) * 6.8
+			if hit and _take(dmg, e) and c.id == "snare": slowed = now + 2.0
+		"charge":
+			e.kb = c.dir * c.len * 6.8
+			var side: float = absf(flat.dot((c.dir as Vector3).cross(Vector3.UP)))
+			if side < 1.5 and flat.dot(c.dir) > -0.5 and flat.dot(c.dir) < c.len + 1.0: _take(dmg, e)
+		"guard": e.armor = maxf(e.armor, now + 0.65)
+		"rally":
+			for x in foes:
+				x.side *= -1.0
+				x.think = 0.0
+		"frenzy":
+			var w: float = e.ac.def.windup
+			var rc: float = e.ac.def.recover
+			e.ac.def.windup = w * 0.55
+			e.ac.def.recover = rc * 0.6
+			m.status("burn", 5.0)
+			get_tree().create_timer(5.0).timeout.connect(func():
+				e.ac.def.windup = w
+				e.ac.def.recover = rc)
+
+
+# ---------- 동료 ----------
+func _ally(d: float) -> void:
+	if mate.is_empty(): return
+	var m: Node3D = mate.man
+	var foe := {}
+	var bd := 99.0
+	for e in foes:
+		if e.ac.dead: continue
+		var x: float = (e.man.position - m.position).length()
+		if x < bd:
+			bd = x
+			foe = e
+	var c := {"hp": pl.hp / pl.max, "stamina": pl.stamina, "ward": pl.ward, "buffed": now < pl.buff, "streak": streak if now - streak_t < 3.0 else 0, "near": 0, "far": 0, "regular": 0, "warn": false, "weak": false}
+	for e in foes:
+		if e.ac.dead: continue
+		var g := _gap(e) / U
+		if g <= 30.0: c.far += 1
+		if g <= 12.0: c.near += 1
+		if g <= 14.0 and not e.boss: c.regular += 1
+		if g <= 28.0 and (e.ac.state == "windup" or not (e.cast as Dictionary).is_empty()): c.warn = true
+		if e.boss and (now < e.weak or e.ac.state == "recover"): c.weak = true
+	if gauge >= 35.0 and now >= next_help and c.far > 0 and now >= mate.act:
+		var id := R.pick_skill(mate.role, mate.ready, now, c)
+		if id != "" and _help(id, foe): return
+	if now < mate.act: return
+	# 곁에서 함께 싸운다: 자리를 잡고 가끔 칼을 맞댄다(이 견제는 피해 없음 — 원본에 동료 평타 수치가 없다)
+	var ranged: bool = not Human.FAMILY.has(m.look.arms)
+	var spot: Vector3 = hero.position + hero.global_basis.x.normalized() * 1.7 - hero.global_basis.z.normalized() * 0.9
+	if not foe.is_empty() and not ranged and bd < 7.0: spot = foe.man.position + (m.position - foe.man.position).normalized() * 1.7
+	var g2 := spot - m.position
+	g2.y = 0.0
+	if not foe.is_empty(): m.rotation.y = lerp_angle(m.rotation.y, _yaw_to(m.position, foe.man.position), 1.0 - exp(-d * 7.0))
+	if m.is_act(m._state) and m.anim.is_playing(): return
+	if g2.length() > 0.6:
+		var v := g2.normalized() * minf(4.4, 1.2 + g2.length())
+		_move(m, v * d)
+		m.move(v.length())
+	else:
+		if m._state in ["walk", "run", "idle"]: m.guard()
+		if now >= mate.spar and bd < 2.4 and not ranged:
+			mate.spar = now + rng.randf_range(2.2, 3.6)
+			m.combo(3)
+
+
+func _help(id: String, foe: Dictionary) -> bool:
+	var m: Node3D = mate.man
+	var c: Color = Human.DODGE_TINT.get(mate.role, Color.WHITE)
+	var list := foes.filter(func(e): return not e.ac.dead and _gap(e) <= 30.0 * U)
+	list.sort_custom(func(a, b): return _gap(a) < _gap(b))
+	match id:
+		"heal": pl.hp = minf(pl.max, pl.hp + pl.max * 0.25)
+		"armor": pl.ward = true
+		"rally": pl.buff = now + 8.0
+		"luck":
+			pl.stamina = R.STAMINA_MAX
+			pl.hp = minf(pl.max, pl.hp + pl.max * 0.1)
+		"read":
+			for e in foes:
+				if not e.ac.dead and not e.boss and _gap(e) <= 14.0 * U:
+					e.ac.stagger = 1.5
+					e.react = now + 1.5
+					e.man.status("stun", 1.5)
+		"volley", "snipe":
+			for e in list.slice(0, 1 if id == "snipe" else 3):
+				_shot(m.position + Vector3(0, 1.4, 0), e.man.position + Vector3(0, 1.2, 0), m.look.arms)
+				_hurt(e, 3.0 if id == "snipe" else 1.2, 1.5, id == "snipe", 0, false, 1.0)
+		"bash":
+			var near := list.filter(func(e): return _gap(e) < 12.0 * U)
+			if near.is_empty(): return false
+			foe = near[0]
+			m.position = foe.man.position + (m.position - foe.man.position).normalized() * 1.5
+			m.rotation.y = _yaw_to(m.position, foe.man.position)
+			_hurt(foe, 1.8, 5.0, true, 0, false, 1.0)
+	gauge -= 35.0
+	next_help = now + 12.0
+	mate.ready[id] = now + float(R.SKILLS[id])
+	mate.act = now + 1.1
+	mate.line = L.t("LB_K_" + id.to_upper())
+	mate.line_t = now + 2.4
+	if id in ["volley", "snipe"]: m.attack(0)
+	elif id == "bash": m.play("%s_1" % Human.FAMILY.get(m.look.arms, "blade"), 0.06)
+	else:
+		m.play("taunt", 0.1)
+		hero._pillar(c, 1.0)
+	m._ring(m.position + Vector3(0, 0.05, 0), 1.6, c, 0.6)
+	Sfx.play("coin", -8.0, 0.8)
+	return true
+
+
+func _shot(a: Vector3, b: Vector3, w: String) -> void:   # 화살·총알 한 발
+	var gun := w.contains("pistol") or w.contains("musket") or w == "tanegashima" or w == "ottoman_kubur"
+	var mi := MeshInstance3D.new()
+	var bx := BoxMesh.new()
+	bx.size = Vector3(0.02, 0.02, 0.35 if gun else 0.75)
+	mi.mesh = bx
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color(1.0, 0.8, 0.45) if gun else Color(0.42, 0.30, 0.18)
+	mt.emission_enabled = gun
+	mt.emission = Color(1.0, 0.7, 0.3)
+	mi.material_override = mt
+	world.add_child(mi)
+	mi.look_at_from_position(a, b)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "position", b, a.distance_to(b) / (60.0 if gun else 32.0))
+	tw.tween_callback(mi.queue_free)
+	Sfx.play("shot" if gun else "rope", -6.0, 1.2)
+
+
+# ---------- 자잘한 것 ----------
+func _gap(e: Dictionary) -> float:
+	return Vector2(e.man.position.x - hero.position.x, e.man.position.z - hero.position.z).length()
+
+func _yaw_to(a: Vector3, b: Vector3) -> float:
+	return atan2(b.x - a.x, b.z - a.z)
+
+func _front(e: Dictionary, from := Vector3.INF) -> bool:   # 그 적이 이쪽을 보고 있나
+	var f: Vector3 = (from if from != Vector3.INF else hero.position) - e.man.position
+	f.y = 0.0
+	return e.man.global_basis.z.normalized().dot(f.normalized()) > 0.35
+
+func _move(m: Node3D, v: Vector3) -> void:
+	var p := m.position + v
+	var o := Vector2(p.x - mid.x, p.z - mid.z).limit_length(ARENA)
+	p.x = mid.x + o.x
+	p.z = mid.z + o.y
+	p.y = lerpf(m.position.y, ex.ground(p.x, p.z), 0.35)
+	m.position = p
+
+func _apart() -> void:   # 몸끼리 겹치지 않게 조금씩 밀어낸다(주인공은 덜 밀린다)
+	var l: Array = [[hero, 0.25]]
+	if not mate.is_empty(): l.append([mate.man, 1.0])
+	for e in foes:
+		if not e.ac.dead and now >= e.rise: l.append([e.man, 0.55 if e.boss else 1.0])
+	for i in l.size():
+		for j in range(i + 1, l.size()):
+			var a: Node3D = l[i][0]
+			var b: Node3D = l[j][0]
+			var v := a.position - b.position
+			v.y = 0.0
+			var want := 0.55 * (a.scale.x + b.scale.x)
+			var n := v.length()
+			if n >= want: continue
+			var u := v / n if n > 0.01 else Vector3.RIGHT
+			var w: float = l[i][1] + l[j][1]
+			_move(a, u * (want - n) * 0.35 * l[i][1] / w)
+			_move(b, -u * (want - n) * 0.35 * l[j][1] / w)
+
+func _screen(m: Node3D, h: float) -> Vector2:
+	var vp := cam.get_viewport() as SubViewport
+	return cam.unproject_position(m.position + Vector3(0, h * m.scale.y, 0)) * size / Vector2(vp.size)
+
+func _pop(e: Dictionary, s: String, c: Color) -> void:
+	if not cam.is_position_behind(e.man.position): hud.pop_text(_screen(e.man, 1.9), s, c)
+
+func _place_cam(k: float) -> void:
+	var look := hero.position
+	var n := 1.0
+	for e in foes:
+		if not e.ac.dead:
+			look += e.man.position * 0.35
+			n += 0.35
+	look /= n
+	var to := look - hero.position
+	if to.length() > 0.8: yaw = lerp_angle(yaw, atan2(to.x, to.z), k * 0.6)
+	var f := Vector3(sin(yaw), 0, cos(yaw))
+	var back := 5.6 if skill != "ult" else 4.4
+	var p := hero.position - f * back + f.cross(Vector3.UP) * 0.9 + Vector3(0, 2.75, 0)
+	p.y = maxf(p.y, ex.ground(p.x, p.z) + 1.2)
+	cam.position = cam.position.lerp(p, k)
+	var at := hero.position.lerp(look, 0.42) + Vector3(0, 1.0, 0)
+	cam.look_at(at)
+	fill.global_basis = Basis.from_euler(Vector3(-0.6, cam.global_rotation.y + 0.5, 0))
+	shake = maxf(0.0, shake - get_process_delta_time() * 0.9)
+	if shake > 0.0:
+		cam.h_offset = randf_range(-1, 1) * shake * 0.25
+		cam.v_offset = randf_range(-1, 1) * shake * 0.25
+	cam.fov = lerpf(cam.fov, 46.0 if skill == "ult" else 54.0, k)
+
+
+func _panel() -> void:
+	hud.sides[0] = {"name": str(GameState.saga.captain), "tex": Faces.hero(), "tag": L.t("LB_COMBO", {"n": rank}), "bars": [[pl.hp, pl.max, Color(0.78, 0.20, 0.14), "%d" % int(ceil(pl.hp))], [pl.stamina, R.STAMINA_MAX, Color(0.30, 0.62, 0.36), "", 7.0]]}
+	var t: Dictionary = hud_boss if not hud_boss.is_empty() and not hud_boss.ac.dead else target
+	if t.is_empty() or t.ac.dead: hud.sides[1] = {}
+	else: hud.sides[1] = {"name": L.t("LB_N_" + str(t.kind).to_upper()), "tag": "", "bars": [[t.ac.hp, t.ac.max, Color(0.80, 0.34, 0.14), "%d" % int(t.ac.hp)]]}
+	hud.buttons.ult.on = ult >= 100.0 and now >= next_ult
+	hud.buttons.ult.num = "" if ult >= 100.0 else "%d" % int(ult)
+
+
+func _marks(h: Control) -> void:   # 적 머리 위 예고, 동료·동물 초상
+	for e in foes:
+		if e.ac.dead or cam.is_position_behind(e.man.position): continue
+		var p := _screen(e.man, 2.05)
+		var w := 34.0 if low else 48.0
+		if not e.boss:
+			h.draw_rect(Rect2(p.x - w * 0.5, p.y, w, 4), Color(0.05, 0.05, 0.08, 0.75))
+			h.draw_rect(Rect2(p.x - w * 0.5, p.y, w * e.ac.hp / e.ac.max, 4), Color(0.86, 0.30, 0.16) if not e.elite else Color(0.92, 0.66, 0.22))
+		if e.ac.state == "windup":
+			var k: float = clampf(e.ac.t / e.ac.def.windup, 0, 1)
+			var c := Color(1.0, 0.85, 0.3).lerp(Color(1.0, 0.2, 0.12), k)
+			h.draw_arc(p - Vector2(0, 16), 9, -PI * 0.5, -PI * 0.5 + TAU * k, 24, c, 3.5, true)
+			h._text(p - Vector2(12, 10), "!", 17, c, HORIZONTAL_ALIGNMENT_CENTER, 24, true)
+	var s := 40.0 if low else 58.0
+	var y := 70.0 if low else 108.0
+	for i in 2:
+		var r := Rect2(12 + i * (s + 8), y, s, s)
+		h.draw_rect(r, Color(0.06, 0.07, 0.10, 0.72))
+		if i == 0 and not mate.is_empty():
+			var tex: Texture2D = mate.tex
+			if tex:
+				var ts := tex.get_size()
+				var q := minf(ts.x, ts.y)
+				h.draw_texture_rect_region(tex, r, Rect2((ts.x - q) * 0.5, 0, q, q))
+			h.draw_rect(Rect2(r.position + Vector2(0, s + 2), Vector2(s * gauge / 100.0, 4)), Color(0.45, 0.85, 0.80))
+			if now < float(mate.get("line_t", -1.0)): h._text(r.position + Vector2(s * 2 + 20, s * 0.6), str(mate.line), 13 if low else 18, Color(0.66, 0.95, 0.88))
+		else:
+			h._text(r.position + Vector2(0, s * 0.62), L.t("LB_PET" if i == 1 else "LB_NOBODY"), 10 if low else 13, Color(0.75, 0.72, 0.65), HORIZONTAL_ALIGNMENT_CENTER, s)
+		h.draw_rect(r, Color(0.90, 0.72, 0.36, 1.0 if i == 0 and not mate.is_empty() else 0.45), false, 2.0)
+
+
+## 시험·촬영용 손: 예고가 끝나 갈 때 막거나 피하고, 틈이 나면 친다
+func _auto() -> void:
+	if over: return
+	_aim()
+	var hot := false
+	for e in foes:
+		if not e.ac.dead and e.ac.state == "windup" and _gap(e) < e.ac.def.range * U * 1.2 and e.ac.t > e.ac.def.windup - 0.18: hot = true
+		if not (e.cast as Dictionary).is_empty() and now > e.cast.at - 0.2: hot = true
+	if hot and R.can(pl, "parry", now) and not _busy() and rng.randf() < 0.6: _down("guard")
+	elif hot and R.can(pl, "dodge", now): _down("dodge")
+	elif ult >= 100.0: _down("ult")
+	elif not target.is_empty():
+		var g := _gap(target)
+		if g > 2.6 and not hero.is_act(hero._state):
+			held = false
+			_move(hero, (target.man.position - hero.position).normalized() * 4.5 * get_process_delta_time())
+			hero.move(4.5)
+			face = _yaw_to(hero.position, target.man.position)
+		elif g <= 3.0:
+			if not hero._state.ends_with("_chain") or hero.beat_i >= hero.chain_to: _down("hit")

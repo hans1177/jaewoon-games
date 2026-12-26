@@ -122,7 +122,10 @@ jobs:
           python3 -m pip install -q --break-system-packages pygltflib==1.16.2 Pillow==11.0.0
           python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
       - name: Import project
-        run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
+        run: |
+          # --editor --quit 는 파일 훑기가 끝나기 전에 꺼질 수 있다("Scan thread aborted", 2026-12-26 05:20 이후 빌드 실패 원인). --import 는 끝까지 기다린다.
+          timeout 1500 "$GD" --headless --import --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
+          test -s "$PROJ/.godot/global_script_class_cache.cfg"
       # [코드 이식 자동화] 로블록스 Luau 원본 ↔ 고도 GDScript 이식본에 같은 입력표를 넣어 결과가 같아야 통과(tools/parity).
       # 원본 데이터가 바뀌었으면(표류) 보드에 알린다. 숫자를 고도에서 따로 고치지 않는다.
       - name: Rule parity Luau vs Godot + data drift

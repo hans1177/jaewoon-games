@@ -17,6 +17,8 @@ var go: Button
 var back_btn: Button
 var t := 0.0
 var busy := false
+var fought := false
+var war: Control
 
 
 func open(r: Dictionary) -> void:
@@ -28,6 +30,8 @@ func open(r: Dictionary) -> void:
 	var vp := world(self)
 	ex = Scene.new()
 	vp.add_child(ex)
+	var ze := 8.0 - (22.0 / stages) * (stages - 1) - 9.0
+	ex.glade = Vector3(ex.path_x(ze), 0, ze)
 	ex.build(run.site, Land.spec(str(run.site.port)), true if nar else false, str(run.card))
 	cam = Camera3D.new()
 	cam.fov = 60.0
@@ -78,7 +82,7 @@ func _place() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	if ex:
+	if ex and war == null:
 		z = move_toward(z, goal_z, delta * 5.0)
 		_place()
 		ex.wild.part(0, cam.position, 1.5, clampf(absf(goal_z - z), 0.35, 1.0))
@@ -93,6 +97,9 @@ func _go() -> void:
 		_labels()
 		ex.wild.startle(Vector3(ex.path_x(z - 16.0) + 5.0, 0, z - 16.0))   # 발소리에 새가 날아오른다
 		return
+	if not fought and int(run.site.get("minLevel", 1)) >= 1 and not GameState.no_fight:   # 원본: 탐험지 위험도 = minLevel
+		_fight()
+		return
 	busy = true
 	var out: Dictionary = GameState.explore_finish(run, func(): return randf())
 	go.disabled = true
@@ -106,6 +113,32 @@ func _go() -> void:
 	else:
 		rw.play({"title": L.t("EX_FAIL"), "xp": out.xp, "button": L.t("EX_DONE")})
 	rw.closed.connect(func(): finished.emit(out); queue_free())
+
+
+## 마지막 구역의 길목: 이기면 조사로, 지면 빈손으로 돌아간다(원본: 졌을 때 정산·소모 없음)
+func _fight() -> void:
+	busy = true
+	fought = true
+	go.get_parent().visible = false
+	head.get_parent().visible = false
+	var zc := z - 9.0
+	war = load("res://scripts/land_battle.gd").new()
+	add_child(war)
+	war.open(ex, cam, Vector3(ex.path_x(zc), 0, zc), int(run.site.get("minLevel", 1)), str(run.site.port), {"site": "looter", "min": "mine", "zoo": "hunter", "bot": "bandit", "relic": "looter"}.get(ex.theme, "giant"))
+	war.ended.connect(func(win: bool):
+		war.close()
+		war = null
+		cam.h_offset = 0.0
+		cam.v_offset = 0.0
+		cam.fov = 60.0
+		if not win:
+			finished.emit({})
+			queue_free()
+			return
+		busy = false
+		go.get_parent().visible = true
+		head.get_parent().visible = true
+		_labels())
 
 
 ## 야외 장면 하나(하늘·해·안개)를 담는 화면. 탐험·사냥이 같이 쓴다.
