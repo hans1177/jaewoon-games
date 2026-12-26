@@ -167,7 +167,7 @@ func start(rng: Callable) -> void:
 		beast = Beast.new()
 		foe.add_child(beast)
 		beast.build(legend, self)
-		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else (1.55 if legend == "kraken" else 1.35))
+		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else (1.55 if legend == "kraken" else (1.75 if Beast.LONG.has(legend) else 1.35)))
 		foe_len = beast.length
 		foe_beam = beast.beam
 		foe.set_meta("top", 14.0)
@@ -268,6 +268,7 @@ func start(rng: Callable) -> void:
 	if legend != "":
 		stage_no = 1
 		next_hit = 2.4
+		hud.top = beast != null
 		hud.tip = L.t("LG_PHASE", {"n": 1, "name": Legends.tx(legend, "p1")}) + "\n" + str(hud.tip)
 	if not act.quest.is_empty():
 		hud.tip = L.t("NB_QUEST", {"name": GameState.Quests.text(act.quest, "name")}) + "\n" + str(hud.tip)
