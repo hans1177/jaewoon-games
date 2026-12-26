@@ -815,6 +815,13 @@ func _aabb(root: Node3D) -> AABB:
 
 # [A7 항구 3D 자동 이식] 로블록스판 항구 자산을 그대로: data/port_kits.json(tools/port_kits.py)이
 # 항구마다 랜드마크·광장·노점·가로등·주택을 고른다(전용 자산이 없으면 같은 문화권 공용). 입항할 때마다 다시 짓는다.
+# Lisbon pilot remains disabled until actual approved native wear/orientation,
+# animation envelope, camera and PC/mobile visuals have been reviewed.
+const QUAY_NATIVE_WEAR_REVIEWED := false
+const QuayPilot=preload("res://scripts/lisbon_quay_pilot.gd")
+var quay_pilot:Node3D
+var quay_geometry_ready:=false
+var quay_growth_ready:=false
 var port_root: Node3D
 var port_kits := {}
 var port_growth_root: Node3D
@@ -822,6 +829,10 @@ var rendered_port_id := ""
 var rendered_port_level := 0
 
 func _build_port(pid: String) -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:
+		quay_pilot.leave(false)
+	quay_geometry_ready=false
+	quay_growth_ready=false
 	if port_kits.is_empty():
 		var f := FileAccess.open("res://data/port_kits.json", FileAccess.READ)
 		port_kits = (JSON.parse_string(f.get_as_text()) as Dictionary).get("kits", {}) if f else {}
@@ -831,6 +842,7 @@ func _build_port(pid: String) -> void:
 	port_root.name = "Port"
 	add_child(port_root)
 	var kit: Dictionary = port_kits.get(pid, port_kits.get("lisbon", {}))
+	quay_geometry_ready=pid=="lisbon" and kit.get("own")==true and kit.get("region")=="atlantic_europe" and kit.get("plaza")=="lisbon_plaza_center" and kit.get("landmark")=="lisbon_landmark_full" and kit.get("stalls")==["lisbon_stall_pepper","lisbon_stall_porcelain","lisbon_stall_salt","lisbon_stall_sugar"]
 	var port_center: Vector3 = PORTS[0].center
 	var quay := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -853,19 +865,23 @@ func _build_port(pid: String) -> void:
 	var T := "res://assets/shared/town/%s.glb"
 	# 가운데 광장, 양옆 노점
 	if kit.get("plaza"):
-		_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
+		var plaza:=_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
+		if plaza==null:quay_geometry_ready=false
 	var stalls: Array = kit.get("stalls", [])
 	for i in stalls.size():
 		var side := -1.0 if i % 2 == 0 else 1.0
-		_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
+		var stall:=_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
+		if stall==null:quay_geometry_ready=false
 	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
 	if kit.get("landmark"):
-		_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
+		var landmark:=_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
+		if landmark==null:quay_geometry_ready=false
 	else:
 		_place(T % "london_bld_lighthouse", port_center + Vector3(118, top, 4), 0.0, 40.0)
 	var N := "res://assets/shared/naval/%s.glb"
 	for i in 5:
 		var dock := _place(N % "dock-side", port_center + Vector3(-60 + i * 30, top - 1.8, 22), 0.0, 14.0)
+		if dock==null:quay_geometry_ready=false
 		if dock != null:
 			# Dock-side는 석축 모듈: 상단을 부두 상단에 맞추고 수평 배치·크기는 유지.
 			dock.position.y += top - _aabb(dock).end.y
@@ -884,6 +900,9 @@ func _refresh_port_growth(pid: String) -> void:
 	var level := clampi(GameState.harbor_level(pid),1,5)
 	if level == rendered_port_level and is_instance_valid(port_growth_root):
 		return
+	if is_instance_valid(quay_pilot) and quay_pilot.active:
+		quay_pilot.leave(false)
+	quay_growth_ready=pid=="lisbon"
 	if is_instance_valid(port_growth_root):
 		port_root.remove_child(port_growth_root)
 		port_growth_root.queue_free()
@@ -896,9 +915,11 @@ func _refresh_port_growth(pid: String) -> void:
 	for i in int(p.cargo):
 		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,2.2,port_growth_root)
 		if crate: crate.name = "GrowthCargo%d" % i
+		else:quay_growth_ready=false
 	for i in int(p.buoys):
 		var buoy := _place("res://assets/shared/naval/buoy.glb",center+PortVisualGrowth.buoy_offset(i),0.0,4.0,port_growth_root)
 		if buoy: buoy.name = "GrowthBuoy%d" % i
+		else:quay_growth_ready=false
 	_fix_roblox_colors(port_growth_root)
 	rendered_port_level = level
 
@@ -1087,6 +1108,10 @@ func _build_hud() -> void:
 	touch.dock_pressed.connect(_toggle_dock)
 	market = load("res://scripts/market_ui.gd").new()
 	market.wardrobe_router = wardrobe_router
+	quay_pilot=QuayPilot.new()
+	add_child(quay_pilot)
+	market.quay_offer=_quay_offer
+	market.quay_open=_quay_open
 	market.wardrobe_docked = func(): return docked and market.visible and market.port_id == GameState.port_id
 	market.visible = false
 	layer.add_child(market)
@@ -1145,6 +1170,7 @@ func cine(kind: String) -> void:
 	cinema.start(kind)
 
 func _toggle_dock() -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:return
 	docked = not docked
 	ship_speed = 0.0
 	if docked:
@@ -1157,6 +1183,7 @@ func _toggle_dock() -> void:
 	market.visible = docked
 
 func _open_map() -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:return
 	if market.visible:
 		return
 	map_ui.visible = true
@@ -1251,6 +1278,9 @@ func _port_name(pid := "") -> String:
 	return GameState.port_name(pid if pid != "" else near_port)
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:
+		quay_pilot.tick(delta)
+		return
 	if is_instance_valid(wardrobe_router) and wardrobe_router.visible:
 		return
 	if ship == null:
@@ -1685,3 +1715,32 @@ func _shot_wardrobe()->void:
 		return
 	print("WARDROBE_CAPTURE_OK ",second.token.id," ",second.token.catalog_sha256," ",screen.get_size())
 	get_tree().quit()
+
+# Optional quay promenade. Never modifies save, economy, quest, voyage, or ship.
+func _quay_other_modal()->bool:
+	return (is_instance_valid(title_ui) and title_ui.visible) or (is_instance_valid(wardrobe_router) and wardrobe_router.visible) or (is_instance_valid(map_ui) and map_ui.visible) or (is_instance_valid(choice_ui) and choice_ui.visible) or (is_instance_valid(ledger_ui) and ledger_ui.open) or (is_instance_valid(cinema) and cinema.active()) or (is_instance_valid(market) and is_instance_valid(market.scene_node))
+
+func _quay_context()->bool:
+	if not QUAY_NATIVE_WEAR_REVIEWED or GameState.no_save or shot_path!="" or _quay_other_modal():return false
+	if not docked or near_port!="lisbon" or GameState.port_id!="lisbon" or rendered_port_id!="lisbon" or not quay_geometry_ready or not quay_growth_ready or rendered_port_level!=clampi(GameState.harbor_level("lisbon"),1,5):return false
+	if not is_instance_valid(port_root) or not is_instance_valid(market) or market.port_id!="lisbon" or not is_instance_valid(ship) or built_ship!=GameState.ship_id or not is_zero_approx(ship_speed):return false
+	# Admit only a genuinely docked, separated hull; freeze native ship input
+	# while active. This margin does not certify sea animation or bow spray.
+	var hull:=_aabb(ship)
+	if hull.size==Vector3.ZERO or not hull.position.is_finite() or not hull.size.is_finite():return false
+	var hull_xz:=Rect2(Vector2(hull.position.x,hull.position.z),Vector2(hull.size.x,hull.size.z))
+	return not hull_xz.grow(20.0).intersects(Rect2(-12.0,-254.0,24.0,6.0))
+
+func _quay_offer()->bool:
+	return is_instance_valid(quay_pilot) and is_instance_valid(market) and market.visible and quay_pilot.can_offer(QUAY_NATIVE_WEAR_REVIEWED,port_root,wardrobe_router,_quay_context)
+
+func _quay_open()->void:
+	if not _quay_offer():return
+	var controls:Array=[touch,hud_panel,hud_prompt,map_btn,ledger_ui]
+	controls.append_array(hud_face)
+	quay_pilot.enter(QUAY_NATIVE_WEAR_REVIEWED,port_root,wardrobe_router,cam,market,controls,_quay_context,_quay_restore_market,L.lang)
+
+func _quay_restore_market()->void:
+	# Existing market panel, not open() or transactions: no save/economy mutation.
+	if docked and near_port=="lisbon" and GameState.port_id=="lisbon" and rendered_port_id=="lisbon" and is_instance_valid(market) and market.port_id=="lisbon" and not _quay_other_modal() and not GameState.no_save:
+		market.visible=true
