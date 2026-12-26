@@ -114,3 +114,5 @@
 - 해전 소품(대포 6종·통·물병·기뢰·등불)·유빙·부유물·의뢰 무대 배치: 전부 코드로 생성(`scripts/sea_kit.gd`, `scripts/sea_scene.gd`). 배 판자·돛천 질감은 셰이더.
 - `assets/people/*`(무기·활·총 28종 포함): 몸·피부·눈·머리·기본 옷 = MakeHuman/MPFB2 CC0(기본 묶음 makehuman_system, 스웨터·모직바지·통바지·발목구두 Margaret Toigo, 긴 장화 rehmanpolanski, 수염 grinsegold), 옷감 = Poly Haven CC0, 움직임 = CMU Graphics Lab Motion Capture Database(mocap.cs.cmu.edu, 상업 이용 가능·자료 자체 재판매 금지, NSF EIA-0196217). 조끼·외투·카프탄·모자·한중일 머리·장신구·무기는 코드로 제작(tools/people).
 - `assets/beasts/*.glb`(늑대·개·여우·곰·호랑이·사자·재규어·멧돼지): `tools/beasts/beast.py` 가 만든 자체 모양·뼈대·동작(외부 모델·모션 없음). `*_skin.jpg` 와 `tools/beasts/ref/*.png` 는 무료 공개 모델 Z-Image Turbo(Apache 2.0)로 만든 참고 그림에서 옴 → **스팀 AI 사용 공개 대상**. `assets/portraits/pet_dog.webp` 는 이 모델을 게임에서 찍은 사진.
+- `assets/ogres/*.glb`(트롤·오니·미노타우로스·골렘·키클롭스·락샤사·디브·텐구·드라우그·늑대인간·구울): `tools/ogres/ogre.py` 가 만든 자체 모양. 뼈대·동작은 사람(MakeHuman CC0 + CMU)과 같다. `*_skin.jpg` 와 `tools/ogres/ref/*.png` 는 Z-Image Turbo(Apache 2.0) 참고 그림에서 옴 → **스팀 AI 사용 공개 대상**. 해골 해적 시트는 알려진 영화 인물과 닮아 쓰지 않음.
+- `assets/people/arm_{broom,mallet,handsaw,spade,rod}.glb`, 부두 소품(통·수레·독·그물 등): 코드로 만든 자체 모양

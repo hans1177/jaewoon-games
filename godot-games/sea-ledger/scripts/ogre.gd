@@ -2,6 +2,7 @@ extends "res://scripts/human.gd"
 ## 큰 사람형 괴물(뼈대 HB): 몸은 tools/ogres/ogre.py 가 정면 시트에서 만든 것, 동작·무기·효과는 사람 것을 그대로 쓴다.
 const OG := "res://assets/ogres/"
 static var _og := {}
+const CLAW := ["ghoul", "golem", "loup_garou"]   # 무기 대신 발톱·주먹으로 싸운다
 var kind := "troll"
 var fur: Array = []
 
@@ -59,7 +60,7 @@ func apply() -> void:
 		var m := _shader("ogre_skin")
 		m.set_shader_parameter("skin", load(OG + kind + "_skin.jpg"))
 		m.set_shader_parameter("shell", 0.0 if n == 0 else float(i) / n)
-		m.set_shader_parameter("back_uv", Vector2(q.back[0], q.back[1]))
+		m.set_shader_parameter("gain", q.get("gain", 1.0))
 		if prev: prev.next_pass = m
 		else: parts.body.material_override = m
 		prev = m
@@ -70,8 +71,12 @@ func apply() -> void:
 		b.roughness = 0.32
 		parts.bits.material_override = b
 	_arm()
-	for c in skel.get_children():   # 손이 큰 만큼 무기도 크게
-		if c is BoneAttachment3D: c.scale = Vector3.ONE
+	var big := float(q.get("hand", 1.0)) * 1.12   # 손이 큰 만큼 무기도 크게
+	for c in skel.get_children():
+		if c is BoneAttachment3D and c.get_child_count() > 0:
+			var g: Node3D = c.get_child(0)
+			if c.bone_name == "thigh_l" or kind in CLAW: c.visible = false
+			g.basis = g.basis.scaled(Vector3.ONE * big)
 	grip()
 
 func apply_shape() -> void: pass
