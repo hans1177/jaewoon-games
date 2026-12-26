@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_workshop_carver",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 166876,
+  "triangles": 396,
+  "sourceSha256": "d8a9fdbf8309c311f9b471d8a6cd5056247eb216854a2bcb15605441ce3a7597",
+  "sha256": "d8a9fdbf8309c311f9b471d8a6cd5056247eb216854a2bcb15605441ce3a7597",
+  "sourceGitBlobSha1": "1c2f9a9d1dcddf66c6b74f9e5792ff25196fdeb9",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "112dc3dcf28cce6da6d3a8a3a31cedfe272d9398",
+  "workflowRun": "51654506869",
+  "params": {
+    "port": "south",
+    "style": "south",
+    "kind": "workshop_carver"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 396,
+    "bytes": 166876
+  }
+}
