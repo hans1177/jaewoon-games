@@ -1,0 +1,141 @@
+{
+  "format": "LISBON_PRIVATE_MOTION_ADVISORY_V1",
+  "records": [
+    {
+      "artifact_sha256": "5894699b481534177e3b689d0aeb44e736ef906db230b49f25410ac77799588f",
+      "authority": "PRIVATE_ADVISORY_ONLY",
+      "measurements": {
+        "checks": 820,
+        "contacts": 0,
+        "final_foreaft_m": 0.9623143672943151,
+        "frames": 205,
+        "hem_max_frame_delta_mm": 27.69310372976322,
+        "hem_min_ground_height_m": 0.0459450744092464,
+        "waist_max_mm": 10.785763151943684,
+        "waist_median_mm": 8.487483486533165,
+        "waist_min_mm": 4.905944690108299,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_samples": 32800
+      },
+      "numeric_status": "SAMPLED_ZERO_CONTACTS",
+      "production_approval": false,
+      "reason": "VISUAL_RUNTIME_PENDING",
+      "receipt_id": "bcb0698498b6bb5225b9a458678a4adfbb00bbe1c6de6aa73c3f265e98ea7ae2",
+      "receipt_sha256": [
+        "af257f79a9c523469732dddc525da1ebbe151b8244010dcf8bf4aa396078ab39",
+        "f988a4b9e3b0c2201b01ea804e464412ed0317edd2abb7b2eeb1680f422a165f"
+      ],
+      "recipe_sha256": "64df6055e134cb73f1c18d77a5b1842a688040897a1d51ca96bc586554e3cf50",
+      "runtime_pass": false,
+      "scope": {
+        "category": "LOWER_SKIRT",
+        "rig_signature_sha256": "cbd86ced26544868499ba117150301332abe2f8e89b4dc64aa8cb1009ef96bce",
+        "source_sha256": "b2ce532e7744cef33e527cf13de2ca057d834e4223fae9b432f50dde21fb535c"
+      },
+      "visual_verdict": "HOLD",
+      "xp": 0
+    },
+    {
+      "artifact_sha256": "5181c80dc79ab244123873d4b7810019024b2897a6aa8ba6d971c69c05f754e9",
+      "authority": "PRIVATE_ADVISORY_ONLY",
+      "measurements": {
+        "checks": 820,
+        "contacts": 8933,
+        "final_foreaft_m": 0.740480959415433,
+        "frames": 205,
+        "hem_max_frame_delta_mm": 19.04111943978286,
+        "hem_min_ground_height_m": 0.066441148519516,
+        "waist_max_mm": 10.785763151943684,
+        "waist_median_mm": 8.487483486533165,
+        "waist_min_mm": 4.905944690108299,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_samples": 32800
+      },
+      "numeric_status": "MEASURED_FAILURE",
+      "production_approval": false,
+      "reason": "VISUAL_RUNTIME_PENDING",
+      "receipt_id": "1779009fe382e60783e8d831c759b74f670c176c47babb42d3d6d6140b2d6c35",
+      "receipt_sha256": [
+        "34e98da022261047ea9a114d78947c574cc784c1673d9d08b7c5e5f297093882",
+        "af257f79a9c523469732dddc525da1ebbe151b8244010dcf8bf4aa396078ab39"
+      ],
+      "recipe_sha256": "f0acbc785c3f0a4d94787625a28d925c29b3cabb66adc4dd8ed0c6264a037c36",
+      "runtime_pass": false,
+      "scope": {
+        "category": "LOWER_SKIRT",
+        "rig_signature_sha256": "cbd86ced26544868499ba117150301332abe2f8e89b4dc64aa8cb1009ef96bce",
+        "source_sha256": "b2ce532e7744cef33e527cf13de2ca057d834e4223fae9b432f50dde21fb535c"
+      },
+      "visual_verdict": "HOLD",
+      "xp": 0
+    },
+    {
+      "artifact_sha256": "7ce9064fc8c8273daaf04fe5f497af6a70e173329190456e212eca1063917a80",
+      "authority": "PRIVATE_ADVISORY_ONLY",
+      "measurements": {
+        "checks": 820,
+        "contacts": 83,
+        "final_foreaft_m": 0.756393313407896,
+        "frames": 205,
+        "hem_max_frame_delta_mm": 31.42908113631114,
+        "hem_min_ground_height_m": 0.0459450744092464,
+        "waist_max_mm": 10.785763151943684,
+        "waist_median_mm": 8.487483486533165,
+        "waist_min_mm": 4.905944690108299,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_samples": 32800
+      },
+      "numeric_status": "MEASURED_FAILURE",
+      "production_approval": false,
+      "reason": "VISUAL_RUNTIME_PENDING",
+      "receipt_id": "f63b41f7f60494d5e1f3f5aa790cadaa80f6d4d9cacc561923b6c3c8de13ee18",
+      "receipt_sha256": [
+        "af257f79a9c523469732dddc525da1ebbe151b8244010dcf8bf4aa396078ab39",
+        "fb27a5806e18bccb026902e6c8321fce620311424d9a8b54945381808568af06"
+      ],
+      "recipe_sha256": "4d22239b526a20faa948026e509a2be6f3d5dd70b46584d5d781e49b86f677e6",
+      "runtime_pass": false,
+      "scope": {
+        "category": "LOWER_SKIRT",
+        "rig_signature_sha256": "cbd86ced26544868499ba117150301332abe2f8e89b4dc64aa8cb1009ef96bce",
+        "source_sha256": "b2ce532e7744cef33e527cf13de2ca057d834e4223fae9b432f50dde21fb535c"
+      },
+      "visual_verdict": "HOLD",
+      "xp": 0
+    },
+    {
+      "artifact_sha256": "7ce9064fc8c8273daaf04fe5f497af6a70e173329190456e212eca1063917a80",
+      "authority": "PRIVATE_ADVISORY_ONLY",
+      "measurements": {
+        "checks": 820,
+        "contacts": 0,
+        "final_foreaft_m": 0.756393313407896,
+        "frames": 205,
+        "hem_max_frame_delta_mm": 31.69105424055591,
+        "hem_min_ground_height_m": 0.0459450744092464,
+        "waist_max_mm": 10.785763151943684,
+        "waist_median_mm": 8.487483486533165,
+        "waist_min_mm": 4.905944690108299,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_samples": 32800
+      },
+      "numeric_status": "SAMPLED_ZERO_CONTACTS",
+      "production_approval": false,
+      "reason": "VISUAL_RUNTIME_PENDING",
+      "receipt_id": "5f852713d438a141a66c0944488beaba13886a645efd877e19cc0792a31dd644",
+      "receipt_sha256": [
+        "7050b3482c674e0ea459fa9536d434f2229d5df464977910993b757f81cd9e38",
+        "af257f79a9c523469732dddc525da1ebbe151b8244010dcf8bf4aa396078ab39"
+      ],
+      "recipe_sha256": "d3dce32aa3e0afde2a8b6ca31ea2cead0a64d7f295d2e8384ca9129db9855634",
+      "runtime_pass": false,
+      "scope": {
+        "category": "LOWER_SKIRT",
+        "rig_signature_sha256": "cbd86ced26544868499ba117150301332abe2f8e89b4dc64aa8cb1009ef96bce",
+        "source_sha256": "b2ce532e7744cef33e527cf13de2ca057d834e4223fae9b432f50dde21fb535c"
+      },
+      "visual_verdict": "HOLD",
+      "xp": 0
+    }
+  ]
+}
