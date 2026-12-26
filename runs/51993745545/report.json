@@ -1,0 +1,192 @@
+{
+ "sourceRevision": "858cea47448862efba2ac50a4be59073e80a4778",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "Town|\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "Naval|\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "Castle|\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "Terrain|\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "Interior|\ntext"
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "Relics|\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "Cargo|\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "People|\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35002
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 73
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 84
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 81
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 9,
+  "completedSteps": 9,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 0,
+  "capturedFrames": 0,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-2520",
+  "sourceRevision": "858cea47448862efba2ac50a4be59073e80a4778",
+  "startedAt": "2026-12-26T19:16:11.603Z",
+  "endedAt": "2026-12-26T19:16:48.620Z",
+  "durationSeconds": 36.4,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 334738,
+  "sha256": "a1518dabfe48423a5050ae86948c3027b6960444875c73f3b640e6eb2d971c62",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 1.358
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.36
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.433
+   },
+   {
+    "step": 3,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.516
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.6
+   },
+   {
+    "step": 5,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.682
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.766
+   },
+   {
+    "step": 7,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.85
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.935
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

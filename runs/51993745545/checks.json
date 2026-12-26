@@ -1,29 +1,29 @@
 {
-  "runId": "51956946424",
+  "runId": "51993745545",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptSha256": "97e053bde306ed634482d1dd89c3f51dca13522546e00e44a28d276b4115b868",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/asset-sizes.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "a6a35a4dce3239bd45deb28e682cdd767e890583",
-  "result": "PASS",
+  "sourceRevision": "858cea47448862efba2ac50a4be59073e80a4778",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51956946424",
+    "name": "studio-frames-51993745545",
     "retentionDays": 1,
-    "runId": "51956946424"
+    "runId": "51993745545"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a6a35a4dce3239bd45deb28e682cdd767e890583",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "3512c99baaf218b51fb03fd4ad2e706b6a5c1e2c",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
   "summary": {
-    "plannedSteps": 6,
-    "completedSteps": 6,
+    "plannedSteps": 9,
+    "completedSteps": 9,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 0,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a6a35a4dce3239bd45deb28e682cdd767e890583",
+    "sourceRevision": "858cea47448862efba2ac50a4be59073e80a4778",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -422,19 +422,17 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "capture",
-      "name": "poselab_stage",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "poselab_stage-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 4,
@@ -445,60 +443,41 @@
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "poselab_probe",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "poselab_probe-0.jpg"
-      ]
-    }
-  ],
-  "screenshotComparison": [
-    {
-      "name": "poselab_probe-0.jpg",
-      "sha256": "a376ac6ceb64ee37a53352864a0dd643cc158897ffc7e5b1575f146fed10b6f5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51956946424"
+      "screenshots": []
     },
     {
-      "name": "poselab_stage-0.jpg",
-      "sha256": "04d426b8a444181832c666bc603b169e3445e23763063f58e54139e2a1a565da",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51956946424"
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
     }
   ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "poselab_probe-0.jpg",
-        "bytes": 90785,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "poselab_stage-0.jpg",
-        "bytes": 90322,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
