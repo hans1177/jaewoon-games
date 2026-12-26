@@ -9,10 +9,10 @@ vec4 worn(vec3 c, float rough, vec2 uv) {
 	float lum = dot(c, vec3(0.3, 0.6, 0.1));
 	float fade = smoothstep(0.42, 0.78, big) * wear;
 	c = mix(c, mix(vec3(lum), c, 0.55) * 1.35 + vec3(0.018, 0.015, 0.010), fade * 0.62);             // 바램
-	float grime = smoothstep(0.52, 0.20, big) * smoothstep(0.30, 0.75, fine) * wear;
+	float grime = (1.0 - smoothstep(0.20, 0.52, big)) * smoothstep(0.30, 0.75, fine) * wear;
 	c = mix(c, c * vec3(0.42, 0.36, 0.30), grime * 0.75);                                            // 때
-	float mud = smoothstep(0.62, 0.05, lift + (fine - 0.5) * 0.30) * wear;
+	float mud = (1.0 - smoothstep(0.05, 0.62, lift + (fine - 0.5) * 0.30)) * wear;
 	c = mix(c, vec3(0.115, 0.080, 0.050) * (0.7 + 0.6 * fine), mud * 0.62);                          // 흙먼지
 	c *= 1.0 + (fine - 0.5) * 0.34 * wear;                                                           // 고르지 않은 물들임
-	return vec4(c, mix(rough, 1.0, max(fade, mud) * 0.6));
+	return vec4(c, mix(max(rough, 0.55), 1.0, max(max(fade, mud), grime) * 0.6));
 }

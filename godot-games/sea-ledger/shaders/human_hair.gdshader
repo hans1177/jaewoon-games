@@ -31,5 +31,5 @@ void light() {
 	DIFFUSE_LIGHT += clamp(nl * 0.75 + 0.25, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float th = NORMAL.y * 0.0 + abs(dot(normalize(cross(NORMAL, vec3(1.0, 0.0, 0.0)) + vec3(0.0001)), h));
-	SPECULAR_LIGHT += pow(sqrt(max(0.0, 1.0 - th * th)), 40.0) * 0.035 * max(nl, 0.0) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
+	SPECULAR_LIGHT += pow(sqrt(max(0.0, 1.0 - th * th)), 40.0) * 0.016 * max(nl, 0.0) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
 }

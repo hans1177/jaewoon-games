@@ -617,7 +617,11 @@ func refresh() -> void:
 	close_btn.offset_top = -19 if _narrow() else -32
 	close_btn.offset_bottom = 19 if _narrow() else 32
 	for k in tab_btns:
-		(tab_btns[k] as Button).custom_minimum_size.y = 46 if _narrow() else 56
+		var tq: Button = tab_btns[k]
+		tq.custom_minimum_size = Vector2(0, 46) if _narrow() else Vector2(150, 56)   # 폰: 일곱 칸이 화면 폭을 나눠 갖는다(예전엔 1098px 라 밖으로 밀렸다)
+		tq.clip_text = _narrow()
+		tq.add_theme_font_size_override("font_size", 14 if _narrow() else 18)
+		tq.add_theme_constant_override("icon_max_width", 20 if _narrow() else 0)
 	for k in tab_btns:
 		var tb: Button = tab_btns[k]
 		tb.text = L.t(str(tb.get_meta("key")))
@@ -666,7 +670,8 @@ func _goods_tab() -> void:
 	var gh := _label(L.t("MARKET_GOODS_HEAD", {"port": GameState.port_name(port_id)}), 17, INK)
 	if L.title_font:
 		gh.add_theme_font_override("font", L.title_font)
-	list.add_child(gh)
+	if not _narrow(): list.add_child(gh)
+	else: gh.queue_free()
 	var grid := GridContainer.new()
 	grid.columns = maxi(3, int((_compact_content_width() + 8.0) / 150.0))
 	grid.add_theme_constant_override("h_separation", 8)
@@ -1183,6 +1188,13 @@ func _guide_row() -> void:
 			if g.has("good"):
 				sel_gid = str(g.good)
 			return ["", {}], 110))
+	if _narrow() and btns.is_empty():   # 폰: 길잡이는 한 줄로 줄여 상품이 첫 화면에 보이게
+		var one := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14, INK)
+		one.autowrap_mode = TextServer.AUTOWRAP_OFF
+		one.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		one.clip_text = true
+		list.add_child(one)
+		return
 	_card(L.t("GD_TITLE") + (" · " + str(g.who) if str(g.who) != "" else ""), str(g.text), btns, UISkin.icon("compass"), Color(0.86, 0.60, 0.16))
 
 
