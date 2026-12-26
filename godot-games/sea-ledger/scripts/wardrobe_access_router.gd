@@ -302,3 +302,17 @@ func active_avatar_visual_bundle()->Dictionary:
 	var result:=registry.committed_visual_bundle()
 	if result.get("appearance")!=identity or active_appearance_hint()!=identity or FileAccess.get_sha256(_catalog_path)!=_catalog_sha:return {}
 	return result
+
+func real_wardrobe_capture_available()->bool:
+	return not _diagnostic and initial_free_available()
+
+func focus_real_wardrobe_capture()->bool:
+	return visible and _active_location==START and not _diagnostic and is_instance_valid(_panel) and _panel.focus_full_body_capture()
+
+func real_wardrobe_capture_receipt()->Dictionary:
+	if not visible or _active_location!=START or _diagnostic or not is_instance_valid(_panel) or not real_wardrobe_capture_available():return {}
+	var receipt:Dictionary=_panel.full_body_capture_receipt()
+	if receipt.is_empty():return {}
+	var token:Dictionary=receipt.token
+	if token.get("id") not in _initial_free_ids() or token.get("catalog_sha256")!=_catalog_sha:return {}
+	return receipt
