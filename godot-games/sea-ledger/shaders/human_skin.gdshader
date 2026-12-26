@@ -1,0 +1,29 @@
+shader_type spatial;
+// 살갗: 밝은 결·어두운 결 섞기 + 피부색 + 볼·입술 혈색 + 빛이 번지는 느낌
+uniform sampler2D light_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D dark_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D old_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform float dark : hint_range(0, 1) = 0.0;
+uniform float old : hint_range(0, 1) = 0.0;
+uniform vec3 tone : source_color = vec3(1.0);
+uniform sampler2D grain : hint_default_white, repeat_enable, filter_linear_mipmap;
+void fragment() {
+	vec3 a = mix(texture(light_tex, UV).rgb, texture(old_tex, UV).rgb, old);
+	vec3 c = mix(a, texture(dark_tex, UV).rgb, dark) * tone * 1.55;
+	float g = texture(grain, UV * 38.0).r;
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	ALBEDO = clamp(c * (0.94 + 0.12 * g), 0.0, 1.0);
+	ROUGHNESS = mix(0.50, 0.66, g) - 0.05 * dark;
+	SPECULAR = 0.36;
+	NORMAL_MAP = vec3(0.5 + (g - texture(grain, UV * 38.0 + vec2(0.004, 0.0)).r) * 0.55, 0.5 + (g - texture(grain, UV * 38.0 + vec2(0.0, 0.004)).r) * 0.55, 1.0);
+	NORMAL_MAP_DEPTH = 0.5;
+}
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	vec3 wrap = vec3(clamp((nl + 0.34) / 1.34, 0.0, 1.0), clamp((nl + 0.13) / 1.13, 0.0, 1.0), clamp((nl + 0.07) / 1.07, 0.0, 1.0));
+	DIFFUSE_LIGHT += wrap * ATTENUATION * LIGHT_COLOR / PI * 1.0;
+	vec3 h = normalize(LIGHT + VIEW);
+	float nh = max(dot(NORMAL, h), 0.0);
+	float p = mix(60.0, 14.0, ROUGHNESS);
+	SPECULAR_LIGHT += pow(nh, p) * (0.10 + 0.5 * pow(1.0 - max(dot(VIEW, h), 0.0), 5.0)) * max(nl, 0.0) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
+}
