@@ -12,11 +12,11 @@
     },
     "mare-essentia:health": {
       "lastAt": 1798248128652,
-      "pending": true,
+      "pending": false,
       "lastSha": "45853f27ed8c477499a0b1dd0f72f8f15a6c7df8",
-      "runs": 23,
+      "runs": 24,
       "ema": 0.999,
-      "failStreak": 7,
+      "failStreak": 8,
       "lastResult": "FAILED"
     },
     "fantasy-survival:ui": {
@@ -74,9 +74,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:town": {
-      "lastAt": 1798186248956,
+      "lastAt": 1798251393237,
       "pending": true,
-      "lastSha": "3fe9dbe99896f99aeb348f9707b9aae45e742080",
+      "lastSha": "45da6a12933918a1dac4e7f6dcdca585c03250c8",
       "runs": 1,
       "ema": 0.65,
       "failStreak": 1,
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51853924144:f96c62f26acf79c145295ef0f3a950b45bc0c56c"
+    "mare-essentia": "studio:51876910279:45853f27ed8c477499a0b1dd0f72f8f15a6c7df8"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -239,8 +239,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:no-mobs",
       "firstAt": 1794371928830,
-      "lastAt": 1798191300202,
-      "seen": 29
+      "lastAt": 1798251393236,
+      "seen": 30
     },
     "mare-essentia:sky-missing": {
       "id": "sky-missing",
@@ -250,8 +250,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sky-missing",
       "firstAt": 1794371928830,
-      "lastAt": 1798191300202,
-      "seen": 29
+      "lastAt": 1798251393236,
+      "seen": 30
     },
     "mare-essentia:sparse-world": {
       "id": "sparse-world",
@@ -261,8 +261,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sparse-world",
       "firstAt": 1794371928830,
-      "lastAt": 1798191300202,
-      "seen": 29
+      "lastAt": 1798251393236,
+      "seen": 30
     },
     "fantasy-survival:asset-fail": {
       "id": "asset-fail",
@@ -311,12 +311,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 37건. 첫 오류: MeshContentProvider failed to process https://assetdelivery.roblox.com/v1/asset?id=138982269695819 because 'could not fetch'",
+      "text": "콘솔 오류 6건. 첫 오류: Failed to load sound rbxassetid://111489039100128: HTTP 403 (Forbidden)",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1798191300202,
-      "seen": 26
+      "lastAt": 1798251393236,
+      "seen": 27
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -326,8 +326,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:ui-missing",
       "firstAt": 1794456463187,
-      "lastAt": 1798191300202,
-      "seen": 24
+      "lastAt": 1798251393236,
+      "seen": 25
     },
     "mare-essentia:studio-unreachable": {
       "id": "studio-unreachable",
@@ -647,27 +647,27 @@
       "id": "asset-fail",
       "kind": "asset_link",
       "task": "health",
-      "text": "화면 이미지 13/13 불러오기 실패. ID: 104919049969988,110830147193749,106406827978222,71841132909580,90313817000176,111939894766514,86492002082172,91106383520152",
+      "text": "화면 이미지 13/13 불러오기 실패. ID: 110830147193749,71841132909580,90313817000176,106406827978222,91106383520152,117678913448774,86492002082172,114388109089757",
       "ids": [
-        "104919049969988",
         "110830147193749",
-        "106406827978222",
         "71841132909580",
         "90313817000176",
-        "111939894766514",
-        "86492002082172",
+        "106406827978222",
         "91106383520152",
         "117678913448774",
+        "86492002082172",
         "114388109089757",
-        "122219575774638",
         "138125733202179",
-        "137234405040591"
+        "104919049969988",
+        "111939894766514",
+        "137234405040591",
+        "122219575774638"
       ],
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:asset-fail",
       "firstAt": 1797233081980,
-      "lastAt": 1798191300202,
-      "seen": 4
+      "lastAt": 1798251393236,
+      "seen": 5
     },
     "mare-essentia:card-console-errors": {
       "id": "card-console-errors",
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:town",
     "mare-essentia:health",
     "mare-essentia:health",
     "mare-essentia:poselab",
@@ -748,10 +747,11 @@
     "mare-essentia:assetsizes",
     "mare-essentia:holes",
     "mare-essentia:regions",
-    "mare-essentia:health"
+    "mare-essentia:health",
+    "mare-essentia:town"
   ],
-  "lastDispatchAt": 1798248128652,
-  "lastDecisionAt": 1798248128652,
+  "lastDispatchAt": 1798251393237,
+  "lastDecisionAt": 1798251393237,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
