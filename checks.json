@@ -1,46 +1,58 @@
 {
-  "runId": "51969746110",
-  "kind": "autopilot",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
+  "runId": "51999342219",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-trade.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-trade.json",
+  "scriptSha256": "ce2842f96f7a3a468d0d70f36e057b0dc2054053015e7e34366e275d05ee88bf",
   "portBatch": null,
-  "sourceRevision": "a31a6828cb51310eebdad7edb091f1d8efe04880",
+  "sourceRevision": "2821077ec4b6c75d43c600aa78e86d24bc1af409",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51969746110",
+    "name": "studio-frames-51999342219",
     "retentionDays": 1,
-    "runId": "51969746110"
+    "runId": "51999342219"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "68a75d32269818bc2c7a3c16cc864b3f14f68040",
+  "mainShaAtArchive": "2821077ec4b6c75d43c600aa78e86d24bc1af409",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 5,
-    "completedSteps": 0,
-    "plannedClicks": 0,
+    "plannedSteps": 14,
+    "completedSteps": 2,
+    "plannedClicks": 1,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
+    "plannedFrames": 3,
     "capturedFrames": 0,
-    "abortedEarly": false
+    "abortedEarly": true
   },
   "errors": [
-    "MCP timeout: tools/call"
+    "step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings. | text",
+    "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
   ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          1
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 5,
+    "remainingSteps": 12,
     "consoleErrors": [],
     "otherErrors": [
-      "MCP timeout: tools/call"
+      "stop:ROBLOX_STUDIO_MCP_TOOL_ERROR:start_stop_play:No Roblox Studio instances are connected. Ask the user to confirm that Studio is running with a place open and the MCP server enabled in Assistant settings"
     ]
   },
   "directiveCoverage": {
-    "sourceRevision": "a31a6828cb51310eebdad7edb091f1d8efe04880",
+    "sourceRevision": "2821077ec4b6c75d43c600aa78e86d24bc1af409",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -414,20 +426,23 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
-      "name": "autopilot-health",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 2,
-      "type": "capture",
-      "name": "ap_game",
+      "type": "wait",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -440,8 +455,71 @@
     },
     {
       "step": 4,
+      "type": "capture",
+      "name": "t0_main",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 5,
       "type": "luau",
-      "name": "autopilot-health-2",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "capture",
+      "name": "t2_hall",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "click_text",
+      "name": "흥정하기",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "capture",
+      "name": "t3_haggle",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     }
