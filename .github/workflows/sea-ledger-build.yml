@@ -161,6 +161,17 @@ jobs:
             set -- $r
             timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
           done
+          # 생활 콘텐츠 PC/폰 증빙: 기존 디버그 촬영만 사용. 필수 검사와 빌드 차단은 추가하지 않는다.
+          mkdir -p life_shots
+          for r in "1280x720 work_plant_ko work_plant_rice" "800x360 work_plant_phone_ko work_plant_rice" "1280x720 work_orchard_ko work_orchard_apple" "800x360 work_orchard_phone_ko work_orchard_apple" "1280x720 work_craft_ko work_craft_p_timber_plank" "800x360 work_craft_phone_ko work_craft_p_timber_plank" "1280x720 work_cook_ko work_cook_fish" "800x360 work_cook_phone_ko work_cook_fish" "1280x720 fish_haul_ko fish_haul" "800x360 fish_haul_phone_ko fish_haul" "1280x720 hunt_ko hunt" "800x360 hunt_phone_ko hunt"; do
+            set -- $r
+            timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution "$1" -- --lang=ko --shot="$PWD/life_shots/$2.png" --shot-ui="$3" > "life_shots/$2.log" 2>&1 || true
+            if [ -s "life_shots/$2.png" ] && ! grep -qE 'SCRIPT ERROR|Parse Error' "life_shots/$2.log"; then
+              cp "life_shots/$2.png" "shots/$2.png"
+            else
+              echo "LIFE_SCREENSHOT_UNAVAILABLE $2" 
+            fi
+          done
           ls -la shots
           if grep -h -E 'SCRIPT ERROR|Parse Error' shots/*.log; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
           test -s shots/pc_ko.png
