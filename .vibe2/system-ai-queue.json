@@ -439780,6 +439780,96 @@
       "impactComponents": null,
       "createdAt": "2026-12-26T23:45:28.254Z",
       "updatedAt": "2026-12-26T23:45:28.254Z"
+    },
+    {
+      "id": "sys-qa-source-sync-45ea62a6be4f5f7618537d85",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/chart_view.gd",
+        "godot-games/sea-ledger/scripts/explore_view.gd",
+        "godot-games/sea-ledger/scripts/life_detail.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/map_ui.gd",
+        "godot-games/sea-ledger/scripts/reveal_fx.gd",
+        "godot-games/sea-ledger/scripts/reward_scene.gd",
+        "godot-games/sea-ledger/tools/chart_glyphs.py",
+        "godot-games/sea-ledger/tools/chart_vector.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ce694f60e2c692d3bf0e1a4acaffce05cb0f8f84",
+        "qa-auto-source-head:6ff2cff6f7c9c612a5c4d872639ac00dbf2c4bb8",
+        "qa-auto-source-blob:d2757a2cdb6b16b4f93279b0dfde1d655fbedd84:godot-games/sea-ledger/scripts/chart_view.gd",
+        "qa-auto-source-blob:2831f59040e80b2f230c0bd803aa0388b4d40dd8:godot-games/sea-ledger/scripts/explore_view.gd",
+        "qa-auto-source-blob:706fcf4a9b82cb866aaa6c34b2225d43779e1e43:godot-games/sea-ledger/scripts/life_detail.gd",
+        "qa-auto-source-blob:2c8897d36e803af45387217d18ef89608d73f9cc:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:5e81943b785158983a80064932542698edfed34a:godot-games/sea-ledger/scripts/map_ui.gd",
+        "qa-auto-source-blob:850eec2704a5795d0aa883baacdd86b70920d593:godot-games/sea-ledger/scripts/reveal_fx.gd",
+        "qa-auto-source-blob:0d10943885d460232dd78749dc6437ba7f44d0aa:godot-games/sea-ledger/scripts/reward_scene.gd",
+        "qa-auto-source-blob:fbf7ffdb1f33086a2fac6d004c81d2c7d39669e0:godot-games/sea-ledger/tools/chart_glyphs.py",
+        "qa-auto-source-blob:033631fa5599359d1f16fbfa21a2c1fd4b7e79b8:godot-games/sea-ledger/tools/chart_vector.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-c17b5362b554355bce35b7f2",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe_material_audit.py",
+        "tools/vibe_refine.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:78bd7fa5089f517d72bdbc7561da34a541875224",
+        "qa-auto-source-head:9c394b9fef9cbe9601040764c1827b8a097684db",
+        "qa-auto-source-blob:699ae14e1789cfd2c7bf7d7758aeb375325e4085:tools/vibe_material_audit.py",
+        "qa-auto-source-blob:0e8a98187769102de2b67e89332f95c58efd3290:tools/vibe_refine.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -442994,6 +443084,11 @@
       "createdAt": "2026-12-25T17:19:47.000Z"
     },
     {
+      "runId": "51820933185",
+      "head": "9c394b9fef9cbe9601040764c1827b8a097684db",
+      "createdAt": "2026-12-25T17:20:02.000Z"
+    },
+    {
       "runId": "51820976699",
       "head": "57db54de300736d4e7ef6f6585e02aab7d554f41",
       "createdAt": "2026-12-25T17:20:20.000Z"
@@ -443237,6 +443332,11 @@
       "runId": "52021103919",
       "head": "a812bf0be30cd6972cf4eff8f362cae255c6c1aa",
       "createdAt": "2026-12-26T22:54:21.000Z"
+    },
+    {
+      "runId": "52026375862",
+      "head": "6ff2cff6f7c9c612a5c4d872639ac00dbf2c4bb8",
+      "createdAt": "2026-12-26T23:40:58.000Z"
     }
   ]
 }
