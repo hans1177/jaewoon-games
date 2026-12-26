@@ -245,7 +245,7 @@ func drive(d: float) -> void:
 			fov = 48.0
 			main.ship.rotation.z = lerp_angle(main.ship.rotation.z, 0.30 * minf(1.0, t / 16.0), 0.5)
 			main.ship.rotation.x = lerp_angle(main.ship.rotation.x, -0.16 * minf(1.0, t / 14.0), 0.5)
-			main.ship.position.y -= minf(3.6, t * 0.16)
+			main.ship.position.y = float(main._wave_height(Vector2(s.x, s.z), Time.get_ticks_msec() / 1000.0).h) - minf(3.4, t * 0.15)
 			if fire_light:
 				fire_light.light_energy = 9.0 + 3.0 * sin(t * 13.0) + 2.0 * sin(t * 23.7)
 		"wreck":
@@ -281,6 +281,7 @@ func drive(d: float) -> void:
 	shake = maxf(0.0, shake - d * 0.35)
 	if shake > 0.0:
 		pos += Vector3(sin(t * 31.0), sin(t * 37.0), sin(t * 29.0)) * shake * 0.35
+	look.y -= pos.distance_to(look) * tan(deg_to_rad(fov * 0.5)) * 0.42   # 아래쪽 말 판에 가리지 않게 주인공을 화면 위쪽에
 	cam.position = pos
 	cam.fov = fov
 	cam.look_at(look, Vector3.UP)

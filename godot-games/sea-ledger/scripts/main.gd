@@ -1418,12 +1418,16 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(op)
 		if what == "drama":
 			op._start()
-			for i in 40:
+			for i in 6:
 				await get_tree().process_frame
 			var sc: Control = op.get_child(op.get_child_count() - 1)
 			sc._show(int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 5)
 			sc._finish_line()
-			wait = 260
+			for i in 4:
+				await get_tree().process_frame
+			if cinema:
+				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
+			wait = 14
 	elif what in ["people", "quest", "story"]:
 		GameState.new_game("portugal")
 		GameState.discovered.clear()
@@ -1439,11 +1443,11 @@ func _shot_ui(what: String) -> void:
 		market.refresh()
 		if what == "story":
 			market._play(load("res://scripts/story_scene.gd").of_story(GameState.Saga.stories_here()[0]))
-			for i in 40:
+			for i in 6:
 				await get_tree().process_frame
 			market.scene_node._show(market.scene_node.pages.size() - 1)
 			market.scene_node._finish_line()
-			wait = 120
+			wait = 14
 	elif what == "explore_tab":
 		market.visible = true
 		market.open("lisbon")

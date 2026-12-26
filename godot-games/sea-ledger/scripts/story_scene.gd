@@ -170,6 +170,9 @@ func _show(i: int) -> void:
 	var left := size.x * 0.05 + (frame.size.x + (10 if nar else 22) if f != null else 0.0)
 	panel.position.x = left
 	panel.size.x = size.x * 0.95 - left
+	var high := frame.size.y * (1.0 if f != null or not (spec.get("choices", []) as Array).is_empty() and i == pages.size() - 1 else 0.52)   # 글만 있는 장면은 판을 낮춰 무대가 보이게
+	panel.size.y = high
+	panel.position.y = frame.position.y + frame.size.y - high
 	who.text = str(p.get("who", ""))
 	role.text = str(p.get("role", ""))
 	who.get_parent().visible = who.text != ""
