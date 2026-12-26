@@ -13,6 +13,23 @@ varying vec3 lp;
 varying vec3 ln;
 varying vec4 vc;
 vec3 T(vec2 p, float l) { return pow(texture(tex, vec3(p, l)).rgb, vec3(2.2)) * 2.0; }
+float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// 눈높이 땅: 박힌 잔돌 · 마른 금 · 축축한 자리 · 이끼 얼룩. xyz = 색 곱, w = 돌 높이
+vec4 close_ground(vec2 p, float road, inout vec2 nn) {
+	vec3 k = vec3(1.0); float st = 0.0;
+	for (int o = 0; o < 2; o++) {
+		float f = o == 0 ? 3.6 : 9.5; vec2 q = p * f + float(o) * 31.0; vec2 i = floor(q);
+		for (int a = 0; a < 4; a++) {
+			vec2 c = i + vec2(float(a & 1), float(a >> 1)) - step(fract(q), vec2(0.5)); float r = hh(c + 3.7);
+			if (r > 0.42 + 0.26 * road) continue;
+			vec2 d = q - c - 0.5 - (vec2(hh(c), hh(c + 9.1)) - 0.5) * 0.5; d *= vec2(1.0, 1.0 + 0.6 * hh(c + 5.0)); float l = length(d); float R = 0.10 + 0.24 * hh(c + 2.0);
+			float m = smoothstep(R, R * 0.72, l);
+			if (m > 0.0) { st = max(st, m); nn += d / R * m * 1.3; k = mix(k, vec3(0.95, 0.98, 1.05) * (0.85 + 0.75 * hh(c + 6.0)), m * 0.85); }
+			k *= 1.0 - 0.38 * smoothstep(R * 1.55, R, l) * (1.0 - m);        // 돌 둘레 그늘
+		}
+	}
+	return vec4(k, st);
+}
 void vertex() {
 	lp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; ln = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vc = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
@@ -42,5 +59,14 @@ void fragment() {
 	vec2 n = (texture(nrm, vec3(rk > 0.5 ? side * rs : p * mix(0.16, 0.45, near_detail), rk > 0.5 ? 9.0 : (rd > 0.5 ? road_layer : 12.0))).rg * 2.0 - 1.0) * mix(0.9, 1.4, rk);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x, rk > 0.5 ? n.y : 0.0, rk > 0.5 ? 0.0 : n.y, 0.0)).xyz);
 	if (near_detail > 0.5) { vec2 q = lp.xz * 0.028 - vec2(0.82, 0.57) * TIME * 0.10; vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453); c *= mix(0.66, 1.05, smoothstep(0.36, 0.60, mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y))); }   // 구름 그림자(잎과 같은 식)
-	ALBEDO = c * 0.85; ROUGHNESS = mix(0.45, 0.95, smoothstep(-0.2, 1.4, lp.y)); SPECULAR = 0.25;
+	float shine = 0.0;
+	if (near_detail > 0.5 && -VERTEX.z < 26.0) {
+		float nk = smoothstep(26.0, 14.0, -VERTEX.z) * (1.0 - rk);
+		float fine = T(p * 1.9, 10.0).g; float moss = smoothstep(1.02, 1.30, T(p * 0.13 + 0.7, 12.0).g); float damp = smoothstep(0.98, 0.72, T(p * 0.09 + 0.2, 10.0).g) * rd;
+		vec2 sn2 = vec2(0.0); vec4 cg = close_ground(p, rd, sn2);
+		vec3 d = c * mix(1.0, fine, 0.75); d = mix(d, d * vec3(0.70, 0.92, 0.50) * 1.25, moss * 0.55 * (1.0 - cg.a)); d *= cg.xyz; d *= mix(1.0, 0.58, damp); shine = damp * nk;
+		c = mix(c, d, nk);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(sn2.x, 0.0, sn2.y, 0.0)).xyz * nk);
+	}
+	ALBEDO = c * 0.85; ROUGHNESS = mix(0.45, 0.95, smoothstep(-0.2, 1.4, lp.y)) * mix(1.0, 0.55, shine); SPECULAR = 0.25;
 }

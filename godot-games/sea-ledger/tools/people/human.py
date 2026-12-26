@@ -175,7 +175,7 @@ for p in m.parts:
 O=lambda sp=1:('once',sp); L=lambda a,b:('loop',a,b)
 # --- 뼈 무게 옮기기: 겉옷은 바로 아래 옷과 똑같이 움직여야 뚫리지 않는다
 # --- 다른 제작자가 만든 옷: src/<조각>_<m|f>.obj (단위 m, glb 와 같은 좌표) 가 있으면 그 조각을 바꿔 끼운다
-DONOR={'shirt':'doublet','pirate_shirt':'doublet','gambeson':'doublet'}   # 새 조각은 어느 옷처럼 움직이나
+DONOR={'breeches':'hose','shirt':'doublet','pirate_shirt':'doublet','gambeson':'doublet'}   # 새 조각은 어느 옷처럼 움직이나
 for f_ in sorted(glob.glob(os.path.join(os.environ.get('PEOPLE_SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')),f'*_{sex}.obj'))):
     nm=os.path.basename(f_)[:-6]; v_,t_,q_,_=load_obj(f_); v_=(v_+np.array([0,m.gy*S,0]))/S; have=[p['name'] for p in m.parts]; new_=nm not in have; i_=have.index(DONOR.get(nm,'doublet') if new_ else nm); old=m.parts[i_]; m.add(nm,v_,t_,q_); new=m.parts.pop()
     kd_=cKDTree(old['p']); d_,ix_=kd_.query(new['p'],k=4); w_=1/(d_+.004)**2; w_/=w_.sum(1,keepdims=True); new['W']=(old['W'][ix_]*w_[:,:,None]).sum(1); m.parts.__setitem__(i_,new) if not new_ else m.parts.append(new); print('바꿔 끼움',nm,len(new['p']))   # 뼈 무게는 바꾸기 전 옷에서 옮긴다

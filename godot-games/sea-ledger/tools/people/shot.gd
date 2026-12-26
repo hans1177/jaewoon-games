@@ -54,6 +54,8 @@ func _go() -> void:
 				var hat: String = ["beret", "knit", "wide", "bandana", "turban", "gat", "square", "beret"][i] if what == "zhat" else ""
 				var hr: String = ["short02", "short04", "short01", "ponytail01", "braid01", "long01", "daenggi", "chonmage"][i] if what == "zhair" else ("short02" if i % 2 == 0 else "braid01")
 				list.append({"sex": "f" if hr in ["braid01", "daenggi"] else "m", "hat": hat, "hair": hr, "hair_col": ["dark", "blond", "brown", "chestnut", "red", "black", "black", "black"][i], "beard": "full" if i in [0, 2] and what != "zshoe" else "", "shoes": ["boots_fold", "shoes_low", "boots_tall", "boots_fold"][i % 4]})
+		"zjoint":   # 관절 확인: 크게 굽히고 비트는 순간
+			for q in [["rapier", "blade_chain", 0.9], ["katana", "katana_2", 0.35], ["doubleaxe", "heavy_1", 0.3], ["spear", "pole_3", 0.5], ["rapier", "kneel", 0.8]]: list.append({"arms": q[0], "outfit": "sailor", "beard": "full"})
 		"znew":
 			for q in [["pirate", "m", "bandana", "cutlass"], ["pirate", "f", "knit", "dagger"], ["soldier", "m", "wide", "spear"], ["sailor", "m", "knit", ""], ["sailor", "f", "", ""]]: list.append({"outfit": q[0], "sex": q[1], "hat": q[2], "arms": q[3], "beard": "full" if q[1] == "m" else ""})
 		"zgrip", "zgrip2":
@@ -94,6 +96,16 @@ func _go() -> void:
 				hs[i].anim.seek(hs[i].anim.current_animation_length * (i % 5) / 5.0, true)
 				hs[i].anim.pause()
 			cam.position = Vector3(0, 1.7, 9.0); cam.look_at(Vector3(0, 0.85, -0.5)); cam.fov = 27
+		"zjoint":
+			var zq := [["blade_chain", 0.9], ["katana_2", 0.35], ["heavy_1", 0.3], ["pole_3", 0.5], ["kneel", 0.8]]
+			for i in hs.size():
+				hs[i].position = Vector3((i - 2) * 1.05, 0, 0)
+				hs[i].rotation_degrees.y = [35, -30, 20, 40, -35][i]
+				hs[i].play(zq[i][0], 0.0)
+				hs[i].anim.seek(zq[i][1], true)
+				hs[i].anim.pause()
+				hs[i].set_process(false)
+			cam.position = Vector3(0, 1.1, 6.0); cam.look_at(Vector3(0, 0.95, 0)); cam.fov = 24
 		"znew":
 			for i in hs.size():
 				hs[i].position = Vector3((i - 2) * 0.95, 0, 0)

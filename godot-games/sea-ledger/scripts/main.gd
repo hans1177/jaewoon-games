@@ -1714,12 +1714,13 @@ func _shot_ui(what: String) -> void:
 		st["days"] = 1
 		var vb = load("res://scripts/explore_view.gd").new()
 		layer.add_child(vb)
-		vb.open({"site": st, "card": str(st.pool[0])})
+		vb.open({"site": st, "card": str(st.pool[0]), "beast": what.get_slice("_", 1) if what.get_slice("_", 1) in ["wolf", "tiger", "lion", "bear", "jaguar", "boar"] else ""})
 		vb.z = vb.goal_z
+		if str(vb.run.beast) != "": vb.ex.theme = "zoo"
 		vb._go()
 		vb.war.bot = true
 		vb.war.ult = 100.0 if what.contains("ult") else 40.0
-		wait = 1500 if what.contains("long") else (110 if not what.contains("ult") else 100)
+		wait = 700 if what.contains("long") else (110 if not what.contains("ult") else 100)
 	elif what == "mylook":   # 촬영: 꾸민 선장의 초상이 화면에 쓰이는지
 		var CLs = load("res://scripts/captain_look.gd")
 		var lks: Dictionary = load("res://scripts/human.gd").for_nation("ottoman")
