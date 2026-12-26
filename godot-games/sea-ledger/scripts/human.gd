@@ -335,8 +335,8 @@ const FACES := {
 ## 나라마다 두드러지는 결(평균적인 인상일 뿐, 한 나라 안에서도 여섯 사람이 모두 다르다): 피부·머리빛·눈빛·수염·이목구비
 const NATION_FACE := {
 	"korea": {"type": "east_asia", "skin": [1, 0, 1, 1, 2, 0], "hair": ["black", "black", "black", "black", "black", "dark"], "eye": ["brown"], "beard": ["short", "wisp", "", "mous", "full", "goat"], "m": {"cheek": 0.58, "eye_lid": 0.58, "eye_tilt": 0.17, "nose_long": 0.17, "jaw": 0.36, "lips": -0.17}},
-	"japan": {"type": "east_asia", "skin": [1, 1, 2, 0, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["thin", "", "mous", "goat", "thin", "short"], "m": {"face_long": 0.63, "eye_lid": -0.66, "nose_bridge": 0.69, "nose_long": 0.46, "chin": -0.46, "brow": -0.46, "cheek": -0.41, "eye_deep": 0.49}},
-	"china": {"type": "east_asia", "skin": [1, 2, 3, 1, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["sage", "", "wisp", "goat", "sage", "mous"], "m": {"eye_tilt": 0.69, "forehead": 0.53, "jaw_line": -0.49, "brow_angle": 0.58, "nose_wide": 0.30, "face_wide": 0.20}},
+	"japan": {"type": "east_asia", "skin": [1, 1, 2, 0, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["thin", "", "mous", "goat", "thin", "short"], "m": {"face_long": 0.25, "eye_lid": -0.66, "nose_bridge": 0.69, "nose_long": 0.46, "chin": -0.46, "brow": -0.46, "cheek": -0.41, "eye_deep": 0.49}},
+	"china": {"type": "east_asia", "skin": [1, 2, 3, 1, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["sage", "", "wisp", "goat", "sage", "mous"], "m": {"eye_tilt": 0.69, "forehead": 0.18, "jaw_line": -0.49, "brow_angle": 0.58, "nose_wide": 0.30, "face_wide": 0.20}},
 	"portugal": {"type": "med", "skin": [2, 3, 2, 3, 1, 2], "hair": ["black", "dark", "dark", "black", "brown", "dark"], "eye": ["brown", "brownlight"], "beard": ["full", "short", "mous", "full", "", "goat"], "m": {"nose_bridge": 0.36, "eye_deep": 0.41, "face_long": -0.25, "nostril": 0.25}},
 	"spain": {"type": "med", "skin": [2, 2, 3, 1, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown"], "beard": ["vandyke", "curl", "vandyke", "goat", "", "full"], "m": {"face_long": 0.58, "cheek_full": -0.41, "brow": -0.41, "nose_long": 0.33, "chin": 0.41}},
 	"france": {"type": "north", "skin": [1, 0, 1, 2, 1, 0], "hair": ["chestnut", "brown", "dark", "brown", "chestnut", "dark"], "eye": ["brownlight", "green", "grey"], "beard": ["curl", "thin", "", "vandyke", "mous", "short"], "m": {"nose_long": 0.69, "nose_tip": -0.41, "lips": 0.41, "mouth_wide": -0.25, "cheek": 0.25}},
@@ -361,6 +361,21 @@ static func face_look(l: Dictionary, i: int, r: RandomNumberGenerator = null) ->
 	if r:
 		for k in ["face_wide", "jaw", "chin", "brow", "eye_gap", "eye_tilt", "nose_wide", "nose_long", "mouth_wide", "lips", "forehead", "ear"]:
 			l.morph[k] = clampf(float(l.morph.get(k, 0.0)) + r.randf_range(-0.3, 0.3), -1.0, 1.0)
+	_not_too_long(l)
+
+## 얼굴 세로 길이 제한: 얼굴형 + 나라 + 개인 값이 겹쳐 사람보다 길어지지 않게 합을 묶는다
+const TALL := {"face_long": 1.0, "forehead": 0.75, "chin": 0.55, "nose_long": 0.15}
+static func _not_too_long(l: Dictionary, cap := 0.26) -> void:
+	var sum := 0.0
+	for src in [TYPES[l.type].m, SHAPES[l.shape], l.morph]:
+		for k in TALL: sum += float(src.get(k, 0.0)) * float(TALL[k])
+	if sum <= cap: return
+	var up := 0.0
+	for k in ["forehead", "chin"]: up += maxf(float(l.morph.get(k, 0.0)), 0.0) * float(TALL[k])
+	var cut := minf(up * 0.6, sum - cap)   # 이마·턱을 먼저 줄이고, 남으면 얼굴 길이를 줄인다
+	for k in ["forehead", "chin"]:
+		if float(l.morph.get(k, 0.0)) > 0.0: l.morph[k] = float(l.morph[k]) * (1.0 - cut / up)
+	l.morph.face_long = clampf(float(l.morph.get("face_long", 0.0)) - (sum - cap - cut), -1.0, 1.0)
 
 ## 나라 얼굴 i 번. 머리·수염까지 어울리게 바꾼다. r 이 있으면 사람마다 흔든다
 static func nation_face(l: Dictionary, nid: String, i: int, r: RandomNumberGenerator = null) -> void:
@@ -372,6 +387,7 @@ static func nation_face(l: Dictionary, nid: String, i: int, r: RandomNumberGener
 	face_look(l, i, r)
 	l.nation = nid
 	for k in n.m: l.morph[k] = clampf(float(l.morph.get(k, 0.0)) * 0.7 + float(n.m[k]) * (r.randf_range(0.7, 1.3) if r else 1.0), -1.0, 1.0)
+	_not_too_long(l)
 	var q := posmod(i, 6)
 	l.skin = n.skin[q]
 	l.hair_col = n.hair[q]
@@ -447,9 +463,6 @@ func apply() -> void:
 	if TIES.has(look.hair):
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
 	var booted: bool = look.shoes != "shoes_low" and not SHOES.has(look.shoes) and not CLOTH[look.outfit].has("wide")
-	if on.has("hose") and parts.has("breeches"):   # 헐렁한 반바지 + 정강이 천(GPT 가공)
-		on["breeches"] = on["hose"]
-		on.erase("hose")
 	if on.has("hose") and not booted: on["hose_low"] = on["hose"]
 	for q in ["pirate_shirt", "gambeson"]:   # 아직 굽지 않은 성별이면 기본 윗옷으로
 		if on.has(q) and not parts.has(q):

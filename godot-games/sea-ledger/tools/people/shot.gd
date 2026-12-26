@@ -41,6 +41,8 @@ func _go() -> void:
 		for i in 14:
 			var q: Array = [["m", "joseon", "sangtu", "", "shoes_low"], ["f", "joseon", "jjok", "", "shoes_low"], ["m", "ming", "ming", "", "shoes_low"], ["f", "ming", "ssang", "", "shoes_low"], ["m", "edo", "chonmage", "", "geta"], ["f", "edo", "suihatsu", "", "geta"], ["m", "joseon_work", "sangtu", "", "straw"]][i % 7]
 			list.append({"sex": q[0], "outfit": q[1], "hair": q[2], "hat": q[3], "shoes": q[4], "type": "east_asia", "arms": "", "beard": "wisp" if q[0] == "m" and i % 2 == 0 else ""})
+	if what.begins_with("leg-"):   # 하체 크게: leg-동작 (옷 여섯 벌, 비스듬히 · 옆)
+		for i in 12: list.append({"outfit": ["pirate", "sailor", "voyager", "farmer", "merchant", "hunter"][i / 2], "shoes": "boots_tall", "type": "med"})
 	if what.begins_with("nf-"):   # 나라 얼굴: nf-m-korea+japan+china (나라마다 한 줄 여섯)
 		for nn2 in what.get_slice("-", 2).split("+"):
 			for i in 6:
@@ -172,6 +174,15 @@ func _go() -> void:
 			tr3.texture = sv.get_texture()
 			tr3.position = Vector2(0, r2 * 720 / rows2)
 			root.add_child(tr3)
+	if what.begins_with("leg-"):
+		fl.visible = false
+		for i in hs.size():
+			hs[i].position = Vector3((i - 5.5) * 0.62, 0, 0)
+			hs[i].rotation_degrees.y = 20 if i % 2 == 0 else 78
+			hs[i].play(what.get_slice("-", 1), 0.0)
+		cam.position = Vector3(0, 0.62, 14.0)
+		cam.fov = 7.6
+		cam.look_at(Vector3(0, 0.62, 0))
 	if what.begins_with("fit-"):
 		fl.visible = false
 		for i in hs.size():
@@ -343,7 +354,7 @@ func _go() -> void:
 			for i in 2: hs[i].position.x = i * 0.46 - 0.23; hs[i].rotation_degrees.y = 14 - i * 28
 			hs[1].position.y = 0.13
 			cam.position = Vector3(0, 1.62, 2.1); cam.look_at(Vector3(0, 1.60, 0)); cam.fov = 21
-		_ when not what.begins_with("seq-") and not what.begins_with("folk-") and not what.begins_with("mug-") and not what.begins_with("hat-") and not what.begins_with("fit-") and not what.begins_with("nf-") and not what.begins_with("east"):
+		_ when not what.begins_with("seq-") and not what.begins_with("folk-") and not what.begins_with("mug-") and not what.begins_with("hat-") and not what.begins_with("fit-") and not what.begins_with("nf-") and not what.begins_with("leg-") and not what.begins_with("east"):
 			for i in 2: hs[i].position.x = i * 1.1 - 0.55; hs[i].rotation_degrees.y = 18 - i * 36
 			cam.position = Vector3(0, 1.1, 5.4); cam.look_at(Vector3(0, 0.88, 0)); cam.fov = 24
 	if a.size() > 2 and a[2].begins_with("show"):   # 영상: show_combo · show_dodge · show_ult · show_die
