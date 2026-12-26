@@ -39,7 +39,9 @@ def make(name,out):
     if s.get('mouth'):
         a,b,c_,d=s['mouth']; px,py=U[:,0]*512,U[:,1]*512; line=b+(d-b)*np.clip((px-a)/(c_-a),0,1); jw=sm(-1.5,1.5,py-line)*sm(2,-2,px-c_); hinge=V(0,-(d-cy)*mpp,(c_-x1)*mpp)
     B=[]; w=lambda x,y:(V(0,-(y-cy)*mpp,(x-x1)*mpp))
-    def add(g,col):
+    BJ=[]
+    def add(g,col,jj=0.):
+        BJ.append(np.full(len(g[0]),jj))
         p,t,m=g; f=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]); t=t[:,::-1] if (f*m[t[:,0]]).sum()<0 else t; B.append((p,t,m,np.tile(V(*col),(len(p),1)) if np.ndim(col)==1 else col))
     def half(x,y): i=int(np.argmin(abs(X-x))); hh=(bot[i]-top[i])/2; my=(bot[i]+top[i])/2; c=np.clip(abs(y-my)/hh,0,.98); return hh*wd[i]*(1-c**(2/ex))**(ex/2)*mpp*(1-.16*max(0,(my-y)/hh))
     for ex_,ey,r,ic in s.get('eyes',[]):
@@ -50,7 +52,7 @@ def make(name,out):
         a,b,c_,d=s['mouth']
         for x in np.linspace(q_[0],q_[1],q_[2]):
             y=b+(d-b)*(x-a)/(c_-a)
-            for sx in(1,-1): o=w(x,y)+V(sx*half(x,y)*.93,0,0); add(spike(o+V(0,.004*q_[4],0),o+V(0,-q_[4]*q_[3]*mpp,-q_[3]*.12*mpp),q_[3]*.24*mpp,seg=6,bend=V(0,0,0)),(.52,.47,.36))
+            for sx in(1,-1): o=w(x,y)+V(sx*half(x,y)*.93,0,0); add(spike(o+V(0,.004*q_[4],0),o+V(0,-q_[4]*q_[3]*mpp,-q_[3]*.12*mpp),q_[3]*.24*mpp,seg=6,bend=V(0,0,0)),(.52,.47,.36),1. if q_[4]<0 else 0.)
     # 관: 뿔·코·수염. [x,y,굵기px,옆으로 px] 점들을 따라 훑고 그림을 옆에서 입힌다
     XP=[];XU=[];XT=[];XN=[]; tz=np.zeros(fg.shape,bool); yy,xx=np.mgrid[0:fg.shape[0],0:fg.shape[1]]; kk=fg.shape[1]/512
     for tb in s.get('tubes',[]):
@@ -91,7 +93,7 @@ def make(name,out):
         j['materials'].append({'name':nm}); j['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':g.acc(np.ascontiguousarray(t).reshape(-1).astype('<u4'),'SCALAR',5125,tgt=34963),'material':len(j['materials'])-1}]}); j['nodes'].append({'name':nm,'mesh':len(j['meshes'])-1}); j['nodes'][0]['children'].append(len(j['nodes'])-1)
     mesh('body',P,T,n,U,np.stack([side,jw],1),np.ones((len(P),3)))
     if card: mesh('card',card[0],card[1],card[2],card[3],card[4],np.ones((len(card[0]),3)))
-    if B: o=np.cumsum([0]+[len(x[0]) for x in B[:-1]]); p=np.concatenate([x[0] for x in B]); mesh('bits',p,np.concatenate([x[1]+k for x,k in zip(B,o)]),np.concatenate([x[2] for x in B]),np.zeros((len(p),2)),np.zeros((len(p),2)),np.concatenate([x[3] for x in B]))
+    if B: o=np.cumsum([0]+[len(x[0]) for x in B[:-1]]); p=np.concatenate([x[0] for x in B]); mesh('bits',p,np.concatenate([x[1]+k for x,k in zip(B,o)]),np.concatenate([x[2] for x in B]),np.zeros((len(p),2)),np.stack([np.zeros(len(p)),np.concatenate(BJ)],1),np.concatenate([x[3] for x in B]))
     os.makedirs(out,exist_ok=True); g.save(f'{out}/{name}.glb'); ef=nd.binary_erosion(fgF,iterations=4); ix=nd.distance_transform_edt(~ef,return_distances=False,return_indices=True); Image.fromarray(imF[ix[0],ix[1]].clip(0,255).astype('u1')).resize((1024,1024),Image.LANCZOS).save(f'{out}/{name}_skin.jpg',quality=88)
     f=out+'/sea.json'; d=json.load(open(f)) if os.path.exists(f) else {}; e={'skin':name+'_skin.jpg','neck_r':round(float(nk),3),'hinge':[round(float(x),3) for x in hinge]}
     if 'strip' in s: e['strip_m']=round((s['strip'][1]-s['strip'][0])*512*mpp,3)

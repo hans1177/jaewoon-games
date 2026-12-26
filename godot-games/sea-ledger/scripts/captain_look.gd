@@ -15,6 +15,7 @@ static func pack(l: Dictionary) -> Dictionary:
 ## 되살리기: 모르는 이름·틀린 모양은 버리고 기본값. 빈 사전은 '아직 안 꾸밈'
 static func clean(v: Variant) -> Dictionary:
 	if not v is Dictionary or v.is_empty(): return {}
+	if Human.OLD_OUTFIT.has(v.get("outfit")): v = v.merged({"outfit": Human.OLD_OUTFIT[v.outfit], "dye": {}}, true)
 	var o: Dictionary = Human.DEFAULT.duplicate(true)
 	var pick := {"sex": ["m", "f"], "outfit": Human.CLOTH.keys(), "hat": Human.HATS.keys(), "arms": Human.ARMS.keys(), "type": Human.TYPES.keys()}
 	for k in o:
@@ -26,7 +27,7 @@ static func clean(v: Variant) -> Dictionary:
 			TYPE_INT:
 				if x is int or x is float: o[k] = clampi(int(x), 0, 63)
 			TYPE_FLOAT:
-				if (x is int or x is float) and is_finite(float(x)): o[k] = clampf(float(x), 0.9 if k == "height" else -1.0, 1.1 if k == "height" else 1.0)
+				if (x is int or x is float) and is_finite(float(x)): o[k] = clampf(float(x), 0.88 if k in ["height", "frame"] else -1.0, 1.14 if k in ["height", "frame"] else 1.0)
 			TYPE_ARRAY:
 				if x is Array: o[k] = x.filter(func(a): return a is String and Human.ACC.has(a)).slice(0, 8)
 			TYPE_DICTIONARY:

@@ -28,7 +28,14 @@ MORPH={'face_wide':(['head/head-fat-decr'],['head/head-fat-incr']),'face_long':(
  'nose_wide':(['nose/nose-scale-horiz-decr'],['nose/nose-scale-horiz-incr']),'nose_long':(['nose/nose-scale-depth-decr'],['nose/nose-scale-depth-incr']),'nose_bridge':(['nose/nose-curve-concave'],['nose/nose-hump-incr']),
  'eye_size':(['eyes/*-eye-scale-decr'],['eyes/*-eye-scale-incr']),'eye_gap':(['eyes/*-eye-trans-in'],['eyes/*-eye-trans-out']),'eye_tilt':(['eyes/*-eye-corner2-down'],['eyes/*-eye-corner2-up']),
  'brow':(['eyebrows/eyebrows-trans-down'],['eyebrows/eyebrows-trans-up']),'mouth_wide':(['mouth/mouth-scale-horiz-decr'],['mouth/mouth-scale-horiz-incr']),
- 'lips':(['mouth/mouth-lowerlip-volume-decr','mouth/mouth-upperlip-volume-decr'],['mouth/mouth-lowerlip-volume-incr','mouth/mouth-upperlip-volume-incr'])}
+ 'lips':(['mouth/mouth-lowerlip-volume-decr','mouth/mouth-upperlip-volume-decr'],['mouth/mouth-lowerlip-volume-incr','mouth/mouth-upperlip-volume-incr']),
+ # 문화·사람마다 다른 결: 눈꺼풀·눈구석·이마·코끝·콧방울·콧부리·볼·턱선·입꼬리·귀·눈밑
+ 'eye_fold':(['eyes/*-eye-epicanthus-out'],['eyes/*-eye-epicanthus-in']),'eye_lid':(['eyes/*-eye-eyefold-up','eyes/*-eye-eyefold-concave'],['eyes/*-eye-eyefold-down','eyes/*-eye-eyefold-convex']),
+ 'eye_open':(['eyes/*-eye-height2-decr'],['eyes/*-eye-height2-incr']),'eye_deep':(['eyes/*-eye-push1-out'],['eyes/*-eye-push1-in','eyebrows/eyebrows-trans-forward']),
+ 'brow_angle':(['eyebrows/eyebrows-angle-down'],['eyebrows/eyebrows-angle-up']),'forehead':(['forehead/forehead-scale-vert-decr'],['forehead/forehead-scale-vert-incr']),'forehead_round':(['forehead/forehead-trans-backward'],['forehead/forehead-nubian-incr']),
+ 'nose_tip':(['nose/nose-point-down'],['nose/nose-point-up']),'nostril':(['nose/nose-flaring-decr','nose/nose-nostrils-width-decr'],['nose/nose-flaring-incr','nose/nose-nostrils-width-incr']),'nose_root':(['nose/nose-width1-decr'],['nose/nose-width1-incr']),
+ 'cheek_full':(['cheek/*-cheek-inner-decr'],['cheek/*-cheek-volume-incr']),'jaw_line':(['chin/chin-jaw-drop-decr','chin/chin-triangle'],['chin/chin-jaw-drop-incr','chin/chin-bones-incr']),
+ 'mouth_corner':(['mouth/mouth-angles-down'],['mouth/mouth-angles-up']),'ear':(['ears/*-ear-scale-decr'],['ears/*-ear-scale-incr','ears/*-ear-wing-incr']),'eye_bag':([],['eyes/*-eye-bag-incr'])}
 def rig_of(V):
     h={};t={}
     for n in NAMES:
@@ -67,7 +74,7 @@ def person(sex):
     U=lambda a,mu,we: target(f'macrodetails/universal-{m}-{a}-{mu}muscle-{we}weight')
     M={}
     for k,(lo,hi) in MORPH.items():
-        M[k+'-']=sum(both(x) for x in lo); M[k+'+']=sum(both(x) for x in hi)
+        M[k+'-']=sum((both(x) for x in lo),np.zeros((NV,3))); M[k+'+']=sum(both(x) for x in hi)
     avg=U('young','average','average')
     M['age']=(U('old','average','average')-avg+target(f'macrodetails/caucasian-{m}-old')-target(f'macrodetails/caucasian-{m}-young'))*0.8
     for r in ['asian','african']: M[r]=target(f'macrodetails/{r}-{m}-young')-target(f'macrodetails/caucasian-{m}-young')

@@ -539,7 +539,7 @@ func _smoke_story() -> Array:
 	lk0.dye["hose"] = Color(0.2, 0.3, 0.4)
 	var lk1: Dictionary = CLk.clean(JSON.parse_string(JSON.stringify(CLk.pack(lk0))))
 	var lk2: Dictionary = CLk.clean({"sex": "../x", "arms": "nuke", "morph": {"jaw": 99}, "height": 9.0, "dye": {"hose": "red"}, "acc": [1, "zzz"], "hair": 3})
-	check.call("captain_look", lk1.hair == lk0.hair and lk1.outfit == lk0.outfit and lk1.dye.hose.is_equal_approx(Color(0.2, 0.3, 0.4)) and lk2.sex == "m" and lk2.arms == "" and lk2.morph.jaw == 1.0 and lk2.height <= 1.1 and lk2.dye.is_empty() and lk2.acc.is_empty() and CLk.clean([]).is_empty(), lk2)
+	check.call("captain_look", lk1.hair == lk0.hair and lk1.outfit == lk0.outfit and lk1.dye.hose.is_equal_approx(Color(0.2, 0.3, 0.4)) and lk2.sex == "m" and lk2.arms == "" and lk2.morph.jaw == 1.0 and lk2.height <= 1.14 and lk2.dye.is_empty() and lk2.acc.is_empty() and CLk.clean([]).is_empty(), lk2)
 	for q in Quests.all():
 		if str(q.kind) == "choice" and Quests.unported(q) == "" and q.get("after") == null:
 			if q.get("portId") != null: G.port_id = str(q.portId)
@@ -1743,6 +1743,10 @@ func _shot_ui(what: String) -> void:
 		wait = 14
 	elif what.begins_with("legend_") and what != "legend_cards":   # 촬영: 바다 전설(legend_<id> · 끝에 _hit 공격 순간 · _long 영상)
 		var lid := what.trim_prefix("legend_").trim_suffix("_long").trim_suffix("_hit")
+		var turn := 0
+		if lid.length() > 3 and lid[-2] == "p" and lid[-3] == "_":   # legend_<id>_p2: 둘째 공격 장면
+			turn = int(lid[-1])
+			lid = lid.left(-3)
 		GameState.no_save = true
 		GameState.ship_id = "caravel"
 		GameState.hull = int(GameState.ship_def().hull)
@@ -1759,6 +1763,10 @@ func _shot_ui(what: String) -> void:
 		nv.foe_h = PI * 0.5
 		nv.next_hit = 1e9 if not what.contains("_hit") and not what.contains("_long") else 2.6
 		var n := 620 if what.contains("_long") else 100
+		if turn > 0:
+			nv.rules.b.f.hull = float(nv.rules.b.f.maxHull) * [1.0, 0.6, 0.35, 0.12][turn - 1]
+			nv.next_hit = 2.4
+			n = 165
 		for i in n:
 			if what.contains("_long") and i % 70 == 69:   # 옆면이 맞으면 쏜다
 				nv._down("fire")
@@ -1851,7 +1859,7 @@ func _shot_ui(what: String) -> void:
 	elif what.begins_with("captain"):   # 촬영: captain_face·captain_hair… — 선장 꾸미기 화면
 		var rm: Control = load("res://scripts/human_room.gd").new()
 		layer.add_child(rm)
-		var ex := {"captain_hair": {"type": "east_asia", "skin": 1, "hair_col": "black", "hair": "sangtu", "outfit": "jeogori", "shoes": "shoes_low"}, "captain_cloth": {"sex": "f", "hair": "braid01", "outfit": "voyager", "hat": "beret"}, "captain_job": {"beard": "full", "arms": "matchlock_musket", "hat": "beret", "outfit": "merchant"}}
+		var ex := {"captain_hair": {"type": "east_asia", "skin": 1, "hair_col": "black", "hair": "sangtu", "outfit": "joseon", "shoes": "shoes_low"}, "captain_cloth": {"sex": "f", "hair": "braid01", "outfit": "voyager", "hat": "beret"}, "captain_job": {"beard": "full", "arms": "matchlock_musket", "hat": "beret", "outfit": "merchant"}}
 		rm.tab = what.get_slice("_", 1)
 		rm.zoom_to = 1.0 if rm.tab in ["face", "detail", "hair"] else 0.0
 		rm.zoom = rm.zoom_to
@@ -1877,6 +1885,16 @@ func _shot_ui(what: String) -> void:
 			if cinema:
 				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
 			wait = 14
+	elif what.begins_with("work_"):   # 촬영: work_<plant|tend|harvest|orchard|craft|cook>_<물건>
+		GameState.new_game("korea" if what.ends_with("rice") else "portugal")
+		set_physics_process(true)
+		market.visible = true
+		market.open(GameState.port_id)
+		var wk := what.split("_")
+		GameState.saga["look"] = load("res://scripts/captain_look.gd").pack(load("res://scripts/persona.gd").look("hero/%s_0%d.webp" % [GameState.nation_id, 5 if wk[1] in ["craft", "tend"] else 1]))
+		market._work({"kind": wk[1], "good": wk[2], "from": "timber", "ings": ["fish", "salt", "olive_oil"], "title": "%s · %s" % [L.t("LF_SHOP") if wk[1] == "craft" else L.t("LF_COOK") if wk[1] == "cook" else L.t("FM_" + wk[1].to_upper().replace("ORCHARD", "HARVEST")), GameState.good_name(wk[2])], "life": "harvest", "done": func(): return ["", {}]})
+		market.get_child(market.get_child_count() - 1).auto = true
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 75
 	elif what.begins_with("fish") or what.begins_with("hunt"):   # 촬영: fish·fish_haul·fish_deck·hunt·hunt_kill
 		GameState.new_game("portugal")
 		set_physics_process(true)

@@ -133,13 +133,7 @@ func _mate() -> void:
 		if R.category(str(GameState.Saga.comp(str(id)).get("role", ""))) == "warrior": best = str(id)
 	var c: Dictionary = GameState.Saga.comp(best)
 	var role := R.category(str(c.get("role", "")))
-	var nid := str(c.get("nation", best.trim_prefix("h_") if best.begins_with("h_") else GameState.nation_id))
-	var l: Dictionary = Human.for_nation(nid if Human.NATION.has(nid) else GameState.nation_id)
-	if best in WOMEN:
-		l.sex = "f"
-		l.beard = ""
-		l.hair = Human.HAIRS.f[absi(hash(best)) % 4]
-		l.hat = "" if l.hat == "gat" else l.hat
+	var l: Dictionary = load("res://scripts/persona.gd").look("crew/%s.webp" % best)   # 대화창 얼굴과 같은 사람
 	l.arms = ALLY_ARMS[role]
 	mate = {"id": best, "name": str(c.name), "role": role, "ready": {}, "tex": Faces.crew(best), "man": _man(l, mid + Vector3(1.6, 0, 5.4)), "act": 0.0, "spar": 3.0, "line": ""}
 	mate.man.job = role

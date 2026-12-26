@@ -15,9 +15,9 @@ const WEAR := {
 	"malabar": {"m": [["lungi", ["turban", "bandana", ""], "bare"], ["lungi", ["turban", ""], "bare"], ["kurta", ["turban", "cap"], "sandal"]], "f": [["sari", ["veil", ""], "bare"], ["sari", [""], "bare"]], "rich_m": [["caftan", ["turban"], "sandal"]], "guard": ["kurta", ["turban"], "sandal"], "beard": ["mous", "mous", "", "full"], "dye": ["#b85a1c", "#d9cfae", "#8e2a35", "#c99a34", "#2f6a58"]},
 	"se_asia": {"m": [["lungi", ["cone", "bandana", ""], "bare"], ["lungi", ["bandana", "cap"], "bare"], ["kurta", ["bandana", "cone"], "sandal"]], "f": [["sari", ["cone", ""], "bare"], ["sari", ["", "veil"], "sandal"]], "guard": ["kurta", ["bandana"], "sandal"], "beard": ["", "", "wisp", "mous"], "dye": ["#6b2c1c", "#31506a", "#9a7a34", "#503a28", "#3a5c3c"]},
 	"new_spain": {"m": [["pirate", ["wide", "bandana"], "sandal"], ["kurta", ["wide"], "sandal"], ["dockhand", ["wide", "knit"], "shoes_low"]], "f": [["fishwife", ["veil", "wide"], "sandal"], ["wife", ["veil", ""], "bare"]], "rich_m": [["merchant", ["wide"], "shoes_low"]], "guard": ["soldier", ["wide"], "boots_tall"], "beard": ["mous", "goat", "", "full"], "dye": ["#a5422a", "#d6c9a5", "#34566b", "#8d6a30", "#56442f"]},
-	"china": {"m": [["porter", ["cone", "cone", ""], "straw"], ["porter", ["bandana", "cone"], "shoes_low"], ["minbok", ["cone"], "straw"]], "f": [["chima", ["", "cone"], "shoes_low"], ["kosode", [""], "shoes_low"]], "rich_m": [["caftan", ["square"], "shoes_low"]], "guard": ["porter", ["cone"], "shoes_low"], "beard": ["", "wisp", "wisp", "", "mous"], "dye": ["#33495f", "#5a5648", "#6a4a34", "#3d5a52", "#2b3038"]},
-	"korea": {"m": [["minbok", ["pyrae", "", "hachi"], "straw"], ["minbok", ["", "hachi"], "straw"], ["minbok", ["cone", "pyrae"], "straw"]], "f": [["chima", [""], "straw"], ["chima", [""], "shoes_low"]], "rich_m": [["jeogori", ["gat"], "shoes_low"]], "guard": ["minbok", ["pyrae"], "straw"], "beard": ["wisp", "", "wisp", "long", ""], "dye": ["#dfe0dc", "#c4cbc8", "#a9b9b6", "#6f8590", "#d6d8d4", "#5c6f86"]},
-	"japan": {"m": [["happi", ["hachi", "hachi", ""], "straw"], ["happi", ["cone", ""], "straw"], ["kosode", ["", "cone"], "clogs"]], "f": [["kosode", ["", ""], "clogs"], ["kosode", ["cone", ""], "straw"]], "rich_m": [["kosode", [""], "clogs"]], "guard": ["happi", ["cone"], "straw"], "beard": ["", "", "mous", "wisp"], "dye": ["#22365a", "#3a4a5e", "#5d2f2c", "#5a5440", "#2b2f3a"]}}
+	"china": {"m": [["ming_work", ["cone", "", ""], "straw"], ["ming_work", ["bandana", "cone"], "shoes_low"], ["ming_work", ["", "cone"], "straw"]], "f": [["ming", ["", "", "cone"], "shoes_low"], ["ming", [""], "shoes_low"]], "rich_m": [["ming", ["", "square"], "shoes_low"]], "guard": ["ming", ["cone"], "shoes_low"], "beard": ["", "wisp", "wisp", "", "mous"], "dye": ["#33495f", "#5a5648", "#6a4a34", "#3d5a52", "#2b3038"]},
+	"korea": {"m": [["joseon_work", ["pyrae", "", "hachi"], "straw"], ["joseon_work", ["", "hachi"], "straw"], ["joseon", ["", "pyrae"], "straw"]], "f": [["joseon", [""], "straw"], ["joseon", [""], "shoes_low"]], "rich_m": [["joseon", ["gat"], "shoes_low"]], "guard": ["joseon", ["pyrae"], "shoes_low"], "beard": ["wisp", "", "wisp", "long", ""], "dye": ["#dfe0dc", "#c4cbc8", "#a9b9b6", "#6f8590", "#d6d8d4", "#5c6f86"]},
+	"japan": {"m": [["edo_work", ["hachi", "hachi", ""], "straw"], ["edo_work", ["cone", ""], "straw"], ["edo_work", ["", "cone"], "geta"]], "f": [["edo", ["", ""], "geta"], ["edo", ["cone", ""], "straw"]], "rich_m": [["edo", [""], "geta"]], "guard": ["edo", ["cone"], "straw"], "beard": ["", "", "mous", "wisp"], "dye": ["#22365a", "#3a4a5e", "#5d2f2c", "#5a5440", "#2b2f3a"]}}
 const WEAR_AS := {"spain": "portugal", "france": "england", "sweden": "denmark", "portugal": "portugal"}
 const NEAR := 170.0
 ## 항구 나라 → 옷차림 본. 없는 나라는 바다 구역으로 고른다. 원주민 지역의 옛 옷은 아직 없어 정착지 뱃사람 차림으로 둔다.
@@ -244,6 +244,9 @@ static func _crate(s: SurfaceTool, at: Vector3, d: Vector3) -> void:
 	for i in 4: _slab(s, Vector3(at.x - h.x + d.x * i / 4 + 0.005, at.y + d.y - 0.03, at.z - h.z), Vector3(at.x - h.x + d.x * (i + 1) / 4 - 0.005, at.y + d.y, at.z + h.z), Color("a27f58").darkened(0.07 * (i % 2)))
 
 
+var hero: Dictionary = load("res://scripts/captain_look.gd").clean(GameState.saga.get("look", {}))   # 지금 주인공 모습(닮은 주민을 피하려고)
+var faces_used: Array = []
+
 func look(i: int, job: String) -> Dictionary:
 	var sex := "f" if rng.randf() < 0.42 and job not in ["guard"] else "m"
 	var nid: String = {"se_asia": "malabar", "west_africa": "swahili"}.get(kin, kin)
@@ -276,7 +279,22 @@ func look(i: int, job: String) -> Dictionary:
 	l.build = rng.randf_range(-0.4, 0.6)
 	l.strong = rng.randf_range(-0.2, 0.7) if job in ["carry", "hammer", "saw", "rope"] else 0.0
 	l.height = rng.randf_range(0.95, 1.04)
-	l.shape = Human.SHAPES.keys()[rng.randi() % Human.SHAPES.size()]
+	var best := {}   # 주인공·먼저 선 이웃과 가장 덜 닮은 얼굴을 고른다
+	var far := -1.0
+	for i2 in 7:
+		var c2: Dictionary = l.duplicate(true)
+		Human.nation_face(c2, nid if not kin in ["se_asia", "west_africa"] else "", rng.randi() % 24, rng)
+		var gap := 99.0
+		if hero.has("type"): gap = Human.face_gap(c2, hero) * 0.8
+		for q3 in faces_used: gap = minf(gap, Human.face_gap(c2, q3))
+		if gap > far:
+			far = gap
+			best = c2
+	best.beard = l.beard if rng.randf() < 0.5 else best.beard   # 마을 사람은 고장 수염과 나라 수염을 섞는다
+	if l.hair_col == "gray": best.hair_col = "gray"
+	l = best
+	faces_used.append(l)
+	if faces_used.size() > 16: faces_used.pop_front()
 	l.arms = "spear" if job == "guard" else ""
 	for k in l.dye:   # 같은 고장 사람도 물 빠진 정도가 다르다
 		l.dye[k] = (l.dye[k] as Color).lerp(Color(0.30, 0.26, 0.20), rng.randf_range(0.05, 0.45))
@@ -294,7 +312,20 @@ func look(i: int, job: String) -> Dictionary:
 		var hk: String = Human.HATS[l.hat].keys()[0]
 		l.dye[hk] = (Human.HATS[l.hat][hk][1] as Color).lerp(Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear(), rng.randf_range(0.0, 0.8 if l.hat != "coif" else 0.25)) * rng.randf_range(0.6, 1.0)
 		l.dye[hk].a = 1.0
-	if l.outfit == "kosode": l.dye["gown_skirt"] = l.dye["doublet"]
+	for k in ["jo", "mi", "ed"]:   # 원화 옷: 그림 천에 물 빠진 정도만 다르게
+		if c.has(k + "_top"):
+			var a2 := Color(1, 1, 1).lerp(Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear() * 2.2, rng.randf_range(0.0, 0.45)) * rng.randf_range(0.55, 0.85)
+			var b2 := Color(1, 1, 1).lerp(Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear() * 2.2, rng.randf_range(0.0, 0.45)) * rng.randf_range(0.55, 0.85)
+			for q4 in ["_top", "_sleeve_skirt"]: l.dye[k + q4] = Color(a2.r, a2.g, a2.b)
+			for q4 in ["_low_skirt", "_low2_skirt", "_low3_skirt"]: l.dye[k + q4] = Color(b2.r, b2.g, b2.b)
+	if c.has("jeo_long"):   # 동아시아 활동복: 윗옷과 소매는 한 천, 자락·치마는 다른 빛
+		var top := (c.jeo_long[1] as Color).lerp(Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear(), rng.randf_range(0.25, 0.85)) * rng.randf_range(0.8, 1.05)
+		var low := (top * 0.72).lerp(Color(str(tones[rng.randi() % tones.size()])).srgb_to_linear() * 0.8, rng.randf_range(0.2, 0.9))
+		for k in ["jeo_long", "sl_bound_skirt"]: l.dye[k] = Color(top.r, top.g, top.b, 1)
+		for k in ["jarak_skirt", "jarak_s_skirt"] if l.outfit in ["joseon", "ming", "ming"] else ["chima_skirt", "hakama_skirt"]:
+			if c.has(k): l.dye[k] = Color(low.r, low.g, low.b, 1)
+		for k in ["jarak_skirt", "jarak_s_skirt"]:
+			if c.has(k) and not l.dye.has(k): l.dye[k] = l.dye.jeo_long
 	for k in ["pirate_shirt", "doublet", "hose", "wide"]:
 		if not l.dye.has(k) and Human.CLOTH[l.outfit].has(k):
 			l.dye[k] = (Human.CLOTH[l.outfit][k][1] as Color).lerp([Color(0.34, 0.22, 0.12), Color(0.16, 0.20, 0.24), Color(0.42, 0.38, 0.30), Color(0.20, 0.22, 0.12), Color(0.30, 0.10, 0.07)][rng.randi() % 5], rng.randf_range(0.2, 0.75))
@@ -314,7 +345,9 @@ func _add(i: int) -> void:
 	match f.job:
 		"sweep", "hammer", "saw", "rope": m.play(f.job, 0.0)
 		"fish": m.play("fish_reel", 0.0)
-		_: m.play("idle", 0.0)
+		"talk": m.play(["talk", "idle_b"][i % 2], 0.0)
+		"guard": m.play("idle", 0.0)
+		_: m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.0)
 	if m.anim.current_animation != "": m.anim.seek(rng.randf() * m.anim.current_animation_length, true)
 	match f.job:   # 일감
 		"hammer": _box(m.position + m.basis.z * 0.62, Vector3(1.0, 0.72, 0.6), f.yaw)
@@ -398,6 +431,10 @@ func _live(f: Dictionary, d: float) -> void:
 	var m = f.m
 	f.t -= d
 	match f.job:
+		"talk":   # 말하고, 듣고, 팔짱 끼고. 번갈아 가며
+			if f.t <= 0.0:
+				m.play(["talk", "talk", "idle_b", "idle_fold"][rng.randi() % 4], 0.8)
+				f.t = rng.randf_range(4.0, 9.0)
 		"walk":
 			if f.step == 0:
 				if f.t <= 0.0:
@@ -406,7 +443,8 @@ func _live(f: Dictionary, d: float) -> void:
 					f.goal = Vector3(x, 0, f.home.z + rng.randf_range(-0.8, 0.8))
 					f.step = 1
 			elif _go(f, d):
-				m.move(0.0)
+				m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.6)
+				m.anim.speed_scale = 1.0
 				f.t = rng.randf_range(3.0, 9.0)
 				f.step = 0
 			if f.step == 0: _turn(f, f.yaw, d)

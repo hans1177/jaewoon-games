@@ -14,14 +14,16 @@ uniform float stir = 0.0;     // 걷는 정도
 uniform float rim = 0.0;
 uniform float flare = 0.0;     // 돌 때 퍼지는 폭(m)
 uniform vec3 mid = vec3(0.0);   // 골반 자리
+uniform float art = 0.0;     // 1 = 원화에서 오려 입힌 옷: uv 는 그림 자리, 늘어진 길이는 uv2.y
 void vertex() {
 	lift = VERTEX.y;
-	float k = clamp((1.0 - UV.y) / reach, 0.0, 1.0);
+	float k = clamp((art > 0.5 ? UV2.y : 1.0 - UV.y) / reach, 0.0, 1.0);
 	vec3 rel = VERTEX - mid;
 	float a = atan(rel.x, rel.z);
 	k = k * k;
 	vec3 od = normalize(vec3(rel.x, 0.0, rel.z) + vec3(0.0001));
 	VERTEX += sway * k * mix(0.15, 1.0, smoothstep(-0.5, 0.4, dot(od, normalize(sway + vec3(0.00001)))));   // 다리 쪽으로는 덜 밀린다
+	VERTEX.z += sign(rel.z) * smoothstep(0.02, 0.16, abs(rel.z)) * k * stir * 0.15;   // 걸음 폭만큼 앞뒤로 벌어져 다리가 뚫고 나오지 않는다
 	VERTEX += od * k * flare + vec3(0.0, k * flare * 0.45, 0.0);
 	float w = sin(a * 3.0 + TIME * (2.2 + 4.5 * stir) - k * 3.0) * 0.6 + sin(a * 7.0 - TIME * (3.0 + 5.0 * stir) + k * 5.0) * 0.4;
 	vec3 out_dir = normalize(vec3(rel.x, 0.0, rel.z) + vec3(0.0001));
@@ -30,7 +32,7 @@ void vertex() {
 }
 void fragment() {
 	vec2 u = UV * uvs;
-	vec4 w = worn(texture(tex, u).rgb * tint * 1.25, texture(rou, u).r, UV);
+	vec4 w = worn(texture(tex, u).rgb * tint * mix(1.25, 1.0, art), mix(texture(rou, u).r, 0.86, art), UV);
 	ALBEDO = w.rgb;
 	NORMAL_MAP = texture(nor, u).rgb;
 	NORMAL_MAP_DEPTH = 1.1;

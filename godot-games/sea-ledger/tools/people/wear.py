@@ -47,7 +47,7 @@ class Wear:
         top=m.parts[[p['name'] for p in m.parts].index('doublet')]['clo']; Wt=(W[top.b]*np.maximum(top.w,0)[:,:,None]).sum(1); s.tw=Wt; s.trunk=Hull(np.concatenate([TP[Wt[:,s.armT].sum(1)<.12],PP]))
         s.pel=[JI['pelvis'],JI['thigh_l'],JI['thigh_r'],JI['spine_01']]
     def skw(s,P,y0,y1):   # 치맛자락 무게: 골반 + 좌우 허벅지를 부드럽게
-        w=np.zeros((len(P),len(NAMES))); t=np.clip((y0-P[:,1])/(y0-y1),0,1); lr=1/(1+np.exp(-P[:,0]*3.2)); th=.90*np.clip(t*1.25,0,1)**.7
+        w=np.zeros((len(P),len(NAMES))); t=np.clip((y0-P[:,1])/(y0-y1),0,1); lr=1/(1+np.exp(-P[:,0]*3.2)); th=.92*np.clip(t*1.7,0,1)**.6
         w[:,JI['thigh_l']]=th*lr; w[:,JI['thigh_r']]=th*(1-lr); w[:,JI['pelvis']]=(1-th)*np.clip(.4+t*2,0,1); w[:,JI['spine_01']]=(1-th)*(1-np.clip(.4+t*2,0,1)); return w
     def skirt(s,name,y0,y1,mg,flare,gap,pl,amp,n=108,rows=12,back=0.0):
         H=Hull(s.trunk.P,n); R=[];last=None; c0=H.c(y0)[0]

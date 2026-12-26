@@ -10,6 +10,7 @@ void vertex() {   // 목 아래로 내려온 긴 머리만 흔들린다
 	float k = clamp((root_y + 0.02 - VERTEX.y) * 2.4, 0.0, 1.0);
 	VERTEX += sway * k * k * 1.2 + vec3(sin(TIME * 2.3 + VERTEX.y * 9.0), 0.0, 0.0) * 0.004 * k;
 }
+uniform float own = 0.0;   // 1 = 그림에 그려진 털결을 그대로 쓴다(수염)
 uniform float lid = 99.0;   // 모자 밑단보다 위(dm)는 숨긴다
 void fragment() {
 	if (UV2.x > lid) discard;
@@ -18,11 +19,13 @@ void fragment() {
 	float s2 = texture(strand, vec2(UV.x * 31.0 + 0.3, UV.y * 0.8)).r;
 	float s3 = texture(strand, vec2(UV.x * 9.0 + 0.7, UV.y * 0.6)).r;   // 머리 뭉치
 	float g = clamp(t.r * 0.50 + (s1 - 0.5) * 1.1 + (s2 - 0.5) * 0.85 + (s3 - 0.5) * 0.5 + 0.20, 0.0, 1.0);
+	g = mix(g, clamp((t.r - 0.50) * 2.4 + 0.42 + (s2 - 0.5) * 0.25, 0.0, 1.0), own);
 	float gap = smoothstep(0.16, 0.46, g);   // 가닥 사이 그늘
 	ALBEDO = tint * mix(0.22, 1.55, g) * mix(0.55, 1.0, gap);
 	float al = t.a + (s1 - 0.5) * 0.55 * (1.0 - smoothstep(0.75, 1.0, t.a));   // 끝이 가닥으로 흩어진다
+	al = mix(al, t.a * (1.0 - smoothstep(0.86, 0.97, t.r)), own);   // 그림 가장자리의 흰 부스러기는 버린다
 	ALPHA = clamp((al - cut) / max(fwidth(al), 0.0001) * 0.7 + 0.5, 0.0, 1.0);
-	NORMAL = normalize(NORMAL + TANGENT * (s1 - 0.5) * 1.5 + TANGENT * (s2 - 0.5) * 1.1);
+	NORMAL = normalize(NORMAL + TANGENT * mix((s1 - 0.5) * 1.5 + (s2 - 0.5) * 1.1, (g - 0.5) * 1.3, own));
 	ROUGHNESS = 0.7;
 	SPECULAR = 0.22 * gap;
 }

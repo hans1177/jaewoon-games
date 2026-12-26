@@ -37,6 +37,36 @@ func _go() -> void:
 	if what.begins_with("seq-"):   # 한 동작을 24장으로 펼쳐 보기: seq-무기-동작-처음-끝
 		var sq := what.split("-")
 		for i in 24: list.append({"arms": sq[1], "outfit": "pirate", "beard": "full", "sex": "m", "hair": "short02"})
+	if what.begins_with("east"):   # 동아시아 옷: 앞(윗줄) · 뒤(아랫줄). east1 = 걷는 중
+		for i in 14:
+			var q: Array = [["m", "joseon", "sangtu", "", "shoes_low"], ["f", "joseon", "jjok", "", "shoes_low"], ["m", "ming", "ming", "", "shoes_low"], ["f", "ming", "ssang", "", "shoes_low"], ["m", "edo", "chonmage", "", "geta"], ["f", "edo", "suihatsu", "", "geta"], ["m", "joseon_work", "sangtu", "", "straw"]][i % 7]
+			list.append({"sex": q[0], "outfit": q[1], "hair": q[2], "hat": q[3], "shoes": q[4], "type": "east_asia", "arms": "", "beard": "wisp" if q[0] == "m" and i % 2 == 0 else ""})
+	if what.begins_with("nf-"):   # 나라 얼굴: nf-m-korea+japan+china (나라마다 한 줄 여섯)
+		for nn2 in what.get_slice("-", 2).split("+"):
+			for i in 6:
+				var nb: Dictionary = H.DEFAULT.duplicate(true)
+				nb.sex = what.get_slice("-", 1)
+				var nl: Dictionary = H.nation_look(nn2, nb)
+				H.nation_face(nl, nn2, i)
+				if not nn2 in ["korea", "japan", "china"]: nl.hair = H.HAIRS[nl.sex][[1, 0, 4, 2, 3, 0][i] if nl.sex == "m" else [0, 1, 2, 0, 1, 2][i]]
+				nl.hat = ""
+				nl.age = [0.0, 0.25, 0.1, 0.4, 0.15, 0.6][i]
+				list.append(nl)
+	if what.begins_with("fit-"):   # 옷 크게: fit-옷_동작 (남 앞·옆·뒤, 여 앞·옆·뒤)
+		for i in 6: list.append({"sex": "m" if i < 3 else "f", "outfit": what.get_slice("-", 1), "type": "east_asia", "skin": 1, "hair_col": "black", "hair": {"joseon": ["sangtu", "jjok"], "ming": ["ming", "ssang"], "edo": ["chonmage", "suihatsu"]}.get(what.get_slice("-", 1), ["short02", "braid01"])[int(i > 2)], "shoes": "geta" if what.contains("edo") else "shoes_low"})
+	if what.begins_with("mug-"):   # 얼굴 크게: mug-나라 (첫 칸은 주인공)
+		var pf2 = load("res://scripts/port_folk.gd").new()
+		pf2.kin = what.trim_prefix("mug-")
+		pf2.rng.seed = 11
+		pf2.hero = H.nation_look("portugal", H.DEFAULT.duplicate(true))
+		list.append(pf2.hero)
+		for i in 17: list.append(pf2.look(i, ["sweep", "hammer", "carry", "talk", "rope", "fish", "guard"][i % 7]))
+	if what.begins_with("hat-"):   # 모자·머리 쓴 모습 크게(앞줄 비스듬히, 뒷줄 옆)
+		var hs0: Array = what.trim_prefix("hat-").split("_")
+		for sd in 2:
+			for k in hs0:
+				var q2: PackedStringArray = str(k).split("+")
+				list.append({"sex": "f" if q2.size() > 2 else "m", "hat": q2[0], "hair": q2[1] if q2.size() > 1 else "short02", "type": "east_asia" if q2.size() > 1 else "med", "skin": 1 if q2.size() > 1 else 2, "hair_col": "black" if q2.size() > 1 else "dark", "outfit": "joseon" if q2.size() > 1 else "sailor", "acc": ["manggeon"] if q2.size() > 1 and q2[1] == "sangtu" else []})
 	if what.begins_with("folk-"):   # 항구 주민 차림: folk-나라
 		var pf = load("res://scripts/port_folk.gd").new()
 		pf.kin = what.trim_prefix("folk-")
@@ -80,9 +110,9 @@ func _go() -> void:
 				list.append(H.nation_look(n, H.DEFAULT.merged({"sex": "m" if list.size() % 2 == 0 else "f", "beard": "full" if list.size() % 4 == 0 else ""}, true)))
 		"asia", "asia_back":
 			for q in [["m", "sangtu", "gat", ["manggeon"], ""], ["m", "sangtu", "", ["manggeon"], "full"], ["m", "ming", "", [], "full"], ["m", "ming", "square", [], ""], ["m", "chonmage", "", [], ""], ["m", "sohatsu", "", [], ""], ["f", "daenggi", "", [], ""], ["f", "jjok", "", [], ""], ["f", "ssang", "", [], ""], ["f", "suihatsu", "", [], ""], ["f", "sohatsu", "", [], ""], ["f", "braid01", "gat", [], ""]]:
-				list.append({"sex": q[0], "hair": q[1], "hat": q[2], "acc": q[3], "beard": q[4], "type": "east_asia", "skin": 1, "hair_col": "black", "outfit": "jeogori", "shoes": "shoes_low"})
+				list.append({"sex": q[0], "hair": q[1], "hat": q[2], "acc": q[3], "beard": q[4], "type": "east_asia", "skin": 1, "hair_col": "black", "outfit": "joseon", "shoes": "shoes_low"})
 		"wear", "wear_back":
-			var o := [["voyager", "beret", "rapier", "med", "boots_tall"], ["sailor", "bandana", "cutlass", "north", "shoes_low"], ["merchant", "beret", "staff", "med", "shoes_low"], ["hunter", "wide", "crossbow", "west_africa", "boots_tall"], ["caftan", "turban", "astrolabe", "west_asia", "shoes_low"], ["jeogori", "", "spear", "east_asia", "shoes_low"]]
+			var o := [["voyager", "beret", "rapier", "med", "boots_tall"], ["sailor", "bandana", "cutlass", "north", "shoes_low"], ["merchant", "beret", "staff", "med", "shoes_low"], ["hunter", "wide", "crossbow", "west_africa", "boots_tall"], ["caftan", "turban", "astrolabe", "west_asia", "shoes_low"], ["joseon", "", "spear", "east_asia", "shoes_low"]]
 			for i in 12:
 				var q: Array = o[i % 6]
 				var d: Dictionary = H.TYPES[q[3]]
@@ -96,15 +126,73 @@ func _go() -> void:
 		h.build(list[i])
 		hs.append(h)
 	await process_frame
-	if what.begins_with("folk-"):
+	if what.begins_with("folk-") or what.begins_with("east"):
 		fl.visible = false
 		for i in hs.size():
 			hs[i].position = Vector3((i % 7 - 3) * 0.92, -(i / 7) * 2.08, 0)
 			hs[i].rotation_degrees.y = [18, -22, 30, -12, 24, -28, 10][i % 7]
-			hs[i].play("idle", 0.0)
+			hs[i].play("walk" if what == "east1" else "idle", 0.0)
+			if what.begins_with("east"): hs[i].rotation_degrees.y = (0 if i < 7 else 180) + (25 if i % 2 else -15)
 		cam.position = Vector3(0, -0.12, 11.0)
 		cam.fov = 21.5
 		cam.look_at(Vector3(0, -0.12, 0))
+	if what.begins_with("hat-"):
+		fl.visible = false
+		var nn := hs.size() / 2
+		for i in hs.size():
+			hs[i].position = Vector3((i % nn - (nn - 1) * 0.5) * 0.46, -(i / nn) * 0.62, 0)
+			hs[i].rotation_degrees.y = 20 if i < nn else 82
+			hs[i].play("idle", 0.0)
+			for pn in hs[i].parts:
+				if not str(pn) in ["body", "eyes", "lashes", "neck_edge"] and not str(pn).begins_with("hair") and not str(pn).begins_with("tie") and not str(pn).begins_with("brow") and not str(pn).begins_with("hat") and not str(pn).begins_with("mang"): hs[i].parts[pn].layers = 2
+		cam.cull_mask = 1
+		cam.position = Vector3(0, 1.30, 9.0)
+		cam.fov = 8.4
+		cam.look_at(Vector3(0, 1.30, 0))
+	if what.begins_with("nf-"):
+		fl.visible = false
+		var rows2 := hs.size() / 6
+		for i in hs.size():
+			hs[i].position = Vector3((i % 6 - 2.5) * 0.44, -(i / 6) * 4.0, 0)
+			hs[i].rotation_degrees.y = 22
+			hs[i].play("idle", 0.0)
+		cam.queue_free()
+		for r2 in rows2:   # 줄마다 화면을 나눠 머리만 크게
+			var sv := SubViewport.new()
+			sv.size = Vector2i(1280, 720 / rows2)
+			sv.world_3d = w.get_world_3d()
+			sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			root.add_child(sv)
+			var c3 := Camera3D.new()
+			sv.add_child(c3)
+			c3.projection = Camera3D.PROJECTION_ORTHOGONAL
+			c3.size = 2.72 * (720.0 / rows2) / 1280.0
+			c3.position = Vector3(0, (1.60 if what.contains("-m-") else 1.47) - r2 * 4.0, 5)
+			var tr3 := TextureRect.new()
+			tr3.texture = sv.get_texture()
+			tr3.position = Vector2(0, r2 * 720 / rows2)
+			root.add_child(tr3)
+	if what.begins_with("fit-"):
+		fl.visible = false
+		for i in hs.size():
+			hs[i].position = Vector3((i - 2.5) * 0.98, 0, 0)
+			hs[i].rotation_degrees.y = [12, 80, 180][i % 3]
+			hs[i].play(what.get_slice("-", 2), 0.0)
+		cam.position = Vector3(0, 0.92, 12.0)
+		cam.fov = 16.0
+		cam.look_at(Vector3(0, 0.92, 0))
+	if what.begins_with("mug-"):
+		fl.visible = false
+		for i in hs.size():
+			hs[i].position = Vector3((i % 6 - 2.5) * 0.52, -(i / 6) * 0.56, 0)
+			hs[i].rotation_degrees.y = 16
+			hs[i].play("idle", 0.0)
+			for pn in hs[i].parts:
+				if not (str(pn) in ["body", "eyes", "lashes", "neck_edge", "git_s", "git_x"] or str(pn).begins_with("hair") or str(pn).begins_with("brow") or str(pn).begins_with("beard")) and not H.HATS.get(hs[i].look.hat, {}).has(pn): hs[i].parts[pn].layers = 2
+		cam.cull_mask = 1
+		cam.position = Vector3(0, 1.02, 9.0)
+		cam.fov = 11.0
+		cam.look_at(Vector3(0, 1.02, 0))
 	if what.begins_with("seq-"):
 		var sq := what.split("-")
 		fl.visible = false
@@ -255,7 +343,7 @@ func _go() -> void:
 			for i in 2: hs[i].position.x = i * 0.46 - 0.23; hs[i].rotation_degrees.y = 14 - i * 28
 			hs[1].position.y = 0.13
 			cam.position = Vector3(0, 1.62, 2.1); cam.look_at(Vector3(0, 1.60, 0)); cam.fov = 21
-		_ when not what.begins_with("seq-") and not what.begins_with("folk-"):
+		_ when not what.begins_with("seq-") and not what.begins_with("folk-") and not what.begins_with("mug-") and not what.begins_with("hat-") and not what.begins_with("fit-") and not what.begins_with("nf-") and not what.begins_with("east"):
 			for i in 2: hs[i].position.x = i * 1.1 - 0.55; hs[i].rotation_degrees.y = 18 - i * 36
 			cam.position = Vector3(0, 1.1, 5.4); cam.look_at(Vector3(0, 0.88, 0)); cam.fov = 24
 	if a.size() > 2 and a[2].begins_with("show"):   # 영상: show_combo · show_dodge · show_ult · show_die

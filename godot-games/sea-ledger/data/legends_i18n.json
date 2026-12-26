@@ -1,1 +1,895 @@
-{"-": {}}
+{
+  "kraken": {
+    "title": {
+      "en": "The Hand Beneath the North Sea",
+      "ja": "北海の下の手",
+      "zh_CN": "北海之下的手"
+    },
+    "region": {
+      "en": "North Sea",
+      "ja": "北海",
+      "zh_CN": "北海"
+    },
+    "clue": {
+      "en": "A dockside account from the North Sea records something thicker than an anchor rope wrapping itself around the hull.",
+      "ja": "北海の船着場の手記には、錨綱よりも太いものが船体に巻きついたと記されている。",
+      "zh_CN": "北海码头的手记记载，有比锚绳还粗的东西缠住了船体。"
+    },
+    "lead": {
+      "en": "Sail to the ports named in the North Sea account and identify the waters where the creature seized a ship.",
+      "ja": "北海の手記に名が残る港へ航海し、怪物が船をつかんだ海域を確かめる。",
+      "zh_CN": "驶向北海手记中留下名字的港口，确认怪物抓住船只的海域。"
+    },
+    "ending": {
+      "en": "On the last page of the North Sea log, we recorded the course along which the giant tentacles withdrew.",
+      "ja": "北海の航海日誌の最後の頁に、巨大な触手が退いた航跡を記した。",
+      "zh_CN": "在北海航海日志的最后一页，记下了巨大触手退去的航迹。"
+    },
+    "p1": {
+      "en": "Tentacle Slam",
+      "ja": "触手の叩きつけ",
+      "zh_CN": "触手猛砸"
+    },
+    "p2": {
+      "en": "Twin Tentacle Smash",
+      "ja": "双触手の強打",
+      "zh_CN": "双触手重击"
+    },
+    "p3": {
+      "en": "Whirlpool",
+      "ja": "渦潮",
+      "zh_CN": "漩涡"
+    },
+    "p4": {
+      "en": "Ink Torrent",
+      "ja": "墨の奔流",
+      "zh_CN": "墨汁洪流"
+    }
+  },
+  "sea_serpent": {
+    "title": {
+      "en": "The Ring on the Horizon",
+      "ja": "水平線の輪",
+      "zh_CN": "地平线上的环"
+    },
+    "region": {
+      "en": "Atlantic Ocean",
+      "ja": "大西洋",
+      "zh_CN": "大西洋"
+    },
+    "clue": {
+      "en": "Several accounts left by merchant ships that never returned overlap in describing a single trace crossing the distant current.",
+      "ja": "帰らなかった商船が残した幾つもの手記には、遠い潮流を横切る一本の跡が重なっている。",
+      "zh_CN": "未能归来的商船留下的多份手记中，都有一道横越远处水流的痕迹。"
+    },
+    "lead": {
+      "en": "Sail the waters of London, Dublin and Bordeaux yourself to compare the overlapping tracks. Merchant ships carrying London wool to Bordeaux once followed this route.",
+      "ja": "ロンドン・ダブリン・ボルドーの海域を実際に航海し、重なる航跡を確かめる。ロンドンの羊毛をボルドーへ運ぶ商船が通った道だ。",
+      "zh_CN": "亲自航行于伦敦、都柏林、波尔多海域，确认重叠的航迹。这曾是将伦敦羊毛运往波尔多的商船经过的航线。"
+    },
+    "ending": {
+      "en": "We marked the waters where we encountered the sea serpent on the chart. The next fleet will be able to recognize the trace.",
+      "ja": "大海蛇と出くわした海路を海図に残した。次の船団はその跡を見分けられるだろう。",
+      "zh_CN": "在海图上记下了遭遇大海蛇的水路。下一支船队应该能辨认那道痕迹。"
+    },
+    "p1": {
+      "en": "Tail Sweep",
+      "ja": "尾の一振り",
+      "zh_CN": "甩尾"
+    },
+    "p2": {
+      "en": "Coiling Body",
+      "ja": "胴体の巻きつき",
+      "zh_CN": "躯体缠绕"
+    },
+    "p3": {
+      "en": "Submerged Charge",
+      "ja": "潜水突進",
+      "zh_CN": "潜水冲撞"
+    },
+    "p4": {
+      "en": "Repeated Bites",
+      "ja": "連続噛みつき",
+      "zh_CN": "连续撕咬"
+    }
+  },
+  "siren": {
+    "title": {
+      "en": "The Song from the Rocky Isle",
+      "ja": "岩の島から聞こえた歌",
+      "zh_CN": "岩岛传来的歌声"
+    },
+    "region": {
+      "en": "Mediterranean Sea",
+      "ja": "地中海",
+      "zh_CN": "地中海"
+    },
+    "clue": {
+      "en": "The lyrics in the voyage accounts differ. Read without the lyrics, however, they all describe the same rocky island.",
+      "ja": "航海の手記にある歌詞はそれぞれ異なる。歌詞を除いて読むと、皆が同じ岩の島を記録していた。",
+      "zh_CN": "航海手记中的歌词各不相同。去掉歌词再读，却发现所有人都记录了同一座岩岛。"
+    },
+    "lead": {
+      "en": "Sail the waters of Venice, Naples, Marseille and Genoa to find where the song was heard.",
+      "ja": "ヴェネツィア・ナポリ・マルセイユ・ジェノヴァの海域へ航海し、歌が聞こえた海路を探す。",
+      "zh_CN": "驶往威尼斯、那不勒斯、马赛和热那亚海域，寻找听见歌声的水路。"
+    },
+    "ending": {
+      "en": "Beneath the blank musical staff in the log, we wrote the route by which the ship returned. The song no longer obscures the way.",
+      "ja": "航海日誌の空白の五線譜の下に、船が戻った海路を記した。歌はもう海路を隠さない。",
+      "zh_CN": "在航海日志空白的五线谱下，记下了船只归来的水路。歌声不再遮蔽航路。"
+    },
+    "p1": {
+      "en": "Alluring Wave",
+      "ja": "誘惑の波動",
+      "zh_CN": "诱惑波动"
+    },
+    "p2": {
+      "en": "Song of Confusion",
+      "ja": "混乱の歌",
+      "zh_CN": "混乱之歌"
+    },
+    "p3": {
+      "en": "Illusion Wave",
+      "ja": "幻影の波動",
+      "zh_CN": "幻影波动"
+    },
+    "p4": {
+      "en": "Reef Wave",
+      "ja": "暗礁の波動",
+      "zh_CN": "暗礁波动"
+    }
+  },
+  "ghost_ship": {
+    "title": {
+      "en": "A Sail Without a Wake",
+      "ja": "航跡なき帆",
+      "zh_CN": "没有航迹的帆"
+    },
+    "region": {
+      "en": "Fog at Sea",
+      "ja": "航海中の霧",
+      "zh_CN": "航行中的迷雾"
+    },
+    "clue": {
+      "en": "A midnight voyage account records a sail that never emerges from the fog. Not a single port is named.",
+      "ja": "真夜中の航海手記には、霧の外へ出てこない帆が記されている。港の名前は一つもない。",
+      "zh_CN": "午夜的航海手记记载着一面始终不驶出迷雾的帆。其中没有任何港口的名字。"
+    },
+    "lead": {
+      "en": "On any route, you must actually sight the ghost ship in the fog while sailing. It does not appear in port.",
+      "ja": "どの航路でも、航海中に実際に霧の中の幽霊船を目撃しなければならない。港には現れない。",
+      "zh_CN": "无论哪条航线，都必须在航行中亲眼目睹雾中的幽灵船。它不会在港口出现。"
+    },
+    "ending": {
+      "en": "When the fog cleared, the strange sail vanished. This time, both the sighting and the battle were recorded in the returning ship's log.",
+      "ja": "霧が晴れると見知らぬ帆は消えた。今度は戻った船の航海日誌に目撃と戦いをともに記した。",
+      "zh_CN": "雾散后，陌生的帆消失了。这次，归来的船在航海日志中同时记下了目击和战斗。"
+    },
+    "p1": {
+      "en": "Ghostly Cannon Fire",
+      "ja": "幽霊の砲撃",
+      "zh_CN": "幽灵炮击"
+    },
+    "p2": {
+      "en": "Phantom Volley",
+      "ja": "亡霊の一斉射撃",
+      "zh_CN": "亡灵齐射"
+    },
+    "p3": {
+      "en": "Cursed Cannonball",
+      "ja": "呪いの砲弾",
+      "zh_CN": "诅咒炮弹"
+    },
+    "p4": {
+      "en": "Cursed Fire Volley",
+      "ja": "呪いの炎の一斉射撃",
+      "zh_CN": "诅咒火焰齐射"
+    }
+  },
+  "charybdis": {
+    "title": {
+      "en": "The Devouring Sea",
+      "ja": "呑み込む海",
+      "zh_CN": "吞噬之海"
+    },
+    "region": {
+      "en": "Strait of Messina",
+      "ja": "メッシーナ海峡",
+      "zh_CN": "墨西拿海峡"
+    },
+    "clue": {
+      "en": "Accounts by fishermen of the strait tell of ships sucked beneath the sea together with a column of water.",
+      "ja": "海峡の漁師の手記には、船が水柱とともに海の底へ吸い込まれたと記されている。",
+      "zh_CN": "海峡渔民的手记记载，船只连同水柱被吸入海底。"
+    },
+    "lead": {
+      "en": "Sail the waters of Naples, Messina and Syracuse to learn the tide at which the whirlpool opens.",
+      "ja": "ナポリ・メッシーナ・シラクサの海域を航海し、渦潮が開く潮時を確かめる。",
+      "zh_CN": "驶往那不勒斯、墨西拿、锡拉库萨海域，确认漩涡开启的潮时。"
+    },
+    "ending": {
+      "en": "We charted the passage where the whirlpool subsided. Ships that know the tides can now cross the strait.",
+      "ja": "渦潮が収まった海路を海図に描いた。潮時を知る船は、今や海峡を渡ることができる。",
+      "zh_CN": "在海图上绘出了漩涡平息的水路。知道潮时的船如今可以穿过海峡。"
+    },
+    "p1": {
+      "en": "Devouring Current",
+      "ja": "呑み込む潮流",
+      "zh_CN": "吞噬水流"
+    },
+    "p2": {
+      "en": "Waterspout",
+      "ja": "水柱",
+      "zh_CN": "水柱"
+    },
+    "p3": {
+      "en": "Reef Collision",
+      "ja": "暗礁衝突",
+      "zh_CN": "暗礁碰撞"
+    },
+    "p4": {
+      "en": "Great Whirlpool",
+      "ja": "大渦潮",
+      "zh_CN": "大漩涡"
+    }
+  },
+  "leviathan": {
+    "title": {
+      "en": "The Back in the Depths",
+      "ja": "深みの背",
+      "zh_CN": "深处的脊背"
+    },
+    "region": {
+      "en": "Off Iberia",
+      "ja": "イベリア沖",
+      "zh_CN": "伊比利亚近海"
+    },
+    "clue": {
+      "en": "Accounts of Atlantic routes tell the same story: 'We thought it was an island and dropped anchor, but the island moved.'",
+      "ja": "大西洋航路の手記には『島だと思って錨を下ろしたら、島が動いた』という話がある。",
+      "zh_CN": "大西洋航线的手记中都有这样的故事：‘以为是岛而抛锚，结果那座岛动了。’"
+    },
+    "lead": {
+      "en": "Sail off Lisbon, Cádiz and Porto to locate the waters where the moving island appeared.",
+      "ja": "リスボン・カディス・ポルト沖を航海し、動く島が現れた海域を探す。",
+      "zh_CN": "驶往里斯本、加的斯和波尔图近海，寻找移动岛屿出现的海域。"
+    },
+    "ending": {
+      "en": "We marked the spot on the chart where the giant back vanished beneath the sea. No one knows whether it was a whale or a monster.",
+      "ja": "巨大な背が海の底へ消えた場所に海図の印を残した。それが鯨だったのか怪物だったのか、誰も知らない。",
+      "zh_CN": "在巨大脊背消失于海底的位置留下海图标记。没有人知道那究竟是鲸还是怪物。"
+    },
+    "p1": {
+      "en": "Tail Slam",
+      "ja": "尾の叩きつけ",
+      "zh_CN": "尾部猛击"
+    },
+    "p2": {
+      "en": "Giant Wave",
+      "ja": "巨大波",
+      "zh_CN": "巨浪"
+    },
+    "p3": {
+      "en": "Water Spray",
+      "ja": "潮吹き",
+      "zh_CN": "喷水"
+    },
+    "p4": {
+      "en": "Submerged Ram",
+      "ja": "潜水体当たり",
+      "zh_CN": "潜水撞击"
+    }
+  },
+  "sea_monk": {
+    "title": {
+      "en": "Prayer Beneath the Water",
+      "ja": "水中の祈り",
+      "zh_CN": "水中的祈祷"
+    },
+    "region": {
+      "en": "Baltic Sea",
+      "ja": "バルト海",
+      "zh_CN": "波罗的海"
+    },
+    "clue": {
+      "en": "A fisherman's account records: 'A hooded head rose above the water and stared at us.'",
+      "ja": "漁師の手記には『頭巾をかぶった頭が水面に浮かび、私たちを見つめた』と記されている。",
+      "zh_CN": "渔民的手记记载：‘一个戴着兜帽的头浮出水面，望着我们。’"
+    },
+    "lead": {
+      "en": "Sail the waters of Copenhagen, Oslo and Gdańsk in search of the passage where the hooded shadow appeared.",
+      "ja": "コペンハーゲン・オスロ・グダニスクの海域を航海し、頭巾をかぶった影が現れた海路を探す。",
+      "zh_CN": "驶往哥本哈根、奥斯陆和格但斯克海域，寻找戴兜帽的身影出现的水路。"
+    },
+    "ending": {
+      "en": "We drew a small cross where the hooded shadow withdrew. Fishermen do not cast nets in those waters.",
+      "ja": "頭巾をかぶった影が退いた場所に小さな十字を描いた。漁師たちはその海路で網を投げない。",
+      "zh_CN": "在戴兜帽的身影退去之处画了一个小十字。渔民不在那条水路撒网。"
+    },
+    "p1": {
+      "en": "Cursed Prayer",
+      "ja": "呪いの祈り",
+      "zh_CN": "诅咒祈祷"
+    },
+    "p2": {
+      "en": "Water-Scale Shot",
+      "ja": "水の鱗射撃",
+      "zh_CN": "水鳞射击"
+    },
+    "p3": {
+      "en": "Dark Waves",
+      "ja": "闇の波",
+      "zh_CN": "黑暗波浪"
+    },
+    "p4": {
+      "en": "Call of the Deep",
+      "ja": "深海の呼び声",
+      "zh_CN": "深海呼唤"
+    }
+  },
+  "aspidochelone": {
+    "title": {
+      "en": "The Island Where a Fire Was Lit",
+      "ja": "火を起こした島",
+      "zh_CN": "点火的岛屿"
+    },
+    "region": {
+      "en": "North Atlantic",
+      "ja": "北大西洋",
+      "zh_CN": "北大西洋"
+    },
+    "clue": {
+      "en": "In the monks' voyage accounts it is written: 'When we lit a fire on the island, the ground shook and sank into the sea.'",
+      "ja": "修道士たちの航海記には『島で火を起こすと地面が揺れ、海へ沈んだ』と記されている。",
+      "zh_CN": "修道士的航海记记载：‘在岛上点火后，大地摇晃着沉入海中。’"
+    },
+    "lead": {
+      "en": "Sail the waters of Dublin, Edinburgh and Bergen to find where the moving island was sighted.",
+      "ja": "ダブリン・エディンバラ・ベルゲンの海域を航海し、動く島が目撃された海路を探す。",
+      "zh_CN": "驶往都柏林、爱丁堡和卑尔根海域，寻找曾目击移动岛屿的水路。"
+    },
+    "ending": {
+      "en": "The moving island returned beneath the sea. On the chart we wrote, 'Do not light a fire here.'",
+      "ja": "動く島は海の底へ戻った。海図には『ここで火を起こしてはならない』と記した。",
+      "zh_CN": "移动岛屿回到了海底。海图上写着：‘不要在此点火。’"
+    },
+    "p1": {
+      "en": "Back Shake",
+      "ja": "背の揺さぶり",
+      "zh_CN": "摇晃背部"
+    },
+    "p2": {
+      "en": "Water Spray",
+      "ja": "潮吹き",
+      "zh_CN": "喷水"
+    },
+    "p3": {
+      "en": "Dive",
+      "ja": "潜水",
+      "zh_CN": "潜水"
+    },
+    "p4": {
+      "en": "Great Tidal Wave",
+      "ja": "大津波",
+      "zh_CN": "大海啸"
+    }
+  },
+  "umibozu": {
+    "title": {
+      "en": "The Shadow That Asks for a Ladle",
+      "ja": "柄杓を求める影",
+      "zh_CN": "索要水瓢的黑影"
+    },
+    "region": {
+      "en": "Waters Near Japan",
+      "ja": "日本近海",
+      "zh_CN": "日本近海"
+    },
+    "clue": {
+      "en": "Fishermen say that if you meet the Umibozu, hand it a ladle with a hole in the bottom. The accounts tell of those who did so and returned alive.",
+      "ja": "漁師たちは海坊主に出会ったら、底の抜けた柄杓を渡せと言う。手記にはそうして生還した話が記されている。",
+      "zh_CN": "渔民说，遇到海坊主时要递给它一只没有底的水瓢。手记中记载了这样做而活着归来的人。"
+    },
+    "lead": {
+      "en": "Sail the waters of Nagasaki, Osaka and Edo at night to find where the black shadow rose.",
+      "ja": "長崎・大阪・江戸の海域を夜に航海し、黒い影が湧き上がった海路を探す。",
+      "zh_CN": "夜间驶往长崎、大阪和江户海域，寻找黑影升起的水路。"
+    },
+    "ending": {
+      "en": "The black shadow sank into the sea. Ever since, the crew always carries a ladle with a hole in the bottom.",
+      "ja": "黒い影は海へ沈んだ。それ以来、船員たちは底の抜けた柄杓を必ず持ち歩く。",
+      "zh_CN": "黑影沉入海中。自那以后，船员们总是带着一只没有底的水瓢。"
+    },
+    "p1": {
+      "en": "Water Deluge",
+      "ja": "水浴びせ",
+      "zh_CN": "倾泻海水"
+    },
+    "p2": {
+      "en": "Black Waves",
+      "ja": "黒い波",
+      "zh_CN": "黑色波浪"
+    },
+    "p3": {
+      "en": "Ship Pull",
+      "ja": "船の引き寄せ",
+      "zh_CN": "拉拽船只"
+    },
+    "p4": {
+      "en": "Giant Hand",
+      "ja": "巨大な手",
+      "zh_CN": "巨手"
+    }
+  },
+  "imugi": {
+    "title": {
+      "en": "The Serpent That Could Not Ascend",
+      "ja": "昇天できなかった蛇",
+      "zh_CN": "未能升天的蛇"
+    },
+    "region": {
+      "en": "Off Joseon",
+      "ja": "朝鮮沖",
+      "zh_CN": "朝鲜近海"
+    },
+    "clue": {
+      "en": "Fishermen tell of a long shadow that tried to rise into the sky on a stormy night at sea, only to fall back down.",
+      "ja": "漁師の話には、嵐の夜の海から天へ昇ろうとして落ちる長い影が出てくる。",
+      "zh_CN": "渔民的故事中，暴风雨之夜的海上有一道长影试图升天，却又坠落。"
+    },
+    "lead": {
+      "en": "Sail off Busan and Incheon to find the waters where the Imugi thrashed.",
+      "ja": "釜山・仁川沖を航海し、イムギがもがいた海路を探す。",
+      "zh_CN": "驶往釜山、仁川近海，寻找螭龙挣扎的水路。"
+    },
+    "ending": {
+      "en": "When the storm cleared, the Imugi vanished into the deep sea. Perhaps one day it will obtain the wish-granting jewel and ascend to the heavens.",
+      "ja": "嵐が去るとイムギは深い海へ消えた。いつか如意珠を得て天に昇るかもしれない。",
+      "zh_CN": "风暴散去，螭龙消失在深海中。也许有一天它会得到如意珠，升入天空。"
+    },
+    "p1": {
+      "en": "Tail Coiling",
+      "ja": "尾の巻きつき",
+      "zh_CN": "尾部缠绕"
+    },
+    "p2": {
+      "en": "Ascending Waterspout",
+      "ja": "水柱昇天",
+      "zh_CN": "水柱升天"
+    },
+    "p3": {
+      "en": "Summon Lightning",
+      "ja": "雷を呼ぶ",
+      "zh_CN": "召唤闪电"
+    },
+    "p4": {
+      "en": "Wish-Granting Jewel Flash",
+      "ja": "如意珠の閃光",
+      "zh_CN": "如意珠闪光"
+    }
+  },
+  "makara": {
+    "title": {
+      "en": "The Beast on the Temple Gate",
+      "ja": "寺院の門の怪獣",
+      "zh_CN": "寺门怪兽"
+    },
+    "region": {
+      "en": "Malabar Coast",
+      "ja": "マラバール海岸",
+      "zh_CN": "马拉巴尔海岸"
+    },
+    "clue": {
+      "en": "Fishermen believe that the makara carved on the temple gate returns to the sea at night. An account records it overturning a ship with its trunk.",
+      "ja": "漁師たちは寺院の門に刻まれたマカラが夜になると海へ戻ると信じている。手記には鼻で船をひっくり返したという記録がある。",
+      "zh_CN": "渔民相信，刻在寺门上的摩伽罗夜晚会回到海中。手记记载它用长鼻掀翻了船只。"
+    },
+    "lead": {
+      "en": "Sail off Calicut, Cochin and Goa to find the waters where the Makara appeared.",
+      "ja": "カリカット・コーチン・ゴア沖を航海し、マカラが現れた海路を探す。",
+      "zh_CN": "驶往卡利卡特、科钦和果阿近海，寻找摩伽罗出现的水路。"
+    },
+    "ending": {
+      "en": "The Makara disappeared amid the spray. The next morning, droplets were said to have formed on the carvings of the temple gate.",
+      "ja": "マカラは水しぶきの中へ消えた。翌朝、寺院の門の彫刻に水滴が付いていたという。",
+      "zh_CN": "摩伽罗消失于水花之中。据说次日清晨，寺门雕刻上凝结了水珠。"
+    },
+    "p1": {
+      "en": "Trunk Sweep",
+      "ja": "鼻の一振り",
+      "zh_CN": "长鼻横扫"
+    },
+    "p2": {
+      "en": "Rending Bite",
+      "ja": "噛み裂き",
+      "zh_CN": "撕咬"
+    },
+    "p3": {
+      "en": "Tail Wave",
+      "ja": "尾の波",
+      "zh_CN": "尾部波浪"
+    },
+    "p4": {
+      "en": "Deep-Sea Rush",
+      "ja": "深海突進",
+      "zh_CN": "深海冲刺"
+    }
+  },
+  "sea_dragon_king": {
+    "title": {
+      "en": "Wrath of the Crystal Palace",
+      "ja": "水晶宮の怒り",
+      "zh_CN": "水晶宫之怒"
+    },
+    "region": {
+      "en": "South China Sea",
+      "ja": "南シナ海",
+      "zh_CN": "南海"
+    },
+    "clue": {
+      "en": "Seafarers make offerings to the Dragon King before setting sail. Accounts say that ships which skipped the rite saw dragon scales in the storm.",
+      "ja": "船乗りたちは出航前に竜王を祀る。手記には祭祀を怠った船が嵐の中で竜の鱗を見たとある。",
+      "zh_CN": "船员们出航前会祭祀龙王。手记记载，未举行祭祀的船在风暴中看到了龙鳞。"
+    },
+    "lead": {
+      "en": "Sail the waters of Guangzhou, Ningbo and Xiamen to find where the dragon's scales were seen.",
+      "ja": "広州・寧波・厦門の海域を航海し、竜の鱗が見えた海路を探す。",
+      "zh_CN": "驶往广州、宁波、厦门海域，寻找见到龙鳞的水路。"
+    },
+    "ending": {
+      "en": "The storm passed and the sea grew calm. From that day on, the crew never missed the rite before setting sail.",
+      "ja": "嵐が去り、海が静まった。船員たちはその日から出航前の祭祀を欠かさなくなった。",
+      "zh_CN": "风暴散去，海面恢复平静。船员们从那天起再也不遗漏出航前的祭祀。"
+    },
+    "p1": {
+      "en": "Summon Storm",
+      "ja": "嵐を呼ぶ",
+      "zh_CN": "召唤风暴"
+    },
+    "p2": {
+      "en": "Tidal Wave",
+      "ja": "津波",
+      "zh_CN": "海啸"
+    },
+    "p3": {
+      "en": "Dragon's Breath",
+      "ja": "竜の息吹",
+      "zh_CN": "龙之吐息"
+    },
+    "p4": {
+      "en": "Scale Rush",
+      "ja": "鱗の突進",
+      "zh_CN": "龙鳞冲撞"
+    }
+  },
+  "barbarossa": {
+    "title": {
+      "en": "The Redbeard's Galley",
+      "ja": "赤ひげのガレー船",
+      "zh_CN": "红胡子的桨帆船"
+    },
+    "region": {
+      "en": "North African Coast",
+      "ja": "北アフリカ沿岸",
+      "zh_CN": "北非海岸"
+    },
+    "clue": {
+      "en": "Merchant ships' accounts say that when a red-flagged galley appears on the horizon, all is lost.",
+      "ja": "商船の手記には、赤い旗のガレー船が水平線に現れたら終わりだと記されている。",
+      "zh_CN": "商船手记中都写道，一旦红旗桨帆船出现在地平线上，一切就完了。"
+    },
+    "lead": {
+      "en": "Sail the waters of Algiers, Tunis and Istanbul to confirm the Redbeard fleet's route.",
+      "ja": "アルジェ・チュニス・イスタンブールの海域を航海し、赤ひげ艦隊の航路を確かめる。",
+      "zh_CN": "驶往阿尔及尔、突尼斯和伊斯坦布尔海域，确认红胡子舰队的航线。"
+    },
+    "ending": {
+      "en": "The Redbeard's galley withdrew. It is said he later became an Ottoman navy admiral.",
+      "ja": "赤ひげのガレー船は退いた。彼は後にオスマン海軍の提督になったと伝えられる。",
+      "zh_CN": "红胡子的桨帆船退去。据说他后来成为奥斯曼海军提督。"
+    },
+    "p1": {
+      "en": "Galley Charge",
+      "ja": "ガレー船突撃",
+      "zh_CN": "桨帆船冲锋"
+    },
+    "p2": {
+      "en": "Volley",
+      "ja": "一斉射撃",
+      "zh_CN": "齐射"
+    },
+    "p3": {
+      "en": "Grappling Hooks",
+      "ja": "鉤縄掛け",
+      "zh_CN": "抛钩"
+    },
+    "p4": {
+      "en": "Pirate Fleet Encirclement",
+      "ja": "海賊艦隊包囲",
+      "zh_CN": "海盗舰队包围"
+    }
+  },
+  "grace_omalley": {
+    "title": {
+      "en": "Queen of the Western Seas",
+      "ja": "西の海の女王",
+      "zh_CN": "西方海域的女王"
+    },
+    "region": {
+      "en": "Irish Sea",
+      "ja": "アイリッシュ海",
+      "zh_CN": "爱尔兰海"
+    },
+    "clue": {
+      "en": "English merchant accounts speak of a ship led by a female captain in a red cloak, collecting a passage toll.",
+      "ja": "イングランド商船の手記には『赤い外套を着た女船長が率いる船』が通行税を徴収すると記されている。",
+      "zh_CN": "英格兰商船的手记记载，‘一艘由身披红色斗篷的女船长率领的船’正在征收通行税。"
+    },
+    "lead": {
+      "en": "Sail the waters of Dublin and Plymouth to identify the route traveled by the Queen's ship.",
+      "ja": "ダブリン・プリマスの海域を航海し、女王の船が通る海路を確かめる。",
+      "zh_CN": "驶往都柏林、普利茅斯海域，确认女王船只经过的水路。"
+    },
+    "ending": {
+      "en": "The Queen's ship lowered its sails. She smiled and said, 'The sea belongs not to a flag, but to the hands that steer a ship.'",
+      "ja": "女王の船は帆を下ろした。彼女は笑って言った。『海の主は旗じゃない。船を操る手だよ。』",
+      "zh_CN": "女王的船降下了帆。她笑着说：‘大海的主人不是旗帜，而是驾船的双手。’"
+    },
+    "p1": {
+      "en": "Surprise Cannon Fire",
+      "ja": "奇襲砲撃",
+      "zh_CN": "突袭炮击"
+    },
+    "p2": {
+      "en": "Chain Shot",
+      "ja": "鎖弾",
+      "zh_CN": "链弹"
+    },
+    "p3": {
+      "en": "Boarding Charge",
+      "ja": "白兵突撃",
+      "zh_CN": "接舷冲锋"
+    },
+    "p4": {
+      "en": "Queen's Command",
+      "ja": "女王の命令",
+      "zh_CN": "女王的命令"
+    }
+  },
+  "stortebeker": {
+    "title": {
+      "en": "The Golden Mast",
+      "ja": "黄金の帆柱",
+      "zh_CN": "黄金桅杆"
+    },
+    "region": {
+      "en": "Baltic Sea",
+      "ja": "バルト海",
+      "zh_CN": "波罗的海"
+    },
+    "clue": {
+      "en": "Hanseatic merchants' accounts repeatedly record the 'Victual Brothers' raiding merchant ships and vanishing onto an island.",
+      "ja": "ハンザ商人の手記には『食糧兄弟団』が商船を襲い、島へ姿を消すという記録が繰り返し出てくる。",
+      "zh_CN": "汉萨商人的手记反复记载，‘粮食兄弟团’劫掠商船后消失在岛屿上。"
+    },
+    "lead": {
+      "en": "Sail the waters of Hamburg, Lübeck and Visby to identify the island where the Brotherhood hides.",
+      "ja": "ハンブルク・リューベック・ヴィスビューの海域を航海し、兄弟団が隠れる島を確かめる。",
+      "zh_CN": "驶往汉堡、吕贝克和维斯比海域，确认兄弟团藏身的岛屿。"
+    },
+    "ending": {
+      "en": "The Brotherhood's ship was captured. It is said that when the mast was split, as in the legend, golden light seeped out.",
+      "ja": "兄弟団の船が捕らえられた。伝説の通り帆柱を割ると、中から金色の光が漏れたという。",
+      "zh_CN": "兄弟团的船被捕获。据说如传说一般劈开桅杆后，金光从里面透了出来。"
+    },
+    "p1": {
+      "en": "Bow Ram",
+      "ja": "船首衝突",
+      "zh_CN": "船首撞击"
+    },
+    "p2": {
+      "en": "Volley",
+      "ja": "一斉射撃",
+      "zh_CN": "齐射"
+    },
+    "p3": {
+      "en": "Grapeshot",
+      "ja": "ぶどう弾",
+      "zh_CN": "葡萄弹"
+    },
+    "p4": {
+      "en": "Brotherhood Charge",
+      "ja": "兄弟団突撃",
+      "zh_CN": "兄弟团冲锋"
+    }
+  },
+  "wokou": {
+    "title": {
+      "en": "Sails That Swept the Coast",
+      "ja": "沿岸を襲った帆",
+      "zh_CN": "袭击海岸的帆"
+    },
+    "region": {
+      "en": "East China Sea",
+      "ja": "東シナ海",
+      "zh_CN": "东海"
+    },
+    "clue": {
+      "en": "Coastal accounts from Joseon and Ming China record dozens of small ships descending on the coast at once.",
+      "ja": "朝鮮と明の沿岸の手記には、小舟数十隻が一斉に沿岸を襲ったという記録がある。",
+      "zh_CN": "朝鲜和明朝沿岸的手记都记录了数十艘小船同时袭击海岸的情形。"
+    },
+    "lead": {
+      "en": "Sail the waters of Busan, Ningbo and Nagasaki to identify the Wokou fleet's base.",
+      "ja": "釜山・寧波・長崎の海域を航海し、倭寇船団の根拠地を確かめる。",
+      "zh_CN": "驶往釜山、宁波和长崎海域，确认倭寇船队的据点。"
+    },
+    "ending": {
+      "en": "The Wokou fleet scattered. Smoke rose again from coastal villages. This time it was cooking smoke.",
+      "ja": "倭寇船団は散り散りになった。沿岸の村々に再び煙が上がった。今度は炊事の煙だった。",
+      "zh_CN": "倭寇船队散去。海岸村庄再次升起烟雾。这次是炊烟。"
+    },
+    "p1": {
+      "en": "Small-Boat Swarm Charge",
+      "ja": "小舟の集団突撃",
+      "zh_CN": "小船群冲锋"
+    },
+    "p2": {
+      "en": "Rain of Arrows",
+      "ja": "矢の雨",
+      "zh_CN": "箭雨"
+    },
+    "p3": {
+      "en": "Grappling Hooks",
+      "ja": "鉤縄掛け",
+      "zh_CN": "抛钩"
+    },
+    "p4": {
+      "en": "Swordfighters' Rush",
+      "ja": "剣士の乱入",
+      "zh_CN": "刀手突入"
+    }
+  },
+  "zheng_zhilong": {
+    "title": {
+      "en": "Flag of a Maritime Empire",
+      "ja": "海上帝国の旗",
+      "zh_CN": "海上帝国的旗帜"
+    },
+    "region": {
+      "en": "South China Sea",
+      "ja": "南シナ海",
+      "zh_CN": "南海"
+    },
+    "clue": {
+      "en": "Merchant accounts state that ships which have not purchased Zheng Zhilong's flag cannot cross the sea.",
+      "ja": "商船の手記には、鄭芝龍の旗を買わない船は海を渡れないと記されている。",
+      "zh_CN": "商船手记记载，未购买郑芝龙旗帜的船只无法渡海。"
+    },
+    "lead": {
+      "en": "Sail the waters of Xiamen, Macau and Guangzhou to identify the passages authorized by Zheng Zhilong's fleet.",
+      "ja": "厦門・マカオ・広州の海域を航海し、鄭芝龍艦隊の通行許可の海路を確かめる。",
+      "zh_CN": "驶往厦门、澳门和广州海域，确认郑芝龙舰队许可通行的水路。"
+    },
+    "ending": {
+      "en": "Zheng Zhilong's fleet gave way. Was he a merchant, a pirate, or the king of the sea?",
+      "ja": "鄭芝龍の艦隊は道を譲った。彼は商人か海賊か、それとも海の王なのか。",
+      "zh_CN": "郑芝龙的舰队让开了航路。他是商人、海盗，还是海上之王？"
+    },
+    "p1": {
+      "en": "Junk Formation",
+      "ja": "ジャンク船の隊列",
+      "zh_CN": "帆船队列"
+    },
+    "p2": {
+      "en": "Fire Ships",
+      "ja": "火攻船",
+      "zh_CN": "火攻船"
+    },
+    "p3": {
+      "en": "Volley",
+      "ja": "一斉射撃",
+      "zh_CN": "齐射"
+    },
+    "p4": {
+      "en": "Fleet Encirclement",
+      "ja": "艦隊包囲",
+      "zh_CN": "舰队包围"
+    }
+  },
+  "ching_shih": {
+    "title": {
+      "en": "The Red Flag Fleet",
+      "ja": "紅旗艦隊",
+      "zh_CN": "红旗舰队"
+    },
+    "region": {
+      "en": "Pearl River Estuary",
+      "ja": "珠江河口",
+      "zh_CN": "珠江口"
+    },
+    "clue": {
+      "en": "Merchants' accounts state that a red-flagged fleet blocks the estuary and collects 'taxes.'",
+      "ja": "商人の手記には紅旗の艦隊が河口を塞ぎ、『税』を徴収すると記されている。",
+      "zh_CN": "商人手记记载，红旗舰队封锁河口并征收‘税金’。"
+    },
+    "lead": {
+      "en": "Sail the waters of Guangzhou and Macau to identify the Red Flag Fleet's base.",
+      "ja": "広州・マカオの海域を航海し、紅旗艦隊の拠点を確かめる。",
+      "zh_CN": "驶往广州、澳门海域，确认红旗舰队的据点。"
+    },
+    "ending": {
+      "en": "The Red Flag Fleet withdrew. It is said that she later gave up piracy and lived peacefully.",
+      "ja": "紅旗艦隊は退いた。彼女は後に海賊を辞め、平穏に暮らしたと伝えられる。",
+      "zh_CN": "红旗舰队退去。据说她后来放弃了海盗生涯，过上平静的生活。"
+    },
+    "p1": {
+      "en": "Red Flag Cannon Fire",
+      "ja": "紅旗の砲撃",
+      "zh_CN": "红旗炮击"
+    },
+    "p2": {
+      "en": "Junk Encirclement",
+      "ja": "ジャンク船包囲",
+      "zh_CN": "帆船包围"
+    },
+    "p3": {
+      "en": "Fire Attack",
+      "ja": "火攻め",
+      "zh_CN": "火攻"
+    },
+    "p4": {
+      "en": "Red Flag Force All-Out Attack",
+      "ja": "紅旗幇総攻撃",
+      "zh_CN": "红旗帮总攻"
+    }
+  },
+  "blackbeard": {
+    "title": {
+      "en": "The Smoking Beard",
+      "ja": "煙を上げる髭",
+      "zh_CN": "冒烟的胡须"
+    },
+    "region": {
+      "en": "Caribbean Sea",
+      "ja": "カリブ海",
+      "zh_CN": "加勒比海"
+    },
+    "clue": {
+      "en": "The accounts record that when a captain with a face shrouded in smoke appeared, sailors surrendered before even fighting.",
+      "ja": "手記には煙に包まれた顔の船長が現れると、船員たちは戦う前に降伏したと記されている。",
+      "zh_CN": "手记记载，一位脸被烟雾笼罩的船长出现时，船员们甚至还未开战就投降了。"
+    },
+    "lead": {
+      "en": "Sail the waters of Nassau and Kingston to confirm the route of Queen Anne's Revenge.",
+      "ja": "ナッソー・キングストンの海域を航海し、アン女王の復讐号の航路を確かめる。",
+      "zh_CN": "驶往拿骚、金斯敦海域，确认安妮女王复仇号的航线。"
+    },
+    "ending": {
+      "en": "Blackbeard's ship was wrecked. His treasure was never found. Only his words remained: 'Only the devil and I know my treasure.'",
+      "ja": "黒ひげの船は崩れた。彼の宝はついに発見されなかった。『私の宝を知るのは悪魔と私だけだ』という言葉だけが残った。",
+      "zh_CN": "黑胡子的船只毁了。他的宝藏终究没有被发现。只留下了一句话：‘我的宝藏只有魔鬼和我知道。’"
+    },
+    "p1": {
+      "en": "Terror of Smoke",
+      "ja": "煙の恐怖",
+      "zh_CN": "烟雾恐惧"
+    },
+    "p2": {
+      "en": "Volley",
+      "ja": "一斉射撃",
+      "zh_CN": "齐射"
+    },
+    "p3": {
+      "en": "Grenade Throw",
+      "ja": "手榴弾投擲",
+      "zh_CN": "投掷手榴弹"
+    },
+    "p4": {
+      "en": "Boarding Charge",
+      "ja": "白兵突撃",
+      "zh_CN": "接舷冲锋"
+    }
+  }
+}

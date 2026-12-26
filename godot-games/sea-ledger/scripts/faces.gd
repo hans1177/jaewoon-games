@@ -2,7 +2,8 @@ extends RefCounted
 ## 얼굴 분류표(data/portraits.json, tools/portraits.py): hero 주인공 · crew 동료 · cast 나라별 주역 · npc 항구 인물(문화권·직업·성별·나이).
 ## 같은 이름은 어디서나 같은 얼굴이 나온다.
 
-const DIR := "res://assets/portraits/"
+const DIR := "res://assets/portraits/"      # 옛 그림: 액자·벽보·앨범에만 쓴다
+const DIR3 := "res://assets/portraits3d/"  # 게임 속 3D 인물을 찍은 얼굴(tools/people/booth.gd, 누구인지는 scripts/persona.gd)
 const CAST := {"mentor": 0, "creditor": 1, "rival": 2, "keeper": 3}
 const CULTURE := {"americas": "new_world", "mediterranean": "europe", "north_sea": "europe", "atlantic_europe": "europe", "red_sea": "middle_east", "south_asia": "middle_east",
 	"southeast_asia": "east_asia", "east_asia": "east_asia", "west_africa": "africa", "east_africa": "africa"}
@@ -27,7 +28,12 @@ static func data() -> Dictionary:
 	return _d
 
 
+## 옛 유화 초상
+static func painting(f: String) -> Texture2D:
+	return load(DIR + f) as Texture2D if f != "" and ResourceLoader.exists(DIR + f) else null
+
 static func _tex(f: String) -> Texture2D:
+	if f != "" and ResourceLoader.exists(DIR3 + f): return load(DIR3 + f) as Texture2D
 	return load(DIR + f) as Texture2D if f != "" and ResourceLoader.exists(DIR + f) else null
 
 

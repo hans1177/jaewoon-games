@@ -167,7 +167,7 @@ func start(rng: Callable) -> void:
 		beast = Beast.new()
 		foe.add_child(beast)
 		beast.build(legend, self)
-		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else (1.55 if legend == "kraken" else (1.75 if Beast.LONG.has(legend) else 1.35)))
+		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else (1.55 if legend == "kraken" else (2.25 if legend == "leviathan" else (1.75 if Beast.LONG.has(legend) else 1.35))))
 		foe_len = beast.length
 		foe_beam = beast.beam
 		foe.set_meta("top", 14.0)
@@ -1080,7 +1080,7 @@ func _float_foe(d: float) -> void:
 	if phase == "sink" and outcome[0] == "a" and str(outcome[1]) == "sunk":
 		foe.rotation.y = foe_h
 	elif beast:
-		var face := head(-_gap()) + (0.0 if legend in ["kraken", "charybdis"] else 0.55)   # 괴물은 늘 내 배를 마주 본다
+		var face := head(-_gap()) + (0.0 if legend in ["kraken", "charybdis"] or Beast.LONG.has(legend) else 0.55)   # 괴물은 늘 내 배를 마주 본다
 		foe.rotation = Vector3(0, lerp_angle(foe.rotation.y, face, clampf(d * 1.1, 0.0, 1.0)) if t > 0.2 else face, 0)
 		foe.position.y = 0.0
 		beast.tick(d, float(foe_v))
@@ -1090,7 +1090,8 @@ func _float_foe(d: float) -> void:
 	if key:
 		key.position = foe.position - _gap().normalized() * 26.0 + Vector3(0, 22, 0)
 	if beast and is_instance_valid(rim):
-		key.position = foe.position - _gap().normalized().rotated(Vector3.UP, 0.8) * 38.0 + Vector3(0, 26, 0)
+		key.position = foe.position - _gap().normalized().rotated(Vector3.UP, 0.8) * 38.0 + Vector3(0, 40.0 if legend in ["sea_dragon_king", "imugi"] else 26.0, 0)
+		key.light_energy = 26.0 if legend in ["sea_dragon_king", "imugi"] else 15.0
 		rim.position = foe.position + _gap().normalized().rotated(Vector3.UP, 0.5) * 24.0 + Vector3(0, 20, 0)
 	var glow := 0.0 if warn.is_empty() else 1.0 - float(warn.t) / WINDUP   # 쏘기 직전 포문이 달아오른다
 	var bs := str(beam_of(foe_h, -_gap())[0])
