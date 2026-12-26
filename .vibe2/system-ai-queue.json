@@ -432174,6 +432174,58 @@
       "impactComponents": null,
       "createdAt": "2026-12-25T23:58:52.952Z",
       "updatedAt": "2026-12-25T23:58:52.952Z"
+    },
+    {
+      "id": "sys-qa-source-sync-ba9de783868b12f77132a6a1",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/local_weather_visual.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/port_arch.gd",
+        "godot-games/sea-ledger/scripts/port_city.gd",
+        "godot-games/sea-ledger/scripts/port_gallery.gd",
+        "godot-games/sea-ledger/scripts/port_land.gd",
+        "godot-games/sea-ledger/tools/landforms.py",
+        "godot-games/sea-ledger/tools/photo_materials.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:86082578b60c8b260c04ae27df0d0f059732520d",
+        "qa-auto-source-head:5f10690f3a83bb23fc1327978bc91329f8ff2370",
+        "qa-auto-source-blob:856f99d501d23b920e185c27c3e67d821d6f8a98:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:6ccf41d2c0a2f7cb802ef0e86e042032dd5b75f6:godot-games/sea-ledger/scripts/local_weather_visual.gd",
+        "qa-auto-source-blob:32cd5afc0169b350d7cd086304402b5b91097d88:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:63894036beac3b18f99548a127c1e2ed83aae67a:godot-games/sea-ledger/scripts/port_arch.gd",
+        "qa-auto-source-blob:c90da570842107eb7414fd50a356745923061eb1:godot-games/sea-ledger/scripts/port_city.gd",
+        "qa-auto-source-blob:a8dde32214da9220bafe42b9ed89fdf1b60766b7:godot-games/sea-ledger/scripts/port_gallery.gd",
+        "qa-auto-source-blob:d9ad336a1509291b7cf01cc868781482b8fa9fa3:godot-games/sea-ledger/scripts/port_land.gd",
+        "qa-auto-source-blob:3d3697f1fa17cece4a394e90a13a6aa90b38b1cd:godot-games/sea-ledger/tools/landforms.py",
+        "qa-auto-source-blob:4823d0e0d4f3def784271b4232a2838d81e58811:godot-games/sea-ledger/tools/photo_materials.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -434618,6 +434670,11 @@
       "createdAt": "2026-12-24T09:36:42.000Z"
     },
     {
+      "runId": "51557188658",
+      "head": "9e8d4ae04bfd1cc6c8050c20a915ac0dfb063519",
+      "createdAt": "2026-12-24T09:37:15.000Z"
+    },
+    {
       "runId": "51557958949",
       "head": "f92d517b2298da8d2ffad9ee57891737e5fcb3f4",
       "createdAt": "2026-12-24T09:41:56.000Z"
@@ -435131,6 +435188,11 @@
       "runId": "51860584860",
       "head": "6a1ccb1b391cebba80c44e69ad7331a2c55a351c",
       "createdAt": "2026-12-25T22:55:42.000Z"
+    },
+    {
+      "runId": "51872842541",
+      "head": "5f10690f3a83bb23fc1327978bc91329f8ff2370",
+      "createdAt": "2026-12-26T00:45:42.000Z"
     }
   ]
 }
