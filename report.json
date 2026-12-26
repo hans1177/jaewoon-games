@@ -1,87 +1,82 @@
 {
- "sourceRevision": "a8cd42a99ab56c98ace5ef629bd8ce8ae31e93f4",
+ "sourceRevision": "5642d08844e4ab9a525fe3536ee605fa54287299",
  "log": [
   {
    "step": 1,
-   "ctx": "Edit",
-   "out": "MareAiReworkBefore=Animals/zoo_cormorant\ntext"
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=57 first=Failed to load sound rbxassetid://113503032978221: HTTP 403 (Forbidden)\nHEALTH_ASSET fail=13 total=13 ids=rbxassetid://104919049969988,rbxassetid://110830147193749,rbxassetid://106406827978222,rbxassetid://71841132909580,rbxassetid://90313817000176,rbxassetid://111939894766514,rbxassetid://86492002082172,rbxassetid://91106383520152,rbxassetid://117678913448774,rbxassetid://114388109089757,rbxassetid://122219575774638,rbxassetid://138125733202179,rbxassetid://137234405040591\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
+  },
+  {
+   "step": 2,
+   "capture": "ap_game",
+   "files": 1
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "HEALTH_ERR n=3 first=Failed to load sound rbxassetid://80766249300948: HTTP 403 (Forbidden)\nHEALTH_ASSET fail=13 total=13 ids=rbxassetid://114388109089757,rbxassetid://110830147193749,rbxassetid://71841132909580,rbxassetid://90313817000176,rbxassetid://104919049969988,rbxassetid://117678913448774,rbxassetid://91106383520152,rbxassetid://106406827978222,rbxassetid://86492002082172,rbxassetid://111939894766514,rbxassetid://138125733202179,rbxassetid://137234405040591,rbxassetid://122219575774638\nHEALTH_WORLD mobs=0 mobhp=0 parts=17\nHEALTH_UI 퀘스트=0 항해=7 교역=2 백과=0\nHEALTH_LIGHT clock=14.0 bright=1.00 atmos=false sky=false\ntext"
   }
  ],
  "errors": [
-  "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+  "STUDIO_VIDEO_CAPTURE_FAILED"
  ],
- "stepFailures": [
-  {
-   "step": 2,
-   "type": "mcp_tool",
-   "context": null,
-   "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text",
-   "nextScreenshot": null,
-   "continuation": "ABORT_REQUIRED"
-  }
- ],
+ "stepFailures": [],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 10014
+   "elapsedMs": 35005
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 478
   },
   {
    "step": 2,
-   "type": "mcp_tool",
-   "elapsedMs": 454
+   "type": "capture",
+   "elapsedMs": 390
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 20003
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 108
   }
  ],
  "consoleCapture": {
-  "captured": false
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
  },
  "summary": {
-  "plannedSteps": 10,
-  "completedSteps": 3,
+  "plannedSteps": 5,
+  "completedSteps": 5,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 2,
-  "capturedFrames": 0,
-  "abortedEarly": true
- },
- "abortDiagnostics": {
-  "step": 2,
-  "type": "mcp_tool",
-  "elapsedMs": 452,
-  "context": null,
-  "lastScreenshot": null,
-  "lastClick": null,
-  "probes": {},
-  "transportUnavailable": false
+  "plannedFrames": 1,
+  "capturedFrames": 1,
+  "abortedEarly": false
  },
  "video": {
-  "status": "NOT_RECORDED"
+  "status": "FAILED",
+  "error": "STUDIO_VIDEO_COVERAGE_INCOMPLETE"
  },
  "assetDemandObservations": [],
  "compositeErrors": {
-  "groups": [
-   {
-    "signature": "UNCLASSIFIED_STEP_FAILURE",
-    "count": 1,
-    "steps": [
-     2
-    ],
-    "screenshots": [],
-    "screenshotFiles": [],
-    "recoveries": []
-   }
-  ],
-  "failedSteps": 1,
+  "groups": [],
+  "failedSteps": 0,
   "continuedFailures": 0,
-  "remainingSteps": 7,
+  "remainingSteps": 0,
   "consoleErrors": [],
-  "otherErrors": []
+  "otherErrors": [
+   "STUDIO_VIDEO_CAPTURE_FAILED"
+  ]
  }
 }

@@ -1,55 +1,46 @@
 {
-  "runId": "52007017381",
-  "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-14.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-14.json",
-  "scriptSha256": "fd049e0895a342921e0418bf7806c1df64db033bdd706254bb8ce3915d8c07d4",
+  "runId": "52017026560",
+  "kind": "autopilot",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
+  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
   "portBatch": null,
-  "sourceRevision": "a8cd42a99ab56c98ace5ef629bd8ce8ae31e93f4",
+  "sourceRevision": "5642d08844e4ab9a525fe3536ee605fa54287299",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-52007017381",
+    "name": "studio-frames-52017026560",
     "retentionDays": 1,
-    "runId": "52007017381"
+    "runId": "52017026560"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "ef25532b805bc28f8ae674fd45c4c78b182ea854",
+  "mainShaAtArchive": "67bba56042f14ebbee9002353aa246b5ae0f00b2",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 10,
-    "completedSteps": 3,
+    "plannedSteps": 5,
+    "completedSteps": 5,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 0,
-    "abortedEarly": true
+    "plannedFrames": 1,
+    "capturedFrames": 1,
+    "abortedEarly": false
   },
   "errors": [
-    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+    "STUDIO_VIDEO_CAPTURE_FAILED"
   ],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "UNCLASSIFIED_STEP_FAILURE",
-        "count": 1,
-        "steps": [
-          2
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 7,
+    "remainingSteps": 0,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "STUDIO_VIDEO_CAPTURE_FAILED"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "a8cd42a99ab56c98ace5ef629bd8ce8ae31e93f4",
+    "sourceRevision": "5642d08844e4ab9a525fe3536ee605fa54287299",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -429,80 +420,64 @@
     {
       "step": 1,
       "type": "luau",
-      "name": "",
+      "name": "autopilot-health",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_cormorant",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "type": "capture",
+      "name": "ap_game",
+      "status": "PASS",
+      "screenshots": [
+        "ap_game-0.jpg"
+      ]
     },
     {
       "step": 3,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 5,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 6,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_cormorant",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 7,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 8,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 9,
-      "type": "capture",
-      "name": "animal_rework_Animals_zoo_cormorant_side",
-      "status": "NOT_RUN",
+      "name": "autopilot-health-2",
+      "status": "PASS",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "ap_game-0.jpg",
+      "sha256": "d4580e9fba1f8dcee38099dcb7e489defae9fd2c4c177f00db53eea6510df583",
+      "comparison": "NO_BASELINE",
+      "width": 1666,
+      "height": 685,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/52017026560"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 1,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 1,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "ap_game-0.jpg",
+        "bytes": 163977,
+        "width": 1666,
+        "height": 685,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51974510422"
+  "previousRunId": "51969746110"
 }
