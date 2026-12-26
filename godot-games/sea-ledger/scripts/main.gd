@@ -412,7 +412,7 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD knowledge ", kmy, kr, GameState.fame - kf0, kexp)
-	for part in [_smoke_story(), _smoke_life()]:
+	for part in [_smoke_story(), _smoke_life(), _smoke_naval()]:
 		ok += part[0]
 		bad += part[1]
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
@@ -495,6 +495,73 @@ func _smoke_story() -> Array:
 	check.call("save roundtrip", back.companions == ["n_portugal"] and int(back.drama.debt) == 3000 and back.history.seen.has("reformation_95"), back)
 	check.call("old save", S.restore(null).companions.is_empty() and S.restore({"companions": ["없는사람"], "history": 3}).companions.is_empty())
 	return r
+
+
+# 직접 조종 해전 검사: 주사위를 0.5 로 묶고 다 맞히면 원판 자동 해전과 한 칸도 다르지 않아야 한다
+func _smoke_naval() -> Array:
+	var r := [0, 0]
+	var check := func(name: String, good: bool, info: Variant = "") -> void:
+		if good: r[0] += 1
+		else:
+			r[1] += 1
+			print("BAD naval ", name, " ", info)
+	var half := func() -> float: return 0.5
+	var me: Dictionary = GameState.player_fighter()
+	me.hull = me.maxHull
+	me.crew = me.maxCrew
+	var foe: Dictionary = Combat.pirate(3, half)
+	var auto: Dictionary = Combat.run(me, foe, half)
+	var n = load("res://scripts/naval_rules.gd").new()
+	n.setup(me, foe, half, 3)
+	var out: Array = []
+	for i in Combat.RANGED_ROUNDS:   # 원판과 같은 차례: 나 → 적
+		for w in [[n.a, n.b], [n.b, n.a]]:
+			var v: Dictionary = n.volley(w[0], w[1], _peek(n, w[0]), 0.5)
+			for k in 4:
+				n.hit(w[1], v, 4)
+			w[1].f.hull = roundf(w[1].f.hull * 1000.0) / 1000.0
+			w[1].f.crew = roundf(w[1].f.crew * 1000.0) / 1000.0
+		out = n.down()
+		if not out.is_empty(): break
+	if out.is_empty(): out = n.before_board()
+	while out.is_empty():
+		n.board_round(_peek(n, n.a, "boarding"), 0.5)
+		out = n.board_over()
+	check.call("same as original", out[0] == auto.winner and out[1] == auto.reason and absf(float(n.a.f.hull) - float(auto.a.hull)) < 0.01 and absf(float(n.b.f.crew) - float(auto.b.crew)) < 0.01, [out, auto.winner, auto.reason, n.a.f.hull, auto.a.hull, n.b.f.crew, auto.b.crew])
+	n.setup(me, foe, half, 3)
+	var v2: Dictionary = n.volley(n.a, n.b, "", 1.0)
+	check.call("miss does nothing", float(n.b.f.hull) == float(foe.hull))
+	n.hit(n.b, v2, 10)
+	check.call("one ball of ten", absf(float(foe.hull) - float(n.b.f.hull) - float(v2.hull) / 10.0) < 1e-6)
+	# 선단: 화물칸·포·선체 합, 피해 나눔(원판 식), 유지비를 못 내면 한 척이 떠남
+	var keep: Array = [GameState.coins, GameState.hull, GameState.ship_id, GameState.saga.get("fleet")]
+	var F = GameState.Fleet
+	GameState.ship_id = "caravel"
+	GameState.hull = 100
+	GameState.saga.fleet = {"ships": [{"id": "carrack", "hull": 200}, {"id": "cog", "hull": 100}], "escorts": 1, "form": "crane"}
+	check.call("fleet sums", F.cannons() == int((8 + 3) * 0.6) + int(6 * 0.6) and F.hull() == 150 and GameState.player_fighter().hull == 250 and F.speed(7.0) == 5.0 and F.daily() == 65, [F.cannons(), F.hull(), F.daily()])
+	check.call("fleet damage", F.share_damage(100, 190.0) == 64 and int(F.st().ships[0].hull) == 176, F.st())
+	GameState.coins = 10
+	var um: Array = []
+	F.upkeep(3, um)
+	F.upkeep(3, um)
+	check.call("fleet upkeep", um[0][0] == "FL_ESC_GONE" and um[1][0] == "FL_GONE" and F.size() == 1, um)
+	GameState.coins = keep[0]
+	GameState.hull = keep[1]
+	GameState.ship_id = keep[2]
+	GameState.saga.fleet = keep[3]
+	var SF = load("res://scripts/ship_feel.gd")
+	check.call("ship skills", SF.special("geobukseon").id == "dash" and SF.special("junk").id == "guard" and SF.special("ship_of_line").name == "SF_LINE" and SF.wind("geobukseon", -1.0) == 1.0)
+	check.call("flee", absf(n.flee_chance() - clampf(0.5 + (float(me.speed) - 7.0) * 0.08, 0.15, 0.9)) < 1e-9)
+	return r
+
+## 원판 _pick 은 차례가 올 때 재사용을 먼저 하나 줄이고 고른다 → 줄어든 뒤 준비될 기술
+func _peek(n, who: Dictionary, phase := "ranged") -> String:
+	for id in who.f.skills:
+		var s: Dictionary = Combat.load_data().Skills.get(id, {})
+		if not s.is_empty() and (s.phase == "any" or s.phase == phase) and int(who.cd.get(id, 0)) <= 1 and not s.steamOnly:
+			return id
+	return ""
 
 
 # 생활 엔진 검사: 원판 추출 표본 대조 + 조업·사냥·요리·공방·농사를 처음부터 끝까지
@@ -909,8 +976,7 @@ func _build_ship() -> void:
 	ship.name = "PlayerShip"
 	add_child(ship)
 	built_ship = GameState.ship_id   # 지금 타는 배의 모델(tools/adopt_assets.py 가 연결). 없는 배만 캐랙으로
-	var sp := "res://assets/ships/%s.glb" % built_ship
-	var scene: PackedScene = load(sp if ResourceLoader.exists(sp) else "res://assets/ships/carrack-v5.glb")
+	var scene: PackedScene = load(load("res://scripts/ship_feel.gd").model(built_ship))
 	var model: Node3D = scene.instantiate()
 	ship.add_child(model)
 	_fix_roblox_colors(model)
@@ -927,7 +993,7 @@ func _build_ship() -> void:
 	ship_beam = min(aabb.size.x, aabb.size.z)
 	_build_spray()
 	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
-	ship_draft = aabb.position.y + aabb.size.y * 0.18
+	ship_draft = aabb.position.y + minf(aabb.size.y * 0.18, ship_length * 0.075)   # 돛대가 높은 배가 물에 잠기지 않게 길이로도 묶는다
 	model.position.y -= ship_draft
 	ship.position = Vector3(0, 0, 60)
 
@@ -1596,6 +1662,55 @@ func _shot_ui(what: String) -> void:
 			v.kcam.t = 0.4
 			v.stamp_t = -0.05
 			wait = 12
+	elif what.begins_with("sea"):   # 촬영: sea·sea_fire·sea_warn·sea_board·sea_end
+		GameState.new_game("portugal")
+		set_physics_process(true)
+		seed(7)
+		await get_tree().process_frame
+		if what == "sea_fleet":
+			GameState.saga.fleet = {"ships": [{"id": "carrack", "hull": 200}, {"id": "galleon", "hull": 220}], "escorts": 1, "form": "crane"}
+		for lk in ["dusk", "night", "rain", "storm", "fog"]:   # 촬영: sea_fire_storm 처럼 뒤에 붙인다
+			if what.ends_with("_" + lk):
+				map_ui.naval.look = "battle_" + lk
+				what = what.trim_suffix("_" + lk)
+		if what.contains("@"):
+			GameState.port_id = what.get_slice("@", 1)
+			what = what.get_slice("@", 0)
+		map_ui.naval.start(Combat.lcg(4242))
+		var nv: Control = map_ui.naval
+		nv.foe.position = ship.position + Vector3(46, 0, -8)
+		ship_heading = 0.1
+		nv.foe_h = 0.2
+		for i in 6:
+			await get_tree().process_frame
+		if what == "sea_fire":
+			nv.hud.t = 9.0
+			nv.hud.cue_t = 0.0
+			nv._broadside(true, "", 0.9)
+			for i in 11: await get_tree().process_frame
+			nv.fx.splash(nv.foe.position + Vector3(-9, 0, 15), 1.0)
+			nv.fx.splash(nv.foe.position + Vector3(-14, 0, -14), 0.8)
+			nv.fx.hit(nv.foe.position + Vector3(-nv.foe_beam * 0.5, 2.6, 3.0), Vector3(-1, 0.1, 0.1), nv.foe)
+			for i in 11: await get_tree().process_frame
+			wait = 0
+		elif what == "sea_warn":
+			nv.warn = {"t": 0.4, "at": ship.position, "p": Vector3(ship.position.x + 3.0, 0, ship.position.z - 6.0)}
+			nv.hold = "-"
+			nv.aim = 0.7
+			nv.hud.buttons.fire.held = true
+			wait = 2
+		elif what == "sea_board":
+			nv._grapple()
+			nv.pause = 0.05
+			nv.foe.position = ship.position + Vector3(12, 0, 0)
+			wait = 8
+		elif what == "sea_end":
+			nv.rules.b.f.hull = 0.0
+			nv._end(["a", "sunk"])
+			nv.end_t = 3.4
+			wait = 14
+		else:
+			wait = 6
 	elif what == "life":
 		GameState.new_game("korea")
 		GameState.discovered.clear()

@@ -7,6 +7,7 @@ const Knowledge = preload("res://scripts/knowledge.gd")
 const Saga = preload("res://scripts/saga.gd")
 const AppearanceHint = preload("res://scripts/captain_appearance_hint.gd")
 const Life = preload("res://scripts/life.gd")
+const Fleet = preload("res://scripts/fleet.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -119,8 +120,13 @@ func new_game(nid: String) -> void:
 	last_rep_up = false
 	last_level_up = []
 
+## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
+func trait_of(k: String) -> float:
+	var tr: Variant = ship_def().get("trait")
+	return float(tr.get(k, 0.0)) if tr is Dictionary else 0.0
+
 func cargo_cap() -> int:
-	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
+	return int(floor(float(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20)) * (1.0 + trait_of("cargo")) + Fleet.cargo() + 1e-6))
 
 func cargo_used() -> int:
 	var n := 0
@@ -542,19 +548,20 @@ func player_fighter() -> Dictionary:
 	for id in cdata.get("DefaultLoadout", []):
 		if skills.size() < slots:
 			skills.append(id)
-	return {"name": "우리 배", "hull": hull, "maxHull": int(def.get("hull", 100)), "crew": crew, "maxCrew": int(def.get("crew", 20)),
-		"cannons": int(def.get("cannons", 4)), "speed": float(def.get("speed", 7)), "steam": false, "fuel": 0,
-		"cannonMult": 1.0 + Saga.cannon_bonus(), "meleeMult": 1.0, "pumpReduction": 0.0, "skills": skills, "level": 1}
+	var lv := int(careers.battle.level)   # 원판 Services/Battle.fighter: 전투 레벨 + 배 고유 성능
+	return {"name": "우리 배" if Fleet.size() == 0 else "우리 선단(%d척)" % (Fleet.size() + 1), "hull": hull + Fleet.hull(), "maxHull": int(def.get("hull", 100)) + Fleet.hull(), "crew": crew, "maxCrew": int(def.get("crew", 20)),
+		"cannons": int(def.get("cannons", 4)) + Fleet.cannons(), "speed": float(def.get("speed", 7)) * (1.0 + trait_of("sail")), "steam": false, "fuel": 0,
+		"cannonMult": 1.0 + Saga.cannon_bonus() + 0.02 * (lv - 1) + trait_of("cannon"), "meleeMult": 1.0 + 0.03 * (lv - 1) + trait_of("melee"), "pumpReduction": 0.0, "skills": skills, "level": lv}
 
 func enemy_level(rng: Callable) -> int:
 	var def := ship_def()
-	var base := Combat.equivalent_level(float(def.get("cannons", 4)), float(def.get("hull", 100)), float(def.get("crew", 20)))
-	return maxi(1, base + int(floor(rng.call() * 3)) - 1)
+	var base := Combat.equivalent_level(float(def.get("cannons", 4)), float(def.get("hull", 100)), float(def.get("crew", 20))) + Fleet.size()
+	return maxi(1, base + (int(careers.battle.level) - 1) / 5 + int(floor(rng.call() * 3)) - 1)
 
 # 결과 반영. 돌려주는 값: 화면에 띄울 문장들
 func battle_settle(result: Dictionary, level: int) -> Array:
 	var msgs: Array = []
-	hull = maxi(1, int(floor(result.a.hull)))
+	hull = Fleet.share_damage(hull, float(result.a.hull))
 	crew = maxi(1, int(floor(result.a.crew)))
 	var reward := Combat.pirate_reward(level)
 	if result.winner == "a":
@@ -634,7 +641,7 @@ func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
 		"tailwind":
 			msgs.append(["VE_TAILWIND", {}])
 		"storm":
-			var dmg := int(floor(max_hull * amt))
+			var dmg := int(floor(max_hull * amt * (1.0 - trait_of("storm"))))
 			hull = maxi(1, hull - dmg); msgs.append(["VE_STORM", {"n": dmg}]); morale_add(-6)
 		"drift":
 			coins += int(amt); msgs.append(["VE_DRIFT", {"n": int(amt)}])
@@ -651,7 +658,7 @@ func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
 		"fog":
 			msgs.append(["VE_FOG", {}]); morale_add(-3)
 		"reef":
-			var dmg := maxi(1, int(floor(max_hull * amt)))
+			var dmg := maxi(1, int(floor(max_hull * amt * (1.0 - trait_of("shallow")))))
 			hull = maxi(1, hull - dmg); msgs.append(["VE_REEF", {"n": dmg}])
 		"rescue":
 			var n := mini(int(amt), int(def.get("crew", 20)) - crew)
@@ -688,7 +695,7 @@ func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
 		"bottle":
 			msgs.append(["VE_BOTTLE", {}])
 		"rats":
-			var lost := mini(supplies, int(floor(8 + 12 * rng.call())))
+			var lost := mini(supplies, int(floor((8 + 12 * rng.call()) * (1.0 - trait_of("cargoGuard")))))
 			supplies -= lost; msgs.append(["VE_RATS", {"n": lost}]); morale_add(-3)
 		"vortex":
 			msgs.append(["VE_VORTEX", {}]); morale_add(-3)
@@ -934,6 +941,9 @@ func repair() -> Array:
 	# Original Shipyard repair trait, without unimplemented wharf/fleet modifiers.
 	var repair_mult := 1.0 + float(ship_def().get("trait", {}).get("repair", 0.0))
 	var missing := maxi(0, cap - hull)
+	var cap_of := func(f: Dictionary) -> int: return int(floor(int(Fleet.ships()[f.id].hull) * (1.0 if yard else float(FIELD_CAP))))
+	for f in Fleet.st().ships:
+		missing += maxi(0, cap_of.call(f) - int(f.hull))
 	if missing <= 0:
 		return ["SVC_REPAIR_NONE" if yard else "SVC_REPAIR_FIELD_CAP", {}]
 	var points := mini(missing, floori(coins / (float(unit) * repair_mult)))
@@ -941,7 +951,14 @@ func repair() -> Array:
 		return ["SVC_NO_COINS", {}]
 	var bill := floori(points * unit * repair_mult + 0.5)
 	coins -= bill
-	hull += points
+	var left := points   # 기함부터, 남는 만큼 선단 배(원판)
+	var own := mini(left, maxi(0, cap - hull))
+	hull += own
+	left -= own
+	for f in Fleet.st().ships:
+		var fix := mini(left, maxi(0, cap_of.call(f) - int(f.hull)))
+		f.hull = int(f.hull) + fix
+		left -= fix
 	save_game()
 	return ["SVC_REPAIR_OK" if yard else "SVC_REPAIR_FIELD_OK", {"n": points, "cost": bill}]
 
@@ -979,17 +996,17 @@ func port_region(pid: String) -> String:
 		_regions = JSON.parse_string(f.get_as_text()) if f else {}
 	return str(_regions.get(pid, ""))
 
-func ship_block(sid: String) -> Array:
+func ship_block(sid: String, for_fleet := false) -> Array:   # for_fleet: 선단에 들일 때(원판 BuyFleetShip 은 같은 배도 되고 값은 따로 본다)
 	var d: Dictionary = data.get("Ships", {}).get(sid, {})
 	if d.is_empty():
 		return ["SHIP_BAD", {}]
 	if not bool(port(port_id).get("shipyard", false)):
 		return ["SHIP_NO_YARD", {}]
-	if ship_id == sid:
+	if ship_id == sid and not for_fleet:
 		return ["SHIP_OWNED", {}]
 	if d.get("specialPort") != null and str(d.specialPort) != port_id:
 		return ["SHIP_SPECIAL", {}]
-	if d.get("minAdventure") != null and 1 < int(d.minAdventure):
+	if d.get("minAdventure") != null and int(careers.adventure.level) < int(d.minAdventure):
 		return ["SHIP_ADVENTURE", {"lv": int(d.minAdventure)}]
 	if d.get("nation") != null and str(d.nation) != nation_id:
 		return ["SHIP_NATION", {}]
@@ -999,10 +1016,13 @@ func ship_block(sid: String) -> Array:
 		return ["SHIP_TECH", {}]
 	if int(d.get("class", 1)) >= 2 and license < int(d.class) - 1:
 		return ["SHIP_LICENSE", {"name": license_name(int(d.class) - 2)}]
+	if for_fleet:
+		return []
 	var net := ship_net_price(sid)
 	if net > coins:
 		return ["SHIP_COINS", {"n": net}]
-	if cargo_used() > int(d.get("cargo", 0)):
+	var tr: Variant = d.get("trait")
+	if cargo_used() > int(floor(float(d.get("cargo", 0)) * (1.0 + (float(tr.get("cargo", 0.0)) if tr is Dictionary else 0.0)) + Fleet.cargo() + 1e-6)):
 		return ["SHIP_CARGO", {}]
 	return []
 
@@ -1251,7 +1271,7 @@ func rep_bonus(pid: String) -> float:
 func tariff_rate(pid: String) -> float:
 	if str(port(pid).get("country", "")) == nation_id:
 		return 0.0
-	return maxf(0.0, 0.05 - rep_of(pid) / 100.0 * 0.05)
+	return maxf(0.0, maxf(0.0, 0.05 - rep_of(pid) / 100.0 * 0.05) * (1.0 - trait_of("tariff")))
 
 func premium_of(pid: String) -> String:
 	var prod: Array = port(pid).get("produces", [])

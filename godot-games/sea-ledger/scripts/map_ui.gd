@@ -95,8 +95,8 @@ func _ready() -> void:
 	sail_btn.icon = UISkin.icon("ship")
 	sail_btn.expand_icon = true
 	sail_btn.add_theme_constant_override("icon_max_width", 40)
-	naval = load("res://scripts/naval_ui.gd").new()
-	add_child(naval)
+	naval = load("res://scripts/sea_battle_view.gd").new()   # 직접 조종하는 3D 해전
+	get_parent().add_child.call_deferred(naval)
 	naval.finished.connect(func(): voyage.erase("paused"); queue_redraw())
 	L.changed.connect(_refresh_text)
 	rng.seed = int(Time.get_unix_time_from_system())
@@ -318,13 +318,13 @@ func _plan_to(pid: String) -> Dictionary:
 	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
 	var sd := GameState.ship_def()
 	# 원판 Sailing: 배 속도 × 나라 보정 × 동료 보정
-	var speed := float(sd.get("speed", 7)) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
+	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
 	var p: Dictionary
 	# Rowed wind clamp and steam fuel are later parity stages; retain their existing plan.
 	if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
-		p = Voyage.plan(speed, GameState.crew, dist, float(w.wind) * band)
+		p = Voyage.plan(speed, GameState.crew + GameState.Fleet.crew(), dist, float(w.wind) * band)
 	else:
-		p = Voyage.ship_plan(speed, GameState.crew, dist, float(w.wind), band, sd.get("trait", {}))
+		p = Voyage.ship_plan(speed, GameState.crew + GameState.Fleet.crew(), dist, float(w.wind), band, sd.get("trait", {}))
 	p["weather"] = w
 	p["band"] = band
 	return p
@@ -431,6 +431,10 @@ func _apply_event(ev: Dictionary) -> void:
 			voyage.days = int(voyage.days) + 1
 		"pirates":
 			# 원판 Sailing.luau: 해적 사건 → 기존 해전(Battle.encounter). 항해를 멈추고 해전 화면을 띄운다.
+			var ev_: float = GameState.trait_of("evade")   # 원판: 소형 기동선은 해적을 먼저 보고 피한다
+			if ev_ > 0.0 and rng.randf() < ev_:
+				log_label.text = L.t("VE_PIRATES_EVADED")
+				return
 			voyage["paused"] = true
 			naval.start(func() -> float: return rng.randf())
 			return
@@ -447,6 +451,7 @@ func _arrive() -> void:
 	var arr: Array = []
 	GameState.voyage_scurvy(int(voyage.days), str(voyage.event.kind), arr)
 	GameState.voyage_discoveries(str(voyage.from), str(voyage.to), int(voyage.days), str(voyage.event.kind), func() -> float: return rng.randf(), arr)
+	GameState.Fleet.upkeep(int(voyage.days), arr)
 	for m in arr:
 		log_label.text += "\n" + L.t(m[0], m[1])
 	for k in GameState.stock.keys():

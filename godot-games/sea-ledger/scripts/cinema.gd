@@ -15,6 +15,12 @@ var director := Callable()   # 조업처럼 화면이 카메라를 직접 잡을
 # 빛: 하늘 위·지평선 색, 구름, 어두움, 해 색·세기·방향, 안개 색·농도, 하늘 밝기
 const LOOK := {
 	"fish": {"top": Color(0.20, 0.40, 0.70), "hor": Color(0.90, 0.80, 0.66), "cover": 0.45, "dark": 0.0, "sun_c": Color(1.0, 0.86, 0.66), "sun": 1.5, "rot": Vector3(-30, 118, 0), "fog": Color(0.82, 0.82, 0.80), "fd": 0.0006, "energy": 1.0, "amb": 1.0},
+	"battle": {"top": Color(0.20, 0.30, 0.46), "hor": Color(0.86, 0.72, 0.56), "cover": 0.62, "dark": 0.18, "sun_c": Color(1.0, 0.84, 0.62), "sun": 1.45, "rot": Vector3(-26, 128, 0), "fog": Color(0.72, 0.68, 0.64), "fd": 0.0012, "energy": 0.9, "amb": 0.95},
+	"battle_dusk": {"top": Color(0.15, 0.18, 0.36), "hor": Color(1.0, 0.54, 0.28), "cover": 0.55, "dark": 0.10, "sun_c": Color(1.0, 0.60, 0.32), "sun": 1.5, "rot": Vector3(-9, 118, 0), "fog": Color(0.78, 0.48, 0.36), "fd": 0.0013, "energy": 0.8, "amb": 0.9},
+	"battle_night": {"top": Color(0.02, 0.04, 0.11), "hor": Color(0.10, 0.15, 0.26), "cover": 0.40, "dark": 0.55, "sun_c": Color(0.60, 0.72, 1.0), "sun": 0.62, "rot": Vector3(-34, 128, 0), "fog": Color(0.08, 0.12, 0.20), "fd": 0.0014, "energy": 0.35, "amb": 0.75},
+	"battle_rain": {"top": Color(0.22, 0.27, 0.33), "hor": Color(0.50, 0.54, 0.57), "cover": 0.92, "dark": 0.55, "sun_c": Color(0.80, 0.85, 0.90), "sun": 0.7, "rot": Vector3(-42, 100, 0), "fog": Color(0.46, 0.51, 0.55), "fd": 0.0032, "energy": 0.75, "amb": 1.0},
+	"battle_storm": {"top": Color(0.09, 0.12, 0.18), "hor": Color(0.27, 0.31, 0.36), "cover": 0.96, "dark": 0.95, "sun_c": Color(0.62, 0.70, 0.84), "sun": 0.42, "rot": Vector3(-40, 80, 0), "fog": Color(0.23, 0.27, 0.32), "fd": 0.0030, "energy": 0.5, "amb": 0.8},
+	"battle_fog": {"top": Color(0.58, 0.63, 0.67), "hor": Color(0.74, 0.77, 0.78), "cover": 0.80, "dark": 0.10, "sun_c": Color(0.98, 0.94, 0.86), "sun": 0.75, "rot": Vector3(-30, 128, 0), "fog": Color(0.72, 0.75, 0.76), "fd": 0.0085, "energy": 0.9, "amb": 1.1},
 	"port": {"energy": 1.0, "sun": 1.0, "amb": 1.0},
 	"eve": {"top": Color(0.16, 0.18, 0.36), "hor": Color(0.96, 0.52, 0.30), "cover": 0.62, "dark": 0.18, "sun_c": Color(1.0, 0.58, 0.32), "sun": 0.85, "rot": Vector3(-9, 58, 0), "fog": Color(0.70, 0.44, 0.36), "fd": 0.0014, "energy": 0.66, "amb": 0.75},
 	"fire": {"top": Color(0.02, 0.03, 0.08), "hor": Color(0.07, 0.08, 0.14), "cover": 0.8, "dark": 0.9, "sun_c": Color(0.45, 0.56, 0.85), "sun": 0.10, "rot": Vector3(-38, 150, 0), "fog": Color(0.05, 0.05, 0.08), "fd": 0.0022, "energy": 0.10, "amb": 0.22},
@@ -51,6 +57,11 @@ func start(k: String) -> void:
 			_ship(Vector3(0, 0, 90), 0.7)
 			_burn()
 			shake = 1.0
+		"battle", "battle_dusk", "battle_night", "battle_rain", "battle_storm", "battle_fog":
+			_ship(Vector3(0, 0, 1500), 0.0)
+			var sea: float = {"battle_storm": 1.75, "battle_rain": 1.25, "battle_fog": 0.6}.get(k, 1.0)
+			main.sea_state = sea
+			main.ocean_mat.set_shader_parameter("sea_state", sea)
 		"fish":
 			_ship(Vector3(0, 0, 40), 0.35)
 		"wreck":
@@ -141,7 +152,7 @@ func _burn() -> void:
 	acts.append(fire_light)
 
 
-func _puff(at: Vector3, n: int, life: float, vel: Vector2, size: Vector2, cols: Array, add: bool, box: float) -> void:
+func _puff(at: Vector3, n: int, life: float, vel: Vector2, size: Vector2, cols: Array, add: bool, box: float, on: Node3D = null) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.amount = maxi(6, n / 2) if main.quality == "low" else n
 	p.lifetime = life
@@ -180,8 +191,9 @@ func _puff(at: Vector3, n: int, life: float, vel: Vector2, size: Vector2, cols: 
 	q.material = m
 	p.mesh = q
 	p.position = at
-	main.ship.add_child(p)
+	(on if on else main.ship).add_child(p)
 	acts.append(p)
+	return p
 
 ## 몽글몽글한 덩어리 무늬(동그라미 한 장이면 풍선처럼 보인다)
 static var _tex: ImageTexture

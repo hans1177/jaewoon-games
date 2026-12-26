@@ -766,3 +766,109 @@ FV_FULL,만선!,A full catch!,大漁！,满载而归！
 FV_RESULT,그물질 {n}번,{n} hauls,網{n}回,撒网{n}次
 FV_NONE,빈 그물로 돌아왔다,Came back empty,空の網で戻った,空网而归
 LF_HUNT_SHUT,사냥꾼들이 아직 돌아오지 않았어요. 새 짐승 모습을 준비하는 중이에요.,The hunters are not back yet. New animals are being prepared.,狩人はまだ戻りません。新しい獣を準備中です。,猎人尚未归来，新的野兽正在准备中。
+BH_WIND,바람,Wind,風,风
+NB_FIRE,포격,Fire,砲撃,开炮
+NB_EVADE,회피 기동,Evade,回避,规避
+NB_BOARD,접현,Board,接舷,接舷
+NB_AUTO,부관에게 맡기기,Let the mate fight,副官に任せる,交给副官
+NB_SK_BROADSIDE,일제 사격,Broadside,一斉射撃,齐射
+NB_SK_GRAPESHOT,산탄,Grapeshot,ぶどう弾,霰弹
+NB_SK_CHAIN_SHOT,사슬탄,Chain shot,鎖弾,链弹
+NB_SK_RAM,충각 돌진,Ram,衝角突撃,撞击
+NB_SK_REPAIR,응급 수리,Repair,応急修理,应急修理
+NB_SK_CUTLASS_FLURRY,베기 연타,Cutlass flurry,連続斬り,连斩
+NB_SK_PISTOL_VOLLEY,총병 연사,Pistol volley,銃兵連射,手枪齐射
+NB_SK_RALLY,사기 고양,Rally,士気高揚,鼓舞
+NB_SK_SURGEON,군의관,Surgeon,軍医,军医
+NB_HINT,A·D 키  ·  W·S 돛  ·  스페이스 누르고 있다 놓기 = 조준 포격,A/D rudder · W/S sails · hold and release Space to aim and fire,A・D 舵  ·  W・S 帆  ·  スペース長押しで照準、離して発射,A·D 舵 · W·S 帆 · 按住空格瞄准，松开开炮
+NB_HINT_M,왼쪽 끌기 = 배 돌리기·돛  ·  포격 누르고 있다 놓기,Drag left to steer · hold and release Fire,左ドラッグで操船 · 砲撃は長押しして離す,左侧拖动操船 · 按住开炮再松开
+NB_HINT_BOARD,바늘이 초록 칸에 올 때 돌격!,Strike when the needle hits green!,針が緑に来たら突撃！,指针到绿色时突击！
+NB_TURN,옆면을 적에게 돌려!,Turn your broadside to them!,舷側を敵に向けろ！,把舷侧转向敌人！
+NB_EVADING,바람을 타고 급선회!,Hard turn with the wind!,風に乗って急旋回！,乘风急转！
+NB_WARN,적 포격! 붉은 원에서 벗어나!,Incoming! Leave the red ring!,敵の砲撃！赤い輪から離れろ！,敌人开炮！离开红圈！
+NB_COUNTER,피했다! 지금 반격!,Dodged! Counter now!,かわした！今だ、反撃！,躲开了！立即反击！
+NB_MISS,모두 빗나갔다,All shots missed,すべて外れた,全部落空
+NB_CREW,선원 -{n},Crew -{n},船員 -{n},船员 -{n}
+NB_BURN,적선에 불이 붙었다!,The enemy ship is burning!,敵船が燃えている！,敌船着火了！
+NB_CLOSE,갈고리가 닿는다! 접현할 수 있어,Hooks can reach! You can board,鉤が届く！接舷できる,钩子够得着！可以接舷
+NB_ROPE,갈고리를 던져라!,Throw the hooks!,鉤を投げろ！,抛出钩子！
+NB_CAUGHT,적이 따라붙었다!,They caught up!,敵に追いつかれた！,敌人追上来了！
+NB_SAIL,돛 {n}%,Sails {n}%,帆 {n}%,帆 {n}%
+NB_HULL,선체 {n}/{m},Hull {n}/{m},船体 {n}/{m},船体 {n}/{m}
+NB_CREWS,선원 {n}/{m},Crew {n}/{m},船員 {n}/{m},船员 {n}/{m}
+NB_RUSH,돌격,Charge,突撃,突击
+NB_PERFECT,완벽한 일격!,Perfect strike!,完璧な一撃！,完美一击！
+NB_GOOD,밀어붙였다!,Pushed them back!,押し込んだ！,压上去了！
+NB_LATE,박자를 놓쳤다,Bad timing,間合いを外した,错过时机
+NB_ROUND,백병전 {n}/{m},Boarding {n}/{m},白兵戦 {n}/{m},白刃战 {n}/{m}
+NB_WIN,승리!,Victory!,勝利！,胜利！
+NB_LOSE,패배,Defeat,敗北,战败
+NB_DRAW,무승부,Draw,引き分け,平局
+VE_PIRATES_EVADED,해적선의 추격을 재빨리 피해 전투를 피했다,We slipped past the pirates before they closed in,海賊船の追跡を素早くかわした,迅速躲开了海盗的追击
+FL_CARD,선단 · 배 {n}/{m}척 · 호위함 {e}척,Fleet · ships {n}/{m} · escorts {e},船団 · 船 {n}/{m}隻 · 護衛 {e}隻,船队 · 船 {n}/{m} · 护卫 {e}
+FL_SUM,해전에 포 +{g}문 · 선체 +{h} · 화물칸 +{c} · 유지비 하루 {u},Battle guns +{g} · hull +{h} · cargo +{c} · upkeep {u}/day,海戦で砲 +{g}門 · 船体 +{h} · 船倉 +{c} · 維持費 1日{u},海战火炮 +{g} · 船体 +{h} · 货舱 +{c} · 每日维持 {u}
+FL_HOW,아래 배 목록에서 '선단에' 를 누르면 함께 다녀요. 명성 {n} 필요,"Press ""Join fleet"" in the list below. Needs fame {n}",下の一覧で「船団へ」を押すと同行します。名声{n}が必要,"在下方列表点""加入船队""即可同行。需要声望{n}"
+FL_JOIN,선단에 ({n}),Join fleet ({n}),船団へ ({n}),加入船队 ({n})
+FL_ROW,선체 {h}/{m} · 대포 {g} · 속도 {s},Hull {h}/{m} · guns {g} · speed {s},船体 {h}/{m} · 大砲 {g} · 速度 {s},船体 {h}/{m} · 火炮 {g} · 速度 {s}
+FL_TO_FLAG,기함으로,Make flagship,旗艦にする,设为旗舰
+FL_SELL,팔기 (+{n}),Sell (+{n}),売る (+{n}),卖出 (+{n})
+FL_ESC_BTN,호위함 고용 ({n}),Hire escort ({n}),護衛艦を雇う ({n}),雇护卫舰 ({n})
+FL_ESC_LEAVE,호위함 보내기,Dismiss escort,護衛を帰す,遣散护卫
+FL_FORM_LINE,종대,Line ahead,縦陣,纵队
+FL_FORM_WEDGE,쐐기진,Wedge,楔形陣,楔形阵
+FL_FORM_CRANE,학익진,Crane wing,鶴翼の陣,鹤翼阵
+FL_FORM_LINE_DESC,한 줄로 뒤따라 옆면 포를 모두 적에게 돌린다,Ships follow in one line and give every broadside,一列に続き、全ての舷側を敵に向ける,排成一列，全部舷侧对敌
+FL_FORM_WEDGE_DESC,기함을 앞세워 뚫고 들어간다,The flagship leads and breaks in,旗艦を先頭に突き破る,旗舰在前突入
+FL_FORM_CRANE_DESC,양 날개로 적을 감싸 여러 방향에서 쏜다,Two wings wrap the enemy and fire from many sides,両翼で敵を包み、多方向から撃つ,两翼包抄，多方向射击
+FL_FORMED,진형: {name},Formation: {name},陣形: {name},阵形: {name}
+FL_YARD,조선소가 있는 항구에서만 할 수 있어요,Only at a port with a shipyard,造船所のある港でのみ可能です,只能在有船厂的港口进行
+FL_FULL,최대 {n}척이에요,At most {n} ships,最大{n}隻です,最多{n}艘
+FL_FAME,명성 {n} 필요,Needs fame {n},名声{n}が必要,需要声望{n}
+FL_COINS,{n} 두카트 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
+FL_BOUGHT,{name} 한 척이 선단에 합류했다 (선단 {n}척),{name} joined the fleet ({n} ships),{name}が船団に加わった（{n}隻）,{name}加入船队（{n}艘）
+FL_NONE,그런 배가 없어요,No such ship,そのような船はありません,没有这样的船
+FL_CARGO,화물을 먼저 비워 주세요,Unload some cargo first,先に積荷を降ろしてください,请先清空部分货物
+FL_SOLD,{name}을(를) 팔았다 (+{n}),Sold {name} (+{n}),{name}を売った（+{n}）,卖出{name}（+{n}）
+FL_SEATS,새 기함에는 동료 자리가 모자라요,The new flagship lacks companion berths,新旗艦では仲間の席が足りません,新旗舰的同伴席位不足
+FL_FLAG,{name}이(가) 새 기함이 되었다,{name} is the new flagship,{name}が新しい旗艦になった,{name}成为新旗舰
+FL_ESC_BOUGHT,호위함을 선단에 들였다 ({n}척),An escort joined ({n}),護衛艦を加えた（{n}隻）,护卫舰加入（{n}艘）
+FL_ESC_LEFT,호위함 한 척을 돌려보냈다 ({n}척),An escort was dismissed ({n}),護衛艦を一隻帰した（{n}隻）,遣散一艘护卫舰（{n}艘）
+FL_GONE,유지비를 못 내서 {name} 한 척이 떠났다,{name} left: upkeep unpaid,維持費が払えず{name}が去った,付不起维持费，{name}离开了
+FL_UPKEEP,선단 유지비 -{n},Fleet upkeep -{n},船団維持費 -{n},船队维持费 -{n}
+FL_ESC_GONE,유지비를 못 내서 호위함 한 척이 떠났다,An escort left: upkeep unpaid,維持費が払えず護衛艦が去った,付不起维持费，一艘护卫舰离开了
+SF_DASH,접현 돌진,Boarding rush,接舷突進,接舷突进
+SF_IRON_DASH,철갑 돌진,Ironclad rush,鉄甲突進,铁甲突进
+SF_OAR_DASH,노선 돌진,Oar rush,櫂の突進,划桨突进
+SF_GUARD,철벽 방어,Iron guard,鉄壁防御,铁壁防御
+SF_IRON_GUARD,철갑 폐쇄,Armor shut,鉄甲閉鎖,铁甲封闭
+SF_SHIELD_DECK,방패 갑판,Shield deck,盾の甲板,盾甲板
+SF_HOLD_GUARD,화물 격벽,Hold bulkhead,船倉隔壁,货舱隔壁
+SF_EVADE,회피 기동,Evade,回避機動,规避机动
+SF_MIST,해무 기동,Sea mist,海霧機動,海雾机动
+SF_OAR_EVADE,노선 회피,Oar turn,櫂の回避,划桨规避
+SF_WIND_EVADE,풍향 회피,Wind turn,風の回避,乘风规避
+SF_RAPID,일제사격,Rapid fire,連続砲撃,连续炮击
+SF_LINE,전열 일제,Line volley,戦列斉射,战列齐射
+SF_GALLEON,갈레온 포격,Galleon guns,ガレオン砲撃,盖伦炮击
+SF_FRIGATE,프리깃 포격,Frigate guns,フリゲート砲撃,护卫舰炮击
+SF_FOCUS,집중 일제,Focused volley,集中斉射,集中齐射
+SG_SWIVEL,선회포(빠름·짧음),"Swivel guns (fast, short)",旋回砲（速い・短い）,回旋炮（快·近）
+SG_DEMI,중포(고름),Demi-cannon (even),中砲（均衡）,中型炮（均衡）
+SG_CULVERIN,장포(멀리),Culverin (long),長砲（遠距離）,长炮（远）
+SG_MORTAR,구포(크고 느림),"Mortar (heavy, slow)",臼砲（重い・遅い）,臼炮（重·慢）
+ST_ROWED,노 젓는 배,Oared,櫂船,划桨船
+ST_CANNON,포격,Gunnery,砲撃,炮击
+ST_MELEE,백병전,Boarding,白兵,白刃
+ST_SAIL,돛,Sail,帆,帆力
+ST_WIND,바람,Wind,風,风
+ST_LONG,원양,Ocean,遠洋,远洋
+ST_CARGO,화물칸,Cargo,船倉,货舱
+ST_STORM,폭풍 견딤,Storm,嵐耐性,抗风暴
+ST_SHALLOW,얕은 물,Shallows,浅瀬,浅水
+ST_EVADE,해적 회피,Evasion,海賊回避,避开海盗
+ST_CARGOGUARD,화물 보호,Cargo guard,積荷保護,货物保护
+ST_TARIFF,관세 감면,Tariff cut,関税軽減,关税减免
+ST_EXPLORE,탐사,Exploration,探検,探索
+ST_REPAIR,수리비,Repair cost,修理費,修理费
+ST_SUPPLIES,보급 소모,Supply use,補給消費,补给消耗
+NB_GUARDED,철벽 방어! 포탄을 튕겨 냈다,Iron guard! The shot bounced off,鉄壁防御！砲弾を弾いた,铁壁防御！弹开了炮弹

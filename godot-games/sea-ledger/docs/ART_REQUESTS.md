@@ -670,4 +670,15 @@
 ## ⑤ 그 밖의 모델
 
 - `boar`: 멧돼지(사냥터)·거대 멧돼지 — 지금은 곰 모델이 대신 섬
-- `frigate`: 프리깃(배) — 지금은 캐러크가 대신 뜸
+- `frigate`: 프리깃(배) — 모델 없음, 캐러크가 대신 뜸
+- `brigantine`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `privateer`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `corvette`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `east_indiaman`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `fluyt`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `galley`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `junk`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `xebec`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `ironclad_frigate`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `paddle_steamer`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)
+- `ship-pirate-small`: 배 — 장난감처럼 각진 모형이라 불합격. 같은 갈래의 다른 배가 대신 뜸(scripts/ship_feel.gd STAND_IN)

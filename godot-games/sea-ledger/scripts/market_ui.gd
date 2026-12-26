@@ -189,6 +189,7 @@ func _ship_rows() -> void:
 		var nm := _label(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), 20, INK)
 		info.add_child(nm)
 		info.add_child(_label(L.t("SHIPYARD_ROW", {"cargo": d.cargo, "speed": d.speed, "hull": d.hull, "crew": d.crew, "cannons": d.cannons}), 15, Color(0.35, 0.25, 0.15)))
+		info.add_child(_label(ShipFeel.line(sid), 14, Color(0.16, 0.34, 0.42)))
 		info.add_child(_label(L.t("SHIPYARD_PRICE", {"n": _commas(GS.ship_net_price(sid))}), 15, Color(0.45, 0.30, 0.10)))
 		var b := UISkin.button(L.t("SHIPYARD_BUY") if blk.is_empty() else L.t(blk[0], blk[1]), "gold" if blk.is_empty() else "paper", Vector2(200, 56))
 		b.add_theme_font_size_override("font_size", 15)
@@ -211,6 +212,16 @@ func _ship_rows() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
 		row.add_child(b)
+		var fb: Array = GS.Fleet.block(sid)   # 선단에 들이기(원판 BuyFleetShip)
+		if fb.is_empty() or fb[0] in ["FL_FAME", "FL_COINS"]:
+			var j := UISkin.button(L.t("FL_JOIN", {"n": _commas(int(d.price))}) if fb.is_empty() else L.t(fb[0], fb[1]), "paper", Vector2(150, 56))
+			j.add_theme_font_size_override("font_size", 14)
+			j.disabled = not fb.is_empty()
+			j.pressed.connect(func():
+				var r2: Array = GS.Fleet.buy(sid)
+				refresh()
+				msg.text = L.t(r2[0], r2[1]))
+			row.add_child(j)
 		list.add_child(row)
 
 
@@ -286,15 +297,43 @@ func _btn(text: String, style: String, enabled: bool, on_press: Callable, w := 1
 		msg.text = "\n".join(out.map(func(x): return L.t(x[0], x[1]))))
 	return b
 
+const ShipFeel = preload("res://scripts/ship_feel.gd")
+
+## 선단: 기함 밖 배·호위함·진형
+func _fleet_cards(yard: bool) -> void:
+	var FL = GameState.Fleet
+	var f: Dictionary = FL.st()
+	var on: bool = FL.size() > 0 or int(f.escorts) > 0
+	var bts: Array = []
+	if yard:
+		bts.append(_btn(L.t("FL_ESC_BTN", {"n": _commas(FL.ESCORT_PRICE)}), "gold", int(f.escorts) < 3 and GameState.coins >= FL.ESCORT_PRICE and GameState.fame >= 30 + int(f.escorts) * 30, func(): return FL.escort_buy(), 150))
+	if int(f.escorts) > 0:
+		bts.append(_btn(L.t("FL_ESC_LEAVE"), "paper", true, func(): return FL.escort_leave(), 110))
+	if on:
+		for k in FL.FORMS:
+			bts.append(_btn(L.t("FL_FORM_" + k.to_upper()), "gold" if f.form == k else "paper", f.form != k, func():
+				FL.st().form = k
+				GameState.save_game()
+				return ["FL_FORMED", {"name": L.t("FL_FORM_" + k.to_upper())}], 96))
+	_card(L.t("FL_CARD", {"n": FL.size(), "m": FL.MAX, "e": int(f.escorts)}), L.t("FL_SUM", {"g": FL.cannons(), "h": FL.hull(), "c": FL.cargo(), "u": FL.daily()}) + ("\n" + L.t("FL_FORM_" + str(f.form).to_upper() + "_DESC") if on else "\n" + L.t("FL_HOW", {"n": FL.fame_need()})), bts, UISkin.icon("ship"), Color(0.22, 0.40, 0.56))
+	for i in f.ships.size():
+		var x: Dictionary = f.ships[i]
+		var d: Dictionary = FL.ships()[x.id]
+		_card("%d · %s" % [i + 1, FL.nm(x.id)], L.t("FL_ROW", {"h": int(x.hull), "m": int(d.hull), "g": int(d.cannons), "s": int(d.speed)}) + "\n" + ShipFeel.line(x.id), [
+			_btn(L.t("FL_TO_FLAG"), "gold", true, func(): return FL.flagship(i), 120),
+			_btn(L.t("FL_SELL", {"n": _commas(int(floor(int(d.price) * GameState.TRADE_IN_RATE)))}), "paper", true, func(): return FL.sell(i), 120)])
+
+
 # 조선소 탭: 정비 카드(수리·충원·보급) + 배 목록(조선소 항구)
 func _yard_tab() -> void:
 	var GS = GameState
 	var sd: Dictionary = GS.ship_def()
 	var yard := bool(GS.port(port_id).get("shipyard", false))
 	_card(L.t("CARD_MAINT"), L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}) + ("" if yard else "\n" + L.t("CARD_FIELD_REPAIR")), [
-		_btn(L.t("SVC_BTN_REPAIR"), "gold", GS.hull < int(sd.get("hull", 100)), func(): return GS.repair(), 110),
+		_btn(L.t("SVC_BTN_REPAIR"), "gold", GS.hull < int(sd.get("hull", 100)) or GS.Fleet.st().ships.any(func(f): return int(f.hull) < int(GS.Fleet.ships()[f.id].hull)), func(): return GS.repair(), 110),
 		_btn(L.t("SVC_BTN_CREW"), "gold", GS.crew < int(sd.get("crew", 20)), func(): return GS.resupply("crew"), 110),
 		_btn(L.t("SVC_BTN_SUP"), "gold", GS.supplies < GS.MAX_SUPPLIES, func(): return GS.resupply("supplies"), 110)])
+	_fleet_cards(yard)
 	if yard:
 		var h := _label(L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)}) + " · " + L.t("SHIPYARD_NOTE"), 16, INK_SOFT)
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

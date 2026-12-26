@@ -11,6 +11,8 @@ var sp: Dictionary
 var theme := "bot"
 var low := false
 var relief := 1.0
+var grass_mat: ShaderMaterial
+var wild: Node3D   # 살아 있는 배경(scripts/wild_life.gd)
 
 
 func path_x(z: float) -> float:
@@ -52,19 +54,26 @@ func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") ->
 	var leaves := ShaderMaterial.new()
 	leaves.shader = load("res://shaders/foliage.gdshader")
 	leaves.set_shader_parameter("leaves", load("res://assets/env/leaves.png"))
+	leaves.set_shader_parameter("alive", 1.0)
+	leaves.set_shader_parameter("sway", 0.03)
+	grass_mat = leaves.duplicate()
+	grass_mat.set_shader_parameter("sway", 0.42)
 	var gm := Land.terrain_mat(sp)
 	gm.set_shader_parameter("snow", 999.0)
 	gm.set_shader_parameter("road_layer", 10.0)
 	gm.set_shader_parameter("near_detail", 1.0)
 	_ground(gm)
 	_forest(leaves)
-	_undergrowth(leaves)
+	_undergrowth(grass_mat)
 	_rocks(gm)
 	_litter()
 	_theme_props()
 	_life()
 	if has_stream():
 		_stream()
+	wild = load("res://scripts/wild_life.gd").new()
+	wild.scene = self
+	add_child(wild)
 
 
 func _ground(gm: ShaderMaterial) -> void:
@@ -117,6 +126,78 @@ func _put(mesh: Mesh, pts: Array, smin: float, smax: float, mat: Material, shado
 	Land.multi(self, mesh, xf, tint, mat, shadow)
 
 
+## 실물 스캔 나무(tools/photo_plants.py): 원래 나무 이름 → [판 이름, 키 배율 최소·최대, 가로 배율]
+const PHOTO := {"round": [["broad", 1.5, 2.5, 1.0], ["grand", 0.55, 0.85, 1.0]], "birch": [["broad", 1.3, 2.0, 0.72]], "pine": [["fir2", 1.4, 2.3, 1.0]], "spruce": [["fir", 1.2, 2.3, 1.0], ["fir2", 1.1, 2.0, 1.0]],
+	"cypress": [["fir2", 1.3, 1.9, 0.42]], "umbrella": [["grand", 0.45, 0.65, 0.95]], "olive": [["island", 0.9, 1.4, 1.0], ["island2", 1.0, 1.5, 1.0]], "acacia": [["thorn", 1.2, 2.0, 1.25]], "gum": [["grand", 0.7, 1.1, 0.8], ["broad", 2.0, 3.0, 0.8]], "jungle": [["grand", 0.8, 1.3, 1.0], ["broad", 2.0, 3.0, 1.0]]}
+static var _photo: Dictionary = {}
+var photo_mats: Array = []
+
+func _photo_tree(name: String, pts: Array, lo: float, hi: float, wide: float) -> bool:
+	if not ResourceLoader.exists("res://assets/wild/tree_%s.webp" % name):
+		return false
+	pts = pts.filter(func(p): return absf(p.x - path_x(p.z)) >= 5.0 + photo_size(name) * lo * 0.22)   # 길 위로 잎이 덮치지 않게
+	photo_put(self, name, pts, lo, hi, wide, rng)
+	return true
+
+
+static func photo_size(name: String) -> float:
+	if _photo.is_empty():
+		_photo = JSON.parse_string(FileAccess.get_file_as_string("res://assets/wild/trees.json"))
+	return float(_photo[name].size)
+
+
+static func photo_put(on: Node3D, name: String, pts: Array, lo: float, hi: float, wide: float, rg: RandomNumberGenerator) -> void:
+	if pts.is_empty():
+		return
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/photo_tree.gdshader")
+	m.set_shader_parameter("tex", load("res://assets/wild/tree_%s.webp" % name))
+	m.set_shader_parameter("nrm", load("res://assets/wild/tree_%s_n.webp" % name))
+	m.set_shader_parameter("size", photo_size(name))
+	m.set_shader_parameter("alive", 1.0)
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	var xf: Array = []
+	var tint: Array = []
+	for p: Vector3 in pts:
+		var k := rg.randf_range(lo, hi)
+		xf.append(Transform3D(Basis(Vector3.UP, rg.randf() * TAU) * Basis.from_scale(Vector3(k * wide * rg.randf_range(0.9, 1.12), k, k)), p))
+		var t := rg.randf_range(0.82, 1.06)
+		tint.append(Color(t * rg.randf_range(0.94, 1.05), t, t * rg.randf_range(0.86, 1.0)))
+	Land.multi(on, q, xf, tint, m)
+	(on.get_child(on.get_child_count() - 1) as GeometryInstance3D).extra_cull_margin = photo_size(name) * hi   # 판이 셰이더에서 커지므로
+
+
+## 실물 스캔 풀·바위. 모양 여러 가지를 골고루 흩는다
+func _wild(name: String, pts: Array, lo: float, hi: float, leafy := true, shadow := false, tilt := 0.06, col := Color.WHITE, sink := 0.0) -> bool:
+	var path := "res://assets/wild/%s.glb" % name
+	if pts.is_empty() or not ResourceLoader.exists(path):
+		return false
+	var src: Node = (load(path) as PackedScene).instantiate()
+	var ms := src.find_children("*", "MeshInstance3D", true, false)
+	for i in ms.size():
+		var mesh: Mesh = (ms[i] as MeshInstance3D).mesh
+		var sm := mesh.surface_get_material(0) as BaseMaterial3D
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/photo_leaf.gdshader")
+		m.set_shader_parameter("tex", sm.albedo_texture)
+		m.set_shader_parameter("nrm", sm.normal_texture)
+		m.set_shader_parameter("leaf", 1.0 if leafy else 0.0)
+		m.set_shader_parameter("sway", 0.30)
+		m.set_shader_parameter("alive", 1.0)
+		if leafy:
+			photo_mats.append(m)
+		var xf: Array = []
+		var tint: Array = []
+		for j in range(i, pts.size(), ms.size()):
+			var t := rng.randf_range(0.82, 1.08)
+			xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-tilt, tilt)) * Basis.from_scale(Vector3.ONE * rng.randf_range(lo, hi)), pts[j] - Vector3(0, sink, 0)))
+			tint.append(Color(col.r * t, col.g * t, col.b * t))
+		Land.multi(self, mesh, xf, tint, m, shadow)
+	src.free()
+	return true
+
+
 func _forest(leaves: ShaderMaterial) -> void:
 	var veg: Dictionary = Land.VEG[sp.veg]
 	var dense: float = clampf(float(veg.dense), 0.25, 1.7)
@@ -125,6 +206,13 @@ func _forest(leaves: ShaderMaterial) -> void:
 		total += float(e[1])
 	for e in veg.trees:
 		var kind := "oak" if str(e[0]) == "round" else str(e[0])
+		if PHOTO.has(str(e[0])):
+			var all_ok := true
+			var list: Array = PHOTO[str(e[0])]
+			for f in list:
+				all_ok = _photo_tree(f[0], _scatter(int((90 if low else 210) * dense * float(e[1]) / total / list.size()), 6.0, 78.0, -148.0, 0.8), f[1], f[2], f[3]) and all_ok
+			if all_ok:
+				continue
 		for v in 1 if low else 2:   # 같은 나무도 두 가지 모양
 			var n := int((70 if low else 210) * dense * float(e[1]) / total / (1 if low else 2))
 			_put(Land.tree(kind, rng), _scatter(n, 5.5, 75.0, -148.0, 0.8), 0.9, 1.75, leaves, true, 0.04)
@@ -140,9 +228,19 @@ func _undergrowth(leaves: ShaderMaterial) -> void:
 	for e: String in veg.low:
 		if e == "grass":
 			continue
-		_put(Land.tree(e, rng), _scatter(int(420 * k * dry), 2.4, 32.0, -120.0), 0.5, 1.35, leaves, false, 0.1)
+		_put(Land.tree(e, rng), _scatter(int((90 if ResourceLoader.exists("res://assets/wild/bush.glb") else 420) * k * dry), 6.0, 40.0, -120.0), 0.5, 1.2, leaves, false, 0.1)
 	if sp.veg in ["jungle", "bamboo", "palm", "temperate", "boreal"]:
 		_put(Land.tree("fern", rng), _scatter(int(900 * k), 1.9, 22.0, -110.0), 0.35, 1.0, leaves, false, 0.1)
+	# 실물 스캔 식물: 눈에 가까운 길가부터
+	if sp.veg != "desert":
+		var wet: bool = sp.veg in ["jungle", "bamboo", "palm", "temperate", "boreal", "eastasia"]
+		_wild("tuft", _scatter(int(1500 * k), 0.9, 9.0, -46.0, 1.5), 0.9, 1.7)
+		_wild("weed", _scatter(int(260 * k), 1.1, 9.0, -44.0, 1.2), 1.0, 1.8)
+		_wild("bush", _scatter(int(190 * k), 2.6, 34.0, -110.0), 0.6, 1.25, true, not low)
+		_wild("celandine" if wet else "blossom", _scatter(int(260 * k), 1.0, 8.0, -40.0, 1.2), 1.1, 1.9)
+		if wet:
+			_wild("fern", _scatter(int(420 * k), 1.6, 20.0, -90.0), 0.7, 1.5)
+			_wild("nettle", _scatter(int(120 * k), 1.6, 10.0, -50.0), 3.0, 5.0)
 	# 들꽃: 무리 지어
 	if sp.veg != "desert":
 		var cols: Array = {"heath": ["a05a9a", "c98ac0"], "med": ["8a6ac8", "e8c84a", "d8543a"], "boreal": ["e8e4f0", "7a8ad0"], "jungle": ["e8623a", "f0b0d0"], "savanna": ["e8c030", "e88a3a"]}.get(sp.veg, ["f2f0e4", "e8c84a", "9a7ad0"])
@@ -215,8 +313,12 @@ func _rock_mesh(v: int, tall: float) -> ArrayMesh:
 
 func _rocks(gm: ShaderMaterial) -> void:
 	var many := 1.6 if sp.form in ["alps", "fjord", "karst", "mesa", "volcano"] else 0.8
-	for v in 3:
-		_put(_rock_mesh(v, [0.65, 0.9, 1.3][v]), _scatter(int((14 if low else 34) * many), 3.6, 60.0, -140.0), 0.5, [1.4, 2.0, 3.2][v], gm, true, 0.25)
+	var wet: bool = sp.veg not in ["desert", "savanna", "med", "eucalypt"]   # 젖은 땅은 이끼 바위, 마른 땅은 민바위
+	var big := _scatter(int((16 if low else 42) * many), 3.6, 60.0, -140.0)
+	var done := _wild("mossrock", big, 0.55, 1.5, false, true, 0.12, Color.WHITE, 0.45) and _wild("mossrock2", _scatter(int((30 if low else 90) * many), 2.0, 30.0, -100.0), 0.45, 1.2, false, true, 0.12, Color.WHITE, 0.25) if wet else _wild("boulder", big, 0.4, 1.3, false, true, 0.1, Color.WHITE, 0.55) and _wild("mossrock2", _scatter(int((20 if low else 70) * many), 2.0, 30.0, -100.0), 0.4, 1.0, false, true, 0.1, Color(1.12, 1.0, 0.82), 0.25)
+	if not done:
+		for v in 3:
+			_put(_rock_mesh(v, [0.65, 0.9, 1.3][v]), _scatter(int((14 if low else 34) * many), 3.6, 60.0, -140.0), 0.5, [1.4, 2.0, 3.2][v], gm, true, 0.25)
 	_put(_rock_mesh(5, 0.6), _scatter(int((90 if low else 420) * many), 1.4, 16.0, -80.0), 0.06, 0.24, gm, false, 0.5)
 	if has_stream():
 		var pts: Array = []
@@ -247,7 +349,8 @@ func _litter() -> void:
 			Arch.tri(s, Vector3(2.6, 0.28, 0), p.call(a0, r1, 2.6), p.call(a1, r1, 2.6), Arch.M("b59468", 4))
 		for q in [[Vector3(0.4, 0.5, 0.1), Vector3(0.9, 1.3, 0.5)], [Vector3(1.5, 0.45, -0.1), Vector3(2.1, 0.9, -0.8)]]:
 			Arch.beam(s, q[0], q[1], 0.12, 0.12, bark)
-		_put(s.commit(), _scatter(5 if low else 11, 3.0, 26.0, -90.0), 0.8, 1.4, am)
+		if not (_wild("log", _scatter(4 if low else 9, 3.4, 26.0, -90.0), 0.7, 1.2, false, true) and _wild("stump", _scatter(3 if low else 8, 3.0, 24.0, -80.0), 0.6, 1.1, false, true)):
+			_put(s.commit(), _scatter(5 if low else 11, 3.0, 26.0, -90.0), 0.8, 1.4, am)
 		var m := SurfaceTool.new()   # 버섯 무리
 		m.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for q in [[Vector3.ZERO, 1.0], [Vector3(0.09, 0, 0.05), 0.7], [Vector3(-0.07, 0, 0.08), 0.55]]:
