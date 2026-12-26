@@ -9,6 +9,8 @@ const Knowledge = preload("res://scripts/knowledge.gd")
 signal closed
 var wardrobe_router: Control
 var wardrobe_docked: Callable
+var quay_offer:Callable
+var quay_open:Callable
 
 var port_id := ""
 var list: VBoxContainer
@@ -310,6 +312,12 @@ func _wardrobe_port_state() -> Dictionary:
 
 func _port_tab() -> void:
 	var GS = GameState
+	if quay_offer.is_valid() and quay_open.is_valid() and bool(quay_offer.call()):
+		var Pilot=load("res://scripts/lisbon_quay_pilot.gd")
+		var walk:=UISkin.button(Pilot.label("visit",L.lang),"gold",Vector2(110,58))
+		walk.pressed.connect(func():
+			if quay_offer.is_valid() and bool(quay_offer.call()):quay_open.call())
+		_card(Pilot.label("title",L.lang),Pilot.label("description",L.lang),[walk])
 	if is_instance_valid(wardrobe_router) and wardrobe_docked.is_valid() and wardrobe_docked.call():
 		for location: String in ["tailor", "barber", "cobbler"]:
 			if not wardrobe_router.available(location, port_id, false, true, true, _wardrobe_port_state()): continue
