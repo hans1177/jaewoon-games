@@ -15,15 +15,16 @@ var dock_button: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	dock_button = UISkin.button("입항", "gold", Vector2(120, 72))
+	dock_button = UISkin.button("입항", "gold", Vector2(150, 74))
 	dock_button.anchor_left = 1.0
 	dock_button.anchor_right = 1.0
 	dock_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	dock_button.anchor_top = 0.45
 	dock_button.anchor_bottom = 0.45
-	dock_button.offset_left = -150
+	dock_button.offset_left = -180
 	dock_button.offset_right = -30
 	dock_button.add_theme_font_size_override("font_size", 24)
+	dock_button.icon = UISkin.icon("port")
 	dock_button.visible = false
 	dock_button.pressed.connect(func(): dock_pressed.emit())
 	add_child(dock_button)

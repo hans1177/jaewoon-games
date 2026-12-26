@@ -48,6 +48,7 @@ func _ready() -> void:
 	toggle.offset_top = 14
 	toggle.offset_bottom = 78
 	toggle.pressed.connect(func(): set_open(not open))
+	toggle.icon = UISkin.icon("book")
 	add_child(toggle)
 	flash = Label.new()
 	flash.set_anchors_and_offsets_preset(Control.PRESET_CENTER)

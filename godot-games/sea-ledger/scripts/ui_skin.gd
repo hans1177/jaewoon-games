@@ -54,13 +54,25 @@ static func page() -> StyleBoxFlat:
 	return f
 
 
-## 색 규칙: gold = 가장 중요한 행동, ink = 고른 탭·보조 행동, paper = 되돌리기·일반
+## 새 버튼 한 벌(tools/ui_kit.py 가 그림): 장식은 테두리에만, 글자 자리는 비움. 작은 버튼·폰은 얇은 테두리판.
+static func kit(name: String, thin: bool, cx := 16, cy := 6) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = tex("kit/%s%s.png" % [name, "_s" if thin else ""])
+	s.set_texture_margin_all(12 if thin else 24)
+	s.content_margin_left = cx
+	s.content_margin_right = cx
+	s.content_margin_top = cy
+	s.content_margin_bottom = cy + 4   # 아래 옆면 두께만큼 글자를 올림
+	return s
+
+
+## 얇은 테두리판으로 바꾸기(탭처럼 여러 개가 나란히 놓일 때)
 static func flat_skin(b: Button, kind: String) -> void:
-	var c: Array = {"gold": [Color(0.78, 0.47, 0.10), Color(0.42, 0.22, 0.05)], "ink": [Color(0.17, 0.27, 0.42), Color(0.86, 0.66, 0.28)]}.get(kind, [Color(0.96, 0.89, 0.74), Color(0.62, 0.45, 0.25)])
-	b.add_theme_stylebox_override("normal", flat(c[0], c[1]))
-	b.add_theme_stylebox_override("hover", flat((c[0] as Color).lightened(0.10), c[1]))
-	b.add_theme_stylebox_override("pressed", flat((c[0] as Color).darkened(0.12), c[1], true))
-	b.add_theme_stylebox_override("disabled", flat(Color(0.62, 0.58, 0.52), Color(0.46, 0.42, 0.37)))
+	for e in [["normal", kind], ["hover", kind], ["pressed", kind + "_down"], ["disabled", "grey"]]:
+		var s := kit(e[1], true, 10, 4)
+		if e[0] == "hover":
+			s.modulate_color = Color(1.12, 1.10, 1.06)
+		b.add_theme_stylebox_override(e[0], s)
 
 
 ## 누르면 살짝 들어갔다 튀어나옴(손맛)
@@ -77,24 +89,21 @@ static func button(text: String, kind := "gold", size := Vector2(110, 58)) -> Bu
 	b.text = text
 	b.custom_minimum_size = size
 	b.add_theme_font_size_override("font_size", 19)
-	# 사기=금박, 팔기=같은 금박 장식을 남색으로 물들임(장식 통일), 닫기=종이. 글자가 장식에 덮이지 않게 안쪽 여백을 넉넉히.
-	var img: String = "ui_button_paper.png" if kind == "paper" else "ui_button_gold.png"
-	var m := 24 if kind == "paper" else 30
-	var tint := Color(0.55, 0.68, 1.0) if kind == "ink" else Color(1, 1, 1)
-	var normal := box(img, m, 8, 30)
-	normal.modulate_color = tint
-	var hover := box(img, m, 8, 30)
-	hover.modulate_color = tint * Color(1.12, 1.08, 1.0)
-	var pressed := box(img, m, 8, 30)
-	pressed.modulate_color = tint * Color(0.82, 0.78, 0.72)
-	var disabled := box("ui_button_grey.png", 30, 8, 30)
-	b.add_theme_stylebox_override("normal", normal)
+	# 색 규칙: gold = 가장 중요한 행동, ink = 고른 탭·보조 행동, paper = 되돌리기·일반
+	var thin := small() or size.y < 52.0
+	var cx := 8 if size.x < 80.0 else (12 if thin else 18)
+	b.add_theme_stylebox_override("normal", kit(kind, thin, cx))
+	var hover := kit(kind, thin, cx)
+	hover.modulate_color = Color(1.12, 1.10, 1.06)
 	b.add_theme_stylebox_override("hover", hover)
+	var pressed := kit(kind + "_down", thin, cx)
+	pressed.content_margin_top += 3
+	pressed.content_margin_bottom -= 3
 	b.add_theme_stylebox_override("pressed", pressed)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.add_theme_stylebox_override("disabled", disabled)
-	if small():
-		flat_skin(b, kind)
+	b.add_theme_stylebox_override("disabled", kit("grey", thin, cx))
+	if L.title_font:
+		b.add_theme_font_override("font", L.title_font)
 	b.expand_icon = true
 	b.add_theme_constant_override("icon_max_width", 22 if small() else 26)
 	b.add_theme_constant_override("h_separation", 8)
@@ -103,7 +112,7 @@ static func button(text: String, kind := "gold", size := Vector2(110, 58)) -> Bu
 	if kind == "gold" or kind == "ink":
 		fg = Color(1.0, 0.94, 0.78)
 		b.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.03))
-		b.add_theme_constant_override("outline_size", 4)
+		b.add_theme_constant_override("outline_size", 5)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(k, fg)
 	for k in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
@@ -121,3 +130,29 @@ static func restyle(b: Button, kind: String) -> void:
 		b.add_theme_color_override(k, t.get_theme_color(k))
 	b.add_theme_constant_override("outline_size", t.get_theme_constant("outline_size"))
 	t.free()
+
+
+## 짙은 가죽 정보판 / 밝은 종이 카드
+static func plate(thin := false) -> StyleBoxTexture:
+	return kit("plate", thin, 14, 8)
+
+static func card(thin := false) -> StyleBoxTexture:
+	return kit("card", thin, 12, 8)
+
+## 아이콘 + 글자 한 쌍
+static func pair(icon_name: String, size: int, col := Color(0.98, 0.80, 0.42)) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 5)
+	var ic := TextureRect.new()
+	ic.texture = icon(icon_name)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.custom_minimum_size = Vector2(size + 2, size + 2)
+	ic.modulate = col
+	h.add_child(ic)
+	var l := Label.new()
+	l.name = "V"
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
+	h.add_child(l)
+	return h
