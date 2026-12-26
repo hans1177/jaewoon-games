@@ -437535,6 +437535,82 @@
       "impactComponents": null,
       "createdAt": "2026-12-26T13:02:52.034Z",
       "updatedAt": "2026-12-26T13:02:52.034Z"
+    },
+    {
+      "id": "sys-qa-source-sync-3a601d61522b3abbb7935b03",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/ogre.gd",
+        "godot-games/sea-ledger/tools/ogres/ogre.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:1189af3029bceaadf929cad5b749e717253321d7",
+        "qa-auto-source-head:f183199c97ded36c181e85273db987143e032f25",
+        "qa-auto-source-blob:550547d221407e6b7a6e79e91bc2fdb7109523f5:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:9717d659a450ef9ba4ddee6327c97e4078a58969:godot-games/sea-ledger/scripts/ogre.gd",
+        "qa-auto-source-blob:2b4ea3eb030e2a3b875aa836598f2ac989516088:godot-games/sea-ledger/tools/ogres/ogre.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-d6459528378974b95918a1c0",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PremiumCosmetics.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fefde4a996b43307202d91d3399e6234f6772e77",
+        "qa-auto-source-head:3fee40e0eccac6410cf5967b46a1f7b3db15f2a0",
+        "qa-auto-source-blob:115ff509fdc6eeaaf36e6af734e0769282ff3cd5:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PremiumCosmetics.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -439824,6 +439900,11 @@
       "createdAt": "2026-12-24T06:09:11.000Z"
     },
     {
+      "runId": "51524270590",
+      "head": "3fee40e0eccac6410cf5967b46a1f7b3db15f2a0",
+      "createdAt": "2026-12-24T06:11:24.000Z"
+    },
+    {
       "runId": "51527579075",
       "head": "ef7392472a6e2081f5b8e082b98203edd5fcea73",
       "createdAt": "2026-12-24T06:33:12.000Z"
@@ -440812,6 +440893,11 @@
       "runId": "51949343387",
       "head": "732a6ee370034b6bc71cd2d597434f31cc62a338",
       "createdAt": "2026-12-26T12:42:48.000Z"
+    },
+    {
+      "runId": "51967467621",
+      "head": "f183199c97ded36c181e85273db987143e032f25",
+      "createdAt": "2026-12-26T15:21:50.000Z"
     }
   ]
 }
