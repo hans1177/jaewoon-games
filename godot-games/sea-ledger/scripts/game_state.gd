@@ -1520,6 +1520,6 @@ func report_knowledge() -> Array:
 
 static func _is_test_run() -> bool:
 	for a in OS.get_cmdline_user_args():
-		if a == "--test-events" or a == "--playtest" or a.begins_with("--shot"):
+		if a == "--test-events" or a == "--playtest" or a.begins_with("--shot") or a.begins_with("--gallery"):
 			return true
 	return false

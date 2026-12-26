@@ -1,5 +1,6 @@
 extends Node3D
 const Quests = preload("res://scripts/quests.gd")
+const PortCity = preload("res://scripts/port_city.gd")
 ## 바다의 장부 S1 첫 장면: 바다·하늘·항구·배 조종·입항.
 ## 데이터는 로블록스판 Luau에서 뽑은 data/ports.json 을 읽는다(숫자를 여기서 고치지 않는다).
 
@@ -140,6 +141,7 @@ func _ready() -> void:
 			shot_market = true
 			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
 	ports_data = _load_json("res://data/ports.json")
+	_read_quality()   # 도시를 짓기 전에 정해야 폰용 가벼운 도시가 된다
 	_build_environment()
 	_build_ocean()
 	_refresh_local_weather()
@@ -149,6 +151,16 @@ func _ready() -> void:
 	_build_hud()
 	_build_title()
 	_apply_quality()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--gallery="):   # 항구 화보·성능 측정(노트북 GPU)
+			var g: Node = load("res://scripts/port_gallery.gd").new()
+			g.out = a.substr(10)
+			for b in OS.get_cmdline_user_args():
+				if b.begins_with("--ports="):
+					g.only = b.substr(8).split(",")
+			if title_ui:
+				title_ui.visible = false
+			add_child(g)
 
 # 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
 func _build_title() -> void:
@@ -405,12 +417,10 @@ func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var mat := ProceduralSkyMaterial.new()
-	mat.sky_top_color = Color(0.30, 0.48, 0.72)
-	mat.sky_horizon_color = Color(0.93, 0.80, 0.62)
-	mat.ground_horizon_color = Color(0.70, 0.66, 0.60)
-	mat.ground_bottom_color = Color(0.12, 0.20, 0.26)
-	mat.sun_angle_max = 30.0
+	var mat := ShaderMaterial.new()   # 구름 하늘(색은 LocalWeatherVisual 이 날씨대로 넣음)
+	mat.shader = load("res://shaders/sky_clouds.gdshader")
+	mat.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
+	mat.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
 	sky.sky_material = mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -428,25 +438,26 @@ func _build_environment() -> void:
 	local_environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-24, 35, 0)
+	sun.rotation_degrees = Vector3(-31, 66, 0)   # 옆에서 비춰 집·나무 그림자가 보이게
 	sun.light_color = Color(1.0, 0.92, 0.80)
 	sun.light_energy = 1.7
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 300.0
+	sun.directional_shadow_max_distance = 420.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 네 번 그리던 그림자를 두 번으로
 	local_sun = sun
 	add_child(sun)
 
 func _build_ocean() -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(1600, 1600)
-	plane.subdivide_width = 220
-	plane.subdivide_depth = 220
+	var plane := _ocean_grid(120 if quality == "low" else 230)
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/ocean.gdshader")
 	var wv: Array = []
 	for w in WAVES:
 		wv.append(w)
 	sm.set_shader_parameter("waves", wv)
+	sm.set_shader_parameter("foam_tex", load("res://assets/env/foam.webp"))
+	sm.set_shader_parameter("port_pos", PORTS[0].center)
+	sm.set_shader_parameter("sun_dir", local_sun.global_transform.basis.z)
 	sm.set_shader_parameter("ripple_a", _ripple_tex(0.012, 7))
 	sm.set_shader_parameter("ripple_b", _ripple_tex(0.03, 21))
 	ocean_mat = sm
@@ -456,6 +467,45 @@ func _build_ocean() -> void:
 	mi.name = "Ocean"
 	add_child(mi)
 
+# 가까이는 촘촘하고 멀수록 성긴 바다 판(같은 정점 수로 잔파도까지 모양이 산다)
+func _ocean_grid(n: int) -> ArrayMesh:
+	var ax := PackedFloat32Array()
+	for i in n + 1:
+		var u := lerpf(-1.0, 1.0, float(i) / n)
+		ax.append((0.10 * u + 0.90 * u * u * u) * 2200.0)
+	var v := PackedVector3Array()
+	var nm := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var tg := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for j in n + 1:
+		for i in n + 1:
+			v.append(Vector3(ax[i], 0, ax[j]))
+			nm.append(Vector3.UP)
+			uv.append(Vector2(ax[i], ax[j]) * 0.01)
+			tg.append_array([1.0, 0.0, 0.0, -1.0])
+	for j in n:
+		for i in n:
+			var a := j * (n + 1) + i
+			idx.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nm
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TANGENT] = tg
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.custom_aabb = AABB(Vector3(-2300, -12, -2300), Vector3(4600, 24, 4600))
+	return m
+
+# 파도 크기: 날씨 × 항구에서 떨어진 거리(셰이더 sea_scale 과 같은 식 → 배와 물결이 맞는다). 보이는 것만 바꾸고 항해 계산엔 안 쓴다.
+var sea_state := 1.0
+func _sea_scale(p: Vector2) -> float:
+	var c: Vector3 = PORTS[0].center
+	return sea_state * lerpf(0.52, 1.0, smoothstep(60.0, 330.0, p.distance_to(Vector2(c.x, c.z))))
+
 func _refresh_local_weather() -> void:
 	# Location-local visuals only; map travel continues with its own departure snapshot.
 	var day := int(GameState.day)
@@ -464,6 +514,8 @@ func _refresh_local_weather() -> void:
 		return
 	var w := Voyage.weather(day,pid)
 	LocalWeatherVisual.apply(str(w.id),local_environment,local_sun,ocean_mat)
+	sea_state = {"calm": 0.45, "storm": 1.75, "rain": 1.2, "head": 1.15}.get(str(w.id), 0.9)
+	ocean_mat.set_shader_parameter("sea_state", sea_state)
 	local_weather_day = day
 	local_weather_port = pid
 
@@ -539,22 +591,26 @@ func _fix_roblox_colors(root: Node) -> void:
 					dup.roughness = 0.95
 					dup.backlight_enabled = true
 					dup.backlight = Color(0.35, 0.30, 0.22)
+					_grain(dup, "cloth", 0.5)
 				elif nm in ["darkwood", "hull", "hull2", "seam", "wood", "pale", "decklight", "deck", "window", "rig", "rope"]:
-					# 나무: 판자 결 + 거칠기 차이(세 방향 투영이라 원본 UV가 없어도 된다)
-					dup.detail_enabled = true
-					dup.detail_mask = null
-					dup.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
-					dup.detail_albedo = _wood_tex()
-					dup.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
-					dup.uv1_triplanar = true
-					dup.uv1_scale = Vector3(0.6, 2.4, 0.6)
-					dup.roughness = 0.82
+					_grain(dup, "wood", 0.42)
 				elif nm in ["bronze", "gold", "iron"]:
 					dup.metallic = 0.75 if nm != "iron" else 0.55
 					dup.roughness = 0.38
 				else:
+					var ac: Color = (mat as StandardMaterial3D).albedo_color
+					_grain(dup, "stone" if ac.s < 0.22 else ("wood" if ac.v < 0.62 and ac.h < 0.14 else "plaster"), 0.24)
 					dup.metallic = minf(dup.metallic, 0.15)  # 텍스처 없는 건물 재질이 쇠처럼 번쩍이지 않게
 				mi.set_surface_override_material(i, dup)
+
+# 사진 재질의 무늬만 세 방향에서 입힌다(원본 UV 없어도 됨). 색은 원본 그대로.
+func _grain(m: StandardMaterial3D, kind: String, scale: float) -> void:
+	m.albedo_texture = load("res://assets/env/one_%s.webp" % kind)
+	m.albedo_color = Color(m.albedo_color.r * 1.36, m.albedo_color.g * 1.36, m.albedo_color.b * 1.36, m.albedo_color.a)   # 무늬 평균(회색)만큼 되돌림
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/env/one_%s_n.webp" % kind)
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * scale
 
 func _aabb(root: Node3D) -> AABB:
 	var out := AABB()
@@ -592,19 +648,21 @@ func _build_port(pid: String) -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(240, 4, 80)
 	quay.mesh = box
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.62, 0.56, 0.47)
-	stone.roughness = 0.95
+	var stone := ShaderMaterial.new()
+	stone.shader = load("res://shaders/stone_blocks.gdshader")
+	PortCity._photo(stone)
 	quay.material_override = stone
 	quay.position = port_center + Vector3(0, 0.5, -24)
 	quay.name = "Quay"
 	port_root.add_child(quay)
 	var top := port_center.y + 2.5
+	PortCity.build(port_root, pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), port_center, quality == "low")
+	var wc: Array = PortCity.Land.water(PortCity.Land.spec(pid))
+	if ocean_mat:
+		ocean_mat.set_shader_parameter("deep_color", Color(wc[0]))
+		ocean_mat.set_shader_parameter("shallow_color", Color(wc[1]))
+		ocean_mat.set_shader_parameter("sss_color", Color(wc[2]))
 	var T := "res://assets/shared/town/%s.glb"
-	# 뒷줄 주택
-	var houses: Array = kit.get("houses", [])
-	for i in houses.size():
-		_place(T % houses[i], port_center + Vector3(-70 + i * 30, top, -50), 180.0, 22.0)
 	# 가운데 광장, 양옆 노점
 	if kit.get("plaza"):
 		_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
@@ -684,7 +742,9 @@ func _wave_height(p: Vector2, t: float) -> Dictionary:
 	var h := 0.0
 	var nx := 0.0
 	var nz := 0.0
-	for w in WAVES:
+	var sc := _sea_scale(p)
+	for w0: Vector4 in WAVES:
+		var w := Vector4(w0.x, w0.y, w0.z * sc, w0.w)
 		var k: float = TAU / w.w
 		var c: float = sqrt(9.8 / k)
 		var d := Vector2(w.x, w.y).normalized()
@@ -844,26 +904,34 @@ func _on_arrived(pid: String) -> void:
 
 # [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
 func _apply_quality() -> void:
+	# 작은 화면(폰)에서는 글자·버튼이 반으로 줄지 않게 UI 배율을 올린다.
+	var vs := Vector2(DisplayServer.window_get_size())
+	if OS.has_feature("mobile") or vs.y < 500.0:
+		get_tree().root.content_scale_factor = 1.7
+	if quality != "low":
+		var gl := CanvasLayer.new()   # 화면 색 보정(HUD 아래)
+		gl.layer = 0
+		gl.name = "Grade"
+		var gr := ColorRect.new()
+		var gm := ShaderMaterial.new()
+		gm.shader = load("res://shaders/grade.gdshader")
+		gr.material = gm
+		gr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		gr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gl.add_child(gr)
+		add_child(gl)
+		return
+	for n in find_children("*", "DirectionalLight3D", true, false):
+		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
+	Engine.max_fps = 30
+
+func _read_quality() -> void:
 	if OS.has_feature("mobile"):
 		quality = "low"
 	quality = str(L._load_settings().get("quality", quality))  # 시작 화면 설정
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quality="):
 			quality = a.substr(10)
-	# 작은 화면(폰)에서는 글자·버튼이 반으로 줄지 않게 UI 배율을 올린다.
-	var vs := Vector2(DisplayServer.window_get_size())
-	if OS.has_feature("mobile") or vs.y < 500.0:
-		get_tree().root.content_scale_factor = 1.7
-	if quality != "low":
-		return
-	for n in find_children("*", "DirectionalLight3D", true, false):
-		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
-	var ocean := get_node_or_null("Ocean") as MeshInstance3D
-	if ocean:
-		var pm := ocean.mesh as PlaneMesh
-		pm.subdivide_width = 110
-		pm.subdivide_depth = 110
-	Engine.max_fps = 30
 
 func _port_name(pid := "") -> String:
 	return GameState.port_name(pid if pid != "" else near_port)
@@ -896,7 +964,7 @@ func _physics_process(delta: float) -> void:
 	# 바다 판은 배를 따라 움직인다(셰이더가 세계 좌표로 파도를 그려서 이음매가 없다).
 	var ocean := get_node_or_null("Ocean") as Node3D
 	if ocean:
-		ocean.position = Vector3(snappedf(ship.position.x, 8.0), 0, snappedf(ship.position.z, 8.0))
+		ocean.position = Vector3(snappedf(ship.position.x, 2.0), 0, snappedf(ship.position.z, 2.0))
 	# [부력 4점] 뱃머리·고물·좌현·우현 수면 높이로 기울기·높이를 정하고, 스프링으로 부드럽게 따라간다.
 	var right := Vector3(cos(ship_heading), 0, -sin(ship_heading))
 	var half := ship_length * 0.42
@@ -942,7 +1010,7 @@ func _physics_process(delta: float) -> void:
 	# 카메라: 배 뒤 비스듬히 위에서 부드럽게 따라간다.
 	cam_yaw = lerp_angle(cam_yaw, ship_heading, delta * 1.5)
 	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
-	var want := ship.position + back * ship_length * 1.6 + Vector3(0, ship_length * 0.55, 0) + back.cross(Vector3.UP) * ship_length * 0.35
+	var want := ship.position + back * ship_length * 1.6 + Vector3(0, ship_length * 0.44 + sin(t * 0.55) * 0.35, 0) + back.cross(Vector3.UP) * ship_length * 0.35
 	cam.position = cam.position.lerp(want, clamp(delta * 3.0, 0.0, 1.0)) if cam.position.length() > 1.0 else want
 	cam.look_at(ship.position + Vector3(0, ship_length * 0.12, 0) - back * ship_length * 0.4, Vector3.UP)
 	var dist := 1e9

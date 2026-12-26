@@ -3,14 +3,18 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 
-uniform vec4 deep_color : source_color = vec4(0.03, 0.14, 0.24, 1.0);
-uniform vec4 shallow_color : source_color = vec4(0.08, 0.36, 0.44, 1.0);
-uniform vec4 sss_color : source_color = vec4(0.10, 0.55, 0.50, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.045, 0.13, 0.19, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.10, 0.29, 0.33, 1.0);
+uniform vec4 sss_color : source_color = vec4(0.12, 0.42, 0.40, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.93, 0.95, 0.95, 1.0);
 uniform float ripple_depth = 0.55;
 uniform float water_roughness = 0.05;
-uniform sampler2D ripple_a : hint_normal;
-uniform sampler2D ripple_b : hint_normal;
+uniform sampler2D ripple_a : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D ripple_b : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float sea_state = 1.0;       // 날씨별 파도 크기(배 흔들림과 같은 값)
+uniform vec3 port_pos = vec3(0.0, 0.0, -260.0);
+uniform vec3 sun_dir = vec3(0.0, 0.5, 0.0);   // 해가 있는 쪽
 uniform vec4 waves[6];          // dir.xy, steepness, wavelength (GDScript와 같은 값)
 uniform vec3 ship_pos = vec3(0.0, 0.0, 0.0);
 uniform vec2 ship_fwd = vec2(0.0, -1.0);
@@ -21,6 +25,10 @@ uniform vec4 trail[24];         // x, z, 나이(초), 그때 속도
 
 varying float crest;
 varying vec3 wpos;
+varying float steep;
+
+// 항구 안은 잔잔하고 먼바다로 갈수록 거칠다(main.gd _sea_scale 과 같은 식)
+float sea_scale(vec2 p) { return sea_state * mix(0.52, 1.0, smoothstep(60.0, 330.0, distance(p, port_pos.xz))); }
 
 vec3 gerstner(vec4 w, vec3 p, inout vec3 t, inout vec3 b) {
 	float k = 6.28318 / w.w;
@@ -38,10 +46,15 @@ void vertex() {
 	vec3 t = vec3(1.0, 0.0, 0.0);
 	vec3 b = vec3(0.0, 0.0, 1.0);
 	vec3 off = vec3(0.0);
-	for (int i = 0; i < 6; i++) { off += gerstner(waves[i], p, t, b); }
+	float sc = sea_scale(p.xz); float dc = distance(p, CAMERA_POSITION_WORLD);
+	for (int i = 0; i < 6; i++) {
+		vec4 w = waves[i]; w.z *= sc * (1.0 - smoothstep(w.w * 9.0, w.w * 26.0, dc));   // 먼 곳의 짧은 파도는 무늬로 넘긴다
+		off += gerstner(w, p, t, b);
+	}
 	VERTEX += off;
 	NORMAL = normalize(cross(b, t));
-	crest = clamp(off.y * 0.38 + 0.25, 0.0, 1.0);
+	crest = clamp(off.y * 0.30 / max(sc, 0.45) + 0.25, 0.0, 1.0);
+	steep = clamp(1.0 - (t.x * b.z - t.z * b.x), 0.0, 1.0);   // 물이 모이는 곳(부서지는 마루)
 	wpos = p + off;
 }
 
@@ -59,7 +72,7 @@ float hull_foam(vec2 q) {
 	float ring = smoothstep(1.35, 1.0, r) * smoothstep(0.85, 1.0, r);
 	float bow = smoothstep(ship_len * 0.62, ship_len * 0.42, abs(l.y - ship_len * 0.5)) * step(0.0, l.y) * smoothstep(ship_beam * 1.2, 0.0, abs(l.x));
 	float sp = clamp(ship_speed / 8.0, 0.0, 1.0);
-	return clamp(ring * (0.35 + 0.65 * sp) + bow * sp * 0.9, 0.0, 1.0);
+	return clamp(ring * (0.55 + 0.45 * sp) + bow * sp * 0.9, 0.0, 1.0);
 }
 
 float wake_foam(vec2 q) {
@@ -87,21 +100,35 @@ float wake_foam(vec2 q) {
 }
 
 void fragment() {
-	vec2 uv1 = wpos.xz * 0.045 + vec2(TIME * 0.020, TIME * 0.012);
-	vec2 uv2 = wpos.xz * 0.11 - vec2(TIME * 0.015, -TIME * 0.022);
-	vec3 n1 = texture(ripple_a, uv1).xyz * 2.0 - 1.0;
-	vec3 n2 = texture(ripple_b, uv2).xyz * 2.0 - 1.0;
-	NORMAL_MAP = normalize(vec3(n1.xy + n2.xy * 0.7, 1.0)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = ripple_depth;
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	vec3 col = mix(deep_color.rgb, shallow_color.rgb, crest * 0.8);
-	col += sss_color.rgb * pow(crest, 3.0) * 0.35;  // 물마루를 빛이 통과하는 느낌
-	float crest_foam = smoothstep(0.80, 1.0, crest) * (0.55 + 0.45 * n1.x);
-	float foam = clamp(max(crest_foam * 0.7, max(hull_foam(wpos.xz), wake_foam(wpos.xz))), 0.0, 1.0);
-	foam *= smoothstep(0.0, 0.25, foam + n2.y * 0.15);
+	vec2 q = wpos.xz; float dist = length(VERTEX); float far = smoothstep(90.0, 620.0, dist);
+	// 잔물결 네 겹: 서로 다른 방향·크기로 흘러 반복 무늬가 안 보인다
+	vec3 n1 = texture(ripple_a, q * 0.045 + vec2(TIME * 0.020, TIME * 0.012)).xyz * 2.0 - 1.0;
+	vec3 n2 = texture(ripple_b, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * q * 0.11 - vec2(TIME * 0.015, -TIME * 0.022)).xyz * 2.0 - 1.0;
+	vec3 n3 = texture(ripple_b, mat2(vec2(0.3, -0.95), vec2(0.95, 0.3)) * q * 0.31 + vec2(TIME * 0.045, -TIME * 0.030)).xyz * 2.0 - 1.0;
+	vec3 n4 = texture(ripple_a, q * 0.0085 + vec2(-TIME * 0.004, TIME * 0.006)).xyz * 2.0 - 1.0;
+	float gust = smoothstep(-0.35, 0.45, n4.x + n4.y * 0.6);                    // 바람 스친 자리는 더 거칠고 어둡다
+	vec3 n = vec3(n1.xy * 1.0 + n2.xy * 0.60 * (1.0 - far * 0.7) + n3.xy * 0.28 * (1.0 - smoothstep(20.0, 160.0, dist)) + n4.xy * 0.7, 1.0);
+	NORMAL_MAP = normalize(n) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = ripple_depth * mix(0.75, 1.25, gust) * mix(1.0, 0.7, far) * 1.05;
+	// 물빛: 얕은 물 → 깊은 물, 마루는 빛이 비쳐 옅다
+	float shore_z = port_pos.z + 16.0;
+	float shoal = smoothstep(95.0, 2.0, q.y - shore_z + n4.x * 26.0) * smoothstep(620.0, 330.0, abs(q.x - port_pos.x));
+	vec3 col = mix(deep_color.rgb, shallow_color.rgb, clamp(shoal * 0.85 + crest * 0.22, 0.0, 1.0)) * mix(1.06, 0.80, gust);
+	vec3 V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+	float thru = pow(clamp(dot(-V, normalize(vec3(sun_dir.x, 0.12, sun_dir.z))) * 0.5 + 0.5, 0.0, 1.0), 2.0);
+	col += sss_color.rgb * smoothstep(0.35, 1.0, crest) * (0.10 + 0.42 * thru) * (1.0 - far);
+	// 거품: 마루·뱃전·항적·부두 물가를 레이스 무늬로
+	vec2 f1 = texture(foam_tex, q * 0.085 + n1.xy * 0.03 + TIME * 0.006).rg; vec2 f2 = texture(foam_tex, q * 0.031 - TIME * 0.004).rg;
+	float lace = f1.r * 0.7 + f2.r * 0.5;
+	float sc = sea_scale(q);
+	float cap = smoothstep(0.16, 0.42, steep) * smoothstep(0.55, 0.95, crest) * smoothstep(0.55, 1.1, sc) * smoothstep(0.35, 0.6, f2.g);
+	float lap = sin(TIME * 0.8 + q.x * 0.06) * 1.6 + n1.x * 3.0;
+	float quay = smoothstep(7.0, 0.5, abs(q.y - shore_z - 1.0 + lap * 0.4)) * smoothstep(128.0, 118.0, abs(q.x - port_pos.x));
+	float amount = clamp(max(max(cap, quay * 0.75), max(hull_foam(q), wake_foam(q))), 0.0, 1.0);
+	float foam = smoothstep(1.0 - amount * 1.05, 1.0 - amount * 0.55 + 0.12, lace + amount * 0.45) * step(0.02, amount);
+	col = mix(col, col * 1.9 + 0.03, amount * 0.5);                                // 거품 아래 뿌연 물
 	ALBEDO = mix(col, foam_color.rgb, foam);
-	ROUGHNESS = mix(water_roughness, 0.6, foam);
+	ROUGHNESS = mix(mix(water_roughness + gust * 0.05, 0.22, far), 0.75, foam);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.55, 0.2, foam);
-	EMISSION = col * fres * 0.18;
+	SPECULAR = mix(0.5, 0.15, foam);
 }
