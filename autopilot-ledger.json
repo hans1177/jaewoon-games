@@ -131,9 +131,9 @@
       "lastSha": "338a0c46990369688265f1c3f9722b779acf6821"
     },
     "mare-essentia:ports": {
-      "lastAt": 1798133627534,
+      "lastAt": 1798270107383,
       "pending": true,
-      "lastSha": "d1c9d5407013cc1ff377b31dfd681d372981ee73"
+      "lastSha": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3"
     },
     "mare-essentia:assetsizes": {
       "lastAt": 1798233641960,
@@ -188,11 +188,11 @@
     },
     "mare-essentia:ships": {
       "lastAt": 1798267796273,
-      "pending": true,
+      "pending": false,
       "lastSha": "03ef2789ef183d30e0ffdc1a969e081ed3de58a1",
-      "runs": 2,
-      "ema": 0.545,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.681,
+      "failStreak": 3,
       "lastResult": "FAILED"
     },
     "mare-essentia:regions": {
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51887178720:2427ea2826d57ca453066bd01acb97d6ce6ed59c"
+    "mare-essentia": "studio:51911535025:03ef2789ef183d30e0ffdc1a969e081ed3de58a1"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -333,12 +333,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text",
+      "text": "Studio 점검이 중간에 멈춤: step2:MCP timeout: tools/call",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798267796273,
-      "seen": 106
+      "lastAt": 1798270107382,
+      "seen": 107
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:poselab",
     "mare-essentia:regions",
     "mare-essentia:ships",
@@ -748,10 +747,11 @@
     "mare-essentia:regions",
     "mare-essentia:health",
     "mare-essentia:town",
-    "mare-essentia:ships"
+    "mare-essentia:ships",
+    "mare-essentia:ports"
   ],
-  "lastDispatchAt": 1798267796273,
-  "lastDecisionAt": 1798267796273,
+  "lastDispatchAt": 1798270107383,
+  "lastDecisionAt": 1798270107383,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
