@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 172616,
+  "triangles": 2400,
+  "sourceSha256": "03c19947db9f4a31ef654c002bf53d8512b1e2f07dd33c309afd7b2d768f5490",
+  "sha256": "03c19947db9f4a31ef654c002bf53d8512b1e2f07dd33c309afd7b2d768f5490",
+  "sourceGitBlobSha1": "1c3181ad2aadd8fb383cd42b7681a8e1b1a1c04a",
+  "targetAssetKey": "Terrain/field_aden_crater",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "volcano",
+    "palette": "volcanic",
+    "crop": null,
+    "coast": null,
+    "seed": 6991
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 172616,
+    "autofix": ""
+  },
+  "externalSources": []
+}

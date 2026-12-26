@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_new_england_ketch",
+  "bytes": 80156,
+  "triangles": 2256,
+  "sourceSha256": "6b5754cc88cded8cde59578762720e767606f7f372abeef795ffc657b1a95aea",
+  "sha256": "6b5754cc88cded8cde59578762720e767606f7f372abeef795ffc657b1a95aea",
+  "sourceGitBlobSha1": "e27cadd04b19734a0fb28ac2cdd9ec09432c6050",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "new_england_ketch",
+    "parent": "roblox-games/mare-essentia/assets/naval/new_england_ketch-v5.glb",
+    "parentSha256": "36e7284e0c56b12f37c7d43544bd7c0413627925d280e1ba5fae65b54833615d",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2256,
+    "bytes": 80156
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/new_england_ketch-v5.glb",
+      "sha256": "36e7284e0c56b12f37c7d43544bd7c0413627925d280e1ba5fae65b54833615d",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

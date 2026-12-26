@@ -1,0 +1,258 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_anansi",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "Anansi, a giant clever spider spirit with patterned kente-colored markings, West African folklore, game creature, Age of Sail era (1500-1700), game-ready creature, about 1.8 x 3.0 x 1.8 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/anansi\nlocal KEY=\"Monsters/anansi\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_anansi"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_ninki_nanka",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "Ninki Nanka, a swamp dragon with a horse-like head, crocodile body and crest of horns, West African legend, game creature, Age of Sail era (1500-1700), game-ready creature, about 2.7 x 4.5 x 2.7 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/ninki_nanka\nlocal KEY=\"Monsters/ninki_nanka\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_ninki_nanka"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_bengal_tiger",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "a Bengal tiger stalking through tall grass, realistic proportions, game creature, Age of Sail era (1500-1700), game-ready creature, about 1.5 x 2.2 x 1.5 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/bengal_tiger\nlocal KEY=\"Monsters/bengal_tiger\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_bengal_tiger"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_king_cobra",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "a giant king cobra raised with hood spread, olive and black scales, game creature, Age of Sail era (1500-1700), game-ready creature, about 1.5 x 1.6 x 1.5 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/king_cobra\nlocal KEY=\"Monsters/king_cobra\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_king_cobra"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_naga",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "a naga, half human half great serpent, multi-hooded cobra crown, Indian and Khmer temple legend, game creature, Age of Sail era (1500-1700), game-ready creature, about 3.0 x 5.0 x 3.0 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/naga\nlocal KEY=\"Monsters/naga\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_naga"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_komodo",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "a Komodo dragon with forked tongue and heavy scaly body, game creature, Age of Sail era (1500-1700), game-ready creature, about 1.5 x 1.4 x 1.5 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/komodo\nlocal KEY=\"Monsters/komodo\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_komodo"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_korean_tiger",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "an Amur (Korean) tiger in snowy pine forest, thick orange and black fur, game creature, Age of Sail era (1500-1700), game-ready creature, about 1.5 x 2.4 x 1.5 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/korean_tiger\nlocal KEY=\"Monsters/korean_tiger\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_korean_tiger"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_bulgasari",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "Bulgasari, an iron-eating beast with bear body, elephant trunk and needle-like iron fur, Korean legend, game creature, Age of Sail era (1500-1700), game-ready creature, about 2.7 x 4.5 x 2.7 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/bulgasari\nlocal KEY=\"Monsters/bulgasari\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_bulgasari"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_tengu",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "a tengu mountain goblin with red long-nosed face, crow wings and yamabushi robes, Japanese legend, game creature, Age of Sail era (1500-1700), game-ready creature, about 1.6 x 2.6 x 1.6 units, under 5600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, body touching the ground directly with no base, no pedestal, no display stand, no ring platform, neutral standing pose for auto-rigging: legs straight and separated, limbs not touching the body, no base or ground plate, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Monsters/tengu\nlocal KEY=\"Monsters/tengu\"\nlocal ORIG=0\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_tengu"
+ }
+]

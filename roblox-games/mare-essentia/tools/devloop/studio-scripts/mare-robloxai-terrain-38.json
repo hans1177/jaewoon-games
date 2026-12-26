@@ -1,0 +1,174 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_mystic-column",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European mystic column, Age of Sail era (1500-1700), game-ready nature or terrain prop, about 102.02 x 101.72 x 350.93 units, under 1000 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Terrain/mystic-column\nlocal KEY=\"Terrain/mystic-column\"\nlocal ORIG=136536430390216\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_mystic-column"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_mystic-crystal-circle",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European mystic crystal circle, Age of Sail era (1500-1700), game-ready nature or terrain prop, about 804.47 x 750.61 x 1473.88 units, under 3500 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Terrain/mystic-crystal-circle\nlocal KEY=\"Terrain/mystic-crystal-circle\"\nlocal ORIG=100990635360058\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_mystic-crystal-circle"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_mystic-crystals",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European mystic crystals, Age of Sail era (1500-1700), game-ready nature or terrain prop, about 623.29 x 675.47 x 1547.38 units, under 4200 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Terrain/mystic-crystals\nlocal KEY=\"Terrain/mystic-crystals\"\nlocal ORIG=104083876283430\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_mystic-crystals"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_mystic-sand-dune",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European mystic sand dune, Age of Sail era (1500-1700), game-ready nature or terrain prop, about 362.95 x 321.31 x 102.25 units, under 800 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Terrain/mystic-sand-dune\nlocal KEY=\"Terrain/mystic-sand-dune\"\nlocal ORIG=140258097215864\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_mystic-sand-dune"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_mystic-stairs",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European mystic stairs, Age of Sail era (1500-1700), game-ready nature or terrain prop, about 910.43 x 427.78 x 355.64 units, under 1600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Terrain/mystic-stairs\nlocal KEY=\"Terrain/mystic-stairs\"\nlocal ORIG=129499865797694\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_mystic-stairs"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_mystic-stone-arch",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European mystic stone arch, Age of Sail era (1500-1700), game-ready nature or terrain prop, about 424.37 x 38.63 x 354.79 units, under 800 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Terrain/mystic-stone-arch\nlocal KEY=\"Terrain/mystic-stone-arch\"\nlocal ORIG=126652577210713\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_mystic-stone-arch"
+ }
+]

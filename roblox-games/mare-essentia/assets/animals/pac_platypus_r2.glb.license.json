@@ -1,0 +1,102 @@
+{
+  "targetAssetKey": "Animals/pac_platypus",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "pac_platypus.glb",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, adapted QUAD rig, generated PBR maps, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab",
+  "sha256": "e7ca267d3dcd8377ca233991edc3c5b285005fa7a23ba8474974a56ac46c69c7",
+  "sourceGitBlobSha1": "bb64b6e752fd272f07bf970307a4cf7ffaa16cae",
+  "bytes": 2698056,
+  "triangles": 2696,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Run",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Dive",
+    "Forage"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "projectInternalInputs": [
+    {
+      "file": "pac_tasmanian_devil.glb",
+      "sha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+      "use": "QUAD rig hierarchy and draft land animation rotation curves; no source mesh or texture reused"
+    }
+  ],
+  "notes": "Ornithorhynchus anatinus original draft. New anatomical lofts, webbed feet, broad bill and flattened tail; adapted land motion and new paddle, dive and forage curves. Separate loft surface joins, UV fit, skin weighting, foot contact, animation events and native runtime remain unverified. Archive only. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "5d1bcf5abbdfdc73cd767c2796e972c99d30db9d170fb75e6b2987eb404b8be2",
+    "previousSourceGitBlobSha1": "6ab368cd77618c6c28159c35189234a4b431c32a",
+    "previousRevision": "07f2bef625bb8b237adb1892575b8e222018ac2f",
+    "scalarBoundsConverted": 26,
+    "binaryChunkSha256": "3e3bc1823020fcf23d2d35bf843f159a704207996ea6387bb48bd94ad5d5a891",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  },
+  "reviewedSha256": "c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/pac_platypus",
+    "sourceSha256": "c221f5a1514899b83b3fa9c2e2efa2115438d0f23e02f87f0a78dac71095bfab",
+    "sourceProofSha256": "d6e886acd8880cbe5fba6234f7d6561f70a6d2ade3de963ca519e945fc102ff5",
+    "sourceRevision": "839aa6d8b7a96c98a2a03e8cee9496f6ac3fc53d",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "498eff35ba352e3c4a60d51c2e315455735fd40b76e34f7b24c7ea7942300209",
+      "4e634d3195f1edbebc6527550ba140270c24cf13edd1116e23dd335c36a044c3",
+      "f97bbe330e1c9ff8dae741961e4b7b1bb915cbcb7372c839368fd775498684ca"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  },
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged."
+}

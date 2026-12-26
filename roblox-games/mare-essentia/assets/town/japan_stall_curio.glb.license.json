@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/japan_stall_curio",
+  "bytes": 160512,
+  "triangles": 784,
+  "sourceSha256": "6b5cc6d857b6aa9ec586d980b2700ec93c89afccbf5a526f38cebe29ebe5e76b",
+  "sha256": "6b5cc6d857b6aa9ec586d980b2700ec93c89afccbf5a526f38cebe29ebe5e76b",
+  "sourceGitBlobSha1": "20536fd80acc79b800aa541c800dd7dc9c785eae",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "japan",
+    "style": "japan",
+    "good": "curio"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 784,
+    "bytes": 160512
+  }
+}

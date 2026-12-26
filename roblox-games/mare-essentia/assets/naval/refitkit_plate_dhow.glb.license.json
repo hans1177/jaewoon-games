@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_dhow",
+  "bytes": 20432,
+  "triangles": 750,
+  "sourceSha256": "a866a97449e69fd61bea4a5c5b33f5dbfd62077919cafedbae47d4b302e295e5",
+  "sha256": "a866a97449e69fd61bea4a5c5b33f5dbfd62077919cafedbae47d4b302e295e5",
+  "sourceGitBlobSha1": "1ffc983e77f0411c72a9db3898094cab20dec162",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "dhow",
+    "parent": "roblox-games/mare-essentia/assets/naval/dhow-v5.glb",
+    "parentSha256": "871744c3415f4ce3c9f73bcb399fc190ed1b47823a71c3a35a28d2b7cd72f802"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 750,
+    "bytes": 20432
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/dhow-v5.glb",
+      "sha256": "871744c3415f4ce3c9f73bcb399fc190ed1b47823a71c3a35a28d2b7cd72f802",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+ "good": "sealskin",
+ "art": "sealskin.png",
+ "art_sha256": "861d205e19145f210149cfd767f765459fe0e3842822d3860a261b508161d755",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.8095,
+   "iou": 0.7003
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 96940,
+ "backdrop_faces_removed": 38201,
+ "art_projected_vertices": 9016,
+ "score": 0.8095,
+ "iou": 0.7003,
+ "seconds": 18.3,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

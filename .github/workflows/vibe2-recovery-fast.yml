@@ -24,7 +24,7 @@ on:
       - All Games Development Sync
     types: [completed]
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/30 * * * *'   # 검사 최소화: 5분 → 30분
 
 permissions:
   contents: write

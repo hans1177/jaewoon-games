@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "town/london_house_1.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_house_1.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius; Kenney",
+      "license": "CC0-1.0",
+      "sha256": "36ee7ccff4ee9095dfb02984845d1fdd755483d6640d0f0a9a7eaea7177a67fd",
+      "gitBlobSha1": "382c6365217abde7d9e5887cc67a93476970f128",
+      "assetId": "119823011121028"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "name": "town/village-house-4.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-4.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "e3f48621763c1314e1f4f2a98ed6c61b76dfa436cdde263d1014a0404c1ba935",
+      "gitBlobSha1": "74e71b5fd358ef9933e298b4ae6f89d86963505b",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        4.8,
+        4.8,
+        4.8
+      ]
+    },
+    {
+      "name": "town/fence_straight_long.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fence_straight_long.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "494ccaf74942fc9fbad794f6927cee5d307945b14d5fd2c2a4d5f945b68d2a03",
+      "gitBlobSha1": "a6836d76dbacb5d175155e5332f56875abdbf57c",
+      "translation": [
+        0,
+        0,
+        2.8
+      ],
+      "scale": [
+        2.2,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "town/chimney.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/chimney.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "78e3a8c04de8681c798fec834f869443bc6866b36b24a1e1266127775ac353c6",
+      "gitBlobSha1": "e991cdb305c91f138b970a295714fde5e79dada1",
+      "translation": [
+        1.25,
+        3.8,
+        -1.15
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  ],
+  "modification": "Adapt approved English house to common Britain slot; preserve existing component geometry, normals, source atlas and binary; restore only missing or collapsed face UVs, attach approved wood color/normal/roughness textures; fit footprint envelope and target height using separate vertical scale; ground center. Original front retained, visual orientation pending. Stone/roof materials and native visual/historical/registration checks pending.",
+  "sha256": "dafdc8ca96c566bb7ca0852e39d0ccaf9cf911972484c73c688fd55d973c7310",
+  "sourceSha256": "dafdc8ca96c566bb7ca0852e39d0ccaf9cf911972484c73c688fd55d973c7310",
+  "bytes": 1228208,
+  "sourceSizeBytes": 1228208,
+  "triangles": 3256,
+  "sceneTriangles": 3256,
+  "staticBounds": {
+    "min": [
+      -4.560570292022244,
+      0,
+      -5
+    ],
+    "max": [
+      4.560570292022244,
+      7.999999999999999,
+      5
+    ]
+  },
+  "dimensions": [
+    9.121140584044488,
+    7.999999999999999,
+    10
+  ],
+  "cultureId": "britain",
+  "modelRole": "house_1",
+  "stage": 1,
+  "sourceRevision": "a3ccd0ca45933d6a8c309959275f220c3b5f2414",
+  "sourceUniverseId": "10775310508",
+  "sourceGitBlobSha1": "ed1fb1745bdce5313998012efa7cc5d52623be14",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "productionVerified": false,
+  "validation": "REGISTERED_SOURCE_PERMISSION_SHA256_GLB_HEADER_SOURCE_BINARY_TRIANGLE_COUNT_AND_APPROVED_MAP_HASH_CHECKED; COLLAPSED_UV_REPAIRED_WITH_VALID_UV_PRESERVATION",
+  "missingRequiredDetails": [
+    "Stone/roof material coverage, proportion and front visual inspection, historical fit, collision, mobile QA, registration and runtime."
+  ],
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "materialSlots": [
+      3,
+      4
+    ],
+    "uvRepair": [
+      {
+        "material": 0,
+        "triangles": 626,
+        "collapsedUvTrianglesBefore": 626,
+        "collapsedUvTrianglesAfter": 0,
+        "validSourceUvTrianglesPreserved": 0,
+        "sourceDegenerateTriangles": 0
+      },
+      {
+        "material": 1,
+        "triangles": 1438,
+        "collapsedUvTrianglesBefore": 1438,
+        "collapsedUvTrianglesAfter": 0,
+        "validSourceUvTrianglesPreserved": 0,
+        "sourceDegenerateTriangles": 0
+      },
+      {
+        "material": 2,
+        "triangles": 204,
+        "collapsedUvTrianglesBefore": 204,
+        "collapsedUvTrianglesAfter": 0,
+        "validSourceUvTrianglesPreserved": 0,
+        "sourceDegenerateTriangles": 0
+      },
+      {
+        "material": 3,
+        "triangles": 716,
+        "collapsedUvTrianglesBefore": 716,
+        "collapsedUvTrianglesAfter": 0,
+        "validSourceUvTrianglesPreserved": 0,
+        "sourceDegenerateTriangles": 0
+      },
+      {
+        "material": 4,
+        "triangles": 40,
+        "collapsedUvTrianglesBefore": 40,
+        "collapsedUvTrianglesAfter": 0,
+        "validSourceUvTrianglesPreserved": 0,
+        "sourceDegenerateTriangles": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "trianglesPreserved": true,
+    "sourceColorFactorsPreserved": true,
+    "review": "UNVERIFIED"
+  }
+}

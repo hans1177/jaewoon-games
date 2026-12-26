@@ -1,0 +1,69 @@
+{
+  "targetAssetKey": "Animals/turkey",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "tool": "Python glTF additive motion authoring; project original rigs",
+  "projectOriginal": true,
+  "externalInputs": [],
+  "derived": true,
+  "parentSourceSha256": "8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1",
+  "sourceSha256": "aade6ade24134d8ff78b5f87fbbae76f538e8f75d31598787ed6792664a1bc59",
+  "sourceGitBlobSha1": "5257880601345fb38a3912a74f46c929ee607ce1",
+  "bytes": 2172164,
+  "triangles": 2692,
+  "rigBones": 22,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Peck",
+    "Walk",
+    "Run",
+    "Fly_Flap",
+    "Alert",
+    "Drink",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "preservedOriginalBinaryBytes": 2143856,
+  "newAnimations": [
+    {
+      "name": "Attack",
+      "channels": 10
+    },
+    {
+      "name": "Hit",
+      "channels": 7
+    },
+    {
+      "name": "Death",
+      "channels": 13
+    }
+  ],
+  "motionGrounding": "Sampled deformed Blender bounds at half-frame resolution (24 fps); applied a vertical skeleton-root track only for clips with floor penetration.",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "date": "2026-12-20",
+  "sha256": "aade6ade24134d8ff78b5f87fbbae76f538e8f75d31598787ed6792664a1bc59",
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "originalFiles": [
+    {
+      "file": "turkey.glb",
+      "sha256": "8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1",
+      "gitBlobSha1": "fc79a0b690b8a785b0b2d68d6a6c042cbc51f3ae",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Preserved project-original geometry and textures; added Attack, Hit and Death motion and grounded existing clips where required. Rendering verified; visual quality and native runtime remain pending."
+}

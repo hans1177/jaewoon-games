@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/zanzibar_stall_ambergris",
+  "bytes": 155336,
+  "triangles": 704,
+  "sourceSha256": "b4ba3812b325fbf60c4f97782ba2a02195e048d325da1ebcb403848ec90b2492",
+  "sha256": "b4ba3812b325fbf60c4f97782ba2a02195e048d325da1ebcb403848ec90b2492",
+  "sourceGitBlobSha1": "5e589ac34c86522b0bfd73fc67328d1430367538",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "zanzibar",
+    "style": "thatch",
+    "good": "ambergris"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 704,
+    "bytes": 155336
+  }
+}

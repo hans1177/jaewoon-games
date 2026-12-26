@@ -1,0 +1,43 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games (ChatGPT direct original)",
+  "source": "siren.glb",
+  "tool": "ChatGPT",
+  "date": "2026-12-11",
+  "ownerDirective": "2026-12-11-monster-registration",
+  "projectOriginal": true,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "registrationApproved": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "visualQualityApproved": false,
+  "productionVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "sourceSha256": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04",
+  "sourceGitBlobSha1": "493867e3a4df735ed653bff50698bf20c82086c5",
+  "bytes": 272364,
+  "triangles": 2878,
+  "rigBones": 28,
+  "animationCount": 8,
+  "animations": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Hit",
+    "Death",
+    "Dive",
+    "Surface",
+    "Sing"
+  ],
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.; glTF metadata-only repair: 8 SCALAR animation timestamp accessors use one-element min/max arrays. Binary chunk, geometry, rig, animation, UVs, texture, vertex colors unchanged.",
+  "sha256": "cfc563eb238a9f49b8ab041f00a1bb81c910294d12acd3f5d38b17e3aeed97b7",
+  "formatRepair": {
+    "priorSha256": "fffc25044f644080768f1f009aae5115fcc2c3f4872c49fc6e78f08971468f3d",
+    "priorGitBlobSha1": "58925a929db7df66fcf53aa253ab87d67a82e6b3",
+    "metadataFieldsChanged": 16,
+    "binSha256": "486d2e0ee016a68be1058bec67b426c4c12d588b72de16cbe95c7c6742daf652",
+    "blenderImportVerified": true,
+    "robloxUploadVerified": false,
+    "spec": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html"
+  }
+}

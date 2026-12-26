@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/tropical_street_lamp",
+  "bytes": 136676,
+  "triangles": 288,
+  "sourceSha256": "b1780deb6ee66a31cec113ab847d611676e88340b31ddd6d557158e62736505d",
+  "sha256": "b1780deb6ee66a31cec113ab847d611676e88340b31ddd6d557158e62736505d",
+  "sourceGitBlobSha1": "3229702c7ffd4762aabad2defd14629042191f1e",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "tropical",
+    "style": "iron_colonial",
+    "height": 11
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 288,
+    "bytes": 136676
+  }
+}

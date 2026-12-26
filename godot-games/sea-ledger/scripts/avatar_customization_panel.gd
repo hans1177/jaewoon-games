@@ -1,0 +1,403 @@
+extends Control
+class_name AvatarCustomizationPanel
+## Optional reviewable customization screen; NOT wired to Title/GameState.
+## Caller passes a pinned, validated guarded registry and existing portrait.
+## A complete approved preset is selected first, then only valid per-slot IDs.
+## No save, no economic mutation, no new avatar construction or asset lookup.
+signal apply_requested(selection: Dictionary, portrait: Dictionary)
+signal canceled
+const Access=preload("res://scripts/avatar_appearance_registry_access.gd")
+const Preview=preload("res://scripts/avatar_turntable_preview_safe.gd")
+const TABS_ORDER:=["face","body","hair","outfit"]
+const WORDS:={
+	"title":["선장 꾸미기","Customize captain","船長の容姿","船长外观"],
+	"country":["국가","Country","国","国家"],
+	"preset":["승인된 전체 복장·체형","Approved full preset","承認済み全身衣装","已审核整体预设"],
+	"choose":["전체 프리셋 선택","Choose full preset","全身プリセットを選択","选择整体预设"],
+	"face":["얼굴","Face","顔","面容"], "body":["체형","Body","体型","体型"],
+	"hair":["머리","Hair","髪型","头发"], "outfit":["복장","Outfit","衣装","服装"],
+	"body_proportion":["체형 비율","Proportions","体の比率","身体比例"],
+	"eyes":["눈","Eyes","目","眼睛"], "nose":["코","Nose","鼻","鼻子"],
+	"mouth":["입","Mouth","口","嘴"], "brows":["눈썹","Brows","眉","眉毛"],
+	"skin":["피부색","Skin tone","肌色","肤色"],
+	"hair_color":["머리색","Hair color","髪の色","发色"],
+	"hair_length":["머리 길이","Hair length","髪の長さ","发长"],
+	"hair_part":["가르마","Part","分け目","分发"],
+	"hair_bun":["묶음머리","Bun","結い髪","发髻"],
+	"beard":["수염","Beard","あごひげ","胡须"], "moustache":["콧수염","Moustache","口ひげ","八字胡"],
+	"footwear":["신발","Footwear","靴","鞋履"], "headwear":["모자","Headwear","帽子","帽饰"], "accessories":["장신구","Accessories","装身具","饰品"],
+	"front":["정면","Front","正面","正面"], "side":["측면","Side","側面","侧面"], "back":["후면","Back","背面","背面"],
+	"drag":["끌어서 회전","Drag to rotate","ドラッグで回転","拖动旋转"],
+	"expression":["표정","Expression","表情","表情"], "walk":["걸음","Walk","歩行","行走"],
+	"apply":["적용","Apply","適用","应用"], "cancel":["취소","Cancel","取消","取消"],
+	"current":["현재 선택","Current selection","現在の選択","当前选择"],
+	"unavailable":["승인된 모델 준비 중","Awaiting approved models","承認済みモデルの準備中","等待审核模型"],
+	"compat":["호환 항목 없음","No compatible option","互換項目なし","无兼容选项"],
+	"filtered":["전체 프리셋을 선택하세요","Choose a complete preset","全身プリセットを選んでください","请选择整体预设"],
+	"diagnostic":["진단용 비인체 픽스처 — 게임 적용 불가","Diagnostic nonhuman fixture — not playable","診断用非人物データ — ゲーム適用不可","非人物诊断数据—不可用于游戏"],
+	"failed":["승인 또는 호환 조건 불충족","Approval/compatibility check failed","承認・互換条件を満たしません","审核或兼容条件未通过"],
+	"fallback":["기존 초상화 유지 — 3D 화면 미검증","Existing portrait retained — 3D not verified","既存の肖像を維持 — 3D未検証","保留原肖像—3D未验证"],
+	"busy":["확인 중…","Checking…","確認中…","检查中…"],
+	"preview_loaded":["승인 모델 미리보기 준비","Approved model preview staged","承認モデル表示準備","已审核模型预览就绪"]
+}
+const INK:=Color(0.24,0.15,0.075)
+const PAPER:=Color(0.93,0.87,0.73)
+const GOLD:=Color(0.68,0.47,0.16)
+var _registry:Access
+var _fallback:Texture2D
+var _lang:="ko"
+var _allow_diagnostic:=false
+var _busy:=false
+var _filter_country:=""
+var _refreshing:=false
+
+var _root:VBoxContainer
+var _country:OptionButton
+var _preset:OptionButton
+var _current:Label
+var _status:Label
+var _tabs:TabBar
+var _scroll:ScrollContainer
+var _body:BoxContainer
+var _preview_column:VBoxContainer
+var _controls:VBoxContainer
+var _options:VBoxContainer
+var _preview:Preview
+var _front:Button
+var _side:Button
+var _back:Button
+var _express:OptionButton
+var _walk:OptionButton
+var _apply:Button
+var _cancel:Button
+var _country_label:Label
+var _preset_label:Label
+var _title:Label
+var _drag:Label
+
+func _word(key:String)->String:
+	var row:Variant=WORDS.get(key)
+	return String(row[Access.LANGS.find(_lang)]) if row is Array and _lang in Access.LANGS else key
+
+func _label(text:String,fontsize:=18)->Label:
+	var l:=Label.new()
+	l.text=text
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color",INK)
+	l.add_theme_font_size_override("font_size",fontsize)
+	l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	return l
+
+func _button(text:String)->Button:
+	var b:=Button.new()
+	b.text=text
+	b.custom_minimum_size=Vector2(44,44)
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	return b
+
+func _picker()->OptionButton:
+	var b:=OptionButton.new()
+	b.custom_minimum_size=Vector2(44,44)
+	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	b.fit_to_longest_item=false
+	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Popup rows are touchable even on compact phone layouts.
+	b.get_popup().add_theme_constant_override("v_separation",24)
+	b.get_popup().add_theme_font_size_override("font_size",20)
+	return b
+
+func _style(bg:Color,border:Color)->StyleBoxFlat:
+	var box:=StyleBoxFlat.new()
+	box.bg_color=bg
+	box.border_color=border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(5)
+	box.content_margin_left=10
+	box.content_margin_right=10
+	box.content_margin_top=7
+	box.content_margin_bottom=7
+	return box
+
+func _theme()->Theme:
+	var t:=Theme.new()
+	t.default_font_size=18
+	for typ:String in ["Button","OptionButton"]:
+		t.set_color("font_color",typ,INK)
+		t.set_color("font_hover_color",typ,INK)
+		t.set_stylebox("normal",typ,_style(Color(0.88,0.79,0.57),GOLD))
+		t.set_stylebox("hover",typ,_style(Color(0.99,0.90,0.64),GOLD))
+		t.set_stylebox("pressed",typ,_style(Color(0.83,0.66,0.33),GOLD))
+		t.set_stylebox("disabled",typ,_style(Color(0.79,0.75,0.65),Color(0.65,0.60,0.49)))
+	return t
+
+func _ready()->void:
+	theme=_theme()
+	var bg:=Panel.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.add_theme_stylebox_override("panel",_style(PAPER,GOLD))
+	bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	var margin:=MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side:String in ["left","right","top","bottom"]:
+		margin.add_theme_constant_override("margin_"+side,12)
+	add_child(margin)
+	_root=VBoxContainer.new()
+	_root.add_theme_constant_override("separation",6)
+	margin.add_child(_root)
+	_title=_label("",24);_root.add_child(_title)
+	_current=_label("",16);_root.add_child(_current)
+	# Scrollable central area; Apply/Cancel footer remains reachable.
+	_scroll=ScrollContainer.new()
+	_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_scroll.follow_focus=true
+	_root.add_child(_scroll)
+	var contents:=VBoxContainer.new()
+	contents.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	contents.add_theme_constant_override("separation",6)
+	_scroll.add_child(contents)
+	var country_row:=HBoxContainer.new();contents.add_child(country_row)
+	_country_label=_label("");_country_label.size_flags_horizontal=Control.SIZE_FILL;country_row.add_child(_country_label)
+	_country=_picker();country_row.add_child(_country)
+	_preset_label=_label("");contents.add_child(_preset_label)
+	_preset=_picker();contents.add_child(_preset)
+	_body=BoxContainer.new()
+	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation",12)
+	contents.add_child(_body)
+	_preview_column=VBoxContainer.new()
+	_preview_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_body.add_child(_preview_column)
+	_preview=Preview.new()
+	_preview.fallback=_fallback
+	_preview.custom_minimum_size=Vector2(280,280)
+	_preview_column.add_child(_preview)
+	_drag=_label("",14);_preview_column.add_child(_drag)
+	var angles:=HBoxContainer.new();_preview_column.add_child(angles)
+	_front=_button("");angles.add_child(_front)
+	_side=_button("");angles.add_child(_side)
+	_back=_button("");angles.add_child(_back)
+	_express=_picker();_preview_column.add_child(_express)
+	_walk=_picker();_preview_column.add_child(_walk)
+	_controls=VBoxContainer.new()
+	_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_body.add_child(_controls)
+	_tabs=TabBar.new()
+	_tabs.custom_minimum_size=Vector2(0,44)
+	_tabs.clip_tabs=true
+	for _i in TABS_ORDER.size():_tabs.add_tab("")
+	_controls.add_child(_tabs)
+	_options=VBoxContainer.new()
+	_options.add_theme_constant_override("separation",4)
+	_controls.add_child(_options)
+	_status=_label("",15);contents.add_child(_status)
+	var footer:=HBoxContainer.new()
+	_root.add_child(footer)
+	_cancel=_button("");footer.add_child(_cancel)
+	_apply=_button("");footer.add_child(_apply)
+	_country.item_selected.connect(_country_selected)
+	_preset.item_selected.connect(_preset_selected)
+	_tabs.tab_changed.connect(func(_i):_populate_options())
+	_front.pressed.connect(func():_preview.view_direction("front"))
+	_side.pressed.connect(func():_preview.view_direction("side"))
+	_back.pressed.connect(func():_preview.view_direction("back"))
+	_express.item_selected.connect(func(i):_play_clip(_express,i))
+	_walk.item_selected.connect(func(i):_play_clip(_walk,i))
+	_apply.pressed.connect(_apply_pressed)
+	_cancel.pressed.connect(_cancel_pressed)
+	resized.connect(_layout)
+	_layout()
+	if _scope()==Access.REAL_SCOPE:_preview.show_selection(_registry)
+	_refresh()
+
+## Supply an already opened guarded registry and current fallback. Diagnostic
+## choice lists are visible only under explicit debug-test mode; never apply.
+func configure(registry:Access,existing_portrait:Texture2D,language:="ko",diagnostic_fixture:=false)->void:
+	_registry=registry
+	_fallback=existing_portrait
+	_lang=language if language in Access.LANGS else "ko"
+	_allow_diagnostic=diagnostic_fixture and OS.is_debug_build()
+	if is_node_ready():
+		_preview.fallback=existing_portrait
+		_preview.clear_preview()
+		_filter_country=""
+		if _scope()==Access.REAL_SCOPE:_preview.show_selection(_registry)
+		_refresh()
+
+func set_locale(lang:String)->bool:
+	if not lang in Access.LANGS or _busy:return false
+	_lang=lang
+	if is_node_ready():_refresh()
+	return true
+
+func _layout()->void:
+	if not is_instance_valid(_body):return
+	var mobile:=size.x<760
+	_body.vertical=mobile
+	_preview.custom_minimum_size=Vector2(0,180) if mobile else Vector2(280,280)
+	_preview.set_mobile_mode(mobile)
+	# Touch targets remain 44 px; central content scrolls in short/portrait mode.
+
+func _scope()->String:
+	if not is_instance_valid(_registry):return ""
+	var scope:=_registry.catalog_scope()
+	if scope==Access.DIAGNOSTIC_SCOPE and not _allow_diagnostic:return ""
+	return scope
+
+func _refresh()->void:
+	if not is_node_ready() or _refreshing:return
+	_refreshing=true
+	_title.text=_word("title");_country_label.text=_word("country");_preset_label.text=_word("preset")
+	_front.text=_word("front");_side.text=_word("side");_back.text=_word("back")
+	_cancel.text=_word("cancel");_apply.text=_word("apply");_drag.text=_word("drag")
+	for i in TABS_ORDER.size():_tabs.set_tab_title(i,_word(TABS_ORDER[i]))
+	var scope:=_scope()
+	var t:Dictionary=_registry.token() if not scope.is_empty() else {}
+	var active:=not t.is_empty()
+	_current.text=_word("current")+": "+(_registry.current_assembly_label(_lang) if active else _word("unavailable"))
+	_refresh_assemblies(scope,t)
+	_populate_options()
+	_populate_clips()
+	_cancel.disabled=_busy
+	_apply.disabled=_busy or not active or scope!=Access.REAL_SCOPE
+	_front.disabled=not active or scope!=Access.REAL_SCOPE or _busy or not _preview.has_display_avatar()
+	_side.disabled=_front.disabled;_back.disabled=_front.disabled
+	_drag.visible=not _front.disabled
+	_status.text=_word("busy") if _busy else (_word("diagnostic") if scope==Access.DIAGNOSTIC_SCOPE else _word("preview_loaded") if _preview.has_display_avatar() else _word("fallback") if active else _word("unavailable"))
+	_refreshing=false
+
+func _refresh_assemblies(scope:String,t:Dictionary)->void:
+	_country.clear();_preset.clear()
+	var all:Array[Dictionary]=[]
+	if not scope.is_empty():all=_registry.approved_assemblies(_lang)
+	if all.is_empty():
+		_country.add_item(_word("unavailable"));_preset.add_item(_word("unavailable"))
+		_country.disabled=true;_preset.disabled=true
+		return
+	var countries:Dictionary={}
+	for row:Dictionary in all:countries[row.country]=row.country_label
+	if _filter_country.is_empty() or not countries.has(_filter_country):
+		_filter_country=t.selection.country if not t.is_empty() else String(all[0].country)
+	for id:Variant in countries:
+		_country.add_item(countries[id]);_country.set_item_metadata(_country.item_count-1,id)
+		if id==_filter_country:_country.select(_country.item_count-1)
+	_country.disabled=_busy or countries.size()<2
+	_preset.add_item(_word("choose"))
+	_preset.set_item_metadata(0,"")
+	_preset.select(0)
+	for row:Dictionary in all:
+		if row.country!=_filter_country:continue
+		_preset.add_item(row.body_label+" · "+row.label)
+		var k:=_preset.item_count-1
+		_preset.set_item_metadata(k,row.id)
+		if not t.is_empty() and row.id==t.id:_preset.select(k)
+	_preset.disabled=_busy or _preset.item_count<2
+
+func _country_selected(i:int)->void:
+	if _busy or _refreshing:return
+	var id:Variant=_country.get_item_metadata(i)
+	if id is String and not id.is_empty():
+		_filter_country=id
+		_refresh()
+		# Filter only; actual country/body changes on a full approved selection.
+
+func _preset_selected(i:int)->void:
+	if _busy or _refreshing or _scope().is_empty():return
+	var id:Variant=_preset.get_item_metadata(i)
+	if not id is String or id.is_empty():return
+	var ok:=_registry.begin_from(id) if _registry.token(false).is_empty() else _registry.stage_assembly(id)
+	if ok:
+		_preview.show_selection(_registry)
+	_refresh()
+	if not ok:_status.text=_word("failed")
+
+func _populate_options()->void:
+	if not is_instance_valid(_options):return
+	for c in _options.get_children():
+		_options.remove_child(c)
+		c.queue_free()
+	var scope:=_scope()
+	var t:Dictionary=_registry.token() if not scope.is_empty() else {}
+	var tab:String=TABS_ORDER[maxi(0,_tabs.current_tab)]
+	for slot:String in Access.TABS[tab]:
+		var l:=_label(_word(slot),17)
+		_options.add_child(l)
+		var picker:=_picker()
+		picker.name="Option_"+slot
+		_options.add_child(picker)
+		var choices:Array[Dictionary]=[]
+		if not t.is_empty():choices=_registry.options_for(slot,_lang)
+		if choices.is_empty():
+			picker.add_item(_word("unavailable" if t.is_empty() else "compat"))
+			picker.disabled=true
+			continue
+		for item:Dictionary in choices:
+			picker.add_item(item.label)
+			var i:=picker.item_count-1
+			picker.set_item_metadata(i,item.id)
+			if item.id==t.selection[slot]:picker.select(i)
+		picker.disabled=_busy or choices.size()<2
+		picker.item_selected.connect(func(i:int):_option_selected(slot,picker,i))
+
+func _option_selected(slot:String,picker:OptionButton,i:int)->void:
+	if _busy or _refreshing or _scope().is_empty() or not is_instance_valid(picker):return
+	var id:Variant=picker.get_item_metadata(i)
+	if not id is String:return
+	var ok:=_registry.stage_options({slot:id})
+	if ok:_preview.show_selection(_registry)
+	_refresh()
+	if not ok:_status.text=_word("failed")
+
+func _populate_clips()->void:
+	var choices:Array[Dictionary]=[]
+	if _scope()==Access.REAL_SCOPE:choices=_registry.verified_clip_choices(_lang)
+	for pair in [[_express,"expression"],[_walk,"walk"]]:
+		var p:OptionButton=pair[0]
+		var kind:String=pair[1]
+		p.clear()
+		p.add_item(_word(kind)+" · "+_word("unavailable"))
+		p.set_item_metadata(0,"")
+		p.select(0)
+		for clip:Dictionary in choices:
+			if clip.kind==kind:
+				p.add_item(clip.label)
+				p.set_item_metadata(p.item_count-1,clip.id)
+		if p.item_count>1:p.set_item_text(0,_word(kind))
+		p.disabled=_busy or p.item_count==1 or not _preview.has_display_avatar()
+
+func _play_clip(p:OptionButton,i:int)->void:
+	if _busy or _scope()!=Access.REAL_SCOPE:return
+	var id:Variant=p.get_item_metadata(i)
+	if id is String and not id.is_empty() and not _preview.play_verified_clip(_registry,id):
+		_status.text=_word("failed")
+
+func _apply_pressed()->void:
+	if _busy or _scope()!=Access.REAL_SCOPE or not _registry.commit():
+		return
+	var selection:=_registry.export_for_game()
+	if selection.is_empty():return
+	_busy=true
+	_refresh()
+	_apply.disabled=true
+	var portrait:Dictionary=await _preview.capture_committed_portrait(_registry)
+	_busy=false
+	if selection!=_registry.export_for_game():
+		_refresh()
+		_status.text=_word("failed")
+		return
+	_refresh()
+	# Existing fallback portrait remains labeled as such in payload. No save
+	# or GameState mutation. Caller must separately confirm restart/continue.
+	apply_requested.emit(selection,portrait)
+
+func _cancel_pressed()->void:
+	if _busy:return
+	if not _scope().is_empty():
+		_registry.rollback()
+		var t:=_registry.token(false)
+		_filter_country=String(t.selection.country) if not t.is_empty() else ""
+	_preview.clear_preview()
+	_refresh()
+	canceled.emit()

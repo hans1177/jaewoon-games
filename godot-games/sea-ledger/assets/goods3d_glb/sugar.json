@@ -1,0 +1,61 @@
+{
+ "good": "sugar",
+ "art": "sugar.png",
+ "art_sha256": "b8d383ec18e37285ea0787c3db21424f9a3dc0c5792987385229f3f449218b24",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.758,
+   "iou": 0.7453
+  },
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7381,
+   "iou": 0.7138
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7453,
+   "iou": 0.711
+  },
+  {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.7238,
+   "iou": 0.6899
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 140224,
+ "backdrop_faces_removed": 7634,
+ "art_projected_vertices": 14612,
+ "score": 0.758,
+ "iou": 0.7453,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 166.0,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

@@ -1,0 +1,1525 @@
+extends Node
+signal changed
+## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
+const Quests = preload("res://scripts/quests.gd")
+const Knowledge = preload("res://scripts/knowledge.gd")
+const SAVE_PATH := "user://sea_ledger_save.json"
+
+var data: Dictionary = {}
+var nation_id := "portugal"
+var coins := 0
+var ship_id := "caravel"
+var cargo: Dictionary = {}       # 상품 id → 개수
+var basis: Dictionary = {}       # 상품 id → 평균 매입가(장부)
+var stock: Dictionary = {}       # "항구:상품" → 재고 계수
+var day := 0
+var ledger: Array = []           # 거래 장부 기록
+var first_profit := 0            # 처음 낸 실제 이익(장부 기록 기준, 연출용)
+var visited: Dictionary = {}     # 들른 항구
+var port_id := "lisbon"          # 지금 정박·근처 항구
+var hull := 100                  # 선체(로블록스판 State.new: ship.hull)
+var crew := 20
+var supplies := 30               # 시작 보급 30(원판)
+var discovered: Dictionary = {}    # 도감에 오른 카드(원판 state.discovered)
+var card_origins: Dictionary = {}
+var morale := 80                  # 사기(원판 state.morale, 0~100)
+var title := 0                    # 왕궁 작위 단계(원판 state.title, 0=없음)
+var license := 0                  # 항만청 면허 단계(원판 state.license, 0=없음)
+var fame := 0                     # 명성(해전 승리 등, 원판 state.fame)
+var battles_won := 0
+var battles_lost := 0
+var order: Dictionary = {}        # 항구 치안 기록 {항구: {v, day, patrolDay}} (원판 state.order)
+var order_patrols := 0
+var careers: Dictionary = Careers.fresh()  # 원판 state.careers
+var last_level_up: Array = []     # 직전 행동에서 오른 경력(화면 알림)
+var permits: Dictionary = {}      # 길드 허가증 받은 항구(원판 state.stats.permits)
+var no_save := _is_test_run()     # 자동 검사·봇·촬영은 진짜 저장 파일을 읽지도 쓰지도 않는다
+var quests_active: Dictionary = {} # 원판 state.quests.active {id: {delivered, baseWins}}
+var quests_done: Dictionary = {}   # 원판 state.quests.done {id: true}
+var reported: Dictionary = {}      # 원판 state.reported {지식 id: true} — 학자에게 보고해 이해한 지식
+var era := 1                       # 원판 state.academy.era
+var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)
+var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
+var last_tariff := 0              # 직전 판매 관세(화면 표시용)
+var last_rep_up := false
+var harbor: Dictionary = {}       # 항구별 누적 투자(원판 state.harbor)
+var harbor_seen: Dictionary = {}  # 항구별 마지막 들른 날(원판 harborSeen)
+var harbor_trade: Dictionary = {} # 항구별 최근 교역량(원판 harborTrade)
+var harbor_boost: Dictionary = {} # "항구|부흥" → 끝나는 날(원판 harborBoost)
+var _grow_port := ""               # 원판 state._growPort(저장 안 함)
+var harbor_paid: Dictionary = {}  # 개인 납부 투자(원판 state.harborPaid, 작위 공헌 근거)
+var price_seen: Dictionary = {}  # "항구" → {day, goods:{id:[buy,sell]}} 마지막으로 본 시세(B4)
+var _smoke_events_only := false
+
+func _ready() -> void:
+	var f := FileAccess.open("res://data/ports.json", FileAccess.READ)
+	data = JSON.parse_string(f.get_as_text()) if f else {}
+	TradeMath.setup(data)
+	# The existing developer smoke command uses a disposable in-memory voyage.
+	# Do not even read the normal profile when that exact flag is present.
+	_smoke_events_only = OS.get_cmdline_user_args().has("--test-events")
+	if _smoke_events_only or not load_game():
+		new_game(nation_id)
+
+func new_game(nid: String) -> void:
+	nation_id = nid
+	var nation: Dictionary = data.get("Nations", {}).get(nid, {})
+	coins = int(data.get("Trade", {}).get("START_COINS", 500)) + int(nation.get("startCoins", 0))
+	ship_id = str(data.get("Trade", {}).get("START_SHIP", "caravel"))
+	cargo = {}
+	basis = {}
+	stock = {}
+	day = 0
+	ledger = []
+	first_profit = 0
+	# 원판 State.new: portId = PortEras.startPortFor(nation, startYear). 고도판 기준 연도 1517(GPT data/port_eras_1517.json 의 effectivePort).
+	# 지금까지 모든 나라가 리스본에서 시작하던 버그(자동 플레이 봇이 찾음: 중국·조선·말라바르·스와힐리 서막이 보급 부족으로 시작 불가).
+	port_id = start_port(nid)
+	visited = {port_id: true}
+	var sd: Dictionary = data.get("Ships", {}).get(ship_id, {})
+	hull = int(sd.get("hull", 100))
+	crew = int(sd.get("crew", 20))
+	supplies = 30
+	price_seen = {}
+	harbor = {}
+	rep = {}
+	permits = {}
+	quests_active = {}
+	quests_done = {}
+	reported = {}
+	era = 1
+	careers = Careers.fresh()
+	order = {}
+	order_patrols = 0
+	permit_q = {}
+	harbor_paid = {}
+	harbor_seen = {}
+	harbor_trade = {}
+	harbor_boost = {}
+	fame = 0
+	license = 0
+	title = 0
+	morale = 80
+	discovered = {}
+	card_origins = {}
+	battles_won = 0
+	battles_lost = 0
+	_grow_port = port_id
+	harbor_seen[port_id] = day
+	last_tariff = 0
+	last_rep_up = false
+	last_level_up = []
+
+func cargo_cap() -> int:
+	return int(data.get("Ships", {}).get(ship_id, {}).get("cargo", 20))
+
+func cargo_used() -> int:
+	var n := 0
+	for k in cargo:
+		n += int(cargo[k])
+	return n
+
+func good_name(gid: String) -> String:
+	return L.name_of("good", gid, str(data.get("Goods", {}).get(gid, {}).get("name", gid)))
+
+func port_name(pid: String) -> String:
+	return L.name_of("port", pid, str(data.get("Ports", {}).get(pid, {}).get("name", pid)))
+
+func stock_mult(pid: String, gid: String) -> float:
+	return float(stock.get(pid + ":" + gid, 1.0))
+
+func buy_price(pid: String, gid: String) -> int:
+	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
+
+func sell_price(pid: String, gid: String) -> int:
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level)) + order_sell_bonus(pid)
+	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
+
+var last_done := 0  # 직전 거래에서 실제 처리된 개수
+
+func buy(pid: String, gid: String, n: int) -> String:
+	last_done = 0
+	last_tariff = 0
+	last_rep_up = false
+	var lock := buy_lock(pid, gid)
+	if not lock.is_empty():
+		return L.t(lock[0], lock[1])
+	var spent := 0
+	var got := 0
+	for i in n:
+		var p := buy_price(pid, gid)
+		if coins < p:
+			_apply_haggle_deal(pid, gid, spent, got)
+			save_game()
+			return "돈이 모자라요"
+		if cargo_used() >= cargo_cap():
+			_apply_haggle_deal(pid, gid, spent, got)
+			save_game()
+			return "화물칸이 가득 찼어요"
+		var have := int(cargo.get(gid, 0))
+		basis[gid] = (float(basis.get(gid, 0.0)) * have + p) / float(have + 1)
+		cargo[gid] = have + 1
+		coins -= p
+		harbor_trade[pid] = int(harbor_trade.get(pid, 0)) + 1  # 원판 Trade: 구매량만큼 harborTrade
+		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, true)
+		ledger.append({"d": day, "port": pid, "good": gid, "q": 1, "p": -p})
+		last_done += 1
+		spent += p
+		got += 1
+	_apply_haggle_deal(pid, gid, spent, got)
+	save_game()
+	return ""
+
+func sell(pid: String, gid: String, n: int) -> String:
+	last_done = 0
+	last_tariff = 0
+	last_rep_up = false
+	# Original Trade.Sell rejects excess quantities before any sale is booked.
+	if n <= 0 or n > int(cargo.get(gid, 0)):
+		return "팔 물건이 없어요"
+	var start := ledger.size()
+	for i in n:
+		var have := int(cargo.get(gid, 0))
+		var p := sell_price(pid, gid)
+		var cost := float(basis.get(gid, 0.0))
+		cargo[gid] = have - 1
+		if cargo[gid] <= 0:
+			cargo.erase(gid)
+			basis.erase(gid)
+		coins += p
+		harbor_trade[pid] = int(harbor_trade.get(pid, 0)) + 1  # 원판 Trade: 판매량만큼 harborTrade
+		stock[pid + ":" + gid] = TradeMath.next_stock_mult(stock_mult(pid, gid), 1, false)
+		ledger.append({"d": day, "port": pid, "good": gid, "q": -1, "p": p, "pl": p - int(round(cost))})
+		last_done += 1
+	# 원판 Trade.Sell: 묶음 매출에 관세(외국 항구) → 우호도 +min(3, 매출/150)
+	if last_done > 0:
+		var gross := 0
+		for k in range(start, ledger.size()):
+			gross += int(ledger[k].p)
+		var tariff := int(floor(gross * tariff_rate(pid)))
+		if tariff > 0:
+			coins -= tariff
+			ledger[ledger.size() - 1].p = int(ledger[ledger.size() - 1].p) - tariff
+			ledger[ledger.size() - 1].pl = int(ledger[ledger.size() - 1].get("pl", 0)) - tariff
+			last_tariff = tariff
+		# 원판 Trade.Sell: 실제 순이익이 있으면 교역 경험치 floor(이익/8)+1
+		var profit := 0
+		for k in range(start, ledger.size()):
+			profit += int(ledger[k].get("pl", 0))
+		if profit > 0:
+			gain_xp("trade", int(floor(profit / 8.0)) + 1)
+		var country := str(port(pid).get("country", ""))
+		var gain := mini(3, int(floor((gross - tariff) / 150.0)))
+		if gain > 0:
+			var before := float(rep.get(country, 0))
+			rep[country] = minf(100.0, before + gain)
+			last_rep_up = floor(float(rep[country]) / 25.0) > floor(before / 25.0)
+	# Only a real post-tariff batch profit qualifies; clear old negative sentinels.
+	if first_profit <= 0:
+		var sum := 0
+		for k in range(start, ledger.size()):
+			sum += int(ledger[k].get("pl", 0))
+		first_profit = maxi(0, sum)
+	save_game()
+	return ""
+
+# ---------- 장부 요약·튜토리얼 ----------
+func profit_rows(limit: int) -> Array:
+	# 같은 날·항구·상품의 판매를 한 줄로 묶는다(실제 기록만).
+	var out: Array = []
+	for e in ledger:
+		if int(e.get("q", 0)) >= 0 or not e.has("pl"):
+			continue
+		var last: Dictionary = out[-1] if out.size() > 0 else {}
+		if not last.is_empty() and last.day == int(e.d) and last.port == e.port and last.good == e.good:
+			last.q += 1
+			last.profit += int(e.pl)
+		else:
+			out.append({"day": int(e.d), "port": e.port, "good": e.good, "q": 1, "profit": int(e.pl)})
+	return out.slice(max(0, out.size() - limit))
+
+func total_profit() -> int:
+	var t := 0
+	for e in ledger:
+		if e.has("pl"):
+			t += int(e.pl)
+	return t
+
+func tutorial_goals() -> Array:
+	var bought := false
+	var sold_profit := false
+	for e in ledger:
+		if e.get("good") == "pepper" and e.get("port") == "lisbon" and int(e.get("q", 0)) > 0:
+			bought = true
+	# Match the actual net profit shown by the grouped ledger, not any sale.
+	for row in profit_rows(ledger.size()):
+		if row.good == "pepper" and row.port == "london" and int(row.profit) > 0:
+			sold_profit = true
+			break
+	return [
+		{"key": "GOAL_BUY", "args": {"good": good_name("pepper"), "port": port_name("lisbon")}, "done": bought},
+		{"key": "GOAL_SAIL", "args": {"port": port_name("london")}, "done": visited.has("london")},
+		{"key": "GOAL_SELL", "args": {"good": good_name("pepper")}, "done": sold_profit},
+	]
+
+func tutorial_done() -> bool:
+	for g in tutorial_goals():
+		if not g.done:
+			return false
+	return true
+
+func mark_visit(pid: String) -> void:
+	visited[pid] = true
+	save_game()
+
+func save_game() -> void:
+	if no_save:
+		return
+	if _smoke_events_only:
+		changed.emit()
+		return
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
+			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done, "reported": reported, "era": era}))
+	changed.emit()
+
+func _save_number(value: Variant, whole := false) -> bool:
+	# JSON numbers may be floats even when the writer stored an integer.
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	var n := float(value)
+	if not is_finite(n):
+		return false
+	if not whole:
+		return true
+	return typeof(value) == TYPE_INT or (floor(n) == n and n >= -9223372036854775808.0 and n < 9223372036854775808.0)
+
+
+func _save_known_id(value: Variant, collection: String) -> bool:
+	return value is String and data.get(collection, {}).has(value)
+
+
+func _save_ledger_valid(rows: Array) -> bool:
+	for row in rows:
+		if not row is Dictionary:
+			return false
+		if not _save_number(row.get("d"), true) or not _save_known_id(row.get("port"), "Ports"):
+			return false
+		if row.has("event"):
+			# Battle and voyage records have different fields from trade rows.
+			if not row.event is String or row.event.is_empty():
+				return false
+			if row.has("amount") and not _save_number(row.amount):
+				return false
+			if row.has("lv") and not _save_number(row.lv, true):
+				return false
+		else:
+			if not _save_known_id(row.get("good"), "Goods") or not _save_number(row.get("q"), true) or not _save_number(row.get("p"), true):
+				return false
+		if row.has("pl") and not _save_number(row.pl, true):
+			return false
+	return true
+
+
+func load_game() -> bool:
+	if no_save:
+		return false
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text()) if f else null
+	if not d is Dictionary:
+		return false
+	# These nine fields are present in the very first S2 v1 writer. Later
+	# fields remain optional for real legacy saves, not for damaged core data.
+	for key in ["v", "nation", "coins", "ship", "cargo", "basis", "stock", "day", "ledger"]:
+		if not d.has(key):
+			return false
+	if not _save_number(d.v, true) or int(d.v) != 1:
+		return false
+	var staged := {"port": "lisbon", "first_profit": 0, "visited": {}, "hull": 100, "crew": 20,
+		"supplies": 30, "price_seen": {}, "harbor": {}, "rep": {}, "permits": {}, "careers": Careers.fresh(), "order": {}, "order_patrols": 0, "permit_q": {}, "harbor_paid": {}, "harbor_seen": {}, "harbor_trade": {}, "harbor_boost": {}, "fame": 0, "license": 0, "title": 0, "morale": 80, "discovered": {}, "card_origins": {}, "bw": 0, "bl": 0, "quests_active": {}, "quests_done": {}, "reported": {}, "era": 1}
+	staged.merge(d, true)
+	if not _save_known_id(staged.nation, "Nations") or not _save_known_id(staged.ship, "Ships") or not _save_known_id(staged.port, "Ports"):
+		return false
+	for key in ["coins", "day", "first_profit", "hull", "crew", "supplies", "fame", "license", "title", "morale", "bw", "bl"]:
+		if not _save_number(staged[key], true):
+			return false
+		staged[key] = int(staged[key])
+	for key in ["cargo", "basis", "stock", "visited", "price_seen", "harbor", "harbor_paid", "rep", "permits", "permit_q", "harbor_seen", "harbor_trade", "harbor_boost", "discovered", "card_origins", "quests_active", "quests_done", "reported"]:
+		if not staged[key] is Dictionary:
+			return false
+	if not staged.ledger is Array or not _save_ledger_valid(staged.ledger):
+		return false
+	for gid in staged.cargo:
+		var quantity: Variant = staged.cargo[gid]
+		if not _save_known_id(gid, "Goods") or not _save_number(quantity, true) or quantity < 0:
+			return false
+	for gid in staged.basis:
+		if not _save_known_id(gid, "Goods") or not _save_number(staged.basis[gid]):
+			return false
+	if not staged.order is Dictionary or not _save_number(staged.order_patrols, true):
+		return false
+	for k in staged.order:
+		var ov: Variant = staged.order[k]
+		if not _save_known_id(k, "Ports") or not ov is Dictionary or not _save_number(ov.get("v")) or not _save_number(ov.get("day")) or not _save_number(ov.get("patrolDay")):
+			return false
+	if not staged.careers is Dictionary:
+		return false
+	for cid in Careers.IDS:
+		var cv: Variant = staged.careers.get(cid)
+		if not cv is Dictionary or not _save_number(cv.get("level"), true) or not _save_number(cv.get("xp"), true) or int(cv.level) < 1 or int(cv.level) > Careers.MAX_LEVEL or int(cv.xp) < 0:
+			return false
+	for k in staged.permits:
+		if not _save_known_id(k, "Ports") or staged.permits[k] != true:
+			return false
+	for k in staged.permit_q:
+		if not _save_known_id(k, "Ports") or not _save_number(staged.permit_q[k], true) or staged.permit_q[k] < 0:
+			return false
+	for k in staged.rep:
+		if not k is String or not _save_number(staged.rep[k]):
+			return false
+	for hk in ["harbor_seen", "harbor_trade", "harbor_boost"]:
+		for k in staged[hk]:
+			if not k is String or not _save_number(staged[hk][k], true):
+				return false
+	for hk in ["harbor", "harbor_paid"]:
+		for pid in staged[hk]:
+			if not _save_known_id(pid, "Ports") or not _save_number(staged[hk][pid], true) or staged[hk][pid] < 0:
+				return false
+	for stock_key in staged.stock:
+		if not stock_key is String or not _save_number(staged.stock[stock_key]):
+			return false
+	# Only commit after the entire candidate has passed. Failed reads leave
+	# both the previous runtime state and the file untouched.
+	# Match the original State.restore map bounds after all strict shape/type checks.
+	for hk in ["harbor", "harbor_paid", "harbor_seen", "harbor_trade", "harbor_boost"]:
+		var limit := 10000000 if hk in ["harbor_seen", "harbor_boost"] else 1000000000
+		for k in staged[hk].keys():
+			if hk == "harbor_boost":
+				if k.to_utf8_buffer().size() >= 60:
+					staged[hk].erase(k)
+					continue
+			elif hk in ["harbor_seen", "harbor_trade"] and not _save_known_id(k, "Ports"):
+				staged[hk].erase(k)
+				continue
+			staged[hk][k] = clampi(int(staged[hk][k]), 0, limit)
+	# Match original State.restore ship bounds after validating the save.
+	var saved_ship: Dictionary = data.get("Ships", {})[staged.ship]
+	staged.hull = clampi(staged.hull, 1, int(saved_ship.get("hull", 100)))
+	staged.crew = clampi(staged.crew, 1, int(saved_ship.get("crew", 20)))
+	staged.supplies = clampi(staged.supplies, 0, MAX_SUPPLIES)
+	staged.morale = clampi(staged.morale, 0, 100)
+	staged.license = clampi(staged.license, 0, (data.get("Licenses", []) as Array).size())
+	staged.title = clampi(staged.title, 0, (data.get("Titles", []) as Array).size())
+	# Match original State.restore reputation range and UTF-8 key limit.
+	for k in staged.rep.keys():
+		if k.to_utf8_buffer().size() >= 30:
+			staged.rep.erase(k)
+			continue
+		staged.rep[k] = floori(clampf(staged.rep[k], 0.0, 100.0))
+	nation_id = staged.nation
+	coins = staged.coins
+	ship_id = staged.ship
+	cargo = staged.cargo
+	basis = staged.basis
+	stock = staged.stock
+	day = staged.day
+	ledger = staged.ledger
+	first_profit = staged.first_profit
+	visited = staged.visited
+	port_id = staged.port
+	hull = staged.hull
+	crew = staged.crew
+	supplies = staged.supplies
+	price_seen = staged.price_seen
+	harbor = staged.harbor
+	rep = staged.rep
+	permits = staged.permits
+	quests_active = {}
+	for qid in staged.quests_active:
+		var qa = staged.quests_active[qid]
+		if not Quests.by_id(str(qid)).is_empty() and qa is Dictionary and _save_number(qa.get("delivered", 0), true) and _save_number(qa.get("baseWins", 0), true):
+			quests_active[str(qid)] = {"delivered": int(qa.get("delivered", 0)), "baseWins": int(qa.get("baseWins", 0))}
+	reported = {}
+	for kid in staged.reported:
+		if staged.reported[kid] == true and not Knowledge.node(str(kid)).is_empty():
+			reported[str(kid)] = true
+	era = clampi(int(staged.get("era", 1)) if _save_number(staged.get("era", 1), true) else 1, 1, 5)
+	quests_done = {}
+	for qid in staged.quests_done:
+		if not Quests.by_id(str(qid)).is_empty() and staged.quests_done[qid] == true:
+			quests_done[str(qid)] = true
+	order = staged.order
+	order_patrols = int(staged.order_patrols)
+	careers = {}
+	for cid in Careers.IDS:
+		careers[cid] = {"level": int(staged.careers[cid].level), "xp": int(staged.careers[cid].xp)}
+	permit_q = staged.permit_q
+	harbor_paid = staged.harbor_paid
+	harbor_seen = staged.harbor_seen
+	harbor_trade = staged.harbor_trade
+	harbor_boost = staged.harbor_boost
+	fame = staged.fame
+	license = int(staged.get("license", 0))
+	title = int(staged.get("title", 0))
+	morale = staged.morale
+	discovered = staged.discovered
+	card_origins = staged.card_origins
+	battles_won = staged.bw
+	battles_lost = staged.bl
+	_grow_port = port_id
+	if not harbor_seen.has(port_id):
+		harbor_seen[port_id] = day
+	last_tariff = 0
+	last_rep_up = false
+	return true
+
+func ship_def() -> Dictionary:
+	return data.get("Ships", {}).get(ship_id, {})
+
+func port(pid: String) -> Dictionary:
+	return data.get("Ports", {}).get(pid, {})
+
+## 시세 기억(B4): 교역소를 열 때 그 항구의 실제 가격을 기록한다.
+func remember_prices(pid: String) -> void:
+	var g := {}
+	var p := port(pid)
+	for gid in (p.get("produces", []) as Array) + (p.get("demands", []) as Array):
+		if data.get("Goods", {}).has(gid):
+			g[gid] = [buy_price(pid, gid), sell_price(pid, gid)]
+	price_seen[pid] = {"day": day, "goods": g}
+
+## 1517 포르투갈 선장이 아는 항구(S3 초안: 들른 곳 + 리스본 기준 대서양·지중해·서아프리카 범위).
+## GPT의 known/rumored/unknown 고증표가 오면 그 표로 바꾼다.
+func knowledge(pid: String) -> String:
+	if visited.has(pid):
+		return "visited"
+	var p := port(pid)
+	var lat := float(p.get("lat", 0))
+	var lon := float(p.get("lon", 0))
+	if lon > -32 and lon < 42 and lat > -36 and lat < 62:
+		return "known"
+	if lon >= 42 and lon < 80 and lat > -36 and lat < 30:
+		return "rumored"
+	return "unknown"
+
+
+# ---------- 해전(S4) — 원판 Services/Battle.luau 의 playerFighter·enemyLevel·settle 중 데모에 있는 부분만 그대로 ----------
+# 선단·기술·카드 지원·동료 임무·보험·경험치는 아직 고도판에 없어서 0/없음으로 둔다(원판 기본값과 같음).
+func player_fighter() -> Dictionary:
+	var def := ship_def()
+	var cdata := Combat.load_data()
+	var slots := int(cdata.get("slotsLv1", 3))
+	var skills: Array = []
+	for id in cdata.get("DefaultLoadout", []):
+		if skills.size() < slots:
+			skills.append(id)
+	return {"name": "우리 배", "hull": hull, "maxHull": int(def.get("hull", 100)), "crew": crew, "maxCrew": int(def.get("crew", 20)),
+		"cannons": int(def.get("cannons", 4)), "speed": float(def.get("speed", 7)), "steam": false, "fuel": 0,
+		"cannonMult": 1.0, "meleeMult": 1.0, "pumpReduction": 0.0, "skills": skills, "level": 1}
+
+func enemy_level(rng: Callable) -> int:
+	var def := ship_def()
+	var base := Combat.equivalent_level(float(def.get("cannons", 4)), float(def.get("hull", 100)), float(def.get("crew", 20)))
+	return maxi(1, base + int(floor(rng.call() * 3)) - 1)
+
+# 결과 반영. 돌려주는 값: 화면에 띄울 문장들
+func battle_settle(result: Dictionary, level: int) -> Array:
+	var msgs: Array = []
+	hull = maxi(1, int(floor(result.a.hull)))
+	crew = maxi(1, int(floor(result.a.crew)))
+	var reward := Combat.pirate_reward(level)
+	if result.winner == "a":
+		var got: int = int(floor(reward.coins * 1.5)) if result.reason in ["boarded", "surrender"] else int(reward.coins)
+		coins += got
+		fame += int(reward.fame)
+		battles_won += 1
+		msgs.append(["BATTLE_WIN", {"coins": got, "fame": reward.fame}])
+		_xp_msgs(msgs, "battle", int(reward.xp))
+	elif result.winner == "b":
+		var lost := int(floor(coins * 0.1))
+		coins -= lost
+		for gid in cargo.keys():
+			var q := int(cargo[gid])
+			var take := q / 2
+			cargo[gid] = q - take
+			if cargo[gid] <= 0:
+				cargo.erase(gid)
+				basis.erase(gid)
+		hull = maxi(1, int(floor(int(ship_def().get("hull", 100)) * 0.2)))
+		battles_lost += 1
+		msgs.append(["BATTLE_LOSE", {"coins": lost}])
+		_xp_msgs(msgs, "battle", int(floor(int(reward.xp) / 4.0)))
+	else:
+		msgs.append(["BATTLE_DRAW", {}])
+		_xp_msgs(msgs, "battle", int(floor(int(reward.xp) / 5.0)))
+	ledger.append({"d": day, "port": port_id, "event": "battle", "winner": result.winner, "reason": result.reason, "lv": level})
+	save_game()
+	return msgs
+
+
+# ---------- 항해 사건 효과 — 원판 Services/Sailing.luau 사건 분기를 그대로 ----------
+# 원판에 있지만 고도판에 아직 없는 것: 기술·선박 특성 감면(0), 의사 동료 감면(0), 지도·도감 카드 지급, 유령선/크라켄 보스전,
+# 상선·봉쇄 선택(VoyageChoice). 이 경우 원판과 같은 문장만 남기고 돈·물건은 주지 않는다(지어내지 않음).
+const MAX_SUPPLIES := 300   # 원판 State.MAX_SUPPLIES
+var voyage_choice := {}   # 원판 state.voyageChoice — 상선·봉쇄를 만나면 도착 전에 고른다(저장 안 함)
+
+func morale_add(n: int) -> void:
+	if n < 0:
+		n = int(floor(n * (1 - 0.0) - 0.5))
+	morale = clampi(morale + n, 0, 100)
+
+# 출항할 때(원판: 보급 소모 → 장거리 사기 하락 → 괴혈병)
+func voyage_depart(days: int, need: int, msgs: Array) -> void:
+	if supplies >= need:
+		supplies -= need
+	else:
+		var missing := need - supplies
+		supplies = 0
+		var loss := mini(crew - 1, int(ceil(missing / 3.0)))
+		crew -= loss
+		msgs.append(["VE_SUPPLY_SHORT", {"n": loss}])
+	morale_add(-int(floor(days * 1.5 + 0.5)))
+
+func voyage_scurvy(days: int, event_kind: String, msgs: Array) -> void:
+	var fresh := int(cargo.get("fish", 0)) + int(cargo.get("dates", 0)) + int(cargo.get("raisins", 0))
+	if days >= 15 and fresh == 0 and event_kind != "school":
+		var loss := mini(crew - 1, int(floor(1 + crew * 0.08)))
+		if loss > 0:
+			crew -= loss
+			morale_add(-8)
+			msgs.append(["VE_SCURVY", {"n": loss}])
+
+func apply_voyage_event(ev: Dictionary, rng: Callable) -> Array:
+	var msgs: Array = []
+	var k := str(ev.kind)
+	var amt: float = float(ev.amount)
+	var def := ship_def()
+	var max_hull := int(def.get("hull", 100))
+	match k:
+		"calm":
+			msgs.append(["VE_CALM", {}])
+		"tailwind":
+			msgs.append(["VE_TAILWIND", {}])
+		"storm":
+			var dmg := int(floor(max_hull * amt))
+			hull = maxi(1, hull - dmg); msgs.append(["VE_STORM", {"n": dmg}]); morale_add(-6)
+		"drift":
+			coins += int(amt); msgs.append(["VE_DRIFT", {"n": int(amt)}])
+		"fever":
+			var loss := mini(int(amt), crew - 1)
+			if loss > 0:
+				crew -= loss; msgs.append(["VE_FEVER", {"n": loss}])
+		"school":
+			var n := maxi(0, mini(int(amt), MAX_SUPPLIES - supplies))
+			supplies += n; msgs.append(["VE_SCHOOL", {"n": n}]); morale_add(6)
+		"merchant":
+			msgs.append(["VE_MERCHANT", {}])
+			voyage_choice = {"kind": "merchant", "amount": amt}
+		"fog":
+			msgs.append(["VE_FOG", {}]); morale_add(-3)
+		"reef":
+			var dmg := maxi(1, int(floor(max_hull * amt)))
+			hull = maxi(1, hull - dmg); msgs.append(["VE_REEF", {"n": dmg}])
+		"rescue":
+			var n := mini(int(amt), int(def.get("crew", 20)) - crew)
+			if n > 0:
+				crew += n; msgs.append(["VE_RESCUE", {"n": n}])
+			else:
+				coins += 30; msgs.append(["VE_RESCUE_PAY", {}])
+		"island":
+			coins += int(amt); fame += 1; msgs.append(["VE_ISLAND", {"n": int(amt)}]); morale_add(8)
+			rng.call()  # 원판: 35% 지도 판정(지도 체계 없음, 난수 순서만 맞춤)
+		"blockade":
+			msgs.append(["VE_BLOCKADE", {}])
+			voyage_choice = {"kind": "blockade", "amount": amt}
+		"ghost":
+			fame += int(amt); msgs.append(["VE_GHOST", {"n": int(amt)}]); morale_add(-8)
+			rng.call()  # 원판: 50% 유령선 보스전 판정(보스전 없음)
+		"dolphins":
+			msgs.append(["VE_DOLPHINS", {}]); morale_add(int(amt))
+		"whale":
+			fame += 1; msgs.append(["VE_WHALE", {}]); morale_add(int(amt))
+		"current":
+			msgs.append(["VE_CURRENT", {}]); morale_add(4)
+		"wreck":
+			var c := int(floor(80 + 170 * rng.call()))
+			coins += c; msgs.append(["VE_WRECK", {"n": c}])
+			rng.call()
+		"rainbow":
+			fame += 1; msgs.append(["VE_RAINBOW", {}]); morale_add(6)
+		"mermaid":
+			msgs.append(["VE_MERMAID", {}]); morale_add(10)
+			rng.call()
+		"pigeon":
+			coins += 25; msgs.append(["VE_PIGEON", {}]); morale_add(3)
+		"bottle":
+			msgs.append(["VE_BOTTLE", {}])
+		"rats":
+			var lost := mini(supplies, int(floor(8 + 12 * rng.call())))
+			supplies -= lost; msgs.append(["VE_RATS", {"n": lost}]); morale_add(-3)
+		"vortex":
+			msgs.append(["VE_VORTEX", {}]); morale_add(-3)
+		"fire":
+			var dmg := maxi(1, int(floor(max_hull * 0.05)))
+			hull = maxi(1, hull - dmg); msgs.append(["VE_FIRE", {"n": dmg}]); morale_add(-4)
+		"mutiny":
+			if morale < 50:
+				var loss := mini(crew - 1, 1 + int(floor(2 * rng.call())))
+				if loss > 0:
+					crew -= loss
+				msgs.append(["VE_MUTINY", {"n": maxi(loss, 0)}]); morale_add(-10)
+			else:
+				msgs.append(["VE_MUTINY_CALM", {}]); morale_add(-3)
+		"shark":
+			var loss := 1 if crew > 2 and rng.call() < 0.5 else 0
+			crew -= loss
+			supplies -= mini(supplies, 5)
+			msgs.append(["VE_SHARK_LOSS" if loss > 0 else "VE_SHARK", {}]); morale_add(-3)
+		"cursed":
+			var c := int(floor(150 + 150 * rng.call()))
+			coins += c; msgs.append(["VE_CURSED", {"n": c}]); morale_add(-12)
+		"phantom":
+			var c := int(floor(100 + 150 * rng.call()))
+			coins += c; fame += 1; msgs.append(["VE_PHANTOM", {"n": c}]); morale_add(-4)
+			rng.call()
+		"kraken":
+			if hull > max_hull * 0.6:
+				fame += 3; msgs.append(["VE_KRAKEN_WIN", {}]); morale_add(6)
+				rng.call()
+			else:
+				var dmg := maxi(1, int(floor(max_hull * 0.25)))
+				hull = maxi(1, hull - dmg); msgs.append(["VE_KRAKEN_HURT", {"n": dmg}]); morale_add(-8)
+		"volcano":
+			fame += 2; coins += 50; msgs.append(["VE_VOLCANO", {}]); morale_add(5)
+		"meteor":
+			fame += 1; msgs.append(["VE_METEOR", {}]); morale_add(5)
+		"rival":
+			if rng.call() < 0.5:
+				coins += 100; fame += 1; msgs.append(["VE_RIVAL_WIN", {}]); morale_add(5)
+			else:
+				var c := mini(coins, 50)
+				coins -= c; msgs.append(["VE_RIVAL_LOSE", {"n": c}]); morale_add(-3)
+	if k != "none":
+		ledger.append({"d": day, "port": port_id, "event": k, "amount": amt})
+	return msgs
+
+
+# 원판 Sailing.luau handlers.VoyageChoice 그대로. idx 1~3. 돌려주는 값: [문구 키, 값]
+func resolve_voyage_choice(idx: int, rng: Callable) -> Array:
+	var vc := voyage_choice
+	voyage_choice = {}
+	if vc.is_empty() or idx < 1 or idx > 3:
+		return ["VC_NONE", {}]
+	var max_hull := int(ship_def().get("hull", 100))
+	var mor := func(n: int) -> void: morale = clampi(morale + n, 0, 100)
+	var amount := int(vc.amount)
+	if vc.kind == "merchant":
+		if idx == 1:
+			coins += amount
+			return ["VC_M1", {"n": amount}]
+		elif idx == 2:
+			if rng.call() < 0.55:
+				coins += amount * 2
+				mor.call(-4)
+				return ["VC_M2_OK", {"n": amount * 2}]
+			var dmg := maxi(1, int(floor(max_hull * 0.12)))
+			hull = maxi(1, hull - dmg)
+			fame = maxi(0, fame - 1)
+			return ["VC_M2_FAIL", {"n": dmg}]
+		fame += 1
+		mor.call(5)
+		return ["VC_M3", {}]
+	var toll := mini(200, int(floor(coins * float(vc.amount))))
+	if idx == 1:
+		coins -= toll
+		return ["VC_B1", {"n": toll}]
+	elif idx == 2:
+		if rng.call() < 0.5:
+			fame += 2
+			return ["VC_B2_OK", {}]
+		var dmg := maxi(1, int(floor(max_hull * 0.2)))
+		hull = maxi(1, hull - dmg)
+		coins -= toll
+		return ["VC_B2_FAIL", {"n": dmg, "toll": toll}]
+	day += 1
+	mor.call(-3)
+	return ["VC_B3", {}]
+
+
+# ---------- 도감(원판 Discovery.grantCard 중 데모 범위: 등록·출처 기록·보상 코인/명성) ----------
+func card_def(id: String) -> Dictionary:
+	return Voyage.sea_data().get("cards", {}).get(id, {})
+
+func grant_card(id: String, method: String, msgs: Array) -> bool:
+	var c := card_def(id)
+	if c.is_empty() or discovered.has(id):
+		return false
+	discovered[id] = true
+	card_origins[id] = {"portId": port_id, "day": day, "method": method}
+	coins += int(c.coins)
+	fame += int(c.fame)
+	msgs.append(["CARD_GOT", {"name": card_name(id), "rarity": rarity_name(str(c.rarity)), "coins": int(c.coins), "fame": int(c.fame)}])
+	changed.emit()
+	return true
+
+# 도착 때 발견(원판 Sailing 순서: 해상 도감 굴림 → 10일 이상이면 35% 해류 카드)
+func voyage_discoveries(from_id: String, to_id: String, days: int, event_kind: String, rng: Callable, msgs: Array) -> void:
+	var a := port(from_id)
+	var b := port(to_id)
+	var sea := Voyage.sea_card_roll(float(a.get("lat", 0)), float(a.get("lon", 0)), float(b.get("lat", 0)), float(b.get("lon", 0)), event_kind, days, rng, discovered)
+	if sea != "":
+		msgs.append(["CARD_SEA_SEEN", {}])
+		grant_card(sea, "voyage", msgs)
+	if days >= 10 and rng.call() < 0.35:
+		grant_card("geo_gulfstream", "voyage", msgs)
+
+
+# 도감 이름·설명·등급 4언어(GPT #21934 용어집 card/card_desc). 저장은 ID 그대로, 보일 때만 번역.
+func card_name(id: String) -> String:
+	return L.name_of("card", id, str(card_def(id).get("name", id)))
+
+func card_desc(id: String) -> String:
+	return L.name_of("card_desc", id, str(card_def(id).get("description", "")))
+
+func rarity_name(r: String) -> String:
+	return L.t("RARITY_" + r.to_upper())
+
+
+# ---------- 항구 정비 — 원판 Services/Shipyard.luau Repair·HireCrew·BuySupplies·Resupply 그대로 ----------
+# 항구 투자 단계 할인은 원판 cost() 그대로(아래 svc_cost). 선단·선박 특성 수리 배율은 아직 없어 1.
+const REPAIR_COST := 2   # 선체 1당
+const HIRE_COST := 8     # 선원 1명당
+const SUPPLY_COST := 4   # 보급품 1개당
+const FIELD_CAP := 0.6   # 조선소 없는 항구 응급 수리 한도
+const FIELD_MULT := 2
+
+func repair() -> Array:
+	var yard := bool(port(port_id).get("shipyard", false))
+	var max_hull := int(ship_def().get("hull", 100))
+	var cap := max_hull if yard else int(floor(max_hull * FIELD_CAP))
+	var unit := svc_cost(REPAIR_COST) * (1 if yard else FIELD_MULT)
+	# Original Shipyard repair trait, without unimplemented wharf/fleet modifiers.
+	var repair_mult := 1.0 + float(ship_def().get("trait", {}).get("repair", 0.0))
+	var missing := maxi(0, cap - hull)
+	if missing <= 0:
+		return ["SVC_REPAIR_NONE" if yard else "SVC_REPAIR_FIELD_CAP", {}]
+	var points := mini(missing, floori(coins / (float(unit) * repair_mult)))
+	if points <= 0:
+		return ["SVC_NO_COINS", {}]
+	var bill := floori(points * unit * repair_mult + 0.5)
+	coins -= bill
+	hull += points
+	save_game()
+	return ["SVC_REPAIR_OK" if yard else "SVC_REPAIR_FIELD_OK", {"n": points, "cost": bill}]
+
+func resupply(what: String) -> Array:
+	# Match the original Shipyard.Resupply request allowlist.
+	if what not in ["crew", "supplies", "both"]:
+		return [["SHIP_BAD", {}]]
+	var lines: Array = []
+	if what != "supplies":
+		var n := mini(int(ship_def().get("crew", 20)) - crew, int(floor(coins / float(svc_cost(HIRE_COST)))))
+		if n > 0:
+			coins -= n * svc_cost(HIRE_COST)
+			crew += n
+			lines.append(["SVC_CREW_OK", {"n": n, "cost": n * svc_cost(HIRE_COST)}])
+	if what != "crew":
+		var n := mini(MAX_SUPPLIES - supplies, int(floor(coins / float(svc_cost(SUPPLY_COST)))))
+		if n > 0:
+			coins -= n * svc_cost(SUPPLY_COST)
+			supplies += n
+			lines.append(["SVC_SUP_OK", {"n": n, "cost": n * svc_cost(SUPPLY_COST)}])
+	if lines.is_empty():
+		return [["SVC_FULL", {}]]
+	save_game()
+	return lines
+
+
+# ---------- 조선소 배 구매 — 원판 Services/Shipyard.luau BuyShip + Ships.saleBlock 그대로 ----------
+# 고도판에 아직 없는 것: 기술 연구, 항만청 면허(→ 2등급 이상 막힘), 모험 레벨(1), 동료 정원, 대포·장갑 개조.
+const TRADE_IN_RATE := 0.5
+static var _regions := {}
+
+func port_region(pid: String) -> String:
+	if _regions.is_empty():
+		var f := FileAccess.open("res://data/port_regions.json", FileAccess.READ)
+		_regions = JSON.parse_string(f.get_as_text()) if f else {}
+	return str(_regions.get(pid, ""))
+
+func ship_block(sid: String) -> Array:
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	if d.is_empty():
+		return ["SHIP_BAD", {}]
+	if not bool(port(port_id).get("shipyard", false)):
+		return ["SHIP_NO_YARD", {}]
+	if ship_id == sid:
+		return ["SHIP_OWNED", {}]
+	if d.get("specialPort") != null and str(d.specialPort) != port_id:
+		return ["SHIP_SPECIAL", {}]
+	if d.get("minAdventure") != null and 1 < int(d.minAdventure):
+		return ["SHIP_ADVENTURE", {"lv": int(d.minAdventure)}]
+	if d.get("nation") != null and str(d.nation) != nation_id:
+		return ["SHIP_NATION", {}]
+	if d.get("regions") != null and not (d.regions as Array).has(port_region(port_id)):
+		return ["SHIP_REGION", {}]
+	if d.get("techReq") != null:
+		return ["SHIP_TECH", {}]
+	if int(d.get("class", 1)) >= 2 and license < int(d.class) - 1:
+		return ["SHIP_LICENSE", {"name": license_name(int(d.class) - 2)}]
+	var net := ship_net_price(sid)
+	if net > coins:
+		return ["SHIP_COINS", {"n": net}]
+	if cargo_used() > int(d.get("cargo", 0)):
+		return ["SHIP_CARGO", {}]
+	return []
+
+func ship_net_price(sid: String) -> int:
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	return int(d.get("price", 0)) - int(floor(int(ship_def().get("price", 0)) * TRADE_IN_RATE))
+
+func buy_ship(sid: String) -> Array:
+	var blk := ship_block(sid)
+	if not blk.is_empty():
+		return blk
+	var d: Dictionary = data.get("Ships", {}).get(sid, {})
+	var net := ship_net_price(sid)
+	coins -= net
+	ship_id = sid
+	hull = int(d.get("hull", 100))
+	crew = mini(crew, int(d.get("crew", 20)))
+	save_game()
+	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net, "delta": ("+" + str(-net)) if net < 0 else str(-net)}]
+
+
+# ---------- 항만청 면허 — 원판 Facility.luau BuyLicense 그대로 ----------
+func license_name(i: int) -> String:
+	var lics: Array = data.get("Licenses", [])
+	if i < 0 or i >= lics.size():
+		return ""
+	return L.t("LIC_NAME_%d" % (i + 1))
+
+func has_harbormaster(pid: String) -> bool:
+	return data.get("Harbormaster", {}).has(pid)
+
+func next_license() -> Dictionary:
+	var lics: Array = data.get("Licenses", [])
+	return lics[license] if license < lics.size() else {}
+
+func buy_license() -> Array:
+	if not has_harbormaster(port_id):
+		return ["LIC_NO_OFFICE", {}]
+	var lic := next_license()
+	if lic.is_empty():
+		return ["LIC_MAX", {}]
+	if fame < int(lic.fame):
+		return ["LIC_FAME", {"need": int(lic.fame), "now": fame}]
+	if coins < int(lic.fee):
+		return ["LIC_FEE", {"fee": int(lic.fee)}]
+	coins -= int(lic.fee)
+	license += 1
+	save_game()
+	return ["LIC_GOT", {"name": license_name(license - 1), "fee": int(lic.fee), "cls": license + 1}]
+
+
+# ---------- 왕궁 알현·작위 — 원판 Facility.luau Audience + titleBonus 그대로 ----------
+# 원판 자격 = 명성 또는 그 나라 항구 투자·순찰 공헌. 고도판엔 항구 투자·순찰이 아직 없어 명성 조건만 남는다.
+func title_bonus() -> float:
+	return title * float(data.get("TitleSellBonus", {}).get("value", 0.0))
+
+func has_palace(pid: String) -> bool:
+	# Original Facility: normal ports unlock a governor’s residence at harbor level 5.
+	return (not port(pid).is_empty() and (data.get("Palace", {}).has(pid)
+		or (pid not in ["busan", "nagasaki"] and harbor_level(pid) >= 5)))
+
+func title_name(i: int) -> String:
+	return L.t("TITLE_NAME_%d" % (i + 1)) if i >= 0 and i < (data.get("Titles", []) as Array).size() else ""
+
+func next_title() -> Dictionary:
+	var ts: Array = data.get("Titles", [])
+	return ts[title] if title < ts.size() else {}
+
+func audience() -> Array:
+	if not has_palace(port_id):
+		return ["AUD_NO_PALACE", {}]
+	var nt := next_title()
+	if nt.is_empty():
+		return ["AUD_MAX", {}]
+	var need_inv: Array = data.get("TitleInvestment", {}).get("value", [])
+	var merit := title < need_inv.size() and nation_paid(str(port(port_id).get("country", ""))) >= int(need_inv[title])
+	merit = merit or (title == 0 and nation_patrolled(str(port(port_id).get("country", ""))))  # 원판 courtMerit: 첫 작위는 그 나라 항구 순찰로도
+	if fame < int(nt.fame) and not merit:
+		return ["AUD_NEED", {"fame": int(nt.fame), "inv": int(need_inv[title]) if title < need_inv.size() else 0}]
+	title += 1
+	coins += int(nt.coins)
+	save_game()
+	return ["AUD_GOT", {"palace": L.t("PALACE_" + port_id if data.get("Palace", {}).has(port_id) else "PALACE_GENERIC"), "name": title_name(title - 1), "coins": int(nt.coins), "pct": "%.1f" % (float(data.get("TitleSellBonus", {}).get("value", 0.0)) * 100.0)}]
+
+
+# ---------- 항구 투자 — 원판 Shared/Harbor.luau + Services/Harbor.Invest 그대로 ----------
+# 아직 없는 것: 새 특산품 해금(newlyOpen), 공사 단축, 무역 숙련, 항구 자연 성장·세금. 숫자는 바꾸지 않는다.
+func _hi(key: String) -> Array:
+	return data.get("HarborInvest", {}).get(key, [])
+
+func harbor_level(pid: String) -> int:
+	var inv := int(harbor.get(pid, 0))
+	var lv := 1
+	var th := _hi("THRESHOLDS")
+	for i in th.size():
+		if inv >= int(th[i]):
+			lv = i + 1
+	return lv
+
+func harbor_sell_bonus(pid: String) -> float:
+	var sb := _hi("SELL_BONUS")
+	var lv := harbor_level(pid)
+	return float(sb[lv - 1]) if lv - 1 < sb.size() else 0.0
+
+func svc_cost(base: int) -> int:
+	var cd := _hi("COST_DISCOUNT")
+	var lv := harbor_level(port_id)
+	var disc := float(cd[lv - 1]) if lv - 1 < cd.size() else 0.0
+	return maxi(1, int(floor(base * (1.0 - disc))))
+
+func nation_paid(nid: String) -> int:
+	var total := 0
+	for pid in harbor_paid:
+		if str(port(pid).get("country", "")) == nid:
+			total += int(harbor_paid[pid])
+	return total
+
+func harbor_next_at(pid: String) -> int:
+	var th := _hi("THRESHOLDS")
+	var lv := harbor_level(pid)
+	return int(th[lv]) if lv < th.size() else -1
+
+func invest(amount: int) -> Array:
+	if not _hi("OPTIONS").any(func(o): return int(o) == amount):  # JSON 숫자는 float
+		return [["INV_BAD", {}]]
+	if amount > coins:
+		return [["INV_COINS", {}]]
+	var before := harbor_level(port_id)
+	coins -= amount
+	harbor[port_id] = int(harbor.get(port_id, 0)) + amount
+	harbor_paid[port_id] = int(harbor_paid.get(port_id, 0)) + amount
+	var got := int(floor(amount / 100.0))
+	fame += got
+	var msgs: Array = [["INV_DONE", {"port": port_name(port_id), "n": amount}], ["INV_FAME", {"n": got}]]
+	var after := harbor_level(port_id)
+	if after > before:
+		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+	save_game()
+	return msgs
+
+
+# ---------- 항구 자연 성장·세금 — 원판 Services/Harbor.luau grow 그대로 ----------
+# 고도판에 없는 것은 원판에서도 값이 0/없음인 경우와 같다: 학자 기술(techSum 0 → 문화·학술·해양 부흥 조건 불가, 자율 연구 없음),
+# 세계 사건(spillover·windfall 1, 재해·행운 없음). 특산품 해금 메시지는 아직 없음.
+const REVIVAL_BAD := ["depression", "bust", "deflation", "recession"]
+
+func year() -> int:
+	return 1517 + int(floor(day / 365.0))
+
+func harbor_grow() -> Array:
+	var msgs: Array = []
+	if _grow_port == port_id:
+		return msgs
+	var first := _grow_port == ""
+	_grow_port = port_id
+	var hg: Dictionary = data.get("HarborGrow", {})
+	var had := harbor_seen.has(port_id)
+	var seen := int(harbor_seen.get(port_id, 0))
+	harbor_seen[port_id] = day
+	if first or not had:
+		return msgs
+	var elapsed := mini(day - seen, 180)
+	if elapsed <= 0:
+		harbor_seen[port_id] = seen
+		return msgs
+	var inv := int(harbor.get(port_id, 0))
+	var before := harbor_level(port_id)
+	var y := year()
+	var regime_row: Array = []
+	for r in hg.get("regime", []):
+		if y >= int(r[0]):
+			regime_row = r
+	var regime_id := str(regime_row[1]) if not regime_row.is_empty() else "normal"
+	var regime_kind := str(regime_row[2]) if not regime_row.is_empty() else "normal"
+	var prev_kind := "normal"
+	for r in hg.get("regime", []):
+		if y - 3 >= int(r[0]):
+			prev_kind = str(r[2])
+	var activity := float(harbor_trade.get(port_id, 0)) / 150.0
+	harbor_trade.erase(port_id)
+	var region := str(hg.get("region", {}).get(port_id, ""))
+	var vit := float(HarborGrow.at_year(hg.get("vit0", {}).get(port_id, []), y)) * (1.0 + 0.8 * clampf(activity, 0.0, 1.0))
+	# 부흥: 원판 조건을 고도판 상태로 그대로 평가(학자 기술이 아직 없어 0)
+	var tech := 0
+	var nav_tech := 0
+	for rv in hg.get("REVIVALS", []):
+		var key := port_id + "|" + str(rv.id)
+		var cond := false
+		match str(rv.id):
+			"culture": cond = before >= 3 and tech >= 12
+			"economic": cond = prev_kind in REVIVAL_BAD and not (regime_kind in REVIVAL_BAD) and activity >= 0.3
+			"scholarly": cond = tech >= 18 and before >= 4
+			"fair": cond = activity >= 0.8 and before >= 2
+			"maritime": cond = bool(port(port_id).get("shipyard", false)) and nav_tech >= 2
+		if harbor_boost.has(key) and int(harbor_boost[key]) >= day:
+			vit *= float(rv.vit)
+		elif (not harbor_boost.has(key) or day >= int(harbor_boost[key]) + int(hg.get("REVIVAL_COOLDOWN", 365))) and cond:
+			harbor_boost[key] = day + int(rv.days)
+			vit *= float(rv.vit)
+			msgs.append(["HG_REVIVAL", {"port": port_name(port_id), "name": L.t("REVIVAL_" + str(rv.id)), "text": L.t("REVIVAL_TXT_" + str(rv.id))}])
+	vit *= HarborGrow.port_wave(port_id, day)
+	var fest := HarborGrow.festival_at(hg.get("FESTIVALS", {}), region, day)
+	if not fest.is_empty():
+		vit *= 1.25
+		msgs.append(["HG_FEST", {"port": port_name(port_id), "name": L.t("FEST_%s_%d" % [region, int(fest.day)])}])
+	var cap := int(hg.get("SELF_GROW_CAP", 5999))
+	if vit >= 0.5 and inv < cap:
+		var gain := int(floor(elapsed * (1.2 + before * 1.5) * vit))
+		if gain > 0:
+			harbor[port_id] = mini(cap, inv + gain)
+			msgs.append(["HG_GROW", {"port": port_name(port_id), "regime": L.t("REGIME_" + regime_id), "n": gain}])
+	elif vit < 0.5:
+		var floor_at := int(harbor_paid.get(port_id, 0))
+		var loss := int(floor(elapsed * (0.8 + before * 0.6) * (0.5 - vit)))
+		if loss > 0 and inv > floor_at:
+			harbor[port_id] = maxi(floor_at, inv - loss)
+			msgs.append(["HG_SHRINK", {"port": port_name(port_id), "regime": L.t("REGIME_" + regime_id), "n": mini(loss, inv - floor_at)}])
+	var after := harbor_level(port_id)
+	if after > before:
+		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+	elif after < before:
+		msgs.append(["HG_DOWN", {"name": L.t("HARBOR_LV_%d" % after)}])
+	var stake := int(harbor.get(port_id, 0))
+	if stake >= int(_hi("OPTIONS")[0]):
+		var tax := int(floor(stake * 0.0006 * mini(elapsed, 120)))
+		if tax > 0:
+			coins += tax
+			msgs.append(["HG_TAX", {"n": tax}])
+	save_game()
+	return msgs
+
+
+# ---------- 우호도·관세·특산품 허가 — 원판 Services/Trade.luau repBonus·tariffRate·lockOf 그대로 ----------
+# 아직 없는 것: 나라 시뮬 관세 정책(동맹·적대 배율), 상회 등급 관세 할인, 선박 특성 관세, 산지 발견 잠금.
+const SPECIAL_REP := 25
+const PREMIUM_REP := 50
+const PREMIUM_LEVEL := 3
+const SPECIAL_LEVEL := 2
+
+func rep_of(pid: String) -> float:
+	return float(rep.get(str(port(pid).get("country", "")), 0))
+
+func rep_bonus(pid: String) -> float:
+	return minf(0.03, rep_of(pid) / 100.0 * 0.03)
+
+func tariff_rate(pid: String) -> float:
+	if str(port(pid).get("country", "")) == nation_id:
+		return 0.0
+	return maxf(0.0, 0.05 - rep_of(pid) / 100.0 * 0.05)
+
+func premium_of(pid: String) -> String:
+	var prod: Array = port(pid).get("produces", [])
+	if prod.size() < 2:
+		return ""
+	var best := ""
+	var price := -1.0
+	for g in prod:
+		var d: Dictionary = data.get("Goods", {}).get(g, {})
+		if not d.is_empty() and float(d.get("basePrice", 0)) > price:
+			best = g
+			price = float(d.get("basePrice", 0))
+	return best
+
+func buy_lock(pid: String, gid: String) -> Array:
+	var prod: Array = port(pid).get("produces", [])
+	if not prod.has(gid):
+		return []
+	var r := int(rep_of(pid))
+	var lv := harbor_level(pid)
+	var home := str(data.get("Nations", {}).get(nation_id, {}).get("startPort", "")) == pid
+	var permit: bool = permits.get(pid, false) == true
+	if gid == premium_of(pid):
+		if permit and (r >= PREMIUM_REP or lv >= PREMIUM_LEVEL):
+			return []
+		return ["LOCK_PREMIUM", {"permit": L.t("YES_MARK") if permit else L.t("NO_MARK"), "rep": r, "need": PREMIUM_REP, "lv": lv, "nlv": PREMIUM_LEVEL}]
+	if home or permit or r >= SPECIAL_REP or lv >= SPECIAL_LEVEL:
+		return []
+	return ["LOCK_SPECIAL", {"rep": r, "need": SPECIAL_REP, "lv": SPECIAL_LEVEL}]
+
+
+# ---------- 길드 허가증 의뢰 — 원판 Quest.TurnIn·Claim(deliver)·payout(rewardPermit) 그대로 ----------
+# 원판은 주점 게시판에서 보인다. 고도판엔 주점이 아직 없어 교역소 '길드' 화면에서 같은 의뢰를 진행한다.
+func permit_quest(pid: String) -> Dictionary:
+	return data.get("Permits", {}).get(pid, {})
+
+func permit_turn_in() -> Array:
+	var q := permit_quest(port_id)
+	if q.is_empty() or permits.get(port_id, false) == true:
+		return ["PQ_NONE", {}]
+	var done_n := int(permit_q.get(port_id, 0))
+	var n := mini(int(q.amount) - done_n, int(cargo.get(str(q.goodId), 0)))
+	if n <= 0:
+		return ["PQ_NO_GOODS", {}]
+	var gid := str(q.goodId)
+	cargo[gid] = int(cargo[gid]) - n
+	if int(cargo[gid]) <= 0:
+		cargo.erase(gid)
+		basis.erase(gid)
+	permit_q[port_id] = done_n + n
+	save_game()
+	return ["PQ_DELIVERED", {"good": good_name(gid), "n": n, "have": done_n + n, "need": int(q.amount)}]
+
+func permit_claim() -> Array:
+	var q := permit_quest(port_id)
+	if q.is_empty() or permits.get(port_id, false) == true:
+		return ["PQ_NONE", {}]
+	if int(permit_q.get(port_id, 0)) < int(q.amount):
+		return ["PQ_NOT_YET", {}]
+	coins += int(q.rewardCoins)
+	fame += int(q.rewardFame)
+	permits[port_id] = true
+	permit_q.erase(port_id)
+	gain_xp("trade", 50)  # 원판 rewardCareer trade · rewardXp 50
+	save_game()
+	return ["PQ_DONE", {"port": port_name(port_id), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]
+
+
+# ---------- 경력 경험치 — 원판 State.gainXp 그대로(나라 배율: 모험·전투) ----------
+func gain_xp(cid: String, amount: int) -> int:
+	var nat: Dictionary = data.get("Nations", {}).get(nation_id, {})
+	var mult := 1.0
+	if cid == "adventure":
+		mult = float(nat.get("adventureXpMult", 1))
+	elif cid == "battle":
+		mult = float(nat.get("battleXpMult", 1))
+	var got := Careers.add_xp(careers[cid], amount * mult)
+	if got > 0:
+		last_level_up.append([cid, int(careers[cid].level)])
+	return got
+
+func _xp_msgs(msgs: Array, cid: String, amount: int) -> void:
+	last_level_up = []
+	if gain_xp(cid, amount) > 0:
+		msgs.append(["CAREER_UP", {"name": L.t("CAREER_" + cid), "lv": int(careers[cid].level)}])
+
+
+# ---------- 항구 치안 — 원판 Services/Order.luau currentOf·OrderPatrol·sellBonus 그대로 ----------
+# 아직 없는 것: 방어 건물 단계(guard 0), 세계 사건 재해 충격.
+func order_target(pid: String) -> float:
+	var o: Dictionary = data.get("PortOrder", {})
+	var region := str(data.get("HarborGrow", {}).get("region", {}).get(pid, ""))
+	return PortOrder.target(o, region, pid, 1517.0 + day / 365.0, 0, harbor_level(pid))
+
+func order_current(pid: String) -> float:
+	var o: Dictionary = data.get("PortOrder", {})
+	var t := order_target(pid)
+	if not order.has(pid):
+		return t
+	var rec: Dictionary = order[pid]
+	var step := maxf(0.0, day - float(rec.day)) * float(o.DRIFT_PER_DAY)
+	var v := float(rec.v)
+	return minf(t, v + step) if v < t else maxf(t, v - step)
+
+func order_sell_bonus(pid: String) -> float:
+	return (order_current(pid) - 50.0) * float(data.get("PortOrder", {}).get("SELL_PER_POINT", 0.0))
+
+func order_label(v: float) -> String:
+	return L.t("ORDER_LV_%d" % PortOrder.label_idx(data.get("PortOrder", {}), v))
+
+func nation_patrolled(nid: String) -> bool:
+	for pid in order:
+		if str(port(pid).get("country", "")) == nid and float(order[pid].get("patrolDay", -1)) >= 0:
+			return true
+	return false
+
+func order_patrol() -> Array:
+	var o: Dictionary = data.get("PortOrder", {})
+	var rec: Dictionary = order.get(port_id, {})
+	var last := int(rec.get("patrolDay", -1000))
+	var cd := int(o.PATROL_COOLDOWN)
+	if day - last < cd:
+		return ["ORDER_COOLDOWN", {"cd": cd, "left": cd - (day - last)}]
+	if coins < int(o.PATROL_COST):
+		return ["INV_COINS", {}]
+	var cur := order_current(port_id)
+	if cur >= 100:
+		return ["ORDER_MAX", {}]
+	coins -= int(o.PATROL_COST)
+	var nv := clampf(cur + float(o.PATROL_GAIN), 0.0, 100.0)
+	order[port_id] = {"v": nv, "day": day, "patrolDay": day}
+	order_patrols += 1
+	fame += 1
+	save_game()
+	var now := order_current(port_id)
+	return ["ORDER_DONE", {"from": int(floor(cur)), "to": int(floor(now)), "name": order_label(now)}]
+
+
+# ---------- 흥정 — 원판 Trade.HaggleStart·HagglePlay·Buy(deal) 그대로 ----------
+# 물건마다 항구에서 한 번(다른 항구에 가면 다시), 성공하면 그 물건 '다음 구매 한 번'의 합계가 pct% 싸진다.
+# 원판 견적 유효 120초는 고도판에선 '이 항구에 있는 동안'(창을 닫고 다시 와도 유지).
+var haggle := {"port": "", "tried": {}, "deal": {}}
+var last_haggle_saved := 0
+
+func _haggle_state() -> Dictionary:
+	if str(haggle.port) != port_id:
+		haggle = {"port": port_id, "tried": {}, "deal": {}}
+	return haggle
+
+func haggle_block(gid: String) -> String:
+	var h := _haggle_state()
+	if not buy_lock(port_id, gid).is_empty():
+		return "HAG_LOCKED"
+	if not h.deal.is_empty() and str(h.deal.goodId) == gid:
+		return "HAG_HAVE_DEAL"
+	if h.tried.has(gid):
+		return "HAG_TRIED"
+	if not h.deal.is_empty():
+		return "HAG_OTHER_DEAL"
+	return ""
+
+func haggle_start(gid: String) -> bool:
+	if haggle_block(gid) != "":
+		return false
+	_haggle_state().tried[gid] = true
+	return true
+
+func haggle_finish(gid: String, pct: int) -> void:
+	pct = clampi(pct, 0, 12)
+	if pct > 0:
+		_haggle_state().deal = {"goodId": gid, "mult": 1.0 - pct / 100.0, "pct": pct}
+
+func haggle_deal_pct(gid: String) -> int:
+	var h := _haggle_state()
+	return int(h.deal.get("pct", 0)) if not h.deal.is_empty() and str(h.deal.goodId) == gid else 0
+
+func _apply_haggle_deal(pid: String, gid: String, spent: int, got: int) -> void:
+	last_haggle_saved = 0
+	if got <= 0 or pid != port_id:
+		return
+	var h := _haggle_state()
+	if h.deal.is_empty() or str(h.deal.goodId) != gid:
+		return
+	var after := maxi(1, int(floor(spent * float(h.deal.mult))))
+	var save := spent - after
+	h.deal = {}
+	if save <= 0:
+		return
+	coins += save
+	ledger[ledger.size() - 1].p = int(ledger[ledger.size() - 1].p) + save
+	var have := int(cargo.get(gid, 0))
+	if have > 0:
+		basis[gid] = maxf(0.0, (float(basis.get(gid, 0.0)) * have - save) / have)
+	last_haggle_saved = save
+
+
+# ---------- 퀘스트 — 원판 Services/Quest.luau(visible·progressWith·TurnIn·claim·payout) ----------
+## 공개 조건. "" = 보임, 아니면 이유 키(원판 문구 대응)
+func quest_visible(q: Dictionary) -> String:
+	if quests_done.has(str(q.id)):
+		return "Q_DONE"
+	var why := Quests.unported(q)
+	if why != "":
+		return why
+	if q.get("afterAny") is Array:
+		var ok := false
+		for id in q.afterAny:
+			if quests_done.has(str(id)):
+				ok = true
+				break
+		if not ok:
+			return "Q_NEED_AFTER_ANY"
+	if q.get("after") != null and not quests_done.has(str(q.after)):
+		return "Q_NEED_AFTER"
+	if q.get("nation") != null and str(q.nation) != nation_id:
+		return "Q_NEED_NATION"
+	return ""
+
+## 원판 progressWith/progressAny
+func quest_progress(q: Dictionary) -> int:
+	var a: Dictionary = quests_active.get(str(q.id), {})
+	var k := str(q.kind)
+	if a.is_empty() and Quests.ACTION.has(k):
+		return 0
+	match k:
+		"deliver":
+			return int(a.get("delivered", 0))
+		"win":
+			return battles_won - int(a.get("baseWins", battles_won))
+		"visit":
+			return visited.size()
+		"order_patrol":
+			return order_patrols
+		"discover":
+			return discovered.size()
+		"understand":
+			var n := 0
+			for id in reported:
+				var nd := Knowledge.node(str(id))
+				if not nd.is_empty() and (q.get("disc") == null or str(nd.disc) == str(q.disc)):
+					n += 1
+			return n
+	return 0
+
+## 보이는 퀘스트 목록(완료 제외): [{q, prog, ready, here}]
+func quest_board() -> Array:
+	var out: Array = []
+	for q in Quests.all():
+		if quest_visible(q) != "":
+			continue
+		var prog := quest_progress(q)
+		var here: bool = q.get("portId") == null or str(q.portId) == port_id
+		out.append({"q": q, "prog": prog, "ready": prog >= int(q.amount), "here": here, "active": quests_active.has(str(q.id))})
+	return out
+
+## 원판 acceptRecord(baseWins = 지금 승리 수)
+func _quest_accept(q: Dictionary) -> Dictionary:
+	var a := {"delivered": 0, "baseWins": battles_won}
+	quests_active[str(q.id)] = a
+	return a
+
+## 해전 의뢰 시작(원판: 사냥(hunt) 행동으로 시작 — 고도판엔 사냥 메뉴가 없어 의뢰판에서 같은 기록을 만든다)
+func quest_start(qid: String) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or str(q.kind) != "win" or quest_visible(q) != "":
+		return ["Q_CANT", {}]
+	if not quests_active.has(qid):
+		_quest_accept(q)
+	return ["Q_STARTED", {"name": str(q.name)}]
+
+## 원판 TurnIn(delivery): 지정 항구에서 가진 만큼(남은 수까지) 납품
+func quest_turn_in(qid: String) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or quests_done.has(qid):
+		return ["Q_CANT", {}]
+	if q.get("portId") != null and str(q.portId) != port_id:
+		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
+	if str(q.kind) != "deliver" or quest_visible(q) != "":
+		return ["Q_CANT", {}]
+	var a: Dictionary = quests_active.get(qid, {})
+	var gid := str(q.goodId)
+	var amount := mini(int(q.amount) - int(a.get("delivered", 0)), int(cargo.get(gid, 0)))
+	if amount <= 0:
+		return ["Q_NO_GOODS", {}]
+	if a.is_empty():
+		a = _quest_accept(q)
+	var left := int(cargo.get(gid, 0)) - amount
+	if left > 0:
+		cargo[gid] = left
+	else:
+		cargo.erase(gid)
+		basis.erase(gid)
+	a.delivered = int(a.delivered) + amount
+	save_game()
+	return ["Q_DELIVERED", {"good": good_name(gid), "n": amount, "have": int(a.delivered), "need": int(q.amount)}]
+
+## 원판 claim + payout: 돈·명성·경력 경험치·길드 허가증. 고도판에 없는 보상(도감 카드·유물)은 원판도 그 시스템이 없으면 지급 0.
+func quest_claim(qid: String) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or quests_done.has(qid):
+		return ["Q_CANT", {}]
+	if quest_visible(q) != "":
+		return ["Q_CANT", {}]
+	if q.get("portId") != null and str(q.portId) != port_id and str(q.kind) == "deliver":
+		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
+	if quest_progress(q) < int(q.amount):
+		return ["Q_NOT_YET", {}]
+	quests_active.erase(qid)
+	quests_done[qid] = true
+	coins += int(q.rewardCoins)
+	fame += int(q.rewardFame)
+	var msgs: Array = [["Q_DONE_MSG", {"name": str(q.name), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]]
+	if q.get("rewardCareer") != null and int(q.get("rewardXp", 0)) > 0:
+		_xp_msgs(msgs, str(q.rewardCareer), int(q.rewardXp))
+	if q.get("rewardPermit") != null:
+		var pid := str(q.rewardPermit)
+		permits[pid] = true
+		msgs.append(["Q_PERMIT", {"port": port_name(pid)}])
+	if q.get("result") != null:
+		msgs.append(["Q_RESULT", {"text": str(q.result)}])
+	save_game()
+	return msgs
+
+
+## 원판 PortEras.startPortFor(nation, 1517)
+func start_port(nid: String) -> String:
+	var f := FileAccess.open("res://data/port_eras_1517.json", FileAccess.READ)
+	if f:
+		var d: Dictionary = JSON.parse_string(f.get_as_text())
+		var e: Dictionary = d.get("nationStartsAt1517", {}).get(nid, {})
+		if e.has("effectivePort") and data.get("Ports", {}).has(str(e.effectivePort)):
+			return str(e.effectivePort)
+	var sp := str(data.get("Nations", {}).get(nid, {}).get("startPort", "lisbon"))
+	return sp if data.get("Ports", {}).has(sp) else "lisbon"
+
+
+# ---------- 지식 보고 — 원판 Knowledge.ReportKnowledge(항구 서재 일반 보고 port_report) ----------
+func has_scholar(pid: String) -> bool:
+	var lv = Knowledge.data().get("scholar", {}).get(pid)
+	return lv != null and harbor_level(pid) >= int(lv)
+
+func knowledge_ready() -> Array:
+	var out: Array = []
+	for id in discovered:
+		if Knowledge.status(reported, discovered, str(id)) == "ready":
+			out.append(str(id))
+	return out
+
+## 원판: 새로 이해한 지식 덕에 다음 지식도 이어서 보고(반복). 노드마다 명성 = 등급표, 돈 = 명성×8. 시대가 바뀌면 시대 보상.
+## 원판 Pace(역사 앞당김)·Econ.teach(항구 기술)·Perk 호감도는 고도판에 그 시스템이 없어 0.
+func report_knowledge() -> Array:
+	if not has_scholar(port_id):
+		return [["KN_NO_SCHOLAR", {}]]
+	var kd := Knowledge.data()
+	var fame_t: Dictionary = kd.get("fame", {})
+	var msgs: Array = []
+	var tf := 0
+	var tc := 0
+	for _i in kd.nodes.size():
+		var progressed := false
+		for n in kd.nodes:
+			var id := str(n.id)
+			if reported.get(id) != true and Knowledge.status(reported, discovered, id) == "ready":
+				reported[id] = true
+				progressed = true
+				var f := int(fame_t.get(str(kd.get("rarity", {}).get(id, "Common")), 3))
+				fame += f
+				coins += f * 8
+				tf += f
+				tc += f * 8
+				msgs.append(["KN_REPORTED", {"name": card_name(id), "fx": str(n.fx) if n.get("fx") != null else ""}])
+		if not progressed:
+			break
+	if msgs.is_empty():
+		for id in discovered:
+			if Knowledge.status(reported, discovered, str(id)) == "blocked":
+				var miss: Array = (Knowledge.node(str(id)).needs as Array).filter(func(x): return reported.get(str(x)) != true).map(func(x): return card_name(str(x)))
+				return [["KN_BLOCKED", {"name": card_name(str(id)), "need": ", ".join(miss)}]]
+			if Knowledge.status(reported, discovered, str(id)) == "closed":
+				return [["KN_CLOSED", {"name": card_name(str(id))}]]
+		return [["KN_NONE", {}]]
+	msgs.push_front(["KN_HEAD", {}])
+	msgs.append(["KN_REWARD", {"fame": tf, "coins": tc}])
+	var idx := Knowledge.era_index(reported)
+	while era < idx:
+		era += 1
+		var e: Dictionary = kd.eras[era - 1]
+		var r := int(e.reward)
+		coins += 600 * r * r
+		fame += 30 * r
+		msgs.append(["KN_ERA", {"name": str(e.name), "story": str(e.story), "fame": 30 * r, "coins": 600 * r * r}])
+	save_game()
+	return msgs
+
+
+static func _is_test_run() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a == "--test-events" or a == "--playtest" or a.begins_with("--shot") or a.begins_with("--gallery"):
+			return true
+	return false

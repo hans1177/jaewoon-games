@@ -1,0 +1,34 @@
+{
+ "good": "pepper",
+ "art": "pepper.png",
+ "art_sha256": "07dddb45b4ddf4915917e111a54a3c1d5819a0ee6ae710c84d35ef2c68c20bfd",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.9045,
+   "iou": 0.9377
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 108316,
+ "backdrop_faces_removed": 165,
+ "art_projected_vertices": 18125,
+ "score": 0.9045,
+ "iou": 0.9377,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 27.4,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

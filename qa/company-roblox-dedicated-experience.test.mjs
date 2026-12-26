@@ -506,7 +506,9 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
     const workflow=fs.readFileSync(file,'utf8');
     assert.ok(workflow.includes('ROBLOX_OPEN_CLOUD_API_KEY: '+keyName),file);
     assert.ok(!workflow.includes('secrets.ROBLOX_OPEN_CLOUD_API_KEY'),file);
-    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: '11664914771'"),file);
+    // 계정 이전(2026-12-22): 고정 번호 대신 비밀값 또는 API 키 주인(업로드 도구가 키 주인을 먼저 확인)
+    assert.ok(workflow.includes("ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}"),file);
+    assert.ok(!workflow.includes("11664914771"),file);
   }
   const publish=fs.readFileSync(files[0],'utf8');
   assert.ok(publish.includes('MARE_1980_DEPLOY_API_KEY_MISSING'));
@@ -514,8 +516,8 @@ test('Mare Essentia 1980 publish and asset workflows use only the dedicated depl
   assert.doesNotMatch(publish,/ROBLOX_ROBLOSECURITY:|ROBLOX_SECURITY_COOKIE:/);
   const registry=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.equal(registry.gameId,'mare-essentia');
-  assert.equal(registry.universeId,'10775310508');
-  assert.equal(registry.placeId,'73607605986189');
+  assert.equal(registry.universeId,'10792746752');
+  assert.equal(registry.placeId,'81948189282449');
 });
 
 // [1980 전용 체험] 신규 경험 재사용에서 gameId가 다른 Place로 넘어가지 않도록 기존 인계를 검증한다.
@@ -531,7 +533,7 @@ test('1980 new experience publisher checks exact existing owner game target',()=
   const forest=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/experience-target.json','utf8'));
   const mare=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/experience-target.json','utf8'));
   assert.deepEqual([forest.gameId,forest.universeId,forest.placeId],['fantasy-survival','10775310122','70742682772890']);
-  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10775310508','73607605986189']);
+  assert.deepEqual([mare.gameId,mare.universeId,mare.placeId],['mare-essentia','10792746752','81948189282449']);
 });
 
 
@@ -557,7 +559,7 @@ test('Mare publisher rejects stale GUI Decal and ungranted registry assets befor
     fs.mkdirSync(path.join(root,'src/ReplicatedStorage/Shared'),{recursive:true});
     const assets=Object.fromEntries(Array.from({length:65},(_,i)=>['Goods/test_'+i,{assetId:String(i+1),assetType:'Image',usePermissionGranted:true}]));
     const ids=Object.entries(assets).map(([key,row])=>'["'+key+'"] = '+row.assetId).join('\n');
-    const write=(rows,active=ids,universeId='10775310508')=>{
+    const write=(rows,active=ids,universeId='10792746752')=>{
       fs.writeFileSync(path.join(root,'assets-registered.json'),JSON.stringify({universeId,assets:rows}));
       fs.writeFileSync(path.join(root,'src/ReplicatedStorage/Shared/AssetIds.luau'),active);
     };
@@ -601,9 +603,11 @@ test('Mare facility tabs provide unique nonempty labels for every rendered group
 });
 
 // [비주얼] 교역품은 78/60px 목록과 상세 모두 실제 Cargo 메시로 표시한다. 일반 메뉴/그림만 2D로 유지한다.
-test('Mare trade cards use registered 3D Cargo viewports even at compact mobile sizes',()=>{
+test('Mare trade cards prefer approved original art and retain registered Cargo viewports at compact mobile sizes',()=>{
   const client=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   const assets=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
+  const approved=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const ids=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   const specs={
     cheese:'cheese', cloth:'textiles-a', coffee:'cup-coffee', fish:'fish',
     glass:'glass', iron:'iron-bars', olive_oil:'bottle-oil', pepper:'pepper-mill',
@@ -613,10 +617,15 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
     assert.equal(assets['Goods/'+good]?.assetType,'Image',good);
     assert.equal(assets['Cargo/'+model]?.assetType,'Model',model);
     assert.equal(assets['Cargo/'+model]?.usePermissionGranted,true,model);
-    assert.ok(client.includes(good+' = "'+model+'"'),'3D inventory must use matching registered model '+good);
+    assert.ok(approved['Goods/'+good],good+' approved original');
+    assert.ok(ids.includes('["Goods/'+good+'"] = '+assets['Goods/'+good].assetId),good+' active original ID');
+    assert.ok(ids.includes('["Cargo/'+model+'"] = '+assets['Cargo/'+model].assetId),model+' active model ID');
   }
   assert.equal(assets['Cargo/glass-wine']?.assetType,'Model');
-  assert.match(client,/GOOD_ICON\[goodsId\] = \{ "Cargo", cargoAsset, nil, "Goods\/" \.\. goodsId \}/);
+  const visual=client.split('function H.tradeGoodVisual(id)')[1].split('\nend')[0];
+  assert.match(visual,/local neutral = RESTRICTED_CARGO_ICON\[id\][\s\S]*if neutral then[\s\S]*return if AssetIds\[neutral\[1\] \.\. "\/" \.\. neutral\[2\]\] then neutral else \{ "Menu", "trade" \}[\s\S]*if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end[\s\S]*local cargo = GOOD_ICON\[id\][\s\S]*if cargo and AssetIds\[cargo\[1\] \.\. "\/" \.\. cargo\[2\]\] then return cargo end/);
+  assert.match(client,/gold = \{ "Cargo", "gold-bar" \}/);
+  assert.match(client,/GOOD_ICON\[id\] = spec/);
   assert.match(client,/local RESTRICTED_CARGO_ICON = \{/);
   const neutralCargo=client.split('local RESTRICTED_CARGO_ICON = {')[1].split('\n}')[0];
   for(const good of ['beer','sake','wine','rum']){
@@ -627,17 +636,18 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
   assert.doesNotMatch(client,/kind == "Cargo" and px < 64/);
   assert.match(client,/local assetId = AssetIds\[kind \.\. "\/" \.\. asset\]/);
   assert.match(client,/local vf = Instance\.new\("ViewportFrame"\)/);
-  assert.match(client,/local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96/);
-  assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], specimenPx, sel\.name, gi\[4\]\)/);
+  assert.match(client,/local specimenPx = if compactTrade then 48 elseif shortScreen then 64 else 110/);
+  assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], specimenPx, sel\.name\)/);
   // [현행 교역 UI] 44px 목록 아이콘과 상세 표본을 분리하며 원화가 없으면 기존 Cargo 3D를 사용한다.
   assert.match(client,/local listPx = 44/);
   assert.match(client,/icon\.Size = UDim2\.fromOffset\(listPx, listPx\)/);
   assert.match(client,/icon\.Name = "TradeIndexArt"/);
-  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\], nil, nil, true\)/);
+  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, nil, nil, nil, true\)/);
   // 목록의 지연 생성은 실제 등록 Cargo 모델 사용을 대체하지 않는다.
   assert.match(client,/local lazy = deferPreview and px < 144 and not shipRefit and \(kind == "Cargo" or kind == "Naval"\)/);
   // [현행 탭 교역] 제거된 별도 cardF 화면 대신 목록의 실제 상품 ID와 원화 바인딩을 확인한다.
-  assert.match(client,/local listArtId = AssetIds\["Goods\/" \.\. g\.id\]/);
+  assert.match(client,/local gi = H\.tradeGoodVisual\(g\.id\)\s*local listArtId = H\.tradeGoodArtId\(g\.id\)/);
+  assert.match(client,/function H\.tradeGoodArtId\(id\)\s*if not RESTRICTED_CARGO_ICON\[id\] then\s*return AssetIds\["Goods\/" \.\. id\]\s*end\s*return nil/);
   // 현행 디자인은 별도 음영 이미지 대신 종이 프레임 안에 승인 원화를 직접 표시한다.
   assert.match(client,/art\.Name = "OriginalArt"/);
   assert.match(client,/art\.Image = "rbxassetid:\/\/" \.\. tostring\(assetId\)/);
@@ -723,6 +733,12 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   const pushPaths=publisher.split(/^  push:/m)[1].split(/^  workflow_dispatch:/m)[0];
   assert.match(pushPaths,/^      - 'tools\/company-roblox-dedicated-experience\.mjs'$/m);
   assert.equal(workflow.split('gh workflow run owner-mare-essentia-direct-publish.yml').length - 1, 1);
+  for (const intakeOnly of ['assets/**','assets-wanted.json','assets-wanted.seed.json','docs/**']) {
+    assert.ok(pushPaths.includes("'!roblox-games/mare-essentia/" + intakeOnly + "'"));
+  }
+  assert.ok(workflow.indexOf('id: asset_registration') < workflow.indexOf('id: trade_goods'));
+  assert.ok(workflow.indexOf('MARE_ASSET_PUBLISH_REQUESTED=YES') < workflow.indexOf('id: trade_goods'));
+  assert.match(workflow, /name: Practice and verify approved trade goods[^\n]*\n[^\n]*\n\s+continue-on-error: true/);
   assert.match(publisher,/cancel-in-progress: false/);
   assert.ok(workflow.includes("MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}"));
   assert.ok(workflow.includes("inputs.scheduled_recovery == true || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run'"));
@@ -741,26 +757,35 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   const client=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
   const seed=JSON.parse(fs.readFileSync(root+'/assets-wanted.seed.json','utf8'));
   assert.ok(seed.some(x=>x.id==='trade-goods-3d-models'));
-  assert.match(client,/for goodsId in PortData\.Goods do/);
-  assert.match(client,/AssetIds\["Cargo\/" \.\. goodsId\]/);
-  assert.match(client,/maize = "corn"/);
-  assert.match(client,/copper = "copper-bar"/);
-  assert.match(client,/silver = "silver-bar"/);
-  assert.match(client,/gems = "gems-sack"/);
+  const scene=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
+  const assetIds=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   assert.match(client,/local RESTRICTED_CARGO_ICON = \{/);
-  assert.match(client,/if not RESTRICTED_CARGO_ICON\[goodsId\]/);
+  assert.match(client,/function H\.tradeGoodVisual\(id\)/);
+  assert.match(client,/if not RESTRICTED_CARGO_ICON\[id\]/);
+  assert.match(scene,/setmetatable\(GOOD_MESH, \{ __index = function\(_, good\)/);
+  assert.match(scene,/AssetIds\["Cargo\/" \.\. good\]/);
+  assert.match(scene,/local mesh = GOOD_MESH\[good\]/);
+  assert.match(scene,/importedModel\(siteParent, mesh\[1\], mesh\[2\]/);
   const registered=JSON.parse(fs.readFileSync(root+'/assets-registered.json','utf8')).assets;
   const approved=JSON.parse(fs.readFileSync(root+'/assets/APPROVED_IMAGES.json','utf8')).approved;
-  const match=client.match(/for goodsId, cargoAsset in \{([\s\S]*?)\}\s*do\s*if AssetIds\["Cargo\//);
+  const match=scene.match(/local GOOD_MESH = \{([\s\S]*?)\n\}/);
   assert.ok(match);
-  const pairs=[...match[1].matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*"([a-z][a-z0-9_-]*)"/g)];
-  assert.equal(pairs.length,15);
-  for(const [,good,cargo] of pairs){
-    assert.ok(ids.includes(good),good);
+  const pairs=[...match[1].matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*\{\s*"Cargo",\s*"([a-z][a-z0-9_-]*)"/g)];
+  const mapping=new Map(pairs.map(([,good,cargo])=>[good,cargo]));
+  assert.equal(mapping.size,pairs.length);
+  assert.equal(mapping.get('maize'),'corn');
+  assert.equal(mapping.get('copper'),'copper-bar');
+  assert.equal(mapping.get('silver'),'silver-bar');
+  assert.equal(mapping.get('gems'),'gems-sack');
+  const bound=new Map([...assetIds.matchAll(/\["Cargo\/([a-z][a-z0-9_-]*)"\]\s*=\s*([1-9][0-9]*)/g)].map(([,name,id])=>[name,id]));
+  for(const good of ids.filter(id=>!['beer','sake','wine','rum','tobacco','opium'].includes(id))){
+    const cargo=mapping.get(good)??(bound.has(good)?good:null);
+    assert.ok(cargo,good);
     const model=registered['Cargo/'+cargo];
     assert.equal(model?.assetType,'Model',cargo);
-    assert.equal(model?.license,'CC0-1.0',cargo);
+    assert.ok(['CC0-1.0','PROJECT_ORIGINAL_ART'].includes(model?.license),cargo);
     assert.equal(model?.usePermissionGranted,true,cargo);
+    assert.equal(bound.get(cargo),String(model.assetId),cargo);
     assert.ok(approved['Goods/'+good],good);
   }
   const script=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
@@ -832,8 +857,10 @@ test('Mare trade keeps four tinted barrels and removes retired goods',()=>{
     assert.equal(asset?.usePermissionGranted,true,name);
     assert.ok(asset.assetId,name);
   }
-  assert.match(client,/GOOD_ICON\[id\] = if AssetIds\[neutral\[1\] \.\. "\/" \.\. neutral\[2\]\] then neutral else \{ "Menu", "trade" \}/);
-  assert.match(client,/if not RESTRICTED_CARGO_ICON\[goodsId\]/);
+  assert.match(client,/return if AssetIds\[neutral\[1\] \.\. "\/" \.\. neutral\[2\]\] then neutral else \{ "Menu", "trade" \}/);
+  assert.match(client,/function H\.tradeGoodArtId\(id\)\s*if not RESTRICTED_CARGO_ICON\[id\] then\s*return AssetIds\["Goods\/" \.\. id\]\s*end\s*return nil/);
+  assert.match(client,/RESTRICTED_CARGO_ICON\[id\] = RESTRICTED_CARGO_ICON\[base\]/);
+  assert.match(client,/if neutral then RESTRICTED_CARGO_ICON\[id\] = neutral end/);
   assert.doesNotMatch(client,/SAFE_INGREDIENT_ICON/);
   assert.doesNotMatch(client,/\btobacco\b/);
   for(const file of ['Ports','Quests','KnowledgeCards','Sites','WorldEvents','HistoryEvents','People','PeopleTalk','Fields']){
@@ -895,7 +922,10 @@ test('Mare harbor animals preserve imported mesh scale and verify final bounds',
   assert.match(scene,/local isAnimal = kind == "Animals"/);
   assert.match(scene,/elseif isAnimal then math\.max\(ext\.X, ext\.Y, ext\.Z\)/);
   // 원경 예외는 비충돌 Terrain/Castle에 한정하며 일반 모델의 배율 제한을 보존한다.
-  assert.match(scene,/local distantBackdrop = not solid and desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)/);
+  assert.match(scene,/local distantBackdrop = not solid and \(desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)\s+or kind == "Terrain" and desiredSize >= 46 and \(asset == "cliff-cornerlarge-stone" or asset == "cliff-large-stone"\s+or asset == "cliff-cornerinnerlarge-rock" or asset == "cliff-diagonal-rock"\)\)/);
+  // 이스탄불·부산의 작은 원경도 기존 절벽 높이 상한 및 최종 크기 검증 경로를 사용한다.
+  assert.match(scene,/if highRelief and info\.portId == "istanbul" then 46 \+ \(i - 4\) \* 5\s+elseif highRelief and info\.portId == "busan" then 61 \+ \(i - 4\) \* 7/);
+  assert.match(scene,/local cliffHeightLimit = if distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
   assert.match(scene,/if not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\) then\s*error\(/);
   assert.match(scene,/local scale = if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
   assert.match(scene,/if scale ~= scale or scale <= 0 or scale == math\.huge then error\(/);
@@ -1969,6 +1999,16 @@ with tempfile.TemporaryDirectory() as root:
     assert status['nativeRuntimeVerified'] is False and status['visualQualityApproved'] is False
     assert status['ports'][0]['stages']['3']=={'planned':1,'registeredModelRights':0}
     assert status['ports'][1]['nextMissing']==[{'assetKey':'Town/b_house_1','tier':1},{'assetKey':'Town/b_plaza','tier':2}]
+    # 정식 폴더나 검수 보관 폴더의 정확한 원본도 중복 수급하지 않는다.
+    exact=Path(root)/'assets'/'inbox-hold'/'Town'/'b_plaza.glb'
+    exact.write_bytes(glb())
+    Path(str(exact)+'.license.json').write_text('{}',encoding='utf-8')
+    exact_status={}
+    exact_targets=scene_source_targets({},exact_status,{})
+    assert 'b_plaza' not in exact_targets and exact_status['heldUnverified']==2
+    assert exact_status['registeredModelRights']==0 and exact_status['visualQualityApproved'] is False
+    exact.unlink()
+    Path(str(exact)+'.license.json').unlink()
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
@@ -2062,10 +2102,12 @@ with tempfile.TemporaryDirectory() as root:
     common=status['cultureCommon']
     assert common['cultureCount']==2 and common['planned']==16 and common['registeredModelRights']==1
     assert common['missingOriginal']==15 and common['heldUnverified']==0
-    assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
+    assert 'korea_house_1' not in outstanding and 'desert_house_1' not in outstanding  # existing Model ID; fix rights, do not buy or remake
     assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
     assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
-    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    # 이미 확보한 미검수 원본은 보류 집계에 남되 중복 수급 대상에서는 제외한다.
+    assert 'a_lamp' not in outstanding and status['heldUnverified']==1
+    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
     boss=battle_status['bossImplementation']
     assert boss['plannedBosses']==6 and len(boss['runtimeModelReferences'])==4
     assert boss['candidateKeysUnconfirmed']==1 and boss['combinationReviewRequired']==1
@@ -2189,26 +2231,40 @@ test('Mare donkey rig candidate keeps original geometry and has real skinned joi
 test('Mare resident gender garment variants require registered loaded models and preserve common assets',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   assert.ok(pose.includes('local variant = alt .. "_" .. gender'));
-  assert.ok(pose.includes('if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end'));
+  const wearable=pose.split('local function residentWearableReady(candidate)')[1].split('\nend')[0];
+  assert.match(wearable,/if not candidate or not candidate:IsA\("Model"\) then return false end/);
+  assert.match(wearable,/if count > 12 then return false end/);
+  assert.match(wearable,/part\.Transparency < 0\.95 and part\.LocalTransparencyModifier < 0\.95 then visible = true/);
+  // [주민 착용] 기존 가시성 조건과 신규 경계·배율 조건을 모두 유지한다.
+  assert.match(wearable,/if not visible then return false end/);
+  assert.match(wearable,/local _, ext = candidate:GetBoundingBox\(\)\s*local scale = candidate:GetScale\(\)/);
+  assert.match(wearable,/return ext\.X >= 0\.01 and ext\.Y >= 0\.01 and ext\.Z >= 0\.01\s*and ext\.X < math\.huge and ext\.Y < math\.huge and ext\.Z < math\.huge\s*and scale > 0 and scale < math\.huge/);
   assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
   for(const slot of ['belt','cuff','boot'])assert.ok(pose.includes('local '+slot+' = npcOutfit and baseSlot == "outfit_'+slot+'"'));
-  assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then'));
+  assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then'));
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.
-test('Mare R15 faces use their native head front and stationary villagers greet nearby players',()=>{
+test('Mare R15 faces use their native head front and villagers do not greet players indiscriminately',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   const port=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   assert.match(pose,/for _, child in head:GetChildren\(\) do\s*if child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then/);
   assert.match(pose,/if child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s*child.Transparency = 1/);
   assert.match(pose,/decal\.Face = Enum\.NormalId\.Front/);
   assert.doesNotMatch(pose,/head\.CFrame:VectorToObjectSpace\(root\.CFrame\.LookVector\)/);
-  assert.match(pose,/pcall\(drawFace, headPart\)/);
+  // [입체 얼굴] 주민의 FaceControls가 있는 경우 원본 메시를 보존하고 평면 데칼을 추가하지 않는다.
+  assert.match(pose,/pcall\(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA\("FaceControls", true\) ~= nil\)/);
+  const face = pose.split('local function drawFace(head, nativeFace)')[1];
+  assert.ok(face,'native and classic face selection required');
+  assert.match(face,/if nativeFace then\s*for _, child in head:GetChildren\(\) do\s*if child:IsA\("Decal"\) and child\.Face == Enum\.NormalId\.Front then\s*child\.Transparency = 1\s*end\s*end\s*head:SetAttribute\("NpcFaceMode", "native_dynamic"\)\s*return\s*end/);
+  assert.match(face,/decal\.Texture = "rbxasset:\/\/textures\/face\.png"[\s\S]*?head:SetAttribute\("NpcFaceMode", "classic_decal"\)/);
   assert.match(port,/local guestRoot = character and character:FindFirstChild\("HumanoidRootPart"\)/);
   assert.match(port,/elseif guestRoot then guestRoot\.Position elseif cam then cam\.CFrame\.Position else nil/);
-  assert.match(port,/local nearGuest = flat\.Magnitude > 1 and flat\.Magnitude < 26/);
-  assert.match(port,/local canFaceGuest = w\.kind == "talk" or w\.kind == "stall" or w\.kind == "look" or w\.kind == nil/);
-  assert.match(port,/if nearGuest and canFaceGuest and \(not partner or flat\.Magnitude < 12\) then/);
+  // [2026-12-23 오너] 주민은 플레이어에게 무작정 인사하지 않는다: 좌판 상인만 10 이내에서 가끔, 나머지는 6 이내에서 잠깐 시선만.
+  assert.match(port,/if w\.kind == "stall" and dist > 1 and dist < 10 and not partner then/);
+  assert.match(port,/elseif dist > 1 and dist < 6 and \(w\.kind == "talk" or w\.kind == "look" or w\.kind == nil\)/);
+  assert.doesNotMatch(port,/elseif nearGuest and \(now \+ w\.phase \* 1\.7\) % 13 < 2\.6 then/);
   assert.match(port,/target, direction = 1, flat/);
   assert.match(port,/w\.model:PivotTo\(CFrame\.new\(pos \+ Vector3\.new\(0, bob, 0\)\) \* CFrame\.Angles\(0, yaw, 0\) \* rot\)/);
 });
@@ -2372,16 +2428,18 @@ test('Mare selected family shows and equips its original historical weapon with 
   assert.match(view,/view\.captain\.origin = og and \{ id = og\.id/);
   assert.match(ui,/weapon = Weapons\.originWeapon\(view and view\.captain and view\.captain\.origin and view\.captain\.origin\.id,/);
   assert.match(field,/local wpn = Weapons\.get\(opts\.weapon or workspace:GetAttribute\("DevWeapon"\) or "sword"\)/);
-  assert.match(ui,/n3\.Name = "OriginStartingWeapon"/);
-  assert.match(ui,/local originWeapon = Weapons\.originWeapon\(o\.id, chosenYear\)/);
-  assert.match(ui,/ogl\.CellSize = UDim2\.new\(0\.5, -4, 0, 120\)/);
-  assert.match(ui,/first|intro|menu/i);
-  assert.match(ui,/titlePanel\.Size = UDim2\.new\(0\.58, 0, 1, -28\)/,'single-start-screen title selection stays within viewport');
-  assert.match(ui,/lim\.MaxSize = Vector2\.new\(720, 9999\)/);
-  assert.match(ui,/go\.TextSize = 22/,'main start button stays legible');
-  assert.match(ui,/H\.titleSetupOpen = false -- 이어하기와 새 항해 준비를 같은 화면에서 펼친다/);
-  assert.match(ui,/elseif view then "⚓ 새 항해 출항" else "⚓ 출항하기"/);
-  assert.match(ui,/go\.LayoutOrder = nxt\(\)/);
+  const family=ui.split('summary.Name = "OriginSelectedSummary"')[1].split('if confirming then')[0];
+  assert.match(family,/local initial = Weapons\.originWeapon\(cur2\.id, chosenYear\)/);
+  assert.match(family,/info\("탐험 장비 · " \.\. initial\.name \.\. " \/ " \.\. Weapons\.originSidearm\(cur2\.id, chosenYear\)\.name/);
+  assert.match(family,/ogl\.CellSize = if \(wide and w >= 670\) or \(not wide and w >= 430\) then UDim2\.new\(0\.5, -4, 0, 76\) else UDim2\.new\(1, 0, 0, 76\)/);
+  const primary=ui.split('local go = mkButton(footer,\n\t\tif not H.titleOriginReady')[1].split('-- 선택 항목을 바꿔')[0];
+  assert.match(primary,/UDim2\.new\(1, -16, 0, 48\)/,'main start button retains a 48px touch height');
+  assert.match(primary,/go\.TextSize = (?:2[0-9]|[3-9][0-9])/,'main start button stays legible');
+  assert.match(primary,/go\.Name = "TitlePrimaryAction"\s*go\.Position = UDim2\.fromOffset\(8, 29\)/);
+  assert.match(primary,/elseif H\.titleFirstConfirm then "출항하기" else "다음 · 출항 확인"/);
+  assert.match(primary,/if not H\.titleFirstConfirm and not H\.titleConfirmRestart then[\s\S]*renderTitle\(\)\s*return\s*end[\s\S]*H\.startNewGame\(\)/);
+  assert.match(ui,/titlePanel\.Size = if portrait then UDim2\.new\(0\.94, 0, 0\.70, 0\)\s*elseif quietCover then UDim2\.new\(0\.39, 0, 0\.80, 0\) else UDim2\.new\(0\.91, 0, 1, -28\)/);
+  assert.match(ui,/footer\.Parent = titlePanel[\s\S]*titleScroll\.Size = UDim2\.new\(1, -8, 1, -100\)/);
 });
 
 test('Mare existing Quaternius outfit originals remain source-verifiable without claiming native animation QA',()=> {
@@ -3051,8 +3109,11 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.match(art,/not string\.match\(cardId, "\^eu_%d%d\$"\) or ApprovedEuropeanArt\[cardId\]/);
   assert.match(battle,/string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\]/);
   assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
-  assert.match(client,/local imageId = if excludedEuropeanArt then nil else AssetIds\["CardArt\/" \.\. tostring\(card\.id\)\]/);
-  assert.match(client,/local artImage = if excludedEuropeanArt then "" elseif imageId/);
+  const reward = client.match(/function H\.rewardCardImage\(card\)([\s\S]*?)\nend/);
+  assert.ok(reward, 'shared reward image resolver required');
+  assert.match(reward[1], /local approved = require\(Shared:WaitForChild\("CardArt"\)\)\.Art\[cardId\][\s\S]*?if approved then return approved\.image end\s*(?:--[^\r\n]*\s*)?if string\.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*?if type\(card\.image\) == "string"/);
+  assert.doesNotMatch(reward[1], /AssetIds\["CardArt\//);
+  assert.match(client, /local artImage = H\.rewardCardImage\(card\)/);
   for (let n=1;n<=45;n++){
     const id='eu_'+String(n).padStart(2,'0');
     const key='CardArt/'+id;
@@ -3347,7 +3408,7 @@ test('Mare licensed galleon is registered for its universe and is not assigned t
   const port=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
   const battle=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
   const yard=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
-  assert.equal(registry.universeId,'10775310508');
+  assert.equal(registry.universeId,'10792746752');
   assert.equal(row?.assetType,'Model');
   assert.equal(row?.usePermissionGranted,true);
   assert.equal(row?.license,'CC-BY-4.0');
@@ -3763,6 +3824,44 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
   assert.match(ui,/if kind == "Naval" then Color3\.fromRGB\(135, 140, 145\)/,'neutral ship lighting reveals materials');
 });
 
+// [개조 실물] 활성 장부의 정확한 조합만 선택하며 기존 미장착/원본 모델을 보호한다.
+test('Mare registered refit exact combination shared by shipyard, harbor, voyage and battle',()=>{
+  const root='roblox-games/mare-essentia/src/';
+  const ships=fs.readFileSync(root+'ReplicatedStorage/Shared/Ships.luau','utf8');
+  const port=fs.readFileSync(root+'ReplicatedStorage/Shared/PortScene.luau','utf8');
+  const battle=fs.readFileSync(root+'ReplicatedStorage/Shared/NavalBattle.luau','utf8');
+  const ui=fs.readFileSync(root+'StarterPlayer/Game.client.luau','utf8');
+  const select=ships.split('local function refitModelName(')[1].split('\nend')[0];
+  assert.ok(select.includes('CannonById[cannonId or "basic"]'));
+  assert.ok(select.includes('not Plating[level]'));
+  assert.ok(select.includes('shipId .. "-refit-" .. cannon.id .. "-p" .. tostring(level)'));
+  assert.ok(select.includes('if assetIds["Naval/" .. name] then name else nil'));
+  assert.ok(ships.includes('if model:GetAttribute("MareShipRefitModel") then return 0 end'));
+  assert.ok(port.includes('ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds)'));
+  assert.ok(port.includes('if not upgraded and refitName and not exactVariant then'));
+  assert.ok(port.includes('latestName == refitName and pcall'));
+  assert.ok(port.includes('replacement:GetAttribute("MareShipV5Model") == target'));
+  assert.ok(port.includes('if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)'));
+  assert.ok(port.includes('if not source and not current then'),'late exact V5 replaces initial old ship');
+  assert.ok(port.includes('if target == refitName then refit else nil'),'available base model can recover before exact refit arrives');
+  assert.ok(port.includes('not settled and ready and (specAsset[2] ~= "barrel"'),'harbor cargo recovers when exact template arrives');
+  assert.ok(port.includes('not settled and ready and (spec[1] ~= "Cargo"'),'quay cargo recovers before global settle');
+  const loader=fs.readFileSync(root+'ServerScriptService/AssetLoader.server.luau','utf8');
+  assert.ok(loader.includes('["Naval/caravel-v5"] = true, ["Naval/caravel-v5-mobile"] = true'));
+  assert.ok(loader.includes('MareLondonSourceColorsRestored') && loader.includes('MareLondonSourceColorsUnresolved'));
+  assert.ok(loader.includes('local entry = slots[name] and palette[name]'));
+  assert.ok(loader.includes('if entry and not mapped then'),'unknown parts and existing maps remain protected');
+  assert.ok(battle.includes('ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds)'));
+  assert.ok(battle.includes('opts.shipId, nil, opts.shipRefit)'));
+  assert.ok(battle.includes('^([%w_]+)%-refit%-[%w_]+%-p[0-3]$'), 'steam_gun and underscore ship IDs preserve exact refit identity');
+  assert.ok(battle.includes('if not selectedRefit and not textured and d.Transparency < 0.95'), 'registered refit keeps original untextured materials as well as PBR maps');
+  assert.ok(battle.includes('local first, second = if preferMobile then mobileName else fullName, if preferMobile then fullName else mobileName'));
+  assert.ok(battle.includes('tpl = group and AssetIds["Naval/" .. first] and group:FindFirstChild(first)'));
+  assert.ok(battle.includes('tpl = group and AssetIds["Naval/" .. second] and group:FindFirstChild(second)'));
+  assert.ok(ui.includes('ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds)'));
+  for(const code of [ships,port,battle,ui]) assert.ok(!code.includes('assets-refined-pending.json'),'unbound registration must never supply gameplay');
+});
+
 // [해상전투 버튼 원화] 승인된 투명 단독 PNG만 기존 Q/E/가속 조작에 연결한다.
 test('Mare naval battle uses approved HUD images by skill and no colored ship outlines without changing controls',()=>{
   const pathBase='roblox-games/mare-essentia/';
@@ -3861,7 +3960,7 @@ test('Mare Dropbox candidate recognizes exact successful check runs without weak
   assert.ok(block.includes("row.get('app',{}).get('slug')=='github-actions'"));
   assert.ok(block.includes("str(row.get('details_url','')).startswith(prefix)"));
   assert.ok(block.includes('CARD_DROPBOX_REQUIRED_CHECK_RUN_NOT_VERIFIED:'));
-  assert.ok(block.includes('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED'));
+  assert.ok(!block.includes('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED'),'non-required check runs no longer block registration');
   assert.ok(block.includes('gh pr checks "$pr" --repo "$GITHUB_REPOSITORY" --required'));
   assert.ok(block.includes("no checks reported on the '$CARD_BRANCH' branch"));
   assert.ok(block.includes("no required checks reported on the '$CARD_BRANCH' branch"));
@@ -3877,9 +3976,9 @@ test('Mare Dropbox candidate recognizes exact successful check runs without weak
   assert.ok(block.indexOf('CARD_DROPBOX_PR_CHECKS_VERIFIED')<block.indexOf('gh pr merge'));
 });
 
-test('Mare Dropbox candidate allows only exact post-merge skipped workflows while required checks stay fail closed',()=>{
+test('Mare Dropbox candidate gates only on the three required checks; other workflows never block',()=>{
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
-  const start=workflow.indexOf('          post_merge_only=');
+  const start=workflow.indexOf('          # [필수 검사만 감사]');
   const end=workflow.indexOf('          # 수동 실행 검사도',start);
   assert.ok(start>=0&&end>start);
   const gate=workflow.slice(start,end).split('\n').map(line=>line.slice(10)).join('\n');
@@ -3890,15 +3989,15 @@ test('Mare Dropbox candidate allows only exact post-merge skipped workflows whil
   const prov={...skipped,path:'.github/workflows/vibe2-merged-pr-provenance.yml'};
   const required={'All Games Development Sync':success,'Vibe QA':success,'Devloop Gates (Mare Essentia)':success};
   const cases=[
+    [{...required},true],
     [{...required,[sync]:good,[provenance]:prov},true],
+    [{...required,[sync]:{...good,conclusion:'failure'}},true],
+    [{...required,'unknown failing check':{...skipped,conclusion:'failure'}},true],
     [{...required,'Vibe QA':skipped},false],
-    [{...required,[sync]:{...good,conclusion:'failure'}},false],
-    [{...required,[sync]:{...good,status:'in_progress'}},false],
-    [{...required,[sync]:{...good,path:'.github/workflows/other.yml'}},false],
-    [{...required,[sync]:{...good,event:'workflow_dispatch'}},false],
-    [{...required,'unknown skipped check':skipped},false],
+    [{...required,'Vibe QA':{...success,status:'in_progress'}},false],
+    [{...required,'Devloop Gates (Mare Essentia)':{...success,conclusion:'failure'}},false],
   ];
-  const program='import json,sys\ncases=json.loads(sys.argv[1])\nfor latest,expected in cases:\n    try:\n'+gate.split('\n').filter(Boolean).map(line=>'        '+line).join('\n')+'\n    except SystemExit:\n        assert not expected\n    else:\n        assert expected\n';
+  const program='import json,sys\ncases=json.loads(sys.argv[1])\nworkflows={"All Games Development Sync":1,"Vibe QA":1,"Devloop Gates (Mare Essentia)":1}\nfor latest,expected in cases:\n    try:\n'+gate.split('\n').filter(Boolean).map(line=>'        '+line).join('\n')+'\n    except SystemExit:\n        assert not expected\n    else:\n        assert expected\n';
   execFileSync('python3',['-c',program,JSON.stringify(cases)],{encoding:'utf8',timeout:10000});
 });
 
@@ -4357,32 +4456,161 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
 });
 
 test('Mare Dropbox dry-run holds duplicate bytes and normalized destination conflicts before registration',()=>{
-  const script=[
-    'import ast,datetime,hashlib,json,os,re,sys,tempfile',
-    'from pathlib import Path',
-    'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
-    'names=("main","blob_sha")',
-    'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
-    'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names],type_ignores=[]),"inbox","exec"),ns)',
-    'with tempfile.TemporaryDirectory() as temp:',
-    '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
-    '    data={"aa.png":b"duplicate","bb.png":b"duplicate","cc.png":b"first","cc.jpg":b"second","dd.png":b"unique"}',
-    '    state.write_text(json.dumps({"files":{prefix+"/Goods/aa.png":{"content_hash":"aa.png","status":"pending_batch_conflict"}}}))',
-    '    original=state.read_bytes(); logs=[]',
-    '    class Input:',
-    '        def __init__(self,folder): pass',
-    '        def list(self): return [{"path_display":prefix+"/Goods/"+name,"content_hash":name} for name in data]',
-    '        def download(self,path,limit): return data[path.split("/")[-1]]',
-    '        def move(self,*args): raise AssertionError("dry-run must not move")',
-    '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,IMAGE_KINDS={"Goods"},MODEL_KINDS=set(),NAME=re.compile(r"^[a-z0-9]+\\.(png|jpg)$"),MAX_IMAGE=1024,repo_hashes=lambda:{},check_image=lambda kind,fn,raw,tmp:((fn.split(".")[0]+".jpg",raw),None),MODEL_NOTES={},log=lambda *args:logs.append(" ".join(map(str,args))))',
-    '    sys.argv=["dropbox_inbox.py","--dry-run","--local",temp]; ns["main"]()',
-    '    assert state.read_bytes()==original and approved.read_text()=="{}"',
-    '    assert sum("BATCH_DUPLICATE_CONTENT" in line for line in logs)==2,logs',
-    '    assert sum("BATCH_DESTINATION_CONFLICT" in line for line in logs)==2,logs',
-    '    assert "DROPBOX_INBOX accepted=1 rejected=0 pending_batch_conflict=4" in logs,logs',
-    'print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS")'
-  ].join('\n');
-  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS/);
+  const script=String.raw`
+import hashlib,io,json,struct,sys,tempfile,threading,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+sys.modules["glb_tool"]=types.SimpleNamespace(np=None)
+prefix=scan.ROOT_FOLDER
+caller=threading.get_ident()
+try:
+    from PIL import Image
+    decoder="native"
+except ModuleNotFoundError as error:
+    if error.name != "PIL": raise
+    # Contract runs also exercise scheduling, hashing and the single writer without wheels.
+    # Substitute only the image decoder; the intake, color policy and ledger are production code.
+    decoder="fixture"
+    images={}
+    class Raster:
+        mode="RGB"
+        def __init__(self,raw,size): self.raw,self.size=raw,size
+        def __enter__(self): return self
+        def __exit__(self,*exc): pass
+        def convert(self,mode):
+            assert mode=="RGB"
+            return self
+        def getcolors(self,maxcolors):
+            assert maxcolors==256
+            return None
+        def save(self,out,fmt,**kwargs):
+            assert fmt=="JPEG"
+            out.write(b"\xff\xd8\xff"+self.raw)
+    def open_raster(source):
+        raw=source.read()
+        if raw not in images: raise OSError("bad image fixture")
+        return Raster(raw,images[raw])
+    Image=types.SimpleNamespace(open=open_raster,DecompressionBombError=type("DecompressionBombError",(Exception,),{}))
+    sys.modules["PIL"]=types.SimpleNamespace(Image=Image)
+def picture(seed,fmt="PNG",size=(128,128)):
+    if decoder=="fixture":
+        sig=b"\x89PNG\r\n\x1a\n"+b"\x00\x00\x00\rIHDR"+struct.pack(">IIBBBBB",*size,8,2,0,0,0)
+        if fmt=="JPEG": sig=b"\xff\xd8\xff"+sig
+        raw=sig+bytes([seed])+b"fixture pixels"
+        images[raw]=size
+        return raw
+    im=Image.new("RGB",size)
+    im.putdata([((x+seed)%256,(y+seed)%256,(x*y+seed)%256)
+                for y in range(size[1]) for x in range(size[0])])
+    out=io.BytesIO(); im.save(out,fmt); return out.getvalue()
+def glb():
+    data=b'{"asset":{"version":"2.0"}}'
+    data+=b" "*((-len(data))%4)
+    return struct.pack("<4sIII4s",b"glTF",2,20+len(data),len(data),b"JSON")+data
+bits={
+    "Goods/aa.png":picture(1),"Goods/bb.png":picture(1),
+    "CardArt/cc.png":picture(2),"CardArt/cc.jpg":picture(3,"JPEG"),
+    "Goods/dd.png":picture(4),"Goods/z_approved.png":picture(5),
+    "Goods/bad.png":b"\x89PNG\r\n\x1a\nbad image",
+    "Goods/too_wide.png":picture(10,size=(4097,128)),
+    "Goods/source_stale.png":picture(6),"Goods/receipt_missing.png":picture(7),
+    "CardArt/eu_04.png":picture(8,size=(1050,1500)),
+    "Terrain/bad.glb":b"glTFbroken length",
+    "Terrain/need_proof.glb":glb(),
+}
+assets = scan.blob_sha(bits["Goods/z_approved.png"])
+scan.repo_hashes=lambda:{assets:"assets/goods/z_approved.png"}
+base_gate=scan.local_preflight
+transport=bits["Goods/dd.png"]
+assert base_gate("Goods","dd.png",transport,len(transport),scan.dropbox_hash(transport),False)[2]==hashlib.sha256(transport).hexdigest()
+assert base_gate("Goods","dd.png",transport,len(transport)+1,scan.dropbox_hash(transport),False)[1]=="INBOX_SOURCE_CHANGED_AFTER_LIST"
+
+def run(root, serial, dry):
+    game=root/"game"; (game/"docs/assets").mkdir(parents=True)
+    scan.GAME=str(game); scan.REPO=str(root); scan.STATE=str(root/"state.json")
+    scan.APPROVED=str(root/"approved.json")
+    Path(scan.APPROVED).write_text("{}")
+    original=json.dumps({"files":{prefix+"/Goods/aa.png":{
+        "content_hash":hashlib.sha256(bits["Goods/aa.png"]).hexdigest(),
+        "status":"pending_batch_conflict"}}})
+    Path(scan.STATE).write_text(original)
+    (game/"assets-registered.json").write_text('{"assets":{}}')
+    (game/"docs/encyclopedia_articles_needed.csv").write_text("card_id,field\nzoo_fixture,Zoology\n")
+    logs,downloads,moves,writes=[],[],[],[]
+    lock=threading.Lock(); peak=active=0
+    barrier=None if serial else threading.Barrier(2)
+    def checked(kind,fn,*args):
+        nonlocal active,peak
+        assert (threading.get_ident()==caller)==serial
+        with lock:
+            active+=1; peak=max(peak,active)
+        try:
+            if barrier is not None and fn in ("aa.png","bb.png"):
+                barrier.wait(timeout=5)
+            return base_gate(kind,fn,*args)
+        finally:
+            with lock: active-=1
+    class Input:
+        def __init__(self,folder): pass
+        def list(self):
+            assert threading.get_ident()==caller
+            rows=[]
+            for name,raw in bits.items():
+                row={"path_display":prefix+"/"+name,"size":len(raw),"content_hash":hashlib.sha256(raw).hexdigest()}
+                if name=="Goods/source_stale.png": row["content_hash"]="0"*64
+                if name=="Goods/receipt_missing.png": del row["size"]
+                rows.append(row)
+            return rows
+        def download(self,path,limit):
+            assert threading.get_ident()==caller
+            key=path.removeprefix(prefix+"/"); downloads.append(key)
+            return bits[key]
+        def move(self,src,dst):
+            assert threading.get_ident()==caller and not dry
+            moves.append((src,dst)); return True
+    def register(args,**kwargs):
+        assert threading.get_ident()==caller and not dry
+        target=game/"assets/inbox/Goods/dd.png"; meta=Path(str(target)+".license.json")
+        assert target.read_bytes()==bits["Goods/dd.png"]
+        writes.append(json.loads(meta.read_text())["sha256"])
+        target.unlink();meta.unlink()
+        return types.SimpleNamespace(returncode=0,stdout="fixture register",stderr="")
+    scan.Local=Input; scan.subprocess=types.SimpleNamespace(run=register)
+    scan.log=lambda *args:logs.append(" ".join(map(str,args)))
+    scan.local_preflight=checked
+    sys.argv=["dropbox_inbox.py","--local",str(root)]+(["--serial-preflight"] if serial else [])+(["--dry-run"] if dry else [])
+    scan.main()
+    assert peak==(1 if serial else 2),peak
+    assert downloads==list(bits),downloads
+    assert sum("BATCH_DUPLICATE_CONTENT" in l for l in logs)==2,logs
+    assert sum("BATCH_DESTINATION_CONFLICT" in l for l in logs)==2,logs
+    assert "DROPBOX_INBOX accepted=1 rejected=4 pending_batch_conflict=4" in logs,logs
+    assert sum("DROPBOX_INBOX_PREFLIGHT_RECHECK" in l for l in logs)==2,logs
+    if dry:
+        assert Path(scan.STATE).read_text()==original and Path(scan.APPROVED).read_text()=="{}"
+        assert not writes and not moves and not (game/"assets/inbox").exists()
+        return logs
+    saved=json.loads(Path(scan.STATE).read_text())["files"]
+    state={k.removeprefix(prefix+"/"):(v["status"],v.get("reason"),v.get("sha256")) for k,v in saved.items()}
+    assert state["CardArt/eu_04.png"][0]=="pending_review"
+    assert state["Terrain/need_proof.glb"][:2]==("pending_model_proof","MODEL_PROOF_REQUIRED")
+    assert state["Goods/bad.png"][:2]==("rejected","IMAGE_DECODE_INVALID")
+    assert state["Goods/too_wide.png"][:2]==("rejected","크기 4097×128 (128~4096px)")
+    assert state["Terrain/bad.glb"][:2]==("rejected","GLB_HEADER_LENGTH_OR_VERSION_INVALID")
+    assert state["Goods/source_stale.png"][:2]==("recheck","INBOX_SOURCE_CHANGED_AFTER_LIST")
+    assert state["Goods/receipt_missing.png"][:2]==("recheck","INBOX_SOURCE_RECEIPT_INVALID")
+    assert len(writes)==1 and state["Goods/dd.png"][0]=="accepted"
+    assert [path.removeprefix(prefix+"/") for path,_ in moves]==["Goods/dd.png","Goods/z_approved.png","Goods/bad.png","Goods/too_wide.png","Terrain/bad.glb"],moves
+    assert json.loads(Path(scan.APPROVED).read_text())=={}
+    return logs,state,writes,moves
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    assert run(root/"dry-serial",True,True)==run(root/"dry-parallel",False,True)
+    assert run(root/"write-serial",True,False)==run(root/"write-parallel",False,False)
+print("MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1 decoder="+decoder)
+`;
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:15000}),/MARE_DROPBOX_BATCH_PREFLIGHT_PASS workers=2 serial_parallel_same=1 dry_and_single_writer=1/);
 });
 
 test('Mare GLB preflight rejects malformed containers even without optional mesh inspector',()=>{
@@ -4390,7 +4618,7 @@ test('Mare GLB preflight rejects malformed containers even without optional mesh
   'import ast,json,struct,sys,types',
   'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
   'ns={"json":json,"MAX_MODEL":20*1024*1024,"MODEL_NOTES":{}}',
-  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model"],type_ignores=[]),"model","exec"),ns)',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("model_container_problem","check_model")],type_ignores=[]),"model","exec"),ns)',
   'sys.modules["glb_tool"]=types.SimpleNamespace(np=None)',
   'check=ns["check_model"]',
   'def chunk(kind,data): return struct.pack("<I4s",len(data),kind)+data',
@@ -4496,37 +4724,45 @@ print('MARE_PENDING_DROPBOX_FIXTURES=11')
 });
 
 test('Mare Dropbox retains resident proof after registrar refusal and retries the exact pair',()=>{
- const script=[
-  'import ast,datetime,hashlib,json,os,re,sys,tempfile,types',
-  'from pathlib import Path',
-  'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
-  'ns={"datetime":datetime,"hashlib":hashlib,"json":json,"os":os,"re":re,"sys":sys}',
-  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("main","blob_sha")],type_ignores=[]),"inbox","exec"),ns)',
-  'with tempfile.TemporaryDirectory() as temp:',
-  '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; game=root/"game"; (game/"docs/assets").mkdir(parents=True)',
-  '    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
-  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"{}"}; calls=[]; moves=[]',
-  '    class Input:',
-  '        def __init__(self,folder): pass',
-  '        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest()} for p,v in data.items()]',
-  '        def download(self,path,limit): return data[path]',
-  '        def move(self,src,dst): moves.append((src,dst)); return True',
-  '    def register(args,**kwargs):',
-  '        target=game/"assets/inbox/People"/name; meta=Path(str(target)+".license.json")',
-  '        assert target.read_bytes()==data[model] and meta.read_bytes()==data[side]',
-  '        calls.append(meta.read_bytes())',
-  '        if len(calls)==1: return types.SimpleNamespace(returncode=1,stdout="",stderr="test refusal")',
-  '        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")',
-  '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,GAME=str(game),REPO=str(root),IMAGE_KINDS=set(),MODEL_KINDS={"People"},NAME=re.compile(r"^[a-z0-9_]+[.]glb$"),MAX_MODEL=1024,MAX_PROOF=1024,repo_hashes=lambda:{},check_model=lambda fn,raw,kind:((fn,raw),None),check_model_proof=lambda *args:({},None),MODEL_NOTES={},log=lambda *args:None,subprocess=types.SimpleNamespace(run=register))',
-  '    sys.argv=["dropbox_inbox.py","--local",temp]; ns["main"]()',
-  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"{}"] and not moves',
-  '    assert not (game/"assets/inbox/People"/name).exists()',
-  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"{}",b"{}"]',
-  '    assert [p for p,_ in moves]==[model,side]',
-  '    ns["main"](); assert len(calls)==2',
-  'print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")'
- ].join('\n');
- assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_REGISTRAR_RETRY_PASS/);
+  const script=String.raw`
+import hashlib,json,struct,sys,tempfile,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+sys.modules["glb_tool"]=types.SimpleNamespace(np=None)
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp); prefix=scan.ROOT_FOLDER; game=root/"game"; (game/"docs/assets").mkdir(parents=True)
+    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"
+    (game/"assets").mkdir(); (game/"assets-registered.json").write_text('{"assets":{}}')
+    (game/"docs/encyclopedia_articles_needed.csv").write_text("card_id,field\n")
+    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"
+    body=b'{"asset":{"version":"2.0"}}'; body+=b" "*((-len(body))%4)
+    raw=struct.pack("<4sIII4s",b"glTF",2,20+len(body),len(body),b"JSON")+body
+    data={model:raw,side:b"{}"}; calls=[]; moves=[]
+    class Input:
+        def __init__(self,folder): pass
+        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest(),"size":len(v)} for p,v in data.items()]
+        def download(self,path,limit): return data[path]
+        def move(self,src,dst): moves.append((src,dst)); return True
+    def register(args,**kwargs):
+        target=game/"assets/inbox/People"/name; meta=Path(str(target)+".license.json")
+        assert target.read_bytes()==raw and meta.read_bytes()==data[side]
+        calls.append(meta.read_bytes())
+        if len(calls)==1: return types.SimpleNamespace(returncode=1,stdout="",stderr="test refusal")
+        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")
+    scan.Local=Input; scan.STATE=str(state); scan.APPROVED=str(approved); scan.GAME=str(game); scan.REPO=str(root)
+    scan.repo_hashes=lambda:{}; scan.check_model_proof=lambda *args:({},None); scan.log=lambda *args:None
+    scan.subprocess=types.SimpleNamespace(run=register)
+    sys.argv=["dropbox_inbox.py","--local",temp]
+    scan.main()
+    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"{}"] and not moves
+    assert not (game/"assets/inbox/People"/name).exists()
+    scan.main(); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"{}",b"{}"]
+    assert [p for p,_ in moves]==[model,side]
+    scan.main(); assert len(calls)==2
+print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")
+`;
+  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_REGISTRAR_RETRY_PASS/);
 });
 
 
@@ -4629,9 +4865,9 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
   assert.ok(script.indexOf('if source_only_report:')<script.indexOf('audit, failures, audit_3d = trade_goods_practice()'));
   assert.ok(script.includes('animal_audit = read_json(source_report) if source_report else animal_source_practice()'));
   const setup=workflow.slice(blender,ledger);
-  assert.match(setup,/timeout-minutes: 5/);
+  assert.match(setup,/timeout-minutes: 10/);
   assert.ok(setup.includes('sudo timeout --kill-after=5s 45s apt-get'));
-  assert.ok(setup.includes('sudo timeout --kill-after=10s 150s apt-get'));
+  assert.ok(setup.includes('sudo timeout --kill-after=10s 420s apt-get'));
   assert.ok(setup.includes('timeout --kill-after=5s 30s env -i'));
   assert.ok(setup.includes('MARE_BLENDER_GLTF_PREFLIGHT=PASS'));
   assert.ok(workflow.includes("MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}"));

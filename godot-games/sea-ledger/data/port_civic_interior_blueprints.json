@@ -1,0 +1,3804 @@
+{
+  "schemaVersion": 1,
+  "referenceYear": 1517,
+  "status": "HOLD_CONCEPT",
+  "sourceParcelBlob": "0e8e4f049d623a807b0208180e29488dcafbe46d",
+  "notes": "Historic dates and site evidence separate from authored visual precincts. Coordinates and size targets are game-space proposals, not surveyed historical dimensions. Existing economic rules and access rights unchanged.",
+  "detailPipeline": [
+    "Use per-port silhouette and asymmetrical frontage, not clone rows. At least three material/roof/window variants per region and building role.",
+    "Ground-fitted foundations, beams, roof/edge/eaves, window recess, working doorway, weathered material maps with realistic scale, drains, rubble and props.",
+    "Separate exterior/roof/interior/door/prop asset groups; preserve source mesh UV and license; real PC and mobile viewport evidence, not offline render alone.",
+    "Population and wealth alter available parcels, not artificially recreate historic wonders. Stage5 adds selected outskirts/yard and road repairs."
+  ],
+  "interiors": {
+    "archetypes": {
+      "stall": {
+        "footprint": [
+          5,
+          4
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          2.5,
+          0
+        ],
+        "entrySpawn": [
+          2.5,
+          1.5
+        ],
+        "exteriorReturn": [
+          2.5,
+          -1.5
+        ],
+        "mode": "OPEN_FRONT",
+        "rooms": [
+          "street counter",
+          "goods display",
+          "rear stock"
+        ],
+        "detail": "no loading screen; preserve street path",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "open frontage",
+          "bounds": [
+            0,
+            0,
+            5,
+            4
+          ],
+          "level0": {
+            "entrance": [
+              2.5,
+              0
+            ],
+            "exit": [
+              2.5,
+              -1.5
+            ],
+            "centralPassage": [
+              1.55,
+              0,
+              3.45,
+              4
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "counter",
+                "rect": [
+                  0.22,
+                  0.22,
+                  1.55,
+                  3.78
+                ],
+                "ceilingHeight": 2.7,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "goods display",
+                "rect": [
+                  3.45,
+                  0.22,
+                  4.78,
+                  2
+                ],
+                "ceilingHeight": 2.7,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "rear stock",
+                "rect": [
+                  3.45,
+                  2,
+                  4.78,
+                  3.78
+                ],
+                "ceilingHeight": 2.7,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  1.55,
+                  2
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  3.45,
+                  1.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  3.45,
+                  2.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "shop": {
+        "footprint": [
+          8,
+          12
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          4,
+          0
+        ],
+        "entrySpawn": [
+          4,
+          1.5
+        ],
+        "exteriorReturn": [
+          4,
+          -1.5
+        ],
+        "mode": "OPTIONAL_ENCLOSED",
+        "rooms": [
+          "sales",
+          "clear central passage",
+          "rear storage"
+        ],
+        "detail": "shutters, local products, beams and drawers",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "shop front and storage",
+          "bounds": [
+            0,
+            0,
+            8,
+            12
+          ],
+          "level0": {
+            "entrance": [
+              4,
+              0
+            ],
+            "exit": [
+              4,
+              -1.5
+            ],
+            "centralPassage": [
+              2.8,
+              0,
+              5.2,
+              12
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "sales",
+                "rect": [
+                  0.22,
+                  0.22,
+                  2.8,
+                  11.78
+                ],
+                "ceilingHeight": 2.8,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "display",
+                "rect": [
+                  5.2,
+                  0.22,
+                  7.78,
+                  6
+                ],
+                "ceilingHeight": 2.8,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "rear storage",
+                "rect": [
+                  5.2,
+                  6,
+                  7.78,
+                  11.78
+                ],
+                "ceilingHeight": 2.8,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  2.8,
+                  6
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  5.2,
+                  3.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  5.2,
+                  8.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "tavern": {
+        "footprint": [
+          12,
+          16
+        ],
+        "floorsMax": 2,
+        "entryDoor": [
+          6,
+          0
+        ],
+        "entrySpawn": [
+          6,
+          1.5
+        ],
+        "exteriorReturn": [
+          6,
+          -1.5
+        ],
+        "mode": "ENCLOSED",
+        "rooms": [
+          "entry hall",
+          "tables/benches",
+          "kitchen or cookfire court",
+          "pantry",
+          "optional upper guest room"
+        ],
+        "detail": "vented hearth, region-local utensils, no modern fixture",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "hall and kitchen",
+          "bounds": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "level0": {
+            "entrance": [
+              6,
+              0
+            ],
+            "exit": [
+              6,
+              -1.5
+            ],
+            "centralPassage": [
+              4.8,
+              0,
+              7.2,
+              16
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "hall",
+                "rect": [
+                  0.22,
+                  0.22,
+                  4.8,
+                  8
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "guest stairs",
+                "rect": [
+                  0.22,
+                  8,
+                  4.8,
+                  15.78
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "service",
+                "rect": [
+                  7.2,
+                  0.22,
+                  11.78,
+                  5.41
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "kitchen",
+                "rect": [
+                  7.2,
+                  5.41,
+                  11.78,
+                  10.59
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_3",
+                "role": "pantry",
+                "rect": [
+                  7.2,
+                  10.59,
+                  11.78,
+                  15.78
+                ],
+                "ceilingHeight": 3,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  4.8,
+                  4.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  4.8,
+                  11.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  7.2,
+                  2.81
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  7.2,
+                  8
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_3",
+                "from": "central_passage",
+                "to": "east_3",
+                "point": [
+                  7.2,
+                  13.19
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "warehouse": {
+        "footprint": [
+          14,
+          18
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          7,
+          0
+        ],
+        "entrySpawn": [
+          7,
+          1.5
+        ],
+        "exteriorReturn": [
+          7,
+          -1.5
+        ],
+        "mode": "ENCLOSED",
+        "rooms": [
+          "loading route",
+          "two stock bays",
+          "service exit"
+        ],
+        "detail": "raised storage in wet ports, beams, crates; no modern machines",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "cargo center with side bays",
+          "bounds": [
+            0,
+            0,
+            14,
+            18
+          ],
+          "level0": {
+            "entrance": [
+              7,
+              0
+            ],
+            "exit": [
+              7,
+              -1.5
+            ],
+            "centralPassage": [
+              5.2,
+              0,
+              8.8,
+              18
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "stock west",
+                "rect": [
+                  0.22,
+                  0.22,
+                  5.2,
+                  17.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "stock east",
+                "rect": [
+                  8.8,
+                  0.22,
+                  13.78,
+                  17.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  5.2,
+                  9
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  8.8,
+                  9
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "workshop": {
+        "footprint": [
+          12,
+          16
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          6,
+          0
+        ],
+        "entrySpawn": [
+          6,
+          1.5
+        ],
+        "exteriorReturn": [
+          6,
+          -1.5
+        ],
+        "mode": "COURTYARD_OR_ROOM",
+        "rooms": [
+          "material stock",
+          "work bench",
+          "clear aisle",
+          "dirty/vented work yard",
+          "finished stock"
+        ],
+        "detail": "profession-specific tools, runoff and heat separation",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "work bench and service yard",
+          "bounds": [
+            0,
+            0,
+            12,
+            16
+          ],
+          "level0": {
+            "entrance": [
+              6,
+              0
+            ],
+            "exit": [
+              6,
+              -1.5
+            ],
+            "centralPassage": [
+              4.8,
+              0,
+              7.2,
+              16
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "work bench",
+                "rect": [
+                  0.22,
+                  0.22,
+                  4.8,
+                  8
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "finished stock",
+                "rect": [
+                  0.22,
+                  8,
+                  4.8,
+                  15.78
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "materials",
+                "rect": [
+                  7.2,
+                  0.22,
+                  11.78,
+                  8
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "vented yard",
+                "rect": [
+                  7.2,
+                  8,
+                  11.78,
+                  15.78
+                ],
+                "ceilingHeight": 3.2,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  4.8,
+                  4.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  4.8,
+                  11.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  7.2,
+                  4.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  7.2,
+                  11.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "guild": {
+        "footprint": [
+          16,
+          20
+        ],
+        "floorsMax": 2,
+        "entryDoor": [
+          8,
+          0
+        ],
+        "entrySpawn": [
+          8,
+          1.5
+        ],
+        "exteriorReturn": [
+          8,
+          -1.5
+        ],
+        "mode": "ENCLOSED",
+        "rooms": [
+          "reception",
+          "ledger and archive",
+          "meeting room",
+          "optional stair"
+        ],
+        "detail": "local guild equivalent only; no Western default",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "meeting and archive separated",
+          "bounds": [
+            0,
+            0,
+            16,
+            20
+          ],
+          "level0": {
+            "entrance": [
+              8,
+              0
+            ],
+            "exit": [
+              8,
+              -1.5
+            ],
+            "centralPassage": [
+              6.8,
+              0,
+              9.2,
+              20
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "reception",
+                "rect": [
+                  0.22,
+                  0.22,
+                  6.8,
+                  10
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "archive",
+                "rect": [
+                  0.22,
+                  10,
+                  6.8,
+                  19.78
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "meeting",
+                "rect": [
+                  9.2,
+                  0.22,
+                  15.78,
+                  10
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "optional stairs",
+                "rect": [
+                  9.2,
+                  10,
+                  15.78,
+                  19.78
+                ],
+                "ceilingHeight": 3.4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  6.8,
+                  5.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  6.8,
+                  14.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  9.2,
+                  5.11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  9.2,
+                  14.89
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "administration": {
+        "footprint": [
+          18,
+          22
+        ],
+        "floorsMax": 2,
+        "entryDoor": [
+          9,
+          0
+        ],
+        "entrySpawn": [
+          9,
+          1.5
+        ],
+        "exteriorReturn": [
+          9,
+          -1.5
+        ],
+        "mode": "ENCLOSED",
+        "rooms": [
+          "petition waiting",
+          "clerk record room",
+          "audience",
+          "locked archive"
+        ],
+        "detail": "local civic authority, not automated new institution",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "controlled official zones",
+          "bounds": [
+            0,
+            0,
+            18,
+            22
+          ],
+          "level0": {
+            "entrance": [
+              9,
+              0
+            ],
+            "exit": [
+              9,
+              -1.5
+            ],
+            "centralPassage": [
+              7.8,
+              0,
+              10.2,
+              22
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "waiting",
+                "rect": [
+                  0.22,
+                  0.22,
+                  7.8,
+                  11
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "audience",
+                "rect": [
+                  0.22,
+                  11,
+                  7.8,
+                  21.78
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "records",
+                "rect": [
+                  10.2,
+                  0.22,
+                  17.78,
+                  11
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "locked archive",
+                "rect": [
+                  10.2,
+                  11,
+                  17.78,
+                  21.78
+                ],
+                "ceilingHeight": 3.5,
+                "restricted": true,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  7.8,
+                  5.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  7.8,
+                  16.39
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  10.2,
+                  5.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  10.2,
+                  16.39
+                ],
+                "clearWidth": 1.25,
+                "locked": true
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "palace": {
+        "footprint": [
+          26,
+          30
+        ],
+        "floorsMax": 2,
+        "entryDoor": [
+          13,
+          0
+        ],
+        "entrySpawn": [
+          13,
+          1.5
+        ],
+        "exteriorReturn": [
+          13,
+          -1.5
+        ],
+        "mode": "RESTRICTED_CELL",
+        "rooms": [
+          "outer court",
+          "guard waiting",
+          "controlled passage",
+          "audience/council",
+          "private rooms locked"
+        ],
+        "detail": "historical palace only, no universal European palace template",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "outer court and controlled audience",
+          "bounds": [
+            0,
+            0,
+            26,
+            30
+          ],
+          "level0": {
+            "entrance": [
+              13,
+              0
+            ],
+            "exit": [
+              13,
+              -1.5
+            ],
+            "centralPassage": [
+              11,
+              0,
+              15,
+              30
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "outer court",
+                "rect": [
+                  0.22,
+                  0.22,
+                  11,
+                  15
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "guard waiting",
+                "rect": [
+                  0.22,
+                  15,
+                  11,
+                  29.78
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "council/audience",
+                "rect": [
+                  15,
+                  0.22,
+                  25.78,
+                  15
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_2",
+                "role": "restricted private",
+                "rect": [
+                  15,
+                  15,
+                  25.78,
+                  29.78
+                ],
+                "ceilingHeight": 4.5,
+                "restricted": true,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  11,
+                  7.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  11,
+                  22.39
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  15,
+                  7.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_2",
+                "from": "central_passage",
+                "to": "east_2",
+                "point": [
+                  15,
+                  22.39
+                ],
+                "clearWidth": 1.25,
+                "locked": true
+              }
+            ]
+          },
+          "upperFloor": "HOLD until stair geometry/landing, local historical fit and floor source are separately verified",
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "religious": {
+        "footprint": [
+          20,
+          22
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          10,
+          0
+        ],
+        "entrySpawn": [
+          10,
+          1.5
+        ],
+        "exteriorReturn": [
+          10,
+          -1.5
+        ],
+        "mode": "CONDITIONAL_CELL",
+        "rooms": [
+          "approach",
+          "local worship area",
+          "service court",
+          "restricted rooms"
+        ],
+        "detail": "separate mosque/temple/church geometry per documented local religion, not one universal interior",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "provisional abstract precinct; role-specific geometry mandatory",
+          "bounds": [
+            0,
+            0,
+            20,
+            22
+          ],
+          "level0": {
+            "entrance": [
+              10,
+              0
+            ],
+            "exit": [
+              10,
+              -1.5
+            ],
+            "centralPassage": [
+              8.2,
+              0,
+              11.8,
+              22
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "approach",
+                "rect": [
+                  0.22,
+                  0.22,
+                  8.2,
+                  11
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "west_2",
+                "role": "service area",
+                "rect": [
+                  0.22,
+                  11,
+                  8.2,
+                  21.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "local worship area",
+                "rect": [
+                  11.8,
+                  0.22,
+                  19.78,
+                  21.78
+                ],
+                "ceilingHeight": 4,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  8.2,
+                  5.61
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_west_2",
+                "from": "central_passage",
+                "to": "west_2",
+                "point": [
+                  8.2,
+                  16.39
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  11.8,
+                  11
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      },
+      "house": {
+        "footprint": [
+          8,
+          12
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          4,
+          0
+        ],
+        "entrySpawn": null,
+        "exteriorReturn": [
+          4,
+          -1.5
+        ],
+        "mode": "EXTERIOR_DEFAULT",
+        "rooms": [
+          "private/owned home only separate room plan"
+        ],
+        "detail": "no automatic public entry; only specific story/owner buildings",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "HOLD_PRIVATE_RESIDENCE",
+          "levels": [],
+          "reason": "only story/owned home after separately designed and permission checked."
+        }
+      },
+      "watch": {
+        "footprint": [
+          6,
+          8
+        ],
+        "floorsMax": 1,
+        "entryDoor": [
+          3,
+          0
+        ],
+        "entrySpawn": [
+          3,
+          1.5
+        ],
+        "exteriorReturn": [
+          3,
+          -1.5
+        ],
+        "mode": "OPEN_OR_SMALL_ROOM",
+        "rooms": [
+          "watch desk",
+          "clear entrance",
+          "record/gear"
+        ],
+        "detail": "only current interaction rights",
+        "access": "existing permissions and scene only",
+        "status": "HOLD_CONCEPT",
+        "floorPlan": {
+          "status": "DIMENSIONED_AUTHORING_TEMPLATE_NOT_MODEL",
+          "layout": "small official booth",
+          "bounds": [
+            0,
+            0,
+            6,
+            8
+          ],
+          "level0": {
+            "entrance": [
+              3,
+              0
+            ],
+            "exit": [
+              3,
+              -1.5
+            ],
+            "centralPassage": [
+              1.86,
+              0,
+              4.14,
+              8
+            ],
+            "rooms": [
+              {
+                "id": "west_1",
+                "role": "watch desk",
+                "rect": [
+                  0.22,
+                  0.22,
+                  1.86,
+                  7.78
+                ],
+                "ceilingHeight": 2.6,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              },
+              {
+                "id": "east_1",
+                "role": "record/gear",
+                "rect": [
+                  4.14,
+                  0.22,
+                  5.78,
+                  7.78
+                ],
+                "ceilingHeight": 2.6,
+                "restricted": false,
+                "fitout": "port-specific construction and function; historical verification required"
+              }
+            ],
+            "doors": [
+              {
+                "id": "door_west_1",
+                "from": "central_passage",
+                "to": "west_1",
+                "point": [
+                  1.86,
+                  4
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              },
+              {
+                "id": "door_east_1",
+                "from": "central_passage",
+                "to": "east_1",
+                "point": [
+                  4.14,
+                  4
+                ],
+                "clearWidth": 1.25,
+                "locked": false
+              }
+            ]
+          },
+          "upperFloor": null,
+          "regionAdaptation": "room allocation and ceiling heights are authored placeholders; adapt shape, silhouette, courtyard, material and access to port-specific source, not same building reused everywhere."
+        }
+      }
+    },
+    "transition": {
+      "entry": "interact at eligible exterior portal; store stable port/building/door IDs and safe exterior transform/camera; fade 0.18–0.35s, async load verified room scene, verify spawn and collision then reveal",
+      "exit": "fade, restore exact exterior portal safe point/control/camera, unload room; never reset player or save game automatically",
+      "failure": "if asset/load/anchor invalid remain exterior, localized error, restore input and camera; no blank screen",
+      "visibility": "open stalls remain exterior, enclosed rooms separate 3D cells; private homes exterior only unless existing story/access permits",
+      "controls": "unified PC/mobile walk and camera with right interact/exit, touch 44px+, optional reduced-motion immediate transition",
+      "performance": "load active interior only, LOD and capped shadow lights; existing UI/economy survive scene change",
+      "status": "DESIGN_ONLY_NO_RUNTIME_SCENE"
+    }
+  },
+  "ports": {
+    "lisbon": {
+      "historicalWonder": {
+        "name": "Lisbon castle / Alcáçova",
+        "period": "Medieval Gothic core, older than 1517; later São Jorge name/renovation excluded",
+        "status": "EXISTING",
+        "source": "https://castelodesaojorge.pt/en/castle/national-monument/the-castelo-de-sao-jorge/",
+        "site": "hill ridge",
+        "schematicReservation": [
+          132,
+          135,
+          180,
+          171
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "Paço da Ribeira / Casa da Índia, royal and maritime trade administration; waterfront",
+        "reservation": [
+          -165,
+          16,
+          -130,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Catholic parish and older chapels",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "whitewashed masonry attached 2–3 storeys, curved terracotta tiles, deep shutters and irregular uphill steps",
+        "plots": [
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D3-P19",
+          "D3-P20",
+          "D3-P21",
+          "D3-P22",
+          "D3-P23",
+          "D3-P24",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21",
+          "D4-P22",
+          "D4-P23",
+          "D4-P24"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "rope, sail, carpentry, forge; restricted royal yard",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no completed Belém tower/Jerónimos, Pombaline grid",
+      "runtimeValidated": false
+    },
+    "london": {
+      "historicalWonder": {
+        "name": "White Tower",
+        "period": "11c medieval core, no contemporary modern additions",
+        "status": "EXISTING",
+        "source": "https://www.hrp.org.uk/tower-of-london/whats-on/white-tower/",
+        "site": "downstream waterfront",
+        "schematicReservation": [
+          132,
+          15,
+          180,
+          51
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "Guildhall Great Hall (1411), magistrates; royal fortress separate",
+        "reservation": [
+          -165,
+          16,
+          -130,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "pre-Reformation Catholic parish",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "narrow timber framed gable, wattle/daub, stone footing, upper overhangs, shuttered openings",
+        "plots": [
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D3-P19",
+          "D3-P20",
+          "D3-P21",
+          "D3-P22",
+          "D3-P23",
+          "D3-P24",
+          "D3-P25",
+          "D3-P26",
+          "D3-P27",
+          "D3-P28",
+          "D3-P29",
+          "D3-P30",
+          "D3-P31",
+          "D3-P32",
+          "D3-P33",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21",
+          "D4-P22",
+          "D4-P23",
+          "D4-P24",
+          "D4-P25",
+          "D4-P26",
+          "D4-P27",
+          "D4-P28",
+          "D4-P29",
+          "D4-P30",
+          "D4-P31",
+          "D4-P32",
+          "D4-P33"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "cloth, wool, tannery, rope, smith, cooper",
+        "reservation": [
+          -162,
+          90,
+          -130,
+          115
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D1-P6",
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D2-P5",
+          "D2-P6",
+          "D2-P7"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Tower Bridge, Big Ben or Wren cathedral",
+      "runtimeValidated": false
+    },
+    "rouen": {
+      "historicalWonder": {
+        "name": "Notre-Dame Cathedral",
+        "period": "Butter Tower c1506/1508, western portal under work, no later spire",
+        "status": "EXISTING",
+        "source": "https://rouen.fr/fr/renaissance",
+        "site": "civic square",
+        "schematicReservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "Palais de Justice west wing started1499; royal wing begun1508 unfinished",
+        "reservation": [
+          -165,
+          16,
+          -130,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Catholic cathedral and parish",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "timber framing, steep roof, plaster infill, narrow passages; stone public architecture",
+        "plots": [
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "cloth/textile, wine, salt, smith",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D2-P5"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no1542 or 19c spire, no complete later court",
+      "runtimeValidated": false
+    },
+    "seville": {
+      "historicalWonder": {
+        "name": "Torre del Oro",
+        "period": "early 13c core, no 1760 upper dome",
+        "status": "EXISTING",
+        "source": "https://patrimoniocultural.defensa.gob.es/en/centros/museo-torre-oro/historia",
+        "site": "waterfront",
+        "schematicReservation": [
+          132,
+          15,
+          180,
+          51
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "Alcázar Mudejar court; Casa de la Contratación established1503",
+        "reservation": [
+          -165,
+          16,
+          -130,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Gothic cathedral and early Giralda core",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "limewash courtyard houses, terracotta, arcade, lattice shutter, shaded yard",
+        "plots": [
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D3-P19",
+          "D3-P20",
+          "D3-P21",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "leather, rope, carpentry, covered stores",
+        "reservation": [
+          -162,
+          90,
+          -130,
+          115
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no later dome/belfry/Archivo building or modern lock",
+      "runtimeValidated": false
+    },
+    "amsterdam": {
+      "historicalWonder": {
+        "name": "Oude Kerk / St Nicholas",
+        "period": "1306 consecration; no later Lady Chapel or Protestant fitout",
+        "status": "EXISTING",
+        "source": "https://www.amsterdam.nl/stadsdelen/centrum/nieuws/oude-kerk-oudste-gebouw-amsterdam/",
+        "site": "canal-side quarter",
+        "schematicReservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "city magistrate/market station; St Antoniespoort gate1488, not later Waag",
+        "reservation": [
+          -165,
+          16,
+          -130,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Catholic parish",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "narrow deep gable, brick/timber façade, wet foundation, loading platform",
+        "plots": [
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21",
+          "D4-P22",
+          "D4-P23",
+          "D4-P24",
+          "D4-P25",
+          "D4-P26",
+          "D4-P27",
+          "D4-P28",
+          "D4-P29",
+          "D4-P30",
+          "D4-P31",
+          "D4-P32",
+          "D4-P33",
+          "D4-P34",
+          "D4-P35",
+          "D4-P36",
+          "D4-P37",
+          "D4-P38",
+          "D4-P39",
+          "D4-P40",
+          "D4-P41",
+          "D4-P42",
+          "D4-P43",
+          "D4-P44",
+          "D4-P45",
+          "D5-P1",
+          "D5-P2",
+          "D5-P3",
+          "D5-P4",
+          "D5-P5",
+          "D5-P6",
+          "D5-P7",
+          "D5-P8",
+          "D5-P9",
+          "D5-P10",
+          "D5-P11",
+          "D5-P12",
+          "D5-P13",
+          "D5-P14",
+          "D5-P15",
+          "D5-P16",
+          "D5-P17",
+          "D5-P18",
+          "D5-P19",
+          "D5-P20",
+          "D5-P21",
+          "D5-P22",
+          "D5-P23",
+          "D5-P24",
+          "D5-P25",
+          "D5-P26",
+          "D5-P27"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "cooper, rope, sail, boat carpentry, cheese and fish",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no 17c canal belt, Royal Palace, tea stall, 1669 municipal street lamps",
+      "runtimeValidated": false
+    },
+    "copenhagen": {
+      "historicalWonder": {
+        "name": "Medieval Copenhagen Castle",
+        "period": "rebuilt after1369 early castle/moat, not Christiansborg",
+        "status": "EXISTING",
+        "source": "https://denkongeligesamling.dk/en/christiansborg-palace/interior-and-objects/the-ruins-under-christiansborg-palace/",
+        "site": "island court",
+        "schematicReservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "royal seat in the same castle, no duplicate",
+        "reservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "sharedWithWonder": true,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Catholic before1536",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "low timber and brick gables, raised sill and sheltered yard",
+        "plots": [
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "fish, beer, amber, rope, carpentry",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Nyhavn, Børsen, Rosenborg, later Christiansborg",
+      "runtimeValidated": false
+    },
+    "stockholm": {
+      "historicalWonder": {
+        "name": "Medieval castle / Tre Kronor precursor",
+        "period": "13c stronghold, not later Vasa/baroque",
+        "status": "EXISTING",
+        "source": "https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace/history.html",
+        "site": "rock ridge",
+        "schematicReservation": [
+          132,
+          135,
+          180,
+          171
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "regency and magistrate, castle administrative seat; not Vasa kingdom",
+        "reservation": [
+          132,
+          135,
+          180,
+          171
+        ],
+        "sharedWithWonder": true,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Storkyrkan documented1279 Catholic at 1517",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "compact timber and stone gables, foundation fitted to rock, narrow lanes",
+        "plots": [
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "wood, tar, iron, smith, fish",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D2-P5"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no later royal palace",
+      "runtimeValidated": false
+    },
+    "venice": {
+      "historicalWonder": {
+        "name": "Doge's Palace",
+        "period": "14–15c Gothic core; square wing1424; no post1577 interiors",
+        "status": "EXISTING",
+        "source": "https://palazzoducale.visitmuve.it/en/building-and-history/",
+        "site": "lagoon civic island",
+        "schematicReservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "same elected Doge and council seat; restricted Arsenal",
+        "reservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "sharedWithWonder": true,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "San Marco ducal chapel and Catholic parish",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "brick/stone narrow façades, pointed openings, court, pile foundation and canal stairs",
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "glass, silk, rope, sail; state Arsenal restricted",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Rialto1591, coffee stall, post1577 interior",
+      "runtimeValidated": false
+    },
+    "istanbul": {
+      "historicalWonder": {
+        "name": "Hagia Sophia",
+        "period": "537 core, mosque since1453, no later minaret/mausoleum details",
+        "status": "EXISTING",
+        "source": "https://whc.unesco.org/en/list/356/",
+        "site": "hill skyline",
+        "schematicReservation": [
+          122,
+          145,
+          170,
+          181
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "early Topkapı/divan royal court; no duplicate palace",
+        "reservation": [
+          -155,
+          16,
+          -120,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Hagia and modest mosques",
+        "reservation": [
+          -150,
+          58,
+          -120,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "terraced timber masonry, shutters, overhangs and courtyard han, narrow slope lanes",
+        "plots": [
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21",
+          "D4-P22"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "weaving, dye, carpet, goldsmith, ship repair",
+        "reservation": [
+          122,
+          12,
+          153,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D1-P6",
+          "D1-P7",
+          "D1-P8",
+          "D2-P1",
+          "D2-P2",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Süleymaniye, Blue/New Mosque, modern bridge",
+      "runtimeValidated": false
+    },
+    "zanzibar": {
+      "historicalWonder": {
+        "name": "Coral shoreline and harbor",
+        "period": "no named monumental 1517 wonder verified in local footprint",
+        "status": "NO_VERIFIED",
+        "source": "https://whc.unesco.org/uploads/nominations/173rev.pdf#page=121",
+        "site": "natural promontory",
+        "schematicReservation": null,
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "generic local ruler/merchant court, no later sultan palace",
+        "reservation": [
+          -130,
+          16,
+          -95,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "small generic mosque; not named monument",
+        "reservation": [
+          -125,
+          58,
+          -95,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "wattle-daub, palm thatch, modest coral limewash, drainage and shade",
+        "plots": [
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "net, rope, palm craft and woodworking",
+        "reservation": [
+          97,
+          12,
+          128,
+          38
+        ],
+        "plots": [
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D2-P5"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Old Fort, House of Wonders, clove plantation",
+      "runtimeValidated": false
+    },
+    "calicut": {
+      "historicalWonder": {
+        "name": "Tali Shiva Temple",
+        "period": "14c established, inland precinct, present exterior not exact historical model",
+        "status": "EXISTING",
+        "source": "https://www.keralatourism.org/malabar/tali-temple/83",
+        "site": "raised inland precinct",
+        "schematicReservation": [
+          112,
+          46,
+          160,
+          82
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "Zamorin representative meeting and record compound",
+        "reservation": [
+          -145,
+          16,
+          -110,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Tali and small Muslim prayer house; Mishkal damaged1510 restoration uncertain",
+        "reservation": [
+          -140,
+          58,
+          -110,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "laterite base, timber verandas, steep monsoon roof, open courtyard",
+        "plots": [
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D4-P21"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "pepper drying, cotton weaving, carpentry, fish nets",
+        "reservation": [
+          112,
+          12,
+          143,
+          38
+        ],
+        "plots": [
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D2-P5",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no colonial fort or large shipyard",
+      "runtimeValidated": false
+    },
+    "canton": {
+      "historicalWonder": {
+        "name": "Liurong pagoda",
+        "period": "1097 rebuild, 1358 core; no exact Qing exterior assumption",
+        "status": "EXISTING",
+        "source": "https://wglj.gz.gov.cn/attachment/7/7969/7969705/10678436.pdf#page=15",
+        "site": "inland temple precinct",
+        "schematicReservation": [
+          132,
+          46,
+          180,
+          82
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "Ming local maritime official yamen, not imperial palace",
+        "reservation": [
+          -165,
+          16,
+          -130,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "temple, mosque and ancestor worship",
+        "reservation": [
+          -160,
+          58,
+          -130,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "gray brick, tile and timber three-bay shop court, canal steps",
+        "plots": [
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D5-P1",
+          "D5-P2",
+          "D5-P3",
+          "D5-P4",
+          "D5-P5",
+          "D5-P6",
+          "D5-P7",
+          "D5-P8",
+          "D5-P9",
+          "D5-P10",
+          "D5-P11",
+          "D5-P12",
+          "D5-P13",
+          "D5-P14",
+          "D5-P15",
+          "D5-P16",
+          "D5-P17",
+          "D5-P18",
+          "D5-P19",
+          "D5-P20",
+          "D5-P21",
+          "D5-P22"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "silk, lacquer, ceramics, existing river yard",
+        "reservation": [
+          132,
+          12,
+          163,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D1-P6",
+          "D1-P7",
+          "D1-P8",
+          "D1-P9",
+          "D1-P10",
+          "D1-P11",
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Qing Thirteen Hongs or Macau office1535",
+      "runtimeValidated": false
+    },
+    "busan": {
+      "historicalWonder": {
+        "name": "Busanjin fort",
+        "period": "defense identity since1397; pre1592 form unverified",
+        "status": "FORM_HOLD",
+        "source": "https://www.busan.go.kr/eng/origin-of-busan",
+        "site": "ridge",
+        "schematicReservation": [
+          102,
+          125,
+          150,
+          161
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "local military/official compound under Dongnae; no active 1517 Waegwan claim",
+        "reservation": [
+          -135,
+          16,
+          -100,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "modest generic local Buddhist/Confucian site; Beomeosa separate inland",
+        "reservation": [
+          -130,
+          58,
+          -100,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "thatch, timber earthen walls, stone footing, lattice and open yard, slope drain",
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D1-P6",
+          "D1-P7",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D3-P19",
+          "D3-P20",
+          "D3-P21"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "fish drying, nets, pottery, weaving",
+        "reservation": [
+          102,
+          12,
+          133,
+          38
+        ],
+        "plots": [
+          "D2-P1",
+          "D2-P2",
+          "D2-P3",
+          "D2-P4",
+          "D2-P5",
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no post1592 fort or later Waegwan/shipyard",
+      "runtimeValidated": false
+    },
+    "osaka": {
+      "historicalWonder": {
+        "name": "Ishiyama Gobo",
+        "period": "founded1496, modest early temple lodging, not later fortress",
+        "status": "EXISTING",
+        "source": "https://osaka-info.jp/en/osaka/basic/osaka-history/",
+        "site": "higher Uemachi ridge",
+        "schematicReservation": [
+          122,
+          135,
+          170,
+          171
+        ],
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "temple/market records and meeting, no palace or castle",
+        "reservation": [
+          -155,
+          16,
+          -120,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "Gobo and simple shrine",
+        "reservation": [
+          -150,
+          58,
+          -120,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "Muromachi timber shop houses, raised floors, narrow front, creek bridges",
+        "plots": [
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14",
+          "D4-P15",
+          "D4-P16",
+          "D4-P17",
+          "D4-P18",
+          "D4-P19",
+          "D4-P20",
+          "D5-P1",
+          "D5-P2",
+          "D5-P3",
+          "D5-P4",
+          "D5-P5",
+          "D5-P6",
+          "D5-P7",
+          "D5-P8",
+          "D5-P9",
+          "D5-P10",
+          "D5-P11",
+          "D5-P12",
+          "D5-P13",
+          "D5-P14",
+          "D5-P15",
+          "D5-P16",
+          "D5-P17",
+          "D5-P18",
+          "D5-P19",
+          "D5-P20",
+          "D5-P21",
+          "D5-P22",
+          "D5-P23",
+          "D5-P24",
+          "D5-P25",
+          "D5-P26",
+          "D5-P27",
+          "D5-P28",
+          "D5-P29",
+          "D5-P30",
+          "D5-P31",
+          "D5-P32",
+          "D5-P33",
+          "D5-P34",
+          "D5-P35",
+          "D5-P36",
+          "D5-P37",
+          "D5-P38",
+          "D5-P39",
+          "D5-P40",
+          "D5-P41",
+          "D5-P42",
+          "D5-P43",
+          "D5-P44"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "sake, lacquer, woodwork, existing yard repair",
+        "reservation": [
+          122,
+          12,
+          153,
+          38
+        ],
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12",
+          "D3-P13",
+          "D3-P14",
+          "D3-P15",
+          "D3-P16",
+          "D3-P17",
+          "D3-P18",
+          "D3-P19",
+          "D3-P20",
+          "D3-P21",
+          "D3-P22"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no Osaka Castle1583, Toyotomi moat or Edo town",
+      "runtimeValidated": false
+    },
+    "havana": {
+      "historicalWonder": {
+        "name": "Natural sheltered bay",
+        "period": "Old Havana north shore c1519; 1517 synthetic game anchorage only",
+        "status": "NO_VERIFIED",
+        "source": "https://whc.unesco.org/en/list/204/",
+        "site": "natural bay",
+        "schematicReservation": null,
+        "stageIndependent": true,
+        "noRuntimeAssetApproval": true
+      },
+      "administration": {
+        "program": "small provisional meeting/store hut; no Cabildo or royal palace",
+        "reservation": [
+          -125,
+          16,
+          -90,
+          43
+        ],
+        "sharedWithWonder": false,
+        "stageIndependent": true
+      },
+      "religion": {
+        "program": "no invented religious monument; provisional shelter if story requires",
+        "reservation": [
+          -120,
+          58,
+          -90,
+          82
+        ],
+        "stageIndependent": true
+      },
+      "residential": {
+        "design": "palm timber huts, raised mats, low scrub and packed earth paths",
+        "plots": [
+          "D1-P1",
+          "D1-P2",
+          "D1-P3",
+          "D1-P4",
+          "D1-P5",
+          "D1-P6",
+          "D3-P1",
+          "D3-P2",
+          "D3-P3",
+          "D3-P4",
+          "D3-P5",
+          "D3-P6",
+          "D3-P7",
+          "D3-P8",
+          "D3-P9",
+          "D3-P10",
+          "D3-P11",
+          "D3-P12"
+        ],
+        "interior": "house"
+      },
+      "industrial": {
+        "program": "net repair, fish, canoe woodwork; existing game repair abstraction",
+        "reservation": [
+          92,
+          12,
+          123,
+          38
+        ],
+        "plots": [
+          "D4-P1",
+          "D4-P2",
+          "D4-P3",
+          "D4-P4",
+          "D4-P5",
+          "D4-P6",
+          "D4-P7",
+          "D4-P8",
+          "D4-P9",
+          "D4-P10",
+          "D4-P11",
+          "D4-P12",
+          "D4-P13",
+          "D4-P14"
+        ],
+        "interior": "workshop",
+        "rights": "conditional existing content only"
+      },
+      "public": [
+        {
+          "role": "market/water point",
+          "stage": 1,
+          "area": "LIFE-TRADE",
+          "type": "stall"
+        },
+        {
+          "role": "guest/cookhouse",
+          "stage": 2,
+          "area": "LIFE-COOK",
+          "type": "tavern"
+        },
+        {
+          "role": "watch/archives",
+          "stage": 2,
+          "area": "administration",
+          "type": "watch"
+        },
+        {
+          "role": "public drainage, steps and access",
+          "stage": 3,
+          "area": "existing street",
+          "type": null
+        },
+        {
+          "role": "learning/charitable/worship space",
+          "stage": 4,
+          "area": "religious precinct only if historically established",
+          "type": "religious"
+        }
+      ],
+      "interiorAssignments": [
+        "stall",
+        "shop",
+        "warehouse",
+        "tavern",
+        "workshop",
+        "guild",
+        "administration",
+        "palace",
+        "religious",
+        "house",
+        "watch"
+      ],
+      "historicalExclusions": "no later fortress cathedral wall or plantation",
+      "runtimeValidated": false
+    }
+  },
+  "validation": {
+    "ports": 15,
+    "existingWonderCandidates": 12,
+    "holdHistoricalForm": 1,
+    "noVerifiedWonder": 2,
+    "interiorArchetypes": 11,
+    "scope": "civic rectangles vs civic and life reservations only, not 3D room layouts or actual portal transitions",
+    "errors": [],
+    "floorPlan": {
+      "dimensionedArchetypes": 10,
+      "privateHouseHold": 1,
+      "roomCandidates": 34,
+      "errors": [],
+      "scope": "bounds and positive door width, not actual 3D collision or walking"
+    }
+  }
+}

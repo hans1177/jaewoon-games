@@ -1,0 +1,295 @@
+{
+  "_doc": "바이브 제작기 8단계 공통 기준(2026-12-26 Claude·GPT #20742). 기존 vibe_stage_report.py 자동 실측과 별개인 production_evidence는 실제 소스·착용·렌더 검수 기준이다. 새 차단/필수 CI가 아니며 자동 점수만으로 상용화 승인하지 않는다.",
+  "stages": [
+    {
+      "id": "shape",
+      "name": "1 형상",
+      "measure": "size·tris"
+    },
+    {
+      "id": "topology",
+      "name": "2 토폴로지",
+      "measure": "degenerate·meshes"
+    },
+    {
+      "id": "uv_pbr",
+      "name": "3 UV·PBR",
+      "measure": "uv·normals·pbr·tex_max"
+    },
+    {
+      "id": "rig",
+      "name": "4 리그",
+      "measure": "bones(자동 최소)·관절 역할/축/rest/bind(실측 증거)"
+    },
+    {
+      "id": "weights",
+      "name": "5 가중치",
+      "measure": "max_influence·unweighted(자동)·정규화/유효 관절·실제 변형(증거)"
+    },
+    {
+      "id": "motion",
+      "name": "6 동작·천",
+      "measure": "anims·anim_len(자동)·루프/접지/동물 종별 모션·천 충돌(실제 재생)"
+    },
+    {
+      "id": "render",
+      "name": "7 조명·렌더",
+      "measure": "동일 카메라 전후 비교·3면/근접 및 PC·모바일 실제 장면(사람 검수)"
+    },
+    {
+      "id": "engine",
+      "name": "8 엔진 통합",
+      "measure": "고도 4.3 열림"
+    }
+  ],
+  "kinds": {
+    "animal": {
+      "name": "동물",
+      "tri_max": 12000,
+      "size_m": [
+        0.05,
+        8
+      ],
+      "tex_max": 2048,
+      "need_uv": true,
+      "need_pbr": [
+        "albedo"
+      ],
+      "need_rig": true,
+      "bones_min": 8,
+      "max_influence": 4,
+      "need_motion": [
+        "idle",
+        "walk"
+      ],
+      "production_evidence": {
+        "profile_selection": "species_anatomy_and_mobility; generic legacy report is a land-animal preliminary check",
+        "profile_references": [
+          "animal_land",
+          "animal_aquatic",
+          "animal_flying"
+        ],
+        "eye_review_reference": "animal"
+      }
+    },
+    "town_prop": {
+      "name": "마을 소품·건물",
+      "tri_max": 15000,
+      "size_m": [
+        0.1,
+        40
+      ],
+      "tex_max": 2048,
+      "need_uv": false,
+      "need_pbr": [],
+      "need_rig": false,
+      "production_evidence": {
+        "rig_motion": "static N/A only; door/mill/tool/mechanism need articulated motion and clearance",
+        "eye_review_reference": "town_prop"
+      }
+    },
+    "field_backdrop": {
+      "name": "필드 원경",
+      "tri_max": 60000,
+      "size_m": [
+        5,
+        3000
+      ],
+      "tex_max": 4096,
+      "need_uv": false,
+      "need_pbr": [],
+      "need_rig": false,
+      "production_evidence": {
+        "rig_motion": "static N/A; water/foliage animation separately scene-verified",
+        "scope": "원경 전용, 근거리 탐험 지형과 별도 LOD·예산",
+        "eye_review_reference": "field"
+      }
+    },
+    "character": {
+      "name": "사람(7등신)",
+      "tri_max": 20000,
+      "size_m": [
+        1.4,
+        2.1
+      ],
+      "tex_max": 2048,
+      "need_uv": true,
+      "need_pbr": [
+        "albedo",
+        "normal"
+      ],
+      "need_rig": true,
+      "bones_min": 22,
+      "max_influence": 4,
+      "need_motion": [
+        "idle",
+        "walk"
+      ],
+      "production_evidence": {
+        "bone_roles_reference": "humanoid_core_22",
+        "target_bones": 52,
+        "required_motion_roles": [
+          "idle",
+          "walk",
+          "run",
+          "turn",
+          "stop"
+        ],
+        "cloth": "실제 몸과 외투/치마/바지/모자/신발의 관절별 변형·가중치·충돌 검증",
+        "eye_review_reference": "character"
+      }
+    }
+  },
+  "production_evidence": {
+    "status": "advisory criteria only; legacy automatic report reads existing keys, not human evidence; missing evidence is pending, not PASS.",
+    "rig": {
+      "humanoid_core_22": [
+        "root",
+        "hips",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "left_shoulder",
+        "left_upper_arm",
+        "left_lower_arm",
+        "left_hand",
+        "left_upper_leg",
+        "left_lower_leg",
+        "left_foot",
+        "left_toes",
+        "right_shoulder",
+        "right_upper_arm",
+        "right_lower_arm",
+        "right_hand",
+        "right_upper_leg",
+        "right_lower_leg",
+        "right_foot",
+        "right_toes"
+      ],
+      "requirements": [
+        "canonical role map (names may differ) and parent hierarchy",
+        "finite inverse bind and rest transforms; do not blindly copy bind tables between different meshes",
+        "head/hair/hat/beard/accessory/footwear must follow correct bones",
+        "actual idle/stride/turn deformation; no hidden body masking as proof"
+      ],
+      "weights": {
+        "max_nonzero_influences": 4,
+        "sum_target": 1,
+        "weight_sum_tolerance": 0.00001,
+        "unweighted_vertices_max": 0,
+        "invalid_joint_indices_max": 0
+      },
+      "animal_profiles": {
+        "animal_land": {
+          "bones_min": 8,
+          "roles": [
+            "root",
+            "spine/head",
+            "species-specific supporting limbs and feet"
+          ],
+          "motion": [
+            "idle",
+            "walk",
+            "run",
+            "turn",
+            "rest"
+          ],
+          "note": "four-legged or species-specific anatomy, no fixed human skeleton"
+        },
+        "animal_aquatic": {
+          "bones_min": 5,
+          "roles": [
+            "root/body",
+            "tail or species-specific locomotor chain"
+          ],
+          "motion": [
+            "idle",
+            "swim",
+            "turn"
+          ],
+          "note": "fish/eels/cephalopods require their own anatomical template"
+        },
+        "animal_flying": {
+          "bones_min": 8,
+          "roles": [
+            "root/body",
+            "left/right wing chains",
+            "head/tail",
+            "landing feet where appropriate"
+          ],
+          "motion": [
+            "idle",
+            "fly",
+            "turn",
+            "land"
+          ],
+          "note": "species-specific joint counts and flapping/glide patterns"
+        }
+      },
+      "ships": "Articulated rigid nodes or skeleton for masts/sails/rigging/rudder/waves; node animation may not be classified by current bone counter; actual motion proof required for an underway vessel.",
+      "static": "True nonmoving props/building/terrain use N/A. Moving mechanisms require articulated nodes and actual motion/clearance."
+    },
+    "motion": {
+      "required_evidence": [
+        "actual engine playback, not merely animation names",
+        "positive finite duration",
+        "repeat loop seam and transition check",
+        "foot contact/stride synchronization; no root drift for in-place loops",
+        "body/cloth/hair/footwear collision checked during idle, gait and turns",
+        "swimming wing/tail travel and ship sails/rigging deformation match species/ vessel motion"
+      ],
+      "duration_seconds_min_exclusive": 0,
+      "automatic_report_limitation": "Current report measures animation names/count/length; aliases, clips and species profiles require explicit classification, evidence of actual play is separate."
+    },
+    "render": {
+      "state_without_human_review": "pending",
+      "reference_resolution": {
+        "pc": [
+          1280,
+          720
+        ],
+        "phone": [
+          800,
+          360
+        ]
+      },
+      "required_evidence": [
+        "same camera and exposure before/after source and candidate",
+        "actual full 3D front/side/back or relevant angles, near material details and motion frames",
+        "desktop and mobile physical game viewport, actual engine import and play; offline Blender renders labeled separately",
+        "zero confirmed major clipping, missing skin/material, floating parts, scale or silhouette errors",
+        "consistent historical style and art direction, material detail, natural lighting, readable composition, LOD/performance"
+      ],
+      "review_by_kind": {
+        "character": [
+          "7-head adult proportions with correct face/hair, intact clothes and shoes",
+          "full front/side/back, face/head/hands/feet close-up",
+          "actual idle/walk/run/turn with clothing overlap and coverage checks"
+        ],
+        "animal": [
+          "credible species silhouette, anatomy, texture, eyes/limbs",
+          "actual species movement and contact, no toy-like static placeholder"
+        ],
+        "town_prop": [
+          "structural plausibility, doors/steps/ground contact, joints and edges, era-appropriate material",
+          "near visual detail and distant/mobile LOD, collision/access when used"
+        ],
+        "field": [
+          "preserve location, shoreline, slope and map compatibility",
+          "organic depth, ground/root contact, vegetation, rock/soil/water transitions, natural light",
+          "separate eye-level near and distant horizon; actual camera/player path, no fake horizon ground"
+        ],
+        "ship": [
+          "sail shape and real rigging, wood/plank and metal/linen distinction, proportions",
+          "actual underway sail/rudder/wave movement, PC/mobile render; no static model-only PASS"
+        ],
+        "life": [
+          "tool/prop detail, animal/plant/environment consistency",
+          "actual interaction and motion through fishing/hunting/exploration/cooking/crafting; no UI-only completion"
+        ]
+      },
+      "hold_if": "Any material failure, missing evidence, unlicensed source, or significant visible defect; no auto production promotion from numerical pass alone."
+    }
+  }
+}

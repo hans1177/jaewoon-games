@@ -63,8 +63,20 @@
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Exact hipped roof, historic timber facade, roof and chimney clearance, veranda joints, PBR, collision, visual and mobile runtime review"
-  ]
+  ],
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Exact hipped roof, historic timber facade, roof and chimney clearance, veranda joints, PBR, collision, visual and mobile runtime review"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

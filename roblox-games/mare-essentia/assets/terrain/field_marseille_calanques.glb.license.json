@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 210904,
+  "triangles": 2399,
+  "sourceSha256": "f2aacbafe909de4060dc9d1a8b59d894243048bae1f797b46deb85d9ac8545e1",
+  "sha256": "f2aacbafe909de4060dc9d1a8b59d894243048bae1f797b46deb85d9ac8545e1",
+  "sourceGitBlobSha1": "7473dde1a3625225d641c9ad3bd2f471267696c1",
+  "targetAssetKey": "Terrain/field_marseille_calanques",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "mediterranean",
+    "crop": null,
+    "coast": "cliff",
+    "seed": 238
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 210904,
+    "autofix": ""
+  },
+  "externalSources": []
+}

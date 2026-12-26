@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/batavia_stall_p_sake",
+  "bytes": 128640,
+  "triangles": 238,
+  "sourceSha256": "2ac4b561f5f7a42053c409c0629aac7e037c2172ef7e740d3bedcec8e84ad46a",
+  "sha256": "2ac4b561f5f7a42053c409c0629aac7e037c2172ef7e740d3bedcec8e84ad46a",
+  "sourceGitBlobSha1": "92beb530ed5d8737de2b2cc58dd866326d0e9492",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "batavia",
+    "style": "thatch",
+    "good": "p_sake"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 238,
+    "bytes": 128640
+  }
+}

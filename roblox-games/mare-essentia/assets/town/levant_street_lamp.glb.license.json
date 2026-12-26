@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/levant_street_lamp",
+  "bytes": 138376,
+  "triangles": 390,
+  "sourceSha256": "ea3d5cbef9d673143eefe306992de1a74c0ccf0865817825c1d3c2a89863ddce",
+  "sha256": "ea3d5cbef9d673143eefe306992de1a74c0ccf0865817825c1d3c2a89863ddce",
+  "sourceGitBlobSha1": "5887c077f6a475edd79749bc794b4f7fdb42507c",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "levant",
+    "style": "ottoman",
+    "height": 11
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 390,
+    "bytes": 138376
+  }
+}

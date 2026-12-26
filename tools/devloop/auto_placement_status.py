@@ -9,7 +9,7 @@ luau 없이 돈다(드롭박스 인입 단계에서 매번 실행):
   4) 확실히 안 쓰는 등록 자산(동적 이름 규칙에도 안 걸리는 것) → docs/assets/unused_assets.md
 사용: python3 tools/devloop/auto_placement_status.py
 """
-import csv, datetime, glob, json, os, re
+import csv, datetime, glob, hashlib, json, os, re
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
@@ -62,6 +62,30 @@ def main():
              if re.fullmatch(r"[1-9][0-9]*", str(item.get("assetId", "")))
              and item.get("usePermissionGranted") is True
              and item.get("assetType") == "Model"}
+    # 등록된 동일 종은 재수급하지 않는다. 연결·검수 완료로 판단하지 않는다.
+    acquired_discovery = set()
+    for key in ready:
+        if not re.fullmatch(r"Animals/[a-zA-Z0-9_-]+", key):
+            continue
+        item = reg[key]
+        digest = item.get("sourceSha256", "")
+        if item.get("license") != "CC0-1.0" or not re.fullmatch(r"[a-f0-9]{64}", str(digest)):
+            continue
+        model = os.path.join(GAME, "assets", "animals", key.split("/", 1)[1] + ".glb")
+        try:
+            with open(model + ".license.json", encoding="utf-8") as handle:
+                proof = json.load(handle)
+            card = proof.get("discoveryCardId")
+            if (not isinstance(card, str) or not re.fullmatch(r"(?:am|pac|zoo)_[a-z0-9_]+", card)
+                    or proof.get("license") != "CC0-1.0" or proof.get("sourceSha256") != digest):
+                continue
+            with open(model, "rb") as handle:
+                if hashlib.sha256(handle.read()).hexdigest() != digest:
+                    continue
+            acquired_discovery.add(card)
+        except (OSError, ValueError, AttributeError, TypeError):
+            continue
+
     supply = {}
     for r in rows:
         key = f'{r["group"]}/{r["name"]}'
@@ -82,7 +106,8 @@ def main():
             if target in ready:
                 continue
             group, name = target.split("/", 1)
-            if target in reg:
+            if (target in reg or
+                    (r["scene"] == "백과 실물" and group == "Animals" and name in acquired_discovery)):
                 state = "권한·등록정보 확인"
             elif any(os.path.isfile(os.path.join(GAME, "assets", folder, name + ".glb"))
                      for folder in (group.lower(), os.path.join("inbox", group),
@@ -96,7 +121,7 @@ def main():
     scenes = ["항구", "지상 탐험", "해전", "항해", "백과 실물"]
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     md = ["# 자동 채우기 현황판", "", f"갱신: {now} · 원본: `docs/auto_placement_needed.csv` (드롭박스 인입 때마다 자동 갱신)", "",
-          "> 배치 슬롯 수와 실제 수급할 고유 자산 수는 별개다. 공용 재사용은 기존 코드의 확인된 대체 경로만 집계하며 Studio 실배치는 미검증이다.", "",
+          "> 배치 슬롯 수와 실제 수급할 고유 자산 수는 별개다. 공용 재사용은 기존 코드의 확인된 대체 경로만 집계하며 Studio 실배치는 미검증이다. 동일 종 등록 원본의 연결·검수 대기는 권한·등록정보 확인에 포함하며 재수급하지 않는다.", "",
           "| 장면 | 배치 슬롯 | 전용 등록·권한 | 공용 재사용 가능 | 등록 대기 | 권한·정보 확인 | 원본 필요 |",
           "|---|---:|---:|---:|---:|---:|---:|"]
     demand = {}

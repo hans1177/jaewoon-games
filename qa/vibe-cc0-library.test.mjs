@@ -404,7 +404,7 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   const files=spawnSync('git',['--git-dir',bare,'ls-tree','-r','--name-only','vibe-gym-data'],{encoding:'utf8'}).stdout.trim().split('\n');
   assert.deepEqual(files.sort(),['ledger-summary.jsonl','op-stats.json']);          // GLB·미리보기는 올리지 않는다
   assert.equal(JSON.parse(summarize([{id:'a',gain:1}]).trim()).registered,false);
-  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:work}).published,true); // 장부는 계속 누적
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:work}).reason,'ALREADY_PUBLISHED'); // 동일 회차 중복 금지
   // 같은 출판기가 실제 연습 세션을 받으면 분야별 숫자만 데이터 브랜치에 보관한다.
   const practice=path.join(work,'build','practice'),gym=path.join(practice,'gym');
   fs.mkdirSync(gym,{recursive:true});
@@ -460,6 +460,10 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.equal(record.productionPromotionAllowed,false);
   assert.equal(JSON.stringify(record).includes('big/file.glb'),false);
   assert.equal(record.sessions,1);
+  assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).reason,'ALREADY_PUBLISHED');
+  const session2=JSON.parse(fs.readFileSync(path.join(practice,'session.json'),'utf8'));
+  session2.at='2026-11-11T00:01:00Z';
+  fs.writeFileSync(path.join(practice,'session.json'),JSON.stringify(session2));
   assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).published,true);
   const next=JSON.parse(spawnSync('git',['--git-dir',bare,'show','vibe-gym-data:practice-domains.json'],{encoding:'utf8'}).stdout);
   assert.equal(next.sessions,2);
@@ -507,6 +511,33 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.deepEqual(updated.rig.latest.dynamicClipPresent,['IDLE','MOVE','ATTACK','HIT']);
   assert.equal(updated.rig.latest.nativeRuntimeVerified,false);
   assert.equal(updated.rig.latest.gameApplied,false);
+});
+
+test('학습 저장 충돌: 두 작업의 오래된 기준 누계와 동일 회차 재전송을 안전하게 처리한다',()=>{
+  const bare=tmp(),a=tmp(),b=tmp();
+  assert.equal(spawnSync('git',['init','-q','--bare',bare]).status,0);
+  for(const dir of [a,b]){
+    const g=(...args)=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...args],{cwd:dir,encoding:'utf8'});
+    assert.equal(g('init','-q').status,0);
+    fs.writeFileSync(path.join(dir,'README'),'x');
+    assert.equal(g('add','-A').status,0);
+    assert.equal(g('commit','-qm','init').status,0);
+    assert.equal(g('remote','add','origin',bare).status,0);
+  }
+  const write=(dir,name,value)=>fs.writeFileSync(path.join(dir,name),JSON.stringify(value));
+  const score=n=>({PROP:{'outline:soft':{n,gainSum:n,keep:n,improved:n,broken:0}}});
+  const row=id=>({ledger:[{id,family:'PROP',arm:'outline:soft',gain:1,keep:true}]});
+  write(a,'stats.json',score(2));write(a,'ledger.json',row('initial'));
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:a}).published,true);
+  for(const dir of [a,b])assert.equal(pull({stats:'stats.json',cwd:dir}).found,true);
+  write(a,'stats.json',score(3));write(a,'ledger.json',row('a'));
+  write(b,'stats.json',score(4));write(b,'ledger.json',row('b'));
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:a}).published,true);
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:b}).published,true);
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:b}).reason,'ALREADY_PUBLISHED');
+  const show=file=>spawnSync('git',['--git-dir',bare,'show','vibe-gym-data:'+file],{encoding:'utf8'}).stdout;
+  assert.equal(JSON.parse(show('op-stats.json')).PROP['outline:soft'].n,5);
+  assert.deepEqual(show('ledger-summary.jsonl').trim().split('\n').map(x=>JSON.parse(x).id),['initial','a','b']);
 });
 
 test('파이썬·Blender 찾기: 실행 가능한 파이썬을 찾고, 잘못된 Blender 경로는 없는 것으로 본다', () => {

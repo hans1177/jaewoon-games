@@ -1,0 +1,116 @@
+# 바이브 자율 튜닝(AI 없음): 생성기 동물 수치를 픽셀 점수로만 조금씩 고쳐 tools/vibe_tuned/animal.json 에 쌓는다.
+# 2026-12-22 오너 "제작기 바이브 고도화 계속, 바이브 엔진 AI 도움 없이". 결과는 claude/ PR → PR 집사가 검사 통과 시 병합.
+name: Vibe Tuner
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      species:
+        description: '쉼표 목록(비우면 날짜 순환 자동 선택)'
+        required: false
+        default: ''
+      auto:
+        description: '자동 선택 종 수'
+        required: false
+        default: '4'
+      trials:
+        description: '종당 시도 수'
+        required: false
+        default: '6'
+permissions:
+  contents: read
+concurrency:
+  group: vibe-tuner
+  cancel-in-progress: false
+env:
+  VIBE_BLENDER_VERSION: '4.2.3'
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/vibe_animal.py
+            tools/vibe_town_building.py
+            tools/vibe_town_prop.py
+            tools/vibe_tuner.py
+            tools/vibe_object_score.py
+            tools/vibe_gemini.py
+            tools/vibe_tuned
+          sparse-checkout-cone-mode: false
+      - name: Restore cached Blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-lts
+          key: blender-${{ env.VIBE_BLENDER_VERSION }}-linux-x64
+      - name: Install Blender LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=2 -qq update >/dev/null || true
+          sudo apt-get -o Acquire::Retries=2 -qq install -y --no-install-recommends libxi6 libxkbcommon0 libsm6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libegl1 >/dev/null
+          pip install --quiet numpy pillow
+          dir="$HOME/blender-lts"
+          if [[ ! -x "$dir/blender" ]]; then
+            name="blender-${VIBE_BLENDER_VERSION}-linux-x64"
+            base="https://download.blender.org/release/Blender${VIBE_BLENDER_VERSION%.*}"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name.tar.xz" "$base/$name.tar.xz"
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/blender.sha256" "$base/blender-${VIBE_BLENDER_VERSION}.sha256"
+            want=$(awk -v f="$name.tar.xz" '$2==f{print $1}' "$RUNNER_TEMP/blender.sha256")
+            have=$(sha256sum "$RUNNER_TEMP/$name.tar.xz" | cut -d' ' -f1)
+            if [[ -z "$want" || "$want" != "$have" ]]; then echo "BLENDER_SHA256_MISMATCH"; exit 1; fi
+            mkdir -p "$dir"
+            tar -xJf "$RUNNER_TEMP/$name.tar.xz" -C "$dir" --strip-components=1
+          fi
+          printf 'VIBE_BLENDER_BINARY=%s\n' "$dir/blender" >> "$GITHUB_ENV"
+      - name: Tune
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED || 'YES' }}
+        run: |
+          set -euo pipefail
+          sp="${{ inputs.species }}"
+          if [[ -n "$sp" ]]; then sel=(--species "$sp"); else sel=(--auto "${{ inputs.auto || '4' }}"); fi
+          python3 tools/vibe_tuner.py --blender "$VIBE_BLENDER_BINARY" "${sel[@]}" --trials "${{ inputs.trials || '6' }}" --gemini | tee -a "$GITHUB_STEP_SUMMARY"
+          # 건물: 문화권 6개 중 2개씩 날짜 순환(지붕 경사·처마). 종을 지정한 수동 실행에서는 건너뛴다.
+          if [[ -z "$sp" ]]; then
+            python3 tools/vibe_tuner.py --generator building --blender "$VIBE_BLENDER_BINARY" --auto 2 --trials 4 --gemini | tee -a "$GITHUB_STEP_SUMMARY" || echo "VIBE_TUNER_BUILDING_FAILED"
+          fi
+      - name: App token
+        id: app
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Propose tuned numbers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- tools/vibe_tuned)" ]; then echo "VIBE_TUNER_NO_CHANGE"; exit 0; fi
+          branch="claude/vibe-tuner-${GITHUB_RUN_ID}"
+          head=$(git rev-parse HEAD)
+          # [제안 안정화 2026-12-22] gh -f 배열 인수 대신 JSON 파일(--input)로 보낸다(이전 실행: 403·"unexpected end of JSON input").
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
+          python3 - "$tree" "$RUNNER_TEMP/tree.json" <<'PY'
+          import json, subprocess, sys
+          base, out = sys.argv[1], sys.argv[2]
+          paths = [p for p in ("tools/vibe_tuned/animal.json", "tools/vibe_tuned/building.json")
+                   if subprocess.run(["git", "status", "--porcelain", "--", p], capture_output=True, text=True).stdout.strip()]
+          tree = [{"path": p, "mode": "100644", "type": "blob", "content": open(p, encoding="utf-8").read()} for p in paths]
+          json.dump({"base_tree": base, "tree": tree}, open(out, "w"))
+          PY
+          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)
+          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Vibe tuner: pixel-score parameter tuning (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
+          printf '## 요약\n바이브 자율 튜닝(AI 없음): 픽셀 점수가 오른 수치만 tools/vibe_tuned/animal.json·building.json 에 반영.\n\n## 기준\n- main: %s\n- finalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 생성기 자체 QA 통과 + 점수 상승 + 어두워짐·세부 손실 가드\n\n## 미검증\n- Studio\n' "$head" > "$RUNNER_TEMP/body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Vibe tuner: 자율 튜닝 수치 (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url

@@ -1,0 +1,196 @@
+{
+  "author": "Mare Essentia project / Kenney CC0 derivatives",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "targetAssetKey": "Terrain/field_nagasaki_kuroshio",
+  "sourceBrief": "docs/battle_backdrops/field/nagasaki.md",
+  "sourceRevision": "326d23dc50d9fa618e05ab9746b5df7031fc1b08",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/cliff-diagonal-rock.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "5c02a7c3c6682dce820f68188958a66d6c9295f1",
+      "sha256": "ea86d034034edb25bc1c32b739cc2d2165491eaed1da9144214bdf4d726f7f02",
+      "assetId": "106647122378745"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-pinedefaulta.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "f1217a9ee5b1d8f2027d39fe6bd151d20be5ab84",
+      "sha256": "60d8f352fa3659ed275e06cbddfecf8f92c8effe2977c2f2d7b29b6c9b582e46",
+      "assetId": "96327304419293"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/east-bamboo-grove.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "ca556ec07500d1ee8aeaa318074c3d5de870456f",
+      "sha256": "238c4cbeedf747dea96d579cf63301d35bb8709310f0405596c8f988dcc366e6",
+      "assetId": "89795645918974"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/rock-largea.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "3df13f56ceaa9da68e02a55e60a6961a33499d42",
+      "sha256": "54d1af74f985b9fa7e2419afec7440541189ad8ee870f41841c180a62cbde247",
+      "assetId": "115744463078304"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/plant-bushdetailed.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "77b9ff8e77d4b0d7a39918c5edb52629a0ea01db",
+      "sha256": "d5941df35a073d86b4dd56ce2aea1856718b70b8bff7d2005dfef66f7df443d5",
+      "assetId": "122146076805864"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/platform-beach.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "022004611a07e047b651e1ce2834961a9a5ba54d",
+      "sha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
+      "assetId": "96014457185133"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/ground-pathstraight.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "gitBlobSha1": "1c36a69223256e06d23f10a3790aa457cd1ce6f5",
+      "sha256": "86a1e88aaa028ccdfb98b6653c282c6aadb0fbccf9c4de00a834516b9bf79d37",
+      "assetId": "113383490461369"
+    }
+  ],
+  "modification": "Asymmetric coastal headlands, pine silhouettes, bamboo, scrub, rocks and an ochre trail. Existing meshes, UVs and normals preserved; materials recolored and source nodes placed within a single grounded scene root. Scenic land backdrop only, not a historical survey or playable collision surface.",
+  "sourceSha256": "6fdbae3740d85116702aee287c794b3645a7961d07ab35c1bddcfa2f04a08e12",
+  "sourceGitBlobSha1": "58ac9f29fdfc17c4dd564320741351fb828d4772",
+  "bytes": 100168,
+  "triangles": 2422,
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "myboxIntakeVerified": false,
+  "validation": "Exact GLB header, source and provenance hashes, strict single-parent scene graph and 2,422 triangles. The original import failed on duplicate parentage; repaired copy imports with 39 nodes and 19 mesh instances. Scene buffers, materials and seven source meshes are unchanged. Rendered and inspected frontal and oblique cameras matched to the hierarchy-only baseline. The existing beach support, path alignment and nearby pieces were adjusted by 11 transform-only overrides, with supported trail and vegetation samples resolved in the local digital model. No Roblox Studio, native-runtime, permission, registration or live-scene claim.",
+  "repairOf": {
+    "repositoryRef": "404853e67cd705e4262782149bda70e7f3f28586",
+    "stageBranch": "mare/mybox-stage/nagasaki-kuroshio",
+    "sha256": "ba560701deb753f6f7675a1f97f781e2de01a3a5a787179df2581f95ebda5938",
+    "gitBlobSha1": "8c2d7df2eb0a3e325caa7eb6d434e1538303b6e3",
+    "licenseSha256": "6780bea7c4b49a821ef8dc9580a35fd92ac9c6342fc56061844620f9339d0cbc",
+    "change": "Pruned 19 disconnected identity tmpParent nodes that double-parented the original 19 reachable mesh nodes; remapped reachable ids only. Active scene graph and transforms, mesh, material and BIN contents unchanged.",
+    "binChunkSha256": "5e498d2dfc51a32e261ddc1388375ac097a52cb78a506b2b4d5d0797f6be9728"
+  },
+  "visualReview": {
+    "state": "LOCAL_SOURCE_CONTACT_VERIFIED_REGISTRATION_HOLD",
+    "angles": [
+      "front",
+      "oblique"
+    ],
+    "observations": [
+      "The original beach support now passes beneath both trail pieces in all sampled points.",
+      "The paved strips meet without overlapping coplanar surfaces. No material or mesh replacement."
+    ],
+    "nativeRuntimeVerified": false
+  },
+  "layoutRepair": {
+    "repairedParentSha256": "62c0e08da26f5cb8e5ba78fdc9f2c6a200ff4dcb73763e9aef21e5da3b434cba",
+    "changes": [
+      {
+        "node": "tree-pinedefaulta_17",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "tree-pinedefaulta_20",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "tree-pinedefaulta_23",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "east-bamboo-grove_26",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "rock-largea_38",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "plant-bushdetailed_41",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "plant-bushdetailed_44",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "plant-bushdetailed_47",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "platform-beach_50",
+        "fields": [
+          "scale",
+          "translation"
+        ]
+      },
+      {
+        "node": "ground-pathstraight_53",
+        "fields": [
+          "translation"
+        ]
+      },
+      {
+        "node": "ground-pathstraight_56",
+        "fields": [
+          "scale",
+          "translation"
+        ]
+      }
+    ],
+    "proof": {
+      "checkedIn": "Blender 4.3.2, on exact exported and re-imported model",
+      "before": {
+        "trailSamples": 460,
+        "withoutBase": 198,
+        "coveredByBeach": 85,
+        "vegetationWithSupport": 1,
+        "existingVegetation": 7
+      },
+      "after": {
+        "trailSamples": 452,
+        "withoutBase": 0,
+        "coveredByBeach": 0,
+        "vegetationWithSupport": 7,
+        "existingVegetation": 7
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games (Iberian mill adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://poly.pizza/m/52yaPyaAAG",
+  "sourcePage": "https://poly.pizza/m/52yaPyaAAG",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_mill.glb",
+      "sha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+      "gitBlobSha1": "58895b8bdd93704fe2cae2c1318e136516d9d30a",
+      "assetId": "72010000611233",
+      "author": "Quaternius; Kenney; Jaewoon Games",
+      "originalUrl": "https://poly.pizza/m/52yaPyaAAG",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/windmill.glb",
+      "sha256": "4b14db045b66ff39b97b9b5fc0a0c2a6444dc3b9b9fe414d5ac7cae5dac28f97",
+      "gitBlobSha1": "58f1d27c27e4405dab0dd9c486b8eeb622cf502a",
+      "assetId": "124744982400234",
+      "author": "Quaternius",
+      "originalUrl": "https://poly.pizza/m/52yaPyaAAG",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "assetId": "92517354213611",
+      "author": "Kenney",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Adapt registered stage-two windmill: pale limestone/whitewashed tower, terracotta roof material, separate weathered timber sail material, side loading crates spaced clear of tower. Uniform scale preserves tower/rotor proportions within 12 x 12 x 14 stud envelope; ground-centered front -Z per source adaptation. All binary mesh, normals, original crate UV and RGB(A) atlas preserved. No new geometry.",
+  "sha256": "205ef71f228629bf09ae25d9066ebf50d22710b83204f962357378bfa164c89c",
+  "sourceSha256": "205ef71f228629bf09ae25d9066ebf50d22710b83204f962357378bfa164c89c",
+  "bytes": 347448,
+  "sourceSizeBytes": 347448,
+  "triangles": 7979,
+  "sceneTriangles": 7979,
+  "staticBounds": {
+    "min": [
+      -4.859755368263408,
+      0,
+      -3.0608396568601295
+    ],
+    "max": [
+      4.859755368263409,
+      13.999999999999998,
+      3.0608396568601295
+    ]
+  },
+  "dimensions": [
+    9.72,
+    14,
+    6.122
+  ],
+  "cultureId": "iberia",
+  "modelRole": "mill",
+  "stage": 2,
+  "sourceRevision": "e735b949186911caa8cf10e331c0c458de6376f4",
+  "sourceUniverseId": "10775310508",
+  "textureInfo": [
+    {
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "sha256": "451e1d7a53b8e76f4b2ee58742e241509fee5f82cf2cee6e3f7aca86ba718abe"
+    }
+  ],
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_AND_REGISTERED_IDS_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ENVELOPE_CRATE_SPACING_RGB_PNG_HEADER_CHECKED",
+  "missingRequiredDetails": [
+    "Tower and sails full-color UV textures and actual PBR maps not present in original; crate atlas preserved. Exact historical architecture, front orientation visual check, sail pivot/motion, collision, mobile QA, universe permission recheck, registration pending. Footprint is inside maximum envelope, not exact 12 x 12."
+  ],
+  "sourceGitBlobSha1": "cd01d6b3f6a49f3f3c32e9bbb02595d0c52d71a1"
+}

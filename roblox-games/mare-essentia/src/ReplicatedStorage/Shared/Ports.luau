@@ -2,6 +2,8 @@
 -- 항구, 상품, 나라 데이터. 좌표는 위도/경도(도)이며 항해 거리 계산에 쓴다.
 
 export type Good = {
+	shelfStockTrade: boolean?, -- 항구의 실제 재고로만 거래하는 일반품.
+	captureOnly: boolean?, -- 정확한 성체 해양 포획 영수증만 획득; 매입·산지·도시 재고 없음.
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
@@ -19,6 +21,7 @@ export type Port = {
 	produces: { string }, -- 싸게 파는 품목
 	demands: { string }, -- 비싸게 사는 품목
 	shipyard: boolean,
+	coastal: boolean?, -- nil은 종전의 해안·수운 항구; false는 실제로 확인된 내륙 도시만
 }
 
 export type Nation = {
@@ -38,11 +41,15 @@ local Goods: { [string]: Good } = {
 	wool = { id = "wool", name = "양모", basePrice = 40, resourceKind = "textile", knowledgeId = "goods_linen" },
 	coal = { id = "coal", name = "석탄", basePrice = 20, resourceKind = "energy", knowledgeId = "min_coal_seam" },
 	spice = { id = "spice", name = "향신료", basePrice = 120, resourceKind = "spice", knowledgeId = "geo_spice_islands" },
+	milk = { id = "milk", name = "우유", basePrice = 15, resourceKind = "animal", knowledgeId = "good_cheese" }, -- 치즈를 만드는 실제 원유,
 	cheese = { id = "cheese", name = "치즈", basePrice = 35, resourceKind = "food", knowledgeId = "good_cheese" },
 	wine = { id = "wine", name = "와인", basePrice = 80, resourceKind = "drink", knowledgeId = "good_wine" },
 	cloth = { id = "cloth", name = "직물", basePrice = 60, resourceKind = "textile", knowledgeId = "goods_linen" },
 	amber = { id = "amber", name = "호박", basePrice = 150, resourceKind = "gem", knowledgeId = "min_amber" },
 	fish = { id = "fish", name = "생선", basePrice = 15, resourceKind = "food", knowledgeId = "zoo_flying_fish" },
+	-- 고유 성체 1마리/화물칸 1개. 일반 생선보다 높은 소액 판매가; 포획 영수증 외 공급 없음.
+	capture_swordfish = { id = "capture_swordfish", name = "황새치", basePrice = 45, resourceKind = "marine", knowledgeId = "zoo_swordfish", captureOnly = true },
+	capture_mahi = { id = "capture_mahi", name = "만새기", basePrice = 30, resourceKind = "marine", knowledgeId = "zoo_mahi", captureOnly = true },
 	iron = { id = "iron", name = "철", basePrice = 50, resourceKind = "ore", knowledgeId = "min_iron_ore" },
 	timber = { id = "timber", name = "목재", basePrice = 25, resourceKind = "timber", knowledgeId = "bot_oak" },
 	salt = { id = "salt", name = "소금", basePrice = 18, resourceKind = "stone", knowledgeId = "min_rock_salt" },
@@ -95,6 +102,8 @@ local Goods: { [string]: Good } = {
 	logwood = { id = "logwood", name = "로그우드", basePrice = 95, resourceKind = "timber", knowledgeId = "am_logwood_tree" },
 	cochineal = { id = "cochineal", name = "코치닐", basePrice = 260, resourceKind = "chemical", knowledgeId = "chem_indigo" },
 	maize = { id = "maize", name = "옥수수", basePrice = 30, resourceKind = "food", knowledgeId = "am_maize_plant" },
+	potato = { id = "potato", name = "감자", basePrice = 22, resourceKind = "crops", knowledgeId = "am_potato", shelfStockTrade = true },
+	apple = { id = "apple", name = "사과", basePrice = 24, resourceKind = "crops", knowledgeId = "bot_apple", shelfStockTrade = true },
 	vanilla = { id = "vanilla", name = "바닐라", basePrice = 270, resourceKind = "spice", knowledgeId = "bot_vanilla" },
 	brazilwood = { id = "brazilwood", name = "브라질나무", basePrice = 110, resourceKind = "timber", knowledgeId = "am_brazilwood_tree" },
 	kauri = { id = "kauri", name = "카우리 목재", basePrice = 100, resourceKind = "timber", knowledgeId = "pac_kauri_tree" },
@@ -106,7 +115,7 @@ local Goods: { [string]: Good } = {
 	ambergris = { id = "ambergris", name = "용연향", basePrice = 280, resourceKind = "animal", knowledgeId = "zoo_sperm_whale" },
 }
 
--- [자원 분류] 기존 교역품 69종 + 이후 제품 제조법에서 생성되는 모든 품목을 동일한 기준으로 분류한다.
+-- [자원 분류] 기본 교역품과 이후 제품 제조법에서 생성되는 모든 품목을 동일한 기준으로 분류한다.
 local ResourceKinds = {
 	{ id = "ore", name = "광석·금속", discipline = "mineralogy" },
 	{ id = "stone", name = "암석·석재·염류", discipline = "mineralogy" },
@@ -129,15 +138,16 @@ local ResourceKinds = {
 local Ports: { [string]: Port } = {
 	london = {
 		id = "london", name = "런던", country = "england", lat = 51.51, lon = -0.13,
-		produces = { "wool", "coal", "tin" }, demands = { "spice", "wine", "amber", "tea", "silk", "porcelain", "whale_oil", "marble", "coral", "saffron", "carpet", "dates", "raisins", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "maize", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "wool", "coal", "tin" }, demands = { "milk", "spice", "wine", "amber", "tea", "silk", "porcelain", "whale_oil", "marble", "coral", "saffron", "carpet", "dates", "raisins", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "jade", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "maize", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate", "apple" }, shipyard = true,
 	},
 	amsterdam = {
 		id = "amsterdam", name = "암스테르담", country = "netherlands", lat = 52.37, lon = 4.90,
-		produces = { "spice", "cheese", "tea", "porcelain" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
+		produces = { "spice", "cheese", "tea", "porcelain", "milk" }, demands = { "wool", "timber", "iron", "whale_oil", "marble", "coral", "carpet", "dates", "cotton", "leather", "ivory", "pepper", "pearls", "gold", "palm_oil", "gum_arabic", "ebony", "feathers", "cloves", "nutmeg", "cinnamon", "indigo", "rice", "gems", "ambergris", "lacquer", "camphor", "ginseng", "copper", "sandalwood", "cocoa", "mahogany", "rum", "logwood", "cochineal", "vanilla", "brazilwood", "kauri", "sealskin", "pearl_shell", "guano", "nitrate" }, shipyard = true,
 	},
 	rouen = {
 		id = "rouen", name = "루앙", country = "france", lat = 49.44, lon = 1.10,
-		produces = { "wine", "cloth", "salt", "tin" }, demands = { "coal", "fish", "iron", "incense", "cotton", "leather", "palm_oil", "indigo", "ambergris", "logwood", "cochineal", "vanilla", "brazilwood", "guano", "nitrate" }, shipyard = true,
+		-- 기존 노르망디 과수원 지역의 사과가 루앙 시장에 들어온다. 장부 공급은 개인 농장 권리가 아니다.
+		produces = { "wine", "cloth", "salt", "tin", "apple" }, demands = { "coal", "fish", "iron", "incense", "cotton", "leather", "palm_oil", "indigo", "ambergris", "logwood", "cochineal", "vanilla", "brazilwood", "guano", "nitrate" }, shipyard = true,
 	},
 	copenhagen = {
 		id = "copenhagen", name = "코펜하겐", country = "denmark", lat = 55.68, lon = 12.57,
@@ -165,7 +175,8 @@ local Ports: { [string]: Port } = {
 	},
 	dublin = {
 		id = "dublin", name = "더블린", country = "ireland", lat = 53.35, lon = -6.26,
-		produces = { "wool", "beer" }, demands = { "iron", "sugar", "raisins" }, shipyard = false,
+		-- 감자는 수입 수요만 있고 초기 현지 재고·생산은 없다.
+		produces = { "wool", "beer" }, demands = { "iron", "sugar", "raisins", "potato" }, shipyard = false,
 	},
 	bordeaux = {
 		id = "bordeaux", name = "보르도", country = "france", lat = 44.84, lon = -0.58,
@@ -829,7 +840,8 @@ local Ports: { [string]: Port } = {
 	},
 	guayaquil = {
 		id = "guayaquil", name = "과야킬", country = "quito", lat = -2.30, lon = -79.90,
-		produces = { "cocoa", "timber", "rice" }, demands = { "cloth", "iron", "wine", "salt" }, shipyard = false,
+		-- 기존 과야킬 시장은 에콰도르 안데스산 감자를 받는 게임 내 유통항이다.
+		produces = { "cocoa", "timber", "rice", "potato" }, demands = { "cloth", "iron", "wine", "salt" }, shipyard = false,
 	},
 	callao = {
 		id = "callao", name = "카야오", country = "peru", lat = -12.10, lon = -77.20,

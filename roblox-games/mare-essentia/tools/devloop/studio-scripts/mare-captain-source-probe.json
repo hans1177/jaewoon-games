@@ -1,0 +1,11 @@
+[
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "\nlocal rs=game:GetService('ReplicatedStorage') local people=rs:WaitForChild('MareAssets'):WaitForChild('People')\nlocal A=require(rs.Shared.AssetIds) local out={}\nlocal keys={} for k,_ in A do local s=tostring(k):match('^People/(captain_source_.+)$') if s and not s:find('shoe') and not s:find('hat') then table.insert(keys,s) end end\ntable.sort(keys)\nlocal t0=os.clock()\nfor _,k in keys do\n local m=people:FindFirstChild(k) local d=os.clock()+6 while not m and os.clock()<d do task.wait(0.3) m=people:FindFirstChild(k) end\n if not m then table.insert(out,k..'=MISSING') else\n  local mesh,skinned,bones,names=0,0,0,{}\n  for _,x in m:GetDescendants() do\n   if x:IsA('MeshPart') then mesh+=1 if x.HasSkinnedMesh then skinned+=1 end if #names<6 then table.insert(names,x.Name) end\n   elseif x:IsA('Bone') then bones+=1 end\n  end\n  local ok,cf,size=pcall(function() return m:GetBoundingBox() end)\n  table.insert(out,string.format('%s=%s mesh=%d skin=%d bones=%d size=%s [%s]',k,m.ClassName,mesh,skinned,bones,ok and tostring(size) or '?',table.concat(names,';')))\n end\nend\nreturn 'SOURCES '..#keys..' | '..table.concat(out,' || ')\n"
+ }
+]

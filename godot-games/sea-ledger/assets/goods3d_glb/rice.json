@@ -1,0 +1,61 @@
+{
+ "good": "rice",
+ "art": "rice.png",
+ "art_sha256": "af0025b8829db2b72e4ddd6534be0b4b4f86bea358b144b1f1fc9e8ac69192b4",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.75,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7782,
+   "iou": 0.7364
+  },
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7255,
+   "iou": 0.6469
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.6684,
+   "iou": 0.5615
+  },
+  {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.7292,
+   "iou": 0.6532
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 57864,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 11519,
+ "score": 0.7782,
+ "iou": 0.7364,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 90.7,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

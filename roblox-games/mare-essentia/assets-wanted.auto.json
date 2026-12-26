@@ -1,47 +1,5 @@
 [
   {
-    "id": "auto-slot-sea_brazil_far",
-    "kind": "Naval",
-    "purpose": "해전 자동 배치 · brazil · 해전 배경 먼 해안선 · 필요 슬롯 1개",
-    "status": "missing",
-    "candidates": [
-      "Quaternius (CC0)",
-      "Kenney (CC0)",
-      "Poly Pizza CC0 모델",
-      "오너 드롭박스 업로드"
-    ],
-    "inboxPath": "assets/inbox/Naval/sea_brazil_far.glb",
-    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
-    "id": "auto-slot-sea_cape_far",
-    "kind": "Naval",
-    "purpose": "해전 자동 배치 · cape · 해전 배경 먼 해안선 · 필요 슬롯 1개",
-    "status": "missing",
-    "candidates": [
-      "Quaternius (CC0)",
-      "Kenney (CC0)",
-      "Poly Pizza CC0 모델",
-      "오너 드롭박스 업로드"
-    ],
-    "inboxPath": "assets/inbox/Naval/sea_cape_far.glb",
-    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
-    "id": "auto-slot-sea_caribbean_far",
-    "kind": "Naval",
-    "purpose": "해전 자동 배치 · caribbean · 해전 배경 먼 해안선 · 필요 슬롯 1개",
-    "status": "missing",
-    "candidates": [
-      "Quaternius (CC0)",
-      "Kenney (CC0)",
-      "Poly Pizza CC0 모델",
-      "오너 드롭박스 업로드"
-    ],
-    "inboxPath": "assets/inbox/Naval/sea_caribbean_far.glb",
-    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
     "id": "auto-slot-alexandria_landmark_full",
     "kind": "Town",
     "purpose": "항구 자동 배치 · alexandria 알렉산드리아 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
@@ -98,6 +56,48 @@
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
+    "id": "auto-slot-goa_landmark_full",
+    "kind": "Town",
+    "purpose": "항구 자동 배치 · goa 고아 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "Quaternius (CC0)",
+      "Kenney (CC0)",
+      "Poly Pizza CC0 모델",
+      "오너 드롭박스 업로드"
+    ],
+    "inboxPath": "assets/inbox/Town/goa_landmark_full.glb",
+    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+    "id": "auto-slot-istanbul_landmark_full",
+    "kind": "Town",
+    "purpose": "항구 자동 배치 · istanbul 이스탄불 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "Quaternius (CC0)",
+      "Kenney (CC0)",
+      "Poly Pizza CC0 모델",
+      "오너 드롭박스 업로드"
+    ],
+    "inboxPath": "assets/inbox/Town/istanbul_landmark_full.glb",
+    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+    "id": "auto-slot-malacca_landmark_full",
+    "kind": "Town",
+    "purpose": "항구 자동 배치 · malacca 말라카 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "Quaternius (CC0)",
+      "Kenney (CC0)",
+      "Poly Pizza CC0 모델",
+      "오너 드롭박스 업로드"
+    ],
+    "inboxPath": "assets/inbox/Town/malacca_landmark_full.glb",
+    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
     "id": "auto-slot-am_anaconda",
     "kind": "Animals",
     "purpose": "백과 실물 자동 배치 · am_anaconda 아나콘다 · 탐험 발견물 전용 실물(reptile) · 필요 슬롯 1개",
@@ -112,9 +112,9 @@
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
-    "id": "auto-slot-am_bald_eagle",
+    "id": "auto-slot-am_cod_grand",
     "kind": "Animals",
-    "purpose": "백과 실물 자동 배치 · am_bald_eagle 흰머리수리 · 탐험 발견물 전용 실물(bird) · 필요 슬롯 1개",
+    "purpose": "백과 실물 자동 배치 · am_cod_grand 그랜드뱅크 대구 · 탐험 발견물 전용 실물(fish) · 필요 슬롯 1개",
     "status": "missing",
     "candidates": [
       "Quaternius (CC0)",
@@ -122,7 +122,7 @@
       "Poly Pizza CC0 모델",
       "오너 드롭박스 업로드"
     ],
-    "inboxPath": "assets/inbox/Animals/am_bald_eagle.glb",
+    "inboxPath": "assets/inbox/Animals/am_cod_grand.glb",
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {

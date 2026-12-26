@@ -1,0 +1,3458 @@
+{
+"note": "tools/port_kits.py 가 만든다. 로블록스판 assets/town 원본 키만 쓴다.",
+"kits": {
+"acapulco": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"acre": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"aden": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"agadir": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"ajaccio": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"alexandria": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "alexandria_street_lamp",
+"stalls": [
+"alexandria_stall_carpet",
+"alexandria_stall_coffee",
+"alexandria_stall_cotton",
+"alexandria_stall_dates",
+"alexandria_stall_incense",
+"alexandria_stall_p_cloth_cotton"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": true
+},
+"algiers": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"ambon": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"amoy": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"amsterdam": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "amsterdam_plaza_center",
+"lamp": "amsterdam_street_lamp",
+"stalls": [
+"amsterdam_stall_b_amsterdam_aged_cheese",
+"amsterdam_stall_cheese",
+"amsterdam_stall_p_aged_cheese",
+"amsterdam_stall_p_tea_cure",
+"amsterdam_stall_porcelain",
+"amsterdam_stall_spice"
+],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": true
+},
+"ancona": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"antwerp": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"athens": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"auckland": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"banda": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"bandar_abbas": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"bangkok": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"barcelona": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"basra": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"batavia": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "batavia_street_lamp",
+"stalls": [
+"batavia_stall_b_batavia_tea_cure",
+"batavia_stall_cloves",
+"batavia_stall_coffee",
+"batavia_stall_p_sake"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": true
+},
+"beirut": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"belem": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"benghazi": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"benguela": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"bergen": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"bissau": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"bone": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"bordeaux": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"boston": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "boston_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": true
+},
+"bridgetown": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"brunei": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"buenos_aires": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"busan": {
+"region": "east_asia",
+"landmark": "busan_landmark_full",
+"plaza": "busan_plaza_center",
+"lamp": "busan_street_lamp",
+"stalls": [
+"busan_stall_cotton",
+"busan_stall_fish",
+"busan_stall_ginseng",
+"busan_stall_rice"
+],
+"houses": [],
+"own": true
+},
+"cadiz": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"cagliari": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"calabar": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"calcutta": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"calicut": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "calicut_plaza_center",
+"lamp": "calicut_street_lamp",
+"stalls": [
+"calicut_stall_cinnamon",
+"calicut_stall_cotton",
+"calicut_stall_ivory",
+"calicut_stall_pepper"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": true
+},
+"callao": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"campeche": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"candia": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"canton": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "canton_plaza_center",
+"lamp": "canton_street_lamp",
+"stalls": [
+"canton_stall_lacquer",
+"canton_stall_porcelain",
+"canton_stall_silk",
+"canton_stall_tea"
+],
+"houses": [],
+"own": true
+},
+"cape_town": {
+"region": "east_africa",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "cape_town_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_3",
+"istanbul_trade_2"
+],
+"own": true
+},
+"cartagena": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"cartagena_indias": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"casablanca": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"charleston": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"cochin": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"colombo": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"copenhagen": {
+"region": "north_sea",
+"landmark": "copenhagen_landmark_full",
+"plaza": "copenhagen_plaza_center",
+"lamp": "copenhagen_street_lamp",
+"stalls": [
+"copenhagen_stall_amber",
+"copenhagen_stall_beer",
+"copenhagen_stall_fish",
+"copenhagen_stall_whale_oil"
+],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": true
+},
+"corfu": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"dakar": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"damietta": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"darwin": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"diu": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"dublin": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"edinburgh": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"edo": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "japan_plaza_center",
+"lamp": "japan_street_lamp",
+"stalls": [
+"japan_stall_barrel",
+"japan_stall_ceramic",
+"japan_stall_cloth",
+"japan_stall_crate",
+"japan_stall_curio",
+"japan_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"elmina": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"famagusta": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"freetown": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"funchal": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"gdansk": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"genoa": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"gibraltar": {
+"region": "atlantic_europe",
+"landmark": "gibraltar_landmark_full",
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": true
+},
+"glasgow": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"goa": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "goa_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": true
+},
+"gothenburg": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "gothenburg_plaza_center",
+"lamp": "gothenburg_street_lamp",
+"stalls": [
+"gothenburg_stall_fish",
+"gothenburg_stall_iron",
+"gothenburg_stall_timber"
+],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": true
+},
+"guam": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"guayaquil": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"hakodate": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "japan_plaza_center",
+"lamp": "japan_street_lamp",
+"stalls": [
+"japan_stall_barrel",
+"japan_stall_ceramic",
+"japan_stall_cloth",
+"japan_stall_crate",
+"japan_stall_curio",
+"japan_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"halifax": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"hamburg": {
+"region": "north_sea",
+"landmark": "hamburg_landmark_full",
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": true
+},
+"havana": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "havana_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": true
+},
+"helsinki": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"hobart": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"hoi_an": {
+"region": "southeast_asia",
+"landmark": "hoi_an_landmark_full",
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": true
+},
+"honolulu": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"hull": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"incheon": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"istanbul": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "istanbul_plaza_center",
+"lamp": "istanbul_street_lamp",
+"stalls": [
+"istanbul_stall_carpet",
+"istanbul_stall_coffee",
+"istanbul_stall_pearls",
+"istanbul_stall_porcelain",
+"istanbul_stall_saffron",
+"istanbul_stall_silk"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": true
+},
+"jeddah": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"kilwa": {
+"region": "east_africa",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_3",
+"istanbul_trade_2"
+],
+"own": false
+},
+"kingston": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"koenigsberg": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"la_guaira": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"la_rochelle": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"lagos": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"las_palmas": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"lisbon": {
+"region": "atlantic_europe",
+"landmark": "lisbon_landmark_full",
+"plaza": "lisbon_plaza_center",
+"lamp": "lisbon_street_lamp",
+"stalls": [
+"lisbon_stall_pepper",
+"lisbon_stall_porcelain",
+"lisbon_stall_salt",
+"lisbon_stall_sugar"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": true
+},
+"livorno": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"london": {
+"region": "north_sea",
+"landmark": "london_landmark_full",
+"plaza": "london_plaza_center",
+"lamp": "london_street_lamp",
+"stalls": [
+"london_stall_coal",
+"london_stall_tin",
+"london_stall_wool"
+],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": true
+},
+"luanda": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"lubeck": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"macau": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"madras": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"makassar": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"malacca": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"malaga": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"manila": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"marseille": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"messina": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"mocha": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"mogadishu": {
+"region": "east_africa",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_3",
+"istanbul_trade_2"
+],
+"own": false
+},
+"mombasa": {
+"region": "east_africa",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_3",
+"istanbul_trade_2"
+],
+"own": false
+},
+"montevideo": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"mozambique": {
+"region": "east_africa",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_3",
+"istanbul_trade_2"
+],
+"own": false
+},
+"muscat": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"nagasaki": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "nagasaki_plaza_center",
+"lamp": "nagasaki_street_lamp",
+"stalls": [
+"nagasaki_stall_copper",
+"nagasaki_stall_lacquer",
+"nagasaki_stall_porcelain",
+"nagasaki_stall_silver"
+],
+"houses": [],
+"own": true
+},
+"naples": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"nassau": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"new_orleans": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"new_york": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"ningbo": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"oran": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"osaka": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "japan_plaza_center",
+"lamp": "japan_street_lamp",
+"stalls": [
+"japan_stall_barrel",
+"japan_stall_ceramic",
+"japan_stall_cloth",
+"japan_stall_crate",
+"japan_stall_curio",
+"japan_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"oslo": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"ouidah": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"palermo": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"palma": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"panama": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"paramaribo": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"perth": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"philadelphia": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"plymouth": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"ponta_delgada": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"port_louis": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"port_moresby": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"port_of_spain": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"porto": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"portobelo": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"praia": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"quebec": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"ragusa": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"rangoon": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"recife": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"rhodes": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"riga": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"rio": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"rotterdam": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"rouen": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "rouen_plaza_center",
+"lamp": "rouen_street_lamp",
+"stalls": [
+"rouen_stall_cloth",
+"rouen_stall_salt",
+"rouen_stall_tin",
+"rouen_stall_wine"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": true
+},
+"safi": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"saint_louis": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"salvador": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"san_francisco": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"san_juan": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"santo_domingo": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"sao_tome": {
+"region": "west_africa",
+"landmark": null,
+"plaza": "wafrica_plaza_center",
+"lamp": "wafrica_street_lamp",
+"stalls": [],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_2",
+"wafrica_house_3"
+],
+"own": false
+},
+"seville": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "seville_plaza_center",
+"lamp": "seville_street_lamp",
+"stalls": [
+"seville_stall_leather",
+"seville_stall_pepper",
+"seville_stall_sugar",
+"seville_stall_wine"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": true
+},
+"shanghai": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"singapore": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"sitka": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"smyrna": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"split": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"st_helena": {
+"region": "atlantic_europe",
+"landmark": null,
+"plaza": "south_plaza_center",
+"lamp": "south_street_lamp",
+"stalls": [
+"south_stall_barrel",
+"south_stall_ceramic",
+"south_stall_cloth",
+"south_stall_crate",
+"south_stall_curio",
+"south_stall_fish"
+],
+"houses": [
+"village-house-1",
+"village-house-2",
+"village-inn",
+"london_house_3",
+"london_tavern_1"
+],
+"own": false
+},
+"st_johns": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"st_petersburg": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"stockholm": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"surat": {
+"region": "south_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"wafrica_house_2"
+],
+"own": false
+},
+"suva": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"sydney": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"syracuse": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"tahiti": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"tainan": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"tallinn": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"tangier": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"ternate": {
+"region": "southeast_asia",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"wafrica_house_1",
+"istanbul_trade_3"
+],
+"own": false
+},
+"thessaloniki": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"tianjin": {
+"region": "east_asia",
+"landmark": null,
+"plaza": "eastasia_plaza_center",
+"lamp": "eastasia_street_lamp",
+"stalls": [
+"eastasia_stall_barrel",
+"eastasia_stall_ceramic",
+"eastasia_stall_cloth",
+"eastasia_stall_crate",
+"eastasia_stall_curio",
+"eastasia_stall_fish"
+],
+"houses": [],
+"own": false
+},
+"toulon": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"trieste": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"tripoli": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"tunis": {
+"region": "red_sea",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3"
+],
+"own": false
+},
+"valencia": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"valletta": {
+"region": "mediterranean",
+"landmark": null,
+"plaza": "levant_plaza_center",
+"lamp": "levant_street_lamp",
+"stalls": [
+"levant_stall_barrel",
+"levant_stall_ceramic",
+"levant_stall_cloth",
+"levant_stall_crate",
+"levant_stall_curio",
+"levant_stall_fish"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": false
+},
+"valparaiso": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"vancouver": {
+"region": "americas",
+"landmark": null,
+"plaza": "tropical_plaza_center",
+"lamp": "tropical_street_lamp",
+"stalls": [
+"tropical_stall_barrel",
+"tropical_stall_ceramic",
+"tropical_stall_cloth",
+"tropical_stall_crate",
+"tropical_stall_curio",
+"tropical_stall_fish"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": false
+},
+"venice": {
+"region": "mediterranean",
+"landmark": "venice_landmark_full",
+"plaza": "venice_plaza_center",
+"lamp": "venice_street_lamp",
+"stalls": [
+"venice_stall_coffee",
+"venice_stall_glass",
+"venice_stall_silk"
+],
+"houses": [
+"istanbul_trade_1",
+"istanbul_trade_2",
+"istanbul_trade_3",
+"village-house-2"
+],
+"own": true
+},
+"veracruz": {
+"region": "americas",
+"landmark": "veracruz_landmark_full",
+"plaza": "tropical_plaza_center",
+"lamp": "veracruz_street_lamp",
+"stalls": [
+"veracruz_stall_cochineal",
+"veracruz_stall_cocoa",
+"veracruz_stall_silver",
+"veracruz_stall_vanilla"
+],
+"houses": [
+"veracruz_house_1",
+"veracruz_house_2",
+"veracruz_house_villa",
+"veracruz_harbor_1",
+"veracruz_scholar_1"
+],
+"own": true
+},
+"visby": {
+"region": "north_sea",
+"landmark": null,
+"plaza": "britain_plaza_center",
+"lamp": "britain_street_lamp",
+"stalls": [],
+"houses": [
+"london_house_1",
+"london_house_2",
+"london_house_3",
+"london_house_merchant",
+"amsterdam_house_2"
+],
+"own": false
+},
+"zanzibar": {
+"region": "east_africa",
+"landmark": null,
+"plaza": "zanzibar_plaza_center",
+"lamp": "zanzibar_street_lamp",
+"stalls": [
+"zanzibar_stall_ambergris",
+"zanzibar_stall_cloves",
+"zanzibar_stall_ivory"
+],
+"houses": [
+"wafrica_house_1",
+"wafrica_house_3",
+"istanbul_trade_2"
+],
+"own": true
+}
+}
+}

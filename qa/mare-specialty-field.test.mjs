@@ -43,18 +43,19 @@ test('퀘스트 대화 연출: 말하는 사람·초상·사연 대화·결과 �
   for (const f of ['portraitFor', 'storyTalk', 'questTalkLines', 'checkQuestTalks']) assert.match(game, new RegExp(`function H\\.${f}\\(`));
   assert.match(game, /if H\.checkQuestTalks then H\.checkQuestTalks\(\) end/);
   assert.match(game, /face\.Name = "ResultSpeaker"/);
-  assert.match(game, /AssetIds\["Portraits\/comp_" \.\. id\]/);
+  assert.ok(game.includes('string.match(key, "^Portraits/comp_([%w_]+)$")'));
 });
 
 test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 원본 전체를 표시한다', () => {
   assert.match(game, /COMPANION_PORTRAIT\[id\] = \{ atlas = "comp_" \.\. id, offset = Vector2.zero, size = Vector2.zero \}/);
-  assert.match(game, /local own = nationId and AssetIds\["Portraits\/hero_" \.\. nationId\]/);
-  assert.match(game, /if own then return own, Vector2.zero, Vector2.zero end/);
+  assert.match(game, /AssetIds\["Portraits\/hero_" \.\. nationId \.\. "_v2_" \.\. key\]/);
+  assert.match(game, /if choice == value and H\.capPortraitAsset then return H\.capPortraitAsset\(value\) end/);
   assert.match(game, /local keeperKey = if role == "merchant" then "trade" else role/);
   assert.match(game, /local useAtlas = portraitOffset ~= nil and string.sub\(asset, 1, 5\) ~= "comp_"/);
   assert.match(game, /\(image.size or Vector2.new\(256, 336\)\) \* scale/);
-  assert.match(game, /if portraitSpec then \(portraitSpec.size or PORTRAIT_SIZE\) \* fk/);
-  assert.match(game, /if nid and AssetIds\["Portraits\/hero_" \.\. nid\] then\s*table.insert\(out, "hero:" \.\. nid\)/);
+  assert.match(game, /H\.portraitFor\(\{ key = "comp:" \.\. companionId \}, true\)/);
+  assert.match(game, /if n\.name == view\.player\.nation then return H\.captainPortraitChoices\(id\) end/);
+  assert.ok(game.includes('choices[index] = "hv2:" .. nationId .. ":" .. key'));
   assert.match(game, /if exact then return nil end/);
   assert.match(game, /return H.portraitFor\(\{ key = "keeper:tavern" \}, true\)/);
   assert.match(game, /face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit/);
@@ -76,7 +77,11 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(field, /math\.floor\(pl\.hp - before \+ 0\.5\)/);
   const say = naval.slice(naval.indexOf('local function navalSay('), naval.indexOf('-- [해전 전술 판넬]'));
   assert.match(say, /if not support then return false end/);
-  assert.match(say, /if not dutyField and now < adviceNext then return false end/);
+  // Manual crew-status taps bypass only idle advice cooldown, never live duty.
+  assert.match(say, /elseif adviceLine:GetAttribute\("NavalDutyActive"\) then return false/);
+  assert.match(say, /elseif not crew and \(adviceShown\[key\] or 0\) >= 2 then return false end/);
+  assert.match(say, /if not dutyField and not crew and now < adviceNext then return false end/);
+  assert.match(say, /if not receipt and \(now < \(adviceShown\[key\] or 0\) or now < \(adviceShown\.dutyNext or 0\)\) then return false end/);
   assert.match(say, /adviceShown\.serial == serial/);
   assert.match(say, /adviceShown\[key\] = now \+ \(if dutyField == "speed" then 24 else 12\)/);
   assert.match(say, /adviceShown\.dutyNext = now \+ 3/);
@@ -85,7 +90,9 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
   assert.match(perk, /state\.lastBattle\.companionSupport = applied/);
   assert.match(perk, /if amount > 0 then\s+table\.insert\(applied/);
-  assert.match(game, /if final and final\.pending == false then return final\.companionSupport end/);
+  const onSettle = game.slice(game.indexOf('onSettle = function()'), game.indexOf('onDone = function(flairScore)'));
+  assert.match(onSettle, /local result = call\("ResolveBattle", \{ flee = false \}\)\s+if result and result\.ok then resolved = true end/);
+  assert.match(onSettle, /if resolved and final and final\.pending == false then\s+return final\.companionSupport\s+end/);
   assert.match(naval, /receipt\.amount > 0/);
   assert.match(naval, /navalSay\("settled_" \.\. receipt\.field/);
 });
@@ -128,4 +135,37 @@ test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () 
   assert.match(field, /FieldSupportEffect/);
   for (const name of ['돌격의 맹세','폭풍 포화','성역의 가호','생명의 손길','승리의 항로','황금의 축복','전장의 해석']) assert.ok(field.includes(name));
   assert.doesNotMatch(field, /필살기 8단/);
+});
+
+test('start artwork is a single registered full scene with a heading scrim', () => {
+  const start = game.slice(game.indexOf('local titleGui = overlayGui("TitleBackdrop", 1)'), game.indexOf('local titlePanel = Instance.new("Frame")'));
+  assert.match(start, /AssetIds\["CardArt\/event_title_sea"\]/);
+  assert.doesNotMatch(start, /event_title_ship|ship\.Name = "TitleShip"/);
+  assert.match(start, /TitleHeadingScrim/);
+  assert.doesNotMatch(start, /TitlePaintedShip|TitleForegroundWater/);
+});
+
+test('opening action controls sit above content overflow without weakening save confirmation', () => {
+  const title = game.slice(game.indexOf('renderTitle = function()'), game.indexOf('H.wasTitle = false'));
+  const intro = game.slice(game.indexOf('local function openDlg(spec, onDone)'), game.indexOf('-- [주점 대화] 기존 중앙 인물'));
+  assert.match(title, /footer\.Parent = titlePanel/);
+  assert.match(title, /selectedSummary\.Name = "TitleSelectedNation"/);
+  assert.match(title, /local go = mkButton\(footer,/);
+  assert.match(title, /if not H\.titleFirstConfirm and not H\.titleConfirmRestart then\s*if view then H\.titleConfirmRestart = true else H\.titleFirstConfirm = true end\s*H\.titlePendingScroll = 0\s*renderTitle\(\)\s*return/);
+  assert.ok(title.indexOf('H.titleConfirmRestart = true') < title.indexOf('H.startNewGame()'));
+  assert.match(intro, /scroll\.Parent = win/);
+  assert.match(intro, /local go = mkButton\(footer,/);
+  assert.match(intro, /face\.BackgroundTransparency = 1/);
+  assert.match(intro, /face\.Visible = loaded/);
+  assert.match(intro, /face ~= nil and face\.IsLoaded/);
+});
+
+test('starter card fan uses the registered back and coin stays with the captain panel', () => {
+  const fan = game.slice(game.indexOf('local function miniCard('), game.indexOf('function H.showCardFan('));
+  assert.match(fan, /AssetIds\["CardArt\/battle_card_back"\]/);
+  assert.match(fan, /art\.Parent = back/);
+  assert.match(fan, /art\.IsLoaded/);
+  assert.match(game, /H\.hudCoin = hudText\(card, UDim2\.fromOffset\(70, 77\)/);
+  assert.match(game, /H\.hudCoin\.Text = H\.commas\(p\.coins\)/);
+  assert.doesNotMatch(game, /captainFundsBadge|captainFundsText/);
 });

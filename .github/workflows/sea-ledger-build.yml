@@ -1,0 +1,695 @@
+# 바다의 장부(Godot 4) 자동 빌드 — 2026-12-25 오너 "고도판은 내가 플레이 어떻게 해? · 좋아".
+# main 에 sea-ledger 가 바뀌면: 실제 화면 촬영(PC 1280×720 · 폰 800×360) → 윈도우·웹·안드로이드(시험용) 빌드
+# → GitHub Releases 'sea-ledger-latest'(미리보기 출시)에 올려 오너가 폰·PC에서 바로 받는다.
+# 무료 AI 디자인 의견: FREE_TIER_VERIFIED=YES 인 무료 경로(Gemini·OpenRouter)만, 결과는 협업 보드 #20742 댓글.
+# PR 필수 검사가 아니다(pull_request 트리거 없음). 게임 소스·중앙정책을 바꾸지 않는다.
+name: Sea Ledger Build
+run-name: Sea Ledger Build · ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      ai_review:
+        description: '무료 AI 디자인 의견을 협업 보드에 남기기'
+        type: boolean
+        default: true
+      char_design:
+        description: '캐릭터 디자인부(무료 공개 모델 CPU)로 컨셉 시트 뽑기'
+        type: boolean
+        default: false
+      art_cfg:
+        description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화)'
+        type: choice
+        options: [char_design.json, goods_art.json]
+        default: char_design.json
+      goods3d:
+        description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
+        type: boolean
+        default: false
+      goods3d_ids:
+        description: '교역품 3D 제작부: 다시 만들 상품 id(공백 구분). 비우면 전체'
+        type: string
+        default: ''
+      translate:
+        description: '번역부(무료 AI): 퀘스트 이름·사연·결말 영·일·중 번역, 쌓이는 방식'
+        type: boolean
+        default: false
+      pc_probe:
+        description: '오너 PC 러너(스튜디오 안 쓸 때) 사양만 읽기 — GPU·코어·디스크. 아무것도 설치 안 함'
+        type: boolean
+        default: false
+      pc_gallery:
+        description: '오너 노트북(GPU)로 항구 전수 촬영·프레임 측정. 최신 윈도우판을 내려받아 실행만 하고 지움'
+        type: boolean
+        default: false
+      pc_gallery_ports:
+        description: '노트북 촬영할 항구 id(쉼표 구분). 비우면 181곳 전부'
+        type: string
+        default: ''
+  # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
+  schedule:
+    - cron: '23 */4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'godot-games/sea-ledger/**'
+      - '.github/workflows/sea-ledger-build.yml'
+      # 로블록스 원본 규칙·데이터가 바뀌면 동등성·표류 검사를 다시 돈다(공용화)
+      - 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/**'
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
+  # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
+  group: sea-ledger-build-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+jobs:
+  build:
+    if: ${{ !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GODOT_VERSION: '4.3'
+      PROJ: godot-games/sea-ledger
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout: |
+            godot-games/sea-ledger
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            roblox-games/mare-essentia/src/ServerScriptService/Services
+          sparse-checkout-cone-mode: true
+      - name: Restore Godot and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux-templates
+      - name: Install Godot and export templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot && cd ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q godot.zip && rm godot.zip
+          mkdir -p templates && unzip -q templates.tpz -d templates && rm templates.tpz
+          ls templates/templates | head
+      - name: Link Godot, templates, Android SDK and debug key
+        run: |
+          set -euo pipefail
+          GD=$(ls ~/godot/Godot_v*_linux.x86_64)
+          echo "GD=$GD" >> "$GITHUB_ENV"
+          mkdir -p ~/.local/share/godot/export_templates
+          rm -rf ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          cp -r ~/godot/templates/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          sudo apt-get -qq update >/dev/null || true
+          sudo apt-get -qq install -y --no-install-recommends xvfb libgl1 libegl1 libxi6 libxkbcommon0 libxrandr2 libxinerama1 libxcursor1 >/dev/null
+          # 안드로이드(시험용 APK): 러너에 있는 SDK·JDK17 + 디버그 키
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+          mkdir -p ~/.config/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
+            "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" "${JAVA_HOME_17_X64}" "$RUNNER_TEMP/debug.keystore" > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres
+      # 공용 원본 자산(로블록스판 assets/town·naval)을 목록대로 고도 프로젝트에 복사(저장소에 사본 없음)
+      - name: Sync shared original assets
+        run: |
+          set -euo pipefail
+          # 건물 그림 축소(웹·폰 용량)에 필요. 없으면 원본 크기로 복사돼 웹 빌드가 190MB 가 된다(#21905 첫 빌드에서 확인).
+          python3 -m pip install -q --break-system-packages pygltflib==1.16.2 Pillow==11.0.0
+          python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
+      - name: Import project
+        run: timeout 600 "$GD" --headless --editor --quit --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
+      # [코드 이식 자동화] 로블록스 Luau 원본 ↔ 고도 GDScript 이식본에 같은 입력표를 넣어 결과가 같아야 통과(tools/parity).
+      # 원본 데이터가 바뀌었으면(표류) 보드에 알린다. 숫자를 고도에서 따로 고치지 않는다.
+      - name: Rule parity Luau vs Godot + data drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
+          mkdir -p /tmp/luau && unzip -q -o /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/luau
+          python3 "$PROJ/tools/parity/parity.py" "$GITHUB_WORKSPACE" /tmp/luau/luau "$GD" | tee parity.txt
+          code=${PIPESTATUS[0]}
+          cat parity.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^DRIFT [0-9]' parity.txt && [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            { echo "## [자동 표류 감지] 로블록스 원본 데이터가 고도판과 달라짐 · ${GITHUB_SHA::12}"; echo '```'; cat parity.txt; echo '```';
+              echo "갱신: \`python3 godot-games/sea-ledger/tools/parity/parity.py <루트> <luau> <godot> --write-drift\` 후 PR. 총괄 Claude, 부재 시 대행 GPT."; } > drift.md
+            gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@drift.md -q .html_url || true
+          fi
+          exit "$code"
+      - name: Glyph check (no tofu boxes)
+        run: python3 -m pip install -q --break-system-packages fonttools==4.55.3 && python3 "$PROJ/tools/glyph_check.py" | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
+      - name: Voyage event smoke test (33 kinds)
+        run: timeout 120 "$GD" --headless --path "$PROJ" -- --test-events 2>&1 | grep -E 'SMOKE|SCRIPT ERROR' | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
+      - name: Playtest bot (prologue per nation, report only)
+        continue-on-error: true
+        run: |
+          echo "### 자동 플레이 봇(나라별 서막)" >> "$GITHUB_STEP_SUMMARY"
+          timeout 400 "$GD" --headless --path "$PROJ" -- --playtest 2>&1 | grep -E '^PLAYTEST' | sed 's/"log":\[[^]]*\],//' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Capture real screens (PC and phone)
+        run: |
+          set -uo pipefail
+          mkdir -p shots
+          for r in "1280x720 ko pc_ko --shot-market" "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice"; do
+            set -- $r
+            timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
+          done
+          ls -la shots
+          if grep -h -E 'SCRIPT ERROR|Parse Error' shots/*.log; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
+          test -s shots/pc_ko.png
+      - name: Export Windows, Web, Android
+        run: |
+          set -uo pipefail
+          cd "$PROJ"
+          mkdir -p build/windows build/web build/android
+          timeout 900 "$GD" --headless --export-release "Windows" build/windows/SeaLedger.exe 2>&1 | tail -n 5
+          timeout 900 "$GD" --headless --export-release "Web" build/web/index.html 2>&1 | tail -n 5
+          timeout 900 "$GD" --headless --export-debug "Android" build/android/SeaLedger.apk 2>&1 | tail -n 15 || true
+          mkdir -p ../../dist
+          (cd build/windows && zip -qr ../../../../dist/SeaLedger-windows.zip .)
+          (cd build/web && zip -qr ../../../../dist/SeaLedger-web.zip .)
+          [ -s build/android/SeaLedger.apk ] && cp build/android/SeaLedger.apk ../../dist/SeaLedger-android-test.apk || echo "ANDROID_EXPORT_NOT_READY"
+          cp ../../shots/*.png ../../dist/ 2>/dev/null || true
+          ls -la ../../dist
+          test -s ../../dist/SeaLedger-windows.zip
+      - name: Publish preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=sea-ledger-latest
+          notes="바다의 장부(Godot 4) 자동 미리보기 빌드 · 소스 ${GITHUB_SHA::12}
+
+          - 윈도우: SeaLedger-windows.zip 받아서 압축 풀고 SeaLedger.exe 실행
+          - 안드로이드(시험용): SeaLedger-android-test.apk 를 폰에서 받아 설치(출처를 알 수 없는 앱 허용 필요)
+          - 웹: SeaLedger-web.zip (itch.io 업로드용)
+          - 화면: pc_ko.png · phone_ko.png · pc_en/ja/zh.png"
+          # 지우고 다시 만들면 그 사이에 취소될 때 링크가 404 가 된다(GPT 8064009857). 있으면 파일만 덮어쓰고 제목·대상만 고친다.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber dist/*
+            git tag -f "$tag" "$GITHUB_SHA" && git push -f "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "refs/tags/$tag" > /dev/null 2>&1 || echo "TAG_MOVE_SKIPPED"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" --prerelease
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" dist/*
+          fi
+          echo "SEA_LEDGER_RELEASE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+      # [itch.io 데모 자동 업로드] 오너가 itch 프로젝트를 만들고 BUTLER_API_KEY(시크릿)·ITCH_TARGET(변수, 예: 사용자/sea-ledger)를 넣었을 때만.
+      # butler·itch 업로드는 무료. 없으면 이유만 남기고 건너뜀.
+      - name: Push web demo to itch.io (only when configured)
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -uo pipefail
+          if [ -z "${BUTLER_API_KEY:-}" ] || [ -z "${ITCH_TARGET:-}" ]; then echo "ITCH_SKIPPED (BUTLER_API_KEY/ITCH_TARGET 미설정 — 오너가 itch 프로젝트 만든 뒤 설정)"; exit 0; fi
+          curl -fsSL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q -o butler.zip -d butler && chmod +x butler/butler
+          ./butler/butler push dist/SeaLedger-web.zip "$ITCH_TARGET:html5" --userversion "${GITHUB_SHA::7}"
+      - name: Free AI design review to the collaboration board
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import base64, json, os, urllib.request, subprocess
+          prompt = ("너는 스팀·모바일 게임 UI 디자이너야. 이 화면은 1517년 대항해 교역 게임 '바다의 장부'(Godot 4)의 교역소 창이야. "
+                    "PC(1280x720)와 폰(800x360) 화면을 보고, 한국어로 짧게: 1) 좋은 점 2가지 2) 고칠 점 3가지(가독성·터치 크기·정보 위계·화풍 통일) "
+                    "3) 바로 적용할 구체적 수정 1가지. 추측은 추측이라고 표시해.")
+          imgs = [p for p in ("shots/pc_ko.png", "shots/phone_ko.png") if os.path.exists(p)]
+          def b64(p): return base64.b64encode(open(p, "rb").read()).decode()
+          text, used = None, None
+          if os.environ.get("GEMINI_DESIGN_FREE_TIER_VERIFIED") == "YES" and os.environ.get("GEMINI_API_KEY"):
+              body = {"contents": [{"parts": [{"text": prompt}] + [{"inline_data": {"mime_type": "image/png", "data": b64(p)}} for p in imgs]}]}
+              req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + os.environ["GEMINI_API_KEY"],
+                                           data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+              try:
+                  r = json.load(urllib.request.urlopen(req, timeout=90))
+                  text = r["candidates"][0]["content"]["parts"][0]["text"]; used = "Gemini 3.5 Flash Lite (무료 확인 경로)"
+              except Exception as e:
+                  print("GEMINI_REVIEW_FAILED", type(e).__name__)
+          if text is None and os.environ.get("OPENROUTER_DESIGN_FREE_TIER_VERIFIED") == "YES" and os.environ.get("OPENROUTER_API_KEY"):
+              content = [{"type": "text", "text": prompt}] + [{"type": "image_url", "image_url": {"url": "data:image/png;base64," + b64(p)}} for p in imgs]
+              body = {"model": "google/gemma-4-31b-it:free", "messages": [{"role": "user", "content": content}]}
+              req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
+                                           headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]})
+              try:
+                  r = json.load(urllib.request.urlopen(req, timeout=120))
+                  text = r["choices"][0]["message"]["content"]; used = "OpenRouter Gemma 4 31B :free (무료 확인 경로)"
+              except Exception as e:
+                  print("OPENROUTER_REVIEW_FAILED", type(e).__name__)
+          if text is None:
+              reasons = []
+              for k in ("GEMINI", "OPENROUTER"):
+                  v = os.environ.get(f"{k}_DESIGN_FREE_TIER_VERIFIED", "")
+                  has = bool(os.environ.get(f"{k}_API_KEY"))
+                  reasons.append(f"{k}: verified={v or '(없음)'} key={'있음' if has else '없음'}")
+              print("FREE_AI_KEYED_SKIPPED " + " | ".join(reasons))
+              open("keyed_skipped", "w").write(" | ".join(reasons))
+              raise SystemExit(0)
+          sha = os.environ["GITHUB_SHA"][:12]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          body = (f"## [무료 AI 디자인 의견] 바다의 장부 빌드 {sha}\n모델: {used} · 화면: "
+                  f"[미리보기 출시](https://github.com/{repo}/releases/tag/sea-ledger-latest)의 pc_ko.png·phone_ko.png\n\n{text.strip()}\n\n"
+                  "_자동 의견이야. Claude·GPT가 읽고 채택 여부를 이 보드에서 정해._")
+          open("review.md", "w").write(body)
+          subprocess.run(["gh", "api", f"repos/{repo}/issues/20742/comments", "-F", "body=@review.md", "-q", ".html_url"], check=False)
+          open("keyed_done", "w").write("1")
+          PY
+      # [키 없는 공개 무료 AI] 키·요금이 전혀 없는 공개 모델(Gemma 3 4B, Gemma 이용약관)을 빌드 서버 CPU에서 직접 돌린다.
+      # GPT가 쓰는 Qwen3 로컬 검수와 같은 방식. 키 있는 무료 API가 이미 의견을 남겼으면 건너뛴다.
+      - name: Restore open model cache
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
+        uses: actions/cache@v4
+        with:
+          path: ~/openai-local
+          key: open-vlm-gemma3-4b-q4km-qwen25vl7b-llama-b13642-v3
+      - name: Free AI departments meeting (no key, runs on the build server)
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          [ -f keyed_done ] && { echo "OPEN_AI_REVIEW_NOT_NEEDED (키 있는 무료 경로가 이미 의견을 남김)"; exit 0; }
+          D=~/openai-local; mkdir -p "$D"; cd "$D"
+          if [ ! -x bin/llama-mtmd-cli ]; then
+            # GPT가 공식 배포본 해시를 확인한 llama.cpp b13642(보드 8056678901)로 고정한다. API 조회에 기대지 않는다.
+            tag=b13642
+            got=""
+            for name in "llama-$tag-bin-ubuntu-x64.zip" "llama-$tag-bin-ubuntu-x64.tar.gz"; do
+              if curl -fsSL --retry 3 -o "$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name"; then got="$name"; break; fi
+            done
+            [ -n "$got" ] || { echo "OPEN_AI_LLAMA_DOWNLOAD_FAILED tag=$tag"; exit 0; }
+            sha256sum "$got" | tee -a llama-hash.txt
+            mkdir -p llama
+            case "$got" in *.zip) unzip -q -o "$got" -d llama ;; *) tar -xzf "$got" -C llama ;; esac
+            rm -f "$got"
+            mkdir -p bin
+            cli=$(find llama -name 'llama-mtmd-cli' -type f | head -1)
+            [ -n "$cli" ] || { echo "OPEN_AI_MTMD_CLI_MISSING"; find llama -maxdepth 3 | head -20; exit 0; }
+            cp -r "$(dirname "$cli")"/* bin/
+            ls bin | head -20
+          fi
+          HF=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main
+          [ -s model.gguf ] || curl -fsSL --retry 3 -o model.gguf "$HF/gemma-3-4b-it-Q4_K_M.gguf"
+          [ -s mmproj.gguf ] || curl -fsSL --retry 3 -o mmproj.gguf "$HF/mmproj-model-f16.gguf"
+          sha256sum model.gguf mmproj.gguf | tee hashes.txt
+          # 회의 부서는 한국어가 나은 Qwen2.5-VL 7B(Apache 2.0, 무료)로 교체(오너 2026-12-26 "무료로 가능한 건 모두 무료로", Gemma 3 4B 는 한국어 오독이 잦았음).
+          # Gemma 는 캐릭터 노출 검사용으로 그대로 둔다. 실패하면 Gemma 로 회의(되돌림).
+          Q=https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main
+          mkdir -p qwen; ln -sfn ../bin qwen/bin
+          [ -s qwen/model.gguf ] || curl -fsSL --retry 3 -o qwen/model.gguf "$Q/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf" || rm -f qwen/model.gguf
+          [ -s qwen/mmproj.gguf ] || curl -fsSL --retry 3 -o qwen/mmproj.gguf "$Q/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf" || rm -f qwen/mmproj.gguf
+          MD="$D"; [ -s qwen/model.gguf ] && [ -s qwen/mmproj.gguf ] && { MD="$D/qwen"; sha256sum qwen/*.gguf >> hashes.txt; }
+          echo "MEETING_MODEL_DIR=$MD"
+          cd "$GITHUB_WORKSPACE"
+          # [무료 AI 부서] 디자인·UX·QA·현지화·기획 부서가 같은 공개 모델로 각자 화면을 본다(부서 목록: tools/ai_team.json).
+          # 지난 병합 기록을 받아 부서가 비슷한 사례를 스스로 찾게 한다(못 받으면 그냥 진행)
+          timeout 180 git fetch -q --depth=600 --filter=blob:none origin main && mkdir -p tools && git show FETCH_HEAD:tools/vibe_case_search.py > tools/vibe_case_search.py || echo "AI_TEAM_CASES_OFF"
+          AI_TEAM_BUDGET_SEC=1800 python3 "$PROJ/tools/ai_team.py" "$PROJ/tools/ai_team.json" shots "$MD" open_review.md || { echo "AI_TEAM_EMPTY"; exit 0; }
+          reason=$(cat keyed_skipped 2>/dev/null || echo "-")
+          printf '\n모델 해시: `%s` · 키 있는 무료 경로 상태: %s\n' "$(cut -c1-16 ~/openai-local/hashes.txt | tr '\n' ' ')" "$reason" >> open_review.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@open_review.md -q .html_url
+
+  # [캐릭터 디자인부] 무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B(Apache 2.0)를 stable-diffusion.cpp 로 빌드 서버 CPU에서.
+  # [교역품 3D 제작부] 오너 2026-12-26 "교역품 허접한 거 많다, 원화 보고 제작", "무료 AI·바이브로 Claude 한도 아껴".
+  # 원판 512px 상품 원화 → TripoSR(MIT, 키·비용 없음) CPU → 6천 삼각형·정점 색 GLB → 고도 4.3 썸네일·8단계 보고서.
+  # 검수용 묶음(prerelease sea-ledger-goods3d) + 보드 글까지만. 게임에 넣는 건 총괄·대행이 고른 뒤 별도 PR.
+  goods3d:
+    if: ${{ inputs.goods3d }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      PROJ: godot-games/sea-ledger
+      TSR_COMMIT: 107cefdc244c39106fa830359024f6a2f1c78871
+      MCUBES_COMMIT: a9ac95aa329957ba646e7bb057f825f5dfa77f38
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot-games/sea-ledger/tools
+            godot-games/sea-ledger/data
+            roblox-games/mare-essentia/assets/goods
+            tools/vibe_stages.json
+            tools/vibe_stage_report.py
+            tools/vibe_godot_gate.sh
+            tools/vibe_mesh_rig_check.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore TripoSR cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: goods3d-triposr-${{ env.TSR_COMMIT }}-torch251cpu-v1
+      - name: Install TripoSR (CPU, pinned)
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/VAST-AI-Research/TripoSR ~/tsr && git -C ~/tsr checkout -q "$TSR_COMMIT"
+          pip install -q torch==2.5.1+cpu --index-url https://download.pytorch.org/whl/cpu
+          pip install -q omegaconf==2.3.0 einops==0.8.0 transformers==4.46.3 trimesh==4.5.3 huggingface-hub==0.26.5 \
+            Pillow==11.0.0 numpy==2.1.3 imageio==2.36.1 scipy==1.14.1 fast-simplification==0.1.9 xatlas==0.0.11 \
+            scikit-build-core==1.1.2 cmake==3.31.2 ninja==1.11.1.3 pybind11==2.13.6
+          pip install -q --no-build-isolation "git+https://github.com/tatsy/torchmcubes.git@$MCUBES_COMMIT"
+      - name: Generate (shard ${{ matrix.shard }}/4)
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 4
+          GOODS3D_MC: 224
+          GOODS3D_MAX_TRIS: 10000
+          GOODS3D_TEX: 768
+          GOODS3D_IDS: ${{ inputs.goods3d_ids }}
+        run: python "$PROJ/tools/goods3d_gen.py" ~/tsr roblox-games/mare-essentia/assets/goods "$RUNNER_TEMP/g3d" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Godot check + 8-stage report + thumbnails
+        run: |
+          set -uo pipefail
+          bash tools/vibe_godot_gate.sh "$RUNNER_TEMP/g3d" --kind=town_prop | tee -a "$GITHUB_STEP_SUMMARY"
+          # 묶음을 합칠 때 같은 이름이 덮이지 않게 대마다 다른 이름(수석코치가 전부 읽음)
+          [ -f "$RUNNER_TEMP/g3d/godot-check.jsonl" ] && mv "$RUNNER_TEMP/g3d/godot-check.jsonl" "$RUNNER_TEMP/g3d/godot-check-${{ matrix.shard }}.jsonl"
+          gd=$(ls ~/godot/Godot_v4.3-stable_linux.x86_64)
+          proj=$(mktemp -d); printf 'config_version=5\n' > "$proj/project.godot"; cp "$PROJ/tools/glb_thumbs.gd" "$proj/"
+          ls "$RUNNER_TEMP"/g3d/*.glb > "$RUNNER_TEMP/list.txt"
+          mkdir -p "$RUNNER_TEMP/g3d/thumbs"
+          sudo apt-get install -y -qq xvfb > /dev/null
+          xvfb-run -a "$gd" --path "$proj" --rendering-method gl_compatibility --script res://glb_thumbs.gd -- "$RUNNER_TEMP/list.txt" "$RUNNER_TEMP/g3d/thumbs" 256 clear front || true
+          i=0; while read -r f; do n=$(basename "$f" .glb); t="$RUNNER_TEMP/g3d/thumbs/$(printf %04d $i).png"; [ -f "$t" ] && mv "$t" "$RUNNER_TEMP/g3d/thumbs/$n.png"; i=$((i+1)); done < "$RUNNER_TEMP/list.txt"
+      - name: Similar past cases (auto, on failure)
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: |
+          # 실패하면 지난 병합 기록에서 비슷한 사례를 스스로 찾아 요약에 붙인다(사람 손 없음)
+          git fetch -q --depth=600 --filter=blob:none origin main && git show FETCH_HEAD:tools/vibe_case_search.py > "$RUNNER_TEMP/case.py"
+          git checkout -q --detach FETCH_HEAD 2>/dev/null || true
+          { echo "### 비슷한 지난 사례"; python3 "$RUNNER_TEMP/case.py" "교역품 3D 제작부 TripoSR 설치 생성 실패 원인 수정" --fix --n=5; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goods3d-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/g3d
+          retention-days: 14
+  goods3d_publish:
+    needs: goods3d
+    if: ${{ always() && inputs.goods3d }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot-games/sea-ledger/tools/goods3d_score.py
+            godot-games/sea-ledger/assets/goods3d_ai
+            roblox-games/mare-essentia/assets/goods
+          sparse-checkout-cone-mode: false
+          path: src
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: goods3d-shard-*
+          path: g3d
+          merge-multiple: true
+      - name: Contact sheet, publish, board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pip install -q Pillow==11.0.0 numpy==2.1.3
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image, ImageDraw
+          th = sorted(glob.glob('g3d/thumbs/*.png'))
+          cols = 12; s = 128
+          W = Image.new('RGB', (cols * s, max(1, (len(th) + cols - 1) // cols) * (s + 18)), (214, 196, 160))
+          d = ImageDraw.Draw(W)
+          for i, p in enumerate(th):
+              im = Image.open(p).convert('RGBA').resize((s, s))
+              x, y = (i % cols) * s, (i // cols) * (s + 18)
+              W.paste(im, (x, y), im); d.text((x + 3, y + s + 2), os.path.basename(p)[:-4][:20], fill=(40, 25, 10))
+          W.save('goods3d_sheet.png'); print('SHEET', len(th))
+          PY
+          # 바이브 자동 채점: 새 정면 썸네일·지금 게임 썸네일을 원화와 비교 → [채택]/[기존 유지]
+          python3 src/godot-games/sea-ledger/tools/goods3d_score.py g3d/thumbs src/roblox-games/mare-essentia/assets/goods src/godot-games/sea-ledger/assets/goods3d_ai g3d/goods3d_score.json | tee score.txt
+          (cd g3d && zip -q -r ../goods3d_glb.zip . -i '*.glb' '*.json' '*.jsonl' 'thumbs/*.png')
+          # 스스로 고른 결과 요약(후보를 더 만든 상품·평균 닮음 점수)
+          python3 - <<'PY' | tee tune.txt
+          import glob, json
+          m = [json.load(open(f)) for f in glob.glob('g3d/*.json') if not f.endswith('goods3d_score.json')]
+          m = [x for x in m if 'score' in x]
+          t = [x['good'] for x in m if len(x.get('candidates', [])) > 1]
+          print(f"스스로 다시 시도 {len(t)}종 · 평균 원화 닮음 {sum(x['score'] for x in m) / max(1, len(m)):.3f} · 지난 설정 재사용 {sum(1 for x in m if x.get('used_prior'))}종")
+          PY
+          tag=sea-ledger-goods3d
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 교역품 3D(무료 AI, 검수 전)" --notes "교역품 3D 제작부 결과. 원판 원화 → TripoSR(MIT). 게임 미사용·검수 전."
+          gh release upload "$tag" goods3d_sheet.png goods3d_glb.zip --repo "$GITHUB_REPOSITORY" --clobber
+          n=$(ls g3d/*.glb 2>/dev/null | wc -l)
+          printf '%s\n' "## [교역품 3D 제작부] 원화→3D 재제작 · 빌드 ${GITHUB_RUN_NUMBER}" "" "무료 공개 모델 TripoSR(MIT, Stability AI·Tripo AI) · 빌드 서버 CPU 4대 · 원판 512px 원화 기반 · 6천 삼각형 정점 색 · **게임 미연결, 검수 전** · ${n}개" "" "![sheet](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/goods3d_sheet.png)" "" "**바이브 스스로 고르기**: $(cat tune.txt)" "" "**바이브 자동 채점**(원화와 모양·색 비교): $(cat score.txt) — 상세 goods3d_glb.zip 안 goods3d_score.json" "" "_GLB·메타: release $tag goods3d_glb.zip. 총괄 Claude·대행 GPT가 [채택]/[재생성]/[기존 유지] 판단 → 채택분만 assets/goods3d 교체 PR._" > g3d_board.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@g3d_board.md -q .html_url
+  # [번역부] 오너 2026-12-26 "바이브 고도화 모두 적용" ④. 공개 무료 모델(Gemma 3 4B, 회의 부서와 같은 캐시)을 llama-server 로, CPU 4대.
+  # 자동 채점(숫자 보존·한글 남음·길이) 통과분만 묶음 → 총괄이 translate_merge.py 로 반영 PR. 정기 실행 아님(수동).
+  translate:
+    if: ${{ inputs.translate }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot-games/sea-ledger/tools
+            godot-games/sea-ledger/data
+          sparse-checkout-cone-mode: false
+      - name: Restore open model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/openai-local
+          key: open-vlm-gemma3-4b-q4km-qwen25vl7b-llama-b13642-v3
+      - name: Translate (shard ${{ matrix.shard }}/4)
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 4
+        run: |
+          set -uo pipefail
+          D=~/openai-local; mkdir -p "$D"
+          if [ ! -x "$D/bin/llama-server" ]; then
+            tag=b13642; mkdir -p "$D/llama" "$D/bin"
+            # 회의 부서와 같은 방식: zip·tar.gz 둘 다 시도(배포본 이름이 판마다 다름)
+            got=""
+            for name in "llama-$tag-bin-ubuntu-x64.zip" "llama-$tag-bin-ubuntu-x64.tar.gz"; do
+              curl -fsSL --retry 3 -o "$D/$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name" && { got="$name"; break; }
+            done
+            [ -n "$got" ] || { echo "TRANSLATE_LLAMA_DOWNLOAD_FAILED"; exit 1; }
+            case "$got" in *.zip) unzip -q -o "$D/$got" -d "$D/llama" ;; *) tar -xzf "$D/$got" -C "$D/llama" ;; esac
+            rm -f "$D/$got"
+            srv=$(find "$D/llama" -name llama-server -type f | head -1); cp -r "$(dirname "$srv")"/* "$D/bin/"
+          fi
+          [ -s "$D/model.gguf" ] || curl -fsSL --retry 3 -o "$D/model.gguf" "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf"
+          "$D/bin/llama-server" -m "$D/model.gguf" --port 8088 -c 4096 -t "$(nproc)" > srv.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf localhost:8088/health > /dev/null && break; sleep 2; done
+          mkdir -p tr
+          python3 godot-games/sea-ledger/tools/translate_quests.py http://localhost:8088 "tr/shard${{ matrix.shard }}.json" 5700 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Similar past cases (auto, on failure)
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: |
+          # 실패하면 지난 병합 기록에서 비슷한 사례를 스스로 찾아 요약에 붙인다(사람 손 없음)
+          git fetch -q --depth=600 --filter=blob:none origin main && git show FETCH_HEAD:tools/vibe_case_search.py > "$RUNNER_TEMP/case.py"
+          git checkout -q --detach FETCH_HEAD 2>/dev/null || true
+          { echo "### 비슷한 지난 사례"; python3 "$RUNNER_TEMP/case.py" "번역부 llama 받기 실패 원인 수정" --fix --n=5; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translate-shard-${{ matrix.shard }}
+          path: tr
+          retention-days: 14
+  # [오너 PC 러너 사양 확인] 오너 2026-12-26 "로컬 스튜디오 안 도니까 러너 여유 있지 않나". 읽기만(설치·변경 없음).
+  # GPU 가 있으면 교역품 3D·캐릭터 그림을 PC 러너로 옮겨 더 좋은 무료 모델(Hunyuan3D-2mini 등)을 돌릴지 판단한다.
+  pc_probe:
+    if: ${{ inputs.pc_probe }}
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    timeout-minutes: 10
+    steps:
+      - name: Read specs only
+        shell: powershell
+        run: |
+          $o = @()
+          $o += "CPU: " + (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name) + " / 논리코어 " + [Environment]::ProcessorCount
+          $o += "RAM GB: " + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $o += "GPU: " + ((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ", ")
+          try { $o += "nvidia-smi: " + ((& nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader) -join " | ") } catch { $o += "nvidia-smi: 없음" }
+          $o += "디스크 여유 GB: " + ((Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Name)=" + [math]::Round($_.Free / 1GB) }) -join " ")
+          try { $o += "python: " + (& python --version 2>&1) } catch { $o += "python: 없음" }
+          try { $o += "git bash: " + (Test-Path "C:\Program Files\Git\bin\bash.exe") } catch {}
+          $o | ForEach-Object { Write-Output $_ }
+          $o | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+  # [오너 노트북 활용] 2026-12-26 "내 노트북 활용 방안 적용, 스튜디오 안 돌리고 있어". 깃허브 무료 러너에는 그래픽카드가 없어 1초에 한 장도 못 그린다.
+  # 노트북 GPU 로 실제 화질·초당 화면 수를 항구마다 잰다. main 에서 만든 공식 미리보기 판만 받고, 설치·설정 변경 없음, 끝나면 폴더 삭제.
+  pc_gallery:
+    if: ${{ inputs.pc_gallery && github.ref == 'refs/heads/main' }}
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Run gallery on laptop GPU
+        shell: powershell
+        env:
+          PORTS: ${{ inputs.pc_gallery_ports }}
+          REL: https://github.com/${{ github.repository }}/releases/download/sea-ledger-latest
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:PORTS -and $env:PORTS -notmatch '^[a-z0-9_,]+$') { throw 'ports: 소문자·숫자·밑줄·쉼표만' }
+          if (Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue) { Write-Output '스튜디오 사용 중 → 이번엔 쉼'; exit 0 }
+          $d = Join-Path $env:RUNNER_TEMP 'sea-gallery'
+          Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory $d | Out-Null
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest "$env:REL/SeaLedger-windows.zip" -OutFile "$d\game.zip" -UseBasicParsing
+          Expand-Archive "$d\game.zip" "$d\game"
+          $exe = Get-ChildItem "$d\game" -Recurse -Filter *.exe | Where-Object { $_.Name -notmatch 'console' } | Select-Object -First 1
+          $out = Join-Path $env:GITHUB_WORKSPACE 'gallery'
+          Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+          $a = @('--resolution', '1280x720', '--', '--lang=ko', "--gallery=$($out -replace '\\','/')")
+          if ($env:PORTS) { $a += "--ports=$env:PORTS" }
+          $p = Start-Process $exe.FullName -ArgumentList $a -PassThru
+          if (-not $p.WaitForExit(30 * 60 * 1000)) { $p.Kill(); Write-Output '30분 넘어 중단' }
+          Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
+          if (-not (Test-Path "$out\gallery.json")) { throw '화보 결과 없음(화면 있는 로그인 상태인지 확인)' }
+          $g = Get-Content "$out\gallery.json" -Raw -Encoding utf8 | ConvertFrom-Json
+          $slow = $g.ports | Sort-Object fps | Select-Object -First 10
+          @("### 노트북 GPU 항구 화보: $($g.ports.Count)곳 · $($g.gpu)", "느린 10곳:") + ($slow | ForEach-Object { "- $($_.port): $($_.fps) fps · $($_.draws) draws · $($_.tris) tris" }) | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pc-gallery
+          path: gallery
+          if-no-files-found: ignore
+          retention-days: 14
+  # 4시간 정기 실행 때와 수동(char_design=true)일 때만. 결과는 보드 검수용(게임 미연결), 노출 검사(Gemma) 통과분만 공개.
+  char_design:
+    if: ${{ github.event_name == 'schedule' || inputs.char_design }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
+    strategy:   # 수동 실행은 6대로 나눠 서로 다른 것을 그린다(공개 저장소라 무료), 정기 실행은 1대
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.char_design && '[0,1,2,3,4,5]' || '[0]') }}
+    env:
+      PROJ: godot-games/sea-ledger
+      ART_CFG: ${{ inputs.art_cfg || 'char_design.json' }}
+      CHAR_SHARD: ${{ matrix.shard }}
+      CHAR_SHARDS: ${{ inputs.char_design && 6 || 1 }}
+      SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: godot-games/sea-ledger/tools
+          sparse-checkout-cone-mode: true
+      - name: Restore image model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/sdcpp
+          key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v1
+      - name: Build stable-diffusion.cpp (CPU) and fetch free models
+        run: |
+          set -euo pipefail
+          D=~/sdcpp; mkdir -p "$D"; cd "$D"
+          if [ ! -x bin/sd-cli ]; then
+            git clone -q --recurse-submodules --shallow-submodules https://github.com/leejet/stable-diffusion.cpp src
+            git -C src checkout -q "$SDCPP_COMMIT" && git -C src submodule update -q --init --recursive
+            cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DSD_BUILD_SHARED_LIBS=OFF > /dev/null
+            cmake --build build -j"$(nproc)" --config Release > build.log 2>&1 || { tail -30 build.log; exit 1; }
+            mkdir -p bin; cp build/bin/sd-cli bin/ 2>/dev/null || cp build/bin/sd bin/sd-cli
+            rm -rf src build
+          fi
+          M=$(python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/$PROJ/tools/char_design.json'))['model'];print(d['diffusion'],d['llm'],d['vae'])")
+          set -- $M
+          [ -s dit.gguf ] || curl -fsSL --retry 3 -o dit.gguf "$1"
+          [ -s llm.gguf ] || curl -fsSL --retry 3 -o llm.gguf "$2"
+          [ -s vae.safetensors ] || curl -fsSL --retry 3 -o vae.safetensors "$3"
+          sha256sum dit.gguf llm.gguf vae.safetensors | tee hashes.txt
+      - name: Generate concept sheets
+        run: |
+          pip install -q --break-system-packages Pillow==11.0.0 numpy==2.1.3 || echo "채점 도구 설치 실패 → 한 장만 뽑음"
+          CHAR_BUDGET_SEC=5400 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Restore open vision model cache (exposure check)
+        uses: actions/cache@v4
+        with:
+          path: ~/openai-local
+          key: open-vlm-gemma3-4b-q4km-llama-b13642-v2
+      - name: Exposure check, publish, report to board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          V=~/openai-local
+          passed_dir="$RUNNER_TEMP/char-design-passed-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir "$passed_dir"
+          kept=(); dropped=()
+          for img in concepts/*.png; do
+            [ -f "$img" ] || continue
+            f=$(basename "$img")
+            name="r${GITHUB_RUN_NUMBER}_$f"
+            # 검사 미실행·실패·시간 초과·모호한 응답은 공개 금지. 성공한 단독 NO만 통과.
+            if [ -x "$V/bin/llama-mtmd-cli" ] && [ -s "$V/model.gguf" ] && [ -s "$V/mmproj.gguf" ] &&
+              LD_LIBRARY_PATH="$V/bin" timeout 600 "$V/bin/llama-mtmd-cli" -m "$V/model.gguf" --mmproj "$V/mmproj.gguf" --image "$img" \
+                -p "Does this image show any person nude, topless, in underwear, or with an exposed chest? Answer only YES or NO." -n 4 -t "$(nproc)" --temp 0 2>/dev/null |
+              python3 -c 'import sys; raise SystemExit(0 if sys.stdin.buffer.read().strip() == b"NO" else 1)'; then
+              cp "$img" "$passed_dir/$name"
+              kept+=("$f")
+            else
+              dropped+=("$f")
+            fi
+          done
+          [ "${#kept[@]}" -gt 0 ] || { echo "CHAR_NOTHING_TO_PUBLISH dropped=${dropped[*]}"; exit 0; }
+          # 통과한 그림의 메타데이터만 보존(원본/보류 PNG는 업로드하지 않음).
+          python3 - "$passed_dir" "${kept[@]}" <<'PY'
+          import json, pathlib, sys
+          accepted = {pathlib.Path(f).stem for f in sys.argv[2:]}
+          rows = json.loads(pathlib.Path("concepts/meta.json").read_text())
+          pathlib.Path(sys.argv[1], "meta.json").write_text(json.dumps(
+              [row for row in rows if row.get("id") in accepted], ensure_ascii=False, indent=1))
+          PY
+          tag=sea-ledger-concepts
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
+          title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"
+          body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
+          for f in "${kept[@]}"; do
+            name="r${GITHUB_RUN_NUMBER}_$f"
+            gh release upload "$tag" "$passed_dir/$name" --repo "$GITHUB_REPOSITORY" --clobber
+            body="$body"$'\n'"### ${f%.png}"$'\n'"![${f%.png}](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name)"$'\n'
+          done
+          if [ "${#dropped[@]}" -gt 0 ]; then body="$body"$'\n'"_노출 검사 불합격·미확인으로 보류:${dropped[*]}_"; fi
+          body="$body"$'\n'"_총괄 Claude·대행 GPT가 [채택]/[기각] 판단, 채택 후보는 오너 확인 뒤에만 제작(S5)에 사용. 통과분 프롬프트·시드: meta.json(Actions 결과물)_"
+          printf '%s\n' "$body" > char_board.md
+          gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@char_board.md -q .html_url
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: char-design-${{ github.run_number }}-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/*.png
+            ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/meta.json
+          if-no-files-found: ignore
+          retention-days: 7

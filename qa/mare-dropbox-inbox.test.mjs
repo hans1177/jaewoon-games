@@ -31,16 +31,59 @@ test('자동 검사 규칙', () => {
   assert.ok(!/print\([^)]*DROPBOX_(APP|REFRESH)/.test(py), '비밀값 출력 금지');
 });
 
-test('지시서 소형 UI 6종만 정확한 규격을 허용한다', () => {
-  for (const name of ['ui_frame_tab_on','ui_frame_tab_off','ui_button_gold','ui_button_green','ui_button_grey']) {
-    assert.ok(py.includes('"' + name + '.png": (256, 96)'), name);
-  }
-  assert.ok(py.includes('"ui_haggle_needle.png": (64, 256)'));
-  assert.match(py, /if \(w, h\) != ui_size:/);
-  assert.match(py, /raw\[24:26\] != b"\\x08\\x06"/);
-  assert.match(py, /im\.getchannel\("A"\)\.getextrema\(\)\[0\] != 0/);
-  assert.match(py, /elif max\(w, h\) > 4096 or min\(w, h\) < 128:/);
-  assert.match(py, /why = color_problem\(tmp\)/);
+test('지시서 소형 UI 6종은 실제 투명 RGBA 규격만 허용하고 팔레트·감색은 막는다', () => {
+  // The test uses the real format/color gates with a deterministic image decoder boundary.
+  const code=String.raw`
+import io,struct,sys,types
+from pathlib import Path
+sys.path.insert(0,str(Path("tools/devloop").resolve()))
+import dropbox_inbox as scan
+images={}
+class Raster:
+    def __init__(self,w,h,mode,alpha,ncolors):
+        self.size,self.mode,self.alpha,self.ncolors=(w,h),mode,alpha,ncolors
+    def __enter__(self): return self
+    def __exit__(self,*exc): pass
+    def getchannel(self,key):
+        assert key=="A"
+        return types.SimpleNamespace(getextrema=lambda:self.alpha)
+    def convert(self,mode):
+        assert mode=="RGB"
+        return self
+    def getcolors(self,maxcolors):
+        assert maxcolors==256
+        return self.ncolors
+def open_image(stream):
+    assert isinstance(stream, io.BytesIO), "inspect the submitted bytes without a shared scratch path"
+    return images[stream.read()]
+sys.modules["PIL"]=types.SimpleNamespace(Image=types.SimpleNamespace(open=open_image))
+def raster(w,h,depth=8,kind=6,mode="RGBA",alpha=(0,255),ncolors=None):
+    data=b"\x89PNG\r\n\x1a\n"+b"\x00\x00\x00\rIHDR"+struct.pack(">IIBBBBB",w,h,depth,kind,0,0,0)
+    data+=bytes([len(images)])+b"fixture pixels"
+    images[data]=Raster(w,h,mode,alpha,ncolors)
+    return data
+slots={
+    **{name:(256,96) for name in ("ui_frame_tab_on","ui_frame_tab_off","ui_button_gold","ui_button_green","ui_button_grey")},
+    "ui_haggle_needle":(64,256),
+}
+for name,(w,h) in slots.items():
+    fn=name+".png"
+    raw=raster(w,h)
+    assert scan.check_image("CardArt",fn,raw)==((fn,raw),None),fn
+    assert scan.check_image("CardArt",fn,raster(w,h+1))[1].startswith("UI 크기"),fn
+    assert scan.check_image("CardArt",fn,raster(w,h,alpha=(255,255)))[1].startswith("소형 UI"),fn
+    assert scan.check_image("CardArt",fn,raster(w,h,depth=16))[1].startswith("소형 UI"),fn
+    assert scan.check_image("CardArt",fn,raster(w,h,kind=2,mode="RGB"))[1].startswith("소형 UI"),fn
+    assert "256색 팔레트" in scan.check_image("CardArt",fn,raster(w,h,kind=3,mode="P"))[1],fn
+    assert "실제 색이 256개 이하" in scan.check_image("CardArt",fn,raster(w,h,ncolors=[(w*h,(1,2,3))]))[1],fn
+assert scan.check_image("CardArt","ui_unlisted.png",raster(256,96))[1].startswith("크기")
+assert scan.check_image("Goods","ui_button_gold.png",raster(256,96))[1].startswith("크기")
+assert scan.check_image("Goods","too_wide.png",raster(4097,128))[1].startswith("크기")
+print("MARE_UI_RASTER_RULES=6")
+`;
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8',timeout:10000});
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/MARE_UI_RASTER_RULES=6/);
 });
 test('일반 인입 후보 검사 완료 이벤트는 정확한 SHA 및 필수 검사 3종을 확인한다', () => {
   assert.ok(wf.includes("branches: ['mare-dropbox-card-*', 'mare-dropbox-inbox-*']"));
@@ -108,9 +151,9 @@ test('기존 실패가 있으면 승인된 카드배틀 화면 교체의 반복 
   assert.ok(guardStart >= 0 && guardEnd > guardStart);
   const guard = uploader.slice(guardStart,guardEnd);
   const mayUpload = new Function('battleUiArt','failures','id','console',
-    'for (const once of [0]) {' + guard + 'return true;} return false;');
+    guard + 'return true;');
   const logger = {log(){}};
-  assert.equal(mayUpload(true,['CardArt/af_28: MODEL_ORIGINAL_REVIEW_REQUIRED'],'CardArt/ui_button_ink',logger),false);
+  assert.notEqual(mayUpload(true,['CardArt/af_28: MODEL_ORIGINAL_REVIEW_REQUIRED'],'CardArt/ui_button_ink',logger),true);
   assert.equal(mayUpload(true,[],'CardArt/ui_button_ink',logger),true);
   assert.equal(mayUpload(false,['other failure'],'CardArt/history_open',logger),true);
   assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
@@ -213,19 +256,11 @@ test('드롭박스 모델 증빙은 짝지어 보존하고 실제 검수 대기 
   assert.ok(py.includes('with open(target, "xb") as handle:'));
   assert.ok(py.includes('DROPBOX_SCENERY_SOURCE_REVIEW_STAGED'));
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
-  const start=uploader.indexOf("if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'");
-  const end=uploader.indexOf('if (compressedGlb || sourceLicense.projectOriginal',start);
-  assert.ok(start>=0&&end>start);
-  const pending=new Function('sourceLicense','compressedGlb','digest','blob','bytes','blockedHashes','console','f',
-    'for(const once of [0]){'+uploader.slice(start,end)+'return false;}return true;');
-  const proof={registrationStatus:'HOLD_VISUAL_FIT_QA',reviewStatus:'HOLD_PENDING_VISUAL_AND_R15_QA',projectOriginal:true,sourceSha256:'a',sourceGitBlobSha1:'b',bytes:10};
-  const check=(row,blocked=new Set())=>pending(row,false,'a','b',{length:10},blocked,{log(){}},'cap.glb');
-  assert.equal(check(proof),true);
-  assert.equal(check({...proof,sourceSha256:'wrong'}),false);
-  assert.equal(check({...proof,sourceGitBlobSha1:'wrong'}),false);
-  assert.equal(check(proof,new Set(['a'])),false);
-  assert.equal(check({...proof,registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'}),false);
+  assert.ok(uploader.includes("const residentFitPending = characterFinish"));
+  assert.ok(uploader.includes("residentProof.r15FitQa !== 'FAILED'"));
+  assert.ok(uploader.includes("residentProof.nativeVisualQa !== 'FAILED'"));
   assert.ok(uploader.includes("sourceLicense.r15FitQa !== 'PASS'"));
+  assert.ok(!uploader.includes("SKIP_PENDING_UNVERIFIED_RESIDENT_MODEL"));
 });
 
 
@@ -260,7 +295,7 @@ print("UNCHANGED_REPORT_FIXTURES=6")
 });
 
 
-test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 시각 승인 전에는 등록하지 않는다', async()=>{
+test('주민 드롭박스 원본 해시와 실제 내장 재질을 검증한 뒤 착용 미확인 상태로 등록 가능', async()=>{
   const crypto=await import('node:crypto'),path=await import('node:path');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const start=uploader.indexOf('      const residentIntake = characterFinish');
@@ -278,12 +313,12 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   for(const name of ['outfit_korea_vest_female','hair_seasia_male','acc_china_guanmao']){
     const {f,bytes,proof}=load(name);
     const result=await check(proof,bytes,f,new Set(),crypto,path);
-    assert.equal(result.entered,true,name);
+    assert.equal(result.entered,false,name);
     assert.equal(result.planFailures.length,0,name);
     const verified=result.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
     assert.ok(verified,name);
     const report=JSON.parse(verified[2]);
-    assert.equal(report.registrationStatus,'HOLD_VISUAL_FIT_QA');
+    assert.equal(report.registrationStatus,'ELIGIBLE_WEAR_FIT_UNVERIFIED');
     for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
       assert.ok(report[key].length&&report[key].every(h=>/^[a-f0-9]{64}$/.test(h)));
     await assert.rejects(()=>check(proof,bytes,f,new Set([report.sourceSha256]),crypto,path),/SOURCE_HASH_INVALID/);
@@ -307,12 +342,12 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
     const {f,bytes,proof}=load(file.slice(0,-4));
     try {
       const report=await check(proof,bytes,f,blocked,crypto,path);
-      assert.equal(report.entered,true,f);
       const verified=report.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+      assert.equal(report.entered,!verified,f);
       if(verified){
         assert.equal(report.planFailures.length,0,f);
         const evidence=JSON.parse(verified[2]);
-        assert.equal(evidence.registrationStatus,'HOLD_VISUAL_FIT_QA');
+        assert.equal(evidence.registrationStatus,'ELIGIBLE_WEAR_FIT_UNVERIFIED');
         assert.equal(evidence.sourceSha256,crypto.createHash('sha256').update(bytes).digest('hex'));
         for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
           assert.ok(evidence[key].length&&evidence[key].every(h=>/^[a-f0-9]{64}$/.test(h)),f);
@@ -369,15 +404,17 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
 });
 
 
-test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 등록으로 전달하고 비공개 번호를 보존한다',async()=>{
+test('주민 제작 증빙 동기화는 착용 대기 원본도 정기 등록으로 전달하고 비공개 번호를 보존한다',async()=>{
   const crypto=await import('node:crypto'),path=await import('node:path');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const start=uploader.indexOf('const sceneIntakePending = new Set();');
   const end=uploader.indexOf("console.log('MARE_SCENE_INTAKE_PENDING'",start);
   assert.ok(start>=0&&end>start);
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-  const select=new AsyncFunction('inboxLedger','privateResidentRows','animalRegistry','fs','path','crypto','ROOT','blockedHashes','blockedPaths','blockedIds',
-    uploader.slice(start,end)+'return [...sceneIntakePending];');
+  const backdropKey=uploader.match(/^const BACKDROP_KEY = .*;$/m);
+  assert.ok(backdropKey);
+  const select=new AsyncFunction('inboxFiles','privateResidentRows','animalRegistry','fs','path','crypto','ROOT','blockedHashes','blockedPaths','blockedIds',
+    backdropKey[0]+'\n'+uploader.slice(start,end)+'return [...sceneIntakePending];');
   const root='roblox-games/mare-essentia',filename='outfit_korea_vest_male.glb',id='People/'+filename.slice(0,-4);
   const remote='/Vibe2Transfer/inbox/People/'+filename;
   const file=root+'/assets/people/'+filename;
@@ -393,15 +430,19 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
     pbrColorMap:[digest],pbrNormalMap:[digest],pbrRoughnessMetallicMap:[digest]};
   const outer={license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:'+remote,
     sha256:digest,dropboxOriginalProof:proof};
-  const ledger={files:{[remote]:{status:'pending_model_proof',kind:'People',file:filename,sha256:digest}}};
+  const inboxFiles={[remote]:{status:'pending_model_proof',kind:'People',file:filename,sha256:digest}};
   const run=(metadata=outer,privateRows={},registry={},raw=bytes,blocked=new Set())=>{
     const fakeFs={lstat:async p=>({isFile:()=>true,size:p===file?raw.length:Buffer.byteLength(JSON.stringify(metadata))}),
       realpath:async p=>path.resolve(p),readFile:async p=>p===file?raw:JSON.stringify(metadata)};
-    return select(ledger,privateRows,registry,fakeFs,path,crypto,root,blocked,new Set(),new Set());
+    return select(inboxFiles,privateRows,registry,fakeFs,path,crypto,root,blocked,new Set(),new Set());
   };
   assert.deepEqual(await run(),[id]);
   assert.deepEqual(await run(proof),[id]);
-  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...proof,r15FitQa:'UNVERIFIED'}}),[]);
+  const waiting={...proof,reviewedSha256:undefined,visualQualityApproved:false,historicalFitVerified:false,
+    r15FitQa:'UNVERIFIED',registrationStatus:'HOLD_VISUAL_FIT_QA',reviewStatus:'HOLD_PENDING_VISUAL_AND_R15_QA'};
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:waiting}),[id]);
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...waiting,r15FitQa:'FAILED'}}),[]);
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...waiting,registrationStatus:'BLOCKED'}}),[]);
   assert.deepEqual(await run({...outer,sha256:'a'.repeat(64)}),[]);
   assert.deepEqual(await run({...outer,dropboxOriginalProof:{...proof,sourceGitBlobSha1:'a'.repeat(40)}}),[]);
   assert.deepEqual(await run(outer,{[id]:{assetId:'123',activeBinding:false}}),[]);
@@ -438,8 +479,9 @@ test('항구 지시서의 정확한 슬롯은 기존 등록기와 정기 등록�
   assert.ok(!names.has('amsterdam_unknown_test'));
   assert.ok(registrar.includes('fn not in port_names'));
   assert.ok(registrar.includes('scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port'));
-  assert.ok(wf.includes('--kind=Town --port-assets --allow-partial'));
-  assert.ok(wf.includes("if: ${{ inputs.studio_regrant != true }}"));
+  const townStage = wf.match(/\n      - name: Validate and stage London source models through canonical asset register\n[\s\S]*?(?=\n      - name:|$)/)?.[0];
+  assert.ok(townStage?.includes('--kind=Town --port-assets --allow-partial'));
+  assert.ok(townStage.includes("if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_regrant != true) }}"));
   assert.ok(wf.includes("path.stem in port_names"));
   assert.ok(wf.includes("inbox.stem in port_names"));
   assert.ok(wf.includes("row.get('sourceSha256') != proof['sha256']"));
@@ -452,12 +494,32 @@ test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본�
   for(const pin of ['files/upload','"mode": "add"','"autorename": False','DROPBOX_UPLOAD_RECEIPT_MISMATCH',
     'export_produced_models(src, entries, registry)','origin/main','check_model_proof(kind, fn, data, raw, transfer_only=True)',
     'payloads = [(path + ".license.json", raw), (path, data)]','DROPBOX_EXPORT_REMOTE_CONFLICT',
-    'if not local and not dry:', 'if path.lower() in mirrored: continue']) assert.ok(py.includes(pin),pin);
+    'if not local and not dry:', 'if path.lower() in mirrored or not path.lower().startswith(ROOT_FOLDER.lower() + "/")']) assert.ok(py.includes(pin),pin);
   assert.ok(wf.includes('python3 tools/devloop/dropbox_inbox.py'));
   assert.ok(py.includes('DROPBOX_WRITE_SCOPE_REQUIRED'));
   assert.ok(py.includes('DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED'));
   assert.ok(py.includes('missing = [(p,b) for p,b in payloads if p.lower() not in remote]'));
   assert.ok(!py.includes('if (path[:-4] + ".license.json").lower() in remote: continue'));
+});
+
+test('문화권 공용 건축은 정본의 22개 문화권과 8개 슬롯만 자동 송신 대상으로 인식한다',()=>{
+  const start=py.indexOf('    slots = set()',py.indexOf('def export_produced_models('));
+  const end=py.indexOf('    pairs = {}',start);
+  assert.ok(start>=0 && end>start);
+  const code=[
+    'import os, csv, re',
+    'GAME = "roblox-games/mare-essentia"',
+    py.slice(start,end).split('\n').map(line=>line.slice(4)).join('\n'),
+    'assert len(cultures) == 22 and len(town_slots) == 8',
+    'assert all("iberia_" + slot in slots for slot in town_slots)',
+    'assert "iberia_landmark_full" not in {c+"_"+s for c in cultures for s in town_slots}',
+    'assert "unknown_house_1" not in slots',
+    'assert "london_house_1" in slots',
+  ].join('\n');
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr || String(result.error || ''));
+  assert.ok(py.includes('if folder == "inbox-hold" and not ((kind == "Town" and fn[:-4] in slots)'));
+  assert.ok(py.includes('or (kind, fn[:-4]) in background_slots): continue'));
 });
 
 test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수는 유지한다',()=>{
@@ -471,10 +533,58 @@ test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수
 });
 
 
+test('공용 건축의 실제 보류 원본도 기존 장면 후보 장부의 대상이다',()=>{
+  const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const begin=wanted.indexOf('        culture_brief =',wanted.indexOf('def render_animal_review_candidates('));
+  const end=wanted.indexOf('        groups = {}',begin);
+  assert.ok(begin>=0 && end>begin);
+  const code=[
+    'import os,re,csv',
+    'root="roblox-games/mare-essentia"',
+    'ports=os.path.join(root,"docs","ports")',
+    wanted.slice(begin,end).split('\n').map(line=>line.slice(8)).join('\n'),
+    'assert len(culture_names)==176',
+    'assert "sea_north_sea_far" in naval_names and "sea_north_sea_mid" in naval_names and "sea_north_sea_near" in naval_names',
+    'assert "sea_unknown_mid" not in naval_names and "field_london" not in naval_names',
+    'assert len([name for name in culture_names if name.startswith("iberia_")])==8',
+    'assert "iberia_landmark_full" not in culture_names and "unknown_house_1" not in culture_names',
+  ].join('\n');
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  assert.ok(wanted.includes('common = name in culture_names'));
+  assert.ok(wanted.includes('brief_path = culture_brief if common else'));
+  assert.ok(wanted.includes('"requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True'));
+  assert.ok(wanted.includes('not (row.get("derivedPortModel") is True and row.get("requiredSubjectDetailsMissing") is True)'));
+});
+
+test('공용 건축 등록 범위는 기존 두 정본과 승인 증빙만 따른다',async()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const registrar=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const start=uploader.indexOf('const commonCultureRoster =');
+  const end=uploader.indexOf('if (!portAssetNames.size)',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('ROOT','fs','portAssetNames',uploader.slice(start,end)+'return commonTownNames;');
+  const names=new Set(['london_house_1']);
+  const common=await run('roblox-games/mare-essentia',fs.promises,names);
+  assert.equal(common.size,176);
+  assert.equal([...common].filter(n=>n.startsWith('iberia_')).length,8);
+  assert.ok(!common.has('iberia_landmark_full')&&!common.has('unknown_house_1'));
+  assert.ok(names.has('london_house_1')&&names.has('iberia_bld_well'));
+  assert.ok(registrar.includes('port_names.update(common_names)'));
+  assert.ok(registrar.includes('receipt.get("targetAssetKey") != "Town/" + fn[:-4]'));
+  assert.ok(wf.includes("port_names.update(culture + '_' + slot for culture in cultures for slot in town_slots)"));
+  assert.ok(py.includes('or not brief_has_target'));
+  assert.ok(uploader.includes('commonTownNames.has(row.name)'));
+  assert.ok(uploader.includes('!briefHasTarget'));
+});
+
 test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 증빙으로만 승격한다',()=>{
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
-  assert.ok(wanted.includes('check_model_proof("Town", fn, data, raw, transfer_only=True)'));
+  assert.ok(wanted.includes('for kind in ("Town", "Naval")'));
+  assert.ok(wanted.includes('check_model_proof(kind, fn, data, raw, transfer_only=True)'));
+  assert.ok(wanted.includes('if not checked or reason or checked.get("derived") is not True:'));
   assert.ok(wanted.includes('sourceProofSha256'));
   assert.ok(wanted.includes('portBriefSha256'));
   assert.ok(uploader.includes('if(derivedPort&&!useLocal)'));
@@ -582,4 +692,48 @@ assert ns["check"](False,False,proof) is None
 `;
   const result=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:15000});
   assert.equal(result.status,0,result.stderr);
+});
+
+test('등록기 타임아웃은 개별 재검사로 보내고 전체 입고 차단 사유를 집계한다', () => {
+  assert.ok(py.includes('timeout=180'));
+  assert.ok(py.includes('except (OSError, subprocess.TimeoutExpired)'));
+  assert.ok(py.includes('status="recheck", reason=registrar_error'));
+  assert.ok(py.includes('for rec in state["files"].values():'));
+  assert.ok(py.includes('sorted(groups.items())'));
+});
+
+
+test('마레 등록 장부와 실제 슬롯 참조를 별도로 분류한다', () => {
+  const audit = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/asset_check.py', 'utf8');
+  for (const state of ['REPAIR_REGISTRATION_OR_RIGHTS', 'SYNC_GAME_ID', 'STATIC_REFERENCE_FOUND', 'RESOLVE_DYNAMIC_SLOT', 'FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY']) assert.ok(audit.includes(state));
+  assert.ok(audit.includes('if row.get("usePermissionGranted") is not True'));
+  assert.ok(audit.includes('elif game_ids.get(key) != str(row["assetId"])'));
+  assert.ok(audit.includes('"state": "STATIC_ONLY"'));
+});
+
+test('approved card intake opens PR under the already scoped intake app', () => {
+  const workflow = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
+  const block = workflow.split('      - name: Open reviewed Dropbox candidate PR')[1];
+  const create = block.slice(0, block.indexOf('          [[ "$pr" =~'));
+  assert.ok(create.includes('if [[ -z "$MARE_INBOX_APP_TOKEN" ]]'));
+  assert.ok(create.includes('GH_TOKEN="$MARE_INBOX_APP_TOKEN" gh pr create'));
+  assert.ok(block.includes('gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$head"'));
+});
+
+test('오너 승인 해전 근경은 정확한 프로젝트 원본 증빙으로 기존 등록기에 전달한다', () => {
+ const s=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+ const b=s.split('// Owner-approved project originals: exact near-sea keys only.')[1].split("if (kind === 'Materials'")[0];
+ assert.match(b,/OWNER_APPROVED_REGISTRATION/);
+ for (const key of ['baltic','biscay','arabian','malacca']) assert.ok(b.includes("'sea_"+key+"_near.glb'"));
+ assert.match(b,/sourceSha256 !== digest/);
+ assert.match(b,/sourceGitBlobSha1 !== blob/);
+ assert.match(b,/blockedHashes\.has\(digest\)/);
+});
+
+
+test('Mare small original naval batch uses the existing registration validation and budget',()=>{
+  const body=fs.readFileSync(new URL('../tools/mare-essentia-upload-assets.mjs',import.meta.url),'utf8');
+  const guard=body.slice(body.indexOf('Owner-approved project originals:'),body.indexOf('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:'));
+  for (const name of ["sea_caribbean_near.glb","sea_japan_sea_near.glb","sea_malabar_near.glb","sea_north_atlantic_america_near.glb","sea_pacific_south_america_near.glb"]) assert.ok(guard.includes("'"+name+"'"));
+  for (const rule of ['triangles > 2500','sourceLicense.sourceSha256 !== digest','sourceLicense.sourceGitBlobSha1 !== blob','blockedHashes.has(digest)']) assert.ok(guard.includes(rule));
 });

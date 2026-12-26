@@ -1,0 +1,34 @@
+{
+ "good": "fish",
+ "art": "fish.png",
+ "art_sha256": "ae55b8de4d49f9113d666a7ea3d2d4b5e3774fd927062e936d7a91e050ab75e5",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8649,
+   "iou": 0.8859
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 71488,
+ "backdrop_faces_removed": 1460,
+ "art_projected_vertices": 11194,
+ "score": 0.8649,
+ "iou": 0.8859,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 36.1,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}
