@@ -36,7 +36,8 @@ static func data() -> Dictionary:
 
 static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
-		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0}
+		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
+		"life": {}, "life_day": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -61,6 +62,10 @@ static func restore(v: Variant) -> Dictionary:
 	h["fx"] = (h.fx as Array).filter(func(f): return f is Dictionary and f.get("goods") is Array and f.get("regions") is Array and f.has("mult") and f.has("until"))
 	if not _hist.has(str(h.get("pending", ""))): h["pending"] = ""
 	if not _story.has(str(out.auto)): out.auto = ""
+	for k in ["permit", "parcels", "studies"]:
+		if not out.farm.get(k) is Dictionary: out.farm[k] = {}
+	if not out.workshop.is_empty() and str(out.workshop.get("stage", "")) == "licensed" and not (out.workshop.get("ports") is Array and out.workshop.get("studies") is Dictionary):
+		out.workshop = {}
 	return out
 
 
@@ -187,6 +192,7 @@ static func seat(id: String, to: String) -> void:
 		return
 	var other: Variant = seats.get(to)
 	seats[to] = id
+	GameState.saga.tour["seat"] = true
 	if from != "":
 		if other == null: seats.erase(from)
 		else: seats[from] = other
@@ -289,7 +295,7 @@ static func drama_start(choice: String) -> void:
 		"first_profit": 0, "rewarded": {}, "events": {}, "pending": [], "paid": false, "failed": false, "late": false}
 	GameState.save_game()
 
-## 빚 기간에 해 볼 일. 조업·요리 단계는 그 시스템이 들어오면 켠다(지금은 원판 그대로 '아직').
+## 빚 기간에 해 볼 일 네 가지(원판 STAGES)
 static func stages() -> Array:
 	var d := drama()
 	var out: Array = []
@@ -298,7 +304,8 @@ static func stages() -> Array:
 		var done := false
 		if id == "trade": done = int(d.get("first_profit", 0)) > 0
 		elif id == "battle": done = GameState.battles_won > int(d.get("base_wins", 0))
-		else: continue
+		elif id == "gather": done = GameState.Life.count("catch") + GameState.Life.count("hunt") > 0
+		elif id == "make": done = GameState.Life.count("craft") + GameState.Life.count("cook") > 0
 		out.append({"id": id, "text": str(st.text), "why": str(st.why), "reward": int(st.reward), "done": done})
 	return out
 
@@ -582,6 +589,9 @@ static func guide() -> Dictionary:
 		if GameState.coins >= int(d.debt):
 			var home: bool = GameState.port_id == str(d.port)
 			return {"who": str(n.keeper), "text": L.t("GD_PAY_HERE" if home else "GD_PAY_GO", {"who": str(n.creditor), "port": GameState.port_name(str(d.port))}), "port": str(d.port), "tab": "people", "quest": ""}
+		for row in GameState.quest_board():   # 입문 의뢰를 끝냈으면 보상부터(빚에 보탠다)
+			if row.ready and row.here and row.q.get("starterGiver") != null:
+				return _guide_quest(row)
 		for st in stages():
 			if not st.done:
 				return _guide_stage(str(st.id), str(n.keeper))
@@ -595,6 +605,7 @@ static func guide() -> Dictionary:
 		if str(q.get("strand", "")) == "main" and q.get("nation") != null: score = 100
 		elif row.ready: score = 80 if row.here else 40
 		elif row.active: score = 60
+		elif q.get("starterGiver") != null: score = 55
 		elif str(q.get("strand", "")) == "main": score = 50
 		elif row.here: score = 20
 		if score > int(pick.get("score", 0)):
@@ -614,6 +625,10 @@ static func _guide_stage(id: String, who: String) -> Dictionary:
 		if not p.is_empty():
 			return {"who": who, "text": L.t("GD_BUY", {"good": p.good_name, "port": GameState.port_name(str(p.port))}), "port": GameState.port_id, "tab": "goods", "quest": "", "good": p.good}
 		return {"who": who, "text": L.t("GD_LOOK"), "port": "", "tab": "map", "quest": ""}
+	if id == "gather":
+		return {"who": who, "text": L.t("GD_GATHER"), "port": "", "tab": "life", "quest": ""}
+	if id == "make":
+		return {"who": who, "text": L.t("GD_MAKE"), "port": "", "tab": "life", "quest": ""}
 	return {"who": who, "text": L.t("GD_BATTLE"), "port": "", "tab": "map", "quest": ""}
 
 static func _guide_quest(row: Dictionary) -> Dictionary:
@@ -645,6 +660,8 @@ static func _guide_quest(row: Dictionary) -> Dictionary:
 	elif str(q.kind) in ["understand", "understand_card"]:
 		out.text = L.t("GD_LEARN", {"n": int(q.amount) - int(row.prog)})
 		out.tab = "explore" if GameState.knowledge_ready().is_empty() else "port"
+	elif GameState.Life.KINDS.has(str(q.kind)):
+		out.tab = "life" if row.active else "quest"
 	elif q.get("exploreSite") != null:
 		out.text = L.t("GD_EXPLORE" if row.here else "GD_EXPLORE_GO", {"port": pn, "site": Explore.site_name(str(q.exploreSite))})
 		out.tab = "explore"

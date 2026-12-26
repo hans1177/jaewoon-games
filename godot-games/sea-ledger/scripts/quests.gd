@@ -2,13 +2,16 @@ extends RefCounted
 ## 퀘스트 — 원판 Quests.luau(데이터) + Services/Quest.luau(공개 조건·진행도·납품·완수) 그대로.
 ## 고도판이 가진 시스템으로 판정할 수 있는 종류만 연다. 나머지(생활·카드 대결·연구 등)는 '미이식'으로 잠근다(가짜 진행 없음).
 
-const KINDS := ["deliver", "visit", "win", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "choice", "quests_done", "history", "people", "people_talk"]
+const KINDS := ["deliver", "visit", "win", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "choice", "quests_done", "history", "people", "people_talk",
+	"catch", "hunt", "harvest", "craft", "cook",
+	"starter_crew", "starter_station", "starter_support", "starter_cargo", "starter_profit", "starter_repair", "starter_supply", "starter_explore", "starter_fame", "starter_title", "starter_event"]
 # 원판 AUTO_KINDS 중 고도판 종류: 수락 없이 상태로 진행도 계산
 const AUTO := ["visit", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "quests_done", "history", "people", "people_talk"]
 # 원판 ACTION_BOUND: 실제 행동으로 시작해야 진행이 쌓임
-const ACTION := ["deliver", "win"]
+const ACTION := ["deliver", "win", "catch", "hunt", "harvest", "craft", "cook"]
+const LIFE := ["catch", "hunt", "harvest", "craft", "cook"]
 # 고도판에 없는 시스템에 걸린 필드(있으면 미이식 잠금)
-const NEEDS := ["starterGiver", "cardAcquisitionRegion", "storyEventAfter", "courtLetter", "fieldBossRoom", "paused"]
+const NEEDS := ["cardAcquisitionRegion", "storyEventAfter", "courtLetter", "fieldBossRoom", "paused"]
 
 static var new_world: Dictionary = {}
 static var _all: Array = []
@@ -50,8 +53,10 @@ static func by_id(id: String) -> Dictionary:
 
 ## 고도판이 판정할 수 있는 퀘스트인가("" = 가능, 아니면 미이식 이유 키)
 static func unported(q: Dictionary) -> String:
-	if not KINDS.has(str(q.kind)):
+	if not KINDS.has(str(q.kind)) or (str(q.kind) == "starter_event" and str(q.id) != "intro_haggle_1"):
 		return "Q_UNPORTED_KIND"
+	if str(q.kind) == "hunt" and not GameState.Life.data().species.keys().any(GameState.Life.has_beast):
+		return "Q_UNPORTED_KIND"   # 짐승 모델이 합격할 때까지 사냥이 닫혀 있다
 	for k in NEEDS:
 		var v: Variant = q.get(k)
 		if v != null and not (v is bool and v == false):

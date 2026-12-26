@@ -1,0 +1,6270 @@
+{
+ "cards": [
+  {
+   "id": "relic_amphora",
+   "name": "고대 암포라",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 5,
+   "monster": "라미아",
+   "desc": "포도주와 올리브유를 나르던 뾰족한 항아리. 난파선에서 건져 올린다."
+  },
+  {
+   "id": "relic_mosaic",
+   "name": "모자이크 조각",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 4,
+   "monster": "키클롭스",
+   "desc": "작은 돌로 그림을 맞춘 옛 바닥 장식 조각."
+  },
+  {
+   "id": "relic_dhow_model",
+   "name": "다우선 모형",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 4,
+   "monster": "로크",
+   "desc": "삼각돛을 단 인도양의 전통 배 모형."
+  },
+  {
+   "id": "relic_buddha_head",
+   "name": "불상 머리",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "강시",
+   "desc": "고요한 얼굴의 돌 불상 조각."
+  },
+  {
+   "id": "relic_ming_vase",
+   "name": "명대 자기",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "강시",
+   "desc": "푸른 무늬가 정교한 먼 동쪽의 도자기."
+  },
+  {
+   "id": "relic_rune_stone",
+   "name": "룬 문자 비석",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "드라우그",
+   "desc": "고인의 이름과 공적을 룬 문자로 새긴 돌. 길가에 세워 기억을 남겼다."
+  },
+  {
+   "id": "relic_samurai_helm",
+   "name": "무사의 투구",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "오니",
+   "desc": "뿔 장식이 달린 철제 투구."
+  },
+  {
+   "id": "relic_sundial",
+   "name": "아랍식 해시계",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "그리핀",
+   "desc": "그림자의 길이로 시각과 방위를 재던 놋쇠 기구."
+  },
+  {
+   "id": "site_great_wall",
+   "name": "만리장성",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "강시",
+   "desc": "산등성이를 따라 이어지는 끝없는 성벽."
+  },
+  {
+   "id": "site_port_royal",
+   "name": "포트로열",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "해골 해적",
+   "desc": "해적의 도시로 불리던 자메이카 항구."
+  },
+  {
+   "id": "relic_prayer_beads",
+   "name": "염주",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 3,
+   "monster": "구울",
+   "desc": "기도 횟수를 세던 구슬 꿰미."
+  },
+  {
+   "id": "myth_brendan",
+   "name": "성 브렌던의 항해",
+   "field": "Myth",
+   "rarity": "Epic",
+   "quests": 2,
+   "monster": "켈피",
+   "desc": "수도사가 가죽배로 바다 건너 축복받은 섬을 찾아갔다는 중세의 항해 전설."
+  },
+  {
+   "id": "relic_ogham_stone",
+   "name": "오검 문자 돌",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "밴시",
+   "desc": "아일랜드 돌기둥 모서리에 선을 새겨 이름을 적은 옛 문자 비석."
+  },
+  {
+   "id": "relic_kente",
+   "name": "켄테 직물",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "모켈레음벰베",
+   "desc": "오색 실로 짠 왕족의 직물."
+  },
+  {
+   "id": "relic_mask",
+   "name": "나무 가면",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "모켈레음벰베",
+   "desc": "의식에서 쓰던 정교한 나무 가면."
+  },
+  {
+   "id": "myth_ghost_light",
+   "name": "바다의 도깨비불",
+   "field": "Myth",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "도깨비불",
+   "desc": "밤바다 위를 떠도는 푸른 불빛. 물에 빠진 영혼이라 믿는 사람도 있었다."
+  },
+  {
+   "id": "mys_antikythera",
+   "name": "안티키테라의 기계",
+   "field": "Mystery",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "청동 거인 탈로스",
+   "desc": "1900년 그리스 앞바다 난파선에서 올라온 청동 톱니바퀴 장치. 하늘의 움직임을 계산했던 고대의 기계로 추정된다."
+  },
+  {
+   "id": "myth_charybdis",
+   "name": "카리브디스",
+   "field": "Myth",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "스킬라",
+   "desc": "좁은 해협에서 배를 삼키는 거대한 소용돌이. 고대 서사시 속 괴물이다."
+  },
+  {
+   "id": "site_herculaneum",
+   "name": "헤르쿨라네움",
+   "field": "Site",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "바실리스크",
+   "desc": "화산 폭발로 묻힌 고대 로마의 해안 도시. 나무 가구와 두루마리까지 숯이 되어 남았다."
+  },
+  {
+   "id": "mys_greenland_norse",
+   "name": "사라진 그린란드 정착민",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "드라우그",
+   "desc": "수백 년을 이어 온 노르드인 마을이 15세기 무렵 기록에서 사라졌다. 기후 변화와 교역 단절이 이유로 거론된다."
+  },
+  {
+   "id": "myth_lyonesse",
+   "name": "잃어버린 땅 라이어네스",
+   "field": "Myth",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "검은 개 섁",
+   "desc": "브리튼 서쪽 바다 밑에 있다는 전설의 땅. 교회 종소리가 들린다는 이야기가 전해진다."
+  },
+  {
+   "id": "myth_st_elmo",
+   "name": "성 엘모의 불",
+   "field": "Myth",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "타라스크",
+   "desc": "폭풍 속 돛대 끝에서 푸르게 타는 불. 뱃사람들은 수호성인의 징표로 여겼다."
+  },
+  {
+   "id": "myth_ys",
+   "name": "가라앉은 도시 이스",
+   "field": "Myth",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "코리건",
+   "desc": "브르타뉴 앞바다에 가라앉았다는 전설의 도시. 종소리가 들린다고 한다."
+  },
+  {
+   "id": "relic_cuneiform",
+   "name": "쐐기문자 점토판",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "청동 거인 탈로스",
+   "desc": "먼 옛 도시의 기록을 새긴 점토판."
+  },
+  {
+   "id": "relic_mughal_miniature",
+   "name": "무굴 세밀화",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "디브",
+   "desc": "궁정의 장면을 섬세하게 그린 작은 그림."
+  },
+  {
+   "id": "site_arles_arena",
+   "name": "아를 원형경기장",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "타라스크",
+   "desc": "프랑스 남부에 남은 로마의 원형경기장. 중세에는 그 안에 마을이 들어서기도 했다."
+  },
+  {
+   "id": "site_paestum",
+   "name": "파이스툼의 신전",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "케르베로스",
+   "desc": "남이탈리아 평야에 선 고대 그리스 신전. 굵은 돌기둥이 거의 온전히 남아 있다."
+  },
+  {
+   "id": "site_tower_london",
+   "name": "런던탑",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "와이번",
+   "desc": "템스 강가의 요새이자 왕실 보물과 무기를 보관하던 성채."
+  },
+  {
+   "id": "site_uppsala_mounds",
+   "name": "웁살라 왕릉 언덕",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "숲 트롤",
+   "desc": "스웨덴 옛 왕들이 잠든 큰 봉분. 북유럽 신화와 이어진 성지였다."
+  },
+  {
+   "id": "mys_green_children",
+   "name": "울피트의 초록 아이들",
+   "field": "Mystery",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "검은 개 섁",
+   "desc": "12세기 잉글랜드의 한 마을에 피부가 초록빛인 남매가 나타났다는 이야기. 어디서 왔는지는 지금도 설명이 엇갈린다."
+  },
+  {
+   "id": "relic_hansa_cog",
+   "name": "한자 코그선 모형",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "골렘",
+   "desc": "둥글고 넓은 배에 화물을 가득 싣던 중세 북해·발트해 상선의 모형."
+  },
+  {
+   "id": "relic_roman_coin",
+   "name": "로마 동전",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "바실리스크",
+   "desc": "옛 로마 황제의 얼굴이 새겨진 청동 동전. 땅속에서 오랜 시간을 견뎠다."
+  },
+  {
+   "id": "mys_gevaudan",
+   "name": "제보당의 짐승",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "늑대인간",
+   "desc": "1760년대 프랑스 남부 산간에서 사람들을 습격했다는 정체불명의 짐승. 늑대라는 설과 다른 짐승이라는 설이 맞섰다."
+  },
+  {
+   "id": "relic_hanseatic_seal",
+   "name": "한자 도시 인장",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "골렘",
+   "desc": "상인 도시들이 맺은 무역 동맹의 문서에 찍던 밀랍 도장."
+  },
+  {
+   "id": "relic_jolly_roger",
+   "name": "해적 깃발",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "해골 해적",
+   "desc": "검은 바탕에 해골을 그린 깃발."
+  },
+  {
+   "id": "relic_icon",
+   "name": "정교회 성화",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 6,
+   "monster": "",
+   "desc": "금박 바탕에 성인을 그린 동방의 그림."
+  },
+  {
+   "id": "geo_strait_gibraltar",
+   "name": "헤라클레스의 기둥",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 4,
+   "monster": "",
+   "desc": "대서양과 지중해의 문. 옛사람은 세상의 끝이라 믿었다."
+  },
+  {
+   "id": "relic_astrolabe_arab",
+   "name": "아랍 천체관측의",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 4,
+   "monster": "",
+   "desc": "항해사들이 별을 재던 정교한 놋쇠 기구."
+  },
+  {
+   "id": "bot_kola",
+   "name": "콜라 열매",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 4,
+   "monster": "",
+   "desc": "씹으면 기운이 나는 쓴 열매."
+  },
+  {
+   "id": "geo_mozambique_channel",
+   "name": "모잠비크 해협",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 4,
+   "monster": "",
+   "desc": "아프리카와 마다가스카르 사이의 긴 바다."
+  },
+  {
+   "id": "min_copper_ore",
+   "name": "구리 광석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 4,
+   "monster": "",
+   "desc": "초록 녹이 낀 붉은 금속 돌."
+  },
+  {
+   "id": "relic_cutlass",
+   "name": "커틀러스",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 4,
+   "monster": "",
+   "desc": "뱃사람의 휘어진 칼."
+  },
+  {
+   "id": "bot_acacia",
+   "name": "아카시아",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 4,
+   "monster": "",
+   "desc": "사헬 지대의 가시 나무. 수액이 고무가 된다."
+  },
+  {
+   "id": "bot_grape",
+   "name": "포도",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 4,
+   "monster": "",
+   "desc": "따뜻한 비탈에서 자라는 덩굴 열매. 와인의 원료다."
+  },
+  {
+   "id": "bot_dragon_tree",
+   "name": "용혈수",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "",
+   "desc": "붉은 수액이 나오는 카나리아 제도의 기이한 나무."
+  },
+  {
+   "id": "zoo_orangutan",
+   "name": "오랑우탄",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "",
+   "desc": "보르네오 숲의 붉은 털 유인원. 숲의 사람이란 뜻이다."
+  },
+  {
+   "id": "zoo_squid_giant",
+   "name": "대왕오징어",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 3,
+   "monster": "",
+   "desc": "깊은 바다에서 올라오는 거대한 촉수의 짐승."
+  },
+  {
+   "id": "geo_south_china_sea",
+   "name": "남중국해",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 3,
+   "monster": "",
+   "desc": "수많은 암초와 섬이 흩어진 넓은 바다."
+  },
+  {
+   "id": "geo_trade_winds",
+   "name": "무역풍",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 3,
+   "monster": "",
+   "desc": "열대 바다 위로 일정하게 부는 동풍. 대서양을 건너는 길잡이가 되었다."
+  },
+  {
+   "id": "bot_bamboo",
+   "name": "대나무",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 3,
+   "monster": "",
+   "desc": "빨리 자라고 속이 빈 곧은 풀. 동아시아의 모든 곳에 쓰인다."
+  },
+  {
+   "id": "geo_tidal_flat",
+   "name": "갯벌",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 3,
+   "monster": "",
+   "desc": "밀물과 썰물 사이에 드러나는 넓은 진흙 벌. 새와 조개의 낙원이다."
+  },
+  {
+   "id": "relic_lostchart",
+   "name": "잃어버린 해도",
+   "field": "Relic",
+   "rarity": "Legendary",
+   "quests": 2,
+   "monster": "",
+   "desc": "세 조각을 맞추면 바다 너머로 이어지는 옛 항로가 드러난다. 누가 그렸는지는 아무도 모른다."
+  },
+  {
+   "id": "myth_dutchman",
+   "name": "떠도는 유령선",
+   "field": "Myth",
+   "rarity": "Epic",
+   "quests": 2,
+   "monster": "",
+   "desc": "폭풍 속에서 영원히 항구에 닿지 못하고 떠돈다는 배의 전설. 목격담은 지금도 이어진다."
+  },
+  {
+   "id": "am_amber_dominican",
+   "name": "도미니카 호박",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "푸른 빛이 도는 귀한 호박."
+  },
+  {
+   "id": "geo_doldrums",
+   "name": "적도 무풍대",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "바람이 멎어 배가 며칠씩 멈추는 적도 부근의 바다."
+  },
+  {
+   "id": "geo_great_barrier",
+   "name": "거대 산호초 지대",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "수천 킬로미터 이어지는 산호초."
+  },
+  {
+   "id": "geo_niger_delta",
+   "name": "니제르 삼각주",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "수많은 물길이 갈라지는 열대 강어귀."
+  },
+  {
+   "id": "med_lime_scurvy",
+   "name": "괴혈병과 라임",
+   "field": "Medicine",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "신선한 귤과 라임이 선원의 괴혈병을 막는다는 것을 비교 실험으로 보였다."
+  },
+  {
+   "id": "relic_lostchart_1",
+   "name": "잃어버린 해도 조각 (첫째)",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "리스본의 늙은 항해사가 평생 간직한 해도의 한쪽. 대서양 서쪽 바다의 해류가 빽빽이 적혀 있다."
+  },
+  {
+   "id": "relic_lostchart_2",
+   "name": "잃어버린 해도 조각 (둘째)",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "베네치아 수집가의 서재에서 나온 해도의 가운데 조각. 별자리로 위치를 표시한 방식이 독특하다."
+  },
+  {
+   "id": "relic_lostchart_3",
+   "name": "잃어버린 해도 조각 (셋째)",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "화산재에 묻혔던 집에서 나온 해도의 마지막 조각. 항로의 끝에 작은 섬 하나가 그려져 있다."
+  },
+  {
+   "id": "relic_royal_charter",
+   "name": "학회 후원 증서",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "왕실이 학자와 탐험가를 후원한다는 뜻을 적어 둔 증서."
+  },
+  {
+   "id": "site_bazaar_grand",
+   "name": "대시장",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "수천 개 가게가 얽힌 지붕 덮인 시장."
+  },
+  {
+   "id": "site_cartagena_walls",
+   "name": "카르타헤나 성벽",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "보물 함대를 지키던 두꺼운 성벽."
+  },
+  {
+   "id": "site_fortress_morro",
+   "name": "엘모로 요새",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "바다를 향한 거대한 돌 요새."
+  },
+  {
+   "id": "zoo_sperm_whale",
+   "name": "향유고래",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "깊이 잠수하는 큰 이빨고래. 기름과 용연향의 근원이다."
+  },
+  {
+   "id": "zoo_whale",
+   "name": "고래",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 2,
+   "monster": "",
+   "desc": "북쪽 바다를 오가는 거대한 포유류. 기름과 뼈를 얻으려는 포경선이 따라다녔다."
+  },
+  {
+   "id": "am_brazilwood_tree",
+   "name": "브라질나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "붉은 염료를 내는 나무. 나라 이름이 여기서 나왔다."
+  },
+  {
+   "id": "am_logwood_tree",
+   "name": "로그우드",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "보랏빛 염료를 내는 나무."
+  },
+  {
+   "id": "am_pearl_carib",
+   "name": "카리브 진주",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "카리브 해에서 건진 진주."
+  },
+  {
+   "id": "am_pirate_code",
+   "name": "해적 계약서",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "선원들이 서명한 몫 나누기 규칙."
+  },
+  {
+   "id": "am_rubber_tree",
+   "name": "고무나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "흰 수액이 고무가 되는 나무."
+  },
+  {
+   "id": "bot_cedar_lebanon",
+   "name": "레바논 삼나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "돛대와 신전에 쓰이던 큰 나무."
+  },
+  {
+   "id": "bot_date_palm",
+   "name": "대추야자",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "사막 오아시스를 지키는 야자. 달콤한 열매는 대상의 양식이었다."
+  },
+  {
+   "id": "bot_indigo_plant",
+   "name": "인디고 풀",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "잎을 발효시켜 깊은 푸른 염료를 만든다."
+  },
+  {
+   "id": "bot_papyrus",
+   "name": "파피루스",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "나일 강변의 갈대. 줄기로 종이를 만들었다."
+  },
+  {
+   "id": "geo_ganges_delta",
+   "name": "갠지스 삼각주",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "수많은 물길이 갈라지는 거대한 강어귀."
+  },
+  {
+   "id": "geo_humboldt",
+   "name": "훔볼트 해류",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "남미 서해안을 따라 북으로 흐르는 차가운 해류."
+  },
+  {
+   "id": "geo_inside_passage",
+   "name": "내부 항로",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "알래스카와 캐나다 해안의 섬 사이 물길."
+  },
+  {
+   "id": "geo_labrador_current",
+   "name": "래브라도 해류",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "빙산을 싣고 내려오는 차가운 해류."
+  },
+  {
+   "id": "geo_mississippi",
+   "name": "미시시피 강",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "대륙의 중심을 가르는 큰 강."
+  },
+  {
+   "id": "geo_rio_plata",
+   "name": "라플라타 강",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "넓은 하구의 흙빛 물."
+  },
+  {
+   "id": "geo_sugarloaf",
+   "name": "슈거로프 산",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "항구 앞에 솟은 둥근 바위산."
+  },
+  {
+   "id": "med_plague_quarantine",
+   "name": "검역",
+   "field": "Medicine",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "전염병이 돌 때 배를 일정 기간 항구 밖에 세워 두는 제도. 40일에서 이름이 나왔다."
+  },
+  {
+   "id": "pac_bounty_nail",
+   "name": "바운티호 쇠못",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "반란 선박의 쇠못."
+  },
+  {
+   "id": "pac_sandalwood_hawaii",
+   "name": "하와이 백단나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "향기로운 속살의 섬 나무."
+  },
+  {
+   "id": "relic_amber_room",
+   "name": "호박 조각 상자",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "호박 조각을 이어 붙여 만든 작은 상자. 왕궁 선물로 인기가 높았다."
+  },
+  {
+   "id": "relic_greek_vase",
+   "name": "그리스 도기",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "검은 인물을 그린 붉은 항아리."
+  },
+  {
+   "id": "ship_galleon_design",
+   "name": "갈레온의 설계",
+   "field": "Shipbuilding",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "높은 선미와 여러 갑판을 갖춘 큰 배. 짐과 대포를 함께 실었다."
+  },
+  {
+   "id": "site_acapulco_fort",
+   "name": "아카풀코 요새",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "마닐라 갈레온을 맞이하던 요새."
+  },
+  {
+   "id": "site_batavia_canal",
+   "name": "바타비아 운하",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "네덜란드식으로 판 열대의 운하 도시."
+  },
+  {
+   "id": "site_casablanca_mosque",
+   "name": "하산 모스크",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "바다 위에 솟은 거대한 첨탑의 모스크."
+  },
+  {
+   "id": "site_castillo_havana",
+   "name": "아바나 항구 요새",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "항구 입구를 가로막는 쇠사슬 요새."
+  },
+  {
+   "id": "site_dry_dock",
+   "name": "건선거",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "배를 올려 수리하는 거대한 구덩이."
+  },
+  {
+   "id": "site_goa_church",
+   "name": "봄 예수 성당",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "고아에 선 붉은 돌 성당."
+  },
+  {
+   "id": "site_golden_gate",
+   "name": "골든게이트",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "안개 속에서 열리는 만 입구."
+  },
+  {
+   "id": "site_independence_hall",
+   "name": "독립 회관",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "신생국의 선언이 낭독될 붉은 벽돌 건물."
+  },
+  {
+   "id": "site_panama_viejo",
+   "name": "옛 파나마",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "바닷가의 폐허가 된 옛 도시."
+  },
+  {
+   "id": "site_valletta_walls",
+   "name": "발레타 대성채",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "바위를 깎아 만든 기사단의 요새 도시."
+  },
+  {
+   "id": "zoo_tuna",
+   "name": "참치",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 2,
+   "monster": "",
+   "desc": "지중해를 가로지르는 빠른 대형 어류. 봄이면 그물 덫으로 잡았다."
+  },
+  {
+   "id": "am_colonial_deed",
+   "name": "식민지 토지 문서",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "양피지에 쓴 땅 문서."
+  },
+  {
+   "id": "am_tomato",
+   "name": "토마토",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "붉은 열매. 유럽에서는 처음엔 독이 있다고 여겼다."
+  },
+  {
+   "id": "ast_polaris",
+   "name": "북극성",
+   "field": "Astronomy",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "하늘의 북극 가까이에서 거의 움직이지 않는 별. 그 높이가 곧 위도다."
+  },
+  {
+   "id": "bot_mulberry",
+   "name": "뽕나무",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "누에가 먹는 잎의 나무. 비단의 시작이다."
+  },
+  {
+   "id": "bot_pine_resin",
+   "name": "소나무 송진",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "배의 틈을 메우는 끈적한 재료. 발트의 숲에서 대량으로 왔다."
+  },
+  {
+   "id": "chem_distillation",
+   "name": "증류",
+   "field": "Chemistry",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "액체를 끓여 증기를 식혀 다시 모으는 방법. 술과 약, 향수를 만드는 기본 기술이다."
+  },
+  {
+   "id": "geo_estuary",
+   "name": "강 하구",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "강물과 바닷물이 섞이는 넓은 입구. 큰 항구 도시가 자리 잡는 곳이다."
+  },
+  {
+   "id": "lost_terra_incognita",
+   "name": "미지의 땅",
+   "field": "Lost",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "옛 지도의 빈 가장자리에 적힌 라틴어 문구. 아직 아무도 가 보지 못한 곳이라는 뜻이다."
+  },
+  {
+   "id": "med_herb_garden",
+   "name": "약초원",
+   "field": "Medicine",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "병을 고치는 풀을 가꾸던 수도원과 대학의 정원."
+  },
+  {
+   "id": "min_lead",
+   "name": "납",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "무겁고 무른 금속. 지붕, 활자, 총알, 측심줄의 추로 쓰였다."
+  },
+  {
+   "id": "min_rock_salt",
+   "name": "암염",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "땅속 소금층에서 캔 결정. 생선과 고기를 오래 보관하는 데 꼭 필요했다."
+  },
+  {
+   "id": "min_saltpeter",
+   "name": "초석",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "화약의 원료가 되는 흰 결정. 인도에서 대량으로 나왔다."
+  },
+  {
+   "id": "pac_coral_white",
+   "name": "흰 산호",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "하얗게 마른 산호 조각."
+  },
+  {
+   "id": "pac_eucalyptus",
+   "name": "유칼립투스",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "향기 나는 잎의 큰 나무."
+  },
+  {
+   "id": "relic_hourglass",
+   "name": "모래시계",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "뱃사람이 당직 시간을 재던 단순한 시계. 모래가 다 떨어지면 종을 쳤다."
+  },
+  {
+   "id": "site_castle_ruin",
+   "name": "무너진 성",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "이끼 낀 옛 성의 폐허."
+  },
+  {
+   "id": "site_customs_house",
+   "name": "세관",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "항구에서 물건에 세금을 매기던 건물."
+  },
+  {
+   "id": "site_old_north_church",
+   "name": "올드 노스 교회",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "보스턴 언덕 위의 높은 첨탑 교회."
+  },
+  {
+   "id": "site_sitka_church",
+   "name": "싯카 러시아 교회",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "양파 지붕의 북쪽 교회."
+  },
+  {
+   "id": "site_sugar_mill",
+   "name": "제당소",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 2,
+   "monster": "",
+   "desc": "사탕수수를 짜서 설탕을 만드는 방앗간."
+  },
+  {
+   "id": "myth_sea_serpent",
+   "name": "바다뱀",
+   "field": "Myth",
+   "rarity": "Legendary",
+   "quests": 1,
+   "monster": "",
+   "desc": "대서양에서 목격담이 이어지는 길고 거대한 바다 괴물. 실체는 알려지지 않았다."
+  },
+  {
+   "id": "bot_binomial",
+   "name": "이명법",
+   "field": "Botany",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "속명과 종명 두 단어로 생물 이름을 붙이는 분류 방식. 린네가 정리했다."
+  },
+  {
+   "id": "bot_plant_anatomy",
+   "name": "식물 해부도",
+   "field": "Botany",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "현미경으로 식물의 조직과 도관을 관찰해 그린 해부도. 말피기가 정밀하게 남겼다."
+  },
+  {
+   "id": "che_air_pump",
+   "name": "공기 펌프 실험",
+   "field": "Chemistry",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "유리 용기에서 공기를 빼내며 압력과 부피의 관계를 확인한 보일의 실험."
+  },
+  {
+   "id": "mys_mary_celeste",
+   "name": "마리 셀레스트호의 비밀",
+   "field": "Mystery",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "1872년 대서양에서 선원 한 명 없이 항해 중이던 배가 발견되었다. 화물과 식량은 멀쩡했고 구명정만 사라져 있었다."
+  },
+  {
+   "id": "myth_leviathan",
+   "name": "리바이어던",
+   "field": "Myth",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "성경에 나오는 거대한 바다 괴물. 뱃사람들은 고래와 바다뱀의 이야기를 여기에 겹쳤다."
+  },
+  {
+   "id": "ship_steam_engine",
+   "name": "선박용 증기기관",
+   "field": "Shipbuilding",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "바람 없이도 바퀴나 추진기를 돌리는 새로운 힘. 배의 시대를 바꾸었다."
+  },
+  {
+   "id": "zoo_surinam_insects",
+   "name": "수리남의 곤충 도감",
+   "field": "Zoology",
+   "rarity": "Epic",
+   "quests": 1,
+   "monster": "",
+   "desc": "먼 식민지에서 곤충과 식물의 한살이를 함께 그린 대형 도감. 메리안과의 우정의 기록."
+  },
+  {
+   "id": "am_spanish_galleon_chest",
+   "name": "갈레온 보물상자",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "침몰한 스페인 배에서 건진 상자."
+  },
+  {
+   "id": "lost_antillia",
+   "name": "안티아일리아 섬",
+   "field": "Lost",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "15세기 해도에 대서양 서쪽 끝 사각형 섬으로 그려진 전설의 땅. 일곱 도시가 있다고 전해졌다."
+  },
+  {
+   "id": "lost_blessed_isles",
+   "name": "축복받은 섬",
+   "field": "Lost",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "고대 사람들이 서쪽 바다 끝에 있다고 믿은 낙원. 영웅들이 죽은 뒤 간다는 이야기도 있다."
+  },
+  {
+   "id": "lost_hy_brasil",
+   "name": "하이 브라실",
+   "field": "Lost",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "아일랜드 서쪽 바다에 안개 속에서만 나타난다는 섬. 오랫동안 실제 지도에도 이름이 올랐다."
+  },
+  {
+   "id": "med_inoculation",
+   "name": "천연두 접종",
+   "field": "Medicine",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "약한 병균을 미리 몸에 넣어 큰 병을 막는 방법이 동방에서 유럽으로 전해졌다."
+  },
+  {
+   "id": "min_gold_nugget",
+   "name": "금 알갱이",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "강 모래에서 가려낸 노란 금속 알갱이."
+  },
+  {
+   "id": "mys_oak_island",
+   "name": "오크 아일랜드의 구덩이",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "캐나다 해안의 작은 섬에서 1790년대 깊은 구덩이가 발견되었고, 보물이 묻혀 있다는 소문이 이어졌다. 파 내려갈수록 물이 차올랐다고 전한다."
+  },
+  {
+   "id": "mys_piri_reis",
+   "name": "피리 레이스의 지도",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "1513년 오스만의 제독이 그린 세계 지도. 대서양 건너 해안선이 놀랍도록 정교해서 어떤 자료를 썼는지 논쟁이 이어진다."
+  },
+  {
+   "id": "myth_sea_monk",
+   "name": "바다 수도사",
+   "field": "Myth",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "북쪽 바다에서 잡혔다는 수도사 모습의 물고기에 대한 기록."
+  },
+  {
+   "id": "phi_scientific_method",
+   "name": "과학적 방법",
+   "field": "Philosophy",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "가설을 세우고 실험으로 확인해 법칙을 찾는 방법. 근대 과학의 뼈대가 되었다."
+  },
+  {
+   "id": "relic_inca_gold",
+   "name": "잉카의 금붙이",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "신대륙에서 온 황금 장식."
+  },
+  {
+   "id": "relic_treasure_map",
+   "name": "보물 지도",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "X자가 그려진 낡은 가죽 지도."
+  },
+  {
+   "id": "ship_copper_sheathing",
+   "name": "구리 피복",
+   "field": "Shipbuilding",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "선체 바닥을 구리판으로 덮어 벌레와 해초를 막는 방법. 속도가 빨라졌다."
+  },
+  {
+   "id": "ship_dry_dock",
+   "name": "건선거",
+   "field": "Shipbuilding",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "배를 물 밖으로 끌어올려 바닥을 고치는 시설."
+  },
+  {
+   "id": "site_mont_saint_michel",
+   "name": "몽생미셸",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 1,
+   "monster": "",
+   "desc": "노르망디 만의 바위섬에 세운 수도원. 밀물이 들면 섬이 된다."
+  },
+  {
+   "id": "art_theater",
+   "name": "극장",
+   "field": "Art",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "도시 사람들이 모여 연극을 보던 건물. 선원들도 자주 찾았다."
+  },
+  {
+   "id": "chem_acid_base",
+   "name": "산과 염기",
+   "field": "Chemistry",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "신 것과 쓴 것이 만나면 서로의 성질이 사라진다는 관찰에서 출발한 개념."
+  },
+  {
+   "id": "chem_gunpowder_refine",
+   "name": "화약 정제법",
+   "field": "Chemistry",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "초석을 걸러 순도를 높여 더 안정적이고 강한 화약을 만드는 방법."
+  },
+  {
+   "id": "geo_polder",
+   "name": "운하와 간척지",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "낮은 땅의 물을 풍차로 퍼내 만든 네덜란드의 땅. 운하는 길이자 배수로다."
+  },
+  {
+   "id": "lang_dictionary",
+   "name": "사전 편찬",
+   "field": "Language",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "낱말의 뜻과 쓰임을 모아 정리한 책. 언어를 하나로 맞추는 힘이 되었다."
+  },
+  {
+   "id": "lang_translation",
+   "name": "번역서",
+   "field": "Language",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "옛 언어의 책을 새 언어로 옮긴 책. 지식이 나라 사이를 건너는 다리였다."
+  },
+  {
+   "id": "lost_edge_dragons",
+   "name": "여기에 용이 있다",
+   "field": "Lost",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "지도 가장자리에 괴물을 그려 넣고 위험을 알리던 옛 풍습. 이 문구가 실제 지구본에 새겨진 사례가 남아 있다."
+  },
+  {
+   "id": "med_anatomy",
+   "name": "해부학",
+   "field": "Medicine",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "사람의 몸속을 직접 보고 그림으로 남긴 학문. 옛 설명이 틀렸음을 밝혔다."
+  },
+  {
+   "id": "mys_stone_circle",
+   "name": "거석 원의 수수께끼",
+   "field": "Mystery",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "거대한 돌을 둥글게 세운 선사 시대 유적. 하지의 해돋이와 이어졌다는 이야기가 있으나 쓰임은 정확히 알 수 없다."
+  },
+  {
+   "id": "relic_doubloon",
+   "name": "스페인 금화",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "신대륙의 금으로 찍은 큰 금화."
+  },
+  {
+   "id": "relic_pewter_plate",
+   "name": "백랍 접시",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "주석 합금으로 만든 식기. 도자기가 귀하던 시절 서민의 식탁을 채웠다."
+  },
+  {
+   "id": "relic_scrimshaw",
+   "name": "고래뼈 조각",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "고래 이빨에 새긴 선원의 그림."
+  },
+  {
+   "id": "ship_fluyt_design",
+   "name": "플루트선의 설계",
+   "field": "Shipbuilding",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "적은 선원으로 많은 화물을 싣도록 단순하게 만든 네덜란드 배."
+  },
+  {
+   "id": "ship_lateen",
+   "name": "삼각돛",
+   "field": "Shipbuilding",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "바람을 거슬러 올라가기 좋은 비스듬한 삼각 돛. 지중해 배의 상징이었다."
+  },
+  {
+   "id": "site_bordeaux_quay",
+   "name": "보르도 포도주 부두",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "가론 강변에 줄지어 선 포도주 창고. 통 실은 배가 매일 떠났다."
+  },
+  {
+   "id": "wx_halo",
+   "name": "달무리",
+   "field": "Weather",
+   "rarity": "Uncommon",
+   "quests": 1,
+   "monster": "",
+   "desc": "달 둘레에 번지는 둥근 빛. 곧 비가 올 징조로 읽혔다."
+  },
+  {
+   "id": "arch_windmill",
+   "name": "풍차",
+   "field": "Architecture",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "바람으로 곡식을 빻고 물을 퍼내던 큰 날개의 기계 건물."
+  },
+  {
+   "id": "bot_fig",
+   "name": "무화과",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "달콤한 속살의 열매."
+  },
+  {
+   "id": "bot_lavender",
+   "name": "라벤더",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "프로방스 언덕의 보랏빛 꽃. 향이 좋아 약과 향료로 쓰였다."
+  },
+  {
+   "id": "med_ship_surgeon",
+   "name": "선상 의사",
+   "field": "Medicine",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "긴 항해를 따라 선원들의 병과 상처를 돌보던 의사."
+  },
+  {
+   "id": "min_basalt",
+   "name": "현무암",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "용암이 식어 굳은 검은 돌. 기둥 모양으로 갈라지기도 한다."
+  },
+  {
+   "id": "min_chalk",
+   "name": "백악 절벽",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "영국 남부 해안의 하얀 석회질 절벽."
+  },
+  {
+   "id": "nav_compass_rose",
+   "name": "나침반 장미",
+   "field": "Navigation",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "나침반 카드에 그려진 방위 무늬. 32방위로 바람과 방향을 불렀다."
+  },
+  {
+   "id": "recipe_tavern_amsterdam",
+   "name": "치즈 우유 수프 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "우유에 치즈를 조금씩 풀어 부드러운 국물을 만드는 조리법."
+  },
+  {
+   "id": "recipe_tavern_busan",
+   "name": "생선 쌀죽 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "쌀을 푹 익혀 죽을 내고 생선을 더하는 부산 주점의 조리법."
+  },
+  {
+   "id": "recipe_tavern_calicut",
+   "name": "후추 생선 커리 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "후추로 매운맛을 낸 국물에 생선을 끓여 밥과 먹는 말라바르의 조리법."
+  },
+  {
+   "id": "recipe_tavern_canton",
+   "name": "생선 찜과 쌀밥 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "생선을 쪄서 쌀밥과 내고 차를 곁들여 마시는 광저우 강가의 조리법."
+  },
+  {
+   "id": "recipe_tavern_copenhagen",
+   "name": "소금 절인 청어 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "소금에 절여 둔 청어를 물에 불렸다가 익혀 내는 해협 주점의 조리법. 맥주는 곁들여 마신다."
+  },
+  {
+   "id": "recipe_tavern_gothenburg",
+   "name": "소금 절인 생선 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "생선을 소금에 절여 겨울 내내 두고 먹는 북쪽 바다의 조리법."
+  },
+  {
+   "id": "recipe_tavern_istanbul",
+   "name": "사프란 쌀밥 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "사프란을 우린 물을 밥에 더해 색과 향을 고르게 내는 조리법."
+  },
+  {
+   "id": "recipe_tavern_lisbon",
+   "name": "올리브유 소금 생선 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "소금으로 간한 생선에 올리브유를 더해 내는 주점 접시의 조리법."
+  },
+  {
+   "id": "recipe_tavern_london",
+   "name": "우유 생선 스튜 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "생선을 익힌 뒤 우유로 국물을 부드럽게 마무리하는 선창 주점의 조리법."
+  },
+  {
+   "id": "recipe_tavern_nagasaki",
+   "name": "소금 생선 주먹밥 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "소금으로 간한 생선을 밥에 넣어 손에 들고 먹을 수 있게 빚는 조리법."
+  },
+  {
+   "id": "recipe_tavern_rouen",
+   "name": "포도주 생선 냄비 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "생선을 포도주와 소금으로 졸여 깊은 국물을 내는 루앙 선창의 조리법."
+  },
+  {
+   "id": "recipe_tavern_seville",
+   "name": "올리브 포도주 생선 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "올리브유와 포도주를 끼얹어 생선을 굽는 세비야 주점의 조리법."
+  },
+  {
+   "id": "recipe_tavern_venice",
+   "name": "석호 생선 국물 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "생선의 맛을 맑은 국물에 우려 내고 올리브유로 마무리하는 조리법."
+  },
+  {
+   "id": "recipe_tavern_veracruz",
+   "name": "옥수수 타말과 카카오 음료 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "옥수수 반죽을 잎에 싸서 찌고 카카오를 갈아 만든 음료를 곁들이는 조리법."
+  },
+  {
+   "id": "recipe_tavern_zanzibar",
+   "name": "생선 쌀밥 조리법",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "바다에서 잡은 생선을 익혀 쌀밥에 곁들이는 잔지바르 해안의 조리법."
+  },
+  {
+   "id": "wx_sea_breeze",
+   "name": "해륙풍",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 1,
+   "monster": "",
+   "desc": "낮에는 바다에서, 밤에는 육지에서 부는 바람. 항구를 드나들 때 이용했다."
+  },
+  {
+   "id": "lost_astheria_heart",
+   "name": "일곱 번째 대륙의 해도 (가상)",
+   "field": "Lost",
+   "rarity": "Legendary",
+   "quests": 0,
+   "monster": "",
+   "desc": "여섯 해역의 이야기와 지도를 모두 엮어야 그릴 수 있다는 마지막 해도. 이 지도를 완성한 항해자는 세계의 끝에 닿는다."
+  },
+  {
+   "id": "lost_astheria_ruins",
+   "name": "아스테리아의 옛 도시 (가상)",
+   "field": "Lost",
+   "rarity": "Legendary",
+   "quests": 0,
+   "monster": "",
+   "desc": "상상의 일곱 번째 대륙 깊은 곳에 있다는 오래된 도시. 여러 지도의 빈 곳이 한 점으로 모이는 자리라고 한다."
+  },
+  {
+   "id": "mil_hannibal_elephants",
+   "name": "한니발의 전투 코끼리",
+   "field": "Military",
+   "rarity": "Legendary",
+   "quests": 0,
+   "monster": "",
+   "desc": "알프스를 넘어 로마를 위협한 카르타고의 코끼리 부대."
+  },
+  {
+   "id": "mil_kheshig",
+   "name": "몽골 케식",
+   "field": "Military",
+   "rarity": "Legendary",
+   "quests": 0,
+   "monster": "",
+   "desc": "칭기즈 칸을 지키던 정예 친위대. 군대에서 가장 용맹한 사람만 뽑았다."
+  },
+  {
+   "id": "mil_saladin_guard",
+   "name": "살라딘의 친위대",
+   "field": "Military",
+   "rarity": "Legendary",
+   "quests": 0,
+   "monster": "",
+   "desc": "십자군을 막아 낸 살라딘 곁을 지킨 정예 기병."
+  },
+  {
+   "id": "arch_dome",
+   "name": "돔 지붕",
+   "field": "Architecture",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "반구형의 거대한 지붕. 기둥 없이 넓은 공간을 덮는 놀라운 기술이었다."
+  },
+  {
+   "id": "bot_pacific_plants",
+   "name": "남태평양 식물 채집",
+   "field": "Botany",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "먼 바다 항해에서 새로 채집한 식물 표본과 스케치. 조지프 뱅크스의 탐사 기록."
+  },
+  {
+   "id": "lang_hieroglyph",
+   "name": "이집트 상형문자",
+   "field": "Language",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "그림 같은 문자로 신전과 두루마리를 채운 고대 이집트의 글. 읽는 법은 아직 알려지지 않았다."
+  },
+  {
+   "id": "lost_astheria_shore",
+   "name": "아스테리아 해안 (가상)",
+   "field": "Lost",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "이 세계에서 가장 먼 바다 너머, 일곱 번째 대륙이 있다고 속삭이는 상상의 땅. 지도에는 아직 점선으로만 그려져 있다."
+  },
+  {
+   "id": "lost_cibola",
+   "name": "시볼라의 일곱 도시",
+   "field": "Lost",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "북아메리카 어딘가에 황금빛 도시가 일곱 개 있다는 16세기의 소문. 원정대가 찾아 나섰지만 끝내 찾지 못했다."
+  },
+  {
+   "id": "lost_el_dorado",
+   "name": "엘도라도",
+   "field": "Lost",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "황금으로 몸을 덮는 왕이 산다는 남아메리카의 전설. 이야기는 점점 도시, 호수, 왕국으로 커졌다."
+  },
+  {
+   "id": "lost_hyperborea",
+   "name": "히페르보레아",
+   "field": "Lost",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "북풍 너머 햇빛이 늘 비치는 땅이라고 고대 사람들이 상상한 곳. 그곳 사람들은 평화롭게 오래 산다고 했다."
+  },
+  {
+   "id": "lost_prester_john",
+   "name": "프레스터 존의 왕국",
+   "field": "Lost",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "동방 어딘가에 기독교 왕이 다스리는 강대한 나라가 있다는 중세의 소문. 탐험가들은 이 왕국을 찾아 길을 나섰다."
+  },
+  {
+   "id": "mil_eagle_warrior",
+   "name": "독수리 전사",
+   "field": "Military",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "독수리 깃털 투구를 쓴 아즈텍 최고 용사. 포로를 잡아 신에게 바쳤다."
+  },
+  {
+   "id": "mil_great_bombard",
+   "name": "오스만 대형 포",
+   "field": "Military",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "콘스탄티노폴리스 성벽을 부순 거대한 청동 대포."
+  },
+  {
+   "id": "mil_macedonian_phalanx",
+   "name": "마케도니아 팔랑크스",
+   "field": "Military",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "사리사 창을 겹겹이 세운 알렉산드로스 군대의 중심 방진."
+  },
+  {
+   "id": "mys_franklin",
+   "name": "프랭클린 탐험대의 실종",
+   "field": "Mystery",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "1845년 북극 항로를 찾아 떠난 두 척의 배와 백수십 명이 돌아오지 않았다. 수십 년에 걸친 수색으로 남은 흔적이 하나씩 발견되었다."
+  },
+  {
+   "id": "myth_atlantis",
+   "name": "가라앉은 대륙의 전설",
+   "field": "Myth",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "고대 철학자가 남긴 글에서 시작된, 바다 밑으로 사라진 강대한 섬 이야기."
+  },
+  {
+   "id": "phi_monadology",
+   "name": "단자론",
+   "field": "Philosophy",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "세계가 서로 비추는 무수한 작은 단위로 이루어졌다는 독특한 설명."
+  },
+  {
+   "id": "phy_savery_pump",
+   "name": "세이버리의 증기 펌프",
+   "field": "Physics",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "증기의 힘으로 물을 퍼 올리는 장치. 광산 배수에 쓰이도록 고안되었다."
+  },
+  {
+   "id": "wx_hurricane",
+   "name": "대서양 폭풍",
+   "field": "Weather",
+   "rarity": "Epic",
+   "quests": 0,
+   "monster": "",
+   "desc": "서쪽 바다에서 일어나는 거대한 소용돌이 폭풍. 한번 만나면 배가 흩어졌다."
+  },
+  {
+   "id": "am_blackbeard_flag",
+   "name": "검은 수염의 깃발",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "악명 높은 해적의 깃발."
+  },
+  {
+   "id": "am_ceiba",
+   "name": "세이바나무",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "마야 사람들이 신성하게 여긴 거대한 나무."
+  },
+  {
+   "id": "am_cinchona",
+   "name": "기나나무",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "껍질에서 말라리아 약을 얻는 안데스의 나무."
+  },
+  {
+   "id": "am_emerald_colombia",
+   "name": "콜롬비아 에메랄드",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "깊고 맑은 초록 보석."
+  },
+  {
+   "id": "am_feather_cloak",
+   "name": "깃털 망토",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "화려한 깃털로 엮은 귀족의 망토."
+  },
+  {
+   "id": "am_gold_nugget_am",
+   "name": "아메리카 금덩이",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "강바닥에서 건진 굵은 금."
+  },
+  {
+   "id": "am_jade_maya",
+   "name": "마야 옥",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "초록빛의 신성한 돌."
+  },
+  {
+   "id": "am_victoria_lily",
+   "name": "거대 수련",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "아이도 올라설 수 있는 아마존의 큰 잎."
+  },
+  {
+   "id": "arch_garden_palace",
+   "name": "궁전 정원",
+   "field": "Architecture",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "분수와 길을 반듯하게 배치한 왕실의 정원. 자연을 질서로 표현했다."
+  },
+  {
+   "id": "arch_star_fort",
+   "name": "별 모양 요새",
+   "field": "Architecture",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "대포를 막기 위해 낮고 두꺼운 별 모양으로 쌓은 성채."
+  },
+  {
+   "id": "arch_stave_church",
+   "name": "스타브 교회",
+   "field": "Architecture",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "바이킹 후예들이 나무 기둥으로 세운 교회. 용 머리 장식이 지붕 끝에 달렸다."
+  },
+  {
+   "id": "art_map_painting",
+   "name": "그림 지도",
+   "field": "Art",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 괴물과 배 그림으로 가장자리를 꾸민 아름다운 세계 지도."
+  },
+  {
+   "id": "art_organ",
+   "name": "파이프 오르간",
+   "field": "Art",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "수많은 관에 바람을 보내 소리 내는 큰 악기. 교회의 중심이었다."
+  },
+  {
+   "id": "art_violin",
+   "name": "바이올린",
+   "field": "Art",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "현을 활로 켜는 악기. 이탈리아 공방의 명품이 이름을 떨쳤다."
+  },
+  {
+   "id": "ast_mars_opposition",
+   "name": "화성의 충",
+   "field": "Astronomy",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "화성이 지구와 가장 가까워지는 때. 이 순간의 관측으로 태양계의 크기를 가늠했다."
+  },
+  {
+   "id": "bot_baobab",
+   "name": "바오바브",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "굵은 줄기에 물을 저장하는 거대한 나무."
+  },
+  {
+   "id": "bot_giant_kelp",
+   "name": "거대 켈프",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "수십 미터 자라는 바다숲."
+  },
+  {
+   "id": "bot_rafflesia",
+   "name": "라플레시아",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "열대 숲에서 피는 세상에서 가장 큰 꽃."
+  },
+  {
+   "id": "bot_vanilla",
+   "name": "바닐라",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "난초과 덩굴의 귀한 향료."
+  },
+  {
+   "id": "chem_phosphorus",
+   "name": "인의 발견",
+   "field": "Chemistry",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "함부르크의 연금술사가 오줌을 증류하다 어둠 속에서 빛나는 물질을 얻었다."
+  },
+  {
+   "id": "geo_gulf_stream",
+   "name": "멕시코 만류",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "대서양을 가로지르는 따뜻한 강 같은 해류."
+  },
+  {
+   "id": "geo_gulfstream",
+   "name": "멕시코 만류",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "대서양을 따라 북유럽까지 따뜻한 물을 나르는 해류."
+  },
+  {
+   "id": "geo_hurricane",
+   "name": "허리케인",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "열대 바다에서 생겨나는 거대한 소용돌이 폭풍."
+  },
+  {
+   "id": "geo_kilauea",
+   "name": "킬라우에아",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "끊임없이 용암을 뿜는 하와이 화산."
+  },
+  {
+   "id": "geo_kuroshio",
+   "name": "쿠로시오 해류",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "일본 남쪽을 따라 북으로 흐르는 따뜻한 해류."
+  },
+  {
+   "id": "geo_maelstrom",
+   "name": "말스트룀",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "노르웨이 북쪽 해협의 거대한 소용돌이. 선원들이 이야기로 전하며 두려워했다."
+  },
+  {
+   "id": "geo_maldives_atoll",
+   "name": "몰디브 환초",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "몰디브의 고리 모양 산호섬을 답사한 기록이다."
+  },
+  {
+   "id": "geo_niagara",
+   "name": "거대한 폭포",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "호수 물이 절벽 아래로 쏟아지는 천둥소리의 폭포."
+  },
+  {
+   "id": "geo_pacific_vast",
+   "name": "태평양",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "세계에서 가장 넓은 바다. 1513년 발보아는 남해라 불렀으며, 태평양은 1520년 마젤란 원정대의 진입 뒤 붙은 이름이다. 1517년 유럽 항해에서는 아직 이 이름을 쓰지 않았다."
+  },
+  {
+   "id": "geo_roaring_forties",
+   "name": "울부짖는 40도",
+   "field": "Geography",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "남반구의 강한 서풍대."
+  },
+  {
+   "id": "good_cocoa",
+   "name": "카카오",
+   "field": "Goods",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "열매를 갈아 만든 쓴 음료. 설탕을 섞으면서 귀족의 아침 음료가 되었다."
+  },
+  {
+   "id": "lang_cipher",
+   "name": "암호문",
+   "field": "Language",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "비밀 편지를 아무나 읽지 못하도록 글자를 바꾸어 쓰는 방법."
+  },
+  {
+   "id": "lang_lingua_franca",
+   "name": "지중해 공용어",
+   "field": "Language",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "이탈리아어, 스페인어, 아랍어가 섞여 항구마다 통하던 거래 말."
+  },
+  {
+   "id": "lang_ogham",
+   "name": "오검 문자",
+   "field": "Language",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "돌 모서리를 따라 선을 새겨 쓰던 고대 아일랜드의 문자."
+  },
+  {
+   "id": "lang_printing_press",
+   "name": "활판 인쇄",
+   "field": "Language",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "글자 틀을 짜서 찍어 내는 기계. 책과 소식이 빠르게 퍼졌다."
+  },
+  {
+   "id": "lost_lemuria",
+   "name": "레무리아 가설",
+   "field": "Lost",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "19세기 학자들이 인도양에 가라앉은 대륙이 있다고 추정한 가설. 훗날 판 구조론이 다른 설명을 주었다."
+  },
+  {
+   "id": "lost_terra_australis",
+   "name": "남방 대륙의 가설",
+   "field": "Lost",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "북반구와 균형을 이루는 거대한 대륙이 남쪽 바다에 있을 것이라는 오랜 생각. 쿡의 항해가 이 믿음에 마침표를 찍었다."
+  },
+  {
+   "id": "med_circulation",
+   "name": "혈액 순환",
+   "field": "Medicine",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "피가 심장에서 나와 온몸을 돌고 돌아온다는 것을 보인 발견."
+  },
+  {
+   "id": "mil_conquistador",
+   "name": "정복자 총병",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "총과 갑옷, 말로 신대륙을 정복한 스페인 군인."
+  },
+  {
+   "id": "mil_greek_fire",
+   "name": "그리스의 불",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "물 위에서도 타오르는 비잔티움의 비밀 화염 무기."
+  },
+  {
+   "id": "mil_hwacha",
+   "name": "화차",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "수레에 신기전 수백 발을 싣고 한꺼번에 쏘는 조선의 병기."
+  },
+  {
+   "id": "mil_knight",
+   "name": "중세 기사",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "말과 판금 갑옷으로 무장한 중세 유럽의 중무장 기병."
+  },
+  {
+   "id": "mil_mali_horse",
+   "name": "말리 제국 기병",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "만사 무사 시대 말리 제국의 기병."
+  },
+  {
+   "id": "mil_mamluk",
+   "name": "맘루크 기병",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "노예 출신 병사가 이집트를 다스리게 된 정예 기병."
+  },
+  {
+   "id": "mil_mongol_archer",
+   "name": "몽골 궁기병",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "말을 달리며 활을 쏘는 초원의 기병. 유라시아를 휩쓸었다."
+  },
+  {
+   "id": "mil_samurai_bushi",
+   "name": "사무라이 무사",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "칼과 활을 함께 익힌 일본의 무사 계급."
+  },
+  {
+   "id": "mil_siege_tower",
+   "name": "공성탑",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "성벽 높이로 세워 병사를 쏟아 내는 바퀴 달린 탑."
+  },
+  {
+   "id": "mil_tercio",
+   "name": "스페인 테르시오",
+   "field": "Military",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "창병과 총병을 한 방진으로 묶은 16세기 스페인의 최강 보병 편제."
+  },
+  {
+   "id": "min_alum",
+   "name": "명반",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "염색할 때 색이 빠지지 않게 하는 광물. 토스카나에서 큰 이익을 낸 상품이었다."
+  },
+  {
+   "id": "min_amber_insect",
+   "name": "벌레 든 호박",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "수천 년 전 곤충을 품은 호박."
+  },
+  {
+   "id": "min_diamond_cut",
+   "name": "세공 다이아몬드",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "빛을 가르는 투명한 보석."
+  },
+  {
+   "id": "min_diamond_raw",
+   "name": "원석 다이아몬드",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "강바닥 자갈 속의 투명한 돌."
+  },
+  {
+   "id": "min_emerald",
+   "name": "에메랄드",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "깊은 초록의 보석."
+  },
+  {
+   "id": "min_jade_raw",
+   "name": "원석 옥",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "부드러운 초록 빛을 가진 단단한 돌."
+  },
+  {
+   "id": "min_lodestone",
+   "name": "자철석",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "쇠를 끌어당기는 천연 자석. 나침반 바늘에 자성을 주는 데 썼다."
+  },
+  {
+   "id": "min_meteorite",
+   "name": "운석",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "하늘에서 떨어진 쇳덩이."
+  },
+  {
+   "id": "min_ruby",
+   "name": "루비",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "붉게 빛나는 단단한 보석."
+  },
+  {
+   "id": "mys_flannan",
+   "name": "플래넌 제도 등대지기 실종",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "1900년 말 스코틀랜드 외딴 등대에서 세 사람이 사라진 채 발견되었다. 폭풍 속 파도에 휩쓸렸다는 설명이 가장 유력하다."
+  },
+  {
+   "id": "mys_roanoke",
+   "name": "사라진 로어노크 식민지",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "1587년 북아메리카에 세워진 식민지가 3년 뒤 텅 빈 채 발견되었다. 나무 기둥에는 '크로아토안'이라는 글자만 새겨져 있었다."
+  },
+  {
+   "id": "mys_rongorongo",
+   "name": "롱고롱고 문자",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "이스터 섬의 나무판에 새겨진 아직 읽히지 않은 그림 문자. 섬 사람들의 역사가 담겼을 거라고 짐작한다."
+  },
+  {
+   "id": "mys_voynich",
+   "name": "보이니치 필사본",
+   "field": "Mystery",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "알 수 없는 문자와 낯선 식물 그림으로 가득한 중세의 책. 누가 무엇을 적었는지 아직 풀리지 않았다."
+  },
+  {
+   "id": "myth_selkie",
+   "name": "물개 처녀 셀키",
+   "field": "Myth",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "물가에서 물개 가죽을 벗고 사람이 된다는 북쪽 바다의 전설."
+  },
+  {
+   "id": "pac_black_pearl",
+   "name": "검은 진주",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "타히티 바다의 귀한 진주."
+  },
+  {
+   "id": "pac_cook_chart",
+   "name": "쿡 선장의 해도",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "남쪽 바다를 그려 넣은 정밀한 지도."
+  },
+  {
+   "id": "pac_gold_ballarat",
+   "name": "호주 금덩이",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "강바닥에서 나온 금덩이."
+  },
+  {
+   "id": "pac_maori_cloak",
+   "name": "마오리 깃털 망토",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "새 깃털로 엮은 귀족의 외투."
+  },
+  {
+   "id": "pac_moai",
+   "name": "모아이",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "이스터 섬의 거대한 석상."
+  },
+  {
+   "id": "pac_navigation_stick",
+   "name": "마셜 제도 해도",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "조개와 나무 막대로 파도 방향을 그린 지도."
+  },
+  {
+   "id": "pac_opal",
+   "name": "오팔",
+   "field": "Mineral",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "무지갯빛이 도는 보석."
+  },
+  {
+   "id": "pac_redwood",
+   "name": "거대 삼나무",
+   "field": "Botany",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "하늘을 찌르는 서부 해안의 거대한 나무."
+  },
+  {
+   "id": "relic_aeolipile",
+   "name": "헤론의 증기구 (기록)",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "고대 알렉산드리아의 헤론이 기록한 증기 회전 장치. 유럽 학자들이 번역본으로 연구했다."
+  },
+  {
+   "id": "relic_chinese_vase",
+   "name": "청화 항아리",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "푸른 무늬를 그려 넣은 먼 동쪽의 도자기."
+  },
+  {
+   "id": "relic_chronometer",
+   "name": "해상 시계",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 위에서도 정확한 시각을 알려 주는 시계."
+  },
+  {
+   "id": "relic_compass_old",
+   "name": "옛 나침반",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "물에 띄운 바늘이 남쪽을 가리키는 항해 도구."
+  },
+  {
+   "id": "relic_thor_hammer",
+   "name": "토르의 망치 부적",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "북유럽 사람들이 목에 걸던 작은 망치. 번개의 신의 보호를 빌었다."
+  },
+  {
+   "id": "relic_world_globe",
+   "name": "지구의",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "세계 모양을 본뜬 둥근 모형."
+  },
+  {
+   "id": "relic_world_map_old",
+   "name": "옛 세계 지도",
+   "field": "Relic",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 괴물이 그려진 낡은 지도."
+  },
+  {
+   "id": "ship_longship",
+   "name": "바이킹 롱십",
+   "field": "Shipbuilding",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "얕은 물에도 들어가는 가볍고 빠른 배. 노와 돛을 함께 썼다."
+  },
+  {
+   "id": "site_alhambra",
+   "name": "알함브라",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "섬세한 장식으로 가득한 언덕 위 궁전 요새."
+  },
+  {
+   "id": "site_amsterdam_canals",
+   "name": "암스테르담 운하 고리",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "반원으로 겹겹이 파낸 운하와 창고 집. 교역 도시의 설계도 같다."
+  },
+  {
+   "id": "site_antwerp_cathedral",
+   "name": "안트베르펀 대성당",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "높이 솟은 탑을 가진 성당. 거리의 상인과 화가를 함께 품었다."
+  },
+  {
+   "id": "site_bergen_wharf",
+   "name": "베르겐 브뤼겐 부두",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "한자 상인들의 목조 창고가 늘어선 부두. 말린 대구가 이곳에서 팔려 나갔다."
+  },
+  {
+   "id": "site_colosseum",
+   "name": "원형경기장",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "수만 명이 모이던 거대한 경기장."
+  },
+  {
+   "id": "site_easter_island",
+   "name": "이스터 섬",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "거대한 석상들이 바다를 등지고 서 있는 섬."
+  },
+  {
+   "id": "site_edinburgh_castle",
+   "name": "에든버러 성",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "화산암 언덕 위에 선 스코틀랜드의 요새. 왕관 보물을 지켜 왔다."
+  },
+  {
+   "id": "site_fort_jesus",
+   "name": "예수 요새",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "몸바사 항구를 지키는 거대한 산호석 요새."
+  },
+  {
+   "id": "site_gdansk_crane",
+   "name": "그단스크 항구 크레인",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "나무로 지은 거대한 인력 크레인. 화물과 돛대를 직접 들어 올렸다."
+  },
+  {
+   "id": "site_giralda",
+   "name": "히랄다 탑",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "세비야 대성당 옆의 높은 종탑. 옛 이슬람 사원의 첨탑 위에 종루를 올렸다."
+  },
+  {
+   "id": "site_kronborg",
+   "name": "크론보르 성",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "좁은 해협을 내려다보는 덴마크의 성. 지나가는 배에서 통행세를 거두었다."
+  },
+  {
+   "id": "site_nazca",
+   "name": "나스카 선",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "사막에 새겨진 거대한 그림."
+  },
+  {
+   "id": "site_potosi_mine",
+   "name": "부유한 산",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "은으로 유럽의 경제를 바꾼 광산."
+  },
+  {
+   "id": "site_st_peter_fortress",
+   "name": "페트로파블롭스크 요새",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "네바 강 어귀의 별 모양 요새. 신도시의 첫 건물이었다."
+  },
+  {
+   "id": "site_uluru",
+   "name": "붉은 바위",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "사막 한가운데 솟은 거대한 붉은 바위."
+  },
+  {
+   "id": "site_visby_walls",
+   "name": "비스뷔 성벽",
+   "field": "Site",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "발트해 섬 도시를 둘러싼 중세 성벽. 상인들이 모이던 한자 동맹 시절의 흔적이다."
+  },
+  {
+   "id": "wx_storm_glass",
+   "name": "폭풍 유리",
+   "field": "Weather",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "결정이 변하는 모양으로 날씨를 예측한다는 병. 아직 정확한지는 논란이다."
+  },
+  {
+   "id": "wx_waterspout",
+   "name": "용오름",
+   "field": "Weather",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 위에서 구름과 물이 이어져 솟는 회오리. 배를 위협하는 현상이다."
+  },
+  {
+   "id": "zoo_barbary_ape",
+   "name": "바버리 원숭이",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "지브롤터 근처 바위산에 사는 꼬리 없는 원숭이. 유럽에 사는 몇 안 되는 야생 원숭이다."
+  },
+  {
+   "id": "zoo_dugong",
+   "name": "듀공",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "해초를 먹는 부드러운 바다 짐승. 인어 전설의 주인공이다."
+  },
+  {
+   "id": "zoo_giant_panda",
+   "name": "대왕판다",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "대나무 숲 깊은 곳의 흑백 곰. 서양 사람은 오래도록 몰랐다."
+  },
+  {
+   "id": "zoo_orca",
+   "name": "범고래",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "북대서양에 사는 큰 이빨고래. 무리로 사냥하는 영리한 포식자로 어부들이 두려워했다."
+  },
+  {
+   "id": "zoo_polar_bear",
+   "name": "북극곰",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "얼음 바다를 헤엄치는 흰 곰. 극지 항해자들의 목격담으로 알려졌다."
+  },
+  {
+   "id": "zoo_walrus",
+   "name": "바다코끼리",
+   "field": "Zoology",
+   "rarity": "Rare",
+   "quests": 0,
+   "monster": "",
+   "desc": "북극해 얼음 위에 모여 사는 큰 짐승. 상아 같은 엄니는 귀한 교역품이었다."
+  },
+  {
+   "id": "am_agave",
+   "name": "용설란",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "두꺼운 잎 속 수액으로 술을 만든다."
+  },
+  {
+   "id": "am_bald_eagle",
+   "name": "흰머리수리",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "넓은 날개로 강 위를 도는 맹금."
+  },
+  {
+   "id": "am_coca",
+   "name": "코카",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "안데스에서 씹던 잎."
+  },
+  {
+   "id": "am_pineapple",
+   "name": "파인애플",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "왕관 같은 잎의 열대 과일."
+  },
+  {
+   "id": "am_ship_bell",
+   "name": "배 종",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "가라앉은 배의 청동 종."
+  },
+  {
+   "id": "am_totem",
+   "name": "토템 기둥",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "가문의 이야기를 새긴 높은 나무 기둥."
+  },
+  {
+   "id": "am_wampum",
+   "name": "왐펌 띠",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "조개 구슬로 엮은 약속의 띠."
+  },
+  {
+   "id": "am_white_pine",
+   "name": "백송",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "돛대감으로 영국 해군이 탐내던 높은 소나무."
+  },
+  {
+   "id": "arch_baroque",
+   "name": "바로크 건축",
+   "field": "Architecture",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "곡선과 장식으로 화려함을 표현한 양식. 궁전과 성당에 널리 퍼졌다."
+  },
+  {
+   "id": "arch_canal_house",
+   "name": "운하 주택",
+   "field": "Architecture",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "좁은 땅에 높게 지은 상인의 집. 위층 도르래로 짐을 올렸다."
+  },
+  {
+   "id": "arch_cathedral",
+   "name": "대성당",
+   "field": "Architecture",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "하늘을 향해 높이 솟은 거대한 교회. 수십 년에 걸쳐 지었다."
+  },
+  {
+   "id": "arch_town_hall",
+   "name": "시청사",
+   "field": "Architecture",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "도시의 자치를 상징하는 크고 장식된 건물. 상인 조합이 모이던 곳이다."
+  },
+  {
+   "id": "art_baroque_music",
+   "name": "바로크 음악",
+   "field": "Art",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "화려한 장식음과 대위법이 특징인 음악. 궁정과 교회에서 연주되었다."
+  },
+  {
+   "id": "art_delft_tile",
+   "name": "델프트 타일",
+   "field": "Art",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "하얀 바탕에 푸른 그림을 그린 도자 타일. 먼 나라의 자기를 흉내 내어 시작했다."
+  },
+  {
+   "id": "art_marine_painting",
+   "name": "바다 그림",
+   "field": "Art",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "거센 파도와 배를 그린 그림. 해양 국가의 자부심을 보여 준다."
+  },
+  {
+   "id": "art_oil_painting",
+   "name": "유화",
+   "field": "Art",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "기름에 갠 물감으로 그린 그림. 깊은 색과 빛의 표현이 가능해졌다."
+  },
+  {
+   "id": "art_tapestry",
+   "name": "태피스트리",
+   "field": "Art",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "실로 짜 이야기를 담은 큰 벽걸이. 성과 궁전의 벽을 장식했다."
+  },
+  {
+   "id": "ast_milky_way",
+   "name": "은하수",
+   "field": "Astronomy",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "밤하늘을 가로지르는 별의 띠. 망원경으로 보면 수많은 별의 모임이라는 것이 드러났다."
+  },
+  {
+   "id": "bot_cherry",
+   "name": "벚나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "봄이면 하얀 꽃비가 내리는 나무."
+  },
+  {
+   "id": "bot_cinnamon_tree",
+   "name": "계피나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "껍질을 말아 말리는 향기 나무."
+  },
+  {
+   "id": "bot_cocoa",
+   "name": "카카오",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "열대 나무의 열매. 씨앗으로 쓴 음료를 만든다."
+  },
+  {
+   "id": "bot_ebony_tree",
+   "name": "흑단나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "속이 검은 단단한 나무."
+  },
+  {
+   "id": "bot_hops",
+   "name": "홉",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "맥주에 쓴맛을 주고 오래 보존되게 하는 덩굴풀. 한자 도시의 맥주 수출을 키웠다."
+  },
+  {
+   "id": "bot_kelp",
+   "name": "켈프",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 숲을 이루는 큰 해초. 태운 재는 유리와 비누 원료로 팔렸다."
+  },
+  {
+   "id": "bot_mahogany",
+   "name": "마호가니",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "붉은 갈색 고급 목재."
+  },
+  {
+   "id": "bot_pomegranate",
+   "name": "석류",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "붉은 알갱이가 가득한 열매."
+  },
+  {
+   "id": "bot_poppy",
+   "name": "양귀비",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "붉은 꽃에서 진통 약재를 얻는다."
+  },
+  {
+   "id": "bot_sandalwood_tree",
+   "name": "백단나무",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "향기로운 속살을 가진 나무."
+  },
+  {
+   "id": "bot_teak",
+   "name": "티크",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "배를 만드는 데 으뜸인 열대 목재."
+  },
+  {
+   "id": "chem_vitriol",
+   "name": "황산염",
+   "field": "Chemistry",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "푸르거나 녹색인 결정. 잉크와 염색, 약제로 쓰였다."
+  },
+  {
+   "id": "geo_baltic_ice",
+   "name": "발트해의 결빙",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "겨울이면 바다가 얼어 배가 다니지 못한다. 항해는 봄에 얼음이 풀려야 시작된다."
+  },
+  {
+   "id": "geo_cold_current",
+   "name": "한류",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "차갑고 영양이 풍부한 해류."
+  },
+  {
+   "id": "geo_doldrums_pacific",
+   "name": "태평양 무풍대",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바람이 멎는 적도 부근의 넓은 바다."
+  },
+  {
+   "id": "geo_etna",
+   "name": "에트나 화산",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "시칠리아의 끊이지 않는 불의 산. 밤바다의 등대 같았다."
+  },
+  {
+   "id": "geo_fiord_nz",
+   "name": "뉴질랜드 피오르",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "가파른 절벽 사이의 깊은 물길."
+  },
+  {
+   "id": "geo_florida_strait",
+   "name": "플로리다 해협",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "멕시코 만류가 좁은 길로 흐르는 바다."
+  },
+  {
+   "id": "geo_great_lakes",
+   "name": "오대호",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 같은 거대한 민물 호수."
+  },
+  {
+   "id": "geo_guinea_gulf",
+   "name": "기니 만",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "아프리카 서해안 안쪽으로 깊이 파인 따뜻한 바다."
+  },
+  {
+   "id": "geo_med_currents",
+   "name": "지중해의 해류",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "지브롤터로 들어온 대서양 물이 지중해를 시계 반대로 돈다. 배는 이 흐름을 이용했다."
+  },
+  {
+   "id": "geo_midnight_sun",
+   "name": "백야",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "여름이면 해가 지지 않는 북쪽 하늘. 선원들은 시간 감각을 잃기도 했다."
+  },
+  {
+   "id": "geo_orinoco_delta",
+   "name": "오리노코 삼각주",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "수많은 물길이 얽힌 열대 하구."
+  },
+  {
+   "id": "geo_south_pacific_gyre",
+   "name": "남태평양 환류",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "남태평양을 도는 거대한 해류."
+  },
+  {
+   "id": "geo_st_elmo",
+   "name": "성 엘모의 불",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "돛대 끝에 맺히는 푸른 불빛."
+  },
+  {
+   "id": "geo_tasman_sea",
+   "name": "태즈먼 해",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "호주와 뉴질랜드 사이의 거친 바다."
+  },
+  {
+   "id": "geo_torres_strait",
+   "name": "토레스 해협",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "호주와 뉴기니 사이의 암초 많은 좁은 물길."
+  },
+  {
+   "id": "geo_trade_wind_route",
+   "name": "무역풍 항로",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "아메리카로 쉽게 가는 서쪽 바람길."
+  },
+  {
+   "id": "geo_white_cliffs",
+   "name": "하얀 절벽",
+   "field": "Geography",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "도버 해협의 백악 절벽. 영국으로 돌아오는 배의 첫 인사다."
+  },
+  {
+   "id": "good_amber_trade",
+   "name": "호박 무역",
+   "field": "Goods",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "발트해에서 나는 송진 화석. 길을 따라 먼 남쪽까지 팔려 갔다."
+  },
+  {
+   "id": "good_cinnamon",
+   "name": "계피",
+   "field": "Goods",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "나무껍질을 말아 만든 향신료. 요리와 약에 두루 쓰였다."
+  },
+  {
+   "id": "good_fur",
+   "name": "모피",
+   "field": "Goods",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "추운 북쪽에서 온 따뜻한 가죽. 귀족의 옷깃과 상인의 부를 나타냈다."
+  },
+  {
+   "id": "good_silk",
+   "name": "비단",
+   "field": "Goods",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "누에고치에서 뽑은 부드럽고 빛나는 옷감. 먼 육로와 바닷길로 건너왔다."
+  },
+  {
+   "id": "good_sugar",
+   "name": "설탕",
+   "field": "Goods",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "사탕수수에서 얻은 단 것. 한때 귀족의 사치품이었다."
+  },
+  {
+   "id": "goods_whale_oil",
+   "name": "고래기름 램프",
+   "field": "Goods",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "고래 지방을 끓여 얻은 기름으로 밝히는 램프. 도시의 밤과 등대를 밝혔다."
+  },
+  {
+   "id": "lang_hanse_trade",
+   "name": "한자 상업어",
+   "field": "Language",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "북해와 발트해 상인들이 쓰던 거래 언어. 항구마다 뜻이 통했다."
+  },
+  {
+   "id": "lang_old_norse",
+   "name": "고대 노르드어",
+   "field": "Language",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바이킹 시대 북유럽의 말. 사가와 시가 이 언어로 남았다."
+  },
+  {
+   "id": "lost_thule",
+   "name": "툴레",
+   "field": "Lost",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "고대 항해자 피테아스가 북쪽 끝에서 보았다고 전한 땅. 노르웨이나 아이슬란드를 가리킨다는 해석이 있다."
+  },
+  {
+   "id": "med_diet",
+   "name": "식이요법",
+   "field": "Medicine",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "무엇을 먹느냐가 건강을 좌우한다는 생각. 신선한 과일을 선원 식단에 넣는 근거가 되었다."
+  },
+  {
+   "id": "med_surgery",
+   "name": "외과 수술",
+   "field": "Medicine",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "전투와 사고로 다친 몸을 칼과 바늘로 치료하는 기술. 이발사가 맡던 때도 있었다."
+  },
+  {
+   "id": "mil_army_surgeon",
+   "name": "군의관",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "전장에서 부상자를 치료하는 의사."
+  },
+  {
+   "id": "mil_ashanti_musket",
+   "name": "아산테 머스킷병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "서아프리카 황금 해안의 총병. 교역으로 얻은 총을 썼다."
+  },
+  {
+   "id": "mil_ballista",
+   "name": "노포",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "굵은 화살을 쏘는 대형 쇠뇌. 성벽과 배를 노린다."
+  },
+  {
+   "id": "mil_berber_raider",
+   "name": "베르베르 약탈대",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "사하라와 지중해 연안을 오가며 배를 덮친 약탈대."
+  },
+  {
+   "id": "mil_crossbowman",
+   "name": "석궁병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "기계 장치로 시위를 당겨 두꺼운 갑옷도 뚫는 사수."
+  },
+  {
+   "id": "mil_fire_lance",
+   "name": "화창병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "창 끝에 화약통을 달아 불길을 뿜는 송나라의 병사."
+  },
+  {
+   "id": "mil_han_crossbow",
+   "name": "한나라 쇠뇌병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "기계식 쇠뇌를 일제히 쏘는 중국의 사수."
+  },
+  {
+   "id": "mil_iroquois",
+   "name": "이로쿼이 전사",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "숲 속 기습에 능한 북아메리카 동부의 연합 전사."
+  },
+  {
+   "id": "mil_janissary",
+   "name": "예니체리",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "오스만 술탄이 직접 길러 낸 상비 총병 부대."
+  },
+  {
+   "id": "mil_legionary",
+   "name": "로마 군단병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "짧은 검과 직사각 방패로 줄을 맞춰 싸운 로마의 정규 보병."
+  },
+  {
+   "id": "mil_macuahuitl",
+   "name": "마쿠아우이틀 전사",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "흑요석 날을 박은 나무 몽둥이를 든 아즈텍의 전사."
+  },
+  {
+   "id": "mil_marine",
+   "name": "해병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "배 위에서 적선에 뛰어드는 전문 접현 병사."
+  },
+  {
+   "id": "mil_ming_musket",
+   "name": "명 조총병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "명나라 군대의 화승총 부대."
+  },
+  {
+   "id": "mil_naval_gunner",
+   "name": "해군 포수",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "흔들리는 갑판에서 함포를 조준하는 숙련 포수."
+  },
+  {
+   "id": "mil_songhai_cavalry",
+   "name": "송가이 기병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "니제르 강 유역 제국의 말 탄 창병."
+  },
+  {
+   "id": "mil_swiss_pike",
+   "name": "스위스 창병",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "긴 창을 숲처럼 세워 기병을 막은 산악 지방의 용병."
+  },
+  {
+   "id": "mil_viking_raider",
+   "name": "바이킹 전사",
+   "field": "Military",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "긴 배를 타고 해안을 덮친 북유럽의 도끼 전사."
+  },
+  {
+   "id": "min_basalt_column",
+   "name": "현무암 기둥",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "육각형으로 갈라진 화산암."
+  },
+  {
+   "id": "min_cinnabar",
+   "name": "진사",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "붉은 광물. 수은의 원료."
+  },
+  {
+   "id": "min_coral_red",
+   "name": "붉은 산호",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 바닥의 가지 모양 보석."
+  },
+  {
+   "id": "min_jet",
+   "name": "흑옥",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "오래된 나무가 변해 생긴 검고 가벼운 돌. 장신구로 갈아 팔았다."
+  },
+  {
+   "id": "min_lapis",
+   "name": "청금석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "깊은 푸른 빛에 금빛 점이 박힌 돌."
+  },
+  {
+   "id": "min_malachite",
+   "name": "공작석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "초록 줄무늬의 구리 광물."
+  },
+  {
+   "id": "min_mercury",
+   "name": "수은",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "액체로 흐르는 은빛 금속."
+  },
+  {
+   "id": "min_obsidian",
+   "name": "흑요석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "화산이 만든 검은 유리. 날카롭게 깨져 칼날이 되었다."
+  },
+  {
+   "id": "min_obsidian_blade",
+   "name": "흑요석 칼날",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "화산 유리를 떼어 만든 날카로운 날."
+  },
+  {
+   "id": "min_pearl_raw",
+   "name": "천연 진주",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "조개 속에서 자란 은은한 구슬."
+  },
+  {
+   "id": "min_pumice",
+   "name": "부석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "화산이 뿜은 거품 같은 돌. 구멍이 많아 물에 뜬다."
+  },
+  {
+   "id": "min_sulfur",
+   "name": "유황",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "화산 가스에서 얻는 노란 광물. 화약의 재료였다."
+  },
+  {
+   "id": "min_tin",
+   "name": "주석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "구리와 섞어 청동을 만드는 부드러운 금속. 서쪽 땅끝 광산에서 캤다."
+  },
+  {
+   "id": "min_tin_ore",
+   "name": "주석 광석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "콘월 광산에서 캐던 검은 돌. 녹이면 구리와 섞어 청동을 만든다."
+  },
+  {
+   "id": "min_turquoise",
+   "name": "터키석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "하늘색 보석."
+  },
+  {
+   "id": "myth_mermaid",
+   "name": "인어",
+   "field": "Myth",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "상반신은 사람, 하반신은 물고기인 바다의 존재. 선원들의 눈앞에 나타났다는 목격담이 전해진다."
+  },
+  {
+   "id": "nav_pilot_book",
+   "name": "수로 안내서",
+   "field": "Navigation",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "항구 입구의 암초와 조류와 표지를 적은 책. 도선사가 늘 지니던 물건이다."
+  },
+  {
+   "id": "pac_breadfruit",
+   "name": "빵나무 열매",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "굽거나 삶아 먹는 큰 열매. 선원들이 탐낸 식량이다."
+  },
+  {
+   "id": "pac_greenstone",
+   "name": "녹옥",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "마오리가 소중히 여기던 초록 돌."
+  },
+  {
+   "id": "pac_kelp_forest",
+   "name": "해중림",
+   "field": "Botany",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 속 거대한 켈프 숲."
+  },
+  {
+   "id": "pac_obsidian_easter",
+   "name": "이스터 섬 흑요석",
+   "field": "Mineral",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "거인 석상을 깎던 화산석."
+  },
+  {
+   "id": "pac_outrigger_model",
+   "name": "아웃리거 카누 모형",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "양쪽에 뜸을 단 섬 사람들의 배."
+  },
+  {
+   "id": "pac_tiki",
+   "name": "티키 조각상",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "폴리네시아의 신 모양 나무 조각."
+  },
+  {
+   "id": "pac_totem_pole",
+   "name": "토템 폴",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "북서 해안 부족의 키 큰 조각 기둥."
+  },
+  {
+   "id": "phi_empiricism",
+   "name": "경험론",
+   "field": "Philosophy",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "모든 지식은 경험에서 나온다고 보는 생각. 관찰과 실험의 가치를 높였다."
+  },
+  {
+   "id": "phi_mechanical",
+   "name": "기계적 세계관",
+   "field": "Philosophy",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "세상을 정교한 시계처럼 법칙으로 움직이는 기계로 보는 관점."
+  },
+  {
+   "id": "phy_barometer",
+   "name": "기압계",
+   "field": "Physics",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "수은 기둥의 높이로 대기압을 재는 도구. 폭풍을 미리 알리는 데도 쓰였다."
+  },
+  {
+   "id": "phy_lever",
+   "name": "지레와 도르래",
+   "field": "Physics",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "작은 힘으로 무거운 짐을 옮기는 원리. 항구 크레인과 돛 줄 장치의 바탕이다."
+  },
+  {
+   "id": "relic_cannon_old",
+   "name": "옛 대포",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다 밑에서 건진 녹슨 대포."
+  },
+  {
+   "id": "relic_egypt_scarab",
+   "name": "스카라베",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "풍뎅이 모양의 부적."
+  },
+  {
+   "id": "relic_figurehead",
+   "name": "뱃머리 조각상",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "배 앞에 달던 나무 조각."
+  },
+  {
+   "id": "relic_flintlock",
+   "name": "부싯돌 권총",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "화약으로 쏘는 오래된 권총."
+  },
+  {
+   "id": "relic_hanse_cog",
+   "name": "한자 코그선 모형",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "한자 상인들의 뚱뚱한 화물선을 본뜬 작은 모형."
+  },
+  {
+   "id": "relic_logbook",
+   "name": "낡은 항해일지",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "옛 선장이 적은 항해 기록."
+  },
+  {
+   "id": "relic_quadrant",
+   "name": "사분의",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "별의 높이를 재던 나무 기구."
+  },
+  {
+   "id": "relic_runestone_small",
+   "name": "작은 룬석",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "문자가 새겨진 작은 돌."
+  },
+  {
+   "id": "relic_slave_fort_key",
+   "name": "요새 열쇠",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "해안 요새의 낡은 쇠 열쇠. 어두운 교역의 흔적이다."
+  },
+  {
+   "id": "relic_stained_glass",
+   "name": "스테인드글라스 조각",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "성당 창에서 떨어진 색유리."
+  },
+  {
+   "id": "relic_telescope_brass",
+   "name": "놋쇠 망원경",
+   "field": "Relic",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "먼 수평선을 당겨 보는 기구."
+  },
+  {
+   "id": "ship_figurehead",
+   "name": "선수상",
+   "field": "Shipbuilding",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "뱃머리에 단 조각상. 배의 이름과 수호를 나타냈다."
+  },
+  {
+   "id": "site_canal_house",
+   "name": "운하 가옥",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "좁고 높은 상인의 집."
+  },
+  {
+   "id": "site_floating_market",
+   "name": "수상 시장",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "배 위에서 물건을 파는 시장."
+  },
+  {
+   "id": "site_hamburg_speicher",
+   "name": "함부르크 창고 거리",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "운하 위에 붉은 벽돌로 지은 창고들. 한자 상인의 부를 보여 준다."
+  },
+  {
+   "id": "site_lighthouse_eddy",
+   "name": "에디스톤 등대",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "파도 속에 선 돌 등대."
+  },
+  {
+   "id": "site_louisbourg",
+   "name": "루이스버그 요새",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "대서양 연안의 프랑스 요새."
+  },
+  {
+   "id": "site_minaret",
+   "name": "첨탑",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "기도 시간을 알리는 높은 탑."
+  },
+  {
+   "id": "site_muscat_forts",
+   "name": "무스카트 쌍성",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "만 입구 절벽 위의 두 요새."
+  },
+  {
+   "id": "site_opera_cove",
+   "name": "시드니 코브",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "훗날 큰 도시가 될 천연 항구."
+  },
+  {
+   "id": "site_pagoda",
+   "name": "불탑",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "층층이 솟은 동양의 탑."
+  },
+  {
+   "id": "site_pitcairn",
+   "name": "핏케언 섬",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "반란자들이 숨어든 외딴 섬."
+  },
+  {
+   "id": "site_quebec_citadel",
+   "name": "퀘벡 성채",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "절벽 위의 별 모양 성채."
+  },
+  {
+   "id": "site_riga_guild",
+   "name": "리가 길드 회관",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "상인들이 모여 맹약을 맺던 발트의 회관."
+  },
+  {
+   "id": "site_roman_aqueduct",
+   "name": "로마 수도교",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "아치로 이어진 거대한 물길."
+  },
+  {
+   "id": "site_roman_baths",
+   "name": "로마 목욕장",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "브리튼 남서부의 온천 위에 지은 로마 시대의 공중 목욕장."
+  },
+  {
+   "id": "site_spice_market",
+   "name": "향신료 시장",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "향이 가득한 시장 골목."
+  },
+  {
+   "id": "site_stave_church",
+   "name": "목조 교회",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "용 머리 장식의 북유럽 교회."
+  },
+  {
+   "id": "site_torii",
+   "name": "바다 위 도리이",
+   "field": "Site",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "물 위에 선 붉은 문."
+  },
+  {
+   "id": "wx_doldrums",
+   "name": "무풍대",
+   "field": "Weather",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "적도 가까이에서 바람이 멎는 바다. 돛이 늘어진 채 며칠씩 머물기도 했다."
+  },
+  {
+   "id": "wx_monsoon",
+   "name": "계절풍",
+   "field": "Weather",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "계절에 따라 방향이 바뀌는 바람. 먼 바다 무역은 이 바람에 맞춰 떠났다."
+  },
+  {
+   "id": "zoo_beaver",
+   "name": "비버",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "나무를 갉아 댐을 짓는 동물. 가죽은 모자와 외투가 되어 모피 교역을 이끌었다."
+  },
+  {
+   "id": "zoo_dolphin",
+   "name": "돌고래",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "배 앞에서 뛰어오르는 영리한 포유류. 뱃사람들 사이에서 행운의 상징이었다."
+  },
+  {
+   "id": "zoo_gannet",
+   "name": "가넷",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "바위섬에 모여 사는 흰 바닷새. 물고기를 향해 바다로 곧장 내리꽂힌다."
+  },
+  {
+   "id": "zoo_oryx",
+   "name": "오릭스",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "긴 뿔을 가진 사막 영양."
+  },
+  {
+   "id": "zoo_sea_eagle",
+   "name": "흰꼬리수리",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "피오르 절벽에 둥지를 트는 큰 맹금. 날개를 펴면 두 팔보다 길다."
+  },
+  {
+   "id": "zoo_stingray",
+   "name": "노랑가오리",
+   "field": "Zoology",
+   "rarity": "Uncommon",
+   "quests": 0,
+   "monster": "",
+   "desc": "모래 속에 숨는 독침의 바다 생물."
+  },
+  {
+   "id": "am_buccaneer_grill",
+   "name": "부카니에 훈제틀",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "고기를 훈제하던 나무 틀."
+  },
+  {
+   "id": "am_chili",
+   "name": "고추",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "맵고 붉은 열매."
+  },
+  {
+   "id": "am_cranberry_bog",
+   "name": "늪 크랜베리",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "뉴잉글랜드 늪의 붉은 열매."
+  },
+  {
+   "id": "am_dreamcatcher",
+   "name": "드림캐처",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "버드나무 고리에 그물을 엮은 장식."
+  },
+  {
+   "id": "am_maize_plant",
+   "name": "옥수수",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "아메리카 원주민의 주식."
+  },
+  {
+   "id": "am_mangrove_red",
+   "name": "붉은 맹그로브",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "뿌리를 물에 내리는 열대 해안의 나무."
+  },
+  {
+   "id": "am_maple",
+   "name": "단풍나무",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "가을에 붉게 물드는 큰 나무. 수액에서 설탕을 얻는다."
+  },
+  {
+   "id": "am_potato",
+   "name": "감자",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "안데스에서 온 땅속 줄기. 유럽을 먹여 살릴 작물이다."
+  },
+  {
+   "id": "am_pottery_native",
+   "name": "원주민 토기",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "손으로 빚은 무늬 토기."
+  },
+  {
+   "id": "am_saltpeter_chile",
+   "name": "칠레 초석",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "사막에서 캐는 하얀 결정."
+  },
+  {
+   "id": "arch_castle",
+   "name": "중세 성",
+   "field": "Architecture",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "두꺼운 돌벽과 탑으로 방어한 영주의 거처."
+  },
+  {
+   "id": "arch_dutch_gable",
+   "name": "네덜란드 박공",
+   "field": "Architecture",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "좁은 집의 정면을 계단 모양으로 장식한 지붕 선."
+  },
+  {
+   "id": "arch_gothic_arch",
+   "name": "고딕 아치",
+   "field": "Architecture",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "끝이 뾰족한 아치. 높은 벽과 큰 창문을 가능하게 했다."
+  },
+  {
+   "id": "arch_stone_bridge",
+   "name": "석조 다리",
+   "field": "Architecture",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "돌 아치를 이어 강을 건너는 다리. 때로는 집과 가게가 다리 위에 들어섰다."
+  },
+  {
+   "id": "art_engraving",
+   "name": "동판화",
+   "field": "Art",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "구리판에 새겨 찍어 낸 그림. 지도와 도감 삽화에 쓰였다."
+  },
+  {
+   "id": "art_landscape",
+   "name": "풍경화",
+   "field": "Art",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "하늘과 바다, 들판을 그린 그림. 네덜란드에서 크게 유행했다."
+  },
+  {
+   "id": "art_portrait",
+   "name": "초상화",
+   "field": "Art",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "사람의 얼굴과 옷차림을 남긴 그림. 상인과 귀족이 앞다퉈 주문했다."
+  },
+  {
+   "id": "art_still_life",
+   "name": "정물화",
+   "field": "Art",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "과일과 꽃, 식기를 정성껏 그려 풍요를 담은 그림."
+  },
+  {
+   "id": "art_woodcut",
+   "name": "목판화",
+   "field": "Art",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "나무판을 파서 찍은 그림. 값싸게 많이 찍을 수 있어 소식과 이야기를 퍼뜨렸다."
+  },
+  {
+   "id": "ast_moon_phases",
+   "name": "달의 위상",
+   "field": "Astronomy",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "초승달에서 보름달까지 모양이 바뀌는 달. 조석과 날짜를 헤아리는 달력이 되었다."
+  },
+  {
+   "id": "bot_almond",
+   "name": "아몬드",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "봄에 하얀 꽃이 피는 견과 나무."
+  },
+  {
+   "id": "bot_aloe",
+   "name": "알로에",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "두꺼운 잎의 약용 식물."
+  },
+  {
+   "id": "bot_apple",
+   "name": "노르망디 사과",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "신맛 사과로 빚은 사과주는 노르망디 사람들의 대표 술이다."
+  },
+  {
+   "id": "bot_barley",
+   "name": "보리",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "빵과 맥주의 재료. 북해 연안 어디서나 자라는 가장 오래된 작물 가운데 하나."
+  },
+  {
+   "id": "bot_busan_paddy_cultivation",
+   "name": "부산 논의 직파와 물길",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "1429년 농사직설은 논에 씨를 바로 뿌리는 수경과 건경을 구분했다. 현지 논의 물을 대고 빼는 조건과 농서의 설명을 부산 서재에서 대조한다."
+  },
+  {
+   "id": "bot_cactus",
+   "name": "선인장",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "물을 저장하는 가시 식물."
+  },
+  {
+   "id": "bot_charleston_rice_specimen",
+   "name": "찰스턴 쌀밭 관찰기",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "찰스턴 인근 쌀밭에서 벼 이삭과 재배 흔적을 관찰한 기록. 거래한 쌀과 달리 어디서 관찰했는지 기록돼 있다."
+  },
+  {
+   "id": "bot_cotton_plant",
+   "name": "목화",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "솜털 열매로 실을 만드는 풀."
+  },
+  {
+   "id": "bot_cranberry",
+   "name": "크랜베리",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "늪지에서 자라는 새빨간 열매. 신맛이 괴혈병 예방에 도움을 주었다."
+  },
+  {
+   "id": "bot_dune_grass",
+   "name": "해안사구 풀",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "모래언덕을 뿌리로 붙들어 바닷바람에 땅이 깎이는 것을 막는 풀."
+  },
+  {
+   "id": "bot_heather",
+   "name": "히스",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "스코틀랜드와 아일랜드 고지대를 덮는 보랏빛 관목. 지붕을 잇고 꿀과 술을 빚는 데 쓰였다."
+  },
+  {
+   "id": "bot_lemon",
+   "name": "레몬",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "선원들이 괴혈병을 막으려 챙기던 열매."
+  },
+  {
+   "id": "bot_mango",
+   "name": "망고",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "달콤한 열대 과일."
+  },
+  {
+   "id": "bot_oil_palm",
+   "name": "기름야자",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "열매에서 기름을 짜는 서아프리카의 야자."
+  },
+  {
+   "id": "bot_olive",
+   "name": "올리브 나무",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "지중해 연안의 대표 작물. 열매로 기름을 짜 요리와 등불에 썼다."
+  },
+  {
+   "id": "bot_orange",
+   "name": "오렌지",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "따뜻한 해안의 새콤달콤한 열매."
+  },
+  {
+   "id": "bot_rosemary",
+   "name": "로즈메리",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바닷가 언덕의 향기로운 허브."
+  },
+  {
+   "id": "bot_rye",
+   "name": "호밀",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "추운 땅에서도 자라는 곡물. 북유럽과 발트 연안의 검은 빵이 되었다."
+  },
+  {
+   "id": "bot_samphire",
+   "name": "함초",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "갯벌에서 자라는 짭짤한 식물."
+  },
+  {
+   "id": "bot_sugarcane",
+   "name": "사탕수수",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "단 즙이 나오는 굵은 풀."
+  },
+  {
+   "id": "bot_thyme",
+   "name": "타임",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "지중해 언덕의 작은 허브."
+  },
+  {
+   "id": "chem_alcohol",
+   "name": "독한 술",
+   "field": "Chemistry",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "증류로 얻은 알코올. 뱃사람의 보급품이자 상처 소독약이었다."
+  },
+  {
+   "id": "chem_dye",
+   "name": "천연 염료",
+   "field": "Chemistry",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "식물과 벌레와 광물에서 얻은 물감. 옷감 색이 곧 재산을 나타냈다."
+  },
+  {
+   "id": "chem_saltpeter",
+   "name": "초석",
+   "field": "Chemistry",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "화약의 주재료가 되는 흰 결정. 외양간과 동굴 바닥에서 긁어모았다."
+  },
+  {
+   "id": "geo_cape",
+   "name": "곶",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다로 길게 내민 육지 끝."
+  },
+  {
+   "id": "geo_caribbean_sea",
+   "name": "카리브 해",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "섬들이 점점이 흩어진 따뜻한 바다."
+  },
+  {
+   "id": "geo_chesapeake",
+   "name": "체서피크 만",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "내륙 깊이 들어온 거대한 만."
+  },
+  {
+   "id": "geo_coromandel_coast",
+   "name": "코로만델 해안",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "파도가 거센 모래 해안. 배가 직접 닿기 어렵다."
+  },
+  {
+   "id": "geo_headland",
+   "name": "갑",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "뱃길의 표지가 되는 절벽."
+  },
+  {
+   "id": "geo_north_sea_swell",
+   "name": "북해의 너울",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "짧고 거친 파도가 겹쳐 오는 북해 특유의 바다. 작은 배에는 큰 시험이었다."
+  },
+  {
+   "id": "geo_tidal_flats",
+   "name": "갯벌",
+   "field": "Geography",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바닷물이 빠지면 드러나는 넓은 진흙 벌. 북해 연안에서는 걸어서 건너기도 했다."
+  },
+  {
+   "id": "good_beer",
+   "name": "맥주",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "보리로 빚은 술. 북유럽 도시마다 양조장이 있었다."
+  },
+  {
+   "id": "good_herring",
+   "name": "청어 절임",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "소금에 절인 청어. 북해 무역의 기반이 되어 도시를 키웠다."
+  },
+  {
+   "id": "lang_gaelic",
+   "name": "게일어",
+   "field": "Language",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "아일랜드와 스코틀랜드 고원에서 쓰이던 켈트 계통의 말."
+  },
+  {
+   "id": "lang_latin",
+   "name": "라틴어",
+   "field": "Language",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "학자와 교회가 쓰던 공통 학문의 언어. 책과 편지가 이 언어로 오갔다."
+  },
+  {
+   "id": "lang_sea_slang",
+   "name": "뱃사람 은어",
+   "field": "Language",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "돛과 밧줄과 바람을 부르는 선원들만의 말. 항해 용어가 일상어가 되기도 했다."
+  },
+  {
+   "id": "med_bloodletting",
+   "name": "사혈",
+   "field": "Medicine",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "몸의 피를 조금 빼면 병이 낫는다고 믿던 옛 치료. 지금은 위험하다고 본다."
+  },
+  {
+   "id": "med_hospital",
+   "name": "항구 병원",
+   "field": "Medicine",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "병든 선원을 돌보던 시설. 오랜 항해 뒤 많은 선원이 이곳에서 쉬었다."
+  },
+  {
+   "id": "med_pharmacy",
+   "name": "약방",
+   "field": "Medicine",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "약초와 광물을 달이고 빻아 약을 지어 주던 가게."
+  },
+  {
+   "id": "mil_ashigaru",
+   "name": "아시가루",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "일본 전국시대의 보병. 창과 조총을 들고 대열을 이룬다."
+  },
+  {
+   "id": "mil_atlatl",
+   "name": "아틀라틀 투창병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "투창기로 창을 멀리 던지는 아메리카의 사냥꾼 병사."
+  },
+  {
+   "id": "mil_battering_ram",
+   "name": "통나무 파성퇴",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "단단한 통나무로 성문을 부수는 공성 무기."
+  },
+  {
+   "id": "mil_camel_rider",
+   "name": "낙타 기병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "사막을 건너 달리는 낙타 위의 창병. 말이 겁내는 냄새로 적을 흩뜨렸다."
+  },
+  {
+   "id": "mil_choi_cannon",
+   "name": "고려 화포",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "최무선이 만든 화약 무기. 바다에서 왜구의 배를 불태웠다."
+  },
+  {
+   "id": "mil_ethiopian_spear",
+   "name": "에티오피아 창병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "고원의 왕국을 지킨 창과 방패의 보병."
+  },
+  {
+   "id": "mil_hoplite",
+   "name": "중장보병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "청동 갑옷과 둥근 방패, 긴 창을 든 고대 그리스의 시민 병사. 대열을 맞춰 싸운다."
+  },
+  {
+   "id": "mil_inca_sling",
+   "name": "잉카 투석병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "끈에 돌을 걸어 돌리다 던지는 안데스의 병사."
+  },
+  {
+   "id": "mil_jaguar_warrior",
+   "name": "재규어 전사",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "아즈텍의 정예 전사. 재규어 가죽을 두르고 흑요석 칼로 싸운다."
+  },
+  {
+   "id": "mil_joseon_archer",
+   "name": "조선 궁병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "각궁으로 먼 거리를 쏘는 조선의 정예 궁수."
+  },
+  {
+   "id": "mil_longbowman",
+   "name": "장궁병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "큰 활을 쏘는 잉글랜드의 궁수. 빗발치는 화살로 기사단을 막았다."
+  },
+  {
+   "id": "mil_manjaniq",
+   "name": "만자니크",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "이슬람 세계에서 발달한 투석기. 성벽 앞에서 돌과 불덩이를 던졌다."
+  },
+  {
+   "id": "mil_nubian_archer",
+   "name": "누비아 궁병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "나일 강 상류에서 이름을 떨친 '활의 땅' 사람들의 궁수."
+  },
+  {
+   "id": "mil_saracen_archer",
+   "name": "사라센 궁병",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "합성궁으로 달리는 말 위에서도 쏘는 이슬람 세계의 궁수."
+  },
+  {
+   "id": "mil_scout_party",
+   "name": "척후대",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "먼저 나아가 적의 움직임을 살피는 소규모 정찰대."
+  },
+  {
+   "id": "mil_stone_thrower",
+   "name": "대형 투석 장치",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "산성 위에서 큰 돌을 굴리고 던지는 방어용 장치."
+  },
+  {
+   "id": "mil_trebuchet",
+   "name": "투석기",
+   "field": "Military",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "균형추의 힘으로 큰 돌을 멀리 던지는 중세의 공성 무기."
+  },
+  {
+   "id": "min_alabaster",
+   "name": "설화석고",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "부드러워 조각하기 좋은 흰 돌."
+  },
+  {
+   "id": "min_coal_seam",
+   "name": "탄층",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "땅속에 층으로 쌓인 석탄. 도시의 난로와 대장간, 증기 기관을 먹여 살렸다."
+  },
+  {
+   "id": "min_flint",
+   "name": "부싯돌",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "백악층에서 나는 단단한 돌. 불을 붙이고 총의 부싯돌로 쓰였다."
+  },
+  {
+   "id": "min_flint_arrow",
+   "name": "부싯돌 화살촉",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "돌을 깨 만든 오래된 화살촉."
+  },
+  {
+   "id": "min_granite",
+   "name": "화강암",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "단단하고 결이 거친 암석. 부두와 건물의 기초에 널리 쓰였다."
+  },
+  {
+   "id": "min_gypsum",
+   "name": "석고",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "조각하기 쉬운 부드러운 광물."
+  },
+  {
+   "id": "min_iron_ore",
+   "name": "철광석",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "붉은 녹을 가진 무거운 돌."
+  },
+  {
+   "id": "min_kaolin",
+   "name": "고령토",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "자기를 빚는 하얀 흙."
+  },
+  {
+   "id": "min_laterite",
+   "name": "붉은 라테라이트",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "열대 땅을 붉게 물들이는 흙덩이."
+  },
+  {
+   "id": "min_lead_ore",
+   "name": "납 광석",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "무르고 무거운 회색 돌."
+  },
+  {
+   "id": "min_peat",
+   "name": "이탄",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "늪지에 쌓인 풀이 굳은 연료. 나무가 귀한 섬과 고지대에서 불을 땠다."
+  },
+  {
+   "id": "min_salt_crystal",
+   "name": "암염 결정",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "소금산에서 캔 네모난 결정."
+  },
+  {
+   "id": "min_sandstone",
+   "name": "사암",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "모래가 굳어 만들어진 돌. 쉽게 다듬어져 집과 다리를 짓는 데 쓰였다."
+  },
+  {
+   "id": "nav_buoy",
+   "name": "부표",
+   "field": "Navigation",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "물 위에 띄워 얕은 곳과 뱃길을 표시하는 표식."
+  },
+  {
+   "id": "nav_lead_line",
+   "name": "측심줄",
+   "field": "Navigation",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "납 추를 매단 줄로 바다 깊이를 재고 바닥의 모래와 진흙을 확인했다."
+  },
+  {
+   "id": "pac_boomerang",
+   "name": "부메랑",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "던지면 돌아오는 곡선 막대."
+  },
+  {
+   "id": "pac_coconut_palm",
+   "name": "야자나무",
+   "field": "Botany",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "섬마다 자라는 만능 나무."
+  },
+  {
+   "id": "pac_conch_horn",
+   "name": "소라 나팔",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "불면 멀리 퍼지는 소라 껍데기."
+  },
+  {
+   "id": "pac_fur_trade_pelt",
+   "name": "해달 가죽",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "청나라에서 비싸게 팔리던 가죽."
+  },
+  {
+   "id": "pac_guano_lump",
+   "name": "구아노 덩이",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "새똥이 굳은 비료 덩이."
+  },
+  {
+   "id": "pac_lava_glass",
+   "name": "용암 유리",
+   "field": "Mineral",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "하와이 화산에서 흘러나와 굳은 검은 유리."
+  },
+  {
+   "id": "phi_atomism",
+   "name": "원자론",
+   "field": "Philosophy",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "모든 것이 더 쪼갤 수 없는 작은 알갱이로 이루어졌다는 오래된 생각."
+  },
+  {
+   "id": "relic_message_bottle",
+   "name": "유리병 편지",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바다에 띄워 보낸 알 수 없는 편지."
+  },
+  {
+   "id": "relic_ship_in_bottle",
+   "name": "병 속의 배",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "좁은 병목으로 넣은 작은 모형 배."
+  },
+  {
+   "id": "relic_viking_ship_nail",
+   "name": "바이킹 배 못",
+   "field": "Relic",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "배를 엮던 오래된 쇠못."
+  },
+  {
+   "id": "ship_anchor",
+   "name": "닻",
+   "field": "Shipbuilding",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바닥에 걸려 배를 붙잡는 쇠 갈고리. 폭풍 때 배를 지킨다."
+  },
+  {
+   "id": "ship_caulking",
+   "name": "코킹",
+   "field": "Shipbuilding",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "판 사이에 삼 부스러기와 송진을 박아 물이 새지 않게 하는 작업."
+  },
+  {
+   "id": "ship_keel",
+   "name": "용골",
+   "field": "Shipbuilding",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "배 바닥을 가로지르는 가장 큰 뼈대. 배의 균형과 길이가 여기서 정해진다."
+  },
+  {
+   "id": "ship_mast",
+   "name": "돛대",
+   "field": "Shipbuilding",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "돛을 받치는 큰 기둥. 한 그루의 곧은 나무로 만들어 귀했다."
+  },
+  {
+   "id": "ship_rudder",
+   "name": "키",
+   "field": "Shipbuilding",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "뒤쪽에 달아 배의 방향을 바꾸는 판. 큰 배일수록 사람이 여럿 달라붙었다."
+  },
+  {
+   "id": "ship_square_sail",
+   "name": "가로돛",
+   "field": "Shipbuilding",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바람을 등지고 달릴 때 힘이 센 사각 돛. 북유럽 배의 전통이다."
+  },
+  {
+   "id": "site_copacabana",
+   "name": "코파카바나 해안",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "하얀 모래의 긴 해변."
+  },
+  {
+   "id": "site_salt_pans",
+   "name": "염전",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바닷물을 말려 소금을 얻는 넓은 밭."
+  },
+  {
+   "id": "site_stilt_house",
+   "name": "수상 가옥",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "물 위 기둥에 지은 집."
+  },
+  {
+   "id": "site_windmill",
+   "name": "풍차",
+   "field": "Site",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바람으로 곡식을 찧던 탑."
+  },
+  {
+   "id": "study_amsterdam_milk_cheese_local",
+   "name": "암스테르담 유가공 기록 대조",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "시장의 치즈 견본과 유제품 거래 기록을 대조해 원유와 완제품이 어떻게 다르게 기록됐는지 익힌다."
+  },
+  {
+   "id": "study_london_wool_cloth_1517",
+   "name": "런던 양모 직조 기록 대조",
+   "field": "Goods",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "모직 망토의 실제 천 조직과 런던의 모직물 거래 기록을 대조한다. 양모는 원료이고 모직물은 실을 짜 만든 가공품이다."
+  },
+  {
+   "id": "wx_cirrus",
+   "name": "새털구름",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "하늘 높이 가늘게 퍼진 구름. 날씨가 곧 변한다는 신호로 읽혔다."
+  },
+  {
+   "id": "wx_cumulus",
+   "name": "뭉게구름",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "솜뭉치처럼 피어오르는 구름. 높이 솟으면 소나기를 부른다."
+  },
+  {
+   "id": "wx_fog",
+   "name": "바다 안개",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "차가운 바다 위를 덮는 짙은 안개. 뱃고동과 종소리가 길잡이였다."
+  },
+  {
+   "id": "wx_frost",
+   "name": "서리",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "추운 밤 밧줄과 돛에 내리는 얼음 결정."
+  },
+  {
+   "id": "wx_gale",
+   "name": "강풍",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "돛을 줄여야 하는 거센 바람. 북해의 늦가을에 잦았다."
+  },
+  {
+   "id": "wx_rainbow",
+   "name": "무지개",
+   "field": "Weather",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "비 갠 뒤 해의 반대편에 뜨는 색 띠. 물방울에서 빛이 갈라지는 현상이다."
+  },
+  {
+   "id": "zoo_flying_fish",
+   "name": "날치",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "수면 위를 날아 배 위로 떨어지는 작은 물고기."
+  },
+  {
+   "id": "zoo_gull",
+   "name": "갈매기",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "항구와 배 주변을 맴도는 흰 새. 뱃사람들은 갈매기를 보면 육지가 가깝다고 여겼다."
+  },
+  {
+   "id": "zoo_herring",
+   "name": "북해 청어",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "한자 상인이 소금에 절여 온 유럽에 팔던 은빛 물고기. 도시를 키운 어족이다."
+  },
+  {
+   "id": "zoo_lobster",
+   "name": "바닷가재",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "바위 틈에 사는 집게발 갑각류. 통발로 잡아 항구 시장에 올랐다."
+  },
+  {
+   "id": "zoo_macaque",
+   "name": "붉은 원숭이",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "사원 숲에 무리 지어 사는 원숭이."
+  },
+  {
+   "id": "zoo_mackerel",
+   "name": "고등어",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "떼지어 다니는 푸른 등 생선. 여름 항구마다 가득 올라왔다."
+  },
+  {
+   "id": "zoo_oyster",
+   "name": "굴",
+   "field": "Zoology",
+   "rarity": "Common",
+   "quests": 0,
+   "monster": "",
+   "desc": "갯벌과 얕은 바다의 조개. 항구 도시의 겨울 별미로 사랑받았다."
+  }
+ ],
+ "monsters": [
+  {
+   "id": "wolf_pack_alpha",
+   "name": "늑대 무리 우두머리",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.6,
+   "asset": "",
+   "cards": [],
+   "brief": "a large grey European wolf pack leader, snarling, realistic proportions, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "gevaudan_beast",
+   "name": "제보당의 짐승",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.4,
+   "asset": "",
+   "cards": [],
+   "brief": "the Beast of Gevaudan, a huge wolf-like beast with reddish fur and a dark stripe along its back, 18th century French legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "black_shuck",
+   "name": "검은 개 섁",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.8,
+   "asset": "",
+   "cards": [
+    "mys_green_children",
+    "myth_lyonesse"
+   ],
+   "brief": "Black Shuck, a giant shaggy black ghost dog with glowing red eyes, English folklore, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "kelpie",
+   "name": "켈피",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.0,
+   "asset": "",
+   "cards": [
+    "myth_brendan"
+   ],
+   "brief": "a kelpie, a dark water horse with a dripping seaweed mane, Scottish folklore, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "troll",
+   "name": "숲 트롤",
+   "sea": false,
+   "form": "GIANT",
+   "height": 7.0,
+   "asset": "Monsters/giant_chief",
+   "cards": [
+    "site_uppsala_mounds"
+   ],
+   "brief": "a Scandinavian forest troll with mossy grey skin, long nose and birch branch club, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "draugr",
+   "name": "드라우그",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.4,
+   "asset": "Monsters/skeleton-warrior",
+   "cards": [
+    "mys_greenland_norse",
+    "relic_viking_ship",
+    "relic_rune_stone"
+   ],
+   "brief": "a draugr, an undead Viking warrior with rusted helmet and frost-covered armor, Norse legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "frost_wolf",
+   "name": "서리 늑대",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.9,
+   "asset": "Monsters/boss_g27",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "minotaur",
+   "name": "미노타우로스",
+   "sea": false,
+   "form": "GIANT",
+   "height": 6.5,
+   "asset": "",
+   "cards": [
+    "relic_amphora",
+    "relic_mosaic"
+   ],
+   "brief": "a minotaur, a bull-headed giant warrior with a bronze double axe, Cretan legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "wild_boar",
+   "name": "거대 멧돼지",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 1.9,
+   "asset": "",
+   "cards": [],
+   "brief": "a huge wild boar with long tusks and bristly dark fur, European forest, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "siren",
+   "name": "세이렌",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.2,
+   "asset": "Monsters/siren",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "ghoul",
+   "name": "구울",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.3,
+   "asset": "Monsters/demon",
+   "cards": [
+    "relic_prayer_beads",
+    "relic_astrolabe"
+   ],
+   "brief": "a desert ghoul from Arabian folklore, gaunt grey skin, long claws, tattered robes, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "djinn",
+   "name": "진(정령)",
+   "sea": false,
+   "form": "GIANT",
+   "height": 6.0,
+   "asset": "",
+   "cards": [
+    "site_petra"
+   ],
+   "brief": "a smokeless-fire djinn rising from swirling smoke, golden armbands, Arabian legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "sphinx_guardian",
+   "name": "스핑크스 수호자",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 6.5,
+   "asset": "Monsters/ruin_guardian",
+   "cards": [],
+   "brief": "a living stone sphinx guardian with a lion body and pharaoh head, sandstone, Egyptian legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "lion_pride",
+   "name": "사자 우두머리",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.4,
+   "asset": "",
+   "cards": [],
+   "brief": "a male African lion with a dark mane, prowling, realistic proportions, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "hippo_bull",
+   "name": "성난 하마",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.2,
+   "asset": "",
+   "cards": [],
+   "brief": "an aggressive bull hippopotamus with open jaws, river mud, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "mangrove_croc",
+   "name": "맹그로브 악어",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.0,
+   "asset": "Monsters/boss_g42",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "anansi",
+   "name": "거미 정령 아난시",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.0,
+   "asset": "",
+   "cards": [],
+   "brief": "Anansi, a giant clever spider spirit with patterned kente-colored markings, West African folklore, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "ninki_nanka",
+   "name": "닌키 난카",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.5,
+   "asset": "",
+   "cards": [],
+   "brief": "Ninki Nanka, a swamp dragon with a horse-like head, crocodile body and crest of horns, West African legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "bengal_tiger",
+   "name": "벵골 호랑이",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.2,
+   "asset": "",
+   "cards": [],
+   "brief": "a Bengal tiger stalking through tall grass, realistic proportions, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "king_cobra",
+   "name": "킹코브라",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 1.6,
+   "asset": "",
+   "cards": [],
+   "brief": "a giant king cobra raised with hood spread, olive and black scales, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "naga",
+   "name": "나가",
+   "sea": false,
+   "form": "GIANT",
+   "height": 5.0,
+   "asset": "",
+   "cards": [
+    "site_shwedagon",
+    "relic_brahma_statue"
+   ],
+   "brief": "a naga, half human half great serpent, multi-hooded cobra crown, Indian and Khmer temple legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "rakshasa",
+   "name": "락샤사",
+   "sea": false,
+   "form": "GIANT",
+   "height": 5.5,
+   "asset": "Monsters/demon",
+   "cards": [],
+   "brief": "a rakshasa demon with tiger face, fangs and ornate armor, Indian epic legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "komodo",
+   "name": "코모도 왕도마뱀",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 1.4,
+   "asset": "",
+   "cards": [],
+   "brief": "a Komodo dragon with forked tongue and heavy scaly body, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "korean_tiger",
+   "name": "백두산 호랑이",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.4,
+   "asset": "",
+   "cards": [],
+   "brief": "an Amur (Korean) tiger in snowy pine forest, thick orange and black fur, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "gumiho",
+   "name": "구미호",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.6,
+   "asset": "Monsters/boss_g47",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "bulgasari",
+   "name": "불가사리",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.5,
+   "asset": "",
+   "cards": [],
+   "brief": "Bulgasari, an iron-eating beast with bear body, elephant trunk and needle-like iron fur, Korean legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "oni",
+   "name": "오니",
+   "sea": false,
+   "form": "GIANT",
+   "height": 5.5,
+   "asset": "Monsters/demon",
+   "cards": [
+    "relic_samurai_helm"
+   ],
+   "brief": "a red oni ogre with horns, tiger-skin loincloth and iron kanabo club, Japanese legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "kappa",
+   "name": "갓파",
+   "sea": false,
+   "form": "GIANT",
+   "height": 1.6,
+   "asset": "Monsters/official_fish_person_fish_person_252444db",
+   "cards": [
+    "relic_woodblock"
+   ],
+   "brief": "a kappa river imp with turtle shell, beak and water-filled dish on its head, Japanese folklore, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "tengu",
+   "name": "덴구",
+   "sea": false,
+   "form": "GIANT",
+   "height": 2.6,
+   "asset": "",
+   "cards": [],
+   "brief": "a tengu mountain goblin with red long-nosed face, crow wings and yamabushi robes, Japanese legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "jiangshi",
+   "name": "강시",
+   "sea": false,
+   "form": "GIANT",
+   "height": 2.0,
+   "asset": "Monsters/ghost",
+   "cards": [
+    "site_great_wall",
+    "relic_buddha_head",
+    "relic_fan",
+    "relic_ming_vase"
+   ],
+   "brief": "a jiangshi hopping vampire in Qing official robes with a paper talisman on its forehead, Chinese folklore, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "jaguar",
+   "name": "재규어",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 1.9,
+   "asset": "",
+   "cards": [],
+   "brief": "a jaguar with rosette spots crouched on a jungle branch, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "jungle_king",
+   "name": "정글 짐승 왕",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 5.3,
+   "asset": "Monsters/jungle_beast",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "grizzly",
+   "name": "회색곰",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.8,
+   "asset": "",
+   "cards": [],
+   "brief": "a grizzly bear standing on hind legs, roaring, North American forest, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "wendigo",
+   "name": "웬디고",
+   "sea": false,
+   "form": "GIANT",
+   "height": 6.0,
+   "asset": "",
+   "cards": [],
+   "brief": "a wendigo, a towering gaunt frost spirit with antlers, Algonquian legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "snow_bear",
+   "name": "설원 곰",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 5.5,
+   "asset": "Monsters/boss_g32",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "curupira",
+   "name": "쿠루피라",
+   "sea": false,
+   "form": "GIANT",
+   "height": 2.2,
+   "asset": "",
+   "cards": [],
+   "brief": "Curupira, a forest guardian with flaming red hair and backward-facing feet, Brazilian folklore, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "volcano_colossus",
+   "name": "화산재 거상",
+   "sea": false,
+   "form": "GIANT",
+   "height": 8.5,
+   "asset": "Monsters/boss_g16",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "taniwha",
+   "name": "타니화",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 5.0,
+   "asset": "",
+   "cards": [],
+   "brief": "a taniwha, a great reptilian water guardian with carved Maori spiral patterns, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "goblin_band",
+   "name": "고블린 약탈자",
+   "sea": false,
+   "form": "GIANT",
+   "height": 1.6,
+   "asset": "Monsters/official_goblin_goblincharacter_4bb1ffc2",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "skeleton_mage",
+   "name": "해골 마법사",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.3,
+   "asset": "Monsters/skeleton-mage",
+   "cards": [
+    "mys_antikythera"
+   ],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "manticore",
+   "name": "만티코어",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.4,
+   "asset": "",
+   "cards": [
+    "site_persepolis"
+   ],
+   "brief": "a manticore from Persian legend, lion body, human-like bearded face, bat wings and a scorpion tail with spikes, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "legion_wraith",
+   "name": "제9군단 망령병",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.2,
+   "asset": "",
+   "cards": [
+    "site_hadrian_wall"
+   ],
+   "brief": "a ghostly Roman legionary soldier wraith, translucent pale green armor, lorica segmentata, rectangular shield with IX, red cloak in tatters, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "talos",
+   "name": "청동 거인 탈로스",
+   "sea": false,
+   "form": "GIANT",
+   "height": 7.0,
+   "asset": "",
+   "cards": [
+    "mys_antikythera",
+    "relic_cuneiform"
+   ],
+   "brief": "Talos the bronze giant from Greek myth, tall bronze automaton man with glowing seams and a single bronze nail at the ankle, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "rangda",
+   "name": "랑다",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.6,
+   "asset": "",
+   "cards": [
+    "relic_gamelan"
+   ],
+   "brief": "Rangda, Balinese demon queen mask figure, long white wild hair, bulging eyes, long tongue and claws, colorful temple costume, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "will_o_wisp",
+   "name": "도깨비불",
+   "sea": false,
+   "form": "GIANT",
+   "height": 2.0,
+   "asset": "",
+   "cards": [
+    "myth_ghost_light"
+   ],
+   "brief": "a will-o'-the-wisp swamp spirit, floating pale blue flame with a faint ghostly face over marsh water, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "korrigan",
+   "name": "코리건",
+   "sea": false,
+   "form": "GIANT",
+   "height": 1.4,
+   "asset": "",
+   "cards": [
+    "site_carnac",
+    "myth_ys"
+   ],
+   "brief": "a korrigan, small Breton dwarf spirit dancing around standing stones, dark wrinkled skin, glowing red eyes, ragged cloak, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "scylla",
+   "name": "스킬라",
+   "sea": false,
+   "form": "GIANT",
+   "height": 6.0,
+   "asset": "",
+   "cards": [
+    "myth_charybdis"
+   ],
+   "brief": "Scylla, Greek sea monster with a woman's torso and six snarling dog heads on long necks rising from a sea cave, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "banshee",
+   "name": "밴시",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.0,
+   "asset": "",
+   "cards": [
+    "relic_ogham_stone"
+   ],
+   "brief": "an Irish banshee, wailing pale woman spirit with long silver hair and grey hooded cloak, floating, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "skeleton_pirate",
+   "name": "해골 해적",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.0,
+   "asset": "",
+   "cards": [
+    "site_port_royal",
+    "relic_jolly_roger"
+   ],
+   "brief": "a skeleton pirate, bony undead buccaneer in torn coat and tricorn hat holding a cutlass, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "tarasque",
+   "name": "타라스크",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.5,
+   "asset": "",
+   "cards": [
+    "site_arles_arena",
+    "myth_st_elmo"
+   ],
+   "brief": "the Tarasque, dragon of Provence legend, turtle shell with spikes, lion head, six bear-like legs and scaly tail, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "loup_garou",
+   "name": "늑대인간",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.4,
+   "asset": "",
+   "cards": [
+    "mys_gevaudan"
+   ],
+   "brief": "a loup-garou werewolf of French legend, tall wolf-headed man with grey fur and torn peasant clothes, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "golem",
+   "name": "골렘",
+   "sea": false,
+   "form": "GIANT",
+   "height": 6.0,
+   "asset": "",
+   "cards": [
+    "relic_hansa_cog",
+    "relic_hanseatic_seal"
+   ],
+   "brief": "the Golem of Prague, huge clay humanoid with the Hebrew word emet on its forehead, cracked brown clay body, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "basilisk",
+   "name": "바실리스크",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 2.0,
+   "asset": "",
+   "cards": [
+    "relic_roman_coin",
+    "site_herculaneum"
+   ],
+   "brief": "a basilisk of medieval bestiaries, serpent-rooster creature with a crown crest and deadly gaze, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "roc",
+   "name": "로크",
+   "sea": false,
+   "form": "GIANT",
+   "height": 6.0,
+   "asset": "",
+   "cards": [
+    "relic_dhow_model",
+    "relic_swahili_door"
+   ],
+   "brief": "the Roc, a gigantic bird of prey from Arabian tales, huge wings and talons able to lift an elephant, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "nue",
+   "name": "누에",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.0,
+   "asset": "",
+   "cards": [
+    "relic_lacquer_box"
+   ],
+   "brief": "a nue, Japanese chimera with monkey face, tanuki body, tiger legs and a snake tail, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "haetae",
+   "name": "해태",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 3.0,
+   "asset": "",
+   "cards": [
+    "relic_fan"
+   ],
+   "brief": "a haetae, Korean mythical lion-like guardian beast with a single horn and scales, stone-palace guardian colors, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "mokele_mbembe",
+   "name": "모켈레음벰베",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 5.0,
+   "asset": "",
+   "cards": [
+    "relic_kente",
+    "relic_mask"
+   ],
+   "brief": "Mokele-mbembe, legendary long-necked river creature of central African swamps, elephant-like body and long neck, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "persian_div",
+   "name": "디브",
+   "sea": false,
+   "form": "GIANT",
+   "height": 5.0,
+   "asset": "",
+   "cards": [
+    "relic_mughal_miniature",
+    "site_persepolis"
+   ],
+   "brief": "a div, Persian demon from the Shahnameh, horned giant with spotted skin and tusks, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "griffin",
+   "name": "그리핀",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.0,
+   "asset": "",
+   "cards": [
+    "relic_sundial"
+   ],
+   "brief": "a griffin, eagle head and wings with a lion body, golden-brown feathers and fur, guarding gold, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "cyclops",
+   "name": "키클롭스",
+   "sea": false,
+   "form": "GIANT",
+   "height": 7.0,
+   "asset": "",
+   "cards": [
+    "relic_mosaic"
+   ],
+   "brief": "a cyclops, one-eyed giant blacksmith from Greek myth, leather apron, hammer, rugged skin, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "harpy",
+   "name": "하르피이아",
+   "sea": false,
+   "form": "GIANT",
+   "height": 2.6,
+   "asset": "",
+   "cards": [
+    "relic_astrolabe"
+   ],
+   "brief": "a harpy from Greek myth, bird body with large dark wings, sharp talons and a fierce woman's face, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "tikbalang",
+   "name": "티크발랑",
+   "sea": false,
+   "form": "GIANT",
+   "height": 4.0,
+   "asset": "",
+   "cards": [
+    "site_manila_intramuros"
+   ],
+   "brief": "a tikbalang, Philippine forest trickster, tall lanky creature with a horse head and long limbs, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "wyvern",
+   "name": "와이번",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.0,
+   "asset": "",
+   "cards": [
+    "site_tower_london"
+   ],
+   "brief": "a wyvern, two-legged winged dragon of English heraldry, green scales, barbed tail, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "cerberus",
+   "name": "케르베로스",
+   "sea": false,
+   "form": "QUADRUPED",
+   "height": 4.0,
+   "asset": "",
+   "cards": [
+    "site_paestum"
+   ],
+   "brief": "Cerberus, three-headed giant black hound guarding the underworld, serpent tail, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "lamia",
+   "name": "라미아",
+   "sea": false,
+   "form": "GIANT",
+   "height": 3.4,
+   "asset": "",
+   "cards": [
+    "relic_amphora"
+   ],
+   "brief": "a lamia, mythic creature with a woman's upper body and a long serpent tail, ancient Libyan ruins, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "aswang",
+   "name": "아스왕",
+   "sea": false,
+   "form": "GIANT",
+   "height": 2.8,
+   "asset": "",
+   "cards": [
+    "zoo_pearl_oyster"
+   ],
+   "brief": "an aswang, Philippine night creature with bat-like wings and long tongue, pale gaunt figure, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "kraken",
+   "name": "크라켄",
+   "sea": true,
+   "form": "SEA",
+   "height": 0.0,
+   "asset": "Animals/zoo_squid_giant",
+   "cards": [],
+   "brief": "the Kraken, a colossal sea monster with huge tentacles rising from dark waves, Norse sea legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "sea_serpent",
+   "name": "바다뱀",
+   "sea": true,
+   "form": "SEA",
+   "height": 0.0,
+   "asset": "",
+   "cards": [],
+   "brief": "a giant sea serpent with a long coiled body, fin crest and barnacles, old sailors' legend, game creature",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "umibozu",
+   "name": "우미보즈",
+   "sea": true,
+   "form": "SEA",
+   "height": 0.0,
+   "asset": "Monsters/umibozu_apparition",
+   "cards": [],
+   "brief": "",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "ghost_ship",
+   "name": "유령선",
+   "sea": true,
+   "form": "SEA",
+   "height": 0.0,
+   "asset": "",
+   "cards": [],
+   "brief": "a ghostly 17th century galleon with torn glowing sails and green mist, Flying Dutchman legend, game ship",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "charybdis",
+   "name": "카리브디스 소용돌이",
+   "sea": true,
+   "form": "SEA",
+   "height": 0.0,
+   "asset": "",
+   "cards": [],
+   "brief": "Charybdis, a monstrous whirlpool with a gaping toothed maw at its center, Greek legend, game sea hazard",
+   "art": false,
+   "model": ""
+  },
+  {
+   "id": "imugi",
+   "name": "이무기",
+   "sea": true,
+   "form": "SEA",
+   "height": 0.0,
+   "asset": "",
+   "cards": [],
+   "brief": "an imugi, a giant serpent-dragon not yet ascended, rising from stormy sea, Korean legend, game creature",
+   "art": false,
+   "model": ""
+  }
+ ],
+ "animals": [
+  {
+   "id": "bear",
+   "name": "불곰",
+   "first": true
+  },
+  {
+   "id": "boar",
+   "name": "멧돼지",
+   "first": true
+  },
+  {
+   "id": "jaguar",
+   "name": "재규어",
+   "first": true
+  },
+  {
+   "id": "lion",
+   "name": "사자",
+   "first": true
+  },
+  {
+   "id": "tiger",
+   "name": "호랑이",
+   "first": true
+  },
+  {
+   "id": "wolf",
+   "name": "늑대",
+   "first": true
+  },
+  {
+   "id": "bison",
+   "name": "아메리카들소",
+   "first": false
+  },
+  {
+   "id": "buffalo",
+   "name": "물소",
+   "first": false
+  },
+  {
+   "id": "cflamingo",
+   "name": "카리브 홍학",
+   "first": false
+  },
+  {
+   "id": "cheetah",
+   "name": "치타",
+   "first": false
+  },
+  {
+   "id": "deer",
+   "name": "사슴",
+   "first": false
+  },
+  {
+   "id": "duck",
+   "name": "머스코비오리",
+   "first": false
+  },
+  {
+   "id": "flamingo",
+   "name": "홍학",
+   "first": false
+  },
+  {
+   "id": "fox",
+   "name": "여우",
+   "first": false
+  },
+  {
+   "id": "goose",
+   "name": "기러기",
+   "first": false
+  },
+  {
+   "id": "guineafowl",
+   "name": "뿔닭",
+   "first": false
+  },
+  {
+   "id": "hyena",
+   "name": "하이에나",
+   "first": false
+  },
+  {
+   "id": "leopard",
+   "name": "표범",
+   "first": false
+  },
+  {
+   "id": "macaw",
+   "name": "금강앵무",
+   "first": false
+  },
+  {
+   "id": "moose",
+   "name": "말코손바닥사슴",
+   "first": false
+  },
+  {
+   "id": "ostrich",
+   "name": "타조",
+   "first": false
+  },
+  {
+   "id": "peafowl",
+   "name": "공작",
+   "first": false
+  },
+  {
+   "id": "pelican",
+   "name": "사다새",
+   "first": false
+  },
+  {
+   "id": "pheasant",
+   "name": "꿩",
+   "first": false
+  },
+  {
+   "id": "pigeon",
+   "name": "산비둘기",
+   "first": false
+  },
+  {
+   "id": "quail",
+   "name": "자고새",
+   "first": false
+  },
+  {
+   "id": "reindeer",
+   "name": "순록",
+   "first": false
+  },
+  {
+   "id": "seaeagle",
+   "name": "흰꼬리수리",
+   "first": false
+  },
+  {
+   "id": "toucan",
+   "name": "큰부리새",
+   "first": false
+  },
+  {
+   "id": "turkey",
+   "name": "칠면조",
+   "first": false
+  },
+  {
+   "id": "wildduck",
+   "name": "청둥오리",
+   "first": false
+  }
+ ],
+ "models": [
+  {
+   "id": "boar",
+   "what": "멧돼지(사냥터)·거대 멧돼지 — 지금은 곰 모델이 대신 섬"
+  },
+  {
+   "id": "frigate",
+   "what": "프리깃(배) — 지금은 캐러크가 대신 뜸"
+  }
+ ]
+}

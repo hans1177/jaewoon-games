@@ -98,3 +98,10 @@
 ## 인물 초상·깃발 (2026-12-26)
 - `assets/portraits/hero·crew·npc/*.webp` 376장: 로블록스판 원본 초상(PROJECT_ORIGINAL_ART, 오너 제공)을 `tools/portraits.py` 가 크기만 줄여 옮김. 원본 옆 license.json 이 출처 정본. **AI 도움으로 만든 그림이 섞여 있어 Steam AI 공개 대상.**
 - `assets/ui/flags/*.png` 15장: `tools/flag_kit.py` 가 직접 그림. 외부 그림·AI 생성 아님. 1517년 근거가 없는 나라는 민무늬.
+
+## 동물·무기·배·도감 그림 (2026-12-26)
+- `assets/animals/zoo_*.glb` 물고기 6종: 로블록스판 원본(PROJECT_ORIGINAL_ART 또는 CC0)을 `tools/animals.py` 가 그림 크기만 줄여 옮김. 원본 옆 license.json 이 정본. 뭍짐승·괴물은 품질 불합격으로 싣지 않음.
+- `assets/weapons/*.glb`, `assets/props/musket.glb`: CC0(Quaternius·Kenney·Grab3D·Pixor).
+- `assets/ships/*.glb` 51척: 로블록스판 프로젝트 원본 배(`tools/adopt_assets.py`).
+- `assets/cards/*.webp`: 프로젝트 원본(PROJECT_ORIGINAL_ART, 대부분 ChatGPT 제작 → **Steam AI 공개 대상**)과 공개 허가 그림(PD·CC0·CC BY). 공개 그림의 작가·허가는 `data/card_credits.json` 이 정본이고 도감 화면에 표기된다.
+- `assets/sfx` 추가분(총성·장전·그물·물·도장 등): `tools/sfx_gen.py` 합성.

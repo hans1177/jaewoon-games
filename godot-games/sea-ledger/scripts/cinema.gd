@@ -10,9 +10,11 @@ var saved: Dictionary = {}
 var acts: Array = []        # 장면이 끝나면 지울 것
 var fire_light: OmniLight3D
 var debris: Array = []
+var director := Callable()   # 조업처럼 화면이 카메라를 직접 잡을 때
 
 # 빛: 하늘 위·지평선 색, 구름, 어두움, 해 색·세기·방향, 안개 색·농도, 하늘 밝기
 const LOOK := {
+	"fish": {"top": Color(0.20, 0.40, 0.70), "hor": Color(0.90, 0.80, 0.66), "cover": 0.45, "dark": 0.0, "sun_c": Color(1.0, 0.86, 0.66), "sun": 1.5, "rot": Vector3(-30, 118, 0), "fog": Color(0.82, 0.82, 0.80), "fd": 0.0006, "energy": 1.0, "amb": 1.0},
 	"port": {"energy": 1.0, "sun": 1.0, "amb": 1.0},
 	"eve": {"top": Color(0.16, 0.18, 0.36), "hor": Color(0.96, 0.52, 0.30), "cover": 0.62, "dark": 0.18, "sun_c": Color(1.0, 0.58, 0.32), "sun": 0.85, "rot": Vector3(-9, 58, 0), "fog": Color(0.70, 0.44, 0.36), "fd": 0.0014, "energy": 0.66, "amb": 0.75},
 	"fire": {"top": Color(0.02, 0.03, 0.08), "hor": Color(0.07, 0.08, 0.14), "cover": 0.8, "dark": 0.9, "sun_c": Color(0.45, 0.56, 0.85), "sun": 0.10, "rot": Vector3(-38, 150, 0), "fog": Color(0.05, 0.05, 0.08), "fd": 0.0022, "energy": 0.10, "amb": 0.22},
@@ -49,6 +51,8 @@ func start(k: String) -> void:
 			_ship(Vector3(0, 0, 90), 0.7)
 			_burn()
 			shake = 1.0
+		"fish":
+			_ship(Vector3(0, 0, 40), 0.35)
 		"wreck":
 			_debris()
 		"dawn":
@@ -94,6 +98,7 @@ func _stop() -> void:
 		return
 	_clear()
 	kind = ""
+	director = Callable()
 	main.ship.visible = true
 	main.ship.position = saved.pos
 	main.ship_heading = saved.head
@@ -226,6 +231,9 @@ func _debris() -> void:
 ## 매 프레임: 카메라 길. main 의 물리 처리 끝에서 부른다.
 func drive(d: float) -> void:
 	t += d
+	if director.is_valid():
+		director.call(d)
+		return
 	var cam: Camera3D = main.cam
 	var s: Vector3 = main.ship.position
 	var e := 1.0 - exp(-t * 0.35)   # 처음엔 빨리, 점점 느리게

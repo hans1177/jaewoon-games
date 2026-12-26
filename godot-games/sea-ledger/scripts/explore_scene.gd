@@ -39,6 +39,9 @@ func has_stream() -> bool:
 ## find = 이번에 마주칠 카드(증거 소품을 여기에 맞춤)
 func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") -> void:
 	sp = port_spec
+	if site.has("land"):   # 사냥터처럼 항구 풍경과 다른 땅
+		sp = sp.duplicate()
+		sp.merge(site.land, true)
 	low = is_low
 	rng.seed = hash(str(site.name))
 	nz.seed = rng.randi() % 9999

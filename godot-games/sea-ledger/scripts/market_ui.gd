@@ -94,12 +94,12 @@ func _ready() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	col.add_child(tabs)
-	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["people", "TAB_PEOPLE"], ["explore", "TAB_EXPLORE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
+	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["people", "TAB_PEOPLE"], ["explore", "TAB_EXPLORE"], ["life", "TAB_LIFE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
 		var tb := UISkin.button("", "paper", Vector2(150, 56))
 		tb.add_theme_font_size_override("font_size", 18)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.set_meta("key", spec[1])
-		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "yard": "ship", "port": "port"}[spec[0]])
+		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "life": "food", "yard": "ship", "port": "port"}[spec[0]])
 		tb.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tb.pressed.connect(func():
 			tab = spec[0]
@@ -427,6 +427,10 @@ func _quest_tab() -> void:
 			btns.append(_btn(L.t("EX_GO"), "gold", true, func():
 				tab = "explore"
 				return ["", {}]))
+		elif Quests.LIFE.has(k) and e.here:
+			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)) if not e.active else _btn(L.t("GD_GO"), "gold", true, func():
+				tab = "life"
+				return ["", {}]))
 		elif k == "win" and not e.active:
 			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
 		var tag := "★ " if q.get("strand") == "main" else ""
@@ -573,6 +577,9 @@ func refresh() -> void:
 		return
 	if tab == "people":
 		_people_tab()
+		return
+	if tab == "life":
+		_life_tab()
 		return
 	_goods_tab()
 
@@ -1239,3 +1246,117 @@ func _talk(id: String) -> void:
 			var a: Dictionary = Saga.talk_choice(id, i)
 			return {"ok": not a.is_empty(), "result": str(a.get("line", "")), "msgs": a.get("msgs", []), "why": ["Q_CANT", {}]}
 	_play(spec)
+
+
+# ---------- 생활 탭: 조업 · 사냥 · 농사 · 공방 · 요리 개발(규칙은 scripts/life.gd) ----------
+const Life = preload("res://scripts/life.gd")
+var cook := {"base": "", "op": "add", "slot": 0}
+
+func _rank_text(kind: String) -> String:
+	var r: Dictionary = Life.rank(kind)
+	return L.t("LF_RANK", {"rank": L.t("LF_RANK_%d" % r.i), "n": r.n}) + (L.t("LF_RANK_NEXT", {"n": r.next}) if r.next > 0 else "")
+
+func _open_view(v: Control) -> void:
+	dim.visible = false
+	panel_box.visible = false
+	add_child(v)
+	v.finished.connect(func(_out):
+		dim.visible = true
+		panel_box.visible = true
+		var add: Array = Saga.settle().map(func(m): return L.t(m[0], m[1]))
+		refresh()
+		msg.text = "\n".join(add))
+
+func _life_tab() -> void:
+	var GS = GameState
+	var h: Dictionary = Life.here()
+	_card(L.t("LF_FISH") + " · " + str(h.sea), ", ".join(h.kinds) + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")}) + "\n" + _rank_text("catch"),
+		[_btn(L.t("LF_FISH_GO"), "gold", Life.left_today("catch") > 0, func():
+			var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
+			if not run.is_empty():
+				var v: Control = load("res://scripts/fishing_view.gd").new()
+				_open_view(v)
+				v.open(run)
+			return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
+	var beasts: Array = (h.common + h.rare).map(func(id): return str(Life.data().species[id].name))
+	_card(L.t("LF_HUNT") + " · " + str(h.ground), ", ".join(beasts) + ((" · " + L.t("LF_LEFT", {"n": Life.left_today("hunt")}) + "\n" + _rank_text("hunt")) if Life.hunt_open() else "\n" + L.t("LF_HUNT_SHUT")),
+		[] if not Life.hunt_open() else [_btn(L.t("LF_HUNT_GO"), "gold", Life.left_today("hunt") > 0, func():
+			var run: Dictionary = Life.hunt_start(randi() % 1000000 + GS.day * 7919)
+			if not run.is_empty():
+				var v: Control = load("res://scripts/hunt_view.gd").new()
+				_open_view(v)
+				v.open(run)
+			return ["", {}])], UISkin.icon("paw"), Color(0.42, 0.52, 0.30))
+	# 농사
+	for f in Life.farm_sites():
+		var st: Dictionary = Life.farm_state(f)
+		var step := str(st.step)
+		_card(L.t("LF_FARM", {"good": GS.good_name(str(f.good))}), (L.t("FM_%s_DESC" % step.to_upper(), {"good": GS.good_name(str(f.good)), "n": int(f.qty)}) if step != "" else L.t(st.why, st.args)) + "\n" + _rank_text("harvest"),
+			[_btn(L.t("FM_%s" % step.to_upper()), "gold", true, func(): return Life.farm_do(f))] if step != "" else [], GoodIcon.texture3d(str(f.good), port_id, false), Color(0.86, 0.60, 0.16) if step != "" else Color(0.66, 0.54, 0.38))
+	# 공방
+	var ws: Dictionary = Life.shop_step()
+	if not ws.is_empty():
+		_card(L.t("LF_SHOP"), L.t(str(ws.key) + "_DESC", {"port": GS.port_name(str(ws.port))}), [_btn(L.t(str(ws.key)), "gold", ws.ok, func(): return Life.shop_go())] if GS.port_id == str(ws.port) else [], UISkin.icon("crate"))
+	else:
+		_card(L.t("LF_SHOP") + " · " + L.t("WS_SLOTS", {"n": (Life.shop().ports as Array).size(), "max": Life.shop_slots()}), _rank_text("craft"),
+			[_btn(L.t("WS_OPEN"), "gold", true, func(): return Life.shop_open())] if not Life.shop_here() and (Life.shop().studies as Dictionary).has(port_id) else [], UISkin.icon("crate"))
+		for w in Life.shop_list():
+			var ins := " / ".join((w.inputs as Array).map(func(g): return GS.good_name(str(g)))) + " ×%d" % int(w.units)
+			if w.get("extra") is Array:
+				ins += " + " + " / ".join((w.extra as Array).map(func(g): return GS.good_name(str(g))))
+			var btns: Array = []
+			var note := ""
+			if not Life.shop_knows(str(w.id)):
+				var why: Array = Life.shop_study_block(w)
+				note = L.t(why[0], why[1]) if not why.is_empty() else ""
+				btns.append(_btn(L.t("WS_LEARN"), "gold", why.is_empty(), func(): return Life.shop_study(str(w.id))))
+			elif Life.shop_here():
+				var pk: Array = Life.shop_pick(w)
+				btns.append(_btn(L.t("WS_MAKE", {"n": 1}), "gold", not pk.is_empty(), func(): return Life.shop_make(str(w.id), 1), 120))
+				if not pk.is_empty() and int(pk[2]) > 1:
+					btns.append(_btn(L.t("WS_MAKE", {"n": int(pk[2])}), "ink", true, func(): return Life.shop_make(str(w.id), int(pk[2])), 120))
+			_card(str(w.name), L.t("WS_LINE", {"in": ins, "fee": int(w.fee)}) + ("\n" + note if note != "" else ""), btns, GoodIcon.texture3d(str(w.output), port_id, false))
+	# 요리 개발: 뼈대 고르기 → 더하기·바꾸기·조리법 → 재료 고르기
+	var bases: Array = Life.bases()
+	if cook.base == "" and not bases.is_empty():
+		cook.base = str(bases[0].key)
+	var base: Dictionary = {}
+	for b in bases:
+		if str(b.key) == cook.base: base = b
+	_card(L.t("LF_COOK") + " · " + L.t("CK_BOOK", {"n": GS.saga.recipes.size()}), _rank_text("cook") + ("\n" + str(base.name) + ": " + " + ".join((base.ings as Array).map(func(i): return Life.ing_name(str(i)))) if not base.is_empty() else ""), [], UISkin.icon("food"))
+	_flow(bases.map(func(b): return [str(b.name) + (" " + "★".repeat(int(b.stars)) if int(b.stars) > 0 else ""), str(b.key) == cook.base, func(): cook.base = str(b.key); cook.slot = 0; return ["", {}]]))
+	var ops: Array = [[L.t("CK_ADD"), cook.op == "add", func(): cook.op = "add"; return ["", {}]], [L.t("CK_METHOD"), cook.op == "method", func(): cook.op = "method"; return ["", {}]]]
+	if not base.is_empty():
+		for i in (base.ings as Array).size():
+			ops.append([L.t("CK_SWAP", {"what": Life.ing_name(str(base.ings[i]))}), cook.op == "swap" and cook.slot == i, func(): cook.op = "swap"; cook.slot = i; return ["", {}]])
+	_flow(ops)
+	var picks: Array = []
+	if cook.op == "method":
+		picks = Life.data().methods.filter(func(m): return int(m.kitchen) == 0 and str(m.id) != str(base.get("method", ""))).map(func(m): return [str(m.name), false, func(): return _cook(str(m.id))])
+	else:
+		picks = Life.pantry().filter(func(i): return not base.is_empty() and not (base.ings as Array).has(i)).map(func(i): return [Life.ing_name(str(i)), false, func(): return _cook(str(i))])
+	_flow(picks)
+	if picks.is_empty():
+		list.add_child(_label(L.t("CK_EMPTY"), 15, INK_SOFT))
+
+
+func _cook(what: String) -> Array:
+	var r: Dictionary = Life.develop(cook.base, cook.op, int(cook.slot), what)
+	if not r.ok:
+		Sfx.play("deny")
+		return [str(r.why), {}]
+	Sfx.play("win")
+	return ["CK_DONE", {"name": str(r.name), "stars": "★".repeat(int(r.stars)), "local": L.t("CK_LOCAL") if r.local else "", "legend": L.t("CK_LEGEND") if r.legend else ""}]
+
+
+## 작은 단추 여러 개를 줄 바꿈으로: [글, 고름, 할 일]
+func _flow(items: Array) -> void:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	list.add_child(f)
+	for it in items:
+		var b := _btn(str(it[0]), "ink" if it[1] else "paper", true, it[2], 90)
+		b.custom_minimum_size.y = 40 if _narrow() else 46
+		UISkin.flat_skin(b, "ink" if it[1] else "paper")
+		f.add_child(b)

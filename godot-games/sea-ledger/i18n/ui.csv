@@ -644,3 +644,125 @@ OP_WHO_DONE,단서 하나: 라이벌의 붉은 닻 문양을 기억했다.,One c
 OP_AIM,"목표: 30일 안에 빚 {n}을 갚고, {what}의 나머지 반을 찾아라.",Goal: repay {n} within 30 days and find the other half of {what}.,目標: 30日以内に借金{n}を返し、{what}の残り半分を探せ。,目标：三十天内还清{n}，并找到{what}的另一半。
 OP_JOIN,첫 동료,First companion,最初の仲間,第一位同伴
 OP_SAIL,돛을 올린다,Raise the sails,帆を上げる,扬帆起航
+TAB_LIFE,생활,Living,暮らし,生活
+LF_STOP,그만하기,Stop,やめる,结束
+LF_CREEP,기어가기,Creep,忍び寄る,潜行
+LF_LOST,화물칸이 모자라 {n}개는 두고 왔어,No room: left {n} behind,船倉が足りず{n}個は置いてきた,货舱不足，留下了{n}个
+LF_FISH,조업,Fishing,漁,捕鱼
+LF_FISH_GO,그물 던지러,Cast nets,網を打つ,撒网
+LF_HUNT,사냥,Hunting,狩り,狩猎
+LF_HUNT_GO,사냥 나가기,Go hunting,狩りへ,去狩猎
+LF_LEFT,오늘 {n}번 남음,{n} left today,今日あと{n}回,今天还剩{n}次
+LF_RANK,{rank} · 누적 {n},{rank} · total {n},{rank}・累計{n},{rank} · 累计{n}
+LF_RANK_NEXT, (다음 {n}), (next {n}), (次 {n}), (下级 {n})
+LF_RANK_0,견습,Apprentice,見習い,见习
+LF_RANK_1,숙련,Skilled,熟練,熟练
+LF_RANK_2,장인,Artisan,職人,工匠
+LF_RANK_3,명장,Master,名匠,名匠
+LF_FARM,{good} 농사,Growing {good},{good}の栽培,种植{good}
+LF_SHOP,공방,Workshop,工房,工坊
+LF_COOK,요리 개발,Recipe lab,料理開発,研发料理
+FM_OBSERVE,논 살펴보기,Observe,田を見る,观察稻田
+FM_OBSERVE_DESC,부산의 논에서 벼를 직접 관찰하자,Observe rice in the Busan paddies,釜山の田で稲を観察しよう,在釜山的稻田亲自观察水稻
+FM_OBSERVE_OK,논벼 표본을 도감에 적었어,Paddy specimen recorded,水稲の標本を記録した,已记录水稻标本
+FM_REPORT,학자에게 보고,Report,学者に報告,向学者汇报
+FM_REPORT_DESC,관찰한 표본을 이 항구 학자에게 보고하자,Report the specimen to the local scholar,標本を学者に報告しよう,向本港学者汇报标本
+FM_REPORT_OK,학자에게 보고했어,Reported,報告した,已汇报
+FM_STUDY,재배 연구,Study,栽培研究,研究栽培
+FM_STUDY_DESC,서재에서 {good} 재배법을 연구하자,Study how to grow {good},書斎で{good}の栽培法を研究しよう,在书房研究{good}的栽培法
+FM_STUDY_OK,{good} 재배 연구를 시작했어,Began studying {good},{good}の栽培研究を始めた,开始研究{good}栽培
+FM_STUDYING,연구가 끝나려면 {days}일 남았어,{days} days of study left,研究完了まで{days}日,研究还需{days}天
+FM_PERMIT,농장 실습 맡기,Take lease trial,実習を受ける,接受实习
+FM_PERMIT_DESC,농장지기에게 실습을 맡자. 한 번 키워 보고하면 운영권을 받아,Take the keeper's trial; one crop earns the lease,農場番の実習を受けよう。一度育てれば運営権がもらえる,接受农场实习，种一次并汇报即可获经营权
+FM_PERMIT_OK,농장지기가 실습을 맡겼어,Trial begun,実習を任された,已接受实习
+FM_SUBMIT,실습 결과 내기,Submit trial,実習を報告,提交实习
+FM_SUBMIT_DESC,거둔 {good}을(를) 보여 주고 운영권을 받자,Show the harvest and get the lease,収穫を見せて運営権をもらおう,出示收成，获得经营权
+FM_SUBMIT_OK,농장 운영권을 받았어!,You earned the lease!,運営権を得た！,获得经营权！
+FM_OPEN,내 밭 열기,Open farm,畑を開く,开辟农田
+FM_OPEN_DESC,이 항구에 내 밭을 열자,Open your own field here,この港に自分の畑を開こう,在本港开辟自己的田
+FM_OPEN_OK,내 밭을 열었어,Farm opened,畑を開いた,农田已开辟
+FM_PLANT,심기,Plant,植える,播种
+FM_PLANT_DESC,{good}을(를) 심자. 다 자라면 {n}개를 거둬,Plant {good}; yields {n},{good}を植えよう。{n}個とれる,种下{good}，可收{n}个
+FM_PLANT_OK,{good}을(를) 심었어. 며칠 뒤 돌봐 줘,Planted {good},{good}を植えた,已种下{good}
+FM_TEND,돌보기,Tend,世話,照料
+FM_TEND_DESC,보급품 1개로 {good} 밭을 돌보자,Spend 1 supply to tend the field,補給1で畑の世話をしよう,用1份补给照料田地
+FM_TEND_OK,밭을 돌봤어 (보급 -1),Field tended (supply -1),世話をした(補給-1),已照料(补给-1)
+FM_HARVEST,거두기,Harvest,収穫,收获
+FM_HARVEST_DESC,{good}이(가) 다 자랐어. 거두자,{good} is ripe. Harvest it,{good}が実った。収穫しよう,{good}成熟了，收获吧
+FM_HARVEST_OK,{good}을(를) 거뒀어,Harvested {good},{good}を収穫した,收获了{good}
+FM_NEED_CARD,「{name}」 지식 카드를 먼저 찾아야 해,"Find the ""{name}"" card first",知識「{name}」を先に見つけよう,需先发现知识“{name}”
+FM_ELSEWHERE,다른 농장에서 실습 중이야,Your trial is at another farm,別の農場で実習中だ,正在别处实习
+FM_ONE,한 항구에는 농장 하나만 열 수 있어,One farm per port,一つの港に農場は一つ,每港只能一座农场
+FM_SLOTS,농장을 더 열려면 더 거둬야 해,Harvest more to open another farm,もっと収穫すれば増やせる,多收获才能再开农场
+FM_SEED,심을 {good} 1개가 필요해,Needs 1 {good} to plant,植える{good}が1個必要,需要1个{good}作种
+FM_WAIT,{days}일 더 기다려야 해,Wait {days} more days,あと{days}日,还要等{days}天
+FM_SUPPLY,돌보려면 보급품 1개가 필요해,Needs 1 supply,補給が1必要,需要1份补给
+WS_STUDY,직조 연구,Study weaving,織りの研究,研究织造
+WS_STUDY_DESC,{port} 서재에서 양모 직조를 연구하면 공방의 길이 열려,Study wool weaving in {port} to start a workshop,{port}の書斎で毛織を研究すると工房の道が開く,在{port}书房研究毛织，开启工坊之路
+WS_STUDY_OK,모직 견본과 장부를 대조했어,You compared cloth samples and ledgers,見本と帳簿を照らし合わせた,已对照毛织样本与账本
+WS_REPORT,연구 보고,Report,研究報告,汇报研究
+WS_REPORT_DESC,{port} 서재에 연구를 보고하자,Report the study in {port},{port}の書斎に報告しよう,向{port}书房汇报
+WS_REPORT_OK,학자가 연구를 인정했어,The scholar approved,学者が認めた,学者认可了研究
+WS_ORDER,첫 주문 받기,Take first order,最初の注文,接首单
+WS_ORDER_DESC,{port}에서 암스테르담행 견본 주문을 받자,Take the Amsterdam sample order in {port},{port}でアムステルダム行きの見本注文を受けよう,在{port}接下送往阿姆斯特丹的样品订单
+WS_ORDER_OK,첫 주문을 받았어. 양모 4개를 구해 와,Order taken. Bring 4 wool,注文を受けた。羊毛4個を集めよう,已接单，备齐4个羊毛
+WS_WEAVE,견본 짜기,Weave sample,見本を織る,织样品
+WS_WEAVE_DESC,양모 4개로 {port}에서 견본 직물을 짜자,Weave the sample in {port} with 4 wool,羊毛4個で{port}で見本を織ろう,在{port}用4个羊毛织样品
+WS_WEAVE_OK,직물 두 상자를 봉인했어. 암스테르담으로 가져가자,Two crates sealed. Take them to Amsterdam,二箱を封印した。アムステルダムへ,两箱已封，送往阿姆斯特丹
+WS_DELIVER,견본 납품,Deliver,見本を納品,交付样品
+WS_DELIVER_DESC,봉인한 견본을 {port} 주문처에 넘기자,Deliver the sealed sample in {port},封印した見本を{port}で渡そう,把封好的样品交给{port}的买家
+WS_DELIVER_OK,납품 완료! 런던에 내 공방이 열렸어,Delivered! Your London workshop is open,納品完了！ロンドンに工房が開いた,交付完成！伦敦工坊开张
+WS_SLOTS,공방 {n}/{max}곳,Workshops {n}/{max},工房 {n}/{max},工坊 {n}/{max}
+WS_OPEN,공방 열기,Open workshop,工房を開く,开设工坊
+WS_OPENED,{port}에 공방을 열었어,Workshop opened in {port},{port}に工房を開いた,已在{port}开设工坊
+WS_LEARN,가공법 연구,Study craft,加工法を研究,研究工艺
+WS_LEARNED,「{name}」 가공법을 익혔어,Learned: {name},「{name}」の加工法を覚えた,学会了“{name}”工艺
+WS_MAKE,{n}개 만들기,Make {n},{n}個作る,制作{n}个
+WS_MADE,{name} {n}개를 만들었어,Made {n} {name},{name}を{n}個作った,制作了{n}个{name}
+WS_LINE,{in} · 가공비 {fee},{in} · fee {fee},{in}・加工費{fee},{in} · 加工费{fee}
+WS_NEED_LICENSE,정식 공방이 있어야 해,Needs a licensed workshop,正式な工房が必要,需要正式工坊
+WS_NEED_CARD,「{name}」 지식이 필요해,Needs knowledge: {name},知識「{name}」が必要,需要知识“{name}”
+WS_NEED_SLOT,공방을 더 열려면 숙련이 더 필요해,More craft experience needed for another workshop,工房を増やすには経験が必要,经验不足，无法再开工坊
+WS_NEED_GOODS,원료나 가공비가 모자라,Not enough materials or money,材料か加工費が足りない,原料或加工费不足
+WS_NEED_ROOM,화물칸이 모자라,No cargo room,船倉が足りない,货舱不足
+CK_BOOK,요리책 {n},{n} recipes,料理帳 {n},食谱 {n}
+CK_ADD,재료 더하기,Add,材料を足す,加料
+CK_METHOD,조리법 바꾸기,Change method,調理法を変える,换做法
+CK_SWAP,{what} 바꾸기,Swap {what},{what}を替える,替换{what}
+CK_EMPTY,쓸 재료가 없어. 화물에 있거나 직접 얻은 것만 쓸 수 있어,No ingredients. Use cargo or things you gathered,使える材料がない。船荷か自分で得た物だけ,没有可用食材，只能用货物或亲手所得
+CK_DONE,{legend}{name} {stars} {local},{legend}{name} {stars} {local},{legend}{name} {stars} {local},{legend}{name} {stars} {local}
+CK_LOCAL,현지인이 반했어!,The locals love it!,地元の人も大喜び！,当地人赞不绝口！
+CK_LEGEND,전설의 레시피 발견! ,Legendary recipe! ,伝説のレシピ発見！ ,发现传说食谱！
+CK_BASE,이 조리법은 아직 몰라,You don't know this recipe,まだ知らない調理法だ,还不会这道菜
+CK_SAME,다른 재료를 골라 줘,Pick something else,別の材料を選ぼう,请选别的食材
+CK_MAX,재료는 네 개까지야,Up to four ingredients,材料は四つまで,最多四种食材
+CK_KITCHEN,집 부엌이 있어야 할 수 있어,Needs a home kitchen,家の台所が必要,需要自家厨房
+CK_HAVE,가진 재료만 쓸 수 있어,Only ingredients you have,持っている材料だけ,只能用已有食材
+CK_KNOWN,이미 요리책에 있어,Already in your book,もう料理帳にある,食谱里已有
+CK_FAIL_CLASH,실패! 우유와 신맛은 상극이라 몽글몽글 갈라졌어,Failed! Milk and sour curdled,失敗！牛乳と酸味は分離する,失败！牛奶遇酸结块了
+CK_FAIL_EXCESS,실패! 한 가지 맛이 너무 세,Failed! One taste overpowers,失敗！一つの味が強すぎる,失败！某种味道太重
+CK_FAIL_METHOD,실패! 이 재료에는 안 맞는 조리법이야,Failed! Wrong method for these,失敗！この材料に合わない調理法だ,失败！做法不适合这些食材
+CK_FAIL_UNKNOWN,요리에 쓸 수 없는 재료야,Can't cook with that,料理に使えない材料だ,不能入菜的材料
+GD_GATHER,고향 요리 재료를 직접 잡자. 생활에서 그물을 던지거나 사냥해. 산 물건은 안 쳐.,Catch ingredients yourself: fish or hunt under Living. Bought goods don't count.,故郷の料理の材料を自分で獲ろう。暮らしで網か狩りを。買った物は数えない。,亲手获取家乡菜食材：在生活里撒网或狩猎，买的不算。
+GD_MAKE,잡은 재료로 새 요리를 만들어 보자. 생활의 요리 개발에서 재료를 하나 바꾸면 돼.,Make a new dish: change one ingredient in the recipe lab.,獲った材料で新しい料理を作ろう。料理開発で材料を一つ変えればいい。,用食材研发新菜：在研发料理里换一种材料即可。
+HV_CHARGE,{name}이(가) 덮친다!,{name} charges!,{name}が襲ってくる！,{name}扑过来了！
+HV_HIT,{name}에게 받혔다! 7초를 잃었다,Knocked down by {name}! 7 seconds lost,{name}にやられた！7秒失った,被{name}撞倒！损失7秒
+HV_MISS,빗나갔다,Missed,外した,打偏了
+HV_WOUND,{name} 명중! 아직 버틴다,Hit {name}! Still standing,{name}に命中！まだ倒れない,命中{name}！还没倒
+HV_DOWN,{name}을(를) 잡았다,{name} down,{name}を仕留めた,打中了{name}
+HV_HEAD,급소 명중!,Vital shot!,急所命中！,命中要害！
+HV_CLOSE,간발의 차!,By a hair!,間一髪！,千钧一发！
+HV_FIRST,첫 사냥 · {name},First hunt · {name},初狩り・{name},首次猎获 · {name}
+HV_RESULT,사냥 성공 {n}마리,{n} caught,狩り成功 {n}匹,猎获{n}只
+HV_NONE,빈손으로 돌아왔다. 천천히 다가가 보자,Empty-handed. Approach slowly,手ぶらだ。ゆっくり近づこう,空手而归，慢慢靠近试试
+HV_FOOD,고기로 보급품 +{n},Meat: supplies +{n},肉で補給+{n},肉食补给+{n}
+FV_MISS,빈 그물이다. 앞질러 던지자,Empty net. Lead the school,空の網だ。先回りして投げよう,空网，要提前量
+FV_PERFECT,한가운데 덮쳤다!,Right on the school!,ど真ん中！,正中鱼群！
+FV_EDGE,가장자리에 걸렸다,Caught the edge,端にかかった,罩到了边缘
+FV_TORN,그물이 느슨해져 절반이 빠져나갔다,The net slackened; half escaped,網が緩み半分逃げた,网松了，跑掉一半
+FV_PULL,누르면 당겨진다,Hold to pull,押すと引く,按住拉网
+FV_COUNT,물고기 {n} · 그물 {h}/{all},Fish {n} · hauls {h}/{all},魚 {n}・網 {h}/{all},鱼 {n} · 网 {h}/{all}
+FV_FULL,만선!,A full catch!,大漁！,满载而归！
+FV_RESULT,그물질 {n}번,{n} hauls,網{n}回,撒网{n}次
+FV_NONE,빈 그물로 돌아왔다,Came back empty,空の網で戻った,空网而归
+LF_HUNT_SHUT,사냥꾼들이 아직 돌아오지 않았어요. 새 짐승 모습을 준비하는 중이에요.,The hunters are not back yet. New animals are being prepared.,狩人はまだ戻りません。新しい獣を準備中です。,猎人尚未归来，新的野兽正在准备中。

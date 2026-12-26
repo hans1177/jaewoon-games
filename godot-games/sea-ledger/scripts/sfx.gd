@@ -2,7 +2,7 @@ extends Node
 ## 효과음(자동 로드 Sfx). 소리는 tools/sfx_gen.py 로 수식 합성한 assets/sfx/*.wav(외부 자산·AI 없음).
 ## 모든 버튼은 누르면 딸깍(자동 연결). 나머지는 Sfx.play("coin") 처럼 부른다. --mute 또는 Sfx.muted 로 끔.
 
-const NAMES := ["click", "paper", "coin", "lever", "reel_hit", "reel_miss", "win", "lose", "bell", "deny"]
+const NAMES := ["click", "paper", "coin", "lever", "reel_hit", "reel_miss", "win", "lose", "bell", "deny", "shot", "reload", "whoosh", "splash", "rope", "flop", "stamp"]
 var streams := {}
 var pool: Array[AudioStreamPlayer] = []
 var muted := false
