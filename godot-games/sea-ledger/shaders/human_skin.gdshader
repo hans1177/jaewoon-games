@@ -12,7 +12,9 @@ void fragment() {
 	vec3 c = mix(a, texture(dark_tex, UV).rgb, dark) * tone * 1.55;
 	float g = texture(grain, UV * 38.0).r;
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
-	ALBEDO = clamp(c * (0.94 + 0.12 * g), 0.0, 1.0);
+	c *= 0.90 * (0.94 + 0.12 * g);
+	c = mix(c, vec3(0.62) + (c - vec3(0.62)) * 0.45, step(vec3(0.62), c));   // 밝은 피부가 하얗게 뭉치지 않게 눌러 준다
+	ALBEDO = clamp(c, 0.0, 1.0);
 	ROUGHNESS = mix(0.50, 0.66, g) - 0.05 * dark;
 	SPECULAR = 0.36;
 	NORMAL_MAP = vec3(0.5 + (g - texture(grain, UV * 38.0 + vec2(0.004, 0.0)).r) * 0.55, 0.5 + (g - texture(grain, UV * 38.0 + vec2(0.0, 0.004)).r) * 0.55, 1.0);

@@ -293,6 +293,9 @@ func apply() -> void:
 	if TIES.has(look.hair):
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
 	var booted: bool = look.shoes != "shoes_low" and not CLOTH[look.outfit].has("wide")
+	if on.has("hose") and parts.has("breeches"):   # 헐렁한 반바지 + 정강이 천(GPT 가공)
+		on["breeches"] = on["hose"]
+		on.erase("hose")
 	if on.has("hose") and not booted: on["hose_low"] = on["hose"]
 	for q in ["pirate_shirt", "gambeson"]:   # 아직 굽지 않은 성별이면 기본 윗옷으로
 		if on.has(q) and not parts.has(q):
@@ -309,7 +312,7 @@ func apply() -> void:
 		if on[n] is String:
 			_mat(n, metal(on[n]))
 		else:
-			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson"] else on[n][1])
+			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson"] else (look.dye.get("hose", on[n][1]) if n == "breeches" else on[n][1]))
 			if n.ends_with("_skirt"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
 			else:
 				var fm := _cloth_mat(on[n][0], dc, on[n][2])

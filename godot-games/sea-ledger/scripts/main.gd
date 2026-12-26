@@ -1714,9 +1714,9 @@ func _shot_ui(what: String) -> void:
 		st["days"] = 1
 		var vb = load("res://scripts/explore_view.gd").new()
 		layer.add_child(vb)
-		vb.open({"site": st, "card": str(st.pool[0]), "beast": what.get_slice("_", 1) if what.get_slice("_", 1) in ["wolf", "tiger", "lion", "bear", "jaguar", "boar"] else ""})
+		vb.open({"site": st, "card": str(st.pool[0]), "beast": what.get_slice("_", 1) if what.get_slice("_", 1) in ["wolf", "tiger", "lion", "bear", "jaguar", "boar", "troll", "oni", "minotaur", "cyclops", "golem", "rakshasa", "draugr", "ghoul", "tengu"] else ""})
 		vb.z = vb.goal_z
-		if str(vb.run.beast) != "": vb.ex.theme = "zoo"
+		if str(vb.run.beast) != "": vb.ex.theme = "zoo" if vb.run.beast in ["wolf", "tiger", "lion", "bear", "jaguar", "boar"] else "relic"
 		vb._go()
 		vb.war.bot = true
 		vb.war.ult = 100.0 if what.contains("ult") else 40.0

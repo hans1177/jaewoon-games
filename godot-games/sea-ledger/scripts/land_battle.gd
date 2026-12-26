@@ -5,6 +5,7 @@ signal ended(win: bool)
 const R = preload("res://scripts/land_rules.gd")
 const Human = preload("res://scripts/human.gd")
 const Beast = preload("res://scripts/beast.gd")
+const Ogre = preload("res://scripts/ogre.gd")
 const Look = preload("res://scripts/captain_look.gd")
 const Hud = preload("res://scripts/battle_hud.gd")
 const Faces = preload("res://scripts/faces.gd")
@@ -17,6 +18,8 @@ const REGION_NATION := {"east_asia": ["china", "korea", "japan"], "southeast_asi
 const FOE_ARMS := {"grunt": ["blade", "dagger", "mace", "cutlass"], "archer": ["bow", "crossbow", "wheellock_pistol"], "shield": ["axe", "mace"], "charger": ["doubleaxe", "spear", "warhammer"], "boss": ["doubleaxe", "warhammer"]}
 ## 지역마다 만나는 맹수(원본 괴물·들짐승 지역 배치를 따름)
 const REGION_BEAST := {"north_sea": "wolf", "east_asia": "tiger", "south_asia": "tiger", "southeast_asia": "tiger", "west_africa": "lion", "east_africa": "lion", "red_sea": "lion", "americas": "jaguar", "mediterranean": "boar"}
+## 유적·광산을 지키는 큰 사람형 괴물(두목 자리에만 선다. 수치는 원본 두목 그대로)
+const REGION_OGRE := {"north_sea": ["troll", "draugr", "loup_garou"], "mediterranean": ["minotaur", "cyclops"], "east_asia": ["oni", "tengu"], "southeast_asia": ["rakshasa", "oni"], "south_asia": ["rakshasa"], "red_sea": ["persian_div", "ghoul"], "west_africa": ["ghoul"], "east_africa": ["persian_div"], "americas": ["skeleton_pirate", "golem"]}
 const BOSS_TINT := {"hunter": Color(0.44, 0.85, 0.45), "mountain": Color(0.56, 0.84, 1.0), "pirate": Color(1.0, 0.68, 0.28), "looter": Color(0.79, 0.62, 1.0)}
 const BOSS_ACT := {"wave": "heavy_1", "rupture": "heavy_1", "sweep": "heavy_3", "charge": "heavy_2", "roar": "taunt", "rally": "taunt", "frenzy": "taunt", "ambush": "heavy_2", "volley": "slash1", "crossfire": "slash1", "snare": "slash1"}
 var ex: Node3D
@@ -230,7 +233,7 @@ func _spawn(port: String, theme: String) -> void:
 	var sp: String = beast if beast != "" else REGION_BEAST.get(str(regs.get(port, "")), "wolf")
 	if theme == "wolves": ks = ks.map(func(k): return "grunt" if k == "archer" else ("charger" if k == "shield" else k))   # 짐승은 쏘거나 방패를 들지 않는다
 	ks = ks.slice(0, 3 if low else 5)   # 원본은 20명 넘게 흩어져 있다 → 스팀판은 한 구역 한 무리(사람마다 실사 몸)
-	if danger >= 3: ks = ks.slice(0, 2 if low else 3) + ["boss"]
+	if danger >= 3: ks = ks.slice(0, 1 if low else 2) + ["boss"]
 	if theme == "wolves" and sp != "wolf": ks = ks.slice(-2)   # 큰 맹수는 떼로 다니지 않는다
 	for i in ks.size():
 		var k: String = ks[i]
@@ -244,16 +247,28 @@ func _spawn(port: String, theme: String) -> void:
 			m.build(sp, -1, Color(1, 1, 1).lerp([Color(0.75, 0.72, 0.70), Color(1.1, 1.0, 0.88), Color(0.9, 0.95, 1.05)][i % 3], 0.7))
 			m.fx = hero
 			m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
-		else: m = _man(_foe_look(k, i, nids), at)
+		else:
+			var og := ""
+			if k == "boss" and theme in ["looter", "mine"]:
+				var l: Array = (REGION_OGRE.get(str(regs.get(port, "")), []) as Array).filter(func(x): return Ogre.has_kind(x))
+				if beast != "" and Ogre.has_kind(beast): og = beast
+				elif not l.is_empty(): og = l[absi(hash(port + theme)) % l.size()]
+			if og != "":
+				m = Ogre.new()
+				world.add_child(m)
+				m.build({"kind": og})
+				m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
+				sp = og
+			else: m = _man(_foe_look(k, i, nids), at)
 		var e := {"ac": R.new_enemy(k), "man": m, "kind": k, "boss": k == "boss", "elite": k in ["shield", "charger"], "ready": {}, "side": 1.0 if i % 2 == 0 else -1.0, "turn": 0.0, "fall": -100.0, "rise": 0.0, "dodge": -100.0, "parry": 0.0,
-			"counter": 0.0, "slow": 0.0, "venom": 0.0, "kb": Vector3.ZERO, "react": 0.0, "act": 0.0, "goal": at, "think": 0.0, "weak": 0.0, "armor": 0.0, "cast": {}, "next": 2.0, "last_skill": "", "phase": 1, "role": theme if R.BOSS.has(theme) else "giant", "disarm": 0, "disarmed": 0.0, "wild": wild, "sp": sp}
+			"counter": 0.0, "slow": 0.0, "venom": 0.0, "kb": Vector3.ZERO, "react": 0.0, "act": 0.0, "goal": at, "think": 0.0, "weak": 0.0, "armor": 0.0, "cast": {}, "next": 2.0, "last_skill": "", "phase": 1, "role": theme if R.BOSS.has(theme) else "giant", "disarm": 0, "disarmed": 0.0, "wild": wild or m is Ogre, "sp": sp}
 		if e.elite: m.scale = Vector3.ONE * 1.12
 		if e.boss:
-			m.scale = Vector3.ONE * (1.42 if not wild else (1.3 if sp in ["wolf", "boar"] else 1.15))
+			m.scale = Vector3.ONE * (1.0 if m is Ogre else 1.42 if not wild else (1.3 if sp in ["wolf", "boar"] else 1.15))
 			var glow := ShaderMaterial.new()   # 고유 색 테두리 빛
 			glow.shader = load("res://shaders/status_skin.gdshader")
 			glow.set_shader_parameter("tint", _tint(e) * 0.45)
-			if wild: m.aura(_tint(e) * 0.35)
+			if wild or m is Ogre: m.aura(_tint(e) * 0.22)
 			else:
 				for n in m.parts: (m.parts[n] as MeshInstance3D).material_overlay = glow
 			hud_boss = e
@@ -1114,7 +1129,7 @@ func _apart() -> void:   # 몸끼리 겹치지 않게 조금씩 밀어낸다(주
 			var b: Node3D = l[j][0]
 			var v := a.position - b.position
 			v.y = 0.0
-			var want := 0.55 * (a.scale.x + b.scale.x)
+			var want := 0.55 * (_girth(a) + _girth(b))
 			var n := v.length()
 			if n >= want: continue
 			var u := v / n if n > 0.01 else Vector3.RIGHT
@@ -1122,8 +1137,12 @@ func _apart() -> void:   # 몸끼리 겹치지 않게 조금씩 밀어낸다(주
 			_move(a, u * (want - n) * 0.35 * l[i][1] / w)
 			_move(b, -u * (want - n) * 0.35 * l[j][1] / w)
 
+func _girth(m: Node3D) -> float:
+	return m.scale.x * (1.7 if m is Ogre else 1.0)
+
 func _screen(m: Node3D, h: float) -> Vector2:
 	var vp := cam.get_viewport() as SubViewport
+	if m is Ogre: h *= float(Ogre.info(m.kind).height) / 1.75
 	return cam.unproject_position(m.position + Vector3(0, h * m.scale.y, 0)) * size / Vector2(vp.size)
 
 func _pop(e: Dictionary, s: String, c: Color) -> void:
