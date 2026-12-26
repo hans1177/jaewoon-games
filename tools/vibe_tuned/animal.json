@@ -55,5 +55,240 @@
   },
   "round": 1,
   "score": 64.3
+ },
+ "zoo_stork": {
+  "base": {
+   "beak": 0.2,
+   "leg": 0.4,
+   "neck": 0.16,
+   "span": 6.4
+  },
+  "donor": null,
+  "gemini": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "Beak is slightly too short and thick for a white stork",
+    "Legs could be longer to match characteristic wading proportions",
+    "Neck curve is a bit compressed"
+   ]
+  },
+  "history": [
+   {
+    "after": 92.9,
+    "before": 80.3
+   }
+  ],
+  "params": {
+   "beak": 0.1562,
+   "leg": 0.3283,
+   "neck": 0.1725,
+   "span": 4.8
+  },
+  "plan": "bird",
+  "round": 1,
+  "score": 92.9,
+  "tabu": [
+   [
+    "neck",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "neck",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "neck",
+    1
+   ],
+   [
+    "beak",
+    -1
+   ]
+  ]
+ },
+ "zoo_tern": {
+  "base": {
+   "beak": 0.12,
+   "leg": 0.1,
+   "span": 3.8
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "Beak is a bit too short and stubby for a common tern",
+    "Legs appear slightly oversized relative to body"
+   ]
+  },
+  "history": [
+   {
+    "after": 95.1,
+    "before": 95.1
+   }
+  ],
+  "params": {},
+  "plan": "bird",
+  "round": 1,
+  "score": 95.1,
+  "tabu": [
+   [
+    "beak",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "beak",
+    -1
+   ],
+   [
+    "beak",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "span",
+    1
+   ],
+   [
+    "beak",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "span",
+    1
+   ],
+   [
+    "beak",
+    -1
+   ]
+  ]
+ },
+ "zoo_tuna": {
+  "base": {
+   "hw": 1.22
+  },
+  "donor": null,
+  "gemini": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "Body could be slightly more streamlined and elongated",
+    "Dorsal finlets look a bit too uniform and rigid"
+   ]
+  },
+  "history": [
+   {
+    "after": 95.6,
+    "before": 95.6
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 95.6,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "zoo_whale": {
+  "base": {
+   "hw": 0.92
+  },
+  "donor": null,
+  "gemini": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "body slightly too wide or high",
+    "pectoral fin shape could be more refined"
+   ]
+  },
+  "history": [
+   {
+    "after": 92.7,
+    "before": 92.7
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 92.7,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
  }
 }
