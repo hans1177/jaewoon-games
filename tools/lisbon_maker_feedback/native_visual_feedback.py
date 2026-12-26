@@ -19,12 +19,17 @@ def sha_file(p):
  return h.hexdigest()
 def exact_file(p,expected):
  if not Path(p).is_file() or Path(p).is_symlink() or sha_file(p)!=expected:raise ValueError("exact file digest mismatch")
-def analyze(record,source_archive,scene_archive,screenshot):
+def analyze(record,source_archive,scene_archive,screenshot,override_receipt=None):
  """Verify actual source/scene/raster before applying only matching advisory."""
  if record["authority"]!="PRIVATE_ADVISORY_ONLY" or record["production_approval"] is not False or record["xp"]!=0 or record["visual_verdict"]!="HOLD":raise ValueError("unexpected authority")
  if record["surface"]!="NATIVE_ISOLATED_REVIEW" or record["variant"] not in ("PERSISTED_SOURCE_ORIGINAL","DISPLAY_ONLY_PREVIEW"):raise ValueError("invalid surface")
- if record["variant"]=="DISPLAY_ONLY_PREVIEW" and not record.get("display_override_evidence_sha256"):raise ValueError("missing exact preview override")
- if record["variant"]=="PERSISTED_SOURCE_ORIGINAL" and record.get("display_override_evidence_sha256") is not None:raise ValueError("source/preview confused")
+ if record["variant"]=="DISPLAY_ONLY_PREVIEW":
+  if override_receipt is None or not record.get("display_override_evidence_sha256"):raise ValueError("missing exact preview override")
+  exact_file(override_receipt,record["display_override_evidence_sha256"])
+  if Path(override_receipt).stat().st_size>100000:raise ValueError("oversized override receipt")
+  proof=json.loads(Path(override_receipt).read_text())
+  if proof.get("scene_sha256")!=record["scene_sha256"] or proof.get("screenshot_sha256")!=record["screenshot_sha256"] or proof.get("persistent_source_mutation") is not False:raise ValueError("override receipt scope mismatch")
+ if record["variant"]=="PERSISTED_SOURCE_ORIGINAL" and (record.get("display_override_evidence_sha256") is not None or override_receipt is not None):raise ValueError("source/preview confused")
  exact_file(source_archive,record["source_archive_sha256"])
  exact_file(scene_archive,record["scene_archive_sha256"])
  with zipfile.ZipFile(scene_archive) as z:
@@ -48,10 +53,11 @@ def analyze(record,source_archive,scene_archive,screenshot):
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for n in ("record","record-sha","source-archive","scene-archive","screenshot"):p.add_argument("--"+n,required=True)
+ p.add_argument("--override-receipt")
  a=p.parse_args()
  try:
   exact_file(a.record,a.record_sha);record=json.loads(Path(a.record).read_text())
-  print(json.dumps(analyze(record,a.source_archive,a.scene_archive,a.screenshot),indent=2))
+  print(json.dumps(analyze(record,a.source_archive,a.scene_archive,a.screenshot,a.override_receipt),indent=2))
  except (ValueError,KeyError,TypeError,OSError) as e:p.exit(1,str(e)+"\n")
  return 0
 if __name__=="__main__":raise SystemExit(main())
