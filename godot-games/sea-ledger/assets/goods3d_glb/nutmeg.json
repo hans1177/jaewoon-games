@@ -3,11 +3,32 @@
  "art": "nutmeg.png",
  "art_sha256": "55197c8db655e5829cfe0361debc02722a0687b3353040e1da26161770356ecd",
  "model": "stabilityai/TripoSR (MIT)",
- "mc_resolution": 192,
- "foreground": 0.85,
- "tris_raw": 70980,
- "backdrop_faces_removed": 41688,
- "tris": 5999,
- "seconds": 37.0,
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8223,
+   "iou": 0.7498
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 77888,
+ "backdrop_faces_removed": 26944,
+ "art_projected_vertices": 7837,
+ "score": 0.8223,
+ "iou": 0.7498,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 22.1,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

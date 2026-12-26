@@ -12,24 +12,6 @@
  },
  "candidates": [
   {
-   "id": "fg0.85-strip1",
-   "params": {
-    "fg": 0.85,
-    "strip": true
-   },
-   "score": 0.7981,
-   "iou": 0.7161
-  },
-  {
-   "id": "fg0.75-strip1",
-   "params": {
-    "fg": 0.75,
-    "strip": true
-   },
-   "score": 0.7833,
-   "iou": 0.6987
-  },
-  {
    "id": "fg0.95-strip1",
    "params": {
     "fg": 0.95,
@@ -39,12 +21,14 @@
    "iou": 0.9642
   }
  ],
- "used_prior": false,
+ "used_prior": true,
  "tris_raw": 85372,
  "backdrop_faces_removed": 0,
  "art_projected_vertices": 17798,
  "score": 0.9485,
  "iou": 0.9642,
- "seconds": 55.9,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 23.5,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }
