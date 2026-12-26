@@ -6,6 +6,7 @@ class_name AvatarCustomizationPanel
 ## No save, no economic mutation, no new avatar construction or asset lookup.
 signal apply_requested(selection: Dictionary, portrait: Dictionary)
 signal canceled
+const KitSkin=preload("res://scripts/ui_skin.gd")
 const Access=preload("res://scripts/avatar_appearance_registry_access.gd")
 const PortraitReceipt=preload("res://scripts/captain_portrait_session.gd")
 const OfferCard=preload("res://scripts/wardrobe_offer_card.gd")
@@ -21,6 +22,8 @@ const WORDS:={
 	"reset_preview":["미리보기 되돌리기","Reset preview","試着を戻す","重置预览"],
 	"preview_area":["전신 미리보기","Full-body preview","全身プレビュー","全身预览"],
 	"selection_area":["외형 구성","Appearance options","容姿の設定","外观选项"],
+	"presets":["전체 조합","Full looks","全身セット","整体搭配"],
+	"presets_short":["조합","Looks","セット","搭配"],
 	"portrait_label":["현재 초상화","Current portrait","現在の肖像","当前肖像"],
 	"motion_area":["동작 확인","Motion preview","動作確認","动作预览"],
 	"face":["얼굴","Face","顔","面容"], "body":["체형","Body","体型","体型"],
@@ -113,6 +116,11 @@ var _angles:BoxContainer
 var _preview_stack:BoxContainer
 var _touch_ratio:=1.0
 var _compact_layout:=false
+var _category_nav:BoxContainer
+var _category_buttons:Dictionary={}
+var _selected_section:="presets"
+var _preset_group:VBoxContainer
+var _options_frame:PanelContainer
 
 func _word(key:String)->String:
 	var row:Variant=WORDS.get(key)
@@ -182,11 +190,54 @@ func _theme()->Theme:
 	t.set_color("font_hovered_color","TabBar",INK)
 	return t
 
+# Reuse the repository-authored Sea Ledger parchment/ink/gold UI kit only.
+# Missing optional art keeps a readable flat fallback, never guessed thumbnails.
+func _kit_or_flat(kind:String, fallback:StyleBox, cx:=10, cy:=4)->StyleBox:
+	if not ResourceLoader.exists("res://assets/ui/kit/"+kind+"_s.png"):return fallback
+	return KitSkin.kit(kind,true,cx,cy)
+
+func _tint_button(b:Button,kind:String)->void:
+	var normal:=_kit_or_flat(kind,_style(Color(0.88,0.79,0.57),GOLD))
+	b.add_theme_stylebox_override("normal",normal)
+	var hover:=_kit_or_flat(kind,_style(Color(0.99,0.90,0.64),GOLD))
+	if hover is StyleBoxTexture:hover.modulate_color=Color(1.12,1.10,1.06)
+	b.add_theme_stylebox_override("hover",hover)
+	b.add_theme_stylebox_override("pressed",_kit_or_flat("gold_down" if kind=="ink" else kind+"_down",_style(Color(0.83,0.66,0.33),GOLD)))
+	b.add_theme_stylebox_override("disabled",_kit_or_flat("grey",_style(Color(0.79,0.75,0.65),Color(0.65,0.60,0.49))))
+	var fg:=Color(1.0,0.94,0.78) if kind in ["gold","ink"] else INK
+	# Flat fallback is bright, so use dark readable text when kit is absent.
+	if not normal is StyleBoxTexture:fg=INK
+	for key:String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:b.add_theme_color_override(key,fg)
+	b.add_theme_color_override("font_disabled_color",Color(0.32,0.27,0.20) if not normal is StyleBoxTexture else Color(0.90,0.88,0.84))
+
+func _select_section(section:String)->void:
+	if section!="presets" and section not in TABS_ORDER:return
+	if _busy:return
+	_selected_section=section
+	if section in TABS_ORDER:
+		_tabs.current_tab=TABS_ORDER.find(section)
+		_populate_options()
+	_apply_section()
+	if section=="presets":_shop_refresh(_scope())
+	_scroll.scroll_vertical=0
+
+func _apply_section()->void:
+	if not is_instance_valid(_preset_group):return
+	var presets:=_selected_section=="presets"
+	_preset_group.visible=presets
+	_controls.visible=not presets
+	_shop_box.visible=presets and _preview_only and not _scope().is_empty() and not _shop_rows.is_empty()
+	_selection_caption.text=_word(_selected_section)
+	for key:String in _category_buttons:
+		var b:Button=_category_buttons[key]
+		b.set_pressed_no_signal(key==_selected_section)
+		b.disabled=_busy
+
 func _ready()->void:
 	theme=_theme()
 	var bg:=Panel.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.add_theme_stylebox_override("panel",_style(PAPER,GOLD))
+	bg.add_theme_stylebox_override("panel",_style(Color(0.12,0.085,0.055),Color(0.48,0.30,0.12)))
 	bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var margin:=MarginContainer.new()
@@ -205,6 +256,7 @@ func _ready()->void:
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_header.add_child(heading)
 	_title=_label("",24);heading.add_child(_title)
+	_title.add_theme_color_override("font_color",Color(1.0,0.91,0.70))
 	_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	_title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	var thumb_frame:=PanelContainer.new()
@@ -223,17 +275,41 @@ func _ready()->void:
 	_body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation",12)
 	_root.add_child(_body)
+	# Always-visible category navigation; detailed options never hide behind presets.
+	_category_nav=BoxContainer.new()
+	_category_nav.name="WardrobeCategories"
+	_category_nav.vertical=true
+	_category_nav.add_theme_constant_override("separation",4)
+	_body.add_child(_category_nav)
+	var category_group:=ButtonGroup.new()
+	for key:String in ["presets","face","body","hair","outfit"]:
+		var category:=_button("")
+		category.name="Category_"+key
+		category.toggle_mode=true
+		category.button_group=category_group
+		category.set_meta("wardrobe_touch_base",Vector2(100,44))
+		category.custom_minimum_size=Vector2(100,44)
+		category.expand_icon=true
+		category.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		var icon_name:String={"presets":"star","face":"mask","body":"crew"}.get(key,"")
+		if not icon_name.is_empty():category.icon=KitSkin.icon(icon_name)
+		category.add_theme_constant_override("icon_max_width",26)
+		_tint_button(category,"ink")
+		_category_nav.add_child(category)
+		_category_buttons[key]=category
+		category.pressed.connect(func():_select_section(key))
 	_preview_frame=PanelContainer.new()
 	_preview_frame.name="FullBodyPane"
 	_preview_frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_preview_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_preview_frame.size_flags_stretch_ratio=1.05
-	_preview_frame.add_theme_stylebox_override("panel",_style(Color(0.86,0.79,0.62),Color(0.58,0.39,0.12)))
+	_preview_frame.add_theme_stylebox_override("panel",_kit_or_flat("plate",_style(Color(0.24,0.16,0.095),GOLD),8,5))
 	_body.add_child(_preview_frame)
 	_preview_column=VBoxContainer.new()
 	_preview_column.add_theme_constant_override("separation",4)
 	_preview_frame.add_child(_preview_column)
 	_preview_caption=_label("",18)
+	_preview_caption.add_theme_color_override("font_color",Color(1.0,0.91,0.70))
 	_preview_column.add_child(_preview_caption)
 	_preview_stack=BoxContainer.new()
 	_preview_stack.vertical=true
@@ -255,8 +331,10 @@ func _ready()->void:
 	for b:Button in [_front,_side,_back]:
 		b.toggle_mode=true
 		b.button_group=angle_group
+		_tint_button(b,"ink")
 	_front.set_pressed_no_signal(true)
 	_drag=_label("",14);_preview_column.add_child(_drag)
+	_drag.add_theme_color_override("font_color",Color(1.0,0.91,0.70))
 	# Choose motion in the settings scroll, preserving preview pixels on phone.
 	_scroll=ScrollContainer.new()
 	_scroll.name="AppearanceOptionsScroll"
@@ -265,7 +343,14 @@ func _ready()->void:
 	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_stretch_ratio=1.0
 	_scroll.follow_focus=true
-	_body.add_child(_scroll)
+	_options_frame=PanelContainer.new()
+	_options_frame.name="OptionsParchment"
+	_options_frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_options_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_options_frame.size_flags_stretch_ratio=1.0
+	_options_frame.add_theme_stylebox_override("panel",_kit_or_flat("card",_style(PAPER,GOLD),8,5))
+	_body.add_child(_options_frame)
+	_options_frame.add_child(_scroll)
 	var contents:=VBoxContainer.new()
 	contents.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	contents.add_theme_constant_override("separation",8)
@@ -273,7 +358,10 @@ func _ready()->void:
 	_selection_caption=_label("",20);contents.add_child(_selection_caption)
 	_current=_label("",15);contents.add_child(_current)
 	_status=_label("",15);contents.add_child(_status)
-	var country_row:=HBoxContainer.new();contents.add_child(country_row)
+	_preset_group=VBoxContainer.new()
+	_preset_group.add_theme_constant_override("separation",4)
+	contents.add_child(_preset_group)
+	var country_row:=HBoxContainer.new();_preset_group.add_child(country_row)
 	_country_label=_label("",17)
 	_country_label.custom_minimum_size.x=96*_touch_ratio
 	_country_label.set_meta("wardrobe_label_width",96)
@@ -282,12 +370,12 @@ func _ready()->void:
 	_country_label.size_flags_stretch_ratio=0.7
 	country_row.add_child(_country_label)
 	_country=_picker();_country.size_flags_stretch_ratio=1.4;country_row.add_child(_country)
-	_preset_label=_label("",17);contents.add_child(_preset_label)
-	_preset=_picker();contents.add_child(_preset)
-	var quick_row:=HBoxContainer.new();contents.add_child(quick_row)
+	_preset_label=_label("",17);_preset_group.add_child(_preset_label)
+	_preset=_picker();_preset_group.add_child(_preset)
+	var quick_row:=HBoxContainer.new();_preset_group.add_child(quick_row)
 	_quick_random=_button("");_quick_random.name="QuickRandomPreview";quick_row.add_child(_quick_random)
 	_quick_random.hide();_quick_random.pressed.connect(_random_preset_pressed)
-	_reset_preview=_button("");_reset_preview.name="ResetPreview";quick_row.add_child(_reset_preview)
+	_reset_preview=_button("");_reset_preview.name="ResetPreview"
 	_reset_preview.hide();_reset_preview.pressed.connect(_reset_preview_pressed)
 	_controls=VBoxContainer.new()
 	_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -297,6 +385,7 @@ func _ready()->void:
 	_tabs.clip_tabs=true
 	for _i in TABS_ORDER.size():_tabs.add_tab("")
 	_controls.add_child(_tabs)
+	_tabs.hide() # category rail is the sole visible navigation, same exact tab slots
 	_options=VBoxContainer.new()
 	_options.add_theme_constant_override("separation",6)
 	_controls.add_child(_options)
@@ -319,9 +408,11 @@ func _ready()->void:
 	footer.add_theme_constant_override("separation",10)
 	_root.add_child(footer)
 	_cancel=_button("");footer.add_child(_cancel)
+	footer.add_child(_reset_preview)
 	_apply=_button("");footer.add_child(_apply)
-	_apply.add_theme_stylebox_override("normal",_style(Color(0.91,0.73,0.34),Color(0.56,0.35,0.09)))
-	_apply.add_theme_stylebox_override("hover",_style(Color(1.00,0.85,0.49),Color(0.56,0.35,0.09)))
+	_tint_button(_cancel,"paper")
+	_tint_button(_reset_preview,"paper")
+	_tint_button(_apply,"gold")
 	_country.item_selected.connect(_country_selected)
 	_preset.item_selected.connect(_preset_selected)
 	_tabs.tab_changed.connect(func(_i):_populate_options())
@@ -335,6 +426,7 @@ func _ready()->void:
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	_apply_section()
 	if _scope()==Access.REAL_SCOPE:_show_preview_selection()
 	_refresh()
 
@@ -396,7 +488,7 @@ func _shop_word(key: String)->String:
 	return Offers.word(key,_lang)
 
 func _shop_refresh(scope: String)->void:
-	_shop_box.visible=_preview_only and not scope.is_empty() and not _shop_rows.is_empty()
+	_shop_box.visible=_selected_section=="presets" and _preview_only and not scope.is_empty() and not _shop_rows.is_empty()
 	_shop_picker.clear();_shop_filter.clear()
 	_shop_card.hide()
 	if not _shop_box.visible:return
@@ -536,10 +628,28 @@ func _layout_for_ratio(ratio:float)->void:
 	var compact:=physical_size.y<460 or portrait_layout
 	_compact_layout=compact
 	_body.vertical=portrait_layout
+	var compact_landscape:=compact and not portrait_layout
+	var nav_parent:Control=_header if compact_landscape else _body
+	if _category_nav.get_parent()!=nav_parent:
+		_category_nav.reparent(nav_parent,false)
+		if nav_parent==_body:_body.move_child(_category_nav,0)
+	_category_nav.vertical=not compact
+	_category_nav.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	for key:String in _category_buttons:
+		var category:Button=_category_buttons[key]
+		category.set_meta("wardrobe_touch_base",Vector2(44 if compact else 120,44))
+		category.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		category.add_theme_constant_override("icon_max_width",ceili((18 if compact else 26)*_touch_ratio))
+		category.add_theme_font_size_override("font_size",ceili((14 if compact else 16)*_touch_ratio))
+		if compact:category.icon=null
+		else:
+			var icon_name:String={"presets":"star","face":"mask","body":"crew"}.get(key,"")
+			category.icon=KitSkin.icon(icon_name) if not icon_name.is_empty() else null
+		category.text=_word("presets_short" if compact and key=="presets" else key)
 	var narrow_landscape:=physical_size.y<460 and not portrait_layout
 	_preview_stack.vertical=not narrow_landscape
 	_angles.vertical=narrow_landscape
-	_preview_frame.size_flags_stretch_ratio=1.0 if portrait_layout else 1.05
+	_preview_frame.size_flags_stretch_ratio=1.0 if portrait_layout else 1.40
 	_preview.custom_minimum_size=Vector2(0,(120 if physical_size.y<460 else 180)*_touch_ratio)
 	_preview_caption.set_meta("wardrobe_font_base",16 if compact else 20)
 	_title.set_meta("wardrobe_font_base",18 if compact else 28)
@@ -547,7 +657,7 @@ func _layout_for_ratio(ratio:float)->void:
 	_drag.visible=not compact and not _front.disabled
 	theme.default_font_size=ceili(18*_touch_ratio)
 	_refresh_touch_tree(_root)
-	for b:Button in [_front,_side,_back,_cancel,_apply]:b.add_theme_font_size_override("font_size",ceili((14 if compact else 18)*_touch_ratio))
+	for b:Button in [_front,_side,_back,_cancel,_reset_preview,_apply]:b.add_theme_font_size_override("font_size",ceili((14 if compact else 18)*_touch_ratio))
 	_portrait_thumb.custom_minimum_size=(Vector2(36,36) if compact else Vector2(48,48))*_touch_ratio
 	_preview.set_mobile_mode(compact)
 	# Keep the independently scrollable controls usable even below the fold.
@@ -563,7 +673,8 @@ func _refresh()->void:
 	_refreshing=true
 	_title.text=_word("title");_country_label.text=_word("country");_preset_label.text=_word("preset")
 	_preview_caption.text=_word("preview_area")
-	_selection_caption.text=_word("selection_area")
+	_selection_caption.text=_word(_selected_section)
+	for key:String in _category_buttons:_category_buttons[key].text=_word("presets_short" if _compact_layout and key=="presets" else key)
 	_motion_caption.text=_word("motion_area")
 	_portrait_thumb.tooltip_text=_word("portrait_label")
 	_front.text=_word("front");_side.text=_word("side");_back.text=_word("back")
@@ -592,6 +703,7 @@ func _refresh()->void:
 	_preview.tooltip_text=_word("drag")
 	_status.text=_word("busy") if _busy else (_word("diagnostic") if scope==Access.DIAGNOSTIC_SCOPE else _word("preview_loaded") if _preview.has_display_avatar() else _word("fallback") if active else _word("unavailable"))
 	if _preview_only and not _preview_only_message.is_empty(): _status.text += "\n" + _preview_only_message
+	_apply_section()
 	_refresh_touch_tree(_root)
 	_refreshing=false
 
@@ -700,7 +812,9 @@ func _choice_card(label:String,selected:bool,group:ButtonGroup)->Button:
 	card.toggle_mode=true
 	card.button_group=group
 	card.disabled=_busy
-	card.add_theme_stylebox_override("pressed",_style(Color(0.90,0.73,0.38),Color(0.54,0.33,0.09)))
+	_tint_button(card,"paper")
+	card.add_theme_stylebox_override("pressed",_kit_or_flat("gold_down",_style(Color(0.90,0.73,0.38),Color(0.54,0.33,0.09))))
+	card.add_theme_color_override("font_pressed_color",Color(0.20,0.11,0.04))
 	card.set_pressed_no_signal(selected)
 	return card
 
