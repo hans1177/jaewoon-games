@@ -13,6 +13,8 @@ const Feel = preload("res://scripts/ship_feel.gd")
 const Fleet = preload("res://scripts/fleet.gd")
 const Fx = preload("res://scripts/sea_fx.gd")
 const Scene = preload("res://scripts/sea_scene.gd")
+const Paint = preload("res://scripts/ship_paint.gd")
+const Kit = preload("res://scripts/sea_kit.gd")
 const RELOAD := 3.0        # 한쪽 옆면을 다시 채우는 데 걸리는 배수(원판 재장전 × 3 — 양쪽 옆면을 번갈아 쓰게)
 const WINDUP := 0.9        # 원판 NavalFeel: 적 포격 예고
 const COUNTER := 1.85      # 원판 NavalFeel: 피한 뒤 반격 틈
@@ -53,7 +55,19 @@ var base_len := 34.0
 var shot_no := 0
 var key: OmniLight3D
 var fx: Node3D
+var my_guns: Array = []
+var foe_guns: Array = []
+var my_kind := "demi"
+var foe_kind := "demi"
+var arc_n: MeshInstance3D    # 내 포 사거리 부채꼴
+var items: Array = []        # 물병·기뢰·폭발통
+var next_item := 7.0
+var item_no := 0
+var slow_t := 0.0
+var foe_slow := 0.0
+var whole := false           # 보스·요새 등에서는 물병만
 var sea: Node3D
+var props: Array = []        # 촬영용: 무대 소품
 var look := ""             # 촬영용: 날씨·때를 정해 줄 때
 var foe_gun: Array
 var ring_n: MeshInstance3D
@@ -94,14 +108,22 @@ func start(rng: Callable) -> void:
 	foe_id = foe_ship(level)
 	my_id = GameState.ship_id
 	gun = Feel.GUN[Feel.gun(my_id)]
+	my_kind = str(GameState.Refit.st().cannon)
+	if my_kind == "basic": my_kind = Feel.gun(my_id)
+	foe_kind = Feel.gun(foe_id)
 	foe_gun = Feel.GUN[Feel.gun(foe_id)]
 	special = Feel.special(my_id)
 	if main.map_ui:
 		map_was = main.map_ui.visible
 		main.map_ui.visible = false
-	var lk: String = look if look != "" else Scene.look(GameState.day, GameState.port_id)
+	if main.built_ship != GameState.ship_id:
+		main._swap_ship()
+	var act: Dictionary = Scene.quest_stage() if look == "" else {"look": "", "props": props, "quest": {}}
+	var lk: String = look if look != "" else (str(act.look) if act.look != "" else Scene.look(GameState.day, GameState.port_id))
 	main.cine(lk)
 	main.cinema.director = _drive
+	if "port" in act.props:   # 항구가 걸린 의뢰: 진짜 항구 앞바다에서 싸운다(원경 = 그 항구)
+		main.ship.position = Vector3(0, main.ship.position.y, 40)
 	stage = Node3D.new()
 	main.add_child(stage)
 	fx = Fx.new()
@@ -110,7 +132,9 @@ func start(rng: Callable) -> void:
 	stage.add_child(fx)
 	sea = Scene.new()
 	stage.add_child(sea)
-	sea.build(main, lk, main.ship.position, GameState.port_id)
+	var a := randf() * TAU
+	sea.front = a if look == "" else -0.17
+	sea.build(main, lk, main.ship.position, GameState.port_id, act.props)
 	foe = Node3D.new()
 	stage.add_child(foe)
 	foe_len = 28.0 if foe_id == "ship-pirate-small" else Feel.length(foe_id)
@@ -122,7 +146,15 @@ func start(rng: Callable) -> void:
 	main.ship_length *= k
 	main.ship_beam *= k
 	main.ocean_mat.set_shader_parameter("ship_len", main.ship_length)
-	var a := randf() * TAU
+	main.ship.scale = Vector3.ONE   # 대포는 실제 크기로 달고, 배 모형만 키운다
+	for c in main.ship.get_children():
+		if c is Node3D:
+			c.scale *= k
+			c.position *= k
+	Paint.skin(main.ship)
+	my_guns = Paint.guns(main.ship, my_id, main.ship_length, int(GameState.ship_def().get("cannons", 4)), str(GameState.Refit.st().cannon))
+	Paint.lamps(main.ship, main.ship_length, main.ship_beam, lk in ["battle_night", "battle_storm", "battle_fog"] and main.quality != "low")
+	_flag(main.ship, Vector3(0, float(main._aabb(main.ship).end.y) - main.ship.position.y + 0.4, 0), 4.2, "res://assets/ui/flags/%s.png" % GameState.nation_id)
 	wind = Vector2.from_angle(randf() * TAU)
 	var s: Vector3 = main.ship.position
 	foe.position = s + Vector3(cos(a) * 78.0, 0, sin(a) * 78.0)
@@ -134,6 +166,8 @@ func start(rng: Callable) -> void:
 		stage.add_child(an)
 		var al := {"n": an, "id": q[0], "guns": q[1], "h": main.ship_heading, "len": Feel.length(q[0]), "v": 0.0}
 		al.beam = _model(an, q[0], al.len)
+		Paint.skin(an)
+		al.g = Paint.guns(an, q[0], al.len, int(GameState.data.Ships.get(q[0], {}).get("cannons", 4)))
 		allies.append(al)
 	for i in allies.size():
 		allies[i].n.position = _slot(i)
@@ -144,6 +178,16 @@ func start(rng: Callable) -> void:
 		fx.wake(al.n, al.len, al.beam)
 	ring_n = _ring(Color(1.0, 0.16, 0.08))
 	aim_n = _ring(Color(1.0, 0.86, 0.40))
+	arc_n = MeshInstance3D.new()
+	var ap := PlaneMesh.new()
+	ap.size = Vector2.ONE * 2.0 * float(gun[0]) * M
+	var am := ShaderMaterial.new()
+	am.shader = load("res://shaders/gun_arc.gdshader")
+	am.set_shader_parameter("half_arc", ARC)
+	arc_n.mesh = ap
+	arc_n.material_override = am
+	arc_n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stage.add_child(arc_n)
 	hud = Hud.new()
 	add_child(hud)
 	hud.put("fire", 0, "naval_fire", L.t("NB_FIRE"), KEY_SPACE)
@@ -173,8 +217,10 @@ func start(rng: Callable) -> void:
 	visible = true
 	phase = "duel"
 	t = 0.0
-	hud.tip = Feel.line(my_id)
+	hud.tip = L.t("NB_GUN", {"name": L.t("RG_" + my_kind.to_upper()) if my_kind != Feel.gun(my_id) else L.t("SG_" + my_kind.to_upper()), "n": int(float(gun[0]) * M)}) + "  ·  " + L.t(special.name)
 	hud.say(L.t("BATTLE_BANNER", {"name": _nm(str(foe_f.name)), "lv": level}), Color(1.0, 0.70, 0.42), 2.6)
+	if not act.quest.is_empty():
+		hud.tip = L.t("NB_QUEST", {"name": GameState.Quests.text(act.quest, "name")}) + "\n" + str(hud.tip)
 	Sfx.play("bell", -4.0, 0.8)
 	_bars()
 
@@ -221,8 +267,9 @@ func _model(on: Node3D, id: String, want: float) -> float:   # 돌려주는 값 
 
 ## 해적선 꾸밈: 때와 물이끼, 검은 깃발, 고물 등불, 쏠 때 벌어지는 포문 불빛
 func _pirate_dress() -> void:
-	var grime := ShaderMaterial.new()
-	grime.shader = load("res://shaders/ship_grime.gdshader")
+	Paint.skin(foe, 1.0, Color(0.42, 0.20, 0.17) if level % 2 else Color(0.30, 0.29, 0.30))   # 낡은 널빤지, 검붉거나 먹빛 돛
+	foe_guns = Paint.guns(foe, foe_id, foe_len, int(foe_f.cannons))
+	Paint.lamps(foe, foe_len, foe_beam, main.quality != "low")
 	var lamp := OmniLight3D.new()   # 역광에서도 적선의 모양이 읽히게 내 쪽에서 비추는 약한 빛
 	lamp.light_color = Color(0.86, 0.90, 1.0)
 	lamp.light_energy = 5.5
@@ -231,30 +278,9 @@ func _pirate_dress() -> void:
 	lamp.shadow_enabled = false
 	stage.add_child(lamp)
 	key = lamp
-	for n in foe.find_children("*", "MeshInstance3D", true, false):
-		(n as MeshInstance3D).material_overlay = grime
 	var top: float = foe.get_meta("top")
 	_flag(foe, Vector3(0, top + 0.6, -foe_len * 0.02), 5.2)
 	_flag(foe, Vector3(0, foe_len * 0.24, foe_len * 0.47), 3.2)
-	for x in [-0.28, 0.28]:   # 고물 등불
-		var l := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 0.28
-		sp.height = 0.7
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(1.6, 1.0, 0.45)
-		sp.material = m
-		l.mesh = sp
-		l.position = Vector3(foe_beam * x, foe_len * 0.19, foe_len * 0.46)
-		foe.add_child(l)
-	if main.quality != "low":
-		var o := OmniLight3D.new()
-		o.light_color = Color(1.0, 0.62, 0.28)
-		o.light_energy = 2.2
-		o.omni_range = 14.0
-		o.position = Vector3(0, foe_len * 0.20, foe_len * 0.44)
-		foe.add_child(o)
 	var n := clampi(int(foe_f.cannons) / 2, 2, 8)
 	for sd in [-1.0, 1.0]:
 		for i in n:
@@ -275,7 +301,7 @@ func _pirate_dress() -> void:
 			ports.append([m2, "R" if sd > 0.0 else "L"])
 
 
-func _flag(on: Node3D, at: Vector3, w: float) -> void:
+func _flag(on: Node3D, at: Vector3, w: float, pic := "res://assets/ui/flags/pirate.png") -> void:
 	var n := MeshInstance3D.new()
 	var q := PlaneMesh.new()
 	q.size = Vector2(w, w * 0.62)
@@ -285,7 +311,8 @@ func _flag(on: Node3D, at: Vector3, w: float) -> void:
 	q.center_offset = Vector3(w * 0.5, 0, 0)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/flag_wave.gdshader")
-	m.set_shader_parameter("tex", load("res://assets/ui/flags/pirate.png"))
+	m.set_shader_parameter("tex", load(pic))
+	n.add_to_group("dress")
 	n.mesh = q
 	n.material_override = m
 	n.position = at
@@ -392,6 +419,9 @@ func _down(id: String) -> void:
 				if float(b[1]) > ARC:
 					hud.say(L.t("NB_TURN"), Color(1.0, 0.86, 0.5), 1.0)
 					return
+				if _gap().length() > float(gun[0]) * M:   # 원판: 사거리 밖이면 쏘지 않는다
+					hud.say(L.t("NB_FAR", {"n": int(float(gun[0]) * M)}), Color(1.0, 0.86, 0.5), 1.0)
+					return
 				hold = "-" if id == "fire" else id
 				aim = 1.0 if counter_t > 0.0 else 0.0
 	elif phase == "board":
@@ -457,15 +487,23 @@ func _broadside(mine: bool, skill: String, q: float) -> void:
 		var sig: float
 		if mine:   # 조준을 오래 모을수록 탄착이 모인다
 			aim_p = to.position + tv * (dur + delay) + fwd(foe_h) * (float(i) / (n - 1) - 0.5) * foe_len * 0.6
-			sig = dist * lerpf(0.17, 0.032, q) * (1.8 if dist > float(g[0]) * M else 1.0)
+			sig = dist * lerpf(0.17, 0.032, q)
 		else:      # 적은 예고한 자리에 쏜다 → 벗어나면 빗나간다
 			aim_p = warn.p + fwd(main.ship_heading) * (float(i) / (n - 1) - 0.5) * 16.0
 			sig = 3.4 * (1.6 if dist > float(g[0]) * M else 1.0)
 		aim_p += Vector3(randfn(0, sig), 0, randfn(0, sig))
-		var m: Node3D = fx.ball(skill, 0.24 * float(g[3]))
+		var gk: String = my_kind if mine else foe_kind
+		var gs: Array = (my_guns if mine else foe_guns) if al == null else al.g
+		if al != null: gk = Feel.gun(al.id)
+		var mine_side := out.dot((Vector3(cos(h), 0, -sin(h)) if al == null else Vector3(cos(al.h), 0, -sin(al.h)))) > 0.0
+		var on_side: Array = gs.filter(func(x): return (float(x.side) > 0.0) == mine_side)
+		var gp: Dictionary = on_side[i % on_side.size()] if not on_side.is_empty() else {}
+		if not gp.is_empty():
+			o = (gp.n.get_parent() as Node3D).to_global(gp.mouth)
+		var m: Node3D = fx.ball(skill, 0.20 * float(g[3]), gk)
 		m.position = o
 		m.visible = false
-		balls.append({"n": m, "a": o, "b": aim_p, "t": -delay, "dur": dur, "arc": float(g[2]) * 0.32 * clampf(dist / 60.0, 0.4, 1.4), "v": v, "k": n, "mine": mine, "dir": out, "kind": skill, "skip": skill == "" and randf() < 0.22})
+		balls.append({"n": m, "a": o, "b": aim_p, "t": -delay, "dur": dur, "arc": float(g[2]) * M * 0.25 * clampf(dist / (float(g[0]) * M), 0.3, 1.0), "gun": gp, "gk": gk, "big": 0.55 + 0.30 * float(g[3]), "v": v, "k": n, "mine": mine, "dir": out, "kind": skill, "skip": skill == "" and randf() < 0.22})
 	if mine:
 		var id := skill if skill != "" else "fire"
 		hud.fired(id, 1.4)
@@ -480,8 +518,12 @@ func _balls(d: float) -> void:
 			continue
 		if was < 0.0:   # 포구 섬광·연기·반동
 			b.n.visible = true
-			fx.muzzle(b.a, b.dir, 0.8 + 0.12 * float((gun if b.mine else foe_gun)[3]))
-			Sfx.play("shot", -5.0 if b.mine else -9.0, randf_range(0.52, 0.66))
+			var up := Vector3(0, 0.9, 0) if b.gk == "mortar" else Vector3(0, 0.06, 0)
+			if not b.gun.is_empty() and is_instance_valid(b.gun.n):
+				b.a = (b.gun.n.get_parent() as Node3D).to_global(b.gun.mouth)   # 배가 움직인 만큼 포구도 옮겨 간다
+				b.gun.kick = 1.0
+			fx.muzzle(b.a, ((b.dir as Vector3) + up).normalized(), 1.0, b.gk)
+			Sfx.play("shot", (-5.0 if b.mine else -9.0) - (4.0 if b.gk == "swivel" else 0.0), randf_range(0.95, 1.05) * {"swivel": 0.95, "culverin": 0.62, "mortar": 0.38, "carronade": 0.46, "steam_gun": 1.2}.get(b.gk, 0.54))
 			if b.mine:
 				shake = maxf(shake, 0.35)
 				main.ship.rotation.z += 0.010 * (1.0 if main.ship.global_basis.x.dot(b.dir) > 0.0 else -1.0)
@@ -552,7 +594,8 @@ func _land(b: Dictionary, p: Vector3) -> void:
 			if OS.has_feature("mobile"):
 				Input.vibrate_handheld(40)
 	else:
-		fx.splash(p, 0.55 if b.kind == "grapeshot" else 1.0)
+		_shot_water(p, b.mine)
+		fx.splash(p, 0.5 if b.kind == "grapeshot" else float(b.big))
 		Sfx.play("splash", -8.0, randf_range(0.8, 1.1))
 	acc.left -= 1
 	if acc.left <= 0:   # 마지막 한 발까지 떨어진 뒤 합계를 한 번에
@@ -598,6 +641,7 @@ func _drive(d: float) -> void:
 		"sink": _sink(d)
 	_float_foe(d)
 	_balls(d)
+	_recoil(d)
 	_wounds()
 	_camera(d)
 
@@ -626,13 +670,13 @@ func _duel(d: float) -> void:
 		var w := w1 if absf(wrapf(w1 - main.ship_heading, -PI, PI)) < absf(wrapf(w2 - main.ship_heading, -PI, PI)) else w2
 		main.ship_heading = rotate_toward(main.ship_heading, w, d * 0.26)
 	var top := (12.0 + float(rules.a.f.speed) * 1.2) * M * 0.62
-	main.ship_speed = move_toward(main.ship_speed, top * (1.0 if dash else throttle) * _wind_f(my_id, main.ship_heading) * (1.0 - float(rules.a.speedDebuff)) * (2.0 if dash else (1.3 if evade_t > 0.0 else 1.0)), d * 5.0)
+	main.ship_speed = move_toward(main.ship_speed, top * (1.0 if dash else throttle) * _wind_f(my_id, main.ship_heading) * (1.0 - float(rules.a.speedDebuff)) * (2.0 if dash else (1.3 if evade_t > 0.0 else 1.0)) * (0.62 if slow_t > 0.0 else 1.0), d * 5.0)
 	# 적: 원판처럼 거리를 재며 옆면을 대고 맴돈다
 	var bear := head(-gap)
 	var pref := 66.0 * M
 	var want := bear + (0.15 if dist > pref + 16.0 else (-1.9 if dist < pref - 22.0 else 1.45))
 	foe_h = rotate_toward(foe_h, want, d * 0.42)
-	foe_v = move_toward(foe_v, (17.0 if dist > pref else 11.0) * M * 0.62 * float(rules.b.f.speed) / 7.0 * _wind_f(foe_id, foe_h) * (1.0 - float(rules.b.speedDebuff)), d * 4.0)
+	foe_v = move_toward(foe_v, (17.0 if dist > pref else 11.0) * M * 0.62 * float(rules.b.f.speed) / 7.0 * _wind_f(foe_id, foe_h) * (1.0 - float(rules.b.speedDebuff)) * (0.62 if foe_slow > 0.0 else 1.0), d * 4.0)
 	foe.position += fwd(foe_h) * foe_v * d
 	var touch: float = (main.ship_beam + foe_beam) * 0.5 + 1.5   # 배끼리 뚫고 지나가지 않게
 	if dist < touch:
@@ -642,7 +686,7 @@ func _duel(d: float) -> void:
 	# 적 포격: 예고 → 발사
 	if warn.is_empty():
 		var b := beam_of(foe_h, -gap)
-		if t > 2.4 and float(b[1]) < ARC and foe_reload[b[0]] <= 0.0 and dist < float(foe_gun[0]) * M * 1.15:
+		if t > 2.4 and float(b[1]) < ARC and foe_reload[b[0]] <= 0.0 and dist < float(foe_gun[0]) * M:
 			var fly := float(foe_gun[1]) * 1.5 * clampf(dist / (float(foe_gun[0]) * M), 0.35, 1.6) + 0.22
 			warn = {"t": WINDUP, "at": ship.position, "p": flat(ship.position + fwd(main.ship_heading) * float(main.ship_speed) * (WINDUP + fly))}
 			hud.say(L.t("NB_WARN"), Color(1.0, 0.42, 0.30), 0.9)
@@ -666,12 +710,19 @@ func _duel(d: float) -> void:
 	if aim_n.visible:
 		_mark(aim_n, flat(foe.position + fwd(foe_h) * foe_v * 0.8), maxf(5.0, dist * lerpf(0.17, 0.032, aim) * 1.7), aim)
 	hud.gauge = aim if hold != "" else 0.0
+	arc_n.position = Vector3(ship.position.x, _water(ship.position) + 0.6, ship.position.z)
+	arc_n.rotation.y = main.ship_heading
+	var fullr := float(gun[4]) * RELOAD
+	var arm := arc_n.material_override as ShaderMaterial
+	arm.set_shader_parameter("load", Vector2(1.0 - float(reload.L) / fullr, 1.0 - float(reload.R) / fullr))
+	arm.set_shader_parameter("show", 1.0 if hold != "" else 0.55)
+	_items(d)
 	for id in hud.buttons:
 		var bt: Dictionary = hud.buttons[id]
 		if id in ["evade", "board"]:
 			continue
 		if not bt.held:
-			bt.on = float(mb[1]) < ARC and (id == "fire" or rules.ready(rules.a, id))
+			bt.on = float(mb[1]) < ARC and dist < float(gun[0]) * M and (id == "fire" or rules.ready(rules.a, id))
 			bt.num = str(int(rules.a.cd.get(id, 0))) if id != "fire" and int(rules.a.cd.get(id, 0)) > 0 else ""
 		if not ready and bt.cd < reload[mb[0]] - 0.05:
 			hud.cool(id, reload[mb[0]])
@@ -699,6 +750,148 @@ func _duel(d: float) -> void:
 	var o: Array = rules.down()
 	if not o.is_empty() and balls.is_empty():
 		_end(o)
+
+
+func _recoil(d: float) -> void:
+	for l in [my_guns, foe_guns] + allies.map(func(a): return a.g):
+		for g in l:
+			if g.kick > 0.0 and is_instance_valid(g.n):   # 뒤로 확 밀렸다가 천천히 제자리
+				g.kick = maxf(0.0, float(g.kick) - d * 0.9)
+				var back: float = 0.75 * smoothstep(0.0, 0.85, g.kick)
+				g.n.position = (g.n.get_meta("home") as Vector3) - Vector3(float(g.side) * back, 0, 0)
+
+
+# ---------- 바다에 떠다니는 것(원판 NavalArenaProps 규칙) ----------
+## 11초(폰 13초)마다 하나, 셋까지, 30초 뒤 사라짐. 물병=기술 5초 빨리 · 기뢰=닿으면 1.2초 느림 · 폭발통=포탄이나 배가 닿으면 1.4초 뒤 폭발, 12스터드 안이면 고유 기술(적은 장전)이 1.8초 늦음
+func _items(d: float) -> void:
+	slow_t -= d
+	foe_slow -= d
+	next_item -= d
+	if next_item <= 0.0:
+		next_item = 13.0 if UISkin.small() else 11.0
+		if items.size() < 3:
+			item_no += 1
+			_drop("water" if whole else ["water", "mine", "barrel"][(item_no - 1) % 3])
+	for it in items.duplicate():
+		it.t += d
+		var n: Node3D = it.n
+		if it.kind == "mine":
+			n.position += (it.drift as Vector3) * d
+		n.position.y = _water(n.position) + (0.85 if it.kind != "water" else 0.75) + sin(t * 1.9 + float(it.ph)) * 0.16
+		n.rotation = Vector3(sin(t * 1.3 + float(it.ph)) * 0.22, n.rotation.y + d * 0.25, sin(t * 1.1 + float(it.ph)) * 0.22)
+		it.tag.position = main.cam.unproject_position(n.position + Vector3(0, 3.6, 0)) - Vector2(80, 14)
+		it.tag.visible = not main.cam.is_position_behind(n.position)
+		var mine_touch := _touch(main.ship.position, float(main.ship_heading), main.ship_length, n.position, 1.4)
+		var foe_touch := _touch(foe.position, foe_h, foe_len, n.position, 1.4)
+		if it.kind == "water":
+			if flat(n.position - main.ship.position).length() < maxf(12.0 * M, main.ship_length * 0.30):
+				var cut := 0.0
+				for id in hud.buttons:
+					if id in ["evade"]:
+						var was: float = hud.buttons[id].cd
+						hud.buttons[id].cd = maxf(0.0, was - 5.0)
+						cut = maxf(cut, was - float(hud.buttons[id].cd))
+				hud.say(L.t("NB_BOTTLE", {"n": "%.0f" % cut}) if cut > 0.05 else L.t("NB_BOTTLE0"), Color(0.60, 0.94, 1.0), 1.4)
+				Sfx.play("win", -8.0, 1.5)
+				fx.splash(n.position, 0.45)
+				_take(it)
+		elif it.kind == "mine":
+			if mine_touch or foe_touch:
+				if mine_touch:
+					slow_t = 1.2
+					shake = 1.2
+					hud.hurt = 0.5
+				else:
+					foe_slow = 1.2
+				hud.say(L.t("NB_MINE" if mine_touch else "NB_MINE_FOE"), Color(1.0, 0.68, 0.52), 1.4)
+				fx.blast(n.position, 0.7)
+				Sfx.play("shot", -2.0, 0.5)
+				_take(it)
+		else:
+			if (mine_touch or foe_touch) and it.fuse < 0.0:
+				_light(it)
+			if it.fuse >= 0.0:
+				it.fuse -= d
+				(it.glow as OmniLight3D).light_energy = 3.0 + 3.0 * sin(t * 30.0)
+				if it.fuse < 0.0:
+					fx.blast(n.position, 1.25)
+					Sfx.play("shot", 2.0, 0.42)
+					shake = maxf(shake, 1.0)
+					if _touch(main.ship.position, float(main.ship_heading), main.ship_length, n.position, 12.0 * M):
+						hud.cool("evade", maxf(float(hud.buttons.evade.cd), 1.8))
+						hud.say(L.t("NB_BARREL_ME"), Color(1.0, 0.80, 0.46), 1.4)
+						shake = 1.8
+					elif _touch(foe.position, foe_h, foe_len, n.position, 12.0 * M):
+						for k in foe_reload:
+							foe_reload[k] = maxf(foe_reload[k], 1.8)
+						hud.say(L.t("NB_BARREL_FOE"), Color(0.62, 1.0, 0.66), 1.4)
+					_take(it)
+					continue
+		if it.t > 30.0 and it.fuse < 0.0 and items.has(it):
+			_take(it)
+
+
+static func _touch(p: Vector3, h: float, ln: float, at: Vector3, r: float) -> bool:   # 원판 touches: 뱃길 방향 알약 모양
+	var v := flat(at - p)
+	var half := clampf(ln * 0.16, 2.8, 5.6)
+	var along := maxf(0.0, absf(v.dot(fwd(h))) - maxf(0.0, ln * 0.5 - half))
+	var cross := v.dot(Vector3(cos(h), 0, -sin(h)))
+	return along * along + cross * cross <= (half + r) * (half + r)
+
+
+func _light(it: Dictionary) -> void:
+	it.fuse = 1.4
+	it.tag.text = "!!"
+	it.tag.add_theme_color_override("font_color", Color(1.0, 0.5, 0.36))
+	hud.say(L.t("NB_BARREL"), Color(1.0, 0.72, 0.40), 1.3)
+	Sfx.play("bell", -5.0, 1.3)
+
+## 내 포탄이 물에 떨어진 자리에 폭발통이 있으면 불이 붙는다
+func _shot_water(p: Vector3, mine: bool) -> void:
+	if mine:
+		for it in items:
+			if it.kind == "barrel" and it.fuse < 0.0 and flat(it.n.position - p).length() < 3.2:
+				_light(it)
+				return
+
+
+func _take(it: Dictionary) -> void:
+	items.erase(it)
+	it.n.queue_free()
+	it.tag.queue_free()
+
+
+func _drop(kind: String) -> void:
+	for it in items:
+		if it.kind == kind:
+			return
+	var h: float = main.ship_heading
+	var right := Vector3(cos(h), 0, -sin(h))
+	var p: Vector3 = flat(main.ship.position) + (fwd(h) * randf_range(55, 85) + right * randf_range(-38, 38)) * M
+	if flat(p - foe.position).length() < 24.0 * M or sea.push(p, 3.0) != Vector3.ZERO:
+		return
+	var n: Node3D = {"water": Kit.bottle, "mine": Kit.mine, "barrel": Kit.barrel}[kind].call()
+	n.scale = Vector3.ONE * 1.7
+	n.position = p
+	stage.add_child(n)
+	var c: Color = {"water": Color(0.58, 0.94, 1.0), "mine": Color(1.0, 0.60, 0.48), "barrel": Color(1.0, 0.85, 0.48)}[kind]
+	var g := OmniLight3D.new()
+	g.light_color = c
+	g.light_energy = 1.6
+	g.omni_range = 9.0
+	g.position.y = 1.6
+	n.add_child(g)
+	var tag := Label.new()
+	tag.text = L.t("NB_IT_" + kind.to_upper())
+	tag.size = Vector2(160, 28)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.add_theme_font_size_override("font_size", 14 if UISkin.small() else 18)
+	tag.add_theme_color_override("font_color", c)
+	tag.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.10))
+	tag.add_theme_constant_override("outline_size", 6)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tag)
+	items.append({"kind": kind, "n": n, "tag": tag, "t": 0.0, "ph": randf() * TAU, "fuse": -1.0, "glow": g, "drift": (-fwd(h) * 6.0 + right * randf_range(-1, 1)) * M if kind == "mine" else Vector3.ZERO})
 
 
 func _mark(n: MeshInstance3D, p: Vector3, r: float, k: float) -> void:
@@ -755,6 +948,10 @@ func _camera(d: float) -> void:
 	cam.position = cam.position.lerp(eye, clampf(d * 2.6, 0, 1)) if cam.position.distance_to(eye) < 160.0 else eye
 	cam.fov = lerpf(cam.fov, fov, clampf(d * 4.0, 0, 1))
 	cam.look_at(look, Vector3.UP)
+	if main.main_cam_shot != Vector3.ZERO:
+		cam.position = main.main_cam_shot
+		cam.fov = 46.0
+		cam.look_at(s + Vector3(0, 6, 0), Vector3.UP)
 
 
 func _bars() -> void:
@@ -772,6 +969,8 @@ func _bars() -> void:
 func _grapple() -> void:
 	phase = "grapple"
 	hold = ""
+	arc_n.visible = false
+	for it in items.duplicate(): _take(it)
 	warn = {}
 	ring_n.visible = false
 	aim_n.visible = false
@@ -903,6 +1102,8 @@ func _auto() -> void:
 func _end(o: Array) -> void:
 	outcome = o
 	phase = "sink"
+	arc_n.visible = false
+	for it in items.duplicate(): _take(it)
 	end_t = 0.0
 	warn = {}
 	ring_n.visible = false
@@ -993,6 +1194,10 @@ func _close() -> void:
 	ports.clear()
 	flag_mats.clear()
 	spec_t = 0.0
+	my_guns = []
+	foe_guns = []
+	next_item = 7.0
+	item_no = 0
 	if main.map_ui:
 		main.map_ui.visible = map_was
 	for c in get_children():

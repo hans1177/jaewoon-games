@@ -301,6 +301,23 @@ func _btn(text: String, style: String, enabled: bool, on_press: Callable, w := 1
 
 const ShipFeel = preload("res://scripts/ship_feel.gd")
 
+## 대포 교체·선체 보강(원판 조선소)
+func _refit_cards() -> void:
+	var RF = GameState.Refit
+	var on := str(RF.st().cannon)
+	for c in RF.guns():
+		var id := str(c.id)
+		if id == on or id == "basic":
+			continue
+		var b: Array = RF.gun_block(id)
+		_card(L.t("RG_" + id.to_upper()) + "  +%d%%" % roundi(float(c.mult) * 100.0), L.t("RF_GUN_DESC", {"w": roundi(float(c.weight) * 100.0), "now": L.t("RG_" + on.to_upper())}) + "\n" + L.t("RG_" + id.to_upper() + "_FEEL"), [_btn(L.t("RF_FIT", {"n": _commas(maxi(0, RF.gun_net(id)))}) if b.is_empty() else L.t(b[0], b[1]), "gold" if b.is_empty() else "paper", b.is_empty(), func(): return RF.buy_gun(id), 170)], UISkin.icon("swords"), Color(0.46, 0.24, 0.16))
+	var pls: Array = Combat.load_data().get("Plating", [])
+	var lv := int(RF.st().plating)
+	if lv < pls.size():
+		var pb: Array = RF.plate_block()
+		_card(L.t("RP_%d" % (lv + 1)) + "  " + L.t("RF_HULL", {"n": roundi(float(pls[lv].hull) * 100.0)}), L.t("RF_PLATE_DESC", {"w": roundi(float(pls[lv].weight) * 100.0), "s": "%+d" % roundi(float(pls[lv].speed) * 100.0), "lv": lv}), [_btn(L.t("RF_FIT", {"n": _commas(int(pls[lv].price))}) if pb.is_empty() else L.t(pb[0], pb[1]), "gold" if pb.is_empty() else "paper", pb.is_empty(), func(): return RF.buy_plate(), 170)], UISkin.icon("ship"), Color(0.30, 0.34, 0.40))
+
+
 ## 선단: 기함 밖 배·호위함·진형
 func _fleet_cards(yard: bool) -> void:
 	var FL = GameState.Fleet
@@ -335,6 +352,8 @@ func _yard_tab() -> void:
 		_btn(L.t("SVC_BTN_REPAIR"), "gold", GS.hull < int(sd.get("hull", 100)) or GS.Fleet.st().ships.any(func(f): return int(f.hull) < int(GS.Fleet.ships()[f.id].hull)), func(): return GS.repair(), 110),
 		_btn(L.t("SVC_BTN_CREW"), "gold", GS.crew < int(sd.get("crew", 20)), func(): return GS.resupply("crew"), 110),
 		_btn(L.t("SVC_BTN_SUP"), "gold", GS.supplies < GS.MAX_SUPPLIES, func(): return GS.resupply("supplies"), 110)])
+	if yard:
+		_refit_cards()
 	_fleet_cards(yard)
 	if yard:
 		var h := _label(L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)}) + " · " + L.t("SHIPYARD_NOTE"), 16, INK_SOFT)

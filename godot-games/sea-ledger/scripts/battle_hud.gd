@@ -192,7 +192,9 @@ func _draw() -> void:
 	if hint != "":
 		_text(Vector2(0, size.y - (12 if nar else 20)), hint, 12 if nar else 15, Color(1, 0.96, 0.84, 0.9), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if tip != "" and t < 7.0:
-		_text(Vector2(0, size.y * (0.35 if nar else 0.30)), tip, 12 if nar else 17, Color(0.80, 0.93, 1.0, clampf(7.0 - t, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+		var tl := tip.split("\n")
+		for i in tl.size():
+			_text(Vector2(0, size.y * (0.35 if nar else 0.30) + i * (17 if nar else 24)), tl[i], 12 if nar else 17, Color(0.80, 0.93, 1.0, clampf(7.0 - t, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if wind.z > 0.0:   # 바람: 내 판 아래 작은 나침반
 		var c := Vector2(38, 104) if nar else Vector2(54, 152)
 		var r := 20.0 if nar else 28.0

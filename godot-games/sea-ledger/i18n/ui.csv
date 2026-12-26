@@ -872,3 +872,38 @@ ST_EXPLORE,탐사,Exploration,探検,探索
 ST_REPAIR,수리비,Repair cost,修理費,修理费
 ST_SUPPLIES,보급 소모,Supply use,補給消費,补给消耗
 NB_GUARDED,철벽 방어! 포탄을 튕겨 냈다,Iron guard! The shot bounced off,鉄壁防御！砲弾を弾いた,铁壁防御！弹开了炮弹
+RG_BASIC,철제 6파운드포,Iron six-pounder,鉄製6ポンド砲,铁制6磅炮
+RG_CULVERIN,장거리 컬버린,Long culverin,長距離カルバリン,长管加农炮
+RG_DEMI,데미 캐논,Demi-cannon,デミカノン,半加农炮
+RG_CARRONADE,카로네이드,Carronade,カロネード砲,短管炮
+RG_STEAM_GUN,증기 압축포,Steam gun,蒸気圧縮砲,蒸汽炮
+RG_CULVERIN_FEEL,"가늘고 긴 불꽃, 멀리 곧게 난다","A long thin flame, flat and far",細長い炎でまっすぐ遠くへ,火舌细长，弹道平直
+RG_DEMI_FEEL,"굵은 불꽃과 두꺼운 연기, 묵직하게 때린다","A thick flash and smoke, a heavy blow",太い炎と厚い煙、重い一撃,火焰粗壮，烟雾浓厚
+RG_CARRONADE_FEEL,"짧고 넓게 터지는 불꽃, 가까울수록 무섭다","A short wide blast, terrible up close",短く広い炎、近いほど恐ろしい,火焰短而宽，近战可怕
+RG_STEAM_GUN_FEEL,흰 증기를 뿜으며 연달아 쏜다,Fires with bursts of white steam,白い蒸気を噴いて撃つ,喷出白色蒸汽连射
+RP_1,목재 보강,Timber bracing,木材補強,木材加固
+RP_2,구리 피복,Copper sheathing,銅板被覆,铜皮包覆
+RP_3,철판 장갑,Iron plating,鉄板装甲,铁板装甲
+RF_GUN_DESC,화물칸 -{w}% · 지금: {now},Cargo -{w}% · now: {now},船倉 -{w}% · 現在: {now},货舱 -{w}% · 当前: {now}
+RF_HULL,선체 +{n}%,Hull +{n}%,船体 +{n}%,船体 +{n}%
+RF_PLATE_DESC,화물칸 -{w}% · 속도 {s}% · 지금 보강 {lv}단계,Cargo -{w}% · speed {s}% · level {lv} now,船倉 -{w}% · 速度 {s}% · 現在{lv}段階,货舱 -{w}% · 速度 {s}% · 当前{lv}级
+RF_FIT,달기 ({n}),Fit ({n}),取り付ける ({n}),安装 ({n})
+RF_ON,이미 달았어요,Already fitted,装着済みです,已安装
+RF_TECH,연구가 필요해요(아직 못 해요),Needs research (not available yet),研究が必要です（未実装）,需要研究（尚未开放）
+RF_STORY,스톡홀름 주조공 이야기가 필요해요,Needs the Stockholm gunsmith's story,ストックホルムの鋳造工の話が必要です,需要斯德哥尔摩铸炮匠的故事
+RF_MAX,이미 최고 단계예요,Already at the top level,最高段階です,已是最高等级
+RF_GUN_OK,{name} 장착 (-{n}),Fitted {name} (-{n}),{name}を装着（-{n}）,已安装{name}（-{n}）
+RF_PLATE_OK,{name} 완료 (-{n}),{name} done (-{n}),{name}完了（-{n}）,{name}完成（-{n}）
+NB_BOTTLE,물병! 기술이 {n}초 빨라졌다,Water bottle! Skills {n}s sooner,水瓶！技が{n}秒早くなった,水瓶！技能提前{n}秒
+NB_BOTTLE0,물병! 선원들이 기운을 차렸다,Water bottle! The crew perks up,水瓶！船員が元気になった,水瓶！船员振作了
+NB_MINE,기뢰에 걸렸다! 잠시 느려진다,Hit a mine! Slowed for a moment,機雷に触れた！少し遅くなる,触雷！暂时减速
+NB_MINE_FOE,적선이 기뢰를 들이받았다!,The enemy ran into a mine!,敵船が機雷に当たった！,敌船撞上了水雷！
+NB_BARREL,폭발통에 불이 붙었다! 멀어져!,The powder barrel is lit! Get away!,火薬樽に火がついた！離れろ！,火药桶点燃了！快离开！
+NB_BARREL_ME,폭발에 휘말려 기술이 늦어진다,"Caught in the blast, skill delayed",爆発に巻き込まれ技が遅れる,被爆炸波及，技能延迟
+NB_BARREL_FOE,폭발이 적의 장전을 흩뜨렸다!,The blast broke their reload!,爆発が敵の装填を乱した！,爆炸打乱了敌人装填！
+NB_GUN,{name} · 사거리 {n}m,{name} · range {n}m,{name} · 射程{n}m,{name} · 射程{n}米
+NB_FAR,너무 멀다! 사거리 {n}m,Too far! Range {n}m,遠すぎる！射程{n}m,太远了！射程{n}米
+NB_IT_WATER,물병,Water,水瓶,水瓶
+NB_IT_MINE,기뢰,Mine,機雷,水雷
+NB_IT_BARREL,폭발통,Powder keg,火薬樽,火药桶
+NB_QUEST,의뢰 「{name}」,"Quest ""{name}""",依頼「{name}」,委托「{name}」

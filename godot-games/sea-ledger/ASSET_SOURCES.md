@@ -111,3 +111,4 @@
   - tree_small_02 · island_tree_01 · island_tree_02 · jacaranda_tree · fir_sapling_medium · searsia_burchellii · quiver_tree_01 · fern_02 · grass_medium_02 · shrub_02 · weed_plant_02 · nettle_plant · flower_empodium · celandine_01 · rock_moss_set_01/02 · namaqualand_boulder_03 · tree_stump_01 · dead_tree_trunk_02
 - `assets/ui/battle/*.png` 6종: 로블록스판 프로젝트 원본 버튼 그림(PROJECT_ORIGINAL_ART, 오너)을 크기만 줄임.
 - `assets/ui/flags/pirate.png`: 코드로 직접 그림. 포연·물보라·섬·암초·번개는 전부 코드로 생성.
+- 해전 소품(대포 6종·통·물병·기뢰·등불)·유빙·부유물·의뢰 무대 배치: 전부 코드로 생성(`scripts/sea_kit.gd`, `scripts/sea_scene.gd`). 배 판자·돛천 질감은 셰이더.
