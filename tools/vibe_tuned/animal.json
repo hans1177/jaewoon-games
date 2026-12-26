@@ -1,4 +1,195 @@
 {
+ "am_anaconda": {
+  "base": {
+   "hw": 1.05
+  },
+  "donor": null,
+  "gemini": {
+   "after": 2,
+   "before": 2,
+   "issues": [
+    "Body shape is too rigid and lacks snake-like coiling",
+    "Proportions and patterning do not resemble an anaconda",
+    "Model looks more like an artificial lure or simple cylinder than a realistic snake"
+   ]
+  },
+  "history": [
+   {
+    "after": 70.0,
+    "before": 70.0
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 70.0,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "am_bald_eagle": {
+  "base": {},
+  "donor": null,
+  "gemini": null,
+  "history": [
+   {
+    "after": 96.9,
+    "before": 96.9
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 96.9,
+  "tabu": []
+ },
+ "am_cod_grand": {
+  "base": {
+   "hw": 1.1
+  },
+  "donor": null,
+  "gemini": {
+   "after": 4,
+   "before": 4,
+   "issues": [
+    "Missing multiple dorsal and anal fins typical of cod",
+    "Body shape is too rounded and resembles a tuna rather than a cod",
+    "Missing characteristic barbel on the lower jaw"
+   ]
+  },
+  "history": [
+   {
+    "after": 95.5,
+    "before": 95.5
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 95.5,
+  "tabu": [
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "am_iguana": {
+  "base": {
+   "ears": 0.006,
+   "girth": 0.07,
+   "head": 0.17,
+   "leg": 0.09,
+   "muzzle": 0.25,
+   "shoulder": 0.05,
+   "snout": 0.05
+  },
+  "donor": null,
+  "gemini": null,
+  "history": [
+   {
+    "after": 78.7,
+    "before": 78.7
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 78.7,
+  "tabu": [
+   [
+    "shoulder",
+    1
+   ],
+   [
+    "girth",
+    1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "muzzle",
+    1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "head",
+    -1
+   ]
+  ]
+ },
  "insect_stag_beetle": {
   "gemini": null,
   "history": [
