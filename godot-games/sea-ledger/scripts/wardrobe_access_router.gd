@@ -286,3 +286,19 @@ func open_initial_free(lang:String,fallback:Texture2D,quick:=false)->bool:
 	if not initial_free_available() or not open_location(START,lang,pending_portrait_or(fallback),"",true,false,false,{},true):return false
 	if quick:preview_random_choice(lang,RandomNumberGenerator.new())
 	return true
+
+## Gameplay visual handoff for the future harbor movement controller only.
+## The live accepted portrait session supplies the identity; saved hints,
+## previews, merchants, pending starter choices and diagnostic fixtures do not.
+func active_avatar_visual_bundle()->Dictionary:
+	if _diagnostic or _catalog_path.is_empty() or _portraits.active_texture()==null:return {}
+	if FileAccess.get_sha256(_catalog_path)!=_catalog_sha:return {}
+	var identity:=active_appearance_hint()
+	if not AppearanceHint.matches_owned(identity,_catalog_sha,_effective_owned()):return {}
+	var id:String=identity.appearance_id
+	var registry:=Registry.new()
+	if not registry.open_location_catalog(_catalog_path,_catalog_sha,[id]) or not registry.begin_from(id):return {}
+	if registry.export_for_game()!=identity:return {}
+	var result:=registry.committed_visual_bundle()
+	if result.get("appearance")!=identity or active_appearance_hint()!=identity or FileAccess.get_sha256(_catalog_path)!=_catalog_sha:return {}
+	return result
