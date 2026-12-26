@@ -19,7 +19,7 @@ const FOE_ARMS := {"grunt": ["blade", "dagger", "mace", "cutlass"], "archer": ["
 ## 지역마다 만나는 맹수(원본 괴물·들짐승 지역 배치를 따름)
 const REGION_BEAST := {"north_sea": "wolf", "east_asia": "tiger", "south_asia": "tiger", "southeast_asia": "tiger", "west_africa": "lion", "east_africa": "lion", "red_sea": "lion", "americas": "jaguar", "mediterranean": "boar"}
 ## 유적·광산을 지키는 큰 사람형 괴물(두목 자리에만 선다. 수치는 원본 두목 그대로)
-const REGION_OGRE := {"north_sea": ["troll", "draugr", "loup_garou"], "mediterranean": ["minotaur", "cyclops"], "east_asia": ["oni", "tengu"], "southeast_asia": ["rakshasa", "oni"], "south_asia": ["rakshasa"], "red_sea": ["persian_div", "ghoul"], "west_africa": ["ghoul"], "east_africa": ["persian_div"], "americas": ["skeleton_pirate", "golem"]}
+const REGION_OGRE := {"north_sea": ["troll", "draugr", "loup_garou"], "mediterranean": ["minotaur", "cyclops"], "east_asia": ["oni", "tengu"], "southeast_asia": ["rakshasa", "oni"], "south_asia": ["rakshasa"], "red_sea": ["persian_div", "ghoul"], "west_africa": ["ghoul"], "east_africa": ["persian_div"], "americas": ["golem"]}
 const BOSS_TINT := {"hunter": Color(0.44, 0.85, 0.45), "mountain": Color(0.56, 0.84, 1.0), "pirate": Color(1.0, 0.68, 0.28), "looter": Color(0.79, 0.62, 1.0)}
 const BOSS_ACT := {"wave": "heavy_1", "rupture": "heavy_1", "sweep": "heavy_3", "charge": "heavy_2", "roar": "taunt", "rally": "taunt", "frenzy": "taunt", "ambush": "heavy_2", "volley": "slash1", "crossfire": "slash1", "snare": "slash1"}
 var ex: Node3D

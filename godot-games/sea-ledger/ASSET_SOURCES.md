@@ -116,3 +116,5 @@
 - 싸움·맞기·넘어짐·구르기·미끄러지기 동작 = Quaternius Universal Animation Library 1·2 Standard(CC0 1.0, https://quaternius.com )를 우리 뼈대로 옮겨 자르고 이음(tools/people/ual.py, fight.py). 원본 파일은 저장소에 넣지 않음.
 - 나라별 일옷·모자·신발 조각은 코드로 제작, 수염 변형은 grinsegold 수염(CC0)을 잘라 만듦(tools/people/work.py).
 - `assets/beasts/*.glb`(늑대·개·여우·곰·호랑이·사자·재규어·멧돼지): `tools/beasts/beast.py` 가 만든 자체 모양·뼈대·동작(외부 모델·모션 없음). `*_skin.jpg` 와 `tools/beasts/ref/*.png` 는 무료 공개 모델 Z-Image Turbo(Apache 2.0)로 만든 참고 그림에서 옴 → **스팀 AI 사용 공개 대상**. `assets/portraits/pet_dog.webp` 는 이 모델을 게임에서 찍은 사진.
+- `assets/ogres/*.glb`(트롤·오니·미노타우로스·골렘·키클롭스·락샤사·디브·텐구·드라우그·늑대인간·구울): `tools/ogres/ogre.py` 가 만든 자체 모양. 뼈대·동작은 사람(MakeHuman CC0 + CMU)과 같다. `*_skin.jpg` 와 `tools/ogres/ref/*.png` 는 Z-Image Turbo(Apache 2.0) 참고 그림에서 옴 → **스팀 AI 사용 공개 대상**. 해골 해적 시트는 알려진 영화 인물과 닮아 쓰지 않음.
+- `assets/people/arm_{broom,mallet,handsaw,spade,rod}.glb`, 부두 소품(통·수레·독·그물 등): 코드로 만든 자체 모양

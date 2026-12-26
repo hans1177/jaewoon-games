@@ -3,8 +3,8 @@ render_mode cull_back;
 // 큰 사람형 괴물: 정면 시트 그림을 뼈마디마다 맞춰 입힌다. 털 있는 종은 겹쳐 그린다(shell). UV 그림 자리, UV2.x 털 길이, UV2.y 앞을 보는 정도, CUSTOM0 쉬는 자세 위치
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic;
 uniform float shell = 0.0;
-uniform vec2 back_uv = vec2(0.5, 0.4);
 uniform float gone = 0.0;
+uniform float gain = 1.0;
 uniform vec3 aura : source_color = vec3(0.0);
 varying vec3 rest; varying float len; varying float fr;
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
@@ -25,13 +25,13 @@ void fragment() {
 		if (len < 0.004 || top < shell * 0.96 || length(fract(q) - 0.5) > mix(0.80, 0.24, shell / top)) discard;
 	}
 	vec2 fx = dFdx(UV) * 1024.0; vec2 fy = dFdy(UV) * 1024.0; float lod = max(0.0, 0.5 * log2(max(dot(fx, fx), dot(fy, fy)) + 0.000001));
-	float side = smoothstep(0.55, 0.05, abs(fr));                          // 옆을 보는 면은 그림이 늘어지니 번진 색 + 잔무늬
-	vec3 c = textureLod(skin, UV, max(lod, side * 3.5)).rgb;
+	float side = smoothstep(0.1, -0.5, fr) * 0.6;                          // 뒤를 보는 면은 앞 그림이 또렷하지 않게 조금 번지게
+	vec3 c = textureLod(skin, UV, max(lod, side * 3.0)).rgb;
 	float n1 = n3(rest * 24.0); float n2 = n3(rest * 90.0); float n4 = n3(rest * 7.0);
 	c *= mix(1.0, 0.72 + 0.56 * n1, 0.35 + 0.5 * side) * (0.90 + 0.20 * n2) * (0.86 + 0.28 * n4);
 	if (len >= 0.004) c *= mix(0.55, 1.12, pow(shell, 0.8)) * (0.86 + 0.28 * r);
 	float lum = dot(c, vec3(0.3, 0.6, 0.1));
-	ALBEDO = c * c * 0.25 + c * 0.58;
+	ALBEDO = (c * c * 0.22 + c * 0.42) * gain;
 	// 그림의 명암으로 주름·바느질 요철을 살린다
 	float hx = dot(textureLod(skin, UV + vec2(1.5 / 1024.0, 0.0), max(lod, 0.5)).rgb - textureLod(skin, UV - vec2(1.5 / 1024.0, 0.0), max(lod, 0.5)).rgb, vec3(0.33));
 	float hy = dot(textureLod(skin, UV + vec2(0.0, 1.5 / 1024.0), max(lod, 0.5)).rgb - textureLod(skin, UV - vec2(0.0, 1.5 / 1024.0), max(lod, 0.5)).rgb, vec3(0.33));

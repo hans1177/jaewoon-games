@@ -109,3 +109,8 @@
 - 네발 짐승의 덮치기 전진은 동작에서 떼어 몸을 옮긴다(`beast.gd _unroot`).
 ## 16. 나라별 차림 (`tools/people/work.py`, `port_folk.gd WEAR`)
 - 고장 13곳: 옷·모자·수염·신발·물감빛·일에 따른 옷. 새 조각: 삿갓·패랭이·둥근 모자·바레티나·머리띠·두건·머릿수건, 콧수염·염소수염·긴 수염·성긴 수염, 앞치마 둘·긴 치마·룽기·겉자락·두르개·각반·헐렁한 저고리, 끈신·짚신·나막신·맨발.
+## 13. 큰 사람형 괴물 (tools/ogres, scripts/ogre.gd)
+- 정면 시트 한 장 + 관절 자리(`ref/sheets.json`) → 팔다리 길이·굵기를 재서 사람 뼈대를 늘이고 살·치마·뿔·눈·발톱을 붙인다. 동작·무기·효과는 사람 것 그대로.
+- 만들기: `python3 tools/ogres/ogre.py all assets/ogres assets/people/human_m.glb` · 촬영: `tools/ogres/shot.gd`
+- 지상전 유적·광산 두목 자리에만 나온다(`land_battle.REGION_OGRE`). 체력·피해·보상은 원본 두목 수치 그대로.
+- 구울·골렘·늑대인간은 맨손(발톱·주먹). 남은 일: 해골 해적 새 시트, 큰 무기 종류(쇠몽둥이·통나무).
