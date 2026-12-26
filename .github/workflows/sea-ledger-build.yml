@@ -17,9 +17,9 @@ on:
         type: boolean
         default: false
       art_cfg:
-        description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화) / creature_art.json(괴물·들짐승 참고 시트)'
+        description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화) / creature_art.json(괴물·들짐승 참고 시트) / humanoid_art.json(사람형 괴물 정면)'
         type: choice
-        options: [char_design.json, goods_art.json, creature_art.json]
+        options: [char_design.json, goods_art.json, creature_art.json, humanoid_art.json]
         default: char_design.json
       goods3d:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
@@ -685,7 +685,7 @@ jobs:
           PY
           tag=sea-ledger-concepts
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
-          title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"; [ "$ART_CFG" = creature_art.json ] && title="[괴물 디자인부] 괴물·들짐승 참고 시트"
+          title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"; [ "$ART_CFG" = creature_art.json ] && title="[괴물 디자인부] 괴물·들짐승 참고 시트"; [ "$ART_CFG" = humanoid_art.json ] && title="[괴물 디자인부] 사람형 괴물 정면 시트"
           body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
           for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"

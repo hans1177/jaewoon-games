@@ -1,0 +1,76 @@
+{
+ "note": "사람형 괴물 정면 시트(뼈대 HB). 3D 겉무늬와 비율 참고용. 지식카드 그림 아님. 피·상처·노출 없음. 정면 한 명만: 정면 그림을 몸에 입힌다(tools/ogres).",
+ "kind": "item",
+ "model": {
+  "diffusion": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q3_K.gguf",
+  "llm": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "vae": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/resolve/main/vae/diffusion_pytorch_model.safetensors",
+  "license": "Apache-2.0 (Z-Image-Turbo, Qwen3-4B)",
+  "paid": false
+ },
+ "always": "one single creature only, strict front view, standing upright in a relaxed A-pose, arms straight and lowered 35 degrees away from the body with empty open hands, legs straight and slightly apart, perfectly symmetrical, whole body from top of head to feet inside the frame with a small margin, realistic film creature design, natural muted colours, detailed skin, fur, cloth and leather, flat even studio light without strong shadows, plain light grey background, no text, no blood, no wounds",
+ "negative": "text, letters, watermark, blood, gore, wounds, nude, bare breasts, cute, chibi, cartoon, toy, plastic, side view, back view, two creatures, multiple views, weapon, holding object, cropped, cut off feet, busy background, lowres, blurry",
+ "per_run": 2,
+ "subjects": [
+  {
+   "id": "hb_troll",
+   "nation": "creature",
+   "text": "a Scandinavian forest troll, mossy grey-green wrinkled skin, long bulbous nose, big ears, shaggy hair, long heavy arms, wearing a rough brown hide tunic covering the torso down to the knees and a rope belt"
+  },
+  {
+   "id": "hb_oni",
+   "nation": "creature",
+   "text": "a red-skinned oni ogre with two horns, full lamellar samurai armour and a tiger-fur sash, iron kanabo club"
+  },
+  {
+   "id": "hb_minotaur",
+   "nation": "creature",
+   "text": "a minotaur, massive bull head with long curved horns, thick neck, dark brown fur, wearing a bronze cuirass and a long leather kilt, hooves"
+  },
+  {
+   "id": "hb_cyclops",
+   "nation": "creature",
+   "text": "a cyclops giant with one large eye in the middle of the forehead, bald, grey beard, wearing a full leather blacksmith apron over a coarse tunic, heavy boots"
+  },
+  {
+   "id": "hb_loup_garou",
+   "nation": "creature",
+   "text": "a werewolf, wolf head, tall lean man-like body fully covered in dark grey fur, torn linen shirt and breeches, clawed hands"
+  },
+  {
+   "id": "hb_golem",
+   "nation": "creature",
+   "text": "a golem of cracked dry clay and stone blocks, huge forearms, small head without mouth, glowing amber cracks, no clothes needed because the body is solid clay"
+  },
+  {
+   "id": "hb_rakshasa",
+   "nation": "creature",
+   "text": "a rakshasa demon with a tiger face and fangs, ornate full Indian plate-and-mail armour, curved sword"
+  },
+  {
+   "id": "hb_draugr",
+   "nation": "creature",
+   "text": "a draugr, undead Viking warrior with blue-grey dried skin, rusted iron helmet and mail shirt, fur mantle, leather boots"
+  },
+  {
+   "id": "hb_skeleton_pirate",
+   "nation": "creature",
+   "text": "a skeleton pirate, bare skull, bony hands, long torn navy coat, striped shirt, red sash, tricorn hat, boots"
+  },
+  {
+   "id": "hb_ghoul",
+   "nation": "creature",
+   "text": "a desert ghoul, gaunt grey skin, sunken yellow eyes, long arms with claws, wrapped in tattered sand-coloured robes covering the torso"
+  },
+  {
+   "id": "hb_persian_div",
+   "nation": "creature",
+   "text": "a div, Persian demon from the Shahnameh, horned giant in a spotted-fur mantle over long robes and a gold belt"
+  },
+  {
+   "id": "hb_tengu",
+   "nation": "creature",
+   "text": "a tengu mountain goblin with red long-nosed face, crow wings and yamabushi robes, Japanese legend"
+  }
+ ]
+}
