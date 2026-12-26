@@ -32,7 +32,9 @@ var heave_vel := 0.0
 var cam: Camera3D
 var cam_yaw := 0.0
 var hud_title: Label
-var hud_info: Label
+var hud_panel: PanelContainer
+var hud_val := {}
+var hud_face: Array = []
 var hud_prompt: Label
 var port_center := Vector3(0, 0, -260)
 var near_port := ""
@@ -807,30 +809,49 @@ func _build_camera() -> void:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	# 리스본 데모 선장 초상(GPT #21854, 로블록스판 원화 그대로)
+	# 항해 정보판: 가죽판 위에 초상(금테)·항구 이름·아이콘 숫자. 글자만 떠 있어 배경에 묻히던 것을 바꿈
+	hud_panel = PanelContainer.new()
+	hud_panel.position = Vector2(56, 14)
+	hud_panel.add_theme_stylebox_override("panel", UISkin.plate())
+	hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(hud_panel.get_theme_stylebox("panel") as StyleBoxTexture).content_margin_left = 58
+	layer.add_child(hud_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	hud_panel.add_child(vb)
+	hud_title = Label.new()
+	hud_title.add_theme_font_size_override("font_size", 22)
+	hud_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.52))
+	if L.title_font:
+		hud_title.add_theme_font_override("font", L.title_font)
+	vb.add_child(hud_title)
+	for row in [["speed", "compass", "port"], ["coin", "crate"]]:
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 14)
+		for k in row:
+			var p := UISkin.pair(k, 15)
+			hud_val[k] = p.get_node("V")
+			hb.add_child(p)
+		vb.add_child(hb)
 	var face := TextureRect.new()
 	face.texture = load("res://assets/portraits/hero_portugal_v2_04.png")
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	face.position = Vector2(16, 14)
-	face.size = Vector2(72, 72)
-	face.clip_contents = true
+	face.position = Vector2(21, 19)
+	face.size = Vector2(76, 76)
+	var fm := ShaderMaterial.new()
+	fm.shader = Shader.new()
+	fm.shader.code = "shader_type canvas_item; void fragment() { float d = distance(UV, vec2(0.5)); COLOR.a *= smoothstep(0.5, 0.485, d); }"
+	face.material = fm
+	hud_face.append(face)
 	layer.add_child(face)
-	hud_title = Label.new()
-	hud_title.text = L.t("GAME_TITLE") + " · SEA LEDGER 1517"
-	hud_title.position = Vector2(100, 18)
-	hud_title.add_theme_font_size_override("font_size", 22)
-	hud_title.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
-	hud_title.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
-	hud_title.add_theme_constant_override("outline_size", 6)
-	layer.add_child(hud_title)
-	hud_info = Label.new()
-	hud_info.position = Vector2(100, 52)
-	hud_info.add_theme_font_size_override("font_size", 16)
-	hud_info.add_theme_color_override("font_color", Color(0.96, 0.90, 0.78))
-	hud_info.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
-	hud_info.add_theme_constant_override("outline_size", 5)
-	layer.add_child(hud_info)
+	var ring := TextureRect.new()
+	ring.texture = load("res://assets/ui/kit/ring.png")
+	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ring.position = Vector2(12, 10)
+	ring.size = Vector2(94, 94)
+	hud_face.append(ring)
+	layer.add_child(ring)
 	# [모바일 대비] 터치 조작 + 마우스 겸용. 터치 기기에서 마우스 흉내 입력을 켠다.
 	touch = load("res://scripts/touch_controls.gd").new()
 	layer.add_child(touch)
@@ -851,6 +872,7 @@ func _build_hud() -> void:
 	layer.add_child(choice_ui)
 	choice_ui.finished.connect(func(): map_ui.voyage.erase("paused"))
 	map_btn = UISkin.button("", "paper", Vector2(130, 64))
+	map_btn.icon = UISkin.icon("map")
 	map_btn.anchor_left = 1.0
 	map_btn.anchor_right = 1.0
 	map_btn.offset_left = -290
@@ -860,13 +882,16 @@ func _build_hud() -> void:
 	map_btn.pressed.connect(_open_map)
 	layer.add_child(map_btn)
 	hud_prompt = Label.new()
-	hud_prompt.anchor_left = 0.5
-	hud_prompt.anchor_right = 0.5
-	hud_prompt.anchor_top = 0.3
-	hud_prompt.position = Vector2(-200, 0)
-	hud_prompt.size = Vector2(400, 40)
-	hud_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_prompt.add_theme_font_size_override("font_size", 20)
+	hud_prompt.anchor_left = 1.0
+	hud_prompt.anchor_right = 1.0
+	hud_prompt.anchor_top = 0.45
+	hud_prompt.anchor_bottom = 0.45
+	hud_prompt.offset_left = -420
+	hud_prompt.offset_right = -30
+	hud_prompt.offset_top = 78
+	hud_prompt.offset_bottom = 110
+	hud_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud_prompt.add_theme_font_size_override("font_size", 17)
 	hud_prompt.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
 	hud_prompt.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	hud_prompt.add_theme_constant_override("outline_size", 6)
@@ -1023,7 +1048,12 @@ func _physics_process(delta: float) -> void:
 			dist = d
 	near_port = GameState.port_id
 	near = dist < 90.0
-	hud_info.text = L.t("HUD_SAIL", {"kn": "%.1f" % (abs(ship_speed) * 1.94), "hdg": "%03d" % int(fposmod(-rad_to_deg(ship_heading), 360.0)), "port": _port_name(), "dist": int(dist)}) + "\n" + L.t("HUD_FUNDS", {"coins": GameState.coins, "used": GameState.cargo_used(), "cap": GameState.cargo_cap()})
+	hud_title.text = _port_name()
+	hud_val.speed.text = "%.1f kn" % (abs(ship_speed) * 1.94)
+	hud_val.compass.text = "%03d°" % int(fposmod(-rad_to_deg(ship_heading), 360.0))
+	hud_val.port.text = "%d m" % int(dist)
+	hud_val.coin.text = str(GameState.coins)
+	hud_val.crate.text = "%d/%d" % [GameState.cargo_used(), GameState.cargo_cap()]
 	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
 	if market and market.visible:
 		hud_prompt.text = ""
@@ -1031,7 +1061,9 @@ func _physics_process(delta: float) -> void:
 	if map_btn:
 		map_btn.text = L.t("MAP_OPEN")
 		map_btn.visible = not (market and market.visible) and not (map_ui and map_ui.visible)
-	hud_info.visible = hud_title.visible
+	hud_panel.visible = hud_title.visible
+	for c in hud_face:
+		c.visible = hud_title.visible
 	# 교역소가 열려 있으면 장부 버튼을 숨긴다(창의 닫기 버튼과 겹치지 않게, 한 화면 한 창)
 	if ledger_ui and ledger_ui.toggle:
 		ledger_ui.toggle.visible = not (market and market.visible)

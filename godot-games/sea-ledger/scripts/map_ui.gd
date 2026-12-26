@@ -49,7 +49,7 @@ func _ready() -> void:
 	panel.anchor_bottom = 0.0
 	panel.offset_top = 90
 	panel.offset_bottom = 90
-	panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 34))
+	panel.add_theme_stylebox_override("panel", UISkin.card(true) if UISkin.small() else UISkin.box("ui_parchment.png", 40, 46))
 	add_child(panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)

@@ -217,19 +217,32 @@ func _compact_content_width() -> float:
 func _narrow() -> bool:
 	return OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 
-func _card(head: String, body: String, buttons: Array) -> void:
+func _card(head: String, body: String, buttons: Array, art: Texture2D = null, strip := Color(0, 0, 0, 0)) -> void:
 	var bg := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.55, 0.40, 0.22, 0.10)
-	sb.border_color = Color(0.55, 0.40, 0.22, 0.45)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
+	var sb := UISkin.card(_narrow())
 	bg.add_theme_stylebox_override("panel", sb)
 	var nar := _narrow()
 	var row: BoxContainer = VBoxContainer.new() if nar else HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	bg.add_child(row)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if strip.a > 0.0:   # 왼쪽 띠 = 상태(금 받을 수 있음 · 남 지금 할 일 · 갈색 나중)
+		var st := ColorRect.new()
+		st.color = strip
+		st.custom_minimum_size = Vector2(6, 0)
+		line.add_child(st)
+	if art:
+		var im := TextureRect.new()
+		im.texture = art
+		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		im.custom_minimum_size = Vector2(48, 48) if nar else Vector2(68, 68)
+		if art.resource_path.ends_with(".svg"):
+			im.modulate = Color(0.48, 0.30, 0.13)
+			im.custom_minimum_size *= Vector2(0.72, 0.72)
+		line.add_child(im)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -241,7 +254,8 @@ func _card(head: String, body: String, buttons: Array) -> void:
 		var b := _label(body, 16, INK_SOFT)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_child(b)
-	row.add_child(info)
+	line.add_child(info)
+	row.add_child(line)
 	if not buttons.is_empty():
 		var br := HBoxContainer.new()
 		br.add_theme_constant_override("separation", 8)
@@ -250,6 +264,7 @@ func _card(head: String, body: String, buttons: Array) -> void:
 		for bt in buttons:
 			if nar:
 				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				(bt as Button).custom_minimum_size.y = 40
 			br.add_child(bt)
 		row.add_child(br)
 	list.add_child(bg)
@@ -382,7 +397,8 @@ func _quest_tab() -> void:
 		elif k == "win" and not e.active:
 			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
 		var tag := "★ " if q.get("strand") == "main" else ""
-		_card(tag + Quests.text(q, "name"), body, btns)
+		var art: Texture2D = GoodIcon.texture3d(str(q.goodId), port_id, false) if k == "deliver" else UISkin.icon({"visit": "flag", "win": "swords", "order_patrol": "ship"}.get(k, "find"))
+		_card(tag + Quests.text(q, "name"), body, btns, art, [Color(0.86, 0.60, 0.16), Color(0.20, 0.33, 0.52), Color(0.42, 0.52, 0.30), Color(0.66, 0.54, 0.38)][r])
 		shown += 1
 	if others > 12:
 		list.add_child(_label(L.t("Q_MORE", {"n": others - 12}), 15, INK_SOFT))
