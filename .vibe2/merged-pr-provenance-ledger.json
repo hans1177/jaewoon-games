@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_e225209e81b620e97fa68202",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8118",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "991b384e9ee7604a439a7ff56abb26d4462b8a9f",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8118,
-        "baseBranch": "main",
-        "headBranch": "fix/release-cycle-retired-policy-20261016",
-        "baseSha": "991b384e9ee7604a439a7ff56abb26d4462b8a9f",
-        "headSha": "0c2112f6f032ea5ae7b21886f3649840c593e373",
-        "mergeCommitSha": "ae5c55650aedee14f6910dd1a8770b807db2d77b",
-        "mergedAt": "2026-10-16T01:07:09Z",
-        "authorLogin": "hans1177",
-        "titleHash": "a9db9516331c70b016a7e54b222fb6a28567f0d3d8584876abb77b25b4775763",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/release-cycle-retired-policy-20261016",
-        "candidateSha": "0c2112f6f032ea5ae7b21886f3649840c593e373"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 11,
-        "deletedLineCount": 6,
-        "changedFiles": [
-          "roblox-games/simple-rpg/client/Game.client.luau",
-          "tools/company-release-production-cycle.mjs"
-        ],
-        "codingRelevantFiles": [
-          "roblox-games/simple-rpg/client/Game.client.luau",
-          "tools/company-release-production-cycle.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8118",
-        "merge-commit:ae5c55650aedee14f6910dd1a8770b807db2d77b",
-        "base-main:991b384e9ee7604a439a7ff56abb26d4462b8a9f"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_8642a77c15f3212c8ec94948",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -702507,6 +702389,144 @@
         "pull-request:22148",
         "merge-commit:0f74ebb18087cce596c53ea01a2d62d6e605f630",
         "base-main:2427ea2826d57ca453066bd01acb97d6ce6ed59c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_15cc484939cc6fccd33b5103",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-22145",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e081bdc5671556be75b97b14f1bc4a279596c3ce",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 22145,
+        "baseBranch": "main",
+        "headBranch": "gpt/lisbon-finger-pose-prototype",
+        "baseSha": "e081bdc5671556be75b97b14f1bc4a279596c3ce",
+        "headSha": "ff1f4db22055762a6753f6548864639f0dac0e54",
+        "mergeCommitSha": "c4690521d838bae0bc9da17185728a26b925f821",
+        "mergedAt": "2026-12-26T03:09:04Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c96e0af38295c87ae007c6bcf91664b6f109a03161d2b66d3e0530554c619eca",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "gpt/lisbon-finger-pose-prototype",
+        "candidateSha": "ff1f4db22055762a6753f6548864639f0dac0e54"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 687,
+        "deletedLineCount": 32,
+        "changedFiles": [
+          "godot-games/sea-ledger/docs/LISBON_FINGER_POSE_HOLD.md",
+          "godot-games/sea-ledger/scripts/avatar_appearance_registry.gd",
+          "godot-games/sea-ledger/scripts/avatar_appearance_registry_access.gd",
+          "godot-games/sea-ledger/scripts/avatar_customization_panel.gd",
+          "godot-games/sea-ledger/scripts/lisbon_finger_pose_prototype.gd",
+          "godot-games/sea-ledger/scripts/lisbon_natural_finger_motion.gd",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "tools/lisbon_linen_coif_v9/README.md",
+          "tools/lisbon_linen_coif_v9/build_coif_v9.py",
+          "tools/lisbon_linen_coif_v9/generate_private.py",
+          "tools/lisbon_linen_coif_v9/glb_roundtrip_v9.py",
+          "tools/lisbon_linen_coif_v9/render_relaxed_v9.py",
+          "tools/lisbon_lower_v2/README.md",
+          "tools/lisbon_lower_v2/recipes/build_skirt.py",
+          "tools/lisbon_lower_v2/source_manifest.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "tools/lisbon_linen_coif_v9/README.md",
+          "tools/lisbon_linen_coif_v9/build_coif_v9.py",
+          "tools/lisbon_linen_coif_v9/generate_private.py",
+          "tools/lisbon_linen_coif_v9/glb_roundtrip_v9.py",
+          "tools/lisbon_linen_coif_v9/render_relaxed_v9.py",
+          "tools/lisbon_lower_v2/README.md",
+          "tools/lisbon_lower_v2/recipes/build_skirt.py",
+          "tools/lisbon_lower_v2/source_manifest.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:22145",
+        "merge-commit:c4690521d838bae0bc9da17185728a26b925f821",
+        "base-main:e081bdc5671556be75b97b14f1bc4a279596c3ce"
       ],
       "capabilityDomains": [],
       "safety": {
