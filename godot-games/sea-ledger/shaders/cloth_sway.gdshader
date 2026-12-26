@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/cloth_wear.gdshaderinc"
 // 옷자락: 허리에서 멀수록 몸의 움직임을 늦게 따라오고, 옷감이 가벼울수록 물결친다(뼈 없이 폰에서도 가볍게)
 uniform sampler2D tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -14,6 +15,7 @@ uniform float rim = 0.0;
 uniform float flare = 0.0;     // 돌 때 퍼지는 폭(m)
 uniform vec3 mid = vec3(0.0);   // 골반 자리
 void vertex() {
+	lift = VERTEX.y;
 	float k = clamp((1.0 - UV.y) / reach, 0.0, 1.0);
 	vec3 rel = VERTEX - mid;
 	float a = atan(rel.x, rel.z);
@@ -28,10 +30,11 @@ void vertex() {
 }
 void fragment() {
 	vec2 u = UV * uvs;
-	ALBEDO = texture(tex, u).rgb * tint * 1.25;
+	vec4 w = worn(texture(tex, u).rgb * tint * 1.25, texture(rou, u).r, UV);
+	ALBEDO = w.rgb;
 	NORMAL_MAP = texture(nor, u).rgb;
 	NORMAL_MAP_DEPTH = 1.1;
-	ROUGHNESS = texture(rou, u).r;
+	ROUGHNESS = w.a;
 	SPECULAR = 0.3;
 	RIM = rim;
 	RIM_TINT = 0.8;

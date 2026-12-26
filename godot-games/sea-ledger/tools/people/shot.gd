@@ -54,6 +54,8 @@ func _go() -> void:
 				var hat: String = ["beret", "knit", "wide", "bandana", "turban", "gat", "square", "beret"][i] if what == "zhat" else ""
 				var hr: String = ["short02", "short04", "short01", "ponytail01", "braid01", "long01", "daenggi", "chonmage"][i] if what == "zhair" else ("short02" if i % 2 == 0 else "braid01")
 				list.append({"sex": "f" if hr in ["braid01", "daenggi"] else "m", "hat": hat, "hair": hr, "hair_col": ["dark", "blond", "brown", "chestnut", "red", "black", "black", "black"][i], "beard": "full" if i in [0, 2] and what != "zshoe" else "", "shoes": ["boots_fold", "shoes_low", "boots_tall", "boots_fold"][i % 4]})
+		"znew":
+			for q in [["pirate", "m", "bandana", "cutlass"], ["pirate", "f", "knit", "dagger"], ["soldier", "m", "wide", "spear"], ["sailor", "m", "knit", ""], ["sailor", "f", "", ""]]: list.append({"outfit": q[0], "sex": q[1], "hat": q[2], "arms": q[3], "beard": "full" if q[1] == "m" else ""})
 		"zgrip", "zgrip2":
 			for a2 in (["rapier", "axe", "spear", "crossbow"] if what == "zgrip" else ["matchlock_musket", "wheellock_pistol", "korean_gakgung", "katana"]): list.append({"arms": a2, "outfit": "hunter"})
 		"nations":
@@ -92,6 +94,12 @@ func _go() -> void:
 				hs[i].anim.seek(hs[i].anim.current_animation_length * (i % 5) / 5.0, true)
 				hs[i].anim.pause()
 			cam.position = Vector3(0, 1.7, 9.0); cam.look_at(Vector3(0, 0.85, -0.5)); cam.fov = 27
+		"znew":
+			for i in hs.size():
+				hs[i].position = Vector3((i - 2) * 0.95, 0, 0)
+				hs[i].rotation_degrees.y = [-25, 20, -10, 30, -30][i]
+				hs[i].guard()
+			cam.position = Vector3(0, 1.1, 6.0); cam.look_at(Vector3(0, 0.9, 0)); cam.fov = 21
 		"wear", "wear_back":
 			for i in hs.size():
 				hs[i].position = Vector3((i % 6 - 2.5) * 0.92 + (0.0 if i < 6 else 0.0), 0 if i < 6 else -2.05, 0)

@@ -174,6 +174,11 @@ for p in m.parts:
     if p['name'].startswith(('hair_','tie_')): v=p['p']/S+np.array([0,m.gy,0]); p['uv2']=np.stack([v[:,1]-(by+(v[:,2]-c[1])*tl),np.zeros(len(v))],1)
 O=lambda sp=1:('once',sp); L=lambda a,b:('loop',a,b)
 # --- 뼈 무게 옮기기: 겉옷은 바로 아래 옷과 똑같이 움직여야 뚫리지 않는다
+# --- 다른 제작자가 만든 옷: src/<조각>_<m|f>.obj (단위 m, glb 와 같은 좌표) 가 있으면 그 조각을 바꿔 끼운다
+DONOR={'shirt':'doublet','pirate_shirt':'doublet','gambeson':'doublet'}   # 새 조각은 어느 옷처럼 움직이나
+for f_ in sorted(glob.glob(os.path.join(os.environ.get('PEOPLE_SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')),f'*_{sex}.obj'))):
+    nm=os.path.basename(f_)[:-6]; v_,t_,q_,_=load_obj(f_); v_=(v_+np.array([0,m.gy*S,0]))/S; have=[p['name'] for p in m.parts]; new_=nm not in have; i_=have.index(DONOR.get(nm,'doublet') if new_ else nm); old=m.parts[i_]; m.add(nm,v_,t_,q_); new=m.parts.pop()
+    kd_=cKDTree(old['p']); d_,ix_=kd_.query(new['p'],k=4); w_=1/(d_+.004)**2; w_/=w_.sum(1,keepdims=True); new['W']=(old['W'][ix_]*w_[:,:,None]).sum(1); m.parts.__setitem__(i_,new) if not new_ else m.parts.append(new); print('바꿔 끼움',nm,len(new['p']))   # 뼈 무게는 바꾸기 전 옷에서 옮긴다
 PN={p['name']:p for p in m.parts}
 def follow(names,src,keep=0.):
     P_=np.concatenate([PN[x]['p'] for x in src]); W_=np.concatenate([PN[x]['W'] for x in src]); kd_=cKDTree(P_)
@@ -181,10 +186,6 @@ def follow(names,src,keep=0.):
         d_,ix_=kd_.query(PN[x]['p'],k=6); w_=1/(d_+.006)**2; w_/=w_.sum(1,keepdims=True); PN[x]['W']=(W_[ix_]*w_[:,:,None]).sum(1)*(1-keep)+PN[x]['W']*keep
 follow(['jerkin','jerkin_trim','buttons','coat','coat_trim','caftan','caftan_trim','git','necklace','cross'],['doublet'])
 follow(['belt','buckle','sash'],['doublet','hose']); follow(['boot_cuff','boot_strap','boot_buckle'],['boots_tall']); follow(['shoe_strap','shoe_buckle'],['shoes_low'])
-# --- 다른 제작자가 만든 옷: src/<조각>_<m|f>.obj (단위 m, glb 와 같은 좌표) 가 있으면 그 조각을 바꿔 끼운다
-for f_ in sorted(glob.glob(os.path.join(os.environ.get('PEOPLE_SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')),f'*_{sex}.obj'))):
-    nm=os.path.basename(f_)[:-6]; v_,t_,q_,_=load_obj(f_); v_=(v_+np.array([0,m.gy*S,0]))/S; i_=[p['name'] for p in m.parts].index(nm); old=m.parts[i_]; m.add(nm,v_,t_,q_); new=m.parts.pop()
-    kd_=cKDTree(old['p']); d_,ix_=kd_.query(new['p'],k=4); w_=1/(d_+.004)**2; w_/=w_.sum(1,keepdims=True); new['W']=(old['W'][ix_]*w_[:,:,None]).sum(1); m.parts[i_]=new; print('바꿔 끼움',nm,len(new['p']))   # 뼈 무게는 바꾸기 전 옷에서 옮긴다
 m_arm=[JI[x] for x in JI if 'upperarm' in x or 'lowerarm' in x or 'clavicle' in x]; m_arm=[JI[x] for x in JI if 'upperarm' in x or 'lowerarm' in x]
 # --- 겉에 덮여 안 보이는 천은 따로 떼어, 겉옷을 입으면 숨긴다(어떤 동작에서도 뚫고 나오지 않는다)
 def cut(nm,new,fn):

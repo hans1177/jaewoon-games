@@ -1,0 +1,2 @@
+다른 제작자가 만든 옷(단위 m, 게임 좌표). 굽기 = `human.py`.
+- `shirt_m/f`, `pirate_shirt_m/f`, `gambeson_m`: GPT 가공(#22196·#22197·#22200·#22201·#22202). 밑그림 = MakeHuman CC0 "Toigo fisherman sweater". 라이선스 CC0.

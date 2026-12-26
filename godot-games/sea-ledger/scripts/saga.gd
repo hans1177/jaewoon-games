@@ -38,7 +38,7 @@ static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
 		"life": {}, "life_day": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
-		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}}
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -53,6 +53,11 @@ static func restore(v: Variant) -> Dictionary:
 		elif v.has(k) and out[k] is int and v[k] is float:
 			out[k] = int(v[k])
 	out.captain = str(out.captain).substr(0, 12)
+	var ms := {}
+	for k in out.mastery:   # 무기 숙련: 무기 이름 → 0~9999
+		var x: Variant = out.mastery[k]
+		if k is String and k.length() < 32 and (x is float or x is int) and is_finite(float(x)): ms[k] = clampi(int(x), 0, 9999)
+	out.mastery = ms
 	if not out.look.is_empty(): out.look = load("res://scripts/captain_look.gd").pack(out.look)
 	out.companions = (out.companions as Array).filter(func(id): return _comp.has(str(id)))
 	for st in (out.stations as Dictionary).keys():

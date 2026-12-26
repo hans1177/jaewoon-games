@@ -984,6 +984,8 @@ HR_BUILD,체격,Build,体つき,体格
 HR_STRONG,근육,Muscle,筋肉,肌肉
 HR_OUTFIT,옷차림,Outfit,服装,套装
 HR_O_VOYAGER,항해사 가죽조끼,Voyager jerkin,航海士の革胴着,航海皮背心
+HR_O_PIRATE,해적 셔츠,Pirate shirt,海賊のシャツ,海盗衬衫
+HR_O_SOLDIER,누비 갑옷,Padded gambeson,綿入れ鎧下,绗缝甲衣
 HR_O_SAILOR,선원 셔츠,Sailor shirt,水夫のシャツ,水手衬衫
 HR_O_MERCHANT,상인 긴 외투,Merchant coat,商人の外套,商人长袍
 HR_O_HUNTER,탐험가 가죽옷,Explorer leathers,探検家の革服,探险皮衣
@@ -1099,3 +1101,62 @@ HR_M_DODGE,옆으로 피하기,Sidestep,身をかわす,侧闪
 HR_M_BLOCK,막기,Block,受け止める,格挡
 HR_M_HIT,맞음,Hit,被弾,受击
 HR_M_DOWN,쓰러짐,Fall,倒れる,倒下
+LB_HIT,공격,Attack,攻撃,攻击
+LB_DODGE,회피,Dodge,回避,闪避
+LB_GUARD,막기,Guard,防御,格挡
+LB_ULT,필살기,Finisher,必殺技,必杀技
+LB_KEYS,F 공격(누르고 있으면 연속) · R 회피 · G 막기 · Q 필살기,F attack (hold to chain) · R dodge · G guard · Q finisher,F 攻撃(長押しで連続)・R 回避・G 防御・Q 必殺技,F 攻击(按住连击) · R 闪避 · G 格挡 · Q 必杀技
+LB_START,무리가 길을 막았다!,A band blocks the road!,一味が道をふさいだ！,一伙人挡住了去路！
+LB_WIN,길을 열었다!,The road is clear!,道が開けた！,道路打通了！
+LB_LOSE,물러난다…,Falling back…,退く…,暂且撤退…
+LB_STREAK,{n}연타!,{n} hits!,{n}連撃！,{n}连击！
+LB_COMBO,무기 숙련 {n}단,Weapon rank {n},武器熟練 {n}段,武器熟练 {n}阶
+LB_RANK,무기 숙련이 {n}단이 됐다! 더 길게 이어 칠 수 있다,Weapon rank {n}! Your chain grows longer,武器熟練{n}段！より長く連撃できる,武器熟练升到{n}阶！连击更长
+LB_HEAVY,강타!,Heavy blow!,強打！,重击！
+LB_SWEEP,회전 베기!,Whirl!,回転斬り！,回旋斩！
+LB_RIPOSTE,역습!,Riposte!,反撃！,反击！
+LB_BEHIND,배후 잡기!,Back strike!,背後取り！,背后突袭！
+LB_PERFECT,완벽 회피! 지금 치면 두 배,Perfect dodge! Strike now for double,完璧な回避！今なら2倍,完美闪避！此刻攻击双倍
+LB_PARRY,완벽 방어! 빈틈이다,Perfect parry! It is open,完璧な防御！隙だ,完美格挡！有破绽
+LB_WARD,보호막이 막았다,The ward held,守りが防いだ,护盾挡住了
+LB_SLOW,몸이 둔해졌다,Slowed,体が重い,行动迟缓
+LB_POISON,맹독!,Poison!,猛毒！,剧毒！
+LB_MISS,피함,Evaded,回避,闪开
+LB_DISARM,무기 방어 무력화,Guard broken,構え崩し,防守瓦解
+LB_BOSS,두목이 나타났다!,The chief appears!,頭目が現れた！,头目出现！
+LB_LAST,두목의 최후 발악!,The chief's last stand!,頭目の最後のあがき！,头目的最后挣扎！
+LB_FAST,두목이 더 빨라졌다,The chief quickens,頭目が速くなった,头目变快了
+LB_REACH,크게 내려친 뒤가 빈틈,Its big slam leaves an opening,大振りの後が隙,重砸之后有破绽
+LB_RAGE,두목이 격분했다,The chief is enraged,頭目が激怒した,头目暴怒
+LB_W_BACK,약점: 등 뒤,Weak spot: back,弱点：背後,弱点：背后
+LB_W_CHARGE,약점: 돌진 뒤 빈틈,Weak spot: after its rush,弱点：突進の後,弱点：冲锋之后
+LB_W_CLOSE,약점: 가까이 붙기,Weak spot: close range,弱点：接近,弱点：贴身
+LB_W_BREAK,약점: 준비 중 끊기,Weak spot: interrupt,弱点：構え中,弱点：打断蓄力
+LB_W_SLAM,약점: 내려친 뒤 빈틈,Weak spot: after its slam,弱点：打ち下ろしの後,弱点：重砸之后
+LB_N_GRUNT,졸개,Raider,手下,手下
+LB_N_ARCHER,사수,Shooter,射手,射手
+LB_N_SHIELD,방패병,Shieldbearer,盾兵,盾兵
+LB_N_CHARGER,돌격병,Charger,突撃兵,突击兵
+LB_N_BOSS,두목,Chief,頭目,头目
+LB_S_WAVE,대지 충격파,Ground wave,大地の衝撃,大地冲击
+LB_S_CHARGE,돌진,Charge,突進,冲锋
+LB_S_ROAR,포효,Roar,咆哮,咆哮
+LB_S_FRENZY,광폭 연타,Frenzy,狂乱の連打,狂暴连打
+LB_S_SWEEP,원형 베기,Circle sweep,円斬り,环形横扫
+LB_S_GUARD,방진,Bulwark,防陣,防阵
+LB_S_RALLY,포위 신호,Rally,包囲の合図,包围信号
+LB_S_AMBUSH,매복 기습,Ambush,待ち伏せ,伏击
+LB_S_VOLLEY,삼방위 투척,Triple throw,三方投擲,三向投掷
+LB_S_CROSSFIRE,교차 투척,Crossfire,交差投擲,交叉投掷
+LB_S_RUPTURE,연속 지면 강타,Rupture,連続地割り,连续震地
+LB_S_SNARE,덫,Snare,罠,陷阱
+LB_K_BASH,한 놈은 내가 맡지!,This one is mine!,一人は任せろ！,这个交给我！
+LB_K_RALLY,선장! 밀어붙여!,Captain! Push on!,船長！押し込め！,船长！压上去！
+LB_K_VOLLEY,일제 사격!,Volley!,一斉射撃！,齐射！
+LB_K_SNIPE,한 발이면 충분해!,One shot is enough!,一発で十分！,一发就够！
+LB_K_HEAL,상처는 내가 맡지!,Let me tend that wound!,傷は任せて！,伤口交给我！
+LB_K_ARMOR,내가 막아 주겠어!,I will shield you!,私が守る！,我来挡住！
+LB_K_READ,지금이 빈틈이야!,Now is the opening!,今が隙だ！,现在有破绽！
+LB_K_LUCK,기운을 되찾아!,Catch your breath!,元気を出して！,打起精神！
+LB_PET,동물,Animal,動物,动物
+LB_NOBODY,동료,Mate,仲間,伙伴
