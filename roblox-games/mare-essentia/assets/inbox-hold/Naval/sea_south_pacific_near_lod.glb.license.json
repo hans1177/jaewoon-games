@@ -1,0 +1,36 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-naval-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_near.glb",
+      "gitBlobSha1": "7ca23b61158e8eb9ee48ba095035cb1468b85262",
+      "sha256": "2aab554eba4b0d88f508e40c9e5eb01770df5e6d32dba3ce062cfc581de52205",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Mesh-local vertex clustering with degenerate and duplicate triangle removal, original nodes, material assignments, UV coordinates and normals for retained vertices preserved. All meshes and material primitives retained. Visual appearance not reviewed.",
+  "tool": "GLB source editing",
+  "date": "2026-12-12",
+  "sourceSha256": "f64f1693520ae8f7caeb9e7e6cfa930e65fdfad4d7075b50ce7c5300b90159b9",
+  "sourceGitBlobSha1": "20d97a072a9b619ee6580070bc79b9e5b5716a4d",
+  "bytes": 191788,
+  "triangles": 2489,
+  "sourceBrief": "docs/battle_backdrops/naval/south_pacific.md",
+  "candidateTargetIds": [
+    "Naval/sea_south_pacific_near"
+  ],
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "geometryMetrics": {
+    "originalTriangles": 5938,
+    "meshes": 103,
+    "materials": 16,
+    "primitives": 115,
+    "maxVertexDisplacementRatio": 0.17376725921245345
+  }
+}
