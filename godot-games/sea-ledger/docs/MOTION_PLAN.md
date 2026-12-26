@@ -95,3 +95,9 @@
 - 나라 옷차림은 `Human.NATION`, 없는 나라는 `KIN`·`ZONE` 으로 고른다. 도구는 `Human.TOOLS`(두 손 도구는 자루가 양손을 지난다).
 - 보이기만 한다: 돈·저장·의뢰·직업 수는 건드리지 않는다.
 - 남은 일: 원주민 지역 옷, 밤 시간 귀가, 노점 상인.
+
+## 13. 큰 사람형 괴물 (tools/ogres, scripts/ogre.gd)
+- 정면 시트 한 장 + 관절 자리(`ref/sheets.json`) → 팔다리 길이·굵기를 재서 사람 뼈대를 늘이고 살·치마·뿔·눈·발톱을 붙인다. 동작·무기·효과는 사람 것 그대로.
+- 만들기: `python3 tools/ogres/ogre.py all assets/ogres assets/people/human_m.glb` · 촬영: `tools/ogres/shot.gd`
+- 지상전 유적·광산 두목 자리에만 나온다(`land_battle.REGION_OGRE`). 체력·피해·보상은 원본 두목 수치 그대로.
+- 구울·골렘·늑대인간은 맨손(발톱·주먹). 남은 일: 해골 해적 새 시트, 큰 무기 종류(쇠몽둥이·통나무).
