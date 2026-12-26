@@ -1,4 +1,5 @@
 extends Node3D
+const WardrobeCapture = preload("res://scripts/wardrobe_capture_gate.gd")
 const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const PortCity = preload("res://scripts/port_city.gd")
@@ -70,10 +71,19 @@ var touch: Control
 var quality := "high"
 
 func _ready() -> void:
+	var wardrobe_shot := "--shot-ui=wardrobe" in OS.get_cmdline_user_args()
+	if wardrobe_shot:
+		var request := WardrobeCapture.inspect(OS.get_cmdline_user_args(), GameState.no_save, DisplayServer.get_name()!="headless")
+		if request.has("reason"):
+			_wardrobe_capture_refused(request.reason)
+			return
+		L.lang=request.lang
+		L._apply_fonts()
+		L.changed.emit()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			shot_path = a.substr(7)
-		if a.begins_with("--lang="):
+		if a.begins_with("--lang=") and not wardrobe_shot:
 			L.set_lang(a.substr(7))
 		if a == "--test-events":
 			_smoke_events()
@@ -1501,6 +1511,9 @@ func _shot_explore(site_id: String) -> void:
 
 
 func _shot_ui(what: String) -> void:
+	if what=="wardrobe":
+		_shot_wardrobe()
+		return
 	set_physics_process(what in ["drama", "story"])
 	var ids: Array = Explore.data().cards.keys()
 	for i in 260:   # 도감이 어느 정도 찬 상태로
@@ -1633,4 +1646,42 @@ func _shot_ui(what: String) -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(shot_path)
+	get_tree().quit()
+
+func _wardrobe_capture_refused(reason:String)->void:
+	print("WARDROBE_CAPTURE_NOT_READY ",reason)
+	set_physics_process(false)
+	get_tree().quit(3)
+
+func _shot_wardrobe()->void:
+	set_physics_process(false)
+	if not GameState.no_save or not is_instance_valid(wardrobe_router) or not wardrobe_router.real_wardrobe_capture_available():
+		_wardrobe_capture_refused("catalog_unavailable")
+		return
+	if not wardrobe_router.open_initial_free(L.lang,null,false):
+		_wardrobe_capture_refused("route_unavailable")
+		return
+	for i in 3:await get_tree().process_frame
+	if not wardrobe_router.focus_real_wardrobe_capture():
+		_wardrobe_capture_refused("preview_unavailable")
+		return
+	var frames:Array[int]=[0]
+	var on_draw:=func():frames[0]+=1
+	RenderingServer.frame_post_draw.connect(on_draw)
+	var deadline:=Time.get_ticks_msec()+3000
+	while frames[0]<2 and Time.get_ticks_msec()<deadline:await get_tree().process_frame
+	RenderingServer.frame_post_draw.disconnect(on_draw)
+	var first:Dictionary=wardrobe_router.real_wardrobe_capture_receipt()
+	if frames[0]<2 or first.is_empty():
+		_wardrobe_capture_refused("render_unverified")
+		return
+	var screen:=get_viewport().get_texture().get_image()
+	var second:Dictionary=wardrobe_router.real_wardrobe_capture_receipt()
+	if second.is_empty() or first.token!=second.token or first.generation!=second.generation or first.rect!=second.rect or not WardrobeCapture.matches_screen(screen,second.image,second.rect,get_viewport().get_visible_rect().size):
+		_wardrobe_capture_refused("screen_unverified")
+		return
+	if not GameState.no_save or not WardrobeCapture.write_new(screen,shot_path):
+		_wardrobe_capture_refused("output_refused")
+		return
+	print("WARDROBE_CAPTURE_OK ",second.token.id," ",second.token.catalog_sha256," ",screen.get_size())
 	get_tree().quit()
