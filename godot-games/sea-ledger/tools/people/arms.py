@@ -93,6 +93,18 @@ A['flintlock_musket']=gun('butt','flint',1.08,.0120,shift(bands((.40,.68,.96),.0
 A['wheellock_pistol']=gun('grip','wheel',.40,.0105,join(ell(np.array([-.106,-.128,0]),np.array([.025,.025,.025]),16,10),shift(bands((.26,),.0175),(.006,0,0))),True)
 A['flintlock_pistol']=gun('grip','flint',.27,.0105,join(ell(np.array([-.102,-.122,0]),np.array([.024,.014,.021]),14,8),shift(bands((.20,),.0170),(.006,0,0))))
 A['ottoman_kubur']=gun('grip','flint',.32,.0115,join(ell(np.array([-.106,-.126,0]),np.array([.019,.026,.019]),14,8),shift(bands((.13,.17,.21,.25,.29),.0182),(.006,0,0))))
+# ---- 생활 도구: 원점 = 쥐는 곳, 일하는 끝 = +Y
+def bristle():   # 싸리비: 가는 가지 다발이 끝으로 퍼진다
+    rg=np.random.default_rng(3); g=[lath([(.78,.018),(.84,.034),(.92,.040),(1.00,.046),(1.05,.040)],16)]
+    for i in range(46):
+        a=rg.uniform(0,2*np.pi); q=rg.uniform(.2,1)**.5; L=rg.uniform(.24,.34)
+        g.append(curve(lambda t:(np.sin(a)*q*(.030+.050*t*t),.92+L*t,np.cos(a)*q*(.030+.050*t*t)),0,1,4,.0036,tp=1-.6*np.linspace(0,1,4)))
+    return join(*g)
+A['broom']={'wood':lath([(-.42,.010),(-.41,.0135),(0,.0145),(.80,.0135),(.90,.010)],12),'straw':bristle(),'rope':join(*[lath([(y-.007,.040),(y,.045),(y+.007,.040)],16) for y in (.86,.90,.94)])}
+A['mallet']={'wood':lath([(-.11,.012),(-.10,.0155),(0,.0145),(.21,.0135)],12,1,.8),'iron':join(rbox(np.array([0,.225,0]),np.array([.055,.020,.020]),8,14,10),lath([(.196,.016),(.254,.016)],10))}
+A['handsaw']={'steel':flat(blade(.52,.050,.022,.0016,y0=.06,fuller=False,tip=.04)),'wood':join(curve(lambda t:(.030*np.sin(np.pi*t),-.075+.15*t,0),0,1,12,.015,.012),curve(lambda t:(-.045-.018*np.sin(np.pi*t),-.075+.15*t,0),0,1,12,.013,.011),curve(lambda t:(.0-.045*t,-.075,0),0,1,5,.013),curve(lambda t:(.0-.045*t,.075,0),0,1,5,.013))}
+A['spade']={'wood':join(lath([(-.46,.010),(-.45,.0145),(0,.0150),(.62,.0150),(.70,.012)],12),curve(lambda t:(t*.055,-.46,0),-1,1,5,.013)),'iron':flat(blade(.30,.085,.070,.006,y0=.60,fuller=False,tip=.30))}
+A['rod']={'wood':lath([(-.30,.008),(-.29,.0135),(.10,.0130),(1.2,.0085),(2.45,.0028)],8),'rope':join(*[lath([(y-.012,.013),(y,.0155),(y+.012,.013)],10) for y in (.14,.17,.20)])}
 for n,ms in A.items():
     g=Glb(); J=g.j; J['nodes'].append({'name':n,'children':[]})
     for k,(P,u,F) in ms.items():

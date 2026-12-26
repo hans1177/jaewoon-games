@@ -379,6 +379,7 @@ func _process(d: float) -> void:
 	_ult_fx()
 	_tempo()
 	_status_tick(d)
+	_tool_tick()
 	var here := global_position
 	if _last == Vector3.INF: _last = here
 	var v := global_basis.inverse() * (here - _last) / d
@@ -417,8 +418,58 @@ func _process(d: float) -> void:
 			m.set_shader_parameter("flare", _fl * (0.35 + 0.65 * float(m.get_shader_parameter("flex"))))
 			m.set_shader_parameter("mid", skel.get_bone_global_pose(pb).origin)
 
+## 생활 동작마다 손에 드는 도구
+const TOOLS := {"sweep": "broom", "hammer": "mallet", "saw": "handsaw", "dig": "spade", "plant": "spade", "fish_cast": "rod", "fish_reel": "rod", "chop": "axe"}
+const TWO_TOOL := ["broom", "spade", "rod", "axe"]   # 두 손을 지나게 자루를 놓는다
+var tool_at: Node3D
+var tool_now := ""
+
+func _tool(k: String) -> void:
+	if k == tool_now or skel == null: return
+	if tool_at: tool_at.queue_free()
+	tool_at = null
+	tool_now = k
+	for c in skel.get_children():   # 도구를 들면 손에 든 무기는 치운다(허리 칼은 둔다)
+		if c is BoneAttachment3D and c.bone_name != "thigh_l": c.visible = k == ""
+	if k == "": return
+	tool_at = (load(DIR + "arm_%s.glb" % k) as PackedScene).instantiate()
+	for m in tool_at.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).material_override = _arm_mat(str(m.name))
+	skel.add_child(tool_at)
+	_tool_tick()
+
+## 도구는 손바닥 가운데에. 두 손 도구는 자루가 양손을 지나고, 일하는 끝은 아래쪽(낚싯대는 앞쪽)으로 간다
+func _tool_tick() -> void:
+	if tool_at == null: return
+	var c: Array = []
+	var ax := Vector3.UP
+	for sd in ["r", "l"]:
+		var h := skel.get_bone_global_pose(skel.find_bone("hand_" + sd))
+		var rh := skel.get_bone_global_rest(skel.find_bone("hand_" + sd)).origin
+		var at := func(n: String) -> Vector3: return skel.get_bone_global_rest(skel.find_bone(n + "_" + sd)).origin
+		var out: Vector3 = (at.call("index_01") - at.call("pinky_01")).normalized()
+		var fw: Vector3 = at.call("middle_01") - rh
+		var f2 := (fw - out * fw.dot(out)).normalized()
+		var inn := f2.cross(out) * (-1.0 if sd == "r" else 1.0)
+		c.append(h.origin + h.basis * (fw * 0.82 + inn * 0.027))
+		if sd == "r": ax = (h.basis * out).normalized()
+	if tool_now in TWO_TOOL:
+		var d: Vector3 = c[1] - c[0]
+		if d.length() > 0.10:
+			d = d.normalized()
+			var fwd := skel.get_bone_global_pose(skel.find_bone("pelvis")).basis * Vector3(0, 0, 1)
+			if (d.dot(fwd) + d.y * 0.6 < 0.0) if tool_now == "rod" else (d.y > 0.0 if tool_now != "axe" else d.dot(ax) < 0.0): d = -d
+			ax = d
+	var x := ax.cross(Vector3(0, 0, 1) if absf(ax.z) < 0.9 else Vector3(1, 0, 0)).normalized()
+	if tool_now == "handsaw":   # 톱은 앞으로 비스듬히 눕히고 날을 아래로
+		var fw2 := skel.get_bone_global_pose(skel.find_bone("pelvis")).basis * Vector3(0, 0, 1)
+		ax = (Vector3(fw2.x, 0, fw2.z).normalized() + Vector3(0, -0.42, 0)).normalized()
+		x = (Vector3.UP - ax * ax.y).normalized()
+	tool_at.transform = Transform3D(Basis(x, ax, x.cross(ax)), c[0])
+
 func play(s: String, blend := 0.35) -> void:
 	if anim == null: return
+	_tool(TOOLS.get(s, ""))
 	var clip := s
 	var h: String = str(ARMS[look.arms][3])
 	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
@@ -989,6 +1040,9 @@ func move(speed: float) -> void:
 ## 무기·도구: 손과 허리에 붙인다(tools/people/arms.py 가 만든 실물 크기, 원점 = 쥐는 곳, 날 = +Y)
 const ARM_MAT := {"steel": [Color(0.60, 0.62, 0.65), 0.26, 0.55], "iron": [Color(0.17, 0.165, 0.16), 0.42, 0.45], "brass": [Color(0.66, 0.46, 0.18), 0.34, 0.9]}
 func _arm() -> void:
+	if tool_at: tool_at.queue_free()
+	tool_at = null
+	tool_now = ""
 	for c in skel.get_children():
 		if c is BoneAttachment3D:
 			skel.remove_child(c)
@@ -1025,6 +1079,7 @@ func _arm_mat(k: String) -> Material:
 		"grip": return fabric("leather", Color(0.10, 0.05, 0.03), 1.0)
 		"horn": return fabric("satin", Color(0.13, 0.065, 0.03), 0.5)
 		"rope": return fabric("linen", Color(0.45, 0.38, 0.26), 1.0)
+		"straw": return fabric("linen", Color(0.40, 0.29, 0.13), 2.0)
 	var w := fabric("leather", Color(0.30, 0.17, 0.085), 0.4)
 	w.uv1_scale = Vector3(0.5, 0.12, 1)
 	return w
