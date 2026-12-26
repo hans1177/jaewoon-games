@@ -436427,6 +436427,62 @@
       },
       "createdAt": "2026-12-26T09:18:23.679Z",
       "updatedAt": "2026-12-26T09:33:05.587Z"
+    },
+    {
+      "id": "sys-qa-source-sync-7d1ad4e5070f010e33a62911",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/explore_scene.gd",
+        "godot-games/sea-ledger/scripts/explore_view.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/human_room.gd",
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/land_rules.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/tools/people/human.py",
+        "godot-games/sea-ledger/tools/people/shot.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:0f1f428964e2225b18da234b5855d9dd8fed7dc6",
+        "qa-auto-source-head:fbd76cae29be3da37fef568b324e25a0c70f6af7",
+        "qa-auto-source-blob:43c784c2f173ca53238acdbefc75636c8e9d552e:godot-games/sea-ledger/scripts/explore_scene.gd",
+        "qa-auto-source-blob:32a81cf9fc37b4083cc357b998842da0c07de4f6:godot-games/sea-ledger/scripts/explore_view.gd",
+        "qa-auto-source-blob:330512440547218c0126ec9a582db4f085fd7c52:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:138d71d6fc3ae702761ea1f2b29cc2273047fa03:godot-games/sea-ledger/scripts/human_room.gd",
+        "qa-auto-source-blob:90ab6166effc695cbc2fb65f5c6257c8b288f46d:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:25947bc9322e52e99f2eb5b102300cb33770c346:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:d13427cf0766c6a7d7233664d266cd8f830939ee:godot-games/sea-ledger/scripts/land_rules.gd",
+        "qa-auto-source-blob:28faac78392b45121000e560a7e85710ad62e528:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:dd4a4551af2a1776153c131c4149c951b7852dd0:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:d556ed3b3f35335ff020f1dba15c460d0ab18685:godot-games/sea-ledger/tools/people/human.py",
+        "qa-auto-source-blob:4184f73908c0bdeb8a2c79cea1405d10ef9e8980:godot-games/sea-ledger/tools/people/shot.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -439416,6 +439472,11 @@
       "createdAt": "2026-12-25T15:21:52.000Z"
     },
     {
+      "runId": "51810203318",
+      "head": "6a831d406fa53288daac529d4d84119a7346cb7e",
+      "createdAt": "2026-12-25T15:53:02.000Z"
+    },
+    {
       "runId": "51813468851",
       "head": "50860f51280caf45469db2c76c7bc113a3a6ecb2",
       "createdAt": "2026-12-25T16:19:22.000Z"
@@ -439614,6 +439675,11 @@
       "runId": "51910324944",
       "head": "59bccdce453728a13775f6ebfadb32ceb042a933",
       "createdAt": "2026-12-26T06:38:21.000Z"
+    },
+    {
+      "runId": "51930021806",
+      "head": "fbd76cae29be3da37fef568b324e25a0c70f6af7",
+      "createdAt": "2026-12-26T09:44:54.000Z"
     }
   ]
 }
