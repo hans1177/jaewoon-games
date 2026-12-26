@@ -183,7 +183,7 @@ func _build_title() -> void:
 	tl.add_child(title_ui)
 	title_ui.started.connect(func():
 		if ledger_ui: ledger_ui.begin_session()
-		(hud_face[0] as TextureRect).texture = load("res://scripts/faces.gd").hero()
+		_set_captain_hud_portrait(wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()) if is_instance_valid(wardrobe_router) else load("res://scripts/faces.gd").hero())
 		near_port = GameState.port_id
 		_build_port(GameState.port_id)   # 고른 나라의 항구에서 시작
 		_refresh_local_weather()
@@ -905,6 +905,15 @@ func _build_camera() -> void:
 	cam.far = 2500.0
 	add_child(cam)
 
+# Keep ring, layout and other HUD data untouched. Only the verified active
+# generated portrait replaces the captain image, not a pending starter draft.
+func _set_captain_hud_portrait(texture: Texture2D)->void:
+	if hud_face.is_empty() or not is_instance_valid(hud_face[0]): return
+	var face:=hud_face[0] as TextureRect
+	if face==null:return
+	if texture!=null:face.texture=texture
+	else:face.texture=load("res://scripts/faces.gd").hero()
+
 func _build_hud() -> void:
 	# Hidden until a trusted, pinned production manifest and ownership are supplied.
 	var wardrobe_layer := CanvasLayer.new()
@@ -912,6 +921,13 @@ func _build_hud() -> void:
 	add_child(wardrobe_layer)
 	wardrobe_router = load("res://scripts/wardrobe_access_router.gd").new()
 	wardrobe_layer.add_child(wardrobe_router)
+	wardrobe_router.active_portrait_changed.connect(_set_captain_hud_portrait)
+	wardrobe_router.selection_requested.connect(func(location:String,_selection:Dictionary,_captured:Dictionary):
+		# Only verified cabin Apply is an explicit update on this voyage.
+		# New starter captures are saved by the existing New writer.
+		if location=="cabin":
+			GameState.appearance_hint=wardrobe_router.active_appearance_hint()
+			GameState.save_game())
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	# 항해 정보판: 가죽판 위에 초상(금테)·항구 이름·아이콘 숫자. 글자만 떠 있어 배경에 묻히던 것을 바꿈

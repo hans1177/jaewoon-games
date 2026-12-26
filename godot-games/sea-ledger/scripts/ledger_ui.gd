@@ -167,7 +167,7 @@ func refresh() -> void:
 		wardrobe_btn.name = "CaptainWardrobe"
 		wardrobe_btn.pressed.connect(func():
 			if _session_active and open:
-				wardrobe_router.open_location("cabin", L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if GameState.nation_id == "portugal" and ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, "", false, true))
+				wardrobe_router.open_location("cabin", L.lang, wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()), "", false, true))
 		right.add_child(wardrobe_btn)
 	if _session_active and not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true

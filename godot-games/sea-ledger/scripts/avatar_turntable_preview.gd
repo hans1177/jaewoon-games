@@ -292,4 +292,4 @@ func capture_committed_portrait(registry:Registry) -> Dictionary:
 	if tex==null:
 		return _fallback("texture_unavailable")
 	generated_portrait_ready.emit(tex)
-	return {"ok":true,"generated":true,"texture":tex,"appearance":registry.export_for_game()}
+	return {"ok":true,"generated":true,"texture":tex,"appearance":registry.export_for_game(),"token":t.duplicate(true)}

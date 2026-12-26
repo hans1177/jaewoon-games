@@ -7,6 +7,7 @@ class_name AvatarCustomizationPanel
 signal apply_requested(selection: Dictionary, portrait: Dictionary)
 signal canceled
 const Access=preload("res://scripts/avatar_appearance_registry_access.gd")
+const PortraitReceipt=preload("res://scripts/captain_portrait_session.gd")
 const Offers=preload("res://scripts/wardrobe_offer_catalog.gd")
 const Preview=preload("res://scripts/avatar_turntable_preview_safe.gd")
 const TABS_ORDER:=["face","body","hair","outfit"]
@@ -255,6 +256,8 @@ var _shop_preview: Button
 var _shop_rows: Array[Dictionary] = []
 var _shop_choice := ""
 var _preview_only := false
+var _verified_session_apply := false
+var _last_verified_capture: Dictionary={}
 var _preview_only_message := ""
 
 ## A vetted complete preset can be staged for visual comparison without commit.
@@ -327,6 +330,21 @@ func _shop_preview_pressed()->void:
 			stage_preview_preset(row.assembly_id)
 			return
 
+func set_verified_session_apply(enabled: bool) -> void:
+	_verified_session_apply=enabled
+	if is_node_ready():_refresh()
+
+func verified_render_ready()->bool:
+	return is_instance_valid(_preview) and _preview.renderer_available() and _preview.has_display_avatar()
+
+func is_capture_busy()->bool:
+	return _busy
+
+# Only a successful actual capture currently being dispatched by this panel
+# can be accepted by its route. Public signal spoofing is not a receipt.
+func dispatched_verified_capture(capture:Dictionary)->bool:
+	return not _last_verified_capture.is_empty() and _last_verified_capture==capture and verified_render_ready()
+
 func set_preview_only(enabled: bool, message: String = "") -> void:
 	_preview_only = enabled
 	_preview_only_message = message
@@ -383,7 +401,7 @@ func _refresh()->void:
 	_populate_options()
 	_populate_clips()
 	_cancel.disabled=_busy
-	_apply.disabled=_preview_only or _busy or not active or scope!=Access.REAL_SCOPE
+	_apply.disabled=(_preview_only and not _verified_session_apply) or _busy or not active or scope!=Access.REAL_SCOPE or not verified_render_ready()
 	_front.disabled=not active or scope!=Access.REAL_SCOPE or _busy or not _preview.has_display_avatar()
 	_side.disabled=_front.disabled;_back.disabled=_front.disabled
 	_drag.visible=not _front.disabled
@@ -498,8 +516,11 @@ func _play_clip(p:OptionButton,i:int)->void:
 		_status.text=_word("failed")
 
 func _apply_pressed()->void:
-	if _preview_only or _busy or _scope()!=Access.REAL_SCOPE or not _registry.commit():
+	if (_preview_only and not _verified_session_apply) or _busy or _scope()!=Access.REAL_SCOPE or not verified_render_ready():
 		return
+	var previous:=_registry.token(false)
+	var draft:=_registry.token()
+	if previous.is_empty() or draft.is_empty() or not _registry.commit():return
 	var selection:=_registry.export_for_game()
 	if selection.is_empty():return
 	_busy=true
@@ -507,14 +528,19 @@ func _apply_pressed()->void:
 	_apply.disabled=true
 	var portrait:Dictionary=await _preview.capture_committed_portrait(_registry)
 	_busy=false
-	if selection!=_registry.export_for_game():
+	var committed:=_registry.token(false)
+	if selection!=_registry.export_for_game() or not _registry.current_token_matches(committed,false) or not PortraitReceipt.payload_matches(selection,portrait,committed):
+		# Capture failed: restore prior committed registry identity and keep
+		# requested appearance as a draft for retry, not as equipped state.
+		if _registry.begin_from(previous.id):_registry.stage_assembly(draft.id)
+		_preview.show_selection(_registry)
 		_refresh()
 		_status.text=_word("failed")
 		return
 	_refresh()
-	# Existing fallback portrait remains labeled as such in payload. No save
-	# or GameState mutation. Caller must separately confirm restart/continue.
+	_last_verified_capture=portrait.duplicate(true)
 	apply_requested.emit(selection,portrait)
+	_last_verified_capture.clear()
 
 func _cancel_pressed()->void:
 	if _busy:return
