@@ -13,7 +13,7 @@ void sky() {
 	if (h < 0.0) { COLOR = mix(horizon.rgb, ground.rgb, clamp(-h * 5.0, 0.0, 1.0)); }
 	else {
 		vec2 uv = vec2(atan(EYEDIR.x, -EYEDIR.z) / TAU + turn, 1.0 - asin(clamp(h, 0.0, 1.0)) / (PI * 0.5) * 0.9615 - 0.0385);
-		vec3 c = mix(textureLod(fair, uv, 0.0).rgb, textureLod(rain, uv, 0.0).rgb * mix(1.0, 0.45, dark), smoothstep(0.5, 0.75, cover));
+		vec3 c = mix(textureLod(fair, uv, 0.0).rgb, textureLod(rain, uv, 0.0).rgb * mix(1.0, 0.66, dark), smoothstep(0.5, 0.75, cover));
 		c = mix(c, c * top.rgb * 2.4, 0.18);
 		COLOR = mix(horizon.rgb, c, smoothstep(0.0, 0.10, h) * 0.85 + 0.15);
 	}

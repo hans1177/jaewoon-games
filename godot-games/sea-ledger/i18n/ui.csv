@@ -485,3 +485,68 @@ KN_ERA,"★ 시대가 바뀌었다: {name}! {story} (명성 +{fame}, +{coins}코
 KN_BLOCKED,아직 이어 설명할 수 없네. {name}: 먼저 {need}을(를) 이해해야 해요,Can't explain yet. {name}: first understand {need},まだ説明できない。{name}：先に{need}を理解する必要があります,还无法说明。{name}：需先理解{need}
 KN_CLOSED,{name}: 이 학문은 아직 열리지 않았어요(뿌리 학문 지식이 더 필요),{name}: this field isn't open yet (needs more root knowledge),{name}：この学問はまだ開かれていません,{name}：该学科尚未开放（需更多基础知识）
 KN_NONE,새로 보고할 발견이 없네. 더 탐험하고 오게.,Nothing new to report. Explore more.,新しく報告する発見はない。もっと探検してきなさい。,没有新的发现可报告。再去探索吧。
+TAB_EXPLORE,탐험,Explore,探検,探险
+EX_HEAD,{port} 둘레의 탐험지 {n}곳 · 모험 레벨 {lv},{n} sites around {port} · Adventure Lv.{lv},{port}周辺の探検地 {n}か所 · 冒険Lv.{lv},{port}周边探险地 {n}处 · 冒险等级{lv}
+EX_LINE,{days}일 · 보급품 {need} · 아직 못 찾은 것 {left}가지 · 발견 확률 {pct}%,{days} day(s) · {need} supplies · {left} left to find · {pct}% chance,{days}日 · 補給品{need} · 未発見{left}種 · 発見率{pct}%,{days}天 · 补给{need} · 尚有{left}种未发现 · 发现率{pct}%
+EX_GO,탐험하기,Set out,探検する,出发探险
+EX_NEXT,더 들어가기,Go deeper,奥へ進む,继续深入
+EX_SEARCH,흔적 조사하기,Examine the traces,痕跡を調べる,调查痕迹
+EX_BACK,돌아가기,Turn back,引き返す,返回
+EX_DONE,항구로 돌아가기,Return to port,港へ戻る,返回港口
+EX_STAGE,{name} · {a}/{b} 구역,{name} · area {a}/{b},{name} · 区域 {a}/{b},{name} · 区域 {a}/{b}
+EX_FAIL,이번에는 아무것도 찾지 못했다,Nothing was found this time,今回は何も見つからなかった,这次什么也没找到
+EX_NEED_LV,모험 Lv.{lv} 이상이 필요해요,Requires Adventure Lv.{lv},冒険Lv.{lv}以上が必要です,需要冒险等级{lv}
+EX_NEED_YEAR,{year}년부터 열리는 장소예요,Opens in {year},{year}年から開く場所です,{year}年起开放
+EX_NEED_SUP,"보급품이 부족해요 (필요 {need}, 보유 {have})","Not enough supplies (need {need}, have {have})",補給品が足りません（必要{need}、所持{have}）,补给不足（需要{need}，持有{have}）
+EX_ALL,이곳은 이미 모두 조사했어요,Everything here has been studied,ここはすべて調査済みです,此处已全部调查
+EX_NEED_CARD,먼저 알아야 할 것: {name},First learn: {name},先に知るべきこと：{name},需先了解：{name}
+EX_NEED_OTHER,다른 연구 경로에서만 얻는 지식이에요,Found only through other research,別の研究でのみ得られる知識です,只能通过其他研究获得
+EX_NONE,이 항구 둘레에는 알려진 탐험지가 없어요,No known sites around this port,この港の周辺に探検地はありません,此港周边没有已知探险地
+RW_FOUND,새로운 발견,New discovery,新たな発見,新发现
+RW_WHY,얻은 까닭,How it was found,見つけた経緯,获得缘由
+RW_CARD,도감에 남기기,Record in the codex,図鑑に記す,记入图鉴
+RW_QUEST,의뢰 완료,Commission complete,依頼達成,委托完成
+RW_FAME,명성,Fame,名声,名声
+RW_XP,모험 경험치,Adventure XP,冒険経験値,冒险经验
+WHY_BOT,{site}의 풀숲에서 잎과 꽃을 견주어 보고 표본을 눌러 담았다.,Compared leaves and flowers in the brush at {site} and pressed a specimen.,{site}の草むらで葉と花を見比べ、標本を押し花にした。,在{site}的草丛中比对叶与花，压制了标本。
+WHY_ZOO,{site}에서 발자국을 따라가 숨죽여 지켜보고 생김새를 그려 두었다.,"Followed tracks at {site}, watched in silence and sketched the animal.",{site}で足跡をたどり、息をひそめて観察し姿を描いた。,在{site}循着足迹屏息观察，画下了它的模样。
+WHY_MIN,{site}의 드러난 바위 결을 두드려 조각을 떼어 냈다.,Tapped an exposed seam at {site} and chipped off a sample.,{site}の露頭を叩いて欠片を採った。,在{site}敲击裸露岩脉，取下样本。
+WHY_RELIC,{site}에서 흙을 걷어 내고 사람이 만든 흔적을 확인했다.,Cleared the soil at {site} and confirmed the work of human hands.,{site}で土を払い、人の手による痕跡を確かめた。,在{site}拨开泥土，确认了人工痕迹。
+WHY_SITE,{site}을(를) 걸으며 돌의 크기와 놓인 방향을 재어 기록했다.,"Walked {site}, measuring the stones and noting how they were laid.",{site}を歩き、石の大きさと向きを測って記録した。,走遍{site}，测量并记录了石块的尺寸与朝向。
+WHY_GEO,{site}의 높은 곳에 올라 지형과 물길을 해도에 옮겼다.,Climbed high ground at {site} and charted land and currents.,{site}の高台に登り、地形と水の流れを海図に写した。,登上{site}高处，将地形与水流绘入海图。
+WHY_AST,{site}에서 맑은 밤을 기다려 하늘을 관측했다.,Waited for a clear night at {site} and observed the sky.,{site}で晴れた夜を待ち、空を観測した。,在{site}等到晴夜，观测了天空。
+WHY_MYTH,{site}에서 마을 어른들의 이야기를 여럿 듣고 서로 견주었다.,Gathered several elders' tales at {site} and compared them.,{site}で古老の話をいくつも聞き、比べ合わせた。,在{site}听取多位长者的故事并相互对照。
+WHY_MIL,{site}에 남은 무기와 기록을 살펴 쓰임새를 알아냈다.,Studied the arms and records left at {site} and learned their use.,{site}に残る武器と記録を調べ、使い方を知った。,查看{site}留存的兵器与记录，弄清了用途。
+WHY_BOOK,{site}에서 기록을 찾아 읽고 직접 확인한 것과 맞추어 보았다.,"Found and read records at {site}, checking them against what was seen.",{site}で記録を探して読み、自ら確かめたことと照らし合わせた。,在{site}查阅记录，并与亲眼所见相互印证。
+WHY_SEA,항해 중 뱃전에서 직접 보고 항해 일지에 적었다.,Seen from the ship's rail and written into the log.,航海中に船べりから見て、航海日誌に記した。,航行中于船舷亲见，并写入航海日志。
+CARD_GULF_WHY,열흘 넘는 긴 항해에서 바닷물이 늘 한쪽으로 흐르는 것을 일지에 적었다.,"On a voyage of over ten days, the log showed the sea always setting one way.",十日を超える航海で、海の水がいつも同じ向きに流れることを日誌に記した。,在十多天的远航中，日志记下了海水始终流向一方。
+CX_TITLE,바다의 백과사전,Encyclopedia of the Sea,海の百科事典,海之百科
+CX_OPEN,백과사전 펼치기,Open the encyclopedia,百科事典を開く,翻开百科
+CX_COUNT,{n} / {all} 기록,{n} / {all} recorded,{n} / {all} 記録,{n} / {all} 已记录
+CX_UNKNOWN,아직 비어 있는 쪽,A page still blank,まだ白紙のページ,仍是空白的一页
+CX_HINT,{port} 근처에서 흔적을 찾을 수 있다고 한다.,Traces are said to lie near {port}.,{port}の近くに痕跡があるという。,据说在{port}附近能找到线索。
+CX_HINT_SEA,먼바다를 항해하다 보면 만날 수 있다.,May be met while sailing open water.,外洋を航海していると出会えるかもしれない。,远洋航行时或可遇见。
+CX_DATE,{year}년 · {port}에서 기록,"Recorded at {port}, {year}",{year}年 · {port}にて記録,{year}年 · 记于{port}
+CX_PAGE,{a} / {b}쪽,p. {a} / {b},{a} / {b}頁,{a} / {b}页
+FIELD_BOTANY,식물,Plants,植物,植物
+FIELD_ZOOLOGY,동물,Animals,動物,动物
+FIELD_MINERAL,광물,Minerals,鉱物,矿物
+FIELD_RELIC,유물,Relics,遺物,文物
+FIELD_SITE,유적,Sites,遺跡,遗迹
+FIELD_ARCHITECTURE,건축,Architecture,建築,建筑
+FIELD_GEOGRAPHY,지리,Geography,地理,地理
+FIELD_WEATHER,날씨,Weather,気象,天气
+FIELD_NAVIGATION,항해술,Navigation,航海術,航海术
+FIELD_ASTRONOMY,천문,Astronomy,天文,天文
+FIELD_MYTH,신화,Myths,神話,神话
+FIELD_MYSTERY,수수께끼,Mysteries,謎,谜团
+FIELD_LOST,사라진 땅,Lost Lands,失われた地,失落之地
+FIELD_MILITARY,군사,Warfare,軍事,军事
+FIELD_MEDICINE,의학,Medicine,医学,医学
+FIELD_CHEMISTRY,화학,Chemistry,化学,化学
+FIELD_GOODS,산물,Goods,産物,物产
+FIELD_ART,예술,Arts,芸術,艺术
+FIELD_LANGUAGE,언어,Languages,言語,语言
+FIELD_PHILOSOPHY,철학,Philosophy,哲学,哲学
+FIELD_PHYSICS,물리,Physics,物理,物理
+FIELD_SHIPBUILDING,조선술,Shipbuilding,造船術,造船术

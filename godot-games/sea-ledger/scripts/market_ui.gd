@@ -1,4 +1,5 @@
 extends Control
+const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 ## 교역소 창(S2 디자인판). 로블록스판 UI 원화를 그대로 쓴다: 장정 테두리(ui_frame_book), 교역 배너(ui_strip_trade),
@@ -89,12 +90,12 @@ func _ready() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	col.add_child(tabs)
-	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
+	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["explore", "TAB_EXPLORE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
 		var tb := UISkin.button("", "paper", Vector2(150, 56))
 		tb.add_theme_font_size_override("font_size", 18)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.set_meta("key", spec[1])
-		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "yard": "ship", "port": "port"}[spec[0]])
+		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "explore": "find", "yard": "ship", "port": "port"}[spec[0]])
 		tb.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tb.pressed.connect(func():
 			tab = spec[0]
@@ -405,6 +406,46 @@ func _quest_tab() -> void:
 	if shown == 0:
 		list.add_child(_label(L.t("Q_NONE"), 16, INK_SOFT))
 
+## 탐험지 목록: 지금 갈 수 있는 곳 먼저. 무엇이 나올 수 있는지는 분야 아이콘으로만 알려 준다(정체는 가 봐야 안다).
+func _explore_tab() -> void:
+	var GS = GameState
+	var sites: Array = Explore.at(port_id).filter(func(x): return x.get("farm") != true)
+	var h := _label(L.t("EX_HEAD", {"port": GS.port_name(port_id), "n": sites.size(), "lv": int(GS.careers.adventure.level)}), 17, INK_SOFT)
+	list.add_child(h)
+	var rows: Array = []
+	for x in sites:
+		var why: Array = GS.site_block(x)
+		var done: bool = not why.is_empty() and why[0] == "EX_ALL"
+		rows.append([0 if why.is_empty() else (2 if done else 1), x, why])
+	rows.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and int(a[1].days) < int(b[1].days)))
+	for r in rows:
+		var x: Dictionary = r[1]
+		var left: Array = GS.explore_left(x)
+		var ok: bool = r[2].is_empty()
+		var body := L.t("EX_LINE", {"days": int(x.days), "need": GS.explore_need(x), "left": left.size(), "pct": int(round(GS.explore_chance() * 100.0))}) if left.size() > 0 else ""
+		if not ok:
+			body += ("\n" if body != "" else "") + L.t(r[2][0], r[2][1])
+		var pick := str(left[0]) if left.size() > 0 else str(x.pool[0])
+		_card(str(x.name), body, [_btn(L.t("EX_GO"), "gold", ok, func(): _explore_go(x); return ["", {}])] if r[0] < 2 else [], UISkin.icon(Explore.kind(pick)[0]),
+			[Color(0.86, 0.60, 0.16), Color(0.66, 0.54, 0.38), Color(0.42, 0.52, 0.30)][r[0]])
+	if rows.is_empty():
+		list.add_child(_label(L.t("EX_NONE"), 16, INK_SOFT))
+
+
+func _explore_go(site: Dictionary) -> void:
+	var run: Dictionary = GameState.explore_begin(site, func(): return randf())
+	if run.is_empty():
+		return
+	var v = load("res://scripts/explore_view.gd").new()
+	add_child(v)
+	v.open(run)
+	v.finished.connect(func(out: Dictionary):
+		if out.is_empty():
+			return
+		var lines: Array = (out.msgs as Array).filter(func(m): return m[0] == "CAREER_UP").map(func(m): return L.t(m[0], m[1]))
+		msg.text = " ".join(lines)
+		refresh())
+
 var scene_node: Control = null
 
 func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
@@ -441,8 +482,8 @@ func _chips(items: Array) -> void:
 		ic.texture = UISkin.icon(it[0])
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.custom_minimum_size = Vector2(16, 16) if nar else Vector2(20, 20)
-		ic.modulate = Color(0.98, 0.80, 0.42)
+		ic.custom_minimum_size = Vector2(20, 20) if nar else Vector2(28, 28)
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		h.add_child(ic)
 		h.add_child(_label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84)))
 		chips.add_child(pc)
@@ -490,6 +531,9 @@ func refresh() -> void:
 		return
 	if tab == "port":
 		_port_tab()
+		return
+	if tab == "explore":
+		_explore_tab()
 		return
 	if tab == "quest":
 		_quest_tab()

@@ -31,5 +31,7 @@ ports = json.loads((R/"data/ports.json").read_text())["Ports"]; kits = json.load
 bad = set(P) - set(ports); assert not bad, bad
 out = {p: dict(zip(("form", "coast", "veg"), P.get(p) or D[kits.get(p, {}).get("region", "atlantic_europe")])) for p in sorted(ports)}
 (R/"data/landforms.json").write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n")
+for p in ("edo", "messina", "agadir", "beirut", "valparaiso", "callao", "bergen", "sitka", "vancouver"): out[p]["snow"] = True   # 실제로 흰 봉우리가 보이는 곳만
+(R/"data/landforms.json").write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n")
 from collections import Counter
 print(len(out), Counter(v["form"] for v in out.values()), Counter(v["veg"] for v in out.values()))

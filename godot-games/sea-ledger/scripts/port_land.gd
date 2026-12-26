@@ -51,7 +51,7 @@ static func terrain_mat(sp: Dictionary) -> ShaderMaterial:
 	var form := str(sp.form)
 	m.set_shader_parameter("rock", Color(ROCK.get("chalk" if sp.coast == "chalk" else form, "80766a")))
 	m.set_shader_parameter("beach", Color("4d4640") if form == "volcano" else (Color("e2cfa4") if sp.veg in ["palm", "jungle"] else Color("cbb488")))
-	m.set_shader_parameter("snow", {"alps": 105.0, "fjord": 120.0, "volcano": 150.0 if sp.veg in ["eastasia", "temperate", "med"] else 999.0}.get(form, 999.0))
+	m.set_shader_parameter("snow", {"alps": 105.0, "fjord": 120.0, "volcano": 150.0}.get(form, 999.0) if sp.get("snow", false) else 999.0)
 	m.set_shader_parameter("strata", {"mesa": 1.0, "table": 0.6, "karst": 0.35, "dune": 0.0}.get(form, 0.45 if sp.coast in ["chalk", "cliff"] else 0.2))
 	return m
 
@@ -170,7 +170,7 @@ static func far_land(city: Node3D, sp: Dictionary, nz: FastNoiseLite, rng: Rando
 		card(t, Vector3(0, 4.6, 0), Vector3(cos(a), 0, sin(a)) * 5.0, Vector3.UP * 5.2, int(veg.far) if int(veg.far) != 3 else 0, Vector3(0, 1, 0), Color(1, 1, 1), 0.95)
 	var xf: Array = []
 	var tint: Array = []
-	for i in int((900 if low else 7000) * clampf(float(veg.dense), 0.2, 1.4)):
+	for i in int((900 if low else 4200) * clampf(float(veg.dense), 0.2, 1.4)):
 		var x := rng.randf_range(-900, 900)
 		var z := 300.0 + 480.0 * pow(rng.randf(), 1.4)
 		var h := far_h(sp, x, z, rn, nz, cx)
@@ -183,7 +183,7 @@ static func far_land(city: Node3D, sp: Dictionary, nz: FastNoiseLite, rng: Rando
 	multi(city, t.commit(), xf, tint, leaves, false)
 
 
-static func multi(parent: Node3D, mesh: Mesh, xf: Array, tint: Array, mat: Material, shadow := true) -> void:
+static func multi(parent: Node3D, mesh: Mesh, xf: Array, tint: Array, mat: Material, shadow := true, extra := false) -> void:
 	if xf.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -197,6 +197,8 @@ static func multi(parent: Node3D, mesh: Mesh, xf: Array, tint: Array, mat: Mater
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
 	n.material_override = mat
+	if extra:
+		n.add_to_group("extra_detail")   # 느린 기기에서 먼저 끄는 것
 	if not shadow:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(n)
@@ -411,7 +413,7 @@ static func plants(city: Node3D, hf: Callable, sp: Dictionary, rng: RandomNumber
 	grove.seed = rng.randi() % 9999
 	grove.frequency = 0.012
 	var dense: float = veg.dense
-	for i in int((340 if low else 2600) * dense):
+	for i in int((340 if low else 1700) * dense):
 		var x := rng.randf_range(-540, 540)
 		var z := rng.randf_range(-60, 325)
 		var h: float = hf.call(x, z)
@@ -422,7 +424,7 @@ static func plants(city: Node3D, hf: Callable, sp: Dictionary, rng: RandomNumber
 		if slope > 4.6 or (not town and dense < 1.4 and grove.get_noise_2d(x, z) < rng.randf_range(-0.3, 0.25)):
 			continue
 		add.call(bag[rng.randi() % bag.size()], Vector3(x, h - 0.3, -z), rng.randf_range(0.65, 1.25))
-	for i in 160 if low else 2400:   # 덤불·풀
+	for i in 120 if low else 700:   # 덤불·풀(항구에서는 멀어서 조금만)
 		var x := rng.randf_range(-330, 330)
 		var z := rng.randf_range(-40, 230)
 		var h: float = hf.call(x, z)
@@ -434,8 +436,17 @@ static func plants(city: Node3D, hf: Callable, sp: Dictionary, rng: RandomNumber
 			var x := rng.randf_range(128, 330) * (1.0 if rng.randf() < 0.5 else -1.0)
 			var z := rng.randf_range(-14, 14)
 			add.call(k, Vector3(x, maxf(float(hf.call(x, z)), -0.6), -z), rng.randf_range(0.8, 1.4))
-	for k in X:
-		multi(city, tree(k, rng), X[k], T[k], mat, k not in ["grass", "fern", "bush", "reed"])
+	for k in X:   # 앞쪽 나무만 그림자를 드리운다(먼 나무 그림자는 안 보이는데 값이 비쌌음)
+		var tiny: bool = k in ["grass", "fern", "bush", "reed"]
+		var near := [[], []]
+		var away := [[], []]
+		for i in X[k].size():
+			var g: Array = near if not tiny and -(X[k][i] as Transform3D).origin.z < 95.0 else away
+			g[0].append(X[k][i])
+			g[1].append(T[k][i])
+		var m := tree(k, rng)
+		multi(city, m, near[0], near[1], mat, true)
+		multi(city, m, away[0], away[1], mat, false, tiny)
 
 
 ## 갯바위·바위섬: 울퉁불퉁한 돌덩이

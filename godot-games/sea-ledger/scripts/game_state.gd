@@ -1,6 +1,7 @@
 extends Node
 signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
+const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
@@ -752,19 +753,107 @@ func resolve_voyage_choice(idx: int, rng: Callable) -> Array:
 
 # ---------- 도감(원판 Discovery.grantCard 중 데모 범위: 등록·출처 기록·보상 코인/명성) ----------
 func card_def(id: String) -> Dictionary:
-	return Voyage.sea_data().get("cards", {}).get(id, {})
+	var c: Dictionary = Voyage.sea_data().get("cards", {}).get(id, {})
+	return c if not c.is_empty() else Explore.data().get("cards", {}).get(id, {})
 
-func grant_card(id: String, method: String, msgs: Array) -> bool:
+const RARITY_XP := {"Common": 15, "Uncommon": 25, "Rare": 45, "Epic": 80, "Legendary": 150}   # 원판 Discovery.luau
+
+## 카드는 까닭이 있을 때만 준다: method(explore·voyage…)와 장소(site)를 함께 남겨 도감에서 다시 볼 수 있다.
+func grant_card(id: String, method: String, msgs: Array, site := "") -> bool:
 	var c := card_def(id)
 	if c.is_empty() or discovered.has(id):
 		return false
 	discovered[id] = true
 	card_origins[id] = {"portId": port_id, "day": day, "method": method}
+	if site != "":
+		card_origins[id]["siteId"] = site
 	coins += int(c.coins)
 	fame += int(c.fame)
 	msgs.append(["CARD_GOT", {"name": card_name(id), "rarity": rarity_name(str(c.rarity)), "coins": int(c.coins), "fame": int(c.fame)}])
+	_xp_msgs(msgs, "adventure", int(RARITY_XP.get(str(c.rarity), 15)))   # 원판 grantCard 와 같이 모험 경험치
 	changed.emit()
 	return true
+
+
+# ---------- 탐험 — 원판 Services/Discovery.luau siteBlockReason·Explore(현장 전투·이야기 전용 단서 경로는 아직 없음) ----------
+func explore_need(site: Dictionary) -> int:
+	return maxi(1, int(ceil(crew / 10.0))) * int(site.days)
+
+## 카드별 막힘 까닭. [] = 얻을 수 있음
+func card_block(id: String) -> Array:
+	var c: Dictionary = Explore.data().cards.get(id, {})
+	if c.is_empty() or c.get("study") == true:
+		return ["EX_NEED_OTHER", {}]
+	if c.get("fromYear") != null and year() < int(c.fromYear):
+		return ["EX_NEED_YEAR", {"year": int(c.fromYear)}]
+	var node := Knowledge.node(id)
+	if not node.is_empty() and (Knowledge.data().get("fused", {}) as Dictionary).has(str(node.disc)):
+		return ["EX_NEED_OTHER", {}]   # 융합 지식은 서재 연구로만(원판 grantCard)
+	for need in c.get("found", []) if c.get("found") is Array else []:
+		if not discovered.has(str(need)):
+			return ["EX_NEED_CARD", {"name": Explore.card_label(str(need))}]
+	for need in c.get("reported", []) if c.get("reported") is Array else []:
+		if reported.get(str(need)) != true:
+			return ["EX_NEED_CARD", {"name": Explore.card_label(str(need))}]
+	if c.get("quest") != null and not quests_done.has(str(c.quest)):
+		return ["EX_NEED_OTHER", {}]
+	if c.get("assist") != null and not (c.get("allow") != null and reported.get(str(c.allow)) == true):
+		return ["EX_NEED_OTHER", {}]
+	return []
+
+func explore_left(site: Dictionary) -> Array:
+	return (site.pool as Array).filter(func(id): return not discovered.has(str(id)) and card_block(str(id)).is_empty())
+
+func site_block(site: Dictionary) -> Array:
+	if site.get("farm") == true:
+		return ["EX_NEED_OTHER", {}]
+	if site.get("fromYear") != null and year() < int(site.fromYear):
+		return ["EX_NEED_YEAR", {"year": int(site.fromYear)}]
+	if int(careers.adventure.level) < int(site.minLevel):
+		return ["EX_NEED_LV", {"lv": int(site.minLevel)}]
+	if explore_left(site).is_empty():
+		for id in site.pool:
+			if not discovered.has(str(id)):
+				return card_block(str(id))
+		return ["EX_ALL", {}]
+	if supplies < explore_need(site):
+		return ["EX_NEED_SUP", {"need": explore_need(site), "have": supplies}]
+	return []
+
+## 발견 확률: 원판 min(0.95, 0.55 + 모험 레벨 보너스). 학문 특기 보너스는 아직 없어 0.
+func explore_chance() -> float:
+	return minf(0.95, 0.55 + Careers.discover_bonus(int(careers.adventure.level)))
+
+## 떠나기: 이번에 마주칠 후보를 원판과 같은 순서의 주사위로 고른다(장면의 증거를 이 후보에 맞추려고 먼저 뽑음). 아직 아무것도 쓰거나 주지 않는다.
+func explore_begin(site: Dictionary, rng: Callable) -> Dictionary:
+	if str(site.port) != port_id or not site_block(site).is_empty():
+		return {}
+	var left := explore_left(site)
+	rng.call()   # 원판의 빈 주사위(순서 보존)
+	return {"site": site, "card": str(left[int(floor(rng.call() * left.size())) % left.size()])}
+
+## 마지막 구역에서 정산: 보급·날짜를 쓰고, 확률에 들면 그 후보 카드를 준다. 못 찾아도 모험 경험치 5.
+func explore_finish(run: Dictionary, rng: Callable) -> Dictionary:
+	var out := {"ok": false, "card": "", "msgs": [], "coins": 0, "fame": 0, "xp": 0}
+	if run.is_empty() or str(run.site.port) != port_id or not site_block(run.site).is_empty() or discovered.has(run.card):
+		return out
+	out.ok = true
+	supplies -= explore_need(run.site)
+	day += int(run.site.days)
+	var c0 := coins
+	var f0 := fame
+	if rng.call() < explore_chance() and grant_card(run.card, "explore", out.msgs, str(run.site.id)):
+		out.card = run.card
+		out.xp = int(RARITY_XP.get(str(card_def(run.card).rarity), 15))
+	else:
+		out.msgs.append(["EX_FAIL", {}])
+		_xp_msgs(out.msgs, "adventure", 5)
+		out.xp = 5
+	out.coins = coins - c0
+	out.fame = fame - f0
+	save_game()
+	changed.emit()
+	return out
 
 # 도착 때 발견(원판 Sailing 순서: 해상 도감 굴림 → 10일 이상이면 35% 해류 카드)
 func voyage_discoveries(from_id: String, to_id: String, days: int, event_kind: String, rng: Callable, msgs: Array) -> void:
@@ -775,6 +864,8 @@ func voyage_discoveries(from_id: String, to_id: String, days: int, event_kind: S
 		msgs.append(["CARD_SEA_SEEN", {}])
 		grant_card(sea, "voyage", msgs)
 	if days >= 10 and rng.call() < 0.35:
+		if not discovered.has("geo_gulfstream"):
+			msgs.append(["CARD_GULF_WHY", {}])
 		grant_card("geo_gulfstream", "voyage", msgs)
 
 

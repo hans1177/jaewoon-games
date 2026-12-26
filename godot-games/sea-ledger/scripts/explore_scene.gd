@@ -1,6 +1,7 @@
 extends Node3D
-## 탐험 지형(눈높이). 장소(data/sites.json)와 항구의 지형·식생(port_land)으로 숲·풀밭·바위·개울·소품을 규칙으로 짓는다.
+## 탐험 지형(눈높이). 장소(data/explore.json)와 항구의 지형·식생(port_land)으로 숲·풀밭·바위·개울·소품을 규칙으로 짓는다.
 ## 화면만 만든다: 보상·카드·날짜 계산은 여기서 하지 않는다(원본 규칙 이식은 따로).
+const Explore = preload("res://scripts/explore.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Arch = preload("res://scripts/port_arch.gd")
 const HALF := 90.0
@@ -10,11 +11,6 @@ var sp: Dictionary
 var theme := "bot"
 var low := false
 var relief := 1.0
-
-
-static func sites() -> Dictionary:
-	var f := FileAccess.open("res://data/sites.json", FileAccess.READ)
-	return JSON.parse_string(f.get_as_text()) if f else {}
 
 
 func path_x(z: float) -> float:
@@ -40,7 +36,8 @@ func has_stream() -> bool:
 	return sp.veg not in ["desert"] and sp.form != "dune"
 
 
-func build(site: Dictionary, port_spec: Dictionary, is_low: bool) -> void:
+## find = 이번에 마주칠 카드(증거 소품을 여기에 맞춤)
+func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") -> void:
 	sp = port_spec
 	low = is_low
 	rng.seed = hash(str(site.name))
@@ -48,7 +45,7 @@ func build(site: Dictionary, port_spec: Dictionary, is_low: bool) -> void:
 	nz.frequency = 0.013
 	nz.fractal_octaves = 4
 	relief = {"flat": 0.35, "dune": 0.8, "hills": 0.9, "ridge": 1.3, "alps": 1.7, "fjord": 1.6, "volcano": 1.3, "karst": 1.2, "mesa": 1.1, "table": 1.1}.get(sp.form, 1.0)
-	theme = str(site.pool[0]).get_slice("_", 0) if not (site.pool as Array).is_empty() else "bot"
+	theme = {"WHY_MIN": "min", "WHY_ZOO": "zoo", "WHY_BOT": "bot", "WHY_SITE": "site", "WHY_RELIC": "relic"}.get(Explore.kind(find if find != "" else str(site.pool[0]))[1], "camp")
 	var leaves := ShaderMaterial.new()
 	leaves.shader = load("res://shaders/foliage.gdshader")
 	leaves.set_shader_parameter("leaves", load("res://assets/env/leaves.png"))
@@ -310,6 +307,16 @@ func _theme_props() -> void:
 		"zoo":
 			for i in 6: Arch.box(s, Vector3(-3 + i * 1.2, -0.4, 0), Vector3(-2.88 + i * 1.2, 1.25, 0.12), Arch.M("7a5a3a", 8))   # 관찰용 엄폐막
 			for y in [0.4, 0.85, 1.2]: Arch.box(s, Vector3(-3.1, y, -0.05), Vector3(3.2, y + 0.09, 0.03), Arch.M("7a5a3a", 8))
+		"camp":   # 이야기·기록·관측: 모닥불 둘레의 자리와 탁자 위 기록
+			for i in 9:
+				var a := TAU * i / 9.0
+				Arch.box(s, Vector3(cos(a) * 0.9 - 0.18, -0.1, sin(a) * 0.9 - 0.18), Vector3(cos(a) * 0.9 + 0.18, 0.22, sin(a) * 0.9 + 0.18), Arch.M("8b8b88", 5))
+			for i in 5: Arch.beam(s, Vector3(cos(i * 1.3) * 0.6, 0.05, sin(i * 1.3) * 0.6), Vector3(-cos(i * 1.3) * 0.1, 0.75, 0), 0.14, 0.14, Arch.M("3a2a1e", 8))
+			for i in 3: Arch.box(s, Vector3(-3.0 + i * 2.6, -0.2, 1.9), Vector3(-1.4 + i * 2.6, 0.45, 2.4), Arch.M("7a5a3a", 8))
+			Arch.box(s, Vector3(2.4, 0.85, -1.6), Vector3(4.6, 0.95, -0.4), Arch.M("8a6238", 8))
+			for q in [Vector3(2.5, 0, -1.5), Vector3(4.4, 0, -1.5), Vector3(2.5, 0, -0.55), Vector3(4.4, 0, -0.55)]: Arch.box(s, q + Vector3(0, -0.3, 0), q + Vector3(0.1, 0.86, 0.1), Arch.M("6b4a30", 8))
+			Arch.box(s, Vector3(2.8, 0.95, -1.35), Vector3(3.5, 1.02, -0.85), Arch.M("efe2c0", 10))
+			Arch.box(s, Vector3(3.75, 0.95, -1.25), Vector3(4.15, 1.08, -0.95), Arch.M("7a3026", 4))
 		_:
 			for i in 5:   # 약초밭 이랑 + 나무 팻말
 				Arch.box(s, Vector3(-4.0, -0.5, -4.0 + i * 1.7), Vector3(4.0, 0.22, -3.1 + i * 1.7), Arch.M("5b452f", 6))

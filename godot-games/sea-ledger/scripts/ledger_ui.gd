@@ -3,6 +3,7 @@ extends Control
 ## 왼쪽 면: 첫 목표 3줄(끝나면 줄 긋기). 오른쪽 면: 실제 거래 손익(고정 숫자 연출 없음, 장부 기록만).
 ## 열기/닫기는 오른쪽 위 '장부' 버튼(하단 고정 없음). 첫 이익은 금색 잉크로 크게 한 번.
 
+const Explore = preload("res://scripts/explore.gd")
 var book: TextureRect
 var frame: AspectRatioContainer
 var left: VBoxContainer
@@ -144,7 +145,14 @@ func refresh() -> void:
 		right.add_child(_line(L.t("LEDGER_TOTAL", {"pl": ("+" if total >= 0 else "-") + str(abs(total))}), _sz(21), GOLD_INK if total >= 0 else RED_INK, false, L.title_font))
 	# 도감(바다에서 본 것) — 최근 3개
 	var seen: Array = GS.discovered.keys()
-	right.add_child(_line(L.t("LEDGER_CODEX", {"n": seen.size(), "all": Voyage.sea_data().get("cards", {}).size()}), _sz(20), INK, false, L.title_font))
+	right.add_child(_line(L.t("LEDGER_CODEX", {"n": seen.size(), "all": Explore.total()}), _sz(20), INK, false, L.title_font))
+	var cb := UISkin.button(L.t("CX_OPEN"), "gold", Vector2(0, 46))
+	cb.icon = UISkin.icon("book")
+	cb.pressed.connect(func():
+		var c = load("res://scripts/codex_ui.gd").new()
+		add_child(c)
+		c.open())
+	right.add_child(cb)
 	for id in seen.slice(maxi(0, seen.size() - 3)):
 		var c: Dictionary = GS.card_def(id)
 		right.add_child(_line("· %s [%s]" % [GS.card_name(id), GS.rarity_name(str(c.get("rarity", "")))], _sz(17), INK))

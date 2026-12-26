@@ -197,7 +197,7 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 			var q := rng.randf_range(0.8, 1.0)
 			ct[c].append(Color(q, q, q))
 	for c in 6:
-		_multi(city, Arch.clutter(c, arch), cx[c], ct[c], _arch_mat())
+		Land.multi(city, Arch.clutter(c, arch), cx[c], ct[c], _arch_mat(), false, true)
 
 
 ## 창고·조선소·기중기·포대·풍차. 문화권에 맞는 벽·지붕을 쓴다.
