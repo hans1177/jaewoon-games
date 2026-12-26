@@ -1,16 +1,18 @@
 extends Control
-## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 오너 "기존 지도 잇잖아": 로블록스판 항해 지도와 같은
-## 장식 세계 해도 원화 event_chart_world 를 그대로 깐다. 항구 위치는 tools/chart_fit.py 가 그림의 해안선에 맞춰 만든 data/chart_ports.json.
+## S3 세계 지도·항해(Claude·GPT 설계안 보드 8057270319). 바탕은 ChartView: 원화 event_chart_world 의 그림체를 실제 해안선 선그림으로
+## 다시 그린 해도라 끝까지 확대해도 또렷하다. 항구는 실제 경위도에 놓인다. 바다는 원판 SeaAreas 의 해역 27조각으로 나뉜다.
 ## 아는 해역만 보이고 나머지는 안개. 항구를 누르면 거리·예상 일수·보급·마지막 시세(보장 아님)를 보여 주고 출항한다.
 ## 항해는 하루씩 지도 위를 움직이며, 사건은 로블록스판 Voyage 규칙으로 한 번 판정해 장부에 적는다.
 
 signal arrived(port_id: String)
 signal closed
 
-var world_tex: Texture2D
-var view_center := Vector2(0.45, 0.3)   # 해도 그림 위 가로·세로 비율(0~1)
-var view_span := 90.0                   # 화면 가로에 들어가는 경도 폭(확대 정도)
-var chart := {}                         # chart_ports.json: fit + 항구별 그림 좌표
+var view: ChartView
+var view_center := Vector2(0.5, 0.38)   # 해도 위 자리(메르카토르, 가로 0~1)
+var view_span := 60.0                   # 화면 가로에 들어가는 경도 폭(확대 정도)
+var zone := -1                          # 고른 해역 조각
+var zone_box: ScrollContainer
+var _glide: Tween
 var selected := ""
 var info: Label
 var sail_btn: Button
@@ -31,9 +33,8 @@ const INK := Color(0.20, 0.12, 0.05)
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	world_tex = load("res://assets/ui/event_chart_world.jpg")
-	var cf := FileAccess.open("res://data/chart_ports.json", FileAccess.READ)
-	chart = JSON.parse_string(cf.get_as_text()) if cf else {}
+	view = ChartView.new()
+	add_child(view)
 	fog = ColorRect.new()
 	fog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,7 +85,7 @@ func _ready() -> void:
 	icons.offset_top = 14
 	icons.add_theme_constant_override("separation", 6)
 	add_child(icons)
-	for spec in [["chart_zoom_in", func(): _zoom(0.8)], ["chart_zoom_out", func(): _zoom(1.25)], ["chart_compass", func(): view_center = _port_frac(GameState.port_id) + Vector2(0.03, 0.04); queue_redraw()]]:
+	for spec in [["chart_zoom_in", func(): _zoom(0.8)], ["chart_zoom_out", func(): _zoom(1.25)], ["chart_compass", func(): _go(_port_frac(GameState.port_id), 26.0)], ["chart_folded_map", _toggle_zones]]:
 		var tb := TextureButton.new()
 		tb.texture_normal = load("res://assets/ui/chart/%s.png" % spec[0])
 		tb.ignore_texture_size = true
@@ -92,6 +93,7 @@ func _ready() -> void:
 		tb.custom_minimum_size = Vector2(64, 64)
 		tb.pressed.connect(spec[1])
 		icons.add_child(tb)
+	_build_zone_box()
 	sail_btn.icon = UISkin.icon("ship")
 	sail_btn.expand_icon = true
 	sail_btn.add_theme_constant_override("icon_max_width", 40)
@@ -103,9 +105,11 @@ func _ready() -> void:
 
 func open_map() -> void:
 	var p := GameState.port(GameState.port_id)
-	view_center = _port_frac(GameState.port_id) + Vector2(0.03, 0.04)
+	view_center = _port_frac(GameState.port_id) + Vector2(0.012, 0.006)
+	zone = -1
+	zone_box.visible = false
 	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
-	view_span = 75.0 if narrow else 90.0
+	view_span = 46.0 if narrow else 60.0
 	selected = ""
 	log_label.text = ""
 	_refresh_text()
@@ -115,44 +119,129 @@ func open_map() -> void:
 func _scale() -> float:
 	return size.x / view_span
 
-# 해도 그림 좌표(0~1). 그림 가로:세로 = 1920:1080 이라 세로 1 은 가로 0.5625 만큼의 화면 길이.
-const AR := 1080.0 / 1920.0
-
-func _fit_sx() -> float:
-	return float(chart.get("fit", {}).get("sx", 0.0029))
-
 func _px_per_frac() -> float:
-	return size.x / (view_span * _fit_sx())
+	return size.x * 360.0 / view_span
 
 func frac_to_px(f: Vector2) -> Vector2:
-	var k := _px_per_frac()
-	return size * 0.5 + Vector2((f.x - view_center.x) * k, (f.y - view_center.y) * k * AR)
+	return size * 0.5 + (f - view_center) * _px_per_frac()
 
-# 항구가 아닌 경위도(항해 중 위치 등)는 맞춤 변환(fit)으로 바꾼다.
 func geo_frac(lon: float, lat: float) -> Vector2:
-	var ft: Dictionary = chart.get("fit", {})
-	return Vector2(float(ft.get("x0", -0.063)) + (lon + 180.0) * float(ft.get("sx", 0.0029)), float(ft.get("y0", 0.542)) - lat * float(ft.get("sy", 0.00573)))
+	return ChartView.merc(lon, lat)
 
 func ll_to_px(lon: float, lat: float) -> Vector2:
 	return frac_to_px(geo_frac(lon, lat))
 
 func _port_frac(pid: String) -> Vector2:
-	var c: Array = chart.get("ports", {}).get(pid, [])
-	if c.size() == 2:
-		return Vector2(float(c[0]), float(c[1]))
 	var p := GameState.port(pid)
 	return geo_frac(float(p.get("lon", 0)), float(p.get("lat", 0)))
 
+func _clamp_view() -> void:
+	view_span = clampf(view_span, 3.0, 300.0)
+	var half := size * 0.5 / maxf(_px_per_frac(), 1.0)
+	view_center.x = clampf(view_center.x, minf(half.x, 0.5), maxf(1.0 - half.x, 0.5))
+	var mid := (ChartView.Y0 + ChartView.Y1) * 0.5
+	view_center.y = clampf(view_center.y, minf(ChartView.Y0 + half.y, mid), maxf(ChartView.Y1 - half.y, mid))
+
+func _go(to: Vector2, span: float) -> void:   # 부드럽게 날아가기
+	if _glide: _glide.kill()
+	var from := view_center
+	var s0 := view_span
+	_glide = create_tween()
+	_glide.tween_method(func(t: float) -> void:
+		view_span = exp(lerpf(log(s0), log(span), t))
+		view_center = from.lerp(to, t)
+		queue_redraw(), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+func _zoom_at(p: Vector2, by: float) -> void:   # 손가락·마우스가 가리키는 자리를 붙잡고 확대
+	if _glide: _glide.kill()
+	var f := view_center + (p - size * 0.5) / _px_per_frac()
+	view_span = clampf(view_span * by, 3.0, 300.0)
+	view_center = f - (p - size * 0.5) / _px_per_frac()
+	queue_redraw()
+
+# ---------- 해역 조각 ----------
+const REGIONS := ["europe", "w_africa", "new_world", "indian", "far_east", "pacific"]   # 원판 Regions.luau 차례
+
+## 조각이 얼마나 밝혀졌나: 0 모름, 1 소문, 2 아는 바다, 3 들러 본 바다
+func zone_state(i: int) -> int:
+	var best := 0
+	for pid in view.zones[i].ports:
+		best = maxi(best, {"visited": 3, "known": 2, "rumored": 1}.get(GameState.knowledge(pid), 0))
+	return best
+
+func _zone_count(i: int) -> Vector2i:   # 들른 항구 / 있는 항구
+	var a := 0
+	for pid in view.zones[i].ports:
+		if GameState.knowledge(pid) == "visited": a += 1
+	return Vector2i(a, view.zones[i].ports.size())
+
+func _build_zone_box() -> void:
+	zone_box = ScrollContainer.new()
+	zone_box.anchor_bottom = 1.0
+	zone_box.offset_left = 88
+	zone_box.offset_right = 88 + 268
+	zone_box.offset_top = 14
+	zone_box.offset_bottom = -20
+	zone_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	zone_box.visible = false
+	add_child(zone_box)
+
+func _toggle_zones() -> void:
+	zone_box.visible = not zone_box.visible
+	if zone_box.visible: _fill_zones()
+
+func _fill_zones() -> void:
+	for c in zone_box.get_children(): c.queue_free()
+	var pc := PanelContainer.new()
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pc.add_theme_stylebox_override("panel", UISkin.card(true))
+	zone_box.add_child(pc)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	pc.add_child(col)
+	for r in REGIONS:
+		var ids: Array = range(view.zones.size()).filter(func(i): return view.zones[i].region == r)
+		var done := ids.filter(func(i): return zone_state(i) == 3).size()
+		var h := Label.new()
+		h.text = "%s  %d/%d" % [L.t("REG_" + r.to_upper()), done, ids.size()]
+		h.add_theme_font_size_override("font_size", 17)
+		h.add_theme_color_override("font_color", Color(0.45, 0.18, 0.08))
+		col.add_child(h)
+		for i in ids:
+			var st := zone_state(i)
+			var n := _zone_count(i)
+			var b := UISkin.button("%s   %d/%d" % [L.t("SEA_" + str(view.zones[i].id).to_upper()) if st > 0 else L.t("SEA_UNKNOWN"), n.x, n.y], "gold" if i == zone else "paper", Vector2(230, 44))
+			b.add_theme_font_size_override("font_size", 16)
+			b.modulate.a = [0.55, 0.8, 1.0, 1.0][st]
+			b.icon = load("res://assets/ui/chart/chart_anchor.png") if st == 3 else null
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 22)
+			b.pressed.connect(_pick_zone.bind(i, true))
+			col.add_child(b)
+
+func _pick_zone(i: int, fly := false) -> void:
+	zone = i
+	selected = ""
+	if fly and i >= 0:
+		var z: Dictionary = view.zones[i]
+		var w: float = maxf(float(z.box[2]) - float(z.box[0]), (float(z.box[3]) - float(z.box[1])) * size.x / maxf(size.y, 1.0))
+		_go(Vector2((float(z.box[0]) + float(z.box[2])) * 0.5, (float(z.box[1]) + float(z.box[3])) * 0.5), clampf(w * 360.0 * 1.15, 12.0, 130.0))
+	if zone_box.visible: _fill_zones()
+	_refresh_text()
+	queue_redraw()
+
 # ---------- 그리기 ----------
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), SEA)
-	if world_tex:
-		# 로블록스판과 같은 세계 해도 원화 한 장(장식 테두리·나침반·항로 점선 포함)
-		var tl := frac_to_px(Vector2.ZERO)
-		var br := frac_to_px(Vector2.ONE)
-		draw_texture_rect(world_tex, Rect2(tl, br - tl), false)
+	_clamp_view()
+	view.picked = zone
+	view.look(view_center, _px_per_frac())
 	var font := ThemeDB.fallback_font if L.body_font == null else L.body_font
-	for pid in GameState.data.get("Ports", {}):
+	var used: Array[Rect2] = []   # 이름이 겹치면 덜 중요한 쪽을 접는다(확대하면 나타난다)
+	var order: Array = GameState.data.get("Ports", {}).keys()
+	var rank := {}
+	for pid in order: rank[pid] = (0 if pid == selected else (1 if pid == GameState.port_id else {"visited": 2, "known": 3}.get(GameState.knowledge(pid), 4)))
+	order.sort_custom(func(a, b): return rank[a] < rank[b] if rank[a] != rank[b] else str(a) < str(b))
+	for pid in order:
 		var k: String = GameState.knowledge(pid)
 		if k == "unknown":
 			continue
@@ -161,11 +250,20 @@ func _draw() -> void:
 			continue
 		var c := Color(0.62, 0.12, 0.08) if pid == GameState.port_id else (INK if k == "visited" else Color(0.35, 0.26, 0.16, 0.7 if k == "known" else 0.35))
 		var r := 7.0 if pid == selected else (5.0 if k != "rumored" else 3.5)
+		draw_circle(at, r + 2.0, Color(0.96, 0.89, 0.72, 0.9))
 		draw_circle(at, r, c)
 		if pid == selected:
 			draw_arc(at, 13, 0, TAU, 32, Color(0.78, 0.55, 0.12), 3.0)
-		if k == "visited" or pid == selected or view_span < 50:
-			draw_string(font, at + Vector2(9, -6), GameState.port_name(pid), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, c)
+		if k == "visited" or pid == selected or view_span < 38:
+			var nm: String = GameState.port_name(pid)
+			var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			for o in [Vector2(9, -6), Vector2(-w - 9, -6), Vector2(9, 17), Vector2(-w - 9, 17)]:   # 네 자리 중 빈 곳
+				var r2 := Rect2(at + o + Vector2(-2, -14), Vector2(w + 4, 18))
+				if pid != selected and used.any(func(u: Rect2) -> bool: return u.intersects(r2)): continue
+				used.append(r2)
+				draw_string_outline(font, at + o, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 5, Color(0.97, 0.91, 0.76, 0.85))
+				draw_string(font, at + o, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, c)
+				break
 	# 항로 예정선·항해 중인 배
 	if selected != "" and voyage.is_empty():
 		_dash_line(_route_px(GameState.port_id, selected), Color(0.62, 0.12, 0.08, 0.85))
@@ -261,19 +359,22 @@ func _update_fog() -> void:
 	var sm := fog.material as ShaderMaterial
 	sm.set_shader_parameter("reveal", arr)
 	sm.set_shader_parameter("aspect", size.y / max(size.x, 1.0))
+	var st := PackedFloat32Array()
+	for i in 28: st.append([0.0, 0.25, 0.7, 1.0][zone_state(i)] if i < view.zones.size() else 0.0)
+	sm.set_shader_parameter("state", st)
+	for p in [["center", view_center], ["k", _px_per_frac()], ["px", size], ["zone", load("res://assets/ui/chart/chart_zone.png")]]: sm.set_shader_parameter(p[0], p[1])
 
 func _zoom(k: float) -> void:
-	view_span = clampf(view_span * k, 12.0, 360.0)
-	queue_redraw()
+	_go(view_center, clampf(view_span * k * k, 3.0, 300.0))
 
 # ---------- 입력: 끌어서 이동, 휠·두 손가락으로 확대, 눌러서 항구 선택 ----------
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var e := event as InputEventMouseButton
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-			view_span = clampf(view_span * 0.85, 12.0, 360.0); queue_redraw()
+			_zoom_at(e.position, 0.85)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-			view_span = clampf(view_span / 0.85, 12.0, 360.0); queue_redraw()
+			_zoom_at(e.position, 1.0 / 0.85)
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
 				dragging = true
@@ -285,11 +386,11 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and dragging:
 		var m := event as InputEventMouseMotion
 		var k := _px_per_frac()
-		view_center -= Vector2(m.relative.x / k, m.relative.y / (k * AR))
-		view_center = view_center.clamp(Vector2.ZERO, Vector2.ONE)
+		if _glide: _glide.kill()
+		view_center -= m.relative / k
 		queue_redraw()
 	elif event is InputEventMagnifyGesture:
-		view_span = clampf(view_span / (event as InputEventMagnifyGesture).factor, 12.0, 360.0); queue_redraw()
+		_zoom_at((event as InputEventMagnifyGesture).position, 1.0 / (event as InputEventMagnifyGesture).factor)
 
 func _pick(at: Vector2) -> void:
 	if not voyage.is_empty():
@@ -303,6 +404,12 @@ func _pick(at: Vector2) -> void:
 		if d < bd:
 			bd = d
 			best = pid
+	if best == "":   # 바다를 누르면 그 해역 조각
+		var z := view.zone_at(at)
+		if z >= 0 and z != zone:
+			_pick_zone(z)
+			return
+		zone = -1
 	selected = best
 	_refresh_text()
 	queue_redraw()
@@ -331,6 +438,15 @@ func _plan_to(pid: String) -> Dictionary:
 
 func _refresh_text() -> void:
 	close_btn.text = L.t("CLOSE")
+	if selected == "" and zone >= 0:
+		var z: Dictionary = view.zones[zone]
+		var n := _zone_count(zone)
+		var st := zone_state(zone)
+		var t := [L.t("SEA_" + str(z.id).to_upper()) if st > 0 else L.t("SEA_UNKNOWN"), L.t("REG_" + str(z.region).to_upper()) + " · " + L.t("SEA_STATE_%d" % st), L.t("SEA_PORTS", {"a": n.x, "b": n.y})]
+		if st > 0 and L.lang == "ko": t.append(str(z.story))
+		info.text = "\n".join(t)
+		sail_btn.visible = false
+		return
 	if selected == "":
 		info.text = L.t("MAP_HINT", {"port": GameState.port_name(GameState.port_id), "sup": GameState.supplies, "hull": GameState.hull})
 		sail_btn.visible = false
