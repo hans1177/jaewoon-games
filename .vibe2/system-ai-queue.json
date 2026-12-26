@@ -433662,6 +433662,130 @@
       "learningCandidate": true,
       "createdAt": "2026-12-26T03:55:37.286Z",
       "updatedAt": "2026-12-26T03:55:37.286Z"
+    },
+    {
+      "id": "sys-qa-source-sync-ce427bb267777019e4530a58",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/captain_avatar_visual.gd",
+        "godot-games/sea-ledger/scripts/wardrobe_access_router.gd",
+        "godot-games/sea-ledger/scripts/wardrobe_location_registry.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:95c812e6ca0b35a79269a7ceb016d086ef690b25",
+        "qa-auto-source-head:27f333e2cea4d14d8f3228fbe5c24df68ab632d1",
+        "qa-auto-source-blob:ae39dde34d2eb0d2c4bda5285d39e195701d8286:godot-games/sea-ledger/scripts/captain_avatar_visual.gd",
+        "qa-auto-source-blob:87a51afff3783bd0b4c665d68e391fba158cddd8:godot-games/sea-ledger/scripts/wardrobe_access_router.gd",
+        "qa-auto-source-blob:2e7619242e7642109169a5ecd9429142eaf0dcda:godot-games/sea-ledger/scripts/wardrobe_location_registry.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-75612892386da1099a4fa46b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/catch_result.gd",
+        "godot-games/sea-ledger/scripts/cinema.gd",
+        "godot-games/sea-ledger/scripts/codex_ui.gd",
+        "godot-games/sea-ledger/scripts/explore_scene.gd",
+        "godot-games/sea-ledger/scripts/explore_view.gd",
+        "godot-games/sea-ledger/scripts/explore.gd",
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/hunt_view.gd",
+        "godot-games/sea-ledger/scripts/life.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/net_cloth.gd",
+        "godot-games/sea-ledger/scripts/quests.gd",
+        "godot-games/sea-ledger/scripts/reward_scene.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/scripts/sfx.gd",
+        "godot-games/sea-ledger/scripts/story_scene.gd",
+        "godot-games/sea-ledger/tools/adopt_assets.py",
+        "godot-games/sea-ledger/tools/animals.py",
+        "godot-games/sea-ledger/tools/art_requests.py",
+        "godot-games/sea-ledger/tools/asset_links.py",
+        "godot-games/sea-ledger/tools/export_life.luau",
+        "godot-games/sea-ledger/tools/parity/parity.py",
+        "godot-games/sea-ledger/tools/sfx_gen.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3fa9c80ee36a47360b1ad64674dfb1e46f70bf76",
+        "qa-auto-source-head:8d717e10fb4ab2940322fd30f2b339219b7b74a2",
+        "qa-auto-source-blob:3ff672bf21a1a20b43d08af7efc3d604d8b712c2:godot-games/sea-ledger/scripts/catch_result.gd",
+        "qa-auto-source-blob:72bf481105fb3dd3b50b54ac566b7ae0b987fcb2:godot-games/sea-ledger/scripts/cinema.gd",
+        "qa-auto-source-blob:26720e52c1f575fdd33e4bb8201a46e44ac190af:godot-games/sea-ledger/scripts/codex_ui.gd",
+        "qa-auto-source-blob:481b5065864a85154ff095bd04833121cbcdca1d:godot-games/sea-ledger/scripts/explore_scene.gd",
+        "qa-auto-source-blob:d2414685aef693e97d023e3fbce7587c3b79cf49:godot-games/sea-ledger/scripts/explore_view.gd",
+        "qa-auto-source-blob:d36c0e87e5d54a908b2b74b6b2f52bcd7e25250d:godot-games/sea-ledger/scripts/explore.gd",
+        "qa-auto-source-blob:91eda94e5ec71e25ba76aad3d44a541cfc30ce28:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:c82d02c496b75b44ddc080cf773a08ddf0988b3d:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:bdbd2557e34b6760e3af6db6b082b85182f7f569:godot-games/sea-ledger/scripts/hunt_view.gd",
+        "qa-auto-source-blob:4f512bb2bc46dbd221b936690b9cc283d62da9c3:godot-games/sea-ledger/scripts/life.gd",
+        "qa-auto-source-blob:a94703559c2023c12431a4e16b1c5697e255a42f:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:e59e5e7e59bdad609f4d922b92ab3215fdd2323e:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:ae67795a75d8586bb65d58e0848edfcb96747f72:godot-games/sea-ledger/scripts/net_cloth.gd",
+        "qa-auto-source-blob:45c1cdb5fd64161182621a867e0fa9eee6996555:godot-games/sea-ledger/scripts/quests.gd",
+        "qa-auto-source-blob:8a74cc11947ff1b82f3b9ba788cf3bd54ad8214c:godot-games/sea-ledger/scripts/reward_scene.gd",
+        "qa-auto-source-blob:f28a1108ccf028c0b6c15fb2e349e6031c60c3bf:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:c1670ffbb83c289942a89c116052329e90675385:godot-games/sea-ledger/scripts/sfx.gd",
+        "qa-auto-source-blob:e148301278a6d6313cf2c3f5a94140e659081c00:godot-games/sea-ledger/scripts/story_scene.gd",
+        "qa-auto-source-blob:399b7dd53a43aa06c0a9821241d81fc035bc8f59:godot-games/sea-ledger/tools/adopt_assets.py",
+        "qa-auto-source-blob:eeb58bff6df725f9a047af6153199db9fdf93a91:godot-games/sea-ledger/tools/animals.py",
+        "qa-auto-source-blob:80c56f92b323448e163c64511c077581e4ee7e97:godot-games/sea-ledger/tools/art_requests.py",
+        "qa-auto-source-blob:78c3494048f916e0f79efd669c8f3db68ce3a50c:godot-games/sea-ledger/tools/asset_links.py",
+        "qa-auto-source-blob:e5022f4ab5eacec412741a355e9ba8aab7c96369:godot-games/sea-ledger/tools/export_life.luau",
+        "qa-auto-source-blob:5c99c066ff533425291a4351956dada4a540f601:godot-games/sea-ledger/tools/parity/parity.py",
+        "qa-auto-source-blob:1c222c3ef73073643107d2075c1dd3b5193f3c86:godot-games/sea-ledger/tools/sfx_gen.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -436719,6 +436843,16 @@
       "runId": "51886181075",
       "head": "4a7df5d45228e9d40e5560238a10271417895708",
       "createdAt": "2026-12-26T02:48:26.000Z"
+    },
+    {
+      "runId": "51894618565",
+      "head": "8d717e10fb4ab2940322fd30f2b339219b7b74a2",
+      "createdAt": "2026-12-26T04:08:04.000Z"
+    },
+    {
+      "runId": "51895120795",
+      "head": "27f333e2cea4d14d8f3228fbe5c24df68ab632d1",
+      "createdAt": "2026-12-26T04:12:47.000Z"
     }
   ]
 }
