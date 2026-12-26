@@ -27,6 +27,7 @@ var side: VBoxContainer
 var list: VBoxContainer
 var scroll: ScrollContainer
 var drag_from := {}
+var swing := 0
 
 func open(start: Dictionary) -> void:
 	look = Human.DEFAULT.duplicate(true)
@@ -365,7 +366,7 @@ func _refresh() -> void:
 			_slide("HR_STRONG", "strong", "", 0.0, 1.0, float(look.strong))
 		"cloth":
 			_chips("HR_OUTFIT", "outfit", Human.CLOTH.keys(), "HR_O_")
-			_chips("HR_SHOES", "shoes", ["boots_tall", "shoes_low"], "HR_S_")
+			_chips("HR_SHOES", "shoes", ["boots_tall", "boots_fold", "shoes_low"], "HR_S_")
 			for i in DYE_ON.size():
 				var hit: Array = DYE_ON[i].filter(func(n): return Human.CLOTH[look.outfit].has(n) or Human.HATS[look.hat].has(n))
 				if hit.is_empty(): continue
@@ -384,7 +385,18 @@ func _refresh() -> void:
 					else: a.append(k)
 					change("acc", a)))
 		"job":
-			_chips("HR_JOB", "arms", Human.ARMS.keys(), "HR_J_")
+			var jf := _flow("HR_JOB")
+			for j in Human.JOBS:
+				var id: String = Human.job_arms(j, str(look.get("nation", GameState.nation_id)))
+				jf.add_child(_btn(L.t("HR_J_" + str(j).to_upper()), str(look.arms) == id, func(): change("arms", id)))
+			jf.add_child(_btn(L.t("HR_J_NONE"), str(look.arms) == "", func(): change("arms", "")))
+			for g in Human.ARM_GROUPS:
+				var ids: Array = Human.ARM_GROUPS[g].filter(func(w): return int(Human.ARMS[w][4]) <= GameState.year())
+				_chips("HR_G_" + str(g).to_upper(), "arms", ids, "HR_W_")
+			list.add_child(_btn(L.t("HR_ATTACK"), true, func():
+				zoom_to = 0.0
+				swing += 1
+				man.attack(swing)))
 			var mv := _flow("HR_MOVES")
 			for a in Human.MOVES:
 				mv.add_child(_btn(L.t("HR_M_" + str(a).to_upper()), false, func():

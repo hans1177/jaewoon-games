@@ -1,4 +1,5 @@
 from build import *
+import stance
 from PIL import Image
 OUT=sys.argv[2] if len(sys.argv)>2 else 'out'; os.makedirs(OUT,exist_ok=True)
 BODYF=[(q) for q,g in zip(BF,BG) if g=='body']; BVI=np.array(sorted({a for q in BODYF for a,_ in q}))
@@ -70,12 +71,18 @@ class Maker:
         info={}
         for nm,(f,seg,cyc) in clips.items():
             Q,root,sp,L,e=convert(f'cmu/{f}.bvh',r2,seg,cyc)
-            low=min(min(fk(r2,Q,root,t)[1][x+'_'+d][1]-H[x+'_'+d][1] for x in ('foot','ball') for d in 'lr') for t in range(len(root))); root[:,1]-=low if nm!='climb' else 0
-            ti=g.acc(np.linspace(0,L,len(root)).astype('<f4')[:,None].reshape(-1),'SCALAR',5126,True)
-            an={'name':nm,'samplers':[],'channels':[]}
-            def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JI[n]+1,'path':path_}})
-            for n in Q: ch(n,'rotation',Q[n],'VEC4')
-            ch('pelvis','translation',root,'VEC3'); J['animations'].append(an); info[nm]={'speed':round(float(sp),3),'length':round(L,3),'loop_error':round(float(e),4)}
+            sets=[(nm,Q,root)]
+            if nm=='idle': sets=[('idle'+('_'+k if k else ''),*stance.stand(r2,Q,root,k)) for k in ['']+stance.HOLDS]+[(k2,*stance.stand(r2,{n:q[:60] for n,q in Q.items()},root[:60],k2)) for k2 in ('fire','pfire')]
+            for nm2,Q,root in sets:
+                low=min(min(fk(r2,Q,root,t)[1][x+'_'+d][1]-H[x+'_'+d][1] for x in ('foot','ball') for d in 'lr') for t in range(len(root))); root=root.copy(); root[:,1]-=low if nm!='climb' else 0
+                S2=[(nm2,Q,root)]+([(nm+'_'+k,*stance.carry(r2,Q,root,k)) for k in stance.HOLDS] if nm in('walk','run') else [])
+                for nm3,Q3,ro in S2:
+                    ti=g.acc(np.linspace(0,L if nm3 not in('fire','pfire') else 1.95,len(ro)).astype('<f4')[:,None].reshape(-1),'SCALAR',5126,True)
+                    an={'name':nm3,'samplers':[],'channels':[]}
+                    def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JI[n]+1,'path':path_}})
+                    for n in Q3: ch(n,'rotation',Q3[n],'VEC4')
+                    ch('pelvis','translation',ro,'VEC3'); J['animations'].append(an)
+            info[nm]={'speed':round(float(sp),3),'length':round(L,3),'loop_error':round(float(e),4)}
         g.save(path); return info
 def fing(Q,n):   # 손가락: 힘 뺀 자연스러운 굽힘
     for sd,sg in (('l',-1),('r',1)):

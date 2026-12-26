@@ -46,6 +46,7 @@ static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 	var l := base.duplicate(true)
 	var t: Dictionary = TYPES[n.type]
 	l.merge({"type": n.type, "skin": t.skin, "hair_col": t.hair, "eye": t.eye, "outfit": n.outfit, "hat": n.hat, "acc": (n.acc as Array).duplicate(), "dye": {}, "shoes": "shoes_low" if n.outfit in ["merchant", "caftan", "jeogori", "sailor"] else "boots_tall"}, true)
+	if str(l.arms) in ARM_GROUPS.blade: l.arms = NATION_SWORD.get(nid, "rapier")
 	l.hair = n.hair[0 if l.sex == "m" else 1] if n.has("hair") else HAIRS[l.sex][0]
 	if l.sex == "f" and nid == "korea":
 		l.hat = ""
@@ -67,11 +68,11 @@ static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 		elif l.outfit != "caftan": l.dye["doublet"] = Color(str(p.outer[2])).srgb_to_linear()
 		for k in ["hose", "wide"]: l.dye[k] = lo
 		for k in HATS[l.hat]:
-			if k != "hat_plume" and l.hat != "gat": l.dye[k] = h
+			if HATS[l.hat][k] is Array and k != "hat_plume" and l.hat != "gat": l.dye[k] = h
 	return l
 ## 한 번만 하고 돌아오는 동작 / 싸움 동작
-const ONCE := ["jump", "leap", "duck", "slash1", "slash2", "slash3", "thrust", "aim", "fish_cast", "plant", "pickup", "drink"]
-const FIGHT := ["slash1", "slash2", "slash3", "thrust", "aim", "duck"]
+const ONCE := ["jump", "leap", "duck", "slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "fish_cast", "plant", "pickup", "drink"]
+const FIGHT := ["slash1", "slash2", "slash3", "thrust", "aim", "fire", "pfire", "duck"]
 const MOVES := ["idle", "walk", "run", "jump", "leap", "duck", "guard", "slash1", "slash2", "slash3", "thrust", "aim", "fish_cast", "fish_reel", "chop", "dig", "hammer", "saw", "row", "sweep", "rope", "cook", "plant", "pickup", "drink", "climb", "push"]
 const TIES := {"sangtu": ["linen", Color(0.03, 0.03, 0.035)], "ming": ["satin", Color(0.10, 0.22, 0.20)], "ssang": ["satin", Color(0.45, 0.05, 0.06)], "chonmage": ["linen", Color(0.75, 0.73, 0.68)], "sohatsu": ["linen", Color(0.40, 0.06, 0.05)], "daenggi": ["satin", Color(0.42, 0.03, 0.05)], "jjok": ["satin", Color(0.55, 0.62, 0.56)], "suihatsu": ["linen", Color(0.80, 0.78, 0.72)]}
 const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기]
@@ -81,11 +82,31 @@ const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기
 	"hunter": {"doublet": ["linen", Color(0.30, 0.27, 0.19), 9.0], "jerkin": ["leather", Color(0.10, 0.075, 0.05), 0.6], "jerkin_trim": ["leather", Color(0.24, 0.15, 0.08), 1.0], "hose": ["linen", Color(0.13, 0.145, 0.09), 9.0], "belt": ["leather", Color(0.15, 0.08, 0.04), 1.0], "buckle": "iron", "pouch": ["leather", Color(0.15, 0.08, 0.04), 1.0]},
 	"caftan": {"doublet": ["linen", Color(0.62, 0.58, 0.49), 9.0], "caftan": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_skirt": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_trim": ["satin", Color(0.50, 0.33, 0.10), 1.0], "sash": ["satin", Color(0.48, 0.13, 0.05), 1.0], "wide": ["linen", Color(0.46, 0.40, 0.31), 9.0]},
 	"jeogori": {"doublet": ["satin", Color(0.40, 0.48, 0.50), 6.0], "git": ["linen", Color(0.74, 0.72, 0.68), 1.0], "goreum": ["satin", Color(0.16, 0.055, 0.075), 1.0], "wide": ["linen", Color(0.62, 0.60, 0.54), 9.0], "sash": ["linen", Color(0.10, 0.12, 0.18), 1.0]}}
-const HATS := {"": {}, "beret": {"hat_beret": ["velvet", Color(0.10, 0.03, 0.04), 1.0], "hat_plume": ["satin", Color(0.72, 0.68, 0.58), 1.0]}, "knit": {"hat_knit": ["wool", Color(0.26, 0.055, 0.04), 1.4]}, "wide": {"hat_wide": ["leather", Color(0.13, 0.095, 0.065), 0.6], "hat_band": ["leather", Color(0.30, 0.17, 0.08), 1.0]}, "bandana": {"hat_bandana": ["linen", Color(0.34, 0.05, 0.045), 1.0]}, "gat": {"hat_gat": ["linen", Color(0.022, 0.021, 0.022), 2.0], "gat_string": ["satin", Color(0.05, 0.05, 0.06), 1.0]}, "square": {"hat_square": ["linen", Color(0.03, 0.032, 0.045), 2.0]}, "turban": {"hat_turban": ["linen", Color(0.70, 0.67, 0.58), 1.0]}}
+const HATS := {"": {}, "beret": {"hat_beret": ["velvet", Color(0.10, 0.03, 0.04), 1.0], "hat_plume": ["satin", Color(0.72, 0.68, 0.58), 1.0], "hat_pin": "gold"}, "knit": {"hat_knit": ["knit", Color(0.30, 0.065, 0.05), 0.35]}, "wide": {"hat_wide": ["leather", Color(0.13, 0.095, 0.065), 0.6], "hat_band": ["leather", Color(0.30, 0.17, 0.08), 1.0], "hat_buckle": "brass", "hat_edge": ["leather", Color(0.26, 0.16, 0.08), 1.0]}, "bandana": {"hat_bandana": ["linen", Color(0.34, 0.05, 0.045), 1.0]}, "gat": {"hat_gat": ["mesh", Color(0.016, 0.015, 0.016), 0.5], "gat_beads": ["satin", Color(0.10, 0.04, 0.015), 1.0], "gat_band": ["satin", Color(0.02, 0.02, 0.022), 1.0], "gat_string": ["satin", Color(0.05, 0.05, 0.06), 1.0]}, "square": {"hat_square": ["linen", Color(0.03, 0.032, 0.045), 2.0]}, "turban": {"hat_turban": ["linen", Color(0.66, 0.63, 0.55), 1.0], "hat_gem": "gold"}}
 const ACC := {"collar": ["linen", Color(0.74, 0.72, 0.67), 2.0], "cross": "gold", "manggeon": ["linen", Color(0.028, 0.026, 0.028), 3.0], "earring": "gold", "necklace": "gold", "eyepatch": ["leather", Color(0.035, 0.028, 0.024), 1.0]}
 const METAL := {"brass": [Color(0.62, 0.43, 0.17), 0.36], "gold": [Color(0.90, 0.62, 0.22), 0.24], "iron": [Color(0.34, 0.34, 0.35), 0.48]}
-## 직업별 손에 든 것·허리에 찬 것: [오른손, 왼손, 허리]
-const ARMS := {"": [], "admiral": ["sword", "", "dagger"], "hunter": ["axe", "shield", ""], "explorer": ["crossbow", "", "dagger"], "merchant": ["staff", "", "dagger"], "navigator": ["astrolabe", "", "dagger"], "raider": ["cutlass", "", "dagger"], "guard": ["spear", "", "sword"]}
+## 무기(id = 원본 Weapons.luau): [오른손, 왼손, 허리, 드는 자세, 나오는 해]. 총은 시대가 와야 고를 수 있다
+const ARMS := {"": ["", "", "", "", 0],
+	"rapier": ["rapier", "", "dagger", "blade", 0], "cutlass": ["cutlass", "", "dagger", "blade", 0], "hwando": ["hwando", "", "", "blade", 0], "katana": ["katana", "", "", "blade", 0], "dao": ["dao", "", "", "blade", 0], "shamshir": ["shamshir", "", "dagger", "blade", 0], "talwar": ["talwar", "", "dagger", "blade", 0], "dagger": ["dagger", "", "", "blade", 0],
+	"axe": ["axe", "shield", "", "shield", 0], "doubleaxe": ["doubleaxe", "", "dagger", "blade", 0], "mace": ["mace", "shield", "", "shield", 0], "warhammer": ["warhammer", "", "dagger", "blade", 0], "spear": ["spear", "", "", "pole", 0],
+	"crossbow": ["crossbow", "", "dagger", "bow", 0], "english_longbow": ["", "english_longbow", "dagger", "arch", 0], "ottoman_composite": ["", "ottoman_composite", "", "arch", 0], "chinese_recurve": ["", "chinese_recurve", "", "arch", 0], "korean_gakgung": ["", "korean_gakgung", "", "arch", 0], "japanese_yumi": ["", "japanese_yumi", "", "arch", 0],
+	"matchlock_musket": ["matchlock_musket", "", "dagger", "bow", 0], "wheellock_pistol": ["wheellock_pistol", "", "dagger", "blade", 0], "tanegashima": ["tanegashima", "", "", "bow", 1543], "ottoman_kubur": ["ottoman_kubur", "", "dagger", "blade", 1650], "flintlock_musket": ["flintlock_musket", "", "dagger", "bow", 1680], "flintlock_pistol": ["flintlock_pistol", "", "dagger", "blade", 1680],
+	"staff": ["staff", "", "dagger", "pole", 0], "astrolabe": ["astrolabe", "", "dagger", "sight", 0]}
+const ARM_GROUPS := {"blade": ["rapier", "cutlass", "hwando", "katana", "dao", "shamshir", "talwar", "dagger"], "heavy": ["axe", "doubleaxe", "mace", "warhammer", "spear"], "bow": ["crossbow", "english_longbow", "ottoman_composite", "chinese_recurve", "korean_gakgung", "japanese_yumi"], "gun": ["matchlock_musket", "wheellock_pistol", "tanegashima", "ottoman_kubur", "flintlock_musket", "flintlock_pistol"], "tool": ["staff", "astrolabe"]}
+## 나라별 칼·활은 원본 Weapons.forCompanion 규칙
+const NATION_SWORD := {"japan": "katana", "korea": "hwando", "china": "dao", "ottoman": "shamshir", "malabar": "talwar"}
+const NATION_BOW := {"japan": "japanese_yumi", "korea": "korean_gakgung", "china": "chinese_recurve", "ottoman": "ottoman_composite", "england": "english_longbow"}
+const JOBS := ["admiral", "hunter", "explorer", "merchant", "navigator", "gunner", "guard"]
+static func job_arms(job: String, nid: String) -> String:
+	match job:
+		"admiral": return NATION_SWORD.get(nid, "rapier")
+		"hunter": return "axe"
+		"explorer": return NATION_BOW.get(nid, "crossbow")
+		"merchant": return "staff"
+		"navigator": return "astrolabe"
+		"gunner": return "matchlock_musket"
+	return "spear"
+const SLIDE := {"spear": -0.25, "staff": -0.31}   # 자루를 쥐는 높이
 const DEFAULT := {"sex": "m", "type": "med", "shape": "oval", "skin": 2, "hair": "short02", "hair_col": "dark", "eye": "brown", "beard": "", "age": 0.0, "build": 0.0, "strong": 0.0, "height": 1.0, "morph": {}, "shoes": "boots_tall", "outfit": "voyager", "hat": "", "acc": [], "arms": "", "dye": {}}
 static var _res := {}
 var look := {}
@@ -117,7 +138,7 @@ func build(l: Dictionary) -> Node3D:
 	anim = s.find_children("*", "AnimationPlayer", true, false)[0]
 	for a in anim.get_animation_list():
 		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ONCE else Animation.LOOP_LINEAR
-	anim.animation_finished.connect(func(_n): play("guard" if look.arms != "" and _state in FIGHT else "idle", 0.3))
+	anim.animation_finished.connect(func(_n): play("guard" if ARMS[look.arms][3] in ["blade", "shield"] and _state in ["slash1", "slash2", "slash3", "thrust"] else "idle", 0.3))
 	var gf := FileAccess.open(DIR + "gait.json", FileAccess.READ)
 	gait = JSON.parse_string(gf.get_as_text())[look.sex]
 	apply()
@@ -167,6 +188,14 @@ static func metal(k: String) -> StandardMaterial3D:
 
 static func fabric(kind: String, c: Color, scale_ := 5.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
+	if kind == "mesh":   # 말총으로 엮어 비치는 갓
+		m.albedo_texture = tex("fab_mesh.png")
+		m.albedo_color = c
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+		m.roughness = 0.5
+		m.uv1_scale = Vector3(scale_, scale_, 1)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		return m
 	m.albedo_texture = tex("fab_%s_dif.jpg" % ("linen" if kind == "wool" else kind))
 	m.albedo_color = c.lightened(0.0) * 1.25
 	m.normal_enabled = true
@@ -217,12 +246,19 @@ func apply() -> void:
 	apply_shape()
 	for n in parts:
 		var mi: MeshInstance3D = parts[n]
-		mi.visible = n in ["body", "eyes", "lashes", "brow"] or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or n == ("shoes_low" if CLOTH[look.outfit].has("wide") else str(look.shoes))   # 통바지엔 낮은 신
+		mi.visible = n in ["body", "eyes", "lashes", "brow"] or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or n == ("shoes_low" if CLOTH[look.outfit].has("wide") else str(look.shoes).replace("fold", "tall"))   # 통바지엔 낮은 신
 	var on := {}
 	on.merge(CLOTH[look.outfit])
 	on.merge(HATS[look.hat])
 	for k in look.acc:
 		on[k] = ACC[k]
+	if CLOTH[look.outfit].has("wide") or look.shoes == "shoes_low":
+		on["shoe_strap"] = ["leather", Color(0.10, 0.055, 0.03), 1.0]
+		on["shoe_buckle"] = "brass"
+	else:
+		on["boot_strap"] = ["leather", Color(0.085, 0.045, 0.025), 1.0]
+		on["boot_buckle"] = "brass"
+		if look.shoes == "boots_fold": on["boot_cuff"] = ["leather", Color(0.24, 0.13, 0.065), 0.8]
 	if TIES.has(look.hair):
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
 	for n in on:
@@ -234,7 +270,14 @@ func apply() -> void:
 		else:
 			var dc: Color = look.dye.get(n, on[n][1])
 			if n.ends_with("_skirt"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
-			else: _mat(n, fabric(on[n][0], dc, on[n][2]))
+			else:
+				var fm := fabric(on[n][0], dc, on[n][2])
+				var own := tex("%s_%s_nor.jpg" % [n, look.sex])   # 그 옷만의 주름 노멀맵(1024)이 있으면 쓴다
+				if own != null and fm is StandardMaterial3D:
+					fm.detail_enabled = false
+					fm.normal_texture = own
+					fm.uv1_scale = Vector3.ONE
+				_mat(n, fm)
 	var sk: Array = SKINS[int(look.skin)]
 	var b := _shader("human_skin")
 	b.set_shader_parameter("light_tex", tex("skin_%s_%s.jpg" % [sx, "asia" if float(w.get("asian", 0.0)) > 0.5 else "light"]))
@@ -268,6 +311,7 @@ func apply() -> void:
 			m.normal_texture = tex("shoe_low_nor.jpg")
 		_mat(q[0], m)
 	_arm()
+	if _state != "": play(_state if not _state in ONCE else "idle", 0.25)
 	grip()
 
 func _mat(n: String, m: Material) -> void:
@@ -304,36 +348,98 @@ func _process(d: float) -> void:
 			m.set_shader_parameter("stir", _stir)
 
 func play(s: String, blend := 0.35) -> void:
-	if anim and anim.has_animation(s) and (s != _state or s in ONCE):
+	if anim == null: return
+	var clip := s
+	var h: String = str(ARMS[look.arms][3])
+	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
+	if anim.has_animation(clip) and (clip != anim.current_animation or s in ONCE):
 		_state = s
 		anim.speed_scale = 1.0
-		anim.play(s, blend)
+		anim.play(clip, blend)
 		if s in ONCE: anim.seek(0.0)
 		grip()
 
+## 든 무기에 맞는 공격: 장총·쇠뇌 = 어깨에 대고 쏘기, 권총 = 팔 뻗어 쏘기, 활 = 당기기, 나머지 = 베기
+func attack(n := 0) -> void:
+	var a: String = look.arms
+	if a.ends_with("pistol") or a == "ottoman_kubur": play("pfire", 0.15)
+	elif ARMS[a][3] == "bow": play("fire", 0.15)
+	elif ARMS[a][3] == "arch": play("aim", 0.15)
+	elif ARMS[a][3] == "pole": play("thrust", 0.15)
+	else: play(["slash1", "slash2", "slash3"][n % 3], 0.15)
+
 ## 손가락: 힘 뺀 손 / 자루를 쥔 손(든 것이 있거나 도구를 쓰는 동작)
 const BOTH_HANDS := ["guard", "slash1", "slash2", "slash3", "thrust", "fish_cast", "fish_reel", "chop", "dig", "saw", "row", "sweep", "rope", "climb"]
+const GRIP_R := {"rapier": 0.012, "cutlass": 0.013, "dagger": 0.011, "katana": 0.013, "hwando": 0.013, "dao": 0.013, "shamshir": 0.012, "talwar": 0.012, "axe": 0.015, "doubleaxe": 0.015, "mace": 0.015, "warhammer": 0.016, "spear": 0.0145, "staff": 0.0145, "crossbow": 0.021, "shield": 0.013}
 func grip() -> void:
+	if skel == null: return
 	var l: Array = ARMS[look.arms]
-	for i in 2:
-		var hold: bool = _state in BOTH_HANDS or _state == "hammer" and i == 0 or l.size() > i and str(l[i]) != ""
-		var sg := 1.0 if i == 0 else -1.0
-		for f in {"index": 0.28, "middle": 0.36, "ring": 0.42, "pinky": 0.46}:
-			var a: float = ({"index": 1.15, "middle": 1.30, "ring": 1.36, "pinky": 1.40} if hold else {"index": 0.28, "middle": 0.36, "ring": 0.42, "pinky": 0.46})[f]
-			for j in 3:
-				var bn := skel.find_bone("%s_0%d_%s" % [f, j + 1, "r" if i == 0 else "l"])
-				skel.set_bone_pose_rotation(bn, Quaternion(_curl_axis(i, f), a * (0.75 if j == 0 else 1.0) * sg))
-		for j in 3:
-			skel.set_bone_pose_rotation(skel.find_bone("thumb_0%d_%s" % [j + 1, "r" if i == 0 else "l"]), Quaternion(Vector3(0, 1, 0), (0.42 if hold and j > 0 else 0.10) * -sg))
+	var two: bool = l[3] == "bow"
+	for i in 2:   # 0 = 오른손, 1 = 왼손
+		var sd := "r" if i == 0 else "l"
+		var thing := str(l[i])
+		if i == 1 and two: thing = str(l[0])
+		var tool: bool = _state in BOTH_HANDS or (_state == "hammer" and i == 0)
+		var armed := thing != "" and thing != "astrolabe"
+		var r: float = GRIP_R.get(thing, 0.0165 if armed else 0.016)
+		if i == 1 and two: r = 0.018
+		var trigger: bool = i == 0 and (two or ARM_GROUPS.gun.has(thing))
+		_fingers(sd, i == 0, armed or tool, r, trigger, thing == "astrolabe")
 
-## 손가락 마디가 굽는 축: 손등에서 본 손가락 줄의 가로 방향
-func _curl_axis(i: int, f: String) -> Vector3:
-	var sd := "r" if i == 0 else "l"
-	var p := func(n: String) -> Vector3: return skel.get_bone_global_rest(skel.find_bone(n + "_" + sd)).origin
-	var row: Vector3 = p.call("index_01") - p.call("pinky_01")
-	var dir: Vector3 = p.call(f + "_02") - p.call(f + "_01")
-	return (row - dir * row.dot(dir) / dir.length_squared()).normalized() * (1.0 if i == 0 else -1.0) * CURL
-const CURL := 1.0
+## 한 손의 손가락. 손바닥 쪽을 뼈에서 구해 왼손·오른손이 저절로 갈린다.
+## 쥘 때는 마디마다 자루에 닿을 때까지만 굽힌다. 안 쥘 때는 새끼로 갈수록 조금 더 굽은 힘 뺀 손.
+func _fingers(sd: String, right: bool, hold: bool, r: float, trigger: bool, pinch: bool) -> void:
+	var at := func(n: String) -> Vector3: return skel.get_bone_global_rest(skel.find_bone(n + "_" + sd)).origin
+	var hand: Vector3 = at.call("hand")
+	var ax: Vector3 = (at.call("middle_01") - hand).normalized()
+	var out: Vector3 = at.call("thumb_02") - hand
+	out = (out - ax * out.dot(ax)).normalized()
+	var back: Vector3 = ax.cross(out) * (1.0 if right else -1.0)   # 손등
+	var inn := -back                                              # 손바닥
+	var c: Vector3 = hand + (at.call("middle_01") - hand) * 0.80 + inn * 0.026   # 자루가 지나는 점, 방향 = out
+	var loose := {"index": 0.16, "middle": 0.24, "ring": 0.31, "pinky": 0.38}
+	for f in loose:
+		var p: Array = [at.call(f + "_01"), at.call(f + "_02"), at.call(f + "_03")]
+		p.append(p[2] + (p[2] - p[1]) * 0.85)
+		var turn := Basis.IDENTITY
+		var pos: Vector3 = p[0]
+		for j in 3:
+			var seg: Vector3 = p[j + 1] - p[j]
+			var axis: Vector3 = seg.cross(inn).normalized()   # 이 축으로 + 돌리면 손바닥 쪽
+			axis = (axis - ax * axis.dot(ax)).normalized()
+			var a: float = loose[f] * (0.8 if j == 0 else 1.15)
+			if pinch: a = 0.55 if j == 0 else 0.75
+			if hold:
+				a = 0.0
+				var lim: float = [1.35, 1.75, 1.15][j]
+				while a < lim:
+					var tip: Vector3 = pos + turn * Basis(axis, a + 0.04) * seg
+					var midp: Vector3 = pos + turn * Basis(axis, a + 0.04) * seg * 0.55
+					if minf(_off(tip, c, out), _off(midp, c, out)) < r + 0.0085: break
+					a += 0.04
+				if trigger and f == "index": a = [0.42, 0.75, 0.35][j]
+			skel.set_bone_pose_rotation(skel.find_bone("%s_0%d_%s" % [f, j + 1, sd]), Quaternion(axis, a))
+			turn = turn * Basis(axis, a)
+			pos += turn * seg
+	# 엄지: 자루를 사이에 두고 손가락 반대쪽에서 감싼다
+	var t: Array = [at.call("thumb_01"), at.call("thumb_02"), at.call("thumb_03")]
+	t.append(t[2] + (t[2] - t[1]) * 0.9)
+	var tb := Basis.IDENTITY
+	for j in 3:
+		var seg2: Vector3 = tb * (t[j + 1] - t[j])
+		var goal: Vector3 = (inn * 0.9 + ax * 0.25 + out * 0.35) if j == 0 else (ax * 0.85 + inn * 0.15 + out * 0.25)
+		if pinch: goal = (ax * 0.8 + inn * 0.7)
+		var turn2 := Quaternion.IDENTITY
+		var full: float = seg2.angle_to(goal.normalized())
+		var amt: float = [0.62, 0.55, 0.60][j] if hold else ([0.55, 0.40, 0.30][j] if pinch else [0.10, 0.10, 0.12][j])
+		if full > 0.01:
+			turn2 = Quaternion(tb.inverse() * seg2.cross(goal).normalized(), minf(full, amt))
+		skel.set_bone_pose_rotation(skel.find_bone("thumb_0%d_%s" % [j + 1, sd]), turn2)
+		tb = tb * Basis(turn2)
+
+func _off(p: Vector3, c: Vector3, d: Vector3) -> float:
+	var v := p - c
+	return (v - d * v.dot(d)).length()
 
 ## 실제 이동 속도에 맞춰 서기·걷기·달리기를 고르고 발놀림 빠르기를 맞춘다
 func move(speed: float) -> void:
@@ -347,14 +453,14 @@ func move(speed: float) -> void:
 
 
 ## 무기·도구: 손과 허리에 붙인다(tools/people/arms.py 가 만든 실물 크기, 원점 = 쥐는 곳, 날 = +Y)
-const ARM_MAT := {"steel": [Color(0.72, 0.74, 0.77), 0.24, 0.95], "iron": [Color(0.26, 0.255, 0.25), 0.46, 0.85], "brass": [Color(0.66, 0.46, 0.18), 0.34, 0.9]}
+const ARM_MAT := {"steel": [Color(0.60, 0.62, 0.65), 0.26, 0.55], "iron": [Color(0.17, 0.165, 0.16), 0.42, 0.45], "brass": [Color(0.66, 0.46, 0.18), 0.34, 0.9]}
 func _arm() -> void:
 	for c in skel.get_children():
 		if c is BoneAttachment3D:
 			skel.remove_child(c)
 			c.queue_free()
 	var l: Array = ARMS[look.arms]
-	for i in l.size():
+	for i in 3:
 		if l[i] == "":
 			continue
 		var at := BoneAttachment3D.new()
@@ -377,6 +483,7 @@ func _arm_mat(k: String) -> Material:
 		return m
 	match k:
 		"grip": return fabric("leather", Color(0.10, 0.05, 0.03), 1.0)
+		"horn": return fabric("satin", Color(0.13, 0.065, 0.03), 0.5)
 		"rope": return fabric("linen", Color(0.45, 0.38, 0.26), 1.0)
 	var w := fabric("leather", Color(0.30, 0.17, 0.085), 0.4)
 	w.uv1_scale = Vector3(0.5, 0.12, 1)
@@ -384,6 +491,7 @@ func _arm_mat(k: String) -> Material:
 
 func _pose(g: Node3D, k: String, slot: int) -> void:
 	var sd := "r" if slot == 0 else "l"
+	var arch: bool = ARM_GROUPS.bow.has(k) and k != "crossbow"
 	var hand := skel.get_bone_global_rest(skel.find_bone("hand_" + sd)).origin
 	var mid := skel.get_bone_global_rest(skel.find_bone("middle_01_" + sd)).origin
 	var thumb := skel.get_bone_global_rest(skel.find_bone("thumb_02_" + sd)).origin
@@ -402,13 +510,12 @@ func _pose(g: Node3D, k: String, slot: int) -> void:
 		g.basis = Basis(nz.cross(fx) * -1.0, fx, nz).orthonormalized()
 		g.position = fx * (hand - fore).length() * 0.62 + nz * 0.055
 		return
-	var up := out if k != "astrolabe" else -ax
-	if k in ["staff", "spear"]:   # 세워 짚는다
-		up = (out * 0.35 - ax).normalized()
-	elif k != "astrolabe":       # 칼끝이 앞쪽 아래로
-		up = (out + ax * 0.75).normalized()
-	var xx := (up.cross(palm)).normalized()
+	var up := out if k != "astrolabe" else -ax   # 자루는 손가락과 직각으로 쥔다
+	var xx := up.cross(palm).normalized()
 	g.basis = Basis(xx, up, xx.cross(up)).orthonormalized()
-	g.position = (mid - hand) * 0.86 + palm * -0.022
+	g.position = (mid - hand) * 0.80 + palm * -0.026 + up * float(SLIDE.get(k, 0.0))
 	if k == "astrolabe":
-		g.position = mid - hand + ax * 0.03
+		g.position = mid - hand + ax * 0.045
+	if arch:   # 시위가 몸 쪽으로 오게
+		g.basis = Basis(ax * -1.0, up, (ax * -1.0).cross(up)).orthonormalized()
+		g.position = (mid - hand) * 0.80 + palm * -0.024

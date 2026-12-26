@@ -40,7 +40,17 @@ func _go() -> void:
 			for i in 5: list.append({"sex": "f", "hair": "braid01"})
 		"moves", "moves2":
 			for n in (H.MOVES.slice(3, 13) if what == "moves" else H.MOVES.slice(13)):
-				for j in 3: list.append({"sex": "m" if list.size() / 3 % 2 == 0 else "f", "arms": "admiral" if n in ["guard", "slash1", "slash2", "slash3", "thrust"] else ("explorer" if n == "aim" else ""), "outfit": ["voyager", "sailor", "hunter"][list.size() / 3 % 3], "hair": "short02"})
+				for j in 3: list.append({"sex": "m" if list.size() / 3 % 2 == 0 else "f", "arms": "rapier" if n in ["guard", "slash1", "slash2", "slash3", "thrust"] else ("crossbow" if n == "aim" else ""), "outfit": ["voyager", "sailor", "hunter"][list.size() / 3 % 3], "hair": "short02"})
+		"hold", "hold_back", "grip", "hold_walk", "arms1", "arms2", "arms_fire":
+			for a2 in (["", "rapier", "axe", "crossbow", "staff", "astrolabe", "cutlass", "spear"] if not what.begins_with("arms") else (["katana", "hwando", "dao", "shamshir", "talwar", "mace", "warhammer", "doubleaxe"] if what == "arms1" else (["english_longbow", "japanese_yumi", "korean_gakgung", "ottoman_composite", "matchlock_musket", "wheellock_pistol", "tanegashima", "ottoman_kubur"] if what == "arms2" else ["matchlock_musket", "wheellock_pistol", "crossbow", "korean_gakgung", "matchlock_musket", "wheellock_pistol", "crossbow", "korean_gakgung"]))):
+				list.append({"sex": "m" if list.size() % 2 == 0 else "f", "arms": a2, "outfit": ["voyager", "voyager", "hunter", "hunter"][list.size() % 4], "beard": "full" if list.size() % 4 == 0 else "", "hair": "short02" if list.size() % 2 == 0 else "ponytail01"})
+		"zhat", "zhair", "zshoe":
+			for i in 8:
+				var hat: String = ["beret", "knit", "wide", "bandana", "turban", "gat", "square", "beret"][i] if what == "zhat" else ""
+				var hr: String = ["short02", "short04", "short01", "ponytail01", "braid01", "long01", "daenggi", "chonmage"][i] if what == "zhair" else ("short02" if i % 2 == 0 else "braid01")
+				list.append({"sex": "f" if hr in ["braid01", "daenggi"] else "m", "hat": hat, "hair": hr, "hair_col": ["dark", "blond", "brown", "chestnut", "red", "black", "black", "black"][i], "beard": "full" if i in [0, 2] and what != "zshoe" else "", "shoes": ["boots_fold", "shoes_low", "boots_tall", "boots_fold"][i % 4]})
+		"zgrip", "zgrip2":
+			for a2 in (["rapier", "axe", "spear", "crossbow"] if what == "zgrip" else ["matchlock_musket", "wheellock_pistol", "korean_gakgung", "katana"]): list.append({"arms": a2, "outfit": "hunter"})
 		"nations":
 			for n in H.NATION:
 				list.append(H.nation_look(n, H.DEFAULT.merged({"sex": "m" if list.size() % 2 == 0 else "f", "beard": "full" if list.size() % 4 == 0 else ""}, true)))
@@ -48,13 +58,13 @@ func _go() -> void:
 			for q in [["m", "sangtu", "gat", ["manggeon"], ""], ["m", "sangtu", "", ["manggeon"], "full"], ["m", "ming", "", [], "full"], ["m", "ming", "square", [], ""], ["m", "chonmage", "", [], ""], ["m", "sohatsu", "", [], ""], ["f", "daenggi", "", [], ""], ["f", "jjok", "", [], ""], ["f", "ssang", "", [], ""], ["f", "suihatsu", "", [], ""], ["f", "sohatsu", "", [], ""], ["f", "braid01", "gat", [], ""]]:
 				list.append({"sex": q[0], "hair": q[1], "hat": q[2], "acc": q[3], "beard": q[4], "type": "east_asia", "skin": 1, "hair_col": "black", "outfit": "jeogori", "shoes": "shoes_low"})
 		"wear", "wear_back":
-			var o := [["voyager", "beret", "admiral", "med", "boots_tall"], ["sailor", "bandana", "raider", "north", "shoes_low"], ["merchant", "beret", "merchant", "med", "shoes_low"], ["hunter", "wide", "explorer", "west_africa", "boots_tall"], ["caftan", "turban", "navigator", "west_asia", "shoes_low"], ["jeogori", "", "guard", "east_asia", "shoes_low"]]
+			var o := [["voyager", "beret", "rapier", "med", "boots_tall"], ["sailor", "bandana", "cutlass", "north", "shoes_low"], ["merchant", "beret", "staff", "med", "shoes_low"], ["hunter", "wide", "crossbow", "west_africa", "boots_tall"], ["caftan", "turban", "astrolabe", "west_asia", "shoes_low"], ["jeogori", "", "spear", "east_asia", "shoes_low"]]
 			for i in 12:
 				var q: Array = o[i % 6]
 				var d: Dictionary = H.TYPES[q[3]]
 				list.append({"sex": "m" if i < 6 else "f", "outfit": q[0], "hat": q[1], "arms": q[2], "type": q[3], "shoes": q[4], "skin": d.skin, "hair_col": d.hair, "eye": d.eye, "hair": (["short02", "short04", "short01"][i % 3] if i < 6 else ["braid01", "ponytail01", "long01"][i % 3]), "beard": ["full", "full", "full", "", "full", ""][i % 6] if i < 6 else "", "acc": [["necklace"], ["earring"], ["necklace"], ["eyepatch"], [], []][i % 6]})
 		_:
-			list = [{"sex": "m", "beard": "full", "arms": "admiral"}, {"sex": "f", "hair": "braid01", "arms": "hunter"}]
+			list = [{"sex": "m", "beard": "full", "arms": "rapier"}, {"sex": "f", "hair": "braid01", "arms": "axe"}]
 	var hs: Array = []
 	for i in list.size():
 		var h: Node3D = H.new()
@@ -95,6 +105,35 @@ func _go() -> void:
 				hs[i].anim.pause()
 			fl.visible = false
 			cam.position = Vector3(0, -0.2 if what == "moves" else -1.4, 13.0); cam.look_at(Vector3(0, -0.25 if what == "moves" else -1.45, 0)); cam.fov = 24 if what == "moves" else 31
+		"hold", "hold_back", "hold_walk", "grip", "arms1", "arms2", "arms_fire":
+			for i in hs.size():
+				hs[i].position = Vector3((i % 4 - 1.5) * 1.5, -(i / 4) * 2.05, 0) if what != "grip" else Vector3((i % 4 - 1.5) * 1.5, -(i / 4) * 0.86, 0)
+				hs[i].rotation_degrees.y = {"hold": 22, "hold_back": 205, "hold_walk": 50, "grip": 28}.get(what, 24)
+				if what == "arms_fire":
+					hs[i].rotation_degrees.y = 62
+					hs[i].attack()
+					var cn: String = hs[i].anim.current_animation
+					hs[i].anim.stop()
+					hs[i].anim.play(cn, 0.0)
+					hs[i].anim.seek(hs[i].anim.current_animation_length * (0.45 if i < 4 else 0.54), true)
+					hs[i].anim.pause()
+				if what == "hold_walk":
+					hs[i].play("walk", 0.0)
+					hs[i].anim.seek(0.3 + i * 0.1, true)
+			fl.visible = false
+			cam.position = Vector3(0, -0.12 if what != "grip" else 0.62, 11.0); cam.look_at(Vector3(0, -0.12 if what != "grip" else 0.62, 0)); cam.fov = 21.5 if what != "grip" else 9.0
+		"zhat", "zhair", "zshoe":
+			for i in hs.size():
+				hs[i].position = Vector3((i % 4 - 1.5) * 0.52, -(i / 4) * 0.52 + (0.12 if hs[i].look.sex == "f" and what != "zshoe" else 0.0), 0.7 * (i / 4))
+				hs[i].rotation_degrees.y = 32 if what != "zshoe" else [30, 75][i / 4]
+				if what == "zshoe":
+					hs[i].position = Vector3((i % 4 - 1.5) * 0.9, 0, 0) if i < 4 else Vector3(0, -50, 0)
+				else:
+					for n in hs[i].parts:
+						if not (n in ["body", "eyes", "lashes", "brow", "doublet"] or n.begins_with("ha") or n.begins_with("tie") or n.begins_with("beard") or n.begins_with("gat")): hs[i].parts[n].visible = false
+			fl.visible = what == "zshoe"
+			cam.position = Vector3(0, 1.42, 6) if what != "zshoe" else Vector3(0, 0.7, 5)
+			cam.look_at(Vector3(0, 1.42, 0) if what != "zshoe" else Vector3(0, 0.22, 0)); cam.fov = 10.5 if what != "zshoe" else 20
 		"nations":
 			for i in hs.size():
 				hs[i].position = Vector3((i % 8 - 3.5) * 0.80, 0 if i < 8 else -2.05, 0)
@@ -120,6 +159,35 @@ func _go() -> void:
 		for n in ["idle", "walk", "run", "jump", "guard", "slash1", "slash2", "slash3", "fish_cast", "chop", "sweep"]:
 			for h in hs: h.play(n, 0.25)
 			for i in int(minf(2.4, hs[0].anim.get_animation(n).length if n in H.ONCE else 1.9) * 24): await process_frame
+		quit()
+		return
+	if what.begins_with("zgrip"):   # 손을 네 방향에서 크게
+		root.get_texture()
+		var im := Image.create(1280, 1280, false, Image.FORMAT_RGB8)
+		root.size = Vector2i(320, 320)
+		fl.visible = false
+		for i in 4:
+			for h in hs: h.visible = false
+			hs[i].visible = true
+			for f in 3: await process_frame
+			var arch: bool = H.ARMS[hs[i].look.arms][3] == "arch"
+			var bn: int = hs[i].skel.find_bone("middle_01_" + ("l" if arch else "r"))
+			var c: Vector3 = hs[i].skel.global_transform * hs[i].skel.get_bone_global_pose(bn).origin
+			for v in 4:
+				var o: Vector3 = [Vector3(-1, 0.15, 0.25), Vector3(0.15, 0.1, 1), Vector3(0.9, 0.5, 0.7), Vector3(-0.5, 0.9, 0.7)][v]
+				if arch: o.x = -o.x
+				if H.ARMS[hs[i].look.arms][3] == "bow" and v == 2:   # 받치는 왼손
+					c = hs[i].skel.global_transform * hs[i].skel.get_bone_global_pose(hs[i].skel.find_bone("middle_01_l")).origin
+					o = Vector3(0.7, -0.35, 1)
+				cam.position = c + o.normalized() * 1.0
+				cam.look_at(c); cam.fov = 17
+				for f in 3: await process_frame
+				await RenderingServer.frame_post_draw
+				var g := root.get_texture().get_image()
+				g.convert(Image.FORMAT_RGB8)
+				g.resize(320, 320)
+				im.blit_rect(g, Rect2i(0, 0, 320, 320), Vector2i(v * 320, i * 320))
+		im.save_png(a[1])
 		quit()
 		return
 	for i in 6: await process_frame
