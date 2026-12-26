@@ -40,7 +40,59 @@ def bow():
     for s in(-1,1): pr.append(curve(lambda t:(s*(.015+.30*t),.375-.10*t**1.7,0),0,1,14,.013,.009,1-.5*np.linspace(0,1,14)))
     return join(*pr)
 A['crossbow']={'wood':join(rbox(np.array([0,.09,0]),np.array([.020,.30,.024]),6,16,14),rbox(np.array([0,-.24,-.012]),np.array([.017,.11,.032]),4,14,8)),'steel':bow(),'iron':join(curve(lambda t:(.0,.10-.0*t-.13*t,-.030-.026*np.sin(np.pi*t)),0,1,10,.0045),ell(np.array([0,.10,.026]),np.array([.013,.016,.010])),curve(lambda t:(.045*np.sin(t),.43+.045*np.cos(t),0),-2.6,2.6,14,.005)),'rope':join(curve(lambda t:(.31*t,.275-.17*(1-abs(t)),.012*(1-abs(t))),-1,1,9,.0024))}
-def quiver(): return {}
+# ---- 지역별 칼 (id 는 원본 Weapons.luau 그대로)
+A['rapier']=A.pop('sword')
+def sabre(L,w,cv,grip,guard,pom,tipw=.7,gl=.15,th=.0040):
+    return {'steel':flat(blade(L,w,w*tipw,th,cv,y0=.075,single=True,fuller=False,tip=.14)),'brass':join(guard,pom),'grip':wrap(-gl/2-.01,.068,grip,int(gl*70))}
+disc=lambda r,y,h=.006:lath([(y-h,.012),(y-h,r),(y+h,r),(y+h,.012)],26,1,.88)
+A['katana']=sabre(.70,.0150,-.11,.0135,disc(.038,.072),lath([(-.165,.002),(-.163,.014),(-.150,.0145)],14),.8,.26)
+A['hwando']=sabre(.66,.0155,-.13,.0135,disc(.031,.072),lath([(-.115,.002),(-.112,.016),(-.095,.0155)],14),.75,.17)
+A['dao']=sabre(.64,.0165,-.09,.0135,disc(.040,.072,.004),lath([(-.115,.002),(-.112,.019),(-.095,.018)],12),1.35,.17)
+cross=lambda w,d:join(curve(lambda t:(t*w,.070-d*t*t,0),-1,1,13,.0065),ell(np.array([w,.070-d,0]),np.array([.009]*3)),ell(np.array([-w,.070-d,0]),np.array([.009]*3)))
+A['shamshir']=sabre(.76,.0140,-.30,.0130,cross(.070,-.004),curve(lambda t:(-.045*t*t,-.075-.035*t,0),0,1,9,.012),.55,.15)
+A['talwar']=sabre(.72,.0165,-.24,.0125,cross(.055,.0),join(disc(.032,-.082,.004),ell(np.array([0,-.098,0]),np.array([.008,.014,.008]))),.7,.14)
+A['longsword']={k:v for k,v in A['rapier'].items()}
+del A['longsword']
+fl=[flat(rbox(np.array([np.sin(a)*.034,.50,np.cos(a)*.034]),np.array([.020 if abs(np.sin(a))>.5 else .006,.052,.020 if abs(np.cos(a))>.5 else .006]),8,8,6)) for a in np.linspace(0,2*np.pi,8,endpoint=False)]
+def fin(a):
+    pts=[(.012,.44),(.046,.475),(.052,.51),(.040,.55),(.012,.575)]; R=[[np.array([np.sin(a)*r+np.cos(a)*e,y,np.cos(a)*r-np.sin(a)*e]) for e in(-.004,.004)]+[np.array([np.sin(a)*.006,y,np.cos(a)*.006])] for r,y in pts]; return flat(tube(R))
+A['mace']={'iron':join(*[fin(a) for a in np.linspace(0,2*np.pi,7,endpoint=False)],lath([(.42,.013),(.60,.013),(.62,.006),(.635,.001)],14),lath([(-.17,.002),(-.16,.017),(-.14,.012)],12)),'wood':lath([(-.14,.0125),(.43,.0125)],14),'grip':wrap(-.12,.08,.0155,10)}
+A['warhammer']={'steel':join(rbox(np.array([-.045,.53,0]),np.array([.042,.024,.024]),7,12,8),curve(lambda t:(.015+.12*t,.535-.05*t*t,0),0,1,10,.014,tp=1-.92*np.linspace(0,1,10)),curve(lambda t:(0,.55+.09*t,0),0,1,6,.010,tp=1-.9*np.linspace(0,1,6))),'iron':lath([(.36,.0155),(.56,.0165)],14,1,.85),'wood':lath([(-.17,.012),(.40,.0135)],14,1,.8),'grip':wrap(-.12,.08,.0165,10)}
+m_=axh(); mm=(m_[0]*np.array([-1,1,1]),m_[1],m_[2]); A['doubleaxe']={k:v for k,v in A['axe'].items()}; A['doubleaxe']['steel']=join(m_,mm)
+# ---- 활: 왼손에 세워 든다. 원점 = 줌통, 시위는 +X 쪽
+def bw(L,bend,rec=.0,up=.5,r=.012,sib=.0):
+    g=[];tips=[]
+    for sg,ln in((1,L*up),(-1,L*(1-up))):
+        f=lambda t:(-(0.012)+bend*t**1.7-rec*max(0,t-.68)**1.5*3.2-sib*np.sin(np.pi*min(1,t*1.5))*.5,sg*ln*(t-.10*rec*max(0,t-.7)*6*.2),0); g.append(curve(f,0,1,24,r,r*.72,1-.62*np.linspace(0,1,24))); tips.append(np.array(f(.97)))
+    return join(*g),sweep([tips[0]*(1-t)+tips[1]*t for t in np.linspace(0,1,3)],.0014,n=5)
+for n,q in {'english_longbow':(1.75,.20,0,.5,.0145),'japanese_yumi':(2.05,.24,.10,.64,.0125),'korean_gakgung':(1.12,.21,.62,.5,.0125),'chinese_recurve':(1.30,.23,.50,.5,.0135),'ottoman_composite':(1.10,.22,.70,.5,.0125)}.items():
+    w_,st=bw(*q); A[n]={('wood' if 'long' in n or 'yumi' in n else 'horn'):w_,'rope':st,'grip':wrap(-.055,.055,.0155,8)}
+# ---- 총: 총열 = +Y, 방아쇠 손이 원점. 개머리판은 뒤(-Y)로 처진다(-X 가 아래)
+def barrel(y0,L,r,n=16,oct_=False): return lath([(y0,r*1.25),(y0+.05,r*1.25),(y0+.06,r*1.12),(y0+L*.5,r),(y0+L-.02,r*.92),(y0+L-.018,r*1.12),(y0+L,r*1.12),(y0+L,r*.55),(y0+L-.05,r*.5)],8 if oct_ else n)
+def shift(g,d): return (g[0]+np.array(d),g[1],g[2])
+def stock(kind,y1):
+    if kind=='butt':  pr=[(-.38,-.075,.060,.021),(-.36,-.074,.062,.023),(-.20,-.052,.042,.021),(-.08,-.030,.026,.019),(.0,-.018,.021,.018),(.12,-.006,.021,.018),(.30,-.002,.018,.016),(y1,.0,.013,.012)]
+    elif kind=='cheek': pr=[(-.19,-.085,.034,.019),(-.17,-.082,.040,.021),(-.09,-.050,.030,.019),(.0,-.018,.021,.017),(.14,-.004,.020,.017),(.32,-.002,.017,.015),(y1,.0,.013,.012)]   # 볼에 대는 짧은 개머리(다네가시마)
+    else: pr=[(-.125,-.100,.020,.020),(-.115,-.094,.024,.023),(-.095,-.078,.019,.017),(-.040,-.036,.017,.014),(.0,-.010,.019,.015),(.07,.0,.017,.015),(y1,.002,.012,.012)]
+    return tube([[np.array([x+np.sin(a)*rx,y,np.cos(a)*rz]) for a in np.linspace(0,2*np.pi,14,endpoint=False)] for y,x,rx,rz in pr])
+def lock(kind,z=.020):
+    pl=rbox(np.array([.008,.055,z]),np.array([.015,.070,.004]),5,14,6); tg=join(curve(lambda t:(-.030-.022*np.sin(np.pi*t),-.015+.075*t,0),0,1,10,.003),curve(lambda t:(-.022-.020*t,.018-.008*t*t,0),0,1,6,.0028))
+    if kind=='match': x=[curve(lambda t:(.012+.045*np.sin(2.4*t),.030+.060*t*t,z+.006),0,1,12,.004),rbox(np.array([.026,.100,z]),np.array([.006,.014,.010]),5,10,6)]
+    elif kind=='wheel': x=[shift(ell(np.zeros(3),np.array([.021,.021,.007]),16,8),(.006,.088,z+.004)),curve(lambda t:(.010+.045*np.sin(2.2*t),.150-.052*t,z+.008),0,1,12,.0045),ell(np.array([.046,.100,z+.008]),np.array([.009,.011,.006]))]
+    else: x=[curve(lambda t:(.010+.050*np.sin(1.7*t),.045+.030*t,z+.007),0,1,12,.005),rbox(np.array([.052,.075,z+.007]),np.array([.008,.012,.006]),5,10,6),rbox(np.array([.034,.105,z+.004]),np.array([.018,.004,.009]),5,10,6)]
+    return join(pl,tg,*x)
+bands=lambda ys,r:join(*[lath([(y-.008,r),(y+.008,r)],16) for y in ys])
+def gun(kind,lk,L,r,orn=None,oct_=False):
+    d={'iron':join(shift(barrel(.075,L,r,oct_=oct_),(.012,0,0)),lock(lk)),'wood':stock(kind,L*(.86 if kind!='grip' else .62)+.05)}
+    if orn: d['brass']=orn
+    return d
+rod=lambda L:shift(lath([(.12,.0032),(L*.95,.0032)],8),(-.014,0,0))
+A['matchlock_musket']=gun('butt','match',1.02,.0135,shift(bands((.42,.80),.0195),(.006,0,0)),True); A['matchlock_musket']['rope']=curve(lambda t:(-.02-.10*np.sin(np.pi*t),.06+.10*t,.03+.01*np.sin(6*t)),0,1,20,.0032)
+A['tanegashima']=gun('cheek','match',.98,.0125,shift(bands((.30,.52,.74),.0185),(.006,0,0)),True)
+A['flintlock_musket']=gun('butt','flint',1.08,.0120,shift(bands((.40,.68,.96),.0180),(.006,0,0)))
+A['wheellock_pistol']=gun('grip','wheel',.40,.0105,join(ell(np.array([-.106,-.128,0]),np.array([.025,.025,.025]),16,10),shift(bands((.26,),.0175),(.006,0,0))),True)
+A['flintlock_pistol']=gun('grip','flint',.27,.0105,join(ell(np.array([-.102,-.122,0]),np.array([.024,.014,.021]),14,8),shift(bands((.20,),.0170),(.006,0,0))))
+A['ottoman_kubur']=gun('grip','flint',.32,.0115,join(ell(np.array([-.106,-.126,0]),np.array([.019,.026,.019]),14,8),shift(bands((.13,.17,.21,.25,.29),.0182),(.006,0,0))))
 for n,ms in A.items():
     g=Glb(); J=g.j; J['nodes'].append({'name':n,'children':[]})
     for k,(P,u,F) in ms.items():

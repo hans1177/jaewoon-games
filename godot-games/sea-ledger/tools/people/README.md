@@ -10,3 +10,8 @@
 - 칸: doublet(윗옷) · 겉옷(jerkin/coat/caftan + *_skirt 자락) · hose/wide(바지) · 신발 · hat_* · 장신구. `scripts/human.gd` 의 CLOTH·HATS·ACC 표에 한 줄 더하면 게임에 나온다.
 - 체형 조절: thin/heavy/strong 0..1, 키 0.93..1.07, 얼굴 14항목 -1..1, age 0..1, asian/african 0..1.
 - 자락은 `cloth_sway` 셰이더(uv 세로 = 허리에서 거리)로 흔들리고 옷감마다 세기가 다르다. 윗옷은 항상 입는다(맨몸 그림·면은 게임에 없다).
+
+## 다른 제작자의 옷 끼우기
+- `tools/people/src/<조각>_<m|f>.obj` 를 두고 `python3 human.py m <game>/assets/people` 을 돌리면 그 조각만 바뀐다(좌표 = glb 와 같은 m, 바닥 0). 뼈 무게·체형 변형은 자동.
+- 노멀맵은 `assets/people/tex/<조각>_<m|f>_nor.jpg`(1024). 있으면 자동으로 쓴다.
+- 몸 전체 충돌면: `python3 -c "from make import *; m=Maker('m'); m.body(set()); ..."` — `m.parts[-1]['p']`, `['t']` 가 가리지 않은 몸이다. **작업용으로만 쓰고 파일로 올리지 않는다.**

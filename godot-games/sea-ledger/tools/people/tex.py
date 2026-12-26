@@ -32,3 +32,9 @@ for a,b in (('rough_linen','linen'),('wool_boucle','wool'),('velour_velvet','vel
 Image.open('a/clothes/toigo_ankle_boots_male/BootsAnkleM.png').convert('RGB').resize((1024,1024),Image.LANCZOS).save(G+'shoe_low.jpg',quality=88)
 Image.open('a/clothes/rehmanpolanski_viking_boots/BootsViking.png').convert('RGB').save(G+'boot_tall.jpg',quality=88)
 Image.open('a/clothes/toigo_ankle_boots_male/BootsAnkle-norm.png').convert('RGB').resize((1024,1024),Image.LANCZOS).save(G+'shoe_low_nor.jpg',quality=88)
+# 뜨개·말총 결
+y,x=np.mgrid[0:512,0:512]/512.0; k=24; u=(x*k)%1-.5; v=(y*k*1.3+np.abs(u)*1.2)%1-.5; h=np.exp(-((np.abs(u)-.24)/.15)**2)*np.cos(v*np.pi)**.7
+def tonor(h,s):
+    gx=np.roll(h,-1,1)-np.roll(h,1,1); gy=np.roll(h,1,0)-np.roll(h,-1,0); n=np.stack([-gx*s,-gy*s,np.ones_like(h)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); return Image.fromarray(((n*.5+.5)*255).astype('u1'))
+tonor(h,3).save(G+'fab_knit_nor.jpg',quality=92); Image.fromarray(np.clip(95+95*h,0,255).astype('u1')).save(G+'fab_knit_dif.jpg',quality=90); Image.new('L',(16,16),225).save(G+'fab_knit_rou.jpg')
+m1=(np.abs(((x+y)*64)%1-.5)<.17)|(np.abs(((x-y)*64)%1-.5)<.17); Image.merge('LA',[Image.new('L',(512,512),200),Image.fromarray(np.where(m1,235,92).astype('u1'))]).save(G+'fab_mesh.png')

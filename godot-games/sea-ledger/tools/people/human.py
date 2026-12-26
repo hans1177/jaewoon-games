@@ -1,4 +1,5 @@
 from wear import *
+from stance import frame
 sex=sys.argv[1]; m=Maker(sex); C='a/clothes/'; F_=sex=='f'
 c0=Clo(C+'toigo_fisherman_sweater'); PP0=c0.fit(m.V); hem=PP0[:,1].min()
 top,TP=m.clo('doublet',C+'toigo_fisherman_sweater',0.02)
@@ -14,7 +15,19 @@ json.dump(sorted(hide),open(f'hide_{sex}.json','w')); m.body(hide)
 m.clo('eyes','a/eyes/low-poly'); m.clo('lashes','a/eyelashes/eyelashes0'+('2' if F_ else '1')); m.clo('brow','a/eyebrows/eyebrow0'+('05' if F_ else '01'))
 for h in ['short02','short04','short01','ponytail01']+(['braid01','long01','bob01'] if F_ else ['long01']): m.clo('hair_'+h,'a/hair/'+h)
 if not F_: m.clo('beard_full',C+'grinsegold_beard_sigmund_wip'); None
-w=Wear(m,TP,PP,hem); yb=hem+1.15   # 허리띠 높이
+w=Wear(m,TP,PP,hem); BP=[p for p in m.parts if p['name']=='boots_tall'][0]; BV_=BP['p']/S+np.array([0,m.gy,0]); LP=[p for p in m.parts if p['name']=='shoes_low'][0]; LV=LP['p']/S+np.array([0,m.gy,0])
+def around(V,sg,y,mg,n=28,h=.28,tilt=0.,k=2):
+    q=V[(np.sign(V[:,0])==sg)]; zc=0; yy=q[:,1]-(q[:,2]-np.median(q[:,2]))*tilt; q=q[np.abs(yy-y)<h]; H=Hull(np.stack([q[:,0],np.zeros(len(q)),q[:,2]],1),n); r_,c_=H.ring(0,mg,h=9,k=k); return H.th,r_,c_
+def loop(V,sg,y,mg,tilt=0.,**k):
+    t_,r_,c_=around(V,sg,y,mg,tilt=tilt,**k); z=c_[1]+np.cos(t_)*r_; q=V[np.sign(V[:,0])==sg]; return np.stack([c_[0]+np.sin(t_)*r_,y+(z-np.median(q[:,2]))*tilt,z],1)
+bt=BV_[:,1].max(); bb_=BV_[:,1].min(); g=[];g2=[];g3=[];g4=[]
+for sg in(-1,1):
+    rw=[loop(BV_,sg,min(bt-.30,bt+y),a)+np.array([0,max(0,y+.30),0]) for y,a in ((-.25,.03),(.10,.07),(.17,.15),(.08,.24),(-.35,.30),(-.80,.34),(-.86,.30),(-.80,.26))]; g.append(tube(rw))
+    ak=bb_+1.05; L1=loop(BV_,sg,ak,.05,.55); g2.append(sweep(L1,.03,.085,7,True)); L2=loop(BV_,sg,bt-1.25,.04); g2.append(sweep(L2,.028,.075,7,True))
+    f=L1[int(np.argmax(L1[:,0]*sg+L1[:,2]*.8))]+np.array([sg*.05,0,.03]); g3.append(sweep([f+np.array([-.02*x*sg,y*.12,x*.10]) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],.022,n=6,closed=True))
+    lb=LV[:,1].min(); L3=loop(LV,sg,lb+.95,.05,.45); g4.append(sweep(L3,.026,.075,7,True)); f=L3[int(np.argmax(L3[:,0]*sg+L3[:,2]*.8))]+np.array([sg*.05,0,.03]); g3.append(sweep([f+np.array([-.02*x*sg,y*.11,x*.10]) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],.020,n=6,closed=True))
+w.piece('boot_cuff',join(*g)); w.piece('boot_strap',join(*g2)); w.piece('boot_buckle',join(g3[0],g3[2])); w.piece('shoe_strap',join(*g4)); w.piece('shoe_buckle',join(g3[1],g3[3]))
+yb=hem+1.15   # 허리띠 높이
 knee=m.V[list(JV['joint-l-knee'])].mean(0)[1]; yt=hem-(hem-knee)*.52
 # --- 조끼(저킨): 몸통 + 주름 자락 + 가두리 + 단추
 P,u,F=w.vest(.09,yb-.45,neck=.35); w.piece('jerkin',(P,u,F)); w.piece('jerkin_trim',w.rim(P)); 
@@ -58,26 +71,34 @@ def cap(y,k0=.0): return y
 pf=[(-.02,1,.02),(.12,1,.10),(.32,1.18,.18),(.62,1.34,.12),(.88,1.30,.0),(1.02,1.0,0),(1.06,.6,0),(1.08,.02,0)]
 g1=lathe(pf,lambda t,i:.022*np.sin(t*14+i)*(1 if 2<=i<=6 else 0)); g1[0][:,0]+=np.maximum(0,g1[0][:,1]-hc[1]-.3)*-.25
 br=lathe([(.02,1,.05),(.10,1,.34),(.24,1,.52),(.34,1,.50),(.22,1,.30),(.12,1,.08)],lambda t,i:.02*np.cos(t*6)*(i>0)); w.piece('hat_beret',join(g1,br))
-def plume(p0,d,ln,bend,wd):
-    t=np.linspace(0,1,26); P=[p0+d*ln*x+bend*x*x for x in t]; g=[sweep(P,.03,n=5,taper=1-.7*t)]; T_=nrm(np.gradient(np.array(P),axis=0)); up=nrm(np.cross(T_,np.array([1.,.2,0])))
-    R=[]
-    for i,x in enumerate(t):
-        q=wd*np.sin(np.pi*min(1,x*.92+.08))**.6*(1+.16*np.sin(i*2.4)); R.append([P[i]+up[i]*q*e+np.array([.10*abs(e)*(1 if e>0 else 1),-.12*abs(e)*x,-.05*abs(e)]) for e in (-1,-.5,0,.5,1)])
-    g.append(tube(np.array(R),close=False)); return join(*g)
-p0=headpt(np.array([1.15]),np.array([np.interp(1.15,th,r)+.45]),c,by+.2,tl)[0]; w.piece('hat_plume',plume(p0,nrm(np.array([.35,.75,-.75])),2.5,np.array([.2,-.5,-1.3]),.38))
+def plume(p0,d,ln,bend,wd,n=46):
+    t=np.linspace(0,1,n); P=np.array([p0+d*ln*x+bend*x*x for x in t]); g=[sweep(P,.028,n=5,taper=1-.8*t)]; T_=nrm(np.gradient(P,axis=0)); si=nrm(np.cross(T_,nrm(np.cross(d,bend))[None])); nm=nrm(np.cross(T_,si)); rs=np.random.RandomState(4)
+    for sg in(-1,1):
+        for i in range(2,n-1):
+            x=t[i]; q=wd*np.sin(np.pi*min(1,x*.86+.13))**.6*rs.uniform(.85,1.12); R=[]
+            for e in np.linspace(0,1,6):
+                c=P[i]+si[i]*sg*q*e+T_[i]*q*.75*e**1.3+nm[i]*(-.16*q*e*e)+np.array([0,-.10*e*e*x,0]); w=.062*(1-.75*e)*ln/2.5; R.append([c-T_[i]*w,c+T_[i]*w])
+            g.append(tube(np.array(R),close=False))
+    return join(*g)
+fa=headpt(np.array([1.0]),np.array([np.interp(1.0,th,r)+.40]),c,by+.22,tl)[0]; w.piece('hat_plume',plume(fa,nrm(np.array([.45,.62,-.55])),2.7,np.array([.35,-.35,-1.5]),.42))
+def brooch(p,n_,r=.17):
+    """장식 핀: 테두리 구슬 + 가운데 보석"""
+    F=frame(n_,[0,1.,0]); mk=lambda o:o@np.array([F[:,2],F[:,1],F[:,0]]); g=[]; q=ell(np.zeros(3),np.array([r*.72,r*.72,r*.28]),14,7); g.append((mk(q[0])+p,q[1],q[2]))
+    g.append(sweep([p+F[:,2]*np.sin(a)*r+F[:,1]*np.cos(a)*r for a in np.linspace(0,2*np.pi,18,endpoint=False)],.026,n=6,closed=True)); g+= [ell(p+F[:,2]*np.sin(a)*r*1.12+F[:,1]*np.cos(a)*r*1.12,np.array([.032]*3),6,5) for a in np.linspace(0,2*np.pi,8,endpoint=False)]; return join(*g)
+w.piece('hat_pin',join(brooch(fa+np.array([.06,-.02,.06]),nrm(np.array([.75,.1,.55]))),sweep(headpt(th,r+.40,c,by+.06,tl)+np.stack([0*th,.035*np.sin(th*26),0*th],1),.022,n=5,closed=True)))
 # 털모자(선원)
 w.piece('hat_knit',join(lathe([(-.05,1,.07),(.10,1,.15),(.30,1,.15),(.42,1,.08)]),lathe([(.36,1,.05),(.7,1.0,.05),(1.05,.90,.04),(1.35,.66,.03),(1.52,.36,.02),(1.58,.02,0)],lambda t,i:.012*np.cos(t*30))))
 # 챙 넓은 모자
-w.piece('hat_wide',join(lathe([(-.02,1,1.75),(.02,1,1.80),(.06,1,1.72),(-.02,1,.9),(.0,1,.10),(.5,.97,.06),(1.1,.90,.02),(1.38,.78,0),(1.46,.5,0),(1.40,.02,0)],lambda t,i:(.06*np.cos(t*2+.6) if i<3 else 0)))); q=lathe([(.05,1,.10),(.08,1,.15),(.32,1,.13),(.35,1,.07)]); w.piece('hat_band',q)
+w.piece('hat_wide',join(lathe([(-.02,1,1.75),(.02,1,1.80),(.06,1,1.72),(-.02,1,1.2),(-.05,1,.6),(.0,1,.12),(.06,1,.07),(.5,.98,.05),(1.0,.92,.02),(1.30,.80,0),(1.42,.62,0),(1.38,.36,0),(1.26,.02,0)],lambda t,i:(.05*np.cos(t*2+.6) if i<4 else (-.05*np.cos(t*2)-.02 if 8<=i<=11 else 0))))); q=lathe([(.05,1,.10),(.08,1,.15),(.32,1,.13),(.35,1,.07)]); bk=headpt(np.array([.9]),np.array([np.interp(.9,th,r)+.17]),c,by+.20,tl)[0]; bn=np.array([np.sin(.9),0,np.cos(.9)]); BF_=frame(bn,[0,1.,0]); w.piece('hat_band',q); w.piece('hat_buckle',sweep([bk+BF_[:,2]*x*.15+BF_[:,1]*y*.17 for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],.026,n=6,closed=True)); w.piece('hat_edge',sweep(headpt(th,r+1.80,c,by+.03,tl)+np.stack([0*th,.0*th,0*th],1),.030,n=6,closed=True))
 P_=[p for p in m.parts if p['name']=='hat_wide'][0]
 # 두건: 매듭
 k0=headpt(np.array([np.pi]),np.array([np.interp(np.pi,th,r)+.1]),c,by+.05,tl)[0]
-w.piece('hat_bandana',join(lathe([(-.08,1,.02),(.05,1,.08),(.35,1,.07),(.75,.98,.05),(1.12,.82,.04),(1.36,.52,.03),(1.46,.02,0)],lambda t,i:.010*np.sin(t*9+i*2)),ell(k0,np.array([.2,.15,.15])),*[tube(np.array([[k0+np.array([sx*.17*(1+.5*t)+dx*t,-1.5*t,-.25*np.sin(t*2)]) for sx in(-1,0,1)] for t in np.linspace(0,1,8)]),close=False) for dx in(-.35,.35)]))
+w.piece('hat_bandana',join(lathe([(-.08,1,.02),(.05,1,.08),(.35,1,.07),(.75,.98,.05),(1.12,.82,.04),(1.36,.52,.03),(1.46,.02,0)],lambda t,i:.016*np.sin(t*5+i*1.3)+.012*np.sin(t*13-i*2.1)),sweep(headpt(th,r+.09,c,by-.02,tl),.045,.05,7,True),ell(k0,np.array([.2,.15,.15])),*[tube(np.array([[k0+np.array([sx*.17*(1+.5*t)+dx*t,-1.5*t,-.25*np.sin(t*2)]) for sx in(-1,0,1)] for t in np.linspace(0,1,8)]),close=False) for dx in(-.35,.35)]))
 # 터번: 엇갈려 감은 천
 g=[lathe([(.0,1,.05),(.6,1.02,.1),(1.1,.86,.05),(1.35,.4,0),(1.4,.02,0)])]
 for i in range(9):
-    a=(i%3-1)*.20*(-1 if i%2 else 1); y=.10+.13*i; k=1.04+.20*np.sin(np.pi*min(1,(i+1.2)/9))-.012*i*i*.35; pts=headpt(th,r*k+.12,c,by+y,tl); pts[:,1]+=np.sin(th+.5*i)*a*1.6; g.append(sweep(pts,.15,.19,8,True))
-w.piece('hat_turban',join(*g))
+    a=(i%3-1)*.20*(-1 if i%2 else 1); y=.10+.13*i; k=1.04+.20*np.sin(np.pi*min(1,(i+1.2)/9))-.012*i*i*.35; pts=headpt(th,r*k+.12,c,by+y,tl); pts[:,1]+=np.sin(th+.5*i)*a*1.6; [g.append(sweep(pts+np.stack([np.sin(th)*(.05*f_-.03),(f_-.5)*.15+.015*np.sin(th*3+i+f_),np.cos(th)*(.05*f_-.03)],1),.10,.115,8,True)) for f_ in range(2)]
+w.piece('hat_turban',join(*g)); tp_=headpt(np.array([0.]),np.array([np.interp(0,th,r)+.42]),c,by+.62,tl)[0]; w.piece('hat_gem',join(brooch(tp_,np.array([0,.15,1.]),.17),ell(tp_+np.array([0,-.27,.02]),np.array([.055,.085,.05]),10,7)))
 # --- 동아시아 머리: 두피 위에 빗어 올린 머리 + 상투·쪽·댕기·촌마게
 hcen=np.array([0,by,c[1]]); HD=hd-hcen; hr=np.linalg.norm(HD,axis=1); hk=cKDTree(HD/hr[:,None])
 def onhead(d,mg): q,ix=hk.query(d,k=5); return d*((hr[ix]*(1/(q+.02))).sum(-1)/(1/(q+.02)).sum(-1)+mg)[...,None]+hcen
@@ -119,7 +140,11 @@ fl=fall(hem+.2,.12,46); w.piece('hair_suihatsu',join(scalp(),tube(np.array([[p+n
 w.piece('hat_gat',join(lathe([(.42,1,1.42),(.46,1,1.44),(.52,1,.75),(.55,.93,.02),(1.0,.84,0),(1.62,.76,-.02),(1.68,.70,0),(1.66,.02,0)]))); 
 cj=m.V[BVI][(np.abs(m.V[BVI][:,0])<.15)&(W[BVI][:,JI['head']]>.5)]; ch_=cj[np.argmin(cj[:,1])]; g=[]
 for sg in(-1,1): s0=headpt(np.array([sg*1.45]),np.array([np.interp((sg*1.45)%(2*np.pi),th,r)+.05]),c,by+.42,tl)[0]; g.append(sweep([s0*(1-t)+np.array([0,ch_[1]-.10,ch_[2]-.28])*t+np.array([sg*.14*np.sin(np.pi*t),0,0]) for t in np.linspace(0,1,14)],.028,n=6))
-w.piece('gat_string',join(*g))
+w.piece('gat_string',join(*g)); bd=[]
+for sg in(-1,1):
+    s0=headpt(np.array([sg*1.45]),np.array([np.interp((sg*1.45)%(2*np.pi),th,r)+.05]),c,by+.42,tl)[0]; e0=np.array([0,ch_[1]-.10,ch_[2]-.28])
+    for t in np.linspace(.12,.97,15): bd.append(ell(s0*(1-t)+e0*t+np.array([sg*(.14*np.sin(np.pi*t)+.03),-.02,.05]),np.array([.055,.062,.055]),8,6))
+w.piece('gat_beads',join(*bd)); w.piece('gat_band',join(lathe([(.50,.95,.10),(.52,.95,.13),(.70,.92,.11),(.72,.92,.07)]),sweep(headpt(th,r+1.43,c,by+.46,tl),.022,n=5,closed=True)))
 sq=lambda t:1+.24*np.abs(np.sin(t*2))**1.5
 w.piece('hat_square',tube([headpt(th+np.pi/4*0,(r*1.0+a)*(1+(sq(th)-1)*q),c,by+y,tl*.6) for y,a,q in ((.12,.05,0),(.14,.10,0),(.55,.08,.5),(1.15,-.02,1),(1.5,-.06,1),(1.52,-.14,1),(1.25,-.5,1),(1.22,-.9,.5))]+[headpt(th,r*.02,c,by+1.22,tl)]))
 # --- 나라 특징 조각: 접은 흰 깃 / 어깨옷(일본) / 십자 목걸이
@@ -148,6 +173,10 @@ t3,r3,c3=headring(m,w,eye[1]+.28,.02,.10); st=headpt(t3,r3,c3,eye[1]+.24,.02); s
 for p in m.parts:
     if p['name'].startswith(('hair_','tie_')): v=p['p']/S+np.array([0,m.gy,0]); p['uv2']=np.stack([v[:,1]-(by+(v[:,2]-c[1])*tl),np.zeros(len(v))],1)
 O=lambda sp=1:('once',sp); L=lambda a,b:('loop',a,b)
+# --- 다른 제작자가 만든 옷: src/<조각>_<m|f>.obj (단위 m, glb 와 같은 좌표) 가 있으면 그 조각을 바꿔 끼운다
+for f_ in sorted(glob.glob(os.path.join(os.environ.get('PEOPLE_SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')),f'*_{sex}.obj'))):
+    nm=os.path.basename(f_)[:-6]; v_,t_,q_,_=load_obj(f_); v_=(v_+np.array([0,m.gy*S,0]))/S; i_=[p['name'] for p in m.parts].index(nm); old=m.parts[i_]; m.add(nm,v_,t_,q_); new=m.parts.pop()
+    kd_=cKDTree(old['p']); d_,ix_=kd_.query(new['p'],k=4); w_=1/(d_+.004)**2; w_/=w_.sum(1,keepdims=True); new['W']=(old['W'][ix_]*w_[:,:,None]).sum(1); m.parts[i_]=new; print('바꿔 끼움',nm,len(new['p']))   # 뼈 무게는 바꾸기 전 옷에서 옮긴다
 clips={'idle':(('82_08',(300,1020),False) if not F_ else ('113_21',(420,1140),False)),'walk':('35_01' if not F_ else '07_01',None,True),'run':('35_17' if not F_ else '09_01',None,True),
  'jump':('13_39',(118,300),O()),'leap':('13_11',(185,340),O()),'duck':('77_09',(170,430),O(1.6)),
  'guard':('02_07',(1040,1420),L(1.2,2.6)),'slash1':('02_08',(200,330),O(1.1)),'slash2':('02_08',(545,690),O(1.1)),'slash3':('02_08',(740,900),O(1.1)),'thrust':('02_09',(150,345),O(1.3)),'aim':('79_86',(225,560),O(1.3)),
