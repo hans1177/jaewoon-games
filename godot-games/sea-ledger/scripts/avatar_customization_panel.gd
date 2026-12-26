@@ -25,6 +25,7 @@ const WORDS:={
 	"hair_part":["가르마","Part","分け目","分发"],
 	"hair_bun":["묶음머리","Bun","結い髪","发髻"],
 	"beard":["수염","Beard","あごひげ","胡须"], "moustache":["콧수염","Moustache","口ひげ","八字胡"],
+	"upperwear":["상의","Upper clothing","上衣","上装"], "lowerwear":["하의","Lower clothing","下衣","下装"],
 	"footwear":["신발","Footwear","靴","鞋履"], "headwear":["모자","Headwear","帽子","帽饰"], "accessories":["장신구","Accessories","装身具","饰品"],
 	"front":["정면","Front","正面","正面"], "side":["측면","Side","側面","侧面"], "back":["후면","Back","背面","背面"],
 	"drag":["끌어서 회전","Drag to rotate","ドラッグで回転","拖动旋转"],
@@ -321,7 +322,8 @@ func _populate_options()->void:
 	var scope:=_scope()
 	var t:Dictionary=_registry.token() if not scope.is_empty() else {}
 	var tab:String=TABS_ORDER[maxi(0,_tabs.current_tab)]
-	for slot:String in Access.TABS[tab]:
+	var slots:Array=_registry.tab_slots(tab) if not scope.is_empty() else Access.TABS[tab]
+	for slot:String in slots:
 		var l:=_label(_word(slot),17)
 		_options.add_child(l)
 		var picker:=_picker()
