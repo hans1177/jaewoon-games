@@ -250,6 +250,8 @@ func look(i: int, job: String) -> Dictionary:
 	var hats: Array = ["", l.hat] if east else ((["bandana", ""] if kin == "se_asia" or low else ["turban", "bandana", ""]) if south else ["", "knit", "wide", "bandana", "knit"])
 	if nid == "korea" and sex == "f": hats = [""]
 	l.hat = str(hats[rng.randi() % hats.size()])
+	if nid == "korea" and job not in ["talk", "guard"]: hats = [""]   # 일꾼은 갓을 쓰지 않는다
+	l.hat = str(hats[rng.randi() % hats.size()])
 	if job == "guard" and not east: l.hat = "wide" if not south else ("bandana" if low else "turban")
 	if not east: l.hair = Human.HAIRS[sex][rng.randi() % (3 if sex == "m" else 4)]
 	if sex == "m" and not east and rng.randf() < 0.45: l.beard = "full"
@@ -262,6 +264,8 @@ func look(i: int, job: String) -> Dictionary:
 	l.arms = "spear" if job == "guard" else ""
 	for k in l.dye:   # 같은 고장 사람도 물 빠진 정도가 다르다
 		l.dye[k] = (l.dye[k] as Color).lerp(Color(0.30, 0.26, 0.20), rng.randf_range(0.05, 0.45))
+	if east and job != "talk":   # 일꾼 옷은 물들이지 않은 삼베·무명 빛이 많다
+		for k in ["doublet", "wide"]: l.dye[k] = (l.dye.get(k, Color(0.5, 0.48, 0.42)) as Color).lerp(Color(0.58, 0.54, 0.45) if nid != "japan" else Color(0.10, 0.14, 0.24), rng.randf_range(0.6, 0.95))
 	for k in ["pirate_shirt", "doublet", "hose", "wide"]:
 		if not l.dye.has(k) and Human.CLOTH[l.outfit].has(k):
 			l.dye[k] = (Human.CLOTH[l.outfit][k][1] as Color).lerp([Color(0.34, 0.22, 0.12), Color(0.16, 0.20, 0.24), Color(0.42, 0.38, 0.30), Color(0.20, 0.22, 0.12), Color(0.30, 0.10, 0.07)][rng.randi() % 5], rng.randf_range(0.2, 0.75))
