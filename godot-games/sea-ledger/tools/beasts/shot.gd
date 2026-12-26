@@ -34,7 +34,26 @@ func _init() -> void:
 	var cam := Camera3D.new()
 	root3.add_child(cam)
 	cam.fov = 24
-	if a[1] == "look":
+	if a[1] == "farm":   # 가축 모아 보기: 이름,이름… farm (윗줄 동작 여섯)
+		var ns: PackedStringArray = a[0].split(",")
+		var ac := ["idle", "walk", "graze", "lie", "sit_loop", "lick"]
+		for i in ns.size():
+			for j in 5:
+				var b = B.new()
+				root3.add_child(b)
+				b.build(ns[i], 14)
+				var k: float = 0.62 / float(b._info[ns[i]].size[1])
+				b.scale = Vector3.ONE * k
+				b.position = Vector3((j - 2) * 1.35, 0, -i * 1.6)
+				b.rotation_degrees.y = [90, 62, 90, 60, 25][j]
+				var c: String = ac[j] if b.clips.has(ac[j]) else ("trot" if j == 4 else "graze")
+				b.play(c, 0.0)
+				b.anim.seek(3.1, true)
+		e.background_color = Color(0.45, 0.50, 0.52)
+		cam.fov = 15.5
+		cam.position = Vector3(0, 7.6, 15.5)
+		cam.look_at(Vector3(0, 0.1, -(ns.size() - 1) * 0.8))
+	elif a[1] == "look":
 		for i in 3:
 			var b = B.new()
 			root3.add_child(b)

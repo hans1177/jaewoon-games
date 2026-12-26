@@ -35,7 +35,7 @@ static var _mesh := {}
 
 ## 모습이 다 된 전설만 카드로 내보인다(긴 몸은 머리 모형이 있어야 한다)
 static func ready_kind(k: String) -> bool:
-	return ResourceLoader.exists(DIR + k + ".glb") if LONG.has(k) else (not k in ["siren", "sea_monk", "umibozu", "aspidochelone"] or ResourceLoader.exists("res://assets/ogres/" + k + ".glb"))
+	return ResourceLoader.exists(DIR + k + ".glb") if LONG.has(k) else (not k in ["siren", "sea_monk", "umibozu", "aspidochelone"] or ResourceLoader.exists(DIR + k + ".glb") or ResourceLoader.exists("res://assets/ogres/" + k + ".glb"))
 
 
 static func info() -> Dictionary:
@@ -147,10 +147,11 @@ func _part(file: String) -> Node3D:
 		s.set_shader_parameter("tint", Color(str(info().get(kind, {}).get("tint", "ffffff"))))
 		if not str(m.name).begins_with("bits"): (m as MeshInstance3D).material_override = s
 		else:
-			var b := StandardMaterial3D.new()
-			b.vertex_color_use_as_albedo = true
-			b.roughness = 0.25
-			(m as MeshInstance3D).material_override = b
+			s.shader = load("res://shaders/sea_bits.gdshader")
+			(m as MeshInstance3D).material_override = s
+		var hg: Array = info().get(file, {}).get("hinge", [0, 0, 0])
+		s.set_shader_parameter("hinge", Vector3(hg[0], hg[1], hg[2]))
+		if file == kind: jaws.append(s)
 		mats.append(s)
 	return n
 
@@ -163,53 +164,35 @@ func _long() -> void:
 	head = _part(kind)
 	length = 40.0
 	beam = 8.0 + c[0] * 2.0
+	moves = load("res://scripts/sea_moves.gd").new()
+	moves.b = self
+	match kind:
+		"sea_dragon_king": _legs()
+		"imugi": _pearl()
+		"sea_serpent": _brood()
 
 func _long_tick(d: float) -> void:
-	var c: Array = LONG[kind]
 	var b: Dictionary = bodies[0]
 	var p: PackedVector3Array = b.p
-	var neck := 8                      # 앞 8점 = 물 위로 세운 목
-	var up: float = c[4] * 0.84 * _rise()
-	rotation.y = -1.02 + 0.10 * sin(t * 0.21)   # 몸은 비스듬히(긴 몸이 옆으로 보이게), 고개는 내 배로
-	var hum := float(c[5])
-	var lunge := 0.0
-	var aim := Vector3(0, 0, -1)
-	if hit_t >= 0.0:   # 물러섰다가(0~0.7) 내리꽂고(0.7~1) 돌아온다(1~1.8)
-		lunge = -0.35 * smoothstep(0.0, 0.6, hit_t) + 1.35 * smoothstep(0.70, 1.0, hit_t) - 1.0 * smoothstep(1.05, 1.8, hit_t)
-		aim = to_local(hit_at)
-	var reach := Vector3(aim.x, 0, aim.z)
-	var far := minf(reach.length(), 34.0)
-	if hit_t < 0.0 and view.main.get("ship"):
-		reach = to_local(view.main.ship.global_position)
-		reach.y = 0.0
-	reach = reach.normalized() if reach.length() > 0.1 else Vector3(0, 0, -1)
-	if hit_t < 0.0:   # 쉴 때는 목이 꺾이지 않는 만큼만 돌아본다
-		var ry := clampf(atan2(-reach.x, -reach.z), -1.05, 1.05)
-		reach = Vector3(-sin(ry), 0, -cos(ry))
-	var sway := sin(t * 0.62) * 3.2 + sin(t * 1.37 + 0.8) * 1.0
-	var hd := Vector3(sway, up * (0.88 + 0.10 * sin(t * 0.45)) + sin(t * 1.1) * 0.5, -4.0) + reach * 6.0 - reach * -1.0 * lunge * far * 0.8 + Vector3(0, -up * 0.78 * clampf(lunge, 0.0, 1.0), 0)
+	var mv = moves
+	mv.t = t
+	mv.h = hit_t if hit_t <= 2.0 else -1.0
+	mv.S = to_local(view.main.ship.global_position) if view.main.get("ship") else Vector3(0, 0, -27)
+	mv.S.y = 0.0
+	if hit_t >= 0.0:
+		mv.H = to_local(hit_at)
+		mv.H.y = 0.0
+	var want: PackedVector3Array = mv.pose()
+	var ri := _rise()
+	if not b.has("vis"):
+		b["vis"] = []
+		b.vis.resize(N)
 	for i in N:
-		var k := float(i) / (N - 1)
-		var q: Vector3
-		if i < neck:   # 백조처럼 굽은 목
-			var u := float(i) / neck
-			var base := Vector3(0, -2.5, 4.0)
-			var a := hd + Vector3(0, 0.4, 3.0) + reach * -2.0
-			var m1 := Vector3(hd.x * 0.4, up * 0.95, 3.5)
-			var m2 := Vector3(0, up * 0.32, 0.5)
-			var v := 1.0 - u
-			q = hd * v * v * v + (hd * 0.35 + a * 0.65) * 0.0 + (3.0 * v * v * u) * (m1 + (hd - m1) * 0.35) + (3.0 * v * u * u) * m2 + u * u * u * base
-		else:   # 물 위로 넘실대는 혹
-			var u := float(i - neck) / (N - 1 - neck)
-			var z := 4.0 + u * 60.0
-			var y := sin((u * hum * 2.0 - 0.15) * PI - t * 1.1) * float(c[6]) * (1.0 - 0.35 * u) - 1.4
-			q = Vector3(sin(u * 5.0 - t * 0.9) * (1.0 + 5.0 * u), lerpf(-2.5, y, smoothstep(0.0, 0.18, u)) * _rise() - (1.0 - _rise()) * 9.0, z)
-		if not b.has("vis"):
-			b["vis"] = []
-			b.vis.resize(N)
-		if b.vis[i] == null: b.vis[i] = q
-		b.vis[i] = (b.vis[i] as Vector3).lerp(q, 1.0 - exp(-d * lerpf(7.0, 14.0, minf(1.0, float(i) / neck)) * (2.4 if hit_t > 0.6 and hit_t < 1.1 else 1.0)) if d > 0.0 else 1.0)
-		p[i] = b.vis[i]
+		var q := want[i] - Vector3(0, (1.0 - ri) * 26.0, 0)
+		var g := to_global(q)   # 바다 기준으로 스며든다: 괴물이 자리를 옮겨도 몸이 한꺼번에 튀지 않는다
+		if b.vis[i] == null: b.vis[i] = g
+		b.vis[i] = (b.vis[i] as Vector3).lerp(g, 1.0 - exp(-d * float(mv.rate)) if d > 0.0 else 1.0)
+		p[i] = to_local(b.vis[i])
 	b.p = p
 	b.m.set_shader_parameter("path", p)
 	var sm: float = info().get(kind, {}).get("strip_m", 0.0)
@@ -225,12 +208,263 @@ func _long_tick(d: float) -> void:
 	for k in 7:
 		var x := _cross(p, from)
 		_ring_at(k, p[maxi(0, x)], x > 0)
+		if x > 0 and k < 3: _foam(d / 3.0, [p[x]])
 		from = x + 1 if x > 0 else N
 	if head:
-		var f := (p[0] - p[1]).normalized().lerp(reach * 1.0 + Vector3(0, -0.12 - 0.5 * clampf(lunge, 0, 1), 0), 0.72).normalized()
+		var go := (p[0] - p[1]).normalized()
+		var f := go.lerp((mv.look - p[0]).normalized(), mv.lw)
+		if f.length() < 0.15 or absf(f.normalized().y) > 0.98: f = f + Vector3(0.05, 0, -0.3)
 		head.position = p[0]
-		head.basis = Basis.looking_at(f, Vector3.UP) * Basis.from_scale(Vector3.ONE * float(info().get(kind, {}).get("head", 1.0)))
-	_foam(d, [p[7] , p[neck + 3], p[neck + 8]])
+		head.basis = Basis.looking_at(f.normalized(), Vector3.UP)
+		gape = lerpf(gape, mv.mouth, 1.0 - exp(-d * 14.0)) if d > 0.0 else mv.mouth
+		for m in jaws: m.set_shader_parameter("open", gape)
+	_extras(d, p)
+
+
+# ---------- 괴물마다 딸린 것 ----------
+var gape := 0.05
+var legs: Array = []
+var orb: Node3D
+var pillar: MeshInstance3D
+var brood: Array = []
+
+func _legs() -> void:   # 용왕의 네 다리
+	var tex: Texture2D = load(DIR + "sea_dragon_king_skin.jpg")
+	for q in [[5, 1.0], [5, -1.0], [12, 1.0], [12, -1.0]]:
+		var n: Node3D = (load(DIR + "dragon_leg.glb") as PackedScene).instantiate()
+		add_child(n)
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = tex
+		m.albedo_color = Color(0.72, 0.80, 0.80)
+		m.vertex_color_use_as_albedo = true
+		m.uv1_scale = Vector3(0.16, 0.10, 1)
+		m.uv1_offset = Vector3(0.46, 0.44, 0)
+		m.roughness = 0.42
+		for x in n.find_children("*", "MeshInstance3D", true, false): (x as MeshInstance3D).material_override = m
+		legs.append([n, q[0], q[1]])
+
+func _pearl() -> void:   # 이무기가 노리는 여의주 + 회오리 물기둥
+	orb = Node3D.new()
+	add_child(orb)
+	for q in [[0.95, Color(1.0, 0.93, 0.72), 1.0], [1.9, Color(1.0, 0.78, 0.36, 0.22), 0.0], [3.0, Color(0.55, 0.85, 1.0, 0.10), 0.0]]:
+		var n := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = q[0]
+		sm.height = q[0] * 2.0
+		n.mesh = sm
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = q[1]
+		if q[2] < 1.0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			m.rim_enabled = true
+		n.material_override = m
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		orb.add_child(n)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.86, 0.56)
+	l.light_energy = 6.0
+	l.omni_range = 34.0
+	orb.add_child(l)
+	pillar = _column(0.0)
+	add_child(pillar)
+
+## 회오리 물기둥(wall 0) · 해일 벽(wall 1)
+func _column(wall: float) -> MeshInstance3D:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nu := 28
+	var nv := 12
+	for j in nv + 1:
+		var v := float(j) / nv
+		for i in nu + 1:
+			var u := float(i) / nu
+			var a := (u - 0.5) * (TAU if wall < 0.5 else 1.9)
+			var r := (3.4 + 3.0 * pow(1.0 - v, 3.0) + 1.6 * v * v) if wall < 0.5 else 26.0 - 2.6 * v * v * v + 1.5 * (1.0 - v)
+			var out := Vector3(sin(a), 0, cos(a))
+			s.set_uv(Vector2(u, v))
+			s.set_normal(out)
+			s.add_vertex(out * r + Vector3(0, v * (17.0 if wall < 0.5 else 11.0) * (1.0 if wall < 0.5 else sin(u * PI) * 0.6 + 0.4) - 1.0, -26.0 * wall))
+	for j in nv:
+		for i in nu:
+			var k := j * (nu + 1) + i
+			for x in [k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1]: s.add_index(x)
+	var n := MeshInstance3D.new()
+	n.mesh = s.commit()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/spout.gdshader")
+	m.set_shader_parameter("foam_tex", load("res://assets/env/foam.webp"))
+	m.set_shader_parameter("wall", wall)
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+
+func spout_at(c: Vector3, k: float) -> void:
+	if pillar == null: return
+	pillar.position = pillar.position.lerp(Vector3(c.x, -0.5, c.z), 0.2)
+	pillar.scale = Vector3(1, maxf(0.05, k * _rise()), 1)
+
+func _brood() -> void:   # 바다뱀이 부르는 새끼들(부르기 전엔 물속)
+	for i in 4:
+		var b := _body(info().get(kind, {}), 0.62, Vector4(0.62, 0.95, 1.0, 0.04), 0.55, 30.0)
+		bodies.erase(b)
+		var hd := _part(kind)
+		hd.scale = Vector3.ONE * 0.29
+		brood.append({"b": b, "h": hd, "on": 0.0, "a": TAU * i / 4.0})
+
+func _extras(d: float, p: PackedVector3Array) -> void:
+	for q in legs:   # 다리는 몸을 따라가며 허공을 젓는다
+		var i: int = q[1]
+		var ax := (p[i - 1] - p[i + 1]).normalized()
+		var x := Vector3.UP.cross(-ax)
+		x = x.normalized() if x.length() > 0.05 else Vector3.RIGHT
+		var up := (-ax).cross(x).normalized() * -1.0
+		if up.y < 0.0: up = -up
+		var sd: float = q[2]
+		var bs := Basis(ax.cross(up).normalized(), up, -ax)
+		var swing := sin(t * 2.1 + i + (0.0 if sd > 0.0 else 1.8)) * 0.42 - 0.35
+		(q[0] as Node3D).transform = Transform3D(bs * Basis(Vector3(0, 0, 1), sd * 0.62) * Basis(Vector3(1, 0, 0), swing) * Basis.from_scale(Vector3(sd, 1, 1) * 1.15), p[i] + bs.x * sd * 1.3 - up * 0.7)
+	if orb:
+		var k: float = _Mv.w(hit_t, 0.0, 0.8, 1.1, 1.8) if hit_t >= 0.0 and hit_stage == 4 else 0.0
+		orb.position = orb.position.lerp(p[0] + Vector3(sin(t * 0.9) * 1.2, 5.6 + sin(t * 1.3) * 0.5 + 3.0 * k, -2.0), 1.0 - exp(-d * 5.0) if d > 0.0 else 1.0)
+		orb.scale = Vector3.ONE * (1.0 + 0.06 * sin(t * 5.0) + 1.5 * k) * maxf(0.01, _rise())
+	for i in brood.size():
+		var q: Dictionary = brood[i]
+		q.on = move_toward(q.on, 1.0 if stage >= 2 and out_t < 0.0 else 0.0, d * 0.6)
+		var S: Vector3 = moves.S
+		var bite := _Mv.w(hit_t, 0.55, 0.95, 1.05, 1.6) if hit_t >= 0.0 and hit_stage in [1, 4] else 0.0
+		var pts: PackedVector3Array = q.b.p
+		for k in N:   # 돌고래 떼처럼 배 둘레를 넘나든다
+			var s := t * 0.55 + float(q.a) - k * 0.030
+			var y := sin(s * 5.0 + i) * 2.6 - 0.9 - 8.0 * (1.0 - float(q.on))
+			var r := 13.5 + 1.5 * sin(s * 2.0 + i)
+			pts[k] = S + Vector3(sin(s) * r, y, cos(s) * r) * Vector3(1.0 - 0.32 * bite, 1, 1.0 - 0.32 * bite) + Vector3(0, 2.2 * bite * (1.0 - k / float(N)), 0)
+		q.b.p = pts
+		q.b.m.set_shader_parameter("path", pts)
+		q.b.n.visible = q.on > 0.01
+		var hd: Node3D = q.h
+		hd.visible = q.on > 0.01
+		hd.position = pts[0]
+		hd.basis = Basis.looking_at((pts[0] - pts[1]).normalized(), Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.29)
+
+
+# ---------- 공격 효과(자리는 제 좌표) ----------
+const _Mv = preload("res://scripts/sea_moves.gd")
+var stage := 1
+
+func gush(at: Vector3, big: float) -> void:   # 몸이 물을 뚫는 큰 물기둥
+	var g := to_global(at)
+	view.fx.splash(g, big)
+	view.fx.splash(g + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)), big * 0.6)
+	view.shake = maxf(view.shake, 0.5 * big)
+	Sfx.play("splash", -2.0, 0.55)
+
+func bolt(at: Vector3) -> void:   # 벼락: 갈라지는 두 줄기 + 바다를 물들이는 섬광
+	var e := to_global(at)
+	e.y = view._water(e)
+	var im := ImmediateMesh.new()
+	var cam: Camera3D = view.main.cam
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for br in 3:
+		var a := e + Vector3(randf_range(-9, 9), 62.0, randf_range(-9, 9)) if br == 0 else e + Vector3(randf_range(-3, 3), 34.0 - br * 9.0, randf_range(-3, 3))
+		var z := e if br == 0 else a + Vector3(randf_range(-14, 14), -16.0, randf_range(-10, 10))
+		var last := a
+		var n := 26 if br == 0 else 10
+		for i in range(1, n + 1):
+			var q := a.lerp(z, float(i) / n) + (Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * (1.7 if br == 0 else 1.2) if i < n else Vector3.ZERO)
+			var sd := (q - last).cross(cam.global_position - q).normalized() * (0.26 if br == 0 else 0.11)
+			for v in [last - sd, last + sd, q + sd, last - sd, q + sd, q - sd]: im.surface_add_vertex(v)
+			last = q
+	im.surface_end()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(0.80, 0.90, 1.0)
+	_show(im, m, 0.34, true)
+	view.fx.flash(e + Vector3(0, 12, 0), Color(0.72, 0.84, 1.0), 16.0, 120.0, 0.30)
+	view.fx.splash(e, 1.2)
+	Sfx.play("splash", 1.0, 0.4)
+
+func ray(at: Vector3) -> void:   # 여의주에서 뻗는 빛줄기
+	var a: Vector3 = orb.global_position if orb else to_global(Vector3(0, 22, 0))
+	var e := to_global(at)
+	e.y = view._water(e)
+	var cam: Camera3D = view.main.cam
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in [[0.6, 2.6], [0.25, 1.1]]:
+		var sd := (e - a).cross(cam.global_position - a).normalized()
+		for v in [a - sd * k[0], a + sd * k[0], e + sd * k[1], a - sd * k[0], e + sd * k[1], e - sd * k[1]]: im.surface_add_vertex(v)
+	im.surface_end()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(1.0, 0.86, 0.50, 0.75)
+	_show(im, m, 0.55, false)
+	view.fx.flash(e + Vector3(0, 8, 0), Color(1.0, 0.85, 0.5), 18.0, 110.0, 0.5)
+	view.fx.splash(e, 1.6)
+
+func _show(mesh: Mesh, m: StandardMaterial3D, secs: float, flick: bool) -> void:
+	var n := MeshInstance3D.new()
+	n.mesh = mesh
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.fx.add_child(n)
+	var c := m.albedo_color
+	var tw := n.create_tween()
+	if flick:
+		tw.tween_property(m, "albedo_color", Color(c, 0.15), secs * 0.25)
+		tw.tween_property(m, "albedo_color", c, 0.03)
+	tw.tween_property(m, "albedo_color", Color(c, 0.0), secs * 0.7)
+	tw.tween_callback(n.queue_free)
+
+func wave(at: Vector3, secs: float) -> void:   # 해일: 괴물 쪽에서 일어나 배를 덮고 지나간다
+	var n := _column(1.0)
+	view.fx.add_child(n)
+	var a := to_global(Vector3(at.x * 0.3, 0, -2.0))
+	var e := to_global(at)
+	var dir := e - a
+	dir.y = 0.0
+	n.position = Vector3(a.x, view.sea.sea_y if view.sea and view.sea.get("sea_y") != null else 0.0, a.z)
+	n.rotation.y = atan2(dir.x, dir.z)
+	n.scale = Vector3(0.7, 0.1, 0.8)
+	var far := a + dir * 1.75
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "position", Vector3(far.x, n.position.y, far.z), secs * 2.4)
+	tw.tween_property(n, "scale", Vector3(1.35, 1.25, 1.2), secs * 0.9).set_trans(Tween.TRANS_SINE)
+	tw.chain().tween_property(n, "scale", Vector3(1.6, 0.03, 1.2), secs * 1.1)
+	tw.chain().tween_callback(n.queue_free)
+
+func breath(at: Vector3) -> void:   # 용의 숨결: 입에서 뻗어 물 위에서 퍼지는 서린 불길
+	var e := to_global(at)
+	for i in 3:
+		get_tree().create_timer(0.13 * i).timeout.connect(func():
+			if head == null or not is_instance_valid(view.fx): return
+			var o := head.to_global(Vector3(0, -0.4, -5.2))
+			var dir := (e - o)
+			var c: CPUParticles3D = view.fx._part(46, 0.75, dir.normalized(), 5.5, dir.length() / 0.62, dir.length() / 0.50, Vector3.ZERO, 1.6, 3.4, view.fx._mat(view.fx.soft(), true))
+			c.scale_amount_curve = view.fx._grow(0.35, 2.4)
+			c.color_ramp = view.fx.ramp([Color(0.85, 1.0, 1.0, 0.85), Color(0.25, 0.70, 1.0, 0.55), Color(0.05, 0.22, 0.60, 0.0)])
+			view.fx._once(c, o, 0.55)
+			view.fx.flash(o.lerp(e, 0.6), Color(0.35, 0.75, 1.0), 9.0, 60.0, 0.3))
+
+func fountain(from: Vector3, at: Vector3) -> void:   # 코·등에서 뿜어 포물선으로 쏟아지는 물
+	var e := to_global(at)
+	for i in 4:
+		get_tree().create_timer(0.10 * i).timeout.connect(func():
+			if head == null or not is_instance_valid(view.fx): return
+			var o := head.to_global(Vector3(0, 3.6, -6.6)) if from == Vector3.INF else to_global(from)
+			var tm := 1.15
+			var v := (e - o) / tm + Vector3(0, 0.5 * 20.0 * tm, 0)
+			var c: CPUParticles3D = view.fx._part(38, tm, v.normalized(), 3.5, v.length() * 0.94, v.length() * 1.04, Vector3(0, -20.0, 0), 0.9, 2.2, view.fx._mat(view.fx.foam_tex()))
+			c.scale_amount_curve = view.fx._grow(0.5, 1.8)
+			c.color_ramp = view.fx.ramp([Color(1, 1, 1, 0.95), Color(0.88, 0.96, 1.0, 0.8), Color(0.85, 0.94, 0.98, 0.0)])
+			view.fx._once(c, o, 0.4))
 
 
 # ---------- 크라켄 ----------
@@ -247,6 +481,9 @@ func _kraken() -> void:
 ## 머리통: 뒤로 기운 자루 같은 몸통 + 눈두덩 + 눈 아래로 좁아졌다 다리로 퍼지는 목
 var eyes: Array = []
 var face_yaw := 0.0
+var glow: Array = []
+var jaws: Array = []
+var moves: RefCounted
 ## 원화로 만든 머리통(tools/seabeasts/kraken.py) + 움직이는 눈
 func _kraken_art() -> void:
 	var g: Node3D = (load(DIR + "kraken.glb") as PackedScene).instantiate()
@@ -522,7 +759,21 @@ func _giant() -> void:
 		var h: float = Og.info(kind).height
 		man.scale = Vector3.ONE * ({"siren": 9.0, "sea_monk": 17.0}.get(kind, 17.0) / h)
 		man.rotation.y = PI
-	else: head = _part(kind)
+	else:
+		head = _part(kind)
+		for q in info().get(kind, {}).get("eyes", []):   # 어둠 속에 빛나는 눈
+			var e := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.62
+			sm.height = 0.86
+			e.mesh = sm
+			var em := StandardMaterial3D.new()
+			em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			em.albedo_color = Color(0.93, 0.95, 0.88)
+			e.material_override = em
+			e.position = Vector3(q[0], q[1], q[2])
+			head.add_child(e)
+			glow.append(e)
 	length = 22.0
 	beam = 13.0
 
@@ -539,9 +790,12 @@ func strike(ph: int, at: Vector3, secs: float, _r: float) -> void:
 	hit_len = secs
 	hit_at = at
 	hit_stage = ph
+	stage = maxi(stage, ph)
+	if moves: moves.begin(ph)
 	if man: man.play("staff_1" if false else "taunt", 0.2)
 
 func rage(_ph: int) -> void:
+	stage = maxi(stage, _ph)
 	for m in mats:
 		if m is ShaderMaterial: m.set_shader_parameter("aura", Color(0.9, 0.25, 0.10) * (0.10 if kind == "kraken" else 0.4))
 	get_tree().create_timer(1.6).timeout.connect(func():
@@ -590,4 +844,14 @@ func tick(d: float, _v: float) -> void:
 	elif head:
 		head.position.y = -10.0 * (1.0 - _rise()) + sin(t * 0.5) * 0.35
 		head.rotation.z = sin(t * 0.4) * 0.03
+		var hit := smoothstep(0.55, 1.0, hit_t) * (1.0 - smoothstep(1.05, 1.8, hit_t)) if hit_t >= 0.0 else 0.0
+		if kind == "aspidochelone":   # 섬인 줄 알았던 고래: 옆으로 떠 있다가 몸을 솟구쳤다 내리친다
+			head.rotation.y = -1.05 + 0.06 * sin(t * 0.17)
+			head.position.y = -13.0 * (1.0 - _rise()) + 0.8 + sin(t * 0.45) * 0.5 + 2.6 * hit
+			head.rotation.x = 0.16 * hit
+		else:   # 우미보즈: 말없이 솟아 내려다본다
+			head.rotation.x = -0.34 * hit + 0.02 * sin(t * 0.6)
+			head.position.y = -21.0 * (1.0 - _rise()) - 1.0 + sin(t * 0.5) * 0.35
+			var shut := 1.0 - 0.94 * smoothstep(0.93, 1.0, sin(t * 0.9))
+			for e in glow: (e as Node3D).scale = Vector3(1.0, shut, 1.0) * (1.0 + 0.5 * hit)
 	if d > 0.0 and not LONG.has(kind) and kind != "kraken": _foam(d, [Vector3(beam * 0.4, 0, 0), Vector3(-beam * 0.4, 0, 2), Vector3(0, 0, beam * 0.4)])

@@ -990,7 +990,6 @@ HR_O_SAILOR,선원 셔츠,Sailor shirt,水夫のシャツ,水手衬衫
 HR_O_MERCHANT,상인 긴 외투,Merchant coat,商人の外套,商人长袍
 HR_O_HUNTER,탐험가 가죽옷,Explorer leathers,探検家の革服,探险皮衣
 HR_O_CAFTAN,카프탄,Caftan,カフタン,卡夫坦长袍
-HR_O_JEOGORI,저고리와 바지,Jeogori & trousers,チョゴリとズボン,短袄长裤
 HR_SHOES,신발,Footwear,靴,鞋
 HR_S_BOOTS_TALL,긴 장화,Tall boots,長靴,长靴
 HR_S_SHOES_LOW,가죽 구두,Leather shoes,革靴,皮鞋
@@ -1229,3 +1228,84 @@ LG_WIN,{name}을(를) 물리쳤다! {coins} 두카트 · 명성 +{fame},{name} d
 LG_END,{text},{text},{text},{text}
 LG_LOSE,밀려나 {coins} 두카트를 잃고 달아났다,Driven off. Lost {coins} ducats,押し返され{coins}ドゥカートを失って逃げた,被击退，损失 {coins} 杜卡特后逃离
 LG_DRAW,바다 속으로 사라졌다. 승부는 나지 않았다,It vanished into the sea. No victor,海に消えた。勝負はつかなかった,它消失在海中，胜负未分
+HR_O_COOPER,통 제작공 앞치마,Cooper's apron,樽職人の前掛け,木桶匠围裙
+HR_O_DOCKHAND,부두 일꾼 옷,Dockworker's clothes,港湾労働者の服,码头工服
+HR_O_WIFE,서민 여성복,Commoner's dress,庶民の婦人服,平民女装
+HR_O_FISHWIFE,생선 장수 옷,Fish seller's dress,魚売りの服,鱼贩女装
+HR_O_FARMER,농부 작업복,Farmer's clothes,農夫の作業着,农夫工作服
+HR_O_LUNGI,룽기,Lungi,ルンギー,隆吉裹裙
+HR_O_KURTA,쿠르타,Kurta,クルタ,库尔塔长衫
+HR_O_SARI,사리,Sari,サリー,纱丽
+HR_HAT_CONE,삿갓형 모자,Conical hat,円錐形の笠,锥形斗笠
+HR_HAT_PYRAE,패랭이,Paeraengi hat,朝鮮の笠,朝鲜斗笠
+HR_HAT_CAP,모직 모자,Wool cap,毛織の帽子,羊毛帽
+HR_HAT_BARRET,베레모,Beret,ベレー帽,贝雷帽
+HR_HAT_HACHI,머리띠,Headband,鉢巻,头巾
+HR_HAT_COIF,리넨 두건,Linen coif,リネン頭巾,亚麻头巾
+HR_HAT_VEIL,베일,Veil,ベール,面纱
+HR_FACES,얼굴본,Face base,顔の見本,脸型范本
+HR_BROWS,눈썹,Eyebrows,眉,眉毛
+HR_BR_0,보통,Plain,ふつう,普通
+HR_BR_1,가는,Thin,細め,细
+HR_BR_2,짙은,Heavy,太め,浓
+HR_BR_3,날렵한,Sharp,きりり,利落
+HR_G_CONTOUR,윤곽,Contour,輪郭,轮廓
+HR_G_EYE,눈,Eyes,目,眼睛
+HR_G_NOSE,코,Nose,鼻,鼻子
+HR_G_MOUTH,입,Mouth,口,嘴
+HR_D_FOREHEAD,이마 높이,Forehead height,額の高さ,额高
+HR_D_FOREHEAD_ROUND,이마 둥글기,Forehead curve,額の丸み,额头弧度
+HR_D_CHEEK_FULL,볼살,Cheek fullness,頬の肉,脸颊
+HR_D_JAW_LINE,턱선,Jawline,あごの線,下颌线
+HR_D_EAR,귀 크기,Ears,耳の大きさ,耳朵
+HR_D_EYE_OPEN,눈 뜬 정도,Eye opening,目の開き,眼开合
+HR_D_EYE_FOLD,눈구석 주름,Inner fold,目頭のひだ,内眼角
+HR_D_EYE_LID,눈꺼풀,Eyelid,まぶた,眼睑
+HR_D_EYE_DEEP,눈 깊이,Eye depth,目の深さ,眼窝
+HR_D_EYE_BAG,눈밑 살,Under-eye,涙袋,眼袋
+HR_D_BROW_ANGLE,눈썹 기울기,Brow angle,眉の角度,眉斜
+HR_D_NOSE_ROOT,콧부리,Nose root,鼻の付け根,鼻根
+HR_D_NOSE_TIP,코끝,Nose tip,鼻先,鼻尖
+HR_D_NOSTRIL,콧방울,Nostrils,小鼻,鼻翼
+HR_D_MOUTH_CORNER,입꼬리,Mouth corners,口角,嘴角
+HR_O_JOSEON,조선 활동복,Joseon ranger wear,朝鮮の旅装束,朝鲜行装
+HR_O_JOSEON_WORK,조선 일옷,Joseon work clothes,朝鮮の仕事着,朝鲜工装
+HR_O_MING,명나라 활동복,Ming ranger wear,明の旅装束,明式行装
+HR_O_MING_WORK,명나라 일옷,Ming work clothes,明の仕事着,明式工装
+HR_O_EDO,무사 활동복,Samurai field wear,武者の旅装束,武士行装
+HR_O_EDO_WORK,일본 뱃일옷,Japanese dock wear,船仕事の装束,日式船工装
+WV_TAP,고리가 겹칠 때 눌러,Tap when the rings meet,輪が重なる瞬間にタップ,圆环重合时点击
+WV_HOLD,꾹 눌러 물을 주고 초록 칸에서 떼,Hold to pour. Release in the green,長押しで水をやり 緑で離す,按住浇水 在绿色处松开
+WV_STIR,둥글게 문질러 저어,Drag in circles to stir,円を描いてかき混ぜる,画圈搅拌
+WV_PERFECT,딱 좋아!,Perfect!,お見事!,恰到好处!
+WV_GOOD,좋아,Good,よし,不错
+WV_MISS,아쉬워,Missed,惜しい,可惜
+WV_G1,보통 솜씨,Plain work,並の出来,普通手艺
+WV_G2,훌륭한 솜씨,Fine work,見事な出来,上乘手艺
+WV_G3,명품 솜씨,Masterwork,逸品の出来,精品手艺
+WV_COMBO,이어서 {n}번,Best streak {n},連続 {n}回,连续 {n}次
+LD_FIRST,✦ 첫 기록: {good}. 생활 일지에 적었다,✦ First record: {good},✦ 初記録: {good},✦ 首次记录: {good}
+LD_TOOL_UP,도구가 손에 익었다: {tool},Your tool feels right: {tool},道具が手になじんだ: {tool},工具更顺手了: {tool}
+LD_ORDER,이웃 주문서 · {npc} ({bond}),Neighbor's request · {npc} ({bond}),ご近所の注文 · {npc}({bond}),邻居订单 · {npc}({bond})
+LD_WANT,"{good} {n}개를 부탁했어. 지금 {have}개 있어. 돈 대신 사이가 가까워져.","Asks for {n} {good}. You have {have}. No coin, but you grow closer.",{good}を{n}個頼まれた。手持ち{have}個。お金の代わりに仲が深まる。,想要{n}个{good}。现有{have}个。不收钱但关系更近。
+LD_GIVE,건네기,Give,渡す,交付
+LD_DONE,오늘은 이미 건넸어,Already delivered today,今日はもう渡した,今天已经交付
+LD_NEED,{good} {n}개가 필요해,Needs {n} {good},{good}が{n}個必要,需要{n}个{good}
+LD_GAVE,{npc}에게 {good} {n}개를 건넸다. 납품 {times}번,Gave {n} {good} to {npc}. Deliveries {times},{npc}に{good}を{n}個渡した。納品{times}回,把{n}个{good}交给{npc}。交付{times}次
+LD_GAVE_UP,{npc}에게 {good} {n}개를 건넸다. 이제 '{bond}' 사이야,Gave {n} {good} to {npc}. You are now '{bond}',{npc}に{good}を{n}個渡した。今や「{bond}」,把{n}个{good}交给{npc}。现在是「{bond}」
+LD_MARKET,장터의 날 품평,Market day reviews,市の日の品評,集市日点评
+HR_S_GETA,일본 나막신,Geta,下駄,木屐
+HR_S_STRAW,짚신,Straw sandals,わらじ,草鞋
+HR_S_SANDAL,가죽 끈신,Sandals,サンダル,皮凉鞋
+HR_S_CLOGS,통나막신,Wooden clogs,木靴,木鞋
+HR_B_THIN,얇은 콧수염,Pencil moustache,細い口ひげ,细八字须
+HR_B_MOUS,콧수염,Moustache,口ひげ,八字须
+HR_B_CURL,말아 올린 콧수염,Curled moustache,巻き口ひげ,翘胡子
+HR_B_GOAT,턱수염,Goatee,あごひげ,山羊胡
+HR_B_VANDYKE,뾰족 턱수염,Van Dyke,尖りひげ,尖须
+HR_B_SHORT,짧은 수염,Short beard,短いひげ,短须
+HR_B_CURTAIN,턱선 수염,Chin curtain,あご沿いひげ,络腮边须
+HR_B_LONG,긴 수염,Long beard,長いひげ,长须
+HR_B_WISP,성긴 수염,Wispy beard,まばらなひげ,稀疏须
+HR_B_SAGE,세 가닥 긴 수염,Three-strand beard,三筋の長ひげ,三绺长须
+HR_FRAME,덩치,Frame,骨格の大きさ,体格

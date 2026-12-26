@@ -228,6 +228,9 @@ func _commit_start()->void:
 	var nm := name_in.text.strip_edges()
 	GameState.saga.captain = nm if nm != "" else L.t("OP_DEFAULT")
 	GameState.saga["face"] = face_i
+	if my_look.is_empty():   # 고른 얼굴 그대로 돌아다니고 싸운다
+		var hf: Array = Faces.heroes(pick)
+		if not hf.is_empty(): my_look = load("res://scripts/persona.gd").look(str(hf[clampi(face_i, 0, hf.size() - 1)]))
 	if not my_look.is_empty(): GameState.saga["look"] = load("res://scripts/captain_look.gd").pack(my_look)
 	root.visible = false
 	staged.emit()

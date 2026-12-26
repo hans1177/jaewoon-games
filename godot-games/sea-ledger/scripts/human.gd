@@ -33,9 +33,9 @@ const NATION := {
 	"swahili": {"outfit": "caftan", "hat": "turban", "acc": ["necklace"], "type": "west_africa"},
 	"malabar": {"outfit": "sailor", "hat": "turban", "acc": ["necklace", "earring"], "type": "south_asia"},
 	"new_spain": {"outfit": "sailor", "hat": "wide", "acc": ["cross"], "type": "med"},
-	"china": {"outfit": "caftan", "hat": "square", "acc": [], "type": "east_asia", "hair": ["ming", "ssang"]},
-	"korea": {"outfit": "jeogori", "hat": "gat", "acc": ["manggeon"], "type": "east_asia", "hair": ["sangtu", "daenggi"]},
-	"japan": {"outfit": "jeogori", "hat": "", "acc": [], "type": "east_asia", "hair": ["chonmage", "suihatsu"]}}
+	"china": {"outfit": "ming", "hat": "", "acc": [], "type": "east_asia", "hair": ["ming", "ssang"]},
+	"korea": {"outfit": "joseon", "hat": "gat", "acc": ["manggeon"], "type": "east_asia", "hair": ["sangtu", "daenggi"]},
+	"japan": {"outfit": "edo", "hat": "", "acc": [], "type": "east_asia", "hair": ["chonmage", "suihatsu"]}}
 const OUTER := ["jerkin", "jerkin_skirt", "coat", "coat_skirt", "caftan", "caftan_skirt"]
 ## 옷감마다 다른 흔들림
 const FLEX := {"leather": 0.10, "velvet": 0.40, "wool": 0.35, "linen": 0.65, "brocade": 0.45, "satin": 1.0}
@@ -48,7 +48,8 @@ static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 	var n: Dictionary = NATION[nid]
 	var l := base.duplicate(true)
 	var t: Dictionary = TYPES[n.type]
-	l.merge({"type": n.type, "skin": t.skin, "hair_col": t.hair, "eye": t.eye, "outfit": n.outfit, "hat": n.hat, "acc": (n.acc as Array).duplicate(), "dye": {}, "shoes": "shoes_low" if n.outfit in ["merchant", "caftan", "jeogori", "sailor"] else "boots_tall"}, true)
+	l.merge({"type": n.type, "skin": t.skin, "hair_col": t.hair, "eye": t.eye, "outfit": n.outfit, "hat": n.hat, "acc": (n.acc as Array).duplicate(), "dye": {}, "shoes": "shoes_low" if n.outfit in ["merchant", "caftan", "sailor", "joseon", "ming"] else ("geta" if n.outfit == "edo" else "boots_tall")}, true)
+	nation_face(l, nid, 0)
 	if str(l.arms) in ARM_GROUPS.blade: l.arms = NATION_SWORD.get(nid, "rapier")
 	l.hair = n.hair[0 if l.sex == "m" else 1] if n.has("hair") else HAIRS[l.sex][0]
 	if l.sex == "f" and nid == "korea":
@@ -67,7 +68,9 @@ static func nation_look(nid: String, base: Dictionary) -> Dictionary:
 			if CLOTH[l.outfit].has(k):
 				l.dye[k] = o
 				has_outer = true
-		if not has_outer: l.dye["doublet"] = o
+		if CLOTH[l.outfit].has("jeo_long"):   # 동아시아 활동복: 윗옷·소매는 겉빛, 자락과 치마는 아랫빛
+			if nid != "korea": for k in ["jeo_long", "sl_bound_skirt"]: l.dye[k] = (CLOTH[l.outfit][k][1] as Color).lerp(o, 0.45)
+		elif not has_outer: l.dye["doublet"] = o
 		elif l.outfit != "caftan": l.dye["doublet"] = Color(str(p.outer[2])).srgb_to_linear()
 		for k in ["hose", "wide"]: l.dye[k] = lo
 		for k in HATS[l.hat]:
@@ -84,7 +87,6 @@ const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기
 	"merchant": {"doublet": ["satin", Color(0.32, 0.045, 0.05), 6.0], "coat": ["velvet", Color(0.055, 0.075, 0.065), 0.6], "coat_skirt": ["velvet", Color(0.055, 0.075, 0.065), 0.6], "coat_trim": ["velvet", Color(0.30, 0.19, 0.10), 1.6], "hose": ["linen", Color(0.075, 0.065, 0.06), 9.0], "belt": ["leather", Color(0.07, 0.04, 0.025), 1.0], "buckle": "brass", "pouch": ["leather", Color(0.18, 0.09, 0.045), 1.0]},
 	"hunter": {"doublet": ["linen", Color(0.30, 0.27, 0.19), 9.0], "jerkin": ["leather", Color(0.10, 0.075, 0.05), 0.6], "jerkin_trim": ["leather", Color(0.24, 0.15, 0.08), 1.0], "hose": ["linen", Color(0.13, 0.145, 0.09), 9.0], "belt": ["leather", Color(0.15, 0.08, 0.04), 1.0], "buckle": "iron", "pouch": ["leather", Color(0.15, 0.08, 0.04), 1.0]},
 	"caftan": {"doublet": ["linen", Color(0.62, 0.58, 0.49), 9.0], "caftan": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_skirt": ["brocade", Color(0.045, 0.21, 0.20), 0.45], "caftan_trim": ["satin", Color(0.50, 0.33, 0.10), 1.0], "sash": ["satin", Color(0.48, 0.13, 0.05), 1.0], "wide": ["linen", Color(0.46, 0.40, 0.31), 9.0]},
-	"jeogori": {"doublet": ["satin", Color(0.40, 0.48, 0.50), 6.0], "git": ["linen", Color(0.74, 0.72, 0.68), 1.0], "goreum": ["satin", Color(0.16, 0.055, 0.075), 1.0], "wide": ["linen", Color(0.62, 0.60, 0.54), 9.0], "sash": ["linen", Color(0.10, 0.12, 0.18), 1.0]},
 	"pirate": {"pirate_shirt": ["linen", Color(0.48, 0.42, 0.32), 9.0], "sash": ["linen", Color(0.33, 0.045, 0.035), 1.0], "hose": ["linen", Color(0.11, 0.10, 0.095), 9.0]},
 	# --- 나라별 일꾼·살림 옷
 	"cooper": {"doublet": ["linen", Color(0.50, 0.45, 0.35), 9.0], "hose": ["linen", Color(0.12, 0.10, 0.08), 9.0], "apron_long": ["leather", Color(0.20, 0.11, 0.055), 0.8]},
@@ -95,17 +97,20 @@ const CLOTH := {   # 옷 한 벌: 보이는 조각 = [옷감, 색, 무늬 크기
 	"lungi": {"doublet": ["linen", Color(0.60, 0.55, 0.44), 9.0], "lungi_skirt": ["linen", Color(0.40, 0.12, 0.05), 1.6], "sash": ["linen", Color(0.50, 0.33, 0.10), 1.0]},
 	"kurta": {"doublet": ["linen", Color(0.58, 0.54, 0.44), 9.0], "tunic_skirt": ["linen", Color(0.58, 0.54, 0.44), 1.6], "wide": ["linen", Color(0.40, 0.36, 0.28), 9.0], "sash": ["linen", Color(0.36, 0.08, 0.05), 1.0]},
 	"sari": {"doublet": ["satin", Color(0.40, 0.07, 0.10), 6.0], "gown_skirt": ["satin", Color(0.44, 0.17, 0.04), 1.6], "shawl": ["satin", Color(0.50, 0.24, 0.05), 1.0], "shawl_trim": ["satin", Color(0.58, 0.42, 0.12), 1.0]},
-	"minbok": {"doublet": ["linen", Color(0.60, 0.60, 0.57), 9.0], "git": ["linen", Color(0.52, 0.49, 0.42), 1.0], "goreum": ["linen", Color(0.52, 0.49, 0.42), 1.0], "wide": ["linen", Color(0.56, 0.53, 0.46), 9.0], "leg_wrap": ["linen", Color(0.44, 0.41, 0.34), 2.0], "sash": ["linen", Color(0.38, 0.35, 0.29), 1.0]},
-	"chima": {"doublet": ["linen", Color(0.50, 0.56, 0.54), 9.0], "git": ["linen", Color(0.66, 0.64, 0.58), 1.0], "goreum": ["satin", Color(0.28, 0.05, 0.08), 1.0], "gown_skirt": ["linen", Color(0.10, 0.15, 0.24), 1.6], "apron": ["linen", Color(0.62, 0.60, 0.54), 2.0]},
-	"happi": {"doublet": ["linen", Color(0.05, 0.08, 0.17), 9.0], "git": ["linen", Color(0.55, 0.53, 0.47), 1.0], "tunic_skirt": ["linen", Color(0.05, 0.08, 0.17), 1.6], "hose": ["linen", Color(0.16, 0.15, 0.13), 9.0], "leg_wrap": ["linen", Color(0.09, 0.11, 0.17), 2.0], "sash": ["linen", Color(0.34, 0.31, 0.24), 1.0]},
-	"kosode": {"doublet": ["linen", Color(0.28, 0.10, 0.10), 9.0], "git": ["linen", Color(0.62, 0.60, 0.54), 1.0], "gown_skirt": ["linen", Color(0.28, 0.10, 0.10), 1.6], "sash": ["satin", Color(0.08, 0.11, 0.17), 1.0]},
-	"porter": {"doublet": ["linen", Color(0.13, 0.18, 0.24), 9.0], "git": ["linen", Color(0.09, 0.12, 0.17), 1.0], "wide": ["linen", Color(0.15, 0.17, 0.19), 9.0], "leg_wrap": ["linen", Color(0.40, 0.36, 0.28), 2.0], "sash": ["linen", Color(0.34, 0.27, 0.17), 1.0]},
+	# --- 동아시아 활동복: 깃 없음 · 팔에 감은 소매 · 네 폭 자락 · 등 뒤로 날리는 띠
+	"joseon": {"jo_top": ["art:joseon", Color(0.62, 0.62, 0.62), 1.0], "jo_sleeve_skirt": ["art:joseon", Color(0.62, 0.62, 0.62), 1.0], "jo_belt": ["art:joseon", Color(0.80, 0.80, 0.80), 1.0], "jo_low_skirt": ["art:joseon", Color(0.80, 0.80, 0.80), 1.0], "jo_low2_skirt": ["art:joseon", Color(0.80, 0.80, 0.80), 1.0], "jo_low3_skirt": ["art:joseon", Color(0.80, 0.80, 0.80), 1.0], "jo_ties_skirt": ["tie:joseon", Color(0.80, 0.80, 0.80), 1.0], "jo_knot": ["tie:joseon", Color(0.80, 0.80, 0.80), 1.0], "balloon": ["linen", Color(0.42, 0.36, 0.28), 9.0], "leg_wrap": ["linen", Color(0.075, 0.08, 0.10), 2.0]},
+	"ming": {"mi_top": ["art:ming", Color(0.80, 0.80, 0.80), 1.0], "mi_sleeve_skirt": ["art:ming", Color(0.80, 0.80, 0.80), 1.0], "mi_belt": ["art:ming", Color(0.80, 0.80, 0.80), 1.0], "mi_low_skirt": ["art:ming", Color(0.80, 0.80, 0.80), 1.0], "mi_low2_skirt": ["art:ming", Color(0.80, 0.80, 0.80), 1.0], "mi_ties_skirt": ["tie:ming", Color(0.80, 0.80, 0.80), 1.0], "mi_knot": ["tie:ming", Color(0.80, 0.80, 0.80), 1.0], "balloon": ["linen", Color(0.050, 0.046, 0.045), 9.0], "leg_wrap": ["linen", Color(0.060, 0.056, 0.052), 2.0]},
+	"edo": {"ed_top": ["art:edo", Color(0.80, 0.80, 0.80), 1.0], "ed_sleeve_skirt": ["art:edo", Color(0.80, 0.80, 0.80), 1.0], "ed_belt": ["art:edo", Color(0.80, 0.80, 0.80), 1.0], "ed_low_skirt": ["art:edo", Color(0.80, 0.80, 0.80), 1.0], "ed_low2_skirt": ["art:edo", Color(0.80, 0.80, 0.80), 1.0], "ed_ties_skirt": ["tie:edo", Color(0.80, 0.80, 0.80), 1.0], "ed_knot": ["tie:edo", Color(0.80, 0.80, 0.80), 1.0], "balloon": ["linen", Color(0.060, 0.058, 0.056), 9.0], "leg_wrap": ["linen", Color(0.060, 0.054, 0.048), 2.0]},
+	"joseon_work": {"jeo_long": ["linen", Color(0.5, 0.48, 0.41), 9.0], "sl_bound_skirt": ["linen", Color(0.5, 0.48, 0.41), 2.4], "neck_edge": ["linen", Color(0.34, 0.32, 0.26), 1.4], "wrap_line": ["linen", Color(0.34, 0.32, 0.26), 1.4], "jarak_s_skirt": ["linen", Color(0.5, 0.48, 0.41), 2.4], "jarak_s_edge_skirt": ["linen", Color(0.34, 0.32, 0.26), 1.4], "wide_belt": ["linen", Color(0.26, 0.24, 0.19), 1.2], "tail_knot": ["linen", Color(0.26, 0.24, 0.19), 1.0], "tail_skirt": ["linen", Color(0.26, 0.24, 0.19), 1.0], "arm_wrap": ["linen", Color(0.34, 0.32, 0.26), 1.6], "arm_cord": ["leather", Color(0.1, 0.06, 0.035), 1.0], "wide": ["linen", Color(0.42, 0.4, 0.33), 9.0], "leg_wrap": ["linen", Color(0.34, 0.32, 0.26), 2.0]},
+	"edo_work": {"jeo_long": ["linen", Color(0.05, 0.08, 0.17), 9.0], "sl_bound_skirt": ["linen", Color(0.05, 0.08, 0.17), 2.4], "neck_edge": ["linen", Color(0.48, 0.47, 0.42), 1.4], "wrap_line": ["linen", Color(0.48, 0.47, 0.42), 1.4], "jarak_s_skirt": ["linen", Color(0.05, 0.08, 0.17), 2.4], "jarak_s_edge_skirt": ["linen", Color(0.48, 0.47, 0.42), 1.4], "wide_belt": ["linen", Color(0.42, 0.39, 0.31), 1.2], "tail_knot": ["linen", Color(0.42, 0.39, 0.31), 1.0], "tail_skirt": ["linen", Color(0.42, 0.39, 0.31), 1.0], "arm_wrap": ["linen", Color(0.3, 0.29, 0.25), 1.6], "arm_cord": ["leather", Color(0.1, 0.06, 0.035), 1.0], "wide": ["linen", Color(0.1, 0.11, 0.15), 9.0], "leg_wrap": ["linen", Color(0.3, 0.29, 0.25), 2.0]},
+	"ming_work": {"jeo_long": ["linen", Color(0.14, 0.19, 0.24), 9.0], "sl_bound_skirt": ["linen", Color(0.14, 0.19, 0.24), 2.4], "neck_edge": ["linen", Color(0.08, 0.1, 0.13), 1.4], "wrap_line": ["linen", Color(0.08, 0.1, 0.13), 1.4], "knots": ["satin", Color(0.08, 0.1, 0.13), 1.0], "jarak_s_skirt": ["linen", Color(0.14, 0.19, 0.24), 2.4], "jarak_s_edge_skirt": ["linen", Color(0.08, 0.1, 0.13), 1.4], "wide_belt": ["linen", Color(0.32, 0.25, 0.15), 1.2], "tail_knot": ["linen", Color(0.32, 0.25, 0.15), 1.0], "tail_skirt": ["linen", Color(0.32, 0.25, 0.15), 1.0], "arm_wrap": ["linen", Color(0.34, 0.3, 0.23), 1.6], "arm_cord": ["leather", Color(0.1, 0.06, 0.035), 1.0], "wide": ["linen", Color(0.15, 0.17, 0.19), 9.0], "leg_wrap": ["linen", Color(0.34, 0.3, 0.23), 2.0]},
 	"soldier": {"gambeson": ["linen", Color(0.33, 0.24, 0.14), 7.0], "hose": ["linen", Color(0.15, 0.08, 0.07), 9.0], "belt": ["leather", Color(0.10, 0.055, 0.03), 1.0], "buckle": "iron", "pouch": ["leather", Color(0.14, 0.075, 0.04), 1.0]}}
 const HATS := {"": {}, "beret": {"hat_beret": ["velvet", Color(0.10, 0.03, 0.04), 1.0], "hat_plume": ["satin", Color(0.72, 0.68, 0.58), 1.0], "hat_pin": "gold"}, "knit": {"hat_knit": ["knit", Color(0.30, 0.065, 0.05), 0.35]}, "wide": {"hat_wide": ["leather", Color(0.13, 0.095, 0.065), 0.6], "hat_band": ["leather", Color(0.30, 0.17, 0.08), 1.0], "hat_buckle": "brass", "hat_edge": ["leather", Color(0.26, 0.16, 0.08), 1.0]}, "bandana": {"hat_bandana": ["linen", Color(0.34, 0.05, 0.045), 1.0]}, "gat": {"hat_gat": ["mesh", Color(0.016, 0.015, 0.016), 0.5], "gat_beads": ["satin", Color(0.10, 0.04, 0.015), 1.0], "gat_band": ["satin", Color(0.02, 0.02, 0.022), 1.0], "gat_string": ["satin", Color(0.05, 0.05, 0.06), 1.0]}, "square": {"hat_square": ["linen", Color(0.03, 0.032, 0.045), 2.0]}, "cone": {"hat_cone": ["linen", Color(0.46, 0.34, 0.16), 2.5]}, "pyrae": {"hat_pyrae": ["linen", Color(0.40, 0.30, 0.15), 2.5]}, "cap": {"hat_cap": ["wool", Color(0.50, 0.46, 0.38), 0.7]}, "barret": {"hat_barret": ["knit", Color(0.36, 0.035, 0.03), 0.35]}, "hachi": {"hat_hachi": ["linen", Color(0.66, 0.63, 0.57), 1.0]}, "coif": {"hat_coif": ["linen", Color(0.66, 0.63, 0.56), 2.0]}, "veil": {"hat_veil": ["linen", Color(0.40, 0.33, 0.22), 2.0]}, "turban": {"hat_turban": ["linen", Color(0.66, 0.63, 0.55), 1.0], "hat_gem": "gold"}}
-const LOOSE := ["jeogori", "minbok", "chima", "happi", "kosode", "porter", "lungi", "kurta", "sari", "wife", "fishwife"]
-const BEARDS := ["", "full", "mous", "goat", "long", "wisp"]
+const OLD_OUTFIT := {"jeogori": "joseon", "minbok": "joseon_work", "chima": "joseon", "joseon_f": "joseon", "ming_f": "ming", "edo_f": "edo", "dopo": "joseon", "happi": "edo_work", "kosode": "edo", "hakama": "edo", "porter": "ming_work", "hanfu": "ming", "mamian": "ming"}   # 갈아 치운 옛 옷 → 새 활동복
+const LOOSE := ["lungi", "kurta", "sari", "wife", "fishwife"]
+const BEARDS := ["", "thin", "mous", "curl", "goat", "vandyke", "short", "full", "curtain", "long", "wisp", "sage"]
 ## 신발: 맨발에 신는 것들. 짚신·가죽끈신·나막신·맨발
-const SHOES := {"sandal": {"sandal_sole": ["leather", Color(0.17, 0.09, 0.045), 1.0], "sandal_strap": ["leather", Color(0.20, 0.10, 0.05), 1.0]}, "straw": {"sandal_sole": ["linen", Color(0.44, 0.33, 0.16), 3.0], "sandal_strap": ["linen", Color(0.38, 0.28, 0.13), 3.0]}, "clogs": {"clogs": ["linen", Color(0.42, 0.28, 0.13), 0.7]}, "bare": {}}
+const SHOES := {"sandal": {"sandal_sole": ["leather", Color(0.17, 0.09, 0.045), 1.0], "sandal_strap": ["leather", Color(0.20, 0.10, 0.05), 1.0]}, "straw": {"sandal_sole": ["linen", Color(0.44, 0.33, 0.16), 3.0], "sandal_strap": ["linen", Color(0.38, 0.28, 0.13), 3.0]}, "clogs": {"clogs": ["linen", Color(0.42, 0.28, 0.13), 0.7]}, "geta": {"geta_wood": ["linen", Color(0.40, 0.25, 0.12), 0.7], "geta_strap": ["satin", Color(0.20, 0.03, 0.04), 1.0]}, "bare": {}}
 const ACC := {"collar": ["linen", Color(0.74, 0.72, 0.67), 2.0], "cross": "gold", "manggeon": ["linen", Color(0.028, 0.026, 0.028), 3.0], "earring": "gold", "necklace": "gold", "eyepatch": ["leather", Color(0.035, 0.028, 0.024), 1.0]}
 const METAL := {"brass": [Color(0.62, 0.43, 0.17), 0.36], "gold": [Color(0.90, 0.62, 0.22), 0.24], "iron": [Color(0.34, 0.34, 0.35), 0.48]}
 ## 무기(id = 원본 Weapons.luau): [오른손, 왼손, 허리, 드는 자세, 나오는 해]. 총은 시대가 와야 고를 수 있다
@@ -130,7 +135,7 @@ static func job_arms(job: String, nid: String) -> String:
 		"gunner": return "matchlock_musket"
 	return "spear"
 const SLIDE := {"spear": -0.25, "staff": -0.31}   # 자루를 쥐는 높이
-const DEFAULT := {"sex": "m", "type": "med", "shape": "oval", "skin": 2, "hair": "short02", "hair_col": "dark", "eye": "brown", "beard": "", "age": 0.0, "build": 0.0, "strong": 0.0, "height": 1.0, "morph": {}, "shoes": "boots_tall", "outfit": "voyager", "hat": "", "acc": [], "arms": "", "dye": {}}
+const DEFAULT := {"sex": "m", "type": "med", "shape": "oval", "skin": 2, "hair": "short02", "hair_col": "dark", "eye": "brown", "beard": "", "age": 0.0, "build": 0.0, "strong": 0.0, "height": 1.0, "frame": 1.0, "face": 0, "brows": 0, "nation": "", "morph": {}, "shoes": "boots_tall", "outfit": "voyager", "hat": "", "acc": [], "arms": "", "dye": {}}
 static var _res := {}
 var look := {}
 var parts := {}
@@ -199,19 +204,30 @@ func _hair_mat(t: String, c: Color, cut := 0.45) -> ShaderMaterial:
 
 func _sway_mat(n: String, kind: String, c: Color, scale_: float) -> ShaderMaterial:
 	var m := _shader("cloth_sway")
+	if kind.begins_with("art:") or kind.begins_with("tie:"):   # 원화의 천을 그대로 입힌 옷(tools/people/artwear.py)
+		var a := "art_%s_%s" % [kind.substr(4), look.sex]
+		m.set_shader_parameter("tex", tex(a + ("_tie.webp" if kind.begins_with("tie:") else ".webp")))
+		m.set_shader_parameter("nor", tex("flat_n.webp" if kind.begins_with("tie:") else a + "_n.webp"))
+		m.set_shader_parameter("art", 1.0)
+		m.set_shader_parameter("tint", c)
+		m.set_shader_parameter("uvs", 1.0)
+		m.set_shader_parameter("flex", 0.75 if n.ends_with("_skirt") else 0.0)
+		m.set_shader_parameter("reach", (1.6 if n.contains("_ties") else 3.3) if n.ends_with("_skirt") and not n.contains("_sleeve") else 99.0)
+		m.set_shader_parameter("wear", _worn() * 0.25)
+		return m
 	m.set_shader_parameter("tex", tex("fab_%s_dif.jpg" % kind))
 	m.set_shader_parameter("nor", tex("fab_%s_nor.jpg" % kind))
 	m.set_shader_parameter("rou", tex("fab_%s_rou.jpg" % kind))
 	m.set_shader_parameter("tint", c)
 	m.set_shader_parameter("uvs", scale_)
 	m.set_shader_parameter("flex", FLEX[kind])
-	m.set_shader_parameter("reach", {"jerkin_skirt": 1.35, "coat_skirt": 2.4, "caftan_skirt": 3.0, "gown_skirt": 4.2, "lungi_skirt": 4.0, "tunic_skirt": 2.2}.get(n, 2.0))
+	m.set_shader_parameter("reach", {"jerkin_skirt": 1.35, "coat_skirt": 2.4, "caftan_skirt": 3.0, "gown_skirt": 4.2, "lungi_skirt": 4.0, "tunic_skirt": 2.2, "sl_hanbok_skirt": 0.95, "sl_hanbok_cuff_skirt": 0.95, "sl_work_skirt": 0.8, "sl_work_cuff_skirt": 0.8, "sl_dopo_skirt": 1.5, "sl_dopo_cuff_skirt": 1.5, "sl_kimono_skirt": 1.7, "sl_kimono_cuff_skirt": 1.7, "sl_happi_skirt": 1.0, "sl_happi_cuff_skirt": 1.0, "chima_skirt": 5.6, "chima_band_skirt": 5.6, "dopo_skirt": 3.4, "kimono_skirt": 6.0, "hakama_skirt": 5.0, "peplum_skirt": 1.4, "sl_bound_skirt": 0.9, "jarak_skirt": 3.3, "jarak_edge_skirt": 3.3, "jarak_s_skirt": 2.6, "jarak_s_edge_skirt": 2.6, "tail_skirt": 2.6, "goreum_skirt": 1.7, "goreumx_skirt": 1.5, "sash_skirt": 2.0}.get(n, 2.0))
 	m.set_shader_parameter("rim", 0.3 if kind == "velvet" else 0.0)
 	m.set_shader_parameter("wear", _worn())
 	return m
 
 ## 옷 상태: 뱃일꾼·사냥꾼은 낡고 흙 묻은 옷, 상인·예복은 덜하다. look.wear 가 있으면 그것을 쓴다
-const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "voyager": 0.75, "jeogori": 0.55, "caftan": 0.42, "merchant": 0.35, "cooper": 1.0, "dockhand": 1.0, "farmer": 0.9, "fishwife": 0.9, "wife": 0.55, "lungi": 0.8, "kurta": 0.6, "sari": 0.4, "minbok": 0.7, "chima": 0.45, "happi": 0.75, "kosode": 0.4, "porter": 0.9}
+const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "voyager": 0.75, "caftan": 0.42, "merchant": 0.35, "cooper": 1.0, "dockhand": 1.0, "farmer": 0.9, "fishwife": 0.9, "wife": 0.55, "lungi": 0.8, "kurta": 0.6, "sari": 0.4, "joseon": 0.55, "ming": 0.4, "edo": 0.6, "joseon_work": 0.9, "edo_work": 0.9, "ming_work": 0.95}
 func _worn() -> float:
 	return clampf(float(look.get("wear", WEAR.get(look.outfit, 0.6))), 0.0, 1.0)
 
@@ -261,6 +277,122 @@ static func fabric(kind: String, c: Color, scale_ := 5.0) -> StandardMaterial3D:
 	return m
 
 
+## 문화별 얼굴본: 한 갈래 안에서도 사람마다 다르다. 출발점일 뿐이라 막대로 더 다듬을 수 있다.
+const FACES := {
+	"med": [
+		{"shape": "oval", "brows": 0, "m": {"nose_bridge": 0.25, "eye_deep": 0.25, "jaw_line": 0.20}},
+		{"shape": "long", "brows": 1, "m": {"nose_long": 0.45, "nose_tip": -0.60, "cheek_full": -0.60, "eye_bag": 0.50, "lips": -0.30}},
+		{"shape": "round", "brows": 2, "m": {"nose_wide": 0.50, "nostril": 0.50, "cheek_full": 0.80, "ear": 0.60, "mouth_corner": 0.50}},
+		{"shape": "square", "brows": 3, "m": {"brow": -0.50, "eye_deep": 0.70, "jaw_line": 0.80, "nose_root": 0.60, "mouth_wide": 0.40}},
+		{"shape": "heart", "brows": 1, "m": {"eye_size": 0.50, "nose_long": -0.40, "nose_bridge": -0.60, "nose_tip": 0.50, "lips": 0.50}},
+		{"shape": "long", "brows": 0, "m": {"forehead": 0.80, "eye_gap": -0.50, "nose_bridge": 0.50, "jaw": -0.50, "chin": -0.60, "ear": 0.80}}],
+	"north": [
+		{"shape": "oval", "brows": 0, "m": {"eye_deep": 0.30, "nose_tip": 0.25}},
+		{"shape": "square", "brows": 2, "m": {"jaw_line": 0.90, "chin": 0.50, "brow": -0.60, "eye_deep": 0.80, "nose_wide": 0.50}},
+		{"shape": "round", "brows": 1, "m": {"cheek_full": 0.90, "nose_tip": 0.80, "nose_long": -0.50, "eye_size": 0.30, "mouth_corner": 0.40}},
+		{"shape": "long", "brows": 3, "m": {"forehead": 0.60, "cheek_full": -0.70, "nose_long": 0.60, "nose_root": -0.50, "mouth_wide": -0.40}},
+		{"shape": "heart", "brows": 1, "m": {"cheek": 0.60, "eye_tilt": 0.50, "eye_gap": 0.40, "nose_bridge": -0.50, "lips": 0.40}},
+		{"shape": "square", "brows": 0, "m": {"face_long": 0.40, "nose_bridge": 0.70, "eye_bag": 0.70, "mouth_corner": -0.60, "ear": 0.70}}],
+	"west_asia": [
+		{"shape": "oval", "brows": 2, "m": {"eye_deep": 0.35, "eye_open": 0.30}},
+		{"shape": "long", "brows": 3, "m": {"nose_bridge": 0.45, "nose_tip": -0.70, "cheek_full": -0.50, "eye_bag": 0.50}},
+		{"shape": "square", "brows": 0, "m": {"jaw_line": 0.70, "brow": -0.50, "nose_wide": 0.40, "nose_bridge": -0.50, "lips": 0.30}},
+		{"shape": "round", "brows": 1, "m": {"cheek_full": 0.80, "nose_long": -0.50, "nose_bridge": -0.70, "eye_size": 0.35, "chin": -0.40}},
+		{"shape": "heart", "brows": 3, "m": {"eye_tilt": 0.40, "forehead": 0.50, "nose_root": -0.50, "nose_wide": -0.50, "lips": 0.40}},
+		{"shape": "long", "brows": 2, "m": {"eye_gap": 0.40, "eye_lid": 0.70, "nose_long": -0.30, "mouth_wide": 0.50, "ear": 0.60}}],
+	"south_asia": [
+		{"shape": "oval", "brows": 0, "m": {"eye_open": 0.30, "lips": 0.15}},
+		{"shape": "round", "brows": 2, "m": {"cheek_full": 0.80, "nostril": 0.50, "nose_wide": 0.35, "chin": -0.40}},
+		{"shape": "long", "brows": 1, "m": {"nose_bridge": 0.50, "nose_long": 0.40, "cheek": 0.50, "cheek_full": -0.60, "eye_deep": 0.50}},
+		{"shape": "square", "brows": 3, "m": {"jaw_line": 0.60, "nose_root": 0.50, "eye_bag": 0.60, "mouth_wide": 0.50}},
+		{"shape": "heart", "brows": 1, "m": {"eye_size": 0.35, "eye_tilt": 0.40, "nose_wide": -0.50, "lips": 0.50}},
+		{"shape": "oval", "brows": 3, "m": {"forehead": 0.70, "eye_lid": 0.60, "nose_tip": -0.50, "mouth_corner": -0.40, "ear": 0.70}}],
+	"east_asia": [
+		{"shape": "oval", "brows": 0, "m": {"eye_fold": 0.40, "nose_bridge": 0.35, "nose_long": 0.35, "cheek_full": 0.15}},
+		{"shape": "square", "brows": 2, "m": {"eye_fold": 0.70, "eye_lid": 0.50, "cheek": 0.60, "jaw_line": 0.60, "nose_long": 0.30, "eye_open": -0.30}},
+		{"shape": "long", "brows": 1, "m": {"eye_fold": 0.30, "eye_tilt": 0.50, "nose_bridge": 0.70, "nose_long": 0.60, "cheek_full": -0.50, "lips": -0.30}},
+		{"shape": "round", "brows": 3, "m": {"eye_fold": 0.60, "cheek_full": 0.80, "nose_tip": 0.40, "nostril": 0.30, "eye_gap": 0.30, "mouth_corner": 0.50}},
+		{"shape": "heart", "brows": 1, "m": {"eye_size": 0.35, "eye_lid": -0.60, "eye_open": 0.40, "nose_wide": -0.40, "nose_long": 0.30, "lips": 0.30}},
+		{"shape": "long", "brows": 2, "m": {"forehead": 0.60, "brow": -0.40, "eye_deep": 0.50, "eye_bag": 0.60, "cheek": 0.50, "nose_root": 0.40, "mouth_wide": 0.40, "ear": 0.50}},
+		{"shape": "square", "brows": 0, "m": {"eye_fold": 0.80, "eye_open": -0.50, "eye_tilt": 0.60, "brow_angle": 0.60, "chin": 0.40, "nose_bridge": 0.40, "mouth_corner": -0.40}},
+		{"shape": "oval", "brows": 3, "m": {"eye_lid": 0.80, "eye_tilt": -0.50, "cheek_full": 0.40, "nose_wide": 0.40, "jaw": -0.40, "chin": -0.40, "lips": 0.40}}],
+	"se_asia": [
+		{"shape": "oval", "brows": 0, "m": {"eye_fold": 0.20, "eye_open": 0.30}},
+		{"shape": "square", "brows": 2, "m": {"cheek": 0.60, "jaw_line": 0.50, "nostril": 0.50, "eye_deep": 0.40}},
+		{"shape": "round", "brows": 1, "m": {"cheek_full": 0.70, "nose_tip": 0.40, "eye_gap": 0.40, "mouth_corner": 0.50}},
+		{"shape": "long", "brows": 3, "m": {"nose_bridge": 0.60, "nose_long": 0.50, "nose_wide": -0.40, "cheek_full": -0.60}},
+		{"shape": "heart", "brows": 1, "m": {"eye_size": 0.40, "eye_tilt": 0.40, "forehead": 0.40, "lips": 0.40}},
+		{"shape": "square", "brows": 0, "m": {"brow": -0.50, "eye_bag": 0.60, "nose_root": 0.60, "mouth_wide": 0.50, "chin": 0.40, "ear": 0.60}}],
+	"west_africa": [
+		{"shape": "oval", "brows": 0, "m": {"forehead_round": 0.30}},
+		{"shape": "long", "brows": 1, "m": {"nose_bridge": 0.50, "nose_wide": -0.50, "cheek": 0.60, "cheek_full": -0.50, "forehead": 0.40}},
+		{"shape": "round", "brows": 2, "m": {"cheek_full": 0.70, "eye_size": 0.35, "mouth_corner": 0.50, "chin": -0.30}},
+		{"shape": "square", "brows": 3, "m": {"jaw_line": 0.80, "eye_deep": 0.50, "brow": -0.40, "nose_root": 0.40}},
+		{"shape": "heart", "brows": 1, "m": {"cheek": 0.50, "eye_tilt": 0.50, "lips": -0.40, "nose_long": 0.30, "eye_open": 0.40}},
+		{"shape": "oval", "brows": 2, "m": {"forehead": 0.60, "eye_bag": 0.60, "eye_gap": 0.40, "lips": 0.40, "nostril": 0.40, "ear": 0.60}}]}
+
+
+## 나라마다 두드러지는 결(평균적인 인상일 뿐, 한 나라 안에서도 여섯 사람이 모두 다르다): 피부·머리빛·눈빛·수염·이목구비
+const NATION_FACE := {
+	"korea": {"type": "east_asia", "skin": [1, 0, 1, 1, 2, 0], "hair": ["black", "black", "black", "black", "black", "dark"], "eye": ["brown"], "beard": ["short", "wisp", "", "mous", "full", "goat"], "m": {"cheek": 0.35, "eye_lid": 0.35, "eye_tilt": 0.10, "nose_long": 0.10, "jaw": 0.22, "lips": -0.10}},
+	"japan": {"type": "east_asia", "skin": [1, 1, 2, 0, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["thin", "", "mous", "goat", "thin", "short"], "m": {"face_long": 0.38, "eye_lid": -0.40, "nose_bridge": 0.42, "nose_long": 0.28, "chin": -0.28, "brow": -0.28, "cheek": -0.25, "eye_deep": 0.30}},
+	"china": {"type": "east_asia", "skin": [1, 2, 3, 1, 2, 1], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["sage", "", "wisp", "goat", "sage", "mous"], "m": {"eye_tilt": 0.42, "forehead": 0.32, "jaw_line": -0.30, "brow_angle": 0.35, "nose_wide": 0.18, "face_wide": 0.12}},
+	"portugal": {"type": "med", "skin": [2, 3, 2, 3, 1, 2], "hair": ["black", "dark", "dark", "black", "brown", "dark"], "eye": ["brown", "brownlight"], "beard": ["full", "short", "mous", "full", "", "goat"], "m": {"nose_bridge": 0.22, "eye_deep": 0.25, "face_long": -0.15, "nostril": 0.15}},
+	"spain": {"type": "med", "skin": [2, 2, 3, 1, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown"], "beard": ["vandyke", "curl", "vandyke", "goat", "", "full"], "m": {"face_long": 0.35, "cheek_full": -0.25, "brow": -0.25, "nose_long": 0.20, "chin": 0.25}},
+	"france": {"type": "north", "skin": [1, 0, 1, 2, 1, 0], "hair": ["chestnut", "brown", "dark", "brown", "chestnut", "dark"], "eye": ["brownlight", "green", "grey"], "beard": ["curl", "thin", "", "vandyke", "mous", "short"], "m": {"nose_long": 0.42, "nose_tip": -0.25, "lips": 0.25, "mouth_wide": -0.15, "cheek": 0.15}},
+	"venice": {"type": "med", "skin": [2, 1, 2, 2, 3, 1], "hair": ["brown", "dark", "chestnut", "black", "dark", "brown"], "eye": ["brownlight", "green", "brown"], "beard": ["short", "full", "", "curtain", "long", "vandyke"], "m": {"nose_bridge": 0.55, "eye_size": 0.20, "forehead": 0.25, "jaw": -0.15}},
+	"england": {"type": "north", "skin": [0, 0, 1, 0, 1, 0], "hair": ["chestnut", "brown", "chestnut", "blond", "dark", "brown"], "eye": ["grey", "green", "blue"], "beard": ["", "short", "mous", "", "curtain", "full"], "m": {"cheek_full": 0.35, "nose_tip": 0.30, "nose_wide": 0.20, "ear": 0.30, "jaw_line": 0.15}},
+	"netherlands": {"type": "north", "skin": [0, 1, 0, 0, 1, 0], "hair": ["blond", "brown", "blond", "chestnut", "blond", "brown"], "eye": ["blue", "grey", "green"], "beard": ["curtain", "", "vandyke", "short", "goat", "curtain"], "m": {"forehead": 0.40, "jaw": 0.30, "chin": 0.20, "eye_gap": 0.20, "nose_long": 0.15}},
+	"denmark": {"type": "north", "skin": [0, 0, 1, 0, 0, 1], "hair": ["blond", "blond", "chestnut", "blond", "brown", "blond"], "eye": ["blue", "blue", "grey"], "beard": ["full", "long", "short", "", "full", "curtain"], "m": {"jaw_line": 0.55, "brow": -0.30, "eye_deep": 0.35, "nose_wide": 0.25, "cheek": 0.15}},
+	"sweden": {"type": "north", "skin": [0, 0, 0, 1, 0, 0], "hair": ["blond", "blond", "brown", "blond", "chestnut", "blond"], "eye": ["blue", "grey", "blue"], "beard": ["long", "", "curtain", "short", "full", "mous"], "m": {"face_long": 0.40, "cheek": 0.42, "nose_wide": -0.25, "lips": -0.15, "eye_tilt": 0.20}},
+	"ottoman": {"type": "west_asia", "skin": [3, 2, 4, 3, 2, 3], "hair": ["black", "dark", "black", "dark", "black", "brown"], "eye": ["brown", "brownlight"], "beard": ["full", "long", "curl", "mous", "short", "full"], "m": {"nose_bridge": 0.18, "brow": -0.20, "eye_open": 0.15}},
+	"malabar": {"type": "south_asia", "skin": [5, 4, 6, 5, 4, 5], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["mous", "curl", "", "full", "short", "mous"], "m": {"eye_size": 0.12, "lips": 0.15}},
+	"swahili": {"type": "west_africa", "skin": [7, 6, 7, 5, 6, 7], "hair": ["black", "black", "black", "black", "black", "black"], "eye": ["brown"], "beard": ["short", "goat", "", "curtain", "full", "short"], "m": {"cheek": 0.20, "forehead": 0.15, "nose_bridge": 0.20}},
+	"new_spain": {"type": "med", "skin": [3, 4, 3, 2, 4, 3], "hair": ["black", "black", "dark", "black", "dark", "black"], "eye": ["brown"], "beard": ["mous", "short", "", "goat", "full", "vandyke"], "m": {"cheek": 0.30, "eye_tilt": 0.20, "face_wide": 0.20, "nose_wide": 0.20, "eye_fold": 0.15}}}
+
+## 얼굴본을 입힌다. r 이 있으면 사람마다 조금씩 흔든다.
+static func face_look(l: Dictionary, i: int, r: RandomNumberGenerator = null) -> void:
+	var f: Dictionary = FACES[l.type][posmod(i, FACES[l.type].size())]
+	l.face = posmod(i, FACES[l.type].size())
+	l.shape = f.shape
+	l.brows = f.brows
+	l.morph = {}
+	for k in f.m: l.morph[k] = clampf(float(f.m[k]) * (r.randf_range(0.7, 1.35) if r else 1.0), -1.0, 1.0)
+	if r:
+		for k in ["face_wide", "jaw", "chin", "brow", "eye_gap", "eye_tilt", "nose_wide", "nose_long", "mouth_wide", "lips", "forehead", "ear"]:
+			l.morph[k] = clampf(float(l.morph.get(k, 0.0)) + r.randf_range(-0.3, 0.3), -1.0, 1.0)
+
+## 나라 얼굴 i 번. 머리·수염까지 어울리게 바꾼다. r 이 있으면 사람마다 흔든다
+static func nation_face(l: Dictionary, nid: String, i: int, r: RandomNumberGenerator = null) -> void:
+	if not NATION_FACE.has(nid):
+		face_look(l, i, r)
+		return
+	var n: Dictionary = NATION_FACE[nid]
+	l.type = n.type
+	face_look(l, i, r)
+	l.nation = nid
+	for k in n.m: l.morph[k] = clampf(float(l.morph.get(k, 0.0)) * 0.8 + float(n.m[k]) * (r.randf_range(0.7, 1.3) if r else 1.0), -1.0, 1.0)
+	var q := posmod(i, 6)
+	l.skin = n.skin[q]
+	l.hair_col = n.hair[q]
+	l.eye = n.eye[q % (n.eye as Array).size()]
+	l.beard = n.beard[q] if l.sex == "m" else ""
+
+
+## 두 얼굴이 얼마나 다른가. 눈·코·턱을 크게, 수염·머리·나이는 덤으로 센다.
+static func face_gap(a: Dictionary, b: Dictionary) -> float:
+	if str(a.sex) != str(b.sex): return 9.0
+	var w := {}
+	for p in [[a, 1.0], [b, -1.0]]:
+		for src in [TYPES[p[0].type].m, SHAPES[p[0].shape], p[0].morph]:
+			for k in src: w[k] = float(w.get(k, 0.0)) + float(src[k]) * float(p[1])
+	var s := 0.0
+	for k in w: s += absf(w[k]) * (3.0 if k in ["asian", "african"] else 1.0)
+	s += absf(float(a.age) - float(b.age)) * 2.0 + absf(float(a.build) - float(b.build)) * 0.8
+	for k in ["hair", "beard", "hair_col", "brows"]: s += 0.8 if str(a.get(k, "")) != str(b.get(k, "")) else 0.0
+	return s
+
+
 func _weights() -> Dictionary:
 	var t: Dictionary = TYPES[look.type]
 	var w := {}
@@ -285,7 +417,8 @@ func apply_shape() -> void:
 			elif b.ends_with("-"): v = maxf(0.0, -float(w.get(b.trim_suffix("-"), 0.0)))
 			else: v = float(w.get(b, 0.0))
 			mi.set_blend_shape_value(i, clampf(v, 0.0, 1.2))
-	scale = Vector3.ONE * float(look.height)
+	scale = Vector3(lerpf(1.0, float(look.height), 0.75) * float(look.get("frame", 1.0)), float(look.height), lerpf(1.0, float(look.height), 0.75) * float(look.get("frame", 1.0)))
+	if get_child_count() > 0 and get_child(0) is Node3D: (get_child(0) as Node3D).position.y = 0.055 if str(look.shoes) == "geta" else 0.0   # 나막신 굽만큼 선다
 
 ## 지금 look 을 몸에 반영
 func apply() -> void:
@@ -295,7 +428,7 @@ func apply() -> void:
 	apply_shape()
 	for n in parts:
 		var mi: MeshInstance3D = parts[n]
-		mi.visible = n in ["body", "eyes", "lashes", "brow"] or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or not SHOES.has(look.shoes) and n == ("shoes_low" if CLOTH[look.outfit].has("wide") else str(look.shoes).replace("fold", "tall"))   # 통바지엔 낮은 신
+		mi.visible = n in ["body", "eyes", "lashes"] or n == ("brow" if int(look.get("brows", 0)) == 0 else "brow%d" % (int(look.brows) + 1)) or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or not SHOES.has(look.shoes) and n == ("shoes_low" if CLOTH[look.outfit].has("wide") or CLOTH[look.outfit].has("balloon") else str(look.shoes).replace("fold", "tall"))   # 통바지엔 낮은 신
 	var on := {}
 	on.merge(CLOTH[look.outfit])
 	on.merge(HATS[look.hat])
@@ -342,7 +475,7 @@ func apply() -> void:
 			_mat(n, metal(on[n]))
 		else:
 			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson", "loose_top"] else (look.dye.get("hose", on[n][1]) if n == "breeches" else on[n][1]))
-			if n.ends_with("_skirt"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
+			if n.ends_with("_skirt") or str(on[n][0]).contains(":"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
 			else:
 				var fm := _cloth_mat(on[n][0], dc, on[n][2])
 				var own := tex("%s_%s_nor.jpg" % [str(n).trim_suffix("_in"), look.sex])   # 그 옷만의 주름 노멀맵(1024)이 있으면 쓴다
@@ -364,13 +497,18 @@ func apply() -> void:
 	var hc: Color = (HAIR[look.hair_col] as Color).lerp(HAIR.gray, clampf(float(look.age) * 1.4 - 0.5, 0.0, 0.85))
 	for n in parts:
 		if n.begins_with("hair_") or n.begins_with("beard_"):
-			var hm := _hair_mat("beard_full.png" if n.begins_with("beard_") else n + ".png" if ResourceLoader.exists(TEX + n + ".png") else "hair_plain.png", hc, 0.35)
-			hm.set_shader_parameter("lid", {"": 99.0, "gat": 1.6, "square": 1.2, "cone": 0.8, "pyrae": 0.5, "hachi": 99.0}.get(look.hat, 0.25))
+			var hm := _hair_mat("hair_plain.png" if n in ["beard_curl", "beard_sage"] else "beard_full.png" if n.begins_with("beard_") else n + ".png" if ResourceLoader.exists(TEX + n + ".png") else "hair_plain.png", hc, 0.35)
+			hm.set_shader_parameter("lid", {"": 99.0, "gat": 99.0, "square": 0.7, "cone": 0.9, "pyrae": 0.55, "hachi": 99.0, "beret": 0.10}.get(look.hat, 0.05))
+			if n.begins_with("beard_") and not n in ["beard_curl", "beard_sage"]:
+				hm.set_shader_parameter("own", 1.0)
+				hm.set_shader_parameter("tint", hc.lightened(0.05) * 1.25)
 			_mat(n, hm)
-	_mat("brow", _hair_mat("brow_%s.png" % sx, hc.darkened(0.15), 0.3))
+	for bn in ["brow", "brow2", "brow3", "brow4"]:
+		if parts.has(bn): _mat(bn, _hair_mat("%s_%s.png" % [bn, sx], hc.darkened(0.15), 0.3))
 	_mat("lashes", _hair_mat("lash_%s.png" % sx, Color(0.02, 0.015, 0.012), 0.35))
 	var e := StandardMaterial3D.new()
 	e.albedo_texture = tex("eye_%s.jpg" % look.eye)
+	if str(look.eye) == "brown": e.albedo_color = Color(0.80, 0.86, 0.90)   # 붉은 기를 눌러 짙은 밤색으로
 	e.roughness = 0.08
 	e.metallic_specular = 0.6
 	_mat("eyes", e)
@@ -442,14 +580,19 @@ func _process(d: float) -> void:
 		if (str(n).begins_with("hair_") or str(n) == "tie_daenggi") and parts[n].visible and parts[n].material_override is ShaderMaterial:
 			parts[n].material_override.set_shader_parameter("sway", _sw * 1.3)
 			parts[n].material_override.set_shader_parameter("root_y", hy)
-	for n in ["jerkin_skirt", "coat_skirt", "caftan_skirt", "gown_skirt", "lungi_skirt", "tunic_skirt"]:
-		if parts.has(n) and parts[n].visible:
+	for n in _skirts():
+		if parts[n].visible:
 			var m: ShaderMaterial = parts[n].material_override
 			if m == null: continue
 			m.set_shader_parameter("sway", _sw * (0.25 + 0.75 * float(m.get_shader_parameter("flex"))))
 			m.set_shader_parameter("stir", maxf(_stir, clampf(_sv.length() * 0.5, 0.0, 1.0)))
 			m.set_shader_parameter("flare", _fl * (0.35 + 0.65 * float(m.get_shader_parameter("flex"))))
 			m.set_shader_parameter("mid", skel.get_bone_global_pose(pb).origin)
+
+var _sk: Array = []
+func _skirts() -> Array:   # 펄럭이는 조각들
+	if _sk.is_empty(): _sk = parts.keys().filter(func(x): return str(x).ends_with("_skirt"))
+	return _sk
 
 ## 살아 있는 몸놀림(발 디디기·바라보기·밀림·숨). alive() 를 부른 사람만 쓴다
 const Body = preload("res://scripts/body_layer.gd")
@@ -463,7 +606,7 @@ func alive(ground := Callable()) -> void:
 var _pose0 := {}
 func _full() -> bool:
 	var c: Dictionary = CLOTH.get(look.outfit, {})
-	return c.has("gown_skirt") or c.has("lungi_skirt") or c.has("tunic_skirt")
+	return c.has("jo_top") or c.has("mi_top") or c.has("ed_top") or c.has("jeo_long") or c.has("jeo_short") or c.has("gown_skirt") or c.has("lungi_skirt") or c.has("tunic_skirt")
 
 func _step_anim(d: float) -> void:
 	if anim == null: return
@@ -1021,7 +1164,7 @@ func _ghost(c: Color, a: float) -> void:
 	var h: Skeleton3D = skel.duplicate(0)
 	h.top_level = true
 	for ch in h.get_children():
-		if ch is MeshInstance3D and ch.visible and not (str(ch.name) in ["eyes", "lashes", "brow"]):
+		if ch is MeshInstance3D and ch.visible and not (str(ch.name) in ["eyes", "lashes", "brow", "brow2", "brow3", "brow4"]):
 			ch.material_override = m
 			(ch as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		else:

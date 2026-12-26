@@ -1387,6 +1387,13 @@ func _open_view(v: Control) -> void:
 func _life_tab() -> void:
 	var GS = GameState
 	var h: Dictionary = Life.here()
+	var LD = load("res://scripts/life_detail.gd")
+	list.add_child(_label(LD.flavor("harvest", GS.day), 15, INK_SOFT))
+	for o in LD.orders():   # 이웃 주문서: 돈은 받지 않고 단골 관계만 쌓인다
+		_card(L.t("LD_ORDER", {"npc": o.npc, "bond": LD.bond(o.bond)}), L.t("LD_DONE") if o.done else L.t("LD_WANT", {"good": GS.good_name(str(o.good)), "n": o.qty, "have": int(GS.cargo.get(o.good, 0))}),
+			[] if o.done else [_btn(L.t("LD_GIVE"), "gold", int(GS.cargo.get(o.good, 0)) >= int(o.qty), func(): return LD.deliver(o))], GoodIcon.texture3d(str(o.good), port_id, false), Color(0.62, 0.36, 0.22))
+	if LD.market_day() and not LD.market().is_empty():
+		_card(L.t("LD_MARKET"), "\n".join(LD.market().map(func(e): return "%s ×%d — %s" % [GS.good_name(str(e.good)), int(e.n), str(e.say)])), [], UISkin.icon("trade"), Color(0.86, 0.60, 0.16))
 	_card(L.t("LF_FISH") + " · " + str(h.sea), ", ".join(h.kinds) + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")}) + "\n" + _rank_text("catch"),
 		[_btn(L.t("LF_FISH_GO"), "gold", Life.left_today("catch") > 0, func():
 			var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
@@ -1409,7 +1416,9 @@ func _life_tab() -> void:
 		var st: Dictionary = Life.farm_state(f)
 		var step := str(st.step)
 		_card(L.t("LF_FARM", {"good": GS.good_name(str(f.good))}), (L.t("FM_%s_DESC" % step.to_upper(), {"good": GS.good_name(str(f.good)), "n": int(f.qty)}) if step != "" else L.t(st.why, st.args)) + "\n" + _rank_text("harvest"),
-			[_btn(L.t("FM_%s" % step.to_upper()), "gold", true, func(): return Life.farm_do(f))] if step != "" else [], GoodIcon.texture3d(str(f.good), port_id, false), Color(0.86, 0.60, 0.16) if step != "" else Color(0.66, 0.54, 0.38))
+			[_btn(L.t("FM_%s" % step.to_upper()), "gold", true, func():
+				if not step in ["plant", "tend", "harvest"]: return Life.farm_do(f)
+				return _work({"kind": "orchard" if step == "harvest" and f.good == "apple" else step, "good": str(f.good), "title": L.t("FM_%s" % step.to_upper()) + " · " + GS.good_name(str(f.good)), "life": "harvest", "done": func(): return Life.farm_do(f)}))] if step != "" else [], GoodIcon.texture3d(str(f.good), port_id, false), Color(0.86, 0.60, 0.16) if step != "" else Color(0.66, 0.54, 0.38))
 	# 공방
 	var ws: Dictionary = Life.shop_step()
 	if not ws.is_empty():
@@ -1429,9 +1438,9 @@ func _life_tab() -> void:
 				btns.append(_btn(L.t("WS_LEARN"), "gold", why.is_empty(), func(): return Life.shop_study(str(w.id))))
 			elif Life.shop_here():
 				var pk: Array = Life.shop_pick(w)
-				btns.append(_btn(L.t("WS_MAKE", {"n": 1}), "gold", not pk.is_empty(), func(): return Life.shop_make(str(w.id), 1), 120))
+				btns.append(_btn(L.t("WS_MAKE", {"n": 1}), "gold", not pk.is_empty(), func(): return _craft(w, 1), 120))
 				if not pk.is_empty() and int(pk[2]) > 1:
-					btns.append(_btn(L.t("WS_MAKE", {"n": int(pk[2])}), "ink", true, func(): return Life.shop_make(str(w.id), int(pk[2])), 120))
+					btns.append(_btn(L.t("WS_MAKE", {"n": int(pk[2])}), "ink", true, func(): return _craft(w, int(pk[2])), 120))
 			_card(str(w.name), L.t("WS_LINE", {"in": ins, "fee": int(w.fee)}) + ("\n" + note if note != "" else ""), btns, GoodIcon.texture3d(str(w.output), port_id, false))
 	# 요리 개발: 뼈대 고르기 → 더하기·바꾸기·조리법 → 재료 고르기
 	var bases: Array = Life.bases()
@@ -1457,7 +1466,26 @@ func _life_tab() -> void:
 		list.add_child(_label(L.t("CK_EMPTY"), 15, INK_SOFT))
 
 
+## 직접 하는 활동 화면. 끝까지 해야 done 이 불려 재료·값이 움직인다(그만두면 그대로)
+func _work(job: Dictionary) -> Array:
+	var v: Control = load("res://scripts/work_view.gd").new()
+	_open_view(v)
+	v.open(job)
+	return ["", {}]
+
+func _craft(w: Dictionary, n: int) -> Array:
+	var pk: Array = Life.shop_pick(w)
+	return _work({"kind": "craft", "good": str(w.output), "from": str(pk[0]) if not pk.is_empty() else "timber", "title": str(w.name), "life": "craft", "done": func(): return Life.shop_make(str(w.id), n)})
+
 func _cook(what: String) -> Array:
+	var ings: Array = []
+	for b in Life.bases():
+		if str(b.key) == cook.base: ings = (b.ings as Array).duplicate()
+	if cook.op == "add": ings.append(what)
+	elif cook.op == "swap" and int(cook.slot) < ings.size(): ings[int(cook.slot)] = what
+	return _work({"kind": "cook", "good": "", "ings": ings, "title": L.t("LF_COOK"), "life": "cook", "done": _cook_done.bind(what)})
+
+func _cook_done(what: String) -> Array:
 	var r: Dictionary = Life.develop(cook.base, cook.op, int(cook.slot), what)
 	if not r.ok:
 		Sfx.play("deny")

@@ -6,7 +6,11 @@ signal closed
 const Human = preload("res://scripts/human.gd")
 const TABS := ["nation", "face", "detail", "hair", "body", "cloth", "extra", "job"]
 const GOLD := Color(0.86, 0.68, 0.36)
-const DETAIL := ["face_wide", "face_long", "jaw", "chin", "cheek", "brow", "eye_size", "eye_gap", "eye_tilt", "nose_wide", "nose_long", "nose_bridge", "mouth_wide", "lips"]
+const GROUPS := {"contour": ["face_wide", "face_long", "forehead", "forehead_round", "cheek", "cheek_full", "jaw", "jaw_line", "chin", "ear"],
+	"eye": ["eye_size", "eye_open", "eye_gap", "eye_tilt", "eye_fold", "eye_lid", "eye_deep", "eye_bag", "brow", "brow_angle"],
+	"nose": ["nose_wide", "nose_long", "nose_bridge", "nose_root", "nose_tip", "nostril"],
+	"mouth": ["mouth_wide", "lips", "mouth_corner"]}
+const DETAIL := ["face_wide", "face_long", "forehead", "cheek", "cheek_full", "jaw", "jaw_line", "chin", "eye_size", "eye_gap", "eye_tilt", "eye_lid", "brow", "nose_wide", "nose_long", "nose_bridge", "nose_tip", "nostril", "mouth_wide", "lips"]
 const DYES := [Color(0.13, 0.19, 0.30), Color(0.34, 0.05, 0.05), Color(0.09, 0.20, 0.13), Color(0.40, 0.27, 0.09), Color(0.27, 0.14, 0.07), Color(0.05, 0.05, 0.055), Color(0.60, 0.55, 0.45), Color(0.23, 0.10, 0.25)]
 const DYE_ON := [["doublet", "pirate_shirt", "gambeson"], ["jerkin", "jerkin_skirt", "coat", "coat_skirt", "caftan", "caftan_skirt"], ["hose", "wide"], ["sash", "hat_beret", "hat_knit", "hat_bandana", "hat_turban"]]
 var look := {}
@@ -260,6 +264,7 @@ func _put(k: String, v: Variant, sub: String) -> void:
 		look.skin = t.skin
 		look.hair_col = t.hair
 		look.eye = t.eye
+		look.nation = ""
 	elif k == "outfit":
 		look.dye = {}
 
@@ -287,18 +292,17 @@ func random() -> void:
 	later.clear()
 	var sx: String = look.sex
 	_put("type", Human.TYPES.keys().pick_random(), "")
-	look.shape = Human.SHAPES.keys().pick_random()
+	var rn := RandomNumberGenerator.new()
+	rn.randomize()
+	Human.face_look(look, rn.randi(), rn)
 	look.hair = Human.HAIRS[sx].pick_random()
-	look.beard = ["", "full"].pick_random() if sx == "m" else ""
+	look.beard = Human.BEARDS.pick_random() if sx == "m" else ""
 	look.age = snappedf(maxf(0.0, randf_range(-0.4, 0.8)), 0.05)
 	look.build = snappedf(randf_range(-0.6, 0.6), 0.05)
 	look.strong = snappedf(randf_range(0.0, 0.7), 0.05)
 	look.outfit = Human.CLOTH.keys().pick_random()
 	look.hat = Human.HATS.keys().pick_random()
 	look.dye = {}
-	look.morph = {}
-	for k in DETAIL:
-		look.morph[k] = snappedf(randf_range(-0.45, 0.45), 0.05)
 	_show()
 
 
@@ -340,9 +344,24 @@ func _refresh() -> void:
 			tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			list.add_child(tip)
 			_chips("HR_SEX", "sex", ["m", "f"], "HR_SEX_")
+			if str(look.nation) != "":   # 나라 사람 여섯 얼굴을 바로 고른다
+				var nf := _flow("HR_FACES")
+				for i in 6:
+					nf.add_child(_btn("%d" % (i + 1), int(look.face) == i, func():
+						past.append(look.duplicate(true))
+						later.clear()
+						Human.nation_face(look, str(look.nation), i)
+						_show(), 44 if nar else 58))
 		"face":
 			_chips("HR_SEX", "sex", ["m", "f"], "HR_SEX_")
 			_chips("HR_TYPE", "type", Human.TYPES.keys(), "HR_TY_")
+			var fc := _flow("HR_FACES")   # 문화별 얼굴본: 고른 뒤 막대로 더 다듬는다
+			for i in (6 if str(look.nation) != "" else Human.FACES[look.type].size()):
+				fc.add_child(_btn("%d" % (i + 1), int(look.get("face", 0)) == i and not look.morph.is_empty(), func():
+					past.append(look.duplicate(true))
+					later.clear()
+					Human.nation_face(look, str(look.nation), i)
+					_show(), 44 if nar else 58))
 			_chips("HR_SHAPE", "shape", Human.SHAPES.keys(), "HR_SH_")
 			var sk: Array = []
 			for q in Human.SKINS:
@@ -353,20 +372,23 @@ func _refresh() -> void:
 			_swatch("HR_EYE", [Color(0.20, 0.09, 0.04), Color(0.43, 0.25, 0.10), Color(0.25, 0.34, 0.16), Color(0.18, 0.34, 0.52), Color(0.42, 0.46, 0.48)], ey.find(look.eye), func(i): change("eye", ey[i]))
 			_slide("HR_AGE", "age", "", 0.0, 1.0, float(look.age))
 		"detail":
-			for k in DETAIL:
-				_slide("HR_D_" + k.to_upper(), "morph", k, -1.0, 1.0, float(look.morph.get(k, 0.0)))
+			_chips("HR_BROWS", "brows", [0, 1, 2, 3], "HR_BR_")
+			for g in GROUPS:
+				_flow("HR_G_" + str(g).to_upper())
+				for k in GROUPS[g]: _slide("HR_D_" + k.to_upper(), "morph", k, -1.0, 1.0, float(look.morph.get(k, 0.0)))
 		"hair":
 			_chips("HR_HAIR", "hair", Human.HAIRS[look.sex], "HR_H_")
-			if look.sex == "m": _chips("HR_BEARD", "beard", ["", "full"], "HR_B_")
+			if look.sex == "m": _chips("HR_BEARD", "beard", Human.BEARDS, "HR_B_")
 			var hk: Array = Human.HAIR.keys()
 			_swatch("HR_HAIRCOL", Human.HAIR.values().map(func(c): return Color(sqrt(c.r), sqrt(c.g), sqrt(c.b)) * 0.9), hk.find(look.hair_col), func(i): change("hair_col", hk[i]))
 		"body":
-			_slide("HR_HEIGHT", "height", "", 0.93, 1.07, float(look.height))
+			_slide("HR_HEIGHT", "height", "", 0.88, 1.14, float(look.height))
+			_slide("HR_FRAME", "frame", "", 0.88, 1.14, float(look.get("frame", 1.0)))
 			_slide("HR_BUILD", "build", "", -1.0, 1.0, float(look.build))
 			_slide("HR_STRONG", "strong", "", 0.0, 1.0, float(look.strong))
 		"cloth":
 			_chips("HR_OUTFIT", "outfit", Human.CLOTH.keys(), "HR_O_")
-			_chips("HR_SHOES", "shoes", ["boots_tall", "boots_fold", "shoes_low"], "HR_S_")
+			_chips("HR_SHOES", "shoes", ["boots_tall", "boots_fold", "shoes_low", "sandal", "straw", "clogs", "geta"], "HR_S_")
 			for i in DYE_ON.size():
 				var hit: Array = DYE_ON[i].filter(func(n): return Human.CLOTH[look.outfit].has(n) or Human.HATS[look.hat].has(n))
 				if hit.is_empty(): continue

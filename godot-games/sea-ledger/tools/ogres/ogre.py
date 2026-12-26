@@ -46,7 +46,7 @@ def half(fg,p,d,mx=90):   # p 에서 ±d 로 몸이 끝나는 거리
         r.append(k)
     return min(r),max(r)
 def make(name,out,hum):
-    s=SHEET[name]; im=np.array(Image.open(f'{HERE}/ref/{name}.png').convert('RGB')).astype(float); L={k:np.array(v,float) for k,v in s['p'].items()}; cx=s['cx']; Ht=s['height']; sole=L['ankle'][1]+s.get('foot',22); fg=mask(im,sole,(L['ankle'][0],2*cx-L['ankle'][0]),s.get('footw',27)); DT=nd.distance_transform_edt(fg); mpp=Ht/(sole-L['top'][1])
+    s=SHEET[name]; I0=Image.open(f'{HERE}/ref/{name}.png').convert('RGB'); imF=np.array(I0.resize((1024,1024),Image.LANCZOS)).astype(float); im=np.array(I0.resize((512,512),Image.LANCZOS)).astype(float); L={k:np.array(v,float) for k,v in s['p'].items()}; cx=s['cx']; Ht=s['height']; sole=L['ankle'][1]+s.get('foot',22); fg=mask(im,sole,(L['ankle'][0],2*cx-L['ankle'][0]),s.get('footw',27)); DT=nd.distance_transform_edt(fg); mpp=Ht/(sole-L['top'][1])
     N,T,P=human(hum); H0=heads(N,T,P); ln=lambda a,b:np.linalg.norm(H0[a]-H0[b]); T={k:v.copy() for k,v in T.items()}
     px=lambda a,b:np.linalg.norm(L[a]-L[b])*mpp
     # 뼈 길이 맞추기
@@ -106,6 +106,7 @@ def make(name,out,hum):
     hy=np.linspace(L['chin'][1]-2,L['crown'][1]+3,8); hh=(M(hy[-1])-M(hy[0]))/7; HW=[min(half(fg,np.array([cx,y]),np.array([1.,0]),120)[0],s.get('headw',999))*mpp for y in hy]; HW=[min(w,max(HW[2:6])*(1 if s.get('boxy') else q)) for w,q in zip(HW,(1,1,1,1,1,.97,.84,.56))]; hz=H['head'][2]+.022*(M(L['crown'][1])-M(L['chin'][1]))/.24; HS=(M(L['crown'][1])-M(L['chin'][1]))
     for i,(y,w) in enumerate(zip(hy,HW)):
         t=i/7; d=HS*np.interp(t,[0,.2,.5,.8,1],[.26,.36,.43,.42,.28]); zc=hz+HS*np.interp(t,[0,.2,.5,1],[.13,.09,.03,-.03]); A((lambda c,r:lambda p:egg(p,c,r))(V(0,M(y),zc),V(w*.97,hh*1.6,d)),'head',.03*HS/.24)
+    if s.get('brim'): bq=s['brim']; A((lambda c_,r_:lambda p:egg(p,c_,r_))(V(0,M(bq[0]),hz+.02*HS),V(bq[1]*mpp,bq[2]*mpp,bq[1]*mpp*1.08)),'head',.008)   # 투구 챙
     fc=lambda t,z:V(0,M(L['chin'][1])+HS*t,hz+HS*z)   # 얼굴 앞면 자리: t 턱0~정수리1
     for q in s.get('face',[]): A((lambda a_,b_,q1,q2:lambda p:cone(p,a_,b_,q1,q2))(fc(q[0],q[1])+V(q[6]*HS if len(q)>6 else 0,0,0),fc(q[2],q[3])+V(q[7]*HS if len(q)>7 else 0,0,0),q[4]*HS,q[5]*HS),'head',.02*HS/.24)
     # 표면
@@ -193,7 +194,7 @@ def make(name,out,hum):
     for nm,(p,t_,n_,w_,uv_,l_,cb,col) in parts.items():
         top=np.argsort(-w_,1)[:,:4]; w=np.take_along_axis(w_,top,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); top=np.where(w>0,top,0); f=lambda a,ty:g.acc(np.ascontiguousarray(a).astype('<f4'),ty,5126,tgt=34962); at={'POSITION':g.acc(p.astype('<f4'),'VEC3',5126,True,34962),'NORMAL':f(n_,'VEC3'),'TANGENT':f(np.concatenate([cb,np.ones((len(p),1))],1),'VEC4'),'TEXCOORD_0':f(uv_,'VEC2'),'TEXCOORD_1':f(np.stack([l_,n_[:,2]],1),'VEC2'),'TEXCOORD_2':f(p[:,:2],'VEC2'),'TEXCOORD_3':f(np.stack([p[:,2],l_],1),'VEC2'),'COLOR_0':f(np.concatenate([col,np.ones((len(p),1))],1),'VEC4'),'JOINTS_0':g.acc(np.ascontiguousarray(top.astype('u1')),'VEC4',5121,tgt=34962),'WEIGHTS_0':f(w,'VEC4')}
         j['materials'].append({'name':nm}); j['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':g.acc(np.ascontiguousarray(t_).reshape(-1).astype('<u4'),'SCALAR',5125,tgt=34963),'material':len(j['materials'])-1}]}); j['nodes'].append({'name':nm,'mesh':len(j['meshes'])-1,'skin':0}); j['nodes'][0]['children'].append(len(j['nodes'])-1)
-    os.makedirs(out,exist_ok=True); g.save(f'{out}/{name}.glb'); ef=nd.binary_erosion(fg,iterations=2); ix=nd.distance_transform_edt(~ef,return_distances=False,return_indices=True); Image.fromarray(im[ix[0],ix[1]].clip(0,255).astype('u1')).resize((1024,1024),Image.LANCZOS).save(f'{out}/{name}_skin.jpg',quality=88)
+    os.makedirs(out,exist_ok=True); g.save(f'{out}/{name}.glb'); ef=nd.binary_erosion(fg,iterations=2); ix=nd.distance_transform_edt(~ef,return_distances=False,return_indices=True); ix=np.stack([np.kron(q*2,np.ones((2,2),int))+np.tile(o,(512,512)) for q,o in zip(ix,(np.array([[0,0],[1,1]]),np.array([[0,1],[0,1]])))]); Image.fromarray(imF[ix[0],ix[1]].clip(0,255).astype('u1')).save(f'{out}/{name}_skin.jpg',quality=88)
     jf=out+'/ogres.json'; d=json.load(open(jf)) if os.path.exists(jf) else {}; d[name]={'motion':round(T['pelvis'][1]/.939,3),'height':Ht,'arm':round((arm1+arm2)/2,3),'fur':bool(s.get('fur')),'hand':round(float(hand),2),'gain':s.get('gain',1.0),'arms':s.get('arms','warhammer'),'back':s.get('back',[.5,.4]),'headtop':round(M(L['crown'][1]),3)}; json.dump(d,open(jf,'w'),indent=1,ensure_ascii=False); print(name,len(t),'세모',os.path.getsize(f'{out}/{name}.glb')//1024,'KB',{k:round(float(x),2) for k,x in dict(leg1=leg1,leg2=leg2,arm1=arm1,arm2=arm2,sw=sw,hw=hw,tor=tor,hand=hand,neck=neck).items()})
 if __name__=='__main__':
     load_sheet()
