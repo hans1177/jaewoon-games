@@ -25,6 +25,8 @@ var reel_boxes: Array = []
 var reel_tiles: Array = []     # [릴][5] = {box, icon}
 var lamps: Array = []
 var lamp_labels: Array = []
+var lamp_icons: Array = []
+var reel_highlights: Array = []
 var lamp_states: Array = []
 var result_sent := false
 var result_open := false
@@ -107,7 +109,7 @@ func _ready() -> void:
 	# 가운데: 금박 테두리 회전판 상자
 	cabinet = PanelContainer.new()
 	cabinet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cabinet.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 24 if compact else (40 if nar else 70), 10 if compact else (18 if nar else 32)))
+	cabinet.add_theme_stylebox_override("panel", _art_box("cabinet_compact" if compact else "cabinet", 33 if compact else 66, 22 if compact else 38))
 	root.add_child(cabinet)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4 if compact else 8)
@@ -128,7 +130,9 @@ func _ready() -> void:
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tl.add_theme_color_override("font_color", INK)
+	tl.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72))
+	tl.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02))
+	tl.add_theme_constant_override("outline_size", 3)
 	if L.title_font:
 		tl.add_theme_font_override("font", L.title_font)
 	head.add_child(tl)
@@ -160,25 +164,29 @@ func _ready() -> void:
 		marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		marker.add_theme_font_size_override("font_size", 13 if compact else 17)
 		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var gem := TextureRect.new()
+		gem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		gem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		gem.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		gem.offset_right = 25 if compact else 34
+		gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lamp.add_child(gem)
+		marker.offset_left = gem.offset_right
 		lamp.add_child(marker)
+		lamp_icons.append(gem)
 		lamp_labels.append(marker)
 		lamp_states.append("")
 		_lamp_state(r, "wait")
 		var box := Panel.new()
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		box.clip_contents = true
-		var sb := _round(Color(0.11, 0.08, 0.06), 10)
-		sb.border_color = Color(0.72, 0.52, 0.18)
-		sb.set_border_width_all(2 if compact else 3)
-		sb.shadow_color = Color(0, 0, 0, 0.5)
-		sb.shadow_size = 6
-		box.add_theme_stylebox_override("panel", sb)
+		box.add_theme_stylebox_override("panel", _art_box("reel_frame", 15, 0))
 		reels.add_child(box)
 		reel_boxes.append(box)
 		var tiles: Array = []
 		for i in 5:
 			var t := Panel.new()
-			t.add_theme_stylebox_override("panel", _round(Color(0.93, 0.86, 0.70), 8))
+			t.add_theme_stylebox_override("panel", _art_box("product_tile", 14, 0))
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			box.add_child(t)
 			var ic := TextureRect.new()
@@ -210,6 +218,12 @@ func _ready() -> void:
 			g.anchor_top = 0.0 if top else 0.72
 			g.anchor_bottom = 0.28 if top else 1.0
 			box.add_child(g)
+		var highlight := Panel.new()
+		highlight.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		highlight.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		box.add_child(highlight)
+		reel_highlights.append(highlight)
 	payline = ColorRect.new()
 	payline.color = GOLD
 	payline.anchor_right = 1.0
@@ -224,7 +238,9 @@ func _ready() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 12 if compact else (14 if nar else 16))
-	hint.add_theme_color_override("font_color", Color(0.35, 0.25, 0.12))
+	hint.add_theme_color_override("font_color", Color(1.0, 0.91, 0.72))
+	hint.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02))
+	hint.add_theme_constant_override("outline_size", 3)
 	col.add_child(hint)
 	# 오른쪽: 레버(손잡이 + 큰 금박 버튼)
 	var right := VBoxContainer.new()
@@ -233,23 +249,23 @@ func _ready() -> void:
 	right.add_theme_constant_override("separation", 5 if compact else 10)
 	root.add_child(right)
 	var mount := Control.new()
-	mount.custom_minimum_size = Vector2(0, 60 if compact else (110 if nar else 190))
+	mount.custom_minimum_size = Vector2(0, 93 if compact else (146 if nar else 190))
 	right.add_child(mount)
-	var shaft := ColorRect.new()
-	shaft.color = Color(0.62, 0.45, 0.16)
-	shaft.anchor_left = 0.5
-	shaft.anchor_right = 0.5
-	shaft.anchor_top = 0.15
-	shaft.anchor_bottom = 0.95
-	shaft.offset_left = -5
-	shaft.offset_right = 5
-	mount.add_child(shaft)
-	handle = Panel.new()
-	handle.add_theme_stylebox_override("panel", _round(Color(0.85, 0.15, 0.10), 22))
-	handle.size = Vector2(44, 44)
-	handle.position = Vector2(0, 0)
-	mount.add_child(handle)
-	mount.resized.connect(func(): if started_at < 0: handle.position = Vector2(mount.size.x * 0.5 - 22, 4))
+	var plate := TextureRect.new()
+	plate.texture = _art("lever_mount")
+	plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plate.stretch_mode = TextureRect.STRETCH_SCALE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mount.add_child(plate)
+	var arm := TextureRect.new()
+	arm.texture = _art("lever_arm")
+	arm.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arm.stretch_mode = TextureRect.STRETCH_SCALE
+	arm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	handle = arm
+	mount.add_child(arm)
+	mount.resized.connect(func(): _fit_lever(mount, plate, arm))
+	_fit_lever(mount, plate, arm)
 	lever = UISkin.button(L.t("HAG_PULL"), "gold", Vector2(112 if compact else 150, 64))
 	lever.add_theme_font_size_override("font_size", 14 if compact else (17 if nar else 19))
 	lever.pressed.connect(_on_lever)
@@ -264,6 +280,31 @@ func _ready() -> void:
 	add_child(fx_layer)
 	t0 = Time.get_ticks_msec() / 1000.0
 	_paint_all(0.0)
+
+
+# Original generated UI sprites, individually cropped and game-sized.
+static func _art(key: String) -> Texture2D:
+	return load("res://assets/ui/haggle_new/%s.png" % key) as Texture2D
+
+
+static func _art_box(key: String, margin: int, padding: int) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = _art(key)
+	style.set_texture_margin_all(margin)
+	style.set_content_margin_all(padding)
+	return style
+
+
+func _fit_lever(mount: Control, plate: TextureRect, arm: TextureRect) -> void:
+	if mount.size.y <= 0.0:
+		return
+	var h := mount.size.y
+	plate.size = Vector2(h * 199.0 / 384.0, h)
+	plate.position = Vector2((mount.size.x - plate.size.x) * 0.5, 0)
+	var pivot := plate.position + plate.size * Vector2(0.486726, 0.712815)
+	arm.size = Vector2(h * 0.78 * 100.0 / 384.0, h * 0.78)
+	arm.pivot_offset = arm.size * Vector2(0.393574, 0.898747)
+	arm.position = pivot - arm.pivot_offset
 
 
 func _emit_result_once(pct: int) -> void:
@@ -308,11 +349,12 @@ func _lamp_state(r: int, state: String) -> void:
 	(lamps[r] as Panel).add_theme_stylebox_override("panel", style)
 	(lamp_labels[r] as Label).text = tx
 	(lamp_labels[r] as Label).add_theme_color_override("font_color", fg)
-	if r < reel_boxes.size():
-		var reel_style := (reel_boxes[r] as Panel).get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	(lamp_icons[r] as TextureRect).texture = _art({"wait":"lamp_wait", "spin":"lamp_wait", "ready":"lamp_ready", "hit":"lamp_hit", "miss":"lamp_miss"}[state])
+	if r < reel_highlights.size():
+		var reel_style := _round(Color.TRANSPARENT, 6)
 		reel_style.border_color = edge
 		reel_style.set_border_width_all(3 if state == "ready" else 2)
-		(reel_boxes[r] as Panel).add_theme_stylebox_override("panel", reel_style)
+		(reel_highlights[r] as Panel).add_theme_stylebox_override("panel", reel_style)
 
 
 func _round(c: Color, r: int) -> StyleBoxFlat:
@@ -372,9 +414,8 @@ func _on_lever() -> void:
 
 func _pull_anim() -> void:
 	var tw := create_tween()
-	var p0 := handle.position
-	tw.tween_property(handle, "position", p0 + Vector2(0, minf(70, maxf(12, handle.get_parent().size.y - handle.size.y - 4))), 0.14).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(handle, "position", p0, 0.32).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(handle, "rotation", -0.50, 0.16).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(handle, "rotation", 0.0, 0.34).set_trans(Tween.TRANS_BACK)
 	_shake(cabinet, 5.0)
 
 
@@ -606,13 +647,13 @@ func _pop_text(over: Control, text: String, c: Color) -> void:
 
 func _stamp(pct: int) -> void:
 	var st := TextureRect.new()
-	st.texture = load("res://assets/ui/haggle/coin_stamp.png") as Texture2D
+	st.texture = _art("seal_win" if pct > 0 else "seal_lose")
 	st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	st.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	st.size = Vector2(180, 180)
 	st.pivot_offset = Vector2(90, 90)
 	st.position = cabinet.global_position - global_position + cabinet.size * 0.5 - Vector2(90, 90)
-	st.modulate = Color(1, 1, 1, 1) if pct > 0 else Color(0.75, 0.55, 0.5, 1)
+	st.modulate = Color.WHITE
 	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fx_layer.add_child(st)
 	var lab := Label.new()
@@ -631,3 +672,4 @@ func _stamp(pct: int) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(st, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(st, "rotation", -0.12, 0.28)
+

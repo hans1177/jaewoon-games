@@ -119,3 +119,4 @@
 - `assets/ogres/*.glb`(트롤·오니·미노타우로스·골렘·키클롭스·락샤사·디브·텐구·드라우그·늑대인간·구울): `tools/ogres/ogre.py` 가 만든 자체 모양. 뼈대·동작은 사람(MakeHuman CC0 + CMU)과 같다. `*_skin.jpg` 와 `tools/ogres/ref/*.png` 는 Z-Image Turbo(Apache 2.0) 참고 그림에서 옴 → **스팀 AI 사용 공개 대상**. 해골 해적 시트는 알려진 영화 인물과 닮아 쓰지 않음.
 - `assets/people/arm_{broom,mallet,handsaw,spade,rod}.glb`, 부두 소품(통·수레·독·그물 등): 코드로 만든 자체 모양
 - `assets/seabeasts/*`(크라켄·바다뱀·이무기·용왕·리바이어던·마카라 머리와 살결): 이 저장소 주문으로 ChatGPT가 그린 원화(PR #22228~#22233, AI 생성)를 tools/seabeasts 가 입체로 만듦. AI 생성 자산으로 표시.
+- `assets/ui/haggle_new/*.png` 12종: 준님 2026-12-27 흥정 그래픽 개선 지시에 따라 ChatGPT ImageGen이 제작한 독립 원화(레버 받침/가동 팔, 원형 등 4종, 목재 본체 2크기, 릴/상품칸/성공·실패 인장). 외부 이미지 원본 없음. 원본 4장·해시·잘라낸 좌표·게임용 크기 기록은 동봉 `manifest.json` 참조. **스팀 AI 사용 공개 대상**, 오너 검토 및 게임 시각 확인 전.
