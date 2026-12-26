@@ -1,0 +1,1527 @@
+{
+ "sourceRevision": "e6149dd51da5191ee92c2c37ab9f608bc0e48889",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "cam\ntext"
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:britain:london_fields\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:britain:london_fields:mobs=20:motions=20\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "region_00_london",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:nordic:bergen_cliffs\ntext"
+  },
+  {
+   "step": 8,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:nordic:bergen_cliffs:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "region_01_bergen",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:italy:vesuvius_slopes\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:italy:vesuvius_slopes:mobs=33:motions=33\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "region_02_naples",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:swahili:aden_crater\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:swahili:aden_crater:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 17,
+   "capture": "region_03_aden",
+   "files": 1
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:malabar:malacca_fort\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:malabar:malacca_fort:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "region_04_malacca",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:japan:nagasaki_dejima\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:japan:nagasaki_dejima:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 25,
+   "capture": "region_05_nagasaki",
+   "files": 1
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:creole:auto_mystery_mys_bermuda\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:creole:auto_mystery_mys_bermuda:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "region_06_havana",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:swahili:mombasa_fort\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:swahili:mombasa_fort:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 33,
+   "capture": "region_07_mombasa",
+   "files": 1
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:china:canton_factories\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:china:canton_factories:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "region_08_canton",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:nordic:stockholm_woods\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:nordic:stockholm_woods:mobs=20:motions=20\ntext"
+  },
+  {
+   "step": 41,
+   "capture": "region_09_stockholm",
+   "files": 1
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:pacific:pac_survey_00\ntext"
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:pacific:pac_survey_00:mobs=20:motions=20\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "region_10_sydney",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:iberia:seville_groves\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:iberia:seville_groves:mobs=20:motions=20\ntext"
+  },
+  {
+   "step": 49,
+   "capture": "region_11_seville",
+   "files": 1
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:france:rouen_coast\ntext"
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:france:rouen_coast:mobs=20:motions=20\ntext"
+  },
+  {
+   "step": 53,
+   "capture": "region_12_rouen",
+   "files": 1
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:hanse:hamburg_lab\ntext"
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:hanse:hamburg_lab:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 57,
+   "capture": "region_13_hamburg",
+   "files": 1
+  },
+  {
+   "step": 58,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:stone:petersburg_neva\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:stone:petersburg_neva:mobs=33:motions=33\ntext"
+  },
+  {
+   "step": 61,
+   "capture": "region_14_st_petersburg",
+   "files": 1
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:med:rhodes_colossus\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:med:rhodes_colossus:mobs=33:motions=33\ntext"
+  },
+  {
+   "step": 65,
+   "capture": "region_15_rhodes",
+   "files": 1
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:colonial:auto_mystery_mys_sargasso\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:colonial:auto_mystery_mys_sargasso:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 69,
+   "capture": "region_16_santo_domingo",
+   "files": 1
+  },
+  {
+   "step": 70,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:korea:busan_waegwan\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:korea:busan_waegwan:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 73,
+   "capture": "region_17_busan",
+   "files": 1
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:seasia:hoi_an_lanterns\ntext"
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:seasia:hoi_an_lanterns:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 77,
+   "capture": "region_18_hoi_an",
+   "files": 1
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:desert:tangier_strait\ntext"
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:desert:tangier_strait:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 81,
+   "capture": "region_19_tangier",
+   "files": 1
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:tropic:louis_dodo\ntext"
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:tropic:louis_dodo:mobs=33:motions=33\ntext"
+  },
+  {
+   "step": 85,
+   "capture": "region_20_port_louis",
+   "files": 1
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:wafrica:praia_cliffs\ntext"
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:wafrica:praia_cliffs:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 89,
+   "capture": "region_21_praia",
+   "files": 1
+  },
+  {
+   "step": 90,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:ottoman:algiers_kasbah\ntext"
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:ottoman:algiers_kasbah:mobs=26:motions=26\ntext"
+  },
+  {
+   "step": 93,
+   "capture": "region_22_algiers",
+   "files": 1
+  },
+  {
+   "step": 94,
+   "ctx": "Client",
+   "out": "REGION_QA_LAUNCHED:brick:amsterdam_gardens\ntext"
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "REGION_QA_PASS:brick:amsterdam_gardens:mobs=20:motions=20\ntext"
+  },
+  {
+   "step": 97,
+   "capture": "region_23_amsterdam",
+   "files": 1
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "REGION_QA_CLEAN_EXIT_PASS\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35001
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 88
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 931
+  },
+  {
+   "step": 3,
+   "type": "wait",
+   "elapsedMs": 3512
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 71
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 620
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 414
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 3515
+  },
+  {
+   "step": 8,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 646
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 287
+  },
+  {
+   "step": 11,
+   "type": "wait",
+   "elapsedMs": 3508
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 514
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 336
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 3515
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 86
+  },
+  {
+   "step": 17,
+   "type": "capture",
+   "elapsedMs": 514
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 303
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 3512
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 70
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 482
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 3505
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 25,
+   "type": "capture",
+   "elapsedMs": 616
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 351
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 3510
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 73
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 484
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 299
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 3513
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 88
+  },
+  {
+   "step": 33,
+   "type": "capture",
+   "elapsedMs": 478
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 270
+  },
+  {
+   "step": 35,
+   "type": "wait",
+   "elapsedMs": 3513
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 71
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 532
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 324
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 3512
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 81
+  },
+  {
+   "step": 41,
+   "type": "capture",
+   "elapsedMs": 558
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 377
+  },
+  {
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 3502
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 98
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 651
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 331
+  },
+  {
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 3507
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 79
+  },
+  {
+   "step": 49,
+   "type": "capture",
+   "elapsedMs": 624
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 324
+  },
+  {
+   "step": 51,
+   "type": "wait",
+   "elapsedMs": 3513
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 70
+  },
+  {
+   "step": 53,
+   "type": "capture",
+   "elapsedMs": 686
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 381
+  },
+  {
+   "step": 55,
+   "type": "wait",
+   "elapsedMs": 3507
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 57,
+   "type": "capture",
+   "elapsedMs": 600
+  },
+  {
+   "step": 58,
+   "type": "luau",
+   "elapsedMs": 334
+  },
+  {
+   "step": 59,
+   "type": "wait",
+   "elapsedMs": 3503
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 82
+  },
+  {
+   "step": 61,
+   "type": "capture",
+   "elapsedMs": 541
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 376
+  },
+  {
+   "step": 63,
+   "type": "wait",
+   "elapsedMs": 3508
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 65,
+   "type": "capture",
+   "elapsedMs": 554
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 394
+  },
+  {
+   "step": 67,
+   "type": "wait",
+   "elapsedMs": 3513
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 73
+  },
+  {
+   "step": 69,
+   "type": "capture",
+   "elapsedMs": 606
+  },
+  {
+   "step": 70,
+   "type": "luau",
+   "elapsedMs": 359
+  },
+  {
+   "step": 71,
+   "type": "wait",
+   "elapsedMs": 3507
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 77
+  },
+  {
+   "step": 73,
+   "type": "capture",
+   "elapsedMs": 540
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 276
+  },
+  {
+   "step": 75,
+   "type": "wait",
+   "elapsedMs": 3509
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 77,
+   "type": "capture",
+   "elapsedMs": 481
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 302
+  },
+  {
+   "step": 79,
+   "type": "wait",
+   "elapsedMs": 3501
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 81,
+   "type": "capture",
+   "elapsedMs": 467
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 317
+  },
+  {
+   "step": 83,
+   "type": "wait",
+   "elapsedMs": 3509
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 73
+  },
+  {
+   "step": 85,
+   "type": "capture",
+   "elapsedMs": 552
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 347
+  },
+  {
+   "step": 87,
+   "type": "wait",
+   "elapsedMs": 3510
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 75
+  },
+  {
+   "step": 89,
+   "type": "capture",
+   "elapsedMs": 508
+  },
+  {
+   "step": 90,
+   "type": "luau",
+   "elapsedMs": 308
+  },
+  {
+   "step": 91,
+   "type": "wait",
+   "elapsedMs": 3506
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 93,
+   "type": "capture",
+   "elapsedMs": 507
+  },
+  {
+   "step": 94,
+   "type": "luau",
+   "elapsedMs": 292
+  },
+  {
+   "step": 95,
+   "type": "wait",
+   "elapsedMs": 3501
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 83
+  },
+  {
+   "step": 97,
+   "type": "capture",
+   "elapsedMs": 551
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 133
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 1,
+  "warningCount": 0,
+  "errors": [
+   {
+    "type": "studio-asset-load-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://71787846093279 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://105871288574370 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://105871288574370 failed due to: HTTP 403 (Forbidden) Failed to load sound rbxassetid://71787846093279: HTTP 403 (Forbidden) Failed to load sound rbxassetid://105871288574370: HTTP 403 (Forbidden) ContentId: rbxassetid://507766388 failed due to: HTTP 403 (Forbidden) Failed to load animation wit"
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 99,
+  "completedSteps": 99,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 24,
+  "capturedFrames": 24,
+  "abortedEarly": false
+ },
+ "video": {
+  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
+  "recordingId": "studio-window-4128",
+  "sourceRevision": "e6149dd51da5191ee92c2c37ab9f608bc0e48889",
+  "startedAt": "2026-12-26T08:57:44.960Z",
+  "endedAt": "2026-12-26T09:00:09.563Z",
+  "durationSeconds": 144,
+  "width": 1280,
+  "height": 680,
+  "codec": "h264",
+  "frameRate": "20/1",
+  "bytes": 6419318,
+  "sha256": "ed1e2c7f75bc0b0d23feca0f8fce1b36a1ba5f93d15ebab9a537eb6d1e1f8100",
+  "file": "studio-review.mp4",
+  "markers": [
+   {
+    "step": 0,
+    "type": "wait",
+    "name": "",
+    "seconds": 1.449
+   },
+   {
+    "step": 1,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.45
+   },
+   {
+    "step": 2,
+    "type": "luau",
+    "name": "",
+    "seconds": 36.538
+   },
+   {
+    "step": 3,
+    "type": "wait",
+    "name": "",
+    "seconds": 37.469
+   },
+   {
+    "step": 4,
+    "type": "luau",
+    "name": "",
+    "seconds": 40.981
+   },
+   {
+    "step": 5,
+    "type": "capture",
+    "name": "region_00_london",
+    "seconds": 41.052
+   },
+   {
+    "step": 6,
+    "type": "luau",
+    "name": "",
+    "seconds": 41.672
+   },
+   {
+    "step": 7,
+    "type": "wait",
+    "name": "",
+    "seconds": 42.086
+   },
+   {
+    "step": 8,
+    "type": "luau",
+    "name": "",
+    "seconds": 45.605
+   },
+   {
+    "step": 9,
+    "type": "capture",
+    "name": "region_01_bergen",
+    "seconds": 45.686
+   },
+   {
+    "step": 10,
+    "type": "luau",
+    "name": "",
+    "seconds": 46.332
+   },
+   {
+    "step": 11,
+    "type": "wait",
+    "name": "",
+    "seconds": 46.619
+   },
+   {
+    "step": 12,
+    "type": "luau",
+    "name": "",
+    "seconds": 50.127
+   },
+   {
+    "step": 13,
+    "type": "capture",
+    "name": "region_02_naples",
+    "seconds": 50.202
+   },
+   {
+    "step": 14,
+    "type": "luau",
+    "name": "",
+    "seconds": 50.716
+   },
+   {
+    "step": 15,
+    "type": "wait",
+    "name": "",
+    "seconds": 51.052
+   },
+   {
+    "step": 16,
+    "type": "luau",
+    "name": "",
+    "seconds": 54.567
+   },
+   {
+    "step": 17,
+    "type": "capture",
+    "name": "region_03_aden",
+    "seconds": 54.653
+   },
+   {
+    "step": 18,
+    "type": "luau",
+    "name": "",
+    "seconds": 55.167
+   },
+   {
+    "step": 19,
+    "type": "wait",
+    "name": "",
+    "seconds": 55.47
+   },
+   {
+    "step": 20,
+    "type": "luau",
+    "name": "",
+    "seconds": 58.982
+   },
+   {
+    "step": 21,
+    "type": "capture",
+    "name": "region_04_malacca",
+    "seconds": 59.052
+   },
+   {
+    "step": 22,
+    "type": "luau",
+    "name": "",
+    "seconds": 59.534
+   },
+   {
+    "step": 23,
+    "type": "wait",
+    "name": "",
+    "seconds": 59.835
+   },
+   {
+    "step": 24,
+    "type": "luau",
+    "name": "",
+    "seconds": 63.34
+   },
+   {
+    "step": 25,
+    "type": "capture",
+    "name": "region_05_nagasaki",
+    "seconds": 63.419
+   },
+   {
+    "step": 26,
+    "type": "luau",
+    "name": "",
+    "seconds": 64.035
+   },
+   {
+    "step": 27,
+    "type": "wait",
+    "name": "",
+    "seconds": 64.386
+   },
+   {
+    "step": 28,
+    "type": "luau",
+    "name": "",
+    "seconds": 67.896
+   },
+   {
+    "step": 29,
+    "type": "capture",
+    "name": "region_06_havana",
+    "seconds": 67.969
+   },
+   {
+    "step": 30,
+    "type": "luau",
+    "name": "",
+    "seconds": 68.453
+   },
+   {
+    "step": 31,
+    "type": "wait",
+    "name": "",
+    "seconds": 68.752
+   },
+   {
+    "step": 32,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.265
+   },
+   {
+    "step": 33,
+    "type": "capture",
+    "name": "region_07_mombasa",
+    "seconds": 72.353
+   },
+   {
+    "step": 34,
+    "type": "luau",
+    "name": "",
+    "seconds": 72.831
+   },
+   {
+    "step": 35,
+    "type": "wait",
+    "name": "",
+    "seconds": 73.101
+   },
+   {
+    "step": 36,
+    "type": "luau",
+    "name": "",
+    "seconds": 76.614
+   },
+   {
+    "step": 37,
+    "type": "capture",
+    "name": "region_08_canton",
+    "seconds": 76.685
+   },
+   {
+    "step": 38,
+    "type": "luau",
+    "name": "",
+    "seconds": 77.217
+   },
+   {
+    "step": 39,
+    "type": "wait",
+    "name": "",
+    "seconds": 77.541
+   },
+   {
+    "step": 40,
+    "type": "luau",
+    "name": "",
+    "seconds": 81.053
+   },
+   {
+    "step": 41,
+    "type": "capture",
+    "name": "region_09_stockholm",
+    "seconds": 81.134
+   },
+   {
+    "step": 42,
+    "type": "luau",
+    "name": "",
+    "seconds": 81.692
+   },
+   {
+    "step": 43,
+    "type": "wait",
+    "name": "",
+    "seconds": 82.069
+   },
+   {
+    "step": 44,
+    "type": "luau",
+    "name": "",
+    "seconds": 85.571
+   },
+   {
+    "step": 45,
+    "type": "capture",
+    "name": "region_10_sydney",
+    "seconds": 85.669
+   },
+   {
+    "step": 46,
+    "type": "luau",
+    "name": "",
+    "seconds": 86.32
+   },
+   {
+    "step": 47,
+    "type": "wait",
+    "name": "",
+    "seconds": 86.651
+   },
+   {
+    "step": 48,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.158
+   },
+   {
+    "step": 49,
+    "type": "capture",
+    "name": "region_11_seville",
+    "seconds": 90.237
+   },
+   {
+    "step": 50,
+    "type": "luau",
+    "name": "",
+    "seconds": 90.861
+   },
+   {
+    "step": 51,
+    "type": "wait",
+    "name": "",
+    "seconds": 91.185
+   },
+   {
+    "step": 52,
+    "type": "luau",
+    "name": "",
+    "seconds": 94.698
+   },
+   {
+    "step": 53,
+    "type": "capture",
+    "name": "region_12_rouen",
+    "seconds": 94.768
+   },
+   {
+    "step": 54,
+    "type": "luau",
+    "name": "",
+    "seconds": 95.454
+   },
+   {
+    "step": 55,
+    "type": "wait",
+    "name": "",
+    "seconds": 95.835
+   },
+   {
+    "step": 56,
+    "type": "luau",
+    "name": "",
+    "seconds": 99.342
+   },
+   {
+    "step": 57,
+    "type": "capture",
+    "name": "region_13_hamburg",
+    "seconds": 99.417
+   },
+   {
+    "step": 58,
+    "type": "luau",
+    "name": "",
+    "seconds": 100.017
+   },
+   {
+    "step": 59,
+    "type": "wait",
+    "name": "",
+    "seconds": 100.351
+   },
+   {
+    "step": 60,
+    "type": "luau",
+    "name": "",
+    "seconds": 103.854
+   },
+   {
+    "step": 61,
+    "type": "capture",
+    "name": "region_14_st_petersburg",
+    "seconds": 103.936
+   },
+   {
+    "step": 62,
+    "type": "luau",
+    "name": "",
+    "seconds": 104.477
+   },
+   {
+    "step": 63,
+    "type": "wait",
+    "name": "",
+    "seconds": 104.853
+   },
+   {
+    "step": 64,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.361
+   },
+   {
+    "step": 65,
+    "type": "capture",
+    "name": "region_15_rhodes",
+    "seconds": 108.436
+   },
+   {
+    "step": 66,
+    "type": "luau",
+    "name": "",
+    "seconds": 108.99
+   },
+   {
+    "step": 67,
+    "type": "wait",
+    "name": "",
+    "seconds": 109.384
+   },
+   {
+    "step": 68,
+    "type": "luau",
+    "name": "",
+    "seconds": 112.897
+   },
+   {
+    "step": 69,
+    "type": "capture",
+    "name": "region_16_santo_domingo",
+    "seconds": 112.97
+   },
+   {
+    "step": 70,
+    "type": "luau",
+    "name": "",
+    "seconds": 113.576
+   },
+   {
+    "step": 71,
+    "type": "wait",
+    "name": "",
+    "seconds": 113.935
+   },
+   {
+    "step": 72,
+    "type": "luau",
+    "name": "",
+    "seconds": 117.442
+   },
+   {
+    "step": 73,
+    "type": "capture",
+    "name": "region_17_busan",
+    "seconds": 117.519
+   },
+   {
+    "step": 74,
+    "type": "luau",
+    "name": "",
+    "seconds": 118.059
+   },
+   {
+    "step": 75,
+    "type": "wait",
+    "name": "",
+    "seconds": 118.335
+   },
+   {
+    "step": 76,
+    "type": "luau",
+    "name": "",
+    "seconds": 121.844
+   },
+   {
+    "step": 77,
+    "type": "capture",
+    "name": "region_18_hoi_an",
+    "seconds": 121.918
+   },
+   {
+    "step": 78,
+    "type": "luau",
+    "name": "",
+    "seconds": 122.399
+   },
+   {
+    "step": 79,
+    "type": "wait",
+    "name": "",
+    "seconds": 122.701
+   },
+   {
+    "step": 80,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.202
+   },
+   {
+    "step": 81,
+    "type": "capture",
+    "name": "region_19_tangier",
+    "seconds": 126.285
+   },
+   {
+    "step": 82,
+    "type": "luau",
+    "name": "",
+    "seconds": 126.752
+   },
+   {
+    "step": 83,
+    "type": "wait",
+    "name": "",
+    "seconds": 127.069
+   },
+   {
+    "step": 84,
+    "type": "luau",
+    "name": "",
+    "seconds": 130.578
+   },
+   {
+    "step": 85,
+    "type": "capture",
+    "name": "region_20_port_louis",
+    "seconds": 130.651
+   },
+   {
+    "step": 86,
+    "type": "luau",
+    "name": "",
+    "seconds": 131.203
+   },
+   {
+    "step": 87,
+    "type": "wait",
+    "name": "",
+    "seconds": 131.55
+   },
+   {
+    "step": 88,
+    "type": "luau",
+    "name": "",
+    "seconds": 135.06
+   },
+   {
+    "step": 89,
+    "type": "capture",
+    "name": "region_21_praia",
+    "seconds": 135.135
+   },
+   {
+    "step": 90,
+    "type": "luau",
+    "name": "",
+    "seconds": 135.643
+   },
+   {
+    "step": 91,
+    "type": "wait",
+    "name": "",
+    "seconds": 135.951
+   },
+   {
+    "step": 92,
+    "type": "luau",
+    "name": "",
+    "seconds": 139.457
+   },
+   {
+    "step": 93,
+    "type": "capture",
+    "name": "region_22_algiers",
+    "seconds": 139.535
+   },
+   {
+    "step": 94,
+    "type": "luau",
+    "name": "",
+    "seconds": 140.042
+   },
+   {
+    "step": 95,
+    "type": "wait",
+    "name": "",
+    "seconds": 140.334
+   },
+   {
+    "step": 96,
+    "type": "luau",
+    "name": "",
+    "seconds": 143.835
+   },
+   {
+    "step": 97,
+    "type": "capture",
+    "name": "region_23_amsterdam",
+    "seconds": 143.918
+   },
+   {
+    "step": 98,
+    "type": "luau",
+    "name": "",
+    "seconds": 144.469
+   }
+  ],
+  "backend": "studio-window-only",
+  "semanticReviewPassed": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Terrain/field_algiers_kasbah",
+  "[QA] ASSET_SOURCE_DEMAND Terrain/field_praia_cliffs"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [
+   {
+    "type": "studio-asset-load-error",
+    "actionId": null,
+    "signature": "[TRUNCATED DUE TO LENGTH LIMIT] ContentId: rbxassetid://71787846093279 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://105871288574370 failed due to: HTTP 403 (Forbidden) ContentId: rbxassetid://105871288574370 failed due to: HTTP 403 (Forbidden) Failed to load sound rbxassetid://71787846093279: HTTP 403 (Forbidden) Failed to load sound rbxassetid://105871288574370: HTTP 403 (Forbidden) ContentId: rbxassetid://507766388 failed due to: HTTP 403 (Forbidden) Failed to load animation wit"
+   }
+  ],
+  "otherErrors": []
+ }
+}
