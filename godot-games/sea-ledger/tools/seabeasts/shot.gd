@@ -5,6 +5,7 @@ class Fake extends Control:
 	var fx = null
 	var sea = null
 	var main := {"quality": "high"}
+	var stage_no := 2
 	func _water(_p): return 0.0
 func _init() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -54,6 +55,9 @@ func _init() -> void:
 		b.rotation.y = 0.0
 		cam.position = Vector3(-46, 15, -34)
 		cam.look_at(Vector3(0, 8, 6))
+		if a[1] == "face":
+			cam.position = Vector3(-15, 9, -24)
+			cam.look_at(Vector3(0, 4.5, -1))
 		if a[1] == "hit": b.strike(2, Vector3(-16, 0, -22), 1.0, 14.0)
 		for f in 12: 
 			b.tick(0.08 if a[1] == "hit" else 0.02, 0.0)

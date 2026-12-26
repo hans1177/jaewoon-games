@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "octo.gdshaderinc"
 render_mode cull_back;
 // 바다 괴물의 긴 몸·촉수: 등뼈 점(path)을 따라 관을 휜다. VERTEX.x = 머리 0 → 꼬리 1, VERTEX.y = 둘레 각(0 = 등), 겉무늬는 옆모습 그림의 목 부분을 등→배로 입힌다.
 uniform vec3 path[24];
@@ -14,7 +15,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 aura : source_color = vec3(0.0);
 uniform float gone = 0.0;
 uniform float sea_y = 0.0;
-varying vec2 q; varying vec3 rest; varying float wy;
+varying vec2 q; varying vec3 rest; varying float wy; varying vec3 nx; varying vec3 nu; varying vec3 nt;
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p) { vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -40,6 +41,7 @@ void vertex() {
 	VERTEX = p + d * (r * low + bump) + U * spike;
 	NORMAL = normalize(mix(d, X * sign(a) , min(1.0, ridge * step(0.001, fin) * step(0.001, abs(a)))));
 	q = vec2(t, a); rest = vec3(t * 60.0, sin(a) * r, cos(a) * r);
+	mat3 mv = mat3(MODELVIEW_MATRIX); nx = normalize(mv * X); nu = normalize(mv * U); nt = normalize(mv * T);
 	wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 void fragment() {
@@ -53,10 +55,23 @@ void fragment() {
 	float hy = dot(texture(skin, uv + vec2(0.0, e.y)).rgb - texture(skin, uv - vec2(0.0, e.y)).rgb, vec3(0.33));
 	float n1 = n3(rest * vec3(0.5, 0.8, 0.8)); float n2 = n3(rest * vec3(3.0, 4.0, 4.0));
 	c *= tint * (0.74 + 0.5 * n1) * (0.88 + 0.24 * n2);
+	float gloss = 0.0;
+	if (belly > 0.0) {   // 촉수: 머리통과 똑같은 살결 + 빨판 두 줄(옅은 테, 어두운 가운데, 끝으로 갈수록 작다)
+		vec3 o = vec3(q.x * 34.0, rest.y, rest.z);
+		float under = 3.14159 - abs(q.y); float inb = 1.0 - smoothstep(0.75, 1.05, under);
+		vec4 k = octo(o, 1.0 - inb * 0.9); float e2 = 0.07;
+		vec3 g3 = vec3(octo(o + vec3(e2, 0, 0), 1.0).a, octo(o + vec3(0, e2, 0), 1.0).a, octo(o + vec3(0, 0, e2), 1.0).a) - k.a;
+		NORMAL = normalize(NORMAL - (nx * g3.y + nu * g3.z - nt * g3.x) * 3.0 * (1.0 - inb));
+		c = k.rgb;
+		float g = q.x * (1.0 - 0.35 * q.x) * 46.0; vec2 s = vec2(fract(g) - 0.5, (under - 0.34) * 2.4); float r = length(s);
+		float cup = 1.0 - smoothstep(0.36, 0.44, r);
+		c = mix(c, mix(vec3(0.07, 0.03, 0.03), vec3(0.50, 0.37, 0.31), smoothstep(0.10, 0.26, r)) * (0.8 + 0.3 * n1), cup * inb);
+		gloss = 1.0;
+	}
 	float wet = 1.0 - smoothstep(0.0, 2.6, wy - sea_y);
-	ALBEDO = (c * c * 0.25 + c * 0.45) * mix(1.0, 0.62, wet);
+	ALBEDO = (c * c * 0.30 + c * 0.62) * mix(1.0, 0.62, wet);
 	vec3 vx = normalize(cross(VIEW, vec3(0.0, 1.0, 0.0)) + vec3(0.0001));
-	NORMAL = normalize(NORMAL + (vx * hx + vec3(0.0, 1.0, 0.0) * hy) * 1.8 + (vec3(n1, n2, n1) - 0.5) * 0.08);
+	if (gloss < 0.5) NORMAL = normalize(NORMAL + (vx * hx + vec3(0.0, 1.0, 0.0) * hy) * 1.8 + (vec3(n1, n2, n1) - 0.5) * 0.08);
 	ROUGHNESS = mix(0.36 + 0.2 * n2, 0.16, wet); SPECULAR = 0.55;
 	RIM = 0.25; RIM_TINT = 0.4;
 	EMISSION = aura * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);

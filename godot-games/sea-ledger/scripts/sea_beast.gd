@@ -28,8 +28,14 @@ var beaten := false
 var mats: Array = []
 var man: Node3D
 var drift: Array = []
+var foams: Array = []
 static var _info := {}
 static var _mesh := {}
+
+
+## 모습이 다 된 전설만 카드로 내보인다(긴 몸은 머리 모형이 있어야 한다)
+static func ready_kind(k: String) -> bool:
+	return ResourceLoader.exists(DIR + k + ".glb") if LONG.has(k) else (not k in ["siren", "sea_monk", "umibozu", "aspidochelone"] or ResourceLoader.exists("res://assets/ogres/" + k + ".glb"))
 
 
 static func info() -> Dictionary:
@@ -88,6 +94,7 @@ func _body(q: Dictionary, r: float, tp: Vector4, fin := 0.0, fn := 1.0, sucker :
 	m.set_shader_parameter("fin_n", fn)
 	m.set_shader_parameter("belly", sucker)
 	m.set_shader_parameter("rep", float(q.get("rep", 9.0)))
+	if not q.has("skin"): m.set_shader_parameter("tint", Color(0.80, 0.42, 0.34) if kind == "kraken" else Color(0.46, 0.56, 0.42))
 	if q.has("tint"): m.set_shader_parameter("tint", Color(str(q.tint)))
 	n.material_override = m
 	add_child(n)
@@ -98,6 +105,35 @@ func _body(q: Dictionary, r: float, tp: Vector4, fin := 0.0, fn := 1.0, sucker :
 	bodies.append(b)
 	return b
 
+
+func _ringfoam(r: float) -> MeshInstance3D:   # 몸 둘레 거품 고리
+	var n := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2.ONE * r * 5.2
+	n.mesh = q
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/root_foam.gdshader")
+	m.set_shader_parameter("foam_tex", load("res://assets/env/foam.webp"))
+	m.set_shader_parameter("r0", 0.36)
+	m.set_shader_parameter("seed", foams.size() * 0.37)
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+	foams.append(n)
+	return n
+
+## 몸이 물 높이를 지나는 자리마다 고리를 옮긴다
+func _ring_at(k: int, at: Vector3, on: bool) -> void:
+	if k >= foams.size(): return
+	foams[k].visible = on
+	if not on: return
+	var g := to_global(Vector3(at.x, 0, at.z))
+	foams[k].global_position = Vector3(g.x, view._water(g) + 0.22, g.z)
+
+static func _cross(p: PackedVector3Array, from: int) -> int:   # from 뒤로 물을 지나는 첫 점
+	for i in range(maxi(1, from), p.size()):
+		if (p[i - 1].y > 0.0) != (p[i].y > 0.0): return i
+	return -1
 
 func _part(file: String) -> Node3D:
 	if not ResourceLoader.exists(DIR + file + ".glb"): return null
@@ -122,6 +158,7 @@ func _part(file: String) -> Node3D:
 func _long() -> void:
 	var c: Array = LONG[kind]
 	_body(info().get(kind, {}), c[0], c[1], c[2], c[3])
+	for i in 7: _ringfoam(c[0] * 1.35)
 	head = _part(kind)
 	length = 40.0
 	beam = 8.0 + c[0] * 2.0
@@ -141,8 +178,8 @@ func _long_tick(d: float) -> void:
 	var reach := Vector3(aim.x, 0, aim.z)
 	var far := minf(reach.length(), 34.0)
 	reach = reach.normalized() if reach.length() > 0.1 else Vector3(0, 0, -1)
-	var sway := sin(t * 0.8) * 1.6
-	var hd := Vector3(sway, up + sin(t * 1.3) * 0.7, -6.0) - reach * -1.0 * lunge * far * 0.8 + Vector3(0, -up * 0.78 * clampf(lunge, 0.0, 1.0), 0)
+	var sway := sin(t * 0.62) * 3.2 + sin(t * 1.37 + 0.8) * 1.0
+	var hd := Vector3(sway, up * (0.88 + 0.10 * sin(t * 0.45)) + sin(t * 1.1) * 0.5, -6.0) - reach * -1.0 * lunge * far * 0.8 + Vector3(0, -up * 0.78 * clampf(lunge, 0.0, 1.0), 0)
 	for i in N:
 		var k := float(i) / (N - 1)
 		var q: Vector3
@@ -159,9 +196,19 @@ func _long_tick(d: float) -> void:
 			var z := 4.0 + u * 60.0
 			var y := sin((u * hum * 2.0 - 0.15) * PI - t * 1.1) * float(c[6]) * (1.0 - 0.35 * u) - 1.4
 			q = Vector3(sin(u * 5.0 - t * 0.9) * (1.0 + 5.0 * u), lerpf(-2.5, y, smoothstep(0.0, 0.18, u)) * _rise() - (1.0 - _rise()) * 9.0, z)
-		p[i] = q
+		if not b.has("vis"):
+			b["vis"] = []
+			b.vis.resize(N)
+		if b.vis[i] == null: b.vis[i] = q
+		b.vis[i] = (b.vis[i] as Vector3).lerp(q, 1.0 - exp(-d * lerpf(7.0, 14.0, minf(1.0, float(i) / neck)) * (2.4 if hit_t > 0.6 and hit_t < 1.1 else 1.0)) if d > 0.0 else 1.0)
+		p[i] = b.vis[i]
 	b.p = p
 	b.m.set_shader_parameter("path", p)
+	var from := 1
+	for k in 7:
+		var x := _cross(p, from)
+		_ring_at(k, p[maxi(0, x)], x > 0)
+		from = x + 1 if x > 0 else N
 	if head:
 		var f := (p[0] - p[1]).normalized().lerp(reach * 1.0 + Vector3(0, -0.12 - 0.5 * clampf(lunge, 0, 1), 0), 0.72).normalized()
 		head.position = p[0]
@@ -173,42 +220,182 @@ func _long_tick(d: float) -> void:
 func _kraken() -> void:
 	var q: Dictionary = info().get("tentacle", {})
 	for i in 8:
-		_body(q, 1.6 if i < 6 else 1.3, Vector4(0.06, 0.34, 0.75, 1.35), 0.0, 1.0, 1.0)
-	head = _part("kraken")
+		_body(q, 1.6 if i < 6 else 1.3, Vector4(0.05, 0.22, 0.62, 1.55), 0.0, 1.0, 1.0)
+		_ringfoam(2.6)
+	_ringfoam(6.4)
+	_kraken_head()
 	length = 34.0
 	beam = 20.0
 
+## 머리통: 뒤로 기운 자루 같은 몸통 + 눈두덩 + 눈 아래로 좁아졌다 다리로 퍼지는 목
+var eyes: Array = []
+func _kraken_head() -> void:
+	head = Node3D.new()
+	add_child(head)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# [높이, 반폭, 앞뒤 반지름, 뒤로 밀림]
+	var prof := [[-6.0, 12.5, 12.0, 0.0], [-2.6, 10.2, 9.8, 0.0], [-0.2, 7.2, 7.0, 0.1], [1.4, 5.4, 5.2, 0.3], [2.6, 4.7, 4.6, 0.5], [4.2, 5.2, 5.0, 0.9], [6.0, 6.1, 5.8, 1.8], [8.0, 6.7, 6.3, 3.0], [10.2, 6.5, 6.1, 4.5], [12.2, 5.5, 5.2, 6.0], [13.8, 3.9, 3.8, 7.3], [14.9, 2.0, 2.1, 8.3], [15.3, 0.05, 0.05, 8.7]]
+	var fine: bool = view.main.quality != "low"
+	var rows := 112 if fine else 64
+	var cols := 120 if fine else 72
+	for i in rows + 1:
+		var x := float(i) / rows * (prof.size() - 1)
+		var k := mini(int(x), prof.size() - 2)
+		var f := x - k
+		var q: Array = []
+		for c in 4: q.append(cubic_interpolate(prof[k][c], prof[k + 1][c], prof[maxi(0, k - 1)][c], prof[mini(prof.size() - 1, k + 2)][c], f))
+		for j in cols + 1:
+			var a := TAU * j / cols
+			var v := Vector3(sin(a) * maxf(0.05, q[1]), q[0], -cos(a) * maxf(0.05, q[2]) + q[3])
+			var web := 0.0
+			if q[0] < 1.6:   # 다리 사이 물갈퀴: 다리 쪽은 뻗고 사이는 움푹
+				web = smoothstep(1.6, -2.0, q[0])
+				var lobes := cos(8.0 * (a - PI / 8.0))
+				v.x *= 1.0 + 0.16 * lobes * web
+				v.z *= 1.0 + 0.16 * lobes * web
+			var dark := 0.0
+			for s in [-1.0, 1.0]:   # 눈두덩: 솟은 언덕, 눈 둘레 도톰한 고리와 겹주름, 화난 눈썹뼈
+				var c := Vector3(4.55 * s, 4.55, -3.45)
+				var o := Vector3(s * 0.75, 0.25, -0.66).normalized()
+				var dv := v - c
+				v += o * exp(-(v - Vector3(3.9 * s, 4.4, -2.7)).length_squared() / 6.0) * 1.7
+				var rr := (dv - o * dv.dot(o)).length()
+				if dv.dot(o) > -3.2:
+					v += o * (0.55 * exp(-pow((rr - 1.75) / 0.34, 2.0)) + 0.30 * exp(-pow((rr - 2.75) / 0.36, 2.0)) + 0.16 * exp(-pow((rr - 3.6) / 0.34, 2.0)))
+					dark = maxf(dark, exp(-pow(rr / 1.9, 4.0)))
+				v += (o + Vector3(0, 0.7, 0)).normalized() * 0.95 * exp(-pow((dv.y - 1.75 - 0.25 * absf(dv.x)) / 0.55, 2.0)) * exp(-pow((dv.x + 0.5 * s) / 2.0, 2.0)) * (1.0 if cos(a) > -0.1 else 0.0)
+			if cos(a) > 0.0:
+				var mid := exp(-pow(sin(a) * 2.6, 2.0))
+				v.z += 0.9 * mid * exp(-pow((q[0] - 3.4) / 1.8, 2.0))                                   # 두 눈 사이 골
+				v.z += 0.22 * mid * exp(-pow((q[0] - 5.6) / 2.4, 2.0)) * sin(q[0] * 5.0)               # 미간 주름
+			st.set_uv(Vector2(dark, web))
+			st.set_smooth_group(0)
+			st.add_vertex(v)
+	for i in rows:
+		for j in cols:
+			var p0 := i * (cols + 1) + j
+			for x in [p0, p0 + 1, p0 + cols + 1, p0 + 1, p0 + cols + 2, p0 + cols + 1]: st.add_index(x)
+	st.generate_normals(true)
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/octo_skin.gdshader")
+	n.material_override = m
+	head.add_child(n)
+	mats.append(m)
+	for s in [-1.0, 1.0]:   # 물 뿜는 대롱
+		var tube := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.62
+		tm.bottom_radius = 1.25
+		tm.height = 3.6
+		tm.radial_segments = 22
+		tm.rings = 8
+		tm.cap_top = false
+		tube.mesh = tm
+		tube.material_override = m
+		tube.position = Vector3(6.3 * s, 2.0, -0.6)
+		tube.rotation = Vector3(-0.5, 0, -1.05 * s)
+		head.add_child(tube)
+	for s in [-1.0, 1.0]:
+		var e := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.5
+		sm.height = 3.0
+		sm.radial_segments = 72
+		sm.rings = 48
+		e.mesh = sm
+		var em := ShaderMaterial.new()
+		em.shader = load("res://shaders/octo_eye.gdshader")
+		e.material_override = em
+		e.position = Vector3(4.55 * s, 4.55, -3.45)
+		e.set_meta("base", Basis.looking_at(Vector3(s * 0.72, 0.02, -0.70), Vector3.UP))
+		e.basis = e.get_meta("base")
+		head.add_child(e)
+		mats.append(em)
+		eyes.append(e)
+
+
+## 촉수는 길이가 변하지 않는다: 뿌리에서 마디마다 방향을 조금씩 굽혀 나가고, 끝으로 갈수록 더 말린다.
+## 굽힘이 뿌리에서 끝으로 물결처럼 옮겨 가서(늦게 따라오는 끝) 채찍처럼 보인다. 가닥마다 키·빠르기·하는 짓이 다르다.
 func _kraken_tick(d: float) -> void:
 	var up := _rise()
-	if head: head.position = Vector3(0, -7.0 * (1.0 - up) - 0.6 + sin(t * 0.7) * 0.5, 2.0)
+	if head:
+		_ring_at(8, head.position, up > 0.5)
+		var duck := 0.35 * smoothstep(0.0, 0.5, hit_t) * (1.0 - smoothstep(0.9, 1.6, hit_t)) if hit_t >= 0.0 else 0.0
+		head.position = Vector3(sin(t * 0.33) * 1.2, -17.0 * (1.0 - up) - 1.4 + sin(t * 0.7) * 0.7 - duck * 4.0, 3.5)
+		head.rotation = Vector3(0.06 * sin(t * 0.5) - duck * 0.5, sin(t * 0.27) * 0.22, 0.05 * sin(t * 0.41 + 1.0))
+		(mats[bodies.size()] as ShaderMaterial).set_shader_parameter("breath", 0.5 + 0.5 * sin(t * 1.15))
+		var blink := maxf(0.0, 1.0 - absf(fposmod(t, 5.3) - 5.0) * 7.0)
+		var look_at_ := to_local(view.main.ship.global_position) if view.main.get("ship") else Vector3(-20, 2, -30)
+		for e in eyes:   # 눈은 늘 내 배를 쫓는다(돌아가는 한도 안에서)
+			var b0: Basis = e.get_meta("base")
+			var want: Vector3 = (head.basis.inverse() * (look_at_ - head.position - e.position)).normalized()
+			var fw := -b0.z
+			var ang := fw.angle_to(want)
+			if ang > 0.01: want = fw.slerp(want, minf(1.0, 0.55 / ang))
+			e.basis = Basis.looking_at(want, Vector3.UP)
+			(e.material_override as ShaderMaterial).set_shader_parameter("lid", blink)
+			(e.material_override as ShaderMaterial).set_shader_parameter("angry", clampf(0.35 + 0.22 * (float(view.stage_no) - 1.0 if view.get("stage_no") else 0.0) + (0.4 if hit_t >= 0.0 and hit_t < 1.0 else 0.0), 0.0, 1.0))
+			(e.material_override as ShaderMaterial).set_shader_parameter("wide", clampf(hit_t * 2.0, 0.0, 1.0) * (1.0 - smoothstep(1.0, 1.8, hit_t)) if hit_t >= 0.0 else 0.0)
 	var wet: Array = []
+	var arms: Array = _arms() if hit_t >= 0.0 else []
 	for j in bodies.size():
 		var b: Dictionary = bodies[j]
 		var p: PackedVector3Array = b.p
-		var a := TAU * (j + 0.5) / bodies.size()
+		var h1: float = fposmod(sin(j * 12.99) * 43758.5, 1.0)
+		var h2: float = fposmod(sin(j * 78.23) * 12543.1, 1.0)
+		var a := TAU * (j + 0.5) / bodies.size() + (h1 - 0.5) * 0.5
 		var out := Vector3(sin(a), 0, -cos(a))
-		var tall := (20.0 + 6.0 * sin(j * 2.3)) * up
-		var strike := 0.0
-		var goal := out * 16.0
-		var use: bool = hit_t >= 0.0 and (j in _arms())
-		if use:
-			strike = smoothstep(0.62, 0.98, hit_t) - smoothstep(1.25, 1.9, hit_t)
-			goal = to_local(hit_at) + Vector3(sin(j * 2.1), 0, cos(j * 2.1)) * 3.0
-			tall *= 1.0 + 0.45 * smoothstep(0.0, 0.55, hit_t) * (1.0 - strike)
-		var root := out * 9.0 + Vector3(0, -3.0 - 8.0 * (1.0 - up), 0)
-		for i in N:   # 점 0 = 촉수 끝, 23 = 뿌리
-			var u := 1.0 - float(i) / (N - 1)
-			var curl := sin(t * 0.9 + b.seed + u * 3.2) * u
-			var side := out.cross(Vector3.UP)
-			var q1 := root + out * (8.0 * sin(u * 2.4) + 3.5 * curl) + side * (4.0 * curl + 2.5 * sin(t * 0.6 + b.seed * 2.0) * u) + Vector3(0, tall * sin(minf(u * 1.9, PI * 0.5 + (u - 0.6) * 1.3)), 0)
-			if strike > 0.0:
-				var flat := Vector3(goal.x, 0.6, goal.z)
-				var q2 := root.lerp(flat, u) + Vector3(0, 7.0 * sin(u * PI) * (1.0 - 0.6 * strike), 0)
-				q1 = q1.lerp(q2, strike)
-			p[i] = q1
+		var side := out.cross(Vector3.UP)
+		var ln: float = lerpf(22.0, 38.0, h2)
+		var sp := lerpf(0.55, 0.95, h1)
+		var born := smoothstep(0.25 * j / 8.0 * 4.0, 0.25 * j / 8.0 * 4.0 + 1.6, t)   # 차례로 솟는다
+		var rest: float = 0.5 + 0.5 * sin(t * 0.21 * sp + b.seed * 3.0)                      # 이따금 물속으로 낮아진다
+		var amt: float = up * born * lerpf(0.62, 1.0, smoothstep(0.1, 0.5, rest))
+		var root: Vector3 = out * lerpf(8.0, 11.0, h1) + Vector3(0, -4.0 - ln * 0.62 * (1.0 - amt), 0)
+		var dir := (Vector3.UP * 1.0 + out * lerpf(-0.10, 0.34, h2) + side * (h1 - 0.5) * 0.7).normalized()
+		var seg := ln / (N - 1)
+		var idle: Array = [root]
+		for i in range(1, N):
+			var u := float(i) / (N - 1)
+			var w: float = t * sp * 1.5 - u * 4.2 + b.seed
+			var bend: float = (sin(w) * 0.120 + sin(w * 0.47 + 1.3) * 0.085) * (0.45 + 1.1 * u)
+			var twist: float = (cos(w * 0.8) * 0.075 + sin(t * 0.3 * sp + b.seed * 2.0) * 0.05) * (0.2 + u)
+			var curl: float = 0.030 * (1.0 - u) + 0.58 * pow(maxf(0.0, u - 0.46) / 0.54, 1.9) * (0.75 + 0.35 * sin(t * 0.5 * sp + b.seed))   # 끝이 도르르 말린다
+			dir = dir.rotated(side, -(bend + curl)).rotated(out, twist).normalized()
+			idle.append(idle[i - 1] + dir * seg)
+		if j in arms:   # 뒤로 젖혔다가(0~0.6) 내리찍고(0.6~1) 물 위를 끌며 돌아온다(1~2)
+			var goal: Vector3 = to_local(hit_at) + Vector3(sin(j * 2.1), 0, cos(j * 2.1)) * 2.5
+			var to := Vector3(goal.x - root.x, 0, goal.z - root.z)
+			var tl := to.length()
+			to = to.normalized()
+			var reel := smoothstep(0.0, 0.55, hit_t) * (1.0 - smoothstep(0.55, 0.80, hit_t))
+			var slam := smoothstep(0.58, 0.98, hit_t)
+			var back := smoothstep(1.15, 2.0, hit_t)
+			var long_ := maxf(ln, tl * 1.22)
+			for i in N:
+				var u := float(i) / (N - 1)
+				var raise := root + Vector3.UP * long_ * 0.80 * u - to * long_ * 0.30 * u * u + Vector3.UP * 0.0
+				var late := clampf(slam * 1.35 - u * 0.35, 0.0, 1.0)            # 뿌리가 먼저, 끝이 늦게 떨어진다
+				late = late * late * (3.0 - 2.0 * late)
+				var lay: Vector3 = root.lerp(goal, u) + Vector3(0, 8.5 * sin(minf(u * 1.25, 1.0) * PI) * (1.0 - 0.45 * late) + 0.5, 0)
+				lay.y = maxf(lay.y, 0.35 if u > 0.75 else lay.y)
+				var q1: Vector3 = (idle[i] as Vector3).lerp(raise, clampf(maxf(reel, slam * (1.0 - back) * (1.0 - late)), 0.0, 1.0))
+				q1 = q1.lerp(lay, late * (1.0 - back))
+				idle[i] = q1
+		if not b.has("vis"): b["vis"] = idle.duplicate()
+		for i in N:   # 살이 무거워 조금 늦게 따라온다. 끝일수록 더 늦다
+			var u := float(i) / (N - 1)
+			var k := 1.0 - exp(-d * lerpf(26.0, 9.0, u) * (1.8 if j in arms else 1.0)) if d > 0.0 else 1.0
+			b.vis[i] = (b.vis[i] as Vector3).lerp(idle[i], k)
+		for i in N: p[N - 1 - i] = b.vis[i]
 		b.p = p
 		b.m.set_shader_parameter("path", p)
-		if j % 2 == 0: wet.append(root + Vector3(0, 3, 0))
+		var c0 := _cross(p, N / 2)
+		_ring_at(j, p[maxi(0, c0)], c0 > 0)
+		wet.append(Vector3(root.x, 0, root.z))
 	_foam(d, wet)
 
 func _arms() -> Array:   # 1단계 한 가닥, 2단계 둘, 3·4단계 넷
@@ -300,7 +487,7 @@ func strike(ph: int, at: Vector3, secs: float, _r: float) -> void:
 
 func rage(_ph: int) -> void:
 	for m in mats:
-		if m is ShaderMaterial: m.set_shader_parameter("aura", Color(0.9, 0.25, 0.10) * 0.5)
+		if m is ShaderMaterial: m.set_shader_parameter("aura", Color(0.9, 0.25, 0.10) * (0.10 if kind == "kraken" else 0.4))
 	get_tree().create_timer(1.6).timeout.connect(func():
 		for m in mats:
 			if m is ShaderMaterial: m.set_shader_parameter("aura", Color.BLACK))

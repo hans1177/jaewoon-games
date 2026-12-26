@@ -99,6 +99,7 @@ var legend := ""           # 바다 전설과의 결전이면 그 id
 var legend_sea := false    # 바다에서 만난 것(크라켄·유령선)
 var beast: Node3D          # 괴물이면 그 몸
 var stage_no := 1
+var rim: OmniLight3D
 var next_hit := 0.0
 var pull_t := 0.0
 var drag_t := 0.0
@@ -166,11 +167,19 @@ func start(rng: Callable) -> void:
 		beast = Beast.new()
 		foe.add_child(beast)
 		beast.build(legend, self)
-		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else 1.3)
+		beast.scale = Vector3.ONE * (1.0 if legend == "charybdis" else (1.55 if legend == "kraken" else 1.35))
 		foe_len = beast.length
 		foe_beam = beast.beam
 		foe.set_meta("top", 14.0)
 		_key_lamp()
+		key.light_energy = 15.0
+		key.omni_range = 130.0
+		rim = OmniLight3D.new()   # 뒤에서 비추는 찬빛: 어두운 바다에서도 윤곽이 산다
+		rim.light_color = Color(0.55, 0.75, 1.0)
+		rim.light_energy = 11.0
+		rim.omni_range = 90.0
+		rim.shadow_enabled = false
+		stage.add_child(rim)
 	else:
 		foe_len = 28.0 if foe_id == "ship-pirate-small" else Feel.length(foe_id)
 		if legend != "": foe_len = maxf(foe_len, 38.0)   # 원판 전설 배 길이 54
@@ -1070,7 +1079,8 @@ func _float_foe(d: float) -> void:
 	if phase == "sink" and outcome[0] == "a" and str(outcome[1]) == "sunk":
 		foe.rotation.y = foe_h
 	elif beast:
-		foe.rotation = Vector3(0, foe_h, 0)
+		var face := head(-_gap()) + (0.0 if legend in ["kraken", "charybdis"] else 0.55)   # 괴물은 늘 내 배를 마주 본다
+		foe.rotation = Vector3(0, lerp_angle(foe.rotation.y, face, clampf(d * 1.1, 0.0, 1.0)) if t > 0.2 else face, 0)
 		foe.position.y = 0.0
 		beast.tick(d, float(foe_v))
 	else:
@@ -1078,6 +1088,9 @@ func _float_foe(d: float) -> void:
 	_sail_allies(d)
 	if key:
 		key.position = foe.position - _gap().normalized() * 26.0 + Vector3(0, 22, 0)
+	if beast and is_instance_valid(rim):
+		key.position = foe.position - _gap().normalized().rotated(Vector3.UP, 0.8) * 38.0 + Vector3(0, 26, 0)
+		rim.position = foe.position + _gap().normalized().rotated(Vector3.UP, 0.5) * 24.0 + Vector3(0, 20, 0)
 	var glow := 0.0 if warn.is_empty() else 1.0 - float(warn.t) / WINDUP   # 쏘기 직전 포문이 달아오른다
 	var bs := str(beam_of(foe_h, -_gap())[0])
 	for q in ports:

@@ -93,7 +93,19 @@ class Maker:
             def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JX[n]+1,'path':path_}})
             for n,q_ in {**Q,**joints.tracks(Q,H)}.items(): ch(n,'rotation',q_,'VEC4')
             ch('pelvis','translation',root,'VEC3'); J['animations'].append(an)
+        import pickle; pickle.dump(r2,open(f'rig_{s.sex}.pkl','wb'))
+        import fight; FC=fight.all_clips(r2)
+        def path_of(Q,root):   # 칼이 지나는 길
+            pp=[]
+            for t in range(len(root)):
+                Gd,Pd=fk(r2,Q,root,t); o_=Pd['hand_r']+Gd['hand_r']@(pz.C['r'][0]+pz.C['r'][1]*.0245); d_=Gd['hand_r']@pz.K['r'][:,1]; pp+=[int(x) for x in np.round(np.concatenate([o_,d_])*1000)]
+            return pp
+        for nm,(Q,root,tv,L,x) in FC.items():
+            put(nm,Q,root,L); info[nm]={'speed':0,'length':round(L,3),'loop_error':0,'swing':x.get('swing',[]),**{k:v for k,v in x.items() if k!='swing'}}
+            if nm.endswith('_chain') or nm.startswith('ult_') or x.get('swing') and nm[-2:] in('_1','_2','_3') or nm in('parry','riposte'): paths[nm]=path_of(Q,root); info[nm]['go']=[int(round(v*1000)) for v in tv[::3,2]]
+            if nm.startswith('dg_') and nm!='dg_fwd': Qm,rm=action.mirror(Q,root); put(nm+'_r',Qm,rm,L); info[nm+'_r']=dict(info[nm])
         for nm,(base,keys,win) in action.A.items():
+            if nm in FC: continue
             Q,root,_,L,_=action.play(r2,[(t,dict(k)) for t,k in keys],base); put(nm,Q,root,L); info[nm]={'speed':0,'length':round(L,3),'loop_error':0,'swing':win}
             if nm.endswith('_chain'): info[nm]['beats']=[list(map(float,x)) for x in action.CHAIN[nm[:-6]]]
             if nm.startswith('ult_'): info[nm]['charge'],info[nm]['slam']=[round(float(x),3) for x in action.ULT[nm[4:]]]

@@ -169,6 +169,7 @@ for t,q in zip(th2,nr):
 ch=np.array(ch); cx=lambda p:join(rbox(p+np.array([0,-.22,.04]),np.array([.045,.24,.03]),6,12,6),rbox(p+np.array([0,-.15,.04]),np.array([.15,.045,.03]),6,12,6)); w.piece('cross',join(sweep(ch,.028,n=6,closed=True),cx(ch[0]))); w.piece('necklace',join(sweep(ch,.035,n=6,closed=True),ell(ch[0]+np.array([0,-.14,.03]),np.array([.15,.17,.045]))))
 ec=eye+np.array([.0,.02,.20]); rows=[[ec+np.array([np.cos(a)*q*.27,np.sin(a)*q*.24-.03*q,.10*(1-q*q)-.05]) for a in np.linspace(0,2*np.pi,20,endpoint=False)] for q in (1,.7,.35,.02)]
 t3,r3,c3=headring(m,w,eye[1]+.28,.02,.10); st=headpt(t3,r3,c3,eye[1]+.24,.02); st[:,1]+=-.18*np.sin(t3); w.piece('eyepatch',join(tube(rows),sweep(st,.02,.05,6,True)))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'work.py')).read())   # 나라별 일옷·모자·수염·신발
 # 모자가 머리카락을 가리는 선: 머리카락 정점에 '모자 밑단에서 얼마나 위인가'를 적어 둔다
 for p in m.parts:
     if p['name'].startswith(('hair_','tie_')): v=p['p']/S+np.array([0,m.gy,0]); p['uv2']=np.stack([v[:,1]-(by+(v[:,2]-c[1])*tl),np.zeros(len(v))],1)
@@ -184,6 +185,7 @@ def follow(names,src,keep=0.):
     P_=np.concatenate([PN[x]['p'] for x in src]); W_=np.concatenate([PN[x]['W'] for x in src]); kd_=cKDTree(P_)
     for x in names:
         d_,ix_=kd_.query(PN[x]['p'],k=6); w_=1/(d_+.006)**2; w_/=w_.sum(1,keepdims=True); PN[x]['W']=(W_[ix_]*w_[:,:,None]).sum(1)*(1-keep)+PN[x]['W']*keep
+follow(['shawl','shawl_trim'],['doublet']); follow(['git_l'],['loose_top']); follow(['leg_wrap'],['hose']) if False else None
 follow(['jerkin','jerkin_trim','buttons','coat','coat_trim','caftan','caftan_trim','git','necklace','cross'],['doublet'])
 follow(['belt','buckle','sash'],['doublet','hose']); follow(['boot_cuff','boot_strap','boot_buckle'],['boots_tall']); follow(['shoe_strap','shoe_buckle'],['shoes_low'])
 m_arm=[JI[x] for x in JI if 'upperarm' in x or 'lowerarm' in x or 'clavicle' in x]; m_arm=[JI[x] for x in JI if 'upperarm' in x or 'lowerarm' in x]

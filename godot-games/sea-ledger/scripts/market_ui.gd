@@ -538,7 +538,7 @@ func _explore_tab() -> void:
 ## 바다 전설(원판 항해일지): 수기 읽기 → 항적 → 결전
 func _legend_cards() -> void:
 	var LG = GameState.Legends
-	var ids: Array = LG.here()
+	var ids: Array = LG.here().filter(func(x): return load("res://scripts/sea_beast.gd").ready_kind(x))
 	if ids.is_empty(): return
 	list.add_child(_label(L.t("LG_HEAD"), 18, INK_SOFT))
 	for id in ids:
