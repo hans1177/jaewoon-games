@@ -68,6 +68,7 @@ func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") ->
 	_undergrowth(grass_mat)
 	_rocks(gm)
 	_litter()
+	if glade != Vector3.INF: _glade(gm)
 	_theme_props()
 	_life()
 	if has_stream():
@@ -112,7 +113,7 @@ func _scatter(n: int, dmin: float, dmax: float, zfar: float, pw := 1.0) -> Array
 		var x := path_x(z) + d * (1.0 if rng.randf() < 0.5 else -1.0)
 		if absf(x) > HALF - 2.0 or (has_stream() and absf(x - stream_x(z)) < 2.6):
 			continue
-		if glade != Vector3.INF and dmin >= 0.5:
+		if glade != Vector3.INF:
 			var gd := Vector2(x - glade.x, z - glade.z).length()
 			if gd < 7.5 and rng.randf() > smoothstep(3.0, 9.5, gd): continue
 		out.append(Vector3(x, ground(x, z), z))
@@ -333,6 +334,31 @@ func _rocks(gm: ShaderMaterial) -> void:
 		_put(_rock_mesh(6, 0.55), pts, 0.15, 0.65, gm, true, 0.3)
 
 
+## 싸움터 바닥: 밟혀 짧아진 풀이 얼룩지고, 가장자리엔 들꽃·바위·통나무가 둘러 마당처럼 보인다
+func _glade(gm: ShaderMaterial) -> void:
+	var ring := func(n: int, a: float, b: float, patch := 0.0) -> Array:
+		var out: Array = []
+		for i in n:
+			var an := rng.randf() * TAU
+			var r := a + (b - a) * sqrt(rng.randf())
+			var x := glade.x + cos(an) * r
+			var z := glade.z + sin(an) * r
+			if patch > 0.0 and nz.get_noise_2d(x * 16.0 + 40.0, z * 16.0) < patch - 0.25: continue
+			if has_stream() and absf(x - stream_x(z)) < 3.0: continue
+			out.append(Vector3(x, ground(x, z), z))
+		return out
+	var k := 0.45 if low else 1.0
+	if sp.veg != "desert":
+		_put(_grass_mesh(), ring.call(int(2600 * k), 0.4, 10.5, 0.26), 0.07, 0.20, grass_mat, false, 0.3)
+		_put(_grass_mesh(), ring.call(int(900 * k), 5.5, 12.5, 0.2), 0.18, 0.42, grass_mat, false, 0.2)
+		_wild("tuft", ring.call(int(170 * k), 5.0, 11.5, 0.2), 0.45, 1.0)
+		_wild("celandine" if not sp.veg in ["savanna", "med"] else "blossom", ring.call(int(120 * k), 4.5, 11.0, 0.3), 0.6, 1.2)
+	_put(_rock_mesh(5, 0.6), ring.call(int(260 * k), 0.5, 11.0), 0.025, 0.075, gm, false, 0.5)
+	_wild("mossrock2" if sp.veg != "desert" else "boulder", ring.call(9, 8.5, 12.0), 0.45, 1.1, false, not low, 0.15, Color.WHITE, 0.2)
+	_wild("log", ring.call(2, 8.8, 11.0), 0.7, 1.0, false, not low)
+	_wild("stump", ring.call(2, 8.0, 11.0), 0.6, 0.95, false, not low)
+
+
 func _litter() -> void:
 	var am := ShaderMaterial.new()
 	am.shader = load("res://shaders/arch.gdshader")
@@ -378,7 +404,7 @@ func _litter() -> void:
 		var a := rng.randf() * TAU
 		Arch.beam(l, Vector3(cos(a) * 0.4, 0.02, sin(a) * 0.4), Vector3(-cos(a) * 0.2, 0.05, sin(a) * 0.5), 0.015, 0.015, Color("5b4632"))
 	if sp.veg != "desert":
-		_put(l.commit(), _scatter(250 if low else 1300, 0.3, 14.0, -70.0), 0.8, 1.6, _vc(), false)
+		_put(l.commit(), _scatter(250 if low else 1300, 0.3, 14.0, -70.0), 0.45, 0.95, _vc(), false)
 
 
 ## 발견물 종류에 맞는 볼거리(카드 이름표의 앞글자): site·relic 유적 / min 광맥 / bot 약초밭 / zoo 짐승 흔적 / 그 밖 야영지

@@ -123,8 +123,9 @@ func _fight() -> void:
 	head.get_parent().visible = false
 	var zc := z - 9.0
 	war = load("res://scripts/land_battle.gd").new()
+	war.beast = str(run.get("beast", ""))
 	add_child(war)
-	war.open(ex, cam, Vector3(ex.path_x(zc), 0, zc), int(run.site.get("minLevel", 1)), str(run.site.port), {"site": "looter", "min": "mine", "zoo": "hunter", "bot": "bandit", "relic": "looter"}.get(ex.theme, "giant"))
+	war.open(ex, cam, Vector3(ex.path_x(zc), 0, zc), int(run.site.get("minLevel", 1)), str(run.site.port), {"site": "looter", "min": "mine", "zoo": "wolves", "bot": "bandit", "relic": "looter"}.get(ex.theme, "giant"))
 	war.ended.connect(func(win: bool):
 		war.close()
 		war = null

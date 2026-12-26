@@ -1,5 +1,5 @@
 from build import *
-import stance, action
+import stance, action, joints
 from PIL import Image
 OUT=sys.argv[2] if len(sys.argv)>2 else 'out'; os.makedirs(OUT,exist_ok=True)
 BODYF=[(q) for q,g in zip(BF,BG) if g=='body']; BVI=np.array(sorted({a for q in BODYF for a,_ in q}))
@@ -49,12 +49,15 @@ class Maker:
         for n in NAMES:
             ch=[JI[c]+1 for c in NAMES if r['parent'][c]==n]
             if ch: J['nodes'][JI[n]+1]['children']=ch
-        ib=np.tile(np.eye(4),(len(NAMES),1,1)); 
-        for n in NAMES: ib[JI[n],3,:3]=-H[n]   # 열 우선
-        J['skins'].append({'joints':[i+1 for i in range(len(NAMES))],'skeleton':1,'inverseBindMatrices':g.acc(ib.reshape(-1,16).astype('<f4'),'MAT4',5126)})
+        HH=joints.heads(H); base_=len(J['nodes'])   # 도우미 뼈는 53개 뒤에 붙인다
+        for n in joints.HELP: J['nodes'].append({'name':n,'translation':(HH[n]-H[joints.PARENT[n]]).tolist()}); J['nodes'][JI[joints.PARENT[n]]+1].setdefault('children',[]).append(len(J['nodes'])-1)
+        JX={**JI,**{n:base_-1+i for i,n in enumerate(joints.HELP)}}; ALL=NAMES+joints.HELP
+        ib=np.tile(np.eye(4),(len(ALL),1,1)); 
+        for n in ALL: ib[JX[n],3,:3]=-(H[n] if n in H else HH[n])   # 열 우선
+        J['skins'].append({'joints':[i+1 for i in range(len(ALL))],'skeleton':1,'inverseBindMatrices':g.acc(ib.reshape(-1,16).astype('<f4'),'MAT4',5126)})
         kn=list(s.M); 
         for q in s.parts:
-            top=np.argsort(-q['W'],1)[:,:4]; w=np.take_along_axis(q['W'],top,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); top=np.where(w>0,top,0)
+            WX=joints.weights(q['W'],q['p'],JI,H); top=np.argsort(-WX,1)[:,:4]; w=np.take_along_axis(WX,top,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); top=np.where(w>0,top,0)
             at={'POSITION':g.acc(q['p'].astype('<f4'),'VEC3',5126,True,34962),'NORMAL':g.acc(q['n'].astype('<f4'),'VEC3',5126,tgt=34962),'TEXCOORD_0':g.acc(q['uv'].astype('<f4'),'VEC2',5126,tgt=34962),'JOINTS_0':g.acc(top.astype('u1'),'VEC4',5121,tgt=34962),'WEIGHTS_0':g.acc(w.astype('<f4'),'VEC4',5126,tgt=34962)}
             if 'uv2' in q: at['TEXCOORD_1']=g.acc(q['uv2'].astype('<f4'),'VEC2',5126,tgt=34962)
             tg=[]; names=[]
@@ -80,15 +83,15 @@ class Maker:
                 for nm3,Q3,ro in S2:
                     ti=g.acc(np.linspace(0,L if nm3 not in('fire','pfire') else 1.95,len(ro)).astype('<f4')[:,None].reshape(-1),'SCALAR',5126,True)
                     an={'name':nm3,'samplers':[],'channels':[]}
-                    def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JI[n]+1,'path':path_}})
-                    for n in Q3: ch(n,'rotation',Q3[n],'VEC4')
+                    def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JX[n]+1,'path':path_}})
+                    for n,q_ in {**Q3,**joints.tracks(Q3,H)}.items(): ch(n,'rotation',q_,'VEC4')
                     ch('pelvis','translation',ro,'VEC3'); J['animations'].append(an)
             info[nm]={'speed':round(float(sp),3),'length':round(L,3),'loop_error':round(float(e),4)}
         paths={}; pz=stance.Pose(r2)
         def put(nm,Q,root,L):
             ti=g.acc(np.linspace(0,L,len(root)).astype('<f4').reshape(-1),'SCALAR',5126,True); an={'name':nm,'samplers':[],'channels':[]}
-            def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JI[n]+1,'path':path_}})
-            for n in Q: ch(n,'rotation',Q[n],'VEC4')
+            def ch(n,path_,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':JX[n]+1,'path':path_}})
+            for n,q_ in {**Q,**joints.tracks(Q,H)}.items(): ch(n,'rotation',q_,'VEC4')
             ch('pelvis','translation',root,'VEC3'); J['animations'].append(an)
         for nm,(base,keys,win) in action.A.items():
             Q,root,_,L,_=action.play(r2,[(t,dict(k)) for t,k in keys],base); put(nm,Q,root,L); info[nm]={'speed':0,'length':round(L,3),'loop_error':0,'swing':win}

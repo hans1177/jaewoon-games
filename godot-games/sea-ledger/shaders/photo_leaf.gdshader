@@ -14,5 +14,8 @@ void fragment() {
 	vec4 t = texture(tex, UV);
 	if (leaf > 0.5) { ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.35; BACKLIGHT = vec3(0.10, 0.14, 0.04); }
 	ALBEDO = t.rgb * tint * cloud_shade(wp.xz, TIME) * mix(leaf > 0.5 ? 0.45 : 0.70, 1.0, smoothstep(0.0, 0.28, up));
-	NORMAL_MAP = texture(nrm, UV).xyz; ROUGHNESS = 0.88; SPECULAR = 0.2;
+	if (leaf > 0.5) {   // 잎은 하늘 쪽을 보게 눕혀 역광에서 새까맣게 죽지 않게
+		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.65)); EMISSION = ALBEDO * 0.05;
+	} else NORMAL_MAP = texture(nrm, UV).xyz;
+	 ROUGHNESS = 0.88; SPECULAR = 0.2;
 }
