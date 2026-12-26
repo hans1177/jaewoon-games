@@ -307,6 +307,8 @@ func _fire() -> void:
 	shake = 0.55
 	smoke.restart()
 	Sfx.play("shot")
+	ex.wild.startle(cam.global_position + Vector3(0, 0, -22))
+	ex.wild.blast(cam.global_position - cam.global_basis.z * 3.0)
 	get_tree().create_timer(0.9).timeout.connect(func(): if not over: Sfx.play("reload", -4.0))
 	var at := (ptr + _sway()) * Vector2(vp.size) / size
 	var o := cam.project_ray_origin(at)
@@ -406,6 +408,11 @@ func _process(d: float) -> void:
 	else:
 		_kill_cam(d)
 	hud.queue_redraw()
+	if ex and ex.wild:   # 나와 짐승이 풀을 헤친다
+		ex.wild.part(0, cam.global_position, 1.4, 0.9)
+		for i in mini(6, beasts.size()):
+			if is_instance_valid(beasts[i].n):
+				ex.wild.part(i + 1, beasts[i].n.global_position, maxf(0.8, float(beasts[i].len) * 0.8), 0.9)
 
 
 func _move(d: float) -> void:

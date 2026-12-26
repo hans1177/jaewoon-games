@@ -81,6 +81,7 @@ func _process(delta: float) -> void:
 	if ex:
 		z = move_toward(z, goal_z, delta * 5.0)
 		_place()
+		ex.wild.part(0, cam.position, 1.5, clampf(absf(goal_z - z), 0.35, 1.0))
 
 
 func _go() -> void:
@@ -90,6 +91,7 @@ func _go() -> void:
 		stage += 1
 		goal_z = 8.0 - (22.0 / stages) * (stage - 1)
 		_labels()
+		ex.wild.startle(Vector3(ex.path_x(z - 16.0) + 5.0, 0, z - 16.0))   # 발소리에 새가 날아오른다
 		return
 	busy = true
 	var out: Dictionary = GameState.explore_finish(run, func(): return randf())
@@ -119,6 +121,17 @@ static func world(parent: Control) -> SubViewport:
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_DISABLED if nar else Viewport.MSAA_2X
 	box.add_child(vp)
+	var oil := ColorRect.new()   # 실사 마감: 붓결은 거의 없이 색·명암만 정리(오너 2026-12-26 "너무 유화야·과해")
+	oil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	oil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var om := ShaderMaterial.new()
+	om.shader = load("res://shaders/grade.gdshader")
+	om.set_shader_parameter("paint", 0.0 if nar else 0.10)
+	om.set_shader_parameter("reach", 2)
+	om.set_shader_parameter("contrast", 1.05)
+	om.set_shader_parameter("saturation", 0.86)
+	oil.material = om
+	parent.add_child(oil)
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sm := ShaderMaterial.new()
@@ -129,19 +142,19 @@ static func world(parent: Control) -> SubViewport:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.72, 0.80, 0.80)
-	env.fog_density = 0.006
+	env.fog_light_color = Color(0.66, 0.74, 0.80)
+	env.fog_density = 0.0042
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-38, 130, 0)
-	sun.light_color = Color(1.0, 0.90, 0.72)
-	sun.light_energy = 1.9
+	sun.light_color = Color(1.0, 0.86, 0.64)
+	sun.light_energy = 2.1
 	sun.shadow_enabled = not nar
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 70.0

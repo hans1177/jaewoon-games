@@ -1,0 +1,18 @@
+// 실물 스캔 풀·고사리·덤불(CC0): 사진 색·요철 그대로, 바람·헤침은 다른 풀과 같은 식. 유화풍 마감은 화면 전체(grade)가 맡는다.
+shader_type spatial;
+render_mode cull_disabled;
+#include "res://shaders/wind.gdshaderinc"
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D nrm : hint_normal, filter_linear_mipmap;
+uniform float leaf = 1.0;   // 0 = 바위·통나무(바람 없음, 뒤에서 비치지 않음)
+varying vec3 wp; varying vec3 tint; varying float up;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; tint = COLOR.rgb; up = VERTEX.y;
+	if (leaf > 0.5) VERTEX = wind_bend(VERTEX, MODEL_MATRIX, wp, TIME);
+}
+void fragment() {
+	vec4 t = texture(tex, UV);
+	if (leaf > 0.5) { ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.35; BACKLIGHT = vec3(0.10, 0.14, 0.04); }
+	ALBEDO = t.rgb * tint * cloud_shade(wp.xz, TIME) * mix(leaf > 0.5 ? 0.45 : 0.70, 1.0, smoothstep(0.0, 0.28, up));
+	NORMAL_MAP = texture(nrm, UV).xyz; ROUGHNESS = 0.88; SPECULAR = 0.2;
+}

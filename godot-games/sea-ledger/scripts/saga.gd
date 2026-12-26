@@ -37,7 +37,8 @@ static func data() -> Dictionary:
 static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
-		"life": {}, "life_day": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}}}
+		"life": {}, "life_day": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)

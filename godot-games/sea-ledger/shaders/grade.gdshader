@@ -4,6 +4,7 @@ uniform sampler2D screen : hint_screen_texture, filter_nearest;
 uniform float paint = 0.38;
 uniform float contrast = 1.05;
 uniform float saturation = 1.08;
+uniform int reach = 2;           // 붓 크기: 2 보통 · 3 야외 장면(원화처럼 굵게)
 void fragment() {
 	vec2 px = SCREEN_PIXEL_SIZE;
 	vec3 c = texture(screen, SCREEN_UV).rgb;
@@ -11,9 +12,9 @@ void fragment() {
 	for (int k = 0; k < 4; k++) {
 		vec2 d = vec2(k % 2 == 0 ? -1.0 : 1.0, k < 2 ? -1.0 : 1.0);
 		vec3 m = vec3(0.0); vec3 s = vec3(0.0);
-		for (int i = 0; i < 3; i++) { for (int j = 0; j < 3; j++) {
+		for (int i = 0; i <= reach; i++) { for (int j = 0; j <= reach; j++) {
 			vec3 t = texture(screen, SCREEN_UV + vec2(float(i), float(j)) * d * px).rgb; m += t; s += t * t; } }
-		m /= 9.0; s = abs(s / 9.0 - m * m); float v = s.r + s.g + s.b;
+		float n = float((reach + 1) * (reach + 1)); m /= n; s = abs(s / n - m * m); float v = s.r + s.g + s.b;
 		if (v < bv) { bv = v; best = m; }
 	}
 	c = mix(c, best, paint);

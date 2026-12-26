@@ -41,5 +41,6 @@ void fragment() {
 	c = mix(c, vec3(0.86, 0.90, 0.90), foam * 0.85 * (1.0 - far));
 	vec2 n = (texture(nrm, vec3(rk > 0.5 ? side * rs : p * mix(0.16, 0.45, near_detail), rk > 0.5 ? 9.0 : (rd > 0.5 ? road_layer : 12.0))).rg * 2.0 - 1.0) * mix(0.9, 1.4, rk);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x, rk > 0.5 ? n.y : 0.0, rk > 0.5 ? 0.0 : n.y, 0.0)).xyz);
+	if (near_detail > 0.5) { vec2 q = lp.xz * 0.028 - vec2(0.82, 0.57) * TIME * 0.10; vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453); c *= mix(0.66, 1.05, smoothstep(0.36, 0.60, mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y))); }   // 구름 그림자(잎과 같은 식)
 	ALBEDO = c * 0.85; ROUGHNESS = mix(0.45, 0.95, smoothstep(-0.2, 1.4, lp.y)); SPECULAR = 0.25;
 }
