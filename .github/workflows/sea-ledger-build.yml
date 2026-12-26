@@ -533,12 +533,12 @@ jobs:
         shell: powershell
         run: |
           $o = @()
-          $o += "CPU: " + (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name) + " / 논리코어 " + [Environment]::ProcessorCount
+          $o += "CPU: " + (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name) + " / threads " + [Environment]::ProcessorCount
           $o += "RAM GB: " + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
           $o += "GPU: " + ((Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) -join ", ")
-          try { $o += "nvidia-smi: " + ((& nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader) -join " | ") } catch { $o += "nvidia-smi: 없음" }
-          $o += "디스크 여유 GB: " + ((Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Name)=" + [math]::Round($_.Free / 1GB) }) -join " ")
-          try { $o += "python: " + (& python --version 2>&1) } catch { $o += "python: 없음" }
+          try { $o += "nvidia-smi: " + ((& nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader) -join " | ") } catch { $o += "nvidia-smi: none" }
+          $o += "free disk GB: " + ((Get-PSDrive -PSProvider FileSystem | ForEach-Object { "$($_.Name)=" + [math]::Round($_.Free / 1GB) }) -join " ")
+          try { $o += "python: " + (& python --version 2>&1) } catch { $o += "python: none" }
           try { $o += "git bash: " + (Test-Path "C:\Program Files\Git\bin\bash.exe") } catch {}
           $o | ForEach-Object { Write-Output $_ }
           $o | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
@@ -558,8 +558,8 @@ jobs:
           REL: https://github.com/${{ github.repository }}/releases/download/sea-ledger-latest
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:PORTS -and $env:PORTS -notmatch '^[a-z0-9_,]+$') { throw 'ports: 소문자·숫자·밑줄·쉼표만' }
-          if (Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue) { Write-Output '스튜디오 사용 중 → 이번엔 쉼'; exit 0 }
+          if ($env:PORTS -and $env:PORTS -notmatch '^[a-z0-9_,]+$') { throw 'ports: only a-z 0-9 _ ,' }
+          if (Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue) { Write-Output 'Roblox Studio is running, skip this time'; exit 0 }
           $d = Join-Path $env:RUNNER_TEMP 'sea-gallery'
           Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory $d | Out-Null
@@ -572,12 +572,12 @@ jobs:
           $a = @('--resolution', '1280x720', '--', '--lang=ko', "--gallery=$($out -replace '\\','/')")
           if ($env:PORTS) { $a += "--ports=$env:PORTS" }
           $p = Start-Process $exe.FullName -ArgumentList $a -PassThru
-          if (-not $p.WaitForExit(30 * 60 * 1000)) { $p.Kill(); Write-Output '30분 넘어 중단' }
+          if (-not $p.WaitForExit(30 * 60 * 1000)) { $p.Kill(); Write-Output 'stopped after 30 minutes' }
           Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
-          if (-not (Test-Path "$out\gallery.json")) { throw '화보 결과 없음(화면 있는 로그인 상태인지 확인)' }
+          if (-not (Test-Path "$out\gallery.json")) { throw 'no gallery.json (is a desktop session logged in?)' }
           $g = Get-Content "$out\gallery.json" -Raw -Encoding utf8 | ConvertFrom-Json
           $slow = $g.ports | Sort-Object fps | Select-Object -First 10
-          @("### 노트북 GPU 항구 화보: $($g.ports.Count)곳 · $($g.gpu)", "느린 10곳:") + ($slow | ForEach-Object { "- $($_.port): $($_.fps) fps · $($_.draws) draws · $($_.tris) tris" }) | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          @("### Laptop GPU port gallery: $($g.ports.Count) ports / $($g.gpu)", "Slowest 10:") + ($slow | ForEach-Object { "- $($_.port): $($_.fps) fps / $($_.draws) draws / $($_.tris) tris" }) | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
