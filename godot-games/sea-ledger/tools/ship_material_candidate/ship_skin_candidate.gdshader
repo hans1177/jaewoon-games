@@ -20,7 +20,7 @@ float is_sail(vec3 c, float y) { float hi = max(c.r, max(c.g, c.b)), lo = min(c.
 void vertex() {
 	lp = (to_ship * vec4(VERTEX, 1.0)).xyz; ln = normalize((to_ship * vec4(NORMAL, 0.0)).xyz);
 	vc = vcol ? (srgb_v ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb) : vec3(1.0);
-	float s = vcol ? is_sail(vc * tint.rgb, lp.y) : 0.0;
+	float s = surface_role == 2 ? 1.0 : ((surface_role == 0 && vcol) ? is_sail(vc * tint.rgb, lp.y) : 0.0);
 	VERTEX += NORMAL * s * sin(TIME * 2.6 + lp.z * 0.7 + lp.y * 0.5) * 0.004 * length(VERTEX) * 0.4;
 }
 void fragment() {
