@@ -432514,6 +432514,54 @@
       "impactComponents": null,
       "createdAt": "2026-12-26T01:21:24.642Z",
       "updatedAt": "2026-12-26T01:21:24.642Z"
+    },
+    {
+      "id": "sys-qa-source-sync-b82679df38ac7a800d055809",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/map_ui.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/touch_controls.gd",
+        "godot-games/sea-ledger/scripts/ui_skin.gd",
+        "godot-games/sea-ledger/tools/ui_kit.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c9dfee709e1476ec4953f6740874cdb65561d75e",
+        "qa-auto-source-head:afc4bbec46fa47ffd145cbd402d328ad3d200b53",
+        "qa-auto-source-blob:d4b87154ae833f0afcb59fd05c985919d883afef:godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "qa-auto-source-blob:011472c6b85056cb1716326f0d736a8107107fa3:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:825755c23e3baca29c7fb687e414c5e72a457d5a:godot-games/sea-ledger/scripts/map_ui.gd",
+        "qa-auto-source-blob:8b8888a613f23752787bc6d04ce91696d0761a41:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:ecc1d77b2160f3d79f6c4897695809b6ebe3a8c6:godot-games/sea-ledger/scripts/touch_controls.gd",
+        "qa-auto-source-blob:cf89bdc81c3c0dde7828f84bcb02fd49d9aa2e7a:godot-games/sea-ledger/scripts/ui_skin.gd",
+        "qa-auto-source-blob:e26081c9506bf61930a475d1bb76c14847ef15b3:godot-games/sea-ledger/tools/ui_kit.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -434238,6 +434286,11 @@
       "createdAt": "2026-12-23T14:12:55.000Z"
     },
     {
+      "runId": "51355027264",
+      "head": "15adca9870ccc155109c3afb0086d39e43e001f8",
+      "createdAt": "2026-12-23T14:22:54.000Z"
+    },
+    {
       "runId": "51358830994",
       "head": "85c5ca899af767f730c290da03e641ccb80cfe1a",
       "createdAt": "2026-12-23T14:40:59.000Z"
@@ -435491,6 +435544,11 @@
       "runId": "51872842541",
       "head": "5f10690f3a83bb23fc1327978bc91329f8ff2370",
       "createdAt": "2026-12-26T00:45:42.000Z"
+    },
+    {
+      "runId": "51878301027",
+      "head": "afc4bbec46fa47ffd145cbd402d328ad3d200b53",
+      "createdAt": "2026-12-26T01:35:08.000Z"
     }
   ]
 }
