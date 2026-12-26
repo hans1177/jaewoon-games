@@ -21,6 +21,7 @@ var title: Label
 var head_box: Control
 var chips: HFlowContainer   # 상태 칩(돈·화물·선체·선원·보급·날짜)
 var panel_box: PanelContainer
+var dim: ColorRect
 var banner: TextureRect
 var close_btn: Button
 
@@ -30,7 +31,7 @@ const INK_SOFT := Color(0.38, 0.27, 0.15)
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
+	dim = ColorRect.new()
 	dim.color = Color(0.05, 0.035, 0.02, 1.0)  # 전체 창: 바탕을 완전히 가린다
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
@@ -90,12 +91,12 @@ func _ready() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	col.add_child(tabs)
-	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["explore", "TAB_EXPLORE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
+	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["people", "TAB_PEOPLE"], ["explore", "TAB_EXPLORE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
 		var tb := UISkin.button("", "paper", Vector2(150, 56))
 		tb.add_theme_font_size_override("font_size", 18)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.set_meta("key", spec[1])
-		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "explore": "find", "yard": "ship", "port": "port"}[spec[0]])
+		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "yard": "ship", "port": "port"}[spec[0]])
 		tb.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tb.pressed.connect(func():
 			tab = spec[0]
@@ -126,6 +127,7 @@ func open(pid: String) -> void:
 		qty = 1
 		tab = "goods"
 	refresh()
+	_story_queue.call_deferred()
 	# A new exchange starts at its first goods; same-port refresh/reopen keeps reading position.
 	if changed_port:
 		scroll.scroll_vertical = 0
@@ -344,7 +346,7 @@ func _quest_tab() -> void:
 	var GS = GameState
 	var board: Array = GS.quest_board()
 	var rank := func(e: Dictionary) -> int:
-		if e.ready and (e.here or str(e.q.kind) != "deliver"):
+		if e.ready and (e.here or (str(e.q.kind) != "deliver" and e.q.get("exploreSite") == null)):
 			return 0
 		if e.here and str(e.q.kind) == "deliver":
 			return 1
@@ -378,6 +380,10 @@ func _quest_tab() -> void:
 				goal = L.t("Q_GOAL_PATROL", {"have": e.prog, "need": int(q.amount)})
 			"discover":
 				goal = L.t("Q_GOAL_DISCOVER", {"have": e.prog, "need": int(q.amount)})
+			_:
+				goal = Quests.text(q, "summary")
+				if int(q.amount) > 1:
+					goal += "  (%d/%d)" % [mini(e.prog, int(q.amount)), int(q.amount)]
 		var reward := L.t("Q_REWARD", {"coins": _commas(int(q.rewardCoins)), "fame": int(q.rewardFame)})
 		if q.get("rewardCareer") != null and int(q.get("rewardXp", 0)) > 0:
 			reward += " · " + L.t("CAREER_" + str(q.rewardCareer)) + " +%d" % int(q.rewardXp)
@@ -387,7 +393,7 @@ func _quest_tab() -> void:
 		var btns: Array = []
 		if q.get("hook") != null:
 			btns.append(_btn(L.t("Q_STORY"), "paper", true, func(): _quest_scene(q, "start", []); return ["", {}], 110))
-		if e.ready and (e.here or k != "deliver"):
+		if r == 0:
 			btns.append(_btn(L.t("Q_CLAIM"), "gold", true, func():
 				var qres: Array = GS.quest_claim(qid)
 				if qres.size() > 0 and qres[0] is Array and qres[0][0] == "Q_DONE_MSG":
@@ -395,10 +401,16 @@ func _quest_tab() -> void:
 				return qres))
 		elif k == "deliver" and e.here:
 			btns.append(_btn(L.t("Q_DELIVER"), "gold", int(GS.cargo.get(str(q.goodId), 0)) > 0, func(): return GS.quest_turn_in(qid)))
+		elif k == "choice" and e.here:
+			btns.append(_btn(L.t("Q_CHOOSE"), "gold", true, func(): _quest_choice(q); return ["", {}]))
+		elif q.get("exploreSite") != null and e.here:
+			btns.append(_btn(L.t("EX_GO"), "gold", true, func():
+				tab = "explore"
+				return ["", {}]))
 		elif k == "win" and not e.active:
 			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
 		var tag := "★ " if q.get("strand") == "main" else ""
-		var art: Texture2D = GoodIcon.texture3d(str(q.goodId), port_id, false) if k == "deliver" else UISkin.icon({"visit": "flag", "win": "swords", "order_patrol": "ship"}.get(k, "find"))
+		var art: Texture2D = GoodIcon.texture3d(str(q.goodId), port_id, false) if k == "deliver" else UISkin.icon({"visit": "flag", "win": "swords", "order_patrol": "ship", "choice": "talk", "understand": "book", "understand_card": "book", "field": "book", "people": "crew", "people_talk": "talk", "history": "book"}.get(k, "find"))
 		_card(tag + Quests.text(q, "name"), body, btns, art, [Color(0.86, 0.60, 0.16), Color(0.20, 0.33, 0.52), Color(0.42, 0.52, 0.30), Color(0.66, 0.54, 0.38)][r])
 		shown += 1
 	if others > 12:
@@ -422,7 +434,7 @@ func _explore_tab() -> void:
 		var x: Dictionary = r[1]
 		var left: Array = GS.explore_left(x)
 		var ok: bool = r[2].is_empty()
-		var body := L.t("EX_LINE", {"days": int(x.days), "need": GS.explore_need(x), "left": left.size(), "pct": int(round(GS.explore_chance() * 100.0))}) if left.size() > 0 else ""
+		var body := L.t("EX_LINE", {"days": int(x.days), "need": GS.explore_need(x), "left": left.size(), "pct": int(round(GS.explore_chance(str(left[0]) if left.size() > 0 else "") * 100.0))}) if left.size() > 0 else ""
 		if not ok:
 			body += ("\n" if body != "" else "") + L.t(r[2][0], r[2][1])
 		var pick := str(left[0]) if left.size() > 0 else str(x.pool[0])
@@ -523,6 +535,7 @@ func refresh() -> void:
 		UISkin.flat_skin(tb, "ink" if k == tab else "paper")   # 탭은 늘 납작한 판(아이콘이 장식 줄과 겹치지 않게)
 	for c in list.get_children():
 		c.queue_free()
+	_guide_row()
 	if popup and is_instance_valid(popup):
 		popup.queue_free()
 	popup = null
@@ -537,6 +550,9 @@ func refresh() -> void:
 		return
 	if tab == "quest":
 		_quest_tab()
+		return
+	if tab == "people":
+		_people_tab()
 		return
 	_goods_tab()
 
@@ -1043,6 +1059,8 @@ func _act(err: String) -> void:
 		msg.text += ("\n" if msg.text != "" else "") + L.t("CAREER_UP", {"name": L.t("CAREER_" + str(lu[0])), "lv": int(lu[1])})
 	if err != "" and GameState.last_done > 0:
 		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
+	for m in GameState.Saga.settle():
+		msg.text += ("\n" if msg.text != "" else "") + L.t(m[0], m[1])
 	refresh()
 
 func _commas(n: int) -> String:
@@ -1052,3 +1070,152 @@ func _commas(n: int) -> String:
 		out = "," + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
+
+
+# ---------- 이야기: 길잡이 줄 · 사람들 탭 · 도착하면 찾아오는 일 ----------
+const Saga = preload("res://scripts/saga.gd")
+const StoryScene = preload("res://scripts/story_scene.gd")
+const Faces = preload("res://scripts/faces.gd")
+
+## 지금 이야기에서 할 일 한 줄 + 바로 가기
+func _guide_row() -> void:
+	var g: Dictionary = Saga.guide()
+	if g.is_empty():
+		return
+	var btns: Array = []
+	var to := str(g.tab)
+	if to != tab and tab_btns.has(to) and (str(g.port) == "" or str(g.port) == port_id):
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			tab = to
+			if g.has("good"):
+				sel_gid = str(g.good)
+			return ["", {}], 110))
+	_card(L.t("GD_TITLE") + (" · " + str(g.who) if str(g.who) != "" else ""), str(g.text), btns, UISkin.icon("compass"), Color(0.86, 0.60, 0.16))
+
+
+func _play(spec: Dictionary, after := Callable()) -> void:
+	if scene_node and is_instance_valid(scene_node):
+		scene_node.queue_free()
+	var sc := StoryScene.new()
+	scene_node = sc
+	add_child(sc)
+	var stage: bool = str(spec.get("cine", "port")) != ""   # 3D 무대가 보이게 창을 잠시 치운다
+	dim.visible = not stage
+	panel_box.visible = not stage
+	sc.play(spec)
+	sc.closed.connect(func(_i):
+		scene_node = null
+		dim.visible = true
+		panel_box.visible = true
+		var add: Array = Saga.settle().map(func(m): return L.t(m[0], m[1]))
+		refresh()
+		if not add.is_empty():
+			msg.text = "\n".join(add)
+		if after.is_valid():
+			after.call())
+
+
+## 도착하면: 빚 기간 사건(밀린 것 차례로) → 역사 사건이나 찾아온 인물 중 하나(원판: 한 방문에 하나)
+func _story_queue() -> void:
+	if not visible or (scene_node and is_instance_valid(scene_node)) or GameState.no_save and not OS.get_cmdline_user_args().has("--shot-story"):
+		return
+	for m in Saga.settle():
+		msg.text += ("\n" if msg.text != "" else "") + L.t(m[0], m[1])
+	var d: Dictionary = Saga.drama()
+	if not d.is_empty() and not (d.pending as Array).is_empty():
+		var id := str(d.pending.pop_front())
+		GameState.save_game()
+		_play(StoryScene.of_debt(id), _story_queue)
+		return
+	if str(GameState.saga.auto_port) == port_id:
+		return
+	var h := Saga.hist_tick()
+	if h != "":
+		_play(StoryScene.of_history(Saga.hist_event(h)))
+		return
+	var a := Saga.auto_story()
+	GameState.saga.auto_port = port_id
+	if a != "":
+		_play(StoryScene.of_story(Saga.event(a)))
+
+
+func _quest_choice(q: Dictionary) -> void:
+	var f: Texture2D = Faces.npc(str(q.speaker), port_id) if q.get("speaker") != null else null
+	var pages: Array = []
+	for part in Quests.text(q, "hook").split("\n관련 백과")[0].split("\n\n"):
+		pages.append({"who": str(q.get("speaker", "")) if q.get("speaker") != null else "", "role": str(q.get("speakerRole", "")) if q.get("speakerRole") != null else "", "face": f, "text": part})
+	_play({"title": Quests.text(q, "name"), "chapter": GameState.port_name(port_id), "mood": "warm", "cine": "port", "pages": pages, "choices": (q.choices as Array).map(func(c): return {"label": str(c.label)}),
+		"choose": func(i):
+			var r: Array = GameState.quest_choose(str(q.id), i)
+			return {"ok": r[0] == "Q_CHOSEN", "result": str(r[1].get("text", "")), "msgs": [], "why": r}})
+
+
+func _people_tab() -> void:
+	var GS = GameState
+	var d: Dictionary = Saga.drama()
+	if not d.is_empty() and not d.paid:
+		var why: Array = Saga.pay_block()
+		var n: Dictionary = Saga.nation()
+		_card(L.t("DR_CARD", {"who": str(n.creditor), "n": _commas(int(d.debt))}), L.t("DR_LEFT", {"days": maxi(0, int(d.deadline) - GS.day)}) if why.is_empty() else L.t(why[0], why[1]) + "  " + L.t("DR_LEFT", {"days": maxi(0, int(d.deadline) - GS.day)}),
+			[_btn(L.t("DR_PAY"), "gold", why.is_empty(), func(): return Saga.pay())], Faces.cast("creditor"), Color(0.70, 0.20, 0.14))
+	var h := str(GS.saga.history.pending)
+	if h != "":
+		var he: Dictionary = Saga.hist_event(h)
+		_card("%d · %s" % [int(he.year), str(he.title)], str(he.text), [_btn(L.t("ST_MEET"), "gold", true, func(): _play(StoryScene.of_history(he)); return ["", {}])], UISkin.icon("book"), Color(0.20, 0.33, 0.52))
+	for e in Saga.stories_here():
+		_card(str(e.title), str(e.npc) + (" · " + str(e.chapter) if e.get("chapter") != null else ""), [_btn(L.t("ST_MEET"), "gold", true, func(): _play(StoryScene.of_story(e)); return ["", {}])], Faces.npc(str(e.npc), port_id, " ".join(e.lines)), Color(0.86, 0.60, 0.16))
+	# 동료
+	list.add_child(_label(L.t("CR_HEAD", {"n": GS.saga.companions.size(), "max": Saga.slots()}), 18, INK_SOFT))
+	for id in GS.saga.companions:
+		var c: Dictionary = Saga.comp(str(id))
+		var st := Saga.seat_of(str(id))
+		var good := st == str(Saga.data().seat.get(str(id), ""))
+		_card(str(c.name), L.t("CR_LINE", {"seat": Saga.station_name(st), "fit": L.t("CR_FIT" if good else "CR_UNFIT"), "aff": Saga.affinity(str(id))}) + "\n" + str(c.summary),
+			[_btn(L.t("CR_TALK"), "gold", true, func(): _talk(str(id)); return ["", {}], 110), _btn(L.t("CR_SEAT"), "paper", true, func():
+				var all: Array = Saga.data().stations
+				var at := 0
+				for i in all.size():
+					if str(all[i].id) == st: at = i
+				var to := str(all[(at + 1) % all.size()].id)
+				Saga.seat(str(id), to)
+				return ["CR_SEATED", {"name": str(c.name), "seat": Saga.station_name(to)}], 110)], Faces.crew(str(id)))
+	# 영입: 지금 되는 사람 먼저, 조건이 남은 사람은 까닭과 함께
+	var rows: Array = []
+	for c in Saga.data().companions:
+		if str(c.get("scholarId", "")) != "" or (c.get("nation") != null and str(c.nation) != GS.nation_id) or GS.saga.companions.has(str(c.id)):
+			continue
+		var why: Array = Saga.recruit_block(c)
+		rows.append([0 if why.is_empty() else 1, c, why])
+	rows.sort_custom(func(a, b): return a[0] < b[0])
+	for r in rows:
+		var c: Dictionary = r[1]
+		_card(str(c.name), str(c.summary) + ("\n" + L.t(r[2][0], r[2][1]) if not r[2].is_empty() else ""), [_btn(L.t("CR_JOIN_BTN", {"n": int(c.fee)}), "gold", r[2].is_empty(), func(): return Saga.recruit(str(c.id)))], Faces.crew(str(c.id)))
+	# 이 항구에서 알게 된 역사 인물
+	var known: Array = Saga.people_known()
+	list.add_child(_label(L.t("PP_HEAD", {"n": known.size(), "max": Saga.data().people.size()}), 18, INK_SOFT))
+	for p in known:
+		if p.get("via") is Dictionary and str(p.via.get("port", "")) == port_id:
+			var fresh: bool = not GS.saga.people_talked.has(str(p.id))
+			_card("%s (%d~%d)" % [str(p.name), int(p.born), int(p.died)], str(p.bio) + "\n" + str(p.legacy) + ("" if fresh or p.get("line") == null else "\n\"" + str(p.line) + "\""), [_btn(L.t("CR_TALK"), "gold", true, func():
+				var r: Array = Saga.people_talk(str(p.id))
+				return r if not r.is_empty() else ["", {}], 110)] if fresh else [], UISkin.icon("book"))
+	var n := known.size()
+	for t in Saga.data().peopleTiers:
+		if n >= int(t.need) and not GS.saga.people_claimed.has(str(int(t.need))):
+			_card(L.t("PP_READY", {"n": int(t.need)}), "", [_btn(L.t("Q_CLAIM"), "gold", true, func(): return Saga.people_claim())], UISkin.icon("star"))
+			break
+
+
+func _talk(id: String) -> void:
+	var c: Dictionary = Saga.comp(id)
+	var r: Dictionary = Saga.talk(id, func(): return randf())
+	var f: Texture2D = Faces.crew(id)
+	var pages: Array = [{"who": str(c.name), "role": Saga.station_name(Saga.seat_of(id)), "face": f, "text": str(r.line) + "\n\n" + "  ·  ".join((r.msgs as Array).map(func(m): return L.t(m[0], m[1])))}]
+	var spec := {"title": "", "mood": "dusk" if r.deep else "calm", "cine": "", "pages": pages, "choices": []}
+	if not (r.ask as Dictionary).is_empty():
+		pages.append({"who": str(c.name), "role": "", "face": f, "text": str(r.ask.q)})
+		spec.choices = (r.ask.opts as Array).map(func(o): return {"label": str(o.text)})
+		spec["choose"] = func(i):
+			var a: Dictionary = Saga.talk_choice(id, i)
+			return {"ok": not a.is_empty(), "result": str(a.get("line", "")), "msgs": a.get("msgs", []), "why": ["Q_CANT", {}]}
+	_play(spec)

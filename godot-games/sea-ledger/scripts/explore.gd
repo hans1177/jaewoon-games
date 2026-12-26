@@ -43,10 +43,19 @@ static func why_at(id: String, site_name: String) -> String:
 static func why(id: String, origin: Dictionary) -> String:
 	if str(origin.get("method", "")) == "voyage":
 		return L.t("CARD_GULF_WHY") if id == "geo_gulfstream" else L.t("WHY_SEA")
+	if origin.has("title"):
+		return L.t("WHY_QUEST" if str(origin.get("method", "")) == "quest" else "WHY_EVENT", {"t": str(origin.title)})
 	for s in data().sites:
 		if str(s.id) == str(origin.get("siteId", "")):
 			return why_at(id, str(s.name))
 	return ""
+
+
+static func site_name(id: String) -> String:
+	for s in data().sites:
+		if str(s.id) == id:
+			return str(s.name)
+	return id
 
 
 ## 카드가 나오는 첫 장소(도감의 "어디서 찾을까" 힌트)

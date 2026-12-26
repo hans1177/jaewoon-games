@@ -1,0 +1,374 @@
+extends Control
+## 이야기 장면(공용): 항구 3D 를 배경으로 카메라가 천천히 흐르고, 위아래 검은 띠 → 인물이 금테 액자로 들어옴 → 한 문장씩 써지는 대사 → 선택 → 결과.
+## 날씨 입자(비·불티·안개·꽃잎·먼지)와 번개·흔들림은 분위기(mood)로 고른다. 보상은 결과가 실제로 처리된 뒤에만 보여 준다.
+signal closed(picked: int)
+
+const MOOD := {   # 화면 색(곱하기), 입자, 세기
+	"calm": [Color(1.0, 0.96, 0.90), "dust", 26], "dusk": [Color(1.0, 0.78, 0.60), "dust", 34], "night": [Color(0.42, 0.50, 0.82), "mist", 14], "fire": [Color(1.0, 0.62, 0.42), "ember", 130],
+	"storm": [Color(0.52, 0.60, 0.74), "rain", 190], "horror": [Color(0.40, 0.55, 0.62), "mist", 26], "warm": [Color(1.0, 0.84, 0.62), "ember", 16], "garden": [Color(1.0, 0.98, 0.90), "petal", 26], "dawn": [Color(1.0, 0.88, 0.76), "mist", 9]}
+const ART := {"palace": "warm", "tavern": "warm", "harbor": "calm", "ruins": "dusk", "observatory": "night", "storm": "storm", "library": "warm", "market": "calm", "garden": "garden", "epilogue": "dawn", "forge": "fire"}
+
+var spec: Dictionary
+var pages: Array = []
+var at := 0
+var mood := "calm"
+var t := 0.0
+var shown := 0.0
+var typing := false
+var picked := -1
+var nar := false
+var bars := 0.0
+var bolt := 0.0
+var next_bolt := 2.0
+var bits: Array = []
+var frame: Control
+var face: TextureRect
+var who: Label
+var role: Label
+var body: RichTextLabel
+var opts: VBoxContainer
+var hint: Label
+var panel: PanelContainer
+var tint: ColorRect
+var fx: Control
+
+
+## s = {title, chapter, mood, cine, pages:[{who, role, face, text, mood?, cine?, sfx?}], choices:[{label, hint, lock}], choose:Callable(i)->Dictionary{ok,result,msgs,card,why}, last:단추 글}
+func play(s: Dictionary) -> void:
+	spec = s
+	pages = s.pages
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var vs := get_viewport_rect().size
+	nar = vs.y < 480.0
+	tint = ColorRect.new()
+	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cm := CanvasItemMaterial.new()
+	cm.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	tint.material = cm
+	tint.color = Color.WHITE
+	add_child(tint)
+	fx = Control.new()
+	fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.draw.connect(_draw_fx)
+	add_child(fx)
+	var bar := vs.y * (0.05 if nar else 0.075)
+	if str(s.get("title", "")) != "":
+		var cap := _label(str(s.get("chapter", "")), 13 if nar else 18, Color(0.93, 0.78, 0.46))
+		cap.position = Vector2(vs.x * 0.05, bar + (2 if nar else 12))
+		add_child(cap)
+		var tl := _label(str(s.title), 22 if nar else 40, Color(1.0, 0.94, 0.80), true, 6)
+		tl.position = Vector2(vs.x * 0.05, bar + (18 if nar else 36))
+		add_child(tl)
+		for l in [cap, tl]:
+			l.modulate.a = 0.0
+			create_tween().tween_property(l, "modulate:a", 1.0, 0.9)
+	# 인물 액자
+	var fh := vs.y * (0.50 if nar else 0.46)
+	frame = Panel.new()
+	frame.size = Vector2(fh * 0.80, fh)
+	frame.position = Vector2(vs.x * 0.05, vs.y - bar - fh - (6 if nar else 18))
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color(0.16, 0.10, 0.06)
+	fs.border_color = Color(0.80, 0.60, 0.28)
+	fs.set_border_width_all(3 if nar else 5)
+	fs.set_corner_radius_all(6)
+	fs.shadow_color = Color(0, 0, 0, 0.6)
+	fs.shadow_size = 16
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	add_child(frame)
+	face = TextureRect.new()
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	frame.add_child(face)
+	# 말 판
+	panel = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UISkin.plate(nar))
+	var left := frame.position.x + frame.size.x + (10 if nar else 22)
+	panel.position = Vector2(left, frame.position.y)
+	panel.size = Vector2(vs.x * 0.95 - left, fh)
+	add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2 if nar else 6)
+	panel.add_child(v)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	v.add_child(hb)
+	who = _label("", 17 if nar else 25, Color(1.0, 0.86, 0.52), true)
+	hb.add_child(who)
+	role = _label("", 13 if nar else 16, Color(0.86, 0.78, 0.64))
+	role.size_flags_vertical = Control.SIZE_SHRINK_END
+	hb.add_child(role)
+	body = RichTextLabel.new()
+	body.bbcode_enabled = false
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("normal_font_size", 16 if nar else 22)
+	body.add_theme_constant_override("line_separation", 3 if nar else 7)
+	body.add_theme_color_override("default_color", Color(0.98, 0.94, 0.85))
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(body)
+	opts = VBoxContainer.new()
+	opts.add_theme_constant_override("separation", 4 if nar else 8)
+	v.add_child(opts)
+	hint = _label("", 13 if nar else 15, Color(0.90, 0.80, 0.60))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	v.add_child(hint)
+	frame.modulate.a = 0.0
+	panel.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(self, "bars", 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): _show(0))
+	tw.tween_property(panel, "modulate:a", 1.0, 0.35)
+
+
+func _label(s: String, size_px: int, c: Color, head := false, outline := 0) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", c)
+	if outline > 0:
+		l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03, 0.85))
+		l.add_theme_constant_override("outline_size", outline)
+	if head and L.title_font:
+		l.add_theme_font_override("font", L.title_font)
+	return l
+
+
+func _set_mood(m: String) -> void:
+	mood = m if MOOD.has(m) else "calm"
+	create_tween().tween_property(tint, "color", MOOD[mood][0], 1.2)
+	bits.clear()
+	for i in int(MOOD[mood][2]) / (2 if nar else 1):
+		bits.append([randf(), randf(), randf_range(0.4, 1.0), randf() * TAU])
+
+
+func _show(i: int) -> void:
+	at = i
+	var p: Dictionary = pages[i]
+	_set_mood(str(p.get("mood", spec.get("mood", "calm"))))
+	var cine := str(p.get("cine", spec.get("cine", "port") if i == 0 else ""))
+	var m := get_tree().current_scene
+	if cine != "" and m and m.has_method("cine"):
+		m.cine(cine)
+	if p.has("sfx"):
+		Sfx.play(str(p.sfx))
+	var f: Texture2D = p.get("face")
+	if f != face.texture or i == 0:
+		face.texture = f
+		frame.visible = f != null
+		var home := size.x * 0.05
+		frame.position.x = home - 60
+		frame.modulate.a = 0.0
+		var tw := create_tween().set_parallel()
+		tw.tween_property(frame, "position:x", home, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(frame, "modulate:a", 1.0, 0.35)
+	var left := size.x * 0.05 + (frame.size.x + (10 if nar else 22) if f != null else 0.0)
+	panel.position.x = left
+	panel.size.x = size.x * 0.95 - left
+	who.text = str(p.get("who", ""))
+	role.text = str(p.get("role", ""))
+	who.get_parent().visible = who.text != ""
+	body.text = str(p.text)
+	body.scroll_to_line(0)
+	body.visible_characters = 0
+	shown = 0.0
+	typing = true
+	for c in opts.get_children():
+		c.queue_free()
+	hint.text = ""
+
+
+func _finish_line() -> void:
+	typing = false
+	body.visible_characters = -1
+	if at < pages.size() - 1:
+		hint.text = L.t("QS_TAP_NEXT") + "  %d / %d" % [at + 1, pages.size()]
+		return
+	if picked < 0 and not (spec.get("choices", []) as Array).is_empty():
+		var i := 0
+		for c in spec.choices:
+			var idx := i
+			var b := UISkin.button(str(c.label), "gold" if i == 0 else "ink", Vector2(0, 38 if nar else 54))
+			b.add_theme_font_size_override("font_size", 14 if nar else 18)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if str(c.get("lock", "")) != "":
+				b.disabled = true
+				b.icon = UISkin.icon("lock")
+				b.text += "   " + str(c.lock)
+			elif str(c.get("hint", "")) != "":
+				b.text += "   ( " + str(c.hint) + " )"
+			b.clip_text = true
+			b.pressed.connect(func(): _choose(idx))
+			opts.add_child(b)
+			b.modulate.a = 0.0
+			create_tween().tween_property(b, "modulate:a", 1.0, 0.25).set_delay(0.12 * i)
+			i += 1
+	else:
+		var b := UISkin.button(str(spec.get("last", L.t("CLOSE"))) if picked < 0 else L.t("CLOSE"), "gold", Vector2(200, 40 if nar else 56))
+		b.size_flags_horizontal = Control.SIZE_SHRINK_END
+		b.pressed.connect(_close)
+		opts.add_child(b)
+
+
+func _choose(i: int) -> void:
+	if picked >= 0:
+		return
+	var r: Dictionary = spec.choose.call(i) if spec.has("choose") else {"ok": true, "result": ""}
+	if not r.get("ok", false):
+		hint.text = L.t(r.why[0], r.why[1])
+		Sfx.play("deny")
+		return
+	picked = i
+	Sfx.play("paper")
+	var text := str(r.get("result", ""))
+	var got: Array = (r.get("msgs", []) as Array).map(func(m): return L.t(m[0], m[1]))
+	if not got.is_empty():
+		text += "\n\n" + "   ·   ".join(got)
+	if str(r.get("card", "")) != "":
+		_card(str(r.card))
+	if text.strip_edges() == "":
+		_close()
+		return
+	var last: Dictionary = pages[at].duplicate()
+	last.text = text
+	last.erase("cine")
+	last.erase("sfx")
+	pages = [last] + (r.get("then", []) as Array)   # 고른 뒤 이어지는 장면
+	_show(0)
+
+
+func _card(id: String) -> void:
+	var d: Dictionary = GameState.card_def(id)
+	var ex = load("res://scripts/explore.gd")
+	var rs: Control = load("res://scripts/reward_scene.gd").new()
+	add_child(rs)
+	rs.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(id), "rarity": str(d.rarity), "rarity_name": GameState.rarity_name(str(d.rarity)), "desc": GameState.card_desc(id),
+		"icon": UISkin.icon(ex.kind(id)[0]), "why": ex.why(id, GameState.card_origins.get(id, {})), "coins": 0, "fame": 0, "xp": 0})
+
+
+func _close() -> void:
+	var m := get_tree().current_scene
+	if m and m.has_method("cine"):
+		m.cine("")
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(func():
+		closed.emit(picked)
+		queue_free())
+
+
+func _process(d: float) -> void:
+	t += d
+	if typing:
+		shown += d * (46.0 if L.lang in ["ko", "ja", "zh_CN"] else 80.0)
+		body.visible_characters = int(shown)
+		if shown >= body.get_total_character_count():
+			_finish_line()
+	if frame:   # 숨 쉬듯 아주 조금
+		face.pivot_offset = face.size * Vector2(0.5, 1.0)
+		face.scale = Vector2.ONE * (1.0 + 0.008 * sin(t * 1.4))
+	if mood == "storm":
+		next_bolt -= d
+		bolt = maxf(0.0, bolt - d * 2.6)
+		if next_bolt <= 0.0:
+			bolt = 1.0
+			next_bolt = randf_range(3.0, 7.0)
+	else:
+		bolt = 0.0
+	fx.queue_redraw()
+
+
+func _draw_fx() -> void:
+	var s := fx.size
+	match str(MOOD[mood][1]):
+		"rain":
+			for b in bits:
+				var p := Vector2(fposmod(b[0] + t * 0.10, 1.1) * s.x, fposmod(b[1] + t * (1.5 + b[2]), 1.1) * s.y)
+				fx.draw_line(p, p + Vector2(-5, 22) * b[2], Color(0.82, 0.90, 1.0, 0.30 * b[2]), 1.3)
+		"ember":
+			for b in bits:
+				var u := fposmod(b[1] + t * 0.13 * (0.5 + b[2]), 1.0)
+				var p := Vector2((b[0] + 0.03 * sin(t * 1.7 + b[3])) * s.x, (1.05 - u) * s.y)
+				fx.draw_circle(p, 1.2 + 2.2 * b[2], Color(1.0, 0.55 + 0.3 * b[2], 0.18, (1.0 - u) * (0.55 + 0.45 * sin(t * 9.0 + b[3]))))
+		"mist":
+			for b in bits:
+				var p := Vector2(fposmod(b[0] + t * 0.012 * b[2], 1.3) - 0.15, 0.45 + 0.5 * b[1]) * s
+				for k in 4:
+					fx.draw_circle(p + Vector2(sin(b[3] + k) * 46, 0), s.y * (0.05 + 0.035 * k) * (0.7 + b[2]), Color(0.80, 0.88, 0.95, 0.016))
+		"petal":
+			for b in bits:
+				var u := fposmod(b[1] + t * 0.06 * b[2], 1.0)
+				var p := Vector2(fposmod(b[0] + u * 0.25 + 0.02 * sin(t + b[3]), 1.0) * s.x, u * s.y)
+				var a: float = t * 1.3 + b[3]
+				fx.draw_colored_polygon(PackedVector2Array([p + Vector2(cos(a), sin(a)) * 6, p + Vector2(cos(a + 1.9), sin(a + 1.9)) * 3, p - Vector2(cos(a), sin(a)) * 6]), Color(1.0, 0.80, 0.82, 0.75))
+		_:
+			for b in bits:
+				var p := Vector2(fposmod(b[0] + t * 0.008 * b[2], 1.0), fposmod(b[1] - t * 0.012 * b[2], 1.0)) * s
+				fx.draw_circle(p, 1.0 + 1.6 * b[2], Color(1.0, 0.92, 0.70, 0.35 + 0.25 * sin(t * 1.2 + b[3])))
+	if bolt > 0.0:
+		fx.draw_rect(Rect2(Vector2.ZERO, s), Color(0.85, 0.92, 1.0, 0.55 * bolt * bolt))
+	var h := s.y * (0.05 if nar else 0.075) * bars
+	fx.draw_rect(Rect2(0, 0, s.x, h), Color.BLACK)
+	fx.draw_rect(Rect2(0, s.y - h, s.x, h), Color.BLACK)
+	# 아래쪽은 글이 읽히게 어둡게
+	fx.draw_polygon(PackedVector2Array([Vector2(0, s.y * 0.30), Vector2(s.x, s.y * 0.30), Vector2(s.x, s.y), Vector2(0, s.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.02, 0.015, 0.01, 0.72), Color(0.02, 0.015, 0.01, 0.72)]))
+
+
+func _gui_input(e: InputEvent) -> void:
+	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+		accept_event()
+		if typing:
+			_finish_line()
+		elif at < pages.size() - 1:
+			_show(at + 1)
+			Sfx.play("click")
+
+
+# ---------- 만들어 쓰는 틀 ----------
+## 항구 이야기(원판 Story.Events)
+static func of_story(e: Dictionary) -> Dictionary:
+	var F = load("res://scripts/faces.gd")
+	var f: Texture2D = F.npc(str(e.npc), str(e.port), " ".join(e.lines))
+	var out := {"title": str(e.title), "chapter": str(e.get("chapter", "")) if e.get("chapter") != null else GameState.port_name(GameState.port_id), "mood": ART.get(str(e.art), "calm"), "cine": "port", "pages": [], "choices": []}
+	for l in e.lines:
+		var said: bool = str(l).contains("\"")
+		out.pages.append({"who": str(e.npc), "role": "", "face": f, "text": str(l)} if said or out.pages.size() > 0 else {"who": "", "face": null, "text": str(l)})
+	for c in e.choices:
+		var h: Array = []
+		if c.get("cost") != null: h.append(L.t("FX_COIN", {"n": "-%d" % int(c.cost)}))
+		out.choices.append({"label": str(c.text), "hint": " ".join(h), "lock": L.t("CR_FAME", {"n": int(c.minFame)}) if c.get("minFame") != null and GameState.fame < int(c.minFame) else ""})
+	out["choose"] = func(i): return GameState.Saga.story_choose(str(e.id), i)
+	return out
+
+
+## 역사 사건(원판 HistoryEvents)
+static func of_history(e: Dictionary) -> Dictionary:
+	var out := {"title": str(e.title), "chapter": "%d · %s" % [int(e.year), str(e.tag)], "mood": "dusk", "cine": "port", "pages": [{"who": "", "face": null, "text": str(e.text)}], "choices": []}
+	var map := []
+	for o in GameState.Saga.hist_options(e):
+		out.choices.append({"label": o.label, "hint": o.hint, "lock": L.t("HI_NEED", {"name": o.lock}) if o.lock != "" else (L.t("CR_COIN", {"n": o.cost}) if o.cost > GameState.coins else "")})
+	out["choose"] = func(i): return GameState.Saga.hist_choose(i, func(): return randf())
+	return out
+
+
+## 빚 30일 사건(원판 OpeningDrama.EVENTS)
+static func of_debt(id: String) -> Dictionary:
+	var F = load("res://scripts/faces.gd")
+	var S = GameState.Saga
+	var ev: Dictionary = S.data().opening.events[id]
+	var w := S.fill(str(ev.speaker))
+	var told := w == "이야기" or w == "항구 소식"
+	var f: Texture2D = null
+	if not told:
+		f = F.npc(w, GameState.port_id)
+	var pages_: Array = []
+	for part in S.fill(str(ev.text)).split("\n\n"):
+		pages_.append({"who": "" if told else w, "role": "" if told else str(ev.role), "face": f, "text": part})
+	pages_[0]["sfx"] = {"knock": "deny", "coin": "coin", "storm": "bell"}.get(str(ev.fx), "paper")
+	return {"title": str(ev.role), "chapter": L.t("DR_DAY", {"n": GameState.day - (int(S.drama().deadline) - int(S.nation().days)), "left": maxi(0, int(S.drama().deadline) - GameState.day)}),
+		"mood": {"knock": "night", "storm": "storm", "ultimatum": "dusk", "letter": "warm"}.get(str(ev.fx), "calm") if not str(ev.role).contains("호러") else "horror", "cine": {"storm": "storm", "knock": "seize", "ultimatum": "seize"}.get(str(ev.fx), "port"), "pages": pages_, "choices": [], "last": str(ev.button)}

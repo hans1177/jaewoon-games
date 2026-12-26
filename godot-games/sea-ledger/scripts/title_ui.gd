@@ -357,9 +357,15 @@ func _begin_new() -> void:
 		return
 	_starting = true
 	_refresh_start_buttons()
-	GameState.new_game("portugal")
-	GameState.save_game()
-	_close()
+	var op: Control = load("res://scripts/opening_ui.gd").new()
+	add_child(op)
+	op.staged.connect(func():   # 나라를 고르면 시작 그림을 치우고 3D 무대를 보여 준다
+		for c in get_children():
+			if c != op:
+				(c as CanvasItem).visible = false)
+	op.finished.connect(func():
+		GameState.save_game()
+		_close())
 
 
 func _on_continue() -> void:

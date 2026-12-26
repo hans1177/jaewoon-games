@@ -317,12 +317,14 @@ func _plan_to(pid: String) -> Dictionary:
 	var w := Voyage.weather(GameState.day, GameState.port_id)
 	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
 	var sd := GameState.ship_def()
+	# 원판 Sailing: 배 속도 × 나라 보정 × 동료 보정
+	var speed := float(sd.get("speed", 7)) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
 	var p: Dictionary
 	# Rowed wind clamp and steam fuel are later parity stages; retain their existing plan.
 	if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
-		p = Voyage.plan(float(sd.get("speed", 7)), GameState.crew, dist, float(w.wind) * band)
+		p = Voyage.plan(speed, GameState.crew, dist, float(w.wind) * band)
 	else:
-		p = Voyage.ship_plan(float(sd.get("speed", 7)), GameState.crew, dist, float(w.wind), band, sd.get("trait", {}))
+		p = Voyage.ship_plan(speed, GameState.crew, dist, float(w.wind), band, sd.get("trait", {}))
 	p["weather"] = w
 	p["band"] = band
 	return p
