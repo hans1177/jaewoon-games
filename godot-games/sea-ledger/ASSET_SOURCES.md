@@ -77,3 +77,10 @@
 
 ## UI 아이콘 (2026-12-26)
 - `assets/ui/icons/*.svg` 11종: 이 프로젝트에서 직접 그린 단순 도형(외부 아이콘 묶음·AI 생성 아님).
+
+## 사진 재질·하늘 (2026-12-26)
+- `assets/env/mat_*.webp`, `one_*.webp`, `sky_*.webp`: **Poly Haven(CC0, 상업 이용 가능)** 사진 재질·HDRI 를 `tools/photo_materials.py` 로 게임용으로 다시 구움(무늬만 남겨 나라별 색을 입힘). https://polyhaven.com
+  - 재질: beige_wall_001 · brick_wall_006 · raw_plank_wall · grey_roof_tiles_02 · clay_roof_tiles_02 · thatch_roof_angled · old_stone_wall · cobblestone_floor_04 · aerial_grass_rock · cliff_side · coast_sand_01 · mossy_stone_wall · leafy_grass · roof_slates_02 · rough_linen · medieval_wood
+  - 하늘: kloppenheim_06_puresky · kloofendal_48d_partly_cloudy_puresky · kloofendal_overcast_puresky · belfast_sunset_puresky
+- `assets/env/leaves.png`(잎·풀), `foam.webp`(물거품): 같은 도구가 직접 그림. AI 생성 아님.
+- 건물·시설·지형·나무 모양: `scripts/port_arch.gd` · `port_land.gd` · `port_city.gd` 규칙으로 생성(외부 모델 아님). 나라별 **인상**이며 1517년 도시의 고증 복원이 아니다.
