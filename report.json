@@ -1,22 +1,22 @@
 {
- "sourceRevision": "03ef2789ef183d30e0ffdc1a969e081ed3de58a1",
+ "sourceRevision": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
  "log": [
   {
    "step": 1,
-   "ctx": "Client",
-   "out": "SHIP_36_PREVIEW_PREPARED\nSHIP_REGISTERED_KEY_AUDIT expected=108 missing=0 keys=\ntext"
+   "ctx": "Edit",
+   "out": "MareAiReworkBefore=Animals/zoo_bird_paradise\ntext"
   }
  ],
  "errors": [
-  "step2:MCP timeout: tools/call"
+  "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
  ],
  "stepFailures": [
   {
    "step": 2,
-   "type": "luau",
-   "context": "Client",
+   "type": "mcp_tool",
+   "context": null,
    "signature": "UNCLASSIFIED_STEP_FAILURE",
-   "detail": "MCP timeout: tools/call",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text",
    "nextScreenshot": null,
    "continuation": "ABORT_REQUIRED"
   }
@@ -25,78 +25,44 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 30011
+   "elapsedMs": 10009
   },
   {
    "step": 1,
    "type": "luau",
-   "elapsedMs": 89
+   "elapsedMs": 74
   },
   {
    "step": 2,
-   "type": "luau",
-   "elapsedMs": 45009
+   "type": "mcp_tool",
+   "elapsedMs": 467
   }
  ],
  "consoleCapture": {
   "captured": false
  },
  "summary": {
-  "plannedSteps": 24,
+  "plannedSteps": 10,
   "completedSteps": 3,
   "plannedClicks": 0,
   "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 7,
+  "plannedFrames": 2,
   "capturedFrames": 0,
   "abortedEarly": true
  },
  "abortDiagnostics": {
   "step": 2,
-  "type": "luau",
-  "elapsedMs": 45008,
-  "context": "Client",
+  "type": "mcp_tool",
+  "elapsedMs": 466,
+  "context": null,
   "lastScreenshot": null,
   "lastClick": null,
   "probes": {},
-  "transportUnavailable": true
+  "transportUnavailable": false
  },
  "video": {
-  "status": "CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED",
-  "recordingId": "studio-window-8228",
-  "sourceRevision": "03ef2789ef183d30e0ffdc1a969e081ed3de58a1",
-  "startedAt": "2026-12-26T06:55:24.341Z",
-  "endedAt": "2026-12-26T06:56:40.177Z",
-  "durationSeconds": 75.9,
-  "width": 1280,
-  "height": 680,
-  "codec": "h264",
-  "frameRate": "20/1",
-  "bytes": 1052728,
-  "sha256": "424abd37be0302e7b9fbc6c5c65dc704aa3e2ae9b6afdec251d114c7abc21ba2",
-  "file": "studio-review.mp4",
-  "markers": [
-   {
-    "step": 0,
-    "type": "wait",
-    "name": "",
-    "seconds": 0.726
-   },
-   {
-    "step": 1,
-    "type": "luau",
-    "name": "",
-    "seconds": 30.737
-   },
-   {
-    "step": 2,
-    "type": "luau",
-    "name": "",
-    "seconds": 30.826
-   }
-  ],
-  "backend": "studio-window-only",
-  "semanticReviewPassed": false
+  "status": "NOT_RECORDED"
  },
  "assetDemandObservations": [],
  "compositeErrors": {
@@ -114,7 +80,7 @@
   ],
   "failedSteps": 1,
   "continuedFailures": 0,
-  "remainingSteps": 21,
+  "remainingSteps": 7,
   "consoleErrors": [],
   "otherErrors": []
  }

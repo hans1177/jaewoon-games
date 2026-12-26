@@ -1,33 +1,33 @@
 {
-  "runId": "51911535025",
+  "runId": "51915383531",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
-  "scriptSha256": "c494b5198b3fa75075b04ed1c2cdd829020874f120196669577767b3a5f4f06e",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
+  "scriptSha256": "afcec38603f1da996c1f319897d1289c0cb09127b684fb387814f7ba3f1fe8ec",
   "portBatch": null,
-  "sourceRevision": "03ef2789ef183d30e0ffdc1a969e081ed3de58a1",
+  "sourceRevision": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51911535025",
+    "name": "studio-frames-51915383531",
     "retentionDays": 1,
-    "runId": "51911535025"
+    "runId": "51915383531"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "03ef2789ef183d30e0ffdc1a969e081ed3de58a1",
+  "mainShaAtArchive": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_MCP_TOOL_TIMEOUT",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 24,
+    "plannedSteps": 10,
     "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
+    "plannedFrames": 2,
     "capturedFrames": 0,
     "abortedEarly": true
   },
   "errors": [
-    "step2:MCP timeout: tools/call"
+    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
   ],
   "compositeErrors": {
     "groups": [
@@ -44,12 +44,12 @@
     ],
     "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 21,
+    "remainingSteps": 7,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "03ef2789ef183d30e0ffdc1a969e081ed3de58a1",
+    "sourceRevision": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -435,8 +435,8 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_bird_paradise",
       "status": "FAIL",
       "screenshots": [],
       "failureScreenshots": [],
@@ -452,141 +452,43 @@
     },
     {
       "step": 4,
-      "type": "capture",
-      "name": "ships_europe",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_bird_paradise",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "ships_east_asia",
+      "type": "luau",
+      "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
       "type": "capture",
-      "name": "ships_new_world",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "capture",
-      "name": "ships_middle_east",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "capture",
-      "name": "ships_southeast_asia",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "capture",
-      "name": "ships_africa",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "capture",
-      "name": "ships_lost",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
+      "name": "animal_rework_Animals_zoo_bird_paradise_side",
       "status": "NOT_RUN",
       "screenshots": []
     }
