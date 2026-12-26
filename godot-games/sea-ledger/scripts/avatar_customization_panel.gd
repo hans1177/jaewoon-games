@@ -18,6 +18,11 @@ const WORDS:={
 	"preset":["승인된 전체 복장·체형","Approved full preset","承認済み全身衣装","已审核整体预设"],
 	"choose":["전체 프리셋 선택","Choose full preset","全身プリセットを選択","选择整体预设"],
 	"quick_random":["랜덤 조합 미리보기","Preview random look","ランダム試着","随机搭配预览"],
+	"reset_preview":["미리보기 되돌리기","Reset preview","試着を戻す","重置预览"],
+	"preview_area":["전신 미리보기","Full-body preview","全身プレビュー","全身预览"],
+	"selection_area":["외형 구성","Appearance options","容姿の設定","外观选项"],
+	"portrait_label":["현재 초상화","Current portrait","現在の肖像","当前肖像"],
+	"motion_area":["동작 확인","Motion preview","動作確認","动作预览"],
 	"face":["얼굴","Face","顔","面容"], "body":["체형","Body","体型","体型"],
 	"hair":["머리","Hair","髪型","头发"], "outfit":["복장","Outfit","衣装","服装"],
 	"body_proportion":["체형 비율","Proportions","体の比率","身体比例"],
@@ -97,6 +102,15 @@ var _country_label:Label
 var _preset_label:Label
 var _title:Label
 var _drag:Label
+var _preview_frame:PanelContainer
+var _preview_caption:Label
+var _selection_caption:Label
+var _motion_caption:Label
+var _portrait_thumb:TextureRect
+var _header:HBoxContainer
+var _motion_row:HBoxContainer
+var _angles:BoxContainer
+var _preview_stack:BoxContainer
 
 func _word(key:String)->String:
 	var row:Variant=WORDS.get(key)
@@ -152,6 +166,16 @@ func _theme()->Theme:
 		t.set_stylebox("hover",typ,_style(Color(0.99,0.90,0.64),GOLD))
 		t.set_stylebox("pressed",typ,_style(Color(0.83,0.66,0.33),GOLD))
 		t.set_stylebox("disabled",typ,_style(Color(0.79,0.75,0.65),Color(0.65,0.60,0.49)))
+		t.set_stylebox("focus",typ,_style(Color(0.99,0.91,0.67,0.0),Color(0.52,0.34,0.08)))
+		t.set_color("font_pressed_color",typ,INK)
+	var selected:=_style(Color(0.90,0.73,0.38),Color(0.54,0.33,0.09))
+	selected.set_border_width_all(2)
+	t.set_stylebox("tab_selected","TabBar",selected)
+	t.set_stylebox("tab_unselected","TabBar",_style(Color(0.86,0.80,0.64),Color(0.66,0.53,0.29)))
+	t.set_stylebox("tab_hovered","TabBar",_style(Color(0.98,0.89,0.63),GOLD))
+	t.set_color("font_selected_color","TabBar",INK)
+	t.set_color("font_unselected_color","TabBar",INK)
+	t.set_color("font_hovered_color","TabBar",INK)
 	return t
 
 func _ready()->void:
@@ -169,25 +193,107 @@ func _ready()->void:
 	_root=VBoxContainer.new()
 	_root.add_theme_constant_override("separation",6)
 	margin.add_child(_root)
-	_title=_label("",24);_root.add_child(_title)
-	_current=_label("",16);_root.add_child(_current)
-	# Scrollable central area; Apply/Cancel footer remains reachable.
+	# Stable preview remains in the first pane; long lists scroll independently.
+	_header=HBoxContainer.new()
+	_header.add_theme_constant_override("separation",10)
+	_root.add_child(_header)
+	var heading:=VBoxContainer.new()
+	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_header.add_child(heading)
+	_title=_label("",24);heading.add_child(_title)
+	_title.autowrap_mode=TextServer.AUTOWRAP_OFF
+	_title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	var thumb_frame:=PanelContainer.new()
+	thumb_frame.add_theme_stylebox_override("panel",_style(Color(0.29,0.20,0.10),GOLD))
+	_header.add_child(thumb_frame)
+	_portrait_thumb=TextureRect.new()
+	_portrait_thumb.name="ExistingPortraitThumb"
+	_portrait_thumb.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_thumb.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_thumb.custom_minimum_size=Vector2(42,42)
+	_portrait_thumb.texture=_fallback
+	thumb_frame.add_child(_portrait_thumb)
+	thumb_frame.visible=_fallback!=null
+	_body=BoxContainer.new()
+	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_body.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation",12)
+	_root.add_child(_body)
+	_preview_frame=PanelContainer.new()
+	_preview_frame.name="FullBodyPane"
+	_preview_frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_preview_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_preview_frame.size_flags_stretch_ratio=1.05
+	_preview_frame.add_theme_stylebox_override("panel",_style(Color(0.86,0.79,0.62),Color(0.58,0.39,0.12)))
+	_body.add_child(_preview_frame)
+	_preview_column=VBoxContainer.new()
+	_preview_column.add_theme_constant_override("separation",4)
+	_preview_frame.add_child(_preview_column)
+	_preview_caption=_label("",18)
+	_preview_column.add_child(_preview_caption)
+	_preview_stack=BoxContainer.new()
+	_preview_stack.vertical=true
+	_preview_stack.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_preview_stack.add_theme_constant_override("separation",4)
+	_preview_column.add_child(_preview_stack)
+	_preview=Preview.new()
+	_preview.name="ActualAvatarPreview"
+	_preview.fallback=_fallback
+	_preview.custom_minimum_size=Vector2(160,160)
+	_preview.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_preview.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_preview_stack.add_child(_preview)
+	_angles=BoxContainer.new();_preview_stack.add_child(_angles)
+	var angle_group:=ButtonGroup.new()
+	_front=_button("");_angles.add_child(_front)
+	_side=_button("");_angles.add_child(_side)
+	_back=_button("");_angles.add_child(_back)
+	for b:Button in [_front,_side,_back]:
+		b.toggle_mode=true
+		b.button_group=angle_group
+	_front.set_pressed_no_signal(true)
+	_drag=_label("",14);_preview_column.add_child(_drag)
+	# Choose motion in the settings scroll, preserving preview pixels on phone.
 	_scroll=ScrollContainer.new()
+	_scroll.name="AppearanceOptionsScroll"
 	_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_stretch_ratio=1.0
 	_scroll.follow_focus=true
-	_root.add_child(_scroll)
+	_body.add_child(_scroll)
 	var contents:=VBoxContainer.new()
 	contents.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	contents.add_theme_constant_override("separation",6)
+	contents.add_theme_constant_override("separation",8)
 	_scroll.add_child(contents)
+	_selection_caption=_label("",20);contents.add_child(_selection_caption)
+	_current=_label("",15);contents.add_child(_current)
+	_status=_label("",15);contents.add_child(_status)
 	var country_row:=HBoxContainer.new();contents.add_child(country_row)
-	_country_label=_label("");_country_label.size_flags_horizontal=Control.SIZE_FILL;country_row.add_child(_country_label)
+	_country_label=_label("",17);_country_label.size_flags_horizontal=Control.SIZE_FILL;country_row.add_child(_country_label)
 	_country=_picker();country_row.add_child(_country)
-	_preset_label=_label("");contents.add_child(_preset_label)
+	_preset_label=_label("",17);contents.add_child(_preset_label)
 	_preset=_picker();contents.add_child(_preset)
-	_quick_random=_button("");_quick_random.name="QuickRandomPreview";contents.add_child(_quick_random)
+	var quick_row:=HBoxContainer.new();contents.add_child(quick_row)
+	_quick_random=_button("");_quick_random.name="QuickRandomPreview";quick_row.add_child(_quick_random)
 	_quick_random.hide();_quick_random.pressed.connect(_random_preset_pressed)
+	_reset_preview=_button("");_reset_preview.name="ResetPreview";quick_row.add_child(_reset_preview)
+	_reset_preview.hide();_reset_preview.pressed.connect(_reset_preview_pressed)
+	_controls=VBoxContainer.new()
+	_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	contents.add_child(_controls)
+	_tabs=TabBar.new()
+	_tabs.custom_minimum_size=Vector2(0,44)
+	_tabs.clip_tabs=true
+	for _i in TABS_ORDER.size():_tabs.add_tab("")
+	_controls.add_child(_tabs)
+	_options=VBoxContainer.new()
+	_options.add_theme_constant_override("separation",6)
+	_controls.add_child(_options)
+	_motion_caption=_label("",18);contents.add_child(_motion_caption)
+	_motion_row=HBoxContainer.new();contents.add_child(_motion_row)
+	_express=_picker();_motion_row.add_child(_express)
+	_walk=_picker();_motion_row.add_child(_walk)
 	_shop_box=VBoxContainer.new();contents.add_child(_shop_box)
 	_shop_box.hide()
 	_shop_heading=_label("",18);_shop_box.add_child(_shop_heading)
@@ -199,40 +305,13 @@ func _ready()->void:
 	_shop_filter.item_selected.connect(_shop_filter_selected)
 	_shop_picker.item_selected.connect(_shop_selected)
 	_shop_card.preview_requested.connect(_shop_preview_requested)
-	_body=BoxContainer.new()
-	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation",12)
-	contents.add_child(_body)
-	_preview_column=VBoxContainer.new()
-	_preview_column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_body.add_child(_preview_column)
-	_preview=Preview.new()
-	_preview.fallback=_fallback
-	_preview.custom_minimum_size=Vector2(280,280)
-	_preview_column.add_child(_preview)
-	_drag=_label("",14);_preview_column.add_child(_drag)
-	var angles:=HBoxContainer.new();_preview_column.add_child(angles)
-	_front=_button("");angles.add_child(_front)
-	_side=_button("");angles.add_child(_side)
-	_back=_button("");angles.add_child(_back)
-	_express=_picker();_preview_column.add_child(_express)
-	_walk=_picker();_preview_column.add_child(_walk)
-	_controls=VBoxContainer.new()
-	_controls.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	_body.add_child(_controls)
-	_tabs=TabBar.new()
-	_tabs.custom_minimum_size=Vector2(0,44)
-	_tabs.clip_tabs=true
-	for _i in TABS_ORDER.size():_tabs.add_tab("")
-	_controls.add_child(_tabs)
-	_options=VBoxContainer.new()
-	_options.add_theme_constant_override("separation",4)
-	_controls.add_child(_options)
-	_status=_label("",15);contents.add_child(_status)
 	var footer:=HBoxContainer.new()
+	footer.add_theme_constant_override("separation",10)
 	_root.add_child(footer)
 	_cancel=_button("");footer.add_child(_cancel)
 	_apply=_button("");footer.add_child(_apply)
+	_apply.add_theme_stylebox_override("normal",_style(Color(0.91,0.73,0.34),Color(0.56,0.35,0.09)))
+	_apply.add_theme_stylebox_override("hover",_style(Color(1.00,0.85,0.49),Color(0.56,0.35,0.09)))
 	_country.item_selected.connect(_country_selected)
 	_preset.item_selected.connect(_preset_selected)
 	_tabs.tab_changed.connect(func(_i):_populate_options())
@@ -245,12 +324,13 @@ func _ready()->void:
 	_cancel.pressed.connect(_cancel_pressed)
 	resized.connect(_layout)
 	_layout()
-	if _scope()==Access.REAL_SCOPE:_preview.show_selection(_registry)
+	if _scope()==Access.REAL_SCOPE:_show_preview_selection()
 	_refresh()
 
 ## Supply an already opened guarded registry and current fallback. Diagnostic
 ## choice lists are visible only under explicit debug-test mode; never apply.
 var _quick_random: Button
+var _reset_preview:Button
 var _quick_rng := RandomNumberGenerator.new()
 var _shop_box: VBoxContainer
 var _shop_heading: Label
@@ -271,7 +351,7 @@ var _preview_only_message := ""
 func stage_preview_preset(id: String) -> bool:
 	if _busy or _scope().is_empty() or not _registry.stage_assembly(id): return false
 	_filter_country=String(_registry.token().selection.country)
-	_preview.show_selection(_registry)
+	_show_preview_selection()
 	_refresh()
 	return true
 
@@ -289,6 +369,17 @@ func set_shop_offers(rows: Array[Dictionary],equipped_assembly_id: String = "") 
 	_shop_kind=""
 	_equipped_assembly_id=equipped_assembly_id
 	if is_node_ready():_refresh()
+
+func _reset_preview_pressed()->void:
+	if _busy or _scope().is_empty():return
+	if not _registry.rollback():
+		_status.text=_word("failed")
+		return
+	var t:=_registry.token()
+	if t.is_empty():return
+	_filter_country=String(t.selection.country)
+	_show_preview_selection()
+	_refresh()
 
 func _shop_word(key: String)->String:
 	return Offers.word(key,_lang)
@@ -386,9 +477,11 @@ func configure(registry:Access,existing_portrait:Texture2D,language:="ko",diagno
 	_allow_diagnostic=diagnostic_fixture and OS.is_debug_build()
 	if is_node_ready():
 		_preview.fallback=existing_portrait
+		_portrait_thumb.texture=existing_portrait
+		_portrait_thumb.get_parent().visible=existing_portrait!=null
 		_preview.clear_preview()
 		_filter_country=""
-		if _scope()==Access.REAL_SCOPE:_preview.show_selection(_registry)
+		if _scope()==Access.REAL_SCOPE:_show_preview_selection()
 		_refresh()
 
 func set_locale(lang:String)->bool:
@@ -399,11 +492,22 @@ func set_locale(lang:String)->bool:
 
 func _layout()->void:
 	if not is_instance_valid(_body):return
-	var mobile:=size.x<760
-	_body.vertical=mobile
-	_preview.custom_minimum_size=Vector2(0,180) if mobile else Vector2(280,280)
-	_preview.set_mobile_mode(mobile)
-	# Touch targets remain 44 px; central content scrolls in short/portrait mode.
+	var portrait_layout:=size.x<620
+	var compact:=size.y<460 or portrait_layout
+	_body.vertical=portrait_layout
+	var narrow_landscape:=size.y<460 and not portrait_layout
+	_preview_stack.vertical=not narrow_landscape
+	_angles.vertical=narrow_landscape
+	_preview_frame.size_flags_stretch_ratio=1.0 if portrait_layout else 1.05
+	_preview.custom_minimum_size=Vector2(0,120 if size.y<460 else 180)
+	_preview_caption.add_theme_font_size_override("font_size",16 if compact else 20)
+	_title.add_theme_font_size_override("font_size",18 if compact else 28)
+	_preview_caption.visible=not compact
+	_drag.visible=not compact and not _front.disabled
+	for b:Button in [_front,_side,_back,_cancel,_apply]:b.add_theme_font_size_override("font_size",14 if compact else 18)
+	_portrait_thumb.custom_minimum_size=Vector2(36,36) if compact else Vector2(48,48)
+	_preview.set_mobile_mode(compact)
+	# Keep the independently scrollable controls usable even below the fold.
 
 func _scope()->String:
 	if not is_instance_valid(_registry):return ""
@@ -415,6 +519,10 @@ func _refresh()->void:
 	if not is_node_ready() or _refreshing:return
 	_refreshing=true
 	_title.text=_word("title");_country_label.text=_word("country");_preset_label.text=_word("preset")
+	_preview_caption.text=_word("preview_area")
+	_selection_caption.text=_word("selection_area")
+	_motion_caption.text=_word("motion_area")
+	_portrait_thumb.tooltip_text=_word("portrait_label")
 	_front.text=_word("front");_side.text=_word("side");_back.text=_word("back")
 	_cancel.text=_word("cancel");_apply.text=_word("apply");_drag.text=_word("drag")
 	for i in TABS_ORDER.size():_tabs.set_tab_title(i,_word(TABS_ORDER[i]))
@@ -426,6 +534,10 @@ func _refresh()->void:
 	_quick_random.text=_word("quick_random")
 	_quick_random.visible=_preview_only and not scope.is_empty() and _registry.approved_assemblies(_lang).size()>1
 	_quick_random.disabled=_busy
+	_reset_preview.text=_word("reset_preview")
+	var committed:Dictionary=_registry.token(false) if active else {}
+	_reset_preview.visible=active and not committed.is_empty() and t.id!=committed.id
+	_reset_preview.disabled=_busy
 	_shop_refresh(scope)
 	_populate_options()
 	_populate_clips()
@@ -433,7 +545,8 @@ func _refresh()->void:
 	_apply.disabled=(_preview_only and not _verified_session_apply) or _busy or not active or scope!=Access.REAL_SCOPE or not verified_render_ready()
 	_front.disabled=not active or scope!=Access.REAL_SCOPE or _busy or not _preview.has_display_avatar()
 	_side.disabled=_front.disabled;_back.disabled=_front.disabled
-	_drag.visible=not _front.disabled
+	_drag.visible=not _front.disabled and size.y>=460 and size.x>=620
+	_preview.tooltip_text=_word("drag")
 	_status.text=_word("busy") if _busy else (_word("diagnostic") if scope==Access.DIAGNOSTIC_SCOPE else _word("preview_loaded") if _preview.has_display_avatar() else _word("fallback") if active else _word("unavailable"))
 	if _preview_only and not _preview_only_message.is_empty(): _status.text += "\n" + _preview_only_message
 	_refreshing=false
@@ -479,7 +592,7 @@ func _preset_selected(i:int)->void:
 	if not id is String or id.is_empty():return
 	var ok:=_registry.begin_from(id) if _registry.token(false).is_empty() else _registry.stage_assembly(id)
 	if ok:
-		_preview.show_selection(_registry)
+		_show_preview_selection()
 	_refresh()
 	if not ok:_status.text=_word("failed")
 
@@ -493,11 +606,16 @@ func _populate_options()->void:
 	var tab:String=TABS_ORDER[maxi(0,_tabs.current_tab)]
 	var slots:Array=_registry.tab_slots(tab) if not scope.is_empty() else Access.TABS[tab]
 	for slot:String in slots:
-		var l:=_label(_word(slot),17)
-		_options.add_child(l)
+		var row:=HBoxContainer.new()
+		row.add_theme_constant_override("separation",6)
+		_options.add_child(row)
+		var l:=_label(_word(slot),16)
+		l.size_flags_stretch_ratio=0.7
+		row.add_child(l)
 		var picker:=_picker()
 		picker.name="Option_"+slot
-		_options.add_child(picker)
+		picker.size_flags_stretch_ratio=1.4
+		row.add_child(picker)
 		var choices:Array[Dictionary]=[]
 		if not t.is_empty():choices=_registry.options_for(slot,_lang)
 		if choices.is_empty():
@@ -511,15 +629,44 @@ func _populate_options()->void:
 			if item.id==t.selection[slot]:picker.select(i)
 		picker.disabled=_busy or choices.size()<2
 		picker.item_selected.connect(func(i:int):_option_selected(slot,picker,i))
+		# Short approved lists get readable choice cards; longer lists retain
+		# the existing exact picker/metadata path. Cards have no fabricated art.
+		if choices.size()>=2 and choices.size()<=4:
+			picker.hide()
+			var cards:=HFlowContainer.new()
+			cards.name="ChoiceCards_"+slot
+			cards.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			cards.size_flags_stretch_ratio=1.4
+			row.add_child(cards)
+			var group:=ButtonGroup.new()
+			for i:int in choices.size():
+				var card:=_choice_card(picker.get_item_text(i),i==picker.selected,group)
+				cards.add_child(card)
+				card.pressed.connect(func():_option_selected(slot,picker,i))
+
+func _choice_card(label:String,selected:bool,group:ButtonGroup)->Button:
+	var card:=_button(label)
+	card.custom_minimum_size=Vector2(88,44)
+	card.tooltip_text=label
+	card.toggle_mode=true
+	card.button_group=group
+	card.disabled=_busy
+	card.add_theme_stylebox_override("pressed",_style(Color(0.90,0.73,0.38),Color(0.54,0.33,0.09)))
+	card.set_pressed_no_signal(selected)
+	return card
 
 func _option_selected(slot:String,picker:OptionButton,i:int)->void:
 	if _busy or _refreshing or _scope().is_empty() or not is_instance_valid(picker):return
 	var id:Variant=picker.get_item_metadata(i)
 	if not id is String:return
 	var ok:=_registry.stage_options({slot:id})
-	if ok:_preview.show_selection(_registry)
+	if ok:_show_preview_selection()
 	_refresh()
 	if not ok:_status.text=_word("failed")
+
+func _show_preview_selection()->bool:
+	if is_instance_valid(_front):_front.set_pressed_no_signal(true)
+	return _preview.show_selection(_registry)
 
 func _populate_clips()->void:
 	var choices:Array[Dictionary]=[]
@@ -562,7 +709,7 @@ func _apply_pressed()->void:
 		# Capture failed: restore prior committed registry identity and keep
 		# requested appearance as a draft for retry, not as equipped state.
 		if _registry.begin_from(previous.id):_registry.stage_assembly(draft.id)
-		_preview.show_selection(_registry)
+		_show_preview_selection()
 		_refresh()
 		_status.text=_word("failed")
 		return
@@ -583,11 +730,11 @@ func _cancel_pressed()->void:
 
 func focus_full_body_capture()->bool:
 	if _scope()!=Access.REAL_SCOPE or _busy or not verified_render_ready():return false
-	_scroll.ensure_control_visible(_preview)
+	_front.set_pressed_no_signal(true)
 	return _preview.view_direction("front")
 
 func full_body_capture_receipt()->Dictionary:
 	if _scope()!=Access.REAL_SCOPE or _busy or not is_visible_in_tree() or not verified_render_ready():return {}
 	var receipt:=_preview.full_display_receipt(_registry)
-	if receipt.is_empty() or not _scroll.get_global_rect().encloses(receipt.rect):return {}
+	if receipt.is_empty() or not _preview.get_global_rect().encloses(receipt.rect):return {}
 	return receipt
