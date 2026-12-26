@@ -89,3 +89,12 @@ diagnostics, not a newly mandated merge/production gate.
 Actual private runner recheck on the same exact authorized V4b and V4c source plus separate controller:
 - V4b: exit 2, no output directory created, exact measured failure (83 contact pairs) avoided before Blender ran.
 - V4c: exit 0, the existing Blender4.3.2 maker freshly executed and reproduced GLB SHA `7ce9064fc8c8273daaf04fe5f497af6a70e173329190456e212eca1063917a80`; result explicitly `PRIVATE_GENERATED_HOLD`, no production approval/XP. Although the GLB is identical to V4b, the exact control recipe differs; no failure verdict transferred between them. Re-test actual gait and visual quality.
+
+## Optional native visual feedback (source-only)
+The existing motion preflight remains unchanged. After a real isolated Godot renderer capture, run the optional Pillow-backed read-only helper with the exact reviewed record, source and delta archives, and original PNG:
+
+    python3 native_visual_feedback.py --record female_native_review.json --record-sha <reviewed record SHA256> --source-archive <authorized source ZIP> --scene-archive <authorized delta ZIP> --screenshot <authorized original PNG>
+
+The original native Windows 1280x720 measurements are **raster samples, not material albedo or a perceptual score**. Female hair median RGB [101,68,56] (290 sampled pixels), brow [204.5,200,192.5] (36); male hair [75,51,38] (374), brow [84,62,50] (105). Exact source ZIP, delta ZIP, scene member and PNG identities must match. Display-only tint preview requires separate exact override evidence; never confuse it with persisted source. No screenshot, binary or raw asset is in the repository. Use the existing authorized local files; no downloading or new dependency/CI requirement.
+
+Observed material mismatch, angular skirt, fantasy cuff/bracer and dark neck seam produce source-specific work and the next required measurement (same camera/pose color regions, silhouette dimensions, source material/mesh identity, actual motion contacts and native raster comparison). These are reviewed observations, not automatic perceptual judgment. Preserve original source and baseline; any new source or altered capture requires a new independently reviewed record. Actual gameplay, visual approval, canonical XP, publishing and production registration remain outside this helper. Two actual local cases and eight wrong identity/override negatives were verified, no new required checks or workflows.
