@@ -13,6 +13,7 @@ var flash: Label
 var open := true
 var shown_first_profit := false
 var wardrobe_router: Control
+signal captain_look
 var _session_active := false
 var _flash_tween: Tween
 
@@ -169,6 +170,11 @@ func refresh() -> void:
 			if _session_active and open:
 				wardrobe_router.open_location("cabin", L.lang, wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()), "", false, true))
 		right.add_child(wardrobe_btn)
+	if _session_active:   # 선장 꾸미기: 겉모습만 바뀐다
+		var look_btn := UISkin.button(L.t("HR_TITLE"), "paper", Vector2(0, 44))
+		look_btn.name = "CaptainLook"
+		look_btn.pressed.connect(func(): captain_look.emit())
+		right.add_child(look_btn)
 	if _session_active and not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true
 		_flash("+%d %s" % [GS.first_profit, L.t("DUCATS")])

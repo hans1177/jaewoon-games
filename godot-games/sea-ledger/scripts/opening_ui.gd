@@ -17,6 +17,7 @@ var _appearance_continue: Button
 var _appearance_status: Label
 var _appearance_face: TextureRect
 var _started_story:=false
+var my_look := {}            # 선장 꾸미기에서 고른 모습(안 고르면 기존 얼굴)
 const APPEARANCE_WORDS:={
 	"title":["선장 외형 (선택)","Captain appearance (optional)","船長の外見（任意）","船长外观（可选）"],
 	"detail":["승인된 무료 기본 외형만 선택할 수 있습니다. 출신 국가는 변경되지 않습니다.","Only approved free starter looks. Your chosen nation is unchanged.","承認済みの無料初期外見のみ。選んだ国は変わりません。","仅可选择已审核的免费初始外观，不改变所选国家。"],
@@ -117,6 +118,9 @@ func _select(nid: String) -> void:
 			for j in row.get_child_count():
 				(row.get_child(j) as Control).modulate = Color.WHITE if j == face_i else Color(0.62, 0.58, 0.52))
 		row.add_child(fb)
+	var deco := UISkin.button(L.t("HR_TITLE"), "ink" if my_look.is_empty() else "gold", Vector2(0, 44 if nar else 56))
+	deco.pressed.connect(_decorate)
+	info.add_child(deco)
 	name_in = LineEdit.new()
 	name_in.max_length = 12
 	name_in.text = typed
@@ -126,6 +130,17 @@ func _select(nid: String) -> void:
 	var go := UISkin.button(L.t("OP_GO"), "gold", Vector2(0, 44 if nar else 64))
 	go.pressed.connect(_start)
 	info.add_child(go)
+
+
+func _decorate() -> void:
+	var rm: Control = load("res://scripts/human_room.gd").new()
+	add_child(rm)
+	rm.open(my_look if not my_look.is_empty() else load("res://scripts/human.gd").for_nation(pick))
+	rm.done.connect(func(l):
+		my_look = l
+		rm.queue_free()
+		_select(pick))
+	rm.closed.connect(rm.queue_free)
 
 
 func _start() -> void:
@@ -213,6 +228,7 @@ func _commit_start()->void:
 	var nm := name_in.text.strip_edges()
 	GameState.saga.captain = nm if nm != "" else L.t("OP_DEFAULT")
 	GameState.saga["face"] = face_i
+	if not my_look.is_empty(): GameState.saga["look"] = load("res://scripts/captain_look.gd").pack(my_look)
 	root.visible = false
 	staged.emit()
 	var sc := Scene.new()

@@ -35,6 +35,8 @@ static func heroes(nid: String) -> Array:
 	return data().hero.get(nid, [])
 
 static func hero() -> Texture2D:
+	var mine: Texture2D = load("res://scripts/captain_look.gd").portrait   # 꾸민 선장의 사진
+	if mine != null and not GameState.saga.get("look", {}).is_empty(): return mine
 	var a: Array = heroes(GameState.nation_id)
 	return _tex(str(a[clampi(int(GameState.saga.get("face", 0)), 0, a.size() - 1)])) if not a.is_empty() else null
 

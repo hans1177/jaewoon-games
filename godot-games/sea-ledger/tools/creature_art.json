@@ -1,0 +1,446 @@
+{
+ "note": "괴물·들짐승 참고 시트(오너 2026-12-26 \"몬스터 외형 먼저 점검·제작\", \"무료 ai 작업 지시\"). 3D 제작용 참고 그림이며 지식카드 그림이 아니다(카드 그림은 ChatGPT 직접 제작만). 오너 눈검수·노출 검사 통과 전 게임 미연결. 피·상처 표현 없음.",
+ "kind": "item",
+ "model": {
+  "diffusion": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q3_K.gguf",
+  "llm": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "vae": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/resolve/main/vae/diffusion_pytorch_model.safetensors",
+  "license": "Apache-2.0 (Z-Image-Turbo, Qwen3-4B)",
+  "paid": false
+ },
+ "always": "creature design reference sheet of one creature shown twice: strict side profile view and three-quarter front view, whole body from head to feet and tail visible in both, same creature same scale, neutral standing pose with legs apart, realistic anatomy, believable fur, scales, cloth and metal, natural muted colours, physically plausible materials, plain light grey background, soft even studio light, realistic film creature design, no text, no blood, no wounds",
+ "negative": "text, letters, watermark, blood, gore, wounds, nude, bare breasts, cute, chibi, cartoon, toy, plastic, blocky, roblox, painterly brush strokes, extra limbs, cropped, cut off feet, busy background, multiple different creatures, lowres, blurry",
+ "per_run": 2,
+ "subjects": [
+  {
+   "id": "cr_wolf_pack_alpha",
+   "nation": "creature",
+   "text": "a large grey European wolf pack leader, snarling"
+  },
+  {
+   "id": "cr_korean_tiger",
+   "nation": "creature",
+   "text": "an Amur (Korean) tiger in snowy pine forest, thick orange and black fur"
+  },
+  {
+   "id": "cr_grizzly",
+   "nation": "creature",
+   "text": "a grizzly bear standing on hind legs, roaring, North American forest"
+  },
+  {
+   "id": "cr_wild_boar",
+   "nation": "creature",
+   "text": "a huge wild boar with long tusks and bristly dark fur, European forest"
+  },
+  {
+   "id": "cr_skeleton_pirate",
+   "nation": "creature",
+   "text": "a skeleton pirate, bony undead buccaneer in torn coat and tricorn hat holding a cutlass, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_draugr",
+   "nation": "creature",
+   "text": "a draugr, an undead Viking warrior with rusted helmet and frost-covered armor, Norse legend, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_oni",
+   "nation": "creature",
+   "text": "a red-skinned oni ogre with two horns, full lamellar samurai armour and a tiger-fur sash, iron kanabo club"
+  },
+  {
+   "id": "cr_troll",
+   "nation": "creature",
+   "text": "a Scandinavian forest troll with mossy grey skin, long nose and birch branch club, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_kraken",
+   "nation": "creature",
+   "text": "the Kraken, a colossal sea monster with huge tentacles rising from dark waves, Norse sea legend"
+  },
+  {
+   "id": "cr_sea_serpent",
+   "nation": "creature",
+   "text": "a giant sea serpent with a long coiled body, fin crest and barnacles, old sailors' legend"
+  },
+  {
+   "id": "cr_an_bear",
+   "nation": "creature",
+   "text": "a real adult brown bear, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_boar",
+   "nation": "creature",
+   "text": "a real adult wild boar, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_jaguar",
+   "nation": "creature",
+   "text": "a real adult jaguar, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_lion",
+   "nation": "creature",
+   "text": "a real adult male lion, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_tiger",
+   "nation": "creature",
+   "text": "a real adult tiger, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_wolf",
+   "nation": "creature",
+   "text": "a real adult grey wolf, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_bison",
+   "nation": "creature",
+   "text": "a real adult American bison, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_buffalo",
+   "nation": "creature",
+   "text": "a real adult water buffalo, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_cheetah",
+   "nation": "creature",
+   "text": "a real adult cheetah, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_deer",
+   "nation": "creature",
+   "text": "a real adult red deer stag, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_fox",
+   "nation": "creature",
+   "text": "a real adult red fox, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_hyena",
+   "nation": "creature",
+   "text": "a real adult spotted hyena, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_leopard",
+   "nation": "creature",
+   "text": "a real adult leopard, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_moose",
+   "nation": "creature",
+   "text": "a real adult moose bull, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_reindeer",
+   "nation": "creature",
+   "text": "a real adult reindeer, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_ostrich",
+   "nation": "creature",
+   "text": "a real adult ostrich, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_an_peafowl",
+   "nation": "creature",
+   "text": "a real adult peacock, anatomically correct wildlife reference"
+  },
+  {
+   "id": "cr_gevaudan_beast",
+   "nation": "creature",
+   "text": "the Beast of Gevaudan, a huge wolf-like beast with reddish fur and a dark stripe along its back, 18th century French legend"
+  },
+  {
+   "id": "cr_black_shuck",
+   "nation": "creature",
+   "text": "Black Shuck, a giant shaggy black ghost dog with glowing red eyes, English folklore"
+  },
+  {
+   "id": "cr_kelpie",
+   "nation": "creature",
+   "text": "a kelpie, a dark water horse with a dripping seaweed mane, Scottish folklore"
+  },
+  {
+   "id": "cr_frost_wolf",
+   "nation": "creature",
+   "text": "a huge white frost wolf with ice crystals in its thick mane and pale blue eyes"
+  },
+  {
+   "id": "cr_minotaur",
+   "nation": "creature",
+   "text": "a minotaur, a bull-headed giant warrior with a bronze double axe, Cretan legend, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_siren",
+   "nation": "creature",
+   "text": "a siren of Greek myth, tall winged woman singer in a long high-necked sea-green robe covering her whole body, feathered wings"
+  },
+  {
+   "id": "cr_ghoul",
+   "nation": "creature",
+   "text": "a desert ghoul from Arabian folklore, gaunt grey skin, long claws, tattered robes"
+  },
+  {
+   "id": "cr_djinn",
+   "nation": "creature",
+   "text": "a djinn of smokeless fire, long embroidered robe and turban, golden arm bands, lower body turning to swirling smoke"
+  },
+  {
+   "id": "cr_sphinx_guardian",
+   "nation": "creature",
+   "text": "a living stone sphinx guardian with a lion body and pharaoh head, sandstone, Egyptian legend"
+  },
+  {
+   "id": "cr_lion_pride",
+   "nation": "creature",
+   "text": "a male African lion with a dark mane, prowling"
+  },
+  {
+   "id": "cr_hippo_bull",
+   "nation": "creature",
+   "text": "an aggressive bull hippopotamus with open jaws, river mud"
+  },
+  {
+   "id": "cr_mangrove_croc",
+   "nation": "creature",
+   "text": "a massive mangrove crocodile, scarred olive scales, barnacles on its back"
+  },
+  {
+   "id": "cr_anansi",
+   "nation": "creature",
+   "text": "Anansi, a giant clever spider spirit with patterned kente-colored markings, West African folklore"
+  },
+  {
+   "id": "cr_ninki_nanka",
+   "nation": "creature",
+   "text": "Ninki Nanka, a swamp dragon with a horse-like head, crocodile body and crest of horns, West African legend"
+  },
+  {
+   "id": "cr_bengal_tiger",
+   "nation": "creature",
+   "text": "a Bengal tiger stalking through tall grass"
+  },
+  {
+   "id": "cr_king_cobra",
+   "nation": "creature",
+   "text": "a giant king cobra raised with hood spread, olive and black scales"
+  },
+  {
+   "id": "cr_naga",
+   "nation": "creature",
+   "text": "a naga king, upper body in full golden Indian armour, multi-hooded cobra crest, very long coiled serpent tail"
+  },
+  {
+   "id": "cr_rakshasa",
+   "nation": "creature",
+   "text": "a rakshasa demon with a tiger face and fangs, ornate full Indian plate-and-mail armour, curved sword"
+  },
+  {
+   "id": "cr_komodo",
+   "nation": "creature",
+   "text": "a Komodo dragon with forked tongue and heavy scaly body"
+  },
+  {
+   "id": "cr_gumiho",
+   "nation": "creature",
+   "text": "a Korean gumiho, elegant white fox spirit with nine long tails, golden eyes"
+  },
+  {
+   "id": "cr_bulgasari",
+   "nation": "creature",
+   "text": "Bulgasari, an iron-eating beast with bear body, elephant trunk and needle-like iron fur, Korean legend"
+  },
+  {
+   "id": "cr_kappa",
+   "nation": "creature",
+   "text": "a kappa river imp with turtle shell, beak and water-filled dish on its head, Japanese folklore, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_tengu",
+   "nation": "creature",
+   "text": "a tengu mountain goblin with red long-nosed face, crow wings and yamabushi robes, Japanese legend"
+  },
+  {
+   "id": "cr_jiangshi",
+   "nation": "creature",
+   "text": "a jiangshi hopping corpse in a dark blue Ming official robe with a yellow paper talisman on the forehead, stiff outstretched arms"
+  },
+  {
+   "id": "cr_jaguar",
+   "nation": "creature",
+   "text": "a jaguar with rosette spots crouched on a jungle branch"
+  },
+  {
+   "id": "cr_jungle_king",
+   "nation": "creature",
+   "text": "a gigantic silverback-like jungle beast king with moss and vines on its shoulders"
+  },
+  {
+   "id": "cr_wendigo",
+   "nation": "creature",
+   "text": "a wendigo, a towering gaunt frost spirit with antlers, Algonquian legend, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_snow_bear",
+   "nation": "creature",
+   "text": "a colossal snow-white bear with ice clinging to its fur"
+  },
+  {
+   "id": "cr_curupira",
+   "nation": "creature",
+   "text": "Curupira, a forest guardian with flaming red hair and backward-facing feet, Brazilian folklore, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_volcano_colossus",
+   "nation": "creature",
+   "text": "a colossus of black volcanic rock with glowing lava cracks and drifting ash, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_taniwha",
+   "nation": "creature",
+   "text": "a taniwha, a great reptilian water guardian with carved Maori spiral patterns"
+  },
+  {
+   "id": "cr_goblin_band",
+   "nation": "creature",
+   "text": "a goblin raider in patched leather armour and a hood, rusty short sword"
+  },
+  {
+   "id": "cr_skeleton_mage",
+   "nation": "creature",
+   "text": "a skeleton mage in a long tattered hooded robe holding a staff with a pale blue flame"
+  },
+  {
+   "id": "cr_manticore",
+   "nation": "creature",
+   "text": "a manticore from Persian legend, lion body, human-like bearded face, bat wings and a scorpion tail with spikes"
+  },
+  {
+   "id": "cr_legion_wraith",
+   "nation": "creature",
+   "text": "a ghostly Roman legionary soldier wraith, translucent pale green armor, lorica segmentata, rectangular shield with IX, red cloak in tatters, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_talos",
+   "nation": "creature",
+   "text": "Talos the bronze giant from Greek myth, tall bronze automaton man with glowing seams and a single bronze nail at the ankle, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_rangda",
+   "nation": "creature",
+   "text": "Rangda, Balinese demon queen mask figure, long white wild hair, bulging eyes, long tongue and claws, colorful temple costume, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_korrigan",
+   "nation": "creature",
+   "text": "a korrigan, small Breton dwarf spirit dancing around standing stones, dark wrinkled skin, glowing red eyes, ragged cloak, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_scylla",
+   "nation": "creature",
+   "text": "Scylla, Greek sea monster, armoured upper body covered in dark scales, six snarling long-necked dog heads at the waist and tentacles"
+  },
+  {
+   "id": "cr_banshee",
+   "nation": "creature",
+   "text": "an Irish banshee, wailing pale woman spirit with long silver hair and grey hooded cloak, floating, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_tarasque",
+   "nation": "creature",
+   "text": "the Tarasque, dragon of Provence legend, turtle shell with spikes, lion head, six bear-like legs and scaly tail"
+  },
+  {
+   "id": "cr_loup_garou",
+   "nation": "creature",
+   "text": "a loup-garou werewolf of French legend, tall wolf-headed man with grey fur and torn peasant clothes"
+  },
+  {
+   "id": "cr_golem",
+   "nation": "creature",
+   "text": "the Golem of Prague, huge clay humanoid with the Hebrew word emet on its forehead, cracked brown clay body, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_basilisk",
+   "nation": "creature",
+   "text": "a basilisk of medieval bestiaries, serpent-rooster creature with a crown crest and deadly gaze"
+  },
+  {
+   "id": "cr_roc",
+   "nation": "creature",
+   "text": "the Roc, a gigantic bird of prey from Arabian tales, huge wings and talons able to lift an elephant, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_nue",
+   "nation": "creature",
+   "text": "a nue, Japanese chimera with monkey face, tanuki body, tiger legs and a snake tail"
+  },
+  {
+   "id": "cr_haetae",
+   "nation": "creature",
+   "text": "a haetae, Korean mythical lion-like guardian beast with a single horn and scales, stone-palace guardian colors"
+  },
+  {
+   "id": "cr_mokele_mbembe",
+   "nation": "creature",
+   "text": "Mokele-mbembe, legendary long-necked river creature of central African swamps, elephant-like body and long neck"
+  },
+  {
+   "id": "cr_persian_div",
+   "nation": "creature",
+   "text": "a div, Persian demon from the Shahnameh, horned giant in a spotted-fur mantle over long robes and a gold belt"
+  },
+  {
+   "id": "cr_griffin",
+   "nation": "creature",
+   "text": "a griffin, eagle head and wings with a lion body, golden-brown feathers and fur, guarding gold"
+  },
+  {
+   "id": "cr_cyclops",
+   "nation": "creature",
+   "text": "a cyclops, one-eyed giant blacksmith from Greek myth, leather apron, hammer, rugged skin, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_harpy",
+   "nation": "creature",
+   "text": "a harpy from Greek myth, body fully covered in dark feathers, large wings, sharp talons, fierce bird-like face"
+  },
+  {
+   "id": "cr_tikbalang",
+   "nation": "creature",
+   "text": "a tikbalang, Philippine forest trickster, tall lanky creature with a horse head and long limbs, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_wyvern",
+   "nation": "creature",
+   "text": "a wyvern, two-legged winged dragon of English heraldry, green scales, barbed tail"
+  },
+  {
+   "id": "cr_cerberus",
+   "nation": "creature",
+   "text": "Cerberus, three-headed giant black hound guarding the underworld, serpent tail"
+  },
+  {
+   "id": "cr_lamia",
+   "nation": "creature",
+   "text": "a lamia, a serpent-bodied sorceress, upper body fully covered by an ornate high-necked bronze scale robe, very long striped snake tail"
+  },
+  {
+   "id": "cr_aswang",
+   "nation": "creature",
+   "text": "an aswang, Philippine night creature with bat-like wings and long tongue, pale gaunt figure, torso fully covered by clothing, fur or bark"
+  },
+  {
+   "id": "cr_umibozu",
+   "nation": "creature",
+   "text": "Umibozu, a towering black shadowy sea spirit rising from the waves with two pale round eyes"
+  },
+  {
+   "id": "cr_imugi",
+   "nation": "creature",
+   "text": "an imugi, a giant serpent-dragon not yet ascended, rising from stormy sea, Korean legend"
+  }
+ ]
+}

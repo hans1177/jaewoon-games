@@ -17,9 +17,9 @@ on:
         type: boolean
         default: false
       art_cfg:
-        description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화)'
+        description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화) / creature_art.json(괴물·들짐승 참고 시트)'
         type: choice
-        options: [char_design.json, goods_art.json]
+        options: [char_design.json, goods_art.json, creature_art.json]
         default: char_design.json
       goods3d:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
@@ -154,7 +154,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p shots
-          for r in "1280x720 ko pc_ko --shot-market" "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice"; do
+          for r in "1280x720 ko pc_ko --shot-market" "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice" "1280x720 ko captain_ko --shot-ui=captain_job" "1280x720 ko captain_face_ko --shot-ui=captain_face" "800x360 ko captain_phone_ko --shot-ui=captain_cloth"; do
             set -- $r
             timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
           done
@@ -596,7 +596,7 @@ jobs:
         shard: ${{ fromJSON(inputs.char_design && '[0,1,2,3,4,5]' || '[0]') }}
     env:
       PROJ: godot-games/sea-ledger
-      ART_CFG: ${{ inputs.art_cfg || 'char_design.json' }}
+      ART_CFG: ${{ inputs.art_cfg || 'creature_art.json' }}
       CHAR_SHARD: ${{ matrix.shard }}
       CHAR_SHARDS: ${{ inputs.char_design && 6 || 1 }}
       SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
@@ -682,7 +682,7 @@ jobs:
           PY
           tag=sea-ledger-concepts
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
-          title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"
+          title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"; [ "$ART_CFG" = creature_art.json ] && title="[괴물 디자인부] 괴물·들짐승 참고 시트"
           body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
           for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"

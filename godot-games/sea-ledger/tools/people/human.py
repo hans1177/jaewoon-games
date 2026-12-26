@@ -173,15 +173,34 @@ t3,r3,c3=headring(m,w,eye[1]+.28,.02,.10); st=headpt(t3,r3,c3,eye[1]+.24,.02); s
 for p in m.parts:
     if p['name'].startswith(('hair_','tie_')): v=p['p']/S+np.array([0,m.gy,0]); p['uv2']=np.stack([v[:,1]-(by+(v[:,2]-c[1])*tl),np.zeros(len(v))],1)
 O=lambda sp=1:('once',sp); L=lambda a,b:('loop',a,b)
+# --- 뼈 무게 옮기기: 겉옷은 바로 아래 옷과 똑같이 움직여야 뚫리지 않는다
+PN={p['name']:p for p in m.parts}
+def follow(names,src,keep=0.):
+    P_=np.concatenate([PN[x]['p'] for x in src]); W_=np.concatenate([PN[x]['W'] for x in src]); kd_=cKDTree(P_)
+    for x in names:
+        d_,ix_=kd_.query(PN[x]['p'],k=6); w_=1/(d_+.006)**2; w_/=w_.sum(1,keepdims=True); PN[x]['W']=(W_[ix_]*w_[:,:,None]).sum(1)*(1-keep)+PN[x]['W']*keep
+follow(['jerkin','jerkin_trim','buttons','coat','coat_trim','caftan','caftan_trim','git','necklace','cross'],['doublet'])
+follow(['belt','buckle','sash'],['doublet','hose']); follow(['boot_cuff','boot_strap','boot_buckle'],['boots_tall']); follow(['shoe_strap','shoe_buckle'],['shoes_low'])
 # --- 다른 제작자가 만든 옷: src/<조각>_<m|f>.obj (단위 m, glb 와 같은 좌표) 가 있으면 그 조각을 바꿔 끼운다
 for f_ in sorted(glob.glob(os.path.join(os.environ.get('PEOPLE_SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')),f'*_{sex}.obj'))):
     nm=os.path.basename(f_)[:-6]; v_,t_,q_,_=load_obj(f_); v_=(v_+np.array([0,m.gy*S,0]))/S; i_=[p['name'] for p in m.parts].index(nm); old=m.parts[i_]; m.add(nm,v_,t_,q_); new=m.parts.pop()
     kd_=cKDTree(old['p']); d_,ix_=kd_.query(new['p'],k=4); w_=1/(d_+.004)**2; w_/=w_.sum(1,keepdims=True); new['W']=(old['W'][ix_]*w_[:,:,None]).sum(1); m.parts[i_]=new; print('바꿔 끼움',nm,len(new['p']))   # 뼈 무게는 바꾸기 전 옷에서 옮긴다
-clips={'idle':(('82_08',(300,1020),False) if not F_ else ('113_21',(420,1140),False)),'walk':('35_01' if not F_ else '07_01',None,True),'run':('35_17' if not F_ else '09_01',None,True),
+m_arm=[JI[x] for x in JI if 'upperarm' in x or 'lowerarm' in x or 'clavicle' in x]; m_arm=[JI[x] for x in JI if 'upperarm' in x or 'lowerarm' in x]
+# --- 겉에 덮여 안 보이는 천은 따로 떼어, 겉옷을 입으면 숨긴다(어떤 동작에서도 뚫고 나오지 않는다)
+def cut(nm,new,fn):
+    i_=[p['name'] for p in m.parts].index(nm); p=m.parts[i_]; c_=p['p'][p['t']].mean(1); h_=fn(c_,p['W'][p['t']].mean(1)); 
+    for k_,mask in ((nm,~h_),(new,h_)):
+        t_=p['t'][mask]; u_,inv=np.unique(t_,return_inverse=True); q={k:(v[u_] if isinstance(v,np.ndarray) and len(v)==len(p['p']) and k!='t' else v) for k,v in p.items()}; q['t']=inv.reshape(-1,3); q['name']=k_
+        if k_==nm: m.parts[i_]=q
+        else: m.parts.append(q)
+btop=next(p for p in m.parts if p['name']=='boots_tall')['p'][:,1].max(); cut('hose','hose_low',lambda c,w:c[:,1]<btop-.035)
+jb=next(p for p in m.parts if p['name']=='jerkin')['p'][:,1]; cut('doublet','doublet_in',lambda c,w:(w[:,m_arm].sum(1)<.18)&(c[:,1]>jb.min()+.035)&(c[:,1]<jb.max()-.085))
+clips={'idle':(('82_08',(300,1020),False) if not F_ else ('113_21',(420,1140),False)),'walk':('07_01' if not F_ else '104_02',None,True),'run':('35_17' if not F_ else '09_01',None,True),
  'jump':('13_39',(118,300),O()),'leap':('13_11',(185,340),O()),'duck':('77_09',(170,430),O(1.6)),
  'guard':('02_07',(1040,1420),L(1.2,2.6)),'slash1':('02_08',(200,330),O(1.1)),'slash2':('02_08',(545,690),O(1.1)),'slash3':('02_08',(740,900),O(1.1)),'thrust':('02_09',(150,345),O(1.3)),'aim':('79_86',(225,560),O(1.3)),
  'fish_cast':('79_34',(110,340),O()),'fish_reel':('79_34',(350,680),L(1.5,2.6)),'chop':('79_01',(50,350),L(1.2,2.3)),'dig':('79_04',(180,880),L(1.9,3.4)),'hammer':('62_07',(330,850),L(.5,1.5)),'saw':('62_03',(480,1200),L(.5,1.6)),
  'row':('79_95',(110,860),L(1.5,3.2)),'sweep':('13_23',(400,3800),L(1.0,2.6)),'rope':('62_21',(400,2100),L(1.0,2.6)),'cook':('79_10',(110,650),L(.6,2.0)),'plant':('79_26',(110,960),O(1.3)),'pickup':('26_09',(40,480),O(1.3)),
  'drink':('13_09',(110,1080),O(1.8)),'climb':('13_33',(300,760),L(1.8,3.4)),'push':('81_06',(560,1260),True)}
+m_=m; import pickle; pickle.dump([{k:p[k] for k in('name','p','n','t','W')} for p in m.parts],open(f'parts_{sex}.pkl','wb'))
 i=m.glb(f'{OUT}/human_{sex}.glb',clips); gf=OUT+'/gait.json'; g=json.load(open(gf)) if os.path.exists(gf) else {}; g[sex]=i; json.dump(g,open(gf,'w'),indent=1)
 print({p['name']:len(p['t']) for p in m.parts}); print(os.path.getsize(f'{OUT}/human_{sex}.glb')/1e6)
