@@ -1,19 +1,19 @@
 {
-  "runId": "51887178720",
+  "runId": "51961098972",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-12.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-12.json",
-  "scriptSha256": "1d42370ee5bef219e0ca5177b4d99cf72ca3ce64aaf24a6f0707e906069ed94b",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
+  "scriptSha256": "afcec38603f1da996c1f319897d1289c0cb09127b684fb387814f7ba3f1fe8ec",
   "portBatch": null,
-  "sourceRevision": "2427ea2826d57ca453066bd01acb97d6ce6ed59c",
+  "sourceRevision": "9ed1752ff5d6df0d14ad16aa561cedea17f13882",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51887178720",
+    "name": "studio-frames-51961098972",
     "retentionDays": 1,
-    "runId": "51887178720"
+    "runId": "51961098972"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "2427ea2826d57ca453066bd01acb97d6ce6ed59c",
+  "mainShaAtArchive": "70d8792d180b217c7e5c253d58f64f68034466fd",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
@@ -49,7 +49,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2427ea2826d57ca453066bd01acb97d6ce6ed59c",
+    "sourceRevision": "9ed1752ff5d6df0d14ad16aa561cedea17f13882",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -436,7 +436,7 @@
     {
       "step": 2,
       "type": "mcp_tool",
-      "name": "robloxai_animal_rework_Animals_zoo_koi",
+      "name": "robloxai_animal_rework_Animals_zoo_bird_paradise",
       "status": "FAIL",
       "screenshots": [],
       "failureScreenshots": [],
@@ -467,7 +467,7 @@
     {
       "step": 6,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_koi",
+      "name": "animal_rework_Animals_zoo_bird_paradise",
       "status": "NOT_RUN",
       "screenshots": []
     },
@@ -488,7 +488,7 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "animal_rework_Animals_zoo_koi_side",
+      "name": "animal_rework_Animals_zoo_bird_paradise_side",
       "status": "NOT_RUN",
       "screenshots": []
     }
@@ -504,5 +504,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "51860029985"
+  "previousRunId": "51915383531"
 }

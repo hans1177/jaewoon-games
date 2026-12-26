@@ -1,42 +1,55 @@
 {
-  "runId": "51956946424",
+  "runId": "51961098972",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptSha256": "97e053bde306ed634482d1dd89c3f51dca13522546e00e44a28d276b4115b868",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-13.json",
+  "scriptSha256": "afcec38603f1da996c1f319897d1289c0cb09127b684fb387814f7ba3f1fe8ec",
   "portBatch": null,
-  "sourceRevision": "a6a35a4dce3239bd45deb28e682cdd767e890583",
-  "result": "PASS",
+  "sourceRevision": "9ed1752ff5d6df0d14ad16aa561cedea17f13882",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51956946424",
+    "name": "studio-frames-51961098972",
     "retentionDays": 1,
-    "runId": "51956946424"
+    "runId": "51961098972"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a6a35a4dce3239bd45deb28e682cdd767e890583",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "70d8792d180b217c7e5c253d58f64f68034466fd",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 6,
-    "completedSteps": 6,
+    "plannedSteps": 10,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
     "plannedFrames": 2,
-    "capturedFrames": 2,
-    "abortedEarly": false
+    "capturedFrames": 0,
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 7,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a6a35a4dce3239bd45deb28e682cdd767e890583",
+    "sourceRevision": "9ed1752ff5d6df0d14ad16aa561cedea17f13882",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -422,85 +435,74 @@
     },
     {
       "step": 2,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_bird_paradise",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 3,
-      "type": "capture",
-      "name": "poselab_stage",
-      "status": "PASS",
-      "screenshots": [
-        "poselab_stage-0.jpg"
-      ]
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "poselab_probe",
-      "status": "PASS",
-      "screenshots": [
-        "poselab_probe-0.jpg"
-      ]
-    }
-  ],
-  "screenshotComparison": [
-    {
-      "name": "poselab_probe-0.jpg",
-      "sha256": "a376ac6ceb64ee37a53352864a0dd643cc158897ffc7e5b1575f146fed10b6f5",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51956946424"
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
-      "name": "poselab_stage-0.jpg",
-      "sha256": "04d426b8a444181832c666bc603b169e3445e23763063f58e54139e2a1a565da",
-      "comparison": "NO_BASELINE",
-      "width": 1666,
-      "height": 685,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/51956946424"
+      "step": 6,
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_bird_paradise",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_bird_paradise_side",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "uniqueImages": 2,
+    "uniqueImages": 0,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [
-      {
-        "name": "poselab_probe-0.jpg",
-        "bytes": 90785,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      },
-      {
-        "name": "poselab_stage-0.jpg",
-        "bytes": 90322,
-        "width": 1666,
-        "height": 685,
-        "status": "PASS"
-      }
-    ],
+    "images": [],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51915383531"
 }
