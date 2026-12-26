@@ -1651,6 +1651,15 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(v)
 		v.open(GameState.explore_begin(s, func(): return 0.1))
 		wait = 14
+	elif what.begins_with("captain"):   # 촬영: captain_face·captain_hair… — 선장 꾸미기 화면
+		var rm: Control = load("res://scripts/human_room.gd").new()
+		layer.add_child(rm)
+		var ex := {"captain_hair": {"type": "east_asia", "skin": 1, "hair_col": "black", "hair": "sangtu", "outfit": "jeogori", "shoes": "shoes_low"}, "captain_cloth": {"sex": "f", "hair": "braid01", "outfit": "voyager", "hat": "beret"}, "captain_job": {"beard": "full", "arms": "admiral", "hat": "beret", "outfit": "merchant"}}
+		rm.tab = what.get_slice("_", 1)
+		rm.zoom_to = 1.0 if rm.tab in ["face", "detail", "hair"] else 0.0
+		rm.zoom = rm.zoom_to
+		rm.open(ex.get(what, {"beard": "full"}))
+		wait = 12
 	elif what in ["nation", "drama"]:
 		GameState.new_game("korea" if what == "nation" else "venice")
 		var op: Control = load("res://scripts/opening_ui.gd").new()
