@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_temple.glb",
+      "sha256": "9fa94afb17d8d05e75ef6a494792e8351939162f7ce7914bdb368af8a5e68aaf",
+      "gitBlobSha1": "9ce4fe1e64253022f9a68c2295eeb53f841be503",
+      "assetId": "107257577693683",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Quaternius; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_temple.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091",
+      "assetId": "95801711528954",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_plate_pavement_01.glb",
+      "sha256": "cb721f0126180464552a532133826efe86477095eb88b1ef93bbf0f04c07b731",
+      "gitBlobSha1": "14777da785227f7187b5f50a4cd53fbccbc746d7",
+      "assetId": "112376136332346",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Cagliari brief's domed church with independent campanile: preserve registered church nave, eight shutters and carved entrance columns. Move existing upper belfry and bronze bell to separate site beside church, build four shaft walls from approved wall geometry, add stone base and string course; adapt tower atlas tint toward terracotta brick, add central elongated dome on square stone drum. Original UVs retained. Historical replica not claimed; true brick texture and tower access not verified.",
+  "sha256": "3b24f08b479654259514d52b9347b00c6161514107a7961a1bdb8c2c9b62f619",
+  "sourceSha256": "3b24f08b479654259514d52b9347b00c6161514107a7961a1bdb8c2c9b62f619",
+  "sourceGitBlobSha1": "5dc08ea55c311de0a0ba4275bee13bd128114196",
+  "bytes": 856124,
+  "sourceSizeBytes": 856124,
+  "triangles": 5283,
+  "sceneTriangles": 5283,
+  "staticBounds": {
+    "min": [
+      -14.350000000000001,
+      0,
+      -14.075
+    ],
+    "max": [
+      14.350000000000001,
+      23.250000095367433,
+      14.075
+    ]
+  },
+  "portId": "cagliari",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "9cdd3ab6860a570bef0b54cef1d2ff4b11f043ad",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_DOME_DRUM_BOUNDS_INDEPENDENT_CAMPANILE_GAP_CHECKED",
+  "missingRequiredDetails": [
+    "Sardinian historical fit, authentic brick and dome PBR, tower access and structure, actual dome roof junctions, bell operation, collision, native/mobile visual QA and registration."
+  ]
+}
