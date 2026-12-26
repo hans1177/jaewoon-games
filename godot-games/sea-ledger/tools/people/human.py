@@ -198,6 +198,7 @@ O=lambda sp=1:('once',sp); L=lambda a,b:('loop',a,b)
 # --- 다른 제작자가 만든 옷: src/<조각>_<m|f>.obj (단위 m, glb 와 같은 좌표) 가 있으면 그 조각을 바꿔 끼운다
 DONOR={'breeches':'hose','shirt':'doublet','pirate_shirt':'doublet','gambeson':'doublet'}   # 새 조각은 어느 옷처럼 움직이나
 for f_ in sorted(glob.glob(os.path.join(os.environ.get('PEOPLE_SRC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'src')),f'*_{sex}.obj'))):
+    if 'breeches' in f_: continue   # 무릎에서 턱이 져 반바지를 덧입은 듯 보였다 → 이어진 바지(tailor)로 대신한다
     nm=os.path.basename(f_)[:-6]; v_,t_,q_,_=load_obj(f_); v_=(v_+np.array([0,m.gy*S,0]))/S; have=[p['name'] for p in m.parts]; new_=nm not in have; i_=have.index(DONOR.get(nm,'doublet') if new_ else nm); old=m.parts[i_]; m.add(nm,v_,t_,q_); new=m.parts.pop()
     kd_=cKDTree(old['p']); d_,ix_=kd_.query(new['p'],k=4); w_=1/(d_+.004)**2; w_/=w_.sum(1,keepdims=True); new['W']=(old['W'][ix_]*w_[:,:,None]).sum(1); m.parts.__setitem__(i_,new) if not new_ else m.parts.append(new); print('바꿔 끼움',nm,len(new['p']))   # 뼈 무게는 바꾸기 전 옷에서 옮긴다
 PN={p['name']:p for p in m.parts}
@@ -216,6 +217,23 @@ def cut(nm,new,fn):
         t_=p['t'][mask]; u_,inv=np.unique(t_,return_inverse=True); q={k:(v[u_] if isinstance(v,np.ndarray) and len(v)==len(p['p']) and k!='t' else v) for k,v in p.items()}; q['t']=inv.reshape(-1,3); q['name']=k_
         if k_==nm: m.parts[i_]=q
         else: m.parts.append(q)
+def tailor(nm,boot):
+    """바지 다듬기: 삼각형을 잘게 나누고, 허벅지 여유 → 무릎까지 이어지는 부드러운 선, 가랑이·오금 주름, 부츠 속은 살짝 조인다"""
+    i_=[p['name'] for p in m.parts].index(nm); p=dict(m.parts[i_]); t_=p['t']; n0=len(p['p']); e=np.sort(np.concatenate([t_[:,[0,1]],t_[:,[1,2]],t_[:,[2,0]]]),1); ue,inv=np.unique(e,axis=0,return_inverse=True); inv=inv.reshape(-1); F3=len(t_); ab,bc,ca=[n0+inv[k*F3:(k+1)*F3] for k in range(3)]
+    p={k:(np.concatenate([v,v[ue[:,0]] if v.dtype.kind in 'iu' or k=='w' else (v[ue[:,0]]+v[ue[:,1]])/2]) if isinstance(v,np.ndarray) and len(v)==n0 and k!='t' else v) for k,v in p.items()}; p['t']=np.concatenate([np.stack([t_[:,0],ab,ca],1),np.stack([ab,t_[:,1],bc],1),np.stack([ca,bc,t_[:,2]],1),np.stack([ab,bc,ca],1)])
+    P_=p['p']; _,wi=np.unique(np.round(P_*1e4).astype(int),axis=0,return_inverse=True); wi=wi.reshape(-1); nw=wi.max()+1
+    def nor(P):
+        fn_=np.cross(P[p['t'][:,1]]-P[p['t'][:,0]],P[p['t'][:,2]]-P[p['t'][:,0]]); a=np.zeros((nw,3)); [np.add.at(a,wi[p['t'][:,k]],fn_) for k in range(3)]; return nrm(a)[wi]
+    # 라플라스로 근육 골을 천처럼 메운다
+    ew=np.unique(np.sort(np.stack([wi[p['t'][:,[0,1,2]]].ravel(),wi[p['t'][:,[1,2,0]]].ravel()],1),1),axis=0); Q=np.zeros((nw,3)); Q[wi]=P_; deg=np.zeros(nw); np.add.at(deg,ew.ravel(),1); cnt=np.bincount(np.unique(np.sort(np.stack([p['t'][:,[0,1,2]].ravel(),p['t'][:,[1,2,0]].ravel()],1),1),axis=0).ravel(),minlength=len(P_)); Q0=Q.copy()
+    ec,ei=np.unique(np.sort(wi[np.concatenate([p['t'][:,[0,1]],p['t'][:,[1,2]],p['t'][:,[2,0]]])],1),axis=0,return_counts=True); rim=np.zeros(nw,bool); rim[ec[ei==1].ravel()]=True
+    for it in range(24):
+        a=np.zeros((nw,3)); np.add.at(a,ew[:,0],Q[ew[:,1]]); np.add.at(a,ew[:,1],Q[ew[:,0]]); a/=np.maximum(deg,1)[:,None]; Q=np.where(rim[:,None],Q0,Q+(a-Q)*(.5 if it%2==0 else -.47))
+    P_=Q[wi]; N_=nor(P_); y=P_[:,1]; x=P_[:,0]; z=P_[:,2]; kn=boot+(P_[:,1].max()-boot)*.28; cr=boot+(P_[:,1].max()-boot)*.66; g=lambda c,w:np.exp(-((y-c)/w)**2); sd=np.sign(x); ang=np.arctan2(z-np.median(z),np.abs(x)-np.median(np.abs(x)))
+    ease=.007*g((kn+cr)/2+.05,.17)+.003*g(kn,.10)
+    fold=.0042*g(kn,.075)*np.clip(.55-np.sin(ang)*.75,0,1)*np.sin(y*150+ang*1.6+sd*.7+np.sin(ang*2.3)*1.1)+.0036*g(cr,.10)*np.clip(np.cos(ang*.5),0,1)*np.sin(y*78-np.abs(x)*66+z*24+sd*.9)+.0026*g((kn+cr)/2,.16)*np.sin(ang*4+y*17+sd*1.3)*np.clip(1.2-np.abs(y-(kn+cr)/2)*4,0,1)
+    tuck=np.clip((boot+.034-y)/.034,0,1); P_=P_+N_*(ease+fold*1.15-.021*tuck)[:,None]; p['p']=P_; p['n']=nor(P_); m.parts[i_]=p; print('바지',nm,len(P_))
+tailor('hose',next(p for p in m.parts if p['name']=='boots_tall')['p'][:,1].max())
 btop=next(p for p in m.parts if p['name']=='boots_tall')['p'][:,1].max(); cut('hose','hose_low',lambda c,w:c[:,1]<btop-.035)
 jb=next(p for p in m.parts if p['name']=='jerkin')['p'][:,1]; cut('doublet','doublet_in',lambda c,w:(w[:,m_arm].sum(1)<.18)&(c[:,1]>jb.min()+.035)&(c[:,1]<jb.max()-.085))
 clips={'idle':(('82_08',(300,1020),False) if not F_ else ('113_21',(420,1140),False)),'walk':('07_01' if not F_ else '104_02',None,True),'run':('35_17' if not F_ else '09_01',None,True),

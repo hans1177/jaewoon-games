@@ -30,9 +30,10 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 	for m in s.find_children("*", "MeshInstance3D", true, false): parts[str(m.name)] = m
 	var many: int = layers if layers >= 0 else (5 if UISkin.small() else 14)
 	parts.body.material_override = _fur(many, 1.0, tint)
-	parts.jaw.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
+	if parts.has("jaw"): parts.jaw.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
 	parts.ears.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
 	for q in [["eyes", 0.06, 0.7], ["horn", 0.35, 0.4], ["mouth", 0.42, 0.45]]:
+		if not parts.has(q[0]): continue
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = q[1]
