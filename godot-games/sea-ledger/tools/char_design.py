@@ -32,7 +32,7 @@ def draw(prompt, seed, w, h, png, init=None):
     except subprocess.TimeoutExpired:
         return False
     if r.returncode or not os.path.exists(png):
-        print(r.stderr[-800:]); return False
+        print('CHAR_ENGINE_FAIL code', r.returncode, (r.stderr or r.stdout)[-800:].strip()); return False
     return True
 
 
