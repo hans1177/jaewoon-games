@@ -14,6 +14,7 @@ const WORDS:={
 	"country":["국가","Country","国","国家"],
 	"preset":["승인된 전체 복장·체형","Approved full preset","承認済み全身衣装","已审核整体预设"],
 	"choose":["전체 프리셋 선택","Choose full preset","全身プリセットを選択","选择整体预设"],
+	"quick_random":["랜덤 조합 미리보기","Preview random look","ランダム試着","随机搭配预览"],
 	"face":["얼굴","Face","顔","面容"], "body":["체형","Body","体型","体型"],
 	"hair":["머리","Hair","髪型","头发"], "outfit":["복장","Outfit","衣装","服装"],
 	"body_proportion":["체형 비율","Proportions","体の比率","身体比例"],
@@ -182,6 +183,8 @@ func _ready()->void:
 	_country=_picker();country_row.add_child(_country)
 	_preset_label=_label("");contents.add_child(_preset_label)
 	_preset=_picker();contents.add_child(_preset)
+	_quick_random=_button("");_quick_random.name="QuickRandomPreview";contents.add_child(_quick_random)
+	_quick_random.hide();_quick_random.pressed.connect(_random_preset_pressed)
 	_body=BoxContainer.new()
 	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation",12)
@@ -233,6 +236,30 @@ func _ready()->void:
 
 ## Supply an already opened guarded registry and current fallback. Diagnostic
 ## choice lists are visible only under explicit debug-test mode; never apply.
+var _quick_random: Button
+var _quick_rng := RandomNumberGenerator.new()
+var _preview_only := false
+var _preview_only_message := ""
+
+## A vetted complete preset can be staged for visual comparison without commit.
+func stage_preview_preset(id: String) -> bool:
+	if _busy or _scope().is_empty() or not _registry.stage_assembly(id): return false
+	_filter_country=String(_registry.token().selection.country)
+	_preview.show_selection(_registry)
+	_refresh()
+	return true
+
+func _random_preset_pressed() -> void:
+	if not _preview_only or _busy or _scope().is_empty(): return
+	var rows:=_registry.approved_assemblies(_lang)
+	if rows.size()>1:
+		stage_preview_preset(rows[_quick_rng.randi_range(0,rows.size()-1)].id)
+
+func set_preview_only(enabled: bool, message: String = "") -> void:
+	_preview_only = enabled
+	_preview_only_message = message
+	if is_node_ready(): _refresh()
+
 func configure(registry:Access,existing_portrait:Texture2D,language:="ko",diagnostic_fixture:=false)->void:
 	_registry=registry
 	_fallback=existing_portrait
@@ -277,14 +304,18 @@ func _refresh()->void:
 	var active:=not t.is_empty()
 	_current.text=_word("current")+": "+(_registry.current_assembly_label(_lang) if active else _word("unavailable"))
 	_refresh_assemblies(scope,t)
+	_quick_random.text=_word("quick_random")
+	_quick_random.visible=_preview_only and not scope.is_empty() and _registry.approved_assemblies(_lang).size()>1
+	_quick_random.disabled=_busy
 	_populate_options()
 	_populate_clips()
 	_cancel.disabled=_busy
-	_apply.disabled=_busy or not active or scope!=Access.REAL_SCOPE
+	_apply.disabled=_preview_only or _busy or not active or scope!=Access.REAL_SCOPE
 	_front.disabled=not active or scope!=Access.REAL_SCOPE or _busy or not _preview.has_display_avatar()
 	_side.disabled=_front.disabled;_back.disabled=_front.disabled
 	_drag.visible=not _front.disabled
 	_status.text=_word("busy") if _busy else (_word("diagnostic") if scope==Access.DIAGNOSTIC_SCOPE else _word("preview_loaded") if _preview.has_display_avatar() else _word("fallback") if active else _word("unavailable"))
+	if _preview_only and not _preview_only_message.is_empty(): _status.text += "\n" + _preview_only_message
 	_refreshing=false
 
 func _refresh_assemblies(scope:String,t:Dictionary)->void:
@@ -394,7 +425,7 @@ func _play_clip(p:OptionButton,i:int)->void:
 		_status.text=_word("failed")
 
 func _apply_pressed()->void:
-	if _busy or _scope()!=Access.REAL_SCOPE or not _registry.commit():
+	if _preview_only or _busy or _scope()!=Access.REAL_SCOPE or not _registry.commit():
 		return
 	var selection:=_registry.export_for_game()
 	if selection.is_empty():return

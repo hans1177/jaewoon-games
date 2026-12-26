@@ -31,6 +31,8 @@ var save_actions: GridContainer
 var save_cancel: Button
 var save_confirm: Button
 var _save_dialog_kind := ""
+var wardrobe_router: Control
+var wardrobe_btn: Button
 var _starting := false
 var t0 := 0.0
 
@@ -96,12 +98,20 @@ void fragment(){
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.add_theme_font_size_override("font_size", 22)
 		col.add_child(b)
+	wardrobe_btn = UISkin.button("", "paper", Vector2(300, 64))
+	wardrobe_btn.name = "OptionalWardrobe"
+	wardrobe_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	col.add_child(wardrobe_btn)
+	col.move_child(wardrobe_btn, btn_new.get_index() + 1)
+	wardrobe_btn.hide()
+	wardrobe_btn.pressed.connect(_open_optional_wardrobe)
 	btn_new.pressed.connect(_on_new)
 	btn_cont.pressed.connect(_on_continue)
 	btn_set.pressed.connect(_toggle_settings)
 	_build_settings()
 	_build_save_dialog()
 	L.changed.connect(_relabel)
+	if is_instance_valid(wardrobe_router): wardrobe_router.availability_changed.connect(_relabel)
 	resized.connect(_layout)
 	_relabel()
 
@@ -124,6 +134,9 @@ func _relabel() -> void:
 	btn_new.text = L.t("TITLE_NEW")
 	btn_cont.text = L.t("TITLE_CONTINUE")
 	btn_set.text = L.t("TITLE_SETTINGS")
+	if is_instance_valid(wardrobe_router):
+		wardrobe_btn.text = wardrobe_router.label("start", L.lang)
+		wardrobe_btn.visible = wardrobe_router.available("start", "", true)
 	_refresh_start_buttons()
 	_relabel_save_dialog()
 	_refresh_settings()
@@ -167,7 +180,7 @@ func _layout() -> void:
 	sub.text = _tagline_for_width(col.custom_minimum_size.x, sub_size)
 	rule.custom_minimum_size.y = 18.0
 	menu_gap.custom_minimum_size.y = 6.0
-	for b in [btn_new, btn_cont, btn_set]:
+	for b in [btn_new, btn_cont, btn_set, wardrobe_btn]:
 		b.custom_minimum_size = Vector2(minf(270.0 if compact else 300.0, col.custom_minimum_size.x), 64.0)
 		b.add_theme_font_size_override("font_size", 20 if compact else 22)
 
@@ -241,6 +254,7 @@ func _refresh_start_buttons() -> void:
 	btn_new.disabled = blocked
 	btn_cont.disabled = blocked or not FileAccess.file_exists(GameState.SAVE_PATH)
 	btn_set.disabled = blocked
+	wardrobe_btn.disabled = blocked
 
 
 func _build_save_dialog() -> void:
@@ -333,6 +347,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not _save_dialog_kind.is_empty() and event.is_action_pressed("ui_cancel"):
 		_dismiss_save_dialog()
 		get_viewport().set_input_as_handled()
+
+
+func _open_optional_wardrobe() -> void:
+	if _starting or not _save_dialog_kind.is_empty() or not is_instance_valid(wardrobe_router): return
+	wardrobe_router.open_location("start", L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, "", true)
 
 
 func _on_new() -> void:

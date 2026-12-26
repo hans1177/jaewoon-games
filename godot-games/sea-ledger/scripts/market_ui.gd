@@ -7,6 +7,8 @@ const Knowledge = preload("res://scripts/knowledge.gd")
 ## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
 
 signal closed
+var wardrobe_router: Control
+var wardrobe_docked: Callable
 
 var port_id := ""
 var list: VBoxContainer
@@ -28,6 +30,7 @@ const INK := Color(0.20, 0.12, 0.05)
 const INK_SOFT := Color(0.38, 0.27, 0.15)
 
 func _ready() -> void:
+	if is_instance_valid(wardrobe_router): wardrobe_router.availability_changed.connect(refresh)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
@@ -299,6 +302,16 @@ func _yard_tab() -> void:
 # 항구 탭: 시설마다 카드 하나(있는 시설만)
 func _port_tab() -> void:
 	var GS = GameState
+	if is_instance_valid(wardrobe_router) and wardrobe_docked.is_valid() and wardrobe_docked.call():
+		for location: String in ["tailor", "barber", "cobbler"]:
+			if not wardrobe_router.available(location, port_id, false, true, true): continue
+			var b := UISkin.button(wardrobe_router.label("visit", L.lang), "paper", Vector2(110, 58))
+			b.name = "Wardrobe_" + location
+			b.pressed.connect(func():
+				if wardrobe_docked.call():
+					wardrobe_router.open_location(location, L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if GameState.nation_id == "portugal" and ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, port_id, false, true, true))
+			_card(wardrobe_router.label(location, L.lang), wardrobe_router.label("preview", L.lang), [b])
+			b.custom_minimum_size.y = maxf(44.0, b.custom_minimum_size.y)
 	# 투자
 	var lv: int = GS.harbor_level(port_id)
 	var hi: Dictionary = GS.data.get("HarborInvest", {})

@@ -1,0 +1,138 @@
+extends Control
+## The real game receives only a trusted, pinned production catalog and
+## explicit starter/owned/merchant assembly IDs from a separately reviewed caller.
+## Without that handoff all entry points stay hidden. This router never changes
+## money, ownership, player saves or GameState. Port locations are preview-only
+## until a reviewed acquisition system is connected.
+signal availability_changed
+signal selection_requested(location: String, selection: Dictionary, portrait: Dictionary)
+const Registry = preload("res://scripts/wardrobe_location_registry.gd")
+const PanelUI = preload("res://scripts/avatar_customization_panel.gd")
+const START := "start"
+const TAILOR := "tailor"
+const BARBER := "barber"
+const COBBLER := "cobbler"
+const CABIN := "cabin"
+const PORT_ROUTES := [TAILOR, BARBER, COBBLER]
+const LABELS := {
+	START: ["외형 미리 꾸미기 (선택)", "Customize appearance (optional)", "外見を設定（任意）", "自定义外观（可选）"],
+	TAILOR: ["의상점", "Tailor", "仕立屋", "裁缝店"],
+	BARBER: ["이발소", "Barber", "理髪店", "理发店"],
+	COBBLER: ["구두점", "Cobbler", "靴屋", "鞋匠铺"],
+	CABIN: ["선장실 옷장", "Captain's wardrobe", "船長室の衣装棚", "船长室衣柜"],
+	"visit": ["둘러보기", "Browse", "見る", "浏览"],
+	"preview": ["미리보기 전용 · 구매 또는 착용 저장은 아직 지원되지 않습니다.", "Preview only · purchasing and saving appearances are not yet available.", "試着プレビューのみ・購入と保存は未対応です。", "仅供预览·暂不支持购买或保存外观。"],
+}
+var _catalog_path := ""
+var _catalog_sha := ""
+var _starter: Array = []
+var _owned: Array = []
+var _merchant: Dictionary = {}
+var _diagnostic := false
+var _panel: Control
+var _registry: Registry
+var _initial_id := ""
+var _active_location := ""
+var _return_focus: Control
+
+static func label(key: String, lang: String) -> String:
+	if not LABELS.has(key): return ""
+	return LABELS[key][maxi(0, Registry.LANGS.find(lang))]
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	hide()
+
+func configure_approved(path: String, sha: String, starter: Array, owned: Array, merchant_by_port: Dictionary, current_id := "", diagnostic := false) -> bool:
+	if visible: return false
+	_catalog_path = ""; _catalog_sha = ""; _starter = []; _owned = []; _merchant = {}; _initial_id = ""
+	availability_changed.emit()
+	_diagnostic = diagnostic and OS.is_debug_build()
+	if diagnostic and not _diagnostic: return false
+	var probe := Registry.new()
+	if not probe.open_catalog(path, sha, _diagnostic): return false
+	var known := {}
+	for row: Dictionary in probe.approved_assemblies("en"): known[row.id] = true
+	for ids in [starter, owned]:
+		for id: Variant in ids:
+			if not known.has(id): return false
+	for port: Variant in merchant_by_port:
+		if port != "lisbon" or not merchant_by_port[port] is Dictionary: return false
+		for loc: Variant in merchant_by_port[port]:
+			if not loc in PORT_ROUTES or not merchant_by_port[port][loc] is Array: return false
+			for id: Variant in merchant_by_port[port][loc]:
+				if not known.has(id): return false
+	if current_id != "" and not current_id in owned: return false
+	_catalog_path = path; _catalog_sha = sha
+	_starter = starter.duplicate(); _owned = owned.duplicate()
+	_merchant = merchant_by_port.duplicate(true); _initial_id = current_id
+	availability_changed.emit()
+	return true
+
+func _ids(location: String, port_id: String, at_title: bool, session_active: bool, docked: bool) -> Array:
+	if _catalog_path.is_empty() or FileAccess.get_sha256(_catalog_path) != _catalog_sha: return []
+	if location == START: return _starter if at_title and not session_active else []
+	if at_title or not session_active: return []
+	if location == CABIN: return _owned
+	if location in PORT_ROUTES and docked and port_id == "lisbon": return _merchant.get(port_id, {}).get(location, [])
+	return []
+
+func available(location: String, port_id := "", at_title := false, session_active := false, docked := false) -> bool:
+	return not _ids(location, port_id, at_title, session_active, docked).is_empty()
+
+func open_location(location: String, lang: String, portrait: Texture2D, port_id := "", at_title := false, session_active := false, docked := false) -> bool:
+	if visible or not available(location, port_id, at_title, session_active, docked): return false
+	var ids := _ids(location, port_id, at_title, session_active, docked)
+	_registry = Registry.new()
+	if not _registry.open_location_catalog(_catalog_path, _catalog_sha, ids, _diagnostic): return false
+	var first: String = _initial_id if _initial_id in ids else String(ids[0])
+	if not _registry.begin_from(first): return false
+	_active_location = location
+	_return_focus = get_viewport().gui_get_focus_owner()
+	var panel := PanelUI.new()
+	_panel = panel
+	# All routes currently preview-only; the actual game save/equip command is
+	# intentionally left to a later integration with verified assets/ownership.
+	panel.configure(_registry, portrait, lang, _diagnostic)
+	panel.set_preview_only(true, label("preview", lang))
+	panel.canceled.connect(close_location)
+	panel.apply_requested.connect(func(selection: Dictionary, captured: Dictionary):
+		if _diagnostic or location in PORT_ROUTES: return
+		if selection.get("appearance_id", "") in ids:
+			selection_requested.emit(location, selection, captured))
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	show()
+	return true
+
+func close_location() -> void:
+	if is_instance_valid(_panel):
+		remove_child(_panel)
+		_panel.queue_free()
+	_panel = null
+	_registry = null
+	_active_location = ""
+	hide()
+	if is_instance_valid(_return_focus): _return_focus.grab_focus()
+	_return_focus = null
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close_location()
+		get_viewport().set_input_as_handled()
+
+## Quick choices are suggestions only. They never change the committed look.
+func quick_choices(lang: String) -> Array[Dictionary]:
+	if not visible or not is_instance_valid(_registry): return []
+	return _registry.approved_assemblies(lang)
+
+func preview_quick_choice(id: String) -> bool:
+	if not visible or not is_instance_valid(_panel): return false
+	return _panel.stage_preview_preset(id)
+
+func preview_random_choice(lang: String, rng: RandomNumberGenerator) -> bool:
+	if rng == null: return false
+	var rows := quick_choices(lang)
+	if rows.is_empty(): return false
+	return preview_quick_choice(rows[rng.randi_range(0, rows.size() - 1)].id)
