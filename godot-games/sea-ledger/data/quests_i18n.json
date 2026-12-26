@@ -7237,5 +7237,325 @@
       "summary": "获得至少5份补给品",
       "ending": "补给也准备好了。现在去找学者，问问该调查哪里吧。"
     }
+  },
+  "intro_card_1": {
+    "en": {
+      "name": "The sailors' card table",
+      "hook": "A card game has its own course. The first card opens the way, the last pays the price. First, review the deck I lent you.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Review the practice loan deck",
+      "ending": "You've reviewed the deck. Now let's see whether that order works in a match."
+    },
+    "ja": {
+      "name": "船員たちのカード卓",
+      "hook": "カードにも航路がある。最初の一枚が道を開き、最後の一枚が代償を払う。まず私が貸したデッキの構成を確認したまえ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "練習用の貸し出しデッキを確認する",
+      "ending": "デッキを確認したな。では、その順序が勝負で通用するか見てみよう。"
+    },
+    "zh_CN": {
+      "name": "船员们的牌桌",
+      "hook": "牌局也有自己的航线。第一张牌开路，最后一张牌付出代价。先看看我借给你的牌组构成吧。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "查看练习用借用牌组",
+      "ending": "已经查看牌组了。现在看看这个顺序在对局中是否可行。"
+    }
+  },
+  "intro_card_2": {
+    "en": {
+      "name": "A match of three rounds",
+      "hook": "If you try to win every exchange in the first round, you'll have nothing left for the third. Choose when to withdraw in a practice match.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Win a practice card match",
+      "ending": "Now you know passing is a move too. Test yourself against a sailor rather than the assigned practice opponent."
+    },
+    "ja": {
+      "name": "三ラウンドの勝負",
+      "hook": "一つのラウンドで全てを勝ち取ろうとすると、第三ラウンドに出すカードがなくなる。練習戦でどの時点で退くか選んでみたまえ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "カード練習戦に勝利する",
+      "ending": "パスするのも一つの手だと分かったな。次は指定された練習相手ではなく、船員と勝負してみたまえ。"
+    },
+    "zh_CN": {
+      "name": "三轮较量",
+      "hook": "如果第一轮就想赢下所有较量，第三轮便没有牌可出了。在练习赛里选择何时退让吧。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "赢得一次卡牌练习赛",
+      "ending": "明白跳过也是一种策略了吧？接下来与船员较量，而不是指定的练习对手。"
+    }
+  },
+  "intro_card_3": {
+    "en": {
+      "name": "First real card match",
+      "hook": "Your opponent will read your next move from the first card you choose. Use your own deck if you have one, or borrow the instructor's deck for now and win the match.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Win one introductory card match",
+      "ending": "Your victory is confirmed. I'll record the choices you made today in the ship's log."
+    },
+    "ja": {
+      "name": "初めての実戦カード対決",
+      "hook": "相手は君の選んだ最初の一枚から次の手を読むだろう。自分のデッキがあれば使い、なければ今回は教官のデッキを借りて勝ってみたまえ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "入門対決に一度勝利する",
+      "ending": "勝利を確認したぞ。今日君が下した選択も船の航海日誌に記録しておこう。"
+    },
+    "zh_CN": {
+      "name": "首次实战卡牌对决",
+      "hook": "对手会从你选择的第一张牌推测下一步。已有自己的牌组就用它，否则这次借用教官的牌组，试着获胜吧。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "赢得一次入门对决",
+      "ending": "已确认你的胜利。你今天做出的选择也会记在船舶航海日志里。"
+    }
+  },
+  "intro_haggle_1": {
+    "en": {
+      "name": "A merchant's scales",
+      "hook": "A merchant's first asking price is often not their final price. Try bargaining successfully on your next purchase.\nRelated encyclopedia: Ledger keeping (reference record).",
+      "summary": "Win one bargaining minigame",
+      "ending": "A fine deal. Reading the other person's expression is as important as reading the ledger."
+    },
+    "ja": {
+      "name": "商人の秤",
+      "hook": "商人の最初の言い値が最後の値とは限りません。次の仕入れで一度、値段交渉を成功させてください。\n関連百科事典：帳簿の記録（参考記録）。",
+      "summary": "値段交渉ミニゲームに一度成功する",
+      "ending": "よい取引でした。相手の表情を読むことも帳簿を読むことと同じくらい大切です。"
+    },
+    "zh_CN": {
+      "name": "商人的秤",
+      "hook": "商人最初报的价，往往并非最后的价。请在下一次进货时成功议价一次。\n相关百科：账册记录（参考记录）。",
+      "summary": "成功完成一次议价小游戏",
+      "ending": "这是一笔好交易。观察对方的表情，与读懂账册同样重要。"
+    }
+  },
+  "intro_contract_1": {
+    "en": {
+      "name": "A contract built on trust",
+      "hook": "Deadlines on guild contracts matter as much as money. Take a formal transport contract and deliver the promised cargo on time.\nRelated encyclopedia: Bill of exchange (reference record).",
+      "summary": "Deliver one formal guild transport contract",
+      "ending": "I've recorded receipt of the cargo. A reputation as a captain who keeps promises will help your next deal."
+    },
+    "ja": {
+      "name": "信頼の輸送契約",
+      "hook": "ギルドの契約書では金額と同じく期限が大切です。正式な輸送契約を引き受け、約束した貨物を期限内に引き渡してください。\n関連百科事典：為替手形（参考記録）。",
+      "summary": "正式なギルド輸送契約を一件納品する",
+      "ending": "受取帳簿に確認を記しました。約束を守る船長という評判は、次の取引にも役立つでしょう。"
+    },
+    "zh_CN": {
+      "name": "信任的运输合同",
+      "hook": "行会合同上的期限与金钱同样重要。请接受正式运输合同，按时交付约定的货物。\n相关百科：汇票（参考记录）。",
+      "summary": "交付一份正式行会运输合同",
+      "ending": "已在验收账册中确认。守信用的船长这一声誉，也会有助于下一笔交易。"
+    }
+  },
+  "intro_land_1": {
+    "en": {
+      "name": "First steps in swordplay",
+      "hook": "A keen eye for an opening matters more than a wide swing. In the field, evade an attack and link two consecutive hits.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Achieve a best combo of 2 in land combat",
+      "ending": "Your movements are starting to flow together. Next time, look for an opening instead of rushing in recklessly."
+    },
+    "ja": {
+      "name": "剣術の第一歩",
+      "hook": "剣を大きく振ることより、相手の隙を見る目が大切だ。現地で攻撃をかわし、二回の連続攻撃をつないでみたまえ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "地上戦闘の最大コンボ2回を達成する",
+      "ending": "少しずつ動きがつながってきたな。次も無理に突っ込まず、隙を見極めたまえ。"
+    },
+    "zh_CN": {
+      "name": "剑术的第一步",
+      "hook": "比起大幅挥剑，看出对手的破绽更重要。在实地避开攻击，试着连续命中两次吧。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "地面战斗最高连击达到2次",
+      "ending": "动作渐渐连贯起来了。下次也别贸然冲上去，要留意破绽。"
+    }
+  },
+  "intro_research_1": {
+    "en": {
+      "name": "From knowledge to technology",
+      "hook": "Observation does not end on paper. Build on what you understand, review the research requirements and cost, and complete one technology.\nRelated encyclopedia: Scientific method (reference record).",
+      "summary": "Complete research on one technology",
+      "ending": "Your research has borne fruit. Let us see in the next record how this knowledge can serve an actual voyage."
+    },
+    "ja": {
+      "name": "知識を技術へ",
+      "hook": "観察記録は紙の上で終わるものではありません。理解した知識を基に研究条件と費用を確認し、技術を一つ完成させてください。\n関連百科事典：科学的方法（参考記録）。",
+      "summary": "技術を一つ研究完了する",
+      "ending": "研究が実を結びましたね。次の記録では、この知識が実際の航海でどう役立つか見てみましょう。"
+    },
+    "zh_CN": {
+      "name": "将知识化为技术",
+      "hook": "观察记录并不会止于纸上。以已经理解的知识为基础，查看研究条件和费用，完成一项技术研究吧。\n相关百科：科学方法（参考记录）。",
+      "summary": "完成一项技术研究",
+      "ending": "研究有了成果。下一份记录中，我们来看看这些知识如何用于实际航行。"
+    }
+  },
+  "intro_bank_1": {
+    "en": {
+      "name": "First deposit ledger",
+      "hook": "A heavy purse is not always an advantage at sea. Deposit at least ten of the coins you earned through trade in the bank.\nRelated encyclopedia: Bill of exchange (reference record).",
+      "summary": "Deposit at least 10 coins in the bank",
+      "ending": "I've entered the deposit in the ledger. Make sure you also understand how to withdraw funds when needed and how loan interest works."
+    },
+    "ja": {
+      "name": "最初の預金台帳",
+      "hook": "航海中、財布が重いことが必ずしもよいとは限りません。交易で得た金のうち10コイン以上を銀行に預けてみてください。\n関連百科事典：為替手形（参考記録）。",
+      "summary": "銀行に10コイン以上預金する",
+      "ending": "預金台帳に記入しました。必要なときの引き出し方と貸付利息についても確認しておいてください。"
+    },
+    "zh_CN": {
+      "name": "第一份存款账册",
+      "hook": "航行时钱袋沉甸甸的并不一定是好事。请把贸易所得中的至少10金币存入银行。\n相关百科：汇票（参考记录）。",
+      "summary": "在银行存入至少10金币",
+      "ending": "已记入存款账册。也请了解需要时如何取款，以及贷款利息的计算方式。"
+    }
+  },
+  "intro_title_1": {
+    "en": {
+      "name": "Your first title",
+      "hook": "The palace considers your reputation or your actual contribution to this country. Meet either requirement and request a formal audience.\nRelated encyclopedia: Reading maritime law codes (reference record).",
+      "summary": "Receive your first title through the existing palace audience",
+      "ending": "You have earned your first title. Now show conduct worthy of that name."
+    },
+    "ja": {
+      "name": "最初の爵位",
+      "hook": "王宮はあなたの名声、またはこの国への実際の貢献を見ています。いずれかの条件を満たしてから正式な謁見を願い出てください。\n関連百科事典：海商法典の解読（参考記録）。",
+      "summary": "既存の王宮謁見で最初の爵位を得る",
+      "ending": "最初の爵位を得ましたね。今後はその名にふさわしい振る舞いを示してください。"
+    },
+    "zh_CN": {
+      "name": "首次获得爵位",
+      "hook": "王宫看重你的名望，或者你对本国作出的实际贡献。满足其中一项条件后，请请求正式觐见。\n相关百科：解读海商法典（参考记录）。",
+      "summary": "通过现有王宫觐见获得首个爵位",
+      "ending": "你获得了第一个爵位。现在请用行动证明你配得上这个称号。"
+    }
+  },
+  "intro_war_1": {
+    "en": {
+      "name": "With the fleet",
+      "hook": "A fleet cannot act on the courage of one flagship alone. Prepare your flotilla and combat profession, and join a fleet battle in the recommended waters.\nRelated encyclopedia: Seas where pirates hide (reference record).",
+      "summary": "Complete one fleet battle",
+      "ending": "I've received your mission report. Review the state of your flotilla and each ship's role, and prepare for the next sortie."
+    },
+    "ja": {
+      "name": "艦隊と共に",
+      "hook": "旗艦一隻の勇気だけでは艦隊は動かない。船団と戦闘職の準備を整え、推奨海域の艦隊戦に参加したまえ。\n関連百科事典：海賊が潜む海域（参考記録）。",
+      "summary": "艦隊戦を一度完遂する",
+      "ending": "作戦報告を受け取ったぞ。船団の状態と各船の役割を振り返り、次の出撃に備えたまえ。"
+    },
+    "zh_CN": {
+      "name": "与舰队并肩",
+      "hook": "仅凭一艘旗舰的勇气，无法让整支舰队运转。做好船队和战斗职业的准备，参加推荐海域的舰队战吧。\n相关百科：海盗常藏身的海域（参考记录）。",
+      "summary": "完成一次舰队战",
+      "ending": "已收到作战报告。回顾船队状况和各船的职责，为下一次出击做好准备。"
+    }
+  },
+  "intro_codex_1": {
+    "en": {
+      "name": "My discovery ledger",
+      "hook": "A new discovery deserves more than a name written down and forgotten. Find three knowledge cards through exploration, and record them by subject.\nRelated encyclopedia: Collection of botanical specimens (reference record).",
+      "summary": "Discover 3 knowledge cards",
+      "ending": "Three discoveries gathered. Comparing those different records may reveal where to look next."
+    },
+    "ja": {
+      "name": "私の発見台帳",
+      "hook": "新しい発見は名前だけ記して終わりにするには惜しいものです。探検で知識カードを三枚見つけ、分野ごとに記録してください。\n関連百科事典：植物標本集（参考記録）。",
+      "summary": "知識カードを3枚発見する",
+      "ending": "三つの発見が集まりましたね。異なる記録を比較すれば、次に調べる場所も見えてくるでしょう。"
+    },
+    "zh_CN": {
+      "name": "我的发现账册",
+      "hook": "新的发现不应只记下名字就搁置一旁。请通过探索找到三张知识卡，并按领域记录下来。\n相关百科：植物标本集（参考记录）。",
+      "summary": "发现3张知识卡",
+      "ending": "已经积累了三项发现。比较不同的记录，或许能看出下一步该调查哪里。"
+    }
+  },
+  "intro_yard_3": {
+    "en": {
+      "name": "A hull that withstands waves",
+      "hook": "For a ship that must face rough seas for long periods, repairs alone may not be enough. At the shipyard, compare the price of hull reinforcement and its effect on cargo space, then reinforce the hull by one level.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Reinforce flagship hull by at least 1 level",
+      "ending": "Reinforcement is complete. Strength comes at the price of weight, so check your load before sailing."
+    },
+    "ja": {
+      "name": "波に耐える船体",
+      "hook": "長く荒波にさらされる船なら修理だけでは足りないこともあります。造船所で船体補強の費用と船倉への影響を比べ、一段階補強してみてください。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "旗艦の船体補強を1段階以上行う",
+      "ending": "補強が終わりました。強さには重量という代償があるので、出航前に積載状態も確認してください。"
+    },
+    "zh_CN": {
+      "name": "抵御风浪的船体",
+      "hook": "如果船只要长时间面对汹涌海浪，仅靠维修可能不够。请在造船厂比较船体加固的费用和货舱变化，再进行一次升级。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "旗舰船体加固至少1级",
+      "ending": "加固完成了。坚固也要付出重量的代价，出航前请检查装载情况。"
+    }
+  },
+  "intro_gear_1": {
+    "en": {
+      "name": "The captain's equipment chest",
+      "hook": "Each captain is familiar with different tools. Review the abilities and requirements of your equipment, then equip one item yourself.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Equip at least one item you own",
+      "ending": "Now you have an item equipped. Choose tools suited to the battle or voyage ahead."
+    },
+    "ja": {
+      "name": "船長の装備箱",
+      "hook": "船長によって使い慣れた道具は異なる。所持する装備の性能と条件を確認し、一つ自分で装着したまえ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "所持装備を一つ以上装着する",
+      "ending": "装備を一つ身に付けたな。戦闘と航海に合わせ、必要な道具を選んで使いたまえ。"
+    },
+    "zh_CN": {
+      "name": "船长的装备箱",
+      "hook": "每位船长趁手的工具各不相同。看看已拥有装备的性能和条件，亲自装备其中一件吧。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "装备至少一件已拥有的装备",
+      "ending": "你已经配备了一件装备。根据战斗和航行需要选择合适的工具吧。"
+    }
+  },
+  "intro_support_1": {
+    "en": {
+      "name": "A companion's talent",
+      "hook": "At sea, a companion who understands the situation before orders are given is valuable. Check their recommended station in the captain's cabin and assign them there. A companion in the right post will use their support abilities on their own.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Assign a recruited companion to their recommended station",
+      "ending": "Your companion now has the right place to show their talent. In the next battle, watch for when they lend their support."
+    },
+    "ja": {
+      "name": "仲間の才能",
+      "hook": "海の上では命令を出す前に状況を読める仲間は貴重だ。船長室で仲間の推奨職を確認し、その役割を任せたまえ。適した職に就いた仲間は自ら支援能力を発揮するぞ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "雇った仲間を推奨職に配置する",
+      "ending": "才能を発揮する場を得た仲間は、さらに頼もしくなるな。次の戦いでは、いつ力を貸してくれるか注目したまえ。"
+    },
+    "zh_CN": {
+      "name": "伙伴的才能",
+      "hook": "在海上，尚未下令便能看懂局势的伙伴弥足珍贵。请在船长室查看伙伴的推荐职务，把那个岗位交给他。处在合适岗位的伙伴会主动发挥支援能力。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "将招募的伙伴安排到推荐职务",
+      "ending": "伙伴终于有了施展才能的位置，也更可靠了。下一场战斗中，留意他们何时提供支援吧。"
+    }
+  },
+  "intro_mastery_1": {
+    "en": {
+      "name": "A familiar weapon",
+      "hook": "Even a fine weapon is only a burden if you are unfamiliar with it. Use it in land combat, then check your record under Growth and Mastery in the captain's cabin.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Gain at least 1 weapon mastery XP",
+      "ending": "Your mastery has been recorded. Keep practicing steadily toward the next level, without rushing."
+    },
+    "ja": {
+      "name": "手に馴染んだ武器",
+      "hook": "よい武器でも手に馴染まなければ重いだけです。地上戦闘で実際に使い、船長室の成長・熟練で記録を確認してください。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "武器熟練経験値を1以上獲得する",
+      "ending": "熟練の記録が残りましたね。焦らず次の段階まで着実に練習してください。"
+    },
+    "zh_CN": {
+      "name": "趁手的武器",
+      "hook": "再好的武器，不熟悉也只是沉重的负担。请在地面战斗中实际使用它，然后到船长室的成长与熟练界面查看记录。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "获得至少1点武器熟练经验值",
+      "ending": "熟练记录已经留下了。不要着急，稳步练习，直到下一阶段。"
+    }
+  },
+  "intro_cannon_1": {
+    "en": {
+      "name": "New ship guns",
+      "hook": "Choosing guns by power alone can make a ship too heavy. At the shipyard, compare weight, price and attack performance, then equip the flagship with a gun other than its default one.\nRelated encyclopedia: Old sailing log (reference record).",
+      "summary": "Equip a ship gun other than the default gun",
+      "ending": "The new gun is confirmed. See how the gunfire differs in your next naval battle."
+    },
+    "ja": {
+      "name": "新しい艦砲",
+      "hook": "艦砲を威力だけで選ぶと船が重くなりやすい。造船所で重量と価格、攻撃性能を比べ、基本艦砲以外のものを旗艦に装備したまえ。\n関連百科事典：古い航海日誌（参考記録）。",
+      "summary": "基本艦砲以外の艦砲を装備する",
+      "ending": "新しい艦砲を確認したぞ。次の海戦で砲撃の違いを実際に感じてみたまえ。"
+    },
+    "zh_CN": {
+      "name": "新的舰炮",
+      "hook": "只看火炮威力来选择，很容易让船只变得太重。请在造船厂比较重量、价格和攻击性能，为旗舰装备非默认舰炮。\n相关百科：旧航海日志（参考记录）。",
+      "summary": "装备一门非默认舰炮",
+      "ending": "已确认新舰炮。下次海战时亲自感受炮击的差异吧。"
+    }
   }
 }
