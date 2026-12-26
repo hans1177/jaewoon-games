@@ -580,3 +580,14 @@ func _cancel_pressed()->void:
 	_preview.clear_preview()
 	_refresh()
 	canceled.emit()
+
+func focus_full_body_capture()->bool:
+	if _scope()!=Access.REAL_SCOPE or _busy or not verified_render_ready():return false
+	_scroll.ensure_control_visible(_preview)
+	return _preview.view_direction("front")
+
+func full_body_capture_receipt()->Dictionary:
+	if _scope()!=Access.REAL_SCOPE or _busy or not is_visible_in_tree() or not verified_render_ready():return {}
+	var receipt:=_preview.full_display_receipt(_registry)
+	if receipt.is_empty() or not _scroll.get_global_rect().encloses(receipt.rect):return {}
+	return receipt
