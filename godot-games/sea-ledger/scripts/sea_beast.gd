@@ -169,7 +169,8 @@ func _long_tick(d: float) -> void:
 	var b: Dictionary = bodies[0]
 	var p: PackedVector3Array = b.p
 	var neck := 8                      # 앞 8점 = 물 위로 세운 목
-	var up: float = c[4] * _rise()
+	var up: float = c[4] * 0.84 * _rise()
+	rotation.y = -1.02 + 0.10 * sin(t * 0.21)   # 몸은 비스듬히(긴 몸이 옆으로 보이게), 고개는 내 배로
 	var hum := float(c[5])
 	var lunge := 0.0
 	var aim := Vector3(0, 0, -1)
@@ -178,9 +179,15 @@ func _long_tick(d: float) -> void:
 		aim = to_local(hit_at)
 	var reach := Vector3(aim.x, 0, aim.z)
 	var far := minf(reach.length(), 34.0)
+	if hit_t < 0.0 and view.main.get("ship"):
+		reach = to_local(view.main.ship.global_position)
+		reach.y = 0.0
 	reach = reach.normalized() if reach.length() > 0.1 else Vector3(0, 0, -1)
+	if hit_t < 0.0:   # 쉴 때는 목이 꺾이지 않는 만큼만 돌아본다
+		var ry := clampf(atan2(-reach.x, -reach.z), -1.05, 1.05)
+		reach = Vector3(-sin(ry), 0, -cos(ry))
 	var sway := sin(t * 0.62) * 3.2 + sin(t * 1.37 + 0.8) * 1.0
-	var hd := Vector3(sway, up * (0.88 + 0.10 * sin(t * 0.45)) + sin(t * 1.1) * 0.5, -6.0) - reach * -1.0 * lunge * far * 0.8 + Vector3(0, -up * 0.78 * clampf(lunge, 0.0, 1.0), 0)
+	var hd := Vector3(sway, up * (0.88 + 0.10 * sin(t * 0.45)) + sin(t * 1.1) * 0.5, -4.0) + reach * 6.0 - reach * -1.0 * lunge * far * 0.8 + Vector3(0, -up * 0.78 * clampf(lunge, 0.0, 1.0), 0)
 	for i in N:
 		var k := float(i) / (N - 1)
 		var q: Vector3
