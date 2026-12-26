@@ -412,9 +412,9 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD knowledge ", kmy, kr, GameState.fame - kf0, kexp)
-	var st := _smoke_story()
-	ok += st[0]
-	bad += st[1]
+	for part in [_smoke_story(), _smoke_life()]:
+		ok += part[0]
+		bad += part[1]
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
@@ -494,6 +494,91 @@ func _smoke_story() -> Array:
 	var back: Dictionary = S.restore(js)
 	check.call("save roundtrip", back.companions == ["n_portugal"] and int(back.drama.debt) == 3000 and back.history.seen.has("reformation_95"), back)
 	check.call("old save", S.restore(null).companions.is_empty() and S.restore({"companions": ["없는사람"], "history": 3}).companions.is_empty())
+	return r
+
+
+# 생활 엔진 검사: 원판 추출 표본 대조 + 조업·사냥·요리·공방·농사를 처음부터 끝까지
+func _smoke_life() -> Array:
+	var G = GameState
+	var S = G.Saga
+	var F = G.Life
+	var r := [0, 0]
+	var check := func(name: String, good: bool, info: Variant = "") -> void:
+		if good: r[0] += 1
+		else:
+			r[1] += 1
+			print("BAD life ", name, " ", info)
+	var miss: Array = F.self_test()
+	check.call("original samples", miss.is_empty(), miss.slice(0, 3))
+	G.new_game("portugal")
+	S.drama_start("repay")
+	# 조업: 무리 1(3마리) 완벽 + 무리 2(2마리) 서툼 = 4마리, 같은 무리 두 번·시간 초과는 무효, 하루 세 번
+	var run: Dictionary = F.fish_start(1)
+	var res: Dictionary = F.fish_finish(run, [{"i": 0, "q": 1.0}, {"i": 0, "q": 1.0}, {"i": 1, "q": 0.5}], 60.0)
+	check.call("fish", int(G.cargo.get("fish", 0)) == 4 and F.count("catch", "fish") == 4 and res.n == 2, [res, G.cargo])
+	var short: Dictionary = F.fish_finish(run, [{"i": 2, "q": 1.0}, {"i": 3, "q": 1.0}], 4.5)
+	check.call("fish time cap", short.n == 1, short)
+	F.fish_start(2)
+	F.fish_start(3)
+	check.call("fish daily", F.fish_start(4).is_empty() and F.left_today("catch") == 0)
+	var c0: int = G.coins
+	S.settle()
+	check.call("gather stage", G.coins == c0 + 150, G.coins - c0)
+	# 사냥: 사슴 머리 명중 가죽 2·보급 3
+	G.cargo = {}
+	G.basis = {}
+	var s0: int = G.supplies
+	var h: Dictionary = F.hunt_finish({"spawns": ["deer", "quail"]}, [{"i": 0, "head": true}, {"i": 1, "head": false}], 30.0)
+	check.call("hunt", int(G.cargo.get("leather", 0)) == 2 and G.supplies == s0 + 4 and F.count("hunt") == 2 and int(G.saga.hunted.deer) == 1, [h, G.cargo])
+	# 의뢰: 시작 전 활동은 안 세고, 시작한 뒤 잡은 것만 센다
+	G.port_id = "bergen"
+	var q := Quests.by_id("q_life_bergen_cod_1")
+	var v0: String = G.quest_visible(q)
+	G.quest_start("q_life_bergen_cod_1")
+	var p0: int = G.quest_progress(q)
+	F.record("catch", "fish", 6)
+	check.call("life quest", v0 == "" and p0 == 0 and G.quest_progress(q) == 6 and G.quest_claim("q_life_bergen_cod_1")[0][0] == "Q_DONE_MSG", [v0, p0])
+	# 요리: 치즈 우유 수프에 생선 더하기 → 새 레시피, 재료는 줄지 않음, 같은 조합은 거절, 상극은 실패
+	G.port_id = "amsterdam"
+	G.cargo = {"fish": 1, "wine": 1}
+	var d1: Dictionary = F.develop("base:amsterdam", "add", 0, "fish")
+	var d2: Dictionary = F.develop("base:amsterdam", "add", 0, "fish")
+	var d3: Dictionary = F.develop("base:amsterdam", "add", 0, "wine")
+	check.call("cook", d1.ok and d2.why == "CK_KNOWN" and d3.why == "CK_FAIL_CLASH" and int(G.cargo.fish) == 1 and F.count("cook") == 1, [d1, d2, d3])
+	# 공방: 런던 연구 → 보고 → 주문 → 양모 4 → 암스테르담 납품 → 정식 공방에서 양모 2로 직물 1
+	G.port_id = "london"
+	G.cargo = {"wool": 8}
+	G.basis = {"wool": 10.0}
+	G.coins = 100
+	for i in 4:
+		F.shop_go()
+	var packed: bool = int(G.cargo.wool) == 4 and G.cargo_used() == 6
+	G.port_id = "amsterdam"
+	F.shop_go()
+	G.port_id = "london"
+	var mk: Array = F.shop_make("r_cloth_wool", 2)
+	check.call("workshop", packed and mk[0] == "WS_MADE" and int(G.cargo.get("p_cloth_wool", 0)) == 2 and not G.cargo.has("wool") and G.coins == 92 and absf(float(G.basis.p_cloth_wool) - 24.0) < 1e-6 and F.count("craft") == 2, [packed, mk, G.cargo, G.coins, G.basis])
+	# 농사: 부산 논 — 보기·보고·연구·실습(심기→돌보기→거두기→보고)·내 논
+	G.new_game("korea")
+	var site: Dictionary = {}
+	for f in F.farm_sites():
+		if f.id == "busan_rice": site = f
+	var steps: Array = []
+	for i in 40:
+		var st: Dictionary = F.farm_state(site) if not site.is_empty() else {"step": "none"}
+		if str(st.step) == "":
+			G.day += 1
+			continue
+		steps.append(st.step)
+		F.farm_do(site)
+		if steps.count("harvest") == 2: break
+	check.call("farm", steps == ["observe", "report", "study", "permit", "plant", "tend", "harvest", "submit", "open", "plant", "tend", "harvest"] and int(G.cargo.get("rice", 0)) == 2 and F.count("harvest", "rice") == 2, [steps, G.cargo])
+	var back: Dictionary = S.restore(JSON.parse_string(JSON.stringify(G.saga)))
+	check.call("life save", int(back.life.harvest["*"]) == 2 and back.farm.parcels.has("busan_rice") and S.restore({"farm": 3, "workshop": {"stage": "licensed"}}).workshop.is_empty(), back.farm)
+	# 입문 의뢰: 동료 영입 → 첫 의뢰 완료 → 다음 단계 열림
+	S.recruit("n_korea")
+	var it: Array = G.quest_claim("intro_tavern_1")
+	check.call("starter chain", it[0][0] == "Q_DONE_MSG" and G.quest_visible(Quests.by_id("intro_guild_1")) == "Q_NEED_AFTER" and G.quest_visible(Quests.by_id("intro_tavern_2")) == "", it)
 	return r
 
 
@@ -808,11 +893,24 @@ func _refresh_port_growth(pid: String) -> void:
 	rendered_port_level = level
 
 # ---------- 배 ----------
+var built_ship := ""
+
+## 배를 사거나 다른 저장을 열면 모델도 바뀐다
+func _swap_ship() -> void:
+	var at := ship.position if ship else Vector3(0, 0, 60)
+	if ship:
+		remove_child(ship)
+		ship.queue_free()
+	_build_ship()
+	ship.position = at
+
 func _build_ship() -> void:
 	ship = Node3D.new()
 	ship.name = "PlayerShip"
 	add_child(ship)
-	var scene: PackedScene = load("res://assets/ships/carrack-v5.glb")
+	built_ship = GameState.ship_id   # 지금 타는 배의 모델(tools/adopt_assets.py 가 연결). 없는 배만 캐랙으로
+	var sp := "res://assets/ships/%s.glb" % built_ship
+	var scene: PackedScene = load(sp if ResourceLoader.exists(sp) else "res://assets/ships/carrack-v5.glb")
 	var model: Node3D = scene.instantiate()
 	ship.add_child(model)
 	_fix_roblox_colors(model)
@@ -1151,6 +1249,8 @@ func _physics_process(delta: float) -> void:
 		if not map_ui.voyage.is_empty():
 			map_ui.voyage["paused"] = true
 		choice_ui.open(str(GameState.voyage_choice.kind))
+	if built_ship != GameState.ship_id and (cinema == null or not cinema.active()):
+		_swap_ship()
 	var filming: bool = cinema != null and cinema.active()
 	if title_ui and title_ui.visible and not shot_title and not filming:
 		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
@@ -1457,6 +1557,53 @@ func _shot_ui(what: String) -> void:
 			if cinema:
 				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
 			wait = 14
+	elif what.begins_with("fish") or what.begins_with("hunt"):   # 촬영: fish·fish_haul·fish_deck·hunt·hunt_kill
+		GameState.new_game("portugal")
+		set_physics_process(true)
+		market.visible = true
+		market.open("lisbon")
+		market.dim.visible = false
+		market.panel_box.visible = false
+		var fishing: bool = what.begins_with("fish")
+		var v: Control = load("res://scripts/%s_view.gd" % ("fishing" if fishing else "hunt")).new()
+		market.add_child(v)
+		v.open(GameState.Life.fish_start(1) if fishing else GameState.Life.hunt_start(7))
+		for i in 12:
+			await get_tree().process_frame
+		if what.begins_with("fish_"):
+			v.net.throw(v._hand(), v._sea(v.schools[0].p))
+			v.phase = "fly"
+			for i in 40:
+				await get_tree().process_frame
+				if v.phase == "haul": break
+			for i in (6 if what == "fish_haul" else 1):
+				await get_tree().process_frame
+			if what == "fish_haul":
+				v.haul_t = 1.6
+				wait = 5
+			else:
+				v.hauls = [{"i": 0, "q": 1.0}, {"i": 1, "q": 1.0}, {"i": 2, "q": 1.0}, {"i": 3, "q": 1.0}, {"i": 4, "q": 1.0}, {"i": 5, "q": 1.0}]
+				v.spent = 60.0
+				v._finish()
+				wait = 26
+		elif what == "hunt":
+			v.beasts[0].n.position = Vector3(v.ex.path_x(-4.0) + 2.0, 0, -4.0)
+			v.beasts[0].t = 99.0
+			wait = 6
+		elif what == "hunt_kill":
+			v.beasts[0].n.position = Vector3(v.ex.path_x(-6.0) + 2.0, 0, -6.0)
+			v._hit(v.beasts[0], true)
+			v.kcam.t = 0.4
+			v.stamp_t = -0.05
+			wait = 12
+	elif what == "life":
+		GameState.new_game("korea")
+		GameState.discovered.clear()
+		GameState.cargo = {"fish": 3, "rice": 2, "pepper": 1}
+		market.visible = true
+		market.open("busan")
+		market.tab = "life"
+		market.refresh()
 	elif what in ["people", "quest", "story"]:
 		GameState.new_game("portugal")
 		GameState.discovered.clear()

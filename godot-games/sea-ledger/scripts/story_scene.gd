@@ -251,7 +251,7 @@ func _card(id: String) -> void:
 	var rs: Control = load("res://scripts/reward_scene.gd").new()
 	add_child(rs)
 	rs.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(id), "rarity": str(d.rarity), "rarity_name": GameState.rarity_name(str(d.rarity)), "desc": GameState.card_desc(id),
-		"icon": UISkin.icon(ex.kind(id)[0]), "why": ex.why(id, GameState.card_origins.get(id, {})), "coins": 0, "fame": 0, "xp": 0})
+		"icon": ex.art(id), "why": ex.why(id, GameState.card_origins.get(id, {})), "coins": 0, "fame": 0, "xp": 0})
 
 
 func _close() -> void:

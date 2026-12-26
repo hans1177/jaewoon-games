@@ -223,11 +223,11 @@ func _page(n: int, side: int) -> Control:
 		if side == 0:   # 그림 쪽
 			v.alignment = BoxContainer.ALIGNMENT_CENTER
 			var ic := TextureRect.new()
-			ic.texture = UISkin.icon(Explore.kind(id)[0])
+			ic.texture = Explore.art(id)
 			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			ic.custom_minimum_size = Vector2(0, ph * 0.42)
+			ic.custom_minimum_size = Vector2(0, ph * (0.66 if ic.texture.resource_path.contains("/cards/") else 0.42))
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(ic)
 			var nm := _lab(GameState.card_name(id), 20 if nar else 34, Color(0.24, 0.12, 0.04), true)
@@ -248,6 +248,9 @@ func _page(n: int, side: int) -> Control:
 				v.add_child(_lab(why, 13 if nar else 20))
 			if not o.is_empty():
 				v.add_child(_lab(L.t("CX_DATE", {"year": 1517 + int(floor(float(o.get("day", 0)) / 365.0)), "port": GameState.port_name(str(o.get("portId", "")))}), 12 if nar else 16, brown))
+			var cr := _credit(id)
+			if cr != "":
+				v.add_child(_lab(cr, 10 if nar else 13, Color(0.50, 0.40, 0.28)))
 	return p
 
 
@@ -326,3 +329,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			_goto(at + 1)
 		elif e.is_action("ui_left"):
 			_goto(at - 1)
+
+
+## 공개 허가 그림의 작가·허가 표기(CC BY 는 표기가 조건)
+static var _cr: Dictionary = {}
+static func _credit(id: String) -> String:
+	if _cr.is_empty():
+		var f := FileAccess.open("res://data/card_credits.json", FileAccess.READ)
+		_cr = JSON.parse_string(f.get_as_text()) if f else {"-": {}}
+	var c: Dictionary = _cr.get(id, {})
+	return "%s (%s)" % [str(c.by), str(c.license)] if not c.is_empty() else ""

@@ -54,11 +54,14 @@ func play(d: Dictionary) -> void:
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	ic.position = Vector2(cs.x * 0.16, cs.y * 0.08)
-	ic.size = Vector2(cs.x * 0.68, cs.y * 0.48)
+	var full: bool = ic.texture != null and ic.texture.resource_path.contains("/cards/")   # 원화는 카드 위쪽을 꽉 채운다
+	ic.position = Vector2(cs.x * 0.05, cs.y * 0.035) if full else Vector2(cs.x * 0.16, cs.y * 0.08)
+	ic.size = Vector2(cs.x * 0.90, cs.y * 0.63) if full else Vector2(cs.x * 0.68, cs.y * 0.48)
+	if full:
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.add_child(ic)
 	var nm := _text(str(d.get("name", "")), 16 if nar else 25, Color(0.20, 0.11, 0.04), true)
-	nm.position = Vector2(8, cs.y * 0.60)
+	nm.position = Vector2(8, cs.y * (0.675 if full else 0.60))
 	nm.size = Vector2(cs.x - 16, cs.y * 0.2)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

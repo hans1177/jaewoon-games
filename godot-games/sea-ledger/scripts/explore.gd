@@ -35,6 +35,12 @@ static func kind(id: String) -> Array:
 	return FIELD.get(str(GameState.card_def(id).get("field", "")), ["book", "WHY_BOOK"])
 
 
+## 카드 그림: 원화가 연결돼 있으면 원화, 아니면 분야 아이콘
+static func art(id: String) -> Texture2D:
+	var p := "res://assets/cards/%s.webp" % id
+	return load(p) as Texture2D if ResourceLoader.exists(p) else UISkin.icon(kind(id)[0])
+
+
 static func why_at(id: String, site_name: String) -> String:
 	return L.t(kind(id)[1], {"site": site_name})
 

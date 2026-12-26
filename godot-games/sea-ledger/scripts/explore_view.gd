@@ -25,43 +25,7 @@ func open(r: Dictionary) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var nar := UISkin.small()
-	var box := SubViewportContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.stretch = true
-	box.stretch_shrink = 2 if nar else 1
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(box)
-	var vp := SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_DISABLED if nar else Viewport.MSAA_2X
-	box.add_child(vp)
-	var env := Environment.new()
-	var sky := Sky.new()
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://shaders/sky_clouds.gdshader")
-	sm.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
-	sm.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
-	sky.sky_material = sm
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.55
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 6.0
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.72, 0.80, 0.80)
-	env.fog_density = 0.006
-	var we := WorldEnvironment.new()
-	we.environment = env
-	vp.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38, 130, 0)
-	sun.light_color = Color(1.0, 0.90, 0.72)
-	sun.light_energy = 1.9
-	sun.shadow_enabled = not nar
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 70.0
-	vp.add_child(sun)
+	var vp := world(self)
 	ex = Scene.new()
 	vp.add_child(ex)
 	ex.build(run.site, Land.spec(str(run.site.port)), true if nar else false, str(run.card))
@@ -136,7 +100,50 @@ func _go() -> void:
 	if out.card != "":
 		var c: Dictionary = GameState.card_def(out.card)
 		rw.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(out.card), "rarity": str(c.rarity), "rarity_name": GameState.rarity_name(str(c.rarity)), "desc": GameState.card_desc(out.card),
-			"icon": UISkin.icon(Explore.kind(out.card)[0]), "why": Explore.why_at(out.card, str(run.site.name)), "coins": out.coins, "fame": out.fame, "xp": out.xp})
+			"icon": Explore.art(out.card), "why": Explore.why_at(out.card, str(run.site.name)), "coins": out.coins, "fame": out.fame, "xp": out.xp})
 	else:
 		rw.play({"title": L.t("EX_FAIL"), "xp": out.xp, "button": L.t("EX_DONE")})
 	rw.closed.connect(func(): finished.emit(out); queue_free())
+
+
+## 야외 장면 하나(하늘·해·안개)를 담는 화면. 탐험·사냥이 같이 쓴다.
+static func world(parent: Control) -> SubViewport:
+	var nar := UISkin.small()
+	var box := SubViewportContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.stretch = true
+	box.stretch_shrink = 2 if nar else 1
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(box)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_DISABLED if nar else Viewport.MSAA_2X
+	box.add_child(vp)
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/sky_clouds.gdshader")
+	sm.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
+	sm.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.72, 0.80, 0.80)
+	env.fog_density = 0.006
+	var we := WorldEnvironment.new()
+	we.environment = env
+	vp.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-38, 130, 0)
+	sun.light_color = Color(1.0, 0.90, 0.72)
+	sun.light_energy = 1.9
+	sun.shadow_enabled = not nar
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 70.0
+	vp.add_child(sun)
+	return vp

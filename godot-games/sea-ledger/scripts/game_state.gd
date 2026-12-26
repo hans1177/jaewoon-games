@@ -6,6 +6,7 @@ const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 const Saga = preload("res://scripts/saga.gd")
 const AppearanceHint = preload("res://scripts/captain_appearance_hint.gd")
+const Life = preload("res://scripts/life.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -125,7 +126,7 @@ func cargo_used() -> int:
 	var n := 0
 	for k in cargo:
 		n += int(cargo[k])
-	return n
+	return n + (2 if str(saga.workshop.get("stage", "")) == "packed" else 0)   # 봉인한 견본 두 상자
 
 func good_name(gid: String) -> String:
 	return L.name_of("good", gid, str(data.get("Goods", {}).get(gid, {}).get("name", gid)))
@@ -447,7 +448,7 @@ func load_game() -> bool:
 	for qid in staged.quests_active:
 		var qa = staged.quests_active[qid]
 		if not Quests.by_id(str(qid)).is_empty() and qa is Dictionary and _save_number(qa.get("delivered", 0), true) and _save_number(qa.get("baseWins", 0), true):
-			quests_active[str(qid)] = {"delivered": int(qa.get("delivered", 0)), "baseWins": int(qa.get("baseWins", 0))}
+			quests_active[str(qid)] = {"delivered": int(qa.get("delivered", 0)), "baseWins": int(qa.get("baseWins", 0)), "baseLife": int(qa.get("baseLife", 0)) if _save_number(qa.get("baseLife", 0), true) else 0}
 	reported = {}
 	for kid in staged.reported:
 		if staged.reported[kid] == true and not Knowledge.node(str(kid)).is_empty():
@@ -781,6 +782,8 @@ func resolve_voyage_choice(idx: int, rng: Callable) -> Array:
 # ---------- 도감(원판 Discovery.grantCard 중 데모 범위: 등록·출처 기록·보상 코인/명성) ----------
 func card_def(id: String) -> Dictionary:
 	var c: Dictionary = Voyage.sea_data().get("cards", {}).get(id, {})
+	if c.is_empty():
+		c = Life.data().get("cards", {}).get(id, {})
 	if c.is_empty():
 		c = Explore.data().get("cards", {}).get(id, {})
 	return c if not c.is_empty() else Saga.data().get("cards", {}).get(id, {})
@@ -1420,6 +1423,7 @@ func haggle_finish(gid: String, pct: int) -> void:
 	pct = clampi(pct, 0, 12)
 	if pct > 0:
 		_haggle_state().deal = {"goodId": gid, "mult": 1.0 - pct / 100.0, "pct": pct}
+		saga.tour["haggle"] = true
 
 func haggle_deal_pct(gid: String) -> int:
 	var h := _haggle_state()
@@ -1456,6 +1460,8 @@ func quest_visible(q: Dictionary) -> String:
 		return why
 	if q.get("nation") != null and str(q.nation) != nation_id:
 		return "Q_NEED_NATION"
+	if q.get("starterGiver") != null and q.get("after") == null and not quests_active.has(id) and quests_done.has("pr_%s_4" % nation_id):
+		return "Q_DONE"   # 서막을 마친 선장에게 입문 의뢰를 강제하지 않는다
 	if q.get("after") != null and not quests_done.has(str(q.after)):
 		return "Q_NEED_AFTER"
 	if q.get("afterPrologue") == true and not quests_done.has("pr_%s_4" % nation_id):
@@ -1500,6 +1506,10 @@ func quest_progress(q: Dictionary) -> int:
 		return 0
 	if q.get("join") == true and q.get("exploreSite") != null:
 		return 1 if _found_at(q) else 0
+	if Quests.LIFE.has(k):
+		return maxi(0, Life.count(k, str(q.goodId) if q.get("goodId") != null else "") - int(a.get("baseLife", 0)))
+	if k.begins_with("starter_"):
+		return _starter_progress(k, q)
 	match k:
 		"deliver":
 			return int(a.get("delivered", 0))
@@ -1544,6 +1554,22 @@ func quest_progress(q: Dictionary) -> int:
 			return n
 	return 0
 
+## 입문 의뢰(원판 starter_*): 지금 상태로 판정
+func _starter_progress(k: String, q: Dictionary) -> int:
+	match k:
+		"starter_crew": return saga.companions.size()
+		"starter_station": return 1 if saga.tour.get("seat") == true and not saga.stations.is_empty() else 0
+		"starter_support": return 1 if saga.stations.keys().any(func(st): return str(Saga.data().seat.get(str(saga.stations[st]), "")) == str(st)) else 0
+		"starter_cargo": return cargo_used()
+		"starter_profit": return maxi(0, total_profit())
+		"starter_repair": return 1 if hull >= int(ship_def().get("hull", 100)) else 0
+		"starter_supply": return supplies
+		"starter_explore": return int(saga.explored)
+		"starter_fame": return fame
+		"starter_title": return title
+		"starter_event": return 1 if saga.tour.get("haggle") == true else 0
+	return 0
+
 func _found_at(q: Dictionary) -> bool:
 	var o: Dictionary = card_origins.get(str(q.get("cardId", "")), {})
 	return discovered.has(str(q.get("cardId", ""))) and str(o.get("siteId", "")) == str(q.exploreSite) and str(o.get("portId", "")) == str(q.get("portId", ""))
@@ -1572,17 +1598,20 @@ func quest_board() -> Array:
 
 ## 원판 acceptRecord(baseWins = 지금 승리 수)
 func _quest_accept(q: Dictionary) -> Dictionary:
-	var a := {"delivered": 0, "baseWins": battles_won}
+	var a := {"delivered": 0, "baseWins": battles_won, "baseLife": Life.count(str(q.kind), str(q.get("goodId", "")) if q.get("goodId") != null else "")}
 	quests_active[str(q.id)] = a
 	return a
 
 ## 해전 의뢰 시작(원판: 사냥(hunt) 행동으로 시작 — 고도판엔 사냥 메뉴가 없어 의뢰판에서 같은 기록을 만든다)
 func quest_start(qid: String) -> Array:
 	var q := Quests.by_id(qid)
-	if q.is_empty() or str(q.kind) != "win" or quest_visible(q) != "":
+	if q.is_empty() or (str(q.kind) != "win" and not Quests.LIFE.has(str(q.kind))) or quest_visible(q) != "":
 		return ["Q_CANT", {}]
+	if q.get("portId") != null and str(q.portId) != port_id:
+		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
 	if not quests_active.has(qid):
 		_quest_accept(q)
+		save_game()
 	return ["Q_STARTED", {"name": str(q.name)}]
 
 ## 원판 TurnIn(delivery): 지정 항구에서 가진 만큼(남은 수까지) 납품
