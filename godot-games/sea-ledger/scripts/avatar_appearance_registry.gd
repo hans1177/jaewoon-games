@@ -10,6 +10,8 @@ const SLOTS := ["country","body","body_proportion","face","eyes","nose","mouth",
 # selectable upper/lower IDs, but still requires a complete approved assembly.
 const MODULAR_SLOTS := ["country","body","body_proportion","face","eyes","nose","mouth","brows","skin","hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache","upperwear","lowerwear","footwear","headwear","accessories"]
 const TABS := {"face":["face","eyes","nose","mouth","brows","skin"],"body":["body","body_proportion"],"hair":["hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache"],"outfit":["outfit","footwear","headwear","accessories"]}
+# Culture describes an option in schema 2; it does not force a wardrobe.
+const FREE_STYLE_SLOTS := ["hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache","upperwear","lowerwear","footwear","headwear","accessories"]
 const BODY_SEXES := ["male","female"]
 const HAIR_REGIONS := ["hair_crown","hair_side_l","hair_side_r","hair_back","hair_fringe","hair_bun","hair_tail"]
 const LANGS := ["ko","en","ja","zh_CN"] # exact existing res://scripts/i18n.gd LANGS
@@ -178,8 +180,19 @@ func _option_ok(id: Variant, context: Dictionary) -> bool:
 		if not o.get("authored_occlusion_regions") is Array:return false
 		for region:Variant in o.authored_occlusion_regions:
 			if not region in HAIR_REGIONS:return false
-	if not context.is_empty() and (not context.country in o.countries or not context.rig in o.rigs or not context.sex in o.body_sexes):
-		return false
+	var freely_selectable:bool=_catalog.get("schema")==2 and o.slot in FREE_STYLE_SLOTS
+	if freely_selectable and o.has("culture_origins"):
+		var origins:Variant=o.culture_origins
+		if not origins is Array or origins.is_empty():return false
+		var unique:Dictionary={}
+		for origin:Variant in origins:
+			if not origin in COUNTRIES or unique.has(origin):return false
+			unique[origin]=true
+	if not context.is_empty():
+		# Only schema-2 style choices can cross cultures; rig, body sex and
+		# exact pre-approved complete scene/fit receipts remain mandatory.
+		if not context.rig in o.rigs or not context.sex in o.body_sexes:return false
+		if not freely_selectable and not context.country in o.countries:return false
 	if o.slot=="country" and (not id in COUNTRIES or o.countries!=[id]):
 		return false
 	return _exact_file(o.get("resource_path"),o.get("resource_sha256"))
@@ -346,7 +359,11 @@ func options_for(slot: String, lang: String) -> Array[Dictionary]:
 		if not compatible or not _assembly_ok(id) or seen.has(selection[slot]):
 			continue
 		seen[selection[slot]]=true
-		out.append({"id":selection[slot],"label":_catalog.options[selection[slot]].labels[lang]})
+		var option:Dictionary=_catalog.options[selection[slot]]
+		var row:Dictionary={"id":selection[slot],"label":option.labels[lang]}
+		if _catalog.get("schema")==2 and slot in FREE_STYLE_SLOTS:
+			row["culture_origins"]=option.get("culture_origins",option.countries).duplicate()
+		out.append(row)
 	return out
 
 ## Only the vetted complete assembly can create a real render.
