@@ -1,0 +1,228 @@
+{
+  "origin": "OpenAI ImageGen original sprites created 2026-12-27; fictional UI artwork, no external source assets",
+  "source_files": {
+    "cabinet.png": "928895fe905156e5fce6b88adb0ec27a90fa1e68a9c52a5f2387424ea709a6c4",
+    "lever_badges.png": "21f2f3ea74c9255daba802a6691feb7d818ef9faf04fc7c4e522476e06132adb",
+    "lever_parts.png": "83867f72bd05679e6139e5ebd8ea6ff917c5095a8cf5d5f4b6179815e4c23545",
+    "reel_seals.png": "3ae3c4590d34b6849b4c8fb752742ab52707b937a435063987882fd7b7bf410e"
+  },
+  "sprites": [
+    {
+      "path": "lamp_wait.png",
+      "source": "lever_badges.png",
+      "crop": [
+        1082,
+        48,
+        1475,
+        447
+      ],
+      "size": [
+        126,
+        128
+      ],
+      "bytes": 36636,
+      "sha256": "b79ad9e2e524d52f51c0fa9d0c38fa580aec49eabf6e3caa27569f5421a3697e",
+      "git_blob": "e590ebdc39451326dbc4f9d34aea6610f0be8b8c"
+    },
+    {
+      "path": "lamp_hit.png",
+      "source": "lever_badges.png",
+      "crop": [
+        69,
+        570,
+        439,
+        940
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 39985,
+      "sha256": "66a476e6b30ccd2c92480e1ee3b60a65c0b04f4d66ef7dd8ef56c5fbee6416e6",
+      "git_blob": "4d734ea4349f9eaf6854511d1a10c6ec72d2de90"
+    },
+    {
+      "path": "lamp_ready.png",
+      "source": "lever_badges.png",
+      "crop": [
+        582,
+        570,
+        951,
+        940
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 40237,
+      "sha256": "0824fca59418258e856210de92689f2dce6b3b7a808e1403d3d9836174ff21fa",
+      "git_blob": "871e0d67b70a2cae73e25e8ee02b099c37452aa6"
+    },
+    {
+      "path": "lamp_miss.png",
+      "source": "lever_badges.png",
+      "crop": [
+        1094,
+        570,
+        1464,
+        940
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 39738,
+      "sha256": "ffe6500b6d290c73364d771a2904e928ab11f4a5a6fa7b46f16fe602a68bf242",
+      "git_blob": "b6b4c4cf7c35586bb304e81834ac0dc6b983dbff"
+    },
+    {
+      "path": "cabinet.png",
+      "source": "cabinet.png",
+      "crop": [
+        29,
+        77,
+        1507,
+        942
+      ],
+      "size": [
+        768,
+        449
+      ],
+      "bytes": 604381,
+      "sha256": "827e8c0c60ecee9a90fccc7081c10395af288a037a886ab9e3f5222e2e3d8e0f",
+      "git_blob": "742d05e2aef96d08939f36848fd3c9970c7305cb"
+    },
+    {
+      "path": "cabinet_compact.png",
+      "source": "cabinet.png",
+      "crop": [
+        29,
+        77,
+        1507,
+        942
+      ],
+      "size": [
+        384,
+        225
+      ],
+      "bytes": 141109,
+      "sha256": "2dacf9a060e7b99227a8e3b3e7ed2d0361f6b32584eff637426ef7e14fca4345",
+      "git_blob": "db14fa1e56effc3143ce947687734e987ca10c94"
+    },
+    {
+      "path": "reel_frame.png",
+      "source": "reel_seals.png",
+      "crop": [
+        176,
+        6,
+        453,
+        558
+      ],
+      "size": [
+        128,
+        256
+      ],
+      "bytes": 55167,
+      "sha256": "ce704c68f863e89a2b718f3977d24e6fb38b5f728c478f5075d03881d8a06af7",
+      "git_blob": "256df3fa8ce7553e79ccf13d20180c12c5e249fc"
+    },
+    {
+      "path": "product_tile.png",
+      "source": "reel_seals.png",
+      "crop": [
+        653,
+        23,
+        1202,
+        556
+      ],
+      "size": [
+        160,
+        155
+      ],
+      "bytes": 49657,
+      "sha256": "6cef4bae9a6463aacc2c60c38f967e950093001f0c999f4dc947c4cc0217ea0d",
+      "git_blob": "35a6d5cff544dfd992b514190440dcbdd86e3dde"
+    },
+    {
+      "path": "seal_win.png",
+      "source": "reel_seals.png",
+      "crop": [
+        17,
+        591,
+        607,
+        1212
+      ],
+      "size": [
+        243,
+        256
+      ],
+      "bytes": 136990,
+      "sha256": "fc918e99ad7bbe550822af5e07b86e7d43f25ba033e88d620b343dbd4b7e4816",
+      "git_blob": "956a1cd56c73fbd88d3fafdb2faf716628fca475"
+    },
+    {
+      "path": "seal_lose.png",
+      "source": "reel_seals.png",
+      "crop": [
+        636,
+        590,
+        1234,
+        1212
+      ],
+      "size": [
+        246,
+        256
+      ],
+      "bytes": 118766,
+      "sha256": "cc5051eb387e64fb86e12d9d2b4eb33e8cc4c11fed3a48c8bd8806e575610289",
+      "git_blob": "47a30a0cf7327a297a4afb71eef230cb583bfb58"
+    },
+    {
+      "path": "lever_mount.png",
+      "source": "lever_parts.png",
+      "crop": [
+        313,
+        107,
+        765,
+        981
+      ],
+      "size": [
+        199,
+        384
+      ],
+      "bytes": 166708,
+      "sha256": "1175ebd5e6c6b017897ba96406318e922a8d3b34b0988519d67443676569eb0f",
+      "git_blob": "e6f1f3efce5b29f6bc62b9897c320a17fc8c298d",
+      "pivot": [
+        0.48672566371681414,
+        0.7128146453089245
+      ]
+    },
+    {
+      "path": "lever_arm.png",
+      "source": "lever_parts.png",
+      "crop": [
+        949,
+        30,
+        1198,
+        988
+      ],
+      "size": [
+        100,
+        384
+      ],
+      "bytes": 54066,
+      "sha256": "942bd98293af760e06b6c9dea5241cc3fe4334c8ddab4c6e96378a41aa979139",
+      "git_blob": "1168d607c2c28c72ab6df7fffe55f0977d198ec8",
+      "pivot": [
+        0.39357429718875503,
+        0.8987473903966597
+      ]
+    }
+  ],
+  "unused_art_reference": [
+    "lever_reference.png",
+    "lever_knob.png"
+  ],
+  "notes": "Runtime crops preserve the generated source composition; original four full-resolution RGBA sheets retained in owner asset archive. No music or third-party image inputs."
+}
