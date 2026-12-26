@@ -439519,6 +439519,92 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-d120aa35ee7f2286a9663580",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/seabeasts/kraken.py",
+        "godot-games/sea-ledger/tools/seabeasts/shot.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:5adfb0b3fc04da1dc8c2118628b553c1013b0f70",
+        "qa-auto-source-head:0979512a47d87a0801f3dea78b07547daff93821",
+        "qa-auto-source-blob:26c982e1000db48b27286dfd3bd052cc27469654:godot-games/sea-ledger/tools/seabeasts/kraken.py",
+        "qa-auto-source-blob:b608ddab6e99550cb7628a1716558ff17b5b0ebf:godot-games/sea-ledger/tools/seabeasts/shot.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-1fd4fc364cb295675701571c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/beast.gd",
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/tools/beasts/auto.py",
+        "godot-games/sea-ledger/tools/beasts/beast.py",
+        "godot-games/sea-ledger/tools/beasts/ov.py",
+        "godot-games/sea-ledger/tools/people/human.py",
+        "godot-games/sea-ledger/tools/people/shot.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3fd7420e38302ff7c16fffae630a21523023f2ed",
+        "qa-auto-source-head:a812bf0be30cd6972cf4eff8f362cae255c6c1aa",
+        "qa-auto-source-blob:6a4844dc6fa254fd94fe717bd79ad0a828081fe5:godot-games/sea-ledger/scripts/beast.gd",
+        "qa-auto-source-blob:a481be06c6b0f1ae18a4e06e36db4a513af137be:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:d30cbfaa68469b5ca95b107809b9f09ef9c9e9c9:godot-games/sea-ledger/tools/beasts/auto.py",
+        "qa-auto-source-blob:c9258b5be18bec4ef74544191666105e1ec172a8:godot-games/sea-ledger/tools/beasts/beast.py",
+        "qa-auto-source-blob:aaf08bd2a47733e86248846d1f224c808efa11b6:godot-games/sea-ledger/tools/beasts/ov.py",
+        "qa-auto-source-blob:3e606f18978016e18bfff1c5e431656066b951ec:godot-games/sea-ledger/tools/people/human.py",
+        "qa-auto-source-blob:02e3a8d202869a2d21ba3739af9a751d2f7cb79a:godot-games/sea-ledger/tools/people/shot.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -442953,6 +443039,11 @@
       "createdAt": "2026-12-26T16:05:24.000Z"
     },
     {
+      "runId": "51974710436",
+      "head": "0979512a47d87a0801f3dea78b07547daff93821",
+      "createdAt": "2026-12-26T16:22:42.000Z"
+    },
+    {
       "runId": "51976420961",
       "head": "0433fac4a8ef6f3e47ec712526109694ca96d0fb",
       "createdAt": "2026-12-26T16:36:51.000Z"
@@ -442966,6 +443057,11 @@
       "runId": "52015487805",
       "head": "81379fe4e6d647f694d3fa5ed9de2a0affe56f75",
       "createdAt": "2026-12-26T22:05:14.000Z"
+    },
+    {
+      "runId": "52021103919",
+      "head": "a812bf0be30cd6972cf4eff8f362cae255c6c1aa",
+      "createdAt": "2026-12-26T22:54:21.000Z"
     }
   ]
 }
