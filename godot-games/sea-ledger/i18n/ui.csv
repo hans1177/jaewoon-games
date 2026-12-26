@@ -550,3 +550,97 @@ FIELD_LANGUAGE,언어,Languages,言語,语言
 FIELD_PHILOSOPHY,철학,Philosophy,哲学,哲学
 FIELD_PHYSICS,물리,Physics,物理,物理
 FIELD_SHIPBUILDING,조선술,Shipbuilding,造船術,造船术
+TAB_PEOPLE,사람들,People,人々,人物
+QS_TAP_NEXT,눌러서 계속,Tap to continue,タップで続ける,点击继续
+WHY_EVENT,「{t}」 일을 겪으며 얻은 기록,"Recorded while living through ""{t}""",「{t}」を経験して得た記録,亲历“{t}”所得的记录
+WHY_QUEST,의뢰 「{t}」를 끝내고 받은 기록,"Received for completing ""{t}""",依頼「{t}」を終えて受け取った記録,完成委托“{t}”所得的记录
+GOAL_STAGE,{t},{t},{t},{t}
+GOAL_DEBT,빚 {n} 갚기 (남은 날 {days}일),Repay the {n} debt ({days} days left),借金{n}を返す(残り{days}日),偿还债务{n}(剩{days}天)
+GD_NEXT,다음 할 일:,Next:,次にすること:,下一步:
+GD_TITLE,길잡이,Guide,道しるべ,向导
+GD_GO,바로 가기,Go,移動,前往
+GD_PAY_HERE,돈이 모였어. {who}에게 빚을 갚자.,You have the money. Pay {who} back.,金が貯まった。{who}に借金を返そう。,钱凑够了，去还{who}的债。
+GD_PAY_GO,돈이 모였어. {port}(으)로 돌아가 {who}에게 빚을 갚자.,You have the money. Return to {port} and pay {who}.,金が貯まった。{port}へ戻り{who}に返そう。,钱凑够了，回{port}还{who}的债。
+GD_EARN,빚까지 {n} 남았어. 기한은 {days}일.,{n} left to earn. {days} days remain.,借金まであと{n}。期限は{days}日。,还差{n}，期限剩{days}天。
+GD_BUY,{good}을(를) 사서 {port}에 팔면 이익이 남아.,Buy {good} and sell it in {port} for a profit.,{good}を買って{port}で売ると利益が出る。,买{good}到{port}卖出可获利。
+GD_SELL_HERE,{good}을(를) 여기서 팔면 이익이야.,Sell {good} here for a profit.,{good}をここで売れば利益だ。,在这里卖{good}有利润。
+GD_SELL_GO,{good}은(는) {port}에서 비싸게 팔려. 지도에서 출항하자.,{good} sells well in {port}. Set sail from the map.,{good}は{port}で高く売れる。地図から出航しよう。,{good}在{port}价高，从地图出航吧。
+GD_LOOK,여기서 살 만한 물건이 없어. 가까운 항구로 가 보자.,Nothing worth buying here. Try a nearby port.,ここに買うべき品はない。近くの港へ行こう。,这里没有合适的货，去附近的港口看看。
+GD_BATTLE,바다에 해적이 떠돌아. 항해하다 만나면 싸워 이겨 보자.,Pirates roam the sea. Beat them when you meet them.,海に海賊がいる。出会ったら戦って勝とう。,海上有海盗，遇到就打败他们。
+GD_CLAIM,「{q}」을(를) 끝냈어. 보상을 받자.,"""{q}"" is done. Claim the reward.",「{q}」を終えた。報酬を受け取ろう。,“{q}”已完成，领取奖励吧。
+GD_CLAIM_GO,「{q}」을(를) 끝냈어. {port}에서 보고하자.,"""{q}"" is done. Report in {port}.",「{q}」を終えた。{port}で報告しよう。,“{q}”已完成，去{port}汇报。
+GD_DELIVER,{good} {n}개를 이 항구에 넘기자.,Deliver {n} {good} here.,{good}を{n}個ここで渡そう。,在此交付{n}个{good}。
+GD_DELIVER_GO,{good} {n}개를 {port}에 가져다주자.,Bring {n} {good} to {port}.,{good}を{n}個{port}へ届けよう。,把{n}个{good}送到{port}。
+GD_FIND,{port}에 넘길 {good} {n}개를 구하자.,Find {n} {good} for {port}.,{port}に渡す{good}を{n}個手に入れよう。,为{port}备齐{n}个{good}。
+GD_FIND_AT,{port}에서 살 수 있어.,Sold in {port}.,{port}で買える。,{port}有售。
+GD_VISIT,새 항구 {n}곳을 더 들러 보자.,Visit {n} more new ports.,新しい港をあと{n}か所訪れよう。,再造访{n}个新港口。
+GD_LEARN,지식 {n}가지를 더 이해해야 해. 탐험으로 찾고 서재에 보고하자.,"Understand {n} more topics: explore, then report to a scholar.",あと{n}つの知識が必要だ。探検して書斎に報告しよう。,还需理解{n}项知识：探索后向学者汇报。
+GD_EXPLORE,{site}을(를) 탐험하자.,Explore {site}.,{site}を探検しよう。,探索{site}。
+GD_EXPLORE_GO,{port}(으)로 가서 {site}을(를) 탐험하자.,Go to {port} and explore {site}.,{port}へ行き{site}を探検しよう。,前往{port}探索{site}。
+Q_CHOOSE,고르기,Choose,選ぶ,选择
+Q_CHOSEN,{text},{text},{text},{text}
+FX_COIN,두카트 {n},{n} ducats,{n}ダカット,杜卡特{n}
+FX_FAME,명성 {n},Fame {n},名声{n},声望{n}
+FX_MORALE,사기 +{n},Morale +{n},士気+{n},士气+{n}
+FX_BOND,호감 +{n},Bond +{n},好感+{n},好感+{n}
+CR_HEAD,함께하는 동료 {n}/{max},Companions {n}/{max},仲間 {n}/{max},同伴 {n}/{max}
+CR_LINE,{seat} · {fit} · 호감 {aff},{seat} · {fit} · bond {aff},{seat}・{fit}・好感 {aff},{seat} · {fit} · 好感 {aff}
+CR_FIT,제자리(효과 1.2배),right seat (x1.2),適任(効果1.2倍),合适岗位(1.2倍)
+CR_UNFIT,맞지 않는 자리(효과 0.6배),wrong seat (x0.6),不向き(効果0.6倍),不合适(0.6倍)
+CR_TALK,대화,Talk,話す,交谈
+CR_SEAT,자리 바꾸기,Change seat,席を替える,换岗位
+CR_SEATED,{name}의 자리: {seat},{name} is now {seat},{name}の席: {seat},{name}的岗位: {seat}
+CR_JOIN_BTN,영입 {n},Recruit {n},雇う {n},招募 {n}
+CR_JOIN,{name}이(가) 동료가 되었다. 자리: {seat},{name} joined as {seat},{name}が仲間になった。席: {seat},{name}成为同伴，岗位: {seat}
+CR_HAVE,이미 함께하고 있어요,Already aboard,すでに仲間です,已在船上
+CR_FULL,이 배에는 동료 {n}명까지 탈 수 있어요,This ship holds {n} companions,この船の仲間は{n}人までです,此船最多{n}名同伴
+CR_OTHER,다른 나라 주인공의 동료예요,Belongs to another nation's captain,他国の船長の仲間です,属于其他国家的船长
+CR_STORY,{port}에서 이 사람의 사연을 먼저 들어야 해요,Hear their story in {port} first,{port}でこの人の話を先に聞きましょう,需先在{port}听其故事
+CR_QUEST,동료 이야기 「{name}」을(를) 먼저 끝내세요,"Finish ""{name}"" first",「{name}」を先に終えましょう,请先完成“{name}”
+CR_AT,{port}에서 영입할 수 있어요,Recruit them in {port},{port}で雇えます,可在{port}招募
+CR_SCHOLAR,먼저 이 학자를 만나야 해요,Meet this scholar first,先にこの学者に会いましょう,需先遇见该学者
+CR_FAME,명성 {n} 필요,Needs fame {n},名声{n}が必要,需要声望{n}
+CR_COIN,두카트 {n} 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
+CR_BOND,{name}와(과)의 유대가 깊어졌다 (효과 {x}배),Your bond with {name} deepened (x{x}),{name}との絆が深まった(効果{x}倍),与{name}的羁绊加深(效果{x}倍)
+CR_TALK2,호감 +2,Bond +2,好感+2,好感+2
+CR_TALKED,오늘은 이미 깊은 이야기를 나눴어요,You already talked today,今日はもう話しました,今天已经谈过心了
+ST_HELM,조타수,Helmsman,操舵手,舵手
+ST_MATE,부선장,First mate,副船長,副船长
+ST_BOATSWAIN,갑판장,Boatswain,甲板長,水手长
+ST_GUNNER,포술장,Master gunner,砲術長,炮术长
+ST_SURGEON,선의,Surgeon,船医,船医
+ST_SCHOLAR,학자,Scholar,学者,学者
+ST_MEET,만나 보기,Meet,会う,见面
+DR_CARD,{who}의 빚 {n},Debt to {who}: {n},{who}への借金 {n},欠{who}的债 {n}
+DR_LEFT,남은 날 {days}일,{days} days left,残り{days}日,剩余{days}天
+DR_DAY,빚 {n}일째 · 남은 날 {left}일,Day {n} of debt · {left} left,借金{n}日目・残り{left}日,欠债第{n}天 · 剩{left}天
+DR_PAY,빚 갚기,Pay,返済,还债
+DR_PAY_PORT,{port}의 빚쟁이에게 갚아야 해요,Must be paid in {port},{port}で返す必要があります,需在{port}偿还
+DR_PAY_COIN,두카트 {n} 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
+DR_PAID,빚을 갚았다! 빚쟁이의 얼굴이 굳는다. 장부 끝에 붉은 닻이 보였다.,Debt repaid! The creditor's face stiffens. A red anchor marks the ledger's last page.,借金を返した！債権者の顔がこわばる。帳簿の端に赤い錨が見えた。,债还清了！债主脸色一僵。账本末尾有一只红锚。
+DR_LATE,늦게나마 빚을 갚았다. 하지만 집은 이미 넘어갔다.,You repaid the debt late. The house is already gone.,遅れて借金を返した。だが家はすでに人手に渡った。,虽迟但还清了债，可房子已经易主。
+DR_STAGE,작은 승리! {what} — {who}의 옛 선원들이 {n} 두카트를 보탰다.,A small victory! {what} — {who}'s old crew chipped in {n} ducats.,小さな勝利！{what} — {who}の昔の船員たちが{n}ダカットを足してくれた。,小小的胜利！{what} — {who}的老船员们凑了{n}杜卡特。
+DR_FAILED,"기한이 지났다. {who}이(가) 집을 압류했다. 빚은 남았고, 붉은 닻을 쫓는 길이 열렸다.","Time is up. {who} seized the house. The debt remains, and the trail of the red anchor opens.",期限が過ぎた。{who}が家を差し押さえた。借金は残り、赤い錨を追う道が開いた。,期限已过。{who}查封了房子。债务仍在，追寻红锚的路已打开。
+HI_NEED,{name} 지식을 이해해야 해요,Needs knowledge: {name},知識「{name}」が必要,需理解知识: {name}
+HI_BOND,{name}와(과)의 인연으로 보상이 25% 커졌다,Your tie with {name} raised the reward 25%,{name}との縁で報酬が25%増えた,因与{name}的缘分奖励增加25%
+HI_WIN,성공했다,It paid off,成功した,成功了
+HI_LOSE,실패했다. 투자금을 잃었다,It failed. The stake is lost,失敗した。出資金を失った,失败了，投资打了水漂
+HI_CARD,도감 기록: {name},Codex entry: {name},図鑑の記録: {name},图鉴记录: {name}
+HI_PRICE_UP,{goods} 값이 {days}일 동안 오른다,{goods} prices rise for {days} days,{goods}の値が{days}日間上がる,{goods}价格上涨{days}天
+HI_PRICE_DOWN,{goods} 값이 {days}일 동안 내린다,{goods} prices fall for {days} days,{goods}の値が{days}日間下がる,{goods}价格下跌{days}天
+PP_HEAD,알게 된 역사 인물 {n}/{max},Historical figures known {n}/{max},知った歴史人物 {n}/{max},已知历史人物 {n}/{max}
+PP_READY,역사 인물 {n}명을 알게 됐다,You know {n} historical figures,歴史人物を{n}人知った,已认识{n}位历史人物
+PP_TIER,"역사 인물 {n}명 달성! 두카트 +{coins}, 명성 +{fame}","{n} figures known! +{coins} ducats, +{fame} fame",歴史人物{n}人達成！+{coins}ダカット、名声+{fame},认识{n}位历史人物！杜卡特+{coins}，声望+{fame}
+OP_BONUS,장점:,Strength:,長所:,优势:
+OP_NAME,선장 이름 (12글자까지),Captain's name (up to 12),船長の名前(12文字まで),船长姓名(最多12字)
+OP_DEFAULT,선장,Captain,船長,船长
+OP_GO,이 나라로 시작,Begin with this nation,この国で始める,以此国开始
+OP_KEEP,"({who}이(가) {what}을(를) 손에 쥐여 준다. ""나머지 반은 내가 가지고 있다."")","({who} presses {what} into your hand. ""I keep the other half."")",({who}が{what}を手に握らせる。「残りの半分は私が持っている。」),({who}把{what}塞进你手里。“另一半在我这里。”)
+OP_RIVAL,라이벌,Rival,ライバル,对手
+OP_REPAY,"""30일 안에 반드시 갚겠다.""","""I will repay it within thirty days.""",「30日以内に必ず返す。」,“三十天内我一定还清。”
+OP_WHO,"""그 배를 누가 불태웠지?""","""Who burned that ship?""",「あの船を燃やしたのは誰だ？」,“是谁烧了那艘船？”
+OP_REPAY_DONE,빚을 갚겠다고 약속했다. 30일.,You promised to repay the debt. Thirty days.,借金を返すと約束した。30日。,你答应还债。三十天。
+OP_WHO_DONE,단서 하나: 라이벌의 붉은 닻 문양을 기억했다.,One clue: you remember the rival's red anchor mark.,手がかり一つ: ライバルの赤い錨の紋を覚えた。,一条线索：你记住了对手的红锚纹样。
+OP_AIM,"목표: 30일 안에 빚 {n}을 갚고, {what}의 나머지 반을 찾아라.",Goal: repay {n} within 30 days and find the other half of {what}.,目標: 30日以内に借金{n}を返し、{what}の残り半分を探せ。,目标：三十天内还清{n}，并找到{what}的另一半。
+OP_JOIN,첫 동료,First companion,最初の仲間,第一位同伴
+OP_SAIL,돛을 올린다,Raise the sails,帆を上げる,扬帆起航

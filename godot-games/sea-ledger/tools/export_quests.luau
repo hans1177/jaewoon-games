@@ -5,7 +5,9 @@ local P = require("./Ports")
 --@@ENC@@
 local F = {"id","name","summary","kind","goodId","portId","amount","rewardCoins","rewardFame","rewardCareer","rewardXp",
 	"after","afterAny","nation","afterPrologue","strand","story","result","problem","chapter","speaker","line","rewardPermit",
-	"exploreSite","cardId","companionId","starterGiver","cardAcquisitionRegion","cardAcquisitionGoal","needChoice","needNewWorld","storyEventAfter","storyAfter","courtLetter","discoveryClue","techId","questIds","bossId","cause","guide","speakerRole","disc"}
+	"exploreSite","cardId","companionId","starterGiver","cardAcquisitionRegion","cardAcquisitionGoal","needChoice","needNewWorld","storyEventAfter","storyAfter","courtLetter","discoveryClue","techId","questIds","bossId","cause","guide","speakerRole","disc",
+	"choices","choiceKey","minAffinity","fieldId","fieldBossRoom","rewardCardId","rewardGearId","leaderId","warId","regionId","chapterTitle","loreCardId","difficulty"}
+local A = Q.CardAcquisition
 local out = {}
 for _, q in Q.Quests do
 	local r = {}
@@ -16,7 +18,11 @@ for _, q in Q.Quests do
 	local port = q.portId and P.Ports[q.portId]
 	local okS, hook, ending = pcall(Q.Story, q, good and good.name, port and port.name)
 	if okS then r.hook = hook; r.ending = ending end
-	if r.discoveryClue then r.discoveryClue = true end
+	-- 원판 CardAcquisition 판정: 현지 의뢰 여부·연결된 카드 기록 여부·준비 중·옛 의뢰
+	r.portRequest = A.isPortRequest(q) or nil
+	r.linked = A.isLinkedQuest(q) or nil
+	r.paused = (q.cardAcquisitionPaused or q.cardAcquisitionLegacy) and true or nil
+	r.join = A.CompanionJoinByQuest[q.id] and true or nil
 	table.insert(out, r)
 end
-print("QUESTS " .. enc({ quests = out, followups = Q.Followups }))
+print("QUESTS " .. enc({ quests = out, followups = Q.Followups, newWorld = Q.NewWorldPorts }))

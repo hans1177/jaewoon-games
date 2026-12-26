@@ -73,6 +73,20 @@ if eold != enew:
         json.dump(enew, open(epath, 'w'), ensure_ascii=False, separators=(',', ':')); print('EXPLORE_DATA_WRITTEN', len(enew['sites']), len(enew['cards']))
     else:
         print('DRIFT_EXPLORE data/explore.json 이 원본과 다름 → --write-drift'); extra_drift.append('explore.json: 원본 Sites/KnowledgeCards 변경')
+# 이야기 자료(data/story.json)도 원본에서 매번 새로 뽑는다
+ex = open(os.path.join(proj, 'tools/export_story.luau')).read().replace('--@@ENC@@', enc.replace('%.17g', '%.6g'))
+open(os.path.join(tmp, 'export_story_run.luau'), 'w').write(ex)
+re_ = subprocess.run([luau, 'export_story_run.luau'], cwd=tmp, capture_output=True, text=True, timeout=120)
+el = next((l for l in re_.stdout.splitlines() if l.startswith('STORY ')), None)
+if not el:
+    print('STORY_EXPORT_FAILED', re_.stderr[-800:]); sys.exit(2)
+enew = json.loads(el[6:]); epath = os.path.join(proj, 'data/story.json')
+eold = json.load(open(epath)) if os.path.exists(epath) else None
+if eold != enew:
+    if '--write-drift' in sys.argv or eold is None:
+        json.dump(enew, open(epath, 'w'), ensure_ascii=False, separators=(',', ':')); print('STORY_DATA_WRITTEN', len(enew['story']), len(enew['cards']))
+    else:
+        print('DRIFT_STORY data/story.json 이 원본과 다름 → --write-drift'); extra_drift.append('story.json: 원본 이야기 자료 변경')
 # 지식 이해(data/knowledge.json)도 원본 KnowledgeTree·KnowledgeCards·Facilities 에서 매번 새로 뽑는다
 kx = open(os.path.join(proj, 'tools/export_knowledge.luau')).read().replace('--@@ENC@@', enc.replace('%.17g', '%.6g'))
 open(os.path.join(tmp, 'export_knowledge_run.luau'), 'w').write(kx)

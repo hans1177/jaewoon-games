@@ -94,3 +94,7 @@
 
 ## 재질 아이콘 (2026-12-26)
 - `assets/ui/icons3d/*.png` 22종: `tools/icon_kit.py` 가 단순 도형에 재질(금·철·나무·가죽·에나멜)과 조명을 계산해 구움. 외부 그림·AI 생성 아님.
+
+## 인물 초상·깃발 (2026-12-26)
+- `assets/portraits/hero·crew·npc/*.webp` 376장: 로블록스판 원본 초상(PROJECT_ORIGINAL_ART, 오너 제공)을 `tools/portraits.py` 가 크기만 줄여 옮김. 원본 옆 license.json 이 출처 정본. **AI 도움으로 만든 그림이 섞여 있어 Steam AI 공개 대상.**
+- `assets/ui/flags/*.png` 15장: `tools/flag_kit.py` 가 직접 그림. 외부 그림·AI 생성 아님. 1517년 근거가 없는 나라는 민무늬.

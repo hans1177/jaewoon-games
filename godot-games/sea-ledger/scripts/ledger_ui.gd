@@ -130,6 +130,9 @@ func refresh() -> void:
 	var goals := GS.tutorial_goals()
 	for g in goals:
 		left.add_child(_line(("■ " if g.done else "□ ") + L.t(g.key, g.args), _sz(19), INK, g.done))
+	var gd: Dictionary = GS.Saga.guide()
+	if not gd.is_empty():
+		left.add_child(_line(L.t("GD_NEXT") + " " + str(gd.text), _sz(19), GOLD_INK))
 	# 경력(원판 Careers): 세 경력 레벨과 교역 판매 보너스
 	var cr: Dictionary = GS.careers
 	right.add_child(_line(L.t("CAREER_LINE", {"t": int(cr.trade.level), "a": int(cr.adventure.level), "b": int(cr.battle.level), "pct": "%.1f" % (Careers.sell_bonus(int(cr.trade.level)) * 100.0)}), _sz(17), INK))

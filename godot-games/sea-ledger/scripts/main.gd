@@ -181,6 +181,9 @@ func _build_title() -> void:
 	tl.add_child(title_ui)
 	title_ui.started.connect(func():
 		if ledger_ui: ledger_ui.begin_session()
+		(hud_face[0] as TextureRect).texture = load("res://scripts/faces.gd").hero()
+		near_port = GameState.port_id
+		_build_port(GameState.port_id)   # 고른 나라의 항구에서 시작
 		_refresh_local_weather()
 		if market: market.refresh())
 
@@ -407,9 +410,90 @@ func _smoke_events() -> void:
 	else:
 		bad += 1
 		print("BAD knowledge ", kmy, kr, GameState.fame - kf0, kexp)
+	var st := _smoke_story()
+	ok += st[0]
+	bad += st[1]
 	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
 	GameState.new_game("portugal")
 	get_tree().quit(1 if bad > 0 else 0)
+
+# 이야기 엔진 검사: 원판 규칙(빚·단계 보상·동료 자리·호감·항구 이야기·역사 사건·갈래)이 그대로 도는지
+func _smoke_story() -> Array:
+	var G = GameState
+	var S = G.Saga
+	var r := [0, 0]
+	var check := func(name: String, good: bool, info: Variant = "") -> void:
+		if good: r[0] += 1
+		else:
+			r[1] += 1
+			print("BAD story ", name, " ", info)
+	for nid in G.data.Nations:   # 열다섯 나라 모두: 오프닝·동료·날짜 사건 10개·길잡이가 비지 않음
+		G.new_game(nid)
+		S.drama_start("who")
+		var j: Array = S.recruit(str(S.data().origin[nid]))
+		G.day = 28
+		S.settle()
+		var g: Dictionary = S.guide()
+		check.call("nation " + nid, j[0] == "CR_JOIN" and int(S.drama().debt) == 3000 and S.drama().pending.size() == 10 and int(S.drama().clues) >= 2 and str(g.get("text", "")) != "", [j, S.drama(), g])
+	G.new_game("portugal")
+	S.drama_start("repay")
+	check.call("prologue waits for debt", G.quest_visible(Quests.by_id("pr_portugal_1")) == "Q_NEED_DEBT")
+	check.call("debt port and coins", S.pay_block()[0] == "DR_PAY_COIN")
+	S.drama()["first_profit"] = 5
+	var c0: int = G.coins
+	S.settle()
+	S.settle()
+	check.call("stage reward once", G.coins == c0 + 150, G.coins - c0)
+	G.coins = 3100
+	var paid: Array = S.pay()
+	check.call("pay", paid[0] == "DR_PAID" and G.coins == 100 and G.quest_visible(Quests.by_id("pr_portugal_1")) == "", paid)
+	S.recruit("n_portugal")
+	check.call("seat match speed", absf(S.speed_mult() - (1.0 + 0.05 * 1.2)) < 1e-6, S.speed_mult())
+	S.seat("n_portugal", "gunner")
+	check.call("seat mismatch speed", absf(S.speed_mult() - (1.0 + 0.05 * 0.6)) < 1e-6, S.speed_mult())
+	S.talk("n_portugal", func(): return 0.0)
+	S.talk("n_portugal", func(): return 0.0)
+	check.call("talk once a day", S.affinity("n_portugal") == 2)
+	# 항구 이야기: 런던 엘리너의 사연 → 한 번만, 돈·명성은 원판 값
+	G.port_id = "london"
+	G.fame = 10
+	var e: Dictionary = S.event("h_england_1")
+	var m: Dictionary = S.story_choose("h_england_1", 0)
+	check.call("story", S.story_block(e) == "seen" and m.ok and G.fame == 14 and not S.story_choose("h_england_1", 0).ok, m)
+	# 역사 사건: 1517년 10월(270일째)에 닥침, 명성 25·두카트 -200, 한 번만
+	G.day = 269
+	G.saga.auto_port = ""
+	var h0: String = S.hist_tick()
+	G.day = 270
+	G.coins = 500
+	var h1: String = S.hist_tick()
+	var f0: int = G.fame
+	var hr: Dictionary = S.hist_choose(0, func(): return 0.0)
+	check.call("history", h0 == "" and h1 == "reformation_95" and hr.ok and G.coins == 300 and G.fame == f0 + 25 and G.saga.history.seen.has("reformation_95"), [h0, h1, hr])
+	# 서막을 마치면 본편이 열린다
+	var before: int = G.quest_board().size()
+	for i in 4:
+		G.quests_done["pr_portugal_%d" % (i + 1)] = true
+	var after: int = G.quest_board().size()
+	check.call("chapters open", after > before + 20, [before, after])
+	# 갈래: 고르면 완수, 두 번 고를 수 없음
+	var cq: Dictionary = {}
+	for q in Quests.all():
+		if str(q.kind) == "choice" and Quests.unported(q) == "" and q.get("after") == null:
+			if q.get("portId") != null: G.port_id = str(q.portId)
+			if G.quest_visible(q) == "":
+				cq = q
+				break
+	if not cq.is_empty():
+		var c1: Array = G.quest_choose(str(cq.id), 0)
+		check.call("choice", c1[0] == "Q_CHOSEN" and G.quest_progress(cq) == 1 and G.quest_choose(str(cq.id), 1)[0] == "Q_CANT", c1)
+	# 저장 왕복과 옛 저장
+	var js: Variant = JSON.parse_string(JSON.stringify(G.saga))
+	var back: Dictionary = S.restore(js)
+	check.call("save roundtrip", back.companions == ["n_portugal"] and int(back.drama.debt) == 3000 and back.history.seen.has("reformation_95"), back)
+	check.call("old save", S.restore(null).companions.is_empty() and S.restore({"companions": ["없는사람"], "history": 3}).companions.is_empty())
+	return r
+
 
 func _load_json(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
@@ -806,6 +890,13 @@ func _build_spray() -> void:
 	ship.add_child(bow_spray)
 
 # ---------- 카메라 ----------
+func _hide_hud() -> void:
+	for n in [hud_panel, hud_prompt, map_btn, touch] + hud_face:
+		if n:
+			(n as CanvasItem).visible = false
+	if ledger_ui:
+		ledger_ui.visible = false
+
 func _build_camera() -> void:
 	cam = Camera3D.new()
 	cam.fov = 55.0
@@ -840,7 +931,8 @@ func _build_hud() -> void:
 			hb.add_child(p)
 		vb.add_child(hb)
 	var face := TextureRect.new()
-	face.texture = load("res://assets/portraits/hero_portugal_v2_04.png")
+	face.texture = load("res://scripts/faces.gd").hero()
+	hud_face.append(face)
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	face.position = Vector2(21, 19)
@@ -849,7 +941,6 @@ func _build_hud() -> void:
 	fm.shader = Shader.new()
 	fm.shader.code = "shader_type canvas_item; void fragment() { float d = distance(UV, vec2(0.5)); COLOR.a *= smoothstep(0.5, 0.485, d); }"
 	face.material = fm
-	hud_face.append(face)
 	layer.add_child(face)
 	var ring := TextureRect.new()
 	ring.texture = load("res://assets/ui/kit/ring.png")
@@ -904,6 +995,19 @@ func _build_hud() -> void:
 	layer.add_child(hud_prompt)
 	# Keep pending voyage choices above the exchange after the map closes.
 	layer.move_child(choice_ui, -1)
+
+## 이야기 장면이 3D 무대를 쓸 때(scripts/cinema.gd). "" 이면 원래대로
+var cinema: Node3D
+func cine(kind: String) -> void:
+	if ship == null or cam == null:
+		return
+	if cinema == null:
+		cinema = load("res://scripts/cinema.gd").new()
+		cinema.main = self
+		add_child(cinema)
+	if rendered_port_id != GameState.port_id and kind != "":
+		_build_port(GameState.port_id)
+	cinema.start(kind)
 
 func _toggle_dock() -> void:
 	docked = not docked
@@ -1018,9 +1122,10 @@ func _physics_process(delta: float) -> void:
 		if not map_ui.voyage.is_empty():
 			map_ui.voyage["paused"] = true
 		choice_ui.open(str(GameState.voyage_choice.kind))
-	if title_ui and title_ui.visible and not shot_title:
+	var filming: bool = cinema != null and cinema.active()
+	if title_ui and title_ui.visible and not shot_title and not filming:
 		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
-	if map_ui and not map_ui.visible:
+	if map_ui and not map_ui.visible and not filming:
 		_refresh_local_weather()
 	var t := Time.get_ticks_msec() / 1000.0
 	var throttle := Input.get_axis("throttle_down", "throttle_up")
@@ -1031,7 +1136,9 @@ func _physics_process(delta: float) -> void:
 	if shot_path != "" and not shot_market and not shot_ledger:
 		throttle = 0.8
 		rudder = 0.0 if shot_frames < 100 else 0.12
-	if not docked:
+	if filming:
+		rudder = 0.0
+	elif not docked:
 		ship_speed = move_toward(ship_speed, throttle * 14.0, delta * 4.0)
 		ship_heading += rudder * delta * 0.5 * clamp(abs(ship_speed) / 6.0, 0.2, 1.0)
 	var fwd := Vector3(-sin(ship_heading), 0, -cos(ship_heading))
@@ -1082,6 +1189,10 @@ func _physics_process(delta: float) -> void:
 		var k: float = clamp(abs(ship_speed) / 14.0, 0.0, 1.0)
 		bow_spray.initial_velocity_min = 1.5 + 2.0 * k
 		bow_spray.initial_velocity_max = 2.5 + 4.5 * k
+	if filming:
+		cinema.drive(delta)
+		_hide_hud()
+		return
 	# 카메라: 배 뒤 비스듬히 위에서 부드럽게 따라간다.
 	cam_yaw = lerp_angle(cam_yaw, ship_heading, delta * 1.5)
 	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
@@ -1102,6 +1213,9 @@ func _physics_process(delta: float) -> void:
 	hud_val.port.text = "%d m" % int(dist)
 	hud_val.coin.text = str(GameState.coins)
 	hud_val.crate.text = "%d/%d" % [GameState.cargo_used(), GameState.cargo_cap()]
+	if touch: touch.visible = true
+	if ledger_ui: ledger_ui.visible = true
+	hud_prompt.visible = true
 	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
 	if market and market.visible:
 		hud_prompt.text = ""
@@ -1258,7 +1372,7 @@ func _shot_explore(site_id: String) -> void:
 
 
 func _shot_ui(what: String) -> void:
-	set_physics_process(false)
+	set_physics_process(what in ["drama", "story"])
 	var ids: Array = Explore.data().cards.keys()
 	for i in 260:   # 도감이 어느 정도 찬 상태로
 		var id := str(ids[(i * 37) % ids.size()])
@@ -1297,6 +1411,43 @@ func _shot_ui(what: String) -> void:
 		layer.add_child(v)
 		v.open(GameState.explore_begin(s, func(): return 0.1))
 		wait = 14
+	elif what in ["nation", "drama"]:
+		GameState.new_game("korea" if what == "nation" else "venice")
+		var op: Control = load("res://scripts/opening_ui.gd").new()
+		op.pick = GameState.nation_id
+		layer.add_child(op)
+		if what == "drama":
+			op._start()
+			for i in 6:
+				await get_tree().process_frame
+			var sc: Control = op.get_child(op.get_child_count() - 1)
+			sc._show(int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 5)
+			sc._finish_line()
+			for i in 4:
+				await get_tree().process_frame
+			if cinema:
+				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
+			wait = 14
+	elif what in ["people", "quest", "story"]:
+		GameState.new_game("portugal")
+		GameState.discovered.clear()
+		GameState.Saga.drama_start("who")
+		GameState.Saga.recruit("n_portugal")
+		if what == "quest":
+			GameState.saga.drama.paid = true
+			for i in 4:
+				GameState.quests_done["pr_portugal_%d" % (i + 1)] = true
+		market.visible = true
+		market.open("lisbon")
+		market.tab = "people" if what != "quest" else "quest"
+		market.refresh()
+		if what == "story":
+			market._play(load("res://scripts/story_scene.gd").of_story(GameState.Saga.stories_here()[0]))
+			for i in 6:
+				await get_tree().process_frame
+			market.scene_node._show(market.scene_node.pages.size() - 1)
+			market.scene_node._finish_line()
+			wait = 14
 	elif what == "explore_tab":
 		market.visible = true
 		market.open("lisbon")

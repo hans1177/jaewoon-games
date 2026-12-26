@@ -1,0 +1,692 @@
+extends RefCounted
+## 이야기 엔진 — 시작 드라마(OpeningDrama)·동료(Specialties/Perk)·항구 이야기(Story)·역사 사건(History)·인물(People)·길잡이.
+## 글·값·조건은 원판에서 뽑은 data/story.json 그대로. 상태는 GameState.saga 하나에 모아 저장한다(옛 저장은 빈 값으로 시작).
+
+const Quests = preload("res://scripts/quests.gd")
+const Knowledge = preload("res://scripts/knowledge.gd")
+const Explore = preload("res://scripts/explore.gd")
+const PERKS := ["discoverBonus", "coinMult", "speedMult", "sellBonus", "cannonMult", "healMult"]
+
+static var _d: Dictionary = {}
+static var _comp: Dictionary = {}
+static var _story: Dictionary = {}
+static var _hist: Dictionary = {}
+static var _open_year: Dictionary = {}
+static var _fallback: Dictionary = {}
+
+
+static func data() -> Dictionary:
+	if _d.is_empty():
+		var f := FileAccess.open("res://data/story.json", FileAccess.READ)
+		_d = JSON.parse_string(f.get_as_text()) if f else {}
+		for c in _d.get("companions", []):
+			_comp[str(c.id)] = c
+		for e in _d.get("story", []):
+			_story[str(e.id)] = e
+		for e in _d.get("history", []):
+			_hist[str(e.id)] = e
+		var g := FileAccess.open("res://data/port_eras_1517.json", FileAccess.READ)
+		var pe: Dictionary = JSON.parse_string(g.get_as_text()) if g else {}
+		_fallback = pe.get("startFallback", {})
+		for pid in pe.get("ports", {}):
+			var y: Variant = pe.ports[pid].get("sinceYear")
+			_open_year[pid] = 0 if y == null else int(y)
+	return _d
+
+
+static func fresh() -> Dictionary:
+	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
+		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0}
+
+
+## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
+static func restore(v: Variant) -> Dictionary:
+	var out := fresh()
+	data()
+	if not v is Dictionary:
+		return out
+	for k in out:
+		if v.has(k) and typeof(v[k]) == typeof(out[k]):
+			out[k] = v[k]
+		elif v.has(k) and out[k] is int and v[k] is float:
+			out[k] = int(v[k])
+	out.captain = str(out.captain).substr(0, 12)
+	out.companions = (out.companions as Array).filter(func(id): return _comp.has(str(id)))
+	for st in (out.stations as Dictionary).keys():
+		if not out.companions.has(out.stations[st]):
+			out.stations.erase(st)
+	var h: Dictionary = out.history
+	if not h.get("seen") is Dictionary: h["seen"] = {}
+	if not h.get("fx") is Array: h["fx"] = []
+	h["fx"] = (h.fx as Array).filter(func(f): return f is Dictionary and f.get("goods") is Array and f.get("regions") is Array and f.has("mult") and f.has("until"))
+	if not _hist.has(str(h.get("pending", ""))): h["pending"] = ""
+	if not _story.has(str(out.auto)): out.auto = ""
+	return out
+
+
+static func is_open(pid: String, year: int) -> bool:
+	data()
+	return year >= int(_open_year.get(pid, 0))
+
+
+# ---------- 동료 — 원판 Perk.luau ----------
+static func comp(id: String) -> Dictionary:
+	data()
+	return _comp.get(id, {})
+
+static func affinity(id: String) -> int:
+	return int(GameState.saga.affinity.get(id, 0))
+
+static func tier(a: int) -> int:
+	return 3 if a >= 70 else (2 if a >= 30 else 1)
+
+static func aff_mult(a: int) -> float:
+	return 1.3 if a >= 70 else (1.15 if a >= 30 else 1.0)
+
+static func slots() -> int:
+	var c := int(GameState.ship_def().get("class", 1))
+	return 6 if c >= 4 else (5 if c == 3 else (4 if c == 2 else 2))
+
+static func seat_of(id: String) -> String:
+	for st in GameState.saga.stations:
+		if str(GameState.saga.stations[st]) == id:
+			return str(st)
+	return ""
+
+## 이 동료 효과의 세기: 호감 × 자리(맞으면 1.2, 아니면 0.6)
+static func strength(id: String) -> float:
+	var fit := 1.2 if seat_of(id) != "" and seat_of(id) == str(data().seat.get(id, "")) else 0.6
+	return aff_mult(affinity(id)) * fit
+
+static func perk(key: String, field := "", fields_key := "") -> float:
+	var t := 0.0
+	for id in GameState.saga.companions:
+		var p: Dictionary = comp(str(id)).get("perk", {})
+		if p.get(key) == null or (field != "" and not (p.get(fields_key) is Array and p[fields_key].has(field))):
+			continue
+		t += float(p[key]) * strength(str(id))
+	return t
+
+static func _vacant(station: String) -> float:
+	return -0.02 if int(GameState.ship_def().get("class", 1)) >= 2 and not GameState.saga.stations.has(station) else 0.0
+
+static func speed_mult() -> float:
+	return 1.0 + _vacant("helm") + perk("speedMult")
+
+static func cannon_bonus() -> float:
+	return _vacant("gunner") + perk("cannonMult")
+
+static func heal() -> float:
+	return minf(0.8, perk("healMult"))
+
+## 영입 못 하는 까닭([] = 가능)
+static func recruit_block(c: Dictionary) -> Array:
+	var s: Dictionary = GameState.saga
+	var id := str(c.id)
+	if s.companions.has(id):
+		return ["CR_HAVE", {}]
+	if s.companions.size() >= slots():
+		return ["CR_FULL", {"n": slots()}]
+	if c.get("nation") != null and str(c.nation) != GameState.nation_id:
+		return ["CR_OTHER", {}]
+	var rule: Variant = data().recruit.get(id)
+	if rule is Dictionary:
+		if affinity(id) <= 0:
+			if c.get("requiresStory") == null or not s.story.has(str(c.requiresStory)):
+				return ["CR_STORY", {"port": GameState.port_name(str(c.get("homePort", "")))}]
+			if not GameState.quests_done.has(str(rule.questId)):
+				return ["CR_QUEST", {"name": str(Quests.by_id(str(rule.questId)).get("name", ""))}]
+		if GameState.port_id != str(c.get("homePort", "")):
+			return ["CR_AT", {"port": GameState.port_name(str(c.homePort))}]
+	elif c.get("requiresStory") != null and not s.story.has(str(c.requiresStory)):
+		return ["CR_STORY", {"port": GameState.port_name(str(c.get("homePort", "")))}]
+	if str(c.get("scholarId", "")) != "":
+		return ["CR_SCHOLAR", {}]
+	if GameState.fame < int(c.minFame):
+		return ["CR_FAME", {"n": int(c.minFame)}]
+	if GameState.coins < int(c.fee):
+		return ["CR_COIN", {"n": int(c.fee)}]
+	return []
+
+static func recruit(id: String) -> Array:
+	var c := comp(id)
+	if c.is_empty():
+		return ["Q_CANT", {}]
+	var why := recruit_block(c)
+	if not why.is_empty():
+		return why
+	GameState.coins -= int(c.fee)
+	GameState.saga.companions.append(id)
+	var st := _seat_for(id)
+	GameState.save_game()
+	return ["CR_JOIN", {"name": str(c.name), "seat": station_name(st)}]
+
+static func station_name(id: String) -> String:
+	for st in data().stations:
+		if str(st.id) == id:
+			return L.t("ST_" + id.to_upper())
+	return "-"
+
+static func _seat_for(id: String) -> String:
+	var want := str(data().seat.get(id, "boatswain"))
+	var seats: Dictionary = GameState.saga.stations
+	if not seats.has(want):
+		seats[want] = id
+		return want
+	for st in data().stations:
+		if not seats.has(str(st.id)):
+			seats[str(st.id)] = id
+			return str(st.id)
+	return want
+
+## 자리 옮기기: 앉은 사람이 있으면 서로 바꾼다
+static func seat(id: String, to: String) -> void:
+	var seats: Dictionary = GameState.saga.stations
+	var from := seat_of(id)
+	if from == to or not GameState.saga.companions.has(id):
+		return
+	var other: Variant = seats.get(to)
+	seats[to] = id
+	if from != "":
+		if other == null: seats.erase(from)
+		else: seats[from] = other
+	GameState.save_game()
+
+static func add_affinity(n: int, msgs: Array) -> void:
+	for id in GameState.saga.companions:
+		_bond(str(id), n, msgs)
+
+static func _bond(id: String, n: int, msgs: Array) -> void:
+	var a := affinity(id)
+	var b := mini(100, a + n)
+	GameState.saga.affinity[id] = b
+	if tier(b) > tier(a):
+		msgs.append(["CR_BOND", {"name": str(comp(id).name), "x": "%.2f" % aff_mult(b)}])
+
+## 대화(하루 한 번 호감 +2, 단계가 오르면 개인 이야기 한 번) → {line, msgs, ask}
+static func talk(id: String, rng: Callable) -> Dictionary:
+	var s: Dictionary = GameState.saga
+	var t := tier(affinity(id))
+	var pool: Array = data().talk[id][t - 1]
+	var out := {"line": str(pool[mini(pool.size() - 1, int(floor(rng.call() * pool.size())))]), "msgs": [], "ask": {}, "deep": false}
+	if int(s.talked.get(id, -1)) != GameState.day:
+		s.talked[id] = GameState.day
+		out.msgs.append(["CR_TALK2", {}])
+		_bond(id, 2, out.msgs)
+	else:
+		out.msgs.append(["CR_TALKED", {}])
+	for k in range(2, t + 1):
+		var key := "%s_%d" % [id, k]
+		var st: Variant = _story_of(id, k)
+		if st is Dictionary and not s.seen.has(key):
+			s.seen[key] = true
+			out.line = str(st.line)
+			out.deep = true
+			_gain(st, out.msgs)
+			break
+	var ch: Variant = data().talkChoices.get(id)
+	if ch is Dictionary and int(s.chatted.get(id, -1)) != GameState.day:
+		out.ask = ch
+	GameState.save_game()
+	return out
+
+static func _story_of(id: String, k: int) -> Variant:
+	var m: Variant = data().talkStories.get(id)
+	if m is Dictionary:
+		return m.get(str(k))
+	if m is Array and m.size() >= k:
+		return m[k - 1]
+	return null
+
+static func _gain(fx: Dictionary, msgs: Array) -> void:
+	if fx.get("coins") != null and int(fx.coins) != 0:
+		GameState.coins = maxi(0, GameState.coins + int(fx.coins))
+		msgs.append(["FX_COIN", {"n": ("+%d" if int(fx.coins) > 0 else "%d") % int(fx.coins)}])
+	if fx.get("fame") != null and int(fx.fame) != 0:
+		GameState.fame = maxi(0, GameState.fame + int(fx.fame))
+		msgs.append(["FX_FAME", {"n": ("+%d" if int(fx.fame) > 0 else "%d") % int(fx.fame)}])
+	if fx.get("morale") != null:
+		GameState.morale = mini(100, GameState.morale + int(fx.morale))
+		msgs.append(["FX_MORALE", {"n": int(fx.morale)}])
+
+static func talk_choice(id: String, i: int) -> Dictionary:
+	var s: Dictionary = GameState.saga
+	var ch: Variant = data().talkChoices.get(id)
+	if not ch is Dictionary or int(s.chatted.get(id, -1)) == GameState.day or not s.companions.has(id):
+		return {}
+	var o: Dictionary = ch.opts[i]
+	s.chatted[id] = GameState.day
+	var msgs: Array = []
+	if str(o.kind) == "bond":
+		_bond(id, int(o.amount), msgs)
+		msgs.push_front(["FX_BOND", {"n": int(o.amount)}])
+	else:
+		_gain({str(o.kind): o.amount}, msgs)
+	GameState.save_game()
+	return {"line": str(o.reply), "msgs": msgs}
+
+
+# ---------- 시작 드라마 — 원판 OpeningDrama·Core(OpeningChoice/PayDebt) ----------
+static func nation(nid := "") -> Dictionary:
+	return data().opening.nations.get(nid if nid != "" else GameState.nation_id, data().opening.nations.portugal)
+
+static func fill(text: String) -> String:
+	var n := nation()
+	for k in ["mentor", "mentorRole", "ship", "keepsake", "creditor", "creditorTitle", "rival", "keeper"]:
+		text = text.replace("{" + k + "}", str(n.get(k, "")))
+	text = text.replace("{news}", str(data().opening.news.get(GameState.nation_id, "")))
+	return text.replace("{port}", GameState.port_name(GameState.start_port(GameState.nation_id)))
+
+static func drama() -> Dictionary:
+	return GameState.saga.drama
+
+static func drama_start(choice: String) -> void:
+	if not drama().is_empty():
+		return
+	var n := nation()
+	GameState.saga.drama = {"choice": choice, "debt": int(n.debt), "deadline": GameState.day + int(n.days), "clues": 1 if choice == "who" else 0,
+		"rival": -1 if choice == "who" else 0, "honor": 1 if choice == "repay" else 0, "port": GameState.port_id, "base_wins": GameState.battles_won,
+		"first_profit": 0, "rewarded": {}, "events": {}, "pending": [], "paid": false, "failed": false, "late": false}
+	GameState.save_game()
+
+## 빚 기간에 해 볼 일. 조업·요리 단계는 그 시스템이 들어오면 켠다(지금은 원판 그대로 '아직').
+static func stages() -> Array:
+	var d := drama()
+	var out: Array = []
+	for st in data().opening.stages:
+		var id := str(st.id)
+		var done := false
+		if id == "trade": done = int(d.get("first_profit", 0)) > 0
+		elif id == "battle": done = GameState.battles_won > int(d.get("base_wins", 0))
+		else: continue
+		out.append({"id": id, "text": str(st.text), "why": str(st.why), "reward": int(st.reward), "done": done})
+	return out
+
+## 매 행동 뒤: 끝난 단계 보상·날짜 사건·기한 지남
+static func settle() -> Array:
+	var d := drama()
+	var out: Array = []
+	if d.is_empty():
+		return out
+	for st in stages():
+		if st.done and not d.rewarded.has(st.id):
+			d.rewarded[st.id] = true
+			if not d.paid:
+				GameState.coins += st.reward
+				out.append(["DR_STAGE", {"what": st.text, "who": str(nation().keeper), "n": st.reward}])
+	if not d.paid:
+		var begin := int(d.deadline) - int(nation().days)
+		for e in data().opening.plan.get(GameState.nation_id, []):
+			if not d.events.has(str(e.id)) and GameState.day >= begin + int(e.day) and GameState.day <= int(d.deadline):
+				d.events[str(e.id)] = true
+				d.pending.append(str(e.id))
+				d.clues = int(d.clues) + int(data().opening.events[str(e.id)].get("clue", 0))
+		if not d.failed and GameState.day > int(d.deadline):
+			d.failed = true
+			out.append(["DR_FAILED", {"who": str(nation().creditor)}])
+	return out
+
+static func pay_block() -> Array:
+	var d := drama()
+	if d.is_empty() or d.paid:
+		return ["Q_CANT", {}]
+	if GameState.port_id != str(d.port):
+		return ["DR_PAY_PORT", {"port": GameState.port_name(str(d.port))}]
+	if GameState.coins < int(d.debt):
+		return ["DR_PAY_COIN", {"n": int(d.debt)}]
+	return []
+
+static func pay() -> Array:
+	var why := pay_block()
+	if not why.is_empty():
+		return why
+	var d := drama()
+	GameState.coins -= int(d.debt)
+	d.paid = true
+	d.late = GameState.day > int(d.deadline)
+	GameState.save_game()
+	return ["DR_LATE" if d.late else "DR_PAID", {}]
+
+
+# ---------- 항구 이야기 — 원판 Services/Story.luau ----------
+static func event(id: String) -> Dictionary:
+	data()
+	return _story.get(id, {})
+
+static func story_block(e: Dictionary) -> String:
+	var s: Dictionary = GameState.saga
+	if s.story.has(str(e.id)) or e.get("special") == true:
+		return "seen"
+	if e.get("nation") != null and str(e.nation) != GameState.nation_id:
+		return "nation"
+	var home := str(e.port)
+	if not is_open(home, GameState.year()):
+		home = str(_fallback.get(home, home))
+	if home != GameState.port_id:
+		return "port"
+	if e.get("minFame") != null and GameState.fame < int(e.minFame):
+		return "fame"
+	if e.get("minYear") != null and GameState.year() < int(e.minYear):
+		return "year"
+	for r in e.get("requires", []) if e.get("requires") is Array else []:
+		if not s.story.has(str(r.id)) or (r.get("choice") != null and int(s.story[str(r.id)]) != int(r.choice)):
+			return "requires"
+	for c in e.get("requiresCards", []) if e.get("requiresCards") is Array else []:
+		if not GameState.discovered.has(str(c)):
+			return "card"
+	return ""
+
+static func stories_here() -> Array:
+	return data().story.filter(func(e): return story_block(e) == "")
+
+## 고르기(0부터) → {ok, result, msgs}. 원판 순서: 값 → 돈·명성 → 카드 → 호감
+static func story_choose(id: String, i: int) -> Dictionary:
+	var e := event(id)
+	if e.is_empty() or story_block(e) != "" or i < 0 or i >= e.choices.size():
+		return {"ok": false, "why": ["Q_CANT", {}]}
+	var c: Dictionary = e.choices[i]
+	if c.get("minFame") != null and GameState.fame < int(c.minFame):
+		return {"ok": false, "why": ["CR_FAME", {"n": int(c.minFame)}]}
+	if c.get("cost") != null and GameState.coins < int(c.cost):
+		return {"ok": false, "why": ["CR_COIN", {"n": int(c.cost)}]}
+	var msgs: Array = []
+	var fx: Dictionary = c.effect if c.get("effect") is Dictionary else {}
+	var got := ""
+	if c.get("cost") != null:
+		GameState.coins -= int(c.cost)
+		msgs.append(["FX_COIN", {"n": "-%d" % int(c.cost)}])
+	_gain({"coins": fx.get("coins"), "fame": fx.get("fame")}, msgs)
+	if fx.get("cardId") != null and GameState.grant_card(str(fx.cardId), "event", msgs, "", str(e.title)):
+		got = str(fx.cardId)
+	if fx.get("affinity") != null:
+		add_affinity(int(fx.affinity), msgs)
+	GameState.saga.story[id] = i + 1
+	if str(GameState.saga.auto) == id:
+		GameState.saga.auto = ""
+	GameState.save_game()
+	return {"ok": true, "result": str(c.result), "msgs": msgs, "card": got}
+
+## 항구에 닿으면 60%로 중요 인물이 말을 걸어온다(항구 이름·날짜로 정해지는 원판 계산)
+static func auto_story() -> String:
+	var s: Dictionary = GameState.saga
+	if str(s.auto) != "" and story_block(event(str(s.auto))) == "":
+		return str(s.auto)
+	s.auto = ""
+	var sum := 0
+	var b := GameState.port_id.to_utf8_buffer()
+	for i in b.size():
+		sum += b[i] * (i + 4)
+	if (sum + GameState.day * 13) % 10 >= 6:
+		return ""
+	for e in data().story:
+		if story_block(e) == "":
+			s.auto = str(e.id)
+			break
+	return str(s.auto)
+
+
+# ---------- 역사 사건 — 원판 Services/History.luau ----------
+static func hist_event(id: String) -> Dictionary:
+	data()
+	return _hist.get(id, {})
+
+static func hist_day(e: Dictionary) -> int:
+	return (int(e.year) - 1517) * 365 + (int(e.get("month", 6)) - 1) * 30
+
+static func hist_tick() -> String:
+	var h: Dictionary = GameState.saga.history
+	h.fx = (h.fx as Array).filter(func(f): return int(f.until) >= GameState.day)
+	if str(h.pending) != "":
+		return str(h.pending)
+	if str(GameState.saga.auto_port) == GameState.port_id:
+		return ""
+	var best := ""
+	var best_day := 1 << 40
+	for e in data().history:
+		if int(e.year) >= 1517 and not h.seen.has(str(e.id)):
+			var d := hist_day(e)
+			if d <= GameState.day and d < best_day:
+				best = str(e.id)
+				best_day = d
+	if best != "":
+		h.pending = best
+		GameState.saga.auto_port = GameState.port_id
+	return best
+
+static func price_mult(pid: String, gid: String) -> float:
+	var m := 1.0
+	for f in GameState.saga.history.fx:
+		if int(f.until) >= GameState.day and f.goods.has(gid) and f.regions.has(str(data().regions.get(pid, ""))):
+			m *= float(f.mult)
+	return m
+
+## 고를 수 있는 줄: [{label, hint, cost, lock, i}] — 마지막은 이해한 지식을 쓰는 줄
+static func hist_options(e: Dictionary) -> Array:
+	var out: Array = []
+	for i in e.choices.size():
+		var c: Dictionary = e.choices[i]
+		out.append({"label": str(c.label), "hint": str(c.get("hint", "")), "cost": maxi(0, -int(c.get("coins", 0))), "lock": "", "i": i})
+	if e.get("insight") is Dictionary:
+		var ins: Dictionary = e.insight
+		var known: bool = GameState.reported.get(str(ins.node)) == true
+		out.append({"label": "★ " + str(ins.label), "hint": str(ins.get("hint", "")), "cost": maxi(0, -int(ins.get("coins", 0))), "lock": "" if known else GameState.card_name(str(ins.node)), "i": e.choices.size()})
+	return out
+
+static func hist_choose(i: int, rng: Callable) -> Dictionary:
+	var h: Dictionary = GameState.saga.history
+	var e := hist_event(str(h.pending))
+	if e.is_empty():
+		return {"ok": false, "why": ["Q_CANT", {}]}
+	var c: Dictionary
+	var insight := false
+	if i >= 0 and i < e.choices.size():
+		c = e.choices[i]
+	elif i == e.choices.size() and e.get("insight") is Dictionary and GameState.reported.get(str(e.insight.node)) == true:
+		c = (e.insight as Dictionary).duplicate()
+		insight = true
+	else:
+		return {"ok": false, "why": ["Q_CANT", {}]}
+	var msgs: Array = []
+	if insight:
+		var who := event_person(e)
+		if who != "":
+			if int(c.get("coins", 0)) > 0: c.coins = int(floor(int(c.coins) * 1.25))
+			if int(c.get("fame", 0)) > 0: c.fame = int(ceil(int(c.fame) * 1.25))
+			msgs.append(["HI_BOND", {"name": who}])
+	if maxi(0, -int(c.get("coins", 0))) > GameState.coins:
+		return {"ok": false, "why": ["CR_COIN", {"n": -int(c.coins)}]}
+	_gain({"coins": c.get("coins"), "fame": c.get("fame")}, msgs)
+	if c.get("chance") is Dictionary:
+		var win: bool = rng.call() < float(c.chance.p)
+		msgs.append(["HI_WIN" if win else "HI_LOSE", {}])
+		_gain(c.chance.win if win else c.chance.lose, msgs)
+	var got := ""
+	for id in c.get("cards", []) if c.get("cards") is Array else []:
+		# 원판: 역사 보상 카드는 도감과 출처만 적고 카드의 돈·명성은 주지 않는다
+		if not GameState.discovered.has(str(id)) and not GameState.card_def(str(id)).is_empty():
+			GameState.discovered[str(id)] = true
+			GameState.card_origins[str(id)] = {"portId": GameState.port_id, "day": GameState.day, "method": "event", "title": str(e.title)}
+			msgs.append(["HI_CARD", {"name": GameState.card_name(str(id))}])
+			got = str(id)
+	if c.get("price") is Dictionary:
+		var p: Dictionary = c.price
+		h.fx.append({"goods": p.goods, "regions": p.regions, "mult": float(p.mult), "until": GameState.day + int(p.days), "title": str(e.title)})
+		msgs.append(["HI_PRICE_UP" if float(p.mult) > 1.0 else "HI_PRICE_DOWN", {"goods": ", ".join((p.goods as Array).map(func(g): return GameState.good_name(str(g)))), "days": int(p.days)}])
+	h.seen[str(e.id)] = i + 1
+	h.pending = ""
+	GameState.saga.auto_port = GameState.port_id
+	GameState.save_game()
+	return {"ok": true, "result": str(c.label), "msgs": msgs, "card": got}
+
+
+# ---------- 인물 — 원판 Services/People.luau (학자 만남은 아직 없어 항구·사건으로만 알게 된다) ----------
+static func knows(p: Dictionary) -> bool:
+	var v: Dictionary = p.get("via", {}) if p.get("via") is Dictionary else {}
+	if v.get("event") != null and GameState.saga.history.seen.has(str(v.event)):
+		return true
+	return v.get("port") != null and GameState.visited.has(str(v.port)) and 1517.0 + GameState.day / 365.0 >= float(p.get("born", 0) if p.get("born") != null else 0) + 25.0
+
+static func people_known(cat := "") -> Array:
+	return data().people.filter(func(p): return (cat == "" or str(p.cat) == cat) and knows(p))
+
+static func event_person(e: Dictionary) -> String:
+	for p in data().people:
+		var linked: bool = (p.get("events") is Array and p.events.has(str(e.id))) or (p.get("via") is Dictionary and str(p.via.get("event", "")) == str(e.id))
+		if linked and knows(p):
+			return str(p.name)
+	return ""
+
+## 인연: 이어진 교역품 값 +1%/명(최대 8%)
+static func people_goods(gid: String) -> float:
+	var n := 0
+	for p in data().people:
+		if p.get("goods") is Array and p.goods.has(gid) and p.get("ref") == null and knows(p):
+			n += 1
+	return 1.0 + minf(0.08, 0.01 * n)
+
+static func people_talk(id: String) -> Array:
+	for p in data().people:
+		if str(p.id) == id and knows(p) and not GameState.saga.people_talked.has(id):
+			GameState.saga.people_talked[id] = true
+			GameState.coins += 40
+			GameState.fame += 1
+			GameState.save_game()
+			return [["FX_COIN", {"n": "+40"}], ["FX_FAME", {"n": "+1"}]]
+	return []
+
+static func people_claim() -> Array:
+	var n := people_known().size()
+	for t in data().peopleTiers:
+		var k := str(int(t.need))
+		if n >= int(t.need) and not GameState.saga.people_claimed.has(k):
+			GameState.saga.people_claimed[k] = true
+			GameState.coins += int(t.coins)
+			GameState.fame += int(t.fame)
+			GameState.save_game()
+			return ["PP_TIER", {"n": int(t.need), "coins": int(t.coins), "fame": int(t.fame)}]
+	return []
+
+
+# ---------- 의뢰 선택 갈래 — 원판 StoryKit ----------
+static func choice_met(need: String) -> bool:
+	var kv := need.split("=")
+	return kv.size() == 2 and str(GameState.saga.choices.get(kv[0], "")) == kv[1]
+
+
+# ---------- 길잡이: 지금 이야기에서 할 일 하나 ----------
+## {who, text, port, tab, quest} — 이미 있는 의뢰·빚 상태에서만 계산한다(가짜 목표 없음)
+static func guide() -> Dictionary:
+	var d := drama()
+	var n := nation()
+	if not d.is_empty() and not d.paid:
+		if GameState.coins >= int(d.debt):
+			var home: bool = GameState.port_id == str(d.port)
+			return {"who": str(n.keeper), "text": L.t("GD_PAY_HERE" if home else "GD_PAY_GO", {"who": str(n.creditor), "port": GameState.port_name(str(d.port))}), "port": str(d.port), "tab": "people", "quest": ""}
+		for st in stages():
+			if not st.done:
+				return _guide_stage(str(st.id), str(n.keeper))
+		var plan := best_trade()
+		return {"who": str(n.keeper), "text": L.t("GD_EARN", {"n": int(d.debt) - GameState.coins, "days": maxi(0, int(d.deadline) - GameState.day)}) + (" " + plan.text if not plan.is_empty() else ""), "port": str(plan.get("port", "")), "tab": "goods", "quest": ""}
+	# 서막과 그 뒤 본편: 우리 나라 큰 줄기 → 진행 중인 의뢰 → 이 항구에서 할 수 있는 의뢰
+	var pick: Dictionary = {}
+	for row in GameState.quest_board():
+		var q: Dictionary = row.q
+		var score := 0
+		if str(q.get("strand", "")) == "main" and q.get("nation") != null: score = 100
+		elif row.ready: score = 80 if row.here else 40
+		elif row.active: score = 60
+		elif str(q.get("strand", "")) == "main": score = 50
+		elif row.here: score = 20
+		if score > int(pick.get("score", 0)):
+			pick = {"score": score, "row": row}
+	if pick.is_empty():
+		return {}
+	return _guide_quest(pick.row)
+
+static func _guide_stage(id: String, who: String) -> Dictionary:
+	if id == "trade":
+		for gid in GameState.cargo:
+			var b := best_sale(str(gid))
+			if not b.is_empty() and int(b.gain) > 0:
+				var here: bool = str(b.port) == GameState.port_id
+				return {"who": who, "text": L.t("GD_SELL_HERE" if here else "GD_SELL_GO", {"good": GameState.good_name(str(gid)), "port": GameState.port_name(str(b.port))}), "port": str(b.port), "tab": "goods", "quest": ""}
+		var p := best_trade()
+		if not p.is_empty():
+			return {"who": who, "text": L.t("GD_BUY", {"good": p.good_name, "port": GameState.port_name(str(p.port))}), "port": GameState.port_id, "tab": "goods", "quest": "", "good": p.good}
+		return {"who": who, "text": L.t("GD_LOOK"), "port": "", "tab": "map", "quest": ""}
+	return {"who": who, "text": L.t("GD_BATTLE"), "port": "", "tab": "map", "quest": ""}
+
+static func _guide_quest(row: Dictionary) -> Dictionary:
+	var q: Dictionary = row.q
+	var who := str(q.speaker) if q.get("speaker") != null else (str(nation().keeper) if q.get("nation") != null else "")
+	var pid := str(q.portId) if q.get("portId") != null else ""
+	var pn: String = GameState.port_name(pid) if pid != "" else ""
+	var name: String = Quests.text(q, "name")
+	var out := {"who": who, "port": pid, "tab": "quest", "quest": str(q.id), "title": name, "text": Quests.text(q, "summary")}
+	if row.ready:
+		out.text = L.t("GD_CLAIM", {"q": name}) if row.here else L.t("GD_CLAIM_GO", {"q": name, "port": pn})
+	elif str(q.kind) == "deliver":
+		var left := int(q.amount) - int(row.prog)
+		var have := int(GameState.cargo.get(str(q.goodId), 0))
+		var gn: String = GameState.good_name(str(q.goodId))
+		if have > 0:
+			out.text = L.t("GD_DELIVER" if row.here else "GD_DELIVER_GO", {"good": gn, "n": left, "port": pn})
+		else:
+			out.text = L.t("GD_FIND", {"good": gn, "n": left, "port": pn})
+			out.tab = "goods"
+			for src in GameState.data.Ports:
+				if (GameState.data.Ports[src].get("produces", []) as Array).has(str(q.goodId)) and GameState.visited.has(src):
+					out.text += " " + L.t("GD_FIND_AT", {"port": GameState.port_name(src)})
+					out.port = src
+					break
+	elif str(q.kind) == "visit":
+		out.text = L.t("GD_VISIT", {"n": int(q.amount) - int(row.prog)})
+		out.tab = "map"
+	elif str(q.kind) in ["understand", "understand_card"]:
+		out.text = L.t("GD_LEARN", {"n": int(q.amount) - int(row.prog)})
+		out.tab = "explore" if GameState.knowledge_ready().is_empty() else "port"
+	elif q.get("exploreSite") != null:
+		out.text = L.t("GD_EXPLORE" if row.here else "GD_EXPLORE_GO", {"port": pn, "site": Explore.site_name(str(q.exploreSite))})
+		out.tab = "explore"
+	return out
+
+## 들른 항구의 시세만 써서 지금 화물을 어디서 팔면 남는지
+static func best_sale(gid: String) -> Dictionary:
+	var cost := float(GameState.basis.get(gid, 0.0))
+	var best := {}
+	for pid in _near():
+		var g: float = GameState.sell_price(pid, gid) - cost
+		if best.is_empty() or g > float(best.gain):
+			best = {"port": pid, "gain": int(g)}
+	return best
+
+## 이 항구에서 살 수 있는 물건 중 가까운 항구에서 가장 남는 짝
+static func best_trade() -> Dictionary:
+	var best := {}
+	for gid in GameState.port(GameState.port_id).get("produces", []):
+		if not GameState.buy_lock(GameState.port_id, str(gid)).is_empty():
+			continue
+		var cost: int = GameState.buy_price(GameState.port_id, str(gid))
+		if cost > GameState.coins:
+			continue
+		for pid in _near():
+			if pid == GameState.port_id:
+				continue
+			var g: int = GameState.sell_price(pid, str(gid)) - cost
+			if g > int(best.get("gain", 0)):
+				best = {"gain": g, "good": str(gid), "good_name": GameState.good_name(str(gid)), "port": pid}
+	if not best.is_empty():
+		best["text"] = L.t("GD_BUY", {"good": best.good_name, "port": GameState.port_name(best.port)})
+	return best
+
+## 가까운 항구 12곳(1517년에 열린 곳)
+static func _near() -> Array:
+	var a: Dictionary = GameState.port(GameState.port_id)
+	var rows: Array = []
+	for pid in GameState.data.Ports:
+		if not is_open(pid, GameState.year()):
+			continue
+		var b: Dictionary = GameState.data.Ports[pid]
+		rows.append([Voyage.distance_km(float(a.get("lat", 0)), float(a.get("lon", 0)), float(b.get("lat", 0)), float(b.get("lon", 0))), pid])
+	rows.sort_custom(func(x, y): return x[0] < y[0])
+	return rows.slice(0, 13).map(func(r): return r[1])

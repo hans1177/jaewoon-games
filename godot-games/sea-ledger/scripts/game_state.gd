@@ -4,6 +4,7 @@ signal changed
 const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
+const Saga = preload("res://scripts/saga.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -38,6 +39,7 @@ var no_save := _is_test_run()     # 자동 검사·봇·촬영은 진짜 저장 
 var quests_active: Dictionary = {} # 원판 state.quests.active {id: {delivered, baseWins}}
 var quests_done: Dictionary = {}   # 원판 state.quests.done {id: true}
 var reported: Dictionary = {}      # 원판 state.reported {지식 id: true} — 학자에게 보고해 이해한 지식
+var saga: Dictionary = Saga.fresh()  # 이야기 상태(오프닝·동료·항구 이야기·역사 사건·인물)
 var era := 1                       # 원판 state.academy.era
 var permit_q: Dictionary = {}     # 허가증 의뢰 납품 수(원판 quests.active[permit_항구].delivered)
 var rep: Dictionary = {}          # 나라별 우호도 0~100(원판 state.rep)
@@ -88,6 +90,7 @@ func new_game(nid: String) -> void:
 	quests_active = {}
 	quests_done = {}
 	reported = {}
+	saga = Saga.fresh()
 	era = 1
 	careers = Careers.fresh()
 	order = {}
@@ -130,11 +133,11 @@ func stock_mult(pid: String, gid: String) -> float:
 	return float(stock.get(pid + ":" + gid, 1.0))
 
 func buy_price(pid: String, gid: String) -> int:
-	return TradeMath.get_price(pid, gid, stock_mult(pid, gid))
+	return TradeMath.get_price(pid, gid, stock_mult(pid, gid), Saga.price_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
-	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level)) + order_sell_bonus(pid)
-	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus))
+	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level)) + order_sell_bonus(pid) + Saga.perk("sellBonus")
+	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus), Saga.price_mult(pid, gid) * Saga.people_goods(gid))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
 
@@ -209,6 +212,8 @@ func sell(pid: String, gid: String, n: int) -> String:
 			profit += int(ledger[k].get("pl", 0))
 		if profit > 0:
 			gain_xp("trade", int(floor(profit / 8.0)) + 1)
+			if not saga.drama.is_empty() and int(saga.drama.get("first_profit", 0)) <= 0:
+				saga.drama["first_profit"] = profit   # 원판 Trade.Sell: 빚 기간 첫 이익
 		var country := str(port(pid).get("country", ""))
 		var gain := mini(3, int(floor((gross - tariff) / 150.0)))
 		if gain > 0:
@@ -246,22 +251,15 @@ func total_profit() -> int:
 			t += int(e.pl)
 	return t
 
+## 시작 목표: 빚 30일 단계와 빚 갚기(원판 OpeningDrama.STAGES). 드라마가 없는 옛 저장은 빈 목록.
 func tutorial_goals() -> Array:
-	var bought := false
-	var sold_profit := false
-	for e in ledger:
-		if e.get("good") == "pepper" and e.get("port") == "lisbon" and int(e.get("q", 0)) > 0:
-			bought = true
-	# Match the actual net profit shown by the grouped ledger, not any sale.
-	for row in profit_rows(ledger.size()):
-		if row.good == "pepper" and row.port == "london" and int(row.profit) > 0:
-			sold_profit = true
-			break
-	return [
-		{"key": "GOAL_BUY", "args": {"good": good_name("pepper"), "port": port_name("lisbon")}, "done": bought},
-		{"key": "GOAL_SAIL", "args": {"port": port_name("london")}, "done": visited.has("london")},
-		{"key": "GOAL_SELL", "args": {"good": good_name("pepper")}, "done": sold_profit},
-	]
+	var out: Array = []
+	if saga.drama.is_empty():
+		return out
+	for st in Saga.stages():
+		out.append({"key": "GOAL_STAGE", "args": {"t": st.text}, "done": st.done})
+	out.append({"key": "GOAL_DEBT", "args": {"n": int(saga.drama.debt), "days": maxi(0, int(saga.drama.deadline) - day)}, "done": saga.drama.paid})
+	return out
 
 func tutorial_done() -> bool:
 	for g in tutorial_goals():
@@ -283,7 +281,7 @@ func save_game() -> void:
 	if f:
 		f.store_string(JSON.stringify({"v": 1, "nation": nation_id, "coins": coins, "ship": ship_id, "cargo": cargo, "basis": basis,
 			"stock": stock, "day": day, "ledger": ledger.slice(max(0, ledger.size() - 200)), "first_profit": first_profit, "visited": visited,
-			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done, "reported": reported, "era": era}))
+			"port": port_id, "hull": hull, "crew": crew, "supplies": supplies, "price_seen": price_seen, "harbor": harbor, "rep": rep, "permits": permits, "careers": careers, "order": order, "order_patrols": order_patrols, "permit_q": permit_q, "harbor_paid": harbor_paid, "harbor_seen": harbor_seen, "harbor_trade": harbor_trade, "harbor_boost": harbor_boost, "fame": fame, "license": license, "title": title, "morale": morale, "discovered": discovered, "card_origins": card_origins, "bw": battles_won, "bl": battles_lost, "quests_active": quests_active, "quests_done": quests_done, "reported": reported, "era": era, "saga": saga}))
 	changed.emit()
 
 func _save_number(value: Variant, whole := false) -> bool:
@@ -449,6 +447,7 @@ func load_game() -> bool:
 		if staged.reported[kid] == true and not Knowledge.node(str(kid)).is_empty():
 			reported[str(kid)] = true
 	era = clampi(int(staged.get("era", 1)) if _save_number(staged.get("era", 1), true) else 1, 1, 5)
+	saga = Saga.restore(d.get("saga"))
 	quests_done = {}
 	for qid in staged.quests_done:
 		if not Quests.by_id(str(qid)).is_empty() and staged.quests_done[qid] == true:
@@ -495,9 +494,27 @@ func remember_prices(pid: String) -> void:
 
 ## 1517 포르투갈 선장이 아는 항구(S3 초안: 들른 곳 + 리스본 기준 대서양·지중해·서아프리카 범위).
 ## GPT의 known/rumored/unknown 고증표가 오면 그 표로 바꾼다.
+func _nearest_visited(pid: String) -> float:
+	var a := port(pid)
+	var best := 1e9
+	for v in visited:
+		var b := port(v)
+		best = minf(best, Voyage.distance_km(float(a.get("lat", 0)), float(a.get("lon", 0)), float(b.get("lat", 0)), float(b.get("lon", 0))))
+	return best
+
 func knowledge(pid: String) -> String:
 	if visited.has(pid):
 		return "visited"
+	if not Saga.is_open(pid, year()):
+		return "unknown"   # 아직 세워지지 않은 항구
+	# 들른 항구에서 가까우면 뱃사람들에게서 듣게 된다 → 다닐수록 지도가 넓어진다
+	var near := _nearest_visited(pid)
+	if near < 2500.0:
+		return "known"
+	if near < 6000.0 and nation_id != "portugal":
+		return "rumored"
+	if nation_id != "portugal":
+		return "unknown"
 	var p := port(pid)
 	var lat := float(p.get("lat", 0))
 	var lon := float(p.get("lon", 0))
@@ -520,7 +537,7 @@ func player_fighter() -> Dictionary:
 			skills.append(id)
 	return {"name": "우리 배", "hull": hull, "maxHull": int(def.get("hull", 100)), "crew": crew, "maxCrew": int(def.get("crew", 20)),
 		"cannons": int(def.get("cannons", 4)), "speed": float(def.get("speed", 7)), "steam": false, "fuel": 0,
-		"cannonMult": 1.0, "meleeMult": 1.0, "pumpReduction": 0.0, "skills": skills, "level": 1}
+		"cannonMult": 1.0 + Saga.cannon_bonus(), "meleeMult": 1.0, "pumpReduction": 0.0, "skills": skills, "level": 1}
 
 func enemy_level(rng: Callable) -> int:
 	var def := ship_def()
@@ -540,6 +557,7 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 		battles_won += 1
 		msgs.append(["BATTLE_WIN", {"coins": got, "fame": reward.fame}])
 		_xp_msgs(msgs, "battle", int(reward.xp))
+		Saga.add_affinity(2, msgs)
 	elif result.winner == "b":
 		var lost := int(floor(coins * 0.1))
 		coins -= lost
@@ -570,8 +588,11 @@ var voyage_choice := {}   # 원판 state.voyageChoice — 상선·봉쇄를 만�
 
 func morale_add(n: int) -> void:
 	if n < 0:
-		n = int(floor(n * (1 - 0.0) - 0.5))
+		n = int(floor(n * (1.0 - Saga.heal()) - 0.5))
 	morale = clampi(morale + n, 0, 100)
+
+func morale_drop(n: int) -> void:
+	morale = clampi(morale - n, 0, 100)
 
 # 출항할 때(원판: 보급 소모 → 장거리 사기 하락 → 괴혈병)
 func voyage_depart(days: int, need: int, msgs: Array) -> void:
@@ -583,12 +604,12 @@ func voyage_depart(days: int, need: int, msgs: Array) -> void:
 		var loss := mini(crew - 1, int(ceil(missing / 3.0)))
 		crew -= loss
 		msgs.append(["VE_SUPPLY_SHORT", {"n": loss}])
-	morale_add(-int(floor(days * 1.5 + 0.5)))
+	morale_drop(int(floor(days * 1.5 * (1.0 - Saga.heal()) + 0.5)))
 
 func voyage_scurvy(days: int, event_kind: String, msgs: Array) -> void:
 	var fresh := int(cargo.get("fish", 0)) + int(cargo.get("dates", 0)) + int(cargo.get("raisins", 0))
 	if days >= 15 and fresh == 0 and event_kind != "school":
-		var loss := mini(crew - 1, int(floor(1 + crew * 0.08)))
+		var loss := mini(crew - 1, int(floor((1 + crew * 0.08) * (1.0 - Saga.heal()))))
 		if loss > 0:
 			crew -= loss
 			morale_add(-8)
@@ -754,12 +775,14 @@ func resolve_voyage_choice(idx: int, rng: Callable) -> Array:
 # ---------- 도감(원판 Discovery.grantCard 중 데모 범위: 등록·출처 기록·보상 코인/명성) ----------
 func card_def(id: String) -> Dictionary:
 	var c: Dictionary = Voyage.sea_data().get("cards", {}).get(id, {})
-	return c if not c.is_empty() else Explore.data().get("cards", {}).get(id, {})
+	if c.is_empty():
+		c = Explore.data().get("cards", {}).get(id, {})
+	return c if not c.is_empty() else Saga.data().get("cards", {}).get(id, {})
 
 const RARITY_XP := {"Common": 15, "Uncommon": 25, "Rare": 45, "Epic": 80, "Legendary": 150}   # 원판 Discovery.luau
 
 ## 카드는 까닭이 있을 때만 준다: method(explore·voyage…)와 장소(site)를 함께 남겨 도감에서 다시 볼 수 있다.
-func grant_card(id: String, method: String, msgs: Array, site := "") -> bool:
+func grant_card(id: String, method: String, msgs: Array, site := "", title_of := "") -> bool:
 	var c := card_def(id)
 	if c.is_empty() or discovered.has(id):
 		return false
@@ -767,9 +790,13 @@ func grant_card(id: String, method: String, msgs: Array, site := "") -> bool:
 	card_origins[id] = {"portId": port_id, "day": day, "method": method}
 	if site != "":
 		card_origins[id]["siteId"] = site
-	coins += int(c.coins)
+	if title_of != "":
+		card_origins[id]["title"] = title_of
+	var got := int(floor(float(c.coins) * (1.0 + Saga.perk("coinMult", str(c.field), "coinFields"))))
+	coins += got
 	fame += int(c.fame)
-	msgs.append(["CARD_GOT", {"name": card_name(id), "rarity": rarity_name(str(c.rarity)), "coins": int(c.coins), "fame": int(c.fame)}])
+	msgs.append(["CARD_GOT", {"name": card_name(id), "rarity": rarity_name(str(c.rarity)), "coins": got, "fame": int(c.fame)}])
+	Saga.add_affinity(1, msgs)
 	_xp_msgs(msgs, "adventure", int(RARITY_XP.get(str(c.rarity), 15)))   # 원판 grantCard 와 같이 모험 경험치
 	changed.emit()
 	return true
@@ -821,8 +848,9 @@ func site_block(site: Dictionary) -> Array:
 	return []
 
 ## 발견 확률: 원판 min(0.95, 0.55 + 모험 레벨 보너스). 학문 특기 보너스는 아직 없어 0.
-func explore_chance() -> float:
-	return minf(0.95, 0.55 + Careers.discover_bonus(int(careers.adventure.level)))
+func explore_chance(card := "") -> float:
+	var bonus := Saga.perk("discoverBonus", str(card_def(card).get("field", "")), "discoverFields") if card != "" else 0.0
+	return minf(0.95, 0.55 + Careers.discover_bonus(int(careers.adventure.level)) + bonus)
 
 ## 떠나기: 이번에 마주칠 후보를 원판과 같은 순서의 주사위로 고른다(장면의 증거를 이 후보에 맞추려고 먼저 뽑음). 아직 아무것도 쓰거나 주지 않는다.
 func explore_begin(site: Dictionary, rng: Callable) -> Dictionary:
@@ -842,13 +870,14 @@ func explore_finish(run: Dictionary, rng: Callable) -> Dictionary:
 	day += int(run.site.days)
 	var c0 := coins
 	var f0 := fame
-	if rng.call() < explore_chance() and grant_card(run.card, "explore", out.msgs, str(run.site.id)):
+	if rng.call() < explore_chance(str(run.card)) and grant_card(run.card, "explore", out.msgs, str(run.site.id)):
 		out.card = run.card
 		out.xp = int(RARITY_XP.get(str(card_def(run.card).rarity), 15))
 	else:
 		out.msgs.append(["EX_FAIL", {}])
 		_xp_msgs(out.msgs, "adventure", 5)
 		out.xp = 5
+	saga.explored = int(saga.explored) + 1
 	out.coins = coins - c0
 	out.fame = fame - f0
 	save_game()
@@ -1411,25 +1440,50 @@ func _apply_haggle_deal(pid: String, gid: String, spent: int, got: int) -> void:
 
 
 # ---------- 퀘스트 — 원판 Services/Quest.luau(visible·progressWith·TurnIn·claim·payout) ----------
-## 공개 조건. "" = 보임, 아니면 이유 키(원판 문구 대응)
+## 공개 조건. "" = 보임, 아니면 이유 키(원판 visible 과 같은 순서)
 func quest_visible(q: Dictionary) -> String:
-	if quests_done.has(str(q.id)):
+	var id := str(q.id)
+	if quests_done.has(id):
 		return "Q_DONE"
 	var why := Quests.unported(q)
 	if why != "":
 		return why
-	if q.get("afterAny") is Array:
-		var ok := false
-		for id in q.afterAny:
-			if quests_done.has(str(id)):
-				ok = true
-				break
-		if not ok:
-			return "Q_NEED_AFTER_ANY"
-	if q.get("after") != null and not quests_done.has(str(q.after)):
-		return "Q_NEED_AFTER"
 	if q.get("nation") != null and str(q.nation) != nation_id:
 		return "Q_NEED_NATION"
+	if q.get("after") != null and not quests_done.has(str(q.after)):
+		return "Q_NEED_AFTER"
+	if q.get("afterPrologue") == true and not quests_done.has("pr_%s_4" % nation_id):
+		return "Q_NEED_PROLOGUE"
+	if q.get("afterAny") is Array and not (q.afterAny as Array).any(func(x): return quests_done.has(str(x))):
+		return "Q_NEED_AFTER_ANY"
+	if q.get("needChoice") != null and not Saga.choice_met(str(q.needChoice)):
+		return "Q_NEED_CHOICE"
+	var active := quests_active.has(id)
+	var here: bool = q.get("portId") == null or str(q.portId) == port_id
+	if q.get("portRequest") == true and not active and not here:
+		return "Q_NEED_PORT"
+	if q.get("exploreSite") != null and q.get("chapter") == null and not here:
+		return "Q_NEED_PORT"
+	if not active and q.get("storyAfter") != null and not quests_done.has(str(q.storyAfter)):
+		return "Q_NEED_AFTER"
+	if not active and q.get("discoveryClue") is Dictionary:
+		var clue: Dictionary = q.discoveryClue
+		if not discovered.has(str(clue.cardId)):
+			return "Q_NEED_CLUE"
+		var from := str(card_origins.get(str(clue.cardId), {}).get("siteId", ""))
+		if from != "" and from != str(clue.get("siteId", "")):
+			return "Q_NEED_CLUE"
+	if not active and q.get("linked") == true and q.get("exploreSite") != null and q.get("cardId") != null and not discovered.has(str(q.cardId)):
+		if not card_block(str(q.cardId)).is_empty():
+			return "Q_NEED_CLUE"
+	if q.get("needNewWorld") == true and not Quests.new_world.keys().any(func(p): return visited.has(p)):
+		return "Q_NEED_NEWWORLD"
+	if q.get("companionId") != null and Saga.affinity(str(q.companionId)) < int(q.get("minAffinity", 0) if q.get("minAffinity") != null else 0):
+		return "Q_NEED_BOND"
+	# 나라의 서막은 빚 30일을 마친 뒤에 열린다(갚았거나 기한이 지남). 드라마 없는 옛 저장은 그대로.
+	var dr: Dictionary = saga.drama
+	if q.get("strand") == "main" and q.get("nation") != null and q.get("after") == null and not dr.is_empty() and not dr.paid and day <= int(dr.deadline):
+		return "Q_NEED_DEBT"
 	return ""
 
 ## 원판 progressWith/progressAny
@@ -1438,6 +1492,8 @@ func quest_progress(q: Dictionary) -> int:
 	var k := str(q.kind)
 	if a.is_empty() and Quests.ACTION.has(k):
 		return 0
+	if q.get("join") == true and q.get("exploreSite") != null:
+		return 1 if _found_at(q) else 0
 	match k:
 		"deliver":
 			return int(a.get("delivered", 0))
@@ -1449,6 +1505,30 @@ func quest_progress(q: Dictionary) -> int:
 			return order_patrols
 		"discover":
 			return discovered.size()
+		"discover_card":
+			if q.get("portId") != null and (q.get("chapter") != null or q.get("exploreSite") != null) and str(q.portId) != port_id:
+				return 0
+			if q.get("exploreSite") != null and q.get("linked") == true and not _found_at(q):
+				return 0
+			return 1 if q.get("cardId") != null and discovered.has(str(q.cardId)) else 0
+		"field":
+			var c := 0
+			for id in discovered:
+				if str(card_def(str(id)).get("field", "")) == str(q.get("fieldId", "")):
+					c += 1
+			return c
+		"quests_done":
+			return (q.questIds as Array).filter(func(x): return quests_done.has(str(x))).size() if q.get("questIds") is Array else 0
+		"choice":
+			return 1 if saga.choices.has(Quests.choice_key(q)) else 0
+		"history":
+			return saga.history.seen.size()
+		"people":
+			return Saga.people_known(str(q.get("cat", "")) if q.get("cat") != null else "").size()
+		"people_talk":
+			return saga.people_talked.size()
+		"understand_card":
+			return 1 if reported.get(str(q.get("cardId", ""))) == true else 0
 		"understand":
 			var n := 0
 			for id in reported:
@@ -1457,6 +1537,21 @@ func quest_progress(q: Dictionary) -> int:
 					n += 1
 			return n
 	return 0
+
+func _found_at(q: Dictionary) -> bool:
+	var o: Dictionary = card_origins.get(str(q.get("cardId", "")), {})
+	return discovered.has(str(q.get("cardId", ""))) and str(o.get("siteId", "")) == str(q.exploreSite) and str(o.get("portId", "")) == str(q.get("portId", ""))
+
+## 이야기 갈래 고르기(원판 StoryKit.choose): 한 번 고르면 바꿀 수 없다
+func quest_choose(qid: String, i: int) -> Array:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or str(q.kind) != "choice" or quest_visible(q) != "" or saga.choices.has(Quests.choice_key(q)) or i < 0 or i >= (q.choices as Array).size() or saga.choices.size() >= 64:
+		return ["Q_CANT", {}]
+	if q.get("portId") != null and str(q.portId) != port_id:
+		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
+	saga.choices[Quests.choice_key(q)] = str(q.choices[i].value)
+	save_game()
+	return ["Q_CHOSEN", {"text": str(q.choices[i].get("result", q.choices[i].label))}]
 
 ## 보이는 퀘스트 목록(완료 제외): [{q, prog, ready, here}]
 func quest_board() -> Array:
@@ -1517,7 +1612,7 @@ func quest_claim(qid: String) -> Array:
 		return ["Q_CANT", {}]
 	if quest_visible(q) != "":
 		return ["Q_CANT", {}]
-	if q.get("portId") != null and str(q.portId) != port_id and str(q.kind) == "deliver":
+	if q.get("portId") != null and str(q.portId) != port_id and (str(q.kind) == "deliver" or q.get("exploreSite") != null):
 		return ["Q_NEED_PORT", {"port": port_name(str(q.portId))}]
 	if quest_progress(q) < int(q.amount):
 		return ["Q_NOT_YET", {}]
@@ -1532,6 +1627,8 @@ func quest_claim(qid: String) -> Array:
 		var pid := str(q.rewardPermit)
 		permits[pid] = true
 		msgs.append(["Q_PERMIT", {"port": port_name(pid)}])
+	if q.get("rewardCardId") != null:
+		grant_card(str(q.rewardCardId), "quest", msgs, "", str(q.name))
 	if q.get("result") != null:
 		msgs.append(["Q_RESULT", {"text": str(q.result)}])
 	save_game()
@@ -1584,6 +1681,7 @@ func report_knowledge() -> Array:
 				coins += f * 8
 				tf += f
 				tc += f * 8
+				Saga.add_affinity(1, msgs)
 				msgs.append(["KN_REPORTED", {"name": card_name(id), "fx": str(n.fx) if n.get("fx") != null else ""}])
 		if not progressed:
 			break
