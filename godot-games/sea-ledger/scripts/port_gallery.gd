@@ -33,6 +33,10 @@ func run() -> void:
 		game.ship.position = Vector3(20, 0, -150)
 		game.ship_heading = 0.0
 		game.local_weather_port = ""
+		if rows.is_empty():
+			var w := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - w < 20000 and DisplayServer.get_name() != "headless" and RenderingServer.get_video_adapter_name().find("llvmpipe") < 0:
+				await get_tree().process_frame
 		for i in 45:
 			await get_tree().process_frame
 		var t1 := Time.get_ticks_usec()
@@ -44,11 +48,11 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
 		img.save_jpg("%s/%s.jpg" % [out, pid], 0.86)
-		var row := {"port": pid, "fps": snappedf(fps, 0.1), "build_ms": build_ms, "draws": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "tris": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
+		var row := {"port": pid, "fps": snappedf(fps, 0.1), "tier": game.auto_tier, "build_ms": build_ms, "draws": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), "tris": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
 		rows.append(row)
 		print("GALLERY ", JSON.stringify(row))
 	var f := FileAccess.open(out + "/gallery.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "size": str(get_viewport().get_visible_rect().size), "ports": rows}, "\t"))
+	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")), "size": str(get_viewport().get_visible_rect().size), "ports": rows}, "\t"))
 	f.close()
 	print("GALLERY_DONE ", rows.size(), " gpu=", RenderingServer.get_video_adapter_name())
 	get_tree().quit()

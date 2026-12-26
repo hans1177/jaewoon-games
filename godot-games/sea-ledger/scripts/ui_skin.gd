@@ -19,6 +19,9 @@ static func box(name: String, margin: int, content := 12, ink_margin := -1) -> S
 	return s
 
 static func icon(name: String) -> Texture2D:
+	var rich := "res://assets/ui/icons3d/%s.png" % name   # 재질 아이콘(tools/icon_kit.py) 먼저, 없으면 선 그림
+	if ResourceLoader.exists(rich):
+		return load(rich) as Texture2D
 	var p := "res://assets/ui/icons/%s.svg" % name
 	return load(p) as Texture2D if ResourceLoader.exists(p) else null
 
@@ -105,7 +108,7 @@ static func button(text: String, kind := "gold", size := Vector2(110, 58)) -> Bu
 	if L.title_font:
 		b.add_theme_font_override("font", L.title_font)
 	b.expand_icon = true
-	b.add_theme_constant_override("icon_max_width", 22 if small() else 26)
+	b.add_theme_constant_override("icon_max_width", 28 if small() else 36)
 	b.add_theme_constant_override("h_separation", 8)
 	juice(b)
 	var fg := Color(0.20, 0.11, 0.04)
@@ -116,7 +119,7 @@ static func button(text: String, kind := "gold", size := Vector2(110, 58)) -> Bu
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(k, fg)
 	for k in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
-		b.add_theme_color_override(k, fg)
+		b.add_theme_color_override(k, Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(0.90, 0.88, 0.84))
 	return b
 
@@ -140,15 +143,15 @@ static func card(thin := false) -> StyleBoxTexture:
 	return kit("card", thin, 12, 8)
 
 ## 아이콘 + 글자 한 쌍
-static func pair(icon_name: String, size: int, col := Color(0.98, 0.80, 0.42)) -> HBoxContainer:
+static func pair(icon_name: String, size: int) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 5)
 	var ic := TextureRect.new()
 	ic.texture = icon(icon_name)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.custom_minimum_size = Vector2(size + 2, size + 2)
-	ic.modulate = col
+	ic.custom_minimum_size = Vector2(size + 9, size + 9)
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	h.add_child(ic)
 	var l := Label.new()
 	l.name = "V"

@@ -24,10 +24,10 @@ static func preset(weather_id: String) -> Dictionary:
 				"ambient":.55,"sun_color":Color(.82,.87,.93),"sun_energy":1.0,
 				"ripple_depth":.75,"water_roughness":.10},true)
 		"storm":
-			p.merge({"sky_top":Color(.18,.24,.32),"sky_horizon":Color(.30,.35,.41),
+			p.merge({"sky_top":Color(.18,.24,.32),"sky_horizon":Color(.38,.43,.48),
 				"ground_horizon":Color(.37,.42,.47),"ground_bottom":Color(.09,.13,.18),
-				"fog_color":Color(.27,.32,.38),"fog_density":.0013,"cover":.92,"dark":.95,
-				"ambient":.43,"sun_color":Color(.68,.76,.87),"sun_energy":.40,
+				"fog_color":Color(.35,.40,.45),"fog_density":.0013,"cover":.92,"dark":.95,
+				"ambient":.72,"sun_color":Color(.74,.80,.88),"sun_energy":.75,
 				"ripple_depth":.90,"water_roughness":.15},true)
 	return p
 

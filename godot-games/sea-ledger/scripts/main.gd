@@ -452,7 +452,7 @@ func _build_environment() -> void:
 	add_child(sun)
 
 func _build_ocean() -> void:
-	var plane := _ocean_grid(120 if quality == "low" else 230)
+	var plane := _ocean_grid(110 if quality == "low" else 170)
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/ocean.gdshader")
 	var wv: Array = []
@@ -690,6 +690,9 @@ func _build_port(pid: String) -> void:
 	rendered_port_id = pid
 	rendered_port_level = 0
 	_refresh_port_growth(pid)
+	if auto_tier >= 4:   # 새 항구를 지어도 정한 화질 유지
+		for n in get_tree().get_nodes_in_group("extra_detail"):
+			(n as Node3D).visible = false
 
 func _refresh_port_growth(pid: String) -> void:
 	if not is_instance_valid(port_root) or rendered_port_id != pid:
@@ -951,6 +954,48 @@ func _apply_quality() -> void:
 	for n in find_children("*", "DirectionalLight3D", true, false):
 		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
 	Engine.max_fps = 30
+
+# [자동 화질] 느린 기기(내장 그래픽)에서 2초 평균이 45 아래면 티가 덜 나는 것부터 한 단계씩 끈다. 노트북 실측(인텔 UHD 20프레임)으로 만든 순서.
+var auto_tier := 0
+var _fps_t := -3.0
+var _fps_n := 0
+func _process(delta: float) -> void:
+	if (shot_path != "") or auto_tier >= 5:
+		return
+	_fps_t += delta
+	if _fps_t < 0.0:
+		return
+	_fps_n += 1
+	if _fps_t < 2.0:
+		return
+	var fps := _fps_n / _fps_t
+	_fps_t = -0.8   # 바꾼 뒤 잠깐 쉬고 다시 잰다
+	_fps_n = 0
+	var goal := 26.0 if Engine.max_fps == 30 else 45.0
+	if fps < goal:
+		_lower_quality()
+
+func _lower_quality() -> void:
+	auto_tier += 1
+	var vp := get_viewport()
+	match auto_tier:
+		1:
+			var g := get_node_or_null("Grade")
+			if g:
+				g.queue_free()
+			vp.msaa_3d = Viewport.MSAA_DISABLED
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		2:
+			local_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			local_sun.directional_shadow_max_distance = 170.0
+		3:
+			vp.scaling_3d_scale = 0.8
+		4:
+			for n in get_tree().get_nodes_in_group("extra_detail"):
+				(n as Node3D).visible = false
+		5:
+			vp.scaling_3d_scale = 0.62
+			local_sun.shadow_enabled = false
 
 func _read_quality() -> void:
 	if OS.has_feature("mobile"):

@@ -441,8 +441,8 @@ func _chips(items: Array) -> void:
 		ic.texture = UISkin.icon(it[0])
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.custom_minimum_size = Vector2(16, 16) if nar else Vector2(20, 20)
-		ic.modulate = Color(0.98, 0.80, 0.42)
+		ic.custom_minimum_size = Vector2(20, 20) if nar else Vector2(28, 28)
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		h.add_child(ic)
 		h.add_child(_label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84)))
 		chips.add_child(pc)

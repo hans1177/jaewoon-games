@@ -91,3 +91,6 @@
 
 ## UI 한 벌 (2026-12-26)
 - `assets/ui/kit/*.png`(버튼 4색·눌림·정보판·카드·초상 테): `tools/ui_kit.py` 가 직접 그림. 외부 그림·AI 생성 아님. 아이콘 8종(map·book·swords·speed·compass·flag·talk·find)도 직접 그린 SVG.
+
+## 재질 아이콘 (2026-12-26)
+- `assets/ui/icons3d/*.png` 22종: `tools/icon_kit.py` 가 단순 도형에 재질(금·철·나무·가죽·에나멜)과 조명을 계산해 구움. 외부 그림·AI 생성 아님.

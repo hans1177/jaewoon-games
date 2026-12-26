@@ -92,7 +92,7 @@ func _ready() -> void:
 		tb.custom_minimum_size = Vector2(64, 64)
 		tb.pressed.connect(spec[1])
 		icons.add_child(tb)
-	sail_btn.icon = load("res://assets/ui/chart/chart_departure.png")
+	sail_btn.icon = UISkin.icon("ship")
 	sail_btn.expand_icon = true
 	sail_btn.add_theme_constant_override("icon_max_width", 40)
 	naval = load("res://scripts/naval_ui.gd").new()
