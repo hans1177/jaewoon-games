@@ -300,16 +300,23 @@ func _yard_tab() -> void:
 		_ship_rows()
 
 # 항구 탭: 시설마다 카드 하나(있는 시설만)
+# Read the existing authoritative harbor level and current configured start port
+# at each list refresh and again on click; no derived economy or save changes.
+func _wardrobe_port_state() -> Dictionary:
+	return {"known_port": not GameState.port(port_id).is_empty(), "current_port": GameState.port_id,
+		"harbor_level": GameState.harbor_level(port_id), "starter_port": GameState.start_port(GameState.nation_id)}
+
 func _port_tab() -> void:
 	var GS = GameState
 	if is_instance_valid(wardrobe_router) and wardrobe_docked.is_valid() and wardrobe_docked.call():
 		for location: String in ["tailor", "barber", "cobbler"]:
-			if not wardrobe_router.available(location, port_id, false, true, true): continue
+			if not wardrobe_router.available(location, port_id, false, true, true, _wardrobe_port_state()): continue
 			var b := UISkin.button(wardrobe_router.label("visit", L.lang), "paper", Vector2(110, 58))
 			b.name = "Wardrobe_" + location
+			b.set_meta("facility_id", wardrobe_router.facility_id(location))
 			b.pressed.connect(func():
 				if wardrobe_docked.call():
-					wardrobe_router.open_location(location, L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if GameState.nation_id == "portugal" and ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, port_id, false, true, true))
+					wardrobe_router.open_location(location, L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if GameState.nation_id == "portugal" and ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, port_id, false, true, true, _wardrobe_port_state()))
 			_card(wardrobe_router.label(location, L.lang), wardrobe_router.label("preview", L.lang), [b])
 			b.custom_minimum_size.y = maxf(44.0, b.custom_minimum_size.y)
 	# 투자

@@ -7,6 +7,7 @@ extends Control
 signal availability_changed
 signal selection_requested(location: String, selection: Dictionary, portrait: Dictionary)
 const Registry = preload("res://scripts/wardrobe_location_registry.gd")
+const PortAccess = preload("res://scripts/wardrobe_port_access.gd")
 const PanelUI = preload("res://scripts/avatar_customization_panel.gd")
 const START := "start"
 const TAILOR := "tailor"
@@ -35,6 +36,9 @@ var _initial_id := ""
 var _active_location := ""
 var _return_focus: Control
 
+static func facility_id(route: String) -> String:
+	return PortAccess.facility_id(route)
+
 static func label(key: String, lang: String) -> String:
 	if not LABELS.has(key): return ""
 	return LABELS[key][maxi(0, Registry.LANGS.find(lang))]
@@ -57,33 +61,50 @@ func configure_approved(path: String, sha: String, starter: Array, owned: Array,
 	for ids in [starter, owned]:
 		for id: Variant in ids:
 			if not known.has(id): return false
+	var validated_merchants: Dictionary = {}
 	for port: Variant in merchant_by_port:
-		if port != "lisbon" or not merchant_by_port[port] is Dictionary: return false
+		if not port is String or not PortAccess.open_at_1517(port) or not merchant_by_port[port] is Dictionary: return false
+		var routes: Dictionary = {}
 		for loc: Variant in merchant_by_port[port]:
-			if not loc in PORT_ROUTES or not merchant_by_port[port][loc] is Array: return false
-			for id: Variant in merchant_by_port[port][loc]:
-				if not known.has(id): return false
+			if not loc is String or not loc in PORT_ROUTES: return false
+			var record: Variant = merchant_by_port[port][loc]
+			# Legacy lists are diagnostic-only for the original Lisbon test. A
+			# production service must be explicitly reviewed and level-gated.
+			if record is Array:
+				if not _diagnostic or port != "lisbon": return false
+				for id: Variant in record:
+					if not known.has(id): return false
+				routes[loc] = {"legacy_diagnostic_ids": record.duplicate()}
+				continue
+			if not PortAccess.valid_record(loc, record, known, starter): return false
+			routes[loc] = record.duplicate(true)
+		validated_merchants[port] = routes
 	if current_id != "" and not current_id in owned: return false
 	_catalog_path = path; _catalog_sha = sha
 	_starter = starter.duplicate(); _owned = owned.duplicate()
-	_merchant = merchant_by_port.duplicate(true); _initial_id = current_id
+	_merchant = validated_merchants; _initial_id = current_id
 	availability_changed.emit()
 	return true
 
-func _ids(location: String, port_id: String, at_title: bool, session_active: bool, docked: bool) -> Array:
+func _ids(location: String, port_id: String, at_title: bool, session_active: bool, docked: bool, port_state: Dictionary) -> Array:
 	if _catalog_path.is_empty() or FileAccess.get_sha256(_catalog_path) != _catalog_sha: return []
 	if location == START: return _starter if at_title and not session_active else []
 	if at_title or not session_active: return []
 	if location == CABIN: return _owned
-	if location in PORT_ROUTES and docked and port_id == "lisbon": return _merchant.get(port_id, {}).get(location, [])
+	if location in PORT_ROUTES and docked:
+		var record: Dictionary = _merchant.get(port_id, {}).get(location, {})
+		if record.is_empty(): return []
+		if _diagnostic and record.has("legacy_diagnostic_ids"):
+			return record.legacy_diagnostic_ids if port_id == "lisbon" else []
+		return PortAccess.available_ids(record, port_id, port_state)
 	return []
 
-func available(location: String, port_id := "", at_title := false, session_active := false, docked := false) -> bool:
-	return not _ids(location, port_id, at_title, session_active, docked).is_empty()
+func available(location: String, port_id := "", at_title := false, session_active := false, docked := false, port_state: Dictionary = {}) -> bool:
+	return not _ids(location, port_id, at_title, session_active, docked, port_state).is_empty()
 
-func open_location(location: String, lang: String, portrait: Texture2D, port_id := "", at_title := false, session_active := false, docked := false) -> bool:
-	if visible or not available(location, port_id, at_title, session_active, docked): return false
-	var ids := _ids(location, port_id, at_title, session_active, docked)
+func open_location(location: String, lang: String, portrait: Texture2D, port_id := "", at_title := false, session_active := false, docked := false, port_state: Dictionary = {}) -> bool:
+	if visible or not available(location, port_id, at_title, session_active, docked, port_state): return false
+	var ids := _ids(location, port_id, at_title, session_active, docked, port_state)
 	_registry = Registry.new()
 	if not _registry.open_location_catalog(_catalog_path, _catalog_sha, ids, _diagnostic): return false
 	var first: String = _initial_id if _initial_id in ids else String(ids[0])
