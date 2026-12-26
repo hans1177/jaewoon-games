@@ -170,11 +170,11 @@
     },
     "mare-essentia:holes": {
       "lastAt": 1798235843243,
-      "pending": true,
+      "pending": false,
       "lastSha": "eabfb9b442ba200820dd56b4bf1e441410ce29b4",
-      "runs": 3,
-      "ema": 0.619,
-      "failStreak": 3,
+      "runs": 4,
+      "ema": 0.733,
+      "failStreak": 4,
       "lastResult": "FAILED"
     },
     "mare-essentia:facilities": {
@@ -196,9 +196,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:regions": {
-      "lastAt": 1798214521158,
+      "lastAt": 1798246194875,
       "pending": true,
-      "lastSha": "eb84aee0c3882103b48f78836dd7d1a4ca916572",
+      "lastSha": "d3d74f4b88a5dd0ab75b7238cc50659b4c734421",
       "runs": 1,
       "ema": 0.35,
       "failStreak": 1,
@@ -216,7 +216,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51849701931:4594843a7dbeacb10f33400aa1708703c460379a"
+    "mare-essentia": "studio:51853924144:f96c62f26acf79c145295ef0f3a950b45bc0c56c"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -333,12 +333,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text",
+      "text": "Studio 점검이 중간에 멈춤: step1:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:285: sabuiltin_Assistant.rbxm.Assistant.Packages._Index",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798233641959,
-      "seen": 104
+      "lastAt": 1798246194875,
+      "seen": 105
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -737,7 +737,6 @@
     }
   },
   "history": [
-    "mare-essentia:ui2",
     "mare-essentia:health",
     "mare-essentia:town",
     "mare-essentia:health",
@@ -748,10 +747,11 @@
     "mare-essentia:health",
     "mare-essentia:europe",
     "mare-essentia:assetsizes",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:regions"
   ],
-  "lastDispatchAt": 1798235843243,
-  "lastDecisionAt": 1798235843243,
+  "lastDispatchAt": 1798246194875,
+  "lastDecisionAt": 1798246194875,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
