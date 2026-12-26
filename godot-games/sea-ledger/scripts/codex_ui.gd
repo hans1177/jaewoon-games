@@ -1,0 +1,328 @@
+extends Control
+## 도감 = 진짜 책. 펼침면(왼쪽·오른쪽)을 그림으로 떠서, 넘길 때 종이가 휘고 뒷면이 비치고 그림자가 지게 그린다.
+## 차례: 학문마다 [찾아보기 펼침면들] → [기록한 항목 펼침면들]. 못 찾은 항목은 이름 대신 "?"와 찾을 만한 항구 힌트만.
+signal closed
+const Explore = preload("res://scripts/explore.gd")
+const PER := 10
+var spreads: Array = []     # {field, kind:"index"|"entry", items|id}
+var at := 0
+var book: Control
+var live: Array = []        # 지금 보이는 두 쪽
+var flip: Control
+var tabs: VBoxContainer
+var foot: Label
+var pw := 0.0
+var ph := 0.0
+var turning := false
+var drag_x := 0.0
+
+
+func open(id := "") -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_plan()
+	var vs := get_viewport_rect().size
+	var nar := vs.y < 420.0
+	var dim := ColorRect.new()
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.05, 0.035, 0.025, 0.93)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	ph = vs.y - (22.0 if nar else 74.0)
+	pw = minf(ph * (1.02 if nar else 0.80), (vs.x - (150.0 if nar else 330.0)) * 0.5)
+	book = Control.new()
+	book.position = Vector2(vs.x * 0.5 - pw - (22.0 if nar else 10.0), 8.0 if nar else 30.0)
+	book.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(book)
+	var cover := Panel.new()   # 가죽 표지
+	var f := StyleBoxFlat.new()
+	f.bg_color = Color(0.32, 0.14, 0.09)
+	f.border_color = Color(0.80, 0.58, 0.24)
+	f.set_border_width_all(3)
+	f.set_corner_radius_all(12)
+	f.shadow_color = Color(0, 0, 0, 0.6)
+	f.shadow_size = 22
+	cover.add_theme_stylebox_override("panel", f)
+	cover.position = Vector2(-12, -9)
+	cover.size = Vector2(pw * 2 + 24, ph + 18)
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	book.add_child(cover)
+	for i in 5:   # 쌓인 종이 두께
+		var e := ColorRect.new()
+		e.color = Color(0.90, 0.80, 0.60).darkened(0.06 * i)
+		e.position = Vector2(-7 + i * 1.6, 3 + i)
+		e.size = Vector2(pw * 2 + 14 - i * 3.2, ph - 4 - i)
+		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		book.add_child(e)
+	tabs = VBoxContainer.new()   # 오른쪽 책갈피
+	tabs.add_theme_constant_override("separation", 1 if nar else 2)
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(pw * 2 + 14, 0)
+	sc.size = Vector2(64 if nar else 128, ph)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	book.add_child(sc)
+	sc.add_child(tabs)
+	for fd in _fields():
+		var b := Button.new()
+		b.text = "" if nar else L.t("FIELD_" + fd.to_upper())
+		b.icon = UISkin.icon(Explore.FIELD[fd][0])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(44 if nar else 116, 34)
+		b.add_theme_font_size_override("font_size", 14)
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var tf := StyleBoxFlat.new()
+			tf.bg_color = Color.from_hsv(fposmod(_fields().find(fd) * 0.137, 1.0), 0.42, 0.52 if st != "hover" else 0.64)
+			tf.corner_radius_top_right = 9
+			tf.corner_radius_bottom_right = 9
+			tf.content_margin_left = 6
+			b.add_theme_stylebox_override(st, tf)
+		b.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
+		b.pressed.connect(func(): _goto(_first_of(fd)))
+		tabs.add_child(b)
+	foot = Label.new()
+	foot.add_theme_font_size_override("font_size", 13 if nar else 17)
+	foot.add_theme_color_override("font_color", Color(0.95, 0.85, 0.62))
+	foot.position = Vector2(0, ph + (0 if nar else 14))
+	foot.size = Vector2(pw * 2, 20)
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	foot.visible = not nar
+	book.add_child(foot)
+	flip = Control.new()
+	flip.set_script(load("res://scripts/page_flip.gd"))
+	flip.size = Vector2(pw * 2, ph)
+	flip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var side := UISkin.button(L.t("CLOSE"), "paper", Vector2(76, 40) if nar else Vector2(120, 56))
+	side.position = Vector2(vs.x - side.custom_minimum_size.x - 10, 8)
+	side.pressed.connect(func(): closed.emit(); queue_free())
+	add_child(side)
+	for dir in [-1, 1]:   # 화면 양옆 가운데 화살표
+		var a := UISkin.button("<" if dir < 0 else ">", "paper", Vector2(40, 60) if nar else Vector2(54, 90))
+		a.position = Vector2(book.position.x - (56 if nar else 82) if dir < 0 else vs.x - (50 if nar else 66), vs.y * 0.45)
+		a.pressed.connect(func(): _goto(at + dir))
+		add_child(a)
+	at = 0
+	if id != "":
+		for i in spreads.size():
+			if spreads[i].kind == "entry" and spreads[i].id == id:
+				at = i
+	_show()
+
+
+func _fields() -> Array:
+	return Explore.FIELD.keys()
+
+
+func _plan() -> void:
+	var by := {}
+	var all := {}
+	for src in [Explore.data().cards, Voyage.sea_data().get("cards", {})]:
+		for id in src:
+			all[id] = src[id]
+	for id in all:
+		var fd := str(all[id].field)
+		if not by.has(fd):
+			by[fd] = []
+		by[fd].append(id)
+	spreads = []
+	for fd in _fields():
+		var ids: Array = by.get(fd, [])
+		ids.sort_custom(func(a, b): return str(all[a].name) < str(all[b].name))
+		var i := 0
+		while i < ids.size():
+			spreads.append({"field": fd, "kind": "index", "items": ids.slice(i, i + PER * 2), "ids": ids, "first": i == 0})
+			i += PER * 2
+		for id in ids:
+			if GameState.discovered.has(id):
+				spreads.append({"field": fd, "kind": "entry", "id": id})
+
+
+func _first_of(fd: String) -> int:
+	for i in spreads.size():
+		if spreads[i].field == fd:
+			return i
+	return 0
+
+
+func _lab(s: String, px: int, c := Color(0.20, 0.12, 0.05), title := false) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_color_override("font_color", c)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if title and L.title_font:
+		l.add_theme_font_override("font", L.title_font)
+	return l
+
+
+## 한 쪽을 만든다(side 0 왼쪽·1 오른쪽)
+func _page(n: int, side: int) -> Control:
+	var nar := ph < 420.0
+	var p := Control.new()
+	p.size = Vector2(pw, ph)
+	p.clip_contents = true
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/page_paper.gdshader")
+	m.set_shader_parameter("side", float(side))
+	bg.material = m
+	p.add_child(bg)
+	var mg := 12.0 if nar else 34.0
+	var v := VBoxContainer.new()
+	v.position = Vector2(mg, mg * 0.8)
+	v.size = Vector2(pw - mg * 2, ph - mg * 1.6)
+	v.add_theme_constant_override("separation", 2 if nar else 8)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(v)
+	if n < 0 or n >= spreads.size():
+		return p
+	var s: Dictionary = spreads[n]
+	var brown := Color(0.50, 0.28, 0.10)
+	if s.kind == "index":
+		var items: Array = (s.items as Array).slice(side * PER, side * PER + PER)
+		if side == 0:
+			var h := UISkin.pair(Explore.FIELD[s.field][0], 24 if nar else 40)
+			var hl: Label = h.get_node("V")
+			hl.text = L.t("FIELD_" + str(s.field).to_upper())
+			hl.add_theme_color_override("font_color", brown)
+			hl.add_theme_font_size_override("font_size", 19 if nar else 34)
+			if L.title_font:
+				hl.add_theme_font_override("font", L.title_font)
+			v.add_child(h)
+			var got := (s.ids as Array).filter(func(x): return GameState.discovered.has(x)).size()
+			v.add_child(_lab(L.t("CX_COUNT", {"n": got, "all": s.ids.size()}), 12 if nar else 17, brown))
+		for id in items:
+			var known: bool = GameState.discovered.has(id)
+			var b := Button.new()
+			b.flat = true
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.clip_text = true
+			b.text = ("%s   %s" % [GameState.card_name(id), "★".repeat(["Common", "Uncommon", "Rare", "Epic", "Legendary"].find(str(GameState.card_def(id).rarity)) + 1)]) if known else "?   · · · · ·"
+			b.add_theme_font_size_override("font_size", 13 if nar else 20)
+			b.custom_minimum_size = Vector2(0, 20 if nar else 44)
+			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+				b.add_theme_color_override(k, Color(0.22, 0.13, 0.06) if known else Color(0.55, 0.45, 0.32))
+			if known:
+				b.pressed.connect(func():
+					for i in spreads.size():
+						if spreads[i].kind == "entry" and spreads[i].id == id:
+							_goto(i))
+			else:
+				var w := Explore.where(id)
+				b.tooltip_text = L.t("CX_HINT", {"port": GameState.port_name(str(w.port))}) if not w.is_empty() else L.t("CX_HINT_SEA")
+				b.pressed.connect(func(): b.text = "?   " + b.tooltip_text)
+			v.add_child(b)
+	else:
+		var id := str(s.id)
+		var c: Dictionary = GameState.card_def(id)
+		if side == 0:   # 그림 쪽
+			v.alignment = BoxContainer.ALIGNMENT_CENTER
+			var ic := TextureRect.new()
+			ic.texture = UISkin.icon(Explore.kind(id)[0])
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			ic.custom_minimum_size = Vector2(0, ph * 0.42)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(ic)
+			var nm := _lab(GameState.card_name(id), 20 if nar else 34, Color(0.24, 0.12, 0.04), true)
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(nm)
+			var rk := ["Common", "Uncommon", "Rare", "Epic", "Legendary"].find(str(c.rarity))
+			var rl := _lab("★".repeat(rk + 1) + "  " + GameState.rarity_name(str(c.rarity)), 13 if nar else 20, [Color(0.48, 0.40, 0.28), Color(0.20, 0.45, 0.20), Color(0.14, 0.34, 0.66), Color(0.46, 0.18, 0.60), Color(0.72, 0.42, 0.04)][maxi(rk, 0)], true)
+			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(rl)
+		else:
+			v.add_child(_lab(L.t("FIELD_" + str(s.field).to_upper()), 13 if nar else 18, brown, true))
+			v.add_child(_lab(GameState.card_desc(id), 14 if nar else 22))
+			var o: Dictionary = GameState.card_origins.get(id, {})
+			var why := Explore.why(id, o)
+			if why != "":
+				v.add_child(HSeparator.new())
+				v.add_child(_lab(L.t("RW_WHY"), 12 if nar else 17, brown, true))
+				v.add_child(_lab(why, 13 if nar else 20))
+			if not o.is_empty():
+				v.add_child(_lab(L.t("CX_DATE", {"year": 1517 + int(floor(float(o.get("day", 0)) / 365.0)), "port": GameState.port_name(str(o.get("portId", "")))}), 12 if nar else 16, brown))
+	return p
+
+
+func _show() -> void:
+	for p in live:
+		p.queue_free()
+	live = []
+	for side in 2:
+		var p := _page(at, side)
+		p.position = Vector2(pw * side, 0)
+		book.add_child(p)
+		live.append(p)
+	foot.text = L.t("CX_TITLE") + "   ·   " + L.t("CX_PAGE", {"a": at * 2 + 1, "b": spreads.size() * 2})
+
+
+## 쪽을 그림으로 뜬다(넘기는 종이의 앞뒤)
+func _snap(p: Control) -> Texture2D:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(int(pw), int(ph))
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(vp)
+	vp.add_child(p)
+	p.position = Vector2.ZERO
+	await RenderingServer.frame_post_draw
+	var tex := ImageTexture.create_from_image(vp.get_texture().get_image())
+	vp.queue_free()
+	return tex
+
+
+func _goto(n: int) -> void:
+	n = clampi(n, 0, spreads.size() - 1)
+	if n == at or turning:
+		return
+	turning = true
+	var fwd := n > at
+	var old := at
+	var front: Texture2D = await _snap(_page(old, 1 if fwd else 0))    # 들리는 쪽
+	var behind: Texture2D = await _snap(_page(n, 0 if fwd else 1))     # 그 뒷면 = 새 펼침면의 반대쪽
+	at = n
+	# 넘어가는 동안: 한쪽은 이미 새 쪽(종이 밑에서 드러남), 반대쪽은 아직 옛 쪽
+	var keep: Control = live[0 if fwd else 1]
+	live[1 if fwd else 0].queue_free()
+	var under := _page(n, 1 if fwd else 0)
+	under.position = Vector2(pw if fwd else 0.0, 0)
+	book.add_child(under)
+	live = [keep, under] if fwd else [under, keep]
+	if flip.get_parent():
+		flip.get_parent().remove_child(flip)
+	book.add_child(flip)
+	var many := clampi(int(absf(n - old) / 6.0), 0, 4)   # 멀리 가면 여러 장이 촤르륵
+	var sfx := get_node_or_null("/root/Sfx")
+	for i in many + 1:
+		if sfx:
+			sfx.play("paper", -4.0, randf_range(0.9, 1.2))
+		flip.start(front if i == 0 else behind, behind, fwd, pw)
+		var tw := create_tween()
+		tw.tween_property(flip, "turn", 1.0, 0.62 if many == 0 else (0.16 if i < many else 0.5)).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await tw.finished
+	flip.stop()
+	_show()
+	turning = false
+
+
+func _gui_input(e: InputEvent) -> void:   # 옆으로 밀어서 넘기기
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			drag_x = e.position.x
+		elif absf(e.position.x - drag_x) > 60.0:
+			_goto(at + (1 if e.position.x < drag_x else -1))
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.is_pressed():
+		if e.is_action("ui_right"):
+			_goto(at + 1)
+		elif e.is_action("ui_left"):
+			_goto(at - 1)

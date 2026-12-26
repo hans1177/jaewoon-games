@@ -1,4 +1,5 @@
 extends Node3D
+const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const PortCity = preload("res://scripts/port_city.gd")
 ## 바다의 장부 S1 첫 장면: 바다·하늘·항구·배 조종·입항.
@@ -156,6 +157,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot-explore="):   # 촬영: 탐험 지형(아직 게임 메뉴에는 연결 안 됨)
 			_shot_explore(a.substr(15))
+		if a.begins_with("--shot-ui="):   # 촬영: codex·codex_entry·flip·reward·explore·explore_tab
+			_shot_ui(a.substr(10))
 		if a.begins_with("--gallery="):   # 항구 화보·성능 측정(노트북 GPU)
 			var g: Node = load("res://scripts/port_gallery.gd").new()
 			g.out = a.substr(10)
@@ -1223,7 +1226,10 @@ func _physics_process(delta: float) -> void:
 # 촬영 전용: 탐험 장소 한 곳을 눈높이에서 본다. 발견·보상 규칙은 아직 옮기지 않아 게임 메뉴에는 없다.
 func _shot_explore(site_id: String) -> void:
 	var S = load("res://scripts/explore_scene.gd")
-	var site: Dictionary = S.sites().get(site_id, {})
+	var site: Dictionary = {}
+	for e in Explore.data().sites:
+		if str(e.id) == site_id:
+			site = e
 	if site.is_empty():
 		push_error("탐험 장소 없음: " + site_id)
 		return
@@ -1248,4 +1254,56 @@ func _shot_explore(site_id: String) -> void:
 	await RenderingServer.frame_post_draw
 	if shot_path != "":
 		get_viewport().get_texture().get_image().save_png(shot_path)
+	get_tree().quit()
+
+
+func _shot_ui(what: String) -> void:
+	set_physics_process(false)
+	var ids: Array = Explore.data().cards.keys()
+	for i in 260:   # 도감이 어느 정도 찬 상태로
+		var id := str(ids[(i * 37) % ids.size()])
+		GameState.discovered[id] = true
+		GameState.card_origins[id] = {"portId": "lisbon", "day": i * 9, "method": "explore", "siteId": str(Explore.where(id).id)}
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var wait := 40
+	if what.begins_with("codex") or what == "flip":
+		var c = load("res://scripts/codex_ui.gd").new()
+		layer.add_child(c)
+		c.open(str(ids[37]) if what != "codex" else "")
+		if what == "flip":
+			for i in 8:
+				await get_tree().process_frame
+			c.turning = true
+			c.live[1].queue_free()
+			var under: Control = c._page(c.at + 1, 1)
+			under.position = Vector2(c.pw, 0)
+			c.book.add_child(under)
+			c.book.add_child(c.flip)
+			c.flip.start(await c._snap(c._page(c.at, 1)), await c._snap(c._page(c.at + 1, 0)), true, c.pw)
+			c.flip.turn = 0.38
+	elif what == "reward":
+		var r = load("res://scripts/reward_scene.gd").new()
+		layer.add_child(r)
+		var k := "site_belem_tower"
+		var cd: Dictionary = GameState.card_def(k)
+		r.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(k), "rarity": "Legendary", "rarity_name": GameState.rarity_name("Legendary"), "desc": GameState.card_desc(k), "icon": UISkin.icon("column"), "why": Explore.why_at(k, str(Explore.where(k).name)), "coins": int(cd.coins), "fame": int(cd.fame), "xp": 45})
+		r.tw.custom_step(30.0)
+	elif what == "explore":
+		GameState.discovered.clear()
+		var s: Dictionary = Explore.at("lisbon")[3]
+		var v = load("res://scripts/explore_view.gd").new()
+		layer.add_child(v)
+		v.open(GameState.explore_begin(s, func(): return 0.1))
+		wait = 14
+	elif what == "explore_tab":
+		market.visible = true
+		market.open("lisbon")
+		market.tab = "explore"
+		market.refresh()
+	for i in wait:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(shot_path)
 	get_tree().quit()

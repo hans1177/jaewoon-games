@@ -1,0 +1,224 @@
+extends Control
+## 보상 연출(공용): 봉인된 카드가 떠오름 → 희귀도 색 빛줄기 → 뒤집혀 정체 공개 → 얻은 까닭 → 두카트·명성·경험치가 차오름.
+## 까닭 없이 주는 보상은 이 장면을 쓸 수 없다(why 가 비면 카드를 그리지 않는다). 누르면 바로 다 보이고, 한 번 더 누르면 닫힌다.
+signal closed
+const RAR := {"Common": Color(0.80, 0.74, 0.62), "Uncommon": Color(0.42, 0.74, 0.40), "Rare": Color(0.34, 0.60, 0.95), "Epic": Color(0.72, 0.42, 0.92), "Legendary": Color(1.0, 0.74, 0.22)}
+const RANK := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
+var col := Color(1, 0.8, 0.4)
+var rank := 0
+var t := 0.0
+var rays := 0.0
+var card: Control
+var face: Control
+var back: Control
+var info: VBoxContainer
+var bits: Array = []
+var done := false
+var tw: Tween
+var center := Vector2.ZERO
+
+
+## d = {title, name, rarity, desc, icon(Texture2D), why, coins, fame, xp, button}
+func play(d: Dictionary) -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var vs := get_viewport_rect().size
+	var nar := vs.y < 420.0
+	col = RAR.get(str(d.get("rarity", "")), Color(1.0, 0.78, 0.36))
+	rank = maxi(0, RANK.find(str(d.get("rarity", "Common"))))
+	var cs := Vector2(150, 205) if nar else Vector2(260, 356)
+	center = Vector2(vs.x * (0.27 if nar else 0.30), vs.y * 0.52)
+	var title := _text(str(d.title), 20 if nar else 34, Color(1.0, 0.88, 0.58), true)
+	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	title.offset_top = 4 if nar else 34
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(title)
+	var with_card: bool = d.get("name", "") != "" and str(d.get("why", "")) != ""
+	card = Control.new()
+	card.size = cs
+	card.pivot_offset = cs * 0.5
+	card.position = center - cs * 0.5
+	add_child(card)
+	back = _panel(cs, Color(0.20, 0.13, 0.09), col.darkened(0.2))
+	var seal := TextureRect.new()
+	seal.texture = UISkin.icon("compass")
+	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	seal.size = Vector2.ONE * cs.x * 0.5
+	seal.position = (cs - seal.size) * 0.5
+	seal.modulate = Color(1, 1, 1, 0.9)
+	back.add_child(seal)
+	card.add_child(back)
+	face = _panel(cs, Color(0.97, 0.91, 0.78), col)
+	var ic := TextureRect.new()
+	ic.texture = d.get("icon")
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ic.position = Vector2(cs.x * 0.16, cs.y * 0.08)
+	ic.size = Vector2(cs.x * 0.68, cs.y * 0.48)
+	face.add_child(ic)
+	var nm := _text(str(d.get("name", "")), 16 if nar else 25, Color(0.20, 0.11, 0.04), true)
+	nm.position = Vector2(8, cs.y * 0.60)
+	nm.size = Vector2(cs.x - 16, cs.y * 0.2)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	face.add_child(nm)
+	var ribbon := ColorRect.new()
+	ribbon.color = col.darkened(0.28)
+	ribbon.position = Vector2(6, cs.y * 0.86)
+	ribbon.size = Vector2(cs.x - 12, cs.y * 0.10)
+	face.add_child(ribbon)
+	var rr := _text("★".repeat(rank + 1) + "  " + str(d.get("rarity_name", "")), 13 if nar else 19, Color(1, 0.97, 0.88), true)
+	rr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ribbon.add_child(rr)
+	face.visible = false
+	card.add_child(face)
+	card.visible = with_card
+	# 오른쪽: 설명 · 얻은 까닭 · 보상
+	info = VBoxContainer.new()
+	info.add_theme_constant_override("separation", 5 if nar else 12)
+	info.position = Vector2(vs.x * (0.48 if with_card else 0.24), vs.y * (0.17 if nar else 0.22))
+	info.size = Vector2(vs.x * (0.48 if with_card else 0.52), vs.y * 0.7)
+	add_child(info)
+	if str(d.get("desc", "")) != "":
+		var ds := _text(str(d.desc), 15 if nar else 21, Color(0.96, 0.91, 0.80))
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(ds)
+	if str(d.get("why", "")) != "":
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", UISkin.card(nar))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		pc.add_child(v)
+		v.add_child(_text(L.t("RW_WHY"), 13 if nar else 16, Color(0.60, 0.36, 0.12), true))
+		var wy := _text(str(d.why), 14 if nar else 19, Color(0.22, 0.13, 0.06))
+		wy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(wy)
+		info.add_child(pc)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14 if nar else 26)
+	info.add_child(row)
+	var counts: Array = []
+	for r in [["coin", int(d.get("coins", 0))], ["star", int(d.get("fame", 0))], ["compass", int(d.get("xp", 0))]]:
+		if r[1] > 0:
+			var p := UISkin.pair(r[0], 18 if nar else 28)
+			p.tooltip_text = L.t({"coin": "DUCATS", "star": "RW_FAME", "compass": "RW_XP"}[r[0]])
+			row.add_child(p)
+			counts.append([p.get_node("V"), r[1]])
+	for extra in d.get("extra", []):
+		var x := _text(str(extra), 14 if nar else 18, Color(1.0, 0.86, 0.52))
+		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(x)
+	var btn := UISkin.button(str(d.get("button", L.t("RW_CARD"))), "gold", Vector2(200, 46) if nar else Vector2(260, 64))
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	btn.pressed.connect(_close)
+	info.add_child(btn)
+	for i in 46 + rank * 26:   # 금가루
+		bits.append([randf() * TAU, randf_range(0.4, 1.0), randf_range(1.5, 4.2), randf()])
+	modulate.a = 0.0
+	info.modulate.a = 0.0
+	for c in counts:
+		(c[0] as Label).text = "0"
+	tw = create_tween()
+	tw.tween_property(self, "modulate:a", 1.0, 0.25)
+	if with_card:
+		card.scale = Vector2(0.3, 0.3)
+		card.rotation = -0.25
+		tw.tween_callback(func(): _sfx("paper"))
+		tw.tween_property(card, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(card, "rotation", 0.0, 0.55)
+		for i in 3 + rank:   # 귀할수록 오래 두근거린다
+			tw.tween_property(card, "scale", Vector2.ONE * (1.03 + 0.015 * i), 0.10)
+			tw.tween_property(card, "scale", Vector2.ONE, 0.10)
+		tw.tween_property(card, "scale:x", 0.02, 0.16).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func():
+			back.visible = false
+			face.visible = true
+			_sfx("win"))
+		tw.tween_property(card, "scale", Vector2(1.10, 1.10), 0.18).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(self, "rays", 1.0, 0.35)
+		tw.tween_property(card, "scale", Vector2.ONE, 0.2)
+	else:
+		tw.tween_callback(func(): _sfx("win"))
+		tw.tween_property(self, "rays", 0.7, 0.35)
+	tw.tween_property(info, "modulate:a", 1.0, 0.3)
+	for c in counts:
+		tw.tween_callback(func(): _sfx("coin"))
+		tw.tween_method(func(v: float): (c[0] as Label).text = "+%d" % int(round(v)), 0.0, float(c[1]), 0.45)
+	tw.tween_callback(func(): done = true)
+
+
+func _panel(cs: Vector2, bg: Color, edge: Color) -> Panel:
+	var p := Panel.new()
+	p.size = cs
+	var f := StyleBoxFlat.new()
+	f.bg_color = bg
+	f.border_color = edge
+	f.set_border_width_all(6)
+	f.set_corner_radius_all(14)
+	f.shadow_color = Color(0, 0, 0, 0.5)
+	f.shadow_size = 14
+	p.add_theme_stylebox_override("panel", f)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+
+func _text(s: String, size_px: int, c: Color, head := false) -> Label:
+	var l := Label.new()
+	l.text = s
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", c)
+	if head and L.title_font:
+		l.add_theme_font_override("font", L.title_font)
+	return l
+
+
+func _sfx(n: String) -> void:
+	var s := get_node_or_null("/root/Sfx")
+	if s and s.has_method("play"):
+		s.play(n)
+
+
+func _process(delta: float) -> void:
+	t += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.05, 0.86))
+	var R := size.length()
+	var n := 14
+	for i in n:   # 돌아가는 빛줄기
+		var a := TAU * i / n + t * 0.12
+		var w := 0.09 + 0.05 * sin(i * 2.3)
+		var c0 := col
+		c0.a = 0.30 * rays
+		var c1 := col
+		c1.a = 0.0
+		draw_polygon(PackedVector2Array([center, center + Vector2(cos(a - w), sin(a - w)) * R, center + Vector2(cos(a + w), sin(a + w)) * R]), PackedColorArray([c0, c1, c1]))
+	for k in 6:
+		var c := col
+		c.a = 0.055 * rays
+		draw_circle(center, size.y * (0.16 + 0.07 * k), c)
+	for b in bits:   # 떠오르는 금가루
+		var u := fposmod(t * 0.22 * b[1] + b[3], 1.0)
+		var p := center + Vector2(cos(b[0]), sin(b[0]) * 0.8) * size.y * (0.12 + 0.62 * u) - Vector2(0, u * 40.0)
+		var g := Color(1.0, 0.87, 0.5).lerp(col, b[3] * 0.6)
+		g.a = rays * sin(u * PI) * 0.9
+		draw_circle(p, b[2], g)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed):
+		if not done and tw and tw.is_running():
+			tw.custom_step(30.0)
+			done = true
+		else:
+			_close()
+
+
+func _close() -> void:
+	closed.emit()
+	queue_free()

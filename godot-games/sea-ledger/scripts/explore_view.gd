@@ -1,0 +1,142 @@
+extends Control
+## 탐험 화면: 떠나기 → 구역마다 더 들어가기(날짜 수만큼, 최대 3) → 마지막에 흔적 조사하기 → 보상 연출.
+## 중간에 돌아가면 아무것도 쓰지 않는다(원판: 마지막 구역까지 가야 정산). 증거 소품은 이번 후보 카드의 분야에 맞춘다.
+signal finished(result: Dictionary)
+const Explore = preload("res://scripts/explore.gd")
+const Scene = preload("res://scripts/explore_scene.gd")
+const Land = preload("res://scripts/port_land.gd")
+var run: Dictionary
+var stage := 1
+var stages := 1
+var ex: Node3D
+var cam: Camera3D
+var z := 14.0
+var goal_z := 8.0
+var head: Label
+var go: Button
+var back_btn: Button
+var t := 0.0
+var busy := false
+
+
+func open(r: Dictionary) -> void:
+	run = r
+	stages = clampi(int(run.site.days), 1, 3)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var nar := UISkin.small()
+	var box := SubViewportContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.stretch = true
+	box.stretch_shrink = 2 if nar else 1
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_DISABLED if nar else Viewport.MSAA_2X
+	box.add_child(vp)
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/sky_clouds.gdshader")
+	sm.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
+	sm.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.55
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.72, 0.80, 0.80)
+	env.fog_density = 0.006
+	var we := WorldEnvironment.new()
+	we.environment = env
+	vp.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-38, 130, 0)
+	sun.light_color = Color(1.0, 0.90, 0.72)
+	sun.light_energy = 1.9
+	sun.shadow_enabled = not nar
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 70.0
+	vp.add_child(sun)
+	ex = Scene.new()
+	vp.add_child(ex)
+	ex.build(run.site, Land.spec(str(run.site.port)), true if nar else false, str(run.card))
+	cam = Camera3D.new()
+	cam.fov = 60.0
+	vp.add_child(cam)
+	_place()
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", UISkin.plate(nar))
+	plate.position = Vector2(14, 12)
+	add_child(plate)
+	head = Label.new()
+	if L.title_font:
+		head.add_theme_font_override("font", L.title_font)
+	head.add_theme_font_size_override("font_size", 16 if nar else 24)
+	head.add_theme_color_override("font_color", Color(1.0, 0.88, 0.58))
+	plate.add_child(head)
+	var col := VBoxContainer.new()   # 오른쪽 가운데(화면 아래 고정 버튼 없음)
+	col.anchor_left = 1.0
+	col.anchor_right = 1.0
+	col.anchor_top = 0.40
+	col.anchor_bottom = 0.40
+	col.offset_left = -(190 if nar else 270)
+	col.offset_right = -(14 if nar else 26)
+	col.add_theme_constant_override("separation", 8)
+	add_child(col)
+	go = UISkin.button("", "gold", Vector2(0, 48 if nar else 70))
+	go.pressed.connect(_go)
+	col.add_child(go)
+	back_btn = UISkin.button(L.t("EX_BACK"), "paper", Vector2(0, 42 if nar else 56))
+	back_btn.pressed.connect(func(): finished.emit({}); queue_free())
+	col.add_child(back_btn)
+	_labels()
+
+
+func _labels() -> void:
+	head.text = L.t("EX_STAGE", {"name": str(run.site.name), "a": stage, "b": stages})
+	go.text = L.t("EX_SEARCH") if stage >= stages else L.t("EX_NEXT")
+	go.icon = UISkin.icon("find" if stage >= stages else "flag")
+
+
+func _place() -> void:
+	var x: float = ex.path_x(z)
+	var y: float = maxf(ex.ground(x, z), ex.ground(x, z - 1.0))
+	cam.position = Vector3(x, y + 1.9 + sin(t * 7.0) * 0.035 * clampf(absf(goal_z - z), 0.0, 1.0), z)
+	var look := Vector3(ex.path_x(z - 16.0) - (4.0 if stage >= stages else 1.2), y + 1.55, z - 16.0)
+	cam.look_at(look)
+	cam.rotation.z += sin(t * 0.7) * 0.004
+
+
+func _process(delta: float) -> void:
+	t += delta
+	if ex:
+		z = move_toward(z, goal_z, delta * 5.0)
+		_place()
+
+
+func _go() -> void:
+	if busy:
+		return
+	if stage < stages:
+		stage += 1
+		goal_z = 8.0 - (22.0 / stages) * (stage - 1)
+		_labels()
+		return
+	busy = true
+	var out: Dictionary = GameState.explore_finish(run, func(): return randf())
+	go.disabled = true
+	back_btn.disabled = true
+	var rw = load("res://scripts/reward_scene.gd").new()
+	add_child(rw)
+	if out.card != "":
+		var c: Dictionary = GameState.card_def(out.card)
+		rw.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(out.card), "rarity": str(c.rarity), "rarity_name": GameState.rarity_name(str(c.rarity)), "desc": GameState.card_desc(out.card),
+			"icon": UISkin.icon(Explore.kind(out.card)[0]), "why": Explore.why_at(out.card, str(run.site.name)), "coins": out.coins, "fame": out.fame, "xp": out.xp})
+	else:
+		rw.play({"title": L.t("EX_FAIL"), "xp": out.xp, "button": L.t("EX_DONE")})
+	rw.closed.connect(func(): finished.emit(out); queue_free())
