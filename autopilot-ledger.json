@@ -12,11 +12,11 @@
     },
     "mare-essentia:health": {
       "lastAt": 1798299677467,
-      "pending": true,
+      "pending": false,
       "lastSha": "a31a6828cb51310eebdad7edb091f1d8efe04880",
-      "runs": 24,
+      "runs": 25,
       "ema": 0.999,
-      "failStreak": 8,
+      "failStreak": 9,
       "lastResult": "FAILED"
     },
     "fantasy-survival:ui": {
@@ -150,9 +150,9 @@
       "lastSha": "1dfaf54738df917fbaebadbe63daf938766170cd"
     },
     "mare-essentia:portcompare": {
-      "lastAt": 1794753666125,
+      "lastAt": 1798309826414,
       "pending": true,
-      "lastSha": "70088f8a78d6b6d9b325cfb3c22e2ddc3e090601"
+      "lastSha": "55b1301d1ca527393e28a9028019bd14fbfe44bd"
     },
     "mare-essentia:cards": {
       "lastAt": 1798130661507,
@@ -220,7 +220,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51961253803:9ed1752ff5d6df0d14ad16aa561cedea17f13882"
+    "mare-essentia": "studio:51969746110:a31a6828cb51310eebdad7edb091f1d8efe04880"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -341,8 +341,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798299677467,
-      "seen": 109
+      "lastAt": 1798309826414,
+      "seen": 110
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -741,7 +741,6 @@
     }
   },
   "history": [
-    "mare-essentia:europe",
     "mare-essentia:assetsizes",
     "mare-essentia:holes",
     "mare-essentia:regions",
@@ -752,10 +751,11 @@
     "mare-essentia:regions",
     "mare-essentia:poselab",
     "mare-essentia:ui2",
-    "mare-essentia:health"
+    "mare-essentia:health",
+    "mare-essentia:portcompare"
   ],
-  "lastDispatchAt": 1798299677467,
-  "lastDecisionAt": 1798299677467,
+  "lastDispatchAt": 1798309826414,
+  "lastDecisionAt": 1798309826414,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
