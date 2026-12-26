@@ -111,6 +111,8 @@ var _header:HBoxContainer
 var _motion_row:HBoxContainer
 var _angles:BoxContainer
 var _preview_stack:BoxContainer
+var _touch_ratio:=1.0
+var _compact_layout:=false
 
 func _word(key:String)->String:
 	var row:Variant=WORDS.get(key)
@@ -121,14 +123,16 @@ func _label(text:String,fontsize:=18)->Label:
 	l.text=text
 	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override("font_color",INK)
-	l.add_theme_font_size_override("font_size",fontsize)
+	l.set_meta("wardrobe_font_base",fontsize)
+	l.add_theme_font_size_override("font_size",ceili(fontsize*_touch_ratio))
 	l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	return l
 
 func _button(text:String)->Button:
 	var b:=Button.new()
 	b.text=text
-	b.custom_minimum_size=Vector2(44,44)
+	b.set_meta("wardrobe_touch_base",Vector2(44,44))
+	b.custom_minimum_size=Vector2(44,44)*_touch_ratio
 	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	return b
@@ -140,8 +144,8 @@ func _picker()->OptionButton:
 	b.fit_to_longest_item=false
 	b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Popup rows are touchable even on compact phone layouts.
-	b.get_popup().add_theme_constant_override("v_separation",24)
-	b.get_popup().add_theme_font_size_override("font_size",20)
+	b.get_popup().add_theme_constant_override("v_separation",ceili(24*_touch_ratio))
+	b.get_popup().add_theme_font_size_override("font_size",ceili(20*_touch_ratio))
 	return b
 
 func _style(bg:Color,border:Color)->StyleBoxFlat:
@@ -270,8 +274,14 @@ func _ready()->void:
 	_current=_label("",15);contents.add_child(_current)
 	_status=_label("",15);contents.add_child(_status)
 	var country_row:=HBoxContainer.new();contents.add_child(country_row)
-	_country_label=_label("",17);_country_label.size_flags_horizontal=Control.SIZE_FILL;country_row.add_child(_country_label)
-	_country=_picker();country_row.add_child(_country)
+	_country_label=_label("",17)
+	_country_label.custom_minimum_size.x=96*_touch_ratio
+	_country_label.set_meta("wardrobe_label_width",96)
+	_country_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	_country_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	_country_label.size_flags_stretch_ratio=0.7
+	country_row.add_child(_country_label)
+	_country=_picker();_country.size_flags_stretch_ratio=1.4;country_row.add_child(_country)
 	_preset_label=_label("",17);contents.add_child(_preset_label)
 	_preset=_picker();contents.add_child(_preset)
 	var quick_row:=HBoxContainer.new();contents.add_child(quick_row)
@@ -323,6 +333,7 @@ func _ready()->void:
 	_apply.pressed.connect(_apply_pressed)
 	_cancel.pressed.connect(_cancel_pressed)
 	resized.connect(_layout)
+	get_viewport().size_changed.connect(_layout)
 	_layout()
 	if _scope()==Access.REAL_SCOPE:_show_preview_selection()
 	_refresh()
@@ -490,22 +501,54 @@ func set_locale(lang:String)->bool:
 	if is_node_ready():_refresh()
 	return true
 
+# Window pixels versus stretched canvas units. Do not change the game viewport.
+static func physical_touch_ratio(logical:Vector2,pixels:Vector2)->float:
+	if logical.x<=0 or logical.y<=0 or pixels.x<=0 or pixels.y<=0:return 1.0
+	return maxf(1.0,maxf(logical.x/pixels.x,logical.y/pixels.y))
+
+func _refresh_touch_tree(node:Node)->void:
+	if node is Button:
+		var base:Vector2=node.get_meta("wardrobe_touch_base",node.custom_minimum_size)
+		if not node.has_meta("wardrobe_touch_base"):node.set_meta("wardrobe_touch_base",base)
+		node.custom_minimum_size=Vector2(maxf(44,base.x),maxf(44,base.y))*_touch_ratio
+		if node is OptionButton:
+			node.get_popup().add_theme_constant_override("v_separation",ceili(24*_touch_ratio))
+			node.get_popup().add_theme_font_size_override("font_size",ceili(20*_touch_ratio))
+	elif node is TabBar:
+		node.custom_minimum_size.y=44*_touch_ratio
+	if node is Label and node.has_meta("wardrobe_font_base"):
+		node.add_theme_font_size_override("font_size",ceili(float(node.get_meta("wardrobe_font_base"))*_touch_ratio))
+	if node is Label and node.has_meta("wardrobe_label_width"):
+		node.custom_minimum_size.x=float(node.get_meta("wardrobe_label_width"))*_touch_ratio
+	for child:Node in node.get_children():_refresh_touch_tree(child)
+
 func _layout()->void:
 	if not is_instance_valid(_body):return
-	var portrait_layout:=size.x<620
-	var compact:=size.y<460 or portrait_layout
+	# Real window ratio (e.g. 1600 logical units on an 800px phone).
+	# Headless has no physical display; direct layout probes use explicit dimensions.
+	var ratio:=1.0 if DisplayServer.get_name()=="headless" else physical_touch_ratio(get_viewport().get_visible_rect().size,Vector2(get_window().size))
+	_layout_for_ratio(ratio)
+
+func _layout_for_ratio(ratio:float)->void:
+	_touch_ratio=maxf(1.0,ratio)
+	var physical_size:=size/_touch_ratio
+	var portrait_layout:=physical_size.x<620
+	var compact:=physical_size.y<460 or portrait_layout
+	_compact_layout=compact
 	_body.vertical=portrait_layout
-	var narrow_landscape:=size.y<460 and not portrait_layout
+	var narrow_landscape:=physical_size.y<460 and not portrait_layout
 	_preview_stack.vertical=not narrow_landscape
 	_angles.vertical=narrow_landscape
 	_preview_frame.size_flags_stretch_ratio=1.0 if portrait_layout else 1.05
-	_preview.custom_minimum_size=Vector2(0,120 if size.y<460 else 180)
-	_preview_caption.add_theme_font_size_override("font_size",16 if compact else 20)
-	_title.add_theme_font_size_override("font_size",18 if compact else 28)
+	_preview.custom_minimum_size=Vector2(0,(120 if physical_size.y<460 else 180)*_touch_ratio)
+	_preview_caption.set_meta("wardrobe_font_base",16 if compact else 20)
+	_title.set_meta("wardrobe_font_base",18 if compact else 28)
 	_preview_caption.visible=not compact
 	_drag.visible=not compact and not _front.disabled
-	for b:Button in [_front,_side,_back,_cancel,_apply]:b.add_theme_font_size_override("font_size",14 if compact else 18)
-	_portrait_thumb.custom_minimum_size=Vector2(36,36) if compact else Vector2(48,48)
+	theme.default_font_size=ceili(18*_touch_ratio)
+	_refresh_touch_tree(_root)
+	for b:Button in [_front,_side,_back,_cancel,_apply]:b.add_theme_font_size_override("font_size",ceili((14 if compact else 18)*_touch_ratio))
+	_portrait_thumb.custom_minimum_size=(Vector2(36,36) if compact else Vector2(48,48))*_touch_ratio
 	_preview.set_mobile_mode(compact)
 	# Keep the independently scrollable controls usable even below the fold.
 
@@ -545,10 +588,11 @@ func _refresh()->void:
 	_apply.disabled=(_preview_only and not _verified_session_apply) or _busy or not active or scope!=Access.REAL_SCOPE or not verified_render_ready()
 	_front.disabled=not active or scope!=Access.REAL_SCOPE or _busy or not _preview.has_display_avatar()
 	_side.disabled=_front.disabled;_back.disabled=_front.disabled
-	_drag.visible=not _front.disabled and size.y>=460 and size.x>=620
+	_drag.visible=not _front.disabled and not _compact_layout
 	_preview.tooltip_text=_word("drag")
 	_status.text=_word("busy") if _busy else (_word("diagnostic") if scope==Access.DIAGNOSTIC_SCOPE else _word("preview_loaded") if _preview.has_display_avatar() else _word("fallback") if active else _word("unavailable"))
 	if _preview_only and not _preview_only_message.is_empty(): _status.text += "\n" + _preview_only_message
+	_refresh_touch_tree(_root)
 	_refreshing=false
 
 func _refresh_assemblies(scope:String,t:Dictionary)->void:
@@ -611,6 +655,10 @@ func _populate_options()->void:
 		_options.add_child(row)
 		var l:=_label(_word(slot),16)
 		l.size_flags_stretch_ratio=0.7
+		l.custom_minimum_size.x=96*_touch_ratio
+		l.set_meta("wardrobe_label_width",96)
+		l.autowrap_mode=TextServer.AUTOWRAP_OFF
+		l.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.add_child(l)
 		var picker:=_picker()
 		picker.name="Option_"+slot
@@ -646,7 +694,8 @@ func _populate_options()->void:
 
 func _choice_card(label:String,selected:bool,group:ButtonGroup)->Button:
 	var card:=_button(label)
-	card.custom_minimum_size=Vector2(88,44)
+	card.set_meta("wardrobe_touch_base",Vector2(88,44))
+	card.custom_minimum_size=Vector2(88,44)*_touch_ratio
 	card.tooltip_text=label
 	card.toggle_mode=true
 	card.button_group=group
