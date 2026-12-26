@@ -8940,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2f2457d678f1bc989f12f7d3de49ca5cc6a835d70dcc69dc07802d859afd2a8b",
+       "sha256": "c6a8139349dd7e263509aba5c1e471f12f401d998b99d419ed51c7797cd1df04",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "c304623b134c76dd8d9e1e948f453b49bd9440e84296261abc06b8dfbce57449",
+       "sha256": "b9f2baa78bf8a8b6945d2d48c634a52b72f5a3940639d8f0c818da04679a0706",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "39d8f5c42b3a6d19ec134d76302cbcf2b188d0252581801a362b41d8cdc35ce4",
+       "sha256": "5e89cf7a20bacb5f68c268ce93e81bfc9b4b253c6a55dbf2a27f3997fab93060",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "51938748786",
+     "runId": "51939531593",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8966,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "51938748786",
+     "runId": "51939531593",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8974,7 +8974,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "235df5aa9bc12f26aea3d79edd69182ee68190b8",
+     "sourceRevision": "091d3ef367329f9cce2503201f741d73e1a051b3",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8983,17 +8983,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "c6a8139349dd7e263509aba5c1e471f12f401d998b99d419ed51c7797cd1df04",
-       "b9f2baa78bf8a8b6945d2d48c634a52b72f5a3940639d8f0c818da04679a0706",
-       "5e89cf7a20bacb5f68c268ce93e81bfc9b4b253c6a55dbf2a27f3997fab93060"
+       "b6da9750a3e426ea5db2efae2ee1170725cb56c122263f7441038e475b8752f9",
+       "6b163abb90a9712e4cd7ae6bff1293a5a38a06ee97ca1c2efed944d4966b3328",
+       "cd2e6e2cee926acda225bae8b6aedac825134bf12d1b50cc4851f45287fd22f5"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "c6a8139349dd7e263509aba5c1e471f12f401d998b99d419ed51c7797cd1df04",
-      "b9f2baa78bf8a8b6945d2d48c634a52b72f5a3940639d8f0c818da04679a0706",
-      "5e89cf7a20bacb5f68c268ce93e81bfc9b4b253c6a55dbf2a27f3997fab93060"
+      "b6da9750a3e426ea5db2efae2ee1170725cb56c122263f7441038e475b8752f9",
+      "6b163abb90a9712e4cd7ae6bff1293a5a38a06ee97ca1c2efed944d4966b3328",
+      "cd2e6e2cee926acda225bae8b6aedac825134bf12d1b50cc4851f45287fd22f5"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9011,17 +9011,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c6a8139349dd7e263509aba5c1e471f12f401d998b99d419ed51c7797cd1df04",
+       "sha256": "b6da9750a3e426ea5db2efae2ee1170725cb56c122263f7441038e475b8752f9",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "b9f2baa78bf8a8b6945d2d48c634a52b72f5a3940639d8f0c818da04679a0706",
+       "sha256": "6b163abb90a9712e4cd7ae6bff1293a5a38a06ee97ca1c2efed944d4966b3328",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "5e89cf7a20bacb5f68c268ce93e81bfc9b4b253c6a55dbf2a27f3997fab93060",
+       "sha256": "cd2e6e2cee926acda225bae8b6aedac825134bf12d1b50cc4851f45287fd22f5",
        "bytes": 277258
       }
      ],
@@ -137361,15 +137361,15 @@
    "knownSourceHashes": 2817
   },
   "sceneDatasetSources": {
-   "desert_house_1": "NO_CC0_DATASET_MATCH",
-   "pacific_house_1": "NO_CC0_DATASET_MATCH",
-   "malabar_house_1": "NO_CC0_DATASET_MATCH"
+   "creole_house_2": "NO_CC0_DATASET_MATCH",
+   "japan_house_1": "NO_CC0_DATASET_MATCH",
+   "korea_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "51939531593",
+   "runId": "51940481271",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "51924631895",
@@ -137383,9 +137383,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "desert_house_1": "NO_CC0_DATASET_MATCH",
-    "pacific_house_1": "NO_CC0_DATASET_MATCH",
-    "malabar_house_1": "NO_CC0_DATASET_MATCH"
+    "creole_house_2": "NO_CC0_DATASET_MATCH",
+    "japan_house_1": "NO_CC0_DATASET_MATCH",
+    "korea_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
