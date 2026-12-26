@@ -7,6 +7,7 @@ class_name AvatarCustomizationPanel
 signal apply_requested(selection: Dictionary, portrait: Dictionary)
 signal canceled
 const Access=preload("res://scripts/avatar_appearance_registry_access.gd")
+const Offers=preload("res://scripts/wardrobe_offer_catalog.gd")
 const Preview=preload("res://scripts/avatar_turntable_preview_safe.gd")
 const TABS_ORDER:=["face","body","hair","outfit"]
 const WORDS:={
@@ -185,6 +186,14 @@ func _ready()->void:
 	_preset=_picker();contents.add_child(_preset)
 	_quick_random=_button("");_quick_random.name="QuickRandomPreview";contents.add_child(_quick_random)
 	_quick_random.hide();_quick_random.pressed.connect(_random_preset_pressed)
+	_shop_box=VBoxContainer.new();contents.add_child(_shop_box)
+	_shop_box.hide()
+	_shop_heading=_label("",18);_shop_box.add_child(_shop_heading)
+	_shop_picker=_picker();_shop_picker.name="RegisteredOfferList";_shop_box.add_child(_shop_picker)
+	_shop_detail=_label("",16);_shop_box.add_child(_shop_detail)
+	_shop_preview=_button("");_shop_preview.name="OfferPreviewOnly";_shop_box.add_child(_shop_preview)
+	_shop_picker.item_selected.connect(_shop_selected)
+	_shop_preview.pressed.connect(_shop_preview_pressed)
 	_body=BoxContainer.new()
 	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation",12)
@@ -238,6 +247,13 @@ func _ready()->void:
 ## choice lists are visible only under explicit debug-test mode; never apply.
 var _quick_random: Button
 var _quick_rng := RandomNumberGenerator.new()
+var _shop_box: VBoxContainer
+var _shop_heading: Label
+var _shop_picker: OptionButton
+var _shop_detail: Label
+var _shop_preview: Button
+var _shop_rows: Array[Dictionary] = []
+var _shop_choice := ""
 var _preview_only := false
 var _preview_only_message := ""
 
@@ -254,6 +270,62 @@ func _random_preset_pressed() -> void:
 	var rows:=_registry.approved_assemblies(_lang)
 	if rows.size()>1:
 		stage_preview_preset(rows[_quick_rng.randi_range(0,rows.size()-1)].id)
+
+## Router supplies only approved offer rows for this exact location.
+## Payment labels are informational. No purchase or entitlement action.
+func set_shop_offers(rows: Array[Dictionary]) -> void:
+	_shop_rows=rows.duplicate(true)
+	_shop_choice=""
+	if is_node_ready():_refresh()
+
+func _shop_word(key: String)->String:
+	return Offers.word(key,_lang)
+
+func _shop_refresh(scope: String)->void:
+	_shop_box.visible=_preview_only and not scope.is_empty() and not _shop_rows.is_empty()
+	_shop_picker.clear()
+	if not _shop_box.visible:return
+	_shop_heading.text=_shop_word("offers")
+	_shop_preview.text=_shop_word("preview")
+	_shop_picker.add_item(_shop_word("choose"))
+	_shop_picker.set_item_metadata(0,"")
+	_shop_picker.select(0)
+	var allowed:Dictionary={}
+	for a:Dictionary in _registry.approved_assemblies(_lang):allowed[a.id]=true
+	for row:Dictionary in _shop_rows:
+		if not allowed.has(row.assembly_id):continue
+		var labels:Dictionary=row.labels.get(_lang,{})
+		if labels.is_empty():continue
+		_shop_picker.add_item(_shop_word(row.access_kind)+" · "+String(labels.item))
+		var i:=_shop_picker.item_count-1
+		_shop_picker.set_item_metadata(i,row.id)
+		if row.id==_shop_choice:_shop_picker.select(i)
+	_shop_picker.disabled=_busy or _shop_picker.item_count<2
+	if _shop_picker.selected==0:_shop_choice=""
+	_shop_detail_update()
+
+func _shop_selected(i:int)->void:
+	if _busy or _refreshing:return
+	_shop_choice=String(_shop_picker.get_item_metadata(i))
+	_shop_detail_update()
+
+func _shop_detail_update()->void:
+	_shop_preview.disabled=true
+	_shop_detail.text=_shop_word("pending")
+	for row:Dictionary in _shop_rows:
+		if row.id!=_shop_choice:continue
+		var labels:Dictionary=row.labels.get(_lang,{})
+		if labels.is_empty():return
+		_shop_detail.text=_shop_word(row.access_kind)+" · "+String(labels.item)+"\n"+_shop_word("appearance_only")+"\n"+_shop_word("owned_look" if row.owned_look else "unowned_look")+"\n"+_shop_word("owned_note")+"\n"+_shop_word("preview_look")+": "+String(labels.look)+"\n"+_shop_word(row.access_kind+"_note")
+		_shop_preview.disabled=_busy
+		return
+
+func _shop_preview_pressed()->void:
+	if _busy or not _preview_only or not _shop_box.visible:return
+	for row:Dictionary in _shop_rows:
+		if row.id==_shop_choice:
+			stage_preview_preset(row.assembly_id)
+			return
 
 func set_preview_only(enabled: bool, message: String = "") -> void:
 	_preview_only = enabled
@@ -307,6 +379,7 @@ func _refresh()->void:
 	_quick_random.text=_word("quick_random")
 	_quick_random.visible=_preview_only and not scope.is_empty() and _registry.approved_assemblies(_lang).size()>1
 	_quick_random.disabled=_busy
+	_shop_refresh(scope)
 	_populate_options()
 	_populate_clips()
 	_cancel.disabled=_busy

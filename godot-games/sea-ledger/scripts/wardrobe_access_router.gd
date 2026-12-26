@@ -8,6 +8,7 @@ signal availability_changed
 signal selection_requested(location: String, selection: Dictionary, portrait: Dictionary)
 const Registry = preload("res://scripts/wardrobe_location_registry.gd")
 const PortAccess = preload("res://scripts/wardrobe_port_access.gd")
+const Offers = preload("res://scripts/wardrobe_offer_catalog.gd")
 const PanelUI = preload("res://scripts/avatar_customization_panel.gd")
 const START := "start"
 const TAILOR := "tailor"
@@ -29,6 +30,7 @@ var _catalog_sha := ""
 var _starter: Array = []
 var _owned: Array = []
 var _merchant: Dictionary = {}
+var _offer_rows: Array = []
 var _diagnostic := false
 var _panel: Control
 var _registry: Registry
@@ -48,9 +50,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	hide()
 
-func configure_approved(path: String, sha: String, starter: Array, owned: Array, merchant_by_port: Dictionary, current_id := "", diagnostic := false) -> bool:
+func configure_approved(path: String, sha: String, starter: Array, owned: Array, merchant_by_port: Dictionary, current_id := "", diagnostic := false, offer_records: Array = []) -> bool:
 	if visible: return false
-	_catalog_path = ""; _catalog_sha = ""; _starter = []; _owned = []; _merchant = {}; _initial_id = ""
+	_catalog_path = ""; _catalog_sha = ""; _starter = []; _owned = []; _merchant = {}; _offer_rows = []; _initial_id = ""
 	availability_changed.emit()
 	_diagnostic = diagnostic and OS.is_debug_build()
 	if diagnostic and not _diagnostic: return false
@@ -80,9 +82,12 @@ func configure_approved(path: String, sha: String, starter: Array, owned: Array,
 			routes[loc] = record.duplicate(true)
 		validated_merchants[port] = routes
 	if current_id != "" and not current_id in owned: return false
+	var offers := Offers.validate(probe, offer_records, starter)
+	if not offers.get("ok",false): return false
 	_catalog_path = path; _catalog_sha = sha
 	_starter = starter.duplicate(); _owned = owned.duplicate()
 	_merchant = validated_merchants; _initial_id = current_id
+	_offer_rows = offers.rows
 	availability_changed.emit()
 	return true
 
@@ -117,6 +122,7 @@ func open_location(location: String, lang: String, portrait: Texture2D, port_id 
 	# intentionally left to a later integration with verified assets/ownership.
 	panel.configure(_registry, portrait, lang, _diagnostic)
 	panel.set_preview_only(true, label("preview", lang))
+	panel.set_shop_offers(Offers.rows_for(_offer_rows, ids, _owned))
 	panel.canceled.connect(close_location)
 	panel.apply_requested.connect(func(selection: Dictionary, captured: Dictionary):
 		if _diagnostic or location in PORT_ROUTES: return
