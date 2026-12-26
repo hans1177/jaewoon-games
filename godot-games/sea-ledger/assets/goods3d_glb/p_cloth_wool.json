@@ -5,30 +5,12 @@
  "model": "stabilityai/TripoSR (MIT)",
  "mc_resolution": 224,
  "smooth": 6,
- "tris": 9999,
+ "tris": 10000,
  "chosen": {
   "fg": 0.95,
   "strip": true
  },
  "candidates": [
-  {
-   "id": "fg0.85-strip1",
-   "params": {
-    "fg": 0.85,
-    "strip": true
-   },
-   "score": 0.7957,
-   "iou": 0.7221
-  },
-  {
-   "id": "fg0.75-strip1",
-   "params": {
-    "fg": 0.75,
-    "strip": true
-   },
-   "score": 0.782,
-   "iou": 0.6989
-  },
   {
    "id": "fg0.95-strip1",
    "params": {
@@ -39,12 +21,14 @@
    "iou": 0.9066
   }
  ],
- "used_prior": false,
+ "used_prior": true,
  "tris_raw": 103512,
  "backdrop_faces_removed": 316,
  "art_projected_vertices": 16934,
  "score": 0.9066,
  "iou": 0.9066,
- "seconds": 90.7,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 38.9,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

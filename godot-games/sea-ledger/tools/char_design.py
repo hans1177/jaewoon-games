@@ -15,7 +15,10 @@ except ImportError as e:   # numpy·Pillow 가 없으면 예전처럼 한 장만
 cfg, cli, mdir, out = sys.argv[1:5]
 d = json.load(open(cfg)); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtemp()
 slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
-subs = d['subjects']; pick = [subs[(slot * d['per_run'] + i) % len(subs)] for i in range(d['per_run'])]
+subs = d['subjects']; ITEM = d.get('kind') == 'item'
+shard, shards = int(os.environ.get('CHAR_SHARD', '0')), int(os.environ.get('CHAR_SHARDS', '1'))   # 여러 대로 나눠 돌릴 때 서로 다른 것을 맡는다
+pick = [subs[((slot * d['per_run'] + i) * shards + shard) % len(subs)] for i in range(d['per_run'])]
+pick = list({x['id']: x for x in pick}.values())
 budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
 left = lambda: budget - (time.time() - t0)
 
@@ -33,6 +36,23 @@ def draw(prompt, seed, w, h, png, init=None):
     return True
 
 
+
+def item_score(png):
+    """물건 원화: 배경이 깨끗하고, 잘리지 않고, 가운데 한 덩어리이며, 무늬가 또렷한가(0~1)"""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(png).convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
+    e = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
+    bg = np.median(e, 0); clean = max(0.0, 1 - float(np.abs(e - bg).mean()) / 40)
+    fg = np.abs(a - bg).max(2) > 38; cover = float(fg.mean())
+    if cover < 0.05:
+        return 0.0
+    ys, xs = np.where(fg); mid = 1 - min(1.0, abs(xs.mean() - 128) / 64 + abs(ys.mean() - 128) / 64)
+    size = 1 - min(1.0, abs(cover - 0.38) / 0.38)
+    g = a.mean(2); det = min(1.0, float(np.abs(np.diff(g, axis=1))[:, :][fg[:, 1:]].mean()) / 12)
+    return round(0.35 * clean + 0.2 * mid + 0.2 * size + 0.25 * det, 4)
+
+
 meta = []
 for k, s in enumerate(pick):
     share = left() / (len(pick) - k); ts = time.time(); used = lambda: time.time() - ts
@@ -41,7 +61,18 @@ for k, s in enumerate(pick):
     prompt = s['text'] + ', ' + d['always']; png = os.path.join(out, s['id'] + '.png')
     base = (slot * 7919 + zlib.crc32(s['id'].encode())) % 2147483000
     drafts, best, final = [], None, None
-    for i in range(3 if score else 0):
+    if ITEM:   # 물건은 정사각 두세 장 중 최고점
+        for i in range(3):
+            if used() > share * 0.62:
+                break
+            f = os.path.join(tmp, f"{s['id']}_{i}.png")
+            if draw(prompt, base + i, 512, 512, f):
+                sc = item_score(f); drafts.append({'seed': base + i, 'score': sc})
+                if final is None or sc > final[0]:
+                    final = (sc, 'best-of', f); best = (f, sc, base + i)
+        if final:
+            open(png, 'wb').write(open(final[2], 'rb').read())
+    for i in range(3 if score and not ITEM else 0):
         if used() > share * 0.35:
             break
         f = os.path.join(tmp, f"{s['id']}_{i}.png")
@@ -52,13 +83,13 @@ for k, s in enumerate(pick):
             if sc['total'] >= 0.9:
                 break
     cands = []
-    if best:
+    if best and not ITEM:
         from PIL import Image
         big = os.path.join(tmp, 'init.png'); Image.open(best[0]).convert('RGB').resize((768, 512), Image.LANCZOS).save(big)
         f = os.path.join(tmp, s['id'] + '_final.png')
         if draw(prompt, best[2], 768, 512, f, big):
             cands.append((score(f)['total'], 'draft-refined', f))
-    if not cands or (cands[0][0] < best[1] - 0.08 and share - used() > 700):
+    if not ITEM and (not cands or (cands[0][0] < best[1] - 0.08 and share - used() > 700)):
         f = os.path.join(tmp, s['id'] + '_direct.png')
         if draw(prompt, base + 7, 768, 512, f):
             cands.append((score(f)['total'] if score else 0, 'direct', f))

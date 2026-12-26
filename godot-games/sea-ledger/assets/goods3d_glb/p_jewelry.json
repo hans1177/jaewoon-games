@@ -5,19 +5,28 @@
  "model": "stabilityai/TripoSR (MIT)",
  "mc_resolution": 224,
  "smooth": 6,
- "tris": 10000,
+ "tris": 9999,
  "chosen": {
   "fg": 0.85,
   "strip": false
  },
  "candidates": [
   {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.6697,
+   "iou": 0.5513
+  },
+  {
    "id": "fg0.85-strip1",
    "params": {
     "fg": 0.85,
     "strip": true
    },
-   "score": 0.6175,
+   "score": 0.6176,
    "iou": 0.4571
   },
   {
@@ -27,7 +36,7 @@
     "strip": true
    },
    "score": 0.6204,
-   "iou": 0.4574
+   "iou": 0.4573
   },
   {
    "id": "fg0.95-strip1",
@@ -36,24 +45,17 @@
     "strip": true
    },
    "score": 0.6417,
-   "iou": 0.4989
-  },
-  {
-   "id": "fg0.85-strip0",
-   "params": {
-    "fg": 0.85,
-    "strip": false
-   },
-   "score": 0.6696,
-   "iou": 0.5513
+   "iou": 0.499
   }
  ],
- "used_prior": false,
+ "used_prior": true,
  "tris_raw": 55668,
  "backdrop_faces_removed": 0,
  "art_projected_vertices": 6225,
- "score": 0.6696,
+ "score": 0.6697,
  "iou": 0.5513,
- "seconds": 135.6,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 91.4,
  "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
 }

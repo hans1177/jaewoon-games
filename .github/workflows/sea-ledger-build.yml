@@ -16,6 +16,11 @@ on:
         description: '캐릭터 디자인부(무료 공개 모델 CPU)로 컨셉 시트 뽑기'
         type: boolean
         default: false
+      art_cfg:
+        description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화)'
+        type: choice
+        options: [char_design.json, goods_art.json]
+        default: char_design.json
       goods3d:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
         type: boolean
@@ -56,11 +61,11 @@ permissions:
 concurrency:
   # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
   # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
-  group: sea-ledger-build-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || 'main' }}
+  group: sea-ledger-build-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
   build:
-    if: ${{ !inputs.pc_gallery }}   # 노트북 화보만 돌릴 땐 새로 빌드하지 않는다
+    if: ${{ !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
@@ -584,9 +589,16 @@ jobs:
   char_design:
     if: ${{ github.event_name == 'schedule' || inputs.char_design }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 130
+    strategy:   # 수동 실행은 6대로 나눠 서로 다른 것을 그린다(공개 저장소라 무료), 정기 실행은 1대
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.char_design && '[0,1,2,3,4,5]' || '[0]') }}
     env:
       PROJ: godot-games/sea-ledger
+      ART_CFG: ${{ inputs.art_cfg || 'char_design.json' }}
+      CHAR_SHARD: ${{ matrix.shard }}
+      CHAR_SHARDS: ${{ inputs.char_design && 6 || 1 }}
       SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
     steps:
       - uses: actions/checkout@v4
@@ -620,7 +632,7 @@ jobs:
       - name: Generate concept sheets
         run: |
           pip install -q --break-system-packages Pillow==11.0.0 numpy==2.1.3 || echo "채점 도구 설치 실패 → 한 장만 뽑음"
-          CHAR_BUDGET_SEC=3600 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/char_design.json" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | tee -a "$GITHUB_STEP_SUMMARY"
+          CHAR_BUDGET_SEC=5400 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Restore open vision model cache (exposure check)
         uses: actions/cache@v4
         with:
@@ -661,7 +673,8 @@ jobs:
           PY
           tag=sea-ledger-concepts
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
-          body="## [캐릭터 디자인부] 7등신 컨셉 시트 · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
+          title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"
+          body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
           for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"
             gh release upload "$tag" "$passed_dir/$name" --repo "$GITHUB_REPOSITORY" --clobber
@@ -674,7 +687,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: char-design-${{ github.run_number }}
+          name: char-design-${{ github.run_number }}-${{ matrix.shard }}
           path: |
             ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/*.png
             ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/meta.json

@@ -39,6 +39,12 @@ static func texture(gid: String, pid: String, local_special: bool) -> Texture2D:
 
 # ---------- 3D 교역품(목록·회전판) / 큰 원화(팝업) — 2026-12-26 오너 "3D 교역품으로 대체, 상세는 원화 크게 팝업" ----------
 static var _map3d := {}
+# 도시 특산 술은 따로 만든 3D 가 없어서 같은 술통 모델을 쓴다(값·이름·규칙은 그대로)
+const KIN := {"b_bordeaux_vintage_wine": "p_vintage_wine", "b_hamburg_aged_beer": "p_aged_beer", "b_osaka_sake": "p_sake",
+	"b_havana_sugar_rum": "p_sugar_rum", "b_bridgetown_sugar_rum": "p_sugar_rum", "b_lisbon_sugar_rum": "p_sugar_rum"}
+
+static func _kin(gid: String) -> String:
+	return str(KIN.get(gid, gid)) if not ResourceLoader.exists("res://assets/goods3d_glb/%s.glb" % gid) else gid
 
 ## 목록 타일·흥정 회전판: 로블록스판 Cargo 3D 모델을 고도에서 찍은 그림(assets/goods3d, 짝은 data/goods3d.json). 없으면 2D 원화.
 static func texture3d(gid: String, pid: String, local_special: bool) -> Texture2D:
@@ -46,7 +52,7 @@ static func texture3d(gid: String, pid: String, local_special: bool) -> Texture2
 		var f := FileAccess.open("res://data/goods3d.json", FileAccess.READ)
 		_map3d = JSON.parse_string(f.get_as_text()) if f else {"_": ""}
 	# 교역품 3D 제작부(원판 원화 → TripoSR) 채택분이 있으면 그것 먼저(2026-12-26 오너 "원화 보고 재제작")
-	var ai := "res://assets/goods3d_ai/%s.png" % gid
+	var ai := "res://assets/goods3d_ai/%s.png" % _kin(gid)
 	if ResourceLoader.exists(ai):
 		return load(ai) as Texture2D
 	var m := str(_map3d.get(gid, ""))
@@ -70,7 +76,7 @@ static func model_path(gid: String) -> String:
 		var f := FileAccess.open("res://data/goods3d.json", FileAccess.READ)
 		_map3d = JSON.parse_string(f.get_as_text()) if f else {"_": ""}
 	# 교역품 3D 제작부(TripoSR, 원화 기반)에서 채택해 넣은 모델이 있으면 그것 먼저
-	var made := "res://assets/goods3d_glb/%s.glb" % gid
+	var made := "res://assets/goods3d_glb/%s.glb" % _kin(gid)
 	if ResourceLoader.exists(made):
 		return made
 	var m := str(_map3d.get(gid, ""))

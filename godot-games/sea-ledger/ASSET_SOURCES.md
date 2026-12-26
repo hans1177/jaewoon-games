@@ -84,3 +84,7 @@
   - 하늘: kloppenheim_06_puresky · kloofendal_48d_partly_cloudy_puresky · kloofendal_overcast_puresky · belfast_sunset_puresky
 - `assets/env/leaves.png`(잎·풀), `foam.webp`(물거품): 같은 도구가 직접 그림. AI 생성 아님.
 - 건물·시설·지형·나무 모양: `scripts/port_arch.gd` · `port_land.gd` · `port_city.gd` 규칙으로 생성(외부 모델 아님). 나라별 **인상**이며 1517년 도시의 고증 복원이 아니다.
+
+## 교역품 3D 3차 — 무늬 입힌 판 (2026-12-26)
+- 원화를 표면 그림으로 구운 새 3D 99종 채택(이전 정점 색 판은 흐렸음). 도구·모델은 1차와 같음(TripoSR, MIT). **AI 생성 3D — Steam AI 공개 대상.**
+- 퀘스트 번역 3,223칸 추가(영·일·중): 무료 공개 모델이 옮긴 것, 사람 검수 전. **AI 번역 — 공개 대상.**
