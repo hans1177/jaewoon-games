@@ -132,8 +132,12 @@
     },
     "mare-essentia:ports": {
       "lastAt": 1798270107383,
-      "pending": true,
-      "lastSha": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3"
+      "pending": false,
+      "lastSha": "a18ee1d6b6e60b2e98c7562e71623197a107c1e3",
+      "runs": 1,
+      "ema": 0.65,
+      "failStreak": 1,
+      "lastResult": "FAILED"
     },
     "mare-essentia:assetsizes": {
       "lastAt": 1798233641960,
@@ -196,9 +200,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:regions": {
-      "lastAt": 1798246194875,
+      "lastAt": 1798275288530,
       "pending": true,
-      "lastSha": "d3d74f4b88a5dd0ab75b7238cc50659b4c734421",
+      "lastSha": "e6149dd51da5191ee92c2c37ab9f608bc0e48889",
       "runs": 1,
       "ema": 0.35,
       "failStreak": 1,
@@ -216,7 +220,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:51911535025:03ef2789ef183d30e0ffdc1a969e081ed3de58a1"
+    "mare-essentia": "studio:51915578277:a18ee1d6b6e60b2e98c7562e71623197a107c1e3"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -333,12 +337,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step2:MCP timeout: tools/call",
+      "text": "Studio 점검이 중간에 멈춤: step44:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] antUI.Util.CommandExecution:80: AssistantCommand:1: PORT_CAPTURE_BUILD_FAI",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1798270107382,
-      "seen": 107
+      "lastAt": 1798275288530,
+      "seen": 108
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -737,7 +741,6 @@
     }
   },
   "history": [
-    "mare-essentia:poselab",
     "mare-essentia:regions",
     "mare-essentia:ships",
     "mare-essentia:health",
@@ -748,10 +751,11 @@
     "mare-essentia:health",
     "mare-essentia:town",
     "mare-essentia:ships",
-    "mare-essentia:ports"
+    "mare-essentia:ports",
+    "mare-essentia:regions"
   ],
-  "lastDispatchAt": 1798270107383,
-  "lastDecisionAt": 1798270107383,
+  "lastDispatchAt": 1798275288530,
+  "lastDecisionAt": 1798275288530,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
