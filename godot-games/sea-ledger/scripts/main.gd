@@ -59,6 +59,7 @@ var shot_haggle := ""
 var shot_invest := false
 var choice_ui: Control
 var title_ui: Control
+var wardrobe_router: Control
 var map_ui: Control
 var map_btn: Button
 var ledger_ui: Control
@@ -178,6 +179,7 @@ func _build_title() -> void:
 	tl.layer = 20
 	add_child(tl)
 	title_ui = load("res://scripts/title_ui.gd").new()
+	title_ui.wardrobe_router = wardrobe_router
 	tl.add_child(title_ui)
 	title_ui.started.connect(func():
 		if ledger_ui: ledger_ui.begin_session()
@@ -904,6 +906,12 @@ func _build_camera() -> void:
 	add_child(cam)
 
 func _build_hud() -> void:
+	# Hidden until a trusted, pinned production manifest and ownership are supplied.
+	var wardrobe_layer := CanvasLayer.new()
+	wardrobe_layer.layer = 25
+	add_child(wardrobe_layer)
+	wardrobe_router = load("res://scripts/wardrobe_access_router.gd").new()
+	wardrobe_layer.add_child(wardrobe_router)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	# 항해 정보판: 가죽판 위에 초상(금테)·항구 이름·아이콘 숫자. 글자만 떠 있어 배경에 묻히던 것을 바꿈
@@ -954,10 +962,13 @@ func _build_hud() -> void:
 	layer.add_child(touch)
 	touch.dock_pressed.connect(_toggle_dock)
 	market = load("res://scripts/market_ui.gd").new()
+	market.wardrobe_router = wardrobe_router
+	market.wardrobe_docked = func(): return docked and market.visible and market.port_id == GameState.port_id
 	market.visible = false
 	layer.add_child(market)
 	market.closed.connect(_toggle_dock)
 	ledger_ui = load("res://scripts/ledger_ui.gd").new()
+	ledger_ui.wardrobe_router = wardrobe_router
 	layer.add_child(ledger_ui)
 	map_ui = load("res://scripts/map_ui.gd").new()
 	map_ui.visible = false
@@ -1116,6 +1127,8 @@ func _port_name(pid := "") -> String:
 	return GameState.port_name(pid if pid != "" else near_port)
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(wardrobe_router) and wardrobe_router.visible:
+		return
 	if ship == null:
 		return
 	if choice_ui and not GameState.voyage_choice.is_empty() and not choice_ui.visible:

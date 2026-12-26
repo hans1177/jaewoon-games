@@ -12,6 +12,7 @@ var toggle: Button
 var flash: Label
 var open := true
 var shown_first_profit := false
+var wardrobe_router: Control
 var _session_active := false
 var _flash_tween: Tween
 
@@ -62,6 +63,7 @@ func _ready() -> void:
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(flash)
 	L.changed.connect(refresh)
+	if is_instance_valid(wardrobe_router): wardrobe_router.availability_changed.connect(refresh)
 	GameState.changed.connect(refresh)
 	set_open(not GameState.tutorial_done())
 	refresh()
@@ -159,6 +161,14 @@ func refresh() -> void:
 	for id in seen.slice(maxi(0, seen.size() - 3)):
 		var c: Dictionary = GS.card_def(id)
 		right.add_child(_line("· %s [%s]" % [GS.card_name(id), GS.rarity_name(str(c.get("rarity", "")))], _sz(17), INK))
+	# The existing scrollable right page keeps all tutorial/ledger rows intact.
+	if _session_active and is_instance_valid(wardrobe_router) and wardrobe_router.available("cabin", "", false, true):
+		var wardrobe_btn := UISkin.button(wardrobe_router.label("cabin", L.lang), "paper", Vector2(0, 44))
+		wardrobe_btn.name = "CaptainWardrobe"
+		wardrobe_btn.pressed.connect(func():
+			if _session_active and open:
+				wardrobe_router.open_location("cabin", L.lang, load("res://assets/portraits/hero_portugal_v2_04.png") if GameState.nation_id == "portugal" and ResourceLoader.exists("res://assets/portraits/hero_portugal_v2_04.png") else null, "", false, true))
+		right.add_child(wardrobe_btn)
 	if _session_active and not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true
 		_flash("+%d %s" % [GS.first_profit, L.t("DUCATS")])
