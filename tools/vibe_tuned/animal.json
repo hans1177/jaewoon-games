@@ -1,4 +1,331 @@
 {
+ "am_red_deer": {
+  "base": {
+   "ears": 0.04,
+   "girth": 0.13,
+   "head": 0.2,
+   "leg": 0.32,
+   "limb": 0.27,
+   "muzzle": 0.32,
+   "neck_up": 0.12,
+   "slender": 0.7,
+   "snout": 0.07
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Body is too cylindrical and blocky",
+    "Legs are too thick and lack natural articulation",
+    "Neck lacks proper elevation and muscle definition"
+   ]
+  },
+  "history": [
+   {
+    "after": 72.1,
+    "before": 72.1
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 72.1,
+  "tabu": [
+   [
+    "leg",
+    -1
+   ],
+   [
+    "neck_up",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "muzzle",
+    1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "limb",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "ears",
+    1
+   ]
+  ]
+ },
+ "am_red_fox": {
+  "base": {
+   "ears": 0.06,
+   "girth": 0.11,
+   "head": 0.22,
+   "leg": 0.18,
+   "limb": 0.3,
+   "muzzle": 0.4,
+   "slender": 0.8,
+   "snout": 0.09
+  },
+  "donor": null,
+  "gemini": {
+   "after": 4,
+   "before": 4,
+   "issues": [
+    "body is too cylindrical and sausage-like",
+    "snout is too blunt and pig-like",
+    "ears are oversized and lack fox proportions"
+   ]
+  },
+  "history": [
+   {
+    "after": 94.7,
+    "before": 94.7
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 94.7,
+  "tabu": [
+   [
+    "snout",
+    1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "slender",
+    -1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "girth",
+    -1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "head",
+    1
+   ]
+  ]
+ },
+ "am_sable": {
+  "base": {
+   "ears": 0.045,
+   "girth": 0.1,
+   "head": 0.2,
+   "leg": 0.12,
+   "muzzle": 0.25,
+   "snout": 0.06
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Body is overly cylindrical and stiff",
+    "Snout is too blocky and pig-like",
+    "Legs lack natural articulation for a mustelid"
+   ]
+  },
+  "history": [
+   {
+    "after": 94.7,
+    "before": 94.7
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 94.7,
+  "tabu": [
+   [
+    "girth",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "head",
+    -1
+   ],
+   [
+    "ears",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "leg",
+    -1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "leg",
+    1
+   ],
+   [
+    "muzzle",
+    -1
+   ]
+  ]
+ },
+ "am_wild_boar": {
+  "base": {
+   "ears": 0.04,
+   "girth": 0.17,
+   "head": 0.27,
+   "leg": 0.17,
+   "limb": 0.32,
+   "muzzle": 0.45,
+   "shoulder": 0.28,
+   "slender": 0.85,
+   "snout": 0.1
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Hump over shoulders is exaggerated, making it look slightly like a bear",
+    "Snout tusks are slightly over-prominent"
+   ]
+  },
+  "history": [
+   {
+    "after": 93.3,
+    "before": 93.3
+   }
+  ],
+  "params": {},
+  "plan": "quad",
+  "round": 1,
+  "score": 93.3,
+  "tabu": [
+   [
+    "shoulder",
+    -1
+   ],
+   [
+    "snout",
+    -1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "slender",
+    -1
+   ],
+   [
+    "head",
+    1
+   ],
+   [
+    "muzzle",
+    -1
+   ],
+   [
+    "snout",
+    1
+   ],
+   [
+    "slender",
+    -1
+   ],
+   [
+    "ears",
+    1
+   ],
+   [
+    "limb",
+    -1
+   ],
+   [
+    "shoulder",
+    -1
+   ],
+   [
+    "ears",
+    1
+   ]
+  ]
+ },
  "insect_stag_beetle": {
   "gemini": null,
   "history": [
