@@ -241737,7 +241737,9 @@
         "actions-run:51880461404",
         "system-ai-blocked-task-count:724",
         "system-ai-handoff-to-reservation:system-ai:51897039330:1",
-        "system-ai-handoff-from-reservation:system-ai:51897039330:1"
+        "system-ai-handoff-from-reservation:system-ai:51897039330:1",
+        "system-ai-handoff-to-reservation:system-ai:51904371055:1",
+        "actions-run:51904371055"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -241755,7 +241757,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:08:00.673Z",
-      "updatedAt": "2026-12-26T05:40:47.388Z"
+      "updatedAt": "2026-12-26T06:09:31.085Z"
     },
     {
       "id": "recovery-f9f51b7f66eb42e3d75b",
@@ -250886,7 +250888,9 @@
         "system-ai-handoff-to-reservation:system-ai:51880461404:1",
         "actions-run:51880461404",
         "system-ai-handoff-to-reservation:system-ai:51897039330:1",
-        "system-ai-handoff-from-reservation:system-ai:51897039330:1"
+        "system-ai-handoff-from-reservation:system-ai:51897039330:1",
+        "system-ai-handoff-to-reservation:system-ai:51904371055:1",
+        "actions-run:51904371055"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -250904,7 +250908,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-26T05:40:47.057Z"
+      "updatedAt": "2026-12-26T06:09:30.863Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -260071,7 +260075,9 @@
         "system-ai-handoff-to-reservation:system-ai:51880461404:1",
         "actions-run:51880461404",
         "system-ai-handoff-to-reservation:system-ai:51897039330:1",
-        "system-ai-handoff-from-reservation:system-ai:51897039330:1"
+        "system-ai-handoff-from-reservation:system-ai:51897039330:1",
+        "system-ai-handoff-to-reservation:system-ai:51904371055:1",
+        "actions-run:51904371055"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -260089,7 +260095,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-26T05:40:46.966Z"
+      "updatedAt": "2026-12-26T06:09:30.818Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -271686,7 +271692,10 @@
         "actions-run:51880461404",
         "system-ai-blocked-task-count:223",
         "system-ai-handoff-to-reservation:system-ai:51897039330:1",
-        "system-ai-handoff-from-reservation:system-ai:51897039330:1"
+        "system-ai-handoff-from-reservation:system-ai:51897039330:1",
+        "system-ai-blocked-task-count:226",
+        "system-ai-handoff-to-reservation:system-ai:51904371055:1",
+        "actions-run:51904371055"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -271704,7 +271713,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-22T00:59:59.005Z",
-      "updatedAt": "2026-12-26T05:40:47.328Z"
+      "updatedAt": "2026-12-26T06:09:31.034Z"
     },
     {
       "id": "recovery-34fb833f2e9882081cb9",
@@ -301638,7 +301647,9 @@
         "system-ai-handoff-to-reservation:system-ai:51880461404:1",
         "actions-run:51880461404",
         "system-ai-handoff-to-reservation:system-ai:51897039330:1",
-        "system-ai-handoff-from-reservation:system-ai:51897039330:1"
+        "system-ai-handoff-from-reservation:system-ai:51897039330:1",
+        "system-ai-handoff-to-reservation:system-ai:51904371055:1",
+        "actions-run:51904371055"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -301656,7 +301667,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-26T05:40:47.532Z"
+      "updatedAt": "2026-12-26T06:09:31.207Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
@@ -349912,7 +349923,14 @@
         "system-ai-handoff-to-reservation:system-ai:51880461404:1",
         "actions-run:51880461404",
         "system-ai-handoff-to-reservation:system-ai:51897039330:1",
-        "system-ai-handoff-from-reservation:system-ai:51897039330:1"
+        "system-ai-handoff-from-reservation:system-ai:51897039330:1",
+        "system-ai-handoff-to-reservation:system-ai:51904371055:1",
+        "actions-run:51904371055",
+        "external-ai-raw-output-sha256:331470337eece97bd378aa6cd142cc07c509c508a684b88e458efa58c31a4e10",
+        "system-ai-applied-answer-sha256:aa2a972a6ef79863fdb6de029164e909aad7af7f7b53ca03ddcb1da6cb53a796",
+        "repair-strategy-fingerprint:08a738fefa9bf9dc38f4bd45bd2b9cac12474cd577d95b421033b1de239ddeea",
+        "failed-strategy-fingerprint:08a738fefa9bf9dc38f4bd45bd2b9cac12474cd577d95b421033b1de239ddeea",
+        "model-output-sha256:331470337eece97bd378aa6cd142cc07c509c508a684b88e458efa58c31a4e10"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -349930,7 +349948,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-12-02T14:51:00.710Z",
-      "updatedAt": "2026-12-26T05:40:47.682Z"
+      "updatedAt": "2026-12-26T06:09:31.318Z"
     },
     {
       "id": "recovery-b605d61fcfc3c7ec9357",
@@ -367483,6 +367501,68 @@
       "maxRetries": null,
       "createdAt": "2026-12-26T05:40:46.091Z",
       "updatedAt": "2026-12-26T05:40:53.172Z"
+    },
+    {
+      "id": "recovery-817cf4f614c3d11429b0",
+      "status": "dispatched",
+      "priority": "critical",
+      "sourceQueue": "deployment",
+      "sourceTaskId": "deployment:.github/workflows/magic-forest-pages.yml:9b57d95a01f22f8bf814f920755c166dada3c841:fantasy-survival",
+      "gameId": "fantasy-survival",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "relatedTaskIds": [],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "checkpoint": "9b57d95a01f22f8bf814f920755c166dada3c841",
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "9b57d95a01f22f8bf814f920755c166dada3c841",
+      "evidence": [
+        "deployment-failure-run:51905053195:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:9b57d95a01f22f8bf814f920755c166dada3c841",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/51905053195",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED"
+      ],
+      "recoveryStrategy": "SYSTEM_AI_CANONICAL_DEPLOYMENT_INFRASTRUCTURE_CAUSAL_REPAIR_THEN_VERIFIED_REDEPLOY",
+      "verificationPlan": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "deterministicEvidence": [],
+      "recoveryOwner": "SYSTEM_AI",
+      "primaryAiReview": "PENDING",
+      "learningPromotion": "PENDING",
+      "recurrenceCount": 1,
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "createdAt": "2026-12-26T06:09:30.321Z",
+      "updatedAt": "2026-12-26T06:09:37.236Z",
+      "dispatchEvidence": [
+        "recovery-dispatched:system_ai",
+        "recovery-dispatched-at:2026-12-26T06:09:37.236Z"
+      ]
     }
   ]
 }
