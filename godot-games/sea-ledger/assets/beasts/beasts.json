@@ -1,0 +1,837 @@
+{
+ "wolf": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 0.931
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 2.937
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 8.249
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.5635,
+   0.5,
+   1.006,
+   1.0
+  ],
+  "size": [
+   0.321,
+   0.837,
+   1.562
+  ]
+ },
+ "dog": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 0.801
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 2.525
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 7.094
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [],
+  "size": [
+   0.26,
+   0.851,
+   1.253
+  ]
+ },
+ "fox": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 0.438
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 1.38
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 3.877
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.575,
+   0.91743,
+   0.952,
+   1.83486
+  ],
+  "size": [
+   0.166,
+   0.418,
+   0.929
+  ]
+ },
+ "bear": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 1.136
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 3.583
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 10.064
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.5735,
+   0.41667,
+   1.0,
+   0.83333
+  ],
+  "size": [
+   0.574,
+   1.033,
+   1.866
+  ]
+ },
+ "tiger": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 1.081
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 3.406
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 9.569
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.555,
+   0.40984,
+   1.0,
+   0.81967
+  ],
+  "size": [
+   0.437,
+   1.03,
+   2.161
+  ]
+ },
+ "lion": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 1.118
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 3.524
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 9.899
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.566,
+   0.34483,
+   0.964,
+   0.68966
+  ],
+  "size": [
+   0.506,
+   1.205,
+   2.447
+  ]
+ },
+ "jaguar": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 0.801
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 2.525
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 7.094
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.538,
+   0.55556,
+   0.96,
+   1.11111
+  ],
+  "size": [
+   0.334,
+   0.76,
+   1.694
+  ]
+ },
+ "boar": {
+  "clips": {
+   "idle": {
+    "length": 6.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "walk": {
+    "length": 1.04,
+    "loop": true,
+    "speed": 0.885
+   },
+   "trot": {
+    "length": 0.56,
+    "loop": true,
+    "speed": 2.79
+   },
+   "run": {
+    "length": 0.44,
+    "loop": true,
+    "speed": 7.837
+   },
+   "guard": {
+    "length": 3.0,
+    "loop": true,
+    "speed": 0.0
+   },
+   "bite": {
+    "length": 1.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "snap": {
+    "length": 0.62,
+    "loop": false,
+    "speed": 0.0
+   },
+   "claw": {
+    "length": 0.92,
+    "loop": false,
+    "speed": 0.0
+   },
+   "pounce": {
+    "length": 1.45,
+    "loop": false,
+    "speed": 0.0
+   },
+   "howl": {
+    "length": 3.1,
+    "loop": false,
+    "speed": 0.0
+   },
+   "growl": {
+    "length": 1.5,
+    "loop": false,
+    "speed": 0.0
+   },
+   "hit": {
+    "length": 0.55,
+    "loop": false,
+    "speed": 0.0
+   },
+   "stagger": {
+    "length": 0.85,
+    "loop": false,
+    "speed": 0.0
+   },
+   "knock_down": {
+    "length": 0.95,
+    "loop": false,
+    "speed": 0.0
+   },
+   "get_up": {
+    "length": 1.2,
+    "loop": false,
+    "speed": 0.0
+   },
+   "die": {
+    "length": 1.9,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sit": {
+    "length": 1.0,
+    "loop": false,
+    "speed": 0.0
+   },
+   "sniff": {
+    "length": 2.5,
+    "loop": false,
+    "speed": 0.0
+   }
+  },
+  "uv": [
+   0.6125,
+   0.51282,
+   0.95,
+   1.02564
+  ],
+  "size": [
+   0.479,
+   0.854,
+   1.44
+  ]
+ }
+}

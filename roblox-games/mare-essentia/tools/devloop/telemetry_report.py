@@ -5,7 +5,7 @@ import os, json, urllib.request, urllib.error, datetime
 key = os.environ.get("ROBLOX_OPEN_CLOUD_API_KEY", "")
 if not key:
     raise SystemExit("MARE_TELEMETRY_API_KEY_MISSING")
-uni = os.environ.get("UNIVERSE_ID", "10775310508")
+uni = os.environ.get("UNIVERSE_ID", "10792746752")
 base = f"https://apis.roblox.com/cloud/v2/universes/{uni}/data-stores/MareDevLog/entries/"
 def get(entry):
     req = urllib.request.Request(base + entry, headers={"x-api-key": key})

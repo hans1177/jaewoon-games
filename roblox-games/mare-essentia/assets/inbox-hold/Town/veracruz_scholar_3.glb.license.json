@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_school.glb",
+      "sha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+      "gitBlobSha1": "bbbe751656db10dec57287e4c2ec2d4fcaccf887",
+      "assetId": "107525386782263",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Quaternius; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091",
+      "assetId": "95801711528954",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; M3-org glTF conversion"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_scholar_1.glb",
+      "sha256": "cadbe5ff7a3269e76d8f2042a8541cccd13e6d4918f0ad311f0bd9ef47eaa369",
+      "gitBlobSha1": "48d48c83fb9d4786e324ba06e0bf27eeea64101c",
+      "assetId": "80241691845534",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney"
+    }
+  ],
+  "modification": "U-shaped local academy with courtyard, flat terraces, three reading desks and four bookcases; school bell removed and registered observatory dome placed on rear roof. Original mesh, UV, materials and textures preserved. Actual fit and room access unverified.",
+  "sha256": "c4d82bbe384c9e8675ee9beb7f958e692ba362cdb94d01ad28aa1a0b60e02c37",
+  "bytes": 1127224,
+  "triangles": 7836,
+  "portId": "veracruz",
+  "modelRole": "scholar_3",
+  "stage": 5,
+  "missingRequiredDetails": [
+    "Globe, telescope and specimen case",
+    "Dedicated observatory drum, actual roof fit and access",
+    "Pictogram and oil lantern/night lighting",
+    "Native collision, entry, full PBR, visual and mobile QA"
+  ],
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED"
+}

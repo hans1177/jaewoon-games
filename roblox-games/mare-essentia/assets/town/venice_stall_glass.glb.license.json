@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/venice_stall_glass",
+  "bytes": 145488,
+  "triangles": 891,
+  "sourceSha256": "4eb5b0cc6e19d2314656506e2d1f2acf12aaf4d437bb6ddfbc84519dd68154bf",
+  "sha256": "4eb5b0cc6e19d2314656506e2d1f2acf12aaf4d437bb6ddfbc84519dd68154bf",
+  "sourceGitBlobSha1": "b4282d0cea746b14cdef8c0c75ed7f2446a7e6fc",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "venice",
+    "style": "med",
+    "good": "glass"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 891,
+    "bytes": 145488
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "sourceId": "3dassets-sugar-cone",
+  "publisherAssetId": "21770",
+  "sourceAcquisition": "3DASSETS_GENERATED_PROP_HELD_ONLY",
+  "source": "https://cdn.3dassets.dev/assets/21770/v1/model.glb",
+  "sourcePage": "https://3dassets.dev/assets/survival-food-and-preservation-sugar-cone-ad4d829a",
+  "licenseEvidenceUrl": "https://3dassets.dev/assets/survival-food-and-preservation-sugar-cone-ad4d829a",
+  "metadataSource": "https://3dassets.dev/api/v1/assets/survival-food-and-preservation-sugar-cone-ad4d829a",
+  "publisherMetadata": "{\"data\":{\"id\":\"21770\",\"slug\":\"survival-food-and-preservation-sugar-cone-ad4d829a\",\"title\":\"Sugar Cone (Survival Food and Preservation)\",\"summary\":\"Sugar Cone, an original survival prop measuring 0.13 × 0.20 × 0.13 m.\",\"description\":\"Sugar Cone. Purpose-built provisions equipment with constructed hardware and material separation. Dimensions 0.13 × 0.20 × 0.13 m (X × Y × Z). Metre units, +Y up, +Z front; origin on the ground at the footprint centre unless stated. Weathered survival palette. Static geometry; no rig, animation, collision or navigation data. Movable named parts are separate static nodes; consumer supplies interaction. No functional medical, electrical or food-safety simulation.\",\"status\":\"published\",\"url\":\"https://3dassets.dev/assets/survival-food-and-preservation-sugar-cone-ad4d829a\",\"cdnUrl\":\"https://cdn.3dassets.dev/assets/21770/v1/model.glb\",\"downloadUrl\":\"https://3dassets.dev/download/survival-food-and-preservation-sugar-cone-ad4d829a\",\"thumbnailUrl\":\"https://cdn.3dassets.dev/assets/21770/v1/thumb.webp\",\"posterUrl\":\"https://cdn.3dassets.dev/assets/21770/v1/poster.webp\",\"blurhash\":\"U9D04A-:004o01V[?akC00Rj~q%L-;ofV?ax\",\"category\":{\"slug\":\"food\",\"title\":\"Food & Drink\"},\"tags\":[{\"slug\":\"post-apocalyptic\",\"title\":\"Post-apocalyptic\"},{\"slug\":\"low-poly\",\"title\":\"Low Poly\"}],\"license\":{\"slug\":\"cc0-1.0\",\"name\":\"CC0 1.0 Universal\",\"url\":\"https://creativecommons.org/publicdomain/zero/1.0/\",\"attributionRequired\":false},\"contributor\":{\"username\":\"3dassets\",\"name\":\"3D Assets\",\"url\":\"https://3dassets.dev/u/3dassets\"},\"stats\":{\"fileSize\":10000,\"triangles\":172,\"vertices\":516,\"meshes\":2,\"materials\":2,\"textures\":0,\"animations\":[],\"boundingBox\":{\"min\":[-0.06499999761581421,0,-0.06499999761581421],\"max\":[0.06499999761581421,0.20000000298023224,0.06499999761581421]},\"sizeMeters\":[0.13,0.2,0.13],\"hasDraco\":false,\"hasMeshopt\":false,\"hasKTX2\":false,\"extensionsUsed\":[\"KHR_mesh_quantization\"]},\"aiGenerated\":true,\"aiModel\":\"Claude Fable 5.1\",\"downloads\":23,\"publishedAt\":\"2026-09-07T17:29:43.656Z\",\"updatedAt\":\"2026-12-02T00:59:22.663Z\",\"usage\":{\"threejs\":\"import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'\\n\\nconst loader = new GLTFLoader()\\nloader.load('https://cdn.3dassets.dev/assets/21770/v1/model.glb', (gltf) => {\\n  scene.add(gltf.scene)\\n})\",\"r3f\":\"import { useGLTF } from '@react-three/drei'\\n\\nexport function SugarConeSurvivalFoodAndPreservation(props) {\\n  const { scene } = useGLTF('https://cdn.3dassets.dev/assets/21770/v1/model.glb')\\n  return <primitive object={scene} {...props} />\\n}\\nuseGLTF.preload('https://cdn.3dassets.dev/assets/21770/v1/model.glb')\",\"modelViewer\":\"<model-viewer src=\\\"https://cdn.3dassets.dev/assets/21770/v1/model.glb\\\" alt=\\\"Sugar Cone (Survival Food and Preservation)\\\" camera-controls auto-rotate></model-viewer>\",\"blender\":\"# Blender 4.x: File > Import > glTF 2.0, or from the Python console after downloading the file.\\nimport bpy\\nbpy.ops.import_scene.gltf(filepath='model.glb')  # from https://cdn.3dassets.dev/assets/21770/v1/model.glb\\n# Metres and +Y up are converted to Blender's Z-up scene automatically.\",\"godot\":\"# Godot 4: copy model.glb into res://models/ and the editor imports it as a scene.\\nvar packed := load(\\\"res://models/model.glb\\\") as PackedScene\\nvar model := packed.instantiate()\\nadd_child(model)\",\"unity\":\"// Unity: import model.glb with glTFast (Package Manager: com.unity.cloud.gltfast) and drag the prefab in,\\n// or load it at runtime straight from the CDN:\\nusing GLTFast;\\nvar gltf = new GltfImport();\\nif (await gltf.Load(\\\"https://cdn.3dassets.dev/assets/21770/v1/model.glb\\\")) await gltf.InstantiateMainSceneAsync(transform);\"}}}",
+  "publisherMetadataSha256": "b490e0e26e1f8f5a3ea9b266713042bf8d5024816885fd144b9940e6c6efe954",
+  "author": "3D Assets",
+  "license": "CC0-1.0",
+  "aiGenerated": true,
+  "aiModel": "Claude Fable 5.1",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "regionalAdaptationRequired": true,
+  "bytes": 10000,
+  "sourceSha256": "2d03f64de8eb3c71c19aea366c175bc8baa5a79b2bcac3f6d914fcb2752a2593",
+  "triangles": 172,
+  "candidateTargetIds": [
+    "Town/havana_stall_sugar"
+  ],
+  "registrationApproved": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false
+}

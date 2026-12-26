@@ -1,0 +1,75 @@
+{
+  "targetAssetKey": "Animals/am_moose",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical implicit surface sculpt, original PBR maps, adapted QUAD rig and motion curves, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "projectInternalInputs": [
+    {
+      "file": "am_bison.glb",
+      "sha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695"
+    }
+  ],
+  "originalFiles": [
+    "am_bison.glb"
+  ],
+  "modification": "New moose body, antlers, coat and skeleton positions; project bison QUAD animation curves reused as draft.",
+  "sourceSha256": "5e52a85831bf081f669adcf3d4e988dc10934dd1193b64c6f0a6c77bea639104",
+  "sha256": "5e52a85831bf081f669adcf3d4e988dc10934dd1193b64c6f0a6c77bea639104",
+  "sourceGitBlobSha1": "43b17377e6b4a4a39608ead3670b2bea9855aedb",
+  "bytes": 2826560,
+  "triangles": 2711,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Alces alces anatomical draft. Palmated antlers and tines, long legs, dewlap, elongated muzzle, coat PBR. Motion curves inherited from bison; visual fit, foot planting, markers, death ground contact, joint deformation and Roblox import/runtime not verified. Archive only. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "70dbddd60e7ea0d106683e569974935f04a56ec2159fe94a3406bf5890e6364a",
+    "previousSourceGitBlobSha1": "b63ed218b565042ea862df9815a2b6f1efba81d3",
+    "previousRevision": "af1085b27819ce56df27aff135d9f8d9eb6f740e",
+    "scalarBoundsConverted": 166,
+    "binaryChunkSha256": "21c80842095ec3ef12eee76dd3e416f0037768fc00cb754e8639e67504605c7a",
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  }
+}

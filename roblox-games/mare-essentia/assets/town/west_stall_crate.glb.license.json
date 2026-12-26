@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_stall_crate",
+  "bytes": 128268,
+  "triangles": 235,
+  "sourceSha256": "12f594f8e876ed8ecd1ed5b30c5877d433c6b1a8c47bd0a0e108fce6e40e4b68",
+  "sha256": "12f594f8e876ed8ecd1ed5b30c5877d433c6b1a8c47bd0a0e108fce6e40e4b68",
+  "sourceGitBlobSha1": "5df98582a1f845d04a26f9094f49bb0e76e35cb3",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "west",
+    "style": "north",
+    "good": "crate"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 235,
+    "bytes": 128268
+  }
+}

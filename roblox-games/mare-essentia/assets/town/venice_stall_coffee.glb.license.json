@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/venice_stall_coffee",
+  "bytes": 147488,
+  "triangles": 884,
+  "sourceSha256": "c3d01c14617724ed99cff5cc071ce50fbfc25712979bc48cf4c11ee349a6bab5",
+  "sha256": "c3d01c14617724ed99cff5cc071ce50fbfc25712979bc48cf4c11ee349a6bab5",
+  "sourceGitBlobSha1": "381f5c87497eec196b04fc1e5988d37ae5b2c4eb",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "venice",
+    "style": "med",
+    "good": "coffee"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 884,
+    "bytes": 147488
+  }
+}

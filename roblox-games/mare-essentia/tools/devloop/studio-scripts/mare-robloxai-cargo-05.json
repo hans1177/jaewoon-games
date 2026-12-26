@@ -1,0 +1,174 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_chocolate",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European chocolate, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 0.29 x 0.03 x 0.15 units, under 800 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Cargo/chocolate\nlocal KEY=\"Cargo/chocolate\"\nlocal ORIG=102231016934704\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_chocolate"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_cinnamon",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European cinnamon, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 0.80 x 0.63 x 0.62 units, under 7600 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Cargo/cinnamon\nlocal KEY=\"Cargo/cinnamon\"\nlocal ORIG=137803586716261\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_cinnamon"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_cloves",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European cloves, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 0.83 x 0.56 x 0.87 units, under 3900 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Cargo/cloves\nlocal KEY=\"Cargo/cloves\"\nlocal ORIG=99835276752951\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_cloves"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_coal",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European coal, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 1.24 x 0.57 x 0.99 units, under 3100 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Cargo/coal\nlocal KEY=\"Cargo/coal\"\nlocal ORIG=74657204563084\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_coal"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_cochineal",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European cochineal, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 1.18 x 0.31 x 0.99 units, under 4900 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Cargo/cochineal\nlocal KEY=\"Cargo/cochineal\"\nlocal ORIG=111066461627534\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_cochineal"
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_mesh",
+  "label": "robloxai_cocoa",
+  "optional": true,
+  "timeoutMs": 300000,
+  "args": {
+   "segmentation": "none"
+  },
+  "prompt": "17th century European cocoa, Age of Sail era (1500-1700), game-ready trade goods cargo prop (crates, barrels, sacks, bales), about 1.08 x 0.54 x 0.91 units, under 2800 triangles, game-ready, realistic proportions, single connected model, front facing -Z, upright, grounded at the base, single baked color texture, no transparency cutouts"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "luau",
+  "ctx": "Edit",
+  "code": "-- [로블록스 AI 비교 제작] Cargo/cocoa\nlocal KEY=\"Cargo/cocoa\"\nlocal ORIG=134107512000568\nlocal SS=game:GetService('ServerStorage') local HS=game:GetService('HttpService')\nlocal kids=workspace:GetChildren() local m=kids[#kids]\nif not (m and m:IsA('Model')) then return 'NO_MODEL' end\nfor _,o in ipairs(workspace:GetChildren()) do if o~=m and o:GetAttribute('RobloxAiShot') then o.Parent=SS end end\nm:SetAttribute('RobloxAiShot',true)\nlocal cf,size=m:GetBoundingBox() m:PivotTo(m:GetPivot()-cf.Position+Vector3.new(0,size.Y/2,0))\nlocal orig=nil if ORIG and ORIG>0 then local okL,c=pcall(function() return game:GetService('InsertService'):LoadAsset(ORIG) end) if okL and c then local om=c:FindFirstChildWhichIsA('Model') or c local okE,e=pcall(function() return om:GetExtentsSize() end) if okE then orig=e end c:Destroy() end end\ncf,size=m:GetBoundingBox() if orig and size.Y>0.01 then m:ScaleTo(m:GetScale()*orig.Y/size.Y) m:PivotTo(m:GetPivot()-m:GetBoundingBox().Position+Vector3.new(0,orig.Y/2,0)) end\ncf,size=m:GetBoundingBox() if orig and ((size.X>size.Z)~=(orig.X>orig.Z)) and math.abs(orig.X-orig.Z)>0.05*math.max(orig.X,orig.Z) then m:PivotTo(m:GetPivot()*CFrame.Angles(0,math.pi/2,0)) end\ncf,size=m:GetBoundingBox() local d=math.max(size.X,size.Y,size.Z)*1.15+2\nworkspace.CurrentCamera.CFrame=CFrame.lookAt(cf.Position+Vector3.new(d*0.75,d*0.35,d*0.75),cf.Position)\nlocal piv=m:GetPivot() local parts={} for _,p in ipairs(m:GetDescendants()) do if p:IsA('MeshPart') and #parts<16 then local rel=piv:ToObjectSpace(p.CFrame) local rx,ry,rz=rel:ToEulerAnglesXYZ() table.insert(parts,{mesh=p.MeshId,tex=p.TextureID,size={p.Size.X,p.Size.Y,p.Size.Z},pos={rel.X,rel.Y,rel.Z},rot={rx,ry,rz}}) end end\nreturn 'ROBLOX_AI_MODEL='..HS:JSONEncode({key=KEY,size={size.X,size.Y,size.Z},orig=orig and {orig.X,orig.Y,orig.Z} or nil,parts=parts})"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "capture",
+  "name": "robloxai_cocoa"
+ }
+]

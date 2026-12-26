@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/seville_stall_leather",
+  "bytes": 137648,
+  "triangles": 319,
+  "sourceSha256": "dc6d4229560b91f27758d175aede2725af2a54c9a9c1a9fa541e05d80dfb073f",
+  "sha256": "dc6d4229560b91f27758d175aede2725af2a54c9a9c1a9fa541e05d80dfb073f",
+  "sourceGitBlobSha1": "8509f95be767f707b342adb531ef74861a8754a3",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "seville",
+    "style": "iberia",
+    "good": "leather"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 319,
+    "bytes": 137648
+  }
+}

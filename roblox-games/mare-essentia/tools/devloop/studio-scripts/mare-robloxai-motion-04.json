@@ -1,0 +1,78 @@
+[
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_pistol_fire",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "aiming a flintlock pistol one-handed and firing"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_axe_chop_attack",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "a heavy two-handed axe overhead chop"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_spear_throw",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "throwing a hunting spear overhand with a run-up step"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_crouch_stalk",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "crouching and stalking forward slowly, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_skin_game",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "kneeling and skinning a hunted animal with a knife, loopable"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ },
+ {
+  "type": "mcp_tool",
+  "tool": "generate_animation",
+  "label": "motion_rod_cast",
+  "optional": true,
+  "timeoutMs": 300000,
+  "prompt": "casting a fishing rod overhead and waiting"
+ },
+ {
+  "type": "wait",
+  "ms": 2000
+ }
+]

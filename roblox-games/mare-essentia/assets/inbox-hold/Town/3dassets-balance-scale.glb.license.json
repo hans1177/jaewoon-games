@@ -1,0 +1,29 @@
+{
+  "sourceId": "3dassets-balance-scale",
+  "publisherAssetId": "20814",
+  "sourceAcquisition": "3DASSETS_GENERATED_PROP_HELD_ONLY",
+  "source": "https://cdn.3dassets.dev/assets/20814/v1/model.glb",
+  "sourcePage": "https://3dassets.dev/assets/trading-post-and-barter-market-balance-scale-d04e210b",
+  "licenseEvidenceUrl": "https://3dassets.dev/assets/trading-post-and-barter-market-balance-scale-d04e210b",
+  "metadataSource": "https://3dassets.dev/api/v1/assets/trading-post-and-barter-market-balance-scale-d04e210b",
+  "publisherMetadata": "{\"data\":{\"id\":\"20814\",\"slug\":\"trading-post-and-barter-market-balance-scale-d04e210b\",\"title\":\"Balance Scale (Trading Post and Barter Market)\",\"summary\":\"Balance Scale: original weathered survival equipment with explicit construction and metre-scale dimensions.\",\"description\":\"Balance Scale. Original survivor trade construction with physical interfaces. No currency, transaction, locking or gameplay systems. Dimensions 0.90 × 0.65 × 0.30 m (X × Y × Z). Metre units, +Y up, +Z front; origin on the ground at the footprint centre unless stated. Weathered survival palette: timber, oxidised metal, canvas and natural fibres. Static geometry; no rig, animation, collision or navigation data. Separate named nodes have local pivots; mounting and fitting require application logic.\",\"status\":\"published\",\"url\":\"https://3dassets.dev/assets/trading-post-and-barter-market-balance-scale-d04e210b\",\"cdnUrl\":\"https://cdn.3dassets.dev/assets/20814/v1/model.glb\",\"downloadUrl\":\"https://3dassets.dev/download/trading-post-and-barter-market-balance-scale-d04e210b\",\"thumbnailUrl\":\"https://cdn.3dassets.dev/assets/20814/v1/thumb.webp\",\"posterUrl\":\"https://cdn.3dassets.dev/assets/20814/v1/poster.webp\",\"blurhash\":\"U29@bV_300D%~W?vIn9Y00t8~q00Nz9EaJs;\",\"category\":{\"slug\":\"props\",\"title\":\"Props & Furniture\"},\"tags\":[{\"slug\":\"post-apocalyptic\",\"title\":\"Post-apocalyptic\"},{\"slug\":\"low-poly\",\"title\":\"Low Poly\"},{\"slug\":\"kit\",\"title\":\"Kit / Set\"}],\"license\":{\"slug\":\"cc0-1.0\",\"name\":\"CC0 1.0 Universal\",\"url\":\"https://creativecommons.org/publicdomain/zero/1.0/\",\"attributionRequired\":false},\"contributor\":{\"username\":\"3dassets\",\"name\":\"3D Assets\",\"url\":\"https://3dassets.dev/u/3dassets\"},\"stats\":{\"fileSize\":67508,\"triangles\":1372,\"vertices\":4116,\"meshes\":2,\"materials\":1,\"textures\":0,\"animations\":[],\"boundingBox\":{\"min\":[-0.44999998807907104,-0.000012944061495046011,-0.14998168492115652],\"max\":[0.44999998807907104,0.6500129794517528,0.14998168492115652]},\"sizeMeters\":[0.9,0.65,0.3],\"hasDraco\":false,\"hasMeshopt\":false,\"hasKTX2\":false,\"extensionsUsed\":[\"KHR_mesh_quantization\"]},\"aiGenerated\":true,\"aiModel\":\"Claude Fable 5.1\",\"downloads\":37,\"publishedAt\":\"2026-09-07T17:16:15.558Z\",\"updatedAt\":\"2026-12-07T05:42:59.058Z\",\"usage\":{\"threejs\":\"import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'\\n\\nconst loader = new GLTFLoader()\\nloader.load('https://cdn.3dassets.dev/assets/20814/v1/model.glb', (gltf) => {\\n  scene.add(gltf.scene)\\n})\",\"r3f\":\"import { useGLTF } from '@react-three/drei'\\n\\nexport function BalanceScaleTradingPostAndBarterMarket(props) {\\n  const { scene } = useGLTF('https://cdn.3dassets.dev/assets/20814/v1/model.glb')\\n  return <primitive object={scene} {...props} />\\n}\\nuseGLTF.preload('https://cdn.3dassets.dev/assets/20814/v1/model.glb')\",\"modelViewer\":\"<model-viewer src=\\\"https://cdn.3dassets.dev/assets/20814/v1/model.glb\\\" alt=\\\"Balance Scale (Trading Post and Barter Market)\\\" camera-controls auto-rotate></model-viewer>\",\"blender\":\"# Blender 4.x: File > Import > glTF 2.0, or from the Python console after downloading the file.\\nimport bpy\\nbpy.ops.import_scene.gltf(filepath='model.glb')  # from https://cdn.3dassets.dev/assets/20814/v1/model.glb\\n# Metres and +Y up are converted to Blender's Z-up scene automatically.\",\"godot\":\"# Godot 4: copy model.glb into res://models/ and the editor imports it as a scene.\\nvar packed := load(\\\"res://models/model.glb\\\") as PackedScene\\nvar model := packed.instantiate()\\nadd_child(model)\",\"unity\":\"// Unity: import model.glb with glTFast (Package Manager: com.unity.cloud.gltfast) and drag the prefab in,\\n// or load it at runtime straight from the CDN:\\nusing GLTFast;\\nvar gltf = new GltfImport();\\nif (await gltf.Load(\\\"https://cdn.3dassets.dev/assets/20814/v1/model.glb\\\")) await gltf.InstantiateMainSceneAsync(transform);\"}}}",
+  "publisherMetadataSha256": "0dbb6ef2f61991c699a71f4239e1635971df9ccfa41ecc021acf7664e2651bee",
+  "author": "3D Assets",
+  "license": "CC0-1.0",
+  "aiGenerated": true,
+  "aiModel": "Claude Fable 5.1",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "regionalAdaptationRequired": true,
+  "bytes": 67508,
+  "sourceSha256": "04f3e049f59c170c3cb38e5600c6e10fadec43834f975cb2479e15a5d6e5f61e",
+  "triangles": 1372,
+  "candidateTargetIds": [
+    "Town/veracruz_trade_1",
+    "Town/veracruz_workshop_silver"
+  ],
+  "registrationApproved": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false
+}

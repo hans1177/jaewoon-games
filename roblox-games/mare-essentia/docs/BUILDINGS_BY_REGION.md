@@ -131,6 +131,6 @@
 **검토한 외부 배포처**
 - [Quaternius Ultimate Fantasy RTS](https://quaternius.com/packs/ultimatefantasyrts.html): 공식 원본 페이지에 **CC0 / 개인·상업 이용 허용** 명시. 일부 실제 병영·항구·광장 모델은 *용도와 역사 고증을 확인할 후보*이나 판타지 건물을 특정 실존 왕궁/관아로 배정하지 않는다. 실제 파일 원본·해시·Roblox 권한·화면 검증이 끝나지 않았으므로 **후보**이다.
 - [Kenney Castle Kit](https://kenney.nl/assets/castle-kit): 기존 등록된 성채 모듈과 원본·라이선스·해시를 대조해 중복 다운로드 금지. 성곽 기능에만 사용하고 왕궁 본관의 외관으로 임의 대체하지 않는다.
-- 공개 CC0 목록이라고 해도 **인공지능 생성 표시가 있는 3DAssets.dev 한옥·일본 성곽 세트는 게임 기본 원칙상 배제**한다. 원본 제작 방식이 불명확한 다른 사이트의 모델은 검증 전 등록 불가.
+- 3DAssets.dev 한옥·일본 성곽 등 외부 공개 AI 생성 모델도 2026-12-07 오너 지시에 따라 후보로 허용한다. 공식 원저자·원본 파일·무료 CC0·상업 이용·재배포·생성 방식·고증·품질 검증 전 등록 불가. AI 생성 표시만으로 배제하지 않는다.
 
 **적용 통로**: 기존 `assets/inbox` → `tools/devloop/register_asset.py` → `owner-mare-essentia-assets.yml` → `assets-registered.json`·`AssetIds.luau` → `PortScene.luau` 실제 지역 분기 순서. 다운로드 실패 또는 검증 전 상태의 자산은 코드에 선연결하지 않는다. 실제 원본 다운로드·등록·게시 여부는 각 단계를 별도로 확인한다.

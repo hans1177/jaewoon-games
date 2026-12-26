@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "author": "Kenney and Quaternius (approved originals); Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-bell-tower.glb",
+      "sha256": "44a78a23ea0a70d3fdcc216fe6d95189214fe7077a106c7571daa324c2cbf6b0",
+      "gitBlobSha1": "8b3941789f75e5a8e9a960f57b921fe1f7935950",
+      "assetId": "78089201967913",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    }
+  ],
+  "modification": "Stage-three Veracruz schoolhouse candidate: existing approved wall, open door and shutter meshes adapted into U-shaped classroom wings, an open courtyard, flat terraces and parapets; actual Quaternius bell primitive isolated from approved original and mounted above the central classroom. Original geometry and UVs retained; bronze roughness adjusted. No runtime, collision, cultural or full PBR texture-map approval claimed.",
+  "sha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+  "bytes": 821460,
+  "triangles": 6465,
+  "portId": "veracruz",
+  "modelRole": "school",
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+  "sourceSizeBytes": 821460,
+  "sourceGitBlobSha1": "bbbe751656db10dec57287e4c2ec2d4fcaccf887",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_school",
+    "sourceSha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+    "sourceRevision": "c962599f16d31a212bf03a943c1b8f7d64e73741",
+    "sourceProofSha256": "fcd243177f8163f438e1397d583a0efc9a94b1bd49d4a81a33be69aaa22a21db",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "284139e5de0e420f5688e03b733e73588a629af09d3aba183d4c9638644b3df5",
+      "f1bf82ae5a8c13f9b015fcaa761ac8e475aa470c946e6bbcda252b9e82afb759",
+      "9bf8106e963e65063579587e8d5eb3e35e0bb0cd1af002ea169cb505bbf1646c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "targetAssetKey": "Animals/pac_tasmanian_devil",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "pac_tasmanian_devil.glb",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python continuous anatomical sculpt, skinning, original generated PBR maps and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f",
+  "sha256": "25b9e833c6abae4177ed73584d31333ef65b6b99aa86a08e4d770176d005746c",
+  "sourceGitBlobSha1": "ad4b6b3c307fb317350fffe1970c87bfbf7116ea",
+  "bytes": 3288192,
+  "triangles": 2764,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Gallop",
+    "Run",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "projectInternalInputs": [
+    {
+      "file": "am_bison.glb",
+      "sha256": "c3ea944d8b4ac2e452af568e54951af3c06380cc82a1083b75576b7244f57695",
+      "use": "QUAD hierarchy and draft rotation clips only; no geometry or texture reused"
+    }
+  ],
+  "notes": "Sarcophilus harrisii independent continuous anatomical draft; black fur, chest/rump white markings, rounded pinnae, broad jaw, short limbs and tapered tail. UV is side projected; motion curves adapted from bison and Sniff renamed from Graze; foot planting, mouth opening, event markers, species visual fit, Roblox import and runtime are not verified. Archive only. 2026-12-20: repaired invalid SCALAR min/max serialization without changing binary payload. Blender import and 3 static renders succeeded; visual quality (eyes/fur/silhouette), motion contact and Roblox runtime remain pending. Prior original remains in exact pinned Git revision.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "parentSourceRevision": "f5480bd62b51f1058b93d6730024cb9187c2b16b",
+    "parentGitBlobSha1": "53e5a06e39ef15f65cd0faaa2bbbe1bc42335b98",
+    "parentSourceSha256": "359790703300083763c7eb0cbb041d7262d3c88ee529c264449d115ac563735b",
+    "repair": "GLB JSON only: 26 SCALAR accessor min/max numbers wrapped in single-value arrays. Original mesh, skin, animation values and encoded images unchanged.",
+    "unchangedBinaryChunkSha256": "dc422a1e4bf1e46865e4184c4eacde827c3a298f08f034b2285ebaddc82f6264",
+    "blenderVersion": "4.3.2",
+    "imported": true,
+    "actualTriangles": 2764,
+    "actualRigBones": 31,
+    "actualMotionClips": 13,
+    "localSourcePreview": {
+      "sourceSha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f",
+      "frames": [
+        {
+          "name": "front.png",
+          "sha256": "a2d6a71ee22599e94d8f13fbbdfc93d02b419bcbcb628e9fde7331c6734528db",
+          "bytes": 244823
+        },
+        {
+          "name": "rear.png",
+          "sha256": "25f3470f1321fc9c711b9e161db20ba141aa7b47286d9620cd825ff5d23b7d8d",
+          "bytes": 240724
+        },
+        {
+          "name": "side.png",
+          "sha256": "2f2ca1d91aa23a96cdc24517490b9e89b586595afed3c9437d80aa7377140d89",
+          "bytes": 247085
+        }
+      ],
+      "renderer": "BLENDER_WORKBENCH_TEXTURE",
+      "ignoredReferenceImages": 0,
+      "restoredTextureReferences": 0,
+      "visualQualityApproved": false,
+      "registrationApproved": false
+    },
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "nativeRuntimeVerified": false
+  },
+  "reviewedSha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/pac_tasmanian_devil",
+    "sourceSha256": "801728729e843f74f0e752ad9e7e611fd80f9556d9fc2472d7b73d60c2a7e60f",
+    "sourceProofSha256": "606b3736a62db820b81fae11dc7671c3f7f6d51cc2e3de90ebcbc44ff0a901dc",
+    "sourceRevision": "1080a0a221f60c462bc410d203a9fe8d18c7e461",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "167b54a7115e6ea1743a22aca2e4eb093c4fe46fb10f3b708bb3632d38a821d3",
+      "0f5711998294f97b158cfc92d760f093dee3b38e50eef97ac204147c61d2167d",
+      "ca5c5b39ec64fff4a04e4cbccceb016e2277cb473017286f85c96adc0cd3fd1d"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  },
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged."
+}

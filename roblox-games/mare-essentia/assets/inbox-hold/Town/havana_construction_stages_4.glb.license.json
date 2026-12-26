@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "The Base Mesh; Kenney; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "sourcePage": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_stages_4.glb",
+      "sha256": "c4ba4f0417a99df90bdf6ef3190d32231c671aad5faa9feea49d790e3b2fd274",
+      "gitBlobSha1": "336216f644087e3da5240f958e29d6debf858c93",
+      "assetId": "83219469349791",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh·Kenney (원본); 재운게임즈 (가공)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Preserve stage 3 foundation, five sleepers, frame, masonry, scaffold and handrails. Retain source ridge and roof pitch, add two paired intermediate rafters (12 to 16), preserve original mesh binary and stage 3 material factors.",
+  "sha256": "aec40d370d75d118f85295b1d8bb93e8674acb78d3bab4d5297d76afbd763174",
+  "sourceSha256": "aec40d370d75d118f85295b1d8bb93e8674acb78d3bab4d5297d76afbd763174",
+  "sourceGitBlobSha1": "6ea0b287c68987832ae958c9df218cb2ba8fdeaf",
+  "bytes": 95672,
+  "sourceSizeBytes": 95672,
+  "triangles": 1304,
+  "sceneTriangles": 1304,
+  "portId": "havana",
+  "modelRole": "construction_stages_4",
+  "stage": 1,
+  "constructionPhase": 4,
+  "sourceRevision": "ce8937b596ebf8e9ef32a27a090a3258aa7537c3",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -7.29000037947252,
+      0,
+      -4.616948275131769
+    ],
+    "max": [
+      7.29000037947252,
+      10.959999799728394,
+      4.616948262229413
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Historical and visual fit of pitched roof in Havana, PBR maps, ladder access and collision, mobile review; matching finished phase and runtime alignment."
+  ]
+}

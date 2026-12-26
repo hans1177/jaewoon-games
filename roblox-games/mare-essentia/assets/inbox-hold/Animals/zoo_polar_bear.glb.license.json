@@ -1,0 +1,61 @@
+{
+  "targetAssetKey": "Animals/zoo_polar_bear",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python smooth anatomical mesh deformation, skin bind recalculation, vertex color adaptation, draft swim animation and glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657",
+  "sha256": "cde0bce608c1042350833842a47480afc273f50ea75b8eead23451c3b247a657",
+  "sourceGitBlobSha1": "beda668575c718b79670f9165a1a8814f0896a6f",
+  "bytes": 2809376,
+  "triangles": 2296,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Trot",
+    "Gallop",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Roar",
+    "Stalk",
+    "Swim_Slow",
+    "Swim_Fast"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Ursus maritimus adaptation draft of prior project brown bear, with longer neck and torso, narrowed head, reduced shoulder hump and ear size, enlarged paws, ivory vertex colors, adjusted rest rig, and two draft swim clips. Source candidate polar-bear.glb in repository remains on hold and is not used. No external inputs. Native deformation, foot planting, swim posture, visual quality, markers and Roblox runtime remain unverified. Archive only, not registration-approved.",
+  "originalFiles": [
+    {
+      "path": "brown_bear.glb",
+      "sha256": "1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e",
+      "gitBlobSha1": "435ba4359fb526ab0d3d2bf9acc9ed1ddd2c3d4d",
+      "license": "PROJECT_ORIGINAL_ART",
+      "origin": "prior project production, Dropbox Animals/brown_bear.glb"
+    }
+  ],
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

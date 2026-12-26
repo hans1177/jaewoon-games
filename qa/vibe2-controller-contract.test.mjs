@@ -1143,7 +1143,7 @@ test('recovery-fast lane is event-driven and never directly consumes a game work
   assert(recoveryFastWorkflow.includes('name: Vibe2 Recovery Fast'));
   assert(recoveryFastWorkflow.includes('Vibe2 Continuous Core'));
   assert(recoveryFastWorkflow.includes('Company System AI Workers'));
-  assert(recoveryFastWorkflow.includes("cron: '*/5 * * * *'"));
+  assert(recoveryFastWorkflow.includes("cron: '*/30 * * * *'"));
   assert(recoveryFastWorkflow.includes('tools/company-recovery-escalation.mjs'));
   assert(recoveryFastWorkflow.includes('tools/company-recovery-dispatch.mjs'));
   assert(recoveryFastWorkflow.includes('--route=all'));

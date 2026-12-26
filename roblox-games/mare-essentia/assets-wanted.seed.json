@@ -108,7 +108,7 @@
     "id": "mare-farm-animals",
     "localAcquisition": [{"sourceId":"innerscene-hippopotamus","animal":"hippo"}],
     "kind": "Animals",
-    "purpose": "농장·수레·거리·지역 동물은 사용자 지정 동물 종류와 일치하는 CC0 실물 3D 원본으로만 제작. 게임 적용 전 개별 권한·실제 화면 검증.",
+    "purpose": "농장·수레·거리·지역 동물은 지정 종과 일치하는 CC0 원본 또는 중앙 619 마레 자체 제작 원본으로 제작. 게임 적용 전 개별 권한·실제 화면 검증.",
     "status": "source-registered-runtime-unverified",
     "sourceReady": [
       "cow",
@@ -126,7 +126,9 @@
       "goat",
       "pigeon",
       "camel",
-      "turkey"
+      "turkey",
+      "deer",
+      "wolf"
     ],
     "candidates": [
       "Quaternius Farm Animal Pack (CC0)",
@@ -134,7 +136,7 @@
       "원본 라이선스와 종별 형태·해시를 확인한 무료 CC0 모델"
     ],
     "sourceFolder": "assets/animals/",
-    "replacementGate": "EXACT_SPECIES_CC0_SOURCE_SHA256_UNIVERSE_PERMISSION_NATIVE_VISUAL_QA",
+    "replacementGate": "EXACT_SPECIES_VERIFIED_CC0_OR_MARE_PROJECT_ORIGINAL_SHA256_UNIVERSE_PERMISSION_NATIVE_VISUAL_QA",
     "autoBindWithoutRuntimeProof": false,
     "regionalUseGuidance": {
       "cow": [
@@ -608,7 +610,7 @@
   },
   {
     "id": "port-identity-workshop",
-    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
+    "localAcquisition": [{"sourceId":"3dassets-balance-scale"},{"sourceId":"3dassets-prickly-pear"},{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "특산물 공방 (60종, 시작 항구 15곳)",
     "status": "missing",
@@ -1064,5 +1066,2821 @@
       "ui_icon_reward_items_2.png"
     ],
     "noNewPipeline": true
+  },
+  {
+    "id": "fish-zoo_sea_bream",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_sea_bream 도미(참돔류, a single red sea bream fish, side view, NOT a boat) — 지중해·열대 어장 조업 · 실물 물고기 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_sea_bream.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_sea_bass",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_sea_bass 농어 — 인도양 어장 조업 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_sea_bass.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_yellow_croaker",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_yellow_croaker 조기(참조기) — 동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_yellow_croaker.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_sardine",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_sardine 정어리 — 지중해·연안 어장 조업 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_sardine.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_anchovy",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_anchovy 멸치 — 지중해·동아시아 연안 조업 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_anchovy.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_skipjack",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_skipjack 가다랑어 — 동아시아·열대 조업 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_skipjack.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_eel",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_eel 뱀장어 — 하구·연안 조업, 요리 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_eel.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "fish-zoo_carp",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_carp 잉어 — 내륙 양어·요리 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_carp.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "insect-zoo_honeybee",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_honeybee 꿀벌 — 과수원 양봉(꿀·밀랍) → 요리·양초 공방 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_honeybee.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "insect-zoo_silkworm",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_silkworm 누에 — 뽕나무 양잠(비단) → 직조 공방 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_silkworm.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "insect-zoo_cochineal",
+    "kind": "Animals",
+    "purpose": "생활 자동 배치 · zoo_cochineal 연지벌레 — 선인장 붉은 염료 → 염색 공방 · 실물 모델 · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_cochineal.glb",
+    "rule": "이름 그대로 등록하면 생활 장면이 자동 사용. 다른 종 사칭 금지"
+  },
+    {
+      "id": "culture-set-wafrica_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · West African coastal village, one-storey commoner house · red mud walls, round conical thatched roof, low walled courtyard, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/wafrica_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-wafrica_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · West African coastal village, two-storey artisan merchant house · red mud walls, round conical thatched roof, low walled courtyard, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/wafrica_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-wafrica_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · West African coastal village, three-storey wealthy house with courtyard · red mud walls, round conical thatched roof, low walled courtyard, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/wafrica_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-wafrica_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · West African coastal village, town square centerpiece (fountain, well, shrine or tower) · red mud walls, round conical thatched roof, low walled courtyard, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/wafrica_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-wafrica_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · West African coastal village, street lantern on a post · red mud walls, round conical thatched roof, low walled courtyard, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/wafrica_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, one-storey commoner house · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, two-storey artisan merchant house · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, three-storey wealthy house with courtyard · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, row of market stalls with awnings · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, town square centerpiece (fountain, well, shrine or tower) · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, street lantern on a post · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, village water well · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-ottoman_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ottoman port town, grain mill building · projecting wooden upper-floor bay windows, grey lead dome, white plaster walls, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/ottoman_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, one-storey commoner house · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, two-storey artisan merchant house · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, three-storey wealthy house with courtyard · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, row of market stalls with awnings · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, town square centerpiece (fountain, well, shrine or tower) · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, street lantern on a post · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, village water well · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-seasia_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Southeast Asian port town, grain mill building · stilt house raised on posts, steep palm-thatch roof, bamboo walls, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/seasia_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, one-storey commoner house · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, two-storey artisan merchant house · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, three-storey wealthy house with courtyard · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, row of market stalls with awnings · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, town square centerpiece (fountain, well, shrine or tower) · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, street lantern on a post · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, village water well · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-desert_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Arabian desert port town, grain mill building · flat roof, thick mud-brick walls, small windows, wind tower, wooden lattice screens, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/desert_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, one-storey commoner house · low oval thatched house on posts, vine-tied roof ends, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, two-storey artisan merchant house · low oval thatched house on posts, vine-tied roof ends, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, three-storey wealthy house with courtyard · low oval thatched house on posts, vine-tied roof ends, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, row of market stalls with awnings · low oval thatched house on posts, vine-tied roof ends, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, town square centerpiece (fountain, well, shrine or tower) · low oval thatched house on posts, vine-tied roof ends, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, street lantern on a post · low oval thatched house on posts, vine-tied roof ends, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, village water well · low oval thatched house on posts, vine-tied roof ends, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-pacific_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Pacific island village, grain mill building · low oval thatched house on posts, vine-tied roof ends, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/pacific_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, one-storey commoner house · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, two-storey artisan merchant house · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, three-storey wealthy house with courtyard · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, row of market stalls with awnings · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, town square centerpiece (fountain, well, shrine or tower) · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, street lantern on a post · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, village water well · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-malabar_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Malabar Indian coast town, grain mill building · layered sloping clay-tile roof, red laterite walls, wooden veranda pillars, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/malabar_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, one-storey commoner house · white coral-stone walls, carved wooden door, flat roof with parapet, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, two-storey artisan merchant house · white coral-stone walls, carved wooden door, flat roof with parapet, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, three-storey wealthy house with courtyard · white coral-stone walls, carved wooden door, flat roof with parapet, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, row of market stalls with awnings · white coral-stone walls, carved wooden door, flat roof with parapet, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, town square centerpiece (fountain, well, shrine or tower) · white coral-stone walls, carved wooden door, flat roof with parapet, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, street lantern on a post · white coral-stone walls, carved wooden door, flat roof with parapet, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, village water well · white coral-stone walls, carved wooden door, flat roof with parapet, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-swahili_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Swahili coast town, grain mill building · white coral-stone walls, carved wooden door, flat roof with parapet, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/swahili_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, one-storey commoner house · upturned eaves, grey roof tiles, red pillars, walled courtyard, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, two-storey artisan merchant house · upturned eaves, grey roof tiles, red pillars, walled courtyard, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, three-storey wealthy house with courtyard · upturned eaves, grey roof tiles, red pillars, walled courtyard, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, row of market stalls with awnings · upturned eaves, grey roof tiles, red pillars, walled courtyard, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, town square centerpiece (fountain, well, shrine or tower) · upturned eaves, grey roof tiles, red pillars, walled courtyard, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, street lantern on a post · upturned eaves, grey roof tiles, red pillars, walled courtyard, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, village water well · upturned eaves, grey roof tiles, red pillars, walled courtyard, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-china_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Ming Chinese port town, grain mill building · upturned eaves, grey roof tiles, red pillars, walled courtyard, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/china_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, one-storey commoner house · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, two-storey artisan merchant house · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, three-storey wealthy house with courtyard · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, row of market stalls with awnings · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, town square centerpiece (fountain, well, shrine or tower) · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, street lantern on a post · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, village water well · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-colonial_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Spanish colonial port town, grain mill building · pastel plaster walls, arched arcade, red clay roof tiles, iron balcony, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/colonial_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-creole_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Caribbean creole port town, one-storey commoner house · raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/creole_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-creole_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Caribbean creole port town, two-storey artisan merchant house · raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/creole_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-creole_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Caribbean creole port town, three-storey wealthy house with courtyard · raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/creole_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-creole_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Caribbean creole port town, town square centerpiece (fountain, well, shrine or tower) · raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/creole_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-creole_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Caribbean creole port town, village water well · raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/creole_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-creole_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Caribbean creole port town, grain mill building · raised house with wide veranda on tall posts, wooden shutters, bright painted planks, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/creole_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-japan_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Edo Japanese port town, one-storey commoner house · tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/japan_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-japan_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Edo Japanese port town, two-storey artisan merchant house · tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/japan_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-japan_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Edo Japanese port town, three-storey wealthy house with courtyard · tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/japan_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-japan_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Edo Japanese port town, row of market stalls with awnings · tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/japan_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-japan_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Edo Japanese port town, village water well · tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/japan_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-japan_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Edo Japanese port town, grain mill building · tiled roof with ridge, white plaster and black wooden boards, sliding doors, low eaves, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/japan_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, one-storey commoner house · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, two-storey artisan merchant house · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, three-storey wealthy house with courtyard · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, row of market stalls with awnings · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, town square centerpiece (fountain, well, shrine or tower) · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, street lantern on a post · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, village water well · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-korea_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · Joseon Korean port village, grain mill building · thatched or giwa tile roof with gently curved eaves, earth-and-stone wall, wooden maru floor, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/korea_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_house_1",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, one-storey commoner house · palm-thatch roof, timber stilts, open sides, 10x10x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_house_1.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_house_2",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, two-storey artisan merchant house · palm-thatch roof, timber stilts, open sides, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_house_2.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_house_3",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, three-storey wealthy house with courtyard · palm-thatch roof, timber stilts, open sides, 16x16x20 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_house_3.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_bld_market_stalls",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, row of market stalls with awnings · palm-thatch roof, timber stilts, open sides, 14x8x6 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_bld_market_stalls.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_plaza_center",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, town square centerpiece (fountain, well, shrine or tower) · palm-thatch roof, timber stilts, open sides, 8x8x9 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_plaza_center.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_street_lamp",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, street lantern on a post · palm-thatch roof, timber stilts, open sides, 1x1x5 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_street_lamp.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_bld_well",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, village water well · palm-thatch roof, timber stilts, open sides, 4x4x4 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_bld_well.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+    {
+      "id": "culture-set-tropic_bld_mill",
+      "kind": "Town",
+      "purpose": "문화권 공용 세트 · tropical trading post, grain mill building · palm-thatch roof, timber stilts, open sides, 12x12x14 studs · 그 문화권 항구 전부 자동 적용",
+      "status": "missing",
+      "candidates": [
+        "로블록스 AI 자동 제작"
+      ],
+      "inboxPath": "assets/inbox/Town/tropic_bld_mill.glb",
+      "rule": "docs/ports/CULTURE_SET.md — 유럽식 박공·굴뚝·반목조 금지, 앞=-Z 바닥 중심"
+    },
+  {
+    "id": "card-zoo_puffin",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_puffin 퍼핀 · Atlantic puffin seabird, black and white, bright orange striped beak, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_puffin.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_stork",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_stork 황새 · white stork, long red beak and legs, black wing tips, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_stork.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_eider",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_eider 솜털오리 · common eider sea duck, male black and white plumage, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_eider.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_octopus",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_octopus 문어 · common octopus, eight curled tentacles, reddish brown, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_octopus.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_sea_lion",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_sea_lion 바다사자 · sea lion on flippers, sleek brown body, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_sea_lion.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_chameleon",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_chameleon 카멜레온 · chameleon lizard on branch, green, curled tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_chameleon.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_parrot",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_parrot 회색앵무 · African grey parrot, grey feathers, red tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_parrot.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_indian_elephant",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_indian_elephant 인도코끼리 · Indian elephant, small ears, grey wrinkled skin, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_indian_elephant.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_sea_snake",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_sea_snake 바다뱀 · banded sea krait snake, black and blue bands, paddle tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_sea_snake.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_pearl_oyster",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_pearl_oyster 진주조개 · pearl oyster shell open with a pearl, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_pearl_oyster.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_crane",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_crane 두루미 · red-crowned crane, white body, black neck, red crown, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_crane.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_koi",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_koi 비단잉어 · koi carp fish, orange white and black patches, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_koi.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_bird_paradise",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_bird_paradise 극락조 · greater bird of paradise, yellow plumes, brown body, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_bird_paradise.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_cormorant",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_cormorant 가마우지 · great cormorant, black seabird, hooked beak, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_cormorant.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_lobster_blue",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_lobster_blue 푸른 바닷가재 · blue lobster, big claws, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_lobster_blue.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_skate",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_skate 가오리 · thornback skate ray, flat diamond body, long tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_skate.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_seahorse",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_seahorse 해마 · seahorse, curled tail, yellow, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_seahorse.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_blue_whale",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_blue_whale 흰긴수염고래 · blue whale, enormous blue grey body, small dorsal fin, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_blue_whale.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_tern",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_tern 제비갈매기 · common tern, white seabird, black cap, forked tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_tern.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_manta",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_manta 만타가오리 · manta ray, wide wings, black back white belly, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_manta.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_giant_clam",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_giant_clam 대왕조개 · giant clam, wavy shell edges, blue mantle, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_giant_clam.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_cuttlefish",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_cuttlefish 갑오징어 · cuttlefish, short tentacles, striped mantle with fin, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_cuttlefish.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_sea_cucumber",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_sea_cucumber 해삼 · sea cucumber, bumpy dark body, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_sea_cucumber.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-zoo_nautilus",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · zoo_nautilus 앵무조개 · chambered nautilus, striped spiral shell, tentacles, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/zoo_nautilus.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_cod_grand",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_cod_grand 그랜드뱅크 대구 · Atlantic cod fish, speckled olive body, chin barbel, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_cod_grand.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_manatee_carib",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_manatee_carib 카리브 바다소 · West Indian manatee, grey rounded body, paddle tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_manatee_carib.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_iguana",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_iguana 이구아나 · green iguana lizard, spiny crest, long tail, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_iguana.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_anaconda",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_anaconda 아나콘다 · green anaconda snake, olive with black spots, coiled, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_anaconda.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_piranha",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_piranha 피라냐 · red-bellied piranha fish, sharp teeth, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_piranha.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_llama",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_llama 라마 · llama, woolly white and brown coat, long neck, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_llama.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_manowar_jelly",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_manowar_jelly 고깔해파리 · Portuguese man o war jellyfish, blue purple float, trailing tentacles, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_manowar_jelly.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-am_lobster_spiny",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · am_lobster_spiny 가시바닷가재 · Caribbean spiny lobster, long antennae, no claws, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/am_lobster_spiny.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-pac_giant_tortoise",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · pac_giant_tortoise 갈라파고스 땅거북 · Galapagos giant tortoise, domed shell, long neck, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/pac_giant_tortoise.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-pac_humpback",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · pac_humpback 혹등고래 · humpback whale, long white pectoral fins, knobbly head, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/pac_humpback.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "card-pac_birdwing",
+    "kind": "Animals",
+    "purpose": "지식카드 실물(사냥·조업·백과) · pac_birdwing 조류 날개나비 · birdwing butterfly, large green and black wings, rigged skeleton for animation · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Animals/pac_birdwing.glb",
+    "rule": "이름 그대로 등록하면 사냥·조업·백과가 자동 사용. 다른 종 사칭 금지"
+  },
+  {
+    "id": "town-v2-town_gate_double_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European town gate · double wooden gate doors in a stone arch with iron bands, 10x3x12 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/town_gate_double_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-observatory_dome_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Ottoman/European observatory · round observatory with copper dome, stone drum with windows, 16x16x18 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/observatory_dome_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-castle_tower_france_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French chateau · round stone tower with slate conical roof and dormer windows, 8x8x26 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/castle_tower_france_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-castle_tower_britain_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · English town · grey flint church tower with pointed spire and lancet windows, 8x8x28 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/castle_tower_britain_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-castle_tower_brick_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic brick town · red brick square tower with stepped gable roof and arched windows, 8x8x26 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/castle_tower_brick_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-castle_tower_nordic_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor · timber watchtower with wooden shingle roof and lookout windows, 7x7x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/castle_tower_nordic_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-watchtower_britain_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · English coast · stone watchtower with crenellations and wooden roof, 7x7x24 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/watchtower_britain_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-small_square_tower_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European town · small square stone tower with tiled roof and shuttered windows, 6x6x16 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/small_square_tower_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-small_tower_stone_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European town · small round stone tower with conical tile roof, 6x6x16 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/small_tower_stone_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-town_wall_bricks_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic brick town · brick town wall segment with walkway and stone coping, 16x3x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/town_wall_bricks_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-town_wall_gate_bricks_v2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic brick town · brick town wall gatehouse with arched gate and tiled roof, 16x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/town_wall_gate_bricks_v2.glb",
+    "rule": "통짜 삭제분 대체(재사용 금지) — 지붕·벽·창·장식 재질 분리 필수"
+  },
+  {
+    "id": "town-v2-korea_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Joseon palace · main ceremonial gate, dancheong painted eaves, hip-and-gable giwa tile roof, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/korea_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-korea_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Joseon palace · main throne hall, dancheong painted eaves, hip-and-gable giwa tile roof, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/korea_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-korea_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Joseon palace · covered corridor / arcade segment, dancheong painted eaves, hip-and-gable giwa tile roof, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/korea_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-korea_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Joseon palace · garden pavilion, dancheong painted eaves, hip-and-gable giwa tile roof, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/korea_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-korea_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Joseon palace · palace enclosure wall segment, dancheong painted eaves, hip-and-gable giwa tile roof, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/korea_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-china_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Guangzhou Ming provincial administrative residence c.1517 · ceremonial timber gateway, charcoal-gray unglazed clay-tile gable roof, modest red-brown posts, gray brick plinth and wooden doors, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/china_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-china_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Guangzhou Ming provincial administrative residence c.1517 · provincial audience hall, charcoal-gray tiled hipped-gable roof with restrained upturned eaves, bracketed timber beams, red-brown posts and lattice shutters, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/china_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-china_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Guangzhou Ming provincial administrative residence c.1517 · covered courtyard corridor, gray curved tile roof, restrained timber posts and brackets, brick plinth and paved floor, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/china_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-china_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Guangzhou Ming provincial administrative residence c.1517 · small garden pavilion, gray tiled modest hipped roof, timber posts and optional restrained green-glazed decorative accents appropriate to local rank, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/china_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-china_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Guangzhou Ming provincial administrative residence c.1517 · provincial compound enclosure wall, gray brick and pale lime-plaster panels, gray clay-tile coping and timber trim where applicable, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/china_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-japan_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Muromachi-period daimyo residence c.1517 · roofed timber compound gate, modest pitched shingle roof, dark wooden doors and pale earthen plaster infill, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/japan_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-japan_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Muromachi-period daimyo residence c.1517 · low shoin-style audience hall, exposed timber framing, single hipped-gable cypress-bark roof, raised wooden veranda and sliding paper or wooden screens, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/japan_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-japan_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Muromachi-period daimyo residence c.1517 · covered timber veranda corridor, simple shingle-roof eaves, exposed posts and raised wooden floor with screens where appropriate, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/japan_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-japan_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Muromachi-period daimyo residence c.1517 · Higashiyama-style garden pavilion, modest timber structure with hipped-gable cypress-bark roof, raised floor and plain wooden screens, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/japan_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-japan_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Muromachi-period daimyo residence c.1517 · earthen-plaster compound enclosure wall on low stone footing, timber supports and modest shingle or clay-tile coping, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/japan_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-ottoman_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Ottoman palace · main ceremonial gate, lead domes, arched marble colonnade, tiled kiosk, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/ottoman_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-ottoman_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Ottoman palace · main throne hall, lead domes, arched marble colonnade, tiled kiosk, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/ottoman_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-ottoman_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Ottoman palace · covered corridor / arcade segment, lead domes, arched marble colonnade, tiled kiosk, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/ottoman_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-ottoman_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Ottoman palace · garden pavilion, lead domes, arched marble colonnade, tiled kiosk, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/ottoman_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-ottoman_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Ottoman palace · palace enclosure wall segment, lead domes, arched marble colonnade, tiled kiosk, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/ottoman_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-malabar_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Malabar coastal ruler residence c.1517 · local roofed ceremonial gateway, raised laterite masonry base, carved timber posts and deep sloping red clay-tiled roof suited to monsoon rain, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/malabar_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-malabar_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Malabar coastal ruler residence c.1517 · regional audience hall around a courtyard, carved timber columns and beams, deep sloping terracotta tile roof, shaded veranda and raised laterite plinth, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/malabar_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-malabar_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Malabar coastal ruler residence c.1517 · covered courtyard veranda segment, carved wooden posts and rafters, deep terracotta-tiled eaves and raised laterite plinth, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/malabar_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-malabar_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Malabar coastal ruler residence c.1517 · small courtyard garden pavilion, open timber posts, steep sloping terracotta tile roof and carved wooden eaves on a raised platform, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/malabar_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-malabar_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Malabar coastal ruler residence c.1517 · laterite compound enclosure wall, pale limewash where appropriate, simple clay-tile coping and local timber trim, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/malabar_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-swahili_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Swahili sultan palace · main ceremonial gate, coral stone, carved doors, flat roofs with parapets, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/swahili_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-swahili_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Swahili sultan palace · main throne hall, coral stone, carved doors, flat roofs with parapets, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/swahili_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-swahili_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Swahili sultan palace · covered corridor / arcade segment, coral stone, carved doors, flat roofs with parapets, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/swahili_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-swahili_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Swahili sultan palace · garden pavilion, coral stone, carved doors, flat roofs with parapets, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/swahili_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-swahili_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Swahili sultan palace · palace enclosure wall segment, coral stone, carved doors, flat roofs with parapets, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/swahili_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-europe_palace_gate",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European court residence c.1517, late Gothic and early Renaissance · late Gothic ceremonial masonry gateway, pointed or Tudor-style arch, dressed stone trim, brick or limestone masonry and steep pitched slate or clay-tile roof where applicable, 14x6x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/europe_palace_gate.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-europe_palace_main_hall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European court residence c.1517, late Gothic and early Renaissance · court audience great hall, brick and dressed stone facade, steep pitched gabled roof, stone mullioned windows and restrained early Renaissance details, 30x20x22 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/europe_palace_main_hall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-europe_palace_corridor",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European court residence c.1517, late Gothic and early Renaissance · covered courtyard arcade, late Gothic pointed arches or early Renaissance round arches, masonry columns, pitched roof and stone paving, 16x5x8 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/europe_palace_corridor.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-europe_palace_pavilion",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European court residence c.1517, late Gothic and early Renaissance · small early Renaissance garden loggia pavilion, restrained arch openings and stone columns, pitched clay-tile or slate roof, 10x10x10 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/europe_palace_pavilion.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-europe_palace_wall",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · European court residence c.1517, late Gothic and early Renaissance · brick or dressed stone enclosure wall, simple stone coping, restrained late Gothic buttresses and no oversized palace facade attached, 16x2x7 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/europe_palace_wall.glb",
+    "rule": "문화권 왕궁 단계별 조립(1~6단계에 부품 추가) — 재질·양식 고증, 왕궁은 최고 품질"
+  },
+  {
+    "id": "town-v2-italy_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · one-storey commoner house, terracotta roof tiles, ochre plaster, green shutters, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · two-storey artisan merchant house, terracotta roof tiles, ochre plaster, green shutters, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · three-storey wealthy house, terracotta roof tiles, ochre plaster, green shutters, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · row of market stalls with awnings, terracotta roof tiles, ochre plaster, green shutters, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · town square fountain or market cross, terracotta roof tiles, ochre plaster, green shutters, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · street lantern on a post, terracotta roof tiles, ochre plaster, green shutters, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · town well, terracotta roof tiles, ochre plaster, green shutters, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-italy_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Italian port town · grain mill, terracotta roof tiles, ochre plaster, green shutters, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/italy_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · one-storey commoner house, white walls, red clay tiles, iron balconies, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · two-storey artisan merchant house, white walls, red clay tiles, iron balconies, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · three-storey wealthy house, white walls, red clay tiles, iron balconies, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · row of market stalls with awnings, white walls, red clay tiles, iron balconies, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · town square fountain or market cross, white walls, red clay tiles, iron balconies, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · street lantern on a post, white walls, red clay tiles, iron balconies, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · town well, white walls, red clay tiles, iron balconies, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-iberia_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Iberian port town · grain mill, white walls, red clay tiles, iron balconies, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/iberia_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · one-storey commoner house, slate roofs, cream limestone, dormer windows, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · two-storey artisan merchant house, slate roofs, cream limestone, dormer windows, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · three-storey wealthy house, slate roofs, cream limestone, dormer windows, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · row of market stalls with awnings, slate roofs, cream limestone, dormer windows, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · town square fountain or market cross, slate roofs, cream limestone, dormer windows, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · street lantern on a post, slate roofs, cream limestone, dormer windows, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · town well, slate roofs, cream limestone, dormer windows, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-france_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · French port town · grain mill, slate roofs, cream limestone, dormer windows, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/france_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-britain_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · English port town · one-storey commoner house, half-timber upper floor, slate or thatch roof, chimneys, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/britain_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-britain_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · English port town · two-storey artisan merchant house, half-timber upper floor, slate or thatch roof, chimneys, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/britain_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-britain_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · English port town · three-storey wealthy house, half-timber upper floor, slate or thatch roof, chimneys, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/britain_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · one-storey commoner house, stepped brick gables, tall narrow houses, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · two-storey artisan merchant house, stepped brick gables, tall narrow houses, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · three-storey wealthy house, stepped brick gables, tall narrow houses, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · row of market stalls with awnings, stepped brick gables, tall narrow houses, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · town square fountain or market cross, stepped brick gables, tall narrow houses, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · street lantern on a post, stepped brick gables, tall narrow houses, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · town well, stepped brick gables, tall narrow houses, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-hanse_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Hanseatic port town · grain mill, stepped brick gables, tall narrow houses, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/hanse_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · one-storey commoner house, red-painted timber, turf or shingle roofs, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · two-storey artisan merchant house, red-painted timber, turf or shingle roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · three-storey wealthy house, red-painted timber, turf or shingle roofs, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · row of market stalls with awnings, red-painted timber, turf or shingle roofs, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · town square fountain or market cross, red-painted timber, turf or shingle roofs, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · street lantern on a post, red-painted timber, turf or shingle roofs, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · town well, red-painted timber, turf or shingle roofs, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-nordic_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Nordic harbor town · grain mill, red-painted timber, turf or shingle roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/nordic_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · one-storey commoner house, grey granite walls, slate roofs, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · two-storey artisan merchant house, grey granite walls, slate roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · three-storey wealthy house, grey granite walls, slate roofs, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · row of market stalls with awnings, grey granite walls, slate roofs, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · town square fountain or market cross, grey granite walls, slate roofs, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · street lantern on a post, grey granite walls, slate roofs, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · town well, grey granite walls, slate roofs, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-stone_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Atlantic stone town · grain mill, grey granite walls, slate roofs, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/stone_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · one-storey commoner house, whitewashed walls, flat roofs, blue doors, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · two-storey artisan merchant house, whitewashed walls, flat roofs, blue doors, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · three-storey wealthy house, whitewashed walls, flat roofs, blue doors, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · row of market stalls with awnings, whitewashed walls, flat roofs, blue doors, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · town square fountain or market cross, whitewashed walls, flat roofs, blue doors, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · street lantern on a post, whitewashed walls, flat roofs, blue doors, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · town well, whitewashed walls, flat roofs, blue doors, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-med_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Mediterranean harbor · grain mill, whitewashed walls, flat roofs, blue doors, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/med_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_house_1",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · one-storey commoner house, red brick, white window frames, bell gables, 10x10x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_house_1.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_house_2",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · two-storey artisan merchant house, red brick, white window frames, bell gables, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_house_2.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_house_3",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · three-storey wealthy house, red brick, white window frames, bell gables, 16x16x20 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_house_3.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_bld_market_stalls",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · row of market stalls with awnings, red brick, white window frames, bell gables, 14x8x6 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_bld_market_stalls.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_plaza_center",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · town square fountain or market cross, red brick, white window frames, bell gables, 8x8x9 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_plaza_center.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_street_lamp",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · street lantern on a post, red brick, white window frames, bell gables, 1x1x5 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_street_lamp.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_bld_well",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · town well, red brick, white window frames, bell gables, 4x4x4 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_bld_well.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
+  },
+  {
+    "id": "town-v2-brick_bld_mill",
+    "kind": "Town",
+    "purpose": "재질 분리 신규 제작 · Dutch brick town · grain mill, red brick, white window frames, bell gables, 12x12x14 studs, separate meshes and materials for roof, walls, windows and trim (no single-color block), textured",
+    "status": "missing",
+    "candidates": [
+      "로블록스 AI 자동 제작"
+    ],
+    "inboxPath": "assets/inbox/Town/brick_bld_mill.glb",
+    "rule": "docs/ports/CULTURE_SET.md 유럽 문화권 공용 세트"
   }
 ]

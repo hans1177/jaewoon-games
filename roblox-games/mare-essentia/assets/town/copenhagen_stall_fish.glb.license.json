@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/copenhagen_stall_fish",
+  "bytes": 153484,
+  "triangles": 703,
+  "sourceSha256": "d57674ec74899226def33bffa89bffcff13d663a450e3fdbde2e9087de8e54a7",
+  "sha256": "d57674ec74899226def33bffa89bffcff13d663a450e3fdbde2e9087de8e54a7",
+  "sourceGitBlobSha1": "645dc96f005cab5723745c3141d1d106302ca75e",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "copenhagen",
+    "style": "north",
+    "good": "fish"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 703,
+    "bytes": 153484
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "targetAssetKey": "Animals/zoo_manatee",
+  "taxon": "Trichechus manatus (West Indian manatee)",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-production",
+  "author": "Mare Essentia project — original model authored by the OpenAI assistant",
+  "date": "2026-12-22",
+  "tool": "Blender 5.3; original modeled spline stations, original shader-generated packed textures, weight-painted analytic rig and original keyframed actions",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "referenceOnly": [
+    "https://www.fws.gov/species/manatee-trichechus-manatus",
+    "https://www.fws.gov/sites/default/files/documents/news-attached-files/2007-Manatee-5-Year-Review-Final-color-signed.pdf"
+  ],
+  "originalFiles": [],
+  "replacesOnlyIfApproved": {
+    "path": "Animals/zoo_manatee.glb",
+    "sha256": "acb7c65760d137d4445f9e11d27ce7bcb075b2f920c72bc51fd0d6b9843f8cce"
+  },
+  "bytes": 2945268,
+  "sourceSha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39",
+  "sha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39",
+  "sourceGitBlobSha1": "83c1acec22adaea37f2fdf7721680926a406bbca",
+  "jointCount": 12,
+  "animationCount": 9,
+  "animations": [
+    "Idle",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Glide",
+    "Surface",
+    "Dive",
+    "Turn_L",
+    "Turn_R",
+    "Graze"
+  ],
+  "animationAudit": {
+    "Idle": {
+      "seconds": 4.033,
+      "movingJoints": 10
+    },
+    "Swim_Slow": {
+      "seconds": 2.633,
+      "movingJoints": 10
+    },
+    "Swim_Fast": {
+      "seconds": 1.333,
+      "movingJoints": 10
+    },
+    "Swim_Glide": {
+      "seconds": 3.233,
+      "movingJoints": 10
+    },
+    "Surface": {
+      "seconds": 3.233,
+      "movingJoints": 11
+    },
+    "Dive": {
+      "seconds": 3.433,
+      "movingJoints": 11
+    },
+    "Turn_L": {
+      "seconds": 2.933,
+      "movingJoints": 11
+    },
+    "Turn_R": {
+      "seconds": 2.933,
+      "movingJoints": 11
+    },
+    "Graze": {
+      "seconds": 4.133,
+      "movingJoints": 11
+    }
+  },
+  "triangles": 2816,
+  "exportVertices": 1453,
+  "degenerateIndexedTriangles": 0,
+  "weightErrors": 0,
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "archiveApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Body surface sampled at 32 by 32 to satisfy the existing triangle limit. Preserves the round continuous paddle tail, rounded muzzle, pectoral fins, two original embedded 1024 textures byte-for-byte, and v2 joint transforms, inverse bind matrices, animation timestamps and key values byte-for-byte. Blender local visual audit only; no Roblox permissions or registration. The same skin primitive has three embedded 1024 maps: color, normal and new physically non-metallic metallic/roughness. Original BIN prefix and all earlier textures, geometry, joint and motion bytes are unchanged. The exact checked-in project-original GLB geometry rule passes; intake and Roblox import were not executed.",
+  "gltfBounds": [
+    [
+      -0.81496,
+      -0.426492,
+      -1.52
+    ],
+    [
+      0.81496,
+      0.358984,
+      1.867
+    ]
+  ],
+  "previousCandidateSha256": "323c3bd448f8c8abbfd0432288405fd3a7d7368b3aa2afe8cfab2a8956454d1f",
+  "ownerDirective": "2026-12-14",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

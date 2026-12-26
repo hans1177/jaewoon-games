@@ -1,0 +1,55 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') if not f then return 'BLUEPRINT no PortScene' end\nlocal blds,roads={},{}\nfor _,m in f:GetChildren() do\n if m:IsA('Model') and not m:FindFirstChildOfClass('Humanoid') then\n  local ok,cf,sz=pcall(function() return m:GetBoundingBox() end)\n  if ok and sz.Y>5 and sz.X>4 and sz.Z>4 and sz.X<80 and sz.Z<80 then table.insert(blds,{n=m.Name,c=cf.Position,s=sz}) end\n elseif m:IsA('BasePart') then local n=m.Name:lower() if n:find('road') or n:find('street') or n:find('path') or n:find('lane') then table.insert(roads,m) end end\nend\nlocal function ov(a,b) local dx=math.min(a.c.X+a.s.X/2,b.c.X+b.s.X/2)-math.max(a.c.X-a.s.X/2,b.c.X-b.s.X/2) local dz=math.min(a.c.Z+a.s.Z/2,b.c.Z+b.s.Z/2)-math.max(a.c.Z-a.s.Z/2,b.c.Z-b.s.Z/2) if dx<=0 or dz<=0 then return 0 end return dx*dz/math.min(a.s.X*a.s.Z,b.s.X*b.s.Z) end\nlocal over,list=0,{}\nfor i=1,#blds do for j=i+1,#blds do local r=ov(blds[i],blds[j]) if r>0.15 then over+=1 if #list<12 then table.insert(list,blds[i].n..'×'..blds[j].n..string.format('(%.0f%%)',r*100)) end end end end\nlocal onRoad,rl=0,{}\nfor _,b in blds do for _,r in roads do local rr={c=r.Position,s=r.Size} if ov(b,rr)>0.2 then onRoad+=1 if #rl<8 then table.insert(rl,b.n..'@'..r.Name) end break end end end\nreturn 'BLUEPRINT buildings='..#blds..' roads='..#roads..' overlap='..over..' onRoad='..onRoad..' | '..table.concat(list,', ')..' | '..table.concat(rl,', ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local Run=game:GetService('RunService') local cam=workspace.CurrentCamera for _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\npcall(function() Run:UnbindFromRenderStep('QaTop') end) local h=220\nRun:BindToRenderStep('QaTop',Enum.RenderPriority.Last.Value+5,function() cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(Vector3.new(-60,h,0.01),Vector3.new(-60,0,0)) cam.FieldOfView=60 end) return 'TOP '..h"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "port-top-220"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local Run=game:GetService('RunService') local cam=workspace.CurrentCamera for _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end\npcall(function() Run:UnbindFromRenderStep('QaTop') end) local h=120\nRun:BindToRenderStep('QaTop',Enum.RenderPriority.Last.Value+5,function() cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(Vector3.new(-60,h,0.01),Vector3.new(-60,0,0)) cam.FieldOfView=60 end) return 'TOP '..h"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "capture",
+  "name": "port-top-120"
+ }
+]

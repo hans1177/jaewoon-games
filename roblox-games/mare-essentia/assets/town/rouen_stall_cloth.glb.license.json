@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/rouen_stall_cloth",
+  "bytes": 133884,
+  "triangles": 337,
+  "sourceSha256": "3b62ea0be471ccd2dd785e0091b8b6882f702c286c3e7e2a1775dd024b51cb5e",
+  "sha256": "3b62ea0be471ccd2dd785e0091b8b6882f702c286c3e7e2a1775dd024b51cb5e",
+  "sourceGitBlobSha1": "c778324e7fd64fab36d55863f43b61e3e85ee4fe",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "rouen",
+    "style": "north",
+    "good": "cloth"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 337,
+    "bytes": 133884
+  }
+}

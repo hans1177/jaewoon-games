@@ -1,0 +1,353 @@
+[
+  {
+    "type": "wait",
+    "ms": 35000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "workspace:SetAttribute('QAAutoIntro', true) return 'QAAutoIntro on'",
+    "label": "roomFixtureAutoIntro"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "savedVoyageNewVoyage",
+    "optional": true,
+    "timeoutMs": 85000,
+    "code": "-- On a saved expedition, open the native \"새 항해\" setup. Fresh sessions already have a country grid.\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal deadline=os.clock()+55\nrepeat\n local title=pg:FindFirstChild(\"TitleBackdrop\")\n local panel=title and title:FindFirstChild(\"TitlePanel\")\n if panel and shown(panel) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n  if grid and grid:IsA(\"GuiObject\") and shown(grid) and grid.AbsoluteSize.X>8\n    and step and step.Text==\"① 국가 선택\" and shown(step) then\n   return \"NONE\"\n  end\n  local quick=panel:FindFirstChild(\"TitleQuickActions\",true)\n  if quick then\n   for _,button in quick:GetChildren() do\n    if button:IsA(\"TextButton\") and button.Text==\"새 항해\" and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then\n     local sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n     if sf then\n      local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n      sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\n     end\n     local run=game:GetService(\"RunService\")\n     run.RenderStepped:Wait()\n     run.RenderStepped:Wait()\n     assert(button.Parent and shown(button) and button.Text==\"새 항해\",\"QA_SAVED_VOYAGE_TARGET_CHANGED\")\n     local center=button.AbsolutePosition+button.AbsoluteSize/2\n     local vp=workspace.CurrentCamera.ViewportSize\n     assert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_SAVED_VOYAGE_OFFSCREEN\")\n     if sf then\n      local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n      assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_SAVED_VOYAGE_CLIPPED\")\n     end\n     return string.format(\"%d,%d CLICK=새 항해\",math.floor(center.X),math.floor(center.Y))\n    end\n   end\n  end\n end\n task.wait(.5)\nuntil os.clock()>deadline\nerror(\"QA_TITLE_NEITHER_NEW_VOYAGE_NOR_COUNTRY_GRID\")"
+  },
+  {
+    "type": "wait",
+    "ms": 600
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "-- [시작 화면 실제 경로] 통합된 표지의 국가 선택 버튼을 확인한다.\nlocal PG=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nlocal ready=false\nlocal loading=false\nfor _=1,100 do\n  local title=PG:FindFirstChild('TitleBackdrop')\n  local panel=title and title:FindFirstChild('TitlePanel')\n  local root=PG:FindFirstChild('MareEssentiaGui')\n  loading=root and root:FindFirstChild('StartLoading')~=nil\n  if title and title.Enabled and panel and panel.Visible and not loading then\n    for _,button in ipairs(panel:GetDescendants()) do\n      if button:IsA('TextButton') and button.Visible and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then\n        for _,caption in ipairs(button:GetDescendants()) do\n          if caption:IsA('TextLabel') and caption.Text=='영국' then ready=true break end\n        end\n      end\n      if ready then break end\n    end\n  end\n  if ready then break end\n  task.wait(0.5)\nend\nif ready then return 'MARE_TITLE_READY:TitleBackdrop:영국' end\nlocal ui=PG:FindFirstChild('MareEssentiaGui')\nreturn 'MARE_TITLE_NOT_READY_AFTER_50S;LOADING='..tostring(loading)..';CORE='..tostring(RS:GetAttribute('MareCoreStartStage'))..';REMOTE='..tostring(RS:FindFirstChild('GameAction')~=nil)..';CLIENT='..tostring(ui and ui:GetAttribute('StartupStage'))..';ASSETS='..tostring(RS:GetAttribute('MareAssetsReady'))..';PORT='..tostring(RS:GetAttribute('MarePortSceneStage'))..';SCENE='..tostring(ui and ui:GetAttribute('PortSceneLoadState'))",
+    "timeoutMs": 85000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixture_title01",
+    "code": "-- The current native title enters country selection directly.\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal grid=assert(panel:FindFirstChild(\"TitleNationGrid\",true),\"QA_TITLE_NATION_GRID_NOT_READY\")\nassert(grid:IsA(\"GuiObject\") and grid.Visible and grid.AbsoluteSize.X>8,\"QA_TITLE_NATION_GRID_NOT_READY\")\nreturn \"QA_TITLE_NATION_GRID_READY\""
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"영국\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "roomFixture_titleNationNext"
+  },
+  {
+    "type": "wait",
+    "ms": 400
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "roomFixture_title02",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"상인 집안\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local candidate=panel:FindFirstChild(\"OriginChoice_merchant\",true)\n  if candidate and candidate:IsA(\"TextButton\") then\n   for _,label in candidate:GetDescendants() do\n    if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"영국\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+  },
+  {
+    "type": "wait",
+    "ms": 400
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"다음 · 출항 확인\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and candidate.Text==caption then button=candidate end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"영국\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+    "label": "roomFixture_titleOriginNext"
+  },
+  {
+    "type": "wait",
+    "ms": 400
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "roomFixture_title03",
+    "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"출항 확인\"\nlocal caption=\"출항하기\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and (candidate.Text==caption or candidate.Text==\"기존 기록 교체 · 출항 확인\") then button=candidate; caption=candidate.Text end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"영국\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixtureAwaitTitleDeparture",
+    "timeoutMs": 85000,
+    "code": "-- Wait on the native departure callback, never issue NewGame through a duplicate RPC.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nlocal deadline=os.clock()+55\nrepeat\n local title=pg:FindFirstChild('TitleBackdrop')\n local main=pg:FindFirstChild('MareEssentiaGui')\n if not (title and title.Enabled) and main and main.Enabled then return 'WARDROBE_NATIVE_DEPARTURE_READY' end\n task.wait(.5)\nuntil os.clock()>deadline\nerror('WARDROBE_NATIVE_DEPARTURE_TIMEOUT:'..tostring(RS:GetAttribute('MareCoreStartStage'))..':'..tostring(RS:GetAttribute('MareAssetsReady')))"
+  },
+  {
+    "type": "wait",
+    "ms": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixtureAutoIntroStop",
+    "timeoutMs": 10000,
+    "code": "workspace:SetAttribute('QAAutoIntro', false) return 'QA_AUTO_INTRO_OFF'"
+  },
+  {
+    "type": "wait",
+    "ms": 5500
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixtureFirstTitleState",
+    "timeoutMs": 85000,
+    "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and player.nation==expected.name,'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_STILL_VISIBLE')\nlocal c=remember(r:InvokeServer('State',{}))\nreturn 'TITLE_VOYAGE england step='..tostring(c.step)..' portrait='..tostring(c.portrait)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixtureName_england",
+    "timeoutMs": 85000,
+    "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and player.nation==expected.name,'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','WARDROBE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','WARDROBE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixtureCompanion_england",
+    "timeoutMs": 85000,
+    "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and player.nation==expected.name,'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','WARDROBE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAWardrobeCompanionFull')==true}))\nassert(c.step~='companion','WARDROBE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixturePortrait_england",
+    "timeoutMs": 85000,
+    "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and player.nation==expected.name,'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:england:01\"\nlocal prior=workspace:GetAttribute('QAWardrobeStage')\nlocal saved=workspace:GetAttribute('QAWardrobePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n assert(type(saved)=='string','ROOM_FIXTURE_NO_PORTRAIT')\n return 'INTRO_PORTRAIT_ALREADY '..saved\nelse error('WARDROBE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and type(c.portrait)=='string','ROOM_FIXTURE_PORTRAIT_MISSING:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+  },
+  {
+    "type": "wait",
+    "ms": 1200
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixtureState_england",
+    "timeoutMs": 85000,
+    "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'WARDROBE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'WARDROBE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and player.nation==expected.name,'WARDROBE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAWardrobeStage',c.step)\n workspace:SetAttribute('QAWardrobePortrait',c.portrait)\n workspace:SetAttribute('QAWardrobeCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:england:01\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and type(c.portrait)=='string','WARDROBE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'WARDROBE_MAIN_UI_MISSING')\ngui.Enabled=true\nlocal title=pg:FindFirstChild('TitleBackdrop')\nassert(not (title and title.Enabled),'WARDROBE_TITLE_REOPENED')\nworkspace:SetAttribute('DevCall','State')\nreturn 'ROOM_FIXTURE_READY '..nation..' '..c.portrait..' port='..expectedPort"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "roomFixturePortReady_england",
+    "timeoutMs": 85000,
+    "code": "-- Wait for the existing local scene-build handoff instead of treating server State as a visible port.\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expected=E.startPortFor(assert(P.Nations[\"england\"]),1517)\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal deadline=os.clock()+55\nrepeat\n local scene=workspace:FindFirstChild('PortScene')\n local title=pg:FindFirstChild('TitleBackdrop')\n if workspace:GetAttribute('DevCall')~='State' and scene and scene:GetAttribute('PortSceneActive')==true\n   and scene:GetAttribute('CityPortVisualIdentity')==expected and not (title and title.Enabled) then\n  local char=game:GetService('Players').LocalPlayer.Character\n  return 'WARDROBE_PORT_SCENE_READY '..expected..' desired='..tostring(char and char:GetAttribute('CaptainDesiredPortrait'))..' gender='..tostring(char and char:GetAttribute('CaptainResolvedGender'))\n end\n task.wait(.5)\nuntil os.clock()>deadline\nlocal scene=workspace:FindFirstChild('PortScene')\nerror('WARDROBE_PORT_SCENE_TIMEOUT expected='..expected..' actual='..tostring(scene and scene:GetAttribute('CityPortVisualIdentity'))..' active='..tostring(scene and scene:GetAttribute('PortSceneActive')))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "london_actual_saved_title_safe_scene",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nassert(workspace:GetAttribute(\"QAWardrobeStage\")==\"done\",\"FIXTURE_INTRO_NOT_DONE\")\nlocal scene=assert(workspace:FindFirstChild(\"PortScene\"))\nassert(scene:GetAttribute(\"PortSceneActive\")==true and scene:GetAttribute(\"CityPortVisualIdentity\")==\"london\",\"PORTSCENE_NOT_READY\")\nlocal function dev(action)\n workspace:SetAttribute(\"DevResult\",nil)\n workspace:SetAttribute(\"DevCall\",action)\n local limit=os.clock()+9\n repeat\n  local result=workspace:GetAttribute(\"DevResult\")\n  if type(result)==\"string\" and result:sub(1,#action)==action then return end\n  task.wait(.2)\n until os.clock()>limit\n error(\"DEV_FIXTURE_TIMEOUT:\"..action)\nend\ndev(\"ResetUI\")\ndev(\"WalkView\")\ndev(\"HudOnly\")\nlocal title=pg:FindFirstChild(\"TitleBackdrop\")\nassert(not title or not title.Enabled,\"SAVED_TITLE_NOT_CLOSED\")\nlocal char=game.Players.LocalPlayer.Character\nassert(char and char:FindFirstChild(\"HumanoidRootPart\") and not char.HumanoidRootPart.Anchored)\nreturn \"ACTUAL_LONDON_READY\"",
+    "timeoutMs": 85000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_actual_exterior_fixture",
+    "code": "local expected=\"yard\"\nlocal scene=assert(workspace:FindFirstChild(\"PortScene\"))\nassert(scene:GetAttribute(\"CityPortVisualIdentity\")==\"london\" and scene:GetAttribute(\"PortSceneActive\")==true)\nlocal door\nfor _,d in scene:GetChildren() do\n if d:IsA(\"BasePart\") and d:GetAttribute(\"MareVisitRoomRole\")==expected then door=d break end\nend\nassert(door,\"ACTUAL_ROLE_DOOR_MISSING:\"..expected)\nlocal prompt=assert(door:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nassert(prompt.Enabled)\nif expected==\"yard\" then\n assert(string.match(tostring(scene:GetAttribute(\"CityPortAppliedFacility_yard\")),\"^london_yard_[123]$\"),\"ACTUAL_APPROVED_YARD_MISSING\")\nelse\n local palace=assert(scene:FindFirstChild(\"RoyalPalace\"))\n assert(palace:GetAttribute(\"RoyalOriginalAsset\")==\"Town/london_palace\")\n local original=assert(scene:FindFirstChild(\"LondonTudorPalace\"))\n assert(original:FindFirstChildWhichIsA(\"BasePart\",true))\nend\n-- Controlled EXTERIOR setup only; the room teleport must be produced by the real service button.\nlocal c=game.Players.LocalPlayer.Character\nlocal root=c.HumanoidRootPart\nlocal hum=c:FindFirstChildOfClass(\"Humanoid\")\nlocal offset=if expected==\"yard\" then Vector3.new(0,0,4) else Vector3.new(4,0,0)\nlocal target=door.Position+offset\nlocal params=RaycastParams.new()\nparams.FilterType=Enum.RaycastFilterType.Exclude\nparams.FilterDescendantsInstances={c,door}\nlocal hit=workspace:Raycast(target+Vector3.new(0,6,0),Vector3.new(0,-20,0),params)\nassert(hit and hit.Normal.Y>.7 and math.abs(hit.Position.Y-(door.Position.Y-3))<2.5,\"EXTERIOR_FIXTURE_UNSAFE\")\nlocal stand=Vector3.new(target.X,hit.Position.Y+hum.HipHeight+root.Size.Y/2,target.Z)\nc:PivotTo(CFrame.lookAt(stand,Vector3.new(door.Position.X,stand.Y,door.Position.Z)))\nroot.AssemblyLinearVelocity=Vector3.zero\nroot.AssemblyAngularVelocity=Vector3.zero\ntask.wait(.3)\nassert(not root.Anchored and (root.Position-door.Position).Magnitude<=prompt.MaxActivationDistance,\"EXTERIOR_RANGE\")\nassert(not workspace:FindFirstChild(\"MareVisitInterior\"))\nworkspace:SetAttribute(\"RoomQAExteriorPos\",root.Position)\nreturn \"EXTERIOR_FIXTURE:\"..expected..\":\"..tostring(root.Position)",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "yard_01_exterior_prompt"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_native_proximity_input",
+    "code": "local expected=\"yard\"\nlocal scene=assert(workspace:FindFirstChild(\"PortScene\"))\nlocal door\nfor _,d in scene:GetChildren() do\n if d:IsA(\"BasePart\") and d:GetAttribute(\"MareVisitRoomRole\")==expected then door=d break end\nend\nlocal prompt=assert(door and door:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nassert(prompt.Enabled and (root.Position-door.Position).Magnitude<=prompt.MaxActivationDistance)\n-- Documented ProximityPrompt GUI hold input, not firing a callback or entering a room directly.\nprompt:InputHoldBegin()\ntask.wait(math.max(.15,prompt.HoldDuration+.15))\nprompt:InputHoldEnd()\nreturn \"NATIVE_PROMPT_INPUT:\"..expected",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_service_visible",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal b=waitButton(\"FacilityRoomExplore\",18)\nassert(b.AbsoluteSize.Y>=44 and not workspace:FindFirstChild(\"MareVisitInterior\"))\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nlocal exterior=workspace:GetAttribute(\"RoomQAExteriorPos\")\nassert(typeof(exterior)==\"Vector3\" and (root.Position-exterior).Magnitude<12)\nreturn \"DIRECT_SERVICE_BEFORE_EXPLICIT_CLICK\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "yard_02_service_option"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "yard_enter_explicit",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal function clickAt(b,name)\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\n assert(b.Parent and shown(b) and b.Interactable)\n local p=b.AbsolutePosition+b.AbsoluteSize/2\n local v=workspace.CurrentCamera.ViewportSize\n assert(p.X>=0 and p.X<v.X and p.Y>=0 and p.Y<v.Y,\"CLICK_OFFSCREEN:\"..name)\n return string.format(\"%d,%d CLICK=%s\",math.floor(p.X),math.floor(p.Y),name)\nend\nlocal b=waitButton(\"FacilityRoomExplore\",18)\nassert(not workspace:FindFirstChild(\"MareVisitInterior\"))\nreturn clickAt(b,\"실내 둘러보기\")",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_room_live",
+    "code": "local expected=\"yard\"\nlocal limit=os.clock()+20\nlocal room\nrepeat\n room=workspace:FindFirstChild(\"MareVisitInterior\")\n if room then break end\n task.wait(.2)\nuntil os.clock()>limit\nassert(room and room:GetAttribute(\"MareRoomPort\")==\"london\" and room:GetAttribute(\"MareRoomRole\")==expected,\"ACTUAL_ROOM_MISSING\")\nassert(room:GetAttribute(\"MareRoomAssetMode\")==\"REGISTERED_REUSABLE_INTERIOR_KIT\")\nassert(room:FindFirstChild(\"RoomExit\") and room:FindFirstChild(\"RoomService\"))\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nassert((root.Position-Vector3.new(1650,80,1650)).Magnitude<25)\nassert(room:GetAttribute(\"MareRoomPropsPlaced\")>=3)\nreturn \"ROOM_LIVE:\"..expected..\":props=\"..tostring(room:GetAttribute(\"MareRoomPropsPlaced\"))",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "yard_03_real_interior"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_walk_service_native_input",
+    "code": "local room=assert(workspace:FindFirstChild(\"MareVisitInterior\"))\nlocal anchor=assert(room:FindFirstChild(\"RoomService\"))\nlocal prompt=assert(anchor:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nlocal c=game.Players.LocalPlayer.Character\nlocal root=c.HumanoidRootPart\nlocal hum=c:FindFirstChildOfClass(\"Humanoid\")\nhum:MoveTo(anchor.Position)\nlocal limit=os.clock()+15\nwhile (root.Position-anchor.Position).Magnitude>prompt.MaxActivationDistance-1 and os.clock()<limit do task.wait(.15) end\nassert(prompt.Enabled and (root.Position-anchor.Position).Magnitude<=prompt.MaxActivationDistance,\"ROOM_SERVICE_WALK_BLOCKED\")\nprompt:InputHoldBegin()\ntask.wait(math.max(.15,prompt.HoldDuration+.15))\nprompt:InputHoldEnd()\nreturn \"ROOM_SERVICE_NATIVE_INPUT\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_inside_service_route",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal deadline=os.clock()+18\nlocal found\nrepeat\n local d=pg:FindFirstChild(\"FacilityDetail\",true)\n if d and shown(d) then found=d break end\n task.wait(.2)\nuntil os.clock()>deadline\nassert(found,\"YARD_SERVICE_MISSING\")\nassert(workspace:FindFirstChild(\"MareVisitInterior\"))\nreturn \"SERVICE_ROUTE_INSIDE_CONFIRMED\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "yard_04_inside_service"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "yard_close_service",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal function clickAt(b,name)\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\n assert(b.Parent and shown(b) and b.Interactable)\n local p=b.AbsolutePosition+b.AbsoluteSize/2\n local v=workspace.CurrentCamera.ViewportSize\n assert(p.X>=0 and p.X<v.X and p.Y>=0 and p.Y<v.Y,\"CLICK_OFFSCREEN:\"..name)\n return string.format(\"%d,%d CLICK=%s\",math.floor(p.X),math.floor(p.Y),name)\nend\nreturn clickAt(waitButton(\"CloseX\",18),\"닫기\")",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_walk_to_exit_native_input",
+    "code": "local room=assert(workspace:FindFirstChild(\"MareVisitInterior\"))\nlocal anchor=assert(room:FindFirstChild(\"RoomExit\"))\nlocal prompt=assert(anchor:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nlocal c=game.Players.LocalPlayer.Character\nlocal root=c.HumanoidRootPart\nlocal hum=c:FindFirstChildOfClass(\"Humanoid\")\nhum:MoveTo(anchor.Position)\nlocal limit=os.clock()+15\nwhile room.Parent and (root.Position-anchor.Position).Magnitude>prompt.MaxActivationDistance-1 and os.clock()<limit do task.wait(.15) end\nassert(room.Parent and prompt.Enabled and (root.Position-anchor.Position).Magnitude<=prompt.MaxActivationDistance,\"ROOM_EXIT_WALK_BLOCKED\")\nprompt:InputHoldBegin()\ntask.wait(.15)\nif prompt.Parent then prompt:InputHoldEnd() end\nreturn \"ROOM_EXIT_NATIVE_INPUT\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "yard_actual_return",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal limit=os.clock()+20\nwhile workspace:FindFirstChild(\"MareVisitInterior\") and os.clock()<limit do task.wait(.2) end\nassert(not workspace:FindFirstChild(\"MareVisitInterior\"),\"ROOM_EXIT_NOT_CLOSED\")\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nlocal exterior=workspace:GetAttribute(\"RoomQAExteriorPos\")\nassert(typeof(exterior)==\"Vector3\" and (root.Position-exterior).Magnitude<12,\"NOT_RETURNED_TO_REAL_DOOR\")\nlocal b=waitButton(\"FacilityRoomExplore\",18)\nassert(b.AbsoluteSize.Y>=44)\nreturn \"REAL_RETURN_AND_SERVICE_RESTORED\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "yard_05_return_service"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "yard_close_return",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal function clickAt(b,name)\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\n assert(b.Parent and shown(b) and b.Interactable)\n local p=b.AbsolutePosition+b.AbsoluteSize/2\n local v=workspace.CurrentCamera.ViewportSize\n assert(p.X>=0 and p.X<v.X and p.Y>=0 and p.Y<v.Y,\"CLICK_OFFSCREEN:\"..name)\n return string.format(\"%d,%d CLICK=%s\",math.floor(p.X),math.floor(p.Y),name)\nend\nreturn clickAt(waitButton(\"CloseX\",18),\"닫기\")",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_actual_exterior_fixture",
+    "code": "local expected=\"royal_london\"\nlocal scene=assert(workspace:FindFirstChild(\"PortScene\"))\nassert(scene:GetAttribute(\"CityPortVisualIdentity\")==\"london\" and scene:GetAttribute(\"PortSceneActive\")==true)\nlocal door\nfor _,d in scene:GetChildren() do\n if d:IsA(\"BasePart\") and d:GetAttribute(\"MareVisitRoomRole\")==expected then door=d break end\nend\nassert(door,\"ACTUAL_ROLE_DOOR_MISSING:\"..expected)\nlocal prompt=assert(door:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nassert(prompt.Enabled)\nif expected==\"yard\" then\n assert(string.match(tostring(scene:GetAttribute(\"CityPortAppliedFacility_yard\")),\"^london_yard_[123]$\"),\"ACTUAL_APPROVED_YARD_MISSING\")\nelse\n local palace=assert(scene:FindFirstChild(\"RoyalPalace\"))\n assert(palace:GetAttribute(\"RoyalOriginalAsset\")==\"Town/london_palace\")\n local original=assert(scene:FindFirstChild(\"LondonTudorPalace\"))\n assert(original:FindFirstChildWhichIsA(\"BasePart\",true))\nend\n-- Controlled EXTERIOR setup only; the room teleport must be produced by the real service button.\nlocal c=game.Players.LocalPlayer.Character\nlocal root=c.HumanoidRootPart\nlocal hum=c:FindFirstChildOfClass(\"Humanoid\")\nlocal offset=if expected==\"yard\" then Vector3.new(0,0,4) else Vector3.new(4,0,0)\nlocal target=door.Position+offset\nlocal params=RaycastParams.new()\nparams.FilterType=Enum.RaycastFilterType.Exclude\nparams.FilterDescendantsInstances={c,door}\nlocal hit=workspace:Raycast(target+Vector3.new(0,6,0),Vector3.new(0,-20,0),params)\nassert(hit and hit.Normal.Y>.7 and math.abs(hit.Position.Y-(door.Position.Y-3))<2.5,\"EXTERIOR_FIXTURE_UNSAFE\")\nlocal stand=Vector3.new(target.X,hit.Position.Y+hum.HipHeight+root.Size.Y/2,target.Z)\nc:PivotTo(CFrame.lookAt(stand,Vector3.new(door.Position.X,stand.Y,door.Position.Z)))\nroot.AssemblyLinearVelocity=Vector3.zero\nroot.AssemblyAngularVelocity=Vector3.zero\ntask.wait(.3)\nassert(not root.Anchored and (root.Position-door.Position).Magnitude<=prompt.MaxActivationDistance,\"EXTERIOR_RANGE\")\nassert(not workspace:FindFirstChild(\"MareVisitInterior\"))\nworkspace:SetAttribute(\"RoomQAExteriorPos\",root.Position)\nreturn \"EXTERIOR_FIXTURE:\"..expected..\":\"..tostring(root.Position)",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "royal_london_01_exterior_prompt"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_native_proximity_input",
+    "code": "local expected=\"royal_london\"\nlocal scene=assert(workspace:FindFirstChild(\"PortScene\"))\nlocal door\nfor _,d in scene:GetChildren() do\n if d:IsA(\"BasePart\") and d:GetAttribute(\"MareVisitRoomRole\")==expected then door=d break end\nend\nlocal prompt=assert(door and door:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nassert(prompt.Enabled and (root.Position-door.Position).Magnitude<=prompt.MaxActivationDistance)\n-- Documented ProximityPrompt GUI hold input, not firing a callback or entering a room directly.\nprompt:InputHoldBegin()\ntask.wait(math.max(.15,prompt.HoldDuration+.15))\nprompt:InputHoldEnd()\nreturn \"NATIVE_PROMPT_INPUT:\"..expected",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_service_visible",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal b=waitButton(\"FacilityRoomExplore\",18)\nassert(b.AbsoluteSize.Y>=44 and not workspace:FindFirstChild(\"MareVisitInterior\"))\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nlocal exterior=workspace:GetAttribute(\"RoomQAExteriorPos\")\nassert(typeof(exterior)==\"Vector3\" and (root.Position-exterior).Magnitude<12)\nreturn \"DIRECT_SERVICE_BEFORE_EXPLICIT_CLICK\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "royal_london_02_service_option"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "royal_london_enter_explicit",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal function clickAt(b,name)\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\n assert(b.Parent and shown(b) and b.Interactable)\n local p=b.AbsolutePosition+b.AbsoluteSize/2\n local v=workspace.CurrentCamera.ViewportSize\n assert(p.X>=0 and p.X<v.X and p.Y>=0 and p.Y<v.Y,\"CLICK_OFFSCREEN:\"..name)\n return string.format(\"%d,%d CLICK=%s\",math.floor(p.X),math.floor(p.Y),name)\nend\nlocal b=waitButton(\"FacilityRoomExplore\",18)\nassert(not workspace:FindFirstChild(\"MareVisitInterior\"))\nreturn clickAt(b,\"실내 둘러보기\")",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_room_live",
+    "code": "local expected=\"royal_london\"\nlocal limit=os.clock()+20\nlocal room\nrepeat\n room=workspace:FindFirstChild(\"MareVisitInterior\")\n if room then break end\n task.wait(.2)\nuntil os.clock()>limit\nassert(room and room:GetAttribute(\"MareRoomPort\")==\"london\" and room:GetAttribute(\"MareRoomRole\")==expected,\"ACTUAL_ROOM_MISSING\")\nassert(room:GetAttribute(\"MareRoomAssetMode\")==\"REGISTERED_REUSABLE_INTERIOR_KIT\")\nassert(room:FindFirstChild(\"RoomExit\") and room:FindFirstChild(\"RoomService\"))\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nassert((root.Position-Vector3.new(1650,80,1650)).Magnitude<25)\nassert(room:GetAttribute(\"MareRoomPropsPlaced\")>=3)\nreturn \"ROOM_LIVE:\"..expected..\":props=\"..tostring(room:GetAttribute(\"MareRoomPropsPlaced\"))",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "royal_london_03_real_interior"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_walk_service_native_input",
+    "code": "local room=assert(workspace:FindFirstChild(\"MareVisitInterior\"))\nlocal anchor=assert(room:FindFirstChild(\"RoomService\"))\nlocal prompt=assert(anchor:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nlocal c=game.Players.LocalPlayer.Character\nlocal root=c.HumanoidRootPart\nlocal hum=c:FindFirstChildOfClass(\"Humanoid\")\nhum:MoveTo(anchor.Position)\nlocal limit=os.clock()+15\nwhile (root.Position-anchor.Position).Magnitude>prompt.MaxActivationDistance-1 and os.clock()<limit do task.wait(.15) end\nassert(prompt.Enabled and (root.Position-anchor.Position).Magnitude<=prompt.MaxActivationDistance,\"ROOM_SERVICE_WALK_BLOCKED\")\nprompt:InputHoldBegin()\ntask.wait(math.max(.15,prompt.HoldDuration+.15))\nprompt:InputHoldEnd()\nreturn \"ROOM_SERVICE_NATIVE_INPUT\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_inside_service_route",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal deadline=os.clock()+18\nlocal found\nrepeat\n for _,d in pg:GetDescendants() do\n  if d:IsA(\"TextLabel\") and shown(d) and string.find(d.Text,\"정식 알현\",1,true) then found=d break end\n end\n if found then break end\n task.wait(.2)\nuntil os.clock()>deadline\nassert(found,\"ROYAL_COURT_SERVICE_MISSING\")\nassert(workspace:FindFirstChild(\"MareVisitInterior\"))\nreturn \"SERVICE_ROUTE_INSIDE_CONFIRMED\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "royal_london_04_inside_service"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "royal_london_close_service",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal function clickAt(b,name)\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\n assert(b.Parent and shown(b) and b.Interactable)\n local p=b.AbsolutePosition+b.AbsoluteSize/2\n local v=workspace.CurrentCamera.ViewportSize\n assert(p.X>=0 and p.X<v.X and p.Y>=0 and p.Y<v.Y,\"CLICK_OFFSCREEN:\"..name)\n return string.format(\"%d,%d CLICK=%s\",math.floor(p.X),math.floor(p.Y),name)\nend\nreturn clickAt(waitButton(\"CloseX\",18),\"닫기\")",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_walk_to_exit_native_input",
+    "code": "local room=assert(workspace:FindFirstChild(\"MareVisitInterior\"))\nlocal anchor=assert(room:FindFirstChild(\"RoomExit\"))\nlocal prompt=assert(anchor:FindFirstChildWhichIsA(\"ProximityPrompt\"))\nlocal c=game.Players.LocalPlayer.Character\nlocal root=c.HumanoidRootPart\nlocal hum=c:FindFirstChildOfClass(\"Humanoid\")\nhum:MoveTo(anchor.Position)\nlocal limit=os.clock()+15\nwhile room.Parent and (root.Position-anchor.Position).Magnitude>prompt.MaxActivationDistance-1 and os.clock()<limit do task.wait(.15) end\nassert(room.Parent and prompt.Enabled and (root.Position-anchor.Position).Magnitude<=prompt.MaxActivationDistance,\"ROOM_EXIT_WALK_BLOCKED\")\nprompt:InputHoldBegin()\ntask.wait(.15)\nif prompt.Parent then prompt:InputHoldEnd() end\nreturn \"ROOM_EXIT_NATIVE_INPUT\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "label": "royal_london_actual_return",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal limit=os.clock()+20\nwhile workspace:FindFirstChild(\"MareVisitInterior\") and os.clock()<limit do task.wait(.2) end\nassert(not workspace:FindFirstChild(\"MareVisitInterior\"),\"ROOM_EXIT_NOT_CLOSED\")\nlocal root=game.Players.LocalPlayer.Character.HumanoidRootPart\nlocal exterior=workspace:GetAttribute(\"RoomQAExteriorPos\")\nassert(typeof(exterior)==\"Vector3\" and (root.Position-exterior).Magnitude<12,\"NOT_RETURNED_TO_REAL_DOOR\")\nlocal b=waitButton(\"FacilityRoomExplore\",18)\nassert(b.AbsoluteSize.Y>=44)\nreturn \"REAL_RETURN_AND_SERVICE_RESTORED\"",
+    "timeoutMs": 30000
+  },
+  {
+    "type": "capture",
+    "name": "royal_london_05_return_service"
+  },
+  {
+    "type": "click_from_luau",
+    "ctx": "Client",
+    "label": "royal_london_close_return",
+    "code": "local pg=game.Players.LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(n)\n while n and n~=pg do\n  if n:IsA(\"GuiObject\") and not n.Visible then return false end\n  if n:IsA(\"LayerCollector\") and not n.Enabled then return false end\n  n=n.Parent\n end\n return n==pg\nend\nlocal function waitButton(name,seconds)\n local limit=os.clock()+seconds\n repeat\n  local b=pg:FindFirstChild(name,true)\n  if b and b:IsA(\"TextButton\") and b.Interactable and shown(b) and b.AbsoluteSize.X>8 and b.AbsoluteSize.Y>8 then return b end\n  task.wait(.2)\n until os.clock()>limit\n error(\"VISIBLE_CONTROL_MISSING:\"..name)\nend\nlocal function clickAt(b,name)\n game:GetService(\"RunService\").RenderStepped:Wait()\n game:GetService(\"RunService\").RenderStepped:Wait()\n assert(b.Parent and shown(b) and b.Interactable)\n local p=b.AbsolutePosition+b.AbsoluteSize/2\n local v=workspace.CurrentCamera.ViewportSize\n assert(p.X>=0 and p.X<v.X and p.Y>=0 and p.Y<v.Y,\"CLICK_OFFSCREEN:\"..name)\n return string.format(\"%d,%d CLICK=%s\",math.floor(p.X),math.floor(p.Y),name)\nend\nreturn clickAt(waitButton(\"CloseX\",18),\"닫기\")",
+    "timeoutMs": 30000
+  }
+]

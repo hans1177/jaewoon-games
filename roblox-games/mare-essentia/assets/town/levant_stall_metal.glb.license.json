@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/levant_stall_metal",
+  "bytes": 142368,
+  "triangles": 633,
+  "sourceSha256": "3579ea1516292055933933d609baab290f435a869fba796d1cda4717033468bd",
+  "sha256": "3579ea1516292055933933d609baab290f435a869fba796d1cda4717033468bd",
+  "sourceGitBlobSha1": "c4bda88535553df108390cbfbfb635061a308449",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "levant",
+    "style": "ottoman",
+    "good": "metal"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 633,
+    "bytes": 142368
+  }
+}

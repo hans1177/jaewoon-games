@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "The Base Mesh; Kenney; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "sourcePage": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_stages_3.glb",
+      "sha256": "d3a7c11e3c42813fe678a41e7f03f7f3733ba90a0860be3c8a8895af99dc7232",
+      "gitBlobSha1": "a27c4b24f86c333cff4c7d9996df276d0906e597",
+      "assetId": "123189868395031",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh·Kenney (원본); 재운게임즈 (가공)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Preserve 23 original masonry courses, front entrance gap, timber frame and scaffold. Match previous Havana stage 2 node transforms, five sleepers, two handrails and material colors; warm terracotta and lime-toned masonry colors. Original mesh binary retained.",
+  "sha256": "628de71d8eae44a91e0985ed68dfb63860414a01c13dbbf4ba4727a02bcd50f8",
+  "sourceSha256": "628de71d8eae44a91e0985ed68dfb63860414a01c13dbbf4ba4727a02bcd50f8",
+  "sourceGitBlobSha1": "7db7d976530b20718a304bf40fd24db1f76b8e9c",
+  "bytes": 78648,
+  "sourceSizeBytes": 78648,
+  "triangles": 1100,
+  "sceneTriangles": 1100,
+  "portId": "havana",
+  "modelRole": "construction_stages_3",
+  "stage": 1,
+  "constructionPhase": 3,
+  "sourceRevision": "ce8937b596ebf8e9ef32a27a090a3258aa7537c3",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -7.29000037947252,
+      0,
+      -4.575000882729089
+    ],
+    "max": [
+      7.29000037947252,
+      7.42000013589859,
+      4.575000923856294
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Historical and visual fit (English bond source adapted by material), PBR maps, ladder access, collision and mobile review; remaining phases and runtime alignment."
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Original CC0 authors; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_warehouse.glb",
+      "sha256": "17022f4d61023c4ab51b382a1faf2f6c844e577e7cfaf0368b8df3b56f293e28",
+      "gitBlobSha1": "920fd9a8490abff47821854f99baecc86c3bbdcd",
+      "assetId": "77014392495689",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/silver-bars-stack-large.glb",
+      "sha256": "978f0d5592b169f3092f386beb2c20ff0531805281b5800be76b963654d6cf6d",
+      "gitBlobSha1": "9147dc241a66ac35b2be184c219eb8d1956aa8aa",
+      "assetId": "83852203725010",
+      "originalUrl": "https://kaylousberg.itch.io/resource-bits",
+      "license": "CC0-1.0",
+      "author": "Kay Lousberg"
+    }
+  ],
+  "modification": "Silver assay-house candidate with limewashed warehouse shell, covered front porch, working counter, registered silver ingot stack and storage crates. Clear central entry and worker space.",
+  "sha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
+  "bytes": 494320,
+  "triangles": 6584,
+  "sceneTriangles": 6584,
+  "portId": "veracruz",
+  "modelRole": "workshop_silver",
+  "stage": 3,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "c4ae9b8682fcce5e3bf813fea0b4a1a6f67d50d5",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -12,
+      0,
+      -10
+    ],
+    "max": [
+      12,
+      7.398999999999999,
+      10
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Verified scale and strongbox detail not yet available; independent historical/visual review, full PBR maps, collision, mobile runtime and registration"
+  ],
+  "sourceSha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
+  "sourceSizeBytes": 494320,
+  "sourceGitBlobSha1": "e78574ec937b4834e3d1d1104742b5eff67d3c29",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_workshop_silver",
+    "sourceSha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
+    "sourceRevision": "c346b1a036f8aa4685d20c941f226aa2e165f562",
+    "sourceProofSha256": "9049ff519b108e77a4274fa3adb2f674b041308cfe1a1a4ce0c035493981a433",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "51e2d5a5da6dd25a184b91a25944f8d5cf7d356900d17d823b89e65e2de226fd",
+      "71df89dcb3dfe8186519b02451b73060f31fd848300178261b44186265cdaacb",
+      "2345b2d49b04f92d1447eea9c69b9583be4a270dbf39b5d1f514c593f6e9cf81"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

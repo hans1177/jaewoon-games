@@ -1,0 +1,34 @@
+{
+ "good": "p_vintage_wine",
+ "art": "oak_cask_grape_reserve.png",
+ "art_sha256": "efa670f0fdbb385388bc4005ef45fdf18cad824c315ee23621a55e8a39cbacab",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.894,
+   "iou": 0.9071
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 99056,
+ "backdrop_faces_removed": 831,
+ "art_projected_vertices": 15213,
+ "score": 0.894,
+ "iou": 0.9071,
+ "roughness": 0.5,
+ "texture": 768,
+ "seconds": 22.9,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

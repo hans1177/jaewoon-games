@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "author": "Registered construction asset authors; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_stages_2.glb",
+      "sha256": "f974146929eaa9385d1a6f866fe99e6e2f3b44ca753c3bdccae9392d1d5493d0",
+      "gitBlobSha1": "62d10a519747e04202769f96ef07617f160b95d1",
+      "assetId": "79114001263636",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh; Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Preserve same foundation axis, original timber frame and scaffold; adapt foundation stone color. Subsequent repair: removed exactly ten named scaffold posts, planks and braces from the building stage; separate construction kit preserved. All remaining geometry, foundation transforms, materials and textures unchanged.",
+  "sha256": "ad6a8506df5f4c4d6a465bd96a970c66a0eccc1438d2718c4be26eb28da132ef",
+  "bytes": 29284,
+  "triangles": 334,
+  "sceneTriangles": 334,
+  "portId": "veracruz",
+  "modelRole": "construction_stages_2",
+  "stage": 1,
+  "constructionPhase": 2,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "missingRequiredDetails": [
+    "Native visual and historical fit, PBR maps, access/collision and mobile performance",
+    "Actual registration, game binding, construction progress and deployment",
+    "Separate scaffold placement and identical foundation scale in Studio need verification"
+  ],
+  "sourceRevision": "0ba4d3025ba2a45d508c09bec3fcfd0c581256e6",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -6.035000687190268,
+      0,
+      -4.575000882729089
+    ],
+    "max": [
+      6.035000687190795,
+      7.42000013589859,
+      4.575000923856294
+    ]
+  },
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_FOUNDATION_AND_SCAFFOLD_SEPARATION_VERIFIED",
+  "previousCandidateSha256": "e18a1cc66f27fcc6f4151809c75c762411cd34b53844f442a9c0f888bd356ab6",
+  "repairBaseRevision": "b1c1d3c3e76b9517fd40b21091c80f14b8a3129f"
+}

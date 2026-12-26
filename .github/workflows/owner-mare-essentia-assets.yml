@@ -19,6 +19,7 @@ on:
       - 'tools/mare-essentia-upload-assets.mjs'
       - 'tools/mare-essentia-character-finish.mjs'
       - 'tools/mare-essentia-ship-v5.py'
+      - 'roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py'
   # [드롭박스 이벤트] 인증된 외부 수신기가 전송하는 알림만 기존 등록기로 연결한다.
   # 알림의 파일명·URL·승인값은 신뢰하지 않고 main의 검수 대기열과 원본 해시만 사용한다.
   repository_dispatch:
@@ -31,13 +32,15 @@ on:
   # [동물 원본] 5분마다 동물·항구·해전·지상전 원본을 기존 절차에서 찾는다.
   schedule:
     - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+    # 기존 자산 가공 주기에서 변경된 주민 원본도 비공개로 준비한다.
+    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       universe_id:
         description: 'Universe ID (사용 권한을 줄 체험)'
         type: string
         required: false
-        default: '10775310508'
+        default: '10792746752'
       studio_regrant:
         description: '실제 Studio 실패 보고서의 미디어만 권한 재검증(원본 재업로드 금지)'
         type: boolean
@@ -73,6 +76,21 @@ on:
         type: boolean
         required: false
         default: false
+      card_receipt_recovery:
+        description: '기존 승인 카드 원본 영수증 우선 복구 (동일 등록기·권한·원본 검사)'
+        type: boolean
+        required: false
+        default: false
+      wardrobe_prepare:
+        description: 'GitHub 리눅스 Blender로 기존 주민 복장·헤어·악세서리 비공개 실측 (등록·게시 없음)'
+        type: boolean
+        required: false
+        default: false
+      asset_prepare:
+        description: 'GitHub 제공 실행기의 비공개 가공: JSON 배열 최대 60개, key=Town/이름, operation=AUTO|MOBILE|PREVIEW|ROOF|BUILDING_VARIANTS|ANIMAL_QUALITY (건축 12종은 12개로 계산)'
+        type: string
+        required: false
+        default: ''
       publish_after_register:
         description: '자산 등록 확인 후 게시까지 할지 (기본: 게시 안 함)'
         type: boolean
@@ -87,18 +105,717 @@ permissions:
 # [정체 복구] 평소에는 중단 없이 순차 등록한다. 저장소 체크아웃이 멈춘 경우만
 # 명시된 복구 커밋에서 기존 실행을 종료하고 최신 메인의 동일 정식 등록기로 재개한다.
 concurrency:
-  group: owner-mare-essentia-assets
+  group: ${{ ((github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') || inputs.wardrobe_prepare == true || inputs.asset_prepare != '' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]'))) && 'owner-mare-wardrobe-private' || 'owner-mare-essentia-assets' }}
   cancel-in-progress: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-recover-stalled-run]') }}
 
 jobs:
+  wardrobe_prepare:
+    # Only eligible candidate derivatives go to public Actions storage. No source/reference upload or Roblox registration.
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
+      ((github.event_name == 'workflow_dispatch' &&
+        ((inputs.asset_prepare != '' && inputs.wardrobe_prepare != true) ||
+         (inputs.asset_prepare == '' && inputs.wardrobe_prepare == true)) &&
+        inputs.studio_regrant != true && inputs.studio_reregister != true &&
+        inputs.register_v5 != true && inputs.upgrade_cargo_quality != true &&
+        inputs.animal_preview != true && inputs.scheduled_recovery != true &&
+        inputs.publish_after_register != true) ||
+       (github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *'))
+    env:
+      MARE_RESIDENT_PREPARE: ${{ github.event_name == 'workflow_dispatch' && inputs.wardrobe_prepare == true }}
+      MARE_ASSET_PREPARE: ${{ inputs.asset_prepare }}
+      MARE_ASSET_AUTO: ${{ github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *' }}
+    permissions:
+      contents: read
+    # Headless Blender does not need an authenticated Studio or the owner's N: drive.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: wardrobe-control
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: wardrobe-control
+          persist-credentials: false
+          lfs: false
+          filter: blob:none
+          sparse-checkout: |
+            .github/workflows
+            company-learning/platform-release-roadmap.json
+            company-learning/company-log-map.json
+            company-learning/company-architecture-map.json
+            company-learning/security-immune-system.json
+            tools/company-shared-context.mjs
+            tools/vibe-python.mjs
+            tools/devloop/dropbox_inbox.py
+            tools/devloop/asset_color_check.py
+            tools/devloop/glb_tool.py
+            tools/vibe_mesh_audit.py
+            assets/native-authoring/build-game-visual.py
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
+            roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py
+            roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit-manifest.json
+            roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/skinned
+            roblox-games/mare-essentia/assets/people
+            roblox-games/mare-essentia/assets/inbox/People
+            roblox-games/mare-essentia/assets/inbox-hold/People
+          sparse-checkout-cone-mode: false
+      - name: Load existing central context and allocate private cloud workspace
+        env:
+          WARDROBE_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node tools/company-shared-context.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_CONTEXT_FAILED' }
+          # Old Windows-only recovery directories are not copied or recreated.
+          if ($env:WARDROBE_COMMIT_MESSAGE -match '\[mare-wardrobe-recover:([0-9]{5,15}-[0-9]{1,3})\]') {
+            throw 'WARDROBE_LEGACY_LOCAL_RECOVERY_NO_HOSTED_ACCESS'
+          }
+          $private = Join-Path $env:RUNNER_TEMP ("mare-wardrobe-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          New-Item -ItemType Directory -Path $private -ErrorAction Stop | Out-Null
+          chmod 700 -- $private
+          if ($LASTEXITCODE -ne 0) { throw 'WARDROBE_PRIVATE_DIRECTORY_FAILED' }
+          "WARDROBE_PRIVATE=$private" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Create storage readiness marker without asset data
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
+        shell: bash
+        run: printf 'mare-vibe-artifact-storage-v1\n' > "$RUNNER_TEMP/mare-vibe-storage-ready.txt"
+      - name: Connect candidate storage before any preparation
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-vibe-storage-ready
+          path: ${{ runner.temp }}/mare-vibe-storage-ready.txt
+          if-no-files-found: error
+          retention-days: 1
+      - name: Install Blender on the hosted runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; do
+            if [[ -f "$source" ]]; then
+              sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+          bl="$(command -v blender)"
+          "$bl" --version
+          printf 'VIBE2_BLENDER_BINARY=%s\n' "$bl" >> "$GITHUB_ENV"
+      # 정식 학습 엔진이 적립한 장부만 읽기 전용으로 재사용한다. 해당 가지의 코드는 실행하지 않는다.
+      - name: Read existing verified learning memory
+        if: ${{ env.WARDROBE_UPLOAD_ONLY != 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: vibe2-unreal-core
+          path: wardrobe-learning
+          persist-credentials: false
+          lfs: false
+          filter: blob:none
+          sparse-checkout: |
+            .vibe2/experience.json
+          sparse-checkout-cone-mode: false
+      # Official-reference cage mode stays on hold; its source/derivative redistribution is separate.
+      - name: Fetch selected existing assets with their original receipts
+        if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
+        env:
+          WARDROBE_GITHUB_READ_TOKEN: ${{ github.token }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import base64,hashlib,json,os,re,subprocess,sys,time
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          from dropbox_inbox import Dropbox,MODEL_KINDS,MAX_MODEL,MAX_PROOF,read_listed_bytes,model_container_problem,check_model_proof,dropbox_hash
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          automatic=os.environ.get('MARE_ASSET_AUTO')=='true' and not os.environ.get('MARE_ASSET_PREPARE')
+          db=Dropbox()
+          receipts={}
+          public_root='roblox-games/mare-essentia/assets'
+          tree=subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD','--',public_root],text=True,timeout=40)
+          public_paths=set(tree.splitlines())
+          def public_pairs(kind,fn):
+            for center in ('inbox/'+kind,'inbox-hold/'+kind,kind.lower()):
+              model=public_root+'/'+center+'/'+fn
+              if {model,model+'.license.json'}<=public_paths:yield model
+
+          # Reuse the checkout's read token only for this repository and the existing
+          # prepare receipts. Public Git originals do not require a duplicate Dropbox upload.
+          git_env={k:v for k,v in os.environ.items() if k in ('PATH','HOME','LANG','LC_ALL')}
+          origin=subprocess.check_output(['git','remote','get-url','origin'],env=git_env,text=True,timeout=15).strip()
+          if origin not in ('https://github.com/hans1177/jaewoon-games','https://github.com/hans1177/jaewoon-games.git'):
+            raise ValueError('MARE_ASSET_CHECKOUT_ORIGIN')
+          token=os.environ['WARDROBE_GITHUB_READ_TOKEN']
+          raw_auth='x-access-token:'+token
+          git_env.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.'+origin+'.extraheader',
+            GIT_CONFIG_VALUE_0='AUTHORIZATION: basic '+base64.b64encode(raw_auth.encode()).decode())
+
+          def sizing_tree(directory):
+            if not any(path.startswith(directory+'/') for path in public_paths): return {}
+            oid=subprocess.check_output(['git','rev-parse','HEAD:'+directory],env=git_env,text=True,timeout=15).strip()
+            if not re.fullmatch(r'[a-f0-9]{40}',oid): raise ValueError('MARE_ASSET_PUBLIC_TREE')
+            metadata=json.loads(subprocess.check_output(['gh','api','repos/hans1177/jaewoon-games/git/trees/'+oid],
+                                                         env={**git_env,'GH_TOKEN':token},timeout=20))
+            if metadata.get('sha')!=oid or metadata.get('truncated'): raise ValueError('MARE_ASSET_PUBLIC_TREE')
+            return {row['path']:row for row in metadata['tree']
+                    if row.get('type')=='blob' and row.get('mode')=='100644'
+                    and type(row.get('size')) is int and re.fullmatch(r'[a-f0-9]{40}',row.get('sha',''))}
+
+          def exact_git_bytes(row,maximum):
+            if not 0<row['size']<=maximum: raise ValueError('MARE_ASSET_PUBLIC_SIZE')
+            raw=subprocess.check_output(['git','cat-file','blob',row['sha']],env=git_env,timeout=25)
+            if len(raw)!=row['size'] or hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()!=row['sha']:
+              raise ValueError('MARE_ASSET_PUBLIC_BLOB')
+            return raw
+
+          git_sources={}
+          def select_public_originals(listing):
+            game=Path(public_root).parent
+            active=json.loads((game/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+            bindings=(game/'src/ReplicatedStorage/Shared/AssetIds.luau').read_text(encoding='utf-8')
+            safety=json.loads(Path('company-learning/platform-release-roadmap.json').read_text(encoding='utf-8'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+            if safety.get('enabled') is not True: return
+            deny_paths={x for row in safety['blockedAssets'] for x in (row.get('sourcePaths') or [])}
+            deny_hashes={x for row in safety['blockedAssets'] for x in (row.get('sha256') or [])}
+            dropbox_keys=set()
+            for path,item in listing.items():
+              m=re.fullmatch(r'/Vibe2Transfer/inbox/(?:_done/)?(Cargo|Relics)/([a-z0-9][a-z0-9_-]{1,60})\.glb',item['path_display'])
+              if m and path+'.license.json' in listing:dropbox_keys.add(m[1]+'/'+m[2])
+            for kind in ('Cargo','Relics'):
+              prepared=0; examined=0
+              for center in (kind.lower(),'inbox/'+kind):
+                folder=public_root+'/'+center
+                entries=sizing_tree(folder)
+                for fn,model in sorted(entries.items()):
+                  match=re.fullmatch(r'([a-z0-9][a-z0-9_-]{1,60})\.glb',fn)
+                  if not match: continue
+                  name=match[1]; key=kind+'/'+name; source=folder+'/'+fn
+                  sidecar=entries.get(fn+'.license.json')
+                  hold=public_root+'/inbox-hold/'+kind+'/'+fn
+                  if (not sidecar or not 28<=model['size']<=MAX_MODEL or not 0<sidecar['size']<=MAX_PROOF
+                      or key in active or ('["'+key+'"]') in bindings or key in dropbox_keys or key in git_sources
+                      # A held model is excluded; the required tracked trusted receipt is not a held model.
+                      or hold in public_paths or hold+'.license.json' not in public_paths or source in deny_paths
+                      or name.startswith(('weapon-','weapon_')) or name in {'wine','rum','p_wine','p_vintage_wine','p_sugar_rum','p_gunpowder'}):
+                    continue
+                  if examined>=12 or prepared>=2:break
+                  examined+=1
+                  try:
+                    receipt=exact_git_bytes(sidecar,MAX_PROOF)
+                    declared=json.loads(receipt)
+                    if (not isinstance(declared,dict) or declared.get('license')!='CC0-1.0'
+                        or declared.get('redistributionAllowed') is False
+                        or declared.get('intakeMode')=='PRIVATE_ARCHIVE_ONLY'
+                        or declared.get('registrationApproved') is False
+                        or any(re.search(r'HOLD|BLOCKED|REJECTED|SANCTION|UNSAFE|PENDING',str(declared.get(field,'')),re.I)
+                               for field in ('status','registration','registrationStatus','reviewStatus','holdReason'))):continue
+                    raw=exact_git_bytes(model,MAX_MODEL)
+                    digest=hashlib.sha256(raw).hexdigest()
+                    if digest in deny_hashes: continue
+                    identity=hashlib.sha256(('PUBLIC-ACTIONS-v1|'+key+'|'+dropbox_hash(raw)+'|'+dropbox_hash(receipt)).encode()).hexdigest()
+                    if 'asset-prepare-'+identity+'-candidate-receipt.json' in receipts:continue
+                    git_sources[key]=(raw,digest,receipt,hashlib.sha256(receipt).hexdigest())
+                    prepared+=1
+                    yield {'key':key,'operation':'AUTO','_identity':identity,'_gitSource':source},len(raw)
+                  except (ValueError, subprocess.SubprocessError):
+                    print('MARE_ASSET_PUBLIC_SOURCE_SKIPPED',key,flush=True)
+                if examined>=12 or prepared>=2:break
+
+          if automatic:
+            listing={v['path_display'].lower():v for v in db.list() if isinstance(v.get('path_display'),str)}
+            # 기존 비공개 반환 영수증을 그대로 활용한다. 새 큐/장부를 만들지 않는다.
+            try:
+              page=db.rpc('files/list_folder',{'path':'/Vibe2Transfer/unassigned','recursive':False,'limit':2000})
+              while True:
+                for v in page.get('entries',[]):
+                  if v.get('.tag')=='file' and re.fullmatch(r'asset-prepare-[0-9a-f]{64}-candidate-receipt\.json',v.get('name','')):
+                    receipts[v['name']]=v
+                if not page.get('has_more'):break
+                page=db.rpc('files/list_folder/continue',{'cursor':page['cursor']})
+            except RuntimeError as e:
+              if str(e)!='DROPBOX_HTTP_409_PATH_NOT_FOUND':raise
+            req=[];keys=set();total_listed=0
+            try:
+              for item,size in select_public_originals(listing):
+                if total_listed+size>512*1024*1024:continue
+                req.append(item);keys.add(item['key']);total_listed+=size
+            except (ValueError,KeyError,subprocess.SubprocessError):
+              # Do not let an unavailable public metadata tree disable the existing Dropbox lane.
+              print('MARE_ASSET_PUBLIC_DISCOVERY_DEFERRED',flush=True)
+            print('MARE_ASSET_PUBLIC_GIT_CANDIDATES='+str(len(req)),flush=True)
+            for path,v in sorted(listing.items(),key=lambda kv:(0 if '/animals/' in kv[0] else 1,kv[0])):
+              m=re.fullmatch(r'/Vibe2Transfer/inbox/(?:_done/)?([A-Za-z]+)/([a-z0-9][a-z0-9_-]{1,60})\.glb',v['path_display'])
+              if not m or m[1] not in MODEL_KINDS:continue
+              key=m[1]+'/'+m[2]
+              if not any(public_pairs(m[1],m[2]+'.glb')):continue
+              proof_meta=listing.get(path+'.license.json')
+              size=v.get('size',0)
+              if key in keys or not proof_meta or type(size) is not int or not 20<=size<=MAX_MODEL:continue
+              if not all(re.fullmatch(r'[a-f0-9]{64}',str(x.get('content_hash',''))) for x in (v,proof_meta)):continue
+              identity=hashlib.sha256(('PUBLIC-ACTIONS-v1|'+key+'|'+v['content_hash']+'|'+proof_meta['content_hash']).encode()).hexdigest()
+              if 'asset-prepare-'+identity+'-candidate-receipt.json' in receipts:continue
+              if total_listed+size>512*1024*1024:continue
+              keys.add(key);total_listed+=size
+              req.append({'key':key,'operation':'AUTO','_identity':identity,'_remote':v['path_display'],'_modelHash':v['content_hash'],'_proofHash':proof_meta['content_hash']})
+              if len(req)>=60:break
+          else:
+            req=json.loads(os.environ['MARE_ASSET_PREPARE'])
+          if not isinstance(req,list) or not (0 if automatic else 1)<=len(req)<=60: raise ValueError('MARE_ASSET_BATCH_SIZE')
+          seen=set();jobs=[];expanded_count=0
+          for item in req:
+            allowed={'key','operation','eaveRatio','riseScale'}|({'_identity','_remote','_modelHash','_proofHash','_gitSource'} if automatic else set())
+            if not isinstance(item,dict) or set(item)-allowed: raise ValueError('MARE_ASSET_REQUEST_FIELDS')
+            key=item.get('key','');op=item.get('operation','AUTO')
+            if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',key) or key in seen: raise ValueError('MARE_ASSET_KEY')
+            kind,name=key.split('/')
+            if kind not in MODEL_KINDS or op not in ('AUTO','MOBILE','PREVIEW','ROOF','BUILDING_VARIANTS','ANIMAL_QUALITY'): raise ValueError('MARE_ASSET_OPERATION')
+            if op=='BUILDING_VARIANTS' and (automatic or kind not in ('Town','Castle','Interior')): raise ValueError('MARE_ASSET_BUILDING_VARIANTS_SCOPE')
+            expanded_count+=12 if op=='BUILDING_VARIANTS' else 1
+            if expanded_count>60: raise ValueError('MARE_ASSET_EXPANDED_BATCH_SIZE')
+            if op=='ROOF':
+              if kind not in ('Town','Castle','Interior') or type(item.get('riseScale')) not in (int,float) or not .75<=item['riseScale']<=1.30: raise ValueError('MARE_ASSET_ROOF_SPEC')
+              if 'eaveRatio' in item and (type(item['eaveRatio']) not in (int,float) or not .55<=item['eaveRatio']<=.88): raise ValueError('MARE_ASSET_ROOF_SPEC')
+            elif set(item)&{'eaveRatio','riseScale'}: raise ValueError('MARE_ASSET_UNEXPECTED_ROOF_SPEC')
+            if op=='ANIMAL_QUALITY' and kind!='Animals': raise ValueError('MARE_ASSET_ANIMAL_SCOPE')
+            seen.add(key);jobs.append((item,kind,name,op))
+          def fetch(path,limit,expected=None):
+            meta=db.rpc('files/get_metadata',{'path':path})
+            if expected is not None and meta.get('content_hash')!=expected: raise ValueError('MARE_ASSET_LISTING_CHANGED')
+            raw,err,sha=read_listed_bytes(db,path,limit,meta.get('size'),meta.get('content_hash'),False)
+            if err: raise ValueError('MARE_ASSET_SOURCE_CHANGED')
+            return raw,sha
+          rows=[];total=0;next_index=0
+          for item,kind,name,op in jobs:
+            index=next_index
+            next_index+=12 if op=='BUILDING_VARIANTS' else 1
+            try:
+              fn=name+'.glb'
+              if item.get('_gitSource'):
+                if not automatic or (item['_gitSource'] not in public_pairs(kind,fn)): raise ValueError('MARE_ASSET_PUBLIC_PROVENANCE_REQUIRED')
+                raw,sha,receipt,receipt_sha=git_sources.pop(item['key'])
+              else:
+                remote=item.get('_remote') or '/Vibe2Transfer/inbox/'+item['key']+'.glb'
+                try: raw,sha=fetch(remote,MAX_MODEL,item.get('_modelHash'))
+                except RuntimeError as exc:
+                  if automatic or str(exc)!='DROPBOX_HTTP_409_PATH_NOT_FOUND': raise
+                  remote='/Vibe2Transfer/inbox/_done/'+item['key']+'.glb'
+                  raw,sha=fetch(remote,MAX_MODEL)
+                receipt,receipt_sha=fetch(remote+'.license.json',MAX_PROOF,item.get('_proofHash'))
+              total+=len(raw)*(12 if op=='BUILDING_VARIANTS' else 1)
+              if total>512*1024*1024: raise ValueError('MARE_ASSET_BATCH_BYTES')
+              if model_container_problem(fn,raw): raise ValueError('MARE_ASSET_CONTAINER')
+              doc=json.loads(raw[20:20+int.from_bytes(raw[12:16],'little')])
+              if any('uri' in v for k in ('buffers','images') for v in doc.get(k,[])) or len(doc.get('buffers',[]))!=1: raise ValueError('MARE_ASSET_EXTERNAL_REFERENCE')
+              declared=json.loads(receipt)
+              # 필요한 기존 공개 부모만 희소 체크아웃에 추가한다. 입력 경로를 명령으로 실행하지 않는다.
+              parents=[v.get('repositoryPath','') for v in declared.get('originalFiles',[]) if isinstance(v,dict)]
+              paths=['roblox-games/mare-essentia/assets/inbox-hold/'+kind+'/'+fn+'.license.json']
+              for parent in parents:
+                if not re.fullmatch(r'roblox-games/mare-essentia/assets/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb',parent): raise ValueError('MARE_ASSET_PARENT_PATH')
+                paths.append(parent)
+              if len(paths)>33: raise ValueError('MARE_ASSET_PARENT_LIMIT')
+              subprocess.run(['git','sparse-checkout','add','--no-cone',*paths],env=git_env,check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              proof,reason=check_model_proof(kind,fn,raw,receipt,transfer_only=True,private_processing=False)
+              if reason or not proof: raise ValueError(reason or 'MARE_ASSET_SOURCE_RIGHTS_HELD')
+              if proof.get('license')!='CC0-1.0' or proof.get('redistributionAllowed') is False:
+                raise ValueError('MARE_ASSET_PUBLIC_CC0_REQUIRED')
+              # Untrusted Dropbox declarations alone cannot permit a public upload.
+              # Require the exact model and its exact licensing record already tracked on public main.
+              expected_blob=hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()
+              expected_proof=hashlib.sha1(('blob '+str(len(receipt))+'\0').encode()+receipt).hexdigest()
+              def git_blob(path):
+                return subprocess.check_output(['git','rev-parse','HEAD:'+path],env=git_env,text=True,timeout=15).strip()
+              if not any(git_blob(p)==expected_blob and git_blob(p+'.license.json')==expected_proof for p in public_pairs(kind,fn)):
+                raise ValueError('MARE_ASSET_PUBLIC_PROVENANCE_REQUIRED')
+              if op in ('ROOF','BUILDING_VARIANTS') and (proof.get('license')!='CC0-1.0' or doc.get('skins') or doc.get('animations')): raise ValueError('MARE_ASSET_ROOF_STATIC_CC0_REQUIRED')
+              actual=op
+              if op=='AUTO':
+                if kind=='Animals' and doc.get('skins') and doc.get('animations'):
+                  tris=sum(doc['accessors'][p['indices']]['count']//3 for m in doc.get('meshes',[]) for p in m.get('primitives',[]) if p.get('mode',4)==4 and 'indices' in p)
+                  actual='ANIMAL_QUALITY' if 0<tris<1000 else 'ANIMAL_TEXTURE'
+                else:actual='PREVIEW' if doc.get('skins') or doc.get('animations') else 'MOBILE'
+              if op=='BUILDING_VARIANTS':
+                # 같은 원본/권리 증빙/변형 번호의 완료 영수증만 재사용한다. 실패는 다시 가공할 수 있다.
+                for variant in range(12):
+                  job_index=index+variant
+                  try:
+                    identity=hashlib.sha256(('BUILDING_VARIANTS-v1|'+item['key']+'|'+sha+'|'+receipt_sha+'|'+str(variant)).encode()).hexdigest()
+                    directory=root/('asset-%02d'%job_index);directory.mkdir()
+                    (directory/'source.glb').write_bytes(raw)
+                    (directory/'source.glb.license.json').write_bytes(receipt)
+                    rows.append({'index':job_index,'key':item['key'],'operation':op,'autoIdentity':identity,'variantIndex':variant,
+                      'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':False})
+                  except Exception:
+                    rows.append({'index':job_index,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','registrationApproved':False})
+              else:
+                directory=root/('asset-%02d'%index);directory.mkdir()
+                (directory/'source.glb').write_bytes(raw)
+                (directory/'source.glb.license.json').write_bytes(receipt)
+                rows.append({'index':index,'key':item['key'],'operation':actual,'autoIdentity':item.get('_identity'),'sourceSha256':sha,'sourceReceiptSha256':receipt_sha,'sourceBytes':len(raw),'sourceLicense':proof['license'],'skinSafe':bool(doc.get('skins')),'eaveRatio':item.get('eaveRatio'),'riseScale':item.get('riseScale')})
+            except Exception as exc:
+              reason=str(exc) if isinstance(exc,ValueError) and re.fullmatch(r'(?:MODEL_|MARE_ASSET_)[A-Z0-9_]+',str(exc)) else 'MARE_ASSET_SOURCE_HELD'
+              if op=='BUILDING_VARIANTS':
+                rows.extend({'index':index+variant,'key':item['key'],'variantIndex':variant,'state':'SOURCE_HELD','reason':reason,'registrationApproved':False} for variant in range(12))
+              else: rows.append({'index':index,'key':item['key'],'state':'SOURCE_HELD','reason':reason,'registrationApproved':False})
+          (root/'asset-prepare-input.json').write_text(json.dumps(rows),encoding='utf-8')
+          print('MARE_ASSET_PREPARE_INPUT_COUNT='+str(sum('sourceSha256' in row for row in rows)),flush=True)
+          '@ | python3 -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_INPUT_FAILED' }
+      - name: Prepare existing models with native tools or Blender
+        if: ${{ env.MARE_ASSET_PREPARE != '' || env.MARE_ASSET_AUTO == 'true' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,subprocess,sys,re,threading,time
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          import glb_tool
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          repo=Path.cwd()
+          blender=os.environ['VIBE2_BLENDER_BINARY']
+          source_rows=json.loads((root/'asset-prepare-input.json').read_text(encoding='utf-8'))
+          learning_root=Path(os.environ['GITHUB_WORKSPACE'])/'wardrobe-learning'
+          revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=learning_root,text=True,timeout=20).strip()
+          if not re.fullmatch(r'[0-9a-f]{40}',revision):raise ValueError('MARE_ASSET_LEARNING_REVISION')
+          memory=json.loads(subprocess.check_output(['git','show',revision+':.vibe2/experience.json'],cwd=learning_root,timeout=20))
+          # Bound parallel Blender work to available memory on this Linux VM.
+          meminfo=Path('/proc/meminfo').read_text(encoding='ascii')
+          available_line=re.search(r'^MemAvailable:\s+(\d+)\s+kB$',meminfo,re.M)
+          available=int(available_line.group(1))*1024 if available_line else 0
+          maximum=Path('/sys/fs/cgroup/memory.max')
+          current=Path('/sys/fs/cgroup/memory.current')
+          if maximum.is_file() and current.is_file():
+            limit=maximum.read_text(encoding='ascii').strip()
+            if limit.isdecimal(): available=min(available,max(0,int(limit)-int(current.read_text(encoding='ascii').strip())))
+          cores=os.cpu_count() or 1
+          workers=max(1,min(60,cores-2,max(1,int((available-3*1024**3)//(512*1024**2)))))
+          blender_workers=max(1,min(workers,cores//2,max(1,int((available-3*1024**3)//(2*1024**3)))))
+          blender_slots=threading.BoundedSemaphore(blender_workers)
+          # 제한 시간 전 새 제작 시작을 멈추고 실제 완료 파일만 반환한다.
+          deadline=time.monotonic()+55*60
+          print('MARE_ASSET_WORKERS='+str(workers)+' BLENDER='+str(blender_workers),flush=True)
+          safe_env={k:v for k,v in os.environ.items() if k in ('PATH','LANG','LC_ALL')}
+          scratch=root/'blender-home'
+          scratch.mkdir(mode=0o700)
+          safe_env.update(HOME=str(scratch),TMPDIR=str(scratch),XDG_CACHE_HOME=str(scratch/'cache'))
+          def run_blender(script,args,directory):
+            with blender_slots:
+              if time.monotonic()>=deadline:raise TimeoutError('MARE_ASSET_BATCH_TIME_LIMIT')
+              result=subprocess.run([blender,'--background','--factory-startup','--disable-autoexec','--python-exit-code','1','--threads','2','--python',str(repo/script),'--',*map(str,args)],cwd=directory,env=safe_env,timeout=480,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              if result.returncode: raise ValueError('MARE_ASSET_BLENDER_FAILED')
+          # 기존 장부 대조를 단일 책임으로 통합한다. 이전 후보와 새 후보가 동일한 검증 기준을 사용한다.
+          def match_experience(row,recipe_only=False):
+            digest=row.get('candidateSha256')
+            building=row.get('operation')=='BUILDING_VARIANTS'
+            if recipe_only and not building:raise ValueError('MARE_ASSET_BUILDING_FEEDBACK_SCOPE')
+            verified=[];failed=[]
+            for record in memory.get('records',[]):
+              if not isinstance(record,dict) or record.get('verified') is not True or record.get('reusable') is not True or record.get('retrievalEligible') is False or record.get('quarantineReason') or record.get('infrastructureFailure') is True or record.get('gameId')!='mare-essentia' or str(record.get('engine','')).lower()!='roblox':continue
+              evidence={v for v in record.get('evidence',[]) if isinstance(v,str)}
+              if 'asset-source-sha256:'+row['sourceSha256'] not in evidence:continue
+              if recipe_only:
+                if {v for v in evidence if v.startswith('building-variant:')}!={'building-variant:v1:'+str(row['variantIndex'])}:continue
+                if not all(len([v for v in evidence if v.startswith(prefix)])==1 and any(re.fullmatch(pattern,v) for v in evidence) for prefix,pattern in (
+                    ('asset-source-sha256:',r'asset-source-sha256:[0-9a-f]{64}'),('asset-sha256:',r'asset-sha256:[0-9a-f]{64}'),('asset-authoring-evidence-sha256:',r'asset-authoring-evidence-sha256:[0-9a-f]{64}'))):continue
+              elif not digest or 'asset-sha256:'+digest not in evidence:continue
+              if any(re.fullmatch(r'(?:infrastructure|infra)[ _-]?failure\s*[:=]\s*(?:true|yes|1)',v,re.I) for v in evidence):continue
+              ident=record.get('id')
+              if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',ident):continue
+              required={'ROBLOX_OPEN_CLOUD_ASSET_RUNTIME_BINDING_PASS','roblox-open-cloud-runtime:PASS'}
+              if building:
+                if not recipe_only and 'asset-authoring-evidence-sha256:'+row['nativeEvidenceSha256'] not in evidence:continue
+                if not all(any(re.fullmatch(pattern,v) for v in evidence) for pattern in (
+                    r'source-revision:[0-9a-f]{40}',r'artifact-id:\S+',r'(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*',r'(?:runtime-evidence-ref|qa-evidence-ref):\S+')):continue
+                required|={'roblox-open-cloud-exact-candidate:PASS','provider:ROBLOX_OFFICIAL_CLOUD_API_ONLY','roblox-independent-qa:PASS','roblox-regression:PASS'}
+              outcome=str(record.get('outcome','')).upper()
+              if outcome=='FAIL' and (record.get('failureCause') or record.get('avoidPatterns')):
+                if not building or (record.get('failureCause') and evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):
+                  failed.append(ident)
+              elif outcome=='PASS' and required<=evidence and (not building or not evidence&{'VERIFIED_BUILDING_GRAMMAR_FAILURE','verified-marker:VERIFIED_BUILDING_GRAMMAR_FAILURE'}):verified.append(ident)
+            return {'learningRevision':revision,'matchingVerifiedExperienceIds':sorted(set(verified)),
+              'matchingFailureExperienceIds':sorted(set(failed))}
+          def prepare(row):
+            if 'sourceSha256' not in row: return row
+            if row.get('state')=='ALREADY_PREPARED':
+              # 실패가 성공보다 우선한다. 기존 영수증은 덮어쓰지 않고 현재 장부의 판정을 요약에 남긴다.
+              result={**row,**match_experience(row),'outputs':[]}
+              if result['matchingFailureExperienceIds']:result['state']='VERIFIED_VARIANT_REJECTED'
+              elif result['matchingVerifiedExperienceIds']:result['state']='VERIFIED_VARIANT_REUSE'
+              else:result['state']='ALREADY_PREPARED'
+              return result
+            if time.monotonic()>=deadline:return {**row,'state':'DEFERRED','registrationApproved':False,'runtimeVerified':False,'outputs':[]}
+            directory=root/('asset-%02d'%row['index']);src=directory/'source.glb';out=directory/'candidate.glb'
+            result={**row,'state':'HELD','registrationApproved':False,'runtimeVerified':False,'newExperienceAwarded':False,'outputs':[]}
+            if row.get('operation')=='BUILDING_VARIANTS':result['buildingRecipeFeedback']=recipe_feedback[row['index']]
+            try:
+              if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
+              if glb_tool.np is None: raise ValueError('MARE_ASSET_NUMPY_UNAVAILABLE')
+              before=glb_tool.inspect(str(src),row['key'].split('/')[0])
+              if before['fail'] or not before['tris']: raise ValueError('MARE_ASSET_SOURCE_INSPECTION_FAILED')
+              result['trianglesBefore']=before['tris']
+              op=row['operation']
+              if op=='MOBILE':
+                result['processingNotes']=glb_tool.mobile(str(src),str(out),.65,row['skinSafe'])
+              elif op=='ANIMAL_TEXTURE':
+                # 동일 원본/후보를 기존 무료 Blender 렌더로 비교할 수 있도록 실제 입력 증빙을 보존한다.
+                views=directory/'views';views.mkdir()
+                audit=directory/'audit.json'
+                run_blender('tools/vibe_mesh_audit.py',['--input',src,'--output',audit,'--source-preview-dir',views],directory)
+                measured=json.loads(audit.read_text(encoding='utf-8'))
+                if measured.get('sourcePreview',{}).get('sourceSha256')!=row['sourceSha256']:raise ValueError('MARE_ASSET_PREVIEW_IDENTITY')
+                result['outputs'].append('audit.json')
+                result['outputs']+=['views/'+p.name for p in sorted(views.glob('*.png'))]
+                result['processingNotes']=glb_tool.mobile(str(src),str(out),1.,True,512,learning_root)
+              elif op in ('ROOF','BUILDING_VARIANTS'):
+                if op=='BUILDING_VARIANTS':architecture={'variantIndex':row['variantIndex']}
+                else:
+                  architecture={'riseScale':row['riseScale']}
+                  if row.get('eaveRatio') is None:architecture['autoEave']=True
+                  else:architecture['eaveRatio']=row['eaveRatio']
+                recipe={'bodyPlan':'WORLD','detail':'KEEP','architecture':architecture}
+                native=directory/'native'
+                run_blender('assets/native-authoring/build-game-visual.py',['--output',native,'--asset-id','mare-essentia-'+row['key'].split('/')[1],'--profile','building','--target','roblox','--source-model',src,'--source-license','CC0-1.0','--library-parent-id',row['key'].replace('/','-'),'--library-source-sha256',row['sourceSha256'],'--reconstruct-json',json.dumps(recipe,separators=(',',':'))],directory)
+                proof=json.loads((native/'evidence.json').read_text(encoding='utf-8'))
+                candidate=(native/'asset.glb').read_bytes()
+                if proof.get('artifactHash')!=hashlib.sha256(candidate).hexdigest() or proof.get('productionVerified') is not False or proof.get('pbrMeshQa',{}).get('pass') is not True: raise ValueError('MARE_ASSET_NATIVE_PROOF')
+                if op=='BUILDING_VARIANTS':
+                  variant=proof.get('meshReconstruction',{}).get('structuralRecognition',{}).get('variant',{})
+                  if variant.get('index')!=row['variantIndex'] or variant.get('sourceSha256')!=row['sourceSha256'] or variant.get('requestedAmplitudeRetained') is not True:
+                    raise ValueError('MARE_ASSET_VARIANT_PROOF')
+                out.write_bytes(candidate)
+                result['nativeEvidenceSha256']=hashlib.sha256((native/'evidence.json').read_bytes()).hexdigest()
+                if op=='BUILDING_VARIANTS':
+                  # 독립 검토용 후보 식별자만 반환하며 검증 성공이나 경험 승격을 주장하지 않는다.
+                  result['buildingReviewCandidateEvidence']=['asset-source-sha256:'+row['sourceSha256'],
+                    'asset-sha256:'+hashlib.sha256(candidate).hexdigest(),
+                    'asset-authoring-evidence-sha256:'+result['nativeEvidenceSha256'],'building-variant:v1:'+str(row['variantIndex'])]
+                result['outputs'].append('native/evidence.json')
+              else:
+                views=directory/'views';views.mkdir()
+                audit=directory/'audit.json'
+                args=['--input',src,'--output',audit,'--source-preview-dir',views]
+                if op=='ANIMAL_QUALITY': args+=['--animal-quality-candidate','--candidate-output',views/'quality.glb']
+                run_blender('tools/vibe_mesh_audit.py',args,directory)
+                measured=json.loads(audit.read_text(encoding='utf-8'))
+                if measured.get('sourcePreview',{}).get('sourceSha256')!=row['sourceSha256']: raise ValueError('MARE_ASSET_PREVIEW_IDENTITY')
+                result['outputs'].append('audit.json')
+                result['outputs'] += ['views/'+p.name for p in sorted(views.glob('*.png'))]
+                if op=='ANIMAL_QUALITY':
+                  quality=measured.get('candidate',{})
+                  raw=(views/'quality.glb').read_bytes() if quality.get('created') is True else b''
+                  if not raw or quality.get('sha256')!=hashlib.sha256(raw).hexdigest(): raise ValueError('MARE_ASSET_QUALITY_HELD')
+                  out.write_bytes(raw)
+                else: result['state']='MEASURED_ONLY'
+              if out.is_file():
+                after=glb_tool.inspect(str(out),row['key'].split('/')[0])
+                raw=out.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+                if after['fail'] or not after['tris']: raise ValueError('MARE_ASSET_CANDIDATE_INSPECTION_FAILED')
+                result.update(trianglesAfter=after['tris'],candidateBytes=len(raw),candidateSha256=digest)
+                if op in ('ANIMAL_TEXTURE','ANIMAL_QUALITY'):
+                  # 실제 강화본 자체의 세 방향 렌더. 원본 사진을 후보 사진으로 재사용하지 않는다.
+                  candidate_views=directory/'candidate-views';candidate_views.mkdir()
+                  candidate_audit=directory/'candidate-audit.json'
+                  run_blender('tools/vibe_mesh_audit.py',['--input',out,'--output',candidate_audit,'--source-preview-dir',candidate_views],directory)
+                  preview=json.loads(candidate_audit.read_text(encoding='utf-8')).get('sourcePreview',{})
+                  if preview.get('sourceSha256')!=digest:raise ValueError('MARE_ASSET_CANDIDATE_PREVIEW_IDENTITY')
+                  frames=preview.get('frames',[])
+                  if [f.get('name') for f in frames]!=['front.png','rear.png','side.png']:raise ValueError('MARE_ASSET_CANDIDATE_PREVIEW_FRAMES')
+                  result['candidatePreview']={'sourceSha256':digest,'frames':[],'registrationApproved':False,'visualQualityApproved':False}
+                  for f in frames:
+                    p=candidate_views/f['name'];image=p.read_bytes()
+                    if len(image)!=f['bytes'] or hashlib.sha256(image).hexdigest()!=f['sha256']:raise ValueError('MARE_ASSET_CANDIDATE_PREVIEW_HASH')
+                    name='candidate-'+f['name'];(views/name).write_bytes(image)
+                    result['candidatePreview']['frames'].append({**f,'name':name})
+                    result['outputs'].append('views/'+name)
+                result.update(match_experience(result))
+                if result['matchingFailureExperienceIds']:raise ValueError('MARE_ASSET_VERIFIED_FAILURE_REUSE_BLOCKED')
+                if digest!=row['sourceSha256']:
+                  result['state']='PRIVATE_CANDIDATE';result['outputs'].append('candidate.glb')
+                else: result['state']='UNCHANGED'
+              if hashlib.sha256(src.read_bytes()).hexdigest()!=row['sourceSha256']: raise ValueError('MARE_ASSET_ORIGINAL_CHANGED')
+            except TimeoutError:
+              result['state']='DEFERRED';result['outputs']=[]
+            except Exception as exc:
+              result['state']='HELD';result['outputs']=[]
+              result['reason']=str(exc) if isinstance(exc,ValueError) and re.fullmatch(r'(?:MARE_ASSET_|SOURCE_PREVIEW_)[A-Z0-9_]+',str(exc)) else 'MARE_ASSET_PREPARE_FAILED'
+            (directory/'candidate-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+            return result
+          # 검증된 동일 원본/변형 문법만 가공 순서에 반영. 실패는 후순위로 재시도하고 수치는 변경하지 않는다.
+          recipe_feedback={row['index']:match_experience(row,recipe_only=True) for row in source_rows
+                           if row.get('operation')=='BUILDING_VARIANTS' and 'sourceSha256' in row and row.get('state')!='ALREADY_PREPARED'}
+          def preparation_priority(row):
+            feedback=recipe_feedback.get(row['index'],{})
+            return (2 if feedback.get('matchingFailureExperienceIds') else 0 if feedback.get('matchingVerifiedExperienceIds') else 1,row['index'])
+          with ThreadPoolExecutor(max_workers=workers) as pool:
+            results=sorted(pool.map(prepare,sorted(source_rows,key=preparation_priority)),key=lambda row:row['index'])
+          (root/'asset-prepare-summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('MARE_ASSET_PREPARE_CANDIDATES='+str(sum(row.get('state')=='PRIVATE_CANDIDATE' for row in results)),flush=True)
+          '@ | python3 -I -B -
+          if ($LASTEXITCODE -ne 0) { throw 'MARE_ASSET_PREPARE_FAILED' }
+      - name: Stage only permitted candidate models and a minimal public summary
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
+        id: stage_public_candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          root=Path(os.environ['WARDROBE_PRIVATE'])
+          release=Path(os.environ['RUNNER_TEMP'])/'mare-vibe-public-candidates'
+          release.mkdir(mode=0o700)
+          rows=json.loads((root/'asset-prepare-summary.json').read_text(encoding='utf-8'))
+          out=[]
+          for row in rows:
+            if row.get('state')!='PRIVATE_CANDIDATE':continue
+            if (row.get('sourceLicense')!='CC0-1.0' or row.get('registrationApproved') is not False
+                or row.get('runtimeVerified') is not False or 'candidate.glb' not in row.get('outputs',[])
+                or not re.fullmatch(r'[A-Za-z]+/[a-z0-9][a-z0-9_-]{1,60}',row['key'])):
+              raise ValueError('MARE_PUBLIC_CANDIDATE_SCOPE')
+            path=root/('asset-%02d'%row['index'])/'candidate.glb'
+            if path.resolve()!=path or not path.is_file():raise ValueError('MARE_PUBLIC_CANDIDATE_PATH')
+            payload=path.read_bytes()
+            digest=hashlib.sha256(payload).hexdigest()
+            if digest!=row['candidateSha256'] or not 20<len(payload)<=50*1024*1024 or len(payload)!=row['candidateBytes']:
+              raise ValueError('MARE_PUBLIC_CANDIDATE_BYTES')
+            json_end=20+int.from_bytes(payload[12:16],'little')
+            if payload[:8]!=b'glTF\x02\x00\x00\x00' or int.from_bytes(payload[8:12],'little')!=len(payload) or not 20<json_end<len(payload):
+              raise ValueError('MARE_PUBLIC_CANDIDATE_GLB')
+            doc=json.loads(payload[20:json_end])
+            if len(doc.get('buffers',[]))!=1 or any('uri' in v for k in ('buffers','images') for v in doc.get(k,[])):
+              raise ValueError('MARE_PUBLIC_CANDIDATE_EXTERNAL_REFERENCE')
+            name=row['key'].replace('/','-')+'-'+digest[:16]+'.glb'
+            target=release/name
+            if target.exists():
+              if hashlib.sha256(target.read_bytes()).hexdigest()!=digest:raise ValueError('MARE_PUBLIC_CANDIDATE_NAME_CONFLICT')
+            else:target.write_bytes(payload)
+            out.append({'model':name,'sha256':digest,'bytes':len(payload),'sourceLicense':'CC0-1.0','runtimeVerified':False,'registrationApproved':False})
+          summary={'stage':'PUBLIC_REVIEW_ONLY','models':out,'considered':len(rows),'held':sum(r.get('state') in ('HELD','SOURCE_HELD') for r in rows)}
+          (release/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
+          print('MARE_PUBLIC_CANDIDATES='+str(len(out)),flush=True)
+          PY
+      - name: Store public review candidates in GitHub Actions
+        if: ${{ env.MARE_RESIDENT_PREPARE != 'true' }}
+        id: store_public_candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-vibe-public-candidates
+          path: ${{ runner.temp }}/mare-vibe-public-candidates/
+          if-no-files-found: error
+          retention-days: 7
+      # Only tiny private deduplication records remain in Dropbox. No binary, render or summary is written there.
+      - name: Record completed public storage for scheduled deduplication
+        if: ${{ env.MARE_ASSET_AUTO == 'true' && steps.store_public_candidate.outcome == 'success' }}
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          PUBLIC_ARTIFACT_ID: ${{ steps.store_public_candidate.outputs.artifact-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import json,os,re,sys,time
+          from pathlib import Path
+          sys.path.insert(0,str(Path('tools/devloop').resolve()))
+          from dropbox_inbox import Dropbox
+          artifact=os.environ.get('PUBLIC_ARTIFACT_ID','')
+          if not re.fullmatch(r'[1-9][0-9]*',artifact):raise ValueError('MARE_PUBLIC_ARTIFACT_ID')
+          rows=json.loads((Path(os.environ['WARDROBE_PRIVATE'])/'asset-prepare-summary.json').read_text(encoding='utf-8'))
+          db=Dropbox()
+          for row in rows:
+            identity=row.get('autoIdentity') or ''
+            if row.get('state') not in ('PRIVATE_CANDIDATE','MEASURED_ONLY','UNCHANGED') or not re.fullmatch(r'[0-9a-f]{64}',identity):continue
+            dst='/Vibe2Transfer/unassigned/asset-prepare-'+identity+'-candidate-receipt.json'
+            record={'autoIdentity':identity,'artifactId':artifact,'runId':os.environ['GITHUB_RUN_ID'],'state':row['state'],'registrationApproved':False}
+            for attempt in range(5):
+              try:
+                db.upload(dst,json.dumps(record,separators=(',',':')).encode())
+                break
+              except RuntimeError as exc:
+                if str(exc) not in ('DROPBOX_HTTP_429','DROPBOX_HTTP_409_PATH_TOO_MANY_WRITE_OPERATIONS') or attempt==4:raise
+                time.sleep(2**(attempt+1))
+          PY
+      # Same existing two-hour runner; the cache contains only a success marker.
+      # Never cache assets, renders, per-item measurements, or native-wear evidence.
+      - name: Fingerprint current resident processing inputs
+        id: resident_inputs
+        if: ${{ env.MARE_ASSET_AUTO == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          key=$(
+            {
+              git ls-tree -r HEAD -- roblox-games/mare-essentia/assets/people roblox-games/mare-essentia/assets/inbox/People roblox-games/mare-essentia/assets/inbox-hold/People roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1 company-learning/platform-release-roadmap.json
+              python3 -I -B -c 'import json; d=json.load(open("roblox-games/mare-essentia/assets-registered.json"))["assets"]; print(json.dumps({k:v for k,v in d.items() if k.startswith("People/")},sort_keys=True))'
+              "$VIBE2_BLENDER_BINARY" --version
+              printf '\nprivate-resident-processing-v1\n'
+            } | sha256sum | cut -d ' ' -f 1
+          )
+          [[ "$key" =~ ^[a-f0-9]{64}$ ]]
+          printf 'key=mare-resident-preparation-v1-%s\n' "$key" >> "$GITHUB_OUTPUT"
+      - name: Check whether these resident originals were already prepared
+        id: resident_completed
+        if: ${{ env.MARE_ASSET_AUTO == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/mare-resident-complete
+          key: ${{ steps.resident_inputs.outputs.key }}
+          lookup-only: true
+      - name: Prepare existing resident wardrobe in private runner storage
+        id: resident_measure
+        if: ${{ env.MARE_RESIDENT_PREPARE == 'true' || (env.MARE_ASSET_AUTO == 'true' && steps.resident_completed.outputs.cache-hit != 'true') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=0
+          budget=()
+          if [[ "$MARE_ASSET_AUTO" == true ]]; then budget=(timeout --kill-after=15s 10m); fi
+          "${budget[@]}" "$VIBE2_BLENDER_BINARY" --background --factory-startup --disable-autoexec --python-exit-code 1 \
+            --python roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py -- \
+            --resident-inventory --private-output "$WARDROBE_PRIVATE/resident" \
+            --learning-root "$GITHUB_WORKSPACE/wardrobe-learning" >"$WARDROBE_PRIVATE/resident-blender.log" 2>&1 || code=$?
+          if [[ -f "$WARDROBE_PRIVATE/resident/resident-fit-inventory.json" ]]; then
+            sed -nE '/^MARE_RESIDENT_FIT_(INVENTORY|RECOVERY)=\{[a-zA-Z0-9_",: {}-]+\}$/p' "$WARDROBE_PRIVATE/resident-blender.log"
+          else
+            echo 'MARE_RESIDENT_FIT_OUTPUT_MISSING'
+            if [[ "$code" == 0 ]]; then code=1; fi
+          fi
+          if [[ "$MARE_ASSET_AUTO" != true ]]; then exit "$code"; fi
+          if [[ "$code" != 0 ]]; then
+            echo '기존 주민 복장 준비 미완료. 자동 재시도 대상이며 착용 검증과는 별개.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          install -d -m 700 "$RUNNER_TEMP/mare-resident-complete"
+          printf 'completed\n' > "$RUNNER_TEMP/mare-resident-complete/marker"
+          echo 'complete=true' >> "$GITHUB_OUTPUT"
+      - name: Remember successful resident preparation without asset data
+        if: ${{ env.MARE_ASSET_AUTO == 'true' && steps.resident_measure.outputs.complete == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/mare-resident-complete
+          key: ${{ steps.resident_inputs.outputs.key }}
   register:
-    if: ${{ (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10792746752' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
       MARE_STUDIO_REREGISTER: ${{ inputs.studio_reregister || false }}
-      MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}
-      MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) }}
+      # Dropbox notifications use the same backlog recovery as the periodic scan.
+      # The approved-image recovery step below enables image registration when work is ready.
+      MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || inputs.scheduled_recovery == true }}
+      # 일반 main 등록 재호출도 기존 무료 원본 수집을 계속한다. 명시적 Studio/선박/교역품/게시 작업은 제외한다.
+      MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true) }}
     steps:
       - name: Validate explicit Studio card recovery inputs
         if: ${{ inputs.studio_reregister == true }}
@@ -119,6 +836,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             .github/workflows
+            .github/actions/prepare-ollama
             company-learning
             tools
             qa
@@ -127,6 +845,7 @@ jobs:
 
       # [무료 원본 검수] 마지막 커밋의 파일 목록 대신 실제 push 전후 트리를 비교한다.
       - name: Resolve source preview changes in push range
+        id: classify_asset_push
         if: ${{ github.event_name == 'push' && env.MARE_ANIMAL_PREVIEW != 'true' }}
         env:
           PUSH_BEFORE: ${{ github.event.before }}
@@ -144,13 +863,63 @@ jobs:
               exit 0
             fi
           done
-          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py .github/workflows/owner-mare-essentia-assets.yml)"; then
+          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py tools/mare-essentia-upload-assets.mjs .github/workflows/owner-mare-essentia-assets.yml)"; then
             echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
             exit 0
           fi
           if [[ -n "$changed" ]]; then
             echo 'MARE_ANIMAL_PREVIEW=true' >> "$GITHUB_ENV"
             echo 'MARE_SOURCE_PREVIEW_PUSH_CHANGE=YES'
+          fi
+          # Route a flat CardArt image/sidecar + approval-ledger push to the same registrar.
+          # Use the full diff. Mixed, empty, and unrecognized pushes keep the ordinary route.
+          changed_paths="$(mktemp)"
+          git diff --no-renames --name-only -z "$PUSH_BEFORE" "$PUSH_AFTER" > "$changed_paths" || exit 0
+          card_image=false
+          card_only=true
+          receipt_only=true
+          card_ledger_changed=false
+          receipt_source_count=0
+          receipt_sidecar_count=0
+          declare -A receipt_sources=() receipt_sidecars=()
+          receipt_pattern='^roblox-games/mare-essentia/assets/cardart/src/reviewed-dropbox/((eu|ea|me|nw|af|sa)_(0[1-9]|[1-4][0-9]))/([a-f0-9]{64})\.png(\.review\.json)?$'
+          while IFS= read -r -d '' changed_path; do
+            case "$changed_path" in
+              roblox-games/mare-essentia/assets/APPROVED_IMAGES.json) card_ledger_changed=true ;;
+              *)
+                if [[ "$changed_path" =~ ^roblox-games/mare-essentia/assets/cardart/[a-zA-Z0-9_-]+\.(jpg|jpeg|png)(\.license\.json)?$ ]]; then
+                  [[ "$changed_path" == *.license.json ]] || card_image=true
+                else
+                  card_only=false
+                fi
+                if [[ "$changed_path" =~ $receipt_pattern ]]; then
+                  exact="${BASH_REMATCH[1]}/${BASH_REMATCH[4]}"
+                  if [[ "$changed_path" == *.review.json ]]; then
+                    receipt_sidecars["$exact"]=1
+                    receipt_sidecar_count=$((receipt_sidecar_count+1))
+                  else
+                    receipt_sources["$exact"]=1
+                    receipt_source_count=$((receipt_source_count+1))
+                  fi
+                else
+                  receipt_only=false
+                fi
+                ;;
+            esac
+          done < "$changed_paths"
+          rm -f "$changed_paths"
+          if [[ "$receipt_only" == true && "$card_ledger_changed" == true && $receipt_source_count -gt 0 && $receipt_source_count -eq $receipt_sidecar_count ]]; then
+            for exact in "${!receipt_sources[@]}"; do
+              if [[ "${receipt_sidecars[$exact]:-0}" != 1 ]]; then receipt_only=false; fi
+            done
+            if [[ "$receipt_only" == true ]]; then
+              printf '%s\n' "${!receipt_sources[@]}" | sort > "$RUNNER_TEMP/mare-card-receipt-push-scope"
+              echo 'receipt_only=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          if [[ "$card_only" == true && "$card_image" == true ]]; then
+            echo 'MARE_CARD_ART_FAST=true' >> "$GITHUB_ENV"
+            echo 'MARE_CARD_ART_FAST=YES'
           fi
 
       - uses: actions/setup-node@v4
@@ -162,11 +931,111 @@ jobs:
       # 자동 검사(이름·형식·크기·256색 금지·중복)만 통과하면 기존 register_asset.py 로 정식 폴더에 넣는다.
       # main 직접 쓰기 금지 규칙: 후보 브랜치 → PR → 기존 3개 검사(gates·qa·discover-and-verify) 통과 후에만 병합.
       # 다음 정기 실행이 통과한 후보 PR 을 병합하고, 봇 병합은 push 를 일으키지 않으므로 기존 등록기를 main 에서 다시 부른다.
-      # 열린 후보 PR 이 있으면 새로 가져오지 않는다(충돌 방지). 정기·드롭박스 알림·기존 정기 복구 실행에서 돈다.
+      # 병합 가능한 후보나 검사 중인 후보가 있으면 기다린다. 충돌이 확인된 이전 PR은 원본 보존 상태로 두고 새 main 반입을 막지 않는다.
       # [인증] 전용 앱은 현재 저장소 후보 PR 작성에만 쓰고, 검사 통과 후 병합·등록은 기존 토큰 경로를 유지한다.
+
+      # Scheduling only: canonical uploader still re-checks provenance, replacement policy, and grants.
+      - name: Route existing verified card receipts before model preparation
+        if: ${{ steps.classify_asset_push.outputs.receipt_only == 'true' || inputs.card_receipt_recovery == true }}
+        env:
+          MARE_CARD_RECEIPT_EXPLICIT: ${{ inputs.card_receipt_recovery == true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$MARE_CARD_RECEIPT_EXPLICIT" == true ]]; then
+            printf 'MARE_CARD_ART_FAST=true\nMARE_ANIMAL_PREVIEW=false\nMARE_MODELS_ONLY=true\nMARE_CARD_RECEIPT_EMPTY=true\n' >> "$GITHUB_ENV"
+          fi
+          python3 - <<'PYRECEIPT'
+          import hashlib,json,os,pathlib,re,struct
+          game=pathlib.Path('roblox-games/mare-essentia')
+          assets=game/'assets'
+          def doc(path):
+              return json.loads(path.read_text(encoding='utf-8'))
+          approval=doc(assets/'APPROVED_IMAGES.json')
+          registered=doc(game/'assets-registered.json')
+          sealed=doc(assets/'cardart/SEALED.json').get('sealed',{})
+          safety=doc(pathlib.Path('company-learning/platform-release-roadmap.json'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+          excluded=registered.get('excludedImageReceipts',{})
+          held_hashes={row.get('sourceSha256') for row in excluded.values()}
+          held_paths=set()
+          held_ids=set()
+          for row in safety['blockedAssets']:
+              held_hashes.update(row.get('sha256',[]))
+              held_paths.update(row.get('sourcePaths',[]))
+              held_ids.update(map(str,row.get('assetIds',[])))
+          explicit=os.environ['MARE_CARD_RECEIPT_EXPLICIT']=='true'
+          scope=None if explicit else set((pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-card-receipt-push-scope').read_text().splitlines())
+          checks=('subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights')
+          limit=20*1024*1024
+          def regular(path,maximum):
+              return not path.is_symlink() and path.is_file() and path.stat().st_size<=maximum
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          pending=set()
+          for key,row in approval.get('dropboxPending',{}).items():
+              match=re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))',key)
+              if not match or not isinstance(row,dict) or key in excluded:
+                  continue
+              name=match[1]
+              review=row.get('review')
+              digest=review.get('sourceSha256') if isinstance(review,dict) else None
+              if not re.fullmatch(r'[a-f0-9]{64}',str(digest)) or digest in held_hashes or name in sealed:
+                  continue
+              exact=f'{name}/{digest}'
+              if scope is not None and exact not in scope:
+                  continue
+              if (review.get('sourceFile')!=f'assets/cardart/src/{name}-original.png'
+                  or review.get('sourceType')!='IMAGE_GENERATION_MODEL'
+                  or review.get('reviewer')!='VIBE_AGENT_VISUAL_REVIEW' or review.get('license')!='PROJECT_ORIGINAL_ART'
+                  or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(review.get('reviewedAt','')))
+                  or not all(review.get(k) is True for k in checks)):
+                  continue
+              src=assets/'cardart/src/reviewed-dropbox'/name/(digest+'.png')
+              receipt=src.with_suffix('.png.review.json')
+              active=assets/'cardart'/(name+'.png')
+              if src.as_posix() in held_paths or active.as_posix() in held_paths:
+                  continue
+              old=registered['assets'].get(key)
+              old_sha=review.get('replacesSha256')
+              old_id=str(review.get('replacesAssetId',''))
+              replacing='replacesSha256' in review or 'replacesAssetId' in review
+              try:
+                  if not regular(src,limit) or not regular(receipt,32768):
+                      continue
+                  raw=src.read_bytes()
+                  if (not 50000<=len(raw)==row.get('bytes') or raw[:8]!=b'\x89PNG\r\n\x1a\n'
+                      or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6) or hashlib.sha256(raw).hexdigest()!=digest):
+                      continue
+                  w,h=struct.unpack_from('>II',raw,16)
+                  if (w!=row.get('width') or h!=row.get('height') or not 1049<=w<=4096 or not 1499<=h<=4096 or abs(w*10-h*7)>h*.05
+                      or doc(receipt)!={'card':key,'bytes':len(raw),'width':w,'height':h,'review':review}
+                      or any(active.with_suffix(ext).exists() for ext in ('.jpg','.jpeg'))):
+                      continue
+                  if replacing:
+                      if (not re.fullmatch(r'[a-f0-9]{64}',str(old_sha)) or digest==old_sha
+                          or not re.fullmatch(r'[1-9][0-9]*',old_id) or old_id in held_ids or not isinstance(old,dict)
+                          or old.get('assetType')!='Image' or str(old.get('assetId',''))!=old_id or old.get('source')!=active.as_posix()
+                          or old.get('sourceSha256')!=old_sha or old.get('usePermissionGranted') is not True
+                          or approval.get('approved',{}).get(key)!=old_sha or not regular(active,limit) or sha(active)!=old_sha):
+                          continue
+                  elif (old is not None or key in approval.get('approved',{}) or key in approval.get('modelOriginals',{})
+                        or active.is_symlink() or active.exists() and (not regular(active,limit) or sha(active)!=digest)):
+                      continue
+              except (OSError,ValueError,TypeError):
+                  continue
+              pending.add(exact)
+              if explicit:
+                  break
+          ready=safety.get('enabled') is True and (bool(pending) if explicit else bool(scope) and pending==scope)
+          if ready:
+              with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as out:
+                  out.write('MARE_CARD_ART_FAST=true\nMARE_CARD_RECEIPT_PRIORITY=true\nMARE_ANIMAL_PREVIEW=false\nMARE_MODELS_ONLY=false\nMARE_CARD_RECEIPT_EMPTY=false\n')
+          print('MARE_CARD_RECEIPT_PREPARATION='+('READY' if ready else 'NO_ELIGIBLE_RECEIPT'))
+          PYRECEIPT
+
       - name: Create scoped Dropbox intake app token
         id: dropbox_intake_app
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true)) }}
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
@@ -176,7 +1045,7 @@ jobs:
           permission-pull-requests: write
           permission-actions: write
       - name: Import all Dropbox inbox assets (auto-checked)
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')) }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-'))) }}
         continue-on-error: true
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -188,25 +1057,52 @@ jobs:
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
+          echo "DROPBOX_INBOX_TRIGGER $GITHUB_EVENT_NAME"
           # 1) 검사를 통과한 이전 후보 PR 병합 → 등록기 재개
           event_head=""
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
             event_head="$(jq -r '.workflow_run.head_sha // empty' "$GITHUB_EVENT_PATH")"
             [[ "$event_head" =~ ^[a-f0-9]{40}$ ]] || exit 1
           fi
-          open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
+          open_prs="$(gh api --paginate "repos/$repo/pulls?state=open&base=main&per_page=100" | jq -r --arg repo "$repo" --arg event_head "$event_head" '.[] | select(.draft == false and .head.repo.full_name == $repo and (.head.ref | test("^mare-dropbox-inbox-[0-9]+$")) and ($event_head == "" or .head.sha == $event_head)) | "\(.number) \(.head.sha)"')"
+          candidate_waiting=false
           if [[ -n "$open_prs" ]]; then
             while read -r num sha; do
               [[ "$num" =~ ^[0-9]+$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || continue
+              # Uncomputed mergeability or an API error must not unblock a competing intake.
+              candidate="$(gh api "repos/$repo/pulls/$num")"
+              # GitHub starts the mergeability calculation on the first GET. A
+              # bounded repeat distinguishes a real conflict from a pending computation.
+              for probe in 1 2 3; do
+                if ! jq -e '.mergeable == null or .mergeable_state == "unknown"' <<< "$candidate" >/dev/null; then break; fi
+                sleep "$probe"
+                candidate="$(gh api "repos/$repo/pulls/$num")"
+              done
+              if ! jq -e --arg repo "$repo" --arg sha "$sha" '
+                .state == "open" and .draft == false and .head.repo.full_name == $repo and .head.sha == $sha
+                and .base.ref == "main"
+              ' <<< "$candidate" >/dev/null; then
+                echo "DROPBOX_INBOX_CANDIDATE_CHANGED $num $sha"
+                candidate_waiting=true
+                continue
+              fi
+              if jq -e '.mergeable == false and .mergeable_state == "dirty"' <<< "$candidate" >/dev/null; then
+                echo "DROPBOX_INBOX_CANDIDATE_CONFLICT $num $sha"
+                continue
+              fi
+              candidate_waiting=true
               checks="$(gh api --paginate "repos/$repo/commits/$sha/check-runs?filter=latest&per_page=100" | jq -s '[.[].check_runs[]]')"
               states="$(jq -r --arg sha "$sha" '[.[] | select(.head_sha == $sha and .app.slug == "github-actions" and (.name == "gates" or .name == "qa" or .name == "discover-and-verify"))] | group_by(.name) | map({name: .[0].name, pass: all(.[]; .status == "completed" and .conclusion == "success")}) | if length == 3 and all(.[]; .pass) then "success" else "pending_or_failed" end' <<< "$checks")"
               echo "DROPBOX_INBOX_CANDIDATE $num $states"
               if [[ "$states" == "success" ]]; then
                 gh api -X PUT "repos/$repo/pulls/$num/merge" -f merge_method=squash -f sha="$sha" --silent
-                gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main
+                gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main -f scheduled_recovery=true
                 echo "DROPBOX_INBOX_MERGED_REGISTRATION_REQUESTED $num"
+                exit 0
               fi
             done <<< "$open_prs"
+          fi
+          if [[ "$candidate_waiting" == "true" ]]; then
             echo "DROPBOX_INBOX_WAITING_FOR_CANDIDATE"
             exit 0
           fi
@@ -255,7 +1151,7 @@ jobs:
               require(0<len(names)==len(set(names)) and set(names).issubset(allowed),'RELIC_KEYS')
               require(all(digest(hold/(row['name'].removesuffix('-refined')+'.glb'))==row['sha256'] for row in entries),'RELIC_CURRENT_CANDIDATE_CHANGED')
           else:
-              require(0<len(names)==len(set(names)) and set(names).issubset({"hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"}) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
+              require(0<len(names)==len(set(names)) and all(re.fullmatch(r'(?:outfit|hair|acc)_[a-z0-9_]+',n) for n in names) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
           dest=hold if relic else hold/'trial'
           pending=[]
           for row in entries:
@@ -346,10 +1242,11 @@ jobs:
       # 활성 승인·main·기존 Roblox 번호는 직접 바꾸지 않는다. 기존 PR 검사를 통과해야 등록한다.
       - name: Stage reviewed Dropbox original in existing card transfer lane
         id: dropbox_stage
-        if: ${{ inputs.studio_regrant != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_regrant != true) }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          CARD_WORKFLOW_BRANCH: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || '' }}
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
@@ -372,6 +1269,15 @@ jobs:
           # 중앙 검증기는 기존 책임 파일을 그대로 실행한다.
           safe_env = {k:v for k,v in os.environ.items() if not k.startswith('DROPBOX_')}
           subprocess.run(['node','tools/company-shared-context.mjs'], env=safe_env, check=True)
+          retry_branch=os.environ.get('CARD_WORKFLOW_BRANCH','')
+          if re.fullmatch(r'mare-dropbox-card-batch-[a-f0-9]{24}',retry_branch):
+              # Resume the checked branch, not a new batch made from a reordered queue.
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+retry_branch+'\n')
+              raise SystemExit(0)
+          class MissingCardOriginal(Exception):
+              pass
+          class BadCardOriginal(Exception):
+              pass
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
                   return None
@@ -384,6 +1290,13 @@ jobs:
                       raise SystemExit('CARD_DROPBOX_RESPONSE_LIMIT')
                   return result
               except urllib.error.HTTPError as exc:
+                  if exc.code == 409 and url == 'https://content.dropboxapi.com/2/files/download':
+                      try:
+                          err = json.loads(exc.read(8192)).get('error', {})
+                          if err.get('.tag') == 'path' and err.get('path', {}).get('.tag') == 'not_found':
+                              raise MissingCardOriginal() from None
+                      except (ValueError, AttributeError):
+                          pass
                   raise SystemExit('CARD_DROPBOX_HTTP_'+str(exc.code)) from None
               except (urllib.error.URLError, TimeoutError):
                   raise SystemExit('CARD_DROPBOX_NETWORK_ERROR') from None
@@ -393,6 +1306,9 @@ jobs:
                   raise SystemExit('CARD_DROPBOX_GIT_OBJECT_WRITE_FAILED:'+endpoint)
               return result.stdout.strip()
           registry = json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          batch = []
+          batch_limit = 5 # Raise only after measuring the first checked registrar batches.
+          token = None
           checks = ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights']
           for card, candidate in sorted(pending.items()):
               match = re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9])|ui_[a-z0-9_]+)',card)
@@ -413,70 +1329,115 @@ jobs:
               first_registration = (not ui and card not in registry and card not in doc['approved']
                   and card not in doc.get('modelOriginals',{}) and 'replacesSha256' not in review
                   and 'replacesAssetId' not in review)
+              independent = not ui
+              versioned_source = 'assets/cardart/src/reviewed-dropbox/'+name+'/'+digest+'.png' if independent else relative
+              receipt_path = pathlib.Path(str(root/versioned_source)+'.review.json')
+              receipt = {'card':card,'bytes':candidate.get('bytes'),'width':candidate.get('width'),'height':candidate.get('height'),'review':review}
+              receipt_bytes = (json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf-8')
+              independent_ref = 'mare-dropbox-card-'+name+'-'+digest[:12]+'-i'+hashlib.sha256(receipt_bytes).hexdigest()[:12]
+              # A receipt already on main is handled by the existing Roblox uploader. A
+              # bad/stale one holds only this card, and does not stop the next approved original.
+              if independent and (receipt_path.exists() or receipt_path.is_symlink()):
+                  if receipt_path.is_symlink() or not receipt_path.is_file() or receipt_path.stat().st_size>32768 or receipt_path.read_bytes()!=receipt_bytes:
+                      print('CARD_DROPBOX_SOURCE_RECEIPT_HELD',card)
+                  else:
+                      print('CARD_DROPBOX_SOURCE_RECEIPT_ON_MAIN',card)
+                  continue
               old_raw = b''
               if first_registration:
                   # 신규 카드도 기존 승인 후보 통로를 이용하며 기존 파일이나 번호는 덮어쓰지 않는다.
-                  if target.exists() or target.with_suffix('.jpg').exists() or target.with_suffix('.jpeg').exists() or (root/relative).exists():
-                      raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
+                  if target.exists() or target.with_suffix('.jpg').exists() or target.with_suffix('.jpeg').exists() or (root/relative).exists() or (root/versioned_source).exists():
+                      print('CARD_DROPBOX_NEW_SOURCE_CONFLICT',card)
+                      continue
               else:
                   if previous.get('sourceSha256')!=review.get('replacesSha256') or doc['approved'].get(card)!=review.get('replacesSha256') or str(previous.get('assetId'))!=str(review.get('replacesAssetId')) or previous.get('assetType')!='Image' or previous.get('usePermissionGranted') is not True:
-                      raise SystemExit('CARD_DROPBOX_REPLACEMENT_STALE:'+card)
+                      print('CARD_DROPBOX_REPLACEMENT_STALE',card)
+                      continue
+                  if not target.is_file() or target.is_symlink():
+                      print('CARD_DROPBOX_REGISTERED_SOURCE_UNAVAILABLE',card)
+                      continue
                   old_raw = target.read_bytes()
                   if hashlib.sha256(old_raw).hexdigest()!=review['replacesSha256']:
-                      raise SystemExit('CARD_DROPBOX_REGISTERED_BYTES_CHANGED:'+card)
+                      print('CARD_DROPBOX_REGISTERED_BYTES_CHANGED',card)
+                      continue
+                  if batch:
+                      # Only an eligible replacement reserves the singleton lane.
+                      # Stale already-registered keys must not cut a new-image batch short.
+                      break
               # 화면 원화는 실제 등록 중인 256색 PNG의 교체만 허용한다.
               if ui and (previous.get('source')!=str(target) or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or len(old_raw)<26 or old_raw[12:16]!=b'IHDR' or old_raw[25]!=3):
                   raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
-              branch = 'mare-dropbox-card-'+name+'-'+digest[:12]
+              branch = independent_ref if independent else 'mare-dropbox-card-'+name+'-'+digest[:12]
               remote = subprocess.run(['git','ls-remote','--exit-code','--heads','origin','refs/heads/'+branch],capture_output=True,env=safe_env)
               if remote.returncode == 0:
+                  if batch:
+                      break
                   print('CARD_DROPBOX_CANDIDATE_EXISTS',card,branch)
                   with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+branch+'\n')
                   break
               if remote.returncode != 2:
                   raise SystemExit('CARD_DROPBOX_REF_CHECK_FAILED')
-              keys = [os.environ.get(k,'') for k in ('DROPBOX_APP_KEY','DROPBOX_APP_SECRET','DROPBOX_REFRESH_TOKEN')]
-              if not all(keys):
-                  raise SystemExit('CARD_DROPBOX_AUTH_NOT_CONFIGURED')
-              basic = base64.b64encode((keys[0]+':'+keys[1]).encode()).decode()
-              grant = urllib.parse.urlencode({'grant_type':'refresh_token','refresh_token':keys[2]}).encode()
-              token = json.loads(request('https://api.dropboxapi.com/oauth2/token',{'Authorization':'Basic '+basic,'Content-Type':'application/x-www-form-urlencoded'},grant,65536)).get('access_token')
-              if not token:
-                  raise SystemExit('CARD_DROPBOX_ACCESS_TOKEN_MISSING')
+              if token is None:
+                  keys = [os.environ.get(k,'') for k in ('DROPBOX_APP_KEY','DROPBOX_APP_SECRET','DROPBOX_REFRESH_TOKEN')]
+                  if not all(keys):
+                      raise SystemExit('CARD_DROPBOX_AUTH_NOT_CONFIGURED')
+                  basic = base64.b64encode((keys[0]+':'+keys[1]).encode()).decode()
+                  grant = urllib.parse.urlencode({'grant_type':'refresh_token','refresh_token':keys[2]}).encode()
+                  token = json.loads(request('https://api.dropboxapi.com/oauth2/token',{'Authorization':'Basic '+basic,'Content-Type':'application/x-www-form-urlencoded'},grant,65536)).get('access_token')
+                  if not token:
+                      raise SystemExit('CARD_DROPBOX_ACCESS_TOKEN_MISSING')
               original_path = '/Vibe2Transfer/'+name+'-original.png'
               inbox_path = '/Vibe2Transfer/inbox/CardArt/'+name+'.png'
               source_path = candidate.get('dropboxPath', original_path)
               if source_path != original_path and (ui or source_path != inbox_path):
                   raise SystemExit('CARD_DROPBOX_SOURCE_PATH_INVALID:'+card)
               arg = json.dumps({'path':source_path})
-              raw = request('https://content.dropboxapi.com/2/files/download',{'Authorization':'Bearer '+token,'Dropbox-API-Arg':arg},None,20*1024*1024)
-              if len(raw)!=candidate['bytes'] or len(raw)<50000 or hashlib.sha256(raw).hexdigest()!=digest:
-                  raise SystemExit('CARD_DROPBOX_ORIGINAL_HASH_OR_SIZE_MISMATCH:'+card)
-              if raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6):
-                  raise SystemExit('CARD_DROPBOX_RGB_PNG_REQUIRED:'+card)
-              width,height=struct.unpack('>II',raw[16:24])
-              if (width,height)!=(candidate['width'],candidate['height']) or width>4096 or height>4096:
-                  raise SystemExit('CARD_DROPBOX_DIMENSIONS_INVALID:'+card)
-              if ui:
-                  if min(width,height)<128:
-                      raise SystemExit('CARD_DROPBOX_UI_DIMENSIONS_INVALID:'+card)
-              elif width<1049 or height<1499 or abs(width*10-height*7)>height*0.05:
-                  raise SystemExit('CARD_DROPBOX_DIMENSIONS_INVALID:'+card)
+              try:
+                  raw = request('https://content.dropboxapi.com/2/files/download',{'Authorization':'Bearer '+token,'Dropbox-API-Arg':arg},None,20*1024*1024)
+                  if len(raw)!=candidate['bytes'] or len(raw)<50000 or hashlib.sha256(raw).hexdigest()!=digest:
+                      raise BadCardOriginal('CARD_DROPBOX_ORIGINAL_HASH_OR_SIZE_MISMATCH:'+card)
+                  if raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6):
+                      raise BadCardOriginal('CARD_DROPBOX_RGB_PNG_REQUIRED:'+card)
+                  width,height=struct.unpack('>II',raw[16:24])
+                  if (width,height)!=(candidate['width'],candidate['height']) or width>4096 or height>4096:
+                      raise BadCardOriginal('CARD_DROPBOX_DIMENSIONS_INVALID:'+card)
+                  if ui:
+                      if min(width,height)<128:
+                          raise BadCardOriginal('CARD_DROPBOX_UI_DIMENSIONS_INVALID:'+card)
+                  elif width<1049 or height<1499 or abs(width*10-height*7)>height*0.05:
+                      raise BadCardOriginal('CARD_DROPBOX_DIMENSIONS_INVALID:'+card)
+              except (MissingCardOriginal,BadCardOriginal) as exc:
+                  # A first-install source fault holds this card, not this group.
+                  # Auth, rate limits, transport, and existing replacements remain fatal.
+                  if not first_registration:
+                      raise SystemExit(str(exc) or 'CARD_DROPBOX_REPLACEMENT_ORIGINAL_MISSING:'+card) from None
+                  print('CARD_DROPBOX_FIRST_SOURCE_HELD',card,str(exc) or 'CARD_DROPBOX_ORIGINAL_MISSING')
+                  continue
               # SHA로 고정된 실물과 승인 변경만 같은 후보 커밋에 저장한다.
               blob = gh('git/blobs',{'content':base64.b64encode(raw).decode(),'encoding':'base64'})
               if blob!=hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest():
                   raise SystemExit('CARD_DROPBOX_GIT_BLOB_MISMATCH')
-              doc['approved'][card]=digest
-              if not ui:
-                  doc['modelOriginals'][card]=review
-              del doc['dropboxPending'][card]
-              if not doc['dropboxPending']:
-                  del doc['dropboxPending']
+              if independent:
+                  proof_entry={'path':str(receipt_path),'mode':'100644','type':'blob','content':receipt_bytes.decode('utf-8')}
+              else:
+                  # Existing-ID replacements keep their previous ledger and rollback contract.
+                  doc['approved'][card]=digest
+                  if not ui:
+                      doc['modelOriginals'][card]=review
+                  del doc['dropboxPending'][card]
+                  if not doc['dropboxPending']:
+                      del doc['dropboxPending']
+                  proof_entry={'path':str(manifest),'mode':'100644','type':'blob','content':json.dumps(doc,ensure_ascii=False,indent=2)+'\n'}
+              image_entry={'path':str(root/versioned_source),'mode':'100644','type':'blob','sha':blob}
+              if first_registration:
+                  batch.append((name, receipt_bytes, image_entry, proof_entry))
+                  if len(batch) >= batch_limit:
+                      break
+                  continue
               base = subprocess.check_output(['git','rev-parse','HEAD'],text=True,env=safe_env).strip()
               tree = subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True,env=safe_env).strip()
               candidate_tree=gh('git/trees',{'base_tree':tree,'tree':[
-                  {'path':str(root/relative),'mode':'100644','type':'blob','sha':blob},
-                  {'path':str(manifest),'mode':'100644','type':'blob','content':json.dumps(doc,ensure_ascii=False,indent=2)+'\n'}]})
+                  {'path':str(root/versioned_source),'mode':'100644','type':'blob','sha':blob},proof_entry]})
               commit=gh('git/commits',{'message':'Mare Essentia: verified Dropbox original '+name,'tree':candidate_tree,'parents':[base]})
               ref=gh('git/refs',{'ref':'refs/heads/'+branch,'sha':commit})
               if ref!=commit:
@@ -484,6 +1445,21 @@ jobs:
               print('CARD_DROPBOX_CANDIDATE_READY',card,branch,commit,digest)
               with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+branch+'\n')
               break
+          if batch:
+              identity=hashlib.sha256(b''.join(row[1] for row in batch)).hexdigest()[:24]
+              branch='mare-dropbox-card-batch-'+identity
+              remote=subprocess.run(['git','ls-remote','--exit-code','--heads','origin','refs/heads/'+branch],capture_output=True,env=safe_env)
+              if remote.returncode == 2:
+                  base=subprocess.check_output(['git','rev-parse','HEAD'],text=True,env=safe_env).strip()
+                  tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True,env=safe_env).strip()
+                  candidate_tree=gh('git/trees',{'base_tree':tree,'tree':[entry for row in batch for entry in row[2:]]})
+                  commit=gh('git/commits',{'message':'Mare Essentia: approved first-time CardArt batch ('+str(len(batch))+')','tree':candidate_tree,'parents':[base]})
+                  if gh('git/refs',{'ref':'refs/heads/'+branch,'sha':commit})!=commit:
+                      raise SystemExit('CARD_DROPBOX_REF_MISMATCH')
+              elif remote.returncode != 0:
+                  raise SystemExit('CARD_DROPBOX_REF_CHECK_FAILED')
+              print('CARD_DROPBOX_BATCH_READY',branch,len(batch))
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('branch='+branch+'\n')
           PYDROPBOX
 
 
@@ -494,14 +1470,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CARD_BRANCH: ${{ steps.dropbox_stage.outputs.branch }}
+          MARE_INBOX_APP_TOKEN: ${{ steps.dropbox_intake_app.outputs.token }}
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}$ ]]
-          card="$(printf '%s' "$CARD_BRANCH" | cut -d- -f4)"
+          if [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-batch-[a-f0-9]{24}$ ]]; then
+            card=first-time-batch
+          else
+            [[ "$CARD_BRANCH" =~ ^mare-dropbox-card-((eu|ea|me|nw|af|sa)_[0-9]{2}|ui_[a-z0-9_]+)-[a-f0-9]{12}(-i[a-f0-9]{12})?$ ]]
+            card="$(printf '%s' "$CARD_BRANCH" | cut -d- -f4)"
+          fi
           pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           if [[ -z "$pr" ]]; then
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$CARD_BRANCH" --title "Mare Essentia: verified Dropbox original $card" --body "Reviewed original and approval, existing registration retained until successful replacement."
+            if [[ "$card" == first-time-batch ]]; then
+              merged_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state merged --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
+              if [[ -n "$merged_pr" ]]; then
+                echo "CARD_DROPBOX_BATCH_ALREADY_MERGED"
+                exit 0
+              fi
+            fi
+            if [[ -z "$MARE_INBOX_APP_TOKEN" ]]; then
+              echo "CARD_DROPBOX_PR_APP_UNAVAILABLE; next intake run will retry" >&2
+              exit 1
+            fi
+            GH_TOKEN="$MARE_INBOX_APP_TOKEN" gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$CARD_BRANCH" --title "Mare Essentia: verified Dropbox original $card" --body "Reviewed original and approval, existing registration retained until successful replacement."
             pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --head "$CARD_BRANCH" --json number --jq '.[0].number // empty')"
           fi
           [[ "$pr" =~ ^[0-9]+$ ]]
@@ -519,52 +1511,122 @@ jobs:
               raise SystemExit('CARD_DROPBOX_PR_REF_INVALID')
           files=api('repos/'+repo+'/pulls/'+os.environ['CARD_PR']+'/files?per_page=100')
           root='roblox-games/mare-essentia/assets/'
-          card='CardArt/'+os.environ['CARD_NAME']
           manifest=root+'APPROVED_IMAGES.json'
-          name=os.environ['CARD_NAME']
-          ui=name.startswith('ui_')
-          original=root+'cardart/'+name+'.png' if ui else root+'cardart/src/'+name+'-original.png'
-          if pr['changed_files']!=2 or {f['filename'] for f in files}!={manifest,original}:
-              raise SystemExit('CARD_DROPBOX_PR_FILES_INVALID')
           def contents(path,ref):
               row=api('repos/'+repo+'/contents/'+path+'?ref='+ref)
               blob=api('repos/'+repo+'/git/blobs/'+row['sha'])
               return base64.b64decode(blob['content'])
-          current=json.loads(contents(manifest,'main'))
-          candidate=current.get('dropboxPending',{}).get(card)
-          if not candidate:
-              raise SystemExit('CARD_DROPBOX_PENDING_REVIEW_CHANGED')
-          review=candidate['review']
-          live=json.loads(contents('roblox-games/mare-essentia/assets-registered.json','main'))['assets']
-          old=live.get(card,{})
-          if not ui and 'replacesSha256' not in review and 'replacesAssetId' not in review:
-              if card in live or card in current['approved'] or card in current.get('modelOriginals',{}):
-                  raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
-              active=api('repos/'+repo+'/contents/'+root+'cardart?ref=main')
-              sources=api('repos/'+repo+'/contents/'+root+'cardart/src?ref=main')
-              if len(active)>=1000 or len(sources)>=1000 or any(row['name'] in (name+'.png',name+'.jpg',name+'.jpeg') for row in active) or any(row['name']==name+'-original.png' for row in sources):
-                  raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
-          elif not ui:
-              active_original=root+'cardart/'+name+'.png'
-              if old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(contents(active_original,'main')).hexdigest()!=review.get('replacesSha256'):
-                  raise SystemExit('CARD_DROPBOX_REPLACEMENT_STALE:'+card)
-          if ui:
-              old_raw=contents(original,'main')
-              if old.get('source')!=original or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(old_raw).hexdigest()!=review.get('replacesSha256') or len(old_raw)<26 or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or old_raw[25]!=3:
-                  raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
-          current['approved'][card]=review['sourceSha256']
-          if not ui:
-              current['modelOriginals'][card]=review
-          del current['dropboxPending'][card]
-          if not current['dropboxPending']:
-              del current['dropboxPending']
-          if json.loads(contents(manifest,head))!=current:
-              raise SystemExit('CARD_DROPBOX_PR_APPROVAL_DRIFT')
-          raw=contents(original,head)
-          if len(raw)!=candidate['bytes'] or hashlib.sha256(raw).hexdigest()!=review['sourceSha256']:
-              raise SystemExit('CARD_DROPBOX_PR_ORIGINAL_MISMATCH')
-          if ui and (len(raw)<33 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6) or int.from_bytes(raw[16:20],'big')!=candidate['width'] or int.from_bytes(raw[20:24],'big')!=candidate['height'] or min(candidate['width'],candidate['height'])<128 or max(candidate['width'],candidate['height'])>4096):
-              raise SystemExit('CARD_DROPBOX_UI_PR_PNG_INVALID:'+card)
+          main_revision=api('repos/'+repo+'/git/ref/heads/main')['object']['sha']
+          if len(main_revision)!=40 or any(c not in '0123456789abcdef' for c in main_revision):
+              raise SystemExit('CARD_DROPBOX_MAIN_REF_INVALID')
+          current=json.loads(contents(manifest,main_revision))
+          live=json.loads(contents('roblox-games/mare-essentia/assets-registered.json',main_revision))['assets']
+          file_status={row['filename']:row['status'] for row in files}
+          if len(file_status)!=len(files) or len(files)!=pr['changed_files']:
+              raise SystemExit('CARD_DROPBOX_PR_FILES_INVALID')
+          def verify(name, batch):
+              card='CardArt/'+name
+              ui=name.startswith('ui_')
+              original=root+'cardart/'+name+'.png' if ui else root+'cardart/src/'+name+'-original.png'
+              independent=batch or '-i' in os.environ['CARD_BRANCH'][len('mare-dropbox-card-'):]
+              candidate=current.get('dropboxPending',{}).get(card)
+              if not candidate:
+                  raise SystemExit('CARD_DROPBOX_PENDING_REVIEW_CHANGED')
+              review=candidate['review']
+              digest=review.get('sourceSha256','')
+              if independent and (ui or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest)):
+                  raise SystemExit('CARD_DROPBOX_SOURCE_IDENTITY_INVALID:'+card)
+              versioned_original=root+'cardart/src/reviewed-dropbox/'+name+'/'+digest+'.png' if independent else original
+              receipt_path=versioned_original+'.review.json'
+              card_files={receipt_path if independent else manifest,versioned_original}
+              if (not batch and (pr['changed_files']!=2 or set(file_status)!=card_files)) or (independent and any(file_status.get(path)!='added' for path in card_files)):
+                  raise SystemExit('CARD_DROPBOX_PR_FILES_INVALID')
+              old=live.get(card,{})
+              first_registration=not ui and 'replacesSha256' not in review and 'replacesAssetId' not in review
+              if batch and not first_registration:
+                  raise SystemExit('CARD_DROPBOX_BATCH_REPLACEMENT_INVALID:'+card)
+              if first_registration:
+                  if card in live or card in current['approved'] or card in current.get('modelOriginals',{}):
+                      raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
+                  # Contents directory responses are capped at 1,000 entries. Read the exact
+                  # revision's non-recursive Git trees; any unverifiable tree stays fail-closed.
+                  def complete_tree(sha):
+                      result=api('repos/'+repo+'/git/trees/'+sha)
+                      rows=result.get('tree')
+                      if result.get('truncated') is not False or not isinstance(rows,list):
+                          raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                      names={row['path']:row for row in rows}
+                      if len(names)!=len(rows):
+                          raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                      return names
+                  tree_sha=api('repos/'+repo+'/git/commits/'+main_revision)['tree']['sha']
+                  for component in ('roblox-games','mare-essentia','assets','cardart'):
+                      entry=complete_tree(tree_sha).get(component)
+                      if not entry or entry.get('type')!='tree' or entry.get('mode')!='040000':
+                          raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                      tree_sha=entry['sha']
+                  active=complete_tree(tree_sha)
+                  existing={name+'.png',name+'.jpg',name+'.jpeg'}
+                  source_directory=active.get('src')
+                  if source_directory and (source_directory.get('type')!='tree' or source_directory.get('mode')!='040000'):
+                      raise SystemExit('CARD_DROPBOX_SOURCE_TREE_UNVERIFIED:'+card)
+                  sources=complete_tree(source_directory['sha']) if source_directory else {}
+                  if not existing.isdisjoint(active) or name+'-original.png' in sources or name+'-original.png.review.json' in sources:
+                      raise SystemExit('CARD_DROPBOX_NEW_SOURCE_CONFLICT:'+card)
+              elif not ui:
+                  active_original=root+'cardart/'+name+'.png'
+                  if old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(contents(active_original,main_revision)).hexdigest()!=review.get('replacesSha256'):
+                      raise SystemExit('CARD_DROPBOX_REPLACEMENT_STALE:'+card)
+              if ui:
+                  old_raw=contents(original,main_revision)
+                  if old.get('source')!=original or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True or old.get('sourceSha256')!=review.get('replacesSha256') or str(old.get('assetId'))!=str(review.get('replacesAssetId')) or current['approved'].get(card)!=review.get('replacesSha256') or hashlib.sha256(old_raw).hexdigest()!=review.get('replacesSha256') or len(old_raw)<26 or old_raw[:8]!=b'\x89PNG\r\n\x1a\n' or old_raw[25]!=3:
+                      raise SystemExit('CARD_DROPBOX_UI_REGISTERED_INDEXED_REQUIRED:'+card)
+              if independent:
+                  receipt={'card':card,'bytes':candidate.get('bytes'),'width':candidate.get('width'),'height':candidate.get('height'),'review':review}
+                  receipt_bytes=(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf-8')
+                  expected_ref='mare-dropbox-card-'+name+'-'+review['sourceSha256'][:12]+'-i'+hashlib.sha256(receipt_bytes).hexdigest()[:12]
+                  if (not batch and os.environ['CARD_BRANCH']!=expected_ref) or contents(receipt_path,head)!=receipt_bytes:
+                      raise SystemExit('CARD_DROPBOX_SOURCE_RECEIPT_MISMATCH:'+card)
+              else:
+                  current['approved'][card]=review['sourceSha256']
+                  if not ui:
+                      current['modelOriginals'][card]=review
+                  del current['dropboxPending'][card]
+                  if not current['dropboxPending']:
+                      del current['dropboxPending']
+                  if json.loads(contents(manifest,head))!=current:
+                      raise SystemExit('CARD_DROPBOX_PR_APPROVAL_DRIFT')
+              raw=contents(versioned_original,head)
+              if len(raw)!=candidate['bytes'] or hashlib.sha256(raw).hexdigest()!=review['sourceSha256']:
+                  raise SystemExit('CARD_DROPBOX_PR_ORIGINAL_MISMATCH')
+              if ui and (len(raw)<33 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6) or int.from_bytes(raw[16:20],'big')!=candidate['width'] or int.from_bytes(raw[20:24],'big')!=candidate['height'] or min(candidate['width'],candidate['height'])<128 or max(candidate['width'],candidate['height'])>4096):
+                  raise SystemExit('CARD_DROPBOX_UI_PR_PNG_INVALID:'+card)
+              if batch:
+                  if (len(raw)<50000 or len(raw)>20*1024*1024 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR' or raw[24]!=8 or raw[25] not in (2,6)):
+                      raise SystemExit('CARD_DROPBOX_BATCH_PR_PNG_INVALID:'+card)
+                  width,height=int.from_bytes(raw[16:20],'big'),int.from_bytes(raw[20:24],'big')
+                  if (width,height)!=(candidate['width'],candidate['height']) or not (1049<=width<=4096 and 1499<=height<=4096) or abs(width*10-height*7)>height*0.05:
+                      raise SystemExit('CARD_DROPBOX_BATCH_PR_DIMENSIONS_INVALID:'+card)
+              return card_files, receipt_bytes if independent else b''
+          if os.environ['CARD_NAME']=='first-time-batch':
+              import re
+              pattern=re.compile(re.escape(root)+r'cardart/src/reviewed-dropbox/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))/[a-f0-9]{64}\.png(?:\.review\.json)?')
+              matches=[pattern.fullmatch(path) for path in file_status]
+              if not all(matches):
+                  raise SystemExit('CARD_DROPBOX_BATCH_PATH_INVALID')
+              names=sorted({match.group(1) for match in matches})
+              if not 1<=len(names)<=5 or len(files)!=len(names)*2:
+                  raise SystemExit('CARD_DROPBOX_BATCH_SIZE_INVALID')
+              expected=set()
+              identities=[]
+              for name in names:
+                  pair,receipt=verify(name,True)
+                  expected.update(pair)
+                  identities.append(receipt)
+              if expected!=set(file_status) or os.environ['CARD_BRANCH']!='mare-dropbox-card-batch-'+hashlib.sha256(b''.join(identities)).hexdigest()[:24]:
+                  raise SystemExit('CARD_DROPBOX_BATCH_IDENTITY_INVALID')
+          else:
+              verify(os.environ['CARD_NAME'],False)
           # 기본 GITHUB_TOKEN이 생성한 PR은 pull_request 검사를 자동 시작하지 않을 수 있다.
           # 기존 3개 검사를 정확한 후보 SHA에서 실행하며 필수 PR 보호 검사는 아래에서 그대로 확인한다.
           branch=os.environ['CARD_BRANCH']
@@ -596,14 +1658,12 @@ jobs:
                   subprocess.run(['gh','workflow','run',filename,'--repo',repo,'--ref',branch,*args],check=True)
                   print('CARD_DROPBOX_QA_REQUESTED',name,head)
               raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING')
-          # 병합 후에만 실행되는 두 작업의 정상 skipped만 제외한다. 필수 검사 및 다른 실패는 차단한다.
-          post_merge_only={'Roblox Changed Source Runtime Sync':'.github/workflows/company-roblox-source-drift-sync.yml', 'Vibe2 Merged PR Provenance':'.github/workflows/vibe2-merged-pr-provenance.yml'}
-          for name,run in latest.items():
-              if run['status']=='completed' and run['conclusion']=='success':
-                  continue
-              if name in post_merge_only and run['status']=='completed' and run['conclusion']=='skipped' and run.get('event')=='pull_request' and run.get('path')==post_merge_only[name]:
-                  continue
-              raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING_OR_FAILED:'+name)
+          # [필수 검사만 감사] 등록 병합은 필수 3개 검사의 정확한 head SHA 통과만 본다.
+          # 그 밖의 검사(진단·병합 후 전용 등)의 실패·대기는 등록을 막지 않는다. GitHub 병합 보호는 아래에서 그대로 적용된다.
+          for name in workflows:
+              run=latest[name]
+              if run['status']!='completed' or run['conclusion']!='success':
+                  raise SystemExit('CARD_DROPBOX_PR_CHECKS_PENDING_OR_FAILED:'+name)
           # 수동 실행 검사도 정확한 head SHA의 실제 GitHub Actions check-run으로 확인한다.
           required_jobs={
               'All Games Development Sync':'discover-and-verify',
@@ -622,8 +1682,6 @@ jobs:
                         and str(row.get('details_url','')).startswith(prefix)]
               if not matching or any(row.get('status')!='completed' or row.get('conclusion')!='success' for row in matching):
                   raise SystemExit('CARD_DROPBOX_REQUIRED_CHECK_RUN_NOT_VERIFIED:'+name)
-          if any(row.get('status')!='completed' or row.get('conclusion') not in ('success','skipped','neutral') for row in rows):
-              raise SystemExit('CARD_DROPBOX_CHECK_RUN_PENDING_OR_FAILED')
           print('CARD_DROPBOX_PR_CHECKS_VERIFIED',head)
           PYPR
           # --required 필터는 필수 컨텍스트가 없는 PR에서 실제 수동 검사까지 숨길 수 있다.
@@ -760,6 +1818,27 @@ jobs:
                       exec(compile(ast.Module(body=[fn],type_ignores=[]),'<material-pack-validator>','exec'))
                       if not verify_ambientcg_source_pack(path.read_bytes(),proof,material):
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  prop=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/(3dassets-balance-scale|3dassets-prickly-pear|3dassets-sugar-cone)\.glb',file)
+                  if prop:
+                      import ast, struct
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if any(p.is_symlink() for p in (path,path.parent,path.parent.parent,proof_path)) or not 0<path.stat().st_size<=200_000:
+                          raise SystemExit('MARE_3DASSETS_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      catalog=json.loads(subprocess.check_output(['git','show','HEAD:company-asset-library.json']))['externalSources']
+                      row=next(x for x in catalog if x.get('id')==prop.group(1))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_3dassets_source')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<prop-source-validator>','exec'))
+                      safety=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text(encoding='utf-8'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+                      if (proof.get('sourceId')!=prop.group(1) or not verify_3dassets_source(path.read_bytes(),proof,row)
+                          or safety.get('enabled') is not True
+                          or any(proof['sourceSha256'] in (entry.get('sha256') or []) or file in (entry.get('sourcePaths') or [])
+                              or str(proof_path) in (entry.get('sourcePaths') or []) for entry in safety['blockedAssets'])):
+                          raise SystemExit('MARE_3DASSETS_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
                   wonder=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Terrain/mint-generated-(angkor-wat-temple|parthenon-temple)\.glb',file)
@@ -950,30 +2029,84 @@ jobs:
 
       - name: Check reviewed animal originals and rotate missing source search
         id: animal_practice
-        if: ${{ env.MARE_MODELS_ONLY == 'true' }}
+        if: ${{ env.MARE_MODELS_ONLY == 'true' && env.MARE_CARD_RECEIPT_EMPTY != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tools/mare-essentia-upload-assets.mjs --animal-source-preflight
 
+      # [동물 도감·신규 동료 초상] 검수 대상의 정확한 원본이 있을 때만 기존 무료 CPU 시각 모델을 준비한다.
+      - name: Detect validated pending Dropbox zoology and companion images
+        id: dropbox_zoology_vision_needed
+        if: ${{ !cancelled() && steps.source_checkout.outcome == 'success' && env.MARE_CARD_ART_FAST != 'true' && inputs.studio_reregister != true && vars.VIBE2_LOCAL_AI_OWNER_APPROVED == 'true' && vars.VIBE2_VISION_MODEL == '' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+        run: |
+          set -euo pipefail
+          tool=tools/mare-essentia-upload-assets.mjs
+          # 별도 입고 PR이 병합되기 전에는 구형 등록기로 새 플래그를 전달하지 않는다.
+          grep -Fq -- '--dropbox-approved-batches-review-needed' "$tool" || exit 0
+          result="$(node "$tool" --dropbox-image-visual-review --dropbox-approved-batches-review-needed)"
+          if grep -Fxq -- 'MARE_DROPBOX_APPROVED_BATCHES_REVIEW_NEEDED=yes' <<< "$result"; then
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare existing free local Dropbox image vision model
+        id: dropbox_zoology_vision
+        if: ${{ !cancelled() && steps.dropbox_zoology_vision_needed.outputs.needed == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3-vl:2b-instruct'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+
+      - name: Confirm local Dropbox image vision readiness
+        id: dropbox_zoology_vision_ready
+        if: ${{ !cancelled() && steps.dropbox_zoology_vision.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:11434/api/tags \
+            | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 -H 'Content-Type: application/json' \
+            --data '{"model":"qwen3-vl:2b-instruct"}' http://127.0.0.1:11434/api/show \
+            | jq -e '(.capabilities | index("vision")) != null' >/dev/null
+          echo 'model=qwen3-vl:2b-instruct' >> "$GITHUB_OUTPUT"
+          echo 'MARE_DROPBOX_ZOOLOGY_LOCAL_VISION_READY=qwen3-vl:2b-instruct'
+
       # [이미지 검수] 기존 승인 장부를 등록 후보 탐지 전에 갱신하여 같은 실행에서 실제 등록까지 이어간다.
       - name: Review Dropbox images before Blender
         id: dropbox_image_review
-        if: ${{ always() && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (always() && inputs.studio_reregister != true) }}
         continue-on-error: true
         timeout-minutes: 14
         env:
           VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+          MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL: ${{ steps.dropbox_zoology_vision_ready.outputs.model }}
         shell: bash
         run: |
           set -euo pipefail
           node tools/company-shared-context.mjs
-          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
+          review=(node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review)
+          if [[ -z "$VIBE2_VISION_MODEL" && "$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" == qwen3-vl:2b-instruct ]]; then
+            VIBE2_VISION_MODEL="$MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL" "${review[@]}" --dropbox-approved-batches-only
+          else
+            "${review[@]}"
+          fi
 
       # [원화 등록 복구] 메인에 승인된 실물 원화가 등록표보다 새로우면 정기 실행도 기존 전체 등록기를 사용한다.
       - name: Select existing full registration for pending approved card originals
         id: card_recovery
-        if: ${{ inputs.studio_regrant != true }}
+        if: ${{ inputs.studio_regrant != true && env.MARE_CARD_RECEIPT_EMPTY != 'true' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -981,11 +2114,16 @@ jobs:
           import hashlib,json,os,pathlib,re
           root=pathlib.Path('roblox-games/mare-essentia')
           doc=json.loads((root/'assets/APPROVED_IMAGES.json').read_text(encoding='utf-8'))
-          registry=json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
+          registered=json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))
+          registry=registered['assets']
+          excluded=registered.get('excludedImageReceipts',{})
+          excluded_hashes={row.get('sourceSha256') for row in excluded.values() if row.get('sourceSha256')}
           # 등록기에서 실제 사용하는 원화 종류와 승인 해시만 누락 탐지에 사용한다.
           folders={'CardArt':'cardart','Goods':'goods','Menu':'icons','Portraits':'portraits','Materials':'materials'}
           sealed=json.loads((root/'assets/cardart/SEALED.json').read_text(encoding='utf-8')).get('sealed',{})
           for card,digest in doc.get('approved',{}).items():
+              if card in excluded or digest in excluded_hashes:
+                  continue
               if not re.fullmatch(r'(?:CardArt|Goods|Menu|Portraits|Materials)/[a-zA-Z0-9_-]+',card) or not re.fullmatch(r'[a-f0-9]{64}',str(digest)):
                   continue
               kind,name=card.split('/')
@@ -1025,6 +2163,8 @@ jobs:
                   continue
               old=registry.get(card,{})
               digest=review.get('sourceSha256')
+              if card in excluded or digest in excluded_hashes:
+                  continue
               if not digest or doc['approved'].get(card)!=digest or old.get('sourceSha256')==digest:
                   continue
               first_registration = card not in registry and 'replacesSha256' not in review and 'replacesAssetId' not in review
@@ -1043,6 +2183,28 @@ jobs:
               with open(os.environ['GITHUB_ENV'],'a') as out: out.write('MARE_MODELS_ONLY=false\n')
               with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('pending=true\n')
               print('CARD_APPROVED_REGISTRATION_RECOVERY',card,digest)
+              break
+          # 버전별 검수 영수증은 승인표를 직접 갱신하지 않으므로 정기 복구에서도 찾는다.
+          # 여기서는 기존 전체 등록기로 보낼 대상만 선택하고, 승인과 해시 검증은 등록기가 한다.
+          for card,candidate in doc.get('dropboxPending',{}).items():
+              match=re.fullmatch(r'CardArt/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))',card)
+              if not match or not isinstance(candidate,dict):
+                  continue
+              name=match.group(1)
+              review=candidate.get('review')
+              digest=review.get('sourceSha256') if isinstance(review,dict) else None
+              if not re.fullmatch(r'[a-f0-9]{64}',str(digest)) or name in sealed or card in excluded or digest in excluded_hashes:
+                  continue
+              old=registry.get(card,{})
+              if old.get('assetId') and old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True:
+                  continue
+              source=root/'assets/cardart/src/reviewed-dropbox'/name/(digest+'.png')
+              receipt=source.with_suffix('.png.review.json')
+              if any(file.is_symlink() or not file.is_file() for file in (source,receipt)):
+                  continue
+              with open(os.environ['GITHUB_ENV'],'a') as out: out.write('MARE_MODELS_ONLY=false\n')
+              with open(os.environ['GITHUB_OUTPUT'],'a') as out: out.write('pending=true\n')
+              print('CARD_DROPBOX_RECEIPT_REGISTRATION_RECOVERY',card,digest)
               break
           PYRECOVERY
 
@@ -1107,102 +2269,6 @@ jobs:
             echo "CARD_ORIGINAL_MAIN_RESTORED $id $actual"
           done
 
-      # [원화 품질 확인] PNG 색상 종류(헤더 25번째 바이트)를 실제로 검증하고 삭제 대상을 기록한다.
-      - name: Audit 256-color indexed card artwork without altering registered assets
-        if: ${{ inputs.studio_reregister != true }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import hashlib, json, pathlib
-          root = pathlib.Path('roblox-games/mare-essentia/assets')
-          registered = json.loads((root.parent / 'assets-registered.json').read_text(encoding='utf-8'))['assets']
-          # 현재 등록 SHA와 일치하는 파일만 실제 등록본 후보로 구분한다.
-          # 보관 원본/대기 파일은 삭제하지 않으며 기존 색상 차단 검사는 별도로 유지한다.
-          registered_by_sha = {}
-          for key, row in registered.items():
-              digest = row.get('sourceSha256')
-              if digest and row.get('assetType') == 'Image':
-                  registered_by_sha.setdefault(digest, []).append(key)
-          count = registered_files = other_files = 0
-          registered_keys = set()
-          for folder in ('cardart', 'portraits', 'inbox', 'inbox-hold', 'icons', 'materials', 'menu', 'goods'):
-              base = root / folder
-              if not base.exists():
-                  continue
-              for path in sorted(base.rglob('*')):
-                  if not path.is_file() or path.suffix.lower() != '.png':
-                      continue
-                  with path.open('rb') as f:
-                      header = f.read(26)
-                      if header[:8] != b'\x89PNG\r\n\x1a\n' or len(header) < 26:
-                          print('ART_PNG_INVALID ' + str(path), flush=True)
-                          continue
-                      if header[25] != 3:
-                          continue
-                      f.seek(0)
-                      keys = sorted(registered_by_sha.get(hashlib.file_digest(f, 'sha256').hexdigest(), []))
-                  count += 1
-                  print('ART_PALETTE256_FOUND ' + str(path), flush=True)
-                  if keys:
-                      registered_files += 1
-                      registered_keys.update(keys)
-                      print('ART_PALETTE256_REGISTERED_SHA_MATCH ' + str(path) + ' ' + ','.join(keys), flush=True)
-                  else:
-                      other_files += 1
-                      print('ART_PALETTE256_OTHER_SOURCE ' + str(path), flush=True)
-          print('ART_PALETTE256_TOTAL=' + str(count), flush=True)
-          print('ART_PALETTE256_REGISTERED_FILES=' + str(registered_files), flush=True)
-          print('ART_PALETTE256_REGISTERED_KEYS=' + str(len(registered_keys)), flush=True)
-          print('ART_PALETTE256_OTHER_FILES=' + str(other_files), flush=True)
-          print('ART_PALETTE256_SCOPE=PNG_INDEXED_HEADER_ONLY_NOT_FULL_COLOR_OR_RUNTIME_AUDIT', flush=True)
-          PY
-
-      - name: Practice and verify approved trade goods using existing asset ledger
-        if: ${{ inputs.studio_reregister != true }}
-        id: trade_goods
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods
-          python3 - <<'PY'
-          import json,os
-          report=json.load(open('roblox-games/mare-essentia/assets-wanted.json',encoding='utf-8'))
-          j=report['tradeGoodsPractice']
-          s=j['stats']
-          if s['targetCount']!=16 or s['excludedCount']!=2 or s['blocked']!=2:
-              raise SystemExit('TRADE_GOODS_PRACTICE_COVERAGE_MISMATCH')
-          if s['invalid']:
-              raise SystemExit('TRADE_GOODS_PRACTICE_INVALID')
-          # [교역품 3D] 현재 항구 상품 69종을 현행 Cargo 등록/실물/권한과 반복 대조한다.
-          three=report['tradeGoods3DPractice']
-          t=three['stats']
-          if t['targetCount']<69 or t['targetCount']!=len(three['goods']):
-              raise SystemExit('TRADE_GOODS_3D_CATALOG_INCOMPLETE')
-          if t['targetCount']!=t['registeredSourceChecked']+t['missingExactModel']+t['unverified']+t['visualRestricted']:
-              raise SystemExit('TRADE_GOODS_3D_COVERAGE_INCONSISTENT')
-          if t['unverified']:
-              raise SystemExit('TRADE_GOODS_3D_REGISTERED_SOURCE_OR_RIGHTS_INVALID')
-          if any(row['state']=='REGISTERED_SOURCE_CHECKED_RUNTIME_PENDING' and
-                 (not row.get('sourceSha256') or not row.get('assetId')) for row in three['goods']):
-              raise SystemExit('TRADE_GOODS_3D_SOURCE_PROVENANCE_MISSING')
-          print('TRADE_GOODS_3D_TARGET='+str(t['targetCount']))
-          print('TRADE_GOODS_3D_SOURCE_CHECKED='+str(t['registeredSourceChecked']))
-          print('TRADE_GOODS_3D_MISSING='+str(t['missingExactModel']))
-          print('TRADE_GOODS_3D_RUNTIME_VERIFIED=NO')
-          pending=s['readyToRegister']+s['permissionPending']
-          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
-              f.write(f'pending={pending}\n')
-          print('TRADE_GOODS_APPROVED_REGISTRATION_PENDING='+str(pending))
-          print('TRADE_GOODS_AUTO_GAME_PUBLISH=NO')
-          PY
-
-      - name: Check trade goods practice and safe ingredient game bindings
-        if: ${{ inputs.studio_reregister != true }}
-        shell: bash
-        run: |
-          node --test --test-name-pattern='Mare (trade|generated original|licensed galleon|ship original)' qa/company-roblox-dedicated-experience.test.mjs
-
       # [5차 선박] 기존 3D 자산 등록 작업 안에서만 36척×2종 원본을 재현한다.
       # 원본 해시와 다르면 모델/자산번호를 갱신하지 않으며, 평시·정기 실행에는 추가 비용이 없다.
       - name: Rebuild and verify original 36-ship V5 models
@@ -1235,19 +2301,28 @@ jobs:
           node roblox-games/mare-essentia/tools/make_cargo.mjs --check
           node roblox-games/mare-essentia/tools/make_cargo.mjs --registered-upgrade
 
-      # [런던 원본] 기존 inbox 등록기가 검사 후 승격하므로 동일 시험 검사를 반복하지 않는다.
+      # [항구 원본] 기존 지시서 슬롯과 런던·부산 기존 범위를 같은 등록기로 검사한다.
       - name: Validate and stage London source models through canonical asset register
         id: london_source
-        if: ${{ env.MARE_MODELS_ONLY != 'true' && inputs.studio_regrant != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_regrant != true) }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --prefix=london_ --allow-partial
-          for name in busan_landmark_base busan_landmark_full busan_palace; do
-            if [[ -f "roblox-games/mare-essentia/assets/inbox/Town/$name.glb" ]]; then
-              python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --prefix="$name.glb"
+          # [오너 승인 몬스터] 기존 등록기로 승인된 여섯 원본만 정식 모델 폴더에 승격한다.
+          for name in boss_g27 boss_g32 giant_chief jungle_beast ruin_guardian siren; do
+            src="roblox-games/mare-essentia/assets/inbox/Monsters/$name.glb"
+            dest="roblox-games/mare-essentia/assets/monsters/$name.glb"
+            [[ -f "$src" ]] || continue
+            if [[ -e "$dest" || -e "$dest.license.json" ]]; then
+              cmp -s "$src" "$dest" && cmp -s "$src.license.json" "$dest.license.json" || { echo "::error::MARE_MONSTER_DESTINATION_CONFLICT:$name"; exit 1; }
+              continue
             fi
+            python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Monsters --prefix="$name.glb"
           done
+          # 승인된 동물을 한 번에 승격한다. 기존 검수·중복·해시 조건은 그대로,
+          # 개별 거부는 inbox에 유지하고 다른 동물과 항구 등록을 중단하지 않는다.
+          python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Animals --allow-partial
+          python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --port-assets --allow-partial
           if compgen -G 'roblox-games/mare-essentia/assets/inbox/Terrain/veg_*.glb' >/dev/null; then
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Terrain --prefix=veg_
           fi
@@ -1261,13 +2336,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
         shell: bash
         run: |
           set -euo pipefail
-          node tools/company-shared-context.mjs
-          git fetch --no-tags --depth=1 origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           python3 - <<'PY'
           import json, os, pathlib, re, subprocess
           root=pathlib.Path('roblox-games/mare-essentia')
@@ -1289,14 +2361,15 @@ jobs:
           resident_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
           resident_files=[]
           if resident_rule.get('authorized') is True and resident_rule.get('gameId')==root.name:
-              resident_files=[p for name in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female") for p in resident_hold.rglob(name+'.glb')
-                  if 'People/'+p.stem in resident_rule.get('allowedAssetKeys',[])]
+              approved_names=sorted({k.split('/',1)[1] for k in resident_rule.get('allowedAssetKeys',[])
+                  if isinstance(k,str) and re.fullmatch(r'People/(?:outfit|hair|acc)_[a-z0-9_]+',k)})
+              resident_files=[p for name in approved_names for p in resident_hold.rglob(name+'.glb')]
           relic_hold=root/'assets/inbox-hold/Relics'
           relic_files=[p for p in relic_hold.glob('*-refined.glb') if re.fullmatch(r'(?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined\.glb',p.name)]
           for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files)+sorted(relic_files):
               resident=p in resident_files
               relic=p in relic_files
-              match=re.fullmatch(r'(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb' if resident else r'((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb' if relic else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+              match=re.fullmatch(r'((?:outfit|hair|acc)_[a-z0-9_]+)\.glb' if resident else r'((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb' if relic else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
               if not match or p.is_symlink() or not p.is_file():
                   continue
               key=('People/' if resident else 'Relics/' if relic else 'Naval/')+match[1]
@@ -1305,6 +2378,7 @@ jobs:
               if previous is not None and not resume:
                   continue
               candidates.append((not resume,p,resume))
+          prepared=False
           for _,p,resume in sorted(candidates):
               # 로컬에서 생성되거나 수정된 미승인 증빙으로는 발급하지 않는다.
               tracked=[p,pathlib.Path(str(p)+'.license.json'),pathlib.Path(str(p)+'.quality.json')]
@@ -1316,6 +2390,11 @@ jobs:
                   continue
               if subprocess.check_output(['git','status','--porcelain','--',*[str(v) for v in tracked]],text=True).strip():
                   continue
+              if not prepared:
+                  subprocess.run(['node','tools/company-shared-context.mjs'],check=True)
+                  subprocess.run(['git','fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],check=True)
+                  subprocess.run(['python3','-m','pip','install','--disable-pip-version-check','--quiet','numpy==2.3.5','pillow==12.3.0','trimesh==4.11.1','scipy==1.16.3'],check=True)
+                  prepared=True
               args=['--target',universe,place]+(['--resume'] if resume else [])
               check=subprocess.run(['python3','tools/devloop/register_asset.py',str(root),'--refined-private-check',str(p),*args],capture_output=True,text=True,timeout=180)
               if check.returncode or 'MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS' not in check.stdout:
@@ -1337,9 +2416,11 @@ jobs:
         if: ${{ env.MARE_MODELS_ONLY != 'true' || steps.animal_practice.outputs.pending == 'true' }}
         env:
           MARE_UNIVERSE_ID: ${{ inputs.universe_id }}
+          # N드라이브의 승인된 개인 원본 경로가 실제 러너에 연결된 경우에만 설정한다.
+          MARE_MYBOX_OFFICIAL_DIR: ${{ vars.MARE_MYBOX_OFFICIAL_DIR }}
           # 새 소유 계정(Anyanguy1980) 키만 사용한다. 제재 계정 쿠키는 넘기지 않는다.
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
           STUDIO_REGRANT: ${{ inputs.studio_regrant || false }}
           STUDIO_REGRANT_RUN: ${{ inputs.studio_regrant_run || '' }}
           GH_TOKEN: ${{ github.token }}
@@ -1355,7 +2436,7 @@ jobs:
             git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames
             if [[ -n "$STUDIO_REGRANT_RUN" ]]; then
               [[ "$STUDIO_REGRANT_RUN" =~ ^[1-9][0-9]{4,14}$ ]] || exit 1
-              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10775310508 ]] || exit 1
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10792746752 ]] || exit 1
               archive="$(git rev-parse FETCH_HEAD)"
               # [중복 재등록 방지] 최신 정밀검사 이력이 더 있으면 과거 실패를 재업로드 근거로 쓰지 않는다.
               # 소스 변경으로 최신 포인터가 보존된 회차도 index.runs에 남으므로 포인터 대신 실제 회차 번호를 비교한다.
@@ -1466,7 +2547,7 @@ jobs:
 
       - name: Verify external CC0 nau and three coastal merchant hulls with Roblox granted assets
         id: nau_check
-        if: ${{ steps.asset_registration.outcome == 'success' && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (steps.asset_registration.outcome == 'success' && inputs.studio_reregister != true) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1475,7 +2556,7 @@ jobs:
       # [동물 원본 시각 증거] 기존 무료 Blender 검사기를 같은 등록 흐름에서 사용한다.
       - name: Prepare free Blender source preview
         id: blender_preview
-        timeout-minutes: 5
+        timeout-minutes: 10
         if: ${{ always() && env.MARE_ANIMAL_PREVIEW == 'true' }}
         continue-on-error: true
         shell: bash
@@ -1485,7 +2566,7 @@ jobs:
           if ! command -v blender >/dev/null || ! dpkg-query -W -f='${db:Status-Status}' python3-numpy 2>/dev/null | grep -qx installed; then
             # 미러/패키지 잠금이 다른 자산의 등록을 장시간 막지 않도록 전체 시간을 제한한다.
             sudo timeout --kill-after=5s 45s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
-            sudo timeout --kill-after=10s 150s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+            sudo timeout --kill-after=10s 420s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
           fi
           timeout --kill-after=5s 15s blender --version | head -n 1
           # 외부 원본이 아닌 고정 삼각형으로 실제 가져오기와 격리 환경의 모듈 로딩을 검사한다.
@@ -1507,13 +2588,102 @@ jobs:
             --background --factory-startup --disable-autoexec --python-exit-code 1 \
             --python-expr 'import bpy, numpy, os; bpy.ops.wm.read_factory_settings(use_empty=True); assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ["HOME"], "probe.gltf")); assert any(o.type == "MESH" for o in bpy.data.objects); print("MARE_BLENDER_GLTF_PREFLIGHT=PASS")'
 
+      # [동물·항구 시각검수] 기존 무료 CPU 모델 준비기를 동일 실행기에서 재사용한다.
+      # 동물 관찰은 기존 로컬 추론 오너 동의가 있고 앞선 준비 모델이 없을 때만 준비한다.
+      - name: Select pending derived port visual review
+        id: port_vision_needed
+        if: ${{ always() && steps.blender_preview.outcome == 'success' && steps.source_persist.outcome == 'success' && github.event.repository.visibility == 'public' && inputs.studio_reregister != true }}
+        env:
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL: ${{ steps.dropbox_zoology_vision_ready.outputs.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path("roblox-games/mare-essentia")
+          registry = json.loads((root / "assets-registered.json").read_text())["assets"]
+          ledger = json.loads((root / "assets-wanted.json").read_text())
+          animal_audit = ledger.get("animalSourcePractice", {})
+          approved = {(row.get("sceneKind"),row["name"]): row.get("sourceVisualContentReview", {})
+                      for row in animal_audit.get("sceneCandidates", [])
+                      if row.get("derivedPortModel") is True}
+          # 이전 렌더는 모델 준비 여부에만 사용한다. 실제 관찰은 이번 렌더의 해시 검증을 그대로 거친다.
+          needed = (os.environ.get("MARE_ANIMAL_PREVIEW") == "true"
+                    and os.environ.get("VIBE2_LOCAL_AI_OWNER_APPROVED") == "true"
+                    and not os.environ.get("VIBE2_VISION_MODEL", "").strip()
+                    and os.environ.get("MARE_DROPBOX_ZOOLOGY_LOCAL_MODEL") != "qwen3-vl:2b-instruct"
+                    and any(row.get("projectOriginal") is True or row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
+                            for row in animal_audit.get("candidates", [])))
+          for kind in ("Town", "Naval"):
+              for folder in ("inbox-hold", "inbox"):
+                  for file in (root / "assets" / folder / kind).glob("*.glb.license.json"):
+                      name = file.name.removesuffix(".glb.license.json")
+                      if not re.fullmatch(r"[a-z0-9_]+", name) or registry.get(kind + "/" + name, {}).get("assetId"):
+                          continue
+                      if kind=="Naval" and not re.fullmatch(r"sea_[a-z0-9_]+_(near|mid|far)",name):
+                          continue
+                      try:
+                          proof = json.loads(file.read_text())
+                      except (OSError, ValueError):
+                          continue
+                      legacy = kind=="Naval" and name.endswith("_far") and isinstance(proof.get("originalSources"),list) and proof.get("source")=="https://kenney.nl/assets/pirate-kit"
+                      if (proof.get("derived") is not True and not legacy) or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED") or proof.get("intakeMode")=="PRIVATE_ARCHIVE_ONLY":
+                          continue
+                      if proof.get("requiredSubjectDetailsMissing") is True:
+                          continue
+                      prior = approved.get((kind,name), {})
+                      if prior.get("registrationApproved") is True and prior.get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
+                          continue
+                      needed = True
+                      break
+                  if needed:
+                      break
+              if needed:
+                  break
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("needed=" + ("true" if needed else "false") + "\n")
+          PY
+
+      - name: Prepare existing free local port vision model
+        id: port_vision
+        if: ${{ always() && steps.port_vision_needed.outputs.needed == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3-vl:2b-instruct'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+
+      - name: Confirm local port vision readiness
+        id: port_vision_ready
+        if: ${{ always() && steps.port_vision.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:11434/api/tags \
+            | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          curl --noproxy '*' -fsS --max-time 5 -H 'Content-Type: application/json' \
+            --data '{"model":"qwen3-vl:2b-instruct"}' http://127.0.0.1:11434/api/show \
+            | jq -e '(.capabilities | index("vision")) != null' >/dev/null
+          echo "model=qwen3-vl:2b-instruct" >> "$GITHUB_OUTPUT"
+          echo "MARE_PORT_LOCAL_VISION_READY=qwen3-vl:2b-instruct"
+
       - name: Refresh asset practice ledger after Roblox registration
         id: asset_ledger
-        if: ${{ always() && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (always() && inputs.studio_reregister != true) }}
         env:
           MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
           MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
-          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          MARE_DERIVED_PORT_VISION_MODEL: ${{ steps.port_vision_ready.outputs.model }}
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL || steps.dropbox_zoology_vision_ready.outputs.model || steps.port_vision_ready.outputs.model }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}
           GEMINI_API_KEY: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets.GEMINI_API_KEY || '' }}
@@ -1536,30 +2706,9 @@ jobs:
             preview_args=()
             echo "MARE_SOURCE_PERSIST_UNVERIFIED"
           fi
-          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}" "${source_args[@]}"
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia "${preview_args[@]}" "${source_args[@]}"
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" && "$MARE_BLENDER_PREFLIGHT_OK" == "true" && "$MARE_SOURCE_PERSIST_OUTCOME" == "success" ]]; then
             node tools/mare-essentia-upload-assets.mjs --animal-source-visual-review="$RUNNER_TEMP/mare-animal-source-preview"
-          fi
-          if [[ "$MARE_MODELS_ONLY" != "true" ]]; then
-            python3 - <<'PY'
-          import json
-          report = json.load(open("roblox-games/mare-essentia/assets-wanted.json", encoding="utf-8"))
-          audit = report["tradeGoods3DPractice"]
-          s = audit["stats"]
-          complete = (s["targetCount"] == 69 and s["visualRestricted"] == 4
-                      and s["registeredSourceChecked"] == 65
-                      and s["missingExactModel"] == 0 and s["unverified"] == 0)
-          if not complete:
-              raise SystemExit("TRADE_GOODS_3D_REGISTRATION_NOT_COMPLETE:" + json.dumps(s))
-          for row in audit["goods"]:
-              if row["state"] == "VISUAL_POLICY_RESTRICTED":
-                  continue
-              if (row["state"] != "REGISTERED_SOURCE_CHECKED_RUNTIME_PENDING"
-                  or not row["assetId"] or not row["sourceSha256"] or not row["source"]):
-                  raise SystemExit("TRADE_GOODS_3D_ITEM_NOT_VERIFIED:" + row["id"])
-          print("TRADE_GOODS_3D_ALL_ALLOWED_REGISTERED_WITH_UNIVERSE_RIGHTS=65")
-          print("TRADE_GOODS_3D_RUNTIME_AND_VISUAL_QA=UNVERIFIED")
-          PY
           fi
 
       - name: Keep bounded animal source review frames
@@ -1575,7 +2724,7 @@ jobs:
 
       - name: Commit registered asset IDs (API, main이 움직여도 안전)
         id: registered_commit
-        if: ${{ always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}
+        if: ${{ env.MARE_CARD_RECEIPT_EMPTY != 'true' && always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_SHIP_V5_OUTCOME: ${{ steps.ship_v5.outcome }}
@@ -1613,16 +2762,31 @@ jobs:
           : > "$pending_vegetation"
           if [[ "${MARE_LONDON_SOURCE_OUTCOME}" == "success" ]]; then
             MARE_ASSET_REGISTRATION_OUTCOME="${MARE_ASSET_OUTCOME}" python3 - <<'PY'
-          import hashlib, json, os, pathlib, subprocess
+          import csv, hashlib, json, os, pathlib, re, subprocess
           root = pathlib.Path('roblox-games/mare-essentia')
           registry = json.loads((root/'assets-registered.json').read_text())['assets']
+          with (root/'docs/port_asset_prompts.csv').open(encoding='utf-8', newline='') as f:
+              port_names = {row['asset_id'] for row in csv.DictReader(f)
+                            if re.fullmatch(r'[a-z0-9_]+', row['port_id'])
+                            and re.fullmatch(r'[a-z0-9_]+', row['asset_id'])
+                            and row['asset_id'].startswith(row['port_id']+'_')}
+          for document in sorted((root/'docs/ports').glob('*.md')):
+              if not re.fullmatch(r'[a-z0-9_]+', document.stem): continue
+              for name in re.findall(r'^#### `([a-z0-9_]+)`', document.read_text(encoding='utf-8'), re.M):
+                  if re.fullmatch(re.escape(document.stem) + r'_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))', name):
+                      port_names.add(name)
+          cultures = set(re.findall(r'^\| ([a-z]+)(?:\([^|]*\))? \|', (root/'docs/residents/OUTFIT_SPEC.md').read_text(encoding='utf-8'), re.M))
+          town_slots = set(re.findall(r'^\| \x60([a-z0-9_]+)\x60 \|', (root/'docs/ports/CULTURE_SET.md').read_text(encoding='utf-8'), re.M))
+          port_names.update(culture + '_' + slot for culture in cultures for slot in town_slots)
+          if not port_names: raise SystemExit('MARE_PORT_SLOTS_EMPTY')
           verified_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-verified'
           pending_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-pending'
           verified_london = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-london-verified'
           pending_london = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-london-pending'
           verified_sources = []
-          for kind, prefix in (('Town', 'london_'), ('Town', 'busan_landmark_base'), ('Town', 'busan_landmark_full'), ('Town', 'busan_palace'), ('Town', 'observatory-dome-source'), ('Town', 'opera-curtain-'), ('Town', 'london-rope-twist-02-source'), ('Town', 'london-wooden-ladder-source'), ('Town', 'london-wood-stake-source'), ('Town', 'london-brick-source'), ('Town', 'london-scroll-01-source'), ('Town', 'london-wheelbarrow-source'), ('Town', 'london-building-scaffolding-source'), ('Town', 'london-firewood-01-source'), ('Town', 'london-wood-barrel-source'), ('Town', 'london-clothes-peg-source'), ('Town', 'london-noticeboard-source'), ('Town', 'london-shovel-01-source'), ('Town', 'london-chicken-coop-source'), ('Town', 'london-awning-02-source'), ('Town', 'london-column-leg-bench-source'), ('Town', 'london-pick-axe-source'), ('Town', 'london-saw-horse-source'), ('Town', 'london-wooden-mallet-source'), ('Town', 'london-wooden-produce-crate-source'), ('Town', 'london-curved-stone-bench-source'), ('Town', 'london-finger-post-sign-01-source'), ('Town', 'london-flower-pot-source'), ('Town', 'london-rustic-wood-hand-basket-source'), ('Town', 'london-statue-base-source'), ('Town', 'london-architrave-heritage-source'), ('Town', 'london-awning-01-source'), ('Town', 'london-brick-hammer-source'), ('Town', 'london-brick-trowel-source'), ('Town', 'london-cartwheel-source'), ('Town', 'london-chisel-source'), ('Town', 'london-english-bond-brick-source'), ('Town', 'london-iron-flambeaux-01-source'), ('Town', 'london-stone-archway-01-source'), ('Town', 'london-stone-archway-02-source'), ('Town', 'london-wall-open-scaffold-source'), ('Town', 'london-water-drip-source'), ('Town', 'london-wooden-gate-01-source'), ('Terrain', 'veg_')):
-            for path in sorted((root/'assets'/kind.lower()).glob(prefix+'*.glb')):
+          for kind, prefix in (('Town', 'london_'), ('Town', 'busan_landmark_base'), ('Town', 'busan_landmark_full'), ('Town', 'busan_palace'), ('Town', 'observatory-dome-source'), ('Town', 'opera-curtain-'), ('Town', 'london-rope-twist-02-source'), ('Town', 'london-wooden-ladder-source'), ('Town', 'london-wood-stake-source'), ('Town', 'london-brick-source'), ('Town', 'london-scroll-01-source'), ('Town', 'london-wheelbarrow-source'), ('Town', 'london-building-scaffolding-source'), ('Town', 'london-firewood-01-source'), ('Town', 'london-wood-barrel-source'), ('Town', 'london-clothes-peg-source'), ('Town', 'london-noticeboard-source'), ('Town', 'london-shovel-01-source'), ('Town', 'london-chicken-coop-source'), ('Town', 'london-awning-02-source'), ('Town', 'london-column-leg-bench-source'), ('Town', 'london-pick-axe-source'), ('Town', 'london-saw-horse-source'), ('Town', 'london-wooden-mallet-source'), ('Town', 'london-wooden-produce-crate-source'), ('Town', 'london-curved-stone-bench-source'), ('Town', 'london-finger-post-sign-01-source'), ('Town', 'london-flower-pot-source'), ('Town', 'london-rustic-wood-hand-basket-source'), ('Town', 'london-statue-base-source'), ('Town', 'london-architrave-heritage-source'), ('Town', 'london-awning-01-source'), ('Town', 'london-brick-hammer-source'), ('Town', 'london-brick-trowel-source'), ('Town', 'london-cartwheel-source'), ('Town', 'london-chisel-source'), ('Town', 'london-english-bond-brick-source'), ('Town', 'london-iron-flambeaux-01-source'), ('Town', 'london-stone-archway-01-source'), ('Town', 'london-stone-archway-02-source'), ('Town', 'london-wall-open-scaffold-source'), ('Town', 'london-water-drip-source'), ('Town', 'london-wooden-gate-01-source'), ('Terrain', 'veg_')) + tuple(('Town', name + '.glb') for name in sorted(port_names)
+                                             if not name.startswith('london_') and name not in {'busan_landmark_base','busan_landmark_full','busan_palace'}):
+            for path in sorted((root/'assets'/kind.lower()).glob(prefix if prefix.endswith('.glb') else prefix+'*.glb')):
               inbox = root/'assets/inbox'/kind/path.name
               if inbox.exists() or subprocess.run(['git','ls-files','--error-unmatch',str(inbox)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
                   continue
@@ -1637,7 +2801,7 @@ jobs:
                       continue
                   with verified_vegetation.open('a') as confirmed: confirmed.write(str(path)+'\n')
                   verified_sources.append(f"| `terrain/` | {path.name} | {proof['author']} · {proof['license']} | {proof['source']} |")
-              elif prefix in ('london_', 'busan_landmark_base', 'busan_landmark_full', 'busan_palace'):
+              elif prefix in ('london_', 'busan_landmark_base', 'busan_landmark_full', 'busan_palace') or (kind == 'Town' and path.stem in port_names):
                   if not verified or row.get('sourceSha256') != proof['sha256']:
                       print('MARE_LONDON_REGISTRATION_PENDING',path.stem)
                       with pending_london.open('a') as pending: pending.write(str(path)+'\n')
@@ -1647,6 +2811,10 @@ jobs:
               elif not verified:
                   raise SystemExit('MARE_LONDON_REGISTRATION_PENDING:'+path.stem)
               print('MARE_LONDON_REGISTERED_SOURCE_VERIFIED',path.stem,row['assetId'])
+          for inbox in sorted((root/'assets/inbox/Town').glob('*.glb')):
+              if inbox.stem in port_names:
+                  print('MARE_PORT_REGISTRATION_PENDING', inbox.stem)
+                  with pending_london.open('a') as pending: pending.write(str(inbox)+'\n')
           if verified_sources:
               sources = root/'assets/SOURCES.md'
               # 다른 자산 등록 실패 시 기존 장부에 번호·사용권·해시 확인분만 반영한다.
@@ -1662,6 +2830,12 @@ jobs:
                   grep -Fxq "$dest" "$verified_london" || continue
                   ;;
                 */assets/inbox/Town/*)
+                  dest="roblox-games/mare-essentia/assets/town/${src##*/}"
+                  if grep -Fxq "$dest" "$verified_london"; then
+                    [[ -f "$dest" && -f "$dest.license.json" ]] || exit 1
+                    london_files+=("$dest" "$dest.license.json")
+                    continue
+                  fi
                   [[ "$src" == */assets/inbox/Town/@(observatory-dome-source|opera-curtain-*-source|london-@(rope-twist-02|wooden-ladder|wood-stake|brick|scroll-01|wheelbarrow|building-scaffolding|firewood-01|wood-barrel|clothes-peg|noticeboard|shovel-01|chicken-coop|awning-02|column-leg-bench|pick-axe|saw-horse|wooden-mallet|wooden-produce-crate|curved-stone-bench|finger-post-sign-01|flower-pot|rustic-wood-hand-basket|statue-base|architrave-heritage|awning-01|brick-hammer|brick-trowel|cartwheel|chisel|english-bond-brick|iron-flambeaux-01|stone-archway-01|stone-archway-02|wall-open-scaffold|water-drip|wooden-gate-01)-source).glb ]] || continue
                   dest="roblox-games/mare-essentia/assets/town/${src##*/}"
                   ;;
@@ -1675,8 +2849,49 @@ jobs:
               london_files+=("$dest" "$dest.license.json")
             done < <(git diff --name-only --diff-filter=D)
           fi
-          for f in "${london_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
-            if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau ]]; then continue; fi
+          # [몬스터 승격] 실제 발급 번호·사용권·원본 해시가 일치한 파일만 기존 저장 목록에 넣는다.
+          monster_files=()
+          if [[ "${MARE_LONDON_SOURCE_OUTCOME}" == "success" ]]; then
+            for name in boss_g27 boss_g32 giant_chief jungle_beast ruin_guardian siren; do
+              dest="$asset_root/monsters/$name.glb"
+              src="$asset_root/inbox/Monsters/$name.glb"
+              git ls-files --error-unmatch "$src" >/dev/null 2>&1 || continue
+              [[ -f "$dest" && -f "$dest.license.json" ]] || continue
+              if python3 - "$dest" <<'PYMONSTER'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path('roblox-games/mare-essentia')
+          path=pathlib.Path(sys.argv[1])
+          proof=json.loads(path.with_suffix('.glb.license.json').read_text())
+          row=json.loads((root/'assets-registered.json').read_text())['assets'].get('Monsters/'+path.stem,{})
+          digest=hashlib.sha256(path.read_bytes()).hexdigest()
+          if not (proof.get('sourceSha256')==digest==row.get('sourceSha256')
+                  and proof.get('registrationApproved') is True and row.get('license')=='PROJECT_ORIGINAL_ART'
+                  and row.get('source')==str(path) and row.get('assetType')=='Model'
+                  and row.get('usePermissionGranted') is True and str(row.get('assetId','')).isdigit()
+                  and int(row['assetId'])>0):
+              print('MARE_MONSTER_REGISTRATION_PENDING',path.stem)
+              sys.exit(1)
+          print('MARE_MONSTER_REGISTERED',path.stem,digest,row['assetId'])
+          PYMONSTER
+              then
+                monster_files+=("$dest" "$dest.license.json")
+              fi
+            done
+          fi
+          project_animal_files=()
+          if [[ "$MARE_ASSET_OUTCOME" == "success" ]]; then
+            for f in "$asset_root"/animals/*.glb; do
+              [[ -f "$f" && -f "$f.license.json" ]] || continue
+              jq -e '.source=="owner-directed-original-production" and .registrationStatus=="APPROVED_SOURCE_VISUAL_FIT"' "$f.license.json" >/dev/null || continue
+              name="${f##*/}"; name="${name%.glb}"
+              digest="$(sha256sum "$f" | cut -d' ' -f1)"
+              jq -e --arg key "Animals/$name" --arg digest "$digest" --arg source "$f" '.assets[$key] | .assetType=="Model" and .license=="PROJECT_ORIGINAL_ART" and .sourceSha256==$digest and .source==$source and .usePermissionGranted==true and (.assetId|tostring|test("^[1-9][0-9]*$"))' roblox-games/mare-essentia/assets-registered.json >/dev/null || continue
+              project_animal_files+=("$f" "$f.license.json")
+            done
+          fi
+          verified_outputs=()
+          for f in "${london_files[@]}" "${monster_files[@]}" "${project_animal_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
+            if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau ]]; then continue; fi
             # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
             if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success" ]]; then continue; fi
             if [[ ( "$f" == roblox-games/mare-essentia/assets/naval/nau-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/nau-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/rowboat-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/kotia-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/mtepe-custom.glb* ) && ( "${MARE_ASSET_OUTCOME}" != "success" || "${MARE_NAU_CHECK_OUTCOME}" != "success" ) ]]; then
@@ -1738,7 +2953,7 @@ jobs:
           PYTOWN
             fi
             # [발견물] 실제 원본과 로블록스 번호·Universe 사용권을 모두 대조한다.
-            if [[ "$f" == "$asset_root"/animals/@(discovery_*|goat|camel|turkey).glb* ]]; then
+            if [[ "$f" == "$asset_root"/animals/*.glb* ]]; then
               if [[ ! -e "$f" ]]; then continue; fi
               if [[ "${MARE_ASSET_OUTCOME}" != "success" ]]; then
                 echo "SKIP_UNVERIFIED_DISCOVERY_MODEL $f"
@@ -1754,20 +2969,29 @@ jobs:
           data=path.read_bytes()
           digest=hashlib.sha256(data).hexdigest()
           blob=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()
-          if not (proof['sourceSha256']==digest==row.get('sourceSha256') and proof['pinnedBlobSha']==blob
-                  and proof['license']=='CC0-1.0' and row.get('source')==str(path)
+          original = proof.get('source')=='owner-directed-original-production'
+          if not (proof['sourceSha256']==digest==row.get('sourceSha256') and
+                  (proof.get('sourceGitBlobSha1') if original else proof.get('pinnedBlobSha'))==blob
+                  and proof['license']==('PROJECT_ORIGINAL_ART' if original else 'CC0-1.0')
+                  and row.get('license')==proof['license'] and row.get('source')==str(path)
                   and row.get('assetType')=='Model' and row.get('usePermissionGranted') is True
                   and str(row.get('assetId','')).isdigit() and int(row['assetId'])>0):
               raise SystemExit('MARE_DISCOVERY_ORIGINAL_REGISTRATION_UNVERIFIED:'+path.stem)
           if path.stem not in {'discovery_seagull','discovery_bald_eagle','discovery_panda','discovery_whale'}:
               review=proof.get('sourceVisualContentReview',{})
-              if review.get('sourceSha256')!=digest or review.get('reviewScope')!='SOURCE_REGISTRATION_ONLY' or proof.get('originalModelHandcrafted') is not True:
+              if review.get('sourceSha256')!=digest or review.get('reviewScope')!='SOURCE_REGISTRATION_ONLY' or (proof.get('projectOriginal') is not True if original else proof.get('originalModelHandcrafted') is not True):
                   raise SystemExit('MARE_ANIMAL_REVIEW_REQUIRED:'+path.stem)
           print('MARE_DISCOVERY_ORIGINAL_REGISTERED',path.stem,digest,row['assetId'])
           PYBIRD
             fi
             if [ ! -e "$f" ]; then echo "SKIP_MISSING $f"; continue; fi
             if git ls-files --error-unmatch "$f" >/dev/null 2>&1 && git diff --quiet -- "$f"; then echo "SKIP_UNCHANGED $f"; continue; fi
+            # 이미 검증을 마친 파일만 main의 원자적 등록 스냅샷에 포함한다.
+            if [[ "$GITHUB_REF_NAME" == main ]]; then
+              verified_outputs+=("$f" "$(git hash-object "$f")")
+              continue
+            fi
+            # 기존 main 외 호출은 파일 단위 반영 절차를 변경하지 않는다.
             # [등록 장부 저장] 체크아웃 원본을 기준으로 재시도하며 동시 수정은 덮어쓰지 않는다.
             sha="$(git rev-parse --verify "HEAD:$f" 2>/dev/null || true)"
             expected_blob="$(git hash-object "$f")"
@@ -1824,9 +3048,227 @@ jobs:
             fi
             echo "COMMITTED $f"
           done
+          if [[ "${#verified_outputs[@]}" -gt 0 ]]; then
+            python3 - "${verified_outputs[@]}" <<'PYREGISTER'
+          import base64
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          import time
+          from urllib.parse import quote
+
+          class Conflict(RuntimeError):
+              pass
+
+          class ApiError(RuntimeError):
+              pass
+
+          def object_id(value):
+              if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value):
+                  raise ApiError("invalid Git object ID")
+              return value
+
+          def blob_id(data):
+              return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+          def load_outputs(arguments):
+              root = Path.cwd()
+              out = {}
+              checked = {}
+              if len(arguments) % 2:
+                  raise Conflict("registration output path/hash pair is missing")
+              for name, verified in zip(arguments[::2], arguments[1::2]):
+                  object_id(verified)
+                  if name in checked and checked[name] != verified:
+                      raise Conflict("output changed during eligibility checks: " + name)
+                  checked[name] = verified
+              for name, verified in checked.items():
+                  file = root / name
+                  if (not name.startswith("roblox-games/mare-essentia/") or ".." in Path(name).parts
+                          or file.is_symlink() or not file.is_file()
+                          or not file.resolve().is_relative_to(root)):
+                      raise Conflict("invalid checked output path: " + name)
+                  row = subprocess.check_output(["git", "ls-tree", "-z", "HEAD", "--", name])
+                  original, mode = None, "100644"
+                  if row:
+                      meta, path = row.rstrip(b"\0").decode().split("\t", 1)
+                      mode, kind, original = meta.split()
+                      if mode not in ("100644", "100755") or kind != "blob" or path != name:
+                          raise Conflict("not a regular checked output: " + name)
+                      object_id(original)
+                  expected = blob_id(file.read_bytes())
+                  if expected != verified:
+                      raise Conflict("output changed after eligibility checks: " + name)
+                  if original != expected:
+                      out[name] = (file, mode, original, expected)
+              return out
+
+          def write_outputs(api, branch, outputs):
+              ref = "git/ref/heads/" + quote(branch, safe="/")
+              trees = {}
+              blobs = set()
+              patch_acknowledged = False
+
+              def head():
+                  return object_id(api("GET", ref)["object"]["sha"])
+
+              def tree_at(tip):
+                  return object_id(api("GET", "git/commits/" + tip)["tree"]["sha"])
+
+              def list_tree(sha):
+                  if sha not in trees:
+                      result = api("GET", "git/trees/" + sha)
+                      if result.get("truncated") is not False:
+                          raise ApiError("incomplete Git tree")
+                      rows = result["tree"]
+                      values = {row["path"]: row for row in rows}
+                      if len(values) != len(rows):
+                          raise ApiError("duplicate entries in Git tree")
+                      trees[sha] = values
+                  return trees[sha]
+
+              def snapshot_paths(tree):
+                  def find(name):
+                      chunks = name.split("/")
+                      current = tree
+                      for i, part in enumerate(chunks):
+                          row = list_tree(current).get(part)
+                          if row is None:
+                              return None
+                          if i == len(chunks) - 1:
+                              return (row["mode"], row["type"], object_id(row["sha"]))
+                          if row["type"] != "tree" or row["mode"] != "040000":
+                              raise Conflict("output parent is not a directory: " + name)
+                          current = object_id(row["sha"])
+                      raise ApiError("empty output path")
+                  return {name: find(name) for name in outputs}
+
+              desired = {n: (mode, "blob", sha) for n, (_, mode, _, sha) in outputs.items()}
+              for attempt in range(5):
+                  try:
+                      tip = head()
+                      base = tree_at(tip)
+                      known = snapshot_paths(base)
+                      pending = []
+                      for name, (file, mode, original, expected) in outputs.items():
+                          if known[name] == desired[name]:
+                              continue
+                          baseline = (mode, "blob", original) if original else None
+                          if known[name] != baseline:
+                              raise Conflict("concurrent output edit: " + name)
+                          pending.append((name, file, mode, expected))
+                      if not pending:
+                          return tip
+                      if patch_acknowledged:
+                          raise Conflict("registration output changed after successful ref update")
+                      entries = []
+                      for name, file, mode, expected in pending:
+                          raw = file.read_bytes()
+                          if blob_id(raw) != expected:
+                              raise Conflict("local output changed after checks: " + name)
+                          if expected not in blobs:
+                              blob = api("POST", "git/blobs", {"encoding": "base64",
+                                         "content": base64.b64encode(raw).decode("ascii")})
+                              if object_id(blob["sha"]) != expected:
+                                  raise Conflict("uploaded blob hash mismatch: " + name)
+                              blobs.add(expected)
+                          entries.append({"path": name, "mode": mode, "type": "blob", "sha": expected})
+                      tree = object_id(api("POST", "git/trees", {"base_tree": base, "tree": entries})["sha"])
+                      if snapshot_paths(tree) != desired:
+                          raise Conflict("staged Git tree does not contain the exact complete batch")
+                      commit = object_id(api("POST", "git/commits", {
+                          "message": "Mare Essentia: save verified Roblox registration outputs",
+                          "parents": [tip], "tree": tree,
+                      })["sha"])
+                      # Same parent is required; a non-force update also catches the race after this read.
+                      if head() != tip:
+                          raise ApiError("branch moved before non-force update")
+                      api("PATCH", "git/refs/heads/" + quote(branch, safe="/"), {"sha": commit, "force": False})
+                      patch_acknowledged = True
+                      current = head()
+                      if snapshot_paths(tree_at(current)) == desired:
+                          return current
+                      raise Conflict("registration output changed after successful ref update")
+                  except ApiError as error:
+                      print(f"MARE_ASSET_ATOMIC_RETRY {attempt + 1}: {error}", file=sys.stderr)
+                      if attempt < 4:
+                          time.sleep((attempt + 1) * 2)
+              # A transient or delayed PATCH response can still have committed the batch.
+              current = head()
+              if snapshot_paths(tree_at(current)) != desired:
+                  raise Conflict("atomic registration outputs could not be verified")
+              return current
+
+          def main():
+              repo = os.environ["GITHUB_REPOSITORY"]
+              branch = os.environ["GITHUB_REF_NAME"]
+              if repo != "hans1177/jaewoon-games" or branch != "main":
+                  raise Conflict("registered output publication requires canonical main")
+              outputs = load_outputs(sys.argv[1:])
+              if not outputs:
+                  return
+              def api(method, target, payload=None):
+                  cmd = ["gh", "api", "-X", method, f"repos/{repo}/{target}"]
+                  if payload is not None:
+                      cmd += ["--input", "-"]
+                  try:
+                      result = subprocess.run(cmd, input=json.dumps(payload) if payload is not None else None,
+                                              capture_output=True, text=True, timeout=60)
+                      if result.returncode:
+                          status = re.search(r"HTTP [0-9]{3}", result.stderr)
+                          raise ApiError(f"{method} {target}: {status[0] if status else 'request failed'}")
+                      return json.loads(result.stdout)
+                  except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
+                      raise ApiError(f"{method} {target}: {type(error).__name__}") from error
+              tip = write_outputs(api, branch, outputs)
+              print(f"MARE_ASSET_ATOMIC_COMMIT_VERIFIED {tip} paths={len(outputs)}")
+              for name in outputs:
+                  print(f"COMMITTED {name}")
+
+          if __name__ == "__main__":
+              try:
+                  main()
+              except (ApiError, Conflict) as error:
+                  print(f"::error::MARE_ASSET_ATOMIC_WRITE_FAILED:{error}", file=sys.stderr)
+                  sys.exit(1)
+          PYREGISTER
+          fi
+          # 자체 제작 가축도 기존 원본 정리 목록을 사용한다. 번호와 사용권이 반영된 쌍만 정리한다.
+          animal_files=()
+          if [[ "${MARE_ASSET_OUTCOME}" == "success" ]]; then
+            for dest in "$asset_root"/animals/*.glb; do
+              [[ -f "$dest" ]] || continue
+              name="${dest##*/}"; name="${name%.glb}"
+              src="$asset_root/inbox/Animals/$name.glb"
+              git ls-files --error-unmatch "$src" >/dev/null 2>&1 || continue
+              [[ -f "$dest" && -f "$dest.license.json" ]] || continue
+              jq -e '.source=="owner-directed-original-production"' "$dest.license.json" >/dev/null || continue
+              if python3 - "$dest" <<'PYFARM'
+          import hashlib,json,pathlib,sys
+          path=pathlib.Path(sys.argv[1])
+          proof=json.loads(path.with_suffix('.glb.license.json').read_text())
+          row=json.loads(pathlib.Path('roblox-games/mare-essentia/assets-registered.json').read_text())['assets'].get('Animals/'+path.stem,{})
+          sys.exit(0 if proof.get('sourceSha256')==hashlib.sha256(path.read_bytes()).hexdigest()==row.get('sourceSha256')
+                   and row.get('license')=='PROJECT_ORIGINAL_ART' and row.get('source')==str(path)
+                   and row.get('assetType')=='Model' and row.get('usePermissionGranted') is True
+                   and str(row.get('assetId','')).isdigit() and int(row['assetId'])>0 else 1)
+          PYFARM
+              then
+                animal_files+=("$dest" "$dest.license.json")
+              fi
+            done
+          fi
           # [등록 완료 정리] 원본·라이선스·등록 ID 반영 후에만 동일 inbox 파일을 제거한다.
-          for f in "${london_files[@]}"; do
-            if [[ "$f" == */assets/terrain/veg_* ]]; then
+          for f in "${london_files[@]}" "${monster_files[@]}" "${animal_files[@]}"; do
+            if [[ "$f" == */assets/animals/* ]]; then
+              src="roblox-games/mare-essentia/assets/inbox/Animals/${f##*/}"
+            elif [[ "$f" == */assets/monsters/* ]]; then
+              src="roblox-games/mare-essentia/assets/inbox/Monsters/${f##*/}"
+            elif [[ "$f" == */assets/terrain/veg_* ]]; then
               src="roblox-games/mare-essentia/assets/inbox/Terrain/${f##*/}"
             else
               src="roblox-games/mare-essentia/assets/inbox/Town/${f##*/}"
@@ -1835,7 +3277,7 @@ jobs:
             current="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${src}?ref=main" --jq .sha)"
             saved="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=main" --jq .sha)"
             [[ "$current" == "$original" && "$saved" == "$(git hash-object "$f")" ]] || exit 1
-            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/contents/${src}" -f message="Mare Essentia: remove registered London inbox copy" -f sha="$current" -f branch=main --silent
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/contents/${src}" -f message="Mare Essentia: remove verified registered asset inbox copy" -f sha="$current" -f branch=main --silent
           done
           # 정상 건축·식생은 위에서 저장했다. 미등록 원본은 보존하고 전체 완료로 표시하지 않는다.
           if [[ "${MARE_LONDON_SOURCE_OUTCOME}" == "success" ]] && { [[ -s "$pending_london" ]] || compgen -G 'roblox-games/mare-essentia/assets/inbox/Town/london_*.glb' >/dev/null; }; then
@@ -1848,13 +3290,18 @@ jobs:
           fi
 
           # [정기 등록 후 게시] 원본 확보·렌더 장부만 바뀐 경우에는 게시하지 않는다.
-          # 등록 성공과 현재 main의 두 실제 등록 파일 일치가 모두 확인된 경우만 후속 게시를 요청한다.
+          # 등록 성공과 현재 main의 장부·번호·원화 연결 증빙이 전부 일치할 때만 후속 게시를 요청한다.
           registry=roblox-games/mare-essentia/assets-registered.json
           ids=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
+          card_art_proof=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtRegisteredProof.luau
+          animal_proof=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalRegisteredProof.luau
           changed=false
-          if [[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids"; then
-            for f in "$registry" "$ids"; do
-              actual="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=main" --jq .sha)"
+          if [[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids" "$card_art_proof" "$animal_proof"; then
+            # 모든 연동 장부를 동일한 불변 main 커밋에서 읽는다.
+            handoff_ref="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+            [[ "$handoff_ref" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            for f in "$registry" "$ids" "$card_art_proof" "$animal_proof"; do
+              actual="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=${handoff_ref}" --jq .sha)"
               expected="$(git hash-object "$f")"
               if [[ "$actual" != "$expected" ]]; then
                 echo "::error::MARE_ASSET_PUBLISH_HANDOFF_NOT_VERIFIED:$f"
@@ -1868,12 +3315,53 @@ jobs:
 
       # [단일 게시 인계] 모든 등록 트리거는 검증된 장부 변경 또는 명시적 게시 요청에서만 기존 게시기를 호출한다.
       - name: Publish the place with the new asset IDs
-        if: ${{ success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true')) }}
+        if: ${{ (env.MARE_CARD_ART_FAST != 'true' || env.MARE_CARD_RECEIPT_PRIORITY == 'true') && (success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))) }}
         env:
           GH_TOKEN: ${{ github.token }}
-          MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10775310508' }}
+          MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10792746752' }}
         run: |
           set -euo pipefail
           gh workflow run owner-mare-essentia-direct-publish.yml --ref main -f universe_id="$MARE_PUBLISH_UNIVERSE"
           # [증거 분리] 게시 요청은 실제 게시 성공 또는 게임 배치/Studio 통과가 아니다.
           echo "MARE_ASSET_PUBLISH_REQUESTED=YES"
+
+      # 진단은 자산 등록과 검증된 게임 연결 인계의 필수 조건이 아니다.
+      - name: Practice and verify approved trade goods using existing asset ledger
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (!cancelled() && inputs.studio_reregister != true) }}
+        continue-on-error: true
+        id: trade_goods
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods
+          python3 - <<'PY'
+          import json,os
+          report=json.load(open('roblox-games/mare-essentia/assets-wanted.json',encoding='utf-8'))
+          j=report['tradeGoodsPractice']
+          s=j['stats']
+          if s['targetCount']!=16 or s['excludedCount']!=2 or s['blocked']!=2:
+              raise SystemExit('TRADE_GOODS_PRACTICE_COVERAGE_MISMATCH')
+          if s['invalid']:
+              raise SystemExit('TRADE_GOODS_PRACTICE_INVALID')
+          # [교역품 3D] 현재 항구 상품 69종을 현행 Cargo 등록/실물/권한과 반복 대조한다.
+          three=report['tradeGoods3DPractice']
+          t=three['stats']
+          if t['targetCount']<69 or t['targetCount']!=len(three['goods']):
+              raise SystemExit('TRADE_GOODS_3D_CATALOG_INCOMPLETE')
+          if t['targetCount']!=t['registeredSourceChecked']+t['missingExactModel']+t['unverified']+t['visualRestricted']:
+              raise SystemExit('TRADE_GOODS_3D_COVERAGE_INCONSISTENT')
+          if t['unverified']:
+              raise SystemExit('TRADE_GOODS_3D_REGISTERED_SOURCE_OR_RIGHTS_INVALID')
+          if any(row['state']=='REGISTERED_SOURCE_CHECKED_RUNTIME_PENDING' and
+                 (not row.get('sourceSha256') or not row.get('assetId')) for row in three['goods']):
+              raise SystemExit('TRADE_GOODS_3D_SOURCE_PROVENANCE_MISSING')
+          print('TRADE_GOODS_3D_TARGET='+str(t['targetCount']))
+          print('TRADE_GOODS_3D_SOURCE_CHECKED='+str(t['registeredSourceChecked']))
+          print('TRADE_GOODS_3D_MISSING='+str(t['missingExactModel']))
+          print('TRADE_GOODS_3D_RUNTIME_VERIFIED=NO')
+          pending=s['readyToRegister']+s['permissionPending']
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
+              f.write(f'pending={pending}\n')
+          print('TRADE_GOODS_APPROVED_REGISTRATION_PENDING='+str(pending))
+          print('TRADE_GOODS_AUTO_GAME_PUBLISH=NO')
+          PY

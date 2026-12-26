@@ -5,27 +5,18 @@ import fs from 'node:fs';
 const workflow=fs.readFileSync(new URL('../.github/workflows/company-roblox-runner-pwsh-bootstrap.yml',import.meta.url),'utf8');
 const canonical=fs.readFileSync(new URL('../tools/connect-roblox-studio-mcp-free-windows.ps1',import.meta.url),'utf8');
 
-test('Unity recovery discovers the registered per-user Studio runner, not a hardcoded obsolete name',()=>{
-  const recover=workflow.slice(workflow.indexOf('  recover-via-unity:'),workflow.indexOf('\n  bootstrap:'));
-  assert.match(recover,/\$expectedRunnerName = 'roblox-studio-' \+ \$env:COMPUTERNAME/);
+test('Roblox recovery uses only the registered authenticated Studio runner and no Unity host',()=>{
+  const bootstrap=workflow.slice(workflow.indexOf('\n  bootstrap:'));
+  assert.doesNotMatch(workflow,/recover-via-unity|jaewoon-unity|USE_UNITY_CAPTURE_HOST/);
+  assert.equal((workflow.match(/runs-on:/g)||[]).length,1);
+  assert.match(bootstrap,/runs-on: \[self-hosted, Windows, X64, roblox-studio-authenticated\]/);
+  assert.match(bootstrap,/\$expectedRunnerName = 'roblox-studio-' \+ \$env:COMPUTERNAME/);
   assert.match(canonical,/--name \('roblox-studio-' \+ \$env:COMPUTERNAME\)/);
-  assert.match(recover,/JaewoonRobloxStudioRunner/);
-  assert.match(recover,/JaewoonRobloxStudioRunner2/);
-  assert.match(recover,/\.credentials/);
-  assert.match(recover,/\[string\]\$metadata\.gitHubUrl -eq 'https:\/\/github\.com\/hans1177\/jaewoon-games'/);
-  assert.doesNotMatch(recover,/\$expectedRunnerName = 'roblox-studio-local'/);
-});
-
-test('Studio runner recovery only starts existing authenticated runner on interactive matching Windows user',()=>{
-  const recover=workflow.slice(workflow.indexOf('  recover-via-unity:'),workflow.indexOf('\n  bootstrap:'));
-  assert.match(recover,/\$hostSessionId = \[int\]\(Get-Process -Id \$PID\)\.SessionId/);
-  assert.match(recover,/if \(\$hostSessionId -le 0\) \{/);
-  assert.match(recover,/ROBLOX_RUNNER_RECOVERY=BLOCKED_SERVICE_SESSION_NO_INTERACTIVE_DESKTOP/);
-  assert.match(recover,/ROBLOX_RUNNER_RECOVERY=BLOCKED_DIFFERENT_WINDOWS_USER/);
-  assert.match(recover,/ROBLOX_RUNNER_RECOVERY=EXISTING_LISTENER_WRONG_SESSION_PRESERVED/);
-  assert.match(recover,/Start-Process -FilePath \$env:ComSpec -ArgumentList @\('\/d','\/c','run\.cmd'\)/);
-  assert.match(recover,/ROBLOX_RUNNER_RECOVERY=INTERACTIVE_LOGON_LISTENER_RUNNING/);
-  assert.doesNotMatch(recover,/config\.cmd|Read-Host|--token|New-ScheduledTask/);
+  assert.match(bootstrap,/JaewoonRobloxStudioRunner2/);
+  assert.match(bootstrap,/\.credentials/);
+  assert.match(bootstrap,/\[string\]\$metadata\.gitHubUrl -eq 'https:\/\/github\.com\/hans1177\/jaewoon-games'/);
+  assert.match(bootstrap,/ROBLOX_RUNNER_STARTUP=REGISTERED_ROBLOX_RUNNER_NOT_FOUND/);
+  assert.doesNotMatch(bootstrap,/\$expectedRunnerName = 'roblox-studio-local'|config\.cmd|Read-Host|--token/);
 });
 
 test('recovery preserves unrelated Windows services and login boundaries without false Studio PASS',()=>{
@@ -48,8 +39,6 @@ test('authenticated Windows Studio runner stays online for Studio launch and rec
   assert.doesNotMatch(canonical,/New-Service|Register-ScheduledTask|--token \$env:/);
   const bootstrap=workflow.slice(workflow.indexOf('\n  bootstrap:'));
   assert.match(bootstrap,/runs-on: \[self-hosted, Windows, X64, roblox-studio-authenticated\]/);
-  const recover=workflow.slice(workflow.indexOf('  recover-via-unity:'),workflow.indexOf('\n  bootstrap:'));
-  assert.match(recover,/runs-on: \[self-hosted, Windows, X64, jaewoon-unity\]/);
   assert.match(bootstrap,/WScript\.Sleep 15000/);
   assert.match(bootstrap,/shell\.Run "cmd\.exe \/d \/c run\.cmd", 0, False/);
   assert.match(bootstrap,/ROBLOX_RUNNER_WATCHDOG=ACTIVE_SAME_INTERACTIVE_SESSION/);
@@ -76,9 +65,6 @@ test('authenticated Windows Studio runner stays online for Studio launch and rec
 
 test('daily C cleanup runs on existing signed-in Studio runner without touching apps, saves, or downloads',()=>{
   assert.match(workflow,/cron: '15 18 \* \* \*'/);
-  const recover=workflow.slice(workflow.indexOf('  recover-via-unity:'),workflow.indexOf('\n  bootstrap:'));
-  assert.doesNotMatch(recover,/if: github\.event_name != 'schedule'/);
-  assert.match(recover,/ROBLOX_RUNNER_RECOVERY=BLOCKED_SERVICE_SESSION_NO_INTERACTIVE_DESKTOP/);
   const bootstrap=workflow.slice(workflow.indexOf('\n  bootstrap:'));
   assert.match(bootstrap,/runs-on: \[self-hosted, Windows, X64, roblox-studio-authenticated\]/);
   const start=bootstrap.indexOf('- name: Clean only aged Windows user temporary files and Roblox logs on C');
@@ -131,12 +117,9 @@ test('authenticated runner automatically launches exact Studio Place through exi
 });
 
 test('E-drive migrated Studio runner is discovered for reboot recovery and its changes enqueue exact Studio QA',()=>{
-  const recover=workflow.slice(workflow.indexOf('  recover-via-unity:'),workflow.indexOf('\n  bootstrap:'));
   const bootstrap=workflow.slice(workflow.indexOf('\n  bootstrap:'));
   const autoQa=fs.readFileSync(new URL('../.github/workflows/studio-autoqa.yml',import.meta.url),'utf8');
-  assert.match(recover,/Add-Candidate 'E:\\JaewoonRobloxStudioRunner'/);
   assert.match(bootstrap,/'E:\\JaewoonRobloxStudioRunner'/);
-  assert.match(recover,/Test-RunnerRoot/);
   assert.match(bootstrap,/Test-RunnerRoot/);
   assert.match(autoQa,/company-roblox-runner-pwsh-bootstrap\.yml/);
   assert.match(autoQa,/move-roblox-studio-runner-to-e\.ps1/);

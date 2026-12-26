@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 199120,
+  "triangles": 2400,
+  "sourceSha256": "d3edc219bff5763820d24f06537b20ca21514e79ec814e22d19b52484475554c",
+  "sha256": "d3edc219bff5763820d24f06537b20ca21514e79ec814e22d19b52484475554c",
+  "sourceGitBlobSha1": "0b1785d3fcb5b16c1d712162b9cf792f9c1d37dc",
+  "targetAssetKey": "Terrain/field_rio_sugarloaf",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "mountain",
+    "palette": "tropical",
+    "crop": null,
+    "coast": null,
+    "seed": 9628
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 199120,
+    "autofix": ""
+  },
+  "externalSources": []
+}

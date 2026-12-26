@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_treasure_ship",
+  "bytes": 22144,
+  "triangles": 874,
+  "sourceSha256": "a5b2839899adc69227ba4c1cc92832378e8d60fb42f437c666ed7e18286c923f",
+  "sha256": "a5b2839899adc69227ba4c1cc92832378e8d60fb42f437c666ed7e18286c923f",
+  "sourceGitBlobSha1": "cc6e20efcb7656bd9f86539675aed67fb9bc28ad",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "treasure_ship",
+    "parent": "roblox-games/mare-essentia/assets/naval/treasure_ship-v5.glb",
+    "parentSha256": "03a2c360a2837fb00eb0b809d8f56b60b524d8e79ab79854b02ee2f5dbfcefc6"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 874,
+    "bytes": 22144
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/treasure_ship-v5.glb",
+      "sha256": "03a2c360a2837fb00eb0b809d8f56b60b524d8e79ab79854b02ee2f5dbfcefc6",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

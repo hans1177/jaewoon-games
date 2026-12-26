@@ -1,0 +1,360 @@
+extends RefCounted
+const Arch = preload("res://scripts/port_arch.gd")
+## 절차적 항구 도시(후디니식 '규칙으로 만드는 마을'): 언덕 지형·문화권별 집·상징 건물·나무·정박한 배를 항구마다 다르게 짓는다.
+## 그림 파일·외부 자산 없음. 화면용이라 충돌·항해·경제에 영향 없다. 실제 1517년 도시 복원이 아니라 문화권 분위기다.
+## 같은 항구는 항상 같은 모습(항구 이름이 씨앗). 집은 종류별로 묶어 그려(MultiMesh) 폰에서도 그리기 횟수가 적다.
+
+
+
+const Land = preload("res://scripts/port_land.gd")
+
+
+static func build(root: Node3D, pid: String, country: String, region: String, center: Vector3, low: bool) -> void:
+	var sp: Dictionary = Land.spec(pid)
+	var flat: bool = sp.form in ["flat", "dune"]
+	var arch: String = Arch.style_of(pid, country, region)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(pid)
+	var nz := FastNoiseLite.new()
+	nz.seed = rng.randi() % 100000
+	nz.frequency = 0.006
+	nz.fractal_octaves = 4
+	var peak := rng.randf_range(26.0, 62.0) if not flat else rng.randf_range(5.0, 9.0)
+	var rough := 16.0 if not flat else 3.0
+	var skew := rng.randf_range(-140.0, 140.0)
+	var hf := func(x: float, z: float) -> float:   # z: 부두 뒤로 갈수록 +
+		var side := smoothstep(430.0, 150.0, absf(x))
+		var up := smoothstep(0.0, 230.0, z)
+		var hill := exp(-pow((x - skew) / 210.0, 2.0)) * peak + peak * 0.35
+		var h := 2.2 + (hill * up + nz.get_noise_2d(x, z) * rough * smoothstep(20.0, 150.0, z)) * side
+		h = lerpf(-7.0, h, smoothstep(440.0, 250.0, absf(x)) * smoothstep(-26.0, 2.0, z + nz.get_noise_2d(x * 3.0, 7.0) * 12.0))
+		return maxf(h, Land.headland(sp, x, z, nz) - 3.0 + nz.get_noise_2d(x * 6.0, z * 6.0) * 3.0) if absf(x) > 185.0 else h
+	var city := Node3D.new()
+	city.name = "ProceduralCity"
+	city.position = center + Vector3(0, 0, -58)
+	root.add_child(city)
+	var leaves := ShaderMaterial.new()
+	leaves.shader = load("res://shaders/foliage.gdshader")
+	leaves.set_shader_parameter("leaves", load("res://assets/env/leaves.png"))
+	var ground := Land.terrain_mat(sp)
+	_terrain(city, hf, Land.VEG[sp.veg], nz, low, ground)
+	_houses(city, hf, arch, rng, low)
+	Land.plants(city, hf, sp, rng, low, leaves)
+	Land.rocks(city, sp, rng, low, ground)
+	_icon(city, hf, arch, skew)
+	_facilities(city, hf, arch, rng, low)
+	Land.far_land(city, sp, nz, rng, low, leaves)
+	_boats(root, center, rng, low)
+	Land.life(root, center, rng, low, _arch_mat(), _far_ship())
+
+
+## 등고선처럼 휘는 길(앞줄은 부두라 곧다)
+static func bend(x: float) -> float:
+	return sin(x * 0.021) * 6.0 + sin(x * 0.047 + 1.3) * 3.0
+
+
+static func _arch_mat() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/arch.gdshader")
+	_photo(m)
+	return m
+
+
+static func _photo(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("tex", load("res://assets/env/mat_color.webp"))
+	m.set_shader_parameter("nrm", load("res://assets/env/mat_normal.webp"))
+
+
+static func _mat(rough := 0.92) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.albedo_color = Color(0.86, 0.85, 0.83)
+	m.roughness = rough
+	return m
+
+
+static func _terrain(city: Node3D, hf: Callable, st: Dictionary, nz: FastNoiseLite, low: bool, tm: ShaderMaterial) -> void:
+	var nx := 74 if low else 170
+	var ny := 32 if low else 72
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var g0 := Color(st.ground[0])
+	var g1 := Color(st.ground[1])
+	for j in ny + 1:
+		for i in nx + 1:
+			var x := lerpf(-560, 560, float(i) / nx)
+			var z := lerpf(-80, 330, float(j) / ny)
+			var h: float = hf.call(x, z)
+			var c := g0.lerp(g1, clampf(nz.get_noise_2d(x * 4.0, z * 4.0) + 0.5, 0, 1))
+			# 집 줄 사이는 돌길(알파)
+			var road := smoothstep(4.5, 7.5, absf(fposmod(z - bend(x) - 4.0, 21.0) - 10.5))
+			c.a = clampf((1.0 - road * 0.75) * smoothstep(230.0, 150.0, absf(x) + z * 0.35) * smoothstep(225.0, 190.0, z), 0.0, 1.0)
+			s.set_color(c)
+			s.add_vertex(Vector3(x, h, -z))
+	for j in ny:
+		for i in nx:
+			var a := j * (nx + 1) + i
+			for k in [a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2]:
+				s.add_index(k)
+	s.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = s.commit()
+	mi.material_override = tm
+	city.add_child(mi)
+
+
+## ---- 모양 조각 ----
+static func _quad(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
+	var n := (c - a).cross(b - a).normalized()
+	for v in [a, b, c, a, c, d]:
+		s.set_color(col)
+		s.set_normal(n)
+		s.add_vertex(v)
+
+
+static func _tri(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var n := (c - a).cross(b - a).normalized()
+	for v in [a, b, c]:
+		s.set_color(col)
+		s.set_normal(n)
+		s.add_vertex(v)
+
+
+static func _box(s: SurfaceTool, lo: Vector3, hi: Vector3, col: Color, shade := 0.0) -> void:
+	var p := func(x: int, y: int, z: int) -> Vector3: return Vector3(hi.x if x else lo.x, hi.y if y else lo.y, hi.z if z else lo.z)
+	_quad(s, p.call(0, 1, 1), p.call(1, 1, 1), p.call(1, 0, 1), p.call(0, 0, 1), col)
+	_quad(s, p.call(1, 1, 0), p.call(0, 1, 0), p.call(0, 0, 0), p.call(1, 0, 0), col.darkened(shade))
+	_quad(s, p.call(1, 1, 1), p.call(1, 1, 0), p.call(1, 0, 0), p.call(1, 0, 1), col.darkened(shade))
+	_quad(s, p.call(0, 1, 0), p.call(0, 1, 1), p.call(0, 0, 1), p.call(0, 0, 0), col.darkened(shade))
+	_quad(s, p.call(0, 1, 0), p.call(1, 1, 0), p.call(1, 1, 1), p.call(0, 1, 1), col)
+
+
+static func _cyl(s: SurfaceTool, base: Vector3, r0: float, r1: float, h: float, col: Color, n := 10) -> void:
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		_quad(s, base + d1 * r1 + Vector3.UP * h, base + d0 * r1 + Vector3.UP * h, base + d0 * r0, base + d1 * r0, col)
+
+
+static func _multi(parent: Node3D, mesh: Mesh, xf: Array, tint: Array, mat: Material = null) -> void:
+	if xf.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+		mm.set_instance_color(i, tint[i])
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.material_override = mat if mat else _mat()
+	parent.add_child(n)
+
+
+static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool) -> void:
+	var kinds := 5 if low else 9
+	var meshes: Array = []
+	var xf: Array = []
+	var tint: Array = []
+	for k in kinds:
+		meshes.append(Arch.house(arch, rng))
+		xf.append([])
+		tint.append([])
+	for r in 10:
+		var z0 := 4.0 + r * 21.0
+		var z := z0
+		var x := -190.0 + rng.randf() * 12.0 + r * 4.0
+		while x < 190.0 - r * 6.0:
+			x += rng.randf_range(14.5, 18.5) + (9.0 if rng.randf() < 0.16 else 0.0)   # 가끔 골목
+			z = z0 + bend(x)
+			var h: float = hf.call(x, z)
+			var keep := 0.96 - absf(x) / 330.0 - r * 0.045
+			if h < 2.0 or rng.randf() > keep or (r < 2 and x > 72.0 and x < 124.0):   # 상징 건물 자리는 비움
+				continue
+			var k := rng.randi() % kinds
+			var b := Basis(Vector3.UP, deg_to_rad(rng.randf_range(-7, 7)) - atan(cos(x * 0.021) * 0.126 + cos(x * 0.047 + 1.3) * 0.141) * -1.0) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.85, 1.12))
+			xf[k].append(Transform3D(b, Vector3(x, h + 0.2, -z)))
+			var t := rng.randf_range(0.86, 1.0)
+			tint[k].append(Color(t, t * rng.randf_range(0.97, 1.0), t * rng.randf_range(0.93, 1.0)))
+	for k in kinds:
+		_multi(city, meshes[k], xf[k], tint[k], _arch_mat())
+	# 집 앞 생활 소품(골목에 사는 흔적)
+	var cx: Array = [[], [], [], [], [], []]
+	var ct: Array = [[], [], [], [], [], []]
+	for k in kinds:
+		for t: Transform3D in xf[k]:
+			if rng.randf() > (0.3 if low else 0.85):
+				continue
+			var c := rng.randi() % 6
+			var p: Vector3 = t * Vector3(rng.randf_range(-5.5, 5.5), 0, rng.randf_range(8.5, 10.0))
+			p.y = maxf(float(hf.call(p.x, -p.z)), 2.3)
+			cx[c].append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.6, 0.6)), p))
+			var q := rng.randf_range(0.8, 1.0)
+			ct[c].append(Color(q, q, q))
+	for c in 6:
+		Land.multi(city, Arch.clutter(c, arch), cx[c], ct[c], _arch_mat(), false, true)
+
+
+## 창고·조선소·기중기·포대·풍차. 문화권에 맞는 벽·지붕을 쓴다.
+static func _facilities(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool) -> void:
+	var put := func(kind: String, spots: Array) -> void:
+		var xf: Array = []
+		var tint: Array = []
+		for p in spots:
+			xf.append(Transform3D(Basis(Vector3.UP, p[1]), p[0]))
+			tint.append(Color(1, 1, 1).darkened(rng.randf() * 0.12))
+		_multi(city, Arch.facility(kind, arch), xf, tint, _arch_mat())
+	put.call("warehouse", [[Vector3(-104, 2.4, 14), 0.0], [Vector3(-82, 2.4, 13), 0.03], [Vector3(74, 2.4, 14), -0.02]])
+	put.call("shipyard", [[Vector3(-146, 0.2, 40), 0.16]])
+	put.call("crane", [[Vector3(-84, 2.5, 62), 0.0], [Vector3(66, 2.5, 62), 0.2]])
+	put.call("fort", [[Vector3(158, 0, 26), 0.0]])
+	if arch in ["hansa", "iberia", "ottoman"]:
+		var spots: Array = []
+		for i in 4:
+			var x := [-168.0, 172.0, -120.0, 138.0][i] as float
+			var z := 60.0 + 38.0 * i
+			spots.append([Vector3(x, float(hf.call(x, z)), -z), rng.randf_range(-0.4, 0.4)])
+		put.call("windmill", spots)
+	if low:
+		return
+	var q := QuadMesh.new()   # 굴뚝 연기
+	q.size = Vector2(3.2, 3.2)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.5))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1, 0.5)
+	m.albedo_texture = gt
+	q.material = m
+	for i in 5:
+		var x := rng.randf_range(-150, 150)
+		var z := rng.randf_range(20, 130)
+		var e := CPUParticles3D.new()
+		e.mesh = q
+		e.amount = 16
+		e.lifetime = 7.0
+		e.preprocess = 7.0
+		e.direction = Vector3(0.35, 1, 0)
+		e.spread = 9.0
+		e.gravity = Vector3(0.25, 0.05, 0)
+		e.initial_velocity_min = 1.4
+		e.initial_velocity_max = 2.2
+		e.scale_amount_min = 0.7
+		e.scale_amount_max = 1.5
+		e.color = Color(0.72, 0.72, 0.72, 0.42)
+		e.position = Vector3(x, float(hf.call(x, z)) + 9.0, -z)
+		city.add_child(e)
+
+
+static func _icon(city: Node3D, hf: Callable, arch: String, skew: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = Arch.icon(arch)
+	mi.material_override = _arch_mat()
+	var x := clampf(skew * 0.6, -80, 60)
+	mi.position = Vector3(x, float(hf.call(x, 150.0)) + 2.0, -138)
+	city.add_child(mi)
+
+
+## 부두에 묶인 작은 배들(돛은 걷어 둠)과 잔교
+static func _boats(root: Node3D, center: Vector3, rng: RandomNumberGenerator, low: bool) -> void:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wood := Arch.M("7a5030", 2)
+	var ring: Array = []
+	for i in 9:   # 뱃머리·고물이 올라간 선체 단면
+		var t := lerpf(-1.0, 1.0, i / 8.0)
+		var hw := 2.3 * pow(1.0 - pow(absf(t), 2.6), 0.6)
+		ring.append([t * 7.5, hw, 1.5 + t * t * 1.3])
+	for i in 8:
+		var a: Array = ring[i]
+		var b: Array = ring[i + 1]
+		for sd in [-1.0, 1.0]:
+			var p := [Vector3(sd * a[1], a[2], a[0]), Vector3(sd * b[1], b[2], b[0]), Vector3(sd * b[1] * 0.45, -0.7, b[0] * 0.9), Vector3(sd * a[1] * 0.45, -0.7, a[0] * 0.9)]
+			if sd > 0:
+				_quad(s, p[1], p[0], p[3], p[2], wood)
+				_quad(s, p[0], p[1], p[2], p[3], wood.darkened(0.35))
+			else:
+				_quad(s, p[0], p[1], p[2], p[3], wood)
+				_quad(s, p[1], p[0], p[3], p[2], wood.darkened(0.35))
+		_quad(s, Vector3(-a[1] * 0.9, 0.9, a[0]), Vector3(-b[1] * 0.9, 0.9, b[0]), Vector3(b[1] * 0.9, 0.9, b[0]), Vector3(a[1] * 0.9, 0.9, a[0]), Arch.M("a98256", 8))
+	_cyl(s, Vector3(0, 0.8, 0.6), 0.2, 0.12, 12, Arch.M("8a6238", 8), 6)
+	_box(s, Vector3(-3.6, 9.4, 0.4), Vector3(3.6, 9.65, 0.8), Arch.M("7a5430", 8))
+	_box(s, Vector3(-3.3, 8.75, 0.3), Vector3(3.3, 9.45, 0.95), Arch.M("e6dcc2", 4))
+	for q in [Vector3(-0.6, 0.9, -3), Vector3(0.7, 0.9, -2.2), Vector3(0, 0.9, 3.6)]:
+		_box(s, q + Vector3(-0.6, 0, -0.6), q + Vector3(0.6, 1.1, 0.6), Arch.M("9b7040", 8))
+	var xf: Array = []
+	var tint: Array = []
+	for i in 5 if low else 9:
+		var x := -108.0 + i * 25.0 + rng.randf_range(-5, 5)
+		xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3) + (PI if rng.randf() < 0.5 else 0.0)), center + Vector3(x, -0.1, 27 + rng.randf_range(0, 5))))
+		tint.append(Color(1, 1, 1).darkened(rng.randf() * 0.2))
+	_multi(root, s.commit(), xf, tint, _arch_mat())
+	var j := SurfaceTool.new()   # 나무 잔교
+	j.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 14:
+		_box(j, Vector3(-2.4, 0, k * 1.6), Vector3(2.4, 0.3, k * 1.6 + 1.45), Arch.M("8a6a44", 8).darkened(0.08 * (k % 3)))
+	for k in 4:
+		for sd in [-2.3, 2.3]:
+			_cyl(j, Vector3(sd, -8, 1.0 + k * 6.5), 0.32, 0.30, 9.4, Arch.M("5a4028", 8), 6)
+	var jx: Array = []
+	var jt: Array = []
+	for x in [-96.0, -46.0, 46.0, 92.0]:
+		jx.append(Transform3D(Basis(), center + Vector3(x, 1.9, 15.5)))
+		jt.append(Color(1, 1, 1))
+	_multi(root, j.commit(), jx, jt, _arch_mat())
+
+
+## 먼바다를 지나는 돛배: 불룩한 가로돛 두 폭과 뒤쪽 세모돛
+static func _far_ship() -> ArrayMesh:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wood := Arch.M("5f3d26", 2)
+	var cloth := Arch.M("e9dfc4", 10)
+	var prev: Array = []
+	for i in 9:
+		var t := lerpf(-1.0, 1.0, i / 8.0)
+		var cur := [t * 8.0, 2.2 * pow(1.0 - pow(absf(t), 2.8), 0.6), 2.2 + t * t * 1.5 + (1.2 if t > 0.5 else 0.0)]
+		if not prev.is_empty():
+			for sd: float in [-1.0, 1.0]:
+				var a := Vector3(sd * prev[1], prev[2], prev[0])
+				var b := Vector3(sd * cur[1], cur[2], cur[0])
+				var c := Vector3(sd * cur[1] * 0.5, -1, cur[0] * 0.9)
+				var d := Vector3(sd * prev[1] * 0.5, -1, prev[0] * 0.9)
+				Arch.quad(s, b, a, d, c, wood)
+				Arch.quad(s, a, b, c, d, wood)
+			Arch.quad(s, Vector3(-prev[1], prev[2] - 0.5, prev[0]), Vector3(prev[1], prev[2] - 0.5, prev[0]), Vector3(cur[1], cur[2] - 0.5, cur[0]), Vector3(-cur[1], cur[2] - 0.5, cur[0]), Arch.M("8a6238", 8))
+		prev = cur
+	for m in [[-3.6, 13.0, 3.4], [0.8, 15.5, 4.2]]:
+		Arch.cyl(s, Vector3(0, 1, m[0]), 0.22, 0.12, m[1], Arch.M("6a4a30", 4), 6)
+		for f in 2:   # 돛 두 단
+			var y0: float = 4.2 + f * (m[1] - 5.0) * 0.52
+			var y1: float = y0 + (m[1] - 5.0) * 0.47
+			var w: float = m[2] * (1.0 - f * 0.22)
+			for k in 5:
+				var u0 := k / 5.0
+				var u1 := (k + 1) / 5.0
+				var p0 := Vector3(0, lerpf(y0, y1, u0), m[0] - 0.3 - sin(u0 * PI) * 1.2)
+				var p1 := Vector3(0, lerpf(y0, y1, u1), m[0] - 0.3 - sin(u1 * PI) * 1.2)
+				var w0 := Vector3(w * (1.0 - u0 * 0.12), 0, 0)
+				var w1 := Vector3(w * (1.0 - u1 * 0.12), 0, 0)
+				Arch.quad(s, p1 - w1, p1 + w1, p0 + w0, p0 - w0, cloth)
+				Arch.quad(s, p1 + w1, p1 - w1, p0 - w0, p0 + w0, cloth)
+	Arch.cyl(s, Vector3(0, 2, 5.2), 0.15, 0.08, 9, Arch.M("6a4a30", 4), 5)
+	for sd in 2:
+		var tri := [Vector3(0, 10.6, 6.0), Vector3(0.4, 3.6, 8.6), Vector3(0, 3.8, 2.6)]
+		if sd: Arch.tri(s, tri[0], tri[1], tri[2], cloth)
+		else: Arch.tri(s, tri[0], tri[2], tri[1], cloth)
+	return s.commit()

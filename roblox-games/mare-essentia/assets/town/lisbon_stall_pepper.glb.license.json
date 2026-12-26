@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/lisbon_stall_pepper",
+  "bytes": 151304,
+  "triangles": 868,
+  "sourceSha256": "4f6b8a340cdf589d13a4ae427442519970b67ac9a76b608ab6aed5b179ea747b",
+  "sha256": "4f6b8a340cdf589d13a4ae427442519970b67ac9a76b608ab6aed5b179ea747b",
+  "sourceGitBlobSha1": "8f1c130ef7bd559ecf9775d5661f36d4077c1e82",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "lisbon",
+    "style": "iberia",
+    "good": "pepper"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 868,
+    "bytes": 151304
+  }
+}

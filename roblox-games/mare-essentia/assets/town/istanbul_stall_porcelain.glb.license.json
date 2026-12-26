@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/istanbul_stall_porcelain",
+  "bytes": 144760,
+  "triangles": 945,
+  "sourceSha256": "1b97918502479b13c0945f902e91d9ba348cae557c33fa75f9f44ab4778bcc79",
+  "sha256": "1b97918502479b13c0945f902e91d9ba348cae557c33fa75f9f44ab4778bcc79",
+  "sourceGitBlobSha1": "0e59ffbbd367c54ddb99e576ea7642d77e13d57d",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "istanbul",
+    "style": "ottoman",
+    "good": "porcelain"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 945,
+    "bytes": 144760
+  }
+}

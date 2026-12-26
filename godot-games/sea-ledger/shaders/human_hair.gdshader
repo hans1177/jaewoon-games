@@ -1,0 +1,35 @@
+shader_type spatial;
+render_mode cull_disabled, depth_prepass_alpha;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform vec3 tint : source_color = vec3(0.2, 0.12, 0.07);
+uniform sampler2D strand : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float cut : hint_range(0, 1) = 0.45;
+uniform vec3 sway = vec3(0.0);
+uniform float root_y = 0.0;
+void vertex() {   // 목 아래로 내려온 긴 머리만 흔들린다
+	float k = clamp((root_y + 0.02 - VERTEX.y) * 2.4, 0.0, 1.0);
+	VERTEX += sway * k * k * 1.2 + vec3(sin(TIME * 2.3 + VERTEX.y * 9.0), 0.0, 0.0) * 0.004 * k;
+}
+uniform float lid = 99.0;   // 모자 밑단보다 위(dm)는 숨긴다
+void fragment() {
+	if (UV2.x > lid) discard;
+	vec4 t = texture(tex, UV);
+	float s1 = texture(strand, vec2(UV.x * 96.0, UV.y * 1.3)).r;
+	float s2 = texture(strand, vec2(UV.x * 31.0 + 0.3, UV.y * 0.8)).r;
+	float s3 = texture(strand, vec2(UV.x * 9.0 + 0.7, UV.y * 0.6)).r;   // 머리 뭉치
+	float g = clamp(t.r * 0.50 + (s1 - 0.5) * 1.1 + (s2 - 0.5) * 0.85 + (s3 - 0.5) * 0.5 + 0.20, 0.0, 1.0);
+	float gap = smoothstep(0.16, 0.46, g);   // 가닥 사이 그늘
+	ALBEDO = tint * mix(0.22, 1.55, g) * mix(0.55, 1.0, gap);
+	float al = t.a + (s1 - 0.5) * 0.55 * (1.0 - smoothstep(0.75, 1.0, t.a));   // 끝이 가닥으로 흩어진다
+	ALPHA = clamp((al - cut) / max(fwidth(al), 0.0001) * 0.7 + 0.5, 0.0, 1.0);
+	NORMAL = normalize(NORMAL + TANGENT * (s1 - 0.5) * 1.5 + TANGENT * (s2 - 0.5) * 1.1);
+	ROUGHNESS = 0.7;
+	SPECULAR = 0.22 * gap;
+}
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	DIFFUSE_LIGHT += clamp(nl * 0.75 + 0.25, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+	vec3 h = normalize(LIGHT + VIEW);
+	float th = NORMAL.y * 0.0 + abs(dot(normalize(cross(NORMAL, vec3(1.0, 0.0, 0.0)) + vec3(0.0001)), h));
+	SPECULAR_LIGHT += pow(sqrt(max(0.0, 1.0 - th * th)), 40.0) * 0.016 * max(nl, 0.0) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
+}

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "author": "Original CC0 authors; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-stone-archway-01-source.glb",
+      "sha256": "e8c30d072e51bb962044fb36a015fec220d51ce81373cf4c7782e0285e4ccb45",
+      "gitBlobSha1": "199c1b3e8ab0d342178708a2323c075750b9d7cb",
+      "assetId": "86452133974118",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/stone_archway_01/stone_archway_01.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; M3-org"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-column-leg-bench-source.glb",
+      "sha256": "8ded8cdda4ed33b315b661d14227cae6b34c76e21e5e0d1d89b9befdf025c9ae",
+      "gitBlobSha1": "25e274fa8f7ea84a39c24c23f98b582788b314a1",
+      "assetId": "110537683896964",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/column_leg_bench/column_leg_bench.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; M3-org"
+    }
+  ],
+  "modification": "Open parade square, stagger-color coral stone paving, three-sided arcade, terracotta canopy edges, four stone benches; front and center kept open. Reused source geometry and materials.",
+  "sha256": "9b0007fad4d0d5cafc358e52b14c9615a016cf6141e59198c1204b4e1053ad94",
+  "bytes": 184396,
+  "triangles": 7480,
+  "sceneTriangles": 7480,
+  "portId": "veracruz",
+  "modelRole": "plaza_center",
+  "stage": 2,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "c4ae9b8682fcce5e3bf813fea0b4a1a6f67d50d5",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -10,
+      0,
+      -10
+    ],
+    "max": [
+      10,
+      4.62,
+      10
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Native source visual review, full PBR maps, pavement and arcade fit, collision, mobile runtime and registration"
+  ]
+}

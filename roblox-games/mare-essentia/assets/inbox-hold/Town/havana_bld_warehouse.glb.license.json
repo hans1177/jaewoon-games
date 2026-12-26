@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Jaewoon Games (registered-source architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_warehouse.glb",
+      "sha256": "17022f4d61023c4ab51b382a1faf2f6c844e577e7cfaf0368b8df3b56f293e28",
+      "gitBlobSha1": "920fd9a8490abff47821854f99baecc86c3bbdcd",
+      "assetId": "77014392495689",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney and Tiny Treats (original); Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "New warehouse candidate for Havana: approved stone warehouse shell and separate pitched roof, removed parapets, retained structural roof deck, opened double cart doors, enlarged apron, shifted hoist and added outside cargo groups. Source meshes, textures, materials and UV retained. Exact hipped roof and Caribbean facade suitability, cart clearance and historical/visual QA remain pending.",
+  "sha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+  "bytes": 192124,
+  "triangles": 2320,
+  "sceneTriangles": 2320,
+  "portId": "havana",
+  "modelRole": "warehouse",
+  "stage": 3,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "7021f528fafce7c0f3abae3b5021560ce6d5e6b8",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -4.675000101327896,
+      0,
+      -6.785099977254867
+    ],
+    "max": [
+      4.675000101327896,
+      6.397487306594849,
+      4.0151649713516235
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Exact Caribbean hipped roof and local facade finish, visual/historical review, door and hoist clearance, collision, PBR and mobile runtime"
+  ],
+  "sourceSha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+  "sourceSizeBytes": 192124,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "sourceGitBlobSha1": "914b4a0984d6e8253ce6c4e0a1a3bafe7b0cc75b"
+}

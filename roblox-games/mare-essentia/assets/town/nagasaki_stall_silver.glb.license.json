@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/nagasaki_stall_silver",
+  "bytes": 147136,
+  "triangles": 662,
+  "sourceSha256": "ce2d4f96e8e59dd9b88467a390d936b9d94962087f8e28831cc37d3192eeb5c5",
+  "sha256": "ce2d4f96e8e59dd9b88467a390d936b9d94962087f8e28831cc37d3192eeb5c5",
+  "sourceGitBlobSha1": "ff6e0b8d95a62532dda4123df8ad3b0583ae2dd0",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "nagasaki",
+    "style": "japan",
+    "good": "silver"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 662,
+    "bytes": 147136
+  }
+}

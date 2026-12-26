@@ -1,0 +1,59 @@
+{
+ "good": "guano",
+ "art": "guano.png",
+ "art_sha256": "8bcb65ec61bff683d441b49c4bc4462f4f2ccf75dc87146a51af3fa232d46d4a",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.75,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.6652,
+   "iou": 0.6394
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.7102,
+   "iou": 0.6414
+  },
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.6484,
+   "iou": 0.6101
+  },
+  {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.6219,
+   "iou": 0.568
+  }
+ ],
+ "used_prior": false,
+ "tris_raw": 59736,
+ "backdrop_faces_removed": 21920,
+ "art_projected_vertices": 5698,
+ "score": 0.7102,
+ "iou": 0.6414,
+ "seconds": 137.4,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

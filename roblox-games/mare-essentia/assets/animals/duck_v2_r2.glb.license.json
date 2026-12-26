@@ -1,0 +1,90 @@
+{
+  "targetAssetKey": "Animals/duck_v2",
+  "taxon": "Anas platyrhynchos domesticus",
+  "scientificIdentity": "Anas platyrhynchos domesticus (mallard-derived domestic duck; not Cairina moschata)",
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "duck_v2.glb",
+  "tool": "Blender 5.3/Python: authored lofts, anseriform bill, palmate foot geometry, original PBR maps and parameterized poses; no model or image import",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "date": "2026-12-22",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [],
+  "externalInputs": [],
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": false,
+  "sourceSha256": "f19cdf8560add387a905a2dec7c0026a6a685be956344b4680821e492dc4ba74",
+  "sha256": "ced5dd7a5f38576c4faed2595ba4d9d5f7cda6d1008ef29a536d503bd336bad5",
+  "sourceGitBlobSha1": "88df2ea1764dc07f014a9f67babf0dc3b93fa609",
+  "bytes": 1730392,
+  "triangles": 1928,
+  "rigBones": 18,
+  "animations": [
+    "Idle",
+    "Peck",
+    "Swim",
+    "Waddle"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "imageDimensions": [
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ]
+  ],
+  "authoredScriptSha256": "c58d2ec5253b652133608f7d95cedd1a3843599d6a2906a9a4ea4de1d73e431f",
+  "references": [
+    "https://explorer.natureserve.org/Taxon/ELEMENT_GLOBAL.2.868646/Anas_platyrhynchos_domesticus",
+    "https://www.gbif.org/taxon/DRXBF",
+    "https://www.allaboutbirds.org/guide/mallard/",
+    "https://www.coe.int/en/web/cdcj/1999-rec-domestic-ducks"
+  ],
+  "notes": "Pale fawn domestic mallard phenotype, no breed claim. Taxon selected for this new model, not inferred for archived duck assets. GBIF treats the domestic form as Anas platyrhynchos f. domesticus. No prior duck geometry, skin, textures or model bytes were used.",
+  "ownerDirective": "2026-12-14",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "f19cdf8560add387a905a2dec7c0026a6a685be956344b4680821e492dc4ba74",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/duck_v2",
+    "sourceSha256": "f19cdf8560add387a905a2dec7c0026a6a685be956344b4680821e492dc4ba74",
+    "sourceProofSha256": "7c11dda96dc408a28ac7930424ab511ca616fc7dc9332b650b0219c6b32f78b6",
+    "sourceRevision": "bd72de78bf3453af9f7c9a20a3ef396285393ac8",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "beacce3111144265c3a61788affd0b2763d3f6d3fbaf146fa9c8fa70b7bdcf75",
+      "197852035da630b077428cd2838615e83f13ccc744a1a119099b55842a6c7303",
+      "784ab460974212f84637103a849dfeac2fd6f72704840190846ed936cfbec20c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  },
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged."
+}

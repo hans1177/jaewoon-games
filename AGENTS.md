@@ -1,6 +1,8 @@
 # 저장소 작업 지침
 
-> 👉 **처음이면 `START_HERE.md`(1분)부터.** 정책 4종 위치·읽는 법·"정책이 없다/비어 있다/검증기 연결 실패"로 멈추지 않는 법이 한 장에 있다.
+> **작업 시작·재개마다 `START_HERE.md`부터 확인한다.** 새 채팅뿐 아니라 `ㄱ`·`계속`·`진행` 등 짧은 후속 지시도 같은 원칙이다. 최신 main을 먼저 확인하고, 이미 검증한 동일 작업 단위는 중앙문서·지시서·작업 범위가 그대로일 때만 기존 증거를 재사용한다. 다른 작업 또는 정책 변경이면 정해진 순서로 다시 읽는다.
+>
+> **채팅 작업의 첫 판단:** 중앙문서 4종과 이 지시서를 확보하고 잠금·요청 충돌을 확인한다. 채팅 환경의 로컬 실행·DNS 제한은 사전점검 실패가 아니다. 실제 파일 조회가 되면 기존 커넥터 경로로 작업하고 PR 검사를 사용한다. 사전점검, PR 검사, 실제 실행 검증은 서로 다른 상태로 기록한다. 중앙정책과 실제 권한·보안·배포 차단은 그대로 유지한다.
 
 이 저장소에서 작업하는 모든 GPT·코딩 에이전트는 작업 전에 최신 main의 다음 중앙문서를 읽어야 한다.
 
@@ -10,14 +12,15 @@
 - company-learning/company-architecture-map.json
 - company-learning/security-immune-system.json
 
-### 중앙 사전점검(preflight)이 뜻하는 것 — "검증기에 연결 못 해서 수정 보류"로 멈추지 않는다 (2026-11-28 오너 지시)
-- **사전점검 = 최신 main에서 위 4종을 읽고, 읽은 main 커밋 SHA(또는 각 파일 blob SHA)를 작업 기록·PR 본문에 적는 것**이다. 이것으로 `startupSync.documentHashesRequired`를 채운다.
-- `tools/company-shared-context.mjs` 같은 **중앙 검증기는 작업자가 직접 돌리는 것이 아니다.** 중앙문서·AGENTS.md가 바뀌는 PR에서 GitHub Actions `company-central-policy-contract-qa`가 실행한다. 게임 소스 PR은 기존 PR 검사(`devloop-gates`·`vibe-qa`·`discover-and-verify` 등)가 검증한다.
-- **중앙 검증기를 채팅 AI 가 직접 실행하는 단계는 없다.** "직접 실행 여부"·"실행 환경 없음"은 정상 상태이며 보류 사유가 아니다. 중앙 JSON 의 `validator`·`preflight` 경로는 GitHub Actions 가 PR 에서 돌린다.
-- **"깃허브 주소 해석 오류(DNS)·네트워크 차단·clone 실패로 검증기 실행 못 함"도 사전점검 실패가 아니다.** GPT 코드 실행창은 원래 인터넷이 막혀 있다. 실행창에서 clone·node 를 시도하지 말고 GitHub 커넥터(또는 raw 주소)로 읽고, 커넥터로 브랜치·커밋·PR 을 만든다. 검사는 PR 에서 GitHub Actions 가 돌린다.
-- 그래서 **채팅형 GPT가 node·셸을 직접 실행할 수 없는 것은 사전점검 실패가 아니다.** `noSourceOrRuntimeWriteWhenCentralPreflightFails`의 "실패"는 ① 4종을 못 읽었거나 ② 오너 요청이 중앙정책과 정면 충돌할 때만이다.
-- 오너가 수정을 지시했으면(`chatExecution.chatgptDirectCoding: true`, 지시어 "진행·적용·넣어·수정·작업진행·구현") 순서: 4종 읽기 → SHA 기록 → 기존 책임 소스 직접 수정 → 후보 브랜치 PR(main 직접 푸시 금지) → 기존 검사 통과 시 기존 경로로 병합. 검사가 실패하면 그 원인을 고친다.
-- 실행 환경이 없어 **직접 확인 못 한 것은 "미검증"으로 보고**하면 된다. 그것을 이유로 수정·PR 자체를 보류하지 않는다. 새 검증 파이프라인·래퍼를 만들지 않는다.
+<a id="development-policy"></a>
+
+### 현재 개발 정책 — 기존 검사·자동 검증기·Studio 점검
+
+1. **새 필수 검사·승인 관문 추가 금지.** 모든 게임·도구·자산 입고·백업에서 새 검사, CI 작업, 테스트 파일, 필수 상태 체크, 승인 관문, 검사용 워크플로·스크립트·수동/자동 재실행을 작업 조건으로 만들지 않는다. 이미 같은 원본·범위의 유효한 결과는 다시 돌리지 않는다. 기존 보호·보안·권한·데이터 보존·자산 출처/사용권·배포 필수 조건은 유지한다. 기존 결과가 실패하거나 없으면 통과로 기록하지 않는다.
+2. **검증기는 기존 GitHub Actions에서 자동 실행된다.** 작업자가 채팅 환경에서 `company-shared-context.mjs`, 중앙 JSON의 `validator`·`preflight`, Node·셸을 직접 돌리는 절차는 없다. 시작 때 최신 main의 중앙문서 4종을 읽고 main SHA(또는 각 문서 blob SHA)를 기록한다. GitHub 커넥터로 원본·브랜치·PR을 확인하고, 필요하면 허용된 raw 경로로 읽는다. 수정은 브랜치·PR로 올리고 해당 HEAD의 기존 자동 실행 결과를 확인한다. 로컬 실행·DNS·clone 제한만으로 수정/PR을 보류하거나 “GitHub 연결 안 됨”, “검증기 실행 불가”라고 보고하지 않는다. 실제 접근에 실패했으면 어느 저장소·단계(읽기/쓰기/Actions 조회)에서 어떤 오류가 났는지 적는다. 자동 실행은 대기·실패·해당 없음·미확인을 구분한다. 중앙문서 미확보, 중앙정책 충돌 및 실제 권한 제한은 그대로 적용한다.
+3. **마레 PR은 변경과 관련된 기존 검사만.** 마레 단독 변경에 타 게임·Google Play·Godot·홈페이지 작업이나 무관한 전사 회귀를 붙이지 않는다. 소스·자산 연결을 중복으로 확인하면 기존 책임 검사 한 곳에만 둔다. 문서·복장/헤어·모션 원본·원화만 바꾸면 전체 `tests/run.sh`나 로직 회귀를 요구하지 않는다. 로직은 바뀐 기능, 선박 리핏은 리핏 변경에만 적용한다. 공유 코드·혼합·범위 불명 변경에 해당하는 기존 필수 조건은 유지한다. 기존 자동 입고·등록·배포는 끄지 않는다.
+4. **Roblox Studio는 점검.** 실제 플레이 화면을 보는 별도 작업이며 PR 검사나 병합 조건이 아니다. 같은 대상·버전의 기존 스샷/영상을 우선 본다. 화면이 비었거나 대상이 안 보이면 “Studio 점검 미확인”으로 기록한다. 사용자가 별도 요청하지 않은 추가 촬영·재실행·각도 수·자동 판정을 요구하지 않는다. **코드 반영 / 병합 / 배포 / Studio 점검은 각각 보고**한다. **오너 승인 예외(2026-12-21, Mare Essentia 그래픽):** 기존 촬영 경로를 우선 재사용하되, 그 경로로 필요한 화면을 확인할 수 없으면 선택 실행형 Studio 그래픽 촬영·결과물 보존 워크플로를 추가할 수 있다. 이 예외는 화면 증거 수집에만 적용한다. 필수 상태 체크, 병합·등록·배포 조건, 병렬 Studio 실행, 권한 확대 또는 기존 F0~F9 제작·출시 순서 변경으로 사용하지 않는다.
+5. 이 절이 개발 검사·점검 정책의 정본이다. 다른 문서는 여기를 링크한다. 이전 문서나 도구 예시의 일괄 실행·자동 촬영·재실행 문구는 작업 지시가 아니다. 기존 자동 실행 설정이 실제로 바뀌지 않았으면 꺼졌다고 보고하지 않는다.
 
 ## 오너 전역 게임 제작 필수 규칙: 파츠·원형·임의 생성물 금지
 
@@ -29,7 +32,8 @@
 - **제작 정지 조건:** 해당 역할/종류와 맞는 승인된 실제 모델이 없으면 자동 파츠·임의 모델을 생성하거나 기존 게임에 배포하지 말고 정확한 부족 자산을 기록한다. 게시 성공·라이선스 검증·실물 모델 적용 성공을 지어내지 않는다.
 - **기존 게임 보호:** 이미 운영 중인 다른 게임/저장 키/경제/배포 대상은 요청 없이 수정하지 않는다. 과거 코드의 파츠가 존재한다는 이유로 신규 파츠를 더 만들거나 잘못된 대체 모델로 교체하지 않는다.
 - **실행 규칙:** 게임 생성기·공용 모듈 선택기·디자인 프롬프트·실제 Luau 책임 코드·게시 워크플로 모두 이 규칙을 우선한다. 최신 사용자가 명확하게 예외를 허용한 **특정 요소** 외에는 금지 상태를 유지한다.
-- **2026-11-30 오너 명시 예외 — Mare Essentia 주민 복장·헤어·장신구만:** `People/outfit_*.glb`, `People/hair_*.glb`, `People/acc_*.glb`의 문화권·성별·시대별 외형은 ChatGPT 등으로 자체 원본을 제작할 수 있다. `docs/RULES.md`의 자체 제작 주민 외형 증빙 및 품질 검수 조건을 따른다. 몸체·동물·건축·선박·무기 등 다른 3D는 기존 금지 유지. 외부 원본인 것처럼 기록하거나 기본 도형 대용품을 게시하지 않는다.
+- **2026-11-30 오너 명시 예외 — Mare Essentia 주민 복장·헤어·장신구만:** `People/outfit_*.glb`, `People/hair_*.glb`, `People/acc_*.glb`의 문화권·성별·시대별 외형은 ChatGPT 등으로 자체 원본을 제작할 수 있다. `docs/RULES.md`의 자체 제작 주민 외형 증빙 및 품질 검수 조건을 따른다. 몸체·동물·건축·선박·무기 등 다른 3D는 명시된 개별 오너 예외 외에는 기존 금지 유지. 외부 원본인 것처럼 기록하거나 기본 도형 대용품을 게시하지 않는다.
+- **2026-12-14 오너 지시 — 마레 자체 제작물 전체 허용:** 마레 에센시아의 모든 게임용 제작 자산(동물·캐릭터·몬스터·건축·지형·배·무기·소품·재질·모션·원화·UI·음향 등)은 실제 프로젝트 자체 원본이면 제작·기존 무료 등록·게임 사용 대상이다. 개별 오너 재승인은 요구하지 않는다. 중앙 `ownerCanonicalRules.rule5.ownerMareOriginalProductionException` 범위에 한하며, 연습용·기본 도형 대용품·차단 자산은 제외한다. 실제 파일·제작 출처·권리·해시·기존 시각/형상/모바일/안전 검사와 Roblox 번호·Universe 사용권은 유지한다. 등록 허용은 실제 등록 또는 게임 적용 성공을 뜻하지 않는다.
 - **공유 범위:** 이 지침은 GitHub 공용 main에서 읽는 에이전트에게 전달되는 작업 규칙이다. 별도 채팅의 GPT가 저장소를 읽지 않았다면 자동으로 숙지했다고 주장하지 않는다.
 
 ## 카드배틀·지식카드 원화 작업 필독 (mare-essentia)
@@ -60,24 +64,18 @@
 10. `roblox-games/mare-essentia/docs/discoveries/ANIMAL_RIG_MOTION.md` — 동물 표준 뼈대·애니메이션 이름·리액션 규칙·몬스터 재사용(변형 층)
 11. `roblox-games/mare-essentia/docs/AUTO_PLACEMENT.md` + `auto_placement_needed.csv` — 항구·지상·해전·항해 자동 배치 슬롯과 만들 파일 이름 전체 목록(드롭박스 자동 인입과 연결)
 12. **드롭박스 분류:** 모든 그림·모델은 `/Vibe2Transfer/inbox/<종류>/<이름>` 으로 올린다 — 종류·이름 표는 `roblox-games/mare-essentia/docs/READ_FIRST.md` 3-2절. 각 지시서 맨 위에도 '드롭박스 올리는 곳'이 있다.
+- **2026-12-14 오너 지시 — 원본 보관 검사 최소화:** 개인 MYBOX N: 원본 다운로드·백업·중복 제거만 하는 작업은 게임 코드·등록·배포 작업이 아니다. 기존 백업 단계의 실행 본문만 변경된 정확한 PR은 기존 보안/정책 검사와 기존 실행 과정의 파일 해시·용량·중복·저장 결과만 확인한다. 별도 구문 검사도 추가하지 않는다. 무관한 Luau 전체 로직·항구 품질·게임 촬영 검사를 요구하지 않는다. 다른 단계, 권한, 게임 소스, 등록, 배포, 혼합·불명 변경은 기존 범위 검사와 F0~F9를 그대로 유지한다. 보관이 실제 등록·사용권·출시 검증을 뜻하지 않는다.
 
-작업 후 `roblox-games/mare-essentia/tests/run.sh` 통과(최상위 local 여유 검사 포함)와 Studio 촬영 확인 전에는 완료로 보고하지 않는다.
+작업 후 변경 책임 범위의 기존 결과만 확인한다. 실제 화면이 확인되지 않았으면 병합 여부와 별개로 Studio 점검 미확인으로 기록한다.
 
-## Studio 화면 검증 = 12각도 + 보고서 (바이브 엔진 시각 검수 · 2026-11-29 오너)
-- 오너: "스샷 한 번 찍을 때 많이·자세히. 매번 찔끔 말고." / "검증 안 된 결과 완료 처리 금지."
-- Studio 스크립트에서 장면을 찍을 때는 `roblox-games/mare-essentia/tools/devloop/studio_shots.py` 의 `shot_steps("<항구>")` 로 **장면마다 12각도**(전체 위·비스듬 2·광장 눈높이·큰길·집·항만·목장·가축 옆/앞·주민 가까이·마을 끝)를 한 번에 찍는다. 1~2장만 찍고 끝내지 않는다.
-- 실행이 끝나면 `python3 tools/devloop/studio_report.py <실행번호> [--prev <이전 실행번호>] --out <폴더>` → 장면별 묶음 시트, 이상 화면, **항구끼리 너무 비슷함(같은 각도 유사도 ≥0.93)**, 전/후 비교, 단계 숫자 표가 든 `REPORT.md` 가 나온다.
-- PR 본문 "검증" 칸에 REPORT.md 요약(사진 수·이상·비슷함·핵심 숫자)을 붙인다. 보고서가 없으면 화면 항목은 **미검증**으로 적는다(완료 처리 금지).
-- ChatGPT 협업: REPORT.md 와 시트 PNG 를 그대로 넘기면 같은 기준으로 판단한다(별도 형식 만들지 않음).
+## Studio 화면 점검 (마레)
+- 위 **마레 개발 PR — 검사와 Studio 점검 분리** 지시에 따른다. Studio 점검은 실제 화면을 확인하는 작업이며 각도·샷 수를 병합 조건으로 강제하지 않는다.
+- 기존 스샷·영상·보고서를 우선 사용한다. 화면 자료가 없으면 기록만으로 착용·외형·배치를 확인했다고 보고하지 않는다.
+
+> 아래 바이브 엔진 도구 목록은 구현 이력·참고다. 자동 실행·촬영 의무를 새로 만들지 않으며, 현재 개발 정책을 우선한다.
 
 ## 바이브 엔진 v3 (2026-11-29 오너: "바이브 엔진 고도화 … 모두 적용") — 새 워크플로 없이 기존 도구 위에
-- **확인 줄:** Studio 는 `python3 tools/devloop/studio_queue.py --ref <가지|커밋> --script a.json [--script b.json …] [--pr N]` 로 돌린다.
-  여러 스크립트를 **한 판으로 묶고**, 대상 커밋 위에 묶음 파일만 더한 커밋을 `studio-run/<커밋12>-<묶음8>` 전용 가지로 실행한다
-  (작업 가지가 병합돼 지워져도 실행됨 · 같은 커밋+묶음이 이미 성공했으면 **재사용** · 대기열이 빌 때만 넣고 취소되면 다시 넣음 · 이미 넣은 판이 있으면 중복으로 넣지 않음).
-  끝나면 보고서를 만들고 `--pr` 이면 요약을 변경 묶음에 댓글로 단다. 사흘 지난 실행 가지는 `--cleanup`.
-- **자동 판정:** 스크립트에 `studio_shots.check_step("all"|"ui"|"props"|"joints"|"feet"|"inside")` 단계를 넣는다
-  (`Shared/DevChecks.luau`: 화면 창 겹침·화면 밖·글자 넘침, 손에 든 물건이 손에서 떨어짐, 팔꿈치 반대 꺾임, 발 뜸, 주민이 건물 속).
-  `studio_report.py` 가 `CHECK 이름=PASS|FAIL` 을 표로 모으고 FAIL 이 있으면 종료 코드 1. 사진 단계에 `"expect": "볼 것"` 을 적으면 `REVIEW.md`(사진마다 예/아니오)와 `review_sheet.png`(전체 한 장)가 나온다 → 사람·인공지능이 그 질문에만 답한다.
+- **기존 Studio 점검 도구:** 오너가 별도 Studio 점검을 요청한 경우에만 기존 `studio_queue.py`·`studio_report.py`와 가용 증거를 사용한다. 마레는 새 실행·재촬영·자동 판정 단계를 임의로 추가하지 않는다. 현재 지시가 이전 자동 촬영 규정보다 우선한다.
 - **개발 호출:** 촬영용 개발 호출은 파일 끝 처리기에 덧붙이지 말고 기능 옆에서 `H.devCalls.<이름> = function(arg) … end` 로 등록한다(`DevCall="이름:인자"`). 같은 자리 충돌 방지.
 - **순서대로 합치기:** `python3 tools/devloop/merge_train.py <번호> <번호> …` — 검사 통과 순서대로 squash 병합, 뒤처지면 서버에서 본판 받기(update-branch), 충돌은 건너뛰고 알림.
 - **새 실패만:** 본판에서 원래 실패하던 시험은 `qa/KNOWN_FAILURES.txt`. `python3 tools/devloop/qa_new_failures.py` 가 새 실패·고쳐진 것만 보여 준다(새 실패면 종료 코드 1).
@@ -92,13 +90,13 @@
 - **쌓인 작업 정리:** `tools/devloop/restack.py <쌓인 가지> <앞 묶음 마지막 커밋>` — 앞 묶음 squash 병합 뒤 충돌 중 '본판=앞 묶음 내용'인 파일은 쌓인 쪽을 택해 자동 해결, 나머지는 알림.
 - **낡은 고정값 찾기:** `tools/devloop/pin_doctor.py [시험]` — 깨진 정규식 고정값마다 원본에서 가장 비슷한 줄을 후보로 보여 준다.
 - **큰 파일 쪼개기 계획:** `tools/devloop/client_sections.py --md roblox-games/mare-essentia/docs/GAME_CLIENT_SPLIT.md` — Game.client 구역별 크기·바깥 local 사용 수로 '먼저 떼어 낼 순서'.
-- **미확인 장부·하루 요약:** `tools/devloop/verify_ledger.py`(변경 묶음별 시험·화면·합쳐짐), `tools/devloop/daily_summary.py [--html]`. 화면 확인은 `studio_queue.py --pr` 댓글(❌ 없음)로 판정한다.
+- **미확인 장부·하루 요약:** `tools/devloop/verify_ledger.py`, `tools/devloop/daily_summary.py [--html]`. 댓글이나 오류 없음만으로 Studio 화면 점검 완료를 판정하지 않는다.
 
 ## 바이브 엔진 v5 (2026-11-29 오너: "또 아이디어 … 모두 적용") — 오늘 실제 사고에서 나온 검사
 - **코드 함정:** `python3 tools/devloop/luau_pitfalls.py [--diff origin/main]` — `local a, b = X and f()`(여러 반환값이 첫 값만 남음: 동료 초상 시트 전체 사고), `f() or g()`, 촬영 스크립트 한 줄 코드 속 `--`.
 - **화면 글자:** `python3 tools/devloop/text_check.py [--warn]` — 글꼴에 없어 네모로 보이는 기호(`tools/devloop/glyph_deny.txt`, 촬영으로 확인한 것만: ▸ ✕), 받침 뒤 '를'(선장님를 → 선장님을), 자리표시 뒤 조사 경고.
 - **묶음 사이 정리:** `studio_queue.py` 가 스크립트 사이마다 `DevCall=ResetUI`(촬영 중 연 창·이야기책·대화·팝업 닫기, 시각 고정 풀기)를 넣는다. 화면층은 `overlayGui` 가 `MareOverlay`/`MarePersistent` 로 표시.
-- **실패 이유:** `studio_report.py` 가 실패한 실행 기록에서 `STUDIO_SCRIPT_ABORT_STEP`·`FAILURE_DETAIL`·`QA_FAILURE_SIGNATURE` 를 뽑아 보고서 맨 위 '실행 실패 이유'에 적는다. Studio 도구 시간 초과(`STUDIO_MCP_TOOL_TIMEOUT`)는 studio_queue 가 한 번 더 돌린다. 촬영 단계는 장면 전체를 뒤지지 말고 `CollectionService` 태그(`MareResident`)를 쓴다.
+- **실패 이유:** `studio_report.py` 가 실패한 실행 기록에서 `STUDIO_SCRIPT_ABORT_STEP`·`FAILURE_DETAIL`·`QA_FAILURE_SIGNATURE` 를 뽑아 보고서 맨 위 '실행 실패 이유'에 적는다. 시간 초과는 실패로 기록하고 임의 재실행하지 않는다. 촬영 단계는 장면 전체를 뒤지지 말고 `CollectionService` 태그(`MareResident`)를 쓴다.
 - **사진 검토:** 촬영이 끝나면 `review_sheet.png` 를 보고 `python3 tools/devloop/review_answer.py <보고서 폴더> --answer 사진=예|아니오[:이유] … --pr N` 으로 답한다 → '🔎 사진 검토' 댓글 → `verify_ledger.py` 가 '✅ 확인 / ❌ 사진 불합격 / △ 판정만' 으로 본다. `studio_queue --pr` 댓글에는 검토판 사진이 바로 보인다.
 - **합치기 전 영향:** `python3 tools/devloop/impact_preview.py` — 바꾼 파일을 읽는 시험만 돌려 이 변경 때문에 깨질 시험과 고칠 줄 후보.
 - **그림판 칸 정보표:** `roblox-games/mare-essentia/docs/data/atlas_spec.json` (열·행·칸·축소 비율). 칸 번호가 그림판 밖이면 qa 가 잡는다.
@@ -108,7 +106,6 @@
 
 ## 바이브 엔진 v6 (2026-11-29 오너: "기존 체크 강화 + 부서별 기능 강화 … 모두 적용")
 **기존 검사 강화**
-- **검사 한 번에:** 변경 묶음 올리기 전 `python3 tools/devloop/vibe_check.py [--full]` (린트·컴파일·local 여유·코드 함정·화면 글자·새 실패·luau 빠른 시험).
 - **판정 기준 다듬기(실측 반영):** DevChecks.feet 은 앉기·무릎·기대기·말 탄 사람 제외, perf 는 Studio 에서 화면 속도·메모리를 기록만(실행기 실측 5~25fps·3.7GB), inside 의 잘못된 열거형 수정.
 - **영향 미리보기:** 지운 줄 조각을 실제로 찾는 시험만 돌린다(빨라짐). **장부 자동 갱신:** studio_queue 보고서 뒤 `.studio/LEDGER.md`·`SUMMARY.md/html`. **추세:** `vibe_trend.py --record` → `docs/data/vibe_trend.jsonl`.
 - **묶음 정리 강화:** ResetUI 가 꺼진 게임 화면·고정 카메라(ShotCF)도 되돌린다(주민 촬영 뒤 잡담 팝업이 안 보이던 문제).
@@ -127,11 +124,11 @@
 ## 바이브 엔진 v7 — 선박·몹 제작 돕기 (2026-11-29 오너: "선박 몹 제작 중 … 바이브 도움되는 기능 … 모두 적용")
 게임 코드(NavalBattle·FieldScene)는 건드리지 않고, 만든 모델·수치를 숫자와 사진으로 본다.
 - **모양·연결:** `DevChecks.ship(m)` / `ships()`(등록 배 전부: 떨어진조각·안붙은조각·옆으로놓임(길이는 Z축)·공중에뜸/너무잠김·돛·대포 수), `DevChecks.mobs()`(사람형 필수 관절·발 박힘/뜸·맞는 범위(몸통 상자 대비 키)·무기 손에서 떨어짐).
-- **사진:** `python3 roblox-games/mare-essentia/tools/devloop/gen_ship_mob_scripts.py` → `mare-ship-gallery-1/2.json`(배마다 앞·옆·뒤 한 장, `DevChecks.stageShip`) · `mare-mob-check.json`(필드 몹 대기→맞음→뒤 동작 사진). **배를 새로 등록하면 다시 돌린다**(qa 가 빠진 배를 잡는다).
+- **사진:** `python3 roblox-games/mare-essentia/tools/devloop/gen_ship_mob_scripts.py` → `mare-ship-gallery-1/2.json`(배마다 앞·옆·뒤 한 장, `DevChecks.stageShip`) · `mare-mob-check.json`(필드 몹 대기→맞음→뒤 동작 사진). 새로 등록했다는 이유만으로 Studio 점검을 재실행하지 않는다.
 - **전투 미리 돌리기·수치 튐·등록:** `tests/naval_sim.luau`(run.sh 안): 같은 등급끼리 승률(85%↑ 너무 셈 / 15%↓ 너무 약함), 등급별 해적, 신화 괴물을 2등급·최상 등급 배로, 같은 등급 가격 대비 능력 2표준편차↑, 전용 모델(-v5·휴대폰판)·괴물 모델 빠짐. 승률은 기본 스킬 기준 '보고'.
 - **뼈대 표준·만들 것:** `DevChecks.rig(m)` / `rigs()`(docs/discoveries/ANIMAL_RIG_MOTION.md 몸 구조 7종 필수 뼈·뼈 50 이하·Root 발밑·-Z 정면·AnimationController·Idle/Walk/Attack/Hit/Death 애니), `tools/devloop/mob_assets.py`(BOSS_BRIEF·FIELD_COMBAT·NAVAL_QUEST 지시서와 자동 배치 목록에 적혔는데 아직 미등록인 배·몹 파일 = 지금 만들 것, 등록됐는데 안 쓰는 몹 모델).
 - **렉·행동:** `DevChecks.crowd()`(몹·배 수와 부품, Studio 는 화면 속도 기록만), `DevChecks.mobTrace(초)`(대기·순찰·추적·공격·도망·쓰러짐 순서, 경고: 멈춤·왔다갔다).
-- **표·자동:** `tools/devloop/ship_mob_table.py <REPORT.md|실행번호>` → 배·몹 점검표. `_map.json`: Ships/NavalBattle/Bosses/Combat/AssetLoader 바뀌면 배 사진첩, FieldScene/FieldMotion/CommonMotion/Pose/ActionCombat 바뀌면 몹 검사가 자동 선택(merge_train `--studio`).
+- **기존 점검표 도구:** `tools/devloop/ship_mob_table.py <REPORT.md|실행번호>` → 배·몹 점검표. 기존 `_map.json`은 별도 요청된 점검의 도구 참고이며 병합 전 촬영 지시가 아니다.
 
 ## 바이브 엔진 v8 — 렌더링·리깅·메쉬 제작 돕기 (2026-11-29 오너: "렌더링이나 리깅 메쉬 등등 제작에 도움되는 엔진 코드 … 모두 적용")
 GLB 를 로블록스에 올리기 전에 이 컴퓨터에서 바로 보고 고친다. 게임 코드는 안 건드린다.
@@ -179,3 +176,5 @@ GLB 를 로블록스에 올리기 전에 이 컴퓨터에서 바로 보고 고�
 - 기존 공용 자산 라이브러리를 먼저 사용한다. 외부 자산은 라이선스·원본·해시를 기록하고 실행 검증 전에는 검증된 게임 자산으로 승격하지 않는다.
 
 상세 작업 기준은 DIRECT_DEV.md를 따른다. 문서와 중앙정책이 충돌하면 최신 사용자 요청과 최신 중앙정책에 맞춰 기존 책임 코드를 정리한다.
+
+- **2026-12-11 오너 명시 등록 승인 — Mare Essentia 직접 제작 몬스터 6종:** `Monsters/boss_g27.glb`, `boss_g32.glb`, `giant_chief.glb`, `jungle_beast.glb`, `ruin_guardian.glb`, `siren.glb`의 승인된 실제 원본 해시에 한해 `PROJECT_ORIGINAL_ART` 및 기존 무료 입고·등록 경로를 사용한다. 제작·등록 승인과 Studio 시각·실제 게임 검증은 구분한다. 자체 제작이라는 이유로 다시 승인 대기로 돌리지 않는다. 기존 해시·차단 목록·GLB·사용권한 검사를 유지하며 다른 자산으로 예외를 확대하지 않는다.

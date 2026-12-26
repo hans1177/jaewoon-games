@@ -17,166 +17,10 @@ permissions:
   contents: read
 
 jobs:
-  recover-via-unity:
-    # [로그인 자동복구] 예약 실행에서도 등록된 Roblox 러너를 기존 Unity 호스트에서 복구한다.
-    # Windows 로그인 세션·사용자 동일성 검사는 유지하며 새 등록은 수행하지 않는다.
-    name: recover Roblox runner from colocated Unity runner
-    runs-on: [self-hosted, Windows, X64, jaewoon-unity]
-    timeout-minutes: 3
-    steps:
-      - name: Auto-detect and start authenticated Roblox runner
-        shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $expectedRunnerName = 'roblox-studio-' + $env:COMPUTERNAME
-
-          function Get-RunnerMetadata([string]$root) {
-            if (-not $root) { return $null }
-            $metadataPath = Join-Path $root '.runner'
-            if (-not (Test-Path -LiteralPath $metadataPath)) { return $null }
-            try { return Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json } catch { return $null }
-          }
-
-          function Test-RunnerRoot([string]$root) {
-            if (-not $root) { return $false }
-            if (-not (Test-Path -LiteralPath (Join-Path $root 'bin\Runner.Listener.exe'))) { return $false }
-            if (-not (Test-Path -LiteralPath (Join-Path $root 'run.cmd'))) { return $false }
-            if (-not (Test-Path -LiteralPath (Join-Path $root '.credentials'))) { return $false }
-            $metadata = Get-RunnerMetadata $root
-            return $metadata -and [string]$metadata.agentName -eq $expectedRunnerName -and
-              [string]$metadata.gitHubUrl -eq 'https://github.com/hans1177/jaewoon-games'
-          }
-
-          function Resolve-RobloxRunnerRoot {
-            $candidates = New-Object System.Collections.Generic.List[string]
-            function Add-Candidate([string]$value) {
-              if (-not $value) { return }
-              try { $full = [IO.Path]::GetFullPath($value) } catch { return }
-              if (-not $candidates.Contains($full)) { [void]$candidates.Add($full) }
-            }
-
-            foreach ($process in @(Get-CimInstance Win32_Process -Filter "Name='Runner.Listener.exe'" -ErrorAction SilentlyContinue)) {
-              if ($process.ExecutablePath) {
-                Add-Candidate (Split-Path (Split-Path $process.ExecutablePath -Parent) -Parent)
-              }
-            }
-
-            foreach ($service in @(Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' })) {
-              $raw = [string]$service.PathName
-              $exe = $null
-              if ($raw -match '^"([^"]+)"') { $exe = $Matches[1] }
-              elseif ($raw) { $exe = ($raw -split '\s+')[0].Trim('"') }
-              if ($exe -and (Split-Path $exe -Leaf) -match 'RunnerService') {
-                Add-Candidate (Split-Path (Split-Path $exe -Parent) -Parent)
-              }
-            }
-
-            $task = Get-ScheduledTask -TaskName 'Jaewoon-Roblox-GitHubRunner' -ErrorAction SilentlyContinue
-            if ($task) {
-              foreach ($action in @($task.Actions)) {
-                Add-Candidate ([string]$action.WorkingDirectory)
-                $args = [string]$action.Arguments
-                if ($args -match '([A-Za-z]:\\[^"]*?run\.cmd)') { Add-Candidate (Split-Path $Matches[1] -Parent) }
-              }
-            }
-
-            # The owner registered the authenticated Studio runner in the
-            # signed-in Windows profile, not in C:\actions-runner*.
-            # Exact known paths are considered only after .runner, .credentials,
-            # repository binding and the expected machine-specific name pass.
-            Add-Candidate (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner')
-            Add-Candidate (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner2')
-            # [E 드라이브] 기존 마이그레이션의 표준 등록 경로를 재부팅 복구에서도 직접 확인한다.
-            Add-Candidate 'E:\JaewoonRobloxStudioRunner'
-            $patterns = @(
-              'C:\actions-runner*','C:\github-actions-runner*',
-              'D:\actions-runner*','D:\github-actions-runner*',
-              'E:\actions-runner*','E:\github-actions-runner*',
-              (Join-Path $env:USERPROFILE 'actions-runner*'),
-              (Join-Path $env:USERPROFILE 'github-actions-runner*')
-            )
-            foreach ($pattern in $patterns) {
-              foreach ($dir in @(Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue | Where-Object { $_.PSIsContainer })) {
-                Add-Candidate $dir.FullName
-              }
-            }
-
-            $valid = @($candidates | Where-Object { Test-RunnerRoot $_ } | Sort-Object -Unique)
-            if ($valid.Count -eq 0) {
-              Write-Host 'ROBLOX_RUNNER_RECOVERY=SEPARATE_RUNNER_NOT_FOUND'
-              return $null
-            }
-            if ($valid.Count -eq 1) { return $valid[0] }
-
-            $running = @($valid | Where-Object {
-              $listener = [IO.Path]::GetFullPath((Join-Path $_ 'bin\Runner.Listener.exe'))
-              @(Get-CimInstance Win32_Process -Filter "Name='Runner.Listener.exe'" -ErrorAction SilentlyContinue |
-                Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -ieq $listener }).Count -gt 0
-            })
-            if ($running.Count -eq 1) { return $running[0] }
-
-            return @($valid | Sort-Object {
-              try { (Get-Item -LiteralPath (Join-Path $_ '.runner')).LastWriteTimeUtc } catch { [datetime]::MinValue }
-            } -Descending)[0]
-          }
-
-          function Get-TargetListener([string]$root) {
-            $listenerExe = [IO.Path]::GetFullPath((Join-Path $root 'bin\Runner.Listener.exe'))
-            return @(Get-CimInstance Win32_Process -Filter "Name='Runner.Listener.exe'" -ErrorAction SilentlyContinue |
-              Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -ieq $listenerExe })
-          }
-
-          $runnerRoot = Resolve-RobloxRunnerRoot
-          if (-not $runnerRoot) {
-            Write-Host 'ROBLOX_NATIVE_CAPTURE_FALLBACK=USE_EXISTING_UNITY_WINDOWS_HOST'
-            exit 0
-          }
-          $listenerExe = Join-Path $runnerRoot 'bin\Runner.Listener.exe'
-          Write-Host "ROBLOX_RUNNER_ROOT=$runnerRoot"
-          Write-Host 'ROBLOX_RUNNER_PATH_DISCOVERY=AUTO_METADATA'
-
-          $hostSessionId = [int](Get-Process -Id $PID).SessionId
-          Write-Host "ROBLOX_RUNNER_RECOVERY_HOST_SESSION=$hostSessionId"
-          $listener = @(Get-TargetListener $runnerRoot)
-          if ($listener.Count -gt 0) {
-            $validListener = @($listener | Where-Object {
-              (Get-Process -Id ([int]$_.ProcessId) -ErrorAction SilentlyContinue).SessionId -eq $hostSessionId
-            })
-            if ($hostSessionId -le 0 -or $validListener.Count -eq 0) {
-              Write-Host 'ROBLOX_RUNNER_RECOVERY=EXISTING_LISTENER_WRONG_SESSION_PRESERVED'
-              exit 0
-            }
-            Write-Host "ROBLOX_RUNNER_RECOVERY=EXISTING_INTERACTIVE_LISTENER:$($validListener[0].ProcessId)"
-            exit 0
-          }
-          # GitHub runners running as Windows services belong to session 0.
-          # Never start Studio's runner there: it cannot perform real input or captures.
-          if ($hostSessionId -le 0) {
-            Write-Host 'ROBLOX_RUNNER_RECOVERY=BLOCKED_SERVICE_SESSION_NO_INTERACTIVE_DESKTOP'
-            Write-Host 'ROBLOX_RUNNER_RECOVERY_NEXT=USE_REGISTERED_WINDOWS_LOGON_STARTUP'
-            exit 0
-          }
-          $console = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
-          $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-          if (-not $console -or $identity -ine $console) {
-            Write-Host 'ROBLOX_RUNNER_RECOVERY=BLOCKED_DIFFERENT_WINDOWS_USER'
-            exit 0
-          }
-          # Reuse the official, registered runner; never create new credentials.
-          # The existing run.cmd launches in exactly the same interactive session.
-          Start-Process -FilePath $env:ComSpec -ArgumentList @('/d','/c','run.cmd') -WorkingDirectory $runnerRoot -WindowStyle Hidden | Out-Null
-          Start-Sleep -Seconds 6
-          $listener = @(Get-TargetListener $runnerRoot | Where-Object {
-            (Get-Process -Id ([int]$_.ProcessId) -ErrorAction SilentlyContinue).SessionId -eq $hostSessionId
-          })
-          if ($listener.Count -eq 0) { throw 'ROBLOX_RUNNER_LISTENER_NOT_RECOVERED_IN_INTERACTIVE_SESSION' }
-          Write-Host "ROBLOX_RUNNER_RECOVERY=INTERACTIVE_LOGON_LISTENER_RUNNING:$($listener[0].ProcessId)"
-          Write-Host 'ROBLOX_STUDIO_USER_PROFILE_PRESERVED=YES'
-
   bootstrap:
-    name: validate native Roblox capture on available Windows host
+    name: validate native Roblox capture on authenticated Roblox Windows host
     # [PC 자동 시작] 실제 로그인된 Studio 러너에서 기존 시작프로그램을 등록한다.
-    # Unity 러너가 없어도 인증된 Roblox 러너가 살아있으면 복구 환경을 설치할 수 있다.
+    # 인증된 로블록스 전용 실행기에서만 복구 환경을 설치한다.
     runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
     timeout-minutes: 20
     steps:
@@ -281,7 +125,7 @@ jobs:
             }
           }
           if (-not $runnerRoot) {
-            Write-Host 'ROBLOX_RUNNER_STARTUP=SEPARATE_RUNNER_NOT_PRESENT_USE_UNITY_CAPTURE_HOST'
+            Write-Host 'ROBLOX_RUNNER_STARTUP=REGISTERED_ROBLOX_RUNNER_NOT_FOUND'
             exit 0
           }
 
