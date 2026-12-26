@@ -286,3 +286,33 @@ func open_initial_free(lang:String,fallback:Texture2D,quick:=false)->bool:
 	if not initial_free_available() or not open_location(START,lang,pending_portrait_or(fallback),"",true,false,false,{},true):return false
 	if quick:preview_random_choice(lang,RandomNumberGenerator.new())
 	return true
+
+## Gameplay visual handoff for the future harbor movement controller only.
+## The live accepted portrait session supplies the identity; saved hints,
+## previews, merchants, pending starter choices and diagnostic fixtures do not.
+func active_avatar_visual_bundle()->Dictionary:
+	if _diagnostic or _catalog_path.is_empty() or _portraits.active_texture()==null:return {}
+	if FileAccess.get_sha256(_catalog_path)!=_catalog_sha:return {}
+	var identity:=active_appearance_hint()
+	if not AppearanceHint.matches_owned(identity,_catalog_sha,_effective_owned()):return {}
+	var id:String=identity.appearance_id
+	var registry:=Registry.new()
+	if not registry.open_location_catalog(_catalog_path,_catalog_sha,[id]) or not registry.begin_from(id):return {}
+	if registry.export_for_game()!=identity:return {}
+	var result:=registry.committed_visual_bundle()
+	if result.get("appearance")!=identity or active_appearance_hint()!=identity or FileAccess.get_sha256(_catalog_path)!=_catalog_sha:return {}
+	return result
+
+func real_wardrobe_capture_available()->bool:
+	return not _diagnostic and initial_free_available()
+
+func focus_real_wardrobe_capture()->bool:
+	return visible and _active_location==START and not _diagnostic and is_instance_valid(_panel) and _panel.focus_full_body_capture()
+
+func real_wardrobe_capture_receipt()->Dictionary:
+	if not visible or _active_location!=START or _diagnostic or not is_instance_valid(_panel) or not real_wardrobe_capture_available():return {}
+	var receipt:Dictionary=_panel.full_body_capture_receipt()
+	if receipt.is_empty():return {}
+	var token:Dictionary=receipt.token
+	if token.get("id") not in _initial_free_ids() or token.get("catalog_sha256")!=_catalog_sha:return {}
+	return receipt
