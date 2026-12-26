@@ -21,7 +21,7 @@ func approved_assemblies(lang:String,country_filter:="")->Array[Dictionary]:
 	return rows
 
 func current_option_label(slot:String,lang:String,draft:=true)->String:
-	if not slot in SLOTS or not lang in LANGS:return ""
+	if not slot in selection_slots() or not lang in LANGS:return ""
 	var t:=token(draft)
 	if t.is_empty():return ""
 	return String(_catalog.options[t.selection[slot]].labels[lang])

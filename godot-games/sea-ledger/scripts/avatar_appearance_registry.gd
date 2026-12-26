@@ -6,7 +6,12 @@ class_name AvatarAppearanceRegistry
 ## Assets must be byte-verified local resources. Missing raw files in an export
 ## fail closed; packaging a manifest/raw proof is an integration requirement.
 const SLOTS := ["country","body","body_proportion","face","eyes","nose","mouth","brows","skin","hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache","outfit","footwear","headwear","accessories"]
+# Schema 1 preserves the existing full-outfit slot; schema 2 uses independently
+# selectable upper/lower IDs, but still requires a complete approved assembly.
+const MODULAR_SLOTS := ["country","body","body_proportion","face","eyes","nose","mouth","brows","skin","hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache","upperwear","lowerwear","footwear","headwear","accessories"]
 const TABS := {"face":["face","eyes","nose","mouth","brows","skin"],"body":["body","body_proportion"],"hair":["hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache"],"outfit":["outfit","footwear","headwear","accessories"]}
+# Culture describes an option in schema 2; it does not force a wardrobe.
+const FREE_STYLE_SLOTS := ["hair","hair_color","hair_length","hair_part","hair_bun","beard","moustache","upperwear","lowerwear","footwear","headwear","accessories"]
 const BODY_SEXES := ["male","female"]
 const HAIR_REGIONS := ["hair_crown","hair_side_l","hair_side_r","hair_back","hair_fringe","hair_bun","hair_tail"]
 const LANGS := ["ko","en","ja","zh_CN"] # exact existing res://scripts/i18n.gd LANGS
@@ -22,6 +27,14 @@ var _diagnostic := false
 var _committed := ""
 var _draft := ""
 var _revision := 0
+
+func selection_slots() -> Array:
+	return (MODULAR_SLOTS if _catalog.get("schema")==2 else SLOTS).duplicate()
+
+func tab_slots(tab: String) -> Array:
+	if tab=="outfit" and _catalog.get("schema")==2:
+		return ["upperwear","lowerwear","footwear","headwear","accessories"]
+	return TABS.get(tab,[]).duplicate()
 
 static func _id(value: Variant) -> bool:
 	if not value is String or value.is_empty() or value.length()>80:
@@ -114,7 +127,7 @@ func open_catalog(path: String, pinned_sha: String, diagnostic := false) -> bool
 	if f==null:
 		return false
 	var parsed: Variant=JSON.parse_string(f.get_as_text())
-	if not parsed is Dictionary or parsed.get("schema")!=1 or parsed.get("scope")!=(DIAGNOSTIC_SCOPE if diagnostic else REAL_SCOPE):
+	if not parsed is Dictionary or (parsed.get("schema")!=1 and parsed.get("schema")!=2) or parsed.get("scope")!=(DIAGNOSTIC_SCOPE if diagnostic else REAL_SCOPE):
 		return false
 	if not parsed.get("options") is Dictionary or not parsed.get("assemblies") is Dictionary or parsed.options.is_empty() or parsed.assemblies.is_empty():
 		return false
@@ -147,7 +160,7 @@ func _option_ok(id: Variant, context: Dictionary) -> bool:
 	if not _id(id) or not _catalog.options.has(id):
 		return false
 	var o:Variant=_catalog.options[id]
-	if not o is Dictionary or not o.get("slot") in SLOTS or not _scope_ok(o) or not _year_ok(o) or not _names_ok(o):
+	if not o is Dictionary or not o.get("slot") in selection_slots() or not _scope_ok(o) or not _year_ok(o) or not _names_ok(o):
 		return false
 	if not _parameter_ok(o):
 		return false
@@ -167,15 +180,26 @@ func _option_ok(id: Variant, context: Dictionary) -> bool:
 		if not o.get("authored_occlusion_regions") is Array:return false
 		for region:Variant in o.authored_occlusion_regions:
 			if not region in HAIR_REGIONS:return false
-	if not context.is_empty() and (not context.country in o.countries or not context.rig in o.rigs or not context.sex in o.body_sexes):
-		return false
+	var freely_selectable:bool=_catalog.get("schema")==2 and o.slot in FREE_STYLE_SLOTS
+	if freely_selectable and o.has("culture_origins"):
+		var origins:Variant=o.culture_origins
+		if not origins is Array or origins.is_empty():return false
+		var unique:Dictionary={}
+		for origin:Variant in origins:
+			if not origin in COUNTRIES or unique.has(origin):return false
+			unique[origin]=true
+	if not context.is_empty():
+		# Only schema-2 style choices can cross cultures; rig, body sex and
+		# exact pre-approved complete scene/fit receipts remain mandatory.
+		if not context.rig in o.rigs or not context.sex in o.body_sexes:return false
+		if not freely_selectable and not context.country in o.countries:return false
 	if o.slot=="country" and (not id in COUNTRIES or o.countries!=[id]):
 		return false
 	return _exact_file(o.get("resource_path"),o.get("resource_sha256"))
 
 func _combo_key(selection: Dictionary) -> String:
 	var v:=PackedStringArray()
-	for slot:String in SLOTS:
+	for slot:String in selection_slots():
 		v.append(String(selection.get(slot,"")))
 	return "|".join(v)
 
@@ -213,14 +237,14 @@ func _assembly_ok(id: Variant) -> bool:
 	var a:Variant=_catalog.assemblies[id]
 	if not a is Dictionary or not _scope_ok(a) or not _year_ok(a) or not _names_ok(a) or not _id(a.get("rig")):
 		return false
-	if not a.get("selection") is Dictionary or a.selection.size()!=SLOTS.size() or not a.selection.get("country") in COUNTRIES:
+	if not a.get("selection") is Dictionary or a.selection.size()!=selection_slots().size() or not a.selection.get("country") in COUNTRIES:
 		return false
 	if a.get("coverage")!=("diagnostic_nonhuman" if _diagnostic else "verified_fully_clothed") or not _exact_file(a.get("fit_receipt_path"),a.get("fit_receipt_sha256")):
 		return false
 	var b:Variant=_catalog.options.get(a.selection.get("body"))
 	if not b is Dictionary or not b.get("body_sex") in BODY_SEXES:return false
 	var context:Dictionary={"country":a.selection.country,"rig":a.rig,"sex":b.body_sex}
-	for slot:String in SLOTS:
+	for slot:String in selection_slots():
 		var selected:Variant=a.selection.get(slot)
 		if not _option_ok(selected,context) or _catalog.options[selected].slot!=slot:
 			return false
@@ -240,9 +264,9 @@ func _assembly_ok(id: Variant) -> bool:
 	return true
 
 func _find(selection: Dictionary) -> String:
-	if selection.size()!=SLOTS.size() or not _ready_catalog():
+	if selection.size()!=selection_slots().size() or not _ready_catalog():
 		return ""
-	for slot:String in SLOTS:
+	for slot:String in selection_slots():
 		if not _id(selection.get(slot)):
 			return ""
 	for a:String in _catalog.assemblies:
@@ -272,7 +296,7 @@ func stage_options(changes: Dictionary) -> bool:
 		return false
 	var selection:Dictionary=_catalog.assemblies[_draft].selection.duplicate()
 	for slot:Variant in changes:
-		if not slot in SLOTS or not _id(changes[slot]):
+		if not slot in selection_slots() or not _id(changes[slot]):
 			return false
 		selection[slot]=changes[slot]
 	var id:=_find(selection)
@@ -321,21 +345,25 @@ func preview_clips(t:Dictionary,draft:=true) -> Dictionary:
 
 func options_for(slot: String, lang: String) -> Array[Dictionary]:
 	var out:Array[Dictionary]=[]
-	if not slot in SLOTS or not lang in LANGS or _draft.is_empty() or not _ready_catalog() or not _assembly_ok(_draft):
+	if not slot in selection_slots() or not lang in LANGS or _draft.is_empty() or not _ready_catalog() or not _assembly_ok(_draft):
 		return out
 	var current:Dictionary=_catalog.assemblies[_draft].selection
 	var seen:Dictionary={}
 	for id:String in _catalog.assemblies:
 		var selection:Dictionary=_catalog.assemblies[id].selection
 		var compatible:=true
-		for k:String in SLOTS:
+		for k:String in selection_slots():
 			if k!=slot and selection[k]!=current[k]:
 				compatible=false
 				break
 		if not compatible or not _assembly_ok(id) or seen.has(selection[slot]):
 			continue
 		seen[selection[slot]]=true
-		out.append({"id":selection[slot],"label":_catalog.options[selection[slot]].labels[lang]})
+		var option:Dictionary=_catalog.options[selection[slot]]
+		var row:Dictionary={"id":selection[slot],"label":option.labels[lang]}
+		if _catalog.get("schema")==2 and slot in FREE_STYLE_SLOTS:
+			row["culture_origins"]=option.get("culture_origins",option.countries).duplicate()
+		out.append(row)
 	return out
 
 ## Only the vetted complete assembly can create a real render.

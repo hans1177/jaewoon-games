@@ -25,6 +25,7 @@ const WORDS:={
 	"hair_part":["가르마","Part","分け目","分发"],
 	"hair_bun":["묶음머리","Bun","結い髪","发髻"],
 	"beard":["수염","Beard","あごひげ","胡须"], "moustache":["콧수염","Moustache","口ひげ","八字胡"],
+	"upperwear":["상의","Upper clothing","上衣","上装"], "lowerwear":["하의","Lower clothing","下衣","下装"],
 	"footwear":["신발","Footwear","靴","鞋履"], "headwear":["모자","Headwear","帽子","帽饰"], "accessories":["장신구","Accessories","装身具","饰品"],
 	"front":["정면","Front","正面","正面"], "side":["측면","Side","側面","侧面"], "back":["후면","Back","背面","背面"],
 	"drag":["끌어서 회전","Drag to rotate","ドラッグで回転","拖动旋转"],
@@ -40,6 +41,24 @@ const WORDS:={
 	"busy":["확인 중…","Checking…","確認中…","检查中…"],
 	"preview_loaded":["승인 모델 미리보기 준비","Approved model preview staged","承認モデル表示準備","已审核模型预览就绪"]
 }
+const CULTURE_LABELS:={
+	"england":["잉글랜드","England","イングランド","英格兰"],"netherlands":["네덜란드","Netherlands","ネーデルラント","尼德兰"],"france":["프랑스","France","フランス","法国"],
+	"portugal":["포르투갈","Portugal","ポルトガル","葡萄牙"],"spain":["에스파냐","Spain","スペイン","西班牙"],"venice":["베네치아","Venice","ヴェネツィア","威尼斯"],
+	"sweden":["스웨덴","Sweden","スウェーデン","瑞典"],"denmark":["덴마크","Denmark","デンマーク","丹麦"],"ottoman":["오스만","Ottoman","オスマン","奥斯曼"],
+	"swahili":["스와힐리","Swahili","スワヒリ","斯瓦希里"],"malabar":["말라바르","Malabar","マラバール","马拉巴尔"],"china":["명","Ming","明","明朝"],
+	"korea":["조선","Joseon","朝鮮","朝鲜"],"japan":["일본","Japan","日本","日本"],"new_spain":["메소아메리카","Mesoamerica","メソアメリカ","中部美洲"]
+}
+func _option_label(item:Dictionary)->String:
+	var label:=String(item.label)
+	var origins:Variant=item.get("culture_origins",[])
+	if not origins is Array or origins.is_empty() or origins.size()>2:return label
+	var names:=PackedStringArray()
+	var i:=Access.LANGS.find(_lang)
+	if i<0:return label
+	for origin:Variant in origins:
+		if CULTURE_LABELS.has(origin):names.append(String(CULTURE_LABELS[origin][i]))
+	return label if names.is_empty() else "/".join(names)+" · "+label
+
 const INK:=Color(0.24,0.15,0.075)
 const PAPER:=Color(0.93,0.87,0.73)
 const GOLD:=Color(0.68,0.47,0.16)
@@ -321,7 +340,8 @@ func _populate_options()->void:
 	var scope:=_scope()
 	var t:Dictionary=_registry.token() if not scope.is_empty() else {}
 	var tab:String=TABS_ORDER[maxi(0,_tabs.current_tab)]
-	for slot:String in Access.TABS[tab]:
+	var slots:Array=_registry.tab_slots(tab) if not scope.is_empty() else Access.TABS[tab]
+	for slot:String in slots:
 		var l:=_label(_word(slot),17)
 		_options.add_child(l)
 		var picker:=_picker()
@@ -334,7 +354,7 @@ func _populate_options()->void:
 			picker.disabled=true
 			continue
 		for item:Dictionary in choices:
-			picker.add_item(item.label)
+			picker.add_item(_option_label(item))
 			var i:=picker.item_count-1
 			picker.set_item_metadata(i,item.id)
 			if item.id==t.selection[slot]:picker.select(i)
