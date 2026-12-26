@@ -139,7 +139,9 @@ func open_location(location: String, lang: String, portrait: Texture2D, port_id 
 	panel.configure(_registry, portrait, lang, _diagnostic)
 	panel.set_preview_only(true, label("session_apply" if session_apply else "preview", lang))
 	panel.set_verified_session_apply(session_apply)
-	panel.set_shop_offers(Offers.rows_for(_offer_rows, ids, _effective_owned()))
+	var equipped:=_portraits.active_identity()
+	var equipped_id:=String(equipped.get("appearance_id","")) if equipped.get("appearance_catalog_sha256")==_catalog_sha else ""
+	panel.set_shop_offers(Offers.rows_for(_offer_rows, ids, _effective_owned()),equipped_id)
 	panel.canceled.connect(close_location)
 	panel.apply_requested.connect(func(selection: Dictionary, captured: Dictionary):
 		if not session_apply or not visible or _active_location!=location or _panel!=panel:return

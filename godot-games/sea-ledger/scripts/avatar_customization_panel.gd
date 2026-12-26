@@ -8,6 +8,7 @@ signal apply_requested(selection: Dictionary, portrait: Dictionary)
 signal canceled
 const Access=preload("res://scripts/avatar_appearance_registry_access.gd")
 const PortraitReceipt=preload("res://scripts/captain_portrait_session.gd")
+const OfferCard=preload("res://scripts/wardrobe_offer_card.gd")
 const Offers=preload("res://scripts/wardrobe_offer_catalog.gd")
 const Preview=preload("res://scripts/avatar_turntable_preview_safe.gd")
 const TABS_ORDER:=["face","body","hair","outfit"]
@@ -190,11 +191,14 @@ func _ready()->void:
 	_shop_box=VBoxContainer.new();contents.add_child(_shop_box)
 	_shop_box.hide()
 	_shop_heading=_label("",18);_shop_box.add_child(_shop_heading)
+	_shop_filter=_picker();_shop_filter.name="OfferCategory";_shop_box.add_child(_shop_filter)
 	_shop_picker=_picker();_shop_picker.name="RegisteredOfferList";_shop_box.add_child(_shop_picker)
 	_shop_detail=_label("",16);_shop_box.add_child(_shop_detail)
-	_shop_preview=_button("");_shop_preview.name="OfferPreviewOnly";_shop_box.add_child(_shop_preview)
+	_shop_card=OfferCard.new();_shop_card.name="ApprovedOfferCard";_shop_box.add_child(_shop_card)
+	_shop_card.hide()
+	_shop_filter.item_selected.connect(_shop_filter_selected)
 	_shop_picker.item_selected.connect(_shop_selected)
-	_shop_preview.pressed.connect(_shop_preview_pressed)
+	_shop_card.preview_requested.connect(_shop_preview_requested)
 	_body=BoxContainer.new()
 	_body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation",12)
@@ -252,7 +256,10 @@ var _shop_box: VBoxContainer
 var _shop_heading: Label
 var _shop_picker: OptionButton
 var _shop_detail: Label
-var _shop_preview: Button
+var _shop_filter: OptionButton
+var _shop_card: OfferCard
+var _shop_kind := ""
+var _equipped_assembly_id := ""
 var _shop_rows: Array[Dictionary] = []
 var _shop_choice := ""
 var _preview_only := false
@@ -276,9 +283,11 @@ func _random_preset_pressed() -> void:
 
 ## Router supplies only approved offer rows for this exact location.
 ## Payment labels are informational. No purchase or entitlement action.
-func set_shop_offers(rows: Array[Dictionary]) -> void:
+func set_shop_offers(rows: Array[Dictionary],equipped_assembly_id: String = "") -> void:
 	_shop_rows=rows.duplicate(true)
 	_shop_choice=""
+	_shop_kind=""
+	_equipped_assembly_id=equipped_assembly_id
 	if is_node_ready():_refresh()
 
 func _shop_word(key: String)->String:
@@ -286,17 +295,26 @@ func _shop_word(key: String)->String:
 
 func _shop_refresh(scope: String)->void:
 	_shop_box.visible=_preview_only and not scope.is_empty() and not _shop_rows.is_empty()
-	_shop_picker.clear()
+	_shop_picker.clear();_shop_filter.clear()
+	_shop_card.hide()
 	if not _shop_box.visible:return
 	_shop_heading.text=_shop_word("offers")
-	_shop_preview.text=_shop_word("preview")
+	_shop_filter.add_item(["모든 아이템","All items","すべてのアイテム","全部物品"][Access.LANGS.find(_lang)])
+	_shop_filter.set_item_metadata(0,"")
+	_shop_filter.select(0)
+	for kind:String in Offers.KINDS:
+		_shop_filter.add_item(_shop_word(kind))
+		var i:=_shop_filter.item_count-1
+		_shop_filter.set_item_metadata(i,kind)
+		if kind==_shop_kind:_shop_filter.select(i)
+	_shop_filter.disabled=_busy
 	_shop_picker.add_item(_shop_word("choose"))
 	_shop_picker.set_item_metadata(0,"")
 	_shop_picker.select(0)
 	var allowed:Dictionary={}
 	for a:Dictionary in _registry.approved_assemblies(_lang):allowed[a.id]=true
 	for row:Dictionary in _shop_rows:
-		if not allowed.has(row.assembly_id):continue
+		if not allowed.has(row.assembly_id) or (_shop_kind!="" and row.access_kind!=_shop_kind):continue
 		var labels:Dictionary=row.labels.get(_lang,{})
 		if labels.is_empty():continue
 		_shop_picker.add_item(_shop_word(row.access_kind)+" · "+String(labels.item))
@@ -304,8 +322,16 @@ func _shop_refresh(scope: String)->void:
 		_shop_picker.set_item_metadata(i,row.id)
 		if row.id==_shop_choice:_shop_picker.select(i)
 	_shop_picker.disabled=_busy or _shop_picker.item_count<2
-	if _shop_picker.selected==0:_shop_choice=""
+	# Focus the first card for browsing, never stage or equip on focus/filter.
+	if _shop_picker.selected==0 and _shop_picker.item_count>1:_shop_picker.select(1)
+	_shop_choice=String(_shop_picker.get_item_metadata(_shop_picker.selected))
 	_shop_detail_update()
+
+func _shop_filter_selected(i:int)->void:
+	if _busy or _refreshing:return
+	_shop_kind=String(_shop_filter.get_item_metadata(i))
+	_shop_choice=""
+	_refresh()
 
 func _shop_selected(i:int)->void:
 	if _busy or _refreshing:return
@@ -313,20 +339,23 @@ func _shop_selected(i:int)->void:
 	_shop_detail_update()
 
 func _shop_detail_update()->void:
-	_shop_preview.disabled=true
+	_shop_card.hide()
+	_shop_detail.show()
 	_shop_detail.text=_shop_word("pending")
 	for row:Dictionary in _shop_rows:
 		if row.id!=_shop_choice:continue
-		var labels:Dictionary=row.labels.get(_lang,{})
-		if labels.is_empty():return
-		_shop_detail.text=_shop_word(row.access_kind)+" · "+String(labels.item)+"\n"+_shop_word("appearance_only")+"\n"+_shop_word("owned_look" if row.owned_look else "unowned_look")+"\n"+_shop_word("owned_note")+"\n"+_shop_word("preview_look")+": "+String(labels.look)+"\n"+_shop_word(row.access_kind+"_note")
-		_shop_preview.disabled=_busy
+		# Explicit lock only: current approved data emits no lock, not inferred
+		# from a missing ownership entry or an unapproved acquisition condition.
+		if _shop_card.configure(row,_lang,_equipped_assembly_id,row.get("locked_explicit",false)==true):
+			_shop_card.preview_button.disabled=_busy
+			_shop_card.show()
+			_shop_detail.hide()
 		return
 
-func _shop_preview_pressed()->void:
-	if _busy or not _preview_only or not _shop_box.visible:return
+func _shop_preview_requested(offer_id:String)->void:
+	if _busy or not _preview_only or not _shop_box.visible or not _shop_card.visible or offer_id!=_shop_choice:return
 	for row:Dictionary in _shop_rows:
-		if row.id==_shop_choice:
+		if row.id==offer_id:
 			stage_preview_preset(row.assembly_id)
 			return
 
