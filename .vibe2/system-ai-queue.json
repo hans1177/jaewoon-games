@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -1995,7 +1995,7 @@
       "failureSignature": "FAIL",
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 83,
-      "previousReservationId": "system-ai:51887984150:1",
+      "previousReservationId": "system-ai:51901431446:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:51901431446:1",
-      "reservedAt": "2026-12-26T05:24:52.313Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -4531,7 +4531,13 @@
         "actions-run:51880461404",
         "system-ai-handoff-to-reservation:system-ai:51887984150:1",
         "system-ai-handoff-from-reservation:system-ai:51887984150:1",
-        "system-ai-handoff-to-reservation:system-ai:51901431446:1"
+        "system-ai-handoff-to-reservation:system-ai:51901431446:1",
+        "actions-run:51901431446",
+        "external-ai-raw-output-sha256:b9df9cba9a949250a165d639e5f51d48210ef480ff147c18cbf83b3cc8853f58",
+        "system-ai-applied-answer-sha256:1f84d6c1a80ab3bebac4278516b93fe9dd14385fa2478bc17d0801ccec5a2637",
+        "repair-strategy-fingerprint:1f5a49c3f369de47b39f17de8367389fa04d7ea4cac5878aa36d1f09975e7b02",
+        "failed-strategy-fingerprint:1f5a49c3f369de47b39f17de8367389fa04d7ea4cac5878aa36d1f09975e7b02",
+        "model-output-sha256:b9df9cba9a949250a165d639e5f51d48210ef480ff147c18cbf83b3cc8853f58"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -4547,7 +4553,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-26T05:24:52.313Z"
+      "updatedAt": "2026-12-26T05:34:06.865Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
