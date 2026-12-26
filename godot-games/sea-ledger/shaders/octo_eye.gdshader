@@ -35,5 +35,5 @@ void fragment() {
 	vec3 skin = k.rgb * mix(0.55, 1.0, smoothstep(0.02, 0.22, line)) * (1.45 + 0.6 * sin(line * 46.0) * exp(-line * 5.0));
 	ALBEDO = mix(c, skin, sh); ROUGHNESS = mix(0.03, 0.5, sh); SPECULAR = mix(0.8, 0.6, sh);
 	vec3 hl = normalize(vec3(-0.35, 0.40, -0.85)); float s1 = smoothstep(0.985, 0.994, dot(p, hl)) + 0.35 * smoothstep(0.994, 0.998, dot(p, normalize(vec3(0.30, -0.22, -0.93))));
-	EMISSION = mix(iris * 0.16 * (1.0 - pu) * (1.0 - smoothstep(0.62, 0.74, r)) * (1.0 + angry * 1.5) + vec3(0.65, 0.75, 0.85) * s1, vec3(0.0), sh) * f + aura * 0.15;
+	EMISSION = mix(iris * 0.55 * (1.0 - pu) * (1.0 - smoothstep(0.62, 0.74, r)) * (1.0 + angry * 1.5) + vec3(0.65, 0.75, 0.85) * s1, vec3(0.0), sh) * f + aura * 0.15;
 }

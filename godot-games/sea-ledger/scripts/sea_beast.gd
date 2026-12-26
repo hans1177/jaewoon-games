@@ -141,8 +141,9 @@ func _part(file: String) -> Node3D:
 	add_child(n)
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		var s := ShaderMaterial.new()
-		s.shader = load("res://shaders/sea_head.gdshader")
-		s.set_shader_parameter("skin", load(DIR + file + "_skin.jpg"))
+		var fin := str(m.name).begins_with("card")
+		s.shader = load("res://shaders/sea_card.gdshader" if fin else "res://shaders/sea_head.gdshader")
+		s.set_shader_parameter("skin", load(DIR + file + ("_card.png" if fin else "_skin.jpg")))
 		s.set_shader_parameter("tint", Color(str(info().get(kind, {}).get("tint", "ffffff"))))
 		if not str(m.name).begins_with("bits"): (m as MeshInstance3D).material_override = s
 		else:
@@ -204,6 +205,15 @@ func _long_tick(d: float) -> void:
 		p[i] = b.vis[i]
 	b.p = p
 	b.m.set_shader_parameter("path", p)
+	var sm: float = info().get(kind, {}).get("strip_m", 0.0)
+	if sm > 0.0:
+		var arc := PackedFloat32Array()
+		var run := 0.0
+		for i in N:
+			if i > 0: run += p[i].distance_to(p[i - 1]) / sm
+			arc.append(run)
+		b.m.set_shader_parameter("arc", arc)
+		b.m.set_shader_parameter("arc_on", 1.0)
 	var from := 1
 	for k in 7:
 		var x := _cross(p, from)
@@ -229,9 +239,42 @@ func _kraken() -> void:
 
 ## 머리통: 뒤로 기운 자루 같은 몸통 + 눈두덩 + 눈 아래로 좁아졌다 다리로 퍼지는 목
 var eyes: Array = []
+var face_yaw := 0.0
+## 원화로 만든 머리통(tools/seabeasts/kraken.py) + 움직이는 눈
+func _kraken_art() -> void:
+	var g: Node3D = (load(DIR + "kraken.glb") as PackedScene).instantiate()
+	head.add_child(g)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/octo_skin.gdshader")
+	m.set_shader_parameter("art_on", 1.0)
+	m.set_shader_parameter("art", load(DIR + "kraken_skin.jpg"))
+	for n in g.find_children("*", "MeshInstance3D", true, false): (n as MeshInstance3D).material_override = m
+	mats.append(m)
+	for q in info().kraken.eyes:
+		var e := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.3
+		sm.height = 2.6
+		sm.radial_segments = 64
+		sm.rings = 40
+		e.mesh = sm
+		var em := ShaderMaterial.new()
+		em.shader = load("res://shaders/octo_eye.gdshader")
+		e.material_override = em
+		var out := Vector3(q[3], q[4] * 0.3, q[5]).normalized()
+		e.position = Vector3(q[0], q[1], q[2]) - out * 0.50
+		e.set_meta("base", Basis.looking_at(out.lerp(Vector3(0, 0, -1), 0.45).normalized(), Vector3.UP))
+		e.basis = e.get_meta("base")
+		head.add_child(e)
+		mats.append(em)
+		eyes.append(e)
+
 func _kraken_head() -> void:
 	head = Node3D.new()
 	add_child(head)
+	if ResourceLoader.exists(DIR + "kraken.glb"):
+		_kraken_art()
+		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	# [높이, 반폭, 앞뒤 반지름, 뒤로 밀림]
@@ -324,8 +367,14 @@ func _kraken_tick(d: float) -> void:
 	if head:
 		_ring_at(8, head.position, up > 0.5)
 		var duck := 0.35 * smoothstep(0.0, 0.5, hit_t) * (1.0 - smoothstep(0.9, 1.6, hit_t)) if hit_t >= 0.0 else 0.0
-		head.position = Vector3(sin(t * 0.33) * 1.2, -17.0 * (1.0 - up) - 1.4 + sin(t * 0.7) * 0.7 - duck * 4.0, 3.5)
-		head.rotation = Vector3(0.06 * sin(t * 0.5) - duck * 0.5, sin(t * 0.27) * 0.22, 0.05 * sin(t * 0.41 + 1.0))
+		head.position = Vector3(sin(t * 0.33) * 1.2, -17.0 * (1.0 - up) - 0.2 + sin(t * 0.7) * 0.7 - duck * 4.0, 3.5)
+		var see := 0.0
+		var eye := get_viewport().get_camera_3d() if is_inside_tree() else null
+		if eye:   # 배를 노려보되 얼굴이 화면에도 보이게 카메라 쪽으로 절반쯤 돌린다
+			var l := to_local(eye.global_position)
+			see = clampf(wrapf(atan2(-l.x, -l.z), -PI, PI), -1.5, 1.5) * 0.62
+		face_yaw = lerpf(face_yaw, see, 1.0 - exp(-d * 1.6)) if d > 0.0 else see
+		head.rotation = Vector3(0.06 * sin(t * 0.5) - duck * 0.5, face_yaw + sin(t * 0.27) * 0.18, 0.05 * sin(t * 0.41 + 1.0))
 		(mats[bodies.size()] as ShaderMaterial).set_shader_parameter("breath", 0.5 + 0.5 * sin(t * 1.15))
 		var blink := maxf(0.0, 1.0 - absf(fposmod(t, 5.3) - 5.0) * 7.0)
 		var look_at_ := to_local(view.main.ship.global_position) if view.main.get("ship") else Vector3(-20, 2, -30)
