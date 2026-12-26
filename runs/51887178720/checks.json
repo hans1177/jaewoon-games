@@ -1,42 +1,55 @@
 {
-  "runId": "51849701931",
+  "runId": "51887178720",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/asset-sizes.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-12.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-robloxai-animal-rework-12.json",
+  "scriptSha256": "1d42370ee5bef219e0ca5177b4d99cf72ca3ce64aaf24a6f0707e906069ed94b",
   "portBatch": null,
-  "sourceRevision": "4594843a7dbeacb10f33400aa1708703c460379a",
+  "sourceRevision": "2427ea2826d57ca453066bd01acb97d6ce6ed59c",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-51849701931",
+    "name": "studio-frames-51887178720",
     "retentionDays": 1,
-    "runId": "51849701931"
+    "runId": "51887178720"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "4594843a7dbeacb10f33400aa1708703c460379a",
+  "mainShaAtArchive": "2427ea2826d57ca453066bd01acb97d6ce6ed59c",
   "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCREENSHOTS_INCOMPLETE",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 9,
-    "completedSteps": 9,
+    "plannedSteps": 10,
+    "completedSteps": 3,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 0,
+    "plannedFrames": 2,
     "capturedFrames": 0,
-    "abortedEarly": false
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step2:ROBLOX_STUDIO_MCP_TOOL_ERROR:generate_mesh:Mesh generation failed with error: Unable to trigger model generation | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "UNCLASSIFIED_STEP_FAILURE",
+        "count": 1,
+        "steps": [
+          2
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 7,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "4594843a7dbeacb10f33400aa1708703c460379a",
+    "sourceRevision": "2427ea2826d57ca453066bd01acb97d6ce6ed59c",
     "exactScript": false,
     "mapBlob": "6301bc1891c98da200b4322a12f8aca305adfb5d",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -422,51 +435,61 @@
     },
     {
       "step": 2,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
+      "type": "mcp_tool",
+      "name": "robloxai_animal_rework_Animals_zoo_koi",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 4,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_koi",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 7,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "capture",
+      "name": "animal_rework_Animals_zoo_koi_side",
+      "status": "NOT_RUN",
       "screenshots": []
     }
   ],
@@ -481,5 +504,5 @@
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "51860029985"
 }
