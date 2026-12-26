@@ -43,7 +43,7 @@ on:
     # 비용을 줄이려면 저장소 변수 VIBE_GYM_CLOUD=off 로 클라우드 연습만 끌 수 있다(로컬 루프는 영향 없음).
     # cron 은 GitHub 가 늦게 등록하거나 건너뛸 수 있어서, 매 회차가 끝날 때 스스로 다음 회차를 예약한다(체인). cron 은 체인이 끊겼을 때의 안전망이다.
     # 체인만 끄려면 VIBE_GYM_CHAIN=off. 겹치지 않는다: concurrency 그룹이 한 번에 하나만 돌리고 대기 하나만 남긴다.
-    - cron: '*/5 * * * *'
+    - cron: '17 * * * *'   # 검사 최소화: 5분 → 1시간
   workflow_dispatch:
     inputs:
       parents:

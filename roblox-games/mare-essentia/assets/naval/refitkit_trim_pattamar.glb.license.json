@@ -1,0 +1,37 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_trim_pattamar",
+  "bytes": 80612,
+  "triangles": 2274,
+  "sourceSha256": "ee89cebd5f256c3e55f7ecb30c2ce904470fdfe66c9f59b8570dbad9348fce08",
+  "sha256": "ee89cebd5f256c3e55f7ecb30c2ce904470fdfe66c9f59b8570dbad9348fce08",
+  "sourceGitBlobSha1": "f5c67f5eb52871272e1b50dff02c80e3cb22cabc",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "pattamar",
+    "parent": "roblox-games/mare-essentia/assets/naval/pattamar-v5.glb",
+    "parentSha256": "d66624b9e7c4e751ba8463c2c21ae5f93d45308f48cf6eb1f636e93b321ff17b",
+    "band": "trim"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2274,
+    "bytes": 80612
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/pattamar-v5.glb",
+      "sha256": "d66624b9e7c4e751ba8463c2c21ae5f93d45308f48cf6eb1f636e93b321ff17b",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

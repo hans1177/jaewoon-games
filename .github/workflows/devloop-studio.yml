@@ -724,7 +724,9 @@ jobs:
               Write-Host "STUDIO_STALE_SOURCE_AT_LAUNCH=$sourceSha current=$currentMain freshness=$fresh"
               if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia') {
                 # 배포 전용 업로더·별도 GitHub 검사 변경은 진단 녹화를 막지 않는다. 중앙정책·보안·Studio 실행기 변경은 계속 차단한다.
-                & git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md ':(exclude).github/workflows/studio-autoqa.yml' ':(exclude).github/workflows/devloop-gates.yml' ':(exclude)tools/mare-essentia-upload-assets.mjs'
+                # [2026-12-23 오너 승인 "수정해"] main 병합이 잦아 다른 워크플로·도구(무료 AI·하베스트 등) 변경만으로 진단 촬영이 매번 거부됐다.
+                # 중앙정책·보안 문서·Studio 실행기 자체(이 워크플로·.github/actions·tools/devloop·실행기가 직접 부르는 tools 3개)는 계속 차단하고, 그 밖의 .github/tools 변경은 진단 녹화를 막지 않는다.
+                & git -C main diff --quiet $sourceSha $currentMain -- company-learning/ AGENTS.md START_HERE.md .github/workflows/devloop-studio.yml .github/actions/ tools/devloop/ tools/company-development-roblox-studio-local-play.mjs tools/company-shared-context.mjs tools/company-nemotron-design-review.mjs
                 $controlDiffExit = $LASTEXITCODE
                 if ($controlDiffExit -eq 0) {
                   $launchDiagnosticOnly = $true
@@ -784,6 +786,129 @@ jobs:
                   }
                 }
                 Write-Host "STUDIO_OLD_ROBLOX_LOGS_CLEARED=$cleared"
+              }
+            }
+          }
+          # [C 드라이브 정리 2026-12-24 오너 "정리해 N드라이브 옮기던지"] C: 여유가 4GB 미만이면:
+          #  1) 쓰지 않는 옛 Roblox 버전 폴더(현재 Studio·Player 폴더 제외, 2일 이상)를 N:\개인\JaewoonRunnerArchive\RobloxVersions 로 '옮긴다'(삭제 아님, 되돌릴 수 있음).
+          #  2) 사용자 임시 폴더(LOCALAPPDATA\Temp)의 3일 넘은 파일만 지운다. 계정·저장·설치 중인 버전은 건드리지 않는다.
+          $studioVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))
+          if ($studioVolume.AvailableFreeSpace -lt 15GB) { # [오너 '15' 2026-12-25] 정리 기준 4GB → 15GB
+            $verRoot = Join-Path $env:LOCALAPPDATA 'Roblox\Versions'
+            if ((Test-Path -LiteralPath $verRoot -PathType Container) -and (Test-Path -LiteralPath 'N:\')) {
+              $keep = @{}
+              foreach ($exe in @('RobloxStudioBeta.exe','RobloxPlayerBeta.exe')) {
+                $newest = Get-ChildItem -LiteralPath $verRoot -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName $exe) } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                if ($newest) { $keep[$newest.FullName] = $true }
+              }
+              $archive = Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'JaewoonRunnerArchive\RobloxVersions'
+              New-Item -ItemType Directory -Force -Path $archive | Out-Null
+              $moved = 0
+              foreach ($dir in @(Get-ChildItem -LiteralPath $verRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'version-*' -and -not $keep[$_.FullName] -and $_.LastWriteTime -lt (Get-Date).AddDays(-2) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                try { Move-Item -LiteralPath $dir.FullName -Destination (Join-Path $archive $dir.Name) -Force -ErrorAction Stop; $moved++ } catch { Write-Warning ('STUDIO_OLD_VERSION_MOVE_FAILED ' + $dir.Name) }
+              }
+              Write-Host "STUDIO_OLD_ROBLOX_VERSIONS_MOVED_TO_N=$moved KEPT=$($keep.Count)"
+            }
+            $userTemp = Join-Path $env:LOCALAPPDATA 'Temp'
+            if (Test-Path -LiteralPath $userTemp -PathType Container) {
+              $cut = (Get-Date).AddDays(-3); $freed = 0
+              foreach ($f in @(Get-ChildItem -LiteralPath $userTemp -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt $cut -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $freed += $len } catch { }
+              }
+              Write-Host "STUDIO_USER_TEMP_OLD_FREED_MB=$([math]::Round($freed/1MB,1))"
+            }
+            # Roblox 캐시(http·rbx-storage 등 다운로드 캐시, 7일 넘은 파일)만 비운다 — 버전·설정·로그인 파일은 제외.
+            $rbx = Join-Path $env:LOCALAPPDATA 'Roblox'
+            $cacheFreed = 0
+            foreach ($cacheName in @('http','rbx-storage','ClientSettings\cache','Downloads')) {
+              $cdir = Join-Path $rbx $cacheName
+              if (Test-Path -LiteralPath $cdir -PathType Container) {
+                foreach ($f in @(Get-ChildItem -LiteralPath $cdir -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) })) {
+                  try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $cacheFreed += $len } catch { }
+                }
+              }
+            }
+            Write-Host "STUDIO_ROBLOX_CACHE_OLD_FREED_MB=$([math]::Round($cacheFreed/1MB,1))"
+            # [오너 "삭제해 필요없는거" 2026-12-25] 여전히 2GB 미만이면 다시 받으면 되는 캐시만 전부 비운다(Studio 종료 상태에서):
+            # Roblox rbx-storage(자산 캐시)·Downloads(설치 파일)·1시간 넘은 logs, Windows 업데이트 다운로드 7일+.
+            # 설치 프로그램·Android·Ollama·MYBOX·VS Code·Playwright 등 다른 도구 데이터는 지우지 않는다.
+            if (([IO.DriveInfo]::new([IO.Path]::GetPathRoot($env:LOCALAPPDATA))).AvailableFreeSpace -lt 15GB -and -not @(Get-Process RobloxStudioBeta, RobloxPlayerBeta -ErrorAction SilentlyContinue).Count) {
+              $fullFreed = 0
+              foreach ($pair in @(@((Join-Path $rbx 'rbx-storage'), 0), @((Join-Path $rbx 'Downloads'), 0), @((Join-Path $rbx 'logs'), 1), @('C:\Windows\SoftwareDistribution\Download', 168))) {
+                $dirPath = $pair[0]; $minAgeH = $pair[1]
+                if (Test-Path -LiteralPath $dirPath -PathType Container) {
+                  foreach ($f in @(Get-ChildItem -LiteralPath $dirPath -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$minAgeH) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                    try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $fullFreed += $len } catch { }
+                  }
+                }
+              }
+              Write-Host "STUDIO_CACHE_FULL_FREED_MB=$([math]::Round($fullFreed/1MB,1))"
+            }
+            # [오너 "유저 폴더 쓰레기·오래된 파일 제거" 2026-12-25] 다시 생기는 캐시·쓰레기만: 휴지통, 크래시 덤프, 임시(1일+),
+            # npm·pip 캐시, VS Code 캐시·로그, 크롬 캐시, IE/Edge 캐시, DirectX 셰이더 캐시, 다운로드 폴더의 90일 넘은 설치 파일(.exe .msi .zip .7z .rar .iso).
+            $junkFreed = 0
+            try { Clear-RecycleBin -DriveLetter C -Force -ErrorAction Stop; Write-Host 'STUDIO_RECYCLE_BIN_C_CLEARED=YES' } catch { }
+            $junkDirs = @(
+              @((Join-Path $env:LOCALAPPDATA 'CrashDumps'), 0), @((Join-Path $env:LOCALAPPDATA 'Temp'), 24),
+              @((Join-Path $env:LOCALAPPDATA 'npm-cache'), 0), @((Join-Path $env:APPDATA 'npm-cache'), 0), @((Join-Path $env:LOCALAPPDATA 'pip\Cache'), 0),
+              @((Join-Path $env:APPDATA 'Code\Cache'), 0), @((Join-Path $env:APPDATA 'Code\CachedData'), 0), @((Join-Path $env:APPDATA 'Code\CachedExtensionVSIXs'), 0), @((Join-Path $env:APPDATA 'Code\logs'), 24),
+              @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Cache'), 0), @((Join-Path $env:LOCALAPPDATA 'Google\Chrome\User Data\Default\Code Cache'), 0),
+              @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\INetCache'), 0), @((Join-Path $env:LOCALAPPDATA 'D3DSCache'), 0), @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER'), 0))
+            foreach ($pair in $junkDirs) {
+              $dirPath = $pair[0]; $minAgeH = $pair[1]
+              if (Test-Path -LiteralPath $dirPath -PathType Container) {
+                foreach ($f in @(Get-ChildItem -LiteralPath $dirPath -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$minAgeH) -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                  try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $junkFreed += $len } catch { }
+                }
+              }
+            }
+            $dl = Join-Path $env:USERPROFILE 'Downloads'
+            if (Test-Path -LiteralPath $dl -PathType Container) {
+              foreach ($f in @(Get-ChildItem -LiteralPath $dl -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-90) -and $_.Extension -in @('.exe','.msi','.zip','.7z','.rar','.iso') })) {
+                try { $len = $f.Length; Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $junkFreed += $len } catch { }
+              }
+            }
+            Write-Host "STUDIO_USER_JUNK_FREED_MB=$([math]::Round($junkFreed/1MB,1))"
+            # [오너 "지워 안드로이드" 2026-12-25] 안드로이드 SDK(AppData\Local\Android, 약 3.9GB) 삭제 — 오너가 명시적으로 지시. 폴더가 없으면 아무것도 안 한다.
+            $androidDir = Join-Path $env:LOCALAPPDATA 'Android'
+            if (Test-Path -LiteralPath $androidDir -PathType Container) {
+              $ai = Get-Item -LiteralPath $androidDir -Force
+              if (-not ($ai.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                Get-Process adb, emulator, qemu-system-x86_64 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                try { Remove-Item -LiteralPath $androidDir -Recurse -Force -ErrorAction Stop; Write-Host 'STUDIO_ANDROID_SDK_REMOVED=YES' } catch { Write-Warning ('STUDIO_ANDROID_SDK_REMOVE_PARTIAL ' + $_.Exception.Message) }
+              }
+            }
+            # 진단: Roblox 하위 폴더·C 최상위 큰 폴더 크기(삭제 없음)
+            foreach ($sub in @(Get-ChildItem -LiteralPath $rbx -Directory -Force -ErrorAction SilentlyContinue)) {
+              $sz = (Get-ChildItem -LiteralPath $sub.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+              if ($sz -gt 100MB) { Write-Host ("STUDIO_C_USAGE_ROBLOX " + $sub.Name + " MB=" + [math]::Round($sz/1MB,0)) }
+            }
+            foreach ($top in @('C:\ProgramData','C:\Windows\Temp','C:\Windows\SoftwareDistribution\Download','C:\Program Files','C:\Program Files (x86)','C:\Users')) {
+              if (Test-Path -LiteralPath $top) {
+                $sz = (Get-ChildItem -LiteralPath $top -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                Write-Host ("STUDIO_C_USAGE_TOP " + $top + " MB=" + [math]::Round($sz/1MB,0))
+              }
+            }
+            foreach ($sysFile in @('C:\hiberfil.sys','C:\pagefile.sys','C:\swapfile.sys')) {
+              $fi = Get-Item -LiteralPath $sysFile -Force -ErrorAction SilentlyContinue
+              if ($fi) { Write-Host ("STUDIO_C_USAGE_SYS " + $sysFile + " MB=" + [math]::Round($fi.Length/1MB,0)) }
+            }
+            Write-Host ("STUDIO_N_DRIVE_FREE_MB=" + [math]::Round(([IO.DriveInfo]::new('N:\')).AvailableFreeSpace/1MB,0))
+            # 진단 2: C:\Users(48GB) 안에서 큰 폴더(1GB 이상)를 찾는다 — 사용자 폴더 바로 아래·AppData\Local·AppData\Roaming·다른 사용자 폴더
+            foreach ($parent in @('C:\Users', $env:USERPROFILE, $env:LOCALAPPDATA, $env:APPDATA)) {
+              foreach ($child in @(Get-ChildItem -LiteralPath $parent -Directory -Force -ErrorAction SilentlyContinue | Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })) {
+                if ($parent -eq 'C:\Users' -and $child.FullName -eq $env:USERPROFILE) { continue }
+                if ($parent -eq $env:USERPROFILE -and $child.Name -eq 'AppData') { continue }
+                $sz = (Get-ChildItem -LiteralPath $child.FullName -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                if ($sz -gt 1GB) { Write-Host ("STUDIO_C_USAGE_BIG " + $child.FullName + " MB=" + [math]::Round($sz/1MB,0)) }
+              }
+            }
+
+            # 진단: C: 큰 폴더(사용자 영역) 크기 기록 — 오너가 추가로 옮길 곳 판단용
+            foreach ($probe in @((Join-Path $env:LOCALAPPDATA 'Roblox'), (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:USERPROFILE 'Downloads'), (Join-Path $env:USERPROFILE 'Documents'), (Join-Path $env:LOCALAPPDATA 'npm-cache'), (Join-Path $env:APPDATA 'npm-cache'))) {
+              if (Test-Path -LiteralPath $probe) {
+                $sz = (Get-ChildItem -LiteralPath $probe -File -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+                Write-Host ("STUDIO_C_USAGE " + $probe + " MB=" + [math]::Round(($sz)/1MB,0))
               }
             }
           }
@@ -890,6 +1015,28 @@ jobs:
                 & node 'main/tools/company-development-roblox-studio-local-play.mjs' --mode=opening-capture "--mcp-command=$mcp" '--studio-name=marecheck' "--out-dir=$out"
               }
               $studioNodeExitCode = [int]$LASTEXITCODE
+              # [진단] 실행 직후 Studio 창 제목과 대화상자 글을 남겨 NO_STUDIO 원인(로그인·동의 창 등)을 본다.
+              try {
+                Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+                $diagRoot = [System.Windows.Automation.AutomationElement]::RootElement
+                $diagNames = @()
+                foreach ($diagProc in @(Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue)) {
+                  $diagCond = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty),([int]$diagProc.Id)
+                  foreach ($diagWin in $diagRoot.FindAll([System.Windows.Automation.TreeScope]::Children,$diagCond)) {
+                    $diagTexts = @()
+                    foreach ($diagChild in $diagWin.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)) {
+                      if ($diagTexts.Count -ge 12) { break }
+                      $diagType = $diagChild.Current.ControlType
+                      if ($diagChild.Current.Name -and ($diagType -eq [System.Windows.Automation.ControlType]::Text -or $diagType -eq [System.Windows.Automation.ControlType]::Button)) { $diagTexts += $diagChild.Current.Name }
+                    }
+                    $diagNames += ($diagWin.Current.Name + ' {' + ($diagTexts -join ' / ') + '}')
+                  }
+                }
+                $diagExited = if ($studioProcess) { $studioProcess.Refresh(); $studioProcess.HasExited } else { 'none' }
+                $diagLine = ('exited=' + $diagExited + ' windows=' + ($diagNames -join ' | '))
+                if ($diagLine.Length -gt 1500) { $diagLine = $diagLine.Substring(0,1500) }
+                Write-Host ('STUDIO_WINDOWS_AFTER_RUN=' + $diagLine)
+              } catch { Write-Warning ('STUDIO_WINDOWS_AFTER_RUN_UNAVAILABLE:' + $_.Exception.GetType().Name) }
             } catch {
               $studioNodeExitCode = 1
               Write-Warning ("STUDIO_MCP_CAPTURE_PROCESS_ERROR=" + $_.Exception.GetType().Name)
@@ -1320,10 +1467,13 @@ jobs:
               } else {
                 $env:STUDIO_MAIN_FRESHNESS = Get-StudioSourceFreshness $sourceSha $currentMain
               }
-              if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }
+              # [고정 커밋 판정 2026-12-23 오너 "검사하고 메인 바뀌는 거 상관없이 체크해야"] 검사 도중 main 이 바뀌어도
+              # 촬영한 소스 커밋 기준 결과를 그대로 판정한다. 재실행 요청·실패 처리하지 않는다(최신 갤러리 승격만 막는다).
             }
             Write-Host "STUDIO_MAIN_FRESHNESS=$env:STUDIO_MAIN_FRESHNESS source=$sourceSha current=$env:STUDIO_MAIN_SHA_AT_ARCHIVE"
-            if ($env:STUDIO_MAIN_FRESHNESS -ne 'CURRENT') {
+            if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') {
+              Write-Host "STUDIO_RESULT_PINNED_TO_SOURCE=$sourceSha (main moved during capture; judged on the captured source)"
+            } elseif ($env:STUDIO_MAIN_FRESHNESS -ne 'CURRENT') {
               $qaStage = 'STUDIO_EXECUTION'
               $qaSignature = 'STUDIO_SOURCE_REVISION_' + $env:STUDIO_MAIN_FRESHNESS
             }
@@ -1531,7 +1681,8 @@ jobs:
             && Number(summary.capturedFrames) >= Number(summary.plannedFrames)
             && Number(summary.successfulClicks || 0) + Number(summary.skippedOptionalClicks || 0)
               === Number(summary.plannedClicks || 0);
-          let result = staleSource || qaStage || errors.length || !requiredDone || rows.some(row => row.status === 'FAIL') ? 'FAIL' : 'PASS';
+          // 검사 도중 main 이 바뀐 회차(STALE)도 촬영한 소스 커밋 기준으로 통과/실패를 판정한다. 확인 불가(UNVERIFIED)만 실패.
+          let result = mainFreshness === 'UNVERIFIED' || qaStage || errors.length || !requiredDone || rows.some(row => row.status === 'FAIL') ? 'FAIL' : 'PASS';
           if (deep && result === 'PASS' && Object.values(audits).some(status => status !== 'PASS'))
             result = 'UNVERIFIED';
           const captureArtifact = {name: 'studio-frames-' + runId, retentionDays: 1, runId};
@@ -2214,6 +2365,17 @@ jobs:
                 & node $program (Join-Path $cleanRoot 'mare-frames') (Join-Path $qaParent 'latest') $env:GITHUB_RUN_ID $env:GITHUB_RUN_ATTEMPT ([string]$budget)
                 if ($LASTEXITCODE -ne 0) { throw 'STUDIO_LATEST_GALLERY_WRITE_FAILED' }
               } finally { Remove-Item -LiteralPath $program -Force -ErrorAction SilentlyContinue }
+              # [24시간 보관 2026-12-22 오너] N드라이브의 사진·영상(최신본 포함)은 24시간 뒤 지운다.
+              # 보고서·해시(json·txt·md 등)는 그대로 둔다. 게임 원본 폴더는 건드리지 않는다(이 QA 폴더만).
+              $mediaCutoff = (Get-Date).AddHours(-24)
+              $mediaRemoved = 0
+              foreach ($media in @(Get-ChildItem -LiteralPath $qaParent -File -Recurse -ErrorAction SilentlyContinue)) {
+                if ($media.Extension -notin @('.png','.jpg','.jpeg','.webp','.gif','.mp4','.webm','.mov')) { continue }
+                if ($media.LastWriteTime -ge $mediaCutoff -or ($media.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+                Remove-Item -LiteralPath $media.FullName -Force -ErrorAction SilentlyContinue
+                if (-not (Test-Path -LiteralPath $media.FullName)) { $mediaRemoved++ }
+              }
+              Write-Host "STUDIO_N_DRIVE_MEDIA_24H_REMOVED=$mediaRemoved"
               # Only retire legacy dated folders under the existing retention rule, never latest.
               $old = (Get-Date).AddDays(-14).ToString('yyyyMMdd')
               foreach ($day in @(Get-ChildItem -LiteralPath $qaParent -Directory -ErrorAction SilentlyContinue)) {

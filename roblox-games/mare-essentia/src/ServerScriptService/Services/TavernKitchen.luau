@@ -1,5 +1,5 @@
 --!nonstrict
--- Server-only accounting prototype. All authority and durable snapshot writes
+-- Server-only kitchen accounting. All authority and durable snapshot writes
 -- belong to the existing server action lock/PlayerSnapshotGuard, not the client.
 local M = {}
 local PORT, DISH = "amsterdam", "amsterdam_milk_cheese_soup"
@@ -20,6 +20,15 @@ local regional = table.freeze({
 	istanbul=lesson("istanbul","사프란 쌀밥","saffron","rice"),
 	busan=lesson("busan","생선 쌀죽","rice","fish"),
 	nagasaki=lesson("nagasaki","소금 생선 주먹밥","rice","fish","salt"),
+	-- [빚 튜토리얼 고향 요리] 나머지 나라 시작 항구
+	rouen=lesson("rouen","포도주 생선 냄비","wine","fish","salt"),
+	copenhagen=lesson("copenhagen","소금 절인 청어","fish","salt"),
+	gothenburg=lesson("gothenburg","소금 절인 생선","fish","salt"),
+	zanzibar=lesson("zanzibar","생선 쌀밥","fish","rice"),
+	calicut=lesson("calicut","후추 생선 커리","pepper","fish","rice"),
+	veracruz=lesson("veracruz","옥수수 타말과 카카오 음료","maize","cocoa"),
+	canton=lesson("canton","생선 찜과 쌀밥","fish","rice"),
+	seville=lesson("seville","올리브 포도주 생선","olive_oil","wine","fish"),
 })
 function M.recipeForPort(portId) return regional[portId] end
 local actions = { TavernCook=true, TavernServeGuest=true, TavernOpenKitchen=true, TavernServeOrder=true, TavernCollect=true }
@@ -76,6 +85,19 @@ local function slots(xp)
 	local count=1
 	for _, needed in ipairs({10,25,50,90}) do if xp>=needed then count+=1 end end
 	return count
+end
+-- Amsterdam's licensed kitchen accepts one local paid order per game day.
+-- Price is based on validated same-port ingredient quotes, not on client input.
+function M.marketOrder(save, port, dish, quote)
+	if port~=PORT or dish~=DISH or type(save)~="table" or save.portId~=PORT
+		or not int(save.day,0,MAX_DAY) or type(quote)~="function" then return nil end
+	local total=0
+	for _, id in ipairs(ingredients) do
+		local price=quote(save,port,id)
+		if not int(price,1,10000) then return nil end
+		total+=price
+	end
+	return {portId=PORT,dishId=DISH,day=save.day,payout=math.min(150,math.floor(total*6/5))}
 end
 local function copyForCraft(save,inputIds)
 	if type(save.cargo)~="table" or type(save.basis)~="table" or type(save.stats)~="table" then return nil end
@@ -288,7 +310,11 @@ function M.view(state, quests, goods)
 			elseif x.guestServed then "permit_claim" elseif x.prepared>0 then "guest_serve" else "guest_cook"
 	end
 	local active=state.quests and state.quests.active and state.quests.active[RECIPE]
+	local outlet=x.outlets[PORT]
 	return { portId=PORT, phase=phase, revision=x.revision, lessonReady=active~=nil and (active.delivered or 0)>=1,
+		orderAvailable=outlet~=nil and learned and permitted and int(state.day,0,MAX_DAY) and outlet.lastDay<state.day,
+		pendingRevenue=if outlet and permitted then outlet.pending else 0,
+		canCollect=outlet~=nil and learned and permitted and outlet.pending>0 and int(state.coins,0,MAX_COIN-1),
 		milk=state.cargo.milk or 0, cheese=state.cargo.cheese or 0, learned=learned, prepared=x.prepared,
 		xp=x.xp, operatingXp=x.operatingXp, maxSites=MAX_SITES, dishName=if learned then M.pilot.dishName else nil,
 		recipeQuestId=RECIPE, permitQuestId=PERMIT }

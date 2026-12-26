@@ -8,7 +8,7 @@ type Deposit = {
 local deposits: {[string]: Deposit} = {
 	stockholm_mine = {
 		port = "stockholm", site = "stockholm_mine", card = "min_swedish_iron",
-		assetName = "field_stockholm_mine", assetId = 70698288022304,
+		assetName = "field_stockholm_mine", assetId = 89422595124485,
 		title = "철광 표본 발굴", sample = "철광석",
 		rumor = "광산에서 돌아온 짐꾼이 붉은 띠가 밴 돌을 내려놓았다. 먼저 스톡홀름 철광에 가서 그 층의 기록을 확인해 보자.",
 		taps = 5, target = 2, maxBoards = 2,

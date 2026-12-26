@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_kobaya",
+  "bytes": 23920,
+  "triangles": 820,
+  "sourceSha256": "6a53a8a27a2bb6d042ae953988a9b71cafaf1992a3fda5e5bd94e91940ddceb0",
+  "sha256": "6a53a8a27a2bb6d042ae953988a9b71cafaf1992a3fda5e5bd94e91940ddceb0",
+  "sourceGitBlobSha1": "4f6c23b3fdc32b4febde927ea64a9280279b6523",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "kobaya",
+    "parent": "roblox-games/mare-essentia/assets/naval/kobaya-v5.glb",
+    "parentSha256": "5322a127b4d96ab0f0925ff637f344d3442b5cb72780788326e1ae363fd868fc"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 820,
+    "bytes": 23920
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/kobaya-v5.glb",
+      "sha256": "5322a127b4d96ab0f0925ff637f344d3442b5cb72780788326e1ae363fd868fc",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

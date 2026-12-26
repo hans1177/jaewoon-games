@@ -212,6 +212,10 @@ P.Curated = {
 
 -- 인물과 이어진 학문(disc)·교역품(goods)·역사 사건(events). 기록한 인물은 그 학문의 연구와 교역품 값, 재해 대비, 사건 선택의 인연 보너스를 조금씩 키운다.
 P.Links = {
+	-- 1758 Systema Naturae: Xiphias gladius and Coryphaena hippurus; reference only, no trade bonus.
+	-- https://www.marinespecies.org/carms/aphia.php?id=127094&p=taxdetails ; https://www.fishbase.se/summary/Coriphaena-hippurus.html
+	linnaeus = { disc = "botany", goods = { "capture_swordfish", "capture_mahi" },
+		goodsReference = { fromYear = 1758, note = "참고: 린네의 1758년 『자연의 체계』에서 황새치와 만새기의 학명을 연결한다." } },
 	elizabeth1 = { disc = "commerce", goods = { "wool", "cloth" }, events = { "armada" } },
 	cromwell = { disc = "history" },
 	charles2 = { disc = "history", events = { "restoration" } },

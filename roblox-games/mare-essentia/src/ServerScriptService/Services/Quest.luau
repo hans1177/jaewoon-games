@@ -23,10 +23,10 @@ return function(D, S)
 	-- Existing saves can retain any number of legitimately active quests.
 
 	-- 발견·방문·연구처럼 플레이어 상태만으로 진행도가 정해지는 퀘스트는 수락하지 않아도 자동으로 보고된다.
-	local AUTO_KINDS = { discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
+	local AUTO_KINDS = { quests_done = true, home = true, home_facility = true, home_decor = true, sea_boss = true, discover_card = true, discover = true, field = true, visit = true, research = true, understand = true, understand_card = true, present = true, expo = true, joint = true, port_tech = true, landmark = true, launch = true, era = true, stock = true, dividend = true, history = true, people = true, people_talk = true, order_patrol = true, war_clear = true, duel_leader = true }
 
 	-- [연출씬] 장면 분위기·길이·목적지 정보(클라이언트 연출 전용, 저장 안 함)
-	local MOOD = { win = "war", war_clear = "war", duel_leader = "war", order_patrol = "war",
+	local MOOD = { sea_boss = "war", win = "war", war_clear = "war", duel_leader = "war", order_patrol = "war",
 		research = "scholar", understand = "scholar", understand_card = "scholar", field = "scholar", present = "scholar", expo = "scholar", discover_card = "scholar",
 		deliver = "commerce", stock = "commerce", dividend = "commerce", joint = "commerce" }
 	local function sceneMeta(scene, quest)
@@ -56,6 +56,10 @@ return function(D, S)
 			base = D.Quests.Kit.progress(state, quest) or 0
 		end
 		local a = { delivered = 0, baseWins = base, cardSteps = if quest.cardAcquisitionRegion then {} else nil }
+		-- [생활 퀘스트] 수락 시점의 직접 활동 수를 기준으로 삼는다(수락 전 활동·구매품은 안 센다).
+		if quest.kind == "hunt" or quest.kind == "catch" or quest.kind == "harvest" or quest.kind == "craft" or quest.kind == "cook" then
+			a.baseLife = if D.LifeLog then D.LifeLog.count(state.stats, quest.kind, quest.goodId) else 0
+		end
 		if D.Quests.CardAcquisition.CompanionJoinByQuest[quest.id] and quest.exploreSite and quest.cardId then
 			local origin=state.cardOrigins and state.cardOrigins[quest.cardId]
 			if origin and state.discovered[quest.cardId] and origin.portId==quest.portId and origin.siteId==quest.exploreSite then
@@ -76,6 +80,9 @@ return function(D, S)
 			local rules = D.Quests.CardAcquisition
 			local route = rules.ByQuest[quest.id]
 			return if route then rules.progress(route,a) else 0
+		elseif quest.kind == "hunt" or quest.kind == "catch" or quest.kind == "harvest" or quest.kind == "craft" or quest.kind == "cook" then
+			-- [생활 퀘스트] 직접 사냥·잡기·수확·제작한 수(목표 물건 또는 전체)만 진행으로 친다.
+			return if D.LifeLog then math.max(0, D.LifeLog.count(state.stats, quest.kind, quest.goodId) - (a.baseLife or 0)) else 0
 		elseif quest.kind == "deliver" then
 			return a.delivered
 		elseif quest.kind == "starter_event" then
@@ -153,6 +160,24 @@ return function(D, S)
 					or (quest.fieldBossRoom and origin.questId~=quest.id) then return 0 end
 			end
 			return if quest.cardId and state.discovered[quest.cardId] then 1 else 0
+		elseif quest.kind == "quests_done" then
+			-- [학예 대상] 지정 퀘스트 목록 중 끝낸 수
+			local n = 0
+			for _, id in quest.questIds or {} do if state.quests.done[id] then n += 1 end end
+			return n
+		elseif quest.kind == "home" or quest.kind == "home_facility" or quest.kind == "home_decor" then
+			-- [집 L-HOME] 소유한 집 수 / 설치·성장한 시설 단계 합 / 진열한 물건 수 (모든 항구 합계)
+			local n = 0
+			for _, h in state.homes or {} do
+				if quest.kind == "home" then n += 1
+				elseif quest.kind == "home_facility" then for _, lv in h.facilities or {} do n += lv end
+				else n += #(h.decor or {}) end
+			end
+			return n
+		elseif quest.kind == "sea_boss" then
+			-- [바다 전설 연계] 해당 바다 보스를 한 번이라도 실제로 격파했는가(state.bosses 기록)
+			local rec = state.bosses and quest.bossId and state.bosses[quest.bossId]
+			return if rec and (rec.defeated or 0) >= 1 then 1 else 0
 		elseif quest.kind == "win" then
 			return state.stats.battlesWon - a.baseWins
 		elseif quest.kind == "war_clear" or quest.kind == "duel_leader" or quest.kind == "choice" then
@@ -339,11 +364,25 @@ return function(D, S)
 		if quest.afterPrologue and not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
 			return false, "시작 국가의 서막을 먼저 마쳐야 해요"
 		end
+		if quest.needNewWorld then
+			local found = false
+			for portId in D.Quests.NewWorldPorts or {} do
+				if state.stats.visited[portId] then found = true break end
+			end
+			if not found then return false, "신대륙을 발견하면 열리는 이야기예요" end
+		end
 		if quest.cardAcquisitionRegion and state.portId ~= quest.portId and not state.quests.active[quest.id] then
 			return false, "지정 항구에서 카드 도전을 진행해 주세요"
 		end
 		if quest.nation and quest.nation ~= state.nationId then
 			return false, "시작 국가의 이야기만 진행할 수 있어요"
+		end
+		-- [첫 시작 드라마] 나라별 진짜 이야기(서막 1장)는 첫 튜토리얼(빚 30일)을 마친 뒤 열린다.
+		-- 빚을 갚았거나 기한이 지나면 열린다. 드라마가 없는 옛 저장은 그대로 진행.
+		local dr = type(state.stats) == "table" and state.stats.drama or nil
+		if quest.strand == "main" and quest.nation and not quest.after and type(dr) == "table"
+			and not dr.paid and (state.day or 0) <= (dr.deadlineDay or 0) then
+			return false, "빚을 갚고 나면 이 이야기가 시작돼요"
 		end
 		if quest.companionId then
 			if (state.affinity[quest.companionId] or 0) < (quest.minAffinity or 0) then
@@ -480,15 +519,21 @@ return function(D, S)
 		end
 	end
 
-	-- Sailing calls this after its verified direct arrival, not as a separate remote.
-	local function recordPortugalVoyage(state, id, from, to)
+	-- Read-only before departure; arrival additionally verifies the route actually sailed.
+	local function portugalVoyageQuest(state, id, from, to)
 		if not (portugal and id==portugal.Voyage and from==portugal.Origin and to==portugal.Destination
-			and state.portId==to and state.voyageRoute==from..">"..to and type(D.SeaRoutes.hasNativeRoute)=="function"
-			and D.SeaRoutes.hasNativeRoute(from,to) and not state.quests.active[id] and not state.quests.done[id]) then return false end
+			and type(D.SeaRoutes.hasNativeRoute)=="function"
+			and D.SeaRoutes.hasNativeRoute(from,to) and not state.quests.active[id] and not state.quests.done[id]) then return nil end
 		local q=D.Quests.ById[id]
 		local year=S.State.year(state)
 		if not (q and q.kind=="starter_event" and q.portId==to and state.quests.done[portugal.First]
-			and D.PortEras.isOpen(from,year) and D.PortEras.isOpen(to,year)) then return false end
+			and D.PortEras.isOpen(from,year) and D.PortEras.isOpen(to,year)) then return nil end
+		return q
+	end
+
+	local function recordPortugalVoyage(state, id, from, to)
+		local q=portugalVoyageQuest(state,id,from,to)
+		if not q or state.portId~=to or state.voyageRoute~=from..">"..to then return false end
 		local a=acceptRecord(state,q)
 		a.directMode=true
 		a.delivered=1
@@ -767,6 +812,14 @@ return function(D, S)
 				local card = D.Cards.ById[quest.rewardCardId]
 				receipt.discovery = { id = quest.rewardCardId, name = card.name }
 			end
+		end
+		if quest.rewardGearId and D.Gear.ById[quest.rewardGearId] and not table.find(state.gear.owned, quest.rewardGearId) then
+			-- [이야기 보상 유물] 상점에서 팔지 않는 희귀 유물. 장착 칸이 비어 있으면 바로 장착.
+			local g = D.Gear.ById[quest.rewardGearId]
+			table.insert(state.gear.owned, g.id)
+			if #state.gear.equipped < D.Gear.SLOTS then table.insert(state.gear.equipped, g.id) end
+			table.insert(msgs, string.format("🏺 이야기 유물 「%s」을(를) 얻었다! %s", g.name, g.summary))
+			receipt.gear = { id = g.id, name = g.name }
 		end
 		if quest.rewardPermit then
 			-- [길드 허가증] 이 항구 특산품·명품 거래가 열린다
@@ -1075,7 +1128,7 @@ return function(D, S)
 
 	return { handlers = handlers, stockholmIronView=stockholmIronView, stockholmIronLore=stockholmIronLore, recordTavernGuest=recordTavernGuest, readyForAction=readyForAction, beginAction=beginAction, actionEvidence=actionEvidence, prepareCardVoyage=prepareCardVoyage, recordCompanionField=recordCompanionField, queueStoryBattleReward=queuedStoryBattleReward, cardGoalOffer=cardGoalOffer, discoveryClueMet = discoveryClueMet, recordCardAcquisitionWin = recordCardAcquisitionWin,
 		recordCardVoyage = recordCardVoyage, cardGroundRoute = cardGroundRoute, recordCardGround = recordCardGround,
-		recordPortugalVoyage=recordPortugalVoyage, recordPortugalSchool=recordPortugalSchool,
+		portugalVoyageQuest=portugalVoyageQuest, recordPortugalVoyage=recordPortugalVoyage, recordPortugalSchool=recordPortugalSchool,
 		courtGround=courtGround,startCourtGround=startCourtGround,recordCourtGround=recordCourtGround,
 		cardChoiceReady=cardChoiceReady,recordCardChoice=recordCardChoice,cardNavalRoute = cardNavalRoute, recordCardNaval = recordCardNaval, storyOf = storyOf, offer = offer, progress = progress, visible = visible, autoDeliver = autoDeliver, autoReport = autoReport, isAuto = isAuto, progressAny = progressAny, confirmFirstStation = confirmFirstStation }
 end

@@ -3,6 +3,7 @@
 
 export type Good = {
 	shelfStockTrade: boolean?, -- 항구의 실제 재고로만 거래하는 일반품.
+	captureOnly: boolean?, -- 정확한 성체 해양 포획 영수증만 획득; 매입·산지·도시 재고 없음.
 	resourceKind: string?, -- 원자재/자원/상품의 실제 세계 분류(가공품은 별도 지정)
 	knowledgeId: string?, -- 관련 지식카드(동일 물건이 아니어도 연계 학문 기록)
 	discipline: string?, -- 가공법의 기존 학문/예정 학문(21개 중 가장 가까운 부모 학문에 연결)
@@ -46,6 +47,9 @@ local Goods: { [string]: Good } = {
 	cloth = { id = "cloth", name = "직물", basePrice = 60, resourceKind = "textile", knowledgeId = "goods_linen" },
 	amber = { id = "amber", name = "호박", basePrice = 150, resourceKind = "gem", knowledgeId = "min_amber" },
 	fish = { id = "fish", name = "생선", basePrice = 15, resourceKind = "food", knowledgeId = "zoo_flying_fish" },
+	-- 고유 성체 1마리/화물칸 1개. 일반 생선보다 높은 소액 판매가; 포획 영수증 외 공급 없음.
+	capture_swordfish = { id = "capture_swordfish", name = "황새치", basePrice = 45, resourceKind = "marine", knowledgeId = "zoo_swordfish", captureOnly = true },
+	capture_mahi = { id = "capture_mahi", name = "만새기", basePrice = 30, resourceKind = "marine", knowledgeId = "zoo_mahi", captureOnly = true },
 	iron = { id = "iron", name = "철", basePrice = 50, resourceKind = "ore", knowledgeId = "min_iron_ore" },
 	timber = { id = "timber", name = "목재", basePrice = 25, resourceKind = "timber", knowledgeId = "bot_oak" },
 	salt = { id = "salt", name = "소금", basePrice = 18, resourceKind = "stone", knowledgeId = "min_rock_salt" },

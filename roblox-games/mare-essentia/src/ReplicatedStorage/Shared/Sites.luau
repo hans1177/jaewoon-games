@@ -557,7 +557,7 @@ local Sites: { Site } = {
 	{ id = "newyork_harbor", name = "허드슨 강 어귀", portId = "new_york", minLevel = 2, days = 1, pool = { "am_beaver", "geo_chesapeake", "am_colonial_deed" } },
 	{ id = "niagara_trip", name = "대폭포 탐사", portId = "new_york", minLevel = 4, days = 3, pool = { "geo_niagara", "geo_great_lakes", "am_totem" } },
 	{ id = "philadelphia_hall", name = "독립 회관", portId = "philadelphia", minLevel = 2, days = 1, pool = { "site_independence_hall", "am_maize_plant", "am_pineapple" } },
-	{ id = "charleston_rice", name = "찰스턴 쌀밭", portId = "charleston", minLevel = 1, days = 1, pool = { "am_pottery_native", "am_tomato" } },
+	{ id = "charleston_rice", name = "찰스턴 쌀밭", portId = "charleston", minLevel = 1, days = 1, pool = { "am_pottery_native", "am_tomato", "bot_charleston_rice_specimen" } },
 	{ id = "neworleans_delta", name = "미시시피 삼각주", portId = "new_orleans", minLevel = 3, days = 2, pool = { "geo_mississippi", "am_iguana", "am_victoria_lily" } },
 	{ id = "nassau_pirates", name = "나소 해적 소굴", portId = "nassau", minLevel = 2, days = 1, pool = { "am_pirate_code", "am_blackbeard_flag", "geo_bahama_banks" } },
 	{ id = "havana_fort", name = "아바나 항구 요새", portId = "havana", minLevel = 2, days = 1, pool = { "site_castillo_havana", "geo_florida_strait" } },
@@ -628,5 +628,9 @@ return {
 	Sites = Sites,
 	MarketSources = MarketSources,
 	BusanFarmStudy = BusanFarmStudy,
-	FarmResearchRoutes = table.freeze({ [BusanFarmStudy.plotId] = BusanFarmStudy.route }),
+	FarmResearchRoutes = table.freeze({
+		[BusanFarmStudy.plotId] = BusanFarmStudy.route,
+		charleston_rice = table.freeze({ product = "rice", siteId = "charleston_rice",
+			cardId = "bot_charleston_rice_specimen", studyId = "bot_charleston_rice_cultivation" }),
+	}),
 }

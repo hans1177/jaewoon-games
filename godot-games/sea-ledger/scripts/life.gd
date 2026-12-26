@@ -1,0 +1,584 @@
+extends RefCounted
+## 생활 엔진 — 조업(LifeFish·DeckFishing) · 사냥(LifeHunt·LandHuntShoot) · 요리 개발(RecipeLab·RecipeDevelop) · 공방(WorkshopOperator·WorkshopCatalog) · 농사(FarmOperations·FarmCultivationPrograms).
+## 값·조건은 원판에서 뽑은 data/life.json 그대로. 상태는 GameState.saga.life_* 에 저장. 화면(미니게임)은 결과만 보고하고, 보상 계산은 여기서만 한다.
+
+const Knowledge = preload("res://scripts/knowledge.gd")
+const KINDS := ["hunt", "catch", "harvest", "craft", "cook"]
+static var _d: Dictionary = {}
+
+
+static func data() -> Dictionary:
+	if _d.is_empty():
+		var f := FileAccess.open("res://data/life.json", FileAccess.READ)
+		_d = JSON.parse_string(f.get_as_text()) if f else {}
+	return _d
+
+static func here() -> Dictionary:
+	return data().ports.get(GameState.port_id, {})
+
+static func log_() -> Dictionary:
+	return GameState.saga.life
+
+## 직접 한 생활 활동만 센다(산 물건은 안 센다) — 원판 LifeLog.record
+static func record(kind: String, good: String, n: int) -> void:
+	if n <= 0:
+		return
+	var row: Dictionary = log_().get(kind, {})
+	row[good] = int(row.get(good, 0)) + n
+	row["*"] = int(row.get("*", 0)) + n
+	log_()[kind] = row
+
+static func count(kind: String, good := "") -> int:
+	return int(log_().get(kind, {}).get(good if good != "" else "*", 0))
+
+## 숙련: 견습·숙련·장인·명장
+static func rank(kind: String) -> Dictionary:
+	var n := count(kind)
+	var at := 0
+	for i in data().ranks.size():
+		if n >= int(data().ranks[i].need):
+			at = i
+	return {"i": at, "n": n, "next": int(data().ranks[at + 1].need) if at + 1 < data().ranks.size() else 0}
+
+## 화물에 싣기(빈칸만큼). total = 들인 값 합계 → 평균 원가에 반영. 못 실은 수를 돌려준다.
+static func put(good: String, n: int, total := 0.0) -> int:
+	var k := mini(n, maxi(0, GameState.cargo_cap() - GameState.cargo_used()))
+	if k > 0 and GameState.data.Goods.has(good):
+		var old := int(GameState.cargo.get(good, 0))
+		GameState.basis[good] = (float(GameState.basis.get(good, 0.0)) * old + total) / float(old + k)
+		GameState.cargo[good] = old + k
+	return n - k
+
+static func take(good: String, n: int) -> void:
+	var left := int(GameState.cargo.get(good, 0)) - n
+	if left > 0:
+		GameState.cargo[good] = left
+	else:
+		GameState.cargo.erase(good)
+		GameState.basis.erase(good)
+
+static func _day_use(kind: String, limit: int) -> bool:
+	var r: Array = GameState.saga.life_day.get(kind, [-1, 0])
+	if int(r[0]) != GameState.day:
+		r = [GameState.day, 0]
+	if int(r[1]) >= limit:
+		return false
+	r[1] = int(r[1]) + 1
+	GameState.saga.life_day[kind] = r
+	return true
+
+static func left_today(kind: String) -> int:
+	var lim := int(data().fish.per_day if kind == "catch" else data().hunt.per_day)
+	var r: Array = GameState.saga.life_day.get(kind, [-1, 0])
+	return lim - (int(r[1]) if int(r[0]) == GameState.day else 0)
+
+
+# ---------- 조업 ----------
+static func schools(seed_n: int) -> Array:
+	var x := seed_n % 2147483647
+	var out: Array = []
+	for i in 6:
+		x = (x * 48271) % 2147483647
+		out.append(2 + (x % 3))
+	return out
+
+static func fish_start(seed_n: int) -> Dictionary:
+	if not _day_use("catch", int(data().fish.per_day)):
+		return {}
+	GameState.save_game()
+	return {"seed": seed_n, "schools": schools(seed_n), "sea": here().sea, "kinds": here().kinds, "duration": float(data().fish.duration)}
+
+## hauls = [{i: 무리 번호(0부터), q: 1.0|0.5}], elapsed = 실제 걸린 초
+static func fish_finish(run: Dictionary, hauls: Array, elapsed: float) -> Dictionary:
+	var used := {}
+	var fish := 0
+	var n := 0
+	var cap := int(floor(maxf(0.0, elapsed) / float(data().fish.min)))
+	for h in hauls:
+		if n >= cap:
+			break
+		var i := int(h.i)
+		if i < 0 or i >= run.schools.size() or used.has(i):
+			continue
+		used[i] = true
+		n += 1
+		fish += maxi(1, int(floor(int(run.schools[i]) * (1.0 if float(h.q) >= 1.0 else 0.5) + 0.5)))
+	var before := GameState.cargo.duplicate()
+	var lost := put("fish", fish) if fish > 0 else 0
+	var g: Variant = here().get("good")
+	if g != null and n >= 3 and int(run.seed) % 100 < int(here().chance) * 2:
+		lost += put(str(g), 1)
+	return _done("catch", before, n, lost)
+
+## 화물이 는 만큼만 생활 기록에 남긴다(원판 recordCargoGain)
+static func _done(kind: String, before: Dictionary, n: int, lost: int) -> Dictionary:
+	var got := {}
+	for id in GameState.cargo:
+		var gain := int(GameState.cargo[id]) - int(before.get(id, 0))
+		if gain > 0:
+			record(kind, str(id), gain)
+			got[id] = gain
+	GameState.save_game()
+	return {"n": n, "goods": got, "lost": lost}
+
+
+# ---------- 사냥 ----------
+static func spawns(seed_n: int, common: Array, rare: Array) -> Array:
+	var x := [seed_n % 2147483647]
+	var next := func(n: int) -> int:
+		x[0] = (int(x[0]) * 48271) % 2147483647
+		return int(x[0]) % n
+	var out: Array = []
+	for i in 5:
+		out.append(common[next.call(common.size())])
+	if rare.size() > 0 and int(next.call(10)) + 1 <= 4:
+		out.append(rare[next.call(rare.size())])
+	else:
+		out.append(common[next.call(common.size())])
+	return out
+
+## 합격한 모델이 들어온 짐승만 나온다(data/animal_ready.json → tools/animals.py). 하나도 없으면 사냥은 닫힌다.
+static func has_beast(id: String) -> bool:
+	return ResourceLoader.exists("res://assets/animals/%s.glb" % id)
+
+static func hunt_open() -> bool:
+	return here().common.any(has_beast)
+
+static func hunt_start(seed_n: int) -> Dictionary:
+	if not hunt_open():
+		return {}
+	if not _day_use("hunt", int(data().hunt.per_day)):
+		return {}
+	GameState.save_game()
+	return {"ground": here().ground, "spawns": spawns(seed_n, here().common.filter(has_beast), here().rare.filter(has_beast)), "duration": float(data().hunt.duration)}
+
+## kills = [{i, head}]
+static func hunt_finish(run: Dictionary, kills: Array, elapsed: float) -> Dictionary:
+	var used := {}
+	var ok: Array = []
+	var cap := int(floor(maxf(0.0, elapsed) / float(data().hunt.min)))
+	for k in kills:
+		if ok.size() >= cap:
+			break
+		var i := int(k.i)
+		if i >= 0 and i < run.spawns.size() and not used.has(i):
+			used[i] = true
+			ok.append([str(run.spawns[i]), k.get("head") == true])
+	var goods := {}
+	var food := 0
+	for k in ok:
+		var sp: Dictionary = data().species[k[0]]
+		var loot: Dictionary = sp.loot if sp.loot is Dictionary else {}
+		for g in loot:
+			goods[g] = int(goods.get(g, 0)) + int(loot[g]) + (1 if k[1] else 0)
+		food += int(sp.food)
+		GameState.saga.hunted[k[0]] = int(GameState.saga.hunted.get(k[0], 0)) + 1
+	var before := GameState.cargo.duplicate()
+	var lost := 0
+	for g in goods:
+		lost += put(str(g), int(goods[g]))
+	GameState.supplies = mini(GameState.MAX_SUPPLIES, GameState.supplies + food)
+	if ok.size() > 0 and GameState.cargo == before:
+		record("hunt", "game", ok.size())
+	var r := _done("hunt", before, ok.size(), lost)
+	r["food"] = food
+	return r
+
+
+# ---------- 요리 개발 ----------
+static func tags(id: String) -> Array:
+	return data().tags.get(id, data().meats.get(id, []))
+
+static func ing_name(id: String) -> String:
+	if id.begins_with("game:"):
+		return str(data().species.get(id.substr(5), {}).get("name", id)) + "고기"
+	return GameState.good_name(id)
+
+static func recipe_key(ings: Array, method: String) -> String:
+	var c := ings.duplicate()
+	c.sort()
+	return "+".join(c) + "|" + method
+
+static func evaluate(ings: Array, method: String) -> Array:
+	var n := {}
+	var solid := false
+	for id in ings:
+		var tg := tags(str(id))
+		if tg.is_empty():
+			return [false, "unknown"]
+		for t in tg:
+			n[t] = int(n.get(t, 0)) + 1
+			if t != "dairy" and t != "sour":
+				solid = true
+	var c := func(t: String) -> int: return int(n.get(t, 0))
+	if c.call("dairy") > 0 and c.call("sour") > 0: return [false, "clash"]
+	if c.call("salty") >= 3 or c.call("spicy") >= 3 or c.call("bitter") >= 2: return [false, "excess"]
+	if (method == "roast" or method == "smoke") and not solid: return [false, "method"]
+	if method == "cure" and c.call("salty") == 0: return [false, "method"]
+	if method == "ferment" and c.call("meat") > 0 and c.call("salty") == 0: return [false, "method"]
+	var score := 0
+	for p in [["umami", "salty"], ["fat", "aroma"], ["sweet", "spicy"], ["meat", "fat"], ["starch", "umami"], ["meat", "aroma"], ["meat", "salty"], ["sweet", "sour"], ["starch", "dairy"]]:
+		if c.call(p[0]) > 0 and c.call(p[1]) > 0:
+			score += 1
+	if method in ["smoke", "cure"] and c.call("meat") + c.call("umami") > 0:
+		score += 1
+	return [true, 3 if score >= 4 else (2 if score >= 2 else 1)]
+
+static func method_def(id: String) -> Dictionary:
+	for m in data().methods:
+		if str(m.id) == id:
+			return m
+	return {}
+
+static func dish_name(ings: Array, method: String, accent: String) -> String:
+	for id in ings:
+		if str(id).begins_with("game:") and data().special.has(str(id).substr(5)):
+			return str(data().special[str(id).substr(5)].name)
+	var main := ""
+	for id in ings:
+		if main == "" and str(id).begins_with("game:"):
+			main = str(id)
+	if main == "" and ings.has("fish"):
+		main = "fish"
+	if main == "":
+		main = str(ings[0])
+	var parts: Array = []
+	if accent != "" and accent != main:
+		parts.append(ing_name(accent))
+	parts.append(ing_name(main))
+	parts.append(str(method_def(method).get("noun", "요리")))
+	return " ".join(parts)
+
+static func has_ing(id: String) -> bool:
+	if tags(id).is_empty():
+		return false
+	if id.begins_with("game:"):
+		return int(GameState.saga.hunted.get(id.substr(5), 0)) > 0
+	if int(GameState.cargo.get(id, 0)) >= 1:
+		return true
+	return KINDS.any(func(k): return count(k, id) > 0)
+
+## 쓸 수 있는 뼈대: 배운 기본 조리법 + 내 요리책
+static func bases() -> Array:
+	var out: Array = []
+	for b in data().bases:
+		if b.get("starter") == true or GameState.discovered.has("recipe_tavern_" + str(b.port)):
+			out.append({"key": "base:" + str(b.port), "name": str(b.name), "ings": b.ings, "method": str(b.method), "stars": 0})
+	for r in GameState.saga.recipes:
+		out.append(r)
+	return out
+
+static func pantry() -> Array:
+	var out: Array = []
+	for id in data().tags:
+		if has_ing(str(id)): out.append(str(id))
+	for id in data().meats:
+		if has_ing(str(id)): out.append(str(id))
+	return out
+
+## op: swap(slot, ing) · add(ing) · method(ing=조리법). 재료는 줄지 않는다(원판: 경제 불변). 집 부엌이 없어 재료 4개·끓이기/굽기까지.
+static func develop(base_key: String, op: String, slot: int, what: String) -> Dictionary:
+	var base := {}
+	for b in bases():
+		if str(b.key) == base_key:
+			base = b
+	if base.is_empty():
+		return {"ok": false, "why": "CK_BASE"}
+	var ings: Array = (base.ings as Array).duplicate()
+	var method := str(base.method)
+	var accent := ""
+	match op:
+		"swap":
+			if slot < 0 or slot >= ings.size() or ings.has(what): return {"ok": false, "why": "CK_SAME"}
+			ings[slot] = what
+			accent = what
+		"add":
+			if ings.has(what): return {"ok": false, "why": "CK_SAME"}
+			ings.append(what)
+			accent = what
+		"method":
+			if what == method or method_def(what).is_empty(): return {"ok": false, "why": "CK_SAME"}
+			method = what
+	if ings.size() > 4: return {"ok": false, "why": "CK_MAX"}
+	if int(method_def(method).kitchen) > 0: return {"ok": false, "why": "CK_KITCHEN"}
+	if accent != "" and not has_ing(accent): return {"ok": false, "why": "CK_HAVE"}
+	var key := recipe_key(ings, method)
+	if (GameState.saga.recipes as Array).any(func(r): return str(r.key) == key): return {"ok": false, "why": "CK_KNOWN"}
+	var ev := evaluate(ings, method)
+	if not ev[0]:
+		return {"ok": false, "why": "CK_FAIL_" + str(ev[1]).to_upper(), "failed": true}
+	if GameState.saga.recipes.size() >= 300: return {"ok": false, "why": "CK_MAX"}
+	var legend := {}
+	for l in data().legends:
+		if recipe_key(l.ings, str(l.method)) == key:
+			legend = l
+	var want: Array = data().palate.get(str(here().get("culture", "")), [])
+	var have := {}
+	for id in ings:
+		for t in tags(str(id)): have[t] = true
+	var local: bool = want.size() == 2 and have.has(want[0]) and have.has(want[1])
+	var stars := mini(3, int(ev[1]) + (1 if local else 0) + (0 if legend.is_empty() else 1))
+	var name := str(legend.name) if not legend.is_empty() else dish_name(ings, method, accent)
+	GameState.saga.recipes.append({"key": key, "name": name, "ings": ings, "method": method, "stars": stars, "port": GameState.port_id, "day": GameState.day})
+	record("cook", "dish", 1)
+	GameState.save_game()
+	return {"ok": true, "name": name, "stars": stars, "local": local, "legend": not legend.is_empty()}
+
+
+# ---------- 공방: 런던 양모 연구 → 보고 → 첫 주문 → 견본 직조 → 암스테르담 납품 → 내 공방 ----------
+static func shop() -> Dictionary:
+	return GameState.saga.workshop
+
+static func shop_slots() -> int:
+	var n := 0
+	for x in [0, 3, 7, 12, 20]:
+		if int(shop().get("xp", 0)) >= x: n += 1
+	return n
+
+## 지금 할 공방 일 하나 {key, port, ok, why} (정식 허가 뒤에는 빈 값)
+static func shop_step() -> Dictionary:
+	var s := shop()
+	var st := str(s.get("stage", ""))
+	if st == "licensed":
+		return {}
+	var port := "amsterdam" if st == "packed" else "london"
+	var here_: bool = GameState.port_id == port
+	var key: String = {"": "WS_STUDY", "studied": "WS_REPORT", "reported": "WS_ORDER", "order": "WS_WEAVE", "packed": "WS_DELIVER"}[st]
+	var ok: bool = here_ and (st != "order" or int(GameState.cargo.get("wool", 0)) >= 4) and (st in ["order", "packed", "reported"] or GameState.has_scholar(port))
+	return {"key": key, "port": port, "ok": ok}
+
+static func shop_go() -> Array:
+	var step := shop_step()
+	if step.is_empty() or not step.ok:
+		return ["Q_CANT", {}]
+	var s := shop()
+	match str(s.get("stage", "")):
+		"":
+			GameState.discovered["study_london_wool_cloth_1517"] = true
+			GameState.card_origins["study_london_wool_cloth_1517"] = {"portId": "london", "day": GameState.day, "method": "research", "title": str(data().cards.study_london_wool_cloth_1517.name)}
+			s["stage"] = "studied"
+		"studied": s["stage"] = "reported"
+		"reported": s["stage"] = "order"
+		"order":
+			take("wool", 4)
+			s["stage"] = "packed"
+		"packed":
+			s["stage"] = "licensed"
+			s["ports"] = ["london"]
+			s["xp"] = 0
+			s["studies"] = {"london": {"r_cloth_wool": true}}
+	GameState.save_game()
+	return [str(step.key) + "_OK", {}]
+
+static func shop_recipe(id: String) -> Dictionary:
+	for r in data().workshop:
+		if str(r.id) == id:
+			return r
+	return {}
+
+static func shop_here() -> bool:
+	return (shop().get("ports", []) as Array).has(GameState.port_id)
+
+static func shop_knows(id: String) -> bool:
+	return (shop().get("studies", {}) as Dictionary).get(GameState.port_id, {}).get(id) == true
+
+## 이 항구에서 볼 만한 가공법(원료가 있거나 이 항구에서 나거나 지식이 있는 것)
+static func shop_list() -> Array:
+	var out: Array = []
+	var pr: Array = GameState.port(GameState.port_id).get("produces", [])
+	for r in data().workshop:
+		if GameState.discovered.has(str(r.cardId)) or shop_knows(str(r.id)) or (r.inputs as Array).any(func(g): return pr.has(g) or GameState.cargo.has(g)):
+			out.append(r)
+	return out
+
+static func shop_study(id: String) -> Array:
+	var r := shop_recipe(id)
+	var why := shop_study_block(r)
+	if not why.is_empty():
+		return why
+	var st: Dictionary = shop().studies
+	if not st.has(GameState.port_id): st[GameState.port_id] = {}
+	st[GameState.port_id][id] = true
+	GameState.save_game()
+	return ["WS_LEARNED", {"name": str(r.name)}]
+
+static func shop_study_block(r: Dictionary) -> Array:
+	if str(shop().get("stage", "")) != "licensed": return ["WS_NEED_LICENSE", {}]
+	if shop_knows(str(r.id)): return ["Q_CANT", {}]
+	if not GameState.has_scholar(GameState.port_id): return ["KN_NO_SCHOLAR", {}]
+	if not GameState.discovered.has(str(r.cardId)): return ["WS_NEED_CARD", {"name": GameState.card_name(str(r.cardId))}]
+	if not shop_here() and (shop().ports as Array).size() >= shop_slots(): return ["WS_NEED_SLOT", {}]
+	return []
+
+static func shop_open() -> Array:
+	if str(shop().get("stage", "")) != "licensed" or shop_here() or (shop().ports as Array).size() >= shop_slots() or not (shop().studies as Dictionary).has(GameState.port_id):
+		return ["WS_NEED_SLOT", {}]
+	shop().ports.append(GameState.port_id)
+	GameState.save_game()
+	return ["WS_OPENED", {"port": GameState.port_name(GameState.port_id)}]
+
+## 원료 고르기: 화물에 있는 첫 원료와 보조 재료 → [원료, 보조, 최대 묶음]
+static func shop_pick(r: Dictionary) -> Array:
+	for g in r.inputs:
+		if int(GameState.cargo.get(g, 0)) < int(r.units):
+			continue
+		var most := mini(5, int(GameState.cargo[g]) / int(r.units))
+		if int(r.fee) > 0:
+			most = mini(most, GameState.coins / int(r.fee))
+		if r.get("extra") is Array:
+			for x in r.extra:
+				if int(GameState.cargo.get(x, 0)) >= 1 and most > 0:
+					return [str(g), str(x), mini(most, int(GameState.cargo[x]))]
+			continue
+		if most > 0:
+			return [str(g), "", most]
+	return []
+
+static func shop_make(id: String, batch: int) -> Array:
+	var r := shop_recipe(id)
+	if r.is_empty() or not shop_here() or not shop_knows(id):
+		return ["WS_NEED_LICENSE", {}]
+	var p := shop_pick(r)
+	if p.is_empty() or batch < 1 or batch > int(p[2]):
+		return ["WS_NEED_GOODS", {}]
+	var qty := int(r.units) * batch
+	var fee := int(r.fee) * batch
+	if GameState.cargo_used() - qty - (batch if p[1] != "" else 0) + batch > GameState.cargo_cap():
+		return ["WS_NEED_ROOM", {}]
+	var cost: float = float(GameState.basis.get(p[0], GameState.data.Goods[p[0]].basePrice)) * qty + fee
+	if p[1] != "":
+		cost += float(GameState.basis.get(p[1], GameState.data.Goods[p[1]].basePrice)) * batch
+		take(p[1], batch)
+	take(p[0], qty)
+	GameState.coins -= fee
+	put(str(r.output), batch, cost)
+	record("craft", str(r.output), batch)
+	shop()["xp"] = int(shop().get("xp", 0)) + 1
+	GameState.save_game()
+	return ["WS_MADE", {"name": GameState.good_name(str(r.output)), "n": batch}]
+
+
+# ---------- 농사: 지식 카드 → 현지 학자 연구 → 운영권 실습(심기·돌보기·거두기·보고) → 내 밭 ----------
+static func farm() -> Dictionary:
+	return GameState.saga.farm
+
+static func farm_slots() -> int:
+	var n := 0
+	for x in [0, 4, 10, 20, 35]:
+		if int(farm().get("xp", 0)) >= x: n += 1
+	return n
+
+## 이 항구에서 지을 수 있는 작물. 부산은 현지 논벼, 루앙은 사과 과수원, 농산물이 나는 항구는 감자·옥수수(가져온 씨).
+static func farm_sites() -> Array:
+	var out: Array = []
+	if here().get("farm") != true or not GameState.has_scholar(GameState.port_id):
+		return out
+	if GameState.port_id == "busan":
+		out.append({"id": "busan_rice", "good": "rice", "qty": 2, "care": 1, "grow": 2, "after": 1, "days": 0, "seed": false, "local": true, "cards": ["bot_busan_paddy_specimen"]})
+	for k in data().programs:
+		var p: Dictionary = data().programs[k]
+		if p.get("port") != null and str(p.port) != GameState.port_id:
+			continue
+		out.append({"id": str(k) + ":" + GameState.port_id, "good": str(p.good), "qty": int(p.qty), "care": int(p.care), "grow": int(p.grow), "after": int(p.after), "days": int(p.days), "seed": p.get("orchard") != true, "local": false, "cards": p.cards, "site": p.get("site")})
+	return out
+
+static func _farm_card(f: Dictionary) -> String:
+	for c in f.cards:
+		if GameState.discovered.has(str(c)) and (f.get("site") == null or str(GameState.card_origins.get(str(c), {}).get("siteId", "")) == str(f.site)):
+			return str(c)
+	return ""
+
+## 지금 상태와 할 일 {step, why, args}. step 이 비면 기다리거나 조건이 모자란 것
+static func farm_state(f: Dictionary) -> Dictionary:
+	var fm := farm()
+	var st: Dictionary = fm.studies.get(f.id, {})
+	if f.local:   # 부산 논: 직접 보기 → 보고 → 연구
+		if not GameState.discovered.has("bot_busan_paddy_specimen"): return {"step": "observe"}
+		if not st.has("report"): return {"step": "report"}
+		if not st.has("day"): return {"step": "study"}
+	else:
+		if _farm_card(f) == "": return {"step": "", "why": "FM_NEED_CARD", "args": {"name": GameState.card_name(str(f.cards[0]))}}
+		if not st.has("day"): return {"step": "study"}
+		var left := int(st.day) + int(f.days) - GameState.day
+		if left > 0: return {"step": "", "why": "FM_STUDYING", "args": {"days": left}}
+	var p: Dictionary = fm.permit
+	var trial: bool = not p.is_empty() and str(p.site) == str(f.id) and str(p.phase) != "licensed"
+	if p.is_empty(): return {"step": "permit"}
+	var row: Dictionary = p if trial else fm.parcels.get(f.id, {})
+	if not trial:
+		if str(p.phase) != "licensed": return {"step": "", "why": "FM_ELSEWHERE", "args": {}}
+		if row.is_empty():
+			if fm.parcels.keys().any(func(k): return str(k).ends_with(":" + GameState.port_id) or str(k).begins_with(GameState.port_id + "_")): return {"step": "", "why": "FM_ONE", "args": {}}
+			return {"step": "open"} if fm.parcels.size() < farm_slots() else {"step": "", "why": "FM_SLOTS", "args": {}}
+	elif str(p.phase) == "in_escrow":
+		return {"step": "submit"}
+	if not row.has("start"):
+		if f.seed and int(GameState.cargo.get(f.good, 0)) < 1: return {"step": "", "why": "FM_SEED", "args": {"good": GameState.good_name(f.good)}}
+		return {"step": "plant"}
+	if not row.has("tended"):
+		var w := int(row.start) + int(f.care) - GameState.day
+		if w > 0: return {"step": "", "why": "FM_WAIT", "args": {"days": w}}
+		return {"step": "tend"} if GameState.supplies >= 1 else {"step": "", "why": "FM_SUPPLY", "args": {}}
+	var ready := maxi(int(row.start) + int(f.grow), int(row.tended) + int(f.after)) - GameState.day
+	if ready > 0: return {"step": "", "why": "FM_WAIT", "args": {"days": ready}}
+	if not trial and GameState.cargo_cap() - GameState.cargo_used() < int(f.qty): return {"step": "", "why": "WS_NEED_ROOM", "args": {}}
+	return {"step": "harvest"}
+
+static func farm_do(f: Dictionary) -> Array:
+	var s := farm_state(f)
+	var fm := farm()
+	var step := str(s.step)
+	if step == "":
+		return [s.why, s.args]
+	var p: Dictionary = fm.permit
+	var trial: bool = not p.is_empty() and str(p.site) == str(f.id) and str(p.phase) != "licensed"
+	var row: Dictionary = p if trial else fm.parcels.get(f.id, {})
+	if not fm.studies.has(f.id): fm.studies[f.id] = {}
+	match step:
+		"observe":
+			GameState.discovered["bot_busan_paddy_specimen"] = true
+			GameState.card_origins["bot_busan_paddy_specimen"] = {"portId": "busan", "day": GameState.day, "method": "explore", "siteId": "busan_rice_paddy_visit"}
+		"report": fm.studies[f.id]["report"] = GameState.day
+		"study":
+			fm.studies[f.id]["day"] = GameState.day
+			if f.local:
+				GameState.discovered["bot_busan_paddy_cultivation"] = true
+				GameState.card_origins["bot_busan_paddy_cultivation"] = {"portId": "busan", "day": GameState.day, "method": "research", "title": str(data().cards.bot_busan_paddy_cultivation.name)}
+		"permit": fm.permit = {"site": f.id, "phase": "assigned", "day": GameState.day}
+		"submit": fm.permit = {"site": f.id, "phase": "licensed", "day": GameState.day}
+		"open": fm.parcels[f.id] = {"opened": GameState.day}
+		"plant":
+			row["start"] = GameState.day
+			row["cost"] = 0.0
+			if f.seed:
+				row["cost"] = float(GameState.basis.get(f.good, 0.0))
+				take(f.good, 1)
+		"tend":
+			GameState.supplies -= 1
+			row["tended"] = GameState.day
+		"harvest":
+			if trial:
+				for k in ["start", "tended", "cost"]: p.erase(k)
+				p["phase"] = "in_escrow"
+			else:
+				put(f.good, int(f.qty), float(row.get("cost", 0.0)))
+				record("harvest", f.good, int(f.qty))
+				for k in ["start", "tended", "cost"]: row.erase(k)
+				fm["xp"] = int(fm.get("xp", 0)) + 1
+	GameState.save_game()
+	return ["FM_" + step.to_upper() + "_OK", {"good": GameState.good_name(f.good), "n": int(f.qty)}]
+
+
+## 원판 추출 표본과 같은 답이 나오는지(자동 검사)
+static func self_test() -> Array:
+	var bad: Array = []
+	for k in data().test.schools:
+		if schools(int(k)) != (data().test.schools[k] as Array).map(func(x): return int(x)): bad.append(["schools", k])
+		if spawns(int(k), ["deer", "boar", "quail"], ["wolf", "bear"]) != data().test.spawns[k]: bad.append(["spawns", k, spawns(int(k), ["deer", "boar", "quail"], ["wolf", "bear"])])
+	for c in data().test.cook:
+		var e := evaluate(c.ings, str(c.method))
+		var same: bool = e[0] == c.ok and (int(e[1]) == int(c.r) if c.ok else str(e[1]) == str(c.r)) and recipe_key(c.ings, str(c.method)) == str(c.key)
+		if same and c.ok and L.lang == "ko":
+			same = dish_name(c.ings, str(c.method), str(c.ings[1])) == str(c.name)
+		if not same: bad.append([c, e, dish_name(c.ings, str(c.method), str(c.ings[1]))])
+	return bad

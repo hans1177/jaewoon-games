@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_carrack",
+  "bytes": 25816,
+  "triangles": 970,
+  "sourceSha256": "afe41c4c615c556275a107fe894ab6daa27ba781ea90906875899cf46611601e",
+  "sha256": "afe41c4c615c556275a107fe894ab6daa27ba781ea90906875899cf46611601e",
+  "sourceGitBlobSha1": "4c377c789c4743011a5a702bf43cc2297810a9f4",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "carrack",
+    "parent": "roblox-games/mare-essentia/assets/naval/carrack-v5.glb",
+    "parentSha256": "54334e879450822c7b329638ecc855db2534810dc4e10e3aa782797d0761985d"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 970,
+    "bytes": 25816
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/carrack-v5.glb",
+      "sha256": "54334e879450822c7b329638ecc855db2534810dc4e10e3aa782797d0761985d",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

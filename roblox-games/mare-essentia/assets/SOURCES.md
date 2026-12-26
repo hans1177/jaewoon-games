@@ -3641,3 +3641,145 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `animals/` | am_bison.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_barbary_ape.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
 | `animals/` | zoo_orangutan.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_herring.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_dolphin.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_stingray.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_tuna.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_whale.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_beaver.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_gannet.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | am_bald_eagle.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_giant_panda.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_gull.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_lobster.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_oyster.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_crab_hermit.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_albatross.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_elk.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | camel.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | turkey.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_frigatebird.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_manatee.glb | Mare Essentia project — original model authored by the OpenAI assistant · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | duck_v2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | goat_v2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | pac_sea_otter.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_dugong.glb | Mare Essentia project — original model authored by the OpenAI assistant · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_flamingo.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_narwhal.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_pelican.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `animals/` | zoo_seal.glb | Mare Essentia project (ChatGPT-assisted procedural Blender model, animation and texture) · PROJECT_ORIGINAL_ART | owner-directed-original-production |
+| `portraits/` | face_eastasia_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_eastasia_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_eastasia_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_eastasia_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_europe_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_mideast_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_f_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_f_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_m_idle.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `portraits/` | face_southafrica_m_smile.png | Mare Essentia (Claude 감독, 코드로 그린 원본) · PROJECT_ORIGINAL_ART | tools/faces/draw_faces.py |
+| `people/` | male_peasant_plain_body.glb | Simple RPG modular armor (CC0) — 수석코치 가공(가슴 돌출 완화·다이아 장식/견갑 제거) · CC0-1.0 | https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8009144346 |
+
+| `animals/` | alpaca_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_bald_eagle_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_bison_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_condor_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_flamingo_carib_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_hummingbird_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_jaguar_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_macaw_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_moose_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_sloth_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_toucan_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | am_turtle_green_r2.glb | Mare Essentia / ChatGPT direct original modeling · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `monsters/` | boss_g16_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | boss_g27_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | boss_g32_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | boss_g42_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | boss_g47_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | boss_g48_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | camel_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | cat_v2_r2.glb | drummyfish · CC0-1.0 · 정점색 리비전 r2 | https://opengameart.org/content/simple-cat |
+| `animals/` | cheetah_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `monsters/` | demon_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | discovery_seagull_r2.glb | Scott Petrovic (Mesh2Motion) · CC0-1.0 · 정점색 리비전 r2 | https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/static/assets/bird/variations/seagull.glb |
+| `animals/` | discovery_whale_r2.glb | Scott Petrovic (Mesh2Motion) · CC0-1.0 · 정점색 리비전 r2 | https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/static/assets/shark/variations/whale.glb |
+| `animals/` | donkey-rig_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | donkey_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | duck_v2_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `monsters/` | ghost_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | giraffe_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | goat_v2_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | goose_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | guinea_fowl_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | guinea_pig_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | hyena_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | leopard_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | lion_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | muscovy_duck_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pac_emu_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pac_kiwi_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pac_platypus_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pac_sea_otter_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pac_tasmanian_devil_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pheasant_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | pigeon_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | quail_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | reindeer_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | rhino_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `monsters/` | ruin_guardian_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | siren_r2.glb | Jaewoon Games (ChatGPT direct original) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-monster |
+| `monsters/` | skeleton-mage_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `monsters/` | skeleton-warrior_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | turkey_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `monsters/` | umibozu_apparition_r2.glb | Mare Essentia project · see original · 정점색 리비전 r2 | derived |
+| `animals/` | water_buffalo_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | yak_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zebra_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_albatross_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_barbary_ape_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_barracuda_r2.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_beaver_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_bengal_tiger_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_cod_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_crab_hermit_r2.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_dolphin_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_dugong_r2.glb | Mare Essentia project — original model authored by the OpenAI assistant · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_elk_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_flamingo_r2.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_flying_fish_r2.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_frigatebird_r2.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_gannet_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_giant_panda_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_gull_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_herring_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_hippo_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_lobster_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_mackerel_r2.glb | Mare Essentia / ChatGPT · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_mahi_r2.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_manatee_r2.glb | Mare Essentia project — original model authored by the OpenAI assistant · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_narwhal_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_orangutan_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_orca_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_oryx_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_ostrich_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_oyster_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_peacock_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_pelican_r2.glb | Mare Essentia project / OpenAI Dot-assisted procedural geometry and motion · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_penguin_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_salmon_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_sea_eagle_r2.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_seal_r2.glb | Mare Essentia project (ChatGPT-assisted procedural Blender model, animation and texture) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_sperm_whale_r2.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_squid_giant_r2.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_stingray_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_swordfish_r2.glb | Jaewoon Games / ChatGPT original modeling · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_tuna_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_walrus_r2.glb | Mare Essentia project (ChatGPT-assisted original production) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |
+| `animals/` | zoo_whale_r2.glb | Mare Essentia project original (vibe animal generator) · PROJECT_ORIGINAL_ART · 정점색 리비전 r2 | owner-directed-original-production |

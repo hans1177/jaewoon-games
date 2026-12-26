@@ -1,6 +1,8 @@
 --!nonstrict
 -- 항해: 목적지까지의 거리·소요일·보급품·석탄을 계산하고 항해 사건을 처리한다.
 
+local CaptureEncounter = require(script.Parent.SeaLifeCaptureEncounter)
+
 return function(D, S)
 	local handlers = {}
 
@@ -220,7 +222,14 @@ return function(D, S)
 			if run.use == "cargo" and run.lastCargoNet and p.netId == run.lastCargoNet then
 				return true, "이미 회수한 그물이에요 · " .. schoolSummary(run)
 			end
+			-- Each deliberate supply recall acknowledges its own net, never a later net.
+			if run.manualOnly and run.use == "supply" and run.lastSupplyNet and p.netId == run.lastSupplyNet then
+				return true, "이미 회수한 그물이에요 · " .. schoolSummary(run)
+			end
 			if not run.net or now < run.net.ready then return false, "아직 회수할 그물이 없어요" end
+			if run.manualOnly and run.use == "supply" and p.netId ~= run.net.ordinal then
+				return false, "현재 그물의 회수 기록을 확인해 주세요"
+			end
 			local net = run.net
 			local beforeSaved=run.saved
 			if run.use == "cargo" then
@@ -236,8 +245,13 @@ return function(D, S)
 				msg = string.format("그물을 회수했어요 · 생선 +%d (화물칸 %d)", gained, run.saved)
 			else
 				run.net = nil
+				if run.manualOnly then run.lastSupplyNet = net.ordinal end
 				local gained = schoolSupplies(state, math.min(net.amount, run.amount - run.saved))
 				run.saved += gained
+				-- A journal record proves a positive server grant, not just a net attempt.
+				if run.manualOnly and gained > 0 and not state.stats.firstBasicFisherySupplies then
+					state.stats.firstBasicFisherySupplies = gained
+				end
 				msg = string.format("그물을 회수했어요 · 보급품 +%d (확보 %d)", gained, run.saved)
 			end
 			if net.kind == "large" then run.tookLarge = true end
@@ -254,6 +268,18 @@ return function(D, S)
 	-- A single ephemeral server receipt bound to the original successful voyage.
 	-- View already projects the itinerary's voyageEvent, with no extra save keys.
 	local rareRecords = setmetatable({}, { __mode = "k" })
+	-- Fresh server roll evidence never leaves this connection nor becomes a saved discovery.
+	local captureEvidence = setmetatable({}, { __mode = "k" })
+	local function resolveCaptureEncounter(state, route, event)
+		local proof = captureEvidence[state]
+		captureEvidence[state] = nil -- one successful Sail can seed at most one offer
+		if not proof or proof.route ~= route or proof.event ~= event or state.voyageEvent ~= event
+			or state.voyageRoute ~= route or state.campaignId ~= proof.campaign or state.portId ~= proof.to
+			or not CaptureEncounter.safeEvent(state, event) then return nil end
+		local approval = S.SeaLifeCaptureReceipts and S.SeaLifeCaptureReceipts.approved(D, proof.cardId)
+		if not approval then return nil end
+		return {cardId=proof.cardId, lifeStage=approval.lifeStage, route=route, event=event, seed=proof.seed}
+	end
 	local rareRules = D.RareSeaObservation
 	local function rareHostReady(ctx, key, assetId)
 		if type(ctx.rareSeaModelReady) ~= "function" then return false end
@@ -397,12 +423,14 @@ return function(D, S)
 		-- 거절된 출항은 이전 항해의 미처리 기록을 변경하지 않는다.
 		if state._voyageSchool then closeSchool(state, state._voyageSchool) end
 		rareRecords[state] = nil
+		captureEvidence[state] = nil
 		state.voyageChoice = nil
 		state.voyageBonusDays = nil
 		state.seaBoss = nil
 
 		local from = D.Ports.Ports[state.portId]
 		local departureDay = state.day
+		local departureYear = S.State.year(state)
 		local pursuit = S.FisheryTracks and S.FisheryTracks.prepare(state, p, ctx, from.id)
 		local observationInsight = rareInsight(state, p, from.id, toId)
 		local weather = D.Voyage.weather(departureDay, state.portId)
@@ -421,6 +449,11 @@ return function(D, S)
 		-- A deliberate livelihood voyage reserves a separate manual opportunity on a safe route.
 		-- The actual random event, days, rewards and merchant choice are never replaced.
 		local manualLivelihood = p.basicFishery == true and pursuit and pursuit.open and not p.storyQuestId
+		-- The journal explicitly offers a real optional haul on this one developed-port route.
+		-- Validate it while still at the origin; the regular arrival owns quest advancement.
+		local portugalFishery = pursuit and pursuit.open and pursuit.advanced
+			and not state.pendingBattle and not state.war and S.Quest.portugalVoyageQuest
+			and S.Quest.portugalVoyageQuest(state,p.storyQuestId,from.id,toId) ~= nil
 
 		local msgs = {}
 		local days = plan.days
@@ -487,15 +520,22 @@ return function(D, S)
 				table.insert(events, extra)
 			end
 		end
-		-- Do not combine a deliberate school with dangerous, rare, or plot-specific events.
-		-- Merchant is safe: its original choice remains pending for arrival.
+		-- These independent encounters keep their original scene and settlement plus a separate tracked shoal.
+		-- Never reroll events or combine fishing with a hazard, story, or priority wildlife encounter.
+		-- Merchant dialogue remains pending for arrival; the three passive sightings never create a pending choice.
 		local safe = { none = true, calm = true, school = true, tailwind = true, current = true,
-			merchant = true, drift = true, rescue = true, rainbow = true, pigeon = true, bottle = true, meteor = true }
-		local safeLivelihood = manualLivelihood == true
+			merchant = true, drift = true, rescue = true, rainbow = true, pigeon = true, bottle = true, meteor = true,
+			dolphins = true, wreck = true, island = true }
+		local safeLivelihood = manualLivelihood == true or portugalFishery == true
+		local blockedLivelihoodKind
 		local manualSchool = p.fishSchool == true and event.kind == "school"
 			and (not pursuit or (pursuit.open and trackedSchoolAssets(ctx)))
 		for i, rolled in events do
-			if not safe[rolled.kind] then safeLivelihood = false end
+			-- Only basic livelihood supports coexisting with the original merchant choice.
+			if not safe[rolled.kind] or (portugalFishery and rolled.kind == "merchant") then
+				safeLivelihood = false
+				blockedLivelihoodKind = blockedLivelihoodKind or rolled.kind
+			end
 			if i > 1 and rolled.kind ~= "school" then manualSchool = false end
 		end
 		if safeLivelihood then manualSchool = trackedSchoolAssets(ctx) end
@@ -509,15 +549,21 @@ return function(D, S)
 				local amount = math.max(0, math.min(schoolAmount, S.State.maxSupplies() - state.ship.supplies))
 				if amount >= 2 then
 					schoolRun = { id = id, stage = "offer", destination = toId, amount = amount, saved = 0, hidden = pursuit ~= nil,
-						manualOnly = manualLivelihood == true,
+						manualOnly = manualLivelihood == true or portugalFishery == true,
 						small = math.max(1, math.floor(amount / 3)), expiry = now + 180,
 						largeSide = if (state.day + schoolAmount) % 2 == 0 then -1 else 1 }
 				end
 			end
 		end
+		if portugalFishery and not schoolRun then
+			table.insert(msgs, if not safeLivelihood then "이번에는 다른 해상 사건 때문에 선택 조업을 건너뛰어요. 이야기 항해는 그대로 진행돼요."
+				else "이번에는 조업에 필요한 모형이나 보급 여유를 확보하지 못했어요. 이야기 항해는 그대로 진행돼요.")
+		end
 		if p.basicFishery == true and not schoolRun then
+			local blocked = blockedLivelihoodKind and D.Voyage.EventRecords[blockedLivelihoodKind]
+			local reason = if blocked then " (" .. blocked.title .. ")" else ""
 			table.insert(msgs, if p.storyQuestId then "이번에는 지정 이야기 항해를 먼저 진행해요. 생계 조업은 다른 안전한 항로에서 시작하세요."
-				elseif manualLivelihood and not safeLivelihood then "다른 해상 사건으로 이번 항해의 생계 조업을 건너뛰어요."
+				elseif manualLivelihood and not safeLivelihood then "다른 해상 사건으로 이번 항해의 생계 조업을 건너뛰어요." .. reason .. " 도착한 뒤 안전한 짧은 항로에서 다시 어군을 찾아보세요."
 				else "이번 생계 조업의 실제 어군을 준비하지 못했어요. 보급품 공간과 항구 조업 조건을 확인하세요.")
 		end
 		for i, ev in events do
@@ -746,6 +792,7 @@ return function(D, S)
 		end
 
 		-- 바다에서 만난 생물·현상·전설 (해상 도감 카드)
+		local observedSeaCard
 		do
 			-- A voluntary synthetic school is not an observed wildlife card. Preserve the
 			-- normal voyage roll's category until actual fishing interaction settles.
@@ -753,6 +800,7 @@ return function(D, S)
 			-- 실제 유령선 전투가 시작될 경우 같은 항해에서 먼저 도감을 주지 않는다.
 			-- 싸우지 않은 기존 안개 조사 및 다른 해상 발견 확률은 그대로다.
 			if seaCard and not (state.seaBoss == "ghost_ship" and seaCard == D.Bosses.ById.ghost_ship.cardId) then
+				observedSeaCard = seaCard
 				table.insert(msgs, "바다에서 특별한 것을 보았다!")
 				S.Discovery.grantCard(state, seaCard, msgs)
 			end
@@ -814,10 +862,40 @@ return function(D, S)
 			end
 		end
 		S.Shipyard.payUpkeep(state, days, msgs)
-		S.Shipyard.autoTopUp(state, msgs)
+		-- Arrival is processed before the manual fishing scene. A paid auto-fill
+		-- must not take the hold space reserved for this explicitly chosen shoal.
+		local keepForRecall = if manualLivelihood and schoolRun and state._voyageSchool == schoolRun
+			and not state.pendingBattle and not state.seaBoss and not state.war then schoolRun.amount else nil
+		S.Shipyard.autoTopUp(state, msgs, keepForRecall)
 		S.Quest.autoDeliver(state, msgs)
+		-- Held native Umibozu sighting: never replace or reroll the ordinary event,
+		-- livelihood, choice or battle settlement. It uses the existing legend receipt.
+		local legend = D.SeaLegendEncounter
+		local boss = legend and D.Bosses and D.Bosses.ById and D.Bosses.ById.umibozu
+		if legend and boss and not p.storyQuestId and not p.fishSchool and not p.rareSeaObservation
+			and not pursuit and not state._voyageSchool and not state.pendingBattle
+			and not state.seaBoss and not state.war and not state.voyageChoice
+			and legend.offer(D, from.id, toId, departureYear, days, weather.id, events, state.campaignId, departureDay)
+			and S.Boss.blockReason(state, boss, true) == nil
+			and type(ctx.umibozuModelReady) == "function" then
+			local ok, ready = pcall(ctx.umibozuModelReady)
+			if ok and ready == true then
+				S.Boss.recordSeaSighting(state, "umibozu", from.id, toId, true, msgs)
+				state.voyageEvent.nativeSeaLegend = "umibozu"
+				table.insert(msgs, "잔잔한 밤바다에서 거대한 우미보즈의 그림자를 보았다. 항해일지에서 조우를 이어갈 수 있어요.")
+			end
+		end
 		local trackedRare = offerRare(state, p, ctx, from.id, toId, events, weather, departureDay, observationInsight, pursuit)
 		if S.FisheryTracks then S.FisheryTracks.beginVoyage(state, pursuit, ctx, schoolRun and schoolRun.largeSide, trackedRare) end
+		-- Independent capture roll never changes the completed Sail, original discovery, or rewards.
+		if not schoolRun then
+			local captureOk, encounter = pcall(CaptureEncounter.select, D, S, state, ctx.seaLifeCapture, p, pursuit,
+				from, to, days, departureDay, observedSeaCard, trackedRare)
+			if captureOk and encounter then
+				captureEvidence[state] = { cardId=encounter.cardId, route=state.voyageRoute, event=state.voyageEvent,
+					campaign=state.campaignId, to=toId, seed=encounter.seed }
+			end
+		end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -961,5 +1039,5 @@ return function(D, S)
 	end
 
 	return { handlers = handlers, preview = preview, regionBlock = regionBlock, activateTrackedSchool = activateTrackedSchool,
-		closeTrackedSchool = closeTrackedSchool, activateTrackedRare = activateTrackedRare }
+		closeTrackedSchool = closeTrackedSchool, activateTrackedRare = activateTrackedRare, resolveCaptureEncounter = resolveCaptureEncounter }
 end

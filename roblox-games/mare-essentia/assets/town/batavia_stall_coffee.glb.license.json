@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/batavia_stall_coffee",
+  "bytes": 149372,
+  "triangles": 887,
+  "sourceSha256": "8080d76f9ac740af76e864b1fff1c48b20fbeda84a89259e4a09ff250953def2",
+  "sha256": "8080d76f9ac740af76e864b1fff1c48b20fbeda84a89259e4a09ff250953def2",
+  "sourceGitBlobSha1": "94c0952e316b280032a6b081bdaa8cb02ebedbe7",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "batavia",
+    "style": "thatch",
+    "good": "coffee"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 887,
+    "bytes": 149372
+  }
+}

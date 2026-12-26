@@ -3,7 +3,7 @@
 -- This module observes the existing server appearance pipeline; it never equips or replaces a character.
 local Preview = {}
 local slots = {
-	CaptainOutfit=true, CaptainHair=true, CaptainHat=true, CaptainAccessory=true,
+	CaptainOutfit=true, CaptainHair=true, CaptainBeard=true, CaptainHat=true, CaptainAccessory=true,
 	CaptainLeftShoe=true, CaptainRightShoe=true,
 }
 local body = {Head=true, UpperTorso=true, LowerTorso=true, HumanoidRootPart=true}
@@ -67,7 +67,7 @@ function Preview.watch(player, frame, ids, getPortrait, draw, defer, r15RigType)
 		if outfit then
 			-- Models can replicate their descendants after their parent. A later part must not leave a partial clone frozen.
 			table.insert(snapshot,#outfit:GetDescendants())
-			for _,name in {"CaptainHair","CaptainHat","CaptainAccessory","CaptainLeftShoe","CaptainRightShoe"} do
+			for _,name in {"CaptainHair","CaptainBeard","CaptainHat","CaptainAccessory","CaptainLeftShoe","CaptainRightShoe"} do
 				local piece=character:FindFirstChild(name)
 				table.insert(snapshot,piece or false)
 				table.insert(snapshot,if piece then #piece:GetDescendants() else 0)

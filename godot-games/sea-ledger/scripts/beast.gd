@@ -1,0 +1,134 @@
+extends Node3D
+## 네발 짐승(뼈대 Q). 모양·동작은 tools/beasts/beast.py 가 만든다. 털은 겹(PC 14 · 폰 5)으로 그린다. 판정·수치는 부르는 쪽이 정한다.
+const DIR := "res://assets/beasts/"
+static var _info := {}
+var id := "wolf"
+var skel: Skeleton3D
+var anim: AnimationPlayer
+var clips := {}
+var parts := {}
+var fur: Array = []
+var pace := 1.0
+var _state := ""
+var _sw := Vector3.ZERO
+var _sv := Vector3.ZERO
+var _last := Vector3.INF
+signal ended(clip: String)
+
+static func has(n: String) -> bool:
+	return ResourceLoader.exists(DIR + n + ".glb")
+
+func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
+	id = n
+	if _info.is_empty(): _info = JSON.parse_string(FileAccess.get_file_as_string(DIR + "beasts.json"))
+	clips = _info[n].clips
+	for c in HIT_AT: gait[c] = {"swing": [HIT_AT[c], HIT_AT[c]]}
+	var s: Node3D = (load(DIR + n + ".glb") as PackedScene).instantiate()
+	add_child(s)
+	anim = s.find_children("*", "AnimationPlayer", true, false)[0]
+	skel = s.find_children("*", "Skeleton3D", true, false)[0]
+	for m in s.find_children("*", "MeshInstance3D", true, false): parts[str(m.name)] = m
+	var many: int = layers if layers >= 0 else (5 if UISkin.small() else 14)
+	parts.body.material_override = _fur(many, 1.0, tint)
+	parts.jaw.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
+	parts.ears.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
+	for q in [["eyes", 0.06, 0.7], ["horn", 0.35, 0.4], ["mouth", 0.42, 0.45]]:
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = q[1]
+		m.metallic_specular = q[2]
+		parts[q[0]].material_override = m
+	for c in clips: anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR if clips[c].loop else Animation.LOOP_NONE
+	anim.animation_finished.connect(func(c):
+		ended.emit(str(c))
+		if c == "knock_down": play("get_up", 0.0)
+		elif c != "die" and c != "sit": play("guard" if c in ["bite", "snap", "claw", "pounce", "growl", "hit", "stagger", "get_up", "howl"] else "idle", 0.25))
+	play("idle")
+	return self
+
+func _fur(n: int, k: float, tint: Color) -> ShaderMaterial:
+	var first: ShaderMaterial
+	var prev: ShaderMaterial
+	for i in n + 1:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/beast_fur.gdshader")
+		m.set_shader_parameter("shell", float(i) / n)
+		m.set_shader_parameter("len_k", k)
+		m.set_shader_parameter("tint", tint)
+		var uv: Array = _info[id].uv
+		if uv.size() == 4:
+			m.set_shader_parameter("skin", load(DIR + id + "_skin.jpg"))
+			m.set_shader_parameter("skin_uv", Vector4(uv[0], uv[1], uv[2], uv[3]))
+			m.set_shader_parameter("skin_k", 1.0)
+		if n < 8: m.set_shader_parameter("cell", 115.0)   # 겹이 적을 땐 굵은 다발로 — 멀리서 자글거리지 않게
+		if prev: prev.next_pass = m
+		else: first = m
+		prev = m
+		fur.append(m)
+	return first
+
+## 사람용 동작 이름 → 짐승 동작(지상전이 사람·짐승을 같은 말로 부른다)
+const SAME := {"guard_break": "stagger", "kneel": "growl", "block": "snap", "parry": "snap", "dodge": "hit", "taunt": "howl", "slash1": "claw", "heavy_1": "pounce", "heavy_2": "pounce", "heavy_3": "claw", "stun": "stagger", "victory": "howl", "die_back": "die", "die_front": "die", "die_spin": "die", "die_launch": "die"}
+const HIT_AT := {"bite": 0.40, "snap": 0.22, "claw": 0.36, "pounce": 0.80}
+var gait := {}
+var look := {"arms": "", "sex": "m"}
+var rank := 1
+var fx: Node3D                    # 효과를 빌려 쓸 사람(human.gd)
+func guard() -> void: play("guard", 0.25)
+func is_act(s: String) -> bool: return clips.has(s) and not clips[s].loop
+func attack(n := 0) -> void: play(["bite", "claw", "pounce"][n % 3], 0.1)
+func die(_how := "") -> void: play("die", 0.08)
+func hit_mark(w: Dictionary) -> void:
+	if fx and not w.is_empty(): fx._sparks(global_position + Vector3(0, 0.65 * scale.y, 0) + global_basis.z * 0.2, Vector3.UP, 16, Color(w.tint[0], w.tint[1], w.tint[2]), 3.0, "blade")
+func _ring(a: Vector3, r: float, c: Color, t: float, stand := false) -> void:
+	if fx: fx._ring(a, r, c, t, stand)
+func _crack(a: Vector3, c: Color) -> void:
+	if fx: fx._crack(a, c)
+func _sparks(a: Vector3, d: Vector3, n: int, c: Color, v: float, f: String) -> void:
+	if fx: fx._sparks(a, d, n, c, v, f)
+func aura(c: Color) -> void:
+	for m in fur: m.set_shader_parameter("aura", c)
+func status(k: String, secs: float) -> void:
+	var c: Color = {"stun": Color(1.0, 0.9, 0.5), "burn": Color(1.0, 0.35, 0.1), "poison": Color(0.4, 0.9, 0.3), "slow": Color(0.4, 0.5, 1.0)}.get(k, Color.WHITE)
+	aura(c * 0.7)
+	if k == "stun": play("stagger", 0.1)
+	get_tree().create_timer(secs).timeout.connect(func(): aura(Color.BLACK))
+func fade(_k := "dust") -> void:   # 짐승은 누워 있다가 조용히 사라진다
+	var tw := create_tween()
+	tw.tween_method(func(x: float): for m in fur: m.set_shader_parameter("gone", x), 0.0, 1.0, 1.4)
+	for n in ["eyes", "horn", "mouth"]: (parts[n] as MeshInstance3D).visible = false
+	tw.tween_callback(func(): visible = false)
+
+func play(c: String, blend := 0.18) -> void:
+	c = SAME.get(c, c)
+	if not anim.has_animation(c): return
+	if c == _state and clips[c].loop: return
+	_state = c
+	pace = 1.0
+	anim.play(c, blend)
+	if not clips[c].loop: anim.seek(0.0)
+
+func busy() -> bool:
+	return not clips[_state].loop and anim.is_playing()
+
+## 속도(m/s)에 맞는 걸음을 고르고 발이 미끄러지지 않게 빠르기를 맞춘다
+func move(v: float) -> void:
+	if v < 0.15:
+		play("guard" if _state == "guard" else "idle", 0.3)
+		return
+	var g := "walk" if v < 1.7 else ("trot" if v < 4.6 else "run")
+	play(g, 0.22)
+	pace = clampf(v / (float(clips[g].speed) * scale.x), 0.6, 1.7)
+
+func _process(d: float) -> void:
+	if anim == null or d <= 0.0: return
+	anim.speed_scale = pace
+	var here := global_position
+	if _last == Vector3.INF: _last = here
+	var v := (here - _last) / d
+	_last = here
+	if _state in ["walk", "trot", "run"] and v.length() < 0.2: v = global_basis.z * float(clips[_state].speed)
+	_sv += ((-v * 0.022).limit_length(0.12) - _sw) * 70.0 * minf(d, 0.04) - _sv * 7.0 * minf(d, 0.04)
+	_sw += _sv * minf(d, 0.04)
+	var loc := global_basis.inverse() * _sw
+	for m in fur: m.set_shader_parameter("sway", loc)

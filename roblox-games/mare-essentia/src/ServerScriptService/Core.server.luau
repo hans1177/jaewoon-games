@@ -20,6 +20,7 @@ local D = {
 	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	AnimalRegisteredProof = require(Shared:WaitForChild("AnimalRegisteredProof")),
 	RareSeaObservation = require(Shared:WaitForChild("RareSeaObservation")),
+	SeaLegendEncounter = require(Shared:WaitForChild("SeaLegendEncounter")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
 	SeaLifeCaptureCatalog = require(Shared:WaitForChild("SeaLifeCaptureCatalog")),
@@ -39,6 +40,14 @@ local D = {
 	Weapons = require(Shared:WaitForChild("Weapons")),
 	Scholars = require(Shared:WaitForChild("Scholars")),
 	Quests = require(Shared:WaitForChild("Quests")),
+	LifeLog = require(Shared:WaitForChild("LifeLog")),
+	RecipeLab = require(Shared:WaitForChild("RecipeLab")),
+	AnimalCompanions = require(Shared:WaitForChild("AnimalCompanions")),
+	LifeMastery = require(Shared:WaitForChild("LifeMastery")),
+	LifeDetail = require(Shared:WaitForChild("LifeDetail")),
+	OpeningDrama = require(Shared:WaitForChild("OpeningDrama")),
+	LifeHunt = require(Shared:WaitForChild("LifeHunt")),
+	LifeFish = require(Shared:WaitForChild("LifeFish")),
 	StockholmIronEpisode = require(Shared:WaitForChild("StockholmIronEpisode")),
 	TradeMath = require(Shared:WaitForChild("TradeMath")),
 	Careers = require(Shared:WaitForChild("Careers")),
@@ -92,7 +101,7 @@ local QUEST_WATCH = { Explore = true, Hunt = true, ChallengeBoss = true, Researc
 local handlers = Registry.handlers
 
 -- [중요] DataStore 이름은 게임 이름이 바뀌어도, 유니버스가 바뀌어도 임의로 바꾸지 않는다. 바꾸면 플레이어 저장이 빈 저장소로 읽혀 전부 초기화된다.
--- 2026-11-08 새 유니버스(10775310508)에서 이 이름으로 저장이 시작됐다. 이름을 바꾸려면 기존 저장 이전(마이그레이션)을 먼저 구현한다.
+-- 2026-11-08 새 유니버스(10792746752)에서 이 이름으로 저장이 시작됐다. 이름을 바꾸려면 기존 저장 이전(마이그레이션)을 먼저 구현한다.
 local STORE_NAME = "MareEssentia_v2"
 local RATE_LIMIT = 0.1
 local AUTOSAVE_INTERVAL = 15 -- DataStore 쓰기 제한(키당 6초에 1회)을 넘지 않도록 변경된 세션만 이 주기로 저장
@@ -128,16 +137,27 @@ local ctx = {
 			if D.AssetIds[key] ~= id then return false end
 			local name = key:match("^Animals/([%w_%-]+)$")
 			local receipt = D.AnimalRegisteredProof[key]
-			local approval = name and D.SeaLifeCaptureApprovals[name]
+			local approval
+			for cardId in D.SeaLifeCaptureApprovals do
+				local candidate = S.SeaLifeCaptureReceipts.approved(D, cardId)
+				if candidate and candidate.modelAssetKey == key and candidate.assetId == id then
+					if approval then return false end -- ambiguous assignment
+					approval = candidate
+				end
+			end
 			if not receipt or not approval or receipt.assetId ~= id or receipt.usePermissionGranted ~= true
 				or receipt.sourceSha256 ~= approval.sourceSha256 then return false end
 			local library = ReplicatedStorage:FindFirstChild("MareAssets")
 			local animals = library and library:FindFirstChild("Animals")
 			local model = name and animals and animals:FindFirstChild(name)
-			return not not (model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true))
+			local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
+			return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true)
+				and model:GetAttribute("RobloxAiReplacement") ~= true
+				and model:GetAttribute("MareNativeSourceAssetKey") == key
+				and model:GetAttribute("MareNativeSourceAssetId") == id)
 		end,
-		-- Leave resolveEncounter, canShoot and commitCatch absent until there is real
-		-- encounter evidence, approved game equipment and a durable capture receipt owner.
+		resolveEncounter = S.Sailing.resolveCaptureEncounter,
+		-- No bird/equipment approval yet. commitCatch is installed below on the same snapshot owner.
 	},
 	fishSchoolId = function() return HttpService:GenerateGUID(false) end,
 	fisheryTrackId = function() return HttpService:GenerateGUID(false) end,
@@ -159,6 +179,13 @@ local ctx = {
 		local model = monsters and monsters:FindFirstChild("kraken")
 		local mesh = model and model:IsA("Model") and model:FindFirstChildWhichIsA("MeshPart", true)
 		return not not (mesh and mesh.MeshId ~= "" and model:FindFirstChildWhichIsA("Bone", true))
+	end,
+	-- Held native legend: exact source receipt and clip binding, no AI model fallback.
+	umibozuModelReady = function()
+		local rule = D.SeaLegendEncounter
+		if not rule.approved(D.AssetIds) then return false end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		return rule.bind(rule.source(library), D.AssetIds, require(Shared:WaitForChild("AnimalAnimator"))) ~= nil
 	end,
 	rareSeaId = function() return HttpService:GenerateGUID(false) end,
 	rareSeaModelReady = function(key, assetId)
@@ -197,6 +224,7 @@ local CAPTAIN_WEARABLE_NATIONS = {
 }
 local CAPTAIN_SEPARATE_SLOTS = {
 	{ suffix = "hair", name = "CaptainHair", attachments = { HairAttachment = true } },
+	{ suffix = "beard", name = "CaptainBeard" },
 	{ suffix = "hat", name = "CaptainHat", attachments = { HatAttachment = true, HairAttachment = true } },
 	{ suffix = "accessory", name = "CaptainAccessory", attachments = { NeckAttachment = true, BodyFrontAttachment = true, WaistFrontAttachment = true, WaistCenterAttachment = true, LeftCollarAttachment = true, RightCollarAttachment = true } },
 	{ suffix = "shoe_left", name = "CaptainLeftShoe", attachments = { LeftFootAttachment = true }, shoe = true },
@@ -215,339 +243,471 @@ end
 
 -- The original accessory set contains distinct rigid waist pouches and chest charms.
 local CAPTAIN_CHEST_CHARMS = { china = true, japan = true, malabar = true, ottoman = true, swahili = true }
+-- These two exact replacements are five-piece waist scabbards, not the older trade charms.
+-- Keep legacy chest targets and all unrelated visual accessories unchanged.
+local WAIST_ACCESSORY_RULES = {
+ swahili={key="captain_source_captain_swahili_accessory_v2",id=76753019518149},
+ ottoman={key="captain_source_captain_ottoman_accessory_v2",id=116009855580849},
+}
+local WAIST_ACCESSORY_MESHES = {
+ ["Curved scabbard"]=true, ["Hilt"]=true, ["Hilt cap"]=true,
+ ["Scabbard ring"]=true, ["Scabbard ring.001"]=true,
+}
+local function waistAccessoryMeshes(model)
+ if not model or not model:IsA("Model") or model:GetAttribute("RobloxAiReplacement")==true then return nil end
+ local meshes={}
+ for _,part in model:GetDescendants() do
+  if part:IsA("BasePart") and part.Transparency<0.95 then
+   if not part:IsA("MeshPart") or not WAIST_ACCESSORY_MESHES[part.Name] or meshes[part.Name]
+    or part.MeshId=="" then return nil end
+   meshes[part.Name]=part
+  elseif part:IsA("Bone") or part:IsA("Accessory") or part:IsA("WrapLayer") then return nil end
+ end
+ for name in WAIST_ACCESSORY_MESHES do if not meshes[name] then return nil end end
+ return meshes
+end
+local function waistAccessorySourceMeshes(rule)
+ if not rule or D.AssetIds["People/"..rule.key]~=rule.id then return nil end
+ local library=ReplicatedStorage:FindFirstChild("MareAssets")
+ local people=library and library:FindFirstChild("People")
+ return waistAccessoryMeshes(people and people:FindFirstChild(rule.key))
+end
+local function waistAccessoryMounted(character,item,original,rule)
+ local waist=character:FindFirstChild("LowerTorso")
+ if not rule or not original or not waist or not waist:IsA("BasePart") or not item or item.Parent~=character
+  or item:GetAttribute("CaptainSourceKey")~=rule.key
+  or item:GetAttribute("RegisteredAssetId")~=rule.id then return false end
+ local meshes=waistAccessoryMeshes(item)
+ if not meshes then return false end
+ for name,part in meshes do
+  local src=original[name]
+  if not src or part.MeshId~=src.MeshId or part.TextureID~=src.TextureID or part.Anchored then return false end
+  local weld=part:FindFirstChildOfClass("WeldConstraint")
+  if not weld or not weld.Enabled or weld.Part0~=waist or weld.Part1~=part then return false end
+ end
+ return true
+end
 
 -- The raw garment pieces are welded to the body, not queryable by physics.
 -- Find their visible front bounds on the same moving joint at the accessory seat.
-local function captainSourceFront(anchor, garment, x, y, front)
-	if not garment or not garment:IsA("Model") then return front end
-	local limit = front + anchor.Size.Z * 0.45
-	local origin = anchor.CFrame:PointToWorldSpace(Vector3.new(x, y, 0))
-	for _, part in garment:GetDescendants() do
-		if not part:IsA("MeshPart") or part.MeshId == "" or part.Transparency >= 0.95 then continue end
-		local weld = part:FindFirstChildOfClass("WeldConstraint")
-		if not weld or weld.Part0 ~= anchor or weld.Part1 ~= part then continue end
-		local p = part.CFrame:PointToObjectSpace(origin)
-		local direction = part.CFrame:VectorToObjectSpace(anchor.CFrame.LookVector)
-		local half = part.Size * 0.5
-		local near, far = 0, math.huge
-		for _, axis in { "X", "Y", "Z" } do
-			local d, o, h = direction[axis], p[axis], half[axis]
-			if math.abs(d) < 1e-5 then
-				if math.abs(o) > h then far = -1; break end
-			else
-				local a, b = (-h - o) / d, (h - o) / d
-				near, far = math.max(near, math.min(a, b)), math.min(far, math.max(a, b))
-				if near > far then break end
-			end
-		end
-		if near <= far and near <= limit then front = math.max(front, math.min(far, limit)) end
-	end
-	return front
-end
-
 local CaptainSpawnAppearance = require(ReplicatedStorage.Shared.CaptainSpawnAppearance)
 
 -- Game-only alternative to layered clothing: put the original mesh sections on the live R15 body.
 -- The native Accessory path still takes precedence. These models are never represented as Roblox wearables.
-local function fitCaptainSource(character, key, name, bodyName, wardrobeSpec, garment)
-	local id = D.AssetIds["People/" .. key]
-	local library = ReplicatedStorage:FindFirstChild("MareAssets")
-	local shelf = library and library:FindFirstChild("People")
-	local source = id and shelf and shelf:FindFirstChild(key)
-	local root = character:FindFirstChild("HumanoidRootPart")
-	local head = character:FindFirstChild("Head")
-	local function recordWholeFit(stage)
-		if not bodyName then character:SetAttribute("CaptainGarmentFitStage", stage) end
+local fitCaptainSource do
+	local neutralFit = require(ReplicatedStorage.Shared.CaptainNeutralGarmentFit)
+	fitCaptainSource = function(character, key, name, bodyName, wardrobeSpec, garment)
+		return neutralFit.source(D, ReplicatedStorage, CaptainSpawnAppearance, {CFrame=CFrame,Vector3=Vector3,Color3=Color3,Enum=Enum,Instance=Instance}, character, key, name, bodyName, wardrobeSpec, garment)
 	end
-	if not source or not source:IsA("Model") then recordWholeFit("SOURCE_NOT_READY"); return nil end
-	if not (root and root:IsA("BasePart") and head and head:IsA("BasePart")) then recordWholeFit("BODY_NOT_READY"); return nil end
-	local copy = source:Clone()
-	copy.Name = name
-	copy:SetAttribute("RegisteredAssetId", id)
-	copy:SetAttribute("CaptainSourceKey", key)
-	local parts = {}
-	for _, child in copy:GetDescendants() do
-		if child:IsA("LuaSourceContainer") or child:IsA("JointInstance") or child:IsA("Constraint")
-			or child:IsA("Humanoid") or child:IsA("Animator") or child:IsA("Bone")
-			or child:IsA("WrapLayer") or child:IsA("WrapTarget") then child:Destroy()
-		elseif child:IsA("BasePart") and child.Transparency < 0.99 then table.insert(parts, child) end
-	end
-	local hasMesh = false
-	for _, part in parts do
-		if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < 0.95 then hasMesh = true; break end
-	end
-	if not hasMesh then recordWholeFit("SOURCE_WITHOUT_VISIBLE_MESH"); copy:Destroy(); return nil end
-	for _,part in parts do
-		CaptainSpawnAppearance.restoreFlatColor(part,key,id,Color3.fromRGB)
-	end
-	-- New item-box sources have exact named mesh pieces, not arbitrary CFrames from the client.
-	local wardrobePieces = {}
-	if wardrobeSpec then
-		if #parts < 8 or #parts > 45 then copy:Destroy(); return nil end
-		local chest, waist, hood
-		for _, part in parts do
-			local joint, rgb = D.MareWardrobe.resolvePiece(part.Name)
-			if not joint or not part:IsA("MeshPart") then copy:Destroy(); return nil end
-			wardrobePieces[part] = { joint = joint, rgb = rgb }
-			chest = chest or joint == "UpperTorso"
-			waist = waist or joint == "LowerTorso"
-			hood = hood or joint == "Head"
-		end
-		if not chest or not waist or (wardrobeSpec.hideHat and not hood) then copy:Destroy(); return nil end
-	end
-	local bounds, size = copy:GetBoundingBox()
-	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then copy:Destroy(); return nil end
-	local anchor = bodyName and character:FindFirstChild(bodyName) or root
-	if not anchor or not anchor:IsA("BasePart") then copy:Destroy(); return nil end
-	local dest
-	local scale
-	-- 현재 걷기/회전 자세 대신 기존 R15 Motor6D의 중립 관절 좌표를 사용한다.
-	-- 실제 의상 메시만 변환하며 캐릭터 관절과 애니메이션은 수정하지 않는다.
-	local rest = { [root] = CFrame.identity }
-	if not bodyName then
-		local motors = {}
-		local function neutralAttachment(attachment)
-			if not attachment then return nil, nil end
-			local frame = attachment.CFrame
-			local parent = attachment.Parent
-			-- Native R15 endpoints can be inside Spine/Chest bones. CFrame is the
-			-- authored rest offset; Transform would bake the current animation into the fit.
-			while parent and parent:IsA("Bone") do
-				frame = parent.CFrame * frame
-				parent = parent.Parent
-			end
-			if parent and parent:IsA("BasePart") and parent.Parent == character then
-				return parent, frame
-			end
-			return nil, nil
-		end
-		for _, joint in character:GetDescendants() do
-			if joint:IsA("Motor6D") and joint.Part0 and joint.Part1
-				and joint.Part0.Parent == character and joint.Part1.Parent == character then
-				table.insert(motors, joint)
-			-- The enabled avatar joint upgrade also applies to default national outfits.
-			-- Use the actual neutral attachments for either garment path.
-			elseif joint:IsA("AnimationConstraint") then
-				local p0, c0 = neutralAttachment(joint.Attachment0)
-				local p1, c1 = neutralAttachment(joint.Attachment1)
-				if p0 and p1 and p0 ~= p1 then
-					table.insert(motors, { Part0 = p0, Part1 = p1, C0 = c0, C1 = c1 })
-				end
-			end
-		end
-		local function resolveNeutral()
-			for _ = 1, #motors do
-				local changed = false
-				for _, joint in motors do
-					if rest[joint.Part0] and not rest[joint.Part1] then
-						rest[joint.Part1] = rest[joint.Part0] * joint.C0 * joint.C1:Inverse()
-						changed = true
-					elseif rest[joint.Part1] and not rest[joint.Part0] then
-						rest[joint.Part0] = rest[joint.Part1] * joint.C1 * joint.C0:Inverse()
-						changed = true
-					end
-				end
-				if not changed then break end
-			end
-		end
-		resolveNeutral()
-		-- Missing live joint objects must not discard a complete national outfit
-		-- when the same real R15 body still has the exact paired neutral attachments.
-		-- This reads existing anchors only; it never edits the character or uses its animated pose as rest.
-		if not rest[head] or not rest[character:FindFirstChild("LeftLowerLeg")]
-			or not rest[character:FindFirstChild("RightLowerLeg")] or not rest[character:FindFirstChild("RightLowerArm")]
-			or not rest[character:FindFirstChild("LeftLowerArm")] then
-			for _, pair in {
-				{ "HumanoidRootPart", "LowerTorso", "Root" },
-				{ "LowerTorso", "UpperTorso", "Waist" },
-				{ "UpperTorso", "Head", "Neck" },
-				{ "UpperTorso", "LeftUpperArm", "LeftShoulder" },
-				{ "UpperTorso", "RightUpperArm", "RightShoulder" },
-				{ "LeftUpperArm", "LeftLowerArm", "LeftElbow" },
-				{ "RightUpperArm", "RightLowerArm", "RightElbow" },
-				{ "LowerTorso", "LeftUpperLeg", "LeftHip" },
-				{ "LowerTorso", "RightUpperLeg", "RightHip" },
-				{ "LeftUpperLeg", "LeftLowerLeg", "LeftKnee" },
-				{ "RightUpperLeg", "RightLowerLeg", "RightKnee" },
-			} do
-				local p0, p1 = character:FindFirstChild(pair[1]), character:FindFirstChild(pair[2])
-				local key = pair[3] .. "RigAttachment"
-				if p0 and p0:IsA("BasePart") and p1 and p1:IsA("BasePart") and not (rest[p0] and rest[p1]) then
-					local a0, a1 = p0:FindFirstChild(key), p1:FindFirstChild(key)
-					if a0 and a0.ClassName == "Attachment" and a1 and a1.ClassName == "Attachment" then
-						table.insert(motors, { Part0 = p0, Part1 = p1, C0 = a0.CFrame, C1 = a1.CFrame })
-					end
-				end
-			end
-			resolveNeutral()
-		end
-		if not rest[head] then recordWholeFit("R15_NECK_NEUTRAL_NOT_READY"); copy:Destroy(); return nil end
-	end
-	if bodyName == "Head" then
-		scale = head.Size.X * 1.38 / size.X
-		dest = head.CFrame * CFrame.new(0, (head.Size.Y + size.Y * scale) * 0.5 - head.Size.Y * 0.16, 0)
-	elseif bodyName == "LeftFoot" or bodyName == "RightFoot" then
-		scale = math.min(anchor.Size.X * 1.15 / size.X, anchor.Size.Z * 1.20 / size.Z)
-		dest = anchor.CFrame * CFrame.new(0, (size.Y * scale - anchor.Size.Y) * 0.5, -anchor.Size.Z * 0.06)
-	elseif bodyName == "UpperTorso" or bodyName == "LowerTorso" then
-		local waist = bodyName == "LowerTorso"
-		local point = anchor:FindFirstChild(if waist then "WaistFrontAttachment" else "BodyFrontAttachment")
-		local seat = if point and point:IsA("Attachment") then point.Position else Vector3.zero
-		scale = anchor.Size.X * 0.29 / size.X
-		local x = seat.X + (if waist then anchor.Size.X * 0.22 else 0)
-		local y = seat.Y - (if waist then size.Y * scale * 0.25 else 0)
-		local front = captainSourceFront(anchor, garment, x, y, math.max(-seat.Z, anchor.Size.Z * 0.5))
-		-- Seat the back of the original prop, rather than its centre, on the cloth.
-		dest = anchor.CFrame * CFrame.new(x, y, -front - size.Z * scale * 0.5)
-	else
-		-- 신발은 별도 슬롯이므로 옷자락의 끝은 실제 중립 자세의 종아리 하단으로 맞춘다.
-		local left = character:FindFirstChild("LeftLowerLeg")
-		local right = character:FindFirstChild("RightLowerLeg")
-		if not left or not right or not rest[left] or not rest[right] then
-			recordWholeFit("R15_LEG_NEUTRAL_NOT_READY"); copy:Destroy(); return nil
-		end
-		local bottom = math.min(rest[left].Position.Y - left.Size.Y * 0.5, rest[right].Position.Y - right.Size.Y * 0.5)
-		local top = rest[head].Position.Y - head.Size.Y * 0.36
-		if top <= bottom then copy:Destroy(); return nil end
-		if wardrobeSpec then
-			-- A high hood/low coat hem is not the body height. Fit the documented
-			-- real collar-to-shin coordinates, then keep that extra drape/space.
-			local frame = wardrobeSpec.frame
-			local lo, hi = frame.lo, frame.hi
-			local sx, sy, sz = hi[1] - lo[1], hi[2] - lo[2], hi[3] - lo[3]
-			local body = frame.bodyTop - frame.bodyBottom
-			scale = (top - bottom) * sy / (size.Y * body)
-			local offX = (lo[1] + hi[1]) * 0.5 * size.X * scale / sx
-			local offY = bottom + ((lo[2] + hi[2]) * 0.5 - frame.bodyBottom) * (top - bottom) / body
-			local offZ = (lo[3] + hi[3]) * 0.5 * size.Z * scale / sz
-			dest = root.CFrame * CFrame.new(offX, offY, offZ)
-		else
-			scale = (top - bottom) / size.Y
-			dest = root.CFrame * CFrame.new(0, (top + bottom) * 0.5, 0)
-		end
-	end
-	if scale ~= scale or scale <= 0 or scale == math.huge then copy:Destroy(); return nil end
-	copy:ScaleTo(copy:GetScale() * scale)
-	bounds, size = copy:GetBoundingBox()
-	local modelFrame = copy:GetPivot()
-	-- Imported GLBs preserve their relative rotations. Use world-aligned bounds centre to avoid a rotated primary-part offset.
-	copy:PivotTo(dest * CFrame.new(modelFrame.Position - bounds.Position) * modelFrame.Rotation)
-	-- The registered Edo sandals are open footwear: their sole top belongs under
-	-- the native foot, not halfway through it. The single straw hat seats on
-	-- the head crown. Use only the exact regional source pieces verified in Studio.
-	local edoShoe = (bodyName == "LeftFoot" and key == "captain_source_captain_japan_shoe_left")
-		or (bodyName == "RightFoot" and key == "captain_source_captain_japan_shoe_right")
-	local edoHat = bodyName == "Head" and key == "captain_source_captain_japan_hat"
-	if edoShoe or edoHat then
-		local named = if edoShoe then "Footwear sole" else "Tapered straw hat"
-		local seatPart
-		local meshCount = 0
-		for _, part in parts do
-			if part:IsA("MeshPart") and part.MeshId ~= "" then
-				meshCount += 1
-				if part.Name == named then seatPart = part end
-			end
-		end
-		if seatPart and meshCount == (if edoShoe then 4 else 1) then
-			local cf = anchor.CFrame:ToObjectSpace(seatPart.CFrame)
-			local extentY = (math.abs(cf.RightVector.Y) * seatPart.Size.X
-				+ math.abs(cf.UpVector.Y) * seatPart.Size.Y
-				+ math.abs(cf.LookVector.Y) * seatPart.Size.Z) * 0.5
-			local delta = if edoShoe then -anchor.Size.Y * 0.5 - (cf.Position.Y + extentY)
-				else anchor.Size.Y * 0.5 - 0.02 - (cf.Position.Y - extentY)
-			if delta == delta and math.abs(delta) <= 0.35 then
-				copy:PivotTo(copy:GetPivot() + anchor.CFrame.UpVector * delta)
-			end
-		end
-	end
-	for _, part in parts do
-		if not part.Parent then continue end
-		if not part:IsA("MeshPart") then part.Transparency = 1 end
-		local target = anchor
-		if wardrobeSpec then
-			local slot = wardrobePieces[part]
-			target = slot and character:FindFirstChild(slot.joint)
-			if not (target and target:IsA("BasePart") and rest[target]) then copy:Destroy(); return nil end
-			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
-			local rgb = slot.rgb
-			local raw = part.Color
-			if rgb and (part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic)
-				and part.TextureID == "" and part.MaterialVariant == "" and not part:FindFirstChildOfClass("SurfaceAppearance") then
-				if math.abs(raw.R - 163/255) <= 1/255 and math.abs(raw.G - 162/255) <= 1/255 and math.abs(raw.B - 165/255) <= 1/255 then
-					part.Color = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
-				end
-				part.Material = if rgb[4] then Enum.Material.Metal else Enum.Material.Fabric
-				part.Reflectance = if rgb[4] then 0.025 else 0
-			end
-		elseif not bodyName then
-			local rel = root.CFrame:PointToObjectSpace(part.Position)
-			local word = part.Name:lower()
-			local limb
-			-- 원본 재단 이름으로 부위를 분리하고 좌우는 실제 R15 관절 위치로 결정한다.
-			local segment
-			if word:find("sleeve") or word:find("cuff") or word:find("shoulder wing") then
-				segment = if word:find("facing") or word:find("cuff") then "LowerArm" else "UpperArm"
-			elseif word:find("ankle tie") or word:find("daenim") then
-				segment = "LowerLeg"
-			elseif word:find("trouser") or word:find("breeches") or word:find("baji") then
-				segment = "UpperLeg"
-			elseif word:find("skirt") or word:find("chima") or word:find("hakama") or word:find("hem")
-				or word:find("obi") or word:find("lower wrap") or word:find("waist") or word:find("belt")
-				or word:find("woven closure") then
-				limb = "LowerTorso"
-			else
-				limb = "UpperTorso"
-			end
-			if segment then
-				local left = character:FindFirstChild("Left" .. segment)
-				local right = character:FindFirstChild("Right" .. segment)
-				if not left or not right or not rest[left] or not rest[right] then copy:Destroy(); return nil end
-				target = if math.abs(rel.X - rest[left].Position.X) <= math.abs(rel.X - rest[right].Position.X) then left else right
-			else
-				target = character:FindFirstChild(limb)
-			end
-			if not target or not rest[target] then copy:Destroy(); return nil end
-			-- 중립 착용 위치에서 현재 실제 관절 자세로 옮겨 움직이는 중에도 어긋나지 않게 한다.
-			part.CFrame = target.CFrame * (root.CFrame * rest[target]):ToObjectSpace(part.CFrame)
-		end
-		if target:IsA("BasePart") then
-			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, false, true
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0, weld.Part1, weld.Parent = target, part, part
-		end
-	end
-	copy.Parent = character
-	recordWholeFit("REGISTERED_MODEL_MOUNTED")
-	-- 이미 맞춘 단일 고정형 원본은 주민과 같은 공식 Accessory 구조로 전환한다.
-	if bodyName then
-		local wearableKey = key:gsub("^captain_source_", "")
-		local converted = D.OfficialAdvancedRig.convertWearable(copy, wearableKey, anchor, character, Instance.new, Enum.AccessoryType)
-		if converted then copy:Destroy(); return converted end
-	end
-	return copy
 end
 
-local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly)
+-- [기본 헤어 2026-12-23 복장 오류: 선장실에서 머리를 고르지 않은 선장은 대머리 블록 머리로 보였다]
+-- 고르지 않았으면 나라 문화권·성별에 맞는 기존 맞춤 헤어(선장실 목록, 실측 맞춤 있음)를 기본으로 씌운다. 모자는 그대로 둔다.
+local DEFAULT_CAPTAIN_HAIR = {
+	male = { japan = "hair_low_bun", china = "hair_low_bun", korea = "hair_low_bun",
+		ottoman = "hair_buzzed", desert = "hair_buzzed", swahili = "hair_buzzed", malabar = "hair_buzzed", wafrica = "hair_buzzed", seasia = "hair_buzzed" },
+	female = { korea = "hair_low_bun", -- 1517 조선 여성: 뒤로 낮게 쪽진 머리(땋아 올린 왕관형 아님)
+		 china = "hair_buns", japan = "hair_low_bun",
+		ottoman = "hair_side_braid", desert = "hair_side_braid", swahili = "hair_side_braid", malabar = "hair_side_braid", wafrica = "hair_side_braid", seasia = "hair_side_braid" },
+}
+-- [모자 높이 자동 보정 2026-12-23 Studio 착용 검사 run 51258581029: 15국 선장 모자가 눈까지 내려와 얼굴을 덮음]
+-- 모자 자산마다 부착 기준점이 달라 높이가 제각각이다. 씌운 뒤 실제 모자 아래 끝을 재서
+-- 눈썹 위(머리 중심 + 머리 높이의 15%)보다 낮으면 올리고, 머리 꼭대기보다 0.25 이상 뜨면 내린다. 머리 접합(Weld)의 머리 쪽 값만 옮긴다.
+local CAPTAIN_WRAP_WORDS = { "turban", "kofia", "bonnet", "fez", "kerchief", "veil", "hood", "wrap", "coif", "scarf" }
+local function captainIsWrap(hat)
+	if not hat then return false end
+	local key = string.lower(tostring(hat:GetAttribute("CaptainVisualSourceKey") or hat:GetAttribute("CaptainSlotKey") or ""))
+	-- The national default wrapped headwear uses a generic key; detect its actual model too.
+	if key:match("captain_source_captain_ottoman_hat") or key:match("captain_source_captain_malabar_hat")
+		or key:match("captain_source_captain_swahili_hat") then return true end
+	for _, word in CAPTAIN_WRAP_WORDS do if key:find(word,1,true) then return true end end
+	for _, piece in hat:GetDescendants() do
+		if piece:IsA("BasePart") and piece.Transparency < .95 then
+			local name=piece.Name:lower()
+			for _, word in CAPTAIN_WRAP_WORDS do if name:find(word,1,true) then return true end end
+		end
+	end
+	return false
+end
+local function captainTopInHead(head, piece)
+	local top=-math.huge
+	local half=piece.Size/2
+	for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do
+		top=math.max(top,head.CFrame:PointToObjectSpace(piece.CFrame*Vector3.new(x*half.X,y*half.Y,z*half.Z)).Y)
+	end end end
+	return top
+end
+local function captainHatAttached(hat,head)
+	if not (hat and head and hat.Parent==head.Parent and hat:GetAttribute("MareCaptainSlot")==true) then return false end
+	for _,j in hat:GetDescendants() do
+		if j:IsA("Weld") or j:IsA("ManualWeld") or j:IsA("Motor6D") or j:IsA("WeldConstraint") then
+			local other=if j.Part0==head then j.Part1 elseif j.Part1==head then j.Part0 else nil
+			if other and other:IsDescendantOf(hat) and j.Enabled then return true end
+		end
+	end
+	return false
+end
+-- Exactly the mounted CaptainHair slot; never hide a beard, a face or an unrelated rig piece.
+-- Server Transparency is reversible for every viewer. A different writer's later value is preserved.
+local function coverCaptainHairUnderWrap(character)
+	local head=character:FindFirstChild("Head")
+	local hair=character:FindFirstChild("CaptainHair")
+	local hat=character:FindFirstChild("CaptainHat")
+	if not (hair and hair:GetAttribute("MareCaptainSlot")==true and head and head:IsA("BasePart")) then return end
+	local top=-math.huge
+	if captainHatAttached(hat,head) and captainIsWrap(hat) then
+		for _,piece in hat:GetDescendants() do
+			if piece:IsA("MeshPart") and piece.MeshId~="" and piece.Transparency<.95 then
+				top=math.max(top,captainTopInHead(head,piece))
+			end
+		end
+	end
+	for _,piece in hair:GetDescendants() do
+		if piece:IsA("BasePart") then
+			local prev=piece:GetAttribute("MareCaptainBeforeWrap")
+			local over=top>-math.huge and captainTopInHead(head,piece)>top+.1
+			if over and prev==nil and piece.Transparency<.95 then
+				piece:SetAttribute("MareCaptainBeforeWrap",piece.Transparency);piece.Transparency=1
+			elseif not over and type(prev)=="number" then
+				if piece.Transparency==1 then piece.Transparency=prev end
+				piece:SetAttribute("MareCaptainBeforeWrap",nil)
+			end
+		end
+	end
+end
+
+local function fitCaptainHatHeight(character, hat)
+	local head = character:FindFirstChild("Head")
+	if not (head and head:IsA("BasePart")) or hat:GetAttribute("MareCaptainHatSeat")==true or captainIsWrap(hat) then return end
+	local lo = math.huge
+	for _, p in hat:GetDescendants() do
+		if p:IsA("BasePart") and p.Transparency < 0.95 then
+			local cf, half = p.CFrame, p.Size / 2
+			for _, sx in { -1, 1 } do for _, sy in { -1, 1 } do for _, sz in { -1, 1 } do
+				lo = math.min(lo, head.CFrame:PointToObjectSpace(cf * Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)).Y)
+			end end end
+		end
+	end
+	if lo == math.huge then return end
+	-- 머리 기준 좌표(머리가 기울어도 머리 위쪽 축으로만 잰다, ChatGPT 검수 #20950)
+	local brow = head.Size.Y * 0.15
+	local top = head.Size.Y / 2
+	local delta = if lo < brow then brow - lo elseif lo > top + 0.25 then (top - 0.05) - lo else 0
+	if math.abs(delta) < 0.03 then return end
+	delta = math.clamp(delta, -1.2, 1.2)
+	local moved = false
+	for _, j in hat:GetDescendants() do
+		if j:IsA("Weld") or j:IsA("Motor6D") or j:IsA("ManualWeld") then
+			-- 머리 쪽 값 앞에 곱해 머리 local Y 로만 옮긴다(부착점 회전축을 따라 옆으로 새지 않게)
+			if j.Part1 == head then j.C1 = CFrame.new(0, delta, 0) * j.C1; moved = true
+			elseif j.Part0 == head then j.C0 = CFrame.new(0, delta, 0) * j.C0; moved = true end
+		end
+	end
+	if moved then hat:SetAttribute("CaptainHatLift", math.floor(delta * 100 + 0.5) / 100) end
+end
+
+-- Shoes are one transaction: a complete same-version pair, or neither.
+-- Never hide the native feet; a failed/late source must not remove a working pair.
+local function applyCaptainShoePair(character, human, nationId, garment)
+	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return false end
+	local prefix = "captain_" .. nationId .. "_shoe_"
+	local sides = {
+		{ key=prefix .. "left", name="CaptainLeftShoe", body="LeftFoot", point="LeftFootAttachment", kind=Enum.AccessoryType.LeftShoe },
+		{ key=prefix .. "right", name="CaptainRightShoe", body="RightFoot", point="RightFootAttachment", kind=Enum.AccessoryType.RightShoe },
+	}
+	local previous = {}
+	for i, side in sides do
+		local old = character:FindFirstChild(side.name)
+		if old and old:GetAttribute("MareCaptainSlot") ~= true then return false end -- never replace an unrelated slot
+		previous[i] = old
+	end
+	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+	local shelf = lib and lib:FindFirstChild("People")
+	local pending = false
+	local function mounted(item, side, id)
+		local foot = character:FindFirstChild(side.body)
+		if not (item and item.Parent == character and foot and foot:IsA("BasePart")
+			and item:GetAttribute("RegisteredAssetId") == id) then return false end
+		if item:IsA("Accessory") then
+			local handle = item:FindFirstChild("Handle")
+			local weld = handle and handle:FindFirstChild("AccessoryWeld")
+			return handle ~= nil and handle:IsA("MeshPart") and handle.MeshId ~= "" and handle.Transparency < .95
+				and CaptainSpawnAppearance.isAttached(item, character) and weld.Enabled
+				and ((weld.Part0 == handle and weld.Part1 == foot) or (weld.Part1 == handle and weld.Part0 == foot))
+		end
+		local visible = false
+		for _, part in item:GetDescendants() do
+			if part:IsA("MeshPart") and part.MeshId ~= "" and part.Transparency < .95 then
+				visible = true
+				local attached = false
+				for _, weld in part:GetChildren() do
+					if weld:IsA("WeldConstraint") and weld.Enabled
+						and ((weld.Part0 == foot and weld.Part1 == part) or (weld.Part1 == foot and weld.Part0 == part)) then
+						attached = true; break
+					end
+				end
+				if not attached then return false end
+			end
+		end
+		return visible
+	end
+	local function prepare(side, key, id, native)
+		local copy
+		local tempName = side.name .. "_PendingPair"
+		if native then
+			local template, handle = findCaptainWearable(key)
+			local foot = character:FindFirstChild(side.body)
+			local target = foot and foot:FindFirstChild(side.point)
+			local sourcePoint = handle and handle:FindFirstChild(side.point)
+			local layer = handle and handle:FindFirstChildOfClass("WrapLayer")
+			if not (template and template.AccessoryType == side.kind and target and target:IsA("Attachment")
+				and sourcePoint and sourcePoint:IsA("Attachment")) then return nil end
+			if layer and not (layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= ""
+				and foot:FindFirstChildOfClass("WrapTarget")) then return nil end
+			copy = template:Clone()
+			copy.Name = tempName
+			copy:SetAttribute("RegisteredAssetId", id)
+			if not pcall(human.AddAccessory, human, copy) then copy:Destroy(); return nil end
+		else
+			local ok, result = pcall(fitCaptainSource, character, key, tempName, side.body, nil, garment)
+			if not ok then
+				local partial = character:FindFirstChild(tempName)
+				if partial and partial:GetAttribute("RegisteredAssetId") == id then partial:Destroy() end
+				return nil
+			end
+			copy = result
+		end
+		if not mounted(copy, side, id) then
+			if copy then copy:Destroy() end
+			return nil
+		end
+		return copy
+	end
+	for _, version in { "native", "_v2", "" } do
+		local native = version == "native"
+		local leftKey = if native then sides[1].key else "captain_source_" .. sides[1].key .. version
+		local rightKey = if native then sides[2].key else "captain_source_" .. sides[2].key .. version
+		local leftId, rightId = D.AssetIds["People/" .. leftKey], D.AssetIds["People/" .. rightKey]
+		if type(leftId) ~= "number" or leftId <= 0 or type(rightId) ~= "number" or rightId <= 0 or leftId == rightId then continue end
+		if previous[1] and previous[2]
+			and previous[1]:GetAttribute("CaptainSlotKey") == sides[1].key
+			and previous[2]:GetAttribute("CaptainSlotKey") == sides[2].key
+			and mounted(previous[1], sides[1], leftId) and mounted(previous[2], sides[2], rightId) then
+			return pending
+		end
+		if not (shelf and shelf:FindFirstChild(leftKey) and shelf:FindFirstChild(rightKey)) then
+			pending = true; continue
+		end
+		local left = prepare(sides[1], leftKey, leftId, native)
+		if not left then continue end
+		local right = prepare(sides[2], rightKey, rightId, native)
+		if not right or not mounted(left, sides[1], leftId) or not mounted(right, sides[2], rightId) then
+			left:Destroy(); if right then right:Destroy() end
+			continue
+		end
+		-- Both are attached to the correct foot before any old shoe is removed.
+		for i, item in {left, right} do
+			local side = sides[i]
+			item:SetAttribute("MareCaptainSlot", true)
+			item:SetAttribute("CaptainSlotKey", side.key)
+			if not native then item:SetAttribute("CaptainVisualSourceKey", if i == 1 then leftKey else rightKey) end
+		end
+		for i, side in sides do
+			if previous[i] then previous[i]:Destroy() end
+			(if i == 1 then left else right).Name = side.name
+		end
+		return pending
+	end
+	-- No verified matched pair: remove only stale owned halves, never alter the rig or bare feet.
+	for _, item in previous do if item then item:Destroy() end end
+	return pending
+end
+
+local queueCaptainAppearanceLater -- 아래에서 정의(착용품 선반 미도착 시 재시도)
+-- The actual low_bun one-piece source contains a face/portrait mesh (Studio 51522854347).
+-- The exact source rejection is shared with residents; saved choices remain untouched.
+local function resolveCaptainHairFallback(character, roomHair)
+	if not roomHair or roomHair.key ~= "hair_low_bun" then return roomHair, false, false end
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = library and library:FindFirstChild("People")
+	local source, id = D.MareWardrobe.roomSource(people, D.AssetIds, roomHair.key)
+	local old = character:FindFirstChild("CaptainHair")
+	local bad = D.MareWardrobe.knownWrongLowBunImport(source, id)
+		or (old and old:GetAttribute("MareCaptainSlot") == true
+			and D.MareWardrobe.knownWrongLowBunImport(old, old:GetAttribute("RegisteredAssetId")))
+	if not bad then return roomHair, false, false end
+	-- Never use an unverified female head-shaped hair model as a replacement.
+	-- For men the existing short hair was actually worn with the same block head.
+	if character:GetAttribute("CaptainResolvedGender") ~= "male" then return nil, true, false end
+	local fallback, fallbackId = D.MareWardrobe.roomSource(people, D.AssetIds, "hair_buzzed")
+	if fallbackId ~= 86707391410311 then return nil, true, false end
+	if not fallback then return nil, true, true end
+	local count = 0
+	for _, mesh in fallback:GetDescendants() do
+		if mesh:IsA("MeshPart") and mesh.MeshId ~= "" and mesh.Transparency < .95 then
+			local meshId = tostring(mesh.MeshId):match("^rbxassetid://(%d+)$") or tostring(mesh.MeshId):match("[?&]id=(%d+)")
+			if meshId ~= "89823394556030" or mesh.TextureID ~= "" or mesh:FindFirstChildOfClass("SurfaceAppearance") then return nil, true, false end
+			count += 1
+		end
+	end
+	if count ~= 1 then return nil, true, false end
+	return D.MareWardrobe.roomChoice("hair", "hair_buzzed"), true, false
+end
+
+local function applyCaptainSeparateSlots(character, human, nationId, suppressHat, garment, accessoryOnly, wardrobe, year)
+	local slotMissing = false
+	local roomHair = D.MareWardrobe.roomChoice("hair", wardrobe and wardrobe.roomHair)
+	local defaultHair = false
+	if not roomHair then
+		local gender = character:GetAttribute("CaptainResolvedGender")
+		local nation = D.Ports.Nations[nationId or ""]
+		local culture = nation and D.PortCultures.REGION[nation.startPort]
+		local pick = (gender == "male" or gender == "female") and ((DEFAULT_CAPTAIN_HAIR[gender][culture or ""])
+			or (if gender == "male" then "hair_simpleparted" else "hair_low_bun")) or nil
+		roomHair = pick and D.MareWardrobe.roomChoice("hair", pick)
+		defaultHair = roomHair ~= nil
+		-- [기본 머리 색] 고르지 않은 기본 머리는 원본(밝은 금빛)색 대신 문화권 자연 머리색으로 염색한다.
+		if defaultHair and not (wardrobe and wardrobe.roomHairColor) then
+			local dark = { korea = true, china = true, japan = true, ottoman = true, desert = true, swahili = true,
+				malabar = true, wafrica = true, seasia = true, iberia = true, italy = true }
+			wardrobe = table.clone(wardrobe or {})
+			wardrobe.roomHairColor = if dark[culture or ""] then "dye_ebony" else "dye_umber"
+		end
+	end
+	local blockedLowBun, fallbackPending
+	roomHair, blockedLowBun, fallbackPending = resolveCaptainHairFallback(character, roomHair)
+	-- Track the current requested room/default hair separately from a successfully mounted slot.
+	-- A late People arrival can outlast the bounded retries, especially for unsaved default hair.
+	if not accessoryOnly then
+		character:SetAttribute("MareRequestedHairKey", if fallbackPending then "hair_buzzed" elseif roomHair then roomHair.key else nil)
+	end
+	if blockedLowBun then
+		defaultHair = true -- a temporary fallback must not suppress the nation's existing hat
+		if fallbackPending and not accessoryOnly then slotMissing = true end
+		if roomHair and not (wardrobe and wardrobe.roomHairColor) then
+			wardrobe = table.clone(wardrobe or {})
+			wardrobe.roomHairColor = "dye_ebony"
+		end
+	end
+	local roomBeard = D.MareWardrobe.roomChoice("beard", wardrobe and wardrobe.roomBeard)
+	-- [2026-12-24 오너 실기기: 여자 주인공에 콧수염] 여성 선장은 저장된 수염이 있어도 붙이지 않는다(기존 부착물은 아래에서 제거).
+	if character:GetAttribute("CaptainResolvedGender") == "female" then roomBeard = nil end
+	local roomAccessory = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe and wardrobe.roomAccessory)
+	local koreanGender = if nationId == "korea" then character:GetAttribute("CaptainResolvedGender") else nil
+	-- [명] 기본 모자(베이지 둥근 모자)는 1517 명 복식과 맞지 않는다 → 기본 헤어(상투·쪽)가 장착되면 모자를 쓰지 않는다.
+	local mingGender = if nationId == "china" then character:GetAttribute("CaptainResolvedGender") else nil
+	local explicitHat = roomAccessory and roomAccessory.slot == "hat"
+	-- These twelve national defaults have distinct registered male and female v2 originals.
+	-- A female source that is pending or will not fit must not select an unverified male/generic fallback.
+	local femaleHatPair = if not explicitHat and character:GetAttribute("CaptainResolvedGender") == "female"
+		and (roomAccessory or not wardrobe or not wardrobe.roomAccessory or wardrobe.roomAccessory == "") then ({
+		england = { 87532293820392, 87534761562096 },
+		netherlands = { 122184117624519, 78157635044723 },
+		france = { 96833784555142, 110800935041953 },
+		portugal = { 85956576682362, 98652499792900 },
+		spain = { 104527853724306, 77594057604397 },
+		venice = { 71296845024151, 132993602395221 },
+		sweden = { 84446960629885, 127140167284078 },
+		denmark = { 98416776629204, 100684807783306 },
+		ottoman = { 92302894934339, 120766763715264 },
+		swahili = { 77406765638502, 128092536629953 },
+		malabar = { 140087320237304, 132603647728230 },
+		new_spain = { 125995071205590, 140209085463408 },
+	})[nationId] else nil
+	local defaultKoreanHat = if koreanGender == "male" and not explicitHat
+		and D.AssetIds["People/acc_korea_gat"] == 124934367570685 then D.MareWardrobe.roomChoice("sharedAccessory", "acc_korea_gat") else nil
+	-- Exact default male morion is a later European helmet, not a 1517 indigenous captain's headwear.
+	-- Its registered GLB has named Morion brim/bowl/comb and rivets. Do not substitute an unverified legacy hat.
+	local earlyNewSpainMorion = nationId == "new_spain" and year == 1517
+		and character:GetAttribute("CaptainResolvedGender") == "male" and not explicitHat
+		and D.AssetIds["People/captain_source_captain_new_spain_hat_v2"] == 140209085463408
+	local sharedHairMounted = false
 	for _, slot in CAPTAIN_SEPARATE_SLOTS do
+		if slot.shoe then continue end -- paired path below
 		if accessoryOnly and slot.suffix ~= "accessory" then continue end
 		local old = character:FindFirstChild(slot.name)
 		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
-		if suppressHat and slot.suffix == "hat" then
+		if earlyNewSpainMorion and slot.suffix == "hat" then
+			-- Clear only this exact owned default; do not touch a saved/custom or otherwise mounted hat.
+			if old and old:GetAttribute("CaptainSlotKey") == "captain_new_spain_hat"
+				and old:GetAttribute("CaptainVisualSourceKey") == "captain_source_captain_new_spain_hat_v2"
+				and old:GetAttribute("RegisteredAssetId") == 140209085463408 then old:Destroy() end
+			continue
+		end
+		if (suppressHat or sharedHairMounted) and slot.suffix == "hat" then
 			if old then old:Destroy() end
 			continue
 		end
 		local isHair = slot.suffix == "hair"
+		if isHair and old and D.MareWardrobe.knownWrongLowBunImport(old, old:GetAttribute("RegisteredAssetId")) then
+			-- A proven wrong whole face mesh must not be retained when new hair is unavailable.
+			old:Destroy()
+			old = nil
+		end
+		-- Reuse the original resident model; don't remove the old piece before the new welds are verified.
+		local room = if isHair then roomHair elseif slot.suffix == "beard" then roomBeard
+			elseif roomAccessory and roomAccessory.slot == slot.suffix then roomAccessory
+			elseif slot.suffix == "hat" then defaultKoreanHat else nil
+		if slot.suffix == "beard" and not room then
+			if old then old:Destroy() end
+			continue
+		end
+		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
+			local fitted
+			local runtime = D.MareWardrobe.dyeRuntime({ make = Instance.new, frame = CFrame.new, angles = CFrame.Angles, color = Color3.fromRGB,
+				fabric = Enum.Material.Fabric, smoothPlastic = Enum.Material.SmoothPlastic }, wardrobe)
+			-- Only an automatic Joseon hairstyle gets a dark natural default. Explicit saved dyes always win.
+			if isHair and defaultHair and (koreanGender or mingGender) and not runtime.dye then
+				local ebony = D.MareWardrobe.roomChoice("hairColor", "dye_ebony")
+				if ebony then runtime.dye, runtime.dyeKey = ebony.rgb, ebony.key end
+			end
+			if D.MareWardrobe.roomModelMounted(old, character, D.AssetIds, room, runtime.dyeKey) then fitted = old
+			else
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				local people = library and library:FindFirstChild("People")
+				local copy = D.MareWardrobe.fitRoomModel(character, people, D.AssetIds, room, slot.name, runtime)
+				if copy then
+					copy.Parent = character
+					if D.MareWardrobe.roomModelMounted(copy, character, D.AssetIds, room, runtime.dyeKey) then fitted = copy else copy:Destroy() end
+				end
+			end
+			if fitted then
+				if old and old ~= fitted then old:Destroy() end
+				if isHair then
+					-- 직접 고른 헤어만 모자를 대신한다. 기본 헤어는 나라 모자와 함께 쓴다.
+					sharedHairMounted = not blockedLowBun and (not defaultHair or ((koreanGender == "female" or mingGender ~= nil) and not explicitHat))
+					character:SetAttribute("MareSharedHairKey", room.key)
+				end
+				continue
+			end
+		end
+		if room and character:GetAttribute("MareOfficialRigJoints") == 52 then
+			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+			local shelf = lib and lib:FindFirstChild("People")
+			if not (shelf and shelf:FindFirstChild(room.key)) then slotMissing = true end
+		end
+		if slot.suffix == "beard" then continue end -- preserve the previous beard if the replacement is unavailable
+		if isHair and blockedLowBun then
+			-- Keep any previously safe mounted style; otherwise leave the basic head/hat visible.
+			-- Do not allow the generic regional fallback to reintroduce an unverified face mesh.
+			character:SetAttribute("MareSharedHairKey", old and old:GetAttribute("CaptainSlotKey") or nil)
+			continue
+		end
 		local key = if isHair then character:GetAttribute("MareSharedHairKey") else "captain_" .. (nationId or "none") .. "_" .. slot.suffix
 		if not key then
-			if isHair and old then old:Destroy() end
+			-- Keep a previously mounted hairstyle while the requested room source is still arriving.
+			if isHair and old and not roomHair then old:Destroy() end
 			continue
 		end
 		if slot.suffix == "accessory" and character:GetAttribute("MareHiddenBundledAccessory") == key then
-			if old and old:GetAttribute("CaptainSlotKey") == key then old:Destroy() end
+			if old and (old:GetAttribute("CaptainSlotKey") == key or old:GetAttribute("MareCaptainRoomModel") == true) then old:Destroy() end
 			continue
 		end
+		local femaleDefaultHat = slot.suffix == "hat" and femaleHatPair
+			and D.AssetIds["People/captain_source_" .. key .. "_f_v2"] == femaleHatPair[1]
+			and D.AssetIds["People/captain_source_" .. key .. "_v2"] == femaleHatPair[2]
 		local template, handle, registered
-		if CAPTAIN_WEARABLE_NATIONS[nationId] then
+		if CAPTAIN_WEARABLE_NATIONS[nationId] and not femaleDefaultHat then
 			template, handle, registered = findCaptainWearable(key)
 		end
 		-- 호환되는 본체 부착점이나 네이티브 신발만 기존 Accessory 경로로 장착한다.
@@ -565,31 +725,75 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 				end
 				if valid then break end
 			end
-			if slot.shoe then
-				local left = slot.suffix == "shoe_left"
-				local shoeType = if left then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
-				local foot = character:FindFirstChild(if left then "LeftFoot" else "RightFoot")
-				local footPoint = if left then "LeftFootAttachment" else "RightFootAttachment"
-				local target = foot and foot:FindFirstChild(footPoint)
-				local layer = handle:FindFirstChildOfClass("WrapLayer")
-				valid = valid and template.AccessoryType == shoeType and target ~= nil and target:IsA("Attachment")
-				if layer then
-					valid = valid and layer.Enabled and layer.CageMeshId ~= "" and layer.ReferenceMeshId ~= ""
-						and foot:FindFirstChildOfClass("WrapTarget") ~= nil
-				end
-			end
 		end
 		-- 공유 헤어는 실제 HairAttachment가 있는 원본만 착용한다. 모자 피팅으로 머리를 대체하지 않는다.
-		local visualKey = if isHair then nil else "captain_source_" .. key
+		local baseVisualKey = if isHair then nil else "captain_source_" .. key
+		local visualCandidates = {}
+		local jobVisualKey
+		local function addVisualCandidate(candidate)
+			local id = candidate and D.AssetIds["People/" .. candidate]
+			if type(id) == "number" and id > 0 then table.insert(visualCandidates,candidate); return true end
+			return false
+		end
+		if baseVisualKey then
+			if slot.suffix == "accessory" then
+				local origin = character:GetAttribute("CaptainOrigin")
+				if type(origin) == "string" and D.Specialties.OriginById[origin] then
+					local jobKey = "captain_source_captain_job_" .. origin
+					if origin == "clergy" then
+						local nationRow = D.Ports.Nations[nationId or ""]
+						local culture = nationRow and D.PortCultures.REGION[nationRow.startPort]
+						-- 1517 New Spain indigenous communities: do not assign an anachronistic Christian rosary.
+						-- These are plausible default clergy tools, not claims of one religion for all residents.
+						local faith = if nationId == "new_spain" then nil
+							elseif culture == "ottoman" or culture == "desert" or culture == "swahili" then "islam"
+							elseif culture == "malabar" then "hindu"
+							elseif culture == "korea" or culture == "china" or culture == "japan" or culture == "seasia" then "buddhist"
+							elseif nationId == "england" or nationId == "netherlands" or nationId == "france" or nationId == "portugal" or nationId == "spain" or nationId == "venice" or nationId == "sweden" or nationId == "denmark" then "christian"
+							else nil
+						jobKey = if faith then jobKey .. "_" .. faith else nil
+					end
+					if addVisualCandidate(jobKey) then jobVisualKey = jobKey end
+				end
+			end
+			if slot.suffix == "hat" and character:GetAttribute("CaptainResolvedGender") == "female" then
+				addVisualCandidate(baseVisualKey .. "_f_v2")
+			end
+			if not femaleDefaultHat then
+				addVisualCandidate(baseVisualKey .. "_v2")
+				addVisualCandidate(baseVisualKey)
+			end
+		end
+		local visualKey = visualCandidates[1]
 		local visualId = visualKey and D.AssetIds["People/" .. visualKey]
-		local activeId = if valid then registered else visualId
+		local activeId = if jobVisualKey then visualId elseif valid then registered else visualId
+		local waistRule = if slot.suffix=="accessory"
+			and not (roomAccessory and roomAccessory.slot=="accessory")
+			and (roomAccessory or not wardrobe or not wardrobe.roomAccessory or wardrobe.roomAccessory=="")
+			then WAIST_ACCESSORY_RULES[nationId] else nil
+		local waistOriginal = waistRule and waistAccessorySourceMeshes(waistRule)
+		local function retainAtCurrentTarget(item, id)
+			if not waistOriginal or id~=waistRule.id or item:GetAttribute("MareCaptainRoomModel")==true
+				or item:GetAttribute("CaptainVisualSourceKey")~=waistRule.key
+				or item:GetAttribute("CaptainSourceKey")~=waistRule.key then return true end
+			return waistAccessoryMounted(character,item,waistOriginal,waistRule)
+		end
 		local fitGarmentId = if slot.suffix == "accessory" then (garment and garment:IsA("Model")
 			and garment:GetAttribute("RegisteredAssetId") or 0) else nil
 		if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == activeId
 			and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
-			and (valid or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId) then continue end
+			and ((valid and not jobVisualKey) or old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId)
+			and retainAtCurrentTarget(old,activeId) then continue end
 		local fitted
-		if valid then
+		-- Explicit room accessory was handled above. For default accessories prefer a valid job tool,
+		-- then the nation's native/registered fallback, never remove a mounted item before fit works.
+		if jobVisualKey then
+			fitted = fitCaptainSource(character, jobVisualKey, slot.name, "LowerTorso", nil, garment)
+			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
+		end
+		if not fitted and valid then
+			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == registered
+				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character)) then continue end
 			local copy = template:Clone()
 			copy.Name = slot.name
 			copy:SetAttribute("RegisteredAssetId", registered)
@@ -600,22 +804,53 @@ local function applyCaptainSeparateSlots(character, human, nationId, suppressHat
 		if not fitted and not isHair then
 			if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == visualId
 				and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
-				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId then continue end
-			local target = if slot.suffix == "hat" then "Head" elseif slot.suffix == "shoe_left" then "LeftFoot"
-				elseif slot.suffix == "shoe_right" then "RightFoot"
+				and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId
+				and retainAtCurrentTarget(old,visualId) then continue end
+			local target = if slot.suffix == "hat" then "Head"
 				elseif CAPTAIN_CHEST_CHARMS[nationId] then "UpperTorso" else "LowerTorso"
-			fitted = fitCaptainSource(character, visualKey, slot.name, target, nil, garment)
+			for _, candidate in visualCandidates do
+				if candidate == jobVisualKey then continue end
+				local candidateId = D.AssetIds["People/" .. candidate]
+				if old and old:GetAttribute("CaptainSlotKey") == key and old:GetAttribute("RegisteredAssetId") == candidateId
+					and (not old:IsA("Accessory") or CaptainSpawnAppearance.isAttached(old,character))
+					and old:GetAttribute("CaptainAccessoryOverGarment") == fitGarmentId
+					and retainAtCurrentTarget(old,candidateId) then
+					fitted = old
+					break
+				end
+				local exactWaist = waistRule and candidate==waistRule.key and candidateId==waistRule.id
+				if exactWaist and not waistOriginal then continue end
+				fitted = fitCaptainSource(character, candidate, slot.name, if exactWaist then "LowerTorso" else target, nil, garment)
+				if exactWaist and fitted and not waistAccessoryMounted(character,fitted,waistOriginal,waistRule) then fitted:Destroy(); fitted=nil end
+				if fitted then fitted:SetAttribute("CaptainVisualSourceKey",candidate); break end
+			end
+			if fitted == old and fitted then continue end
 			if fitted and fitGarmentId ~= nil then fitted:SetAttribute("CaptainAccessoryOverGarment", fitGarmentId) end
 		end
+		if visualKey and type(D.AssetIds["People/" .. visualKey]) == "number" then
+			local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+			local shelf = lib and lib:FindFirstChild("People")
+			if not (shelf and shelf:FindFirstChild(visualKey)) then slotMissing = true end
+		end
+		if fitted and slot.suffix == "hat" then fitCaptainHatHeight(character, fitted) end
 		if fitted then
 			fitted:SetAttribute("MareCaptainSlot", true)
 			fitted:SetAttribute("CaptainSlotKey", key)
 			if old then old:Destroy() end
+		elseif femaleDefaultHat and old and old:GetAttribute("MareCaptainRoomModel") ~= true
+			and old:GetAttribute("CaptainSlotKey") == key
+			and old:GetAttribute("CaptainVisualSourceKey") == baseVisualKey .. "_v2"
+			and old:GetAttribute("RegisteredAssetId") == femaleHatPair[2] then
+			-- Only an exact owned same-country male default is additionally removed.
+			old:Destroy()
 		elseif old and old:GetAttribute("CaptainSlotKey") ~= key then
 			-- 다른 국가의 소품은 새 실물 실패 때도 잘못 표시하지 않는다.
 			old:Destroy()
 		end
 	end
+	if not accessoryOnly and applyCaptainShoePair(character, human, nationId, garment) then slotMissing = true end
+	coverCaptainHairUnderWrap(character)
+	if slotMissing and queueCaptainAppearanceLater then queueCaptainAppearanceLater(character) end
 end
 
 -- [주인공 복장] 등록된 실물 의상만 착용한다. 원화 번호는 기존 저장값 그대로 사용한다.
@@ -662,7 +897,8 @@ local function tryWardrobe(character, human, item, old)
 	local template, handle, nativeId = findCaptainWearable(item.native)
 	local nativeReady = template and handle and handle:FindFirstChildWhichIsA("WrapLayer")
 		and template.AccessoryType == Enum.AccessoryType.Jacket
-	if captainMounted(old,character) and old:GetAttribute("MareWardrobeId") == item.id then
+	local dyeNow = character:GetAttribute("MareOutfitDye") or ""
+	if captainMounted(old,character) and old:GetAttribute("MareWardrobeId") == item.id and (old:GetAttribute("MareOutfitDye") or "") == dyeNow then
 		local appliedId = old:GetAttribute("RegisteredAssetId")
 		if (nativeReady and old:IsA("Accessory") and appliedId == nativeId and CaptainSpawnAppearance.isAttached(old,character))
 			or (not nativeReady and old:IsA("Model") and appliedId == sourceId) then return old end
@@ -676,6 +912,7 @@ local function tryWardrobe(character, human, item, old)
 		if ok and CaptainSpawnAppearance.isAttached(copy,character) then fitted = copy else copy:Destroy() end
 	end
 	if not fitted and captainMounted(old,character) and old:GetAttribute("MareWardrobeId") == item.id
+		and (old:GetAttribute("MareOutfitDye") or "") == dyeNow
 		and old:IsA("Model") and old:GetAttribute("RegisteredAssetId") == sourceId then
 		return old
 	end
@@ -683,6 +920,7 @@ local function tryWardrobe(character, human, item, old)
 	if fitted and not captainMounted(fitted,character) then fitted:Destroy(); fitted = nil end
 	if fitted then
 		fitted:SetAttribute("MareWardrobeId", item.id)
+		fitted:SetAttribute("MareOutfitDye", dyeNow)
 		if old and old ~= fitted then old:Destroy() end
 	end
 	return fitted
@@ -690,7 +928,7 @@ end
 
 local function sevilleV37RuntimePlace()
  return game:GetService("RunService"):IsStudio()
-  or (game.GameId == 10775310508 and game.PlaceId == 73607605986189)
+  or (game.GameId == 10792746752 and game.PlaceId == 81948189282449)
 end
 
 local function captainWearLog(character, phase, portrait, key, id, garment, reason)
@@ -701,6 +939,67 @@ local function captainWearLog(character, phase, portrait, key, id, garment, reas
 	local logger = if phase == "FALLBACK" or phase == "SAVE_UNAVAILABLE" then warn else print
 	logger("[CaptainWear][Server]",phase,"version",game.PlaceVersion,"portraitKey",portrait,
 		"sourceKey",key,"assetId",id,"model",model,"detail",reason)
+end
+
+-- Owner 2026-12-24: only the default Roblox face. The shared official block head
+-- already has the default smile in its UV texture; a second decal would overlap it.
+local function applyCaptainDefaultFace(character, head)
+	if not (head and head:IsA("BasePart")) then return end
+	local defaultFace = "rbxasset://textures/face.png"
+	local sourceName = "official_hip_to_be_square_hiptobesquare_211e9bb3"
+	local assets = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = assets and assets:FindFirstChild("People")
+	local source = people and people:FindFirstChild(sourceName)
+	local sourceHead = source and source:FindFirstChild("Head", true)
+	local official = character:GetAttribute("MareOfficialRigSource") == sourceName
+		and head:IsA("MeshPart") and sourceHead and sourceHead:IsA("MeshPart")
+		and head.MeshId == sourceHead.MeshId and sourceHead.TextureID ~= ""
+	if official then
+		-- Restore only the verified original head's texture; never substitute another mesh.
+		head.TextureID = sourceHead.TextureID
+		for _, layer in head:GetChildren() do
+			if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front then layer.Transparency = 1 end
+		end
+		character:SetAttribute("CaptainFaceKey", nil)
+		character:SetAttribute("CaptainFaceMode", "official_uv_default")
+		return
+	end
+	-- While the registered block source is arriving, retain its existing UV smile:
+	-- previous custom face code always cleared TextureID and recorded CaptainFaceKey.
+	if character:GetAttribute("MareOfficialRigSource") == sourceName
+		and character:GetAttribute("CaptainFaceKey") == nil
+		and not sourceHead and head:IsA("MeshPart") and head.TextureID ~= "" then
+		for _, layer in head:GetChildren() do
+			if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front then layer.Transparency = 1 end
+		end
+		character:SetAttribute("CaptainFaceMode", "official_uv_default")
+		return
+	end
+	-- Other/empty heads get one built-in classic Roblox smile, never a regional image.
+	-- FaceControls on a non-UV fallback suppress classic decals; keep all bones/joints/mesh.
+	local face
+	for _, layer in head:GetChildren() do
+		if layer:IsA("Decal") and layer.Face == Enum.NormalId.Front then
+			if not face and layer.Name == "face" and layer.ClassName == "Decal" then face = layer
+			else layer.Transparency = 1 end
+		end
+	end
+	if not face then
+		face = Instance.new("Decal")
+		face.Name = "face"
+		face.Parent = head
+	end
+	face.Face = Enum.NormalId.Front
+	face.Texture = defaultFace
+	face.Color3 = Color3.new(1, 1, 1)
+	face.Transparency = 0
+	face.ZIndex = 5
+	if head:IsA("MeshPart") then head.TextureID = "" end
+	for _, control in head:GetDescendants() do
+		if control:IsA("FaceControls") then control:Destroy() end
+	end
+	character:SetAttribute("CaptainFaceKey", nil)
+	character:SetAttribute("CaptainFaceMode", "classic_default")
 end
 
 local function applyCaptainAppearance(player, character, preserveOnFailure)
@@ -719,12 +1018,16 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	character:SetAttribute("CaptainLoadedPortrait", if state and state.nationId == "japan" then session.loadedPortraitKey else nil)
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
+		-- No portrait chosen yet: still give the bare body skin so it is never the rig's plain gray.
+		CaptainSpawnAppearance.paintBody(character, player.UserId, Color3.fromRGB)
+		applyCaptainDefaultFace(character, character:FindFirstChild("Head"))
 		if old then old:Destroy() end
 		for _, slot in CAPTAIN_SEPARATE_SLOTS do
 			local piece = character:FindFirstChild(slot.name)
 			if piece and piece:GetAttribute("MareCaptainSlot") == true then piece:Destroy() end
 		end
 		character:SetAttribute("CaptainSevilleV33Pilot", nil)
+		character:SetAttribute("MareSevilleOutfitStyle", nil)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		character:SetAttribute("CaptainDesiredSource", nil)
 		character:SetAttribute("CaptainDesiredAsset", nil)
@@ -732,6 +1035,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		character:SetAttribute("MareWardrobeEquipped", nil)
 		character:SetAttribute("MareHiddenBundledAccessory", nil)
 		character:SetAttribute("MareSharedHairKey", nil)
+		character:SetAttribute("MareRequestedHairKey", nil)
 		character:SetAttribute("MareCommonCaptainGender", nil)
 		return
 	end
@@ -739,6 +1043,10 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or not chest or not waist or not head then return "RIG_PENDING" end
 	if human.RigType ~= Enum.HumanoidRigType.R15 then return end
+	-- Before any garment or fallback: head, hands and shins get skin; the body under clothes a plain cloth tone.
+	local tone, painted = CaptainSpawnAppearance.paintBody(character, portrait, Color3.fromRGB)
+	character:SetAttribute("CaptainSkinTone", tone)
+	character:SetAttribute("CaptainBodyPainted", painted)
 	local nationId = state.nationId
 	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return end
 	local bundled = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, nationId)
@@ -754,14 +1062,65 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		end
 	end
 	-- A reversible common outfit pilot, independent of saved portrait/wardrobe choices.
-	character:SetAttribute("MareCommonCaptainGender", if gender == "male" or gender == "female" then gender else nil)
+	-- Japan keeps its own registered Edo garment (CaptainEdoNativeGarment skips any captain marked for the
+	-- common pilot), so a Japanese captain is not put into the shared Western vest.
+	local nativeEdo = nationId == "japan" and type(D.AssetIds["People/captain_source_edo_" .. (if gender == "female" then "f" else "m")]) == "number"
+	-- [복장 2단계 조선] 조선 원본 스킨 의상(에도와 같은 구조)을 에도 방식으로 입힌다.
+	-- Studio run 51350508853(남 12조각)·51358856817(여 9조각) SWAP_DONE 확인 → 실서버 적용.
+	if not nativeEdo and nationId == "korea"
+		and type(D.AssetIds["People/captain_source_joseon_" .. (if gender == "female" then "f" else "m")]) == "number" then
+		nativeEdo = true
+	end
+	-- [복장 2단계 명] 같은 스킨 구조 — Studio run 51376542073(남 9)·51376546479(여 10) SWAP_DONE → 실서버.
+	if not nativeEdo and nationId == "china"
+		and type(D.AssetIds["People/captain_source_ming_" .. (if gender == "female" then "f" else "m")]) == "number" then
+		nativeEdo = true
+	end
+	-- [12국 스킨 의상 2026-12-24 오너 '복장 몇번을 강조'] 서양·기타 12국 남녀 스킨 의상(west-twelve, 에도와 같은 구조)이
+	-- 등록돼 있으면 공용 조끼 대신 그 옷을 입힌다(클라이언트 CaptainEdoNativeGarment 가 스킨 의상으로 교체). 미등록이면 기존 그대로.
+	local westSkinName = nil
+	-- [안전 2026-12-24 Studio run 51488715848] 스킨 교체가 실패하면 흰 맨몸이 된다 → Studio 검증 통과 전까지 실서버는 기존 공용 복장 유지.
+	local westSkinLive = game:GetService("RunService"):IsStudio()
+	if westSkinLive and not nativeEdo and nationId ~= "korea" and nationId ~= "china" and nationId ~= "japan" and (gender == "male" or gender == "female") then
+		local okProfiles, westProfiles = pcall(require, ReplicatedStorage.Shared.CaptainGarmentSkin)
+		local g = if gender == "female" then "f" else "m"
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local people = library and library:FindFirstChild("People")
+		for _, ver in { "skin3", "skin2", "skin" } do -- 블록 몸 맞춤판(skin3) > 디테일판(skin2) > 첫 판
+			local candidate = nationId .. "_" .. ver .. "_" .. g
+			local candidateKey = "captain_source_" .. candidate
+			local candidateId = D.AssetIds["People/" .. candidateKey]
+			local sourceModel = people and people:FindFirstChild(candidateKey)
+			local profile = okProfiles and type(candidateId) == "number" and candidateId > 0 and westProfiles.westProfile(candidateKey, candidateId)
+			-- Keep the available previous verified source/common outfit if this registered model has not arrived or is incomplete.
+			if profile and westProfiles.westSourceReady(sourceModel, profile) then
+				westSkinName = candidate
+				nativeEdo = true
+				break
+			end
+		end
+	end
+	-- [나라 원본 의상 우선 2026-12-23 Studio 복장 감사] 공용 시험 복장(서양 농민 몸·장화·스페인 모자)이 14국 선장의 나라 원본 의상을
+	-- 가려 조선·영국이 똑같이 보였다. 그 나라·성별 원본 의상(captain_source_*)이 등록돼 있으면 공용 복장을 쓰지 않는다.
+	local eastKey = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
+	local nativeKey = "People/captain_source_" .. (if eastKey then eastKey .. (if gender == "female" then "_f" else "_m") else nationId)
+	-- 서양·기타 나라 원본은 남녀 구분 없이 한 벌(남성 재단)이라, 여성 선장은 공용(여성 몸·보닛) 경로를 유지한다.
+	local nativeSource = type(D.AssetIds[nativeKey]) == "number" and (eastKey ~= nil or gender == "male")
+	-- [되돌림 2026-12-23 Studio run 51263356086] 나라 원본(rigid) 의상은 실제 화면에 거의 안 보여 주인공이 살색 맨몸처럼 보였다.
+	-- 원본이 스킨 의상으로 제대로 보일 때까지(품질 2단계) 공용 복장을 유지한다. nativeSource 판정은 남겨 둔다.
+	local _ = nativeSource
+	character:SetAttribute("MareCommonCaptainGender", if (gender == "male" or gender == "female") and not nativeEdo then gender else nil)
+	character:SetAttribute("CaptainResolvedGender", if gender == "male" or gender == "female" then gender else nil)
+	-- [직업 장신구 2026-12-24 오너 '악세 직업별로 구분'] 출신(직업)을 캐릭터에 기록 → 허리 장신구를 직업 도구로.
+	character:SetAttribute("CaptainOrigin", if type(state.origin) == "string" then state.origin else nil)
+	applyCaptainDefaultFace(character, head)
 	local nation = D.Ports.Nations[nationId]
 	local culture = nation and D.PortCultures.REGION[nation.startPort]
 	local sharedHair = if character:GetAttribute("MareOfficialRigJoints") == 52 and culture and (gender == "male" or gender == "female")
 		then "hair_" .. culture .. "_" .. gender else nil
 	character:SetAttribute("MareSharedHairKey", if sharedHair and D.AssetIds["People/" .. sharedHair] then sharedHair else nil)
 	local east = ({ korea = "joseon", china = "ming", japan = "edo" })[nationId]
-	local sourceName = if east then east .. (if gender == "female" then "_f" else "_m") else nationId
+	local sourceName = if westSkinName then westSkinName elseif east then east .. (if gender == "female" then "_f" else "_m") else nationId
 	local sourceKey = "captain_source_" .. sourceName
 	local garmentKey = "outfit_captain_" .. nationId
 	local sourceId = D.AssetIds["People/" .. sourceKey]
@@ -779,16 +1138,37 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 				"activePortrait",portrait,"gender",gender,"sourceKey",sourceKey,"assetId",sourceId,"reason",reason)
 		end
 	end
-	-- Use the same registered body for Seville starter portraits; equipped outfits and other ports keep their existing flow.
-	character:SetAttribute("CaptainSevilleV33Pilot", if sevilleV37RuntimePlace()
-		and D.AssetIds["People/captain_source_spain_v37"] == 87425917944754
-		and nationId == "spain" and nation and state.portId == nation.startPort
-		and v2Nation == "spain" and v2Index and not chosenWardrobe then true else nil)
+	-- The regional kit and its optional finish follow the wardrobe, not the portrait.
+	local sevillePilot = sevilleV37RuntimePlace()
+		and D.AssetIds["People/captain_source_spain_v37"] == 133172812435358
+		and nationId == "spain" and nation and state.portId == nation.startPort and not chosenWardrobe
+	local style = D.MareWardrobe.SevilleDoublet
+	character:SetAttribute("CaptainSevilleV33Pilot", if sevillePilot then true else nil)
+	local chosenStyle = state.wardrobe and state.wardrobe.roomOutfit
+	-- Preserve the already shipped appearance for old saves until a style is chosen.
+	local legacySoft = chosenStyle == nil and v2Nation == "spain" and (v2Index == "01" or v2Index == "03")
+	character:SetAttribute("MareSevilleOutfitStyle", if sevillePilot
+		and (chosenStyle == style.key or legacySoft) and D.AssetIds["People/" .. style.source] == style.asset then style.key else nil)
 	if chosenWardrobe then
+		character:SetAttribute("MareOutfitDye", (state.wardrobe and state.wardrobe.roomOutfitDye) or "")
 		local fitted = tryWardrobe(character, human, chosenWardrobe, old)
 		if fitted then
+			-- [예복 몸판] Studio 진단(run 50851258703): 예복 조각은 원래 색으로 복원됐지만 블록 몸체보다 작아 안쪽에 묻히고,
+			-- 보이는 것은 몸체의 기본 천색(아이보리)이었다. 각 관절에서 가장 큰 예복 조각의 색으로 몸판을 칠한다.
+			local best = {}
+			for _, piece in fitted:GetDescendants() do
+				if piece:IsA("MeshPart") and piece.Transparency < 0.95 then
+					local joint = D.MareWardrobe.resolvePiece(piece.Name)
+					local volume = piece.Size.X * piece.Size.Y * piece.Size.Z
+					if joint and (not best[joint] or volume > best[joint][1]) then best[joint] = { volume, piece.Color } end
+				end
+			end
+			for joint, row in best do
+				local body = character:FindFirstChild(joint)
+				if body and body:IsA("BasePart") and joint ~= "Head" then body.Color = row[2] end
+			end
 			captainWearLog(character,"MOUNTED",portrait,chosenWardrobe.source,fitted:GetAttribute("RegisteredAssetId"),fitted,"wardrobe")
-			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted)
+			applyCaptainSeparateSlots(character, human, nationId, chosenWardrobe.hideHat, fitted, nil, state.wardrobe, S.State.year(state))
 			character:SetAttribute("CaptainPortraitLook", portrait)
 			character:SetAttribute("CaptainWearableStatus", if fitted:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 			character:SetAttribute("MareWardrobeEquipped", chosenWardrobe.id)
@@ -805,7 +1185,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 			or (not nativeReady and old:GetAttribute("CaptainSourceKey") == sourceKey
 				and old:GetAttribute("RegisteredAssetId") == sourceId)) then
 			captainWearLog(character,"MOUNTED",portrait,sourceKey,old:GetAttribute("RegisteredAssetId"),old,"retained current fit")
-			applyCaptainSeparateSlots(character, human, nationId, nil, old)
+			applyCaptainSeparateSlots(character, human, nationId, nil, old, nil, state.wardrobe, S.State.year(state))
 			return
 		end
 	end
@@ -815,7 +1195,7 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 		if old and old ~= completeGarment then old:Destroy() end
 		captainWearLog(character,"MOUNTED",portrait,sourceKey,completeGarment:GetAttribute("RegisteredAssetId"),completeGarment,
 			if completeGarment:IsA("Accessory") then "layered" else "rigid source")
-		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment)
+		applyCaptainSeparateSlots(character, human, nationId, nil, completeGarment, nil, state.wardrobe, S.State.year(state))
 		character:SetAttribute("CaptainPortraitLook", portrait)
 		character:SetAttribute("CaptainWearableStatus", if completeGarment:IsA("Accessory") then "registered_whole_garment" else "registered_game_mesh")
 		return
@@ -825,7 +1205,11 @@ local function applyCaptainAppearance(player, character, preserveOnFailure)
 	local reason = if completeGarment then "INVALID_MOUNT" else character:GetAttribute("CaptainGarmentFitStage")
 	local fallback = if oldMounted then old else nil
 	captainWearLog(character,if fallback then "FALLBACK" else "PENDING",portrait,sourceKey,sourceId,fallback,reason)
-	applyCaptainSeparateSlots(character, human, nationId, nil, fallback)
+	-- [원본 장착 실패 대비 2026-12-23 ChatGPT 검수] 나라 원본 의상을 못 입혔고 이전 옷도 없으면 맨몸 대신 공용 복장으로 돌린다.
+	if not fallback and (not nativeEdo or westSkinName ~= nil) and (gender == "male" or gender == "female") then
+		character:SetAttribute("MareCommonCaptainGender", gender)
+	end
+	applyCaptainSeparateSlots(character, human, nationId, nil, fallback, nil, state.wardrobe, S.State.year(state))
 	character:SetAttribute("CaptainPortraitLook", fallback and fallback:GetAttribute("PortraitId") or nil)
 	character:SetAttribute("CaptainWearableStatus", if fallback then "previous_garment_retained" else "whole_garment_pending")
 	return "OUTFIT_PENDING"
@@ -836,6 +1220,16 @@ local captainAppearanceQueue = CaptainSpawnAppearance.newQueue(task.defer,task.d
 end,applyCaptainAppearance)
 local function queueCaptainAppearance(player,character)
 	captainAppearanceQueue.request(player,character)
+end
+queueCaptainAppearanceLater = function(character)
+	-- 착용품(헤어·모자·신발·장신구) 원본이 아직 선반에 없으면 3초 뒤 다시 입힌다(최대 8번).
+	local n = character:GetAttribute("CaptainSlotRetry") or 0
+	if n >= 8 then return end
+	character:SetAttribute("CaptainSlotRetry", n + 1)
+	task.delay(3, function()
+		local p = Players:GetPlayerFromCharacter(character)
+		if p and p.Character == character and character.Parent then queueCaptainAppearance(p, character) end
+	end)
 end
 
 local store = nil
@@ -977,6 +1371,8 @@ end
 -- 수령 증서·코인과 다른 플레이 진행을 기존 한 레코드에 원자적으로 기록한다.
 local function writePlayerSnapshot(player, session, data, claim, research, reservation, marketAction, tavernBefore, industryWrite)
 	if session.state and session.state._tavernKitchenInvalid then return nil,"tavern_invalid" end
+	if session.state and session.state._landHuntReceiptsInvalid then return nil,"hunt_invalid" end
+	if session.state and session.state._seaLifeCaptureReceiptsInvalid then return nil,"capture_invalid" end
 	if session.state and (session.state._farmOperatorInvalid or session.state._potatoStudyInvalid or session.state._maizeStudyInvalid or session.state._appleOrchardStudyInvalid) then return nil, "farm_invalid" end
 	local decision
 	data.marketSaveStamp = data.marketSaveStamp or HttpService:GenerateGUID(false)
@@ -1004,6 +1400,39 @@ local function writePlayerSnapshot(player, session, data, claim, research, reser
 		if session.state then session.state._marketOperatorReady = session.marketSaveStamp ~= nil and not session.state._marketOperatorInvalid end
 	end
 	return stored, decision
+end
+
+-- Called only by the server-owned SeaLifeCapture record after its terminal success.
+-- Hold the immutable candidate across a lost UpdateAsync acknowledgement.
+ctx.seaLifeCapture.commitCatch = function(state, plan)
+	local player, session
+	for p, current in sessions do
+		if current.state == state then player, session = p, current; break end
+	end
+	if not player or not session or not store or not session.canSave or session.saveSuperseded
+		or session.saving or session.closing or session.inFlight ~= 1 or session.savedCampaign ~= state.campaignId
+		or not session.marketSaveStamp or state._seaLifeCaptureReceiptsInvalid then return nil end
+	local pending = session.pendingSeaLifeCaptureSettlement
+	if not pending then
+		if D.PlayerSnapshotGuard.hasUnfinishedReceipt(session) then return nil end
+		local snapshot, entry = S.SeaLifeCaptureReceipts.prepare(D, S, state, plan)
+		if not snapshot then return if entry then "replay" else "rejected" end
+		pending = {snapshot=snapshot,entry=entry}
+		session.pendingSeaLifeCaptureSettlement = pending
+	elseif pending.entry.opId ~= plan.opId or pending.entry.campaignId ~= plan.campaignId
+		or pending.entry.voyageRoute ~= plan.voyageRoute or pending.entry.cardId ~= plan.cardId
+		or pending.entry.goodId ~= plan.goodId or pending.entry.kind ~= plan.kind or pending.entry.quantity ~= plan.quantity then return nil end
+	session.saving = true
+	local written, stored, decision = pcall(writePlayerSnapshot, player, session, pending.snapshot, nil, nil, nil, nil, nil,
+		{seaLifeCapture=pending.entry})
+	session.saving = false
+	local receipt = written and S.SeaLifeCaptureReceipts.confirm(D, stored, pending.entry)
+	if not receipt or sessions[player] ~= session or session.state ~= state then return nil end
+	state.cargo, state.basis = table.clone(stored.cargo), table.clone(stored.basis)
+	state.stats.seaLifeCaptureReceipts = S.SeaLifeCaptureReceipts.restore(D, stored.stats.seaLifeCaptureReceipts, state.campaignId)
+	session.pendingSeaLifeCaptureSettlement = nil
+	session.dirty = false
+	return if decision == "replay" then "replay" else "committed"
 end
 
 -- [자동저장·종료 저장] 같은 플레이어의 저장 요청은 한 번에 하나만 실행한다.
@@ -1083,6 +1512,12 @@ local function reply(state, ok, message)
 		end
 		for _, m in S.Harbor.grow(state) do
 			table.insert(news, m)
+		end
+		-- [빚 30일 튜토리얼] 새로 끝난 단계 보상·기한 실패 알림
+		if D.OpeningDrama and D.LifeLog and type(state.stats) == "table" and type(state.stats.drama) == "table" then
+			local cooked = type(state.tavernKitchen) == "table" and (tonumber(state.tavernKitchen.xp) or 0) >= 1
+			local ok, notes = pcall(D.OpeningDrama.settle, state, function(kind) return D.LifeLog.count(state.stats, kind) end, cooked)
+			if ok then for _, m in notes do table.insert(news, m) end end
 		end
 		if #news > 0 then
 			result.message = (if result.message ~= "" then result.message .. "\n" else "") .. table.concat(news, "\n")
@@ -1427,6 +1862,12 @@ local function processTavernKitchen(player, session, state, action, payload)
 	if not pending then
 		before=S.State.serialize(state)
 		local status
+		local function kitchenQuote(_,port,id)
+			local good=D.Ports.Goods[id]
+			if not good or port~=state.portId then return nil end
+			local ev=ctx.market:eventMult(port,id)*S.History.mult(state,port,id)*S.Econ.marketFactor(state,port,id)
+			return D.TradeMath.getPrice(port,id,ctx.market:get(port,id),ev*S.Knowledge.supplyMult(state,port,id))
+		end
 		draft,status=service.prepare(before,{action=action,revision=payload.revision,id=HttpService:GenerateGUID(false)},{
 			validQuest=function(id,port,kind,goodId)
 				local q=D.Quests.ById[id]
@@ -1441,17 +1882,17 @@ local function processTavernKitchen(player, session, state, action, payload)
 				local good=D.Ports.Goods[id]
 				return good~=nil and good.id==id
 			end,
-			quote=function(_,port,id)
-				local good=D.Ports.Goods[id]
-				if not good or port~=state.portId then return nil end
-				local ev=ctx.market:eventMult(port,id)*S.History.mult(state,port,id)*S.Econ.marketFactor(state,port,id)
-				return D.TradeMath.getPrice(port,id,ctx.market:get(port,id),ev*S.Knowledge.supplyMult(state,port,id))
+			quote=kitchenQuote,
+			order=function(snapshot,port,dish)
+				return service.marketOrder(snapshot,port,dish,kitchenQuote)
 			end,
 			removeCargo=S.State.removeCargo,
 		})
 		if not draft or status~="READY" then
 			local reasons={RECIPE_QUEST_REQUIRED="주점 레시피 의뢰를 먼저 완료해 주세요.",PERMIT_QUEST_REQUIRED="첫 손님 의뢰를 완료해야 운영권이 열려요.",
 				MISSING_INGREDIENTS_OR_QUOTE="치즈와 우유 또는 현재 현지 시세를 확인해 주세요.",CAPACITY_OR_MARKET="주방에 완성된 요리를 먼저 확인해 주세요.",
+				NO_ORDER="오늘 주문을 이미 냈거나 준비된 수프가 없어요.", ORDER_UNVERIFIED="현재 주문 시세를 확인할 수 없어요.",
+				NO_PENDING_PAYOUT="받을 매출이 없거나 코인 보유 한도에 도달했어요.",
 				MISSING_REGIONAL_INGREDIENTS="현지 조리법에 필요한 화물을 먼저 준비해 주세요.",
 				REGIONAL_LESSON_ONLY="이 주점은 조리법과 첫 무료 시식만 열려 있어요.",REGIONAL_SAMPLE_LIMIT="이 조리법의 첫 시식을 이미 준비했어요."}
 			return {ok=false,message=reasons[status] or "주방 기록이나 현재 조건을 다시 확인해 주세요.",view=S.View.build(state,ctx)}
@@ -1474,7 +1915,12 @@ local function processTavernKitchen(player, session, state, action, payload)
 	end
 	session.pendingTavernKitchen=nil
 	state.tavernKitchen=confirmed
-	if action=="TavernCook" then state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats end
+	if action=="TavernCook" then
+		state.cargo,state.basis,state.stats=stored.cargo,stored.basis,stored.stats
+		-- 생활 기록: 주점 요리 한 번 (생활 퀘스트·빚 튜토리얼이 센다)
+		if D.LifeLog then pcall(D.LifeLog.record, state.stats, "cook", state.portId or "dish", 1) end
+	end
+	if action=="TavernCollect" then state.coins=stored.coins end
 	local recipe=service.recipeForPort(state.portId)
 	if recipe then
 		local beforeKitchen=pending.before.tavernKitchen
@@ -1489,7 +1935,9 @@ local function processTavernKitchen(player, session, state, action, payload)
 	end
 	local note=if action=="TavernCook" then "치즈 우유 수프 한 그릇 완성 · 요리 경험치 +1"
 		elseif action=="TavernServeGuest" then "손님에게 한 그릇을 대접했어요. 주점에서 운영권 의뢰를 완료하세요."
-		else "암스테르담 주방 운영권 등록 · 유료 주문은 아직 열리지 않았어요."
+		elseif action=="TavernServeOrder" then "오늘 유료 주문을 대접했어요. 매출이 주방 장부에 기록됐어요."
+		elseif action=="TavernCollect" then "주방 매출을 받았어요."
+		else "암스테르담 주방 운영권 등록 · 하루 한 건의 유료 주문을 받을 수 있어요."
 	return {ok=true,message=note,view=S.View.build(state,ctx)}
 end
 
@@ -1510,6 +1958,13 @@ local function processWorkshopOperator(player, session, action, payload)
 				selection[name] = supplied
 			end
 		end
+		local batch = payload.batch
+		if batch ~= nil then
+			if action ~= "WorkshopProcess" or type(batch) ~= "number" or not (batch >= 1 and batch <= service.maxBatch and batch % 1 == 0) then
+				return { ok = false, message = "공방 가공 수량을 확인해 주세요." }
+			end
+			selection.batch = batch
+		end
 	end
 	local function answer(ok, message, include)
 		return { ok = ok, message = message or "",
@@ -1523,7 +1978,7 @@ local function processWorkshopOperator(player, session, action, payload)
 		return answer(false, "공방 장부를 지금 저장할 수 없어요. 잠시 뒤 다시 확인해 주세요.", false)
 	end
 	if pending and action and (pending.action ~= action or pending.recipeId ~= selection.recipeId
-		or pending.inputId ~= selection.inputId or pending.extraId ~= selection.extraId) then
+		or pending.inputId ~= selection.inputId or pending.extraId ~= selection.extraId or pending.batch ~= selection.batch) then
 		return answer(false, "직전 공방 장부를 확인하는 중이에요. 같은 작업을 다시 눌러 주세요.", false)
 	end
 	if not action and not pending then return answer(false, "", false) end
@@ -1542,7 +1997,7 @@ local function processWorkshopOperator(player, session, action, payload)
 			if not changed then return nil, note end
 			pending = { action = action, snapshot = S.State.serialize(draft), message = note,
 				expected = service.stamp(state), operation = context.operationId,
-				recipeId = selection.recipeId, inputId = selection.inputId, extraId = selection.extraId }
+				recipeId = selection.recipeId, inputId = selection.inputId, extraId = selection.extraId, batch = selection.batch }
 			session.pendingWorkshopOperator = pending
 		end
 		session.lastWorkshopAttempt = now
@@ -1622,6 +2077,18 @@ local function onInvoke(player, action, payload)
 
 	if session.saveSuperseded then
 		return { ok = false, message = "다른 접속에서 저장이 갱신됐어요. 다시 접속해 주세요." }
+	end
+	if session.state and session.state._landHuntReceiptsInvalid then
+		return {ok=false,message="사냥 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.state and session.state._seaLifeCaptureReceiptsInvalid then
+		return {ok=false,message="포획 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
+	end
+	if session.pendingSeaLifeCaptureSettlement and action ~= "SeaLifeCaptureFinish" then
+		return {ok=false,message="포획 장부 확인 중이에요. 같은 정산을 다시 확인해 주세요."}
+	end
+	if session.pendingLandHuntSettlement and action ~= "LandHunt" then
+		return {ok=false,message="사냥 재료 장부 확인 중이에요. 직전 정산을 다시 확인해 주세요."}
 	end
 	if session.state and session.state._tavernKitchenInvalid then
 		return {ok=false,message="주방 장부를 안전하게 읽지 못했어요. 기존 저장은 수정하지 않았어요."}
@@ -1736,6 +2203,8 @@ local function onInvoke(player, action, payload)
 		and S.Econ.firstSupplyLimit ~= nil and S.Econ.settleFirstSupply ~= nil
 	if captureHandler then
 		local canWrite = store ~= nil and session.canSave and not session.saving and not session.closing and session.inFlight == 1
+			and session.savedCampaign == state.campaignId and session.marketSaveStamp ~= nil
+			and (session.pendingSeaLifeCaptureSettlement ~= nil or not D.PlayerSnapshotGuard.hasUnfinishedReceipt(session))
 		if not S.FisheryTracks.allowsOrdinary(state) then
 			return { ok = false, message = "이 항로의 포획 흔적을 발견한 뒤 조업을 골라 주세요." }
 		end
@@ -1757,6 +2226,138 @@ local function onInvoke(player, action, payload)
 				"accepted", ok, "changed", changed == true, "portraitKey", state.captain.portrait)
 		end
 		return reply(state, ok, message)
+	end
+	if action == "SetCaptainRoomStyle" then
+		-- Only the owner's established captain, exact free cosmetic keys, and the existing save.
+		local function roomReply(ok, message)
+			return { ok = ok, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe, state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort) }
+		end
+		local captain = state.captain
+		local localFit = game.GameId == 0 and game:GetService("RunService"):IsStudio()
+		if not captain or S.Intro.step(state) ~= "done" or not captain.portrait
+			or (not session.canSave and not localFit) or session.saveSuperseded or session.closing then
+			return roomReply(false, "저장할 수 있는 선장으로 접속한 뒤 선택해 주세요.")
+		end
+		local category = payload.category
+		local field = D.MareWardrobe.roomField(category)
+		local key = payload.key
+		local choice = D.MareWardrobe.roomChoice(category, key)
+		if not field or (category ~= "outfit" and not choice and key ~= "default") then
+			return roomReply(false, "등록된 꾸미기만 선택할 수 있어요.")
+		end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if not humanoid or not character.Parent or humanoid.RigType ~= Enum.HumanoidRigType.R15
+			or character:GetAttribute("MareOfficialRigJoints") ~= 52 then
+			return roomReply(false, "선장의 블록 몸체가 준비된 뒤 선택해 주세요.")
+		end
+		if category == "beard" and key ~= "default" and character:GetAttribute("CaptainResolvedGender") == "female" then
+			return roomReply(false, "여성 선장은 수염을 고를 수 없어요.")
+		end
+		local wardrobe = state.wardrobe or { owned = {} }
+		if category == "outfit" then
+			local style = D.MareWardrobe.SevilleDoublet
+			if state.nationId ~= "spain" or state.portId ~= D.Ports.Nations.spain.startPort then
+				return roomReply(false, "세비야 선장실에서 고를 수 있는 지역 복장이에요.")
+			end
+			if key ~= "default" then
+				if key ~= style.key or D.MareWardrobe.selected(wardrobe)
+					or character:GetAttribute("CaptainSevilleV33Pilot") ~= true then
+					return roomReply(false, "기본 지역 복장으로 돌아간 뒤 선택해 주세요.")
+				end
+				local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
+				local people = shelf and shelf:FindFirstChild("People")
+				local original = people and people:FindFirstChild(style.source)
+				if D.AssetIds["People/" .. style.source] ~= style.asset or not original or not original:IsA("Model") then
+					return roomReply(false, "등록 복장이 아직 준비되지 않았어요.")
+				end
+			end
+			local before = wardrobe.roomOutfit
+			local previousStyle = character:GetAttribute("MareSevilleOutfitStyle")
+			local desired = if key == "default" then nil else style.key
+			state.wardrobe = wardrobe
+			wardrobe.roomOutfit = desired or D.MareWardrobe.SevilleBaseStyle
+			-- The existing client fitter replaces only the regional garment after readiness checks.
+			character:SetAttribute("MareSevilleOutfitStyle", desired)
+			if player.Character ~= character then
+				wardrobe.roomOutfit = before
+				character:SetAttribute("MareSevilleOutfitStyle", previousStyle)
+				return roomReply(false, "선장이 다시 나타난 뒤 선택해 주세요.")
+			end
+			if session.canSave and before ~= wardrobe.roomOutfit then session.dirty = true end
+			return roomReply(true, if desired then "복장 스타일을 골랐어요. 불러오지 못하면 기본 복장을 유지해요." else "기본 지역 복장으로 돌아가요.")
+		end
+		if category == "outfitDye" then
+			-- [예복 염색] 예복 겉감만. 입은 예복이 있으면 다시 입혀 실제 색 속성을 확인한 뒤 저장한다.
+			local old = wardrobe.roomOutfitDye
+			state.wardrobe = wardrobe
+			wardrobe.roomOutfitDye = choice and choice.key or nil
+			local wearing = D.MareWardrobe.selected(wardrobe)
+			if wearing then
+				local ok = pcall(applyCaptainAppearance, player, character, true)
+				local outfit = character:FindFirstChild("CaptainOutfit")
+				if not ok or not outfit or (outfit:GetAttribute("MareOutfitDye") or "") ~= (wardrobe.roomOutfitDye or "") then
+					wardrobe.roomOutfitDye = old
+					pcall(applyCaptainAppearance, player, character, true)
+					return roomReply(false, "예복 색을 확인하지 못해 이전 색을 유지했어요.")
+				end
+			end
+			if session.canSave and old ~= wardrobe.roomOutfitDye then session.dirty = true end
+			return roomReply(true, if not choice then "예복을 원래 색으로 돌렸어요."
+				elseif wearing then choice.name .. "으로 물들였어요." else choice.name .. " 색을 저장했어요. 예복을 입으면 이 색으로 보여요.")
+		end
+		if category == "hairColor" then
+			-- [선장실 염색] 공용 헤어·수염에만 곱하는 색. 착용 중인 실물에 실제로 다시 붙었는지 확인한 뒤 저장한다.
+			local old = wardrobe.roomHairColor
+			state.wardrobe = wardrobe
+			wardrobe.roomHairColor = choice and choice.key or nil
+			local ok = pcall(applyCaptainAppearance, player, character, true)
+			local dyeKey = D.MareWardrobe.dyeRuntime({}, wardrobe).dyeKey
+			local function dyed(category2, field2)
+				local item = D.MareWardrobe.roomChoice(category2, wardrobe[field2])
+				if not item then return true end
+				local piece = character:FindFirstChild(D.MareWardrobe.roomSlotName(item))
+				return D.MareWardrobe.roomModelMounted(piece, character, D.AssetIds, item, dyeKey)
+			end
+			if not ok or not dyed("hair", "roomHair") or not dyed("beard", "roomBeard") then
+				wardrobe.roomHairColor = old
+				pcall(applyCaptainAppearance, player, character, true)
+				return roomReply(false, "염색을 확인하지 못해 이전 색을 유지했어요.")
+			end
+			if session.canSave and old ~= wardrobe.roomHairColor then session.dirty = true end
+			local hasStyle = wardrobe.roomHair or wardrobe.roomBeard
+			return roomReply(true, if not choice then "원래 머리색으로 돌아갔어요."
+				elseif hasStyle then choice.name .. "으로 염색했어요."
+				else choice.name .. " 색을 저장했어요. 공용 헤어·수염을 고르면 이 색으로 보여요.")
+		end
+		local other = D.MareWardrobe.roomChoice("sharedAccessory", wardrobe.roomAccessory)
+		if choice and ((category == "hair" and other and other.slot == "hat")
+			or (choice.slot == "hat" and wardrobe.roomHair)) then
+			return roomReply(false, "머리 장신구와 공용 헤어는 하나씩만 착용할 수 있어요.")
+		end
+		local old = wardrobe[field]
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		if choice and not D.MareWardrobe.roomSource(library and library:FindFirstChild("People"), D.AssetIds, choice.key) then
+			return roomReply(false, "아직 실제 모델을 불러오지 못했어요.")
+		end
+		state.wardrobe = wardrobe
+		wardrobe[field] = choice and choice.key or nil
+		local ok = pcall(applyCaptainAppearance, player, character, true)
+		local function hasChoice(item)
+			local piece = character:FindFirstChild(D.MareWardrobe.roomSlotName(item))
+			return D.MareWardrobe.roomModelMounted(piece, character, D.AssetIds, item)
+		end
+		local previous = D.MareWardrobe.roomChoice(category, old)
+		if not ok or (choice and not hasChoice(choice)) or (not choice and previous and hasChoice(previous)) then
+			wardrobe[field] = old
+			pcall(applyCaptainAppearance, player, character, true)
+			return roomReply(false, "부착을 확인하지 못해 이전 선택을 유지했어요.")
+		end
+		if session.canSave and old ~= wardrobe[field] then session.dirty = true end
+		if not session.canSave then
+			return roomReply(true, if choice then "이 테스트에서만 착용했어요. 저장하지 않았어요." else "이 테스트의 기본 외형으로 돌아갔어요.")
+		end
+		return roomReply(true, if choice then "착용했어요." else "기본 외형으로 돌아갔어요.")
 	end
 	if action == "SetBundledAccessoryVisible" then
 		-- This sets visibility for the one existing accessory, not a new equip grant.
@@ -1819,9 +2420,12 @@ local function onInvoke(player, action, payload)
 		local function wardrobeReply(success, message)
 			-- The general reply() advances markets, diplomacy and pending scenes.
 			-- A wearable operation returns only the owner-safe cosmetic snapshot.
-			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe) }
+			return { ok = success, message = message, wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe, state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort) }
 		end
 		local id = type(payload) == "table" and payload.id or nil
+		local granted
+		state.wardrobe, granted = D.MareWardrobe.grantEarned(state.wardrobe, state.fame)
+		if granted and session.canSave then session.dirty = true end
 		local ok, reason = D.MareWardrobe.requireOwned(state.wardrobe, id, D.AssetIds)
 		if not ok then return wardrobeReply(false, reason) end
 		local before = state.wardrobe and state.wardrobe.equipped or nil
@@ -1860,13 +2464,159 @@ local function onInvoke(player, action, payload)
 	end
 	if S.FarmOperations.actions[action] then return processFarmOperations(player, session, action, payload) end
 	if S.MarketOperator.handlers[action] then return processMarketOperator(player, session, action, payload) end
-	if action=="TavernCook" or action=="TavernServeGuest" or action=="TavernOpenKitchen" then
+	if S.TavernKitchen.actions[action] then
 		return processTavernKitchen(player,session,state,action,payload)
 	end
 	if action=="Claim" and payload.questId=="q_tavern_amsterdam_first_order" then S.Quest.recordTavernGuest(state) end
 
 	if action == "RoyalGrantClaim" then
 		return claimRoyalGrant(player, session, state, payload.year)
+	end
+	-- [조업 갑판] start: 물고기 떼 토큰 / finish: 그물질 검증 → 생선 + 지역 귀한 해산물. 생활 기록(잡기)에 잡힌다(LifeLog DeckFish).
+	if action == "DeckFishing" then
+		local LF = D.LifeFish
+		local port = D.Ports.Ports[state.portId]
+		if not port or state.pendingBattle or type(payload) ~= "table" then return reply(state, false, "항구 부두에서 어선을 탈 수 있어요.") end
+		if payload.verb == "start" then
+			local rec = state.stats.deckFishing
+			if type(rec) ~= "table" or rec.day ~= (state.day or 0) then rec = { day = state.day or 0, n = 0 } end
+			if rec.n >= LF.PER_DAY then return reply(state, false, "오늘은 물때가 끝났어요. 하루 지나면 다시 나갈 수 있어요.") end
+			rec.n += 1
+			state.stats.deckFishing = rec
+			local seaName, kinds = LF.seaFor(port.lat or 0, port.lon or 0)
+			local seed = math.floor((os.clock() * 1000) % 1e6) + (state.day or 0) * 7919
+			local schools = LF.schools(seed)
+			local token = HttpService:GenerateGUID(false)
+			session.deckFishing = { token = token, started = os.clock(), schools = schools, rareRoll = (seed % 100) }
+			session.dirty = true
+			local r = reply(state, true, nil)
+			r.fishing = { token = token, sea = seaName, kinds = kinds, schools = schools, duration = LF.DURATION }
+			return r
+		end
+		if payload.verb == "finish" then
+			local fs = session.deckFishing
+			if not fs or payload.token ~= fs.token then return reply(state, false, "조업 기록이 맞지 않아요.") end
+			session.deckFishing = nil
+			local elapsed = math.min(os.clock() - fs.started, LF.DURATION + 15)
+			local fish, hauls = LF.validate(fs.schools, payload.hauls, elapsed)
+			local _, _, rareGood, rareChance = LF.seaFor(port.lat or 0, port.lon or 0)
+			local got = {}
+			local function put(goodId, n)
+				local free = math.max(0, S.State.cargoCapacity(state) - S.State.cargoUsed(state))
+				local k = math.min(n, free)
+				if k > 0 and D.Ports.Goods[goodId] then
+					local old = state.cargo[goodId] or 0
+					state.basis[goodId] = ((state.basis[goodId] or 0) * old) / (old + k)
+					state.cargo[goodId] = old + k
+					table.insert(got, D.Ports.Goods[goodId].name .. " " .. k)
+				end
+				return n - k
+			end
+			local lost = if fish > 0 then put("fish", fish) else 0
+			if rareGood and hauls >= 3 and fs.rareRoll < rareChance * 2 then lost += put(rareGood, 1) end
+			session.dirty = true
+			local msg = if hauls == 0 then "빈 그물이다. 새 떼가 모이는 곳을 노려 보자."
+				else string.format("그물질 %d번 · %s", hauls, if #got > 0 then table.concat(got, ", ") else "화물칸이 가득 찼다")
+			if lost > 0 then msg ..= string.format(" (화물칸이 모자라 %d마리는 바다로 돌려보냈다)", lost) end
+			local r = reply(state, true, msg)
+			r.fishResult = { hauls = hauls, goods = got }
+			return r
+		end
+		return reply(state, false, "잘못된 조업 요청이에요.")
+	end
+	-- [사냥 사격] start: 등장 목록 토큰 / finish: 명중 검증 → 가죽·털·보급품. 이름이 LandHunt 로 시작해 생활 기록(사냥)에 잡힌다.
+	if action == "LandHuntShoot" then
+		local LH = D.LifeHunt
+		local port = D.Ports.Ports[state.portId]
+		if not port or state.pendingBattle or type(payload) ~= "table" then return reply(state, false, "항구에서 사냥터로 나갈 수 있어요.") end
+		if payload.verb == "start" then
+			local rec = state.stats.huntShoot
+			if type(rec) ~= "table" or rec.day ~= (state.day or 0) then rec = { day = state.day or 0, n = 0 } end
+			if rec.n >= LH.PER_DAY then return reply(state, false, "오늘은 사냥터가 조용해요. 하루 지나면 다시 짐승이 돌아와요.") end
+			rec.n += 1
+			state.stats.huntShoot = rec
+			local groundName, common, rare = LH.groundFor(port.lat or 0, port.lon or 0, state.portId)
+			local seed = math.floor((os.clock() * 1000) % 1e6) + (state.day or 0) * 7919
+			local spawns = LH.spawnList(seed, common, rare)
+			local token = HttpService:GenerateGUID(false)
+			session.huntShoot = { token = token, started = os.clock(), spawns = spawns }
+			session.dirty = true
+			local r = reply(state, true, nil)
+			r.hunt = { token = token, ground = groundName, spawns = spawns, duration = LH.DURATION }
+			return r
+		end
+		if payload.verb == "finish" then
+			local hs = session.huntShoot
+			if not hs or payload.token ~= hs.token then return reply(state, false, "사냥 기록이 맞지 않아요.") end
+			session.huntShoot = nil
+			local elapsed = math.min(os.clock() - hs.started, LH.DURATION + 15)
+			local valid = LH.validate(hs.spawns, payload.kills, elapsed)
+			local goods, food = LH.loot(valid)
+			local got, lost = {}, 0
+			for goodId, n in goods do
+				local free = math.max(0, S.State.cargoCapacity(state) - S.State.cargoUsed(state))
+				local put = math.min(n, free)
+				lost += n - put
+				if put > 0 and D.Ports.Goods[goodId] then
+					local old = state.cargo[goodId] or 0
+					state.basis[goodId] = ((state.basis[goodId] or 0) * old) / (old + put)
+					state.cargo[goodId] = old + put
+					table.insert(got, D.Ports.Goods[goodId].name .. " " .. put)
+				end
+			end
+			if food > 0 then state.ship.supplies = math.min(S.State.maxSupplies(), (state.ship.supplies or 0) + food) end
+			-- 새만 잡아 화물이 안 늘어도 사냥 기록은 남긴다 (화물 증가분은 invokeTracked 가 따로 센다)
+			if #valid > 0 and #got == 0 and D.LifeLog then D.LifeLog.record(state.stats, "hunt", "game", #valid) end
+			-- [요리 개발] 직접 잡은 종 기록(사냥 고기 재료·귀한 사냥 기록). 종 id 는 서버가 만든 spawns 에서만 온다.
+			if #valid > 0 then
+				local hunted = (state.stats :: any).hunted or {}
+				for _, k in valid do if type(k.id) == "string" then hunted[k.id] = math.min((hunted[k.id] or 0) + 1, 1e6) end end
+				(state.stats :: any).hunted = hunted
+			end
+			session.dirty = true
+			local msg = if #valid == 0 then "빈손으로 돌아왔다. 바람을 등지고 천천히 다가가 보자."
+				else string.format("사냥 성공 %d마리! %s%s", #valid, if #got > 0 then table.concat(got, ", ") .. " · " else "",
+					if food > 0 then "고기로 보급품 +" .. food else "")
+			if lost > 0 then msg ..= string.format(" (화물칸이 가득 차 %d개는 두고 왔다)", lost) end
+			local r = reply(state, true, msg)
+			r.huntResult = { kills = #valid, goods = got, food = food }
+			return r
+		end
+		return reply(state, false, "잘못된 사냥 요청이에요.")
+	end
+	-- [첫 시작 드라마] 압류 장면의 선택을 저장하고 빚(30일)을 건다. 한 번만. 저장은 stats.drama(기존 stats 저장 경로).
+	if action == "OpeningChoice" then
+		if type(state.stats.drama) == "table" then return reply(state, true, nil) end
+		local choice = if type(payload) == "table" and payload.choice == "who" then "who" else "repay"
+		local spec = D.OpeningDrama and D.OpeningDrama.forNation(state.nationId) or { debt = 3000, days = 30 }
+		state.stats.drama = { choice = choice, debt = spec.debt or 3000, deadlineDay = (state.day or 0) + (spec.days or 30),
+			clues = if choice == "who" then 1 else 0, rival = if choice == "who" then -1 else 0, honor = if choice == "repay" then 1 else 0,
+			creditorPort = state.portId, baseWins = tonumber(state.stats.battlesWon) or 0 }
+		session.dirty = true
+		return reply(state, true, if choice == "who" then "단서 하나: 라이벌의 붉은 닻 문양을 기억했다." else "빚을 갚겠다고 약속했다. 30일.")
+	end
+	-- [빚 30일 사건] 장면을 본 뒤 대기열에서 뺀다.
+	if action == "OpeningEventSeen" then
+		local dr = state.stats.drama
+		if type(dr) == "table" and type(dr.pendingEvents) == "table" and type(payload) == "table" then
+			for i, id in dr.pendingEvents do
+				if id == payload.id then table.remove(dr.pendingEvents, i); session.dirty = true; break end
+			end
+		end
+		return reply(state, true, nil)
+	end
+	-- 빚 갚기: 처음 출항한 항구(빚쟁이 항구)에서, 금화가 충분할 때.
+	if action == "OpeningPayDebt" then
+		local dr = state.stats.drama
+		if type(dr) ~= "table" or dr.paid then return reply(state, false, "갚을 빚이 없어요.") end
+		if state.portId ~= dr.creditorPort then return reply(state, false, "빚은 처음 떠난 항구의 빚쟁이에게 갚아야 해요.") end
+		if (state.coins or 0) < (dr.debt or 0) then return reply(state, false, string.format("금화 %d이 필요해요.", dr.debt or 0)) end
+		state.coins -= dr.debt
+		dr.paid = true
+		dr.paidDay = state.day or 0
+		dr.late = dr.deadlineDay ~= nil and (state.day or 0) > dr.deadlineDay
+		session.dirty = true
+		return reply(state, true, if dr.late then "늦게나마 빚을 갚았다. 하지만 집은 이미 넘어갔다." else "빚을 갚았다! 빚쟁이의 얼굴이 굳는다. 장부 끝에 붉은 닻이 보였다.")
 	end
 	if action == "State" then
 		local updated, note = settleFirstTechnologyResearch(player, session, state, nil, true)
@@ -1903,6 +2653,51 @@ local function onInvoke(player, action, payload)
 		if ok and changed then session.dirty = true end
 		return { ok = ok and success == true, message = if ok then message or "" else "흔적을 확인하지 못했어요.",
 			fisheryTracks = if ok then tracks else nil, entry = if ok then entry else nil }
+	end
+	-- Hunting uses only the existing server-owned exact encounter/settlement contract.
+	-- ctx.landHunt is intentionally absent until a verified private arena and durable provider exist.
+	if action == "LandHunt" then
+		if not ctx.landHunt or not S.LandHuntOperations then
+			return {ok = false, message = "정확한 야생동물·사냥 현장 및 정산 연결을 기다리고 있어요."}
+		end
+		if not store or not session.canSave or session.saveSuperseded or session.saving or session.closing
+			or session.inFlight ~= 1 or (not session.pendingLandHuntSettlement and D.PlayerSnapshotGuard.hasUnfinishedReceipt(session)) then
+			return {ok = false, message = "사냥 결과의 저장을 확인할 수 없어요."}
+		end
+		if type(payload) == "table" and payload.verb == "status" then
+			return reply(state, true, "")
+		end
+		local host = table.clone(ctx.landHunt)
+		host.settleOnce = function(current, plan)
+			if current ~= state or plan.disposition ~= "materials" then return nil end
+			local pending = session.pendingLandHuntSettlement
+			if not pending then
+				local snapshot, entry = S.LandHuntMaterials.prepare(D, S, current, plan)
+				if not snapshot then return entry end -- exact already-durable receipt or nil
+				pending = {snapshot = snapshot, entry = entry}
+				session.pendingLandHuntSettlement = pending
+			elseif pending.entry.captureId ~= plan.captureId then return nil end
+			session.saving = true
+			local written, stored = pcall(writePlayerSnapshot, player, session, pending.snapshot, nil, nil, nil, nil, nil,
+				{landHunt = pending.entry})
+			session.saving = false
+			local receipt = written and S.LandHuntMaterials.confirm(D, stored, pending.entry)
+			if not receipt or sessions[player] ~= session then return nil end
+			current.cargo, current.basis = table.clone(stored.cargo), table.clone(stored.basis)
+			current.stats.landHuntReceipts = S.LandHuntMaterials.restore(D, stored.stats.landHuntReceipts, current.campaignId)
+			session.pendingLandHuntSettlement = nil
+			session.dirty = false
+			return receipt
+		end
+		-- No direct client reward claim: only the contract can invoke the above settlement
+		-- after obtaining a matching provider-owned encounter result.
+		local ok, success, receipt = pcall(S.LandHuntOperations.input, state, payload, host)
+		if not ok then warn("[Core] land hunt provider:", success) end
+		local response = reply(state, ok and success == true,
+			if not ok then "사냥 현장을 확인하지 못했어요." elseif not success then
+			"사냥을 진행할 수 없어요 · " .. tostring(receipt) else "사냥 진행 상태를 확인했어요.")
+		response.landHuntReceipt = if ok and success then receipt else nil
+		return response
 	end
 	-- Optional land tracks do not run the generic quest/economy/save action loop.
 	if action == "FieldWildlifeDecision" then
@@ -2011,15 +2806,34 @@ local function onInvoke(player, action, payload)
 	return response
 end
 -- 이미 시작된 액션이 진행 중일 때 후원 저장 스냅샷을 고정하지 않는다.
+local LifeLog = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LifeLog"))
 local function invokeTracked(player, action, payload)
 	local session = sessions[player]
 	if not session then return onInvoke(player, action, payload) end
 	session.firstResearchActiveCalls = (session.firstResearchActiveCalls or 0) + 1
 	session.inFlight = (session.inFlight or 0) + 1
+	-- [생활 콘텐츠 기록] 사냥·잡기·농장·공방 행동 전후의 실제 화물 증가만 직접 활동으로 센다(퀘스트 진행용).
+	local lifeKind = type(action) == "string" and LifeLog.kindForAction(action,
+		S.FarmOperations.actions[action] ~= nil, S.WorkshopOperator.handlers[action] ~= nil,
+		S.SeaLifeCapture.handlers[action] ~= nil) or nil
+	local before = lifeKind and session.state and session.state.cargo and table.clone(session.state.cargo) or nil
 	local ok, result = pcall(onInvoke, player, action, payload)
 	session.inFlight -= 1
 	session.firstResearchActiveCalls -= 1
 	if not ok then error(result, 0) end
+	if before and type(result) == "table" and result.ok ~= false and session.state and session.state.cargo and session.state.stats then
+		pcall(LifeLog.recordCargoGain, session.state.stats, lifeKind, before, session.state.cargo)
+		-- [생활 디테일] 첫 기록·도구 손때·계절/날씨 손맛을 결과 문구 아래에 붙인다(보상 불변).
+		local st = session.state
+		local okN, notes = pcall(function()
+			local w = D.Voyage.weather(st.day or 0, st.portId or "")
+			return D.LifeDetail.noteGains(st.stats, lifeKind, before, st.cargo, st.day, w and w.id, D.Ports.Goods)
+		end)
+		if okN and type(notes) == "table" and #notes > 0 then
+			result.lifeNotes = notes
+			if type(result.message) == "string" then result.message = result.message .. "\n" .. table.concat(notes, "\n") end
+		end
+	end
 	return result
 end
 remote.OnServerInvoke = invokeTracked
@@ -2029,7 +2843,7 @@ ReplicatedStorage:SetAttribute("MareCoreStartStage", "remote-ready")
 if game:GetService("RunService"):IsStudio() then
 	local qa = Instance.new("BindableFunction")
 	qa.Name = "StudioQAInvoke"
-	qa.OnInvoke = function(player, action, payload)
+	local function qaInvoke(player, action, payload)
 		local session = sessions[player]
 		if session then
 			session.lastAction = -100 -- 점검은 요청 간격 제한을 받지 않는다
@@ -2052,6 +2866,15 @@ if game:GetService("RunService"):IsStudio() then
 				st.cargo.indigo = 6
 				return { ok = true, message = "knowledge staged" }
 			end
+			if action == "QAOriginStage" and session.state then
+				-- 개발 캡처용: 서막을 마친 상태 + 출신 지정(출신 이야기·저널 촬영, Studio 전용)
+				local st = session.state
+				local origin = type(payload) == "table" and payload.origin or "merchant"
+				st.origin = origin
+				for i = 1, 4 do st.quests.done["pr_" .. tostring(st.nationId) .. "_" .. i] = true end
+				st.coins = math.max(st.coins or 0, 50000)
+				return { ok = true, message = "origin staged " .. tostring(origin) }
+			end
 			if action == "QAGrant" and session.state then
 				session.state.coins = 1e9
 				session.state.fame = math.max(session.state.fame or 0, 1000)
@@ -2060,7 +2883,15 @@ if game:GetService("RunService"):IsStudio() then
 		end
 		return invokeTracked(player, action, payload)
 	end
+	qa.OnInvoke = qaInvoke
 	qa.Parent = game:GetService("ServerStorage")
+	-- Studio 녹화가 플레이 서버에 직접 닿지 않을 때(PLAYSERVER unreachable)도 클라이언트에서 QA 준비를 부를 수 있게 한다(Studio 전용).
+	remote.OnServerInvoke = function(player, action, payload)
+		if type(action) == "string" and string.sub(action, 1, 2) == "QA" then
+			return qaInvoke(player, action, payload)
+		end
+		return invokeTracked(player, action, payload)
+	end
 end
 
 local function startPlayerSession(player)
@@ -2086,15 +2917,23 @@ do
 	people.ChildAdded:Connect(function(asset)
 		local assetName = asset.Name
 		if not D.AssetIds["People/" .. assetName] then return end
-		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_") or assetName:match("^hair_")) then return end
+		if not (assetName:match("^captain_") or assetName:match("^outfit_captain_") or assetName:match("^hair_")
+			or assetName:match("^acc_") or assetName:match("^cc0_")) then return end
 		for player, session in sessions do
 			local state = session.state
 			local nation = state and state.nationId
 			if not nation or not player.Character then continue end
 			local family = ({ korea = "joseon", china = "ming", japan = "edo" })[nation]
 			if player.Character:GetAttribute("MareSharedHairKey") == assetName
+				or player.Character:GetAttribute("MareRequestedHairKey") == assetName
+				or (state.wardrobe and (state.wardrobe.roomHair == assetName or state.wardrobe.roomBeard == assetName or state.wardrobe.roomAccessory == assetName))
 				or D.MareWardrobe.matchesAsset(state.wardrobe and state.wardrobe.equipped, assetName)
 				or assetName == "outfit_captain_" .. nation or assetName == "captain_source_" .. nation
+				or assetName == "captain_source_" .. nation .. "_skin_m" or assetName == "captain_source_" .. nation .. "_skin_f"
+				or assetName == "captain_source_" .. nation .. "_skin2_m" or assetName == "captain_source_" .. nation .. "_skin2_f"
+				or assetName == "captain_source_" .. nation .. "_skin3_m" or assetName == "captain_source_" .. nation .. "_skin3_f"
+				or (type(state.origin) == "string" and assetName == "captain_source_captain_job_" .. state.origin)
+				or (state.origin == "clergy" and assetName:find("captain_source_captain_job_clergy_",1,true)==1)
 				or (family and (assetName == "captain_source_" .. family .. "_m" or assetName == "captain_source_" .. family .. "_f"))
 				or assetName:find("captain_" .. nation .. "_", 1, true) == 1
 				or assetName:find("captain_source_captain_" .. nation .. "_", 1, true) == 1 then
@@ -2194,8 +3033,8 @@ task.spawn(function()
 	for id in D.Ports.Ports do
 		table.insert(portIds, id)
 	end
-	for id in D.Ports.Goods do
-		table.insert(goodIds, id)
+	for id, good in D.Ports.Goods do
+		if not good.captureOnly then table.insert(goodIds, id) end
 	end
 	table.sort(portIds)
 	table.sort(goodIds)

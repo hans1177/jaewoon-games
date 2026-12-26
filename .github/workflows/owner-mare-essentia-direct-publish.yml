@@ -20,6 +20,10 @@ on:
       - 'tools/company-nemotron-design-review.mjs'
       - 'tools/vibe2-gemini-free-rotation.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
+  # [배포 간격 2026-12-23 오너 "자동 배포 너무 자주 하면 로블록스가 싫어하는 것 같아"]
+  # 매시 41분에 한 번, 마지막 게시 이후 main 이 바뀌었을 때만 모아서 게시한다.
+  schedule:
+    - cron: '41 * * * *'
   # 등록 완료 알림과 직접 호출의 중복을 금지한다. 등록기는 검증된 장부 변경 후
   # 아래 기존 수동 실행 경로를 한 번 호출한다. 원본/입고/승인만 바뀐 커밋은 게임을 게시하지 않는다.
   workflow_dispatch:
@@ -42,6 +46,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: owner-mare-essentia-direct-publish
@@ -52,7 +57,41 @@ env:
   GAME_NAME: 'Mare Essentia: Explorer''s Encyclopedia'
 
 jobs:
+  # [배포 간격] 자동 게시(push·등록기 호출·정시)는 마지막 성공 게시 후 60분이 지나야 하고, 정시 실행은 main 이 바뀐 경우만.
+  # 롤백이나 대상 지정 수동 게시는 기다리지 않는다. 밀린 변경은 다음 정시(매시 41분)에 한 번에 게시된다.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ROLLBACK: ${{ inputs.rollback_ref }}
+          TARGET_UNIVERSE: ${{ inputs.universe_id }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ROLLBACK:-}" ] || [ -n "${TARGET_UNIVERSE:-}" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=EXPLICIT"; exit 0; fi
+          # gate만 성공하고 publish가 skipped된 실행도 success라 "마지막 게시"로 잡히면 60분이 계속 초기화된다(ChatGPT 검수 #20742).
+          # → publish 작업이 실제로 success인 실행만 마지막 게시로 본다. 시각은 그 publish 작업 종료 시각.
+          last=""
+          for rid in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/owner-mare-essentia-direct-publish.yml/runs?status=success&per_page=40" \
+              --jq '.workflow_runs[] | select(.id != '"$GITHUB_RUN_ID"') | .id' || true); do
+            hit=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$rid/jobs" \
+              --jq '[.jobs[] | select(.name == "publish" and .conclusion == "success")][0] | select(. != null) | .completed_at' || true)
+            if [ -n "$hit" ]; then last="$hit $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$rid" --jq .head_sha)"; echo "MARE_PUBLISH_LAST=run:$rid at:$hit"; break; fi
+          done
+          when=${last%% *}; sha=${last##* }
+          age=999999
+          if [ -n "$when" ] && [ "$when" != "null" ]; then age=$(( $(date +%s) - $(date -d "$when" +%s) )); fi
+          if [ "$EVENT" = "schedule" ] && [ "$sha" = "$GITHUB_SHA" ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=UNCHANGED"; exit 0; fi
+          if [ "$age" -lt 3600 ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=WAIT age=${age}s (next hourly :41)"; exit 0; fi
+          echo "go=true" >> "$GITHUB_OUTPUT"; echo "MARE_PUBLISH_GATE=GO age=${age}s"
   publish:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -86,7 +125,7 @@ jobs:
           ids = (root / "src/ReplicatedStorage/Shared/AssetIds.luau").read_text(encoding="utf-8")
           active = dict(re.findall(r'\["([^"]+)"\]\s*=\s*(\d+)', ids))
           assets = registry["assets"]
-          if registry.get("universeId") != "10775310508":
+          if registry.get("universeId") != "10792746752":
               raise SystemExit("MARE_ASSET_UNIVERSE_MISMATCH")
           if set(assets) != set(active):
               raise SystemExit("MARE_ASSET_REGISTRY_LUAU_KEYS_MISMATCH")
@@ -119,13 +158,13 @@ jobs:
 
       - name: Publish to existing Roblox Experience
         env:
-          EXISTING_UNIVERSE_ID: ${{ inputs.universe_id || '10775310508' }}
-          EXISTING_PLACE_ID: ${{ inputs.place_id || '73607605986189' }}
+          EXISTING_UNIVERSE_ID: ${{ inputs.universe_id || '10792746752' }}
+          EXISTING_PLACE_ID: ${{ inputs.place_id || '81948189282449' }}
           SOURCE_REV: ${{ inputs.rollback_ref || github.sha }}
           # [1980 전용 배포] Creator Hub ROBLOX-1980-PUBLISH 키를 GitHub ROBLOX_DEPLOY_API_KEY에서만 읽는다.
           # 이전 계정 키와 인증 쿠키는 배포에 사용하지 않는다.
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
-          ROBLOX_CREATOR_USER_ID: '11664914771'
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID || '' }}   # 비우면 API 키 주인(계정 이전 2026-12-22)
         shell: bash
         run: |
           set -euo pipefail

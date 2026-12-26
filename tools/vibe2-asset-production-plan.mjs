@@ -5473,7 +5473,7 @@ export function buildVibeAssetProductionPlan({
     const audit=mareLedger?.animalSourcePractice;
     const registered=readJson(path.join(repoRoot,mareRoot,'assets-registered.json'),null);
     const requirements=new Map();
-    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10775310508'
+    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10792746752'
       &&registered.assets&&typeof registered.assets==='object'&&!Array.isArray(registered.assets)){
       const addScene=(key,kind)=>{
         if(typeof key!=='string'||!new RegExp('^'+kind+'/[a-z][a-z0-9_]{1,79}$').test(key)

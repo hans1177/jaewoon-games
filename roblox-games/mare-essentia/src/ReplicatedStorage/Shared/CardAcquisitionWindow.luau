@@ -1362,7 +1362,7 @@ function Window.mount(root: any, ctx: any)
 		end
 		if route then table.insert(choices,{key="",name=route.name,route=route,teaser=A.RouteTeasers[region]}) end
 		if region=="sea_legend" then
-			for _, id in {"kraken","sea_serpent","siren","ghost_ship"} do
+			for _, id in (function() local t={} for _, b in ctx.Bosses.Bosses do table.insert(t,b.id) end return t end)() do
 				local legend=view.seaLegends and view.seaLegends[id]
 				if legend then
 					local routeChoice={key="legend:"..id,name=legend.title or legend.name,teaser=legend.clue,legend=legend}

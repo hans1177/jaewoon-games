@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship cannon v2)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_portlid",
+  "bytes": 105124,
+  "triangles": 90,
+  "sourceSha256": "5ccc189881f7796eedb5602e452f8177da9a5d7340c883736ac659f9e2b9a875",
+  "sha256": "5ccc189881f7796eedb5602e452f8177da9a5d7340c883736ac659f9e2b9a875",
+  "sourceGitBlobSha1": "8649acb500a8485691882e6a2983979e6fb3bfb2",
+  "sourceScript": "tools/vibe_ship_cannon.py",
+  "params": {
+    "kind": "lid",
+    "boundsMin": [
+      -0.5,
+      -0.023,
+      -0.0321
+    ],
+    "boundsMax": [
+      0.5,
+      1.1581,
+      0.7886
+    ]
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 90,
+    "bytes": 105124
+  }
+}

@@ -1,0 +1,34 @@
+{
+ "good": "gold",
+ "art": "gold.png",
+ "art_sha256": "a9a21bae451bc99e8427a15d341ecd97dc59a8a54c007c79c9650ec83c08be58",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.8007,
+   "iou": 0.7638
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 120232,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 17233,
+ "score": 0.8007,
+ "iou": 0.7638,
+ "roughness": 0.5,
+ "texture": 768,
+ "seconds": 27.9,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

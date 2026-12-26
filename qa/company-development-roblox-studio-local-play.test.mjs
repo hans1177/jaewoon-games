@@ -4574,7 +4574,7 @@ test('Mare official Studio QA records complete registered media, model loading a
   assert.match(model,/local deadline = loadStarted \+ 30/);
   assert.match(model,/startupTotal - priorityPending, startupTotal, os\.clock\(\) - loadStarted/);
   assert.match(model,/loaded, #queue, failed, os\.clock\(\) - loadStarted/);
-  assert.match(model,/while priorityPending > 0 and cursor <= #queue and not queue\[cursor\]\.startup\s+and os\.clock\(\) < initialPriorityDeadline do\s+task\.wait\(0\.1\)\s+end\s+if cursor > #queue then break end\s+local item = queue\[cursor\]\s+cursor \+= 1\s+local captainLoadFinished = false\s+if item\.captainGarment then[\s\S]*?end\s+local good, container = pcall\(InsertService\.LoadAsset, InsertService, item\.id\)/);
+  assert.match(model,/while priorityPending > 0 and cursor <= #queue and not queue\[cursor\]\.startup\s+and os\.clock\(\) < initialPriorityDeadline do\s+task\.wait\(0\.1\)\s+end\s+if cursor > #queue then break end\s+local item = queue\[cursor\]\s+cursor \+= 1\s+local captainLoadFinished = false\s+if item\.captainGarment then[\s\S]*?end\s+local good, container\s+local aiSpec = AiModels\[item\.key\][\s\S]*?if aiSpec and aiSpec\.parts and #aiSpec\.parts > 0 then\s+good, container = pcall\(buildAiModel, aiSpec, item\.name\)[\s\S]*?end\s+(?:--[^\n]*\s+)?if not good and item\.id > 0 then good, container = pcall\(InsertService\.LoadAsset, InsertService, item\.id\) end/);
   assert.match(model,/if pending == 0 then\s+ReplicatedStorage:SetAttribute\("MareAssetsSettled", true\)/);
   const client=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   assert.match(client,/if not H\.assetWaitDone then/);
@@ -5369,11 +5369,14 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(retry.includes('STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'));
   assert.ok(retry.includes('-f source_retry=true'));
   assert.ok(workflow.includes("if ($fresh -eq 'STALE') { Request-StudioLatestSource }"));
-  assert.ok(workflow.includes("if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }"));
+  // [고정 커밋 판정] 촬영 뒤 main 이 바뀐 회차는 재요청하지 않고 촬영 소스 기준으로 판정한다(최신 승격은 막음).
+  assert.ok(!workflow.includes("if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }"));
+  assert.ok(workflow.includes('STUDIO_RESULT_PINNED_TO_SOURCE='));
   // [진단 전용] 이전 main 촬영 허용은 확인된 STALE 일반 마레 회차와 변경 없는 제어 코드에 한정한다.
   const launchGate=workflow.slice(workflow.indexOf('$launchDiagnosticOnly = $false'),capture);
   assert.ok(launchGate.includes("if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia')"));
-  assert.ok(launchGate.includes("git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md ':(exclude).github/workflows/studio-autoqa.yml'"));
+  // 중앙정책·보안 문서·Studio 실행기 자체 변경은 계속 차단(그 밖의 워크플로·도구 변경은 진단 녹화 허용, 2026-12-23 오너 승인).
+  assert.ok(launchGate.includes("git -C main diff --quiet $sourceSha $currentMain -- company-learning/ AGENTS.md START_HERE.md .github/workflows/devloop-studio.yml .github/actions/ tools/devloop/ tools/company-development-roblox-studio-local-play.mjs tools/company-shared-context.mjs tools/company-nemotron-design-review.mjs"));
   assert.ok(launchGate.indexOf('$controlDiffExit = $LASTEXITCODE') < launchGate.indexOf('if ($controlDiffExit -eq 0)'));
   assert.ok(launchGate.indexOf('if ($controlDiffExit -eq 0)') < launchGate.indexOf('$launchDiagnosticOnly = $true'));
   assert.ok(launchGate.includes("if (-not $launchDiagnosticOnly) {\n                if ($fresh -eq 'STALE') { Request-StudioLatestSource }\n                throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'"));
@@ -5381,7 +5384,7 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(archiveGate.includes("} elseif ($launchDiagnosticOnly) {"));
   assert.ok(archiveGate.indexOf('if ([string]$report.sourceRevision -cne $sourceSha)') < archiveGate.indexOf('} elseif ($launchDiagnosticOnly)'));
   assert.ok(archiveGate.slice(archiveGate.indexOf('} elseif ($launchDiagnosticOnly)'),archiveGate.indexOf("} elseif ($env:STUDIO_PORT_BATCH")).includes("$env:STUDIO_MAIN_FRESHNESS = 'STALE'"));
-  assert.ok(workflow.includes('let result = staleSource || qaStage'));
+  assert.ok(workflow.includes("let result = mainFreshness === 'UNVERIFIED' || qaStage"));
   assert.ok(workflow.includes('if (!portBatch && !staleSource)'));
   assert.ok(workflow.includes('latest: (portBatch || staleSource) ? (prior.latest || null) : record'));
   assert.ok(workflow.includes('if (!staleSource && !portBatch &&'));

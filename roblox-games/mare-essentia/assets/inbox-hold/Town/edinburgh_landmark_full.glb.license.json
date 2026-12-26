@@ -1067,7 +1067,7 @@
   "sourceRevision": "e735b949186911caa8cf10e331c0c458de6376f4",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Scottish period-specific Gothic architectural details, genuine slate roof and tracery",
     "Side transept joint and entrance, window openings rather than surface fittings, structural and collision review, clock and bell motion",
@@ -1090,5 +1090,19 @@
       19.5
     ]
   },
-  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED"
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Scottish period-specific Gothic architectural details, genuine slate roof and tracery",
+      "Side transept joint and entrance, window openings rather than surface fittings, structural and collision review, clock and bell motion",
+      "Full PBR maps and Studio visual/mobile QA"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

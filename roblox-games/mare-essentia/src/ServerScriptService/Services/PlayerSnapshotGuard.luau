@@ -47,6 +47,20 @@ end
 function Guard.industryDecision(stateService: any, services: any, previous: any, savedCampaign: string?, data: any,
 	saveStamp: string?, industryWrite: any?, decision: string, farmRestart: any?): string
 	if decision == "stale" then return "stale" end
+	local capture = industryWrite and industryWrite.seaLifeCapture
+	if capture and (industryWrite.landHunt or industryWrite.farmAction or industryWrite.farmBaseline or industryWrite.workshopAction) then return "stale" end
+	-- Land hunt uses the same player key and preserves old exact capture receipts.
+	-- Keep the original Core snapshot transaction order intact.
+	if services.landHuntWrite then
+		local huntDecision = services.landHuntWrite(previous, data, saveStamp, industryWrite and industryWrite.landHunt, farmRestart)
+		if huntDecision == "stale" then return "stale" end
+		if huntDecision == "replay" then return "replay" end
+	end
+	if services.seaLifeCaptureWrite then
+		local check = services.seaLifeCaptureWrite(previous, data, saveStamp, capture, farmRestart)
+		if check == "stale" or (decision == "replay" and capture and check ~= "replay") then return "stale" end
+		if check == "replay" then return "replay" end
+	end
 	local workshopAction = industryWrite and industryWrite.workshopAction
 	if workshopAction and (industryWrite.farmAction or industryWrite.farmBaseline) then return "stale" end
 	local oldStudy = type(previous) == "table" and (previous.potatoStudies ~= nil or previous.maizeStudies ~= nil or previous.appleOrchardStudies ~= nil)
@@ -77,8 +91,8 @@ end
 
 function Guard.hasUnfinishedReceipt(session: any): boolean
 	local state = session.state
-	return not not (session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
-		or (state and (state._farmOperatorInvalid or state._potatoStudyInvalid or state._maizeStudyInvalid or state._appleOrchardStudyInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
+	return not not (session.pendingLandHuntSettlement or session.pendingSeaLifeCaptureSettlement or session.pendingIndustry or session.pendingTavernKitchen or session.pendingMarketOperator or session.pendingFirstResearchSettlement or session.supplyBusy or session.pendingSupplyStart
+		or (state and (state._landHuntReceiptsInvalid or state._seaLifeCaptureReceiptsInvalid or state._farmOperatorInvalid or state._potatoStudyInvalid or state._maizeStudyInvalid or state._appleOrchardStudyInvalid or state._tavernKitchenInvalid or state._firstSupplyInvalid or (state.municipalSale and state.municipalSale.stage == "reserved"))))
 end
 
 return Guard

@@ -1,0 +1,34 @@
+{
+ "good": "p_fine_glass",
+ "art": "p_fine_glass.png",
+ "art_sha256": "a3922653e65b1f0f3501851c2555033bbd740a68f29ecbd91e969dca1b5afbec",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9167,
+   "iou": 0.9527
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 76060,
+ "backdrop_faces_removed": 1227,
+ "art_projected_vertices": 14530,
+ "score": 0.9167,
+ "iou": 0.9527,
+ "roughness": 0.28,
+ "texture": 768,
+ "seconds": 26.6,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

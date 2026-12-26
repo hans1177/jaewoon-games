@@ -1,0 +1,34 @@
+{
+ "good": "ebony",
+ "art": "ebony.png",
+ "art_sha256": "778157f7cbf3c0d4cea56c387abc6b1c63e5817ee67c2c7b62b169010c994511",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8238,
+   "iou": 0.7706
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 145628,
+ "backdrop_faces_removed": 75,
+ "art_projected_vertices": 16703,
+ "score": 0.8238,
+ "iou": 0.7706,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 38.1,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

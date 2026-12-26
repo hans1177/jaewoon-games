@@ -1,0 +1,2391 @@
+{
+  "schemaVersion": 1,
+  "referenceYear": 1517,
+  "source": {
+    "portsBlob": "969959dac28afa8c475792aa68c324861b989d1d",
+    "regionsBlob": "66f45ccbc54235e616552d6e22e82ae924f53378",
+    "eraBlob": "1b66a387cd17a84812e6560d54ee965cbe2b89aa",
+    "terrainManifestBlob": "a71c6ac8d8a70d6375f9ce5c0a07345983e444b3"
+  },
+  "semantics": {
+    "scope": "Visual planning only, not terrain collision, navigation or exact 1517 reconstruction. The existing 181 port IDs, coordinates, and era/start rules remain unchanged.",
+    "sourceAssets": "Verified existing background models are broad visual donors, not elevation surveys. Local historical terrain and architecture remain separately reviewed.",
+    "unknown": "No inferred terrain shape or elevation. Use verified region palette, leave landform pending."
+  },
+  "effectiveStarts1517": {
+    "china": {
+      "configuredPort": "canton",
+      "effectivePort": "canton"
+    },
+    "denmark": {
+      "configuredPort": "copenhagen",
+      "effectivePort": "copenhagen"
+    },
+    "england": {
+      "configuredPort": "london",
+      "effectivePort": "london"
+    },
+    "france": {
+      "configuredPort": "rouen",
+      "effectivePort": "rouen"
+    },
+    "japan": {
+      "configuredPort": "nagasaki",
+      "effectivePort": "osaka"
+    },
+    "korea": {
+      "configuredPort": "busan",
+      "effectivePort": "busan"
+    },
+    "malabar": {
+      "configuredPort": "calicut",
+      "effectivePort": "calicut"
+    },
+    "netherlands": {
+      "configuredPort": "amsterdam",
+      "effectivePort": "amsterdam"
+    },
+    "new_spain": {
+      "configuredPort": "veracruz",
+      "effectivePort": "havana"
+    },
+    "ottoman": {
+      "configuredPort": "istanbul",
+      "effectivePort": "istanbul"
+    },
+    "portugal": {
+      "configuredPort": "lisbon",
+      "effectivePort": "lisbon"
+    },
+    "spain": {
+      "configuredPort": "seville",
+      "effectivePort": "seville"
+    },
+    "swahili": {
+      "configuredPort": "zanzibar",
+      "effectivePort": "zanzibar"
+    },
+    "sweden": {
+      "configuredPort": "gothenburg",
+      "effectivePort": "stockholm"
+    },
+    "venice": {
+      "configuredPort": "venice",
+      "effectivePort": "venice"
+    }
+  },
+  "ports": {
+    "acapulco": {
+      "lat": 16.8,
+      "lon": -99.9,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "acre": {
+      "lat": 32.92,
+      "lon": 35.07,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "aden": {
+      "lat": 12.78,
+      "lon": 45.04,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "agadir": {
+      "lat": 30.42,
+      "lon": -9.6,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ajaccio": {
+      "lat": 41.92,
+      "lon": 8.74,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "alexandria": {
+      "lat": 31.2,
+      "lon": 29.92,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "algiers": {
+      "lat": 36.75,
+      "lon": 3.06,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ambon": {
+      "lat": -3.7,
+      "lon": 128.18,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "amoy": {
+      "lat": 24.44,
+      "lon": 118.08,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "amsterdam": {
+      "lat": 52.37,
+      "lon": 4.9,
+      "regionPalette": "north_sea",
+      "terrainClass": "low_wet_canals",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://whc.unesco.org/en/list/1349/"
+      ],
+      "visualNotes": "Low waterfront and water network, no later seventeenth-century canal-ring copy.",
+      "sourceAssets": [
+        {
+          "key": "field_rotterdam_dike",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_rotterdam_dike.glb",
+          "sha256": "6b5b226765becc0cefdf22ba85b593d76d4cb6de5ecf7379aa39372dc0820946",
+          "gitBlobSha1": "d09ad66cc17cd908189a2db509f94340e8a8790b",
+          "triangles": 2400,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ancona": {
+      "lat": 43.62,
+      "lon": 13.52,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "antwerp": {
+      "lat": 51.22,
+      "lon": 4.4,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "athens": {
+      "lat": 37.94,
+      "lon": 23.65,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "auckland": {
+      "lat": -36.8,
+      "lon": 174.8,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "banda": {
+      "lat": -4.52,
+      "lon": 129.9,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bandar_abbas": {
+      "lat": 27.18,
+      "lon": 56.27,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bangkok": {
+      "lat": 13.4,
+      "lon": 100.4,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "barcelona": {
+      "lat": 41.38,
+      "lon": 2.17,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "basra": {
+      "lat": 29.95,
+      "lon": 48.8,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "batavia": {
+      "lat": -6.1,
+      "lon": 106.8,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "beirut": {
+      "lat": 33.89,
+      "lon": 35.5,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "belem": {
+      "lat": -1.4,
+      "lon": -48.4,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "benghazi": {
+      "lat": 32.12,
+      "lon": 20.07,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "benguela": {
+      "lat": -12.58,
+      "lon": 13.41,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bergen": {
+      "lat": 60.39,
+      "lon": 5.32,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bissau": {
+      "lat": 11.86,
+      "lon": -15.6,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bone": {
+      "lat": 36.9,
+      "lon": 7.77,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bordeaux": {
+      "lat": 44.84,
+      "lon": -0.58,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "boston": {
+      "lat": 42.3,
+      "lon": -70.9,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "bridgetown": {
+      "lat": 13.05,
+      "lon": -59.6,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "brunei": {
+      "lat": 4.95,
+      "lon": 114.95,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "buenos_aires": {
+      "lat": -34.6,
+      "lon": -58.2,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "busan": {
+      "lat": 35.08,
+      "lon": 129.05,
+      "regionPalette": "east_asia",
+      "terrainClass": "rocky_inlet_backrange",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.busan.go.kr/bhbasisinfo/view"
+      ],
+      "visualNotes": "Rocky bay and mountains behind coastal inlet; donor's Waegwan name is later and cannot imply 1517 built settlement.",
+      "sourceAssets": [
+        {
+          "key": "field_busan_waegwan",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_busan_waegwan.glb",
+          "sha256": "8044b82841c9363c62b4885ddd8e4bd61566af76cab26d115d43704ff807a85f",
+          "gitBlobSha1": "0ffdda1aa76f6843f2744f72c6fdf997e2409ceb",
+          "triangles": 2400,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "cadiz": {
+      "lat": 36.53,
+      "lon": -6.29,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "cagliari": {
+      "lat": 39.22,
+      "lon": 9.12,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "calabar": {
+      "lat": 4.95,
+      "lon": 8.32,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "calcutta": {
+      "lat": 22.17,
+      "lon": 88.3,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "calicut": {
+      "lat": 11.25,
+      "lon": 75.77,
+      "regionPalette": "south_asia",
+      "terrainClass": "sandy_coast_backwater_plain",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://kozhikodecorporation.lsgkerala.gov.in/en/general_information"
+      ],
+      "visualNotes": "Low sandy coastal plain, inland hills only in far distance.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "callao": {
+      "lat": -12.1,
+      "lon": -77.2,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "campeche": {
+      "lat": 19.9,
+      "lon": -90.6,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "candia": {
+      "lat": 35.34,
+      "lon": 25.14,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "canton": {
+      "lat": 22.9,
+      "lon": 113.6,
+      "regionPalette": "east_asia",
+      "terrainClass": "alluvial_river_network",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.aiib.org/en/projects/details/2023/_download/China/Environmental-and-Social-Impact-Assessment-and-Management-Plan-ESIA-ESMP-English.pdf#page=69"
+      ],
+      "visualNotes": "Pearl River water network, hills farther away; tea-fields donor is not the port or proof of 1517 export.",
+      "sourceAssets": [
+        {
+          "key": "field_canton_tea",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_canton_tea.glb",
+          "sha256": "06cea68db86e2882b10b3cd3b1200ac337c1505ecc3e862120a8519dda1a9767",
+          "gitBlobSha1": "e785df40b31bbe085a1ed8465d1b6b8d47a16740",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "cape_town": {
+      "lat": -33.92,
+      "lon": 18.42,
+      "regionPalette": "east_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "cartagena": {
+      "lat": 37.6,
+      "lon": -0.98,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "cartagena_indias": {
+      "lat": 10.4,
+      "lon": -75.55,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "casablanca": {
+      "lat": 33.59,
+      "lon": -7.6,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "charleston": {
+      "lat": 32.6,
+      "lon": -79.8,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "cochin": {
+      "lat": 9.97,
+      "lon": 76.24,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "colombo": {
+      "lat": 6.93,
+      "lon": 79.85,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "copenhagen": {
+      "lat": 55.68,
+      "lon": 12.57,
+      "regionPalette": "north_sea",
+      "terrainClass": "sheltered_island_low_coast",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.visitdenmark.com/faq/geography",
+        "https://www.visitdenmark.com/denmark/plan-your-trip/copenhagen-harbour-gdk647676"
+      ],
+      "visualNotes": "Sheltered island coast; low shore.",
+      "sourceAssets": [
+        {
+          "key": "field_copenhagen_shore",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_copenhagen_shore.glb",
+          "sha256": "9c543e07cf8f515fb99b674785fcea90855991fca6aef05c30531eae28196c2b",
+          "gitBlobSha1": "13ac8584dad2c8b047fee1770c519809be1948bc",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "corfu": {
+      "lat": 39.62,
+      "lon": 19.92,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "dakar": {
+      "lat": 14.69,
+      "lon": -17.45,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "damietta": {
+      "lat": 31.42,
+      "lon": 31.81,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "darwin": {
+      "lat": -12.4,
+      "lon": 130.8,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "diu": {
+      "lat": 20.71,
+      "lon": 70.98,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "dublin": {
+      "lat": 53.35,
+      "lon": -6.26,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "edinburgh": {
+      "lat": 55.95,
+      "lon": -3.19,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "edo": {
+      "lat": 35.6,
+      "lon": 139.8,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "elmina": {
+      "lat": 5.08,
+      "lon": -1.35,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "famagusta": {
+      "lat": 35.13,
+      "lon": 33.94,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "freetown": {
+      "lat": 8.48,
+      "lon": -13.23,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "funchal": {
+      "lat": 32.65,
+      "lon": -16.91,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "gdansk": {
+      "lat": 54.35,
+      "lon": 18.65,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "genoa": {
+      "lat": 44.41,
+      "lon": 8.93,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "gibraltar": {
+      "lat": 36.14,
+      "lon": -5.35,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "glasgow": {
+      "lat": 55.86,
+      "lon": -4.25,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "goa": {
+      "lat": 15.5,
+      "lon": 73.83,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "gothenburg": {
+      "lat": 57.71,
+      "lon": 11.97,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "guam": {
+      "lat": 13.4,
+      "lon": 144.6,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "guayaquil": {
+      "lat": -2.3,
+      "lon": -79.9,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "hakodate": {
+      "lat": 41.75,
+      "lon": 140.75,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "halifax": {
+      "lat": 44.6,
+      "lon": -63.5,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "hamburg": {
+      "lat": 53.55,
+      "lon": 9.99,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "havana": {
+      "lat": 23.17,
+      "lon": -82.35,
+      "regionPalette": "americas",
+      "terrainClass": "narrow_bay_entrance",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://whc.unesco.org/en/list/204/"
+      ],
+      "visualNotes": "Narrow bay entry, do not include later fortifications; orchard donor is not bay topography.",
+      "sourceAssets": [
+        {
+          "key": "field_havana_orchard",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_havana_orchard.glb",
+          "sha256": "cf3f4ec653c79f503595c60767ce54c64df266f154cd05ede5c3d2caf8545dd9",
+          "gitBlobSha1": "79781e6452125c4f49c0168af1cb101a0e3a0064",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "helsinki": {
+      "lat": 60.17,
+      "lon": 24.94,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "hobart": {
+      "lat": -42.9,
+      "lon": 147.4,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "hoi_an": {
+      "lat": 15.9,
+      "lon": 108.4,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "honolulu": {
+      "lat": 21.3,
+      "lon": -157.9,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "hull": {
+      "lat": 53.74,
+      "lon": -0.33,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "incheon": {
+      "lat": 37.4,
+      "lon": 126.55,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "istanbul": {
+      "lat": 41.01,
+      "lon": 28.98,
+      "regionPalette": "mediterranean",
+      "terrainClass": "peninsula_hills_inlet",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://whc.unesco.org/en/list/356/",
+        "https://earth.jaxa.jp/en/earthview/2010/09/15/562/index.html"
+      ],
+      "visualNotes": "Golden Horn peninsula and rising slopes; dated landmarks require independent approval.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "jeddah": {
+      "lat": 21.49,
+      "lon": 39.17,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "kilwa": {
+      "lat": -8.95,
+      "lon": 39.51,
+      "regionPalette": "east_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "kingston": {
+      "lat": 17.9,
+      "lon": -76.75,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "koenigsberg": {
+      "lat": 54.71,
+      "lon": 20.51,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "la_guaira": {
+      "lat": 10.6,
+      "lon": -66.9,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "la_rochelle": {
+      "lat": 46.16,
+      "lon": -1.15,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "lagos": {
+      "lat": 6.45,
+      "lon": 3.39,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "las_palmas": {
+      "lat": 28.12,
+      "lon": -15.41,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "lisbon": {
+      "lat": 38.72,
+      "lon": -9.14,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "estuary_hills",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.portodelisboa.pt/en/enquadramento-historico",
+        "https://arquivomunicipal.lisboa.pt/fileadmin/arquivo_municipal/_images/publicacoes/Pao_Carne_e_Agua_ebook.pdf#page=46"
+      ],
+      "visualNotes": "Broad estuary with raised hinterland; terraced uphill streets, retaining walls and ramps, not reconstructed 1517 shoreline.",
+      "sourceAssets": [
+        {
+          "key": "field_auto_geography_lisbon_low",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_auto_geography_lisbon_low.glb",
+          "sha256": "e1f435bc10e6a73f3f9f6c403845e460a8bd691acb182cf1c3126554ac6a0135",
+          "gitBlobSha1": "24c90df146a90db424ac6c1bf982e0af9b84feb4",
+          "triangles": 2400,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "livorno": {
+      "lat": 43.55,
+      "lon": 10.31,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "london": {
+      "lat": 51.51,
+      "lon": -0.13,
+      "regionPalette": "north_sea",
+      "terrainClass": "tidal_river_low_banks",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://careers.pla.co.uk/pages/about-us"
+      ],
+      "visualNotes": "River waterfront and low banks; river donor not Thames replica.",
+      "sourceAssets": [
+        {
+          "key": "field_auto_geography_london_low",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_auto_geography_london_low.glb",
+          "sha256": "6da4479dc0c4796acced2680ef15a152bfbc7df5ccd9e178e6b4725709dde18d",
+          "gitBlobSha1": "f1f97c4f8f3ff5a630caf4f54479d7c7df42e71f",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        },
+        {
+          "key": "field_antwerp_willow_river",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_antwerp_willow_river.glb",
+          "sha256": "cfe7c93bfdd2832a7b4a8ddd5dcec7e8f83d5730307dc4c4c587a3d301e2937e",
+          "gitBlobSha1": "4ed2548603af50282c349a5eab1b540eefdf3c16",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "luanda": {
+      "lat": -8.84,
+      "lon": 13.23,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "lubeck": {
+      "lat": 53.87,
+      "lon": 10.69,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "macau": {
+      "lat": 22.19,
+      "lon": 113.55,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "madras": {
+      "lat": 13.08,
+      "lon": 80.29,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "makassar": {
+      "lat": -5.14,
+      "lon": 119.4,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "malacca": {
+      "lat": 2.19,
+      "lon": 102.25,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "malaga": {
+      "lat": 36.72,
+      "lon": -4.42,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "manila": {
+      "lat": 14.6,
+      "lon": 120.97,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "marseille": {
+      "lat": 43.3,
+      "lon": 5.37,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "messina": {
+      "lat": 38.19,
+      "lon": 15.55,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "mocha": {
+      "lat": 13.32,
+      "lon": 43.25,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "mogadishu": {
+      "lat": 2.05,
+      "lon": 45.34,
+      "regionPalette": "east_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "mombasa": {
+      "lat": -4.06,
+      "lon": 39.67,
+      "regionPalette": "east_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "montevideo": {
+      "lat": -34.9,
+      "lon": -56.1,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "mozambique": {
+      "lat": -15.03,
+      "lon": 40.73,
+      "regionPalette": "east_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "muscat": {
+      "lat": 23.61,
+      "lon": 58.59,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "nagasaki": {
+      "lat": 32.74,
+      "lon": 129.87,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "naples": {
+      "lat": 40.85,
+      "lon": 14.27,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "nassau": {
+      "lat": 25.04,
+      "lon": -77.3,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "new_orleans": {
+      "lat": 29.1,
+      "lon": -89.3,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "new_york": {
+      "lat": 40.55,
+      "lon": -73.95,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ningbo": {
+      "lat": 29.9,
+      "lon": 121.9,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "oran": {
+      "lat": 35.7,
+      "lon": -0.63,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "osaka": {
+      "lat": 34.62,
+      "lon": 135.42,
+      "regionPalette": "east_asia",
+      "terrainClass": "delta_low_bay_ridge",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.city.osaka.lg.jp/port/page/0000432129.html"
+      ],
+      "visualNotes": "Low bay and river delta, narrow ridge; foreign donor is visual terrain reference only.",
+      "sourceAssets": [
+        {
+          "key": "field_incheon_flats",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_incheon_flats.glb",
+          "sha256": "0189364640cda4fc47429a2ca25736bab9bd7829b72bb98de80d733d3dbef3bb",
+          "gitBlobSha1": "2864abcb54a27671ba4b56fbdc4202b47859e17c",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "oslo": {
+      "lat": 59.91,
+      "lon": 10.75,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ouidah": {
+      "lat": 6.37,
+      "lon": 2.09,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "palermo": {
+      "lat": 38.12,
+      "lon": 13.36,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "palma": {
+      "lat": 39.57,
+      "lon": 2.65,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "panama": {
+      "lat": 8.9,
+      "lon": -79.5,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "paramaribo": {
+      "lat": 5.9,
+      "lon": -55.1,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "perth": {
+      "lat": -32.1,
+      "lon": 115.6,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "philadelphia": {
+      "lat": 39.6,
+      "lon": -75.2,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "plymouth": {
+      "lat": 50.37,
+      "lon": -4.14,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ponta_delgada": {
+      "lat": 37.74,
+      "lon": -25.67,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "port_louis": {
+      "lat": -20.16,
+      "lon": 57.5,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "port_moresby": {
+      "lat": -9.5,
+      "lon": 147.2,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "port_of_spain": {
+      "lat": 10.65,
+      "lon": -61.6,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "porto": {
+      "lat": 41.15,
+      "lon": -8.61,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "portobelo": {
+      "lat": 9.55,
+      "lon": -79.65,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "praia": {
+      "lat": 14.92,
+      "lon": -23.51,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "quebec": {
+      "lat": 47,
+      "lon": -70.9,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ragusa": {
+      "lat": 42.65,
+      "lon": 18.09,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "rangoon": {
+      "lat": 16.5,
+      "lon": 96.3,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "recife": {
+      "lat": -8,
+      "lon": -34.8,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "rhodes": {
+      "lat": 36.43,
+      "lon": 28.22,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "riga": {
+      "lat": 56.95,
+      "lon": 24.1,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "rio": {
+      "lat": -22.95,
+      "lon": -43.1,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "rotterdam": {
+      "lat": 51.92,
+      "lon": 4.48,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "rouen": {
+      "lat": 49.44,
+      "lon": 1.1,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "inland_river_valley",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.haropaport.com/en/major-seaport"
+      ],
+      "visualNotes": "Seine inland river valley; donor from another river.",
+      "sourceAssets": [
+        {
+          "key": "field_antwerp_willow_river",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_antwerp_willow_river.glb",
+          "sha256": "cfe7c93bfdd2832a7b4a8ddd5dcec7e8f83d5730307dc4c4c587a3d301e2937e",
+          "gitBlobSha1": "4ed2548603af50282c349a5eab1b540eefdf3c16",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "safi": {
+      "lat": 32.3,
+      "lon": -9.24,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "saint_louis": {
+      "lat": 16.03,
+      "lon": -16.5,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "salvador": {
+      "lat": -13,
+      "lon": -38.45,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "san_francisco": {
+      "lat": 37.8,
+      "lon": -122.5,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "san_juan": {
+      "lat": 18.45,
+      "lon": -66.1,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "santo_domingo": {
+      "lat": 18.4,
+      "lon": -69.85,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "sao_tome": {
+      "lat": 0.34,
+      "lon": 6.73,
+      "regionPalette": "west_africa",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "seville": {
+      "lat": 37.39,
+      "lon": -5.98,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "inland_estuary_river",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.puertodesevilla.com/en/navigable-channel/navigation"
+      ],
+      "visualNotes": "Navigable inland estuary/river, no assumed sea cliffs.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "shanghai": {
+      "lat": 31.1,
+      "lon": 121.9,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "singapore": {
+      "lat": 1.2,
+      "lon": 103.85,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "sitka": {
+      "lat": 57,
+      "lon": -135.4,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "smyrna": {
+      "lat": 38.42,
+      "lon": 27.14,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "split": {
+      "lat": 43.51,
+      "lon": 16.44,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "st_helena": {
+      "lat": -15.94,
+      "lon": -5.7,
+      "regionPalette": "atlantic_europe",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "st_johns": {
+      "lat": 47.5,
+      "lon": -52.6,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "st_petersburg": {
+      "lat": 59.93,
+      "lon": 30.3,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "stockholm": {
+      "lat": 59.33,
+      "lon": 18.07,
+      "regionPalette": "north_sea",
+      "terrainClass": "island_channel_archipelago",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://www.stockholmmuseum.com/stockholm-unveiled/malaren-and-saltsjon.htm"
+      ],
+      "visualNotes": "Island channels and rocky promontories, exact historical shoreline unknown.",
+      "sourceAssets": [
+        {
+          "key": "field_auto_geography_stockholm_low",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_auto_geography_stockholm_low.glb",
+          "sha256": "8cd9ee5cb82966c3d71705347100e7e3ff263ad1f24cdfb82cd3c40e6ad9ade8",
+          "gitBlobSha1": "d0efc4150a1c5664374a50ab0420fe60d3d53643",
+          "triangles": 2399,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "surat": {
+      "lat": 21.17,
+      "lon": 72.83,
+      "regionPalette": "south_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "suva": {
+      "lat": -18.1,
+      "lon": 178.4,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "sydney": {
+      "lat": -33.9,
+      "lon": 151.3,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "syracuse": {
+      "lat": 37.07,
+      "lon": 15.29,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tahiti": {
+      "lat": -17.5,
+      "lon": -149.6,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tainan": {
+      "lat": 22.95,
+      "lon": 120.1,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tallinn": {
+      "lat": 59.44,
+      "lon": 24.75,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tangier": {
+      "lat": 35.78,
+      "lon": -5.8,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "ternate": {
+      "lat": 0.78,
+      "lon": 127.38,
+      "regionPalette": "southeast_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "thessaloniki": {
+      "lat": 40.64,
+      "lon": 22.94,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tianjin": {
+      "lat": 38.9,
+      "lon": 117.9,
+      "regionPalette": "east_asia",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "toulon": {
+      "lat": 43.12,
+      "lon": 5.93,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "trieste": {
+      "lat": 45.65,
+      "lon": 13.77,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tripoli": {
+      "lat": 32.9,
+      "lon": 13.18,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "tunis": {
+      "lat": 36.8,
+      "lon": 10.18,
+      "regionPalette": "red_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "valencia": {
+      "lat": 39.47,
+      "lon": -0.38,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "valletta": {
+      "lat": 35.9,
+      "lon": 14.51,
+      "regionPalette": "mediterranean",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "valparaiso": {
+      "lat": -33,
+      "lon": -71.7,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "vancouver": {
+      "lat": 49.3,
+      "lon": -123.3,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "venice": {
+      "lat": 45.44,
+      "lon": 12.32,
+      "regionPalette": "mediterranean",
+      "terrainClass": "shallow_lagoon_islands",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://whc.unesco.org/en/list/394/"
+      ],
+      "visualNotes": "Shallow lagoon, low islands and narrow water lanes.",
+      "sourceAssets": [
+        {
+          "key": "field_venice_lagoon",
+          "path": "roblox-games/mare-essentia/assets/terrain/field_venice_lagoon.glb",
+          "sha256": "0565baae37a25411dc19511b1b2ae4079bbfcf4825e5a2cfd868c2cfefc91663",
+          "gitBlobSha1": "97d6055e97c218fc731fdeb604bc0e2b02c7c413",
+          "triangles": 2400,
+          "role": "visual_donor_not_dem"
+        }
+      ],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "veracruz": {
+      "lat": 19.15,
+      "lon": -96.1,
+      "regionPalette": "americas",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "visby": {
+      "lat": 57.64,
+      "lon": 18.3,
+      "regionPalette": "north_sea",
+      "terrainClass": "unknown",
+      "evidence": "unknown",
+      "sourceUrls": [],
+      "visualNotes": "No verified port landform; regional palette only. Do not invent cliffs or near-shore geometry.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    },
+    "zanzibar": {
+      "lat": -6.16,
+      "lon": 39.19,
+      "regionPalette": "east_africa",
+      "terrainClass": "island_promontory_creek",
+      "evidence": "geographic_approximation",
+      "sourceUrls": [
+        "https://whc.unesco.org/en/urban-heritage-atlas/stone-town/"
+      ],
+      "visualNotes": "Island shore and creek; do not copy later Stone Town architecture as 1517.",
+      "sourceAssets": [],
+      "geometryAuthority": "VISUAL_ONLY",
+      "runtimeValidated": false
+    }
+  }
+}

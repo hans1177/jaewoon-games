@@ -1,0 +1,1183 @@
+keys,ko,en,ja,zh_CN
+GAME_TITLE,바다의 장부,Sea Ledger,海の台帳,海之账簿
+MARKET_TITLE,{port} 교역소,{port} Exchange,{port} 交易所,{port} 交易所
+CLOSE,닫기,Close,閉じる,关闭
+FUNDS,"자금 {coins} 두카트 · 화물 {used}/{cap} · {day}일째","Funds {coins} ducats · Cargo {used}/{cap} · Day {day}","資金 {coins} ドゥカート · 積荷 {used}/{cap} · {day}日目","资金 {coins} 达克特 · 货舱 {used}/{cap} · 第{day}天"
+TAG_PRODUCE,특산,Local,特産,特产
+TAG_DEMAND,수요,Wanted,需要,紧缺
+TAG_HELD,보유,Held,所持,持有
+PRICE_LINE,"살 때 {buy} · 팔 때 {sell}","Buy {buy} · Sell {sell}","買値 {buy} · 売値 {sell}","买入 {buy} · 卖出 {sell}"
+HAVE,보유 {n},Held {n},所持 {n},持有 {n}
+BUY,사기,Buy,買う,买入
+SELL,팔기,Sell,売る,卖出
+SELL_ALL,전부,All,全部,全部
+ERR_COINS,돈이 모자라요,Not enough money,お金が足りません,资金不足
+ERR_CARGO,화물칸이 가득 찼어요,The hold is full,積荷がいっぱいです,货舱已满
+ERR_NONE,팔 물건이 없어요,Nothing to sell,売る品物がありません,没有可卖的货物
+HUD_SAIL,"속도 {kn} 노트 · 침로 {hdg}° · {port}까지 {dist} m","{kn} knots · Heading {hdg}° · {dist} m to {port}","速度 {kn} ノット · 針路 {hdg}° · {port}まで {dist} m","航速 {kn} 节 · 航向 {hdg}° · 距{port} {dist} 米"
+HUD_FUNDS,"자금 {coins} 두카트 · 화물 {used}/{cap}","Funds {coins} ducats · Cargo {used}/{cap}","資金 {coins} ドゥカート · 積荷 {used}/{cap}","资金 {coins} 达克特 · 货舱 {used}/{cap}"
+DOCK,입항,Dock,入港,入港
+UNDOCK,출항,Set sail,出港,出港
+DOCK_PROMPT,E — {port} 입항,E — Dock at {port},E — {port}に入港,E — 驶入{port}
+DOCKED_PROMPT,{port} 항구에 정박 중 (E로 출항),Docked at {port} (E to set sail),{port}に停泊中（Eで出港）,停泊于{port}（按E出港）
+PARTIAL,({n}개는 거래됨),({n} traded),（{n}個は取引済み）,（已成交{n}件）
+LEDGER_OPEN,장부,Ledger,台帳,账簿
+LEDGER_CLOSE,장부 덮기,Close ledger,台帳を閉じる,合上账簿
+LEDGER_TITLE,선장의 장부,Captain's Ledger,船長の台帳,船长的账簿
+GOALS,첫 항해의 목표,Goals of the first voyage,初航海の目標,首航目标
+GOAL_BUY,{port}에서 {good} 사기,Buy {good} in {port},{port}で{good}を買う,在{port}买入{good}
+GOAL_SAIL,{port}에 입항하기,Dock at {port},{port}に入港する,驶入{port}
+GOAL_SELL,{good}를 팔아 이익을 장부에 적기,Sell {good} and record the profit,{good}を売って利益を台帳に記す,卖出{good}并记下利润
+LEDGER_RECORDS,거래 기록,Trade records,取引記録,交易记录
+LEDGER_EMPTY,아직 판매 기록이 없어요,No sales recorded yet,まだ売却の記録がありません,尚无卖出记录
+LEDGER_ROW,"{day}일 · {port} · {good} {q}개 · {pl}","Day {day} · {port} · {good} ×{q} · {pl}","{day}日目 · {port} · {good} {q}個 · {pl}","第{day}天 · {port} · {good} {q}件 · {pl}"
+LEDGER_TOTAL,누계 손익 {pl} 두카트,Total {pl} ducats,累計損益 {pl} ドゥカート,累计盈亏 {pl} 达克特
+DUCATS,두카트,ducats,ドゥカート,达克特
+MAP_OPEN,지도,Map,地図,地图
+MAP_HINT,"{port} 정박 중 · 보급 {sup} · 선체 {hull}
+지도를 끌어서 이동, 휠·두 손가락으로 확대. 가고 싶은 항구를 눌러요.","Docked at {port} · Supplies {sup} · Hull {hull}
+Drag to pan, wheel or pinch to zoom. Tap a port to plan.","{port}に停泊中 · 補給 {sup} · 船体 {hull}
+ドラッグで移動、ホイールやピンチで拡大。行きたい港をタップ。","停泊于{port} · 补给 {sup} · 船体 {hull}
+拖动地图移动，滚轮或双指缩放。点击想去的港口。"
+MAP_DEST,목적지 {port},Destination {port},目的地 {port},目的地 {port}
+MAP_PLAN,"거리 {km} km · 예상 {days}일 · 보급 {sup} 필요(보유 {have})","{km} km · about {days} days · needs {sup} supplies (have {have})","距離 {km} km · 約{days}日 · 補給 {sup} 必要（所持 {have}）","距离 {km} 公里 · 约{days}天 · 需补给 {sup}（持有 {have}）"
+MAP_WEATHER,"오늘 날씨 {w} · 바람 띠 {band} (다년 평균 경향, 예상치)","Weather today {w} · Wind belt {band} (long-term tendency, estimate)","今日の天気 {w} · 風帯 {band}（長期平均の傾向・予想）","今日天气 {w} · 风带 {band}（多年平均趋势，预估）"
+MAP_NO_PRICES,이 항구의 시세는 아직 몰라요,No prices known for this port yet,この港の相場はまだ不明です,尚不清楚该港行情
+MAP_PRICES_SEEN,"{day}일째에 본 시세(지금은 다를 수 있음)","Prices seen on day {day} (may have changed)","{day}日目に見た相場（今は違うかも）","第{day}天看到的行情（现在可能不同）"
+MAP_SAIL,출항,Set sail,出港,出港
+MAP_NEED_SUP,보급이 모자라요,Not enough supplies,補給が足りません,补给不足
+W_TAIL,순풍,Tailwind,追い風,顺风
+W_CLEAR,맑음,Clear,晴れ,晴
+W_HEAD,역풍,Headwind,向かい風,逆风
+W_CALM,무풍,Calm,無風,无风
+W_RAIN,비,Rain,雨,雨
+W_STORM,폭풍 접근,Storm coming,嵐の接近,风暴将至
+EV_CALM,바람이 잦아들어 배가 느려졌다,The wind died down,風が止み船足が落ちた,风停了，船速变慢
+EV_TAILWIND,순풍을 타 하루 앞당겼다,A tailwind saved a day,追い風で一日早まった,顺风让航程缩短一天
+EV_STORM,폭풍에 선체가 {n} 상했다,A storm damaged the hull by {n},嵐で船体が{n}損傷,风暴使船体受损{n}
+EV_PIRATES,해적선을 보고 항로를 돌려 피했다(해전은 S4),Spotted pirates and evaded (battles come in S4),海賊を見つけ針路を変えて回避（海戦はS4）,发现海盗并改道避开（海战在S4）
+EV_DRIFT,표류물에서 {n} 두카트를 건졌다,Salvaged {n} ducats from drifting cargo,漂流物から{n}ドゥカートを回収,从漂流物中捞得{n}达克特
+EV_FEVER,열병으로 선원 {n}명을 잃었다,Lost {n} crew to fever,熱病で船員{n}人を失った,热病夺走了{n}名船员
+EV_SCHOOL,물고기 떼를 만나 보급 {n}을 얻었다,Caught fish: +{n} supplies,魚群に出会い補給{n}を得た,遇到鱼群，获得补给{n}
+EV_MERCHANT,상선과 거래해 {n} 두카트를 벌었다,Traded with a merchant ship: +{n} ducats,商船と取引し{n}ドゥカート得た,与商船交易赚得{n}达克特
+EV_FOG,짙은 안개로 하루 늦어졌다,Thick fog delayed us a day,濃霧で一日遅れた,浓雾使航程推迟一天
+EV_REEF,암초에 긁혀 선체가 {n} 상했다,Scraped a reef: hull damaged by {n},暗礁で船体が{n}損傷,擦到暗礁，船体受损{n}
+EV_RESCUE,조난자 {n}명을 구해 선원이 되었다,Rescued {n} castaways who joined the crew,遭難者{n}人を救い船員に,救起{n}名遇难者加入船员
+EV_ISLAND,미지의 섬에서 {n} 두카트어치를 찾았다,Found {n} ducats' worth on an unknown island,未知の島で{n}ドゥカート分を発見,在未知岛屿找到价值{n}达克特之物
+EV_GHOST,안개 속에서 유령선 같은 그림자를 보았다(전승),A ghostly shape in the mist (legend),霧の中に幽霊船のような影（伝承）,雾中似有幽灵船的影子（传说）
+EV_BLOCKADE,해상 봉쇄를 지나갔다,Passed through a blockade,海上封鎖を通過した,通过了海上封锁
+EV_DOLPHINS,돌고래 떼가 뱃머리를 따라왔다,Dolphins raced the bow,イルカの群れが舳先を追ってきた,海豚群追随船头
+EV_WHALE,고래가 숨을 뿜는 것을 보았다,We saw a whale spout,鯨の潮吹きを見た,看到鲸鱼喷水
+EV_CURRENT,숨은 해류를 타 하루 앞당겼다,A hidden current saved a day,隠れた海流で一日早まった,暗流让航程缩短一天
+EV_WRECK,난파선 잔해를 지나쳤다,We passed a shipwreck,難破船の残骸を通り過ぎた,经过了沉船残骸
+EV_RAINBOW,쌍무지개가 떴다,A double rainbow appeared,二重の虹が出た,出现了双彩虹
+EV_MERMAID,밤바다에서 노랫소리를 들었다(전승),Singing over the night sea (legend),夜の海で歌声を聞いた（伝承）,夜海上传来歌声（传说）
+EV_PIGEON,전서구가 날아와 소식을 전했다,A carrier pigeon brought news,伝書鳩が知らせを運んできた,信鸽送来了消息
+EV_BOTTLE,병 편지를 건졌다,We fished out a message in a bottle,瓶の手紙を拾った,捞到一封瓶中信
+EV_RATS,선창에 쥐가 들끓었다,Rats overran the hold,船倉にネズミが湧いた,船舱鼠患成灾
+EV_VORTEX,소용돌이를 피해 돌아갔다,We steered around a whirlpool,渦潮を避けて回り道した,绕开了漩涡
+EV_FIRE,선상 화재를 서둘러 껐다,We put out a fire on deck,船上火災を急いで消した,迅速扑灭了船上火灾
+EV_MUTINY,선원들의 불만을 달랬다,We calmed a grumbling crew,船員の不満をなだめた,安抚了船员的不满
+EV_SHARK,상어 떼가 배 주위를 맴돌았다,Sharks circled the ship,サメの群れが船を囲んだ,鲨鱼群围着船打转
+EV_CURSED,저주받은 보물 이야기를 들었다(전승),Heard tales of cursed treasure (legend),呪われた宝の話を聞いた（伝承）,听闻被诅咒的宝藏（传说）
+EV_PHANTOM,바다 위 기이한 불빛을 보았다(전승),Strange lights over the sea (legend),海の上の怪しい光を見た（伝承）,海面上出现奇异光芒（传说）
+EV_KRAKEN,거대한 그림자가 배 밑을 지나갔다(전승),A vast shadow passed beneath us (legend),巨大な影が船の下を通った（伝承）,巨大阴影从船下掠过（传说）
+EV_VOLCANO,수평선 너머 화산 연기를 보았다,Volcanic smoke beyond the horizon,水平線の向こうに火山の煙,地平线外可见火山烟
+EV_METEOR,밤하늘에 유성이 쏟아졌다,Meteors streaked the night sky,夜空に流星が降り注いだ,夜空流星如雨
+EV_RIVAL,라이벌 선장의 배와 나란히 달렸다,We raced a rival captain,ライバル船長の船と並走した,与对手船长并驾齐驱
+TITLE_TAGLINE,"1517년 리스본. 낡은 카라벨 한 척과 빈 장부 한 권으로 세계의 바다를 건다.","Lisbon, 1517. One worn caravel, one empty ledger, and every sea of the world.","1517年、リスボン。古びたキャラベル一隻と白紙の台帳で、世界の海に挑む。","1517年，里斯本。一艘旧卡拉维尔船，一本空白账簿，驶向世界之海。"
+TITLE_NEW,새 항해,New Voyage,新たな航海,新航程
+TITLE_CONTINUE,이어하기,Continue,続きから,继续航程
+TITLE_SETTINGS,설정,Settings,設定,设置
+TITLE_RESTART_WARNING,기존 항해 기록이 있습니다. 새 항해를 시작하면 저장된 진행 상황이 덮어써집니다.,A saved voyage already exists. Starting a new voyage will overwrite your saved progress.,保存済みの航海記録があります。新たな航海を始めると保存済みの進行状況が上書きされます。,已有保存的航程。开始新航程将覆盖已有进度。
+TITLE_RESTART_CONFIRM,새 항해 시작,Start new voyage,新たな航海を開始,开始新航程
+TITLE_RESTART_CANCEL,취소,Cancel,キャンセル,取消
+TITLE_RESUME_ERROR,저장된 항해를 불러올 수 없습니다. 저장 파일은 변경하지 않았습니다.,The saved voyage could not be opened. Your save file has not been changed.,保存済みの航海を読み込めませんでした。セーブファイルは変更していません。,无法读取已保存的航程。存档文件未被修改。
+SET_LANGUAGE,언어,Language,言語,语言
+SET_QUALITY,그래픽 품질 (다음 실행부터),Graphics quality (next launch),画質（次回起動から）,画质（下次启动生效）
+SET_Q_HIGH,높음,High,高,高
+SET_Q_LOW,낮음 (폰·저사양),Low (phone),低（スマホ）,低（手机）
+BATTLE_BANNER,"해적 조우! {name} (Lv.{lv})","Pirates! {name} (Lv.{lv})","海賊遭遇！{name}（Lv.{lv}）","遭遇海盗！{name}（Lv.{lv}）"
+BATTLE_STATS,"선체 {hull}/{maxh} · 선원 {crew}/{maxc}","Hull {hull}/{maxh} · Crew {crew}/{maxc}","船体 {hull}/{maxh} · 船員 {crew}/{maxc}","船体 {hull}/{maxh} · 船员 {crew}/{maxc}"
+BATTLE_CONTINUE,항해 계속,Continue voyage,航海を続ける,继续航行
+BATTLE_WIN,"승리! 전리품 {coins} 두카트, 명성 +{fame}","Victory! Spoils {coins} ducats, fame +{fame}","勝利！戦利品 {coins} ドゥカート、名声 +{fame}","胜利！战利品 {coins} 达克特，名声 +{fame}"
+BATTLE_LOSE,"패배... 화물 절반과 {coins} 두카트를 잃고 간신히 도망쳤다","Defeat... lost half the cargo and {coins} ducats","敗北…積荷の半分と {coins} ドゥカートを失った","战败……损失一半货物和 {coins} 达克特"
+BATTLE_DRAW,승부가 나지 않았다. 서로 물러났다,No decision. Both ships withdrew,決着つかず。互いに退いた,未分胜负，双方撤退
+BATTLE_REASON_SUNK,적선이 가라앉았다,The ship sank,船が沈んだ,船只沉没
+BATTLE_REASON_CREW,선원이 모두 쓰러졌다,The crew fell,船員が倒れた,船员全部倒下
+BATTLE_REASON_BOARDED,접현 백병전으로 끝났다,Decided by boarding,白兵戦で決着,接舷白刃战结束
+BATTLE_REASON_SURRENDER,적이 항복했다,The enemy surrendered,敵が降伏した,敌人投降
+BATTLE_REASON_FLED,우리 배가 전장을 이탈했다,We fled the battle,戦場を離脱した,我方撤离战场
+BATTLE_REASON_STALEMATE,서로 결정타가 없었다,No decisive blow,決定打なし,没有决定性一击
+CB_SHOT,포격,Cannon fire,砲撃,炮击
+CB_BROADSIDE,일제 사격,Broadside,一斉射撃,齐射
+CB_CHAIN,사슬탄,Chain shot,鎖弾,链弹
+CB_GRAPE,산탄,Grapeshot,散弾,霰弹
+CB_RAM,충각 돌진,Ramming,衝角突撃,撞角冲锋
+CB_STEAM,증기 분사,Steam burst,蒸気噴射,蒸汽喷射
+CB_REPAIR,응급 수리,Emergency repair,応急修理,紧急修理
+CB_RELIC,유물의 가호,Relic ward,遺物の加護,遗物庇护
+CB_DECOY,맹수 울음,Beast's roar,猛獣の咆哮,猛兽咆哮
+CB_CHART,해도 항로 차단,Chart block,海図で航路遮断,海图封锁航路
+CB_STAR,별자리 조준,Star sighting,星座照準,星座瞄准
+CB_VALVE,압력 밸브 방출,Pressure release,圧力弁解放,压力阀释放
+CB_GRAVITY,만유인력 계산,Gravity reckoning,万有引力計算,万有引力计算
+CB_CHRONO,정밀 항로 차단,Precise course block,精密航路遮断,精确封锁航路
+CB_BUTTRESS,버팀목 보강,Bracing,支柱補強,加固支撑
+CB_ROD,피뢰침 신호,Lightning rod signal,避雷針の合図,避雷针信号
+CB_SCOPE,망원경 관측,Telescope ranging,望遠鏡観測,望远镜观测
+CB_MELEE,백병전,Melee,白兵戦,白刃战
+CB_CUTLASS,베기 연타,Cutlass flurry,連続斬り,连斩
+CB_PISTOL,총병 연사,Pistol volley,銃兵の連射,枪兵连射
+CB_RALLY,사기 고양,Rally,士気高揚,鼓舞士气
+CB_SURGEON,군의관 치료,Surgeon's care,軍医の治療,军医救治
+CB_HOOK,증기 갈고리,Steam hook,蒸気鉤,蒸汽钩
+CB_HERB,약초 치료,Herbal remedy,薬草治療,草药治疗
+CB_BRIBE,뇌물 공작,Bribery,賄賂工作,贿赂
+CB_N_US,우리 배,Our ship,我が船,我方船
+CB_N_P1,검은 갈매기호,Black Gull,黒カモメ号,黑海鸥号
+CB_N_P2,붉은 파도호,Red Wave,赤い波号,红浪号
+CB_N_P3,안개 속의 늑대호,Wolf in the Fog,霧の狼号,雾中狼号
+CB_N_P4,녹슨 닻호,Rusty Anchor,錆びた錨号,锈锚号
+CB_N_P5,북해의 독수리호,North Sea Eagle,北海の鷲号,北海鹰号
+CB_LINE_RANGED,"[{r}] {who}: {act}! 선체 -{h}, 선원 -{c}","[{r}] {who}: {act}! Hull -{h}, crew -{c}",[{r}] {who}：{act}！船体 -{h}、船員 -{c},[{r}] {who}：{act}！船体 -{h}，船员 -{c}
+CB_LINE_BOARD,[{r}] {who}: {act}! 적 선원 -{c},[{r}] {who}: {act}! Enemy crew -{c},[{r}] {who}：{act}！敵船員 -{c},[{r}] {who}：{act}！敌方船员 -{c}
+CB_LINE_STUN,[{r}] {who}: 붙잡혀서 움직이지 못한다,"[{r}] {who}: pinned down, cannot act",[{r}] {who}：捕まって動けない,[{r}] {who}：被缠住无法行动
+CB_LINE_VS,"{a} vs {b}, 해전 시작!",{a} vs {b} — battle begins!,{a} 対 {b}、海戦開始！,{a} 对 {b}，海战开始！
+CB_LINE_BOARDING,두 배가 접현했다! 백병전 돌입,The ships are alongside! Boarding!,両船が接舷！白兵戦に突入,两船接舷！进入白刃战
+CB_LINE_SURRENDER,{who}: 항복했다!,{who} surrendered!,{who}：降伏した！,{who}：投降了！
+CB_LINE_FLEE,{who}: 선원이 너무 적다. 전장을 이탈한다,{who}: too few crew — withdrawing,{who}：船員が足りない。離脱する,{who}：船员太少，撤离战场
+VE_SUPPLY_SHORT,보급품이 부족했다! 선원 {n}명을 잃었다,Supplies ran short! Lost {n} crew,補給が足りない！船員{n}名を失った,补给不足！失去{n}名船员
+VE_SCURVY,괴혈병이 번졌다! 선원 {n}명을 잃었다 (신선한 생선·과일을 실으면 막을 수 있어요),Scurvy spread! Lost {n} crew (carry fresh fish or fruit to prevent it),壊血病が広がった！船員{n}名を失った（新鮮な魚や果物で防げます）,坏血病蔓延！失去{n}名船员（携带新鲜鱼或水果可预防）
+VE_CALM,바다는 잔잔했다,The sea was calm,海は穏やかだった,海面风平浪静
+VE_TAILWIND,순풍을 타고 하루를 아꼈다,A tailwind saved a day,追い風で一日早まった,顺风节省了一天
+VE_STORM,폭풍! 선체 -{n},Storm! Hull -{n},嵐！船体 -{n},风暴！船体 -{n}
+VE_DRIFT,표류물을 건져 {n} 두카트를 얻었다,Salvaged flotsam worth {n} ducats,漂流物を拾い{n}ドゥカートを得た,打捞漂流物获得{n}达克特
+VE_FEVER,열병으로 선원 {n}명을 잃었다,Lost {n} crew to fever,熱病で船員{n}名を失った,热病夺走{n}名船员
+VE_SCHOOL,물고기떼를 만나 그물을 던졌다! 보급품 +{n},A school of fish! Supplies +{n},魚の群れに網を投げた！補給 +{n},遇到鱼群撒网！补给 +{n}
+VE_MERCHANT,항해 중 상선을 만났다,Met a merchant ship at sea,航海中に商船と出会った,航行中遇到商船
+VE_FOG,짙은 안개에 갇혀 하루를 더 보냈다,Trapped in thick fog for an extra day,濃霧に閉ざされ一日余計にかかった,被浓雾困住多耽搁一天
+VE_REEF,암초를 스쳤다! 선체 -{n},Scraped a reef! Hull -{n},暗礁をかすめた！船体 -{n},擦过暗礁！船体 -{n}
+VE_RESCUE,표류하던 선원 {n}명을 구했다. 그들이 합류했다,"Rescued {n} castaways, who joined the crew",漂流者{n}名を救い、仲間に加わった,救起{n}名漂流者，他们加入船队
+VE_RESCUE_PAY,표류하던 사람들을 구했다. 사례금 30 두카트를 받았다,Rescued castaways and received a 30-ducat reward,漂流者を救い、謝礼30ドゥカートを受け取った,救起漂流者，获得30达克特谢礼
+VE_ISLAND,"지도에 없는 섬을 발견했다! 명성 +1, {n} 두카트","Found an uncharted island! Fame +1, {n} ducats",地図にない島を発見！名声 +1、{n}ドゥカート,发现地图上没有的岛！名声 +1，{n}达克特
+VE_BLOCKADE,해군이 항로를 봉쇄했다,A navy blockaded the route,海軍が航路を封鎖した,海军封锁了航路
+VE_GHOST,안개 속에서 유령선을 보았다... 뱃사람들의 이야깃거리가 되었다 (명성 +{n}),Saw a ghost ship in the fog... a tale for sailors (fame +{n}),霧の中に幽霊船を見た…船乗りの語り草に（名声 +{n}）,在雾中看见幽灵船……成了水手们的谈资（名声 +{n}）
+VE_DOLPHINS,돌고래 떼가 뱃머리를 따라왔다! 선원들의 사기가 올랐다,Dolphins followed the bow! Morale rose,イルカの群れが舳先についてきた！士気が上がった,海豚群跟随船头！士气高涨
+VE_WHALE,멀리서 거대한 고래가 물을 뿜었다! 선원들이 환호했다 (명성 +1),A great whale spouted in the distance! (fame +1),遠くで巨大なクジラが潮を吹いた！（名声 +1）,远处巨鲸喷水！船员欢呼（名声 +1）
+VE_CURRENT,숨은 해류를 타고 하루를 아꼈다! 선원들이 환호했다,A hidden current saved a day!,隠れた海流に乗り一日早まった！,借助暗流节省了一天！
+VE_WRECK,침몰선을 발견해 보물 상자를 건졌다! {n} 두카트,Found a wreck and raised a chest! {n} ducats,沈没船から宝箱を引き上げた！{n}ドゥカート,发现沉船捞起宝箱！{n}达克特
+VE_RAINBOW,하늘에 쌍무지개가 걸렸다. 길조라며 모두 기뻐했다 (명성 +1),A double rainbow—a good omen! (fame +1),空に二重の虹。吉兆だと皆喜んだ（名声 +1）,天空出现双彩虹，大家都说是吉兆（名声 +1）
+VE_MERMAID,어디선가 인어의 노래가 들렸다... 선원들의 마음이 한껏 들떴다,A mermaid's song drifted over the waves... spirits soared,どこからか人魚の歌が…船員たちの心が浮き立った,不知何处传来人鱼之歌……船员们心潮澎湃
+VE_PIGEON,전서구가 항구 소식을 물어다 주었다. 정보 사례로 25 두카트를 벌었다,A carrier pigeon brought port news—25 ducats for the tip,伝書鳩が港の知らせを運んだ。情報料25ドゥカート,信鸽带来港口消息，获得25达克特情报费
+VE_BOTTLE,옛 선장의 병 편지를 건졌다. 지도 한 장이 들어 있었다,Fished out an old captain's bottle letter with a map inside,昔の船長の瓶の手紙を拾った。地図が一枚入っていた,捞起老船长的漂流瓶，里面有一张地图
+VE_RATS,쥐떼가 창고를 갉아먹었다! 보급품 -{n},Rats gnawed the stores! Supplies -{n},ネズミが倉庫をかじった！補給 -{n},老鼠啃食仓库！补给 -{n}
+VE_VORTEX,거대한 소용돌이에 휘말려 항로를 벗어났다. 하루가 더 걸렸다,Caught in a great whirlpool—an extra day lost,巨大な渦に巻き込まれ一日余計にかかった,卷入巨大漩涡偏离航线，多花一天
+VE_FIRE,선상 화재! 불은 껐지만 선체 -{n},"Fire on board! Put out, but hull -{n}",船上火災！消し止めたが船体 -{n},船上失火！扑灭了但船体 -{n}
+VE_MUTINY,사기가 바닥난 선원들이 반란을 일으켰다! {n}명이 배를 떠났다,Demoralized crew mutinied! {n} left the ship,士気が尽きた船員が反乱！{n}名が船を去った,士气低落的船员哗变！{n}人离船
+VE_MUTINY_CALM,불만이 터졌지만 선장의 설득으로 반란을 가라앉혔다,"Grumbling broke out, but the captain talked them down",不満が爆発したが船長の説得で収まった,不满爆发，但船长劝住了哗变
+VE_SHARK,상어 떼가 그물을 찢고 달아났다,Sharks tore the nets and fled,サメの群れが網を破って去った,鲨鱼群撕破渔网逃走
+VE_SHARK_LOSS,상어 떼가 덮쳤다! 선원 1명을 잃고 그물이 찢어졌다,Sharks attacked! Lost 1 crew and the nets,サメの群れが襲った！船員1名と網を失った,鲨鱼群袭击！失去1名船员，渔网被撕破
+VE_CURSED,"저주받은 보물을 손에 넣었다. {n} 두카트, 그러나 선원들이 수군거린다...","Took a cursed treasure: {n} ducats, but the crew whisper...",呪われた宝を手にした。{n}ドゥカート、だが船員がざわつく…,得到被诅咒的宝藏：{n}达克特，但船员们窃窃私语……
+VE_PHANTOM,"유령선을 따라가 보니 숨은 보물이 있었다! {n} 두카트, 명성 +1","Followed a phantom ship to hidden treasure! {n} ducats, fame +1",幽霊船を追うと隠された宝が！{n}ドゥカート、名声 +1,跟随幽灵船找到隐藏宝藏！{n}达克特，名声 +1
+VE_KRAKEN_WIN,크라켄이 나타났다! 대포를 쏘아 물리쳤다 (명성 +3),The kraken appeared! Driven off by cannon (fame +3),クラーケン出現！砲撃で撃退した（名声 +3）,海怪出现！开炮击退（名声 +3）
+VE_KRAKEN_HURT,크라켄이 나타났다! 간신히 도망쳤지만 선체 -{n},"The kraken appeared! Escaped, but hull -{n}",クラーケン出現！辛くも逃げたが船体 -{n},海怪出现！勉强逃脱但船体 -{n}
+VE_VOLCANO,"바다에서 화산이 솟아 새 섬이 생겼다! 이름을 붙였다 (명성 +2, 50 두카트)","A volcano rose from the sea—we named the new island! (fame +2, 50 ducats)",海から火山が噴き出し新しい島が！名付けた（名声 +2、50ドゥカート）,海中火山喷发形成新岛！为它命名（名声 +2，50达克特）
+VE_METEOR,밤하늘에 별똥별이 쏟아졌다. 모두 소원을 빌었다 (명성 +1),Shooting stars filled the night sky (fame +1),夜空に流れ星が降り注いだ（名声 +1）,夜空流星如雨，大家许下心愿（名声 +1）
+VE_RIVAL_WIN,"라이벌 선장과 항해 경주를 벌여 이겼다! 100 두카트, 명성 +1","Won a race against a rival captain! 100 ducats, fame +1",ライバル船長との競争に勝った！100ドゥカート、名声 +1,与对手船长竞速获胜！100达克特，名声 +1
+VE_RIVAL_LOSE,라이벌 선장과 경주에서 졌다. 내기 돈 {n} 두카트를 잃었다,Lost a race to a rival captain and {n} ducats of wager,ライバル船長との競争に負け、賭け金{n}ドゥカートを失った,输给对手船长，损失赌注{n}达克特
+VC_M_TITLE,상선 조우,Merchant Ship,商船との遭遇,遭遇商船
+VC_M_NPC,상선 선장,Merchant captain,商船の船長,商船船长
+VC_M_L1,수평선에서 상선 한 척이 다가온다. 돛에는 낯선 깃발이 달려 있다.,"A merchant ship approaches from the horizon, flying a strange flag.",水平線から商船が近づいてくる。帆には見慣れぬ旗。,地平线上驶来一艘商船，帆上挂着陌生的旗帜。
+VC_M_L2,"""이쪽은 짐이 많소. 서로 이문을 나눌 수 있지 않겠소?""","""We carry plenty of goods. Shall we share a profit?""",「こちらは荷が多い。互いに儲けを分け合わんか？」,“我们货很多，不如互惠互利？”
+VC_M_C1,공정하게 거래한다,Trade fairly,公正に取引する,公平交易
+VC_M_C2,대포를 겨누고 짐을 요구한다 (위험),Aim the cannons and demand the cargo (risky),大砲を向けて荷を要求する（危険）,炮口相向索要货物（危险）
+VC_M_C3,정중히 인사하고 보낸다,Greet them politely and let them go,丁重に挨拶して見送る,礼貌致意后放行
+VC_B_TITLE,해상 봉쇄,Naval Blockade,海上封鎖,海上封锁
+VC_B_NPC,해군 장교,Naval officer,海軍士官,海军军官
+VC_B_L1,해군 함선들이 항로를 막고 있다. 깃발이 신호를 보낸다.,Warships block the route. Flags signal from the masts.,海軍の艦船が航路を塞いでいる。旗が合図を送る。,海军舰船封锁了航路，旗帜在发出信号。
+VC_B_L2,"""통행료를 내시오. 아니면 되돌아가시오.""","""Pay the toll, or turn back.""",「通行料を払え。さもなくば引き返せ」,“交通行费，否则掉头。”
+VC_B_C1,통행료를 낸다,Pay the toll,通行料を払う,缴纳通行费
+VC_B_C2,돌파를 시도한다 (위험),Try to break through (risky),突破を試みる（危険）,尝试突破（危险）
+VC_B_C3,먼 길로 돌아간다 (하루 지연),Take the long way around (1 day delay),遠回りする（一日遅れ）,绕远路（延误一天）
+VC_M1,공정하게 물물교환을 했다. +{n} 두카트,Traded fairly. +{n} ducats,公正に物々交換した。+{n}ドゥカート,公平交换货物。+{n}达克特
+VC_M2_OK,상선이 겁먹고 짐을 내놓았다. +{n} 두카트 (선원들 마음이 불편하다),The merchant gave up the cargo in fear. +{n} ducats (the crew feel uneasy),商船は怯えて荷を差し出した。+{n}ドゥカート（船員は気まずい）,商船吓得交出货物。+{n}达克特（船员心里不安）
+VC_M2_FAIL,"상선이 맞서 반격했다! 선체 -{n}, 명성 -1","The merchant fought back! Hull -{n}, fame -1",商船が反撃してきた！船体 -{n}、名声 -1,商船奋起反击！船体 -{n}，名声 -1
+VC_M3,"상선을 정중히 보냈다. 소문이 좋게 퍼졌다 (명성 +1, 사기 +5)","Let them go politely—word spread well (fame +1, morale +5)",商船を丁重に見送った。評判が広まった（名声 +1、士気 +5）,礼送商船，好名声传开（名声 +1，士气 +5）
+VC_B1,통행료 {n} 두카트를 내고 지나갔다,Paid a {n}-ducat toll and passed,通行料{n}ドゥカートを払って通過した,缴纳{n}达克特通行费后通过
+VC_B2_OK,봉쇄선을 돌파했다! 무사히 빠져나왔다 (명성 +2),Broke the blockade and slipped through! (fame +2),封鎖線を突破した！無事に抜け出した（名声 +2）,突破封锁线，安然脱身！（名声 +2）
+VC_B2_FAIL,"돌파에 실패했다. 선체 -{n}, 통행료 {toll} 두카트","The breakout failed. Hull -{n}, toll {toll} ducats",突破失敗。船体 -{n}、通行料{toll}ドゥカート,突破失败。船体 -{n}，通行费{toll}达克特
+VC_B3,먼 길로 돌아 봉쇄를 피했다. 하루가 더 걸렸다,Went the long way around the blockade—one more day,遠回りして封鎖を避けた。一日余計にかかった,绕远路避开封锁，多花一天
+VC_NONE,고를 수 있는 상황이 아니에요,There is nothing to choose now,選べる状況ではありません,现在无可选择
+CARD_SEA_SEEN,바다에서 특별한 것을 보았다!,We saw something special at sea!,海で特別なものを見た！,在海上看到了特别的东西！
+CARD_GOT,"도감 등록: {name} [{rarity}] (+{coins} 두카트, 명성 +{fame})","Codex entry: {name} [{rarity}] (+{coins} ducats, fame +{fame})",図鑑登録：{name}［{rarity}］（+{coins}ドゥカート、名声 +{fame}）,图鉴登记：{name}［{rarity}］（+{coins}达克特，名声 +{fame}）
+LEDGER_CODEX,바다 도감 {n}/{all},Sea codex {n}/{all},海の図鑑 {n}/{all},海洋图鉴 {n}/{all}
+RARITY_COMMON,흔함,Common,ありふれた,普通
+RARITY_UNCOMMON,드묾,Uncommon,珍しい,少见
+RARITY_RARE,희귀,Rare,希少,稀有
+RARITY_EPIC,영웅,Epic,英雄級,史诗
+RARITY_LEGENDARY,전설,Legendary,伝説,传说
+MAP_GOODS,특산 {pro} · 수요 {dem},Produces {pro} · Wants {dem},特産 {pro} · 需要 {dem},特产 {pro} · 需求 {dem}
+SVC_STATUS,선체 {hull}/{maxh} · 선원 {crew}/{maxc} · 보급 {sup}/{maxs} · 사기 {morale},Hull {hull}/{maxh} · Crew {crew}/{maxc} · Supplies {sup}/{maxs} · Morale {morale},船体 {hull}/{maxh} · 船員 {crew}/{maxc} · 補給 {sup}/{maxs} · 士気 {morale},船体 {hull}/{maxh} · 船员 {crew}/{maxc} · 补给 {sup}/{maxs} · 士气 {morale}
+SVC_BTN_REPAIR,수리,Repair,修理,修理
+SVC_BTN_CREW,선원 충원,Hire crew,船員補充,补充船员
+SVC_BTN_SUP,보급 채우기,Resupply,補給する,补给
+SVC_REPAIR_OK,수리 선체 +{n} (-{cost} 두카트),Repaired hull +{n} (-{cost} ducats),修理 船体 +{n}（-{cost}ドゥカート）,修理 船体 +{n}（-{cost}达克特）
+SVC_REPAIR_FIELD_OK,응급 수리 선체 +{n} (-{cost} 두카트),Emergency repair hull +{n} (-{cost} ducats),応急修理 船体 +{n}（-{cost}ドゥカート）,紧急修理 船体 +{n}（-{cost}达克特）
+SVC_REPAIR_NONE,수리할 곳이 없어요,Nothing to repair,修理する所はありません,无需修理
+SVC_REPAIR_FIELD_CAP,응급 수리는 선체 60%까지만 돼요. 조선소에서 마저 고치세요,Emergency repairs only reach 60% hull. Finish at a shipyard,応急修理は船体60%まで。造船所で直してください,紧急修理只能到船体60%，请到造船厂修完
+SVC_NO_COINS,두카트가 부족해요,Not enough ducats,ドゥカートが足りません,达克特不足
+SVC_CREW_OK,선원 {n}명 충원 (-{cost} 두카트),Hired {n} crew (-{cost} ducats),船員{n}名を補充（-{cost}ドゥカート）,补充{n}名船员（-{cost}达克特）
+SVC_SUP_OK,보급품 {n}개 보급 (-{cost} 두카트),Bought {n} supplies (-{cost} ducats),補給品{n}個を補給（-{cost}ドゥカート）,补给{n}份（-{cost}达克特）
+SVC_FULL,이미 가득 찼거나 두카트가 부족해요,"Already full, or not enough ducats",すでに満杯か、ドゥカートが足りません,已满或达克特不足
+SVC_STATUS_SHORT,{coins}두카트 · 화물 {used}/{cap} · 선체 {hull}/{maxh} · 선원 {crew} · 보급 {sup},{coins} duc · Cargo {used}/{cap} · Hull {hull}/{maxh} · Crew {crew} · Sup {sup},{coins}ドゥカート · 積荷 {used}/{cap} · 船体 {hull}/{maxh} · 船員 {crew} · 補給 {sup},{coins}达克特 · 货舱 {used}/{cap} · 船体 {hull}/{maxh} · 船员 {crew} · 补给 {sup}
+SHIP_BAD,잘못된 요청,Invalid request,無効な要求,无效请求
+SHIP_NO_YARD,이 항구에는 조선소가 없어요,This port has no shipyard,この港には造船所がありません,此港口没有造船厂
+SHIP_OWNED,이미 이 배를 가지고 있어요,You already own this ship,すでにこの船を持っています,你已拥有这艘船
+SHIP_SPECIAL,특수 제작 선박: 지정 조선소에서만 취급해요,Special build: sold only at its own shipyard,特注船：指定の造船所でのみ扱います,特制船：仅在指定造船厂出售
+SHIP_ADVENTURE,모험 레벨 {lv}부터 구매 가능해요,Requires adventure level {lv},冒険レベル{lv}から購入できます,冒险等级{lv}起可购买
+SHIP_NATION,다른 나라 전용 배예요,Reserved for another nation,他国専用の船です,其他国家专用船
+SHIP_REGION,이 지역 조선소에서는 팔지 않아요,Not sold at shipyards in this region,この地域の造船所では売っていません,本地区造船厂不出售
+SHIP_TECH,연구가 필요해요(정식판),Requires research (full game),研究が必要です（製品版）,需要研究（正式版）
+SHIP_LICENSE,항만청 면허가 필요해요: {name},Requires harbor license: {name},港湾庁の免許が必要です：{name},需要港务局执照：{name}
+SHIP_COINS,두카트가 부족해요 (필요 {n}),Not enough ducats (need {n}),ドゥカートが足りません（必要 {n}）,达克特不足（需要 {n}）
+SHIP_CARGO,화물을 먼저 비워 주세요,Unload your cargo first,先に積荷を降ろしてください,请先卸下货物
+SHIP_BOUGHT,{name} 인수 ({delta} 두카트),Acquired the {name} ({delta} ducats),{name}を入手（{delta}ドゥカート）,购得{name}（{delta}达克特）
+SHIPYARD_BTN,조선소,Shipyard,造船所,造船厂
+SHIPYARD_TITLE,{port} 조선소,{port} Shipyard,{port} 造船所,{port} 造船厂
+SHIPYARD_ROW,화물 {cargo} · 속도 {speed} · 선체 {hull} · 선원 {crew} · 대포 {cannons},Cargo {cargo} · Speed {speed} · Hull {hull} · Crew {crew} · Guns {cannons},積荷 {cargo} · 速度 {speed} · 船体 {hull} · 船員 {crew} · 大砲 {cannons},货舱 {cargo} · 速度 {speed} · 船体 {hull} · 船员 {crew} · 火炮 {cannons}
+SHIPYARD_PRICE,보상 판매 후 {n} 두카트,{n} ducats after trade-in,下取り後 {n}ドゥカート,折旧换购后 {n}达克特
+SHIPYARD_BUY,인수,Buy,購入,购买
+SHIPYARD_NOTE,지금 배를 반값에 넘기고 산다(원판 규칙). 외형은 아직 같은 배로 보여요.,Your current ship is traded in at half price (original rule). The model still looks the same for now.,今の船を半額で下取りして購入（原作ルール）。外見はまだ同じ船です。,现有船只以半价折旧换购（原作规则）。外观暂时仍相同。
+LIC_NAME_1,연안 항해 면허,Coastal Navigation License,沿岸航海免許,沿岸航海执照
+LIC_NAME_2,원양 항해 면허,Ocean Navigation License,遠洋航海免許,远洋航海执照
+LIC_NAME_3,제독 면허,Admiral's License,提督免許,提督执照
+LIC_NO_OFFICE,이 항구에는 항만청이 없어요,This port has no harbor office,この港には港湾庁がありません,此港口没有港务局
+LIC_MAX,이미 최고 면허예요,You already hold the highest license,すでに最高の免許です,已持有最高执照
+LIC_FAME,명성 {need}이 필요해요 (지금 {now}),Requires {need} fame (now {now}),名声{need}が必要です（現在 {now}）,需要名声{need}（当前 {now}）
+LIC_FEE,수수료 {fee} 두카트가 필요해요,Fee of {fee} ducats required,手数料{fee}ドゥカートが必要です,需要手续费{fee}达克特
+LIC_GOT,'{name}'를 받았다 (-{fee}). 등급 {cls} 배를 살 수 있다,Received the {name} (-{fee}). You can buy class {cls} ships,「{name}」を取得（-{fee}）。等級{cls}の船を購入できます,获得「{name}」（-{fee}）。可购买{cls}级船只
+LIC_BTN,면허 · {fee},License · {fee},免許 · {fee},执照 · {fee}
+LIC_BTN_MAX,면허 최고,License max,免許 最高,执照 最高
+TITLE_NAME_1,기사,Knight,騎士,骑士
+TITLE_NAME_2,준남작,Baronet,准男爵,准男爵
+TITLE_NAME_3,남작,Baron,男爵,男爵
+TITLE_NAME_4,백작,Count,伯爵,伯爵
+PALACE_amsterdam,총독 관저,Stadtholder's Residence,総督官邸,总督府
+PALACE_copenhagen,덴마크 왕궁,Danish Royal Palace,デンマーク王宮,丹麦王宫
+PALACE_istanbul,술탄의 궁전,Sultan's Palace,スルタンの宮殿,苏丹宫
+PALACE_lisbon,포르투갈 왕궁,Portuguese Royal Palace,ポルトガル王宮,葡萄牙王宫
+PALACE_london,잉글랜드 왕궁,English Royal Palace,イングランド王宮,英格兰王宫
+PALACE_naples,나폴리 왕궁,Royal Palace of Naples,ナポリ王宮,那不勒斯王宫
+PALACE_seville,스페인 궁정,Spanish Court,スペイン宮廷,西班牙宫廷
+PALACE_stockholm,스웨덴 왕궁,Swedish Royal Palace,スウェーデン王宮,瑞典王宫
+PALACE_venice,총독궁,Doge's Palace,ドゥカーレ宮殿,总督宫
+AUD_NO_PALACE,이 항구에는 왕궁이 없어요,This port has no palace,この港には王宮がありません,此港口没有王宫
+AUD_MAX,이미 최고 작위예요,You already hold the highest title,すでに最高の爵位です,已是最高爵位
+AUD_NEED,"명성 {fame} 또는 이 나라 항구 투자 {inv} 두카트가 필요해요","Requires {fame} fame or {inv} ducats invested in this nation's ports","名声{fame}、またはこの国の港への投資{inv}ドゥカートが必要です","需要名声{fame}或在该国港口投资{inv}达克特"
+AUD_GOT,"{palace}에서 알현했다. '{name}' 작위를 받았다! (+{coins} 두카트, 판매 비율 +{pct}%)","Audience at the {palace}. You were made {name}! (+{coins} ducats, sell rate +{pct}%)",{palace}で謁見し、「{name}」の爵位を授かった！（+{coins}ドゥカート、売値率 +{pct}%）,在{palace}觐见，获封「{name}」！（+{coins}达克特，售价比例 +{pct}%）
+AUD_BTN,알현 · {name},Audience · {name},謁見 · {name},觐见 · {name}
+AUD_BTN_MAX,작위 최고,Title max,爵位 最高,爵位 最高
+HARBOR_LV_1,작은 정박지,Small Anchorage,小さな停泊地,小锚地
+HARBOR_LV_2,교역 거점,Trading Post,交易拠点,贸易据点
+HARBOR_LV_3,활기찬 항구,Bustling Port,活気ある港,繁忙港口
+HARBOR_LV_4,번영하는 항구,Prosperous Port,繁栄する港,繁荣港口
+HARBOR_LV_5,무역 중심지,Trade Hub,貿易の中心地,贸易中心
+INV_BAD,잘못된 투자 금액이에요,Invalid investment amount,無効な投資額です,无效的投资金额
+INV_COINS,두카트가 부족해요,Not enough ducats,ドゥカートが足りません,达克特不足
+INV_DONE,{port}에 {n} 두카트를 투자했다,Invested {n} ducats in {port},{port}に{n}ドゥカートを投資した,向{port}投资了{n}达克特
+INV_FAME,명성 +{n},Fame +{n},名声 +{n},名声 +{n}
+INV_LEVEL,항구가 '{name}'(으)로 발전했다!,The port grew into a {name}!,港が「{name}」に発展した！,港口发展为「{name}」！
+INV_BTN,투자 {n},Invest {n},投資 {n},投资 {n}
+INV_STATUS,{name} · 항구 발전 {inv} · 다음 기준 {next} · 판매 +{sell}% · 정비 할인 {disc}%,{name} · Development {inv} · Next threshold {next} · Sell +{sell}% · Service -{disc}%,{name} · 港の発展 {inv} · 次の基準 {next} · 売値 +{sell}% · 整備割引 {disc}%,{name} · 港口发展值 {inv} · 下一阶段门槛 {next} · 售价 +{sell}% · 整备折扣 {disc}%
+INV_TITLE,{port} 투자,{port} Investment,{port} 投資,{port} 投资
+INV_OPEN,투자,Invest,投資,投资
+INV_MAXED,최고 단계,Max level,最高段階,最高阶段
+REGIME_normal,평온한 시기,Calm Times,平穏な時期,太平时期
+REGIME_price_revolution,가격 혁명 (인플레이션),Price Revolution (inflation),価格革命（インフレ）,价格革命（通胀）
+REGIME_silver_boom,은 유입 대호황,Silver Boom,銀流入の大好況,白银大繁荣
+REGIME_thirty_years,30년 전쟁 대불황,Thirty Years' War Depression,三十年戦争の大不況,三十年战争大萧条
+REGIME_tulip_mania,튤립 광풍,Tulip Mania,チューリップ狂騒,郁金香狂热
+REGIME_tulip_crash,버블 붕괴,Bubble Crash,バブル崩壊,泡沫破裂
+REGIME_deflation,디플레이션 (소비 위축),Deflation (weak demand),デフレ（消費萎縮）,通货紧缩（消费萎缩）
+REGIME_mercantile,중상주의 확장,Mercantile Expansion,重商主義の拡大,重商主义扩张
+REGIME_south_sea,남해 버블,South Sea Bubble,南海泡沫,南海泡沫
+REGIME_bubble_burst,버블 붕괴 불황,Post-Bubble Slump,バブル崩壊不況,泡沫破裂萧条
+REGIME_seven_years,7년 전쟁 (전시 인플레),Seven Years' War (war inflation),七年戦争（戦時インフレ）,七年战争（战时通胀）
+REGIME_expansion,교역 팽창기,Trade Expansion,交易拡大期,贸易扩张期
+FEST_europe_45,사육제(카니발),Carnival,謝肉祭（カーニバル）,狂欢节
+FEST_europe_125,봄 정기시,Spring Fair,春の定期市,春季集市
+FEST_europe_270,수확제,Harvest Festival,収穫祭,丰收节
+FEST_far_east_40,설 명절 시장,New Year Market,正月市,新年市集
+FEST_far_east_265,추석 달맞이,Mid-Autumn Moon Festival,中秋の月見,中秋赏月
+FEST_indian_300,디왈리 등불제,Diwali,ディワリ灯明祭,排灯节
+FEST_indian_160,계절풍 개항제,Monsoon Opening Fair,季節風の開港祭,季风开港节
+FEST_new_world_305,망자의 날 장터,Day of the Dead Market,死者の日の市,亡灵节市集
+FEST_new_world_60,카니발,Carnival,カーニバル,狂欢节
+FEST_pacific_200,수확 잔치,Harvest Feast,収穫の宴,丰收宴
+FEST_w_africa_250,얌 수확제,Yam Festival,ヤム芋収穫祭,山药丰收节
+REVIVAL_culture,문화 부흥,Cultural Revival,文化復興,文化复兴
+REVIVAL_TXT_culture,화가·학자·장인이 모여들어 도시가 르네상스를 맞았다,"Painters, scholars and artisans flock in; the city enjoys a renaissance",画家・学者・職人が集まり、都市はルネサンスを迎えた,画家、学者与工匠云集，城市迎来文艺复兴
+REVIVAL_economic,경제 부흥,Economic Revival,経済復興,经济复苏
+REVIVAL_TXT_economic,긴 불황이 끝나고 상인들이 돌아와 가게마다 불이 켜졌다,The long slump ends; merchants return and every shop lights up,長い不況が終わり、商人が戻って店々に灯がともった,漫长萧条结束，商人归来，家家店铺亮起灯火
+REVIVAL_scholarly,학술 황금기,Scholarly Golden Age,学術の黄金期,学术黄金期
+REVIVAL_TXT_scholarly,학회와 학교가 번성해 새 발견이 잇따른다,Societies and schools flourish; discoveries follow one after another,学会と学校が栄え、新発見が相次ぐ,学会与学校兴盛，新发现接连不断
+REVIVAL_fair,교역 박람회 붐,Trade Fair Boom,交易博覧会ブーム,贸易博览会热潮
+REVIVAL_TXT_fair,전국의 상인이 몰려 큰 장이 열렸다,Merchants from all over gather for a great fair,各地の商人が押し寄せ、大市が開かれた,各地商人云集，大集市开张
+REVIVAL_maritime,해양 부흥,Maritime Revival,海洋復興,海洋复兴
+REVIVAL_TXT_maritime,조선소가 새 배를 쏟아내고 항로가 넓어진다,Shipyards turn out new ships and sea lanes widen,造船所が新造船を送り出し、航路が広がる,造船厂新船迭出，航路日益拓宽
+HG_REVIVAL,{port}에 '{name}'이 찾아왔다! {text},'{name}' has come to {port}! {text},{port}に「{name}」が訪れた！{text},{port}迎来「{name}」！{text}
+HG_FEST,{port} 축제({name})로 항구가 북적인다,{port} is bustling with a festival ({name}),{port}は祭り（{name}）で賑わっている,{port}因节庆（{name}）热闹非凡
+HG_GROW,{port}가 {regime} 속에 스스로 자랐다 (+{n}),{port} grew on its own amid the {regime} (+{n}),{port}は{regime}の中で自ら発展した（+{n}）,{port}在{regime}中自行成长（+{n}）
+HG_SHRINK,{regime}로 {port} 상점이 문을 닫았다 (-{n}),Shops in {port} closed amid the {regime} (-{n}),{regime}で{port}の店が閉まった（-{n}）,{regime}之下，{port}商铺关门（-{n}）
+HG_DOWN,항구가 '{name}'(으)로 위축됐다,The port shrank to a {name},港が「{name}」に縮小した,港口萎缩为「{name}」
+HG_TAX,항구가 번창해 세금 일부를 보내왔다: {n} 두카트,The thriving port sent you a share of its taxes: {n} ducats,港が栄え、税の一部が届いた：{n}ドゥカート,港口繁荣，送来部分税金：{n}达克特
+LOCK_SPECIAL,특산품 · 우호도 {rep}/{need} 또는 투자 {lv}단계,Specialty · goodwill {rep}/{need} or investment level {lv},特産品 · 友好度 {rep}/{need} または投資 {lv}段階,特产 · 友好度 {rep}/{need} 或投资 {lv} 阶段
+TARIFF_PAID,관세 -{n} 두카트,Tariff -{n} ducats,関税 -{n}ドゥカート,关税 -{n}达克特
+REP_UP,이 나라와의 우호도가 올랐다 (관세 우대 확대),Goodwill with this nation rose (better tariffs),この国との友好度が上がった（関税優遇拡大）,与该国友好度提升（关税优惠扩大）
+LOCK_PREMIUM,명품 · 길드 허가증 {permit} + (우호도 {rep}/{need} 또는 투자 {lv}/{nlv}단계),Premium · guild permit {permit} + (goodwill {rep}/{need} or investment {lv}/{nlv}),名品 · ギルド許可証 {permit} +（友好度 {rep}/{need} または投資 {lv}/{nlv}段階）,名品 · 行会许可证 {permit} +（友好度 {rep}/{need} 或投资 {lv}/{nlv} 阶段）
+YES_MARK,있음,yes,あり,有
+NO_MARK,없음,no,なし,无
+PQ_BTN,길드,Guild,ギルド,行会
+PQ_TITLE,{port} 길드 허가증,{port} Guild Permit,{port} ギルド許可証,{port} 行会许可证
+PQ_STORY,"{port} 길드 서기가 장부를 덮는다. ""우리 특산품은 아무에게나 안 팔아요. 다만 요즘 {good}이(가) 모자라서… 그걸 구해 오는 선장이라면 믿을 수 있겠죠.""","The {port} guild clerk closes the ledger. ""We don't sell our specialties to just anyone. But we're short of {good} these days… a captain who brings some, we could trust.""",{port}のギルド書記が帳簿を閉じる。「うちの特産品は誰にでも売るわけじゃない。ただ最近{good}が足りなくて…それを持ってくる船長なら信用できるだろう」,{port}行会书记合上账簿：“我们的特产可不是谁都卖。不过最近{good}紧缺……能运来的船长，我们信得过。”
+PQ_GOAL,{good} {have}/{need}개 납품 · 보상 {coins} 두카트·명성 {fame}·허가증,"Deliver {good} {have}/{need} · Reward {coins} ducats, fame {fame}, permit",{good} {have}/{need}個納品 · 報酬 {coins}ドゥカート・名声 {fame}・許可証,交付{good} {have}/{need} · 奖励 {coins}达克特·名声 {fame}·许可证
+PQ_DELIVER,납품,Deliver,納品,交付
+PQ_CLAIM,보상 받기,Claim,報酬を受け取る,领取奖励
+PQ_HAS,이 항구의 길드 허가증을 받았어요,You hold this port's guild permit,この港のギルド許可証を持っています,已持有本港行会许可证
+PQ_NONE,이 항구엔 진행할 허가증 의뢰가 없어요,No permit request here,この港に許可証の依頼はありません,本港没有许可证委托
+PQ_NO_GOODS,납품할 물건이 없어요,Nothing to deliver,納品する品がありません,没有可交付的货物
+PQ_DELIVERED,{good} {n}개 납품 ({have}/{need}),Delivered {good} ×{n} ({have}/{need}),{good}を{n}個納品（{have}/{need}）,交付{good} {n}个（{have}/{need}）
+PQ_NOT_YET,아직 실제 조건을 채우지 못했어요,The conditions aren't met yet,まだ条件を満たしていません,尚未满足条件
+PQ_DONE,"{port} 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요 (+{coins} 두카트, 명성 +{fame})","Received the {port} guild permit! You can now buy its specialties and premium goods (+{coins} ducats, fame +{fame})",{port}のギルド許可証を得た！特産品・名品が買えます（+{coins}ドゥカート、名声 +{fame}）,获得{port}行会许可证！现在可购买特产与名品（+{coins}达克特，名声 +{fame}）
+PALACE_GENERIC,총독 관저,Governor's Residence,総督官邸,总督府
+CAREER_trade,교역,Trade,交易,贸易
+CAREER_adventure,모험,Adventure,冒険,冒险
+CAREER_battle,전투,Battle,戦闘,战斗
+CAREER_UP,{name} 레벨 {lv}!,{name} level {lv}!,{name}レベル{lv}！,{name}等级 {lv}！
+CAREER_LINE,교역 Lv{t} · 모험 Lv{a} · 전투 Lv{b} · 판매 보너스 +{pct}%,Trade Lv{t} · Adventure Lv{a} · Battle Lv{b} · Sell bonus +{pct}%,交易 Lv{t} · 冒険 Lv{a} · 戦闘 Lv{b} · 売値ボーナス +{pct}%,贸易 Lv{t} · 冒险 Lv{a} · 战斗 Lv{b} · 售价加成 +{pct}%
+ORDER_LV_1,무법,Lawless,無法,无法无天
+ORDER_LV_2,불안,Unsettled,不安,不安
+ORDER_LV_3,보통,Fair,普通,一般
+ORDER_LV_4,안정,Stable,安定,安定
+ORDER_LV_5,평온,Peaceful,平穏,太平
+ORDER_COOLDOWN,순찰은 {cd}일에 한 번만 보낼 수 있어요 ({left}일 남음),Patrols can be sent once every {cd} days ({left} days left),巡回は{cd}日に一度だけ送れます（残り{left}日）,每{cd}天只能派一次巡逻（还剩{left}天）
+ORDER_MAX,이미 더할 나위 없이 평온해요,It's already perfectly peaceful,すでにこの上なく平穏です,已经非常太平了
+ORDER_DONE,순찰대를 보냈다. 치안 {from} → {to} ({name}). 시간이 지나면 항구의 기본 치안으로 서서히 돌아가요.,Sent a patrol. Order {from} → {to} ({name}). It slowly returns to the port's usual level over time.,巡回隊を送った。治安 {from} → {to}（{name}）。時間とともに港の本来の治安に戻ります。,派出巡逻队。治安 {from} → {to}（{name}）。随着时间推移会逐渐回到港口原本的治安。
+ORDER_BTN,순찰 · 치안 {v} {name},Patrol · Order {v} {name},巡回 · 治安 {v} {name},巡逻 · 治安 {v} {name}
+TAB_GOODS,교역,Trade,交易,贸易
+TAB_YARD,배 · 조선소,Ship · Yard,船 · 造船所,船 · 造船厂
+TAB_PORT,항구,Port,港,港口
+DAY_N,{day}일째,Day {day},{day}日目,第{day}天
+CARD_MAINT,배 정비,Ship Upkeep,船の整備,船只整备
+CARD_FIELD_REPAIR,"조선소가 없는 항구라 수리는 선체 60%까지, 값은 두 배예요",No shipyard here: repairs only up to 60% hull at double cost,造船所のない港なので修理は船体60%まで、料金は2倍です,此港无造船厂：只能修到船体60%，费用加倍
+CARD_INVEST,항구 투자,Port Investment,港への投資,港口投资
+CARD_ORDER,치안,Order,治安,治安
+CARD_ORDER_DESC,"순찰대를 보내면 {cost} 두카트에 치안 +{gain}, 명성 +1 ({cd}일에 한 번). 치안이 높을수록 이 항구 판매가가 올라요.",A patrol costs {cost} ducats for +{gain} order and +1 fame (once every {cd} days). Higher order raises sale prices here.,巡回隊は{cost}ドゥカートで治安+{gain}、名声+1（{cd}日に一度）。治安が高いほどこの港の売値が上がります。,派巡逻队花费{cost}达克特，治安+{gain}，名声+1（每{cd}天一次）。治安越高，本港售价越高。
+CARD_PATROL,순찰 보내기,Send Patrol,巡回を送る,派出巡逻
+CARD_LICENSE,항만청 면허,Harbor License,港湾庁の免許,港务局执照
+CARD_LICENSE_DESC,"다음: {name} — 명성 {fame}, 수수료 {fee} 두카트. 받으면 등급 {cls} 배를 살 수 있어요.","Next: {name} — {fame} fame, {fee} ducat fee. Unlocks class {cls} ships.",次：{name} — 名声{fame}、手数料{fee}ドゥカート。取得すると等級{cls}の船を購入できます。,下一级：{name} — 名声{fame}，手续费{fee}达克特。获得后可购买{cls}级船只。
+CARD_LICENSE_GET,면허 받기,Get License,免許を取る,领取执照
+CARD_AUD_DESC,"다음 작위: {name} — 명성 {fame}(또는 이 나라 항구 공헌), 하사금 {coins} 두카트","Next title: {name} — {fame} fame (or contributions to this nation's ports), grant of {coins} ducats",次の爵位：{name} — 名声{fame}（またはこの国の港への貢献）、下賜金{coins}ドゥカート,下一爵位：{name} — 名声{fame}（或对本国港口的贡献），赏金{coins}达克特
+CARD_AUD_GO,알현하기,Request Audience,謁見する,请求觐见
+RK_manufactured,공산품,Manufactured,工業品,工业品
+RK_animal,동물 산물,Animal goods,動物産品,动物产品
+RK_timber,목재,Timber,木材,木材
+RK_spice,향신료,Spice,香辛料,香料
+RK_food,식료품,Food,食料品,食品
+RK_crops,작물,Crops,作物,作物
+RK_textile,직물,Textile,織物,纺织品
+RK_chemical,약품·염료,Chemicals,薬品・染料,药品·染料
+RK_marine,해산물,Marine,海産物,海产品
+RK_ore,광석,Ore,鉱石,矿石
+RK_drink,음료,Drink,飲料,饮品
+RK_gem,보석,Gem,宝石,宝石
+RK_crafted,공예품,Crafted,工芸品,工艺品
+RK_oil,기름,Oil,油,油料
+RK_stone,석재,Stone,石材,石材
+RK_energy,연료,Fuel,燃料,燃料
+TILE_PRICE,{n} 두카트,{n} duc,{n} ドゥカート,{n} 达克特
+TILE_LOCKED,잠김,Locked,ロック中,未解锁
+BACK_TO_GOODS,< 상품 목록,< Goods,< 商品一覧,< 商品列表
+DETAIL_CHEAP,평소보다 싸요,Cheaper than usual,いつもより安い,比平时便宜
+DETAIL_DEAR,평소보다 비싸요,Pricier than usual,いつもより高い,比平时贵
+DETAIL_FAIR,평소 값이에요,Usual price,いつもの値段,正常价格
+DETAIL_BASIS,산 값 {n},Paid {n},仕入れ値 {n},买入价 {n}
+QTY_N,{n}개,×{n},{n}個,{n}个
+QTY_MAX,최대,Max,最大,最大
+BUY_N,{n}개 사기 · {total},Buy {n} · {total},{n}個買う · {total},买{n}个 · {total}
+SELL_N,{n}개 팔기,Sell {n},{n}個売る,卖{n}个
+HAG_BTN,흥정하기,Haggle,値切る,讨价还价
+HAG_LOCKED,흥정 불가(잠김),Can't haggle (locked),値切れない（ロック）,不可议价（未解锁）
+HAG_HAVE_DEAL,흥정 성공 · 다음 구매 할인,Deal ready · next purchase,交渉成立 · 次の購入割引,议价成功 · 下次购买优惠
+HAG_TRIED,이 항구에선 이미 흥정함,Already haggled here,この港では交渉済み,本港已议价
+HAG_OTHER_DEAL,받은 견적부터 쓰세요,Use your current deal first,先に今の見積もりを使って,请先使用当前报价
+HAG_DEAL_ON,흥정가 -{n}% · 이 상품 다음 구매 한 번,Haggled -{n}% · on your next purchase of this,交渉価格 -{n}% · この品の次の購入1回,议价 -{n}% · 本商品下一次购买
+HAG_SAVED,흥정 가격으로 {n} 두카트 아꼈다,Saved {n} ducats with the haggled price,交渉価格で{n}ドゥカート節約,议价省下{n}达克特
+HAG_TITLE,흥정 · 주문품 {good},Haggle · Order: {good},値切り · 注文品 {good},议价 · 订购品 {good}
+HAG_HINT,"레버를 당기고, 주문품이 가운데 금줄에 올 때 왼쪽 릴부터 하나씩 멈추세요. 셋 다 맞추면 할인!","Pull the lever, then stop each reel from the left when the ordered good hits the gold line. Match all three for a discount!",レバーを引き、注文品が金の線に来たら左から一つずつ止めて。3つ揃えば割引！,拉下拉杆，订购品到达金线时从左依次停下转轮。三个对齐即可打折！
+HAG_PULL,레버 당기기,Pull Lever,レバーを引く,拉下拉杆
+HAG_SPINNING,돌아가는 중…,Spinning…,回転中…,旋转中…
+HAG_STOP,멈추기 {i}/{n},Stop {i}/{n},止める {i}/{n},停止 {i}/{n}
+HAG_DONE,판정 끝,Done,判定終了,判定结束
+HAG_LEAVE,그만두기,Leave,やめる,放弃
+HAG_TOO_EARLY,아직이에요! 천천히 멈출 때까지 기다려요,Too early! Wait until it slows,まだ早い！減速するまで待って,太早了！等它慢下来
+HAG_GRADE,-{n}%,-{n}%,-{n}%,-{n}%
+HAG_MISS,빗나감,Miss,はずれ,偏了
+HAG_FULL_PRICE,정가,Full price,定価,原价
+HAG_TALK_START,"""오늘 장사는 운에 맡겨 볼까? 주문품 셋을 맞추면 값을 깎아 주지.""","""Shall we leave today's deal to luck? Line up three of your order and I'll knock the price down.""",「今日の商いは運次第といこうか。注文品を3つ揃えたら値引きしよう」,“今天的买卖就看运气吧？对齐三个订购品，我就给你便宜点。”
+HAG_TALK_SPIN,"""자, 돌아간다… 눈 떼지 말라고.""","""There it goes… don't take your eyes off it.""",「さあ回るぞ…目を離すなよ」,“转起来了……别眨眼。”
+HAG_TALK_WIN,"""허허, 졌소! {n}% 깎아 드리지.""","""Ha, you've got me! {n}% off.""",「はは、参った！{n}%まけよう」,“哈哈，服了！便宜{n}%。”
+HAG_TALK_LOSE,"""아쉽구려. 값은 장부대로 받겠소.""","""Too bad. The ledger price it is.""",「残念だな。値段は帳簿どおりだ」,“可惜了。还是照账本价。”
+HAG_RES_WIN,흥정 성공! {good} 다음 구매가 {n}% 싸져요,Deal! Your next {good} purchase is {n}% cheaper,交渉成功！{good}の次の購入が{n}%安くなります,议价成功！下次购买{good}便宜{n}%
+HAG_RES_LOSE,정가대로 사요 (손해는 없어요),Full price then (no loss),定価で買います（損はありません）,按原价购买（没有损失）
+HAG_RES_PRICE,1개 {a} → {b} 두카트,1 unit {a} → {b} ducats,1個 {a} → {b}ドゥカート,1个 {a} → {b}达克特
+HAG_BACK,교역으로 돌아가기,Back to Trade,交易に戻る,返回交易
+HAG_MSG_WIN,흥정 성공! {good} 다음 구매 {n}% 할인,Deal! {n}% off your next {good} purchase,交渉成功！{good}の次の購入{n}%割引,议价成功！下次购买{good}优惠{n}%
+INFO_CARD,도감 · {name},Codex · {name},図鑑 · {name},图鉴 · {name}
+INFO_SOURCE,출처 {src} · 생산 항구 {np}곳 · 수요 항구 {nd}곳,Source: {src} · Made in {np} ports · Wanted in {nd} ports,出典 {src} · 産出港 {np} · 需要港 {nd},来源 {src} · 产地港口 {np} 个 · 需求港口 {nd} 个
+CARGO_HEAD,"내 화물 {used}/{cap} · 누르면 팔기 (개당 이익 = 이 항구에서 팔 때, 관세 뺀 값)","My Cargo {used}/{cap} · tap to sell (profit each = selling here, after tariff)","積荷 {used}/{cap} · タップで売る（1個の利益 = この港で売る場合、関税差引）","我的货物 {used}/{cap} · 点击出售（每个利润 = 在本港出售，扣除关税）"
+CARGO_EMPTY,화물칸이 비어 있어요,Your hold is empty,船倉は空です,货舱是空的
+CARGO_PL,개당 {pl},{pl} each,1個 {pl},每个 {pl}
+CARGO_SELL_AT,팔 때 {n},Sells for {n},売値 {n},售价 {n}
+MARKET_GOODS_HEAD,{port} 시장,{port} Market,{port}の市場,{port}市场
+MODEL_HINT,끌어서 돌려 보기,Drag to turn,ドラッグで回転,拖动旋转
+CARGO_HEAD_SHORT,내 화물 {used}/{cap} · 누르면 팔기,My Cargo {used}/{cap} · tap to sell,積荷 {used}/{cap} · タップで売る,我的货物 {used}/{cap} · 点击出售
+TAB_QUEST,의뢰,Requests,依頼,委托
+Q_HEAD,의뢰판 · 완료 {done} · 진행 가능 {open},Request board · done {done} · open {open},依頼板 · 完了 {done} · 受注可能 {open},委托板 · 已完成 {done} · 可进行 {open}
+Q_GOAL_DELIVER,{port}에 {good} 납품 {have}/{need} (내 화물 {cargo}),Deliver {good} to {port} {have}/{need} (in cargo {cargo}),{port}へ{good}納品 {have}/{need}（積荷 {cargo}）,向{port}交付{good} {have}/{need}（货舱 {cargo}）
+Q_GOAL_VISIT,서로 다른 항구 방문 {have}/{need},Visit different ports {have}/{need},異なる港を訪問 {have}/{need},造访不同港口 {have}/{need}
+Q_GOAL_WIN,해전 승리 {have}/{need},Naval victories {have}/{need},海戦勝利 {have}/{need},海战胜利 {have}/{need}
+Q_GOAL_WIN_START,해전 {need}번 승리 · 받은 뒤부터 셉니다,Win {need} naval battles · counts after accepting,海戦{need}勝 · 受注後から数えます,海战胜利{need}次 · 接受后开始计数
+Q_GOAL_PATROL,치안 순찰 {have}/{need},Patrols {have}/{need},治安巡回 {have}/{need},治安巡逻 {have}/{need}
+Q_GOAL_DISCOVER,도감 발견 {have}/{need},Codex discoveries {have}/{need},図鑑発見 {have}/{need},图鉴发现 {have}/{need}
+Q_REWARD,보상 {coins}코인 · 명성 +{fame},Reward {coins} coins · fame +{fame},報酬 {coins}コイン · 名声 +{fame},奖励 {coins}金币 · 名声 +{fame}
+Q_PERMIT_SHORT,{port} 길드 허가증,{port} guild permit,{port}ギルド許可証,{port}行会许可证
+Q_CLAIM,보상 받기,Claim,報酬を受け取る,领取奖励
+Q_DELIVER,납품하기,Deliver,納品する,交付
+Q_START,의뢰 받기,Accept,受注する,接受委托
+Q_MORE,다른 항구 의뢰 {n}개 더 — 그 항구에 가면 보여요,{n} more requests at other ports — visit them to see,他の港の依頼があと{n}件 — 行けば見られます,其他港口还有{n}个委托 — 前往即可查看
+Q_NONE,지금 받을 수 있는 의뢰가 없어요,No requests available now,今受けられる依頼はありません,目前没有可接的委托
+Q_CANT,지금 진행할 수 없는 의뢰예요,This request can't be done now,今は進められない依頼です,目前无法进行此委托
+Q_STARTED,「{name}」 의뢰를 받았어요,Accepted “{name}”,「{name}」を受注しました,已接受「{name}」
+Q_NEED_PORT,{port}에서 진행해 주세요,Please do this at {port},{port}で進めてください,请在{port}进行
+Q_NO_GOODS,납품할 물건이 없어요,Nothing to deliver,納品する品がありません,没有可交付的货物
+Q_DELIVERED,{good} {n}개 납품 ({have}/{need}),Delivered {n} {good} ({have}/{need}),{good}を{n}個納品（{have}/{need}）,交付{good}{n}个（{have}/{need}）
+Q_NOT_YET,아직 실제 조건을 채우지 못했어요,Conditions not met yet,まだ条件を満たしていません,尚未满足条件
+Q_DONE_MSG,"퀘스트 완료: {name} (+{coins}코인, 명성 +{fame})","Quest complete: {name} (+{coins} coins, fame +{fame})",クエスト完了：{name}（+{coins}コイン、名声 +{fame}）,任务完成：{name}（+{coins}金币，名声 +{fame}）
+Q_PERMIT,{port} 길드 허가증을 받았어요! 특산품·명품을 살 수 있어요,Got the {port} guild permit! Specialties unlocked,{port}ギルド許可証を得ました！特産品・名品が買えます,获得{port}行会许可证！可购买特产与名品
+Q_RESULT,{text},{text},{text},{text}
+Q_STORY,이야기,Story,物語,故事
+QS_MAIN,서막 · 나의 이야기,Prologue · My story,序章 · 私の物語,序章 · 我的故事
+QS_REQUEST,의뢰,Request,依頼,委托
+QS_DONE,완료,Complete,完了,完成
+QS_PROBLEM,지금 문제,The problem,今の問題,当前问题
+QS_NEXT,다음 이야기:,Next:,次の物語：,下一个故事：
+QS_TAP,눌러서 계속,Tap to continue,タップで続ける,点击继续
+KN_CARD,서재 · 발견 보고,Library · Report findings,書斎 · 発見の報告,书斋 · 报告发现
+KN_CARD_DESC,보고할 수 있는 발견 {ready} · 이해한 지식 {done} · 시대: {era},Ready to report {ready} · understood {done} · era: {era},報告できる発見 {ready} · 理解した知識 {done} · 時代：{era},可报告发现 {ready} · 已理解知识 {done} · 时代：{era}
+KN_BTN,보고하기,Report,報告する,报告
+KN_NO_SCHOLAR,이 항구에는 서재가 없어요,No library in this port,この港に書斎はありません,此港口没有书斋
+KN_HEAD,항구 서재에 발견을 보고했다.,Reported findings to the port library.,港の書斎に発見を報告した。,已向港口书斋报告发现。
+KN_REPORTED,보고: {name} {fx},Reported: {name} {fx},報告：{name} {fx},报告：{name} {fx}
+KN_REWARD,"보고 보상: 명성 +{fame}, +{coins}코인","Reward: fame +{fame}, +{coins} coins",報告報酬：名声 +{fame}、+{coins}コイン,报告奖励：名声 +{fame}，+{coins}金币
+KN_ERA,"★ 시대가 바뀌었다: {name}! {story} (명성 +{fame}, +{coins}코인)","★ A new era: {name}! {story} (fame +{fame}, +{coins} coins)",★ 時代が変わった：{name}！{story}（名声 +{fame}、+{coins}コイン）,★ 时代变迁：{name}！{story}（名声 +{fame}，+{coins}金币）
+KN_BLOCKED,아직 이어 설명할 수 없네. {name}: 먼저 {need}을(를) 이해해야 해요,Can't explain yet. {name}: first understand {need},まだ説明できない。{name}：先に{need}を理解する必要があります,还无法说明。{name}：需先理解{need}
+KN_CLOSED,{name}: 이 학문은 아직 열리지 않았어요(뿌리 학문 지식이 더 필요),{name}: this field isn't open yet (needs more root knowledge),{name}：この学問はまだ開かれていません,{name}：该学科尚未开放（需更多基础知识）
+KN_NONE,새로 보고할 발견이 없네. 더 탐험하고 오게.,Nothing new to report. Explore more.,新しく報告する発見はない。もっと探検してきなさい。,没有新的发现可报告。再去探索吧。
+TAB_EXPLORE,탐험,Explore,探検,探险
+EX_HEAD,{port} 둘레의 탐험지 {n}곳 · 모험 레벨 {lv},{n} sites around {port} · Adventure Lv.{lv},{port}周辺の探検地 {n}か所 · 冒険Lv.{lv},{port}周边探险地 {n}处 · 冒险等级{lv}
+EX_LINE,{days}일 · 보급품 {need} · 아직 못 찾은 것 {left}가지 · 발견 확률 {pct}%,{days} day(s) · {need} supplies · {left} left to find · {pct}% chance,{days}日 · 補給品{need} · 未発見{left}種 · 発見率{pct}%,{days}天 · 补给{need} · 尚有{left}种未发现 · 发现率{pct}%
+EX_GO,탐험하기,Set out,探検する,出发探险
+EX_NEXT,더 들어가기,Go deeper,奥へ進む,继续深入
+EX_SEARCH,흔적 조사하기,Examine the traces,痕跡を調べる,调查痕迹
+EX_BACK,돌아가기,Turn back,引き返す,返回
+EX_DONE,항구로 돌아가기,Return to port,港へ戻る,返回港口
+EX_STAGE,{name} · {a}/{b} 구역,{name} · area {a}/{b},{name} · 区域 {a}/{b},{name} · 区域 {a}/{b}
+EX_FAIL,이번에는 아무것도 찾지 못했다,Nothing was found this time,今回は何も見つからなかった,这次什么也没找到
+EX_NEED_LV,모험 Lv.{lv} 이상이 필요해요,Requires Adventure Lv.{lv},冒険Lv.{lv}以上が必要です,需要冒险等级{lv}
+EX_NEED_YEAR,{year}년부터 열리는 장소예요,Opens in {year},{year}年から開く場所です,{year}年起开放
+EX_NEED_SUP,"보급품이 부족해요 (필요 {need}, 보유 {have})","Not enough supplies (need {need}, have {have})",補給品が足りません（必要{need}、所持{have}）,补给不足（需要{need}，持有{have}）
+EX_ALL,이곳은 이미 모두 조사했어요,Everything here has been studied,ここはすべて調査済みです,此处已全部调查
+EX_NEED_CARD,먼저 알아야 할 것: {name},First learn: {name},先に知るべきこと：{name},需先了解：{name}
+EX_NEED_OTHER,다른 연구 경로에서만 얻는 지식이에요,Found only through other research,別の研究でのみ得られる知識です,只能通过其他研究获得
+EX_NONE,이 항구 둘레에는 알려진 탐험지가 없어요,No known sites around this port,この港の周辺に探検地はありません,此港周边没有已知探险地
+RW_FOUND,새로운 발견,New discovery,新たな発見,新发现
+RW_WHY,얻은 까닭,How it was found,見つけた経緯,获得缘由
+RW_CARD,도감에 남기기,Record in the codex,図鑑に記す,记入图鉴
+RW_QUEST,의뢰 완료,Commission complete,依頼達成,委托完成
+RW_FAME,명성,Fame,名声,名声
+RW_XP,모험 경험치,Adventure XP,冒険経験値,冒险经验
+WHY_BOT,{site}의 풀숲에서 잎과 꽃을 견주어 보고 표본을 눌러 담았다.,Compared leaves and flowers in the brush at {site} and pressed a specimen.,{site}の草むらで葉と花を見比べ、標本を押し花にした。,在{site}的草丛中比对叶与花，压制了标本。
+WHY_ZOO,{site}에서 발자국을 따라가 숨죽여 지켜보고 생김새를 그려 두었다.,"Followed tracks at {site}, watched in silence and sketched the animal.",{site}で足跡をたどり、息をひそめて観察し姿を描いた。,在{site}循着足迹屏息观察，画下了它的模样。
+WHY_MIN,{site}의 드러난 바위 결을 두드려 조각을 떼어 냈다.,Tapped an exposed seam at {site} and chipped off a sample.,{site}の露頭を叩いて欠片を採った。,在{site}敲击裸露岩脉，取下样本。
+WHY_RELIC,{site}에서 흙을 걷어 내고 사람이 만든 흔적을 확인했다.,Cleared the soil at {site} and confirmed the work of human hands.,{site}で土を払い、人の手による痕跡を確かめた。,在{site}拨开泥土，确认了人工痕迹。
+WHY_SITE,{site}을(를) 걸으며 돌의 크기와 놓인 방향을 재어 기록했다.,"Walked {site}, measuring the stones and noting how they were laid.",{site}を歩き、石の大きさと向きを測って記録した。,走遍{site}，测量并记录了石块的尺寸与朝向。
+WHY_GEO,{site}의 높은 곳에 올라 지형과 물길을 해도에 옮겼다.,Climbed high ground at {site} and charted land and currents.,{site}の高台に登り、地形と水の流れを海図に写した。,登上{site}高处，将地形与水流绘入海图。
+WHY_AST,{site}에서 맑은 밤을 기다려 하늘을 관측했다.,Waited for a clear night at {site} and observed the sky.,{site}で晴れた夜を待ち、空を観測した。,在{site}等到晴夜，观测了天空。
+WHY_MYTH,{site}에서 마을 어른들의 이야기를 여럿 듣고 서로 견주었다.,Gathered several elders' tales at {site} and compared them.,{site}で古老の話をいくつも聞き、比べ合わせた。,在{site}听取多位长者的故事并相互对照。
+WHY_MIL,{site}에 남은 무기와 기록을 살펴 쓰임새를 알아냈다.,Studied the arms and records left at {site} and learned their use.,{site}に残る武器と記録を調べ、使い方を知った。,查看{site}留存的兵器与记录，弄清了用途。
+WHY_BOOK,{site}에서 기록을 찾아 읽고 직접 확인한 것과 맞추어 보았다.,"Found and read records at {site}, checking them against what was seen.",{site}で記録を探して読み、自ら確かめたことと照らし合わせた。,在{site}查阅记录，并与亲眼所见相互印证。
+WHY_SEA,항해 중 뱃전에서 직접 보고 항해 일지에 적었다.,Seen from the ship's rail and written into the log.,航海中に船べりから見て、航海日誌に記した。,航行中于船舷亲见，并写入航海日志。
+CARD_GULF_WHY,열흘 넘는 긴 항해에서 바닷물이 늘 한쪽으로 흐르는 것을 일지에 적었다.,"On a voyage of over ten days, the log showed the sea always setting one way.",十日を超える航海で、海の水がいつも同じ向きに流れることを日誌に記した。,在十多天的远航中，日志记下了海水始终流向一方。
+CX_TITLE,바다의 백과사전,Encyclopedia of the Sea,海の百科事典,海之百科
+CX_OPEN,백과사전 펼치기,Open the encyclopedia,百科事典を開く,翻开百科
+CX_COUNT,{n} / {all} 기록,{n} / {all} recorded,{n} / {all} 記録,{n} / {all} 已记录
+CX_UNKNOWN,아직 비어 있는 쪽,A page still blank,まだ白紙のページ,仍是空白的一页
+CX_HINT,{port} 근처에서 흔적을 찾을 수 있다고 한다.,Traces are said to lie near {port}.,{port}の近くに痕跡があるという。,据说在{port}附近能找到线索。
+CX_HINT_SEA,먼바다를 항해하다 보면 만날 수 있다.,May be met while sailing open water.,外洋を航海していると出会えるかもしれない。,远洋航行时或可遇见。
+CX_DATE,{year}년 · {port}에서 기록,"Recorded at {port}, {year}",{year}年 · {port}にて記録,{year}年 · 记于{port}
+CX_PAGE,{a} / {b}쪽,p. {a} / {b},{a} / {b}頁,{a} / {b}页
+FIELD_BOTANY,식물,Plants,植物,植物
+FIELD_ZOOLOGY,동물,Animals,動物,动物
+FIELD_MINERAL,광물,Minerals,鉱物,矿物
+FIELD_RELIC,유물,Relics,遺物,文物
+FIELD_SITE,유적,Sites,遺跡,遗迹
+FIELD_ARCHITECTURE,건축,Architecture,建築,建筑
+FIELD_GEOGRAPHY,지리,Geography,地理,地理
+FIELD_WEATHER,날씨,Weather,気象,天气
+FIELD_NAVIGATION,항해술,Navigation,航海術,航海术
+FIELD_ASTRONOMY,천문,Astronomy,天文,天文
+FIELD_MYTH,신화,Myths,神話,神话
+FIELD_MYSTERY,수수께끼,Mysteries,謎,谜团
+FIELD_LOST,사라진 땅,Lost Lands,失われた地,失落之地
+FIELD_MILITARY,군사,Warfare,軍事,军事
+FIELD_MEDICINE,의학,Medicine,医学,医学
+FIELD_CHEMISTRY,화학,Chemistry,化学,化学
+FIELD_GOODS,산물,Goods,産物,物产
+FIELD_ART,예술,Arts,芸術,艺术
+FIELD_LANGUAGE,언어,Languages,言語,语言
+FIELD_PHILOSOPHY,철학,Philosophy,哲学,哲学
+FIELD_PHYSICS,물리,Physics,物理,物理
+FIELD_SHIPBUILDING,조선술,Shipbuilding,造船術,造船术
+TAB_PEOPLE,사람들,People,人々,人物
+QS_TAP_NEXT,눌러서 계속,Tap to continue,タップで続ける,点击继续
+WHY_EVENT,「{t}」 일을 겪으며 얻은 기록,"Recorded while living through ""{t}""",「{t}」を経験して得た記録,亲历“{t}”所得的记录
+WHY_QUEST,의뢰 「{t}」를 끝내고 받은 기록,"Received for completing ""{t}""",依頼「{t}」を終えて受け取った記録,完成委托“{t}”所得的记录
+GOAL_STAGE,{t},{t},{t},{t}
+GOAL_DEBT,빚 {n} 갚기 (남은 날 {days}일),Repay the {n} debt ({days} days left),借金{n}を返す(残り{days}日),偿还债务{n}(剩{days}天)
+GD_NEXT,다음 할 일:,Next:,次にすること:,下一步:
+GD_TITLE,길잡이,Guide,道しるべ,向导
+GD_GO,바로 가기,Go,移動,前往
+GD_PAY_HERE,돈이 모였어. {who}에게 빚을 갚자.,You have the money. Pay {who} back.,金が貯まった。{who}に借金を返そう。,钱凑够了，去还{who}的债。
+GD_PAY_GO,돈이 모였어. {port}(으)로 돌아가 {who}에게 빚을 갚자.,You have the money. Return to {port} and pay {who}.,金が貯まった。{port}へ戻り{who}に返そう。,钱凑够了，回{port}还{who}的债。
+GD_EARN,빚까지 {n} 남았어. 기한은 {days}일.,{n} left to earn. {days} days remain.,借金まであと{n}。期限は{days}日。,还差{n}，期限剩{days}天。
+GD_BUY,{good}을(를) 사서 {port}에 팔면 이익이 남아.,Buy {good} and sell it in {port} for a profit.,{good}を買って{port}で売ると利益が出る。,买{good}到{port}卖出可获利。
+GD_SELL_HERE,{good}을(를) 여기서 팔면 이익이야.,Sell {good} here for a profit.,{good}をここで売れば利益だ。,在这里卖{good}有利润。
+GD_SELL_GO,{good}은(는) {port}에서 비싸게 팔려. 지도에서 출항하자.,{good} sells well in {port}. Set sail from the map.,{good}は{port}で高く売れる。地図から出航しよう。,{good}在{port}价高，从地图出航吧。
+GD_LOOK,여기서 살 만한 물건이 없어. 가까운 항구로 가 보자.,Nothing worth buying here. Try a nearby port.,ここに買うべき品はない。近くの港へ行こう。,这里没有合适的货，去附近的港口看看。
+GD_BATTLE,바다에 해적이 떠돌아. 항해하다 만나면 싸워 이겨 보자.,Pirates roam the sea. Beat them when you meet them.,海に海賊がいる。出会ったら戦って勝とう。,海上有海盗，遇到就打败他们。
+GD_CLAIM,「{q}」을(를) 끝냈어. 보상을 받자.,"""{q}"" is done. Claim the reward.",「{q}」を終えた。報酬を受け取ろう。,“{q}”已完成，领取奖励吧。
+GD_CLAIM_GO,「{q}」을(를) 끝냈어. {port}에서 보고하자.,"""{q}"" is done. Report in {port}.",「{q}」を終えた。{port}で報告しよう。,“{q}”已完成，去{port}汇报。
+GD_DELIVER,{good} {n}개를 이 항구에 넘기자.,Deliver {n} {good} here.,{good}を{n}個ここで渡そう。,在此交付{n}个{good}。
+GD_DELIVER_GO,{good} {n}개를 {port}에 가져다주자.,Bring {n} {good} to {port}.,{good}を{n}個{port}へ届けよう。,把{n}个{good}送到{port}。
+GD_FIND,{port}에 넘길 {good} {n}개를 구하자.,Find {n} {good} for {port}.,{port}に渡す{good}を{n}個手に入れよう。,为{port}备齐{n}个{good}。
+GD_FIND_AT,{port}에서 살 수 있어.,Sold in {port}.,{port}で買える。,{port}有售。
+GD_VISIT,새 항구 {n}곳을 더 들러 보자.,Visit {n} more new ports.,新しい港をあと{n}か所訪れよう。,再造访{n}个新港口。
+GD_LEARN,지식 {n}가지를 더 이해해야 해. 탐험으로 찾고 서재에 보고하자.,"Understand {n} more topics: explore, then report to a scholar.",あと{n}つの知識が必要だ。探検して書斎に報告しよう。,还需理解{n}项知识：探索后向学者汇报。
+GD_EXPLORE,{site}을(를) 탐험하자.,Explore {site}.,{site}を探検しよう。,探索{site}。
+GD_EXPLORE_GO,{port}(으)로 가서 {site}을(를) 탐험하자.,Go to {port} and explore {site}.,{port}へ行き{site}を探検しよう。,前往{port}探索{site}。
+Q_CHOOSE,고르기,Choose,選ぶ,选择
+Q_CHOSEN,{text},{text},{text},{text}
+FX_COIN,두카트 {n},{n} ducats,{n}ダカット,杜卡特{n}
+FX_FAME,명성 {n},Fame {n},名声{n},声望{n}
+FX_MORALE,사기 +{n},Morale +{n},士気+{n},士气+{n}
+FX_BOND,호감 +{n},Bond +{n},好感+{n},好感+{n}
+CR_HEAD,함께하는 동료 {n}/{max},Companions {n}/{max},仲間 {n}/{max},同伴 {n}/{max}
+CR_LINE,{seat} · {fit} · 호감 {aff},{seat} · {fit} · bond {aff},{seat}・{fit}・好感 {aff},{seat} · {fit} · 好感 {aff}
+CR_FIT,제자리(효과 1.2배),right seat (x1.2),適任(効果1.2倍),合适岗位(1.2倍)
+CR_UNFIT,맞지 않는 자리(효과 0.6배),wrong seat (x0.6),不向き(効果0.6倍),不合适(0.6倍)
+CR_TALK,대화,Talk,話す,交谈
+CR_SEAT,자리 바꾸기,Change seat,席を替える,换岗位
+CR_SEATED,{name}의 자리: {seat},{name} is now {seat},{name}の席: {seat},{name}的岗位: {seat}
+CR_JOIN_BTN,영입 {n},Recruit {n},雇う {n},招募 {n}
+CR_JOIN,{name}이(가) 동료가 되었다. 자리: {seat},{name} joined as {seat},{name}が仲間になった。席: {seat},{name}成为同伴，岗位: {seat}
+CR_HAVE,이미 함께하고 있어요,Already aboard,すでに仲間です,已在船上
+CR_FULL,이 배에는 동료 {n}명까지 탈 수 있어요,This ship holds {n} companions,この船の仲間は{n}人までです,此船最多{n}名同伴
+CR_OTHER,다른 나라 주인공의 동료예요,Belongs to another nation's captain,他国の船長の仲間です,属于其他国家的船长
+CR_STORY,{port}에서 이 사람의 사연을 먼저 들어야 해요,Hear their story in {port} first,{port}でこの人の話を先に聞きましょう,需先在{port}听其故事
+CR_QUEST,동료 이야기 「{name}」을(를) 먼저 끝내세요,"Finish ""{name}"" first",「{name}」を先に終えましょう,请先完成“{name}”
+CR_AT,{port}에서 영입할 수 있어요,Recruit them in {port},{port}で雇えます,可在{port}招募
+CR_SCHOLAR,먼저 이 학자를 만나야 해요,Meet this scholar first,先にこの学者に会いましょう,需先遇见该学者
+CR_FAME,명성 {n} 필요,Needs fame {n},名声{n}が必要,需要声望{n}
+CR_COIN,두카트 {n} 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
+CR_BOND,{name}와(과)의 유대가 깊어졌다 (효과 {x}배),Your bond with {name} deepened (x{x}),{name}との絆が深まった(効果{x}倍),与{name}的羁绊加深(效果{x}倍)
+CR_TALK2,호감 +2,Bond +2,好感+2,好感+2
+CR_TALKED,오늘은 이미 깊은 이야기를 나눴어요,You already talked today,今日はもう話しました,今天已经谈过心了
+ST_HELM,조타수,Helmsman,操舵手,舵手
+ST_MATE,부선장,First mate,副船長,副船长
+ST_BOATSWAIN,갑판장,Boatswain,甲板長,水手长
+ST_GUNNER,포술장,Master gunner,砲術長,炮术长
+ST_SURGEON,선의,Surgeon,船医,船医
+ST_SCHOLAR,학자,Scholar,学者,学者
+ST_MEET,만나 보기,Meet,会う,见面
+DR_CARD,{who}의 빚 {n},Debt to {who}: {n},{who}への借金 {n},欠{who}的债 {n}
+DR_LEFT,남은 날 {days}일,{days} days left,残り{days}日,剩余{days}天
+DR_DAY,빚 {n}일째 · 남은 날 {left}일,Day {n} of debt · {left} left,借金{n}日目・残り{left}日,欠债第{n}天 · 剩{left}天
+DR_PAY,빚 갚기,Pay,返済,还债
+DR_PAY_PORT,{port}의 빚쟁이에게 갚아야 해요,Must be paid in {port},{port}で返す必要があります,需在{port}偿还
+DR_PAY_COIN,두카트 {n} 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
+DR_PAID,빚을 갚았다! 빚쟁이의 얼굴이 굳는다. 장부 끝에 붉은 닻이 보였다.,Debt repaid! The creditor's face stiffens. A red anchor marks the ledger's last page.,借金を返した！債権者の顔がこわばる。帳簿の端に赤い錨が見えた。,债还清了！债主脸色一僵。账本末尾有一只红锚。
+DR_LATE,늦게나마 빚을 갚았다. 하지만 집은 이미 넘어갔다.,You repaid the debt late. The house is already gone.,遅れて借金を返した。だが家はすでに人手に渡った。,虽迟但还清了债，可房子已经易主。
+DR_STAGE,작은 승리! {what} — {who}의 옛 선원들이 {n} 두카트를 보탰다.,A small victory! {what} — {who}'s old crew chipped in {n} ducats.,小さな勝利！{what} — {who}の昔の船員たちが{n}ダカットを足してくれた。,小小的胜利！{what} — {who}的老船员们凑了{n}杜卡特。
+DR_FAILED,"기한이 지났다. {who}이(가) 집을 압류했다. 빚은 남았고, 붉은 닻을 쫓는 길이 열렸다.","Time is up. {who} seized the house. The debt remains, and the trail of the red anchor opens.",期限が過ぎた。{who}が家を差し押さえた。借金は残り、赤い錨を追う道が開いた。,期限已过。{who}查封了房子。债务仍在，追寻红锚的路已打开。
+HI_NEED,{name} 지식을 이해해야 해요,Needs knowledge: {name},知識「{name}」が必要,需理解知识: {name}
+HI_BOND,{name}와(과)의 인연으로 보상이 25% 커졌다,Your tie with {name} raised the reward 25%,{name}との縁で報酬が25%増えた,因与{name}的缘分奖励增加25%
+HI_WIN,성공했다,It paid off,成功した,成功了
+HI_LOSE,실패했다. 투자금을 잃었다,It failed. The stake is lost,失敗した。出資金を失った,失败了，投资打了水漂
+HI_CARD,도감 기록: {name},Codex entry: {name},図鑑の記録: {name},图鉴记录: {name}
+HI_PRICE_UP,{goods} 값이 {days}일 동안 오른다,{goods} prices rise for {days} days,{goods}の値が{days}日間上がる,{goods}价格上涨{days}天
+HI_PRICE_DOWN,{goods} 값이 {days}일 동안 내린다,{goods} prices fall for {days} days,{goods}の値が{days}日間下がる,{goods}价格下跌{days}天
+PP_HEAD,알게 된 역사 인물 {n}/{max},Historical figures known {n}/{max},知った歴史人物 {n}/{max},已知历史人物 {n}/{max}
+PP_READY,역사 인물 {n}명을 알게 됐다,You know {n} historical figures,歴史人物を{n}人知った,已认识{n}位历史人物
+PP_TIER,"역사 인물 {n}명 달성! 두카트 +{coins}, 명성 +{fame}","{n} figures known! +{coins} ducats, +{fame} fame",歴史人物{n}人達成！+{coins}ダカット、名声+{fame},认识{n}位历史人物！杜卡特+{coins}，声望+{fame}
+OP_BONUS,장점:,Strength:,長所:,优势:
+OP_NAME,선장 이름 (12글자까지),Captain's name (up to 12),船長の名前(12文字まで),船长姓名(最多12字)
+OP_DEFAULT,선장,Captain,船長,船长
+OP_GO,이 나라로 시작,Begin with this nation,この国で始める,以此国开始
+OP_KEEP,"({who}이(가) {what}을(를) 손에 쥐여 준다. ""나머지 반은 내가 가지고 있다."")","({who} presses {what} into your hand. ""I keep the other half."")",({who}が{what}を手に握らせる。「残りの半分は私が持っている。」),({who}把{what}塞进你手里。“另一半在我这里。”)
+OP_RIVAL,라이벌,Rival,ライバル,对手
+OP_REPAY,"""30일 안에 반드시 갚겠다.""","""I will repay it within thirty days.""",「30日以内に必ず返す。」,“三十天内我一定还清。”
+OP_WHO,"""그 배를 누가 불태웠지?""","""Who burned that ship?""",「あの船を燃やしたのは誰だ？」,“是谁烧了那艘船？”
+OP_REPAY_DONE,빚을 갚겠다고 약속했다. 30일.,You promised to repay the debt. Thirty days.,借金を返すと約束した。30日。,你答应还债。三十天。
+OP_WHO_DONE,단서 하나: 라이벌의 붉은 닻 문양을 기억했다.,One clue: you remember the rival's red anchor mark.,手がかり一つ: ライバルの赤い錨の紋を覚えた。,一条线索：你记住了对手的红锚纹样。
+OP_AIM,"목표: 30일 안에 빚 {n}을 갚고, {what}의 나머지 반을 찾아라.",Goal: repay {n} within 30 days and find the other half of {what}.,目標: 30日以内に借金{n}を返し、{what}の残り半分を探せ。,目标：三十天内还清{n}，并找到{what}的另一半。
+OP_JOIN,첫 동료,First companion,最初の仲間,第一位同伴
+OP_SAIL,돛을 올린다,Raise the sails,帆を上げる,扬帆起航
+TAB_LIFE,생활,Living,暮らし,生活
+LF_STOP,그만하기,Stop,やめる,结束
+LF_CREEP,기어가기,Creep,忍び寄る,潜行
+LF_LOST,화물칸이 모자라 {n}개는 두고 왔어,No room: left {n} behind,船倉が足りず{n}個は置いてきた,货舱不足，留下了{n}个
+LF_FISH,조업,Fishing,漁,捕鱼
+LF_FISH_GO,그물 던지러,Cast nets,網を打つ,撒网
+LF_HUNT,사냥,Hunting,狩り,狩猎
+LF_HUNT_GO,사냥 나가기,Go hunting,狩りへ,去狩猎
+LF_LEFT,오늘 {n}번 남음,{n} left today,今日あと{n}回,今天还剩{n}次
+LF_RANK,{rank} · 누적 {n},{rank} · total {n},{rank}・累計{n},{rank} · 累计{n}
+LF_RANK_NEXT, (다음 {n}), (next {n}), (次 {n}), (下级 {n})
+LF_RANK_0,견습,Apprentice,見習い,见习
+LF_RANK_1,숙련,Skilled,熟練,熟练
+LF_RANK_2,장인,Artisan,職人,工匠
+LF_RANK_3,명장,Master,名匠,名匠
+LF_FARM,{good} 농사,Growing {good},{good}の栽培,种植{good}
+LF_SHOP,공방,Workshop,工房,工坊
+LF_COOK,요리 개발,Recipe lab,料理開発,研发料理
+FM_OBSERVE,논 살펴보기,Observe,田を見る,观察稻田
+FM_OBSERVE_DESC,부산의 논에서 벼를 직접 관찰하자,Observe rice in the Busan paddies,釜山の田で稲を観察しよう,在釜山的稻田亲自观察水稻
+FM_OBSERVE_OK,논벼 표본을 도감에 적었어,Paddy specimen recorded,水稲の標本を記録した,已记录水稻标本
+FM_REPORT,학자에게 보고,Report,学者に報告,向学者汇报
+FM_REPORT_DESC,관찰한 표본을 이 항구 학자에게 보고하자,Report the specimen to the local scholar,標本を学者に報告しよう,向本港学者汇报标本
+FM_REPORT_OK,학자에게 보고했어,Reported,報告した,已汇报
+FM_STUDY,재배 연구,Study,栽培研究,研究栽培
+FM_STUDY_DESC,서재에서 {good} 재배법을 연구하자,Study how to grow {good},書斎で{good}の栽培法を研究しよう,在书房研究{good}的栽培法
+FM_STUDY_OK,{good} 재배 연구를 시작했어,Began studying {good},{good}の栽培研究を始めた,开始研究{good}栽培
+FM_STUDYING,연구가 끝나려면 {days}일 남았어,{days} days of study left,研究完了まで{days}日,研究还需{days}天
+FM_PERMIT,농장 실습 맡기,Take lease trial,実習を受ける,接受实习
+FM_PERMIT_DESC,농장지기에게 실습을 맡자. 한 번 키워 보고하면 운영권을 받아,Take the keeper's trial; one crop earns the lease,農場番の実習を受けよう。一度育てれば運営権がもらえる,接受农场实习，种一次并汇报即可获经营权
+FM_PERMIT_OK,농장지기가 실습을 맡겼어,Trial begun,実習を任された,已接受实习
+FM_SUBMIT,실습 결과 내기,Submit trial,実習を報告,提交实习
+FM_SUBMIT_DESC,거둔 {good}을(를) 보여 주고 운영권을 받자,Show the harvest and get the lease,収穫を見せて運営権をもらおう,出示收成，获得经营权
+FM_SUBMIT_OK,농장 운영권을 받았어!,You earned the lease!,運営権を得た！,获得经营权！
+FM_OPEN,내 밭 열기,Open farm,畑を開く,开辟农田
+FM_OPEN_DESC,이 항구에 내 밭을 열자,Open your own field here,この港に自分の畑を開こう,在本港开辟自己的田
+FM_OPEN_OK,내 밭을 열었어,Farm opened,畑を開いた,农田已开辟
+FM_PLANT,심기,Plant,植える,播种
+FM_PLANT_DESC,{good}을(를) 심자. 다 자라면 {n}개를 거둬,Plant {good}; yields {n},{good}を植えよう。{n}個とれる,种下{good}，可收{n}个
+FM_PLANT_OK,{good}을(를) 심었어. 며칠 뒤 돌봐 줘,Planted {good},{good}を植えた,已种下{good}
+FM_TEND,돌보기,Tend,世話,照料
+FM_TEND_DESC,보급품 1개로 {good} 밭을 돌보자,Spend 1 supply to tend the field,補給1で畑の世話をしよう,用1份补给照料田地
+FM_TEND_OK,밭을 돌봤어 (보급 -1),Field tended (supply -1),世話をした(補給-1),已照料(补给-1)
+FM_HARVEST,거두기,Harvest,収穫,收获
+FM_HARVEST_DESC,{good}이(가) 다 자랐어. 거두자,{good} is ripe. Harvest it,{good}が実った。収穫しよう,{good}成熟了，收获吧
+FM_HARVEST_OK,{good}을(를) 거뒀어,Harvested {good},{good}を収穫した,收获了{good}
+FM_NEED_CARD,「{name}」 지식 카드를 먼저 찾아야 해,"Find the ""{name}"" card first",知識「{name}」を先に見つけよう,需先发现知识“{name}”
+FM_ELSEWHERE,다른 농장에서 실습 중이야,Your trial is at another farm,別の農場で実習中だ,正在别处实习
+FM_ONE,한 항구에는 농장 하나만 열 수 있어,One farm per port,一つの港に農場は一つ,每港只能一座农场
+FM_SLOTS,농장을 더 열려면 더 거둬야 해,Harvest more to open another farm,もっと収穫すれば増やせる,多收获才能再开农场
+FM_SEED,심을 {good} 1개가 필요해,Needs 1 {good} to plant,植える{good}が1個必要,需要1个{good}作种
+FM_WAIT,{days}일 더 기다려야 해,Wait {days} more days,あと{days}日,还要等{days}天
+FM_SUPPLY,돌보려면 보급품 1개가 필요해,Needs 1 supply,補給が1必要,需要1份补给
+WS_STUDY,직조 연구,Study weaving,織りの研究,研究织造
+WS_STUDY_DESC,{port} 서재에서 양모 직조를 연구하면 공방의 길이 열려,Study wool weaving in {port} to start a workshop,{port}の書斎で毛織を研究すると工房の道が開く,在{port}书房研究毛织，开启工坊之路
+WS_STUDY_OK,모직 견본과 장부를 대조했어,You compared cloth samples and ledgers,見本と帳簿を照らし合わせた,已对照毛织样本与账本
+WS_REPORT,연구 보고,Report,研究報告,汇报研究
+WS_REPORT_DESC,{port} 서재에 연구를 보고하자,Report the study in {port},{port}の書斎に報告しよう,向{port}书房汇报
+WS_REPORT_OK,학자가 연구를 인정했어,The scholar approved,学者が認めた,学者认可了研究
+WS_ORDER,첫 주문 받기,Take first order,最初の注文,接首单
+WS_ORDER_DESC,{port}에서 암스테르담행 견본 주문을 받자,Take the Amsterdam sample order in {port},{port}でアムステルダム行きの見本注文を受けよう,在{port}接下送往阿姆斯特丹的样品订单
+WS_ORDER_OK,첫 주문을 받았어. 양모 4개를 구해 와,Order taken. Bring 4 wool,注文を受けた。羊毛4個を集めよう,已接单，备齐4个羊毛
+WS_WEAVE,견본 짜기,Weave sample,見本を織る,织样品
+WS_WEAVE_DESC,양모 4개로 {port}에서 견본 직물을 짜자,Weave the sample in {port} with 4 wool,羊毛4個で{port}で見本を織ろう,在{port}用4个羊毛织样品
+WS_WEAVE_OK,직물 두 상자를 봉인했어. 암스테르담으로 가져가자,Two crates sealed. Take them to Amsterdam,二箱を封印した。アムステルダムへ,两箱已封，送往阿姆斯特丹
+WS_DELIVER,견본 납품,Deliver,見本を納品,交付样品
+WS_DELIVER_DESC,봉인한 견본을 {port} 주문처에 넘기자,Deliver the sealed sample in {port},封印した見本を{port}で渡そう,把封好的样品交给{port}的买家
+WS_DELIVER_OK,납품 완료! 런던에 내 공방이 열렸어,Delivered! Your London workshop is open,納品完了！ロンドンに工房が開いた,交付完成！伦敦工坊开张
+WS_SLOTS,공방 {n}/{max}곳,Workshops {n}/{max},工房 {n}/{max},工坊 {n}/{max}
+WS_OPEN,공방 열기,Open workshop,工房を開く,开设工坊
+WS_OPENED,{port}에 공방을 열었어,Workshop opened in {port},{port}に工房を開いた,已在{port}开设工坊
+WS_LEARN,가공법 연구,Study craft,加工法を研究,研究工艺
+WS_LEARNED,「{name}」 가공법을 익혔어,Learned: {name},「{name}」の加工法を覚えた,学会了“{name}”工艺
+WS_MAKE,{n}개 만들기,Make {n},{n}個作る,制作{n}个
+WS_MADE,{name} {n}개를 만들었어,Made {n} {name},{name}を{n}個作った,制作了{n}个{name}
+WS_LINE,{in} · 가공비 {fee},{in} · fee {fee},{in}・加工費{fee},{in} · 加工费{fee}
+WS_NEED_LICENSE,정식 공방이 있어야 해,Needs a licensed workshop,正式な工房が必要,需要正式工坊
+WS_NEED_CARD,「{name}」 지식이 필요해,Needs knowledge: {name},知識「{name}」が必要,需要知识“{name}”
+WS_NEED_SLOT,공방을 더 열려면 숙련이 더 필요해,More craft experience needed for another workshop,工房を増やすには経験が必要,经验不足，无法再开工坊
+WS_NEED_GOODS,원료나 가공비가 모자라,Not enough materials or money,材料か加工費が足りない,原料或加工费不足
+WS_NEED_ROOM,화물칸이 모자라,No cargo room,船倉が足りない,货舱不足
+CK_BOOK,요리책 {n},{n} recipes,料理帳 {n},食谱 {n}
+CK_ADD,재료 더하기,Add,材料を足す,加料
+CK_METHOD,조리법 바꾸기,Change method,調理法を変える,换做法
+CK_SWAP,{what} 바꾸기,Swap {what},{what}を替える,替换{what}
+CK_EMPTY,쓸 재료가 없어. 화물에 있거나 직접 얻은 것만 쓸 수 있어,No ingredients. Use cargo or things you gathered,使える材料がない。船荷か自分で得た物だけ,没有可用食材，只能用货物或亲手所得
+CK_DONE,{legend}{name} {stars} {local},{legend}{name} {stars} {local},{legend}{name} {stars} {local},{legend}{name} {stars} {local}
+CK_LOCAL,현지인이 반했어!,The locals love it!,地元の人も大喜び！,当地人赞不绝口！
+CK_LEGEND,전설의 레시피 발견! ,Legendary recipe! ,伝説のレシピ発見！ ,发现传说食谱！
+CK_BASE,이 조리법은 아직 몰라,You don't know this recipe,まだ知らない調理法だ,还不会这道菜
+CK_SAME,다른 재료를 골라 줘,Pick something else,別の材料を選ぼう,请选别的食材
+CK_MAX,재료는 네 개까지야,Up to four ingredients,材料は四つまで,最多四种食材
+CK_KITCHEN,집 부엌이 있어야 할 수 있어,Needs a home kitchen,家の台所が必要,需要自家厨房
+CK_HAVE,가진 재료만 쓸 수 있어,Only ingredients you have,持っている材料だけ,只能用已有食材
+CK_KNOWN,이미 요리책에 있어,Already in your book,もう料理帳にある,食谱里已有
+CK_FAIL_CLASH,실패! 우유와 신맛은 상극이라 몽글몽글 갈라졌어,Failed! Milk and sour curdled,失敗！牛乳と酸味は分離する,失败！牛奶遇酸结块了
+CK_FAIL_EXCESS,실패! 한 가지 맛이 너무 세,Failed! One taste overpowers,失敗！一つの味が強すぎる,失败！某种味道太重
+CK_FAIL_METHOD,실패! 이 재료에는 안 맞는 조리법이야,Failed! Wrong method for these,失敗！この材料に合わない調理法だ,失败！做法不适合这些食材
+CK_FAIL_UNKNOWN,요리에 쓸 수 없는 재료야,Can't cook with that,料理に使えない材料だ,不能入菜的材料
+GD_GATHER,고향 요리 재료를 직접 잡자. 생활에서 그물을 던지거나 사냥해. 산 물건은 안 쳐.,Catch ingredients yourself: fish or hunt under Living. Bought goods don't count.,故郷の料理の材料を自分で獲ろう。暮らしで網か狩りを。買った物は数えない。,亲手获取家乡菜食材：在生活里撒网或狩猎，买的不算。
+GD_MAKE,잡은 재료로 새 요리를 만들어 보자. 생활의 요리 개발에서 재료를 하나 바꾸면 돼.,Make a new dish: change one ingredient in the recipe lab.,獲った材料で新しい料理を作ろう。料理開発で材料を一つ変えればいい。,用食材研发新菜：在研发料理里换一种材料即可。
+HV_CHARGE,{name}이(가) 덮친다!,{name} charges!,{name}が襲ってくる！,{name}扑过来了！
+HV_HIT,{name}에게 받혔다! 7초를 잃었다,Knocked down by {name}! 7 seconds lost,{name}にやられた！7秒失った,被{name}撞倒！损失7秒
+HV_MISS,빗나갔다,Missed,外した,打偏了
+HV_WOUND,{name} 명중! 아직 버틴다,Hit {name}! Still standing,{name}に命中！まだ倒れない,命中{name}！还没倒
+HV_DOWN,{name}을(를) 잡았다,{name} down,{name}を仕留めた,打中了{name}
+HV_HEAD,급소 명중!,Vital shot!,急所命中！,命中要害！
+HV_CLOSE,간발의 차!,By a hair!,間一髪！,千钧一发！
+HV_FIRST,첫 사냥 · {name},First hunt · {name},初狩り・{name},首次猎获 · {name}
+HV_RESULT,사냥 성공 {n}마리,{n} caught,狩り成功 {n}匹,猎获{n}只
+HV_NONE,빈손으로 돌아왔다. 천천히 다가가 보자,Empty-handed. Approach slowly,手ぶらだ。ゆっくり近づこう,空手而归，慢慢靠近试试
+HV_FOOD,고기로 보급품 +{n},Meat: supplies +{n},肉で補給+{n},肉食补给+{n}
+FV_MISS,빈 그물이다. 앞질러 던지자,Empty net. Lead the school,空の網だ。先回りして投げよう,空网，要提前量
+FV_PERFECT,한가운데 덮쳤다!,Right on the school!,ど真ん中！,正中鱼群！
+FV_EDGE,가장자리에 걸렸다,Caught the edge,端にかかった,罩到了边缘
+FV_TORN,그물이 느슨해져 절반이 빠져나갔다,The net slackened; half escaped,網が緩み半分逃げた,网松了，跑掉一半
+FV_PULL,누르면 당겨진다,Hold to pull,押すと引く,按住拉网
+FV_COUNT,물고기 {n} · 그물 {h}/{all},Fish {n} · hauls {h}/{all},魚 {n}・網 {h}/{all},鱼 {n} · 网 {h}/{all}
+FV_FULL,만선!,A full catch!,大漁！,满载而归！
+FV_RESULT,그물질 {n}번,{n} hauls,網{n}回,撒网{n}次
+FV_NONE,빈 그물로 돌아왔다,Came back empty,空の網で戻った,空网而归
+LF_HUNT_SHUT,사냥꾼들이 아직 돌아오지 않았어요. 새 짐승 모습을 준비하는 중이에요.,The hunters are not back yet. New animals are being prepared.,狩人はまだ戻りません。新しい獣を準備中です。,猎人尚未归来，新的野兽正在准备中。
+BH_WIND,바람,Wind,風,风
+NB_FIRE,포격,Fire,砲撃,开炮
+NB_EVADE,회피 기동,Evade,回避,规避
+NB_BOARD,접현,Board,接舷,接舷
+NB_AUTO,부관에게 맡기기,Let the mate fight,副官に任せる,交给副官
+NB_SK_BROADSIDE,일제 사격,Broadside,一斉射撃,齐射
+NB_SK_GRAPESHOT,산탄,Grapeshot,ぶどう弾,霰弹
+NB_SK_CHAIN_SHOT,사슬탄,Chain shot,鎖弾,链弹
+NB_SK_RAM,충각 돌진,Ram,衝角突撃,撞击
+NB_SK_REPAIR,응급 수리,Repair,応急修理,应急修理
+NB_SK_CUTLASS_FLURRY,베기 연타,Cutlass flurry,連続斬り,连斩
+NB_SK_PISTOL_VOLLEY,총병 연사,Pistol volley,銃兵連射,手枪齐射
+NB_SK_RALLY,사기 고양,Rally,士気高揚,鼓舞
+NB_SK_SURGEON,군의관,Surgeon,軍医,军医
+NB_HINT,A·D 키  ·  W·S 돛  ·  스페이스 누르고 있다 놓기 = 조준 포격,A/D rudder · W/S sails · hold and release Space to aim and fire,A・D 舵  ·  W・S 帆  ·  スペース長押しで照準、離して発射,A·D 舵 · W·S 帆 · 按住空格瞄准，松开开炮
+NB_HINT_M,왼쪽 끌기 = 배 돌리기·돛  ·  포격 누르고 있다 놓기,Drag left to steer · hold and release Fire,左ドラッグで操船 · 砲撃は長押しして離す,左侧拖动操船 · 按住开炮再松开
+NB_HINT_BOARD,바늘이 초록 칸에 올 때 돌격!,Strike when the needle hits green!,針が緑に来たら突撃！,指针到绿色时突击！
+NB_TURN,옆면을 적에게 돌려!,Turn your broadside to them!,舷側を敵に向けろ！,把舷侧转向敌人！
+NB_EVADING,바람을 타고 급선회!,Hard turn with the wind!,風に乗って急旋回！,乘风急转！
+NB_WARN,적 포격! 붉은 원에서 벗어나!,Incoming! Leave the red ring!,敵の砲撃！赤い輪から離れろ！,敌人开炮！离开红圈！
+NB_COUNTER,피했다! 지금 반격!,Dodged! Counter now!,かわした！今だ、反撃！,躲开了！立即反击！
+NB_MISS,모두 빗나갔다,All shots missed,すべて外れた,全部落空
+NB_CREW,선원 -{n},Crew -{n},船員 -{n},船员 -{n}
+NB_BURN,적선에 불이 붙었다!,The enemy ship is burning!,敵船が燃えている！,敌船着火了！
+NB_CLOSE,갈고리가 닿는다! 접현할 수 있어,Hooks can reach! You can board,鉤が届く！接舷できる,钩子够得着！可以接舷
+NB_ROPE,갈고리를 던져라!,Throw the hooks!,鉤を投げろ！,抛出钩子！
+NB_CAUGHT,적이 따라붙었다!,They caught up!,敵に追いつかれた！,敌人追上来了！
+NB_SAIL,돛 {n}%,Sails {n}%,帆 {n}%,帆 {n}%
+NB_HULL,선체 {n}/{m},Hull {n}/{m},船体 {n}/{m},船体 {n}/{m}
+NB_CREWS,선원 {n}/{m},Crew {n}/{m},船員 {n}/{m},船员 {n}/{m}
+NB_RUSH,돌격,Charge,突撃,突击
+NB_PERFECT,완벽한 일격!,Perfect strike!,完璧な一撃！,完美一击！
+NB_GOOD,밀어붙였다!,Pushed them back!,押し込んだ！,压上去了！
+NB_LATE,박자를 놓쳤다,Bad timing,間合いを外した,错过时机
+NB_ROUND,백병전 {n}/{m},Boarding {n}/{m},白兵戦 {n}/{m},白刃战 {n}/{m}
+NB_WIN,승리!,Victory!,勝利！,胜利！
+NB_LOSE,패배,Defeat,敗北,战败
+NB_DRAW,무승부,Draw,引き分け,平局
+VE_PIRATES_EVADED,해적선의 추격을 재빨리 피해 전투를 피했다,We slipped past the pirates before they closed in,海賊船の追跡を素早くかわした,迅速躲开了海盗的追击
+FL_CARD,선단 · 배 {n}/{m}척 · 호위함 {e}척,Fleet · ships {n}/{m} · escorts {e},船団 · 船 {n}/{m}隻 · 護衛 {e}隻,船队 · 船 {n}/{m} · 护卫 {e}
+FL_SUM,해전에 포 +{g}문 · 선체 +{h} · 화물칸 +{c} · 유지비 하루 {u},Battle guns +{g} · hull +{h} · cargo +{c} · upkeep {u}/day,海戦で砲 +{g}門 · 船体 +{h} · 船倉 +{c} · 維持費 1日{u},海战火炮 +{g} · 船体 +{h} · 货舱 +{c} · 每日维持 {u}
+FL_HOW,아래 배 목록에서 '선단에' 를 누르면 함께 다녀요. 명성 {n} 필요,"Press ""Join fleet"" in the list below. Needs fame {n}",下の一覧で「船団へ」を押すと同行します。名声{n}が必要,"在下方列表点""加入船队""即可同行。需要声望{n}"
+FL_JOIN,선단에 ({n}),Join fleet ({n}),船団へ ({n}),加入船队 ({n})
+FL_ROW,선체 {h}/{m} · 대포 {g} · 속도 {s},Hull {h}/{m} · guns {g} · speed {s},船体 {h}/{m} · 大砲 {g} · 速度 {s},船体 {h}/{m} · 火炮 {g} · 速度 {s}
+FL_TO_FLAG,기함으로,Make flagship,旗艦にする,设为旗舰
+FL_SELL,팔기 (+{n}),Sell (+{n}),売る (+{n}),卖出 (+{n})
+FL_ESC_BTN,호위함 고용 ({n}),Hire escort ({n}),護衛艦を雇う ({n}),雇护卫舰 ({n})
+FL_ESC_LEAVE,호위함 보내기,Dismiss escort,護衛を帰す,遣散护卫
+FL_FORM_LINE,종대,Line ahead,縦陣,纵队
+FL_FORM_WEDGE,쐐기진,Wedge,楔形陣,楔形阵
+FL_FORM_CRANE,학익진,Crane wing,鶴翼の陣,鹤翼阵
+FL_FORM_LINE_DESC,한 줄로 뒤따라 옆면 포를 모두 적에게 돌린다,Ships follow in one line and give every broadside,一列に続き、全ての舷側を敵に向ける,排成一列，全部舷侧对敌
+FL_FORM_WEDGE_DESC,기함을 앞세워 뚫고 들어간다,The flagship leads and breaks in,旗艦を先頭に突き破る,旗舰在前突入
+FL_FORM_CRANE_DESC,양 날개로 적을 감싸 여러 방향에서 쏜다,Two wings wrap the enemy and fire from many sides,両翼で敵を包み、多方向から撃つ,两翼包抄，多方向射击
+FL_FORMED,진형: {name},Formation: {name},陣形: {name},阵形: {name}
+FL_YARD,조선소가 있는 항구에서만 할 수 있어요,Only at a port with a shipyard,造船所のある港でのみ可能です,只能在有船厂的港口进行
+FL_FULL,최대 {n}척이에요,At most {n} ships,最大{n}隻です,最多{n}艘
+FL_FAME,명성 {n} 필요,Needs fame {n},名声{n}が必要,需要声望{n}
+FL_COINS,{n} 두카트 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
+FL_BOUGHT,{name} 한 척이 선단에 합류했다 (선단 {n}척),{name} joined the fleet ({n} ships),{name}が船団に加わった（{n}隻）,{name}加入船队（{n}艘）
+FL_NONE,그런 배가 없어요,No such ship,そのような船はありません,没有这样的船
+FL_CARGO,화물을 먼저 비워 주세요,Unload some cargo first,先に積荷を降ろしてください,请先清空部分货物
+FL_SOLD,{name}을(를) 팔았다 (+{n}),Sold {name} (+{n}),{name}を売った（+{n}）,卖出{name}（+{n}）
+FL_SEATS,새 기함에는 동료 자리가 모자라요,The new flagship lacks companion berths,新旗艦では仲間の席が足りません,新旗舰的同伴席位不足
+FL_FLAG,{name}이(가) 새 기함이 되었다,{name} is the new flagship,{name}が新しい旗艦になった,{name}成为新旗舰
+FL_ESC_BOUGHT,호위함을 선단에 들였다 ({n}척),An escort joined ({n}),護衛艦を加えた（{n}隻）,护卫舰加入（{n}艘）
+FL_ESC_LEFT,호위함 한 척을 돌려보냈다 ({n}척),An escort was dismissed ({n}),護衛艦を一隻帰した（{n}隻）,遣散一艘护卫舰（{n}艘）
+FL_GONE,유지비를 못 내서 {name} 한 척이 떠났다,{name} left: upkeep unpaid,維持費が払えず{name}が去った,付不起维持费，{name}离开了
+FL_UPKEEP,선단 유지비 -{n},Fleet upkeep -{n},船団維持費 -{n},船队维持费 -{n}
+FL_ESC_GONE,유지비를 못 내서 호위함 한 척이 떠났다,An escort left: upkeep unpaid,維持費が払えず護衛艦が去った,付不起维持费，一艘护卫舰离开了
+SF_DASH,접현 돌진,Boarding rush,接舷突進,接舷突进
+SF_IRON_DASH,철갑 돌진,Ironclad rush,鉄甲突進,铁甲突进
+SF_OAR_DASH,노선 돌진,Oar rush,櫂の突進,划桨突进
+SF_GUARD,철벽 방어,Iron guard,鉄壁防御,铁壁防御
+SF_IRON_GUARD,철갑 폐쇄,Armor shut,鉄甲閉鎖,铁甲封闭
+SF_SHIELD_DECK,방패 갑판,Shield deck,盾の甲板,盾甲板
+SF_HOLD_GUARD,화물 격벽,Hold bulkhead,船倉隔壁,货舱隔壁
+SF_EVADE,회피 기동,Evade,回避機動,规避机动
+SF_MIST,해무 기동,Sea mist,海霧機動,海雾机动
+SF_OAR_EVADE,노선 회피,Oar turn,櫂の回避,划桨规避
+SF_WIND_EVADE,풍향 회피,Wind turn,風の回避,乘风规避
+SF_RAPID,일제사격,Rapid fire,連続砲撃,连续炮击
+SF_LINE,전열 일제,Line volley,戦列斉射,战列齐射
+SF_GALLEON,갈레온 포격,Galleon guns,ガレオン砲撃,盖伦炮击
+SF_FRIGATE,프리깃 포격,Frigate guns,フリゲート砲撃,护卫舰炮击
+SF_FOCUS,집중 일제,Focused volley,集中斉射,集中齐射
+SG_SWIVEL,선회포(빠름·짧음),"Swivel guns (fast, short)",旋回砲（速い・短い）,回旋炮（快·近）
+SG_DEMI,중포(고름),Demi-cannon (even),中砲（均衡）,中型炮（均衡）
+SG_CULVERIN,장포(멀리),Culverin (long),長砲（遠距離）,长炮（远）
+SG_MORTAR,구포(크고 느림),"Mortar (heavy, slow)",臼砲（重い・遅い）,臼炮（重·慢）
+ST_ROWED,노 젓는 배,Oared,櫂船,划桨船
+ST_CANNON,포격,Gunnery,砲撃,炮击
+ST_MELEE,백병전,Boarding,白兵,白刃
+ST_SAIL,돛,Sail,帆,帆力
+ST_WIND,바람,Wind,風,风
+ST_LONG,원양,Ocean,遠洋,远洋
+ST_CARGO,화물칸,Cargo,船倉,货舱
+ST_STORM,폭풍 견딤,Storm,嵐耐性,抗风暴
+ST_SHALLOW,얕은 물,Shallows,浅瀬,浅水
+ST_EVADE,해적 회피,Evasion,海賊回避,避开海盗
+ST_CARGOGUARD,화물 보호,Cargo guard,積荷保護,货物保护
+ST_TARIFF,관세 감면,Tariff cut,関税軽減,关税减免
+ST_EXPLORE,탐사,Exploration,探検,探索
+ST_REPAIR,수리비,Repair cost,修理費,修理费
+ST_SUPPLIES,보급 소모,Supply use,補給消費,补给消耗
+NB_GUARDED,철벽 방어! 포탄을 튕겨 냈다,Iron guard! The shot bounced off,鉄壁防御！砲弾を弾いた,铁壁防御！弹开了炮弹
+RG_BASIC,철제 6파운드포,Iron six-pounder,鉄製6ポンド砲,铁制6磅炮
+RG_CULVERIN,장거리 컬버린,Long culverin,長距離カルバリン,长管加农炮
+RG_DEMI,데미 캐논,Demi-cannon,デミカノン,半加农炮
+RG_CARRONADE,카로네이드,Carronade,カロネード砲,短管炮
+RG_STEAM_GUN,증기 압축포,Steam gun,蒸気圧縮砲,蒸汽炮
+RG_CULVERIN_FEEL,"가늘고 긴 불꽃, 멀리 곧게 난다","A long thin flame, flat and far",細長い炎でまっすぐ遠くへ,火舌细长，弹道平直
+RG_DEMI_FEEL,"굵은 불꽃과 두꺼운 연기, 묵직하게 때린다","A thick flash and smoke, a heavy blow",太い炎と厚い煙、重い一撃,火焰粗壮，烟雾浓厚
+RG_CARRONADE_FEEL,"짧고 넓게 터지는 불꽃, 가까울수록 무섭다","A short wide blast, terrible up close",短く広い炎、近いほど恐ろしい,火焰短而宽，近战可怕
+RG_STEAM_GUN_FEEL,흰 증기를 뿜으며 연달아 쏜다,Fires with bursts of white steam,白い蒸気を噴いて撃つ,喷出白色蒸汽连射
+RP_1,목재 보강,Timber bracing,木材補強,木材加固
+RP_2,구리 피복,Copper sheathing,銅板被覆,铜皮包覆
+RP_3,철판 장갑,Iron plating,鉄板装甲,铁板装甲
+RF_GUN_DESC,화물칸 -{w}% · 지금: {now},Cargo -{w}% · now: {now},船倉 -{w}% · 現在: {now},货舱 -{w}% · 当前: {now}
+RF_HULL,선체 +{n}%,Hull +{n}%,船体 +{n}%,船体 +{n}%
+RF_PLATE_DESC,화물칸 -{w}% · 속도 {s}% · 지금 보강 {lv}단계,Cargo -{w}% · speed {s}% · level {lv} now,船倉 -{w}% · 速度 {s}% · 現在{lv}段階,货舱 -{w}% · 速度 {s}% · 当前{lv}级
+RF_FIT,달기 ({n}),Fit ({n}),取り付ける ({n}),安装 ({n})
+RF_ON,이미 달았어요,Already fitted,装着済みです,已安装
+RF_TECH,연구가 필요해요(아직 못 해요),Needs research (not available yet),研究が必要です（未実装）,需要研究（尚未开放）
+RF_STORY,스톡홀름 주조공 이야기가 필요해요,Needs the Stockholm gunsmith's story,ストックホルムの鋳造工の話が必要です,需要斯德哥尔摩铸炮匠的故事
+RF_MAX,이미 최고 단계예요,Already at the top level,最高段階です,已是最高等级
+RF_GUN_OK,{name} 장착 (-{n}),Fitted {name} (-{n}),{name}を装着（-{n}）,已安装{name}（-{n}）
+RF_PLATE_OK,{name} 완료 (-{n}),{name} done (-{n}),{name}完了（-{n}）,{name}完成（-{n}）
+NB_BOTTLE,물병! 기술이 {n}초 빨라졌다,Water bottle! Skills {n}s sooner,水瓶！技が{n}秒早くなった,水瓶！技能提前{n}秒
+NB_BOTTLE0,물병! 선원들이 기운을 차렸다,Water bottle! The crew perks up,水瓶！船員が元気になった,水瓶！船员振作了
+NB_MINE,기뢰에 걸렸다! 잠시 느려진다,Hit a mine! Slowed for a moment,機雷に触れた！少し遅くなる,触雷！暂时减速
+NB_MINE_FOE,적선이 기뢰를 들이받았다!,The enemy ran into a mine!,敵船が機雷に当たった！,敌船撞上了水雷！
+NB_BARREL,폭발통에 불이 붙었다! 멀어져!,The powder barrel is lit! Get away!,火薬樽に火がついた！離れろ！,火药桶点燃了！快离开！
+NB_BARREL_ME,폭발에 휘말려 기술이 늦어진다,"Caught in the blast, skill delayed",爆発に巻き込まれ技が遅れる,被爆炸波及，技能延迟
+NB_BARREL_FOE,폭발이 적의 장전을 흩뜨렸다!,The blast broke their reload!,爆発が敵の装填を乱した！,爆炸打乱了敌人装填！
+NB_GUN,{name} · 사거리 {n}m,{name} · range {n}m,{name} · 射程{n}m,{name} · 射程{n}米
+NB_FAR,너무 멀다! 사거리 {n}m,Too far! Range {n}m,遠すぎる！射程{n}m,太远了！射程{n}米
+NB_IT_WATER,물병,Water,水瓶,水瓶
+NB_IT_MINE,기뢰,Mine,機雷,水雷
+NB_IT_BARREL,폭발통,Powder keg,火薬樽,火药桶
+NB_QUEST,의뢰 「{name}」,"Quest ""{name}""",依頼「{name}」,委托「{name}」
+HR_TITLE,선장 꾸미기,Captain,船長の姿,船长外观
+HR_UNDO,되돌리기,Undo,戻す,撤销
+HR_REDO,다시,Redo,やり直す,重做
+HR_RANDOM,무작위,Random,ランダム,随机
+HR_OK,확인,Confirm,決定,确定
+HR_BACK,나가기,Back,戻る,返回
+HR_IDLE,서기,Stand,立つ,站立
+HR_WALK,걷기,Walk,歩く,行走
+HR_RUN,달리기,Run,走る,奔跑
+HR_ZOOM,얼굴·전신,Zoom,拡大,远近
+HR_T_FACE,얼굴,Face,顔,脸
+HR_T_DETAIL,세부 조절,Features,顔の調整,细节
+HR_T_HAIR,머리·수염,Hair,髪・ひげ,发须
+HR_T_BODY,체형,Body,体格,体型
+HR_T_CLOTH,옷·신발,Clothes,服・靴,服装
+HR_T_EXTRA,모자·장신구,Accessories,帽子・飾り,帽饰
+HR_T_JOB,직업·무기,Trade & Arms,職と武具,职业武器
+HR_SEX,몸,Body,体,体态
+HR_SEX_M,남자,Male,男性,男
+HR_SEX_F,여자,Female,女性,女
+HR_TYPE,얼굴 유형,Face type,顔立ち,脸部类型
+HR_TY_MED,지중해,Mediterranean,地中海,地中海
+HR_TY_NORTH,북유럽,Northern,北欧,北欧
+HR_TY_WEST_ASIA,서아시아,West Asian,西アジア,西亚
+HR_TY_SOUTH_ASIA,남아시아,South Asian,南アジア,南亚
+HR_TY_EAST_ASIA,동아시아,East Asian,東アジア,东亚
+HR_TY_SE_ASIA,동남아시아,Southeast Asian,東南アジア,东南亚
+HR_TY_WEST_AFRICA,서아프리카,West African,西アフリカ,西非
+HR_SHAPE,얼굴형,Face shape,輪郭,脸型
+HR_SH_OVAL,갸름한,Oval,卵型,鹅蛋
+HR_SH_ROUND,둥근,Round,丸顔,圆脸
+HR_SH_SQUARE,각진,Square,角ばった,方脸
+HR_SH_LONG,긴,Long,面長,长脸
+HR_SH_HEART,하트,Heart,ハート,心形
+HR_SKIN,피부색,Skin,肌の色,肤色
+HR_EYE,눈동자,Eyes,瞳,瞳色
+HR_AGE,나이,Age,年齢,年龄
+HR_D_FACE_WIDE,얼굴 살,Fullness,ふくよかさ,丰满
+HR_D_FACE_LONG,얼굴 길이,Length,顔の長さ,脸长
+HR_D_JAW,턱 너비,Jaw,あごの幅,颌宽
+HR_D_CHIN,턱끝,Chin,あご先,下巴
+HR_D_CHEEK,광대,Cheekbones,頬骨,颧骨
+HR_D_BROW,눈썹 높이,Brow,眉の高さ,眉高
+HR_D_EYE_SIZE,눈 크기,Eye size,目の大きさ,眼睛大小
+HR_D_EYE_GAP,눈 사이,Eye spacing,目の間隔,眼距
+HR_D_EYE_TILT,눈꼬리,Eye tilt,目じり,眼角
+HR_D_NOSE_WIDE,코 너비,Nose width,鼻の幅,鼻宽
+HR_D_NOSE_LONG,코 높이,Nose depth,鼻の高さ,鼻高
+HR_D_NOSE_BRIDGE,콧등,Bridge,鼻筋,鼻梁
+HR_D_MOUTH_WIDE,입 너비,Mouth,口の幅,嘴宽
+HR_D_LIPS,입술,Lips,唇,嘴唇
+HR_HAIR,머리 모양,Hairstyle,髪型,发型
+HR_H_NONE,민머리,Shaved,坊主,光头
+HR_H_SHORT02,단정한 짧은,Neat short,短髪,整洁短发
+HR_H_SHORT04,아주 짧은,Cropped,刈り上げ,寸头
+HR_H_SHORT01,덥수룩한,Shaggy,無造作,蓬松
+HR_H_PONYTAIL01,묶은,Ponytail,ポニーテール,马尾
+HR_H_LONG01,긴 머리,Long,長髪,长发
+HR_H_BRAID01,땋은,Braid,三つ編み,辫子
+HR_H_BOB01,단발,Bob,おかっぱ,短波波
+HR_H_SANGTU,상투(조선),Sangtu topknot,サントゥ(朝鮮),朝鲜发髻
+HR_H_DAENGGI,댕기머리(조선),Daenggi braid,テンギ(朝鮮),朝鲜长辫
+HR_H_JJOK,쪽머리(조선),Jjok bun,チョク(朝鮮),朝鲜低髻
+HR_H_MING,상투와 비녀(명),Ming topknot,明の髻,明式束发
+HR_H_SSANG,쌍계(명),Twin buns,双髻(明),双髻
+HR_H_CHONMAGE,촌마게(일본),Chonmage,丁髷,丁髷
+HR_H_SOHATSU,총발(일본),Sohatsu,総髪,总发
+HR_H_SUIHATSU,늘어뜨린(일본),Suihatsu,垂髪,垂发
+HR_BEARD,수염,Beard,ひげ,胡须
+HR_B_NONE,없음,None,なし,无
+HR_B_FULL,턱수염,Full beard,あごひげ,络腮胡
+HR_HAIRCOL,머리색,Hair colour,髪の色,发色
+HR_HEIGHT,키,Height,身長,身高
+HR_BUILD,체격,Build,体つき,体格
+HR_STRONG,근육,Muscle,筋肉,肌肉
+HR_OUTFIT,옷차림,Outfit,服装,套装
+HR_O_VOYAGER,항해사 가죽조끼,Voyager jerkin,航海士の革胴着,航海皮背心
+HR_O_PIRATE,해적 셔츠,Pirate shirt,海賊のシャツ,海盗衬衫
+HR_O_SOLDIER,누비 갑옷,Padded gambeson,綿入れ鎧下,绗缝甲衣
+HR_O_SAILOR,선원 셔츠,Sailor shirt,水夫のシャツ,水手衬衫
+HR_O_MERCHANT,상인 긴 외투,Merchant coat,商人の外套,商人长袍
+HR_O_HUNTER,탐험가 가죽옷,Explorer leathers,探検家の革服,探险皮衣
+HR_O_CAFTAN,카프탄,Caftan,カフタン,卡夫坦长袍
+HR_O_JEOGORI,저고리와 바지,Jeogori & trousers,チョゴリとズボン,短袄长裤
+HR_SHOES,신발,Footwear,靴,鞋
+HR_S_BOOTS_TALL,긴 장화,Tall boots,長靴,长靴
+HR_S_SHOES_LOW,가죽 구두,Leather shoes,革靴,皮鞋
+HR_DYE0,윗옷 색,Shirt colour,上着の色,上衣颜色
+HR_DYE1,겉옷 색,Outer colour,外衣の色,外衣颜色
+HR_DYE2,바지 색,Trouser colour,ズボンの色,裤子颜色
+HR_DYE3,띠·모자 색,Sash & hat colour,帯・帽子の色,腰带帽色
+HR_HAT,모자,Hat,帽子,帽子
+HR_HAT_NONE,없음,None,なし,无
+HR_HAT_BERET,깃털 모자,Feathered cap,羽根帽子,羽饰帽
+HR_HAT_KNIT,선원 털모자,Knit cap,毛糸帽,毛线帽
+HR_HAT_WIDE,챙 넓은 모자,Wide-brim hat,つば広帽,宽檐帽
+HR_HAT_BANDANA,두건,Bandana,頭巾,头巾
+HR_HAT_TURBAN,터번,Turban,ターバン,缠头巾
+HR_HAT_GAT,갓,Gat,カッ(朝鮮),朝鲜笠
+HR_HAT_SQUARE,사방건,Square cap,四方巾,四方巾
+HR_ACC,장신구,Accessories,飾り,饰品
+HR_A_MANGGEON,망건,Headband,網巾,网巾
+HR_A_EARRING,귀걸이,Earrings,耳飾り,耳环
+HR_A_NECKLACE,목걸이,Necklace,首飾り,项链
+HR_A_EYEPATCH,안대,Eyepatch,眼帯,眼罩
+HR_JOB,직업별 장비,Gear by trade,職ごとの道具,职业装备
+HR_T_NATION,나라 차림,By nation,国の装い,各国装束
+HR_NATION,나라별 첫 차림,Starting look by nation,国ごとの装い,各国初始装束
+HR_NATION_TIP,고른 뒤에도 얼굴·머리·옷·색을 마음대로 섞을 수 있어요,You can mix any face, hair, clothes and colours afterwards,選んだあとも顔・髪・服・色は自由に変えられます,选好后仍可自由搭配脸、发、衣与颜色
+HR_A_COLLAR,흰 깃,White collar,白い襟,白领
+HR_A_CROSS,십자 목걸이,Cross pendant,十字の首飾り,十字项链
+HR_N_PORTUGAL,포르투갈,Portugal,ポルトガル,葡萄牙
+HR_N_SPAIN,에스파냐,Spain,スペイン,西班牙
+HR_N_ENGLAND,잉글랜드,England,イングランド,英格兰
+HR_N_NETHERLANDS,네덜란드,Netherlands,ネーデルラント,尼德兰
+HR_N_FRANCE,프랑스,France,フランス,法兰西
+HR_N_VENICE,베네치아,Venice,ヴェネツィア,威尼斯
+HR_N_DENMARK,덴마크,Denmark,デンマーク,丹麦
+HR_N_SWEDEN,스웨덴,Sweden,スウェーデン,瑞典
+HR_N_OTTOMAN,오스만,Ottoman,オスマン,奥斯曼
+HR_N_SWAHILI,스와힐리,Swahili Coast,スワヒリ,斯瓦希里
+HR_N_MALABAR,말라바르,Malabar,マラバール,马拉巴尔
+HR_N_NEW_SPAIN,누에바에스파냐,New Spain,ヌエバ・エスパーニャ,新西班牙
+HR_N_CHINA,명나라,Ming China,明,明朝
+HR_N_KOREA,조선,Joseon,朝鮮,朝鲜
+HR_N_JAPAN,일본,Japan,日本,日本
+HR_MOVES,동작 보기,Preview moves,動きを見る,动作预览
+HR_M_IDLE,서기,Stand,立つ,站立
+HR_M_WALK,걷기,Walk,歩く,行走
+HR_M_RUN,달리기,Run,走る,奔跑
+HR_M_JUMP,점프,Jump,跳ぶ,跳跃
+HR_M_LEAP,멀리뛰기,Leap,幅跳び,飞跃
+HR_M_DUCK,숙이기,Duck,かがむ,下蹲
+HR_M_FISH_CAST,낚시 던지기,Cast a line,竿を振る,抛竿
+HR_M_FISH_REEL,줄 감기,Reel in,糸を巻く,收线
+HR_M_CHOP,장작 패기,Chop wood,薪割り,劈柴
+HR_M_DIG,삽질,Dig,掘る,挖掘
+HR_M_HAMMER,망치질,Hammer,槌打ち,锤打
+HR_M_SAW,톱질,Saw,のこぎり,锯木
+HR_M_ROW,노 젓기,Row,漕ぐ,划桨
+HR_M_SWEEP,비질,Sweep,掃く,扫地
+HR_M_ROPE,밧줄 감기,Coil rope,縄を巻く,盘绳
+HR_M_COOK,썰기,Chop food,刻む,切菜
+HR_M_PLANT,심기,Plant,植える,种植
+HR_M_PICKUP,줍기,Pick up,拾う,拾取
+HR_M_DRINK,마시기,Drink,飲む,喝
+HR_M_CLIMB,사다리 타기,Climb,登る,攀爬
+HR_M_PUSH,밀기,Push,押す,推
+HR_J_NONE,빈손,Unarmed,素手,空手
+HR_J_ADMIRAL,제독,Admiral,提督,提督
+HR_J_HUNTER,해적 사냥꾼,Pirate hunter,海賊狩り,海盗猎人
+HR_J_EXPLORER,탐험가,Explorer,探検家,探险家
+HR_J_MERCHANT,상인,Merchant,商人,商人
+HR_J_NAVIGATOR,항해사,Navigator,航海士,航海士
+HR_J_GUNNER,총병,Gunner,銃兵,火枪手
+HR_J_GUARD,호위,Guard,護衛,护卫
+HR_ATTACK,공격해 보기,Try an attack,攻撃を試す,试试攻击
+HR_G_BLADE,칼,Blades,刀剣,刀剑
+HR_G_HEAVY,도끼·철퇴·창,Axes & polearms,斧・槌・槍,斧锤枪
+HR_G_BOW,활·쇠뇌,Bows,弓・弩,弓弩
+HR_G_GUN,총,Firearms,銃,火器
+HR_G_TOOL,도구,Tools,道具,工具
+HR_W_RAPIER,장검,Side sword,長剣,长剑
+HR_W_CUTLASS,선상도,Cutlass,カトラス,水手弯刀
+HR_W_HWANDO,환도,Hwando,環刀,环刀
+HR_W_KATANA,일본도,Katana,日本刀,日本刀
+HR_W_DAO,중국 도,Dao,中国刀,腰刀
+HR_W_SHAMSHIR,샴시르,Shamshir,シャムシール,舍施尔弯刀
+HR_W_TALWAR,탈와르,Talwar,タルワール,塔瓦弯刀
+HR_W_DAGGER,단검,Dagger,短剣,短剑
+HR_W_AXE,도끼와 방패,Axe & shield,斧と盾,斧与盾
+HR_W_DOUBLEAXE,쌍날 도끼,Double axe,両刃斧,双刃斧
+HR_W_MACE,철퇴와 방패,Mace & shield,槌矛と盾,钉锤与盾
+HR_W_WARHAMMER,전투 망치,War hammer,戦槌,战锤
+HR_W_SPEAR,창,Spear,槍,长矛
+HR_W_CROSSBOW,쇠뇌,Crossbow,弩,弩
+HR_W_ENGLISH_LONGBOW,잉글랜드 장궁,English longbow,ロングボウ,英格兰长弓
+HR_W_OTTOMAN_COMPOSITE,오스만 복합궁,Ottoman bow,オスマン合成弓,奥斯曼复合弓
+HR_W_CHINESE_RECURVE,중국 각궁,Chinese bow,中国の角弓,中国角弓
+HR_W_KOREAN_GAKGUNG,조선 각궁,Gakgung,朝鮮の角弓,朝鲜角弓
+HR_W_JAPANESE_YUMI,일본 화궁,Yumi,和弓,和弓
+HR_W_MATCHLOCK_MUSKET,화승식 장총,Matchlock,火縄銃,火绳枪
+HR_W_WHEELLOCK_PISTOL,륜발식 권총,Wheellock pistol,歯輪式拳銃,簧轮手枪
+HR_W_TANEGASHIMA,다네가시마 조총,Tanegashima,種子島銃,种子岛铳
+HR_W_OTTOMAN_KUBUR,쿠부르 권총,Kubur pistol,クブル拳銃,库布尔手枪
+HR_W_FLINTLOCK_MUSKET,수석식 장총,Flintlock musket,燧石式長銃,燧发长枪
+HR_W_FLINTLOCK_PISTOL,수석식 권총,Flintlock pistol,燧石式拳銃,燧发手枪
+HR_W_STAFF,지팡이,Staff,杖,手杖
+HR_W_ASTROLABE,아스트롤라베,Astrolabe,天測儀,星盘
+HR_S_BOOTS_FOLD,접은 장화,Cuffed boots,折り返し長靴,翻边长靴
+HR_M_DODGE,옆으로 피하기,Sidestep,身をかわす,侧闪
+HR_M_BLOCK,막기,Block,受け止める,格挡
+HR_M_HIT,맞음,Hit,被弾,受击
+HR_M_DOWN,쓰러짐,Fall,倒れる,倒下
+LB_HIT,공격,Attack,攻撃,攻击
+LB_DODGE,회피,Dodge,回避,闪避
+LB_GUARD,막기,Guard,防御,格挡
+LB_ULT,필살기,Finisher,必殺技,必杀技
+LB_KEYS,F 공격(누르고 있으면 연속) · R 회피 · G 막기 · Q 필살기,F attack (hold to chain) · R dodge · G guard · Q finisher,F 攻撃(長押しで連続)・R 回避・G 防御・Q 必殺技,F 攻击(按住连击) · R 闪避 · G 格挡 · Q 必杀技
+LB_START,무리가 길을 막았다!,A band blocks the road!,一味が道をふさいだ！,一伙人挡住了去路！
+LB_WIN,길을 열었다!,The road is clear!,道が開けた！,道路打通了！
+LB_LOSE,물러난다…,Falling back…,退く…,暂且撤退…
+LB_STREAK,{n}연타!,{n} hits!,{n}連撃！,{n}连击！
+LB_COMBO,무기 숙련 {n}단,Weapon rank {n},武器熟練 {n}段,武器熟练 {n}阶
+LB_RANK,무기 숙련이 {n}단이 됐다! 더 길게 이어 칠 수 있다,Weapon rank {n}! Your chain grows longer,武器熟練{n}段！より長く連撃できる,武器熟练升到{n}阶！连击更长
+LB_HEAVY,강타!,Heavy blow!,強打！,重击！
+LB_SWEEP,회전 베기!,Whirl!,回転斬り！,回旋斩！
+LB_RIPOSTE,역습!,Riposte!,反撃！,反击！
+LB_BEHIND,배후 잡기!,Back strike!,背後取り！,背后突袭！
+LB_PERFECT,완벽 회피! 지금 치면 두 배,Perfect dodge! Strike now for double,完璧な回避！今なら2倍,完美闪避！此刻攻击双倍
+LB_PARRY,완벽 방어! 빈틈이다,Perfect parry! It is open,完璧な防御！隙だ,完美格挡！有破绽
+LB_WARD,보호막이 막았다,The ward held,守りが防いだ,护盾挡住了
+LB_SLOW,몸이 둔해졌다,Slowed,体が重い,行动迟缓
+LB_POISON,맹독!,Poison!,猛毒！,剧毒！
+LB_MISS,피함,Evaded,回避,闪开
+LB_DISARM,무기 방어 무력화,Guard broken,構え崩し,防守瓦解
+LB_BOSS,두목이 나타났다!,The chief appears!,頭目が現れた！,头目出现！
+LB_LAST,두목의 최후 발악!,The chief's last stand!,頭目の最後のあがき！,头目的最后挣扎！
+LB_FAST,두목이 더 빨라졌다,The chief quickens,頭目が速くなった,头目变快了
+LB_REACH,크게 내려친 뒤가 빈틈,Its big slam leaves an opening,大振りの後が隙,重砸之后有破绽
+LB_RAGE,두목이 격분했다,The chief is enraged,頭目が激怒した,头目暴怒
+LB_W_BACK,약점: 등 뒤,Weak spot: back,弱点：背後,弱点：背后
+LB_W_CHARGE,약점: 돌진 뒤 빈틈,Weak spot: after its rush,弱点：突進の後,弱点：冲锋之后
+LB_W_CLOSE,약점: 가까이 붙기,Weak spot: close range,弱点：接近,弱点：贴身
+LB_W_BREAK,약점: 준비 중 끊기,Weak spot: interrupt,弱点：構え中,弱点：打断蓄力
+LB_W_SLAM,약점: 내려친 뒤 빈틈,Weak spot: after its slam,弱点：打ち下ろしの後,弱点：重砸之后
+LB_N_GRUNT,졸개,Raider,手下,手下
+LB_N_ARCHER,사수,Shooter,射手,射手
+LB_N_SHIELD,방패병,Shieldbearer,盾兵,盾兵
+LB_N_CHARGER,돌격병,Charger,突撃兵,突击兵
+LB_N_BOSS,두목,Chief,頭目,头目
+LB_S_WAVE,대지 충격파,Ground wave,大地の衝撃,大地冲击
+LB_S_CHARGE,돌진,Charge,突進,冲锋
+LB_S_ROAR,포효,Roar,咆哮,咆哮
+LB_S_FRENZY,광폭 연타,Frenzy,狂乱の連打,狂暴连打
+LB_S_SWEEP,원형 베기,Circle sweep,円斬り,环形横扫
+LB_S_GUARD,방진,Bulwark,防陣,防阵
+LB_S_RALLY,포위 신호,Rally,包囲の合図,包围信号
+LB_S_AMBUSH,매복 기습,Ambush,待ち伏せ,伏击
+LB_S_VOLLEY,삼방위 투척,Triple throw,三方投擲,三向投掷
+LB_S_CROSSFIRE,교차 투척,Crossfire,交差投擲,交叉投掷
+LB_S_RUPTURE,연속 지면 강타,Rupture,連続地割り,连续震地
+LB_S_SNARE,덫,Snare,罠,陷阱
+LB_K_BASH,한 놈은 내가 맡지!,This one is mine!,一人は任せろ！,这个交给我！
+LB_K_RALLY,선장! 밀어붙여!,Captain! Push on!,船長！押し込め！,船长！压上去！
+LB_K_VOLLEY,일제 사격!,Volley!,一斉射撃！,齐射！
+LB_K_SNIPE,한 발이면 충분해!,One shot is enough!,一発で十分！,一发就够！
+LB_K_HEAL,상처는 내가 맡지!,Let me tend that wound!,傷は任せて！,伤口交给我！
+LB_K_ARMOR,내가 막아 주겠어!,I will shield you!,私が守る！,我来挡住！
+LB_K_READ,지금이 빈틈이야!,Now is the opening!,今が隙だ！,现在有破绽！
+LB_K_LUCK,기운을 되찾아!,Catch your breath!,元気を出して！,打起精神！
+LB_PET,동물,Animal,動物,动物
+LB_NOBODY,동료,Mate,仲間,伙伴
+LB_WOLF,늑대,Wolf,狼,狼
+LB_ALPHA,우두머리 {name},Alpha {name},{name}の主,{name}之王
+LB_TIGER,호랑이,Tiger,虎,老虎
+LB_LION,사자,Lion,獅子,狮子
+LB_JAGUAR,재규어,Jaguar,ジャガー,美洲豹
+LB_BOAR,멧돼지,Boar,猪,野猪
+LB_BEAR,곰,Bear,熊,熊
+LB_FOX,여우,Fox,狐,狐狸
+LB_START_W,앞을 막는 {name}!,A {name} blocks the way!,{name}が行く手をふさぐ！,{name}挡住了去路！
+LB_TROLL,트롤,Troll,トロール,巨魔
+LB_ONI,오니,Oni,鬼,鬼
+LB_MINOTAUR,미노타우로스,Minotaur,ミノタウロス,牛头人
+LB_CYCLOPS,키클롭스,Cyclops,キュクロプス,独眼巨人
+LB_LOUP_GAROU,늑대인간,Werewolf,人狼,狼人
+LB_GOLEM,골렘,Golem,ゴーレム,魔像
+LB_RAKSHASA,락샤사,Rakshasa,ラークシャサ,罗刹
+LB_DRAUGR,드라우그,Draugr,ドラウグ,尸鬼
+LB_SKELETON_PIRATE,해골 해적,Skeleton pirate,骸骨の海賊,骷髅海盗
+LB_GHOUL,구울,Ghoul,グール,食尸鬼
+LB_PERSIAN_DIV,디브,Div,ディーヴ,迪弗
+LB_TENGU,텐구,Tengu,天狗,天狗

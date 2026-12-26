@@ -1,0 +1,34 @@
+{
+ "good": "ginseng",
+ "art": "ginseng.png",
+ "art_sha256": "7bd23d480fb9529148d2f0a5221c4157ba06f71d931fddaef957e8fb9261a2f0",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.8673,
+   "iou": 0.8834
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 115704,
+ "backdrop_faces_removed": 149,
+ "art_projected_vertices": 20298,
+ "score": 0.8673,
+ "iou": 0.8834,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 22.9,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

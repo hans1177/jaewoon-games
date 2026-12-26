@@ -4285,8 +4285,12 @@ test('주민 의상·헤어 메시 부착은 실제 경계 크기를 사용하�
 // [실제 화면 원인 회귀] 기존 의상 GLB는 전신, 신규 vest/coat/guard GLB는 전면 외피이므로 둘 다 필요.
 test('겉조끼·외투·경비복 추가 시 승인 전신복의 소매·등판을 삭제하지 않는다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
-  for(const name of ['male_peasant_body','female_peasant_body','male_ranger_body','female_ranger_body']){
+  for(const name of ['male_peasant_body','male_ranger_body']){
     assert.ok(pose.includes('"'+name+'", "UpperTorso"'), '기등록 전신복 유지 '+name);
+  }
+  // [단정 2026-12-24 오너 실게임 사진] 여성 원본 몸통(가슴 모양 코르셋)은 전신복 행에 쓰지 않는다.
+  for(const name of ['female_peasant_body','female_ranger_body']){
+    assert.ok(!pose.includes('"'+name+'", "UpperTorso"'), '여성 코르셋 몸통 전신복 행 금지 '+name);
   }
   assert.doesNotMatch(pose,/fittedUpperReady/, '겉옷이 있으면 전신복을 생략하던 이전 로직 금지');
   assert.doesNotMatch(pose,/local old = model:FindFirstChild\("R15Asset_" \.\. oldName \.\. "_UpperTorso"\)/,
@@ -6621,7 +6625,7 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
     fs.writeFileSync(nproc,'#!/usr/bin/env bash\nprintf "%s\\n" "$MOCK_CPUS"\n',{mode:0o755});
     const invoke=(attempt,previous='',fail='0',id='42',scope='full',cpus=7)=>{
       const log=path.join(temp,'logs-'+id+'-'+attempt);
-      const env={...process.env,ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail,MOCK_CPUS:String(cpus),PATH:temp+path.delimiter+process.env.PATH};
+      const env={...process.env,GITHUB_EVENT_NAME:'',ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail,MOCK_CPUS:String(cpus),PATH:temp+path.delimiter+process.env.PATH};
       const r=spawnSync('bash',['-c','set -euo pipefail\nqa_scope='+scope+'\n'+block],{env,encoding:'utf8',timeout:30000});
       assert.ifError(r.error);
       return {status:r.status,output:r.stdout+r.stderr,log};
@@ -6963,7 +6967,8 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
 test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에서만 선택한다', () => {
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
- for(const key of ['havana_bld_house_row','veracruz_bld_hut','veracruz_bld_house_row']) assert.ok(ids.includes('["Town/'+key+'"]'));
+ // 2026-12-25 배 모양 불량 house_row 2종 영구 제거(asset-quality-review.json). 남은 등록 주거만 확인
+ for(const key of ['veracruz_bld_hut']) assert.ok(ids.includes('["Town/'+key+'"]'));
  assert.match(scene,/local portResidence = if scenePortId and scenePortId ~= "london" and currentKey == REGION\[scenePortId\]/);
  assert.match(scene,/residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2/);
  assert.match(scene,/residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3/);
@@ -7001,7 +7006,8 @@ test('등록된 베라크루스 건축물 네 종은 현지 슬롯과 발전 단
 test('런던·아바나·베라크루스의 등록 밧줄 공장은 기존 조선 자재 구역에만 연결한다', () => {
  const scene = read('ReplicatedStorage/Shared/PortScene.luau');
  const ids = read('ReplicatedStorage/Shared/AssetIds.luau');
- for (const port of ['london','havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_ropewalk"]'));
+ // 2026-12-25 london_bld_ropewalk(버섯 덩어리) 영구 제거. 코드는 AssetIds 없으면 건너뜀
+ for (const port of ['havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_ropewalk"]'));
  const block = scene.split('local ropewalkKey = info.portId')[1].split('local ropeSource')[0];
  assert.match(block,/lvl >= 3 and culture == REGION\[info\.portId\] and AssetIds/);
  assert.match(block,/one\("Town", ropewalkKey, 12, bounds\.x - 9, 0, lay\.freightZ \+ 12, true\)/);
@@ -7107,7 +7113,8 @@ test('상위 등록 주택이 없을 때 같은 항구의 사용 가능한 하�
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
  const block=scene.split('local originalHouseSources =')[1].split('local londonResidence')[0];
- for (const key of ['havana_house_1','kingston_house_1','nassau_house_1','amsterdam_house_2','amsterdam_house_3']) assert.ok(ids.includes('["Town/'+key+'"]'));
+ // 2026-12-25 havana/kingston/nassau_house_1(배 모양) 영구 제거
+ for (const key of ['amsterdam_house_2','amsterdam_house_3']) assert.ok(ids.includes('["Town/'+key+'"]'));
  assert.match(block,/for tier = originalHouseTier, 1, -1 do/);
  assert.match(block,/PortScene\.cultureSlot\(scenePortId \.\. "_house_" \.\. tostring\(tier\)\)/);
  assert.match(block,/houseAsset and AssetIds\["Town\/" \.\. houseAsset\] and originalHouseSources:FindFirstChild\(houseAsset\)/);

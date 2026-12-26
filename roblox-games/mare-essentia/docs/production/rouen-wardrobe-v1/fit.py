@@ -149,6 +149,9 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
  largest=0.0
  eligible=0; missed=0; outside_budget=0; ray_limit=0; exhausted=0
  precision_retries=0; precision_recovered=0; extended_rays=0
+ # Keep exact surface-supported minima and original normal directions.
+ # These are scoped to this source garment and never reused for another body.
+ supported={}
  rework=alignment.get('learningRework') if isinstance(alignment,dict) else None
  clearance=0.0
  if rework is not None:
@@ -214,12 +217,46 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    # 실제 교차점과 기존 최대 이동 한도를 보존하며 착용 합격으로 취급하지 않는다.
    offset=min(max_offset,farthest+eps+clearance)
    v.co=inv@(origin+normal*offset)
+   supported[v.index]=(origin.copy(),normal.copy(),offset)
    moved+=1
    largest=max(largest,offset)
  if moved==0:
   if eligible and outside_budget+missed==eligible and outside_budget:raise ValueError('WARDROBE_OFFSET_BUDGET_EXCEEDED')
   if exhausted:raise ValueError('WARDROBE_RAY_ITERATION_EXHAUSTED')
   raise ValueError('WARDROBE_NO_OUTWARD_INTERSECTIONS')
+ # [관통 억제] 광선이 실제 원본 표면을 찾은 정점 사이에서만 보간한다.
+ # 한 정점의 실측 최소 여유를 줄이지 않고, 급격히 작은 인접 오프셋을
+ # 두 차례 완화한다. 반대편 면, 미확인 영역, 다른 신체 슬롯으로
+ # 변형이 번지는 것을 막고 기존 이동 한도/공식 위상을 유지한다.
+ neighbors={index:[] for index in supported}
+ for edge in outer.data.edges:
+  a,b=edge.vertices
+  if a not in supported or b not in supported:continue
+  pa,na,_=supported[a];pb,nb,_=supported[b]
+  if na.dot(nb)<.55:continue
+  length=(pa-pb).length
+  if length<=eps or length>max_offset:continue
+  weight=1./length
+  neighbors[a].append((b,weight));neighbors[b].append((a,weight))
+ offsets={idx:sample[2] for idx,sample in supported.items()}
+ smoothed=set()
+ for _ in range(2):
+  next_offsets=dict(offsets)
+  for idx,adjacent in neighbors.items():
+   if not adjacent:continue
+   total=sum(weight for _,weight in adjacent)
+   avg=sum(offsets[other]*weight for other,weight in adjacent)/total
+   # Outward-only, small correction; retain learned clearance and exact ray
+   # evidence. Limit smoothing to 3% of the existing offset budget per vertex.
+   extra_cap=min(max_offset,supported[idx][2]+max_offset*.03)
+   raised=min(extra_cap,max(offsets[idx],offsets[idx]+.35*(avg-offsets[idx])))
+   if raised>offsets[idx]+eps:
+    next_offsets[idx]=raised;smoothed.add(idx)
+  offsets=next_offsets
+ for idx in smoothed:
+  origin,normal,_=supported[idx]
+  outer.data.vertices[idx].co=inv@(origin+normal*offsets[idx])
+  largest=max(largest,offsets[idx])
  outer.data.update()
  for cage in (inner,outer):
   cage.display_type='WIRE'
@@ -241,6 +278,8 @@ def cage_candidate(src,template,alignment,out,max_offset,template_sha):
    'raysOutsideSourceBounds':missed,'raysOutsideOffsetBudget':outside_budget,
    'raysLimitedByOffsetBudget':ray_limit,'rayIterationLimitReached':exhausted,
    'extendedRays':extended_rays,'precisionRetries':precision_retries,'precisionRecovered':precision_recovered,
+   'surfaceSupportedNeighborRelaxationVertices':len(smoothed),
+   'neighborRelaxationMaxExtraOffset':max((offsets[i]-supported[i][2] for i in smoothed),default=0.0),
    'maxOffsetBudget':max_offset,'learningState':'PENDING_NATIVE_EVIDENCE'},
   'alignmentMethod':alignment.get('method') if isinstance(alignment,dict) else 'EXPLICIT_REST_MATRIX',
   'alignmentVerified':False,'skinWeightsPresent':bool(rigs),
@@ -806,7 +845,7 @@ def measure_reference(argv):
    raise ValueError('Official cage UV correspondence incomplete')
   prepare_cage_candidates(args,out,inner,vertex_parts,garments,sources)
 
-# [원본 자동 분류] 기존 승인된 자체 제작 주민 자산만 실측한다.
+# [원본 자동 분류] 자체 제작 주민 자산과 등록 장부로 출처가 확인된 CC0 원본을 비공개 실측한다.
 # 공식 착용 좌표 또는 케이지가 없는 원본은 공식 Studio 피팅 대상으로 남긴다.
 def resident_inventory(argv):
  import argparse,hashlib,json,os,re,subprocess,tempfile,time
@@ -821,12 +860,22 @@ def resident_inventory(argv):
  game=root/'roblox-games'/'mare-essentia'
  manifest=json.loads((D/'fit-manifest.json').read_text(encoding='utf-8'))
  prepared={row['sourceBlob'] for row in manifest['residentOriginalFitCandidates']}
+ people=game/'assets'/'people'
+ registry_path=game/'assets-registered.json'
+ registered={}
+ if not registry_path.is_symlink():
+  try:
+   registry=json.loads(registry_path.read_text(encoding='utf-8'))
+   if isinstance(registry,dict) and isinstance(registry.get('assets'),dict):
+    registered=registry['assets']
+  except (ValueError,OSError):
+   pass # Keep the existing project-original path when no usable registry is available.
  policy=json.loads((root/'company-learning'/'platform-release-roadmap.json').read_text(encoding='utf-8'))
  blocked=policy['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
  blocked_paths={p for row in blocked for p in row.get('sourcePaths',[])}
  blocked_hashes={h for row in blocked for h in row.get('sha256',[])}
  learning_revision,learning_by_sha=read_verified_fit_experience(args.learning_root)
- rows=[]; jobs=[]; seen=set()
+ rows=[]; jobs=[]; duplicate_rows=[]; seen={}
  for folder in (game/'assets'/'people',game/'assets'/'inbox'/'People',game/'assets'/'inbox-hold'/'People'):
   if not folder.is_dir() or folder.is_symlink():continue
   for src in sorted(folder.glob('*.glb')):
@@ -834,7 +883,17 @@ def resident_inventory(argv):
    key=src.relative_to(root).as_posix()
    proof=src.with_suffix('.glb.license.json')
    stem=src.stem
-   kind=('SHOE' if re.search(r'boot|shoe|sandal',stem) else 'HAT' if re.search(r'hat|cap|turban|headcloth|gele',stem) else 'BEARD' if re.search(r'beard|mustache|goatee',stem) else 'HAIR' if stem.startswith('hair_') else 'ACCESSORY' if stem.startswith('acc_') else 'CLOTHING')
+   # Route by the authored family before checking its slot tokens. In particular,
+   # "captain" is not "cap", and hair must not be sent to the hat fitter.
+   tokens=set(stem.split('_')[1:])
+   if stem.startswith('outfit_'):
+    kind='SHOE' if tokens & {'boot','boots','shoe','shoes','sandal','sandals','geta','zori'} else 'CLOTHING'
+   elif stem.startswith('hair_'):
+    kind='BEARD' if tokens & {'beard','mustache','goatee'} else 'HAIR'
+   else:
+    kind='HAT' if tokens & {'hat','hats','furhat','cap','caps','turban','headcloth','gele','bonnet','tricorn','gat','sakkat','kasa','kofia','kokoshnik','guanmao'} else 'ACCESSORY'
+   # This list matches the existing resident Pose slots for these original props.
+   # It never promotes a catalog key without the proof + geometry checks below.
    row={'source':key,'kind':kind,'nativeWearVerified':False,'registrationApproved':False}
    rows.append(row)
    if src.is_symlink() or not proof.is_file() or proof.is_symlink() or src.stat().st_size>20*1024*1024 or proof.stat().st_size>256*1024:
@@ -849,13 +908,25 @@ def resident_inventory(argv):
    if not isinstance(meta,dict):row['status']='HOLD_PROOF_INVALID';continue
    original=meta.get('dropboxOriginalProof',meta)
    if not isinstance(original,dict):row['status']='HOLD_PROOF_INVALID';continue
-   if meta.get('license')!='PROJECT_ORIGINAL_ART' or original.get('projectOriginal') is not True or original.get('sourceSha256')!=sha or original.get('sourceGitBlobSha1')!=blob:
+   exact_source=original.get('sourceSha256')==sha and original.get('sourceGitBlobSha1')==blob
+   project_original=meta.get('license')=='PROJECT_ORIGINAL_ART' and original.get('projectOriginal') is True
+   entry=registered.get('People/'+stem) if src.parent==people and meta.get('license')=='CC0-1.0' else None
+   # Legacy CC0 sidecars describe the original; the current registry anchors
+   # the exact bytes. This enables private measurements, not reupload or wear approval.
+   registered_cc0=(
+    isinstance(entry,dict) and entry.get('license')=='CC0-1.0' and entry.get('assetType')=='Model'
+    and entry.get('usePermissionGranted') is True and re.fullmatch(r'[1-9][0-9]*',str(entry.get('assetId','')))
+    and entry.get('source')==key and entry.get('sourceSha256')==sha and original.get('sourceSizeBytes')==len(raw)
+   )
+   if not exact_source or not (project_original or registered_cc0):
     row['status']='HOLD_RIGHTS_OR_HASH';continue
    if subprocess.run(['git','ls-files','--error-unmatch',key,proof.relative_to(root).as_posix()],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
     row['status']='HOLD_UNTRACKED';continue
    if blob in prepared:row['status']='EXISTING_FIT_CANDIDATE';continue
-   if sha in seen:row['status']='DUPLICATE_SOURCE';continue
-   seen.add(sha)
+   if sha in seen:
+    row['status']='DUPLICATE_SOURCE'; row['duplicateOf']=seen[sha]
+    duplicate_rows.append(row);continue
+   seen[sha]=key
    row['status']='PENDING_OFFICIAL_FIT'
    lessons=learning_by_sha.get(sha,[])
    row['learningEvidenceIds']=[x['id'] for x in lessons][:16]
@@ -931,15 +1002,32 @@ def resident_inventory(argv):
    recovered=retried-len(unresolved)
   for _,row,_ in unresolved:
    row['status']='HOLD_MEASUREMENT_FAILED';row['measurementOutcome']='UNRESOLVED'
- for src,row in jobs:
+ # Share the measured geometry, not the source's category, route or approval.
+ # Every alias passed its own proof and block-list checks above; no new Blender job.
+ for row in [row for _,row in jobs]+duplicate_rows:
   measured=measured_by_sha.get(row['sourceSha256'])
   if measured is None:continue
   row.pop('measurementFailureCause',None)
+  if row['status']=='DUPLICATE_SOURCE':row['measurementOutcome']='DUPLICATE_MEASUREMENT_REUSED'
   row['meshCount']=len(measured['meshes'])
   row['vertices']=sum(m['vertices'] for m in measured['meshes'])
   row['boneCount']=len(measured['bones'])
   row['bounds']={'min':[min(m['min'][i] for m in measured['meshes']) for i in range(3)],'max':[max(m['max'][i] for m in measured['meshes']) for i in range(3)]}
-  row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
+  rigid_targets={
+   'acc_sailor_headband':'Head',
+   'acc_pearl_hairpin':'Head',
+   'acc_guild_badge':'UpperTorso',
+  }
+  stem=Path(row['source']).stem
+  target=rigid_targets.get(stem)
+  size=[hi-lo for lo,hi in zip(row['bounds']['min'],row['bounds']['max'])]
+  if target and row['boneCount']==0 and 1<=row['meshCount']<=24 and min(size)>0.0001:
+   # These exact props already follow one joint in the resident runtime.
+   # Several meshes do not make a rigid headband or badge a caged garment.
+   row['residentFitTarget']=target
+   row['nextAction']='OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
+  else:
+   row['nextAction']='OFFICIAL_AVATAR_SETUP_AND_ACCESSORY_FITTING' if row['kind'] in ('CLOTHING','SHOE') or row['meshCount']!=1 else 'OFFICIAL_ATTACHMENT_FIT_AND_NATIVE_WEAR'
  summary={'stage':'RESIDENT_FIT_INVENTORY','rows':rows,'counts':dict(Counter(r['status'] for r in rows)),'kinds':dict(Counter(r['kind'] for r in rows)),
   'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
   'workerFailures':len(unresolved),'initialWorkerFailures':initial_failures,'serialRetryCount':retried,'recoveredMeasurements':recovered,

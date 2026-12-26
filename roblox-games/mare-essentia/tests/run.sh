@@ -228,7 +228,7 @@ cp "$ROOT"/src/ReplicatedStorage/Shared/*.luau "$TMP/Shared/"
 cp "$ROOT"/src/ServerScriptService/Services/*.luau "$TMP/Services/"
 cp "$ROOT"/tests/*.luau "$TMP/"
 # Roblox 엔진 전용 장면과 카드 UI는 CLI 타입 검사 대상에서 제외한다.
-rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/FieldMonsterVisual.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau
+rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/FieldMonsterVisual.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau "$TMP"/Shared/ShipRefitMount.luau "$TMP"/Shared/HuntShootScene.luau "$TMP"/Shared/FishDeckScene.luau "$TMP"/Shared/LifeCatchPresentation.luau "$TMP"/Shared/WorkshopCraftScene.luau "$TMP"/Shared/CookPotScene.luau "$TMP"/Shared/RecipeRevealFx.luau "$TMP"/Shared/FarmChoreScene.luau "$TMP"/Shared/AnimalAnimator.luau "$TMP"/Shared/LifeSuccessFx.luau "$TMP"/Shared/ShipRegionStyle.luau
 
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$TMP"/Shared/*.luau "$TMP"/Services/*.luau
 
@@ -713,7 +713,9 @@ run_logic_case() {
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
 cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
-if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
+# [검사 최소화 2026-12-22 오너 "필수만, 가볍고 빠르게"] PR에서는 58개국·화면 4분할 장시간 시뮬레이션을 빼고
+# 빠른 로직 검사만 돈다. 전수 시뮬레이션은 main 병합(push) 때 한 번 돈다.
+if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata || "${GITHUB_EVENT_NAME:-}" == pull_request ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
@@ -802,6 +804,8 @@ if (( final_failed != 0 )); then exit 1; fi
 echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"
 (cd "$TMP" && "$LUAU" cultures.test.luau)
+echo "== 백과 채우기 검사 =="
+(cd "$TMP" && "$LUAU" knowledge_wiki_gpt.test.luau)
 
 if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau "$scope_file"; then
   echo "MARE_QA_DEFERRED=UNCHANGED_PORT_SMOKE:FULL_MAIN_OR_RELEASE"
@@ -809,7 +813,7 @@ if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/R
 fi
 echo "== 항구 스모크 빌드 =="
 SM="$TMP/smoke"; mkdir -p "$SM"
-cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,PortBuildingFinish,PortFacilityFacade,OfficialAdvancedRig,Voyage,Ships,ProductionChains,ResidentLife,CityInvestmentPresentation}.luau "$SM/"
+cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,PortBuildingFinish,PortFacilityFacade,OfficialAdvancedRig,Voyage,Ships,ProductionChains,ResidentLife,CityInvestmentPresentation,NationAttire,ResidentSpeechNation}.luau "$SM/"
 { cat "$ROOT/tests/smoke_prelude.luau"; sed 1d "$ROOT"/src/ReplicatedStorage/Shared/PortIdentity.luau; } > "$SM/PortIdentity.luau"
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$SM"/Ports.luau
 cp "$ROOT"/tests/mockstate.luau "$ROOT"/tests/smoke_portscene.luau "$SM/"

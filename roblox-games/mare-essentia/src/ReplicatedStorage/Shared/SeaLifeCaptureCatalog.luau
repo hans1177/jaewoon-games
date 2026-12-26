@@ -44,6 +44,28 @@ local SHOT_IF_INTERFERING: BirdEncounter = {
 }
 table.freeze(SHOT_IF_INTERFERING)
 
+-- Exact existing AnimalRegisteredProof receipts only. These keys reserve candidates
+-- for native model/animation/capture review; they do NOT grant a capture approval.
+-- The four unresolved/observation rows remain observation-only. No ambient or generic whale proxy.
+local registeredCandidates: { [string]: boolean } = {
+	am_turtle_green = true,
+	zoo_dugong = true,
+	zoo_mahi = true,
+	zoo_manatee = true,
+	zoo_narwhal = true,
+	zoo_orca = true,
+	zoo_sperm_whale = true,
+	zoo_swordfish = true,
+	zoo_tuna = true,
+	zoo_walrus = true,
+	zoo_whale_shark = true,
+	zoo_squid_giant = true,
+	zoo_barracuda = true,
+	zoo_dolphin = true,
+	zoo_stingray = true,
+}
+table.freeze(registeredCandidates)
+
 local function add(id: string, taxonStatus: TaxonStatus, habitat: Habitat, behavior: Behavior?,
 	observationReason: ObservationReason?, ambientModelAssetKey: string?, relatedCardId: string?, birdEncounter: BirdEncounter?)
 	local row: Entry = {
@@ -57,7 +79,7 @@ local function add(id: string, taxonStatus: TaxonStatus, habitat: Habitat, behav
 		observationReason = observationReason,
 		birdEncounter = birdEncounter,
 		modelStatus = if ambientModelAssetKey then "ambient_only" else "missing",
-		candidateModelAssetKey = if id == "zoo_mahi" or id == "zoo_swordfish" then "Animals/" .. id else nil,
+		candidateModelAssetKey = if registeredCandidates[id] then "Animals/" .. id else nil,
 		modelAssetKey = nil,
 		ambientModelAssetKey = ambientModelAssetKey,
 		relatedCardId = relatedCardId,

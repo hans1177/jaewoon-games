@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 128980,
+  "triangles": 2399,
+  "sourceSha256": "cf3f4ec653c79f503595c60767ce54c64df266f154cd05ede5c3d2caf8545dd9",
+  "sha256": "cf3f4ec653c79f503595c60767ce54c64df266f154cd05ede5c3d2caf8545dd9",
+  "sourceGitBlobSha1": "79781e6452125c4f49c0168af1cb101a0e3a0064",
+  "targetAssetKey": "Terrain/field_havana_orchard",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "fields",
+    "palette": "tropical",
+    "crop": "meadow",
+    "coast": null,
+    "seed": 958
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 128980,
+    "autofix": ""
+  },
+  "externalSources": []
+}

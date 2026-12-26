@@ -86,6 +86,39 @@ local function questNode(ctx,A,view,q,index)
 	return n
 end
 
+-- Local operations are not quests or permits. Use only current server view, and make no requests.
+function J.workshopLocalAction(view)
+	local here=view and view.player and view.player.portId
+	local workshop=view and view.workshopOperator
+	if type(here)~="string" or not workshop or not workshop.quest
+		or workshop.quest.id~="workshop_first_cloth_delivery" or workshop.quest.stage~="licensed" then return end
+	local facilities=view.facilities or {}
+	local canMarket=type(view.goods)=="table"
+	local canStudy=table.find(facilities,"scholar")~=nil
+	local ready, report, study
+	for _, recipe in workshop.recipes or {} do
+		if workshop.ownsHere==true and recipe.learned and not (recipe.civic and recipe.civic.why) then
+			for _, variant in recipe.variants or {} do
+				if type(variant.maxBatch)=="number" and variant.maxBatch>0 then ready=ready or recipe.name; break end
+			end
+		end
+		if recipe.researchAction=="WorkshopResearchReport" then report=report or recipe.name
+		elseif recipe.researchAction=="WorkshopResearchStart" then study=study or recipe.name end
+	end
+	local id="workshop_local:"..here
+	if canMarket and ready then
+		return id,"market","공방 장부 열기",ready.." 가공에 필요한 원료와 비용이 준비됐어요."
+	elseif canMarket and workshop.openRecipe and not workshop.ownsHere then
+		return id,"market","공방 개설 장부 열기","이 항구에 보고한 가공법이 있어요. 교역소 장부에서 공방을 열 수 있어요."
+	elseif canStudy and report then
+		return id,"report","공방 연구 보고 열기",report.."의 현지 연구를 서재에 보고하세요."
+	elseif canStudy and study then
+		return id,"paper","가공법 연구 열기",study.."의 가공법을 이 항구 서재에서 연구할 수 있어요."
+	elseif canMarket and workshop.ownsHere==true then
+		return id,"market","공방 장부 열기","공방 장부에서 원료·가공비와 각 가공법의 조건을 확인하세요."
+	end
+end
+
 function J.collect(ctx,view)
 	local A=ctx.Quests.CardAcquisition or ctx.A
 	local out,used={},{}
@@ -197,6 +230,46 @@ function J.collect(ctx,view)
 		table.sort(ns,function(a,b) return a.index==b.index and a.id<b.id or a.index<b.index end)
 		add({key=chapter.key,name=chapter.name,region=chapter.origin,category="main",nodes=ns,edges=chapter.edges,
 			teaser=chapter.teaser,artKnowledge=chapter.artCard,openKind="quest"})
+	end
+
+	-- [이야기 분류 2026-12-24 오너 "내저널에서 분류 확실하게 · 직관적으로"] 출신·전설·바다·괴물·발견·직업·역사 이야기 줄기를
+	-- 퀘스트 id 줄기(접두어_키_번호)로 묶어 저널 분류(category=strand)로 보여 준다. 읽기 전용, 진행·보상 변경 없음.
+	do
+		local SERIES={origin=true,legend=true,sea=true,monster=true,discovery=true,career=true,home=true,patron=true,life=true}
+		local chains,orderKeys={},{}
+		for _, q in ctx.Quests.Quests do
+			local cat=q.strand
+			local isSeries=SERIES[cat] or (cat=="history" and string.sub(q.id,1,3)=="hx_") or (cat=="main" and string.sub(q.id,1,3)=="il_")
+			if not isSeries then continue end
+			local key=string.gsub(q.id,"_%d+$","")
+			local ch=chains[key]
+			if not ch then
+				ch={key="series:"..key,name=q.chapter or q.name,category=cat,steps={},guide=q.guide}
+				chains[key]=ch; table.insert(orderKeys,key)
+			end
+			table.insert(ch.steps,q)
+		end
+		for _, key in orderKeys do
+			local ch=chains[key]
+			local ns={}
+			for i,q in ch.steps do table.insert(ns,questNode(ctx,A,view,q,tonumber(string.match(q.id,"_(%d+)$")) or i)) end
+			table.sort(ns,function(a,b) return a.index<b.index end)
+			local first=ch.steps[1]
+			local port=first and first.portId and ctx.Ports.Ports[first.portId]
+			local region="shared"
+			if port and type(port.lat)=="number" and type(port.lon)=="number" then
+				local la,lo=port.lat,port.lon
+				region=if lo<-30 then "new_world"
+					elseif lo>=110 and la<-10 then "pacific"
+					elseif lo>=100 and la>=20 then "east_asia"
+					elseif lo>=60 then "southeast_asia"
+					elseif lo>=26 and la>=12 and la<42 then "middle_east"
+					elseif la<35 then "africa"
+					else "europe"
+			end
+			add({key=ch.key,name=ch.name,region=region,category=ch.category,nodes=ns,edges=linear(ns),
+				teaser=(first and first.summary) or ch.name,openKind="quest",guide=ch.guide})
+		end
 	end
 
 	for _, story in A.knowledgeStories(ctx.Quests) do
@@ -369,7 +442,7 @@ function J.collect(ctx,view)
 		add({key="study:"..arc.id,id=arc.id,name=arc.name,region=arc.region,category="research",nodes=ns,teaser=arc.opening,openKind="scholar"})
 	end
 
-	for _, id in {"kraken","sea_serpent","siren","ghost_ship"} do
+	for _, id in (function() local t={} for _, b in ctx.Bosses.Bosses do table.insert(t,b.id) end return t end)() do
 		local r=(view.seaLegends or {})[id]
 		if not r then continue end
 		local inRegion=not r.atSea and r.ports and table.find(r.ports,here)
@@ -393,7 +466,7 @@ function J.collect(ctx,view)
 		ns[3].battle=r.study and r.study.cardId;ns[3].chest=r.study and r.study.chest
 		ns[3].battleSourceLabel=if r.study then "후일담 편찬 보상" else nil
 		if id=="ghost_ship" then for _, n in ns do n.portId=nil end end
-		add({key="legend:"..id,id=id,name=r.title or r.name,region="shared",location=r.region,category="legend",nodes=ns,teaser=r.clue,openKind="legend"})
+		add({key="legend:"..id,id=id,name=r.title or r.name,region="shared",location=r.region,category="sea",nodes=ns,teaser=r.clue,openKind="legend"})
 	end
 	local arc=view.lostChartArc
 	if arc and arc.events then
@@ -485,7 +558,202 @@ function J.collect(ctx,view)
 		add({key="production:rouen_orchard",name=RouenOrchard.title,region="europe",category="research",nodes=ns,
 			openKind="rouenOrchard",teaser=RouenOrchard.teaser})
 	end
-	local recipe, lessonDone = TavernRecipes.progress(view.tavernKitchen, here)
+	local workshop = view.workshopOperator
+	local firstWorkshop = workshop and workshop.quest
+	local workshopStudy = workshop and workshop.initialResearch
+	-- Read-only view of real research, the sealed sample and the server-confirmed permit.
+	if firstWorkshop and firstWorkshop.id=="workshop_first_cloth_delivery" and workshopStudy and workshopStudy.configured
+		and normalPort(ctx,"london") and normalPort(ctx,"amsterdam")
+		and (here=="london" or here=="amsterdam" or firstWorkshop.stage~="clue") then
+		local passed = ({clue=if workshopStudy.verifiedHere then 1 else 0,order=2,packed=3,licensed=4})[firstWorkshop.stage]
+		if passed then
+			local steps = {
+				{"런던에서 양모 직조 연구","london","런던 서재에서 양모 직조를 연구하고 보고하세요.","scholar","런던 서재 열기"},
+				{"첫 직물 주문 받기","london","연구 보고 뒤 런던 교역소에서 첫 견본 주문을 받으세요.","market","런던 교역소 열기"},
+				{"견본 직물 두 상자 짜기","london","화물에 양모 4개를 실은 상태로 런던에서 견본을 짜세요.","market","견본 작업 열기"},
+				{"암스테르담에 견본 납품","amsterdam","암스테르담 교역소에 봉인된 두 상자를 넘기면 런던 첫 공방이 열려요.","market","납품 창 열기"},
+			}
+			local stages={}
+			for i, step in ipairs(steps) do
+				local now=i==passed+1
+				local status=if i<=passed then "done" elseif now and passed>=2 then "active"
+					elseif now and here==step[2] then "available" else "clue"
+				local n=node(firstWorkshop.id..":"..tostring(i),i,step[1],step[2],status,
+					if status~="clue" then step[3] else nil)
+				if now then
+					n.goal=step[3]
+					if i==3 and here==step[2] then n.goal ..= " · 양모 "..tostring(workshop.trialWool or 0).."/4" end
+					if here==step[2] and (i==1 or i==3 or firstWorkshop.action) then
+						n.journalDestination,n.journalButton = step[4],step[5]
+					end
+				end
+				table.insert(stages,n)
+			end
+			add({key="production:first_workshop",name=firstWorkshop.name,region="europe",category="research",nodes=stages,
+				openKind="firstWorkshop",complete=passed==4,teaser="런던의 첫 직물을 짜서 암스테르담 주문처에 납품하세요."})
+		end
+	end
+	local localWorkshopId, localWorkshopPage, localWorkshopButton, localWorkshopGoal=J.workshopLocalAction(view)
+	if localWorkshopId and normalPort(ctx,here) then
+		local n=node(localWorkshopId,1,"이 항구의 공방 운영",here,"available",localWorkshopGoal)
+		n.goal,n.journalDestination,n.journalButton=localWorkshopGoal,localWorkshopPage,localWorkshopButton
+		add({key=localWorkshopId,name=n.title,region="shared",category="research",nodes={n},
+			openKind="firstWorkshop",teaser=localWorkshopGoal})
+	end
+	local riceFarm = view.farmOperator
+	local riceRouteMatches = type(riceFarm)=="table" and (riceFarm.research=="held"
+		or (riceFarm.observationSite=="charleston_rice"
+			and riceFarm.observationCard=="bot_charleston_rice_specimen"
+			and riceFarm.studyCard=="bot_charleston_rice_cultivation"))
+	-- Read-only view of Charleston's existing rice study/farm route (#20548); never invents completion or submits actions.
+	if here=="charleston" and normalPort(ctx,"charleston") and type(riceFarm)=="table"
+		and riceFarm.siteId=="charleston_rice" and riceRouteMatches then
+		local function nonNegInt(v)
+			return type(v)=="number" and v==v and v>=0 and v<math.huge and v%1==0
+		end
+		local hasSite=false
+		for _, site in view.sites or {} do
+			if site.id=="charleston_rice" and site.portId=="charleston" then hasSite=true; break end
+		end
+		local hasScholar=type(view.facilities)=="table" and table.find(view.facilities,"scholar")~=nil
+		local researchDone=riceFarm.research=="ready"
+		local stage1
+		if researchDone then
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","done",
+				"찰스턴 쌀밭 현지 관찰과 재배 장부 연구가 확인돼 농장을 운영할 수 있어요.")
+			stage1.knowledge="bot_charleston_rice_cultivation"
+		elseif riceFarm.research=="observe" then
+			local goal=if hasSite then "찰스턴 쌀밭에서 현지 관찰 표본을 직접 살펴보세요."
+				else "찰스턴 쌀밭 탐험지를 열 수 있는지 항구에서 확인하세요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","available",goal)
+			stage1.goal=goal
+			if hasSite then stage1.journalDestination,stage1.journalButton="explore","찰스턴 쌀밭 열기" end
+		elseif riceFarm.research=="report" then
+			local goal=if hasScholar then "찰스턴 서재에서 현지 관찰 표본을 학자에게 보고하세요."
+				else "찰스턴 서재가 열린 뒤 현지 관찰 표본을 보고할 수 있어요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","active",goal)
+			stage1.goal=goal
+			if hasScholar then stage1.journalDestination,stage1.journalButton="scholar_report","서재 보고 열기" end
+		elseif riceFarm.research=="study" then
+			local goal=if hasScholar then "찰스턴 서재에서 찰스턴 쌀밭과 재배 장부 연구를 마치세요."
+				else "찰스턴 서재가 열린 뒤 재배 장부 연구를 마칠 수 있어요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","active",goal)
+			stage1.goal=goal
+			if hasScholar then stage1.journalDestination,stage1.journalButton="scholar_paper","서재 연구 열기" end
+		else
+			local goal=riceFarm.notice or "찰스턴 쌀밭 연구 조건을 아직 확인하지 못했어요."
+			stage1=node("charleston_rice:1",1,"연구 해금","charleston","clue",goal)
+			stage1.goal=goal
+		end
+		local receipt=riceFarm.firstHarvest
+		local day=view.player and view.player.day
+		local harvested=researchDone and riceFarm.owned==true and type(receipt)=="table"
+			and nonNegInt(day) and nonNegInt(receipt.day) and receipt.day<=day
+			and nonNegInt(receipt.quantity) and receipt.quantity>0
+		local stage2,stage3
+		if harvested then
+			stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
+				"내 논에서 파종하고 돌봄과 성장을 마쳤어요.")
+			stage3=node("charleston_rice:3",3,"수확","charleston","done",
+				string.format("게임 %d일째 내 논에서 수확한 쌀 %d개를 화물칸에 실었어요.",receipt.day,receipt.quantity))
+		elseif not researchDone then
+			stage2=node("charleston_rice:2",2,"파종/성장","charleston","clue",nil)
+			stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+		elseif riceFarm.actionReady~=true then
+			local goal=riceFarm.notice or "현재 농장 장부를 확인할 수 없어요. 항구 농장 화면에서 상태를 확인하세요."
+			stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+			stage2.goal=goal
+			stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+			stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+		else
+			local permit=riceFarm.quest
+			local permitHere=type(permit)=="table" and permit.siteId=="charleston_rice"
+			local permitOther=type(permit)=="table" and permit.siteId~="charleston_rice" and riceFarm.phase~="licensed"
+			local hasBatch=nonNegInt(riceFarm.starts)
+			local isTended=nonNegInt(riceFarm.readyDay)
+			local validDay=nonNegInt(day)
+			local growthComplete=hasBatch and isTended and (riceFarm.canGather==true or (validDay and day>=riceFarm.readyDay))
+			if permitOther then
+				local goal="다른 농장("..tostring(permit.siteName or permit.siteId)..")의 운영권 실습을 먼저 마쳐야 해요."
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","clue",goal)
+				stage2.goal=goal
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif permitHere and riceFarm.phase=="in_escrow" then
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
+					"실습 파종·돌봄·성장을 마쳐 실습 수확물이 장부에 보관됐어요.")
+				local goal=if riceFarm.canReport==true then "농장 화면에서 실습 수확물을 제출해 운영권을 받으세요."
+					else (riceFarm.notice or "농장 화면에서 실습 수확물 제출 조건을 확인하세요.")
+				stage3=node("charleston_rice:3",3,"수확","charleston","active",goal)
+				stage3.goal=goal
+				stage3.journalDestination,stage3.journalButton="farm","농장 화면 열기"
+			elseif growthComplete then
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","done",
+					string.format("파종(게임 %d일)과 돌봄·성장을 마쳤어요.",riceFarm.starts))
+				local canGather=riceFarm.canGather==true
+				local goal=if canGather then (if permitHere and riceFarm.phase~="licensed" then "수확할 때가 됐어요. 농장 화면에서 실습 수확물을 거두세요."
+						else "수확할 때가 됐어요. 빈 화물칸을 확인한 뒤 농장 화면에서 수확하세요.")
+					else string.format("수확 가능일(게임 %d일)이 됐어요. 빈 화물칸 등 수확 조건을 농장 화면에서 확인하세요.",riceFarm.readyDay)
+				stage3=node("charleston_rice:3",3,"수확","charleston",if canGather then "available" else "active",goal)
+				stage3.goal=goal
+				stage3.journalDestination,stage3.journalButton="farm","농장 화면 열기"
+			elseif hasBatch and isTended then
+				local goal=if validDay and riceFarm.readyDay>day
+					then string.format("자라는 중 · 게임 %d일 뒤(게임 %d일째)에 수확할 수 있어요.",riceFarm.readyDay-day,riceFarm.readyDay)
+					else string.format("자라는 중 · 수확 가능 게임 날: %d일째",riceFarm.readyDay)
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif hasBatch then
+				local goal=if riceFarm.canTend==true then "보급품 1개를 써서 농장 화면에서 작물을 돌보세요."
+					elseif validDay and day>=riceFarm.starts+1 then "돌볼 날이 됐어요. 보급품 1개를 준비한 뒤 농장 화면에서 작물을 돌보세요."
+					else string.format("게임 %d일째 파종했어요. 다음 게임 날에 보급품 1개로 돌볼 수 있어요.",riceFarm.starts)
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif riceFarm.canPermit==true then
+				local goal="농장 화면에서 찰스턴 논 운영권 실습을 맡으세요."
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","available",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif permitHere and riceFarm.phase=="assigned" then
+				local goal=if riceFarm.canPlant==true then "농장 화면에서 실습 재배를 시작(파종)하세요."
+					else (riceFarm.notice or "농장 화면에서 실습 재배 시작 조건을 확인하세요.")
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif riceFarm.phase=="licensed" and riceFarm.owned~=true then
+				local goal=if riceFarm.canOpen==true then "농장 화면에서 찰스턴 논 운영 자리를 여세요."
+					else (riceFarm.notice or "수확 경험을 쌓아 운영 자리를 늘린 뒤 찰스턴 논을 열 수 있어요.")
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","available",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			elseif riceFarm.owned==true then
+				local goal=if riceFarm.canPlant==true then "농장 화면에서 찰스턴 논 재배를 시작(파종)하세요."
+					else (riceFarm.notice or "농장 화면에서 파종 조건을 확인하세요.")
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","available",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			else
+				local goal=riceFarm.notice or "농장 화면에서 현재 상태를 확인하세요."
+				stage2=node("charleston_rice:2",2,"파종/성장","charleston","active",goal)
+				stage2.goal=goal
+				stage2.journalDestination,stage2.journalButton="farm","농장 화면 열기"
+				stage3=node("charleston_rice:3",3,"수확","charleston","clue",nil)
+			end
+		end
+		-- Existing saves with no receipt are never inferred from inventory, XP, or training escrow.
+		add({key="production:charleston_rice",name="찰스턴 쌀밭과 논 운영",region="new_world",category="research",
+			nodes={stage1,stage2,stage3},openKind="charlestonRice",complete=harvested,
+			teaser="찰스턴 쌀밭의 현지 연구 해금부터 파종·성장·수확까지의 현재 단계를 확인하세요."})
+	end
+	local kitchen = view.tavernKitchen
+	local recipe, lessonDone = TavernRecipes.progress(kitchen, here)
 	local lessonQuest = recipe and ctx.Quests.ById[recipe.questId]
 	if recipe and lessonQuest and lessonQuest.portId == here and normalPort(ctx, here) then
 		local titles = {"주점 주인에게 배우기", "첫 한 그릇 조리", "첫 손님에게 대접"}
@@ -505,8 +773,49 @@ function J.collect(ctx,view)
 			end
 			table.insert(stages,n)
 		end
-		add({key="tavern-recipe:"..here,name=recipe.dish.." · 주점 첫 수업",region="shared",category="research",
-			nodes=stages,openKind="tavernRecipe",teaser=lessonQuest.summary,complete=lessonDone==3})
+		-- Read-only continuation for Amsterdam's licensed paid kitchen (#20543); never cooks, serves or collects.
+		local permitQuestId = kitchen.permitQuestId
+		local permitQuest = type(permitQuestId)=="string" and ctx.Quests.ById[permitQuestId]
+		local amsterdamRunning = here=="amsterdam" and kitchen.portId=="amsterdam" and not kitchen.regional
+			and kitchen.phase=="running" and permitQuestId=="q_tavern_amsterdam_first_order" and permitQuest~=nil
+			and A.questStatus(view,permitQuestId,permitQuest)=="done"
+		local entryName = recipe.dish.." · 주점 첫 수업"
+		local entryTeaser = lessonQuest.summary
+		if amsterdamRunning then
+			local function nonNegInt(v)
+				return if type(v)=="number" and v==v and v>=0 and v<math.huge and v%1==0 then v else 0
+			end
+			local orderAvailable = kitchen.orderAvailable==true
+			local pendingRevenue = nonNegInt(kitchen.pendingRevenue)
+			local canCollect = kitchen.canCollect==true and pendingRevenue>0
+			local operatingXp = nonNegInt(kitchen.operatingXp)
+			local orderLine = if orderAvailable then "오늘 유료 주문 1건 가능" else "오늘 주문 마감"
+			local payoutLine = if canCollect then string.format("받을 매출 %d코인 수금 가능",pendingRevenue)
+				elseif pendingRevenue>0 then string.format("받을 매출 %d코인 (수금 조건 확인)",pendingRevenue)
+				else "받을 매출 0코인"
+			local orderStatus = if operatingXp>0 then "done" elseif orderAvailable then "available" else "active"
+			local orderNode = node(recipe.questId..":4",4,"첫 유료 주문",here,orderStatus,
+				string.format("%s · %s · 운영 경험치 %d",orderLine,payoutLine,operatingXp))
+			orderNode.goal = if operatingXp>0 then string.format("운영 경험치 %d · %s",operatingXp,orderLine)
+				elseif orderAvailable then "기존 주방 화면에서 수프를 준비해 오늘의 첫 유료 주문을 대접하세요."
+				else "오늘 주문은 마감됐어요. 주방 화면에서 현재 운영 상태를 확인하세요."
+			table.insert(stages,orderNode)
+			-- Server saves do not persist a first-collection flag, so never mark this ledger step done.
+			local ledgerStatus = if canCollect then "available" elseif pendingRevenue>0 or operatingXp>0 then "active" else "available"
+			local ledgerText = if canCollect then string.format("%s · %s · 운영 경험치 %d. 기존 주방 화면에서 매출을 확인하고 받을 수 있어요.",orderLine,payoutLine,operatingXp)
+				elseif pendingRevenue>0 then string.format("%s · %s · 운영 경험치 %d. 지금은 수금할 수 없어요. 코인 보유 한도 등 수금 조건을 주방 장부에서 확인하세요.",orderLine,payoutLine,operatingXp)
+				elseif operatingXp>0 then string.format("%s · 받을 매출 0코인 · 운영 경험치 %d. 수금 완료 이력은 별도로 기록되지 않아 주방 장부에서 확인하세요.",orderLine,operatingXp)
+				else string.format("%s · 받을 매출 0코인 · 운영 경험치 0. 아직 기록된 수금 가능 매출이 없어요.",orderLine)
+			local ledgerNode = node(recipe.questId..":5",5,"매출 장부",here,ledgerStatus,ledgerText)
+			ledgerNode.goal = if canCollect then string.format("주방 장부에서 받을 매출 %d코인을 확인하세요.",pendingRevenue)
+				elseif pendingRevenue>0 then "코인 보유 한도 등 수금 조건을 확인한 뒤 주방 장부에서 매출을 확인하세요."
+				else string.format("%s · 주방 장부에서 운영 상태를 확인하세요.",orderLine)
+			table.insert(stages,ledgerNode)
+			entryName = recipe.dish.." · 암스테르담 주방"
+			entryTeaser = "허가받은 암스테르담 주방의 오늘 유료 주문과 매출 장부를 확인하세요."
+		end
+		add({key="tavern-recipe:"..here,name=entryName,region="shared",category="research",
+			nodes=stages,openKind="tavernRecipe",teaser=entryTeaser,complete=lessonDone==3 and not amsterdamRunning})
 	end
 	local mineCase=view.stockholmIronEpisode
 	if mineCase and mineCase.id==IronEpisode.id and normalPort(ctx,IronEpisode.port) then
@@ -592,10 +901,12 @@ function J.focusQuest(stories, id)
 	return match
 end
 
+local INDEPENDENT_CATEGORY={battle=true,explore=true,history=true,legend=true}
+
 function J.filtered(stories,filter)
 	local out={}
 	for _, r in stories do
-		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category) then
+		if (not filter.region or r.region==filter.region) and (not filter.category or r.category==filter.category or (filter.category=="independent" and INDEPENDENT_CATEGORY[r.category])) then
 			for _, path in r.variants or {r} do
 				if (not filter.status or path.status==filter.status) and (not filter.localOnly or path.here) then
 					table.insert(out,r)

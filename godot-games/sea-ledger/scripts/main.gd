@@ -1,0 +1,2038 @@
+extends Node3D
+const WardrobeCapture = preload("res://scripts/wardrobe_capture_gate.gd")
+const Explore = preload("res://scripts/explore.gd")
+const Quests = preload("res://scripts/quests.gd")
+const PortCity = preload("res://scripts/port_city.gd")
+## 바다의 장부 S1 첫 장면: 바다·하늘·항구·배 조종·입항.
+## 데이터는 로블록스판 Luau에서 뽑은 data/ports.json 을 읽는다(숫자를 여기서 고치지 않는다).
+
+# 바다 v2: 큰 너울 → 잔물결 6겹(방향·가파름·파장). 셰이더와 배 부력이 같은 값을 쓴다.
+const WAVES := [Vector4(1.0, 0.35, 0.10, 62.0), Vector4(0.7, 0.9, 0.09, 41.0), Vector4(-0.5, 1.0, 0.08, 27.0),
+	Vector4(0.2, -1.0, 0.06, 17.0), Vector4(-0.9, -0.3, 0.05, 11.0), Vector4(0.6, -0.6, 0.04, 7.0)]
+# S2: 두 항구 사이 왕복 교역(세계 지도·항로는 S3). 위치는 장면 좌표(m).
+# S3: 3D 장면에는 지금 머무는 항구 하나만 둔다. 먼 바다 이동은 세계 지도(map_ui)에서 하루씩 진행한다.
+const PORTS := [
+	{"id": "home", "center": Vector3(0, 0, -260), "houses": ["amsterdam_house_2", "veracruz_house_merchant", "amsterdam_house_3", "veracruz_house_villa", "amsterdam_house_2", "veracruz_house_merchant"]},
+]
+
+var ports_data: Dictionary = {}
+var ship: Node3D
+var ship_speed := 0.0
+var ship_heading := 0.0
+var ship_length := 20.0
+var ship_draft := 0.0
+var ship_beam := 8.0
+var ocean_mat: ShaderMaterial
+var local_environment: Environment
+var local_sun: DirectionalLight3D
+var local_weather_port := ""
+var local_weather_day := -1
+var trail: Array = []        # 항적 점 [x, z, 생성 시각, 속도]
+var trail_timer := 0.0
+var bow_spray: CPUParticles3D
+var heave_vel := 0.0
+var cam: Camera3D
+var cam_yaw := 0.0
+var hud_title: Label
+var hud_panel: PanelContainer
+var hud_val := {}
+var hud_face: Array = []
+var hud_prompt: Label
+var port_center := Vector3(0, 0, -260)
+var near_port := ""
+var last_port := "lisbon"
+var market: Control
+var shot_market := false
+var shot_ledger := false
+var shot_map := false
+var shot_grow := false
+var shot_title := false
+var shot_port := false
+var shot_battle := false
+var shot_choice := false
+var shot_quest := false
+var shot_quest_scene := ""
+var shot_yard := false
+var shot_foreign := false
+var shot_permit := false
+var shot_detail := false
+var shot_haggle := ""
+var shot_invest := false
+var choice_ui: Control
+var title_ui: Control
+var wardrobe_router: Control
+var map_ui: Control
+var map_btn: Button
+var ledger_ui: Control
+var shot_path := ""
+var shot_frames := 0
+var docked := false
+var touch: Control
+var quality := "high"
+
+func _ready() -> void:
+	var wardrobe_shot := "--shot-ui=wardrobe" in OS.get_cmdline_user_args()
+	if wardrobe_shot:
+		var request := WardrobeCapture.inspect(OS.get_cmdline_user_args(), GameState.no_save, DisplayServer.get_name()!="headless")
+		if request.has("reason"):
+			_wardrobe_capture_refused(request.reason)
+			return
+		L.lang=request.lang
+		L._apply_fonts()
+		L.changed.emit()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot="):
+			shot_path = a.substr(7)
+		if a.begins_with("--lang=") and not wardrobe_shot:
+			L.set_lang(a.substr(7))
+		if a == "--test-events":
+			_smoke_events()
+			return
+		if a == "--playtest":
+			var bot = load("res://scripts/playtest_bot.gd").new()
+			add_child(bot)
+			var all_ok := true
+			for nid in GameState.data.get("Nations", {}).keys():
+				var res: Dictionary = bot.run(str(nid))
+				print("PLAYTEST " + JSON.stringify(res))
+				all_ok = all_ok and str(res.stuck).contains("Q_UNPORTED")
+			print("PLAYTEST_SUMMARY prologue_reachable=%s" % all_ok)
+			get_tree().quit()
+			return
+		if a.begins_with("--port="):
+			GameState.port_id = a.substr(7)  # 촬영·검사용: 다른 항구 3D 를 바로 본다
+		if a == "--shot-invest":
+			shot_invest = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a.begins_with("--shot-haggle="):
+			shot_haggle = a.substr(14)
+			shot_market = true
+		if a == "--shot-detail":
+			shot_detail = true
+			shot_market = true
+		if a == "--shot-permit":
+			shot_permit = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-foreign":
+			shot_foreign = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a.begins_with("--shot-quest-scene="):
+			shot_quest_scene = a.get_slice("=", 1)
+			shot_quest = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-quest":
+			shot_quest = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-yard":
+			shot_yard = true
+			shot_market = true
+			GameState.new_game("portugal")
+		if a == "--shot-choice":
+			shot_choice = true
+			GameState.new_game("portugal")
+		if a == "--shot-battle":
+			shot_battle = true
+			GameState.new_game("portugal")
+		if a == "--shot-port":
+			shot_port = true
+		if a == "--shot-title":
+			shot_title = true
+		if a == "--shot-grow":
+			shot_grow = true
+			shot_map = true
+		if a == "--shot-map":
+			shot_map = true
+			GameState.new_game("portugal")
+		if a == "--shot-ledger":
+			shot_ledger = true
+			GameState.new_game("portugal")
+		if a == "--shot-market":
+			shot_market = true
+			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
+	ports_data = _load_json("res://data/ports.json")
+	_read_quality()   # 도시를 짓기 전에 정해야 폰용 가벼운 도시가 된다
+	_build_environment()
+	_build_ocean()
+	_refresh_local_weather()
+	_build_port(GameState.port_id)
+	_build_ship()
+	_build_camera()
+	_build_hud()
+	_build_title()
+	_apply_quality()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot-explore="):   # 촬영: 탐험 지형(아직 게임 메뉴에는 연결 안 됨)
+			_shot_explore(a.substr(15))
+		if a.begins_with("--shot-ui="):   # 촬영: codex·codex_entry·flip·reward·explore·explore_tab
+			_shot_ui(a.substr(10))
+		if a.begins_with("--gallery="):   # 항구 화보·성능 측정(노트북 GPU)
+			var g: Node = load("res://scripts/port_gallery.gd").new()
+			g.out = a.substr(10)
+			for b in OS.get_cmdline_user_args():
+				if b.begins_with("--ports="):
+					g.only = b.substr(8).split(",")
+			if title_ui:
+				title_ui.visible = false
+			add_child(g)
+
+# 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
+func _build_title() -> void:
+	if shot_path != "" and not shot_title:
+		if ledger_ui: ledger_ui.begin_session()
+		return
+	var tl := CanvasLayer.new()
+	tl.layer = 20
+	add_child(tl)
+	title_ui = load("res://scripts/title_ui.gd").new()
+	title_ui.wardrobe_router = wardrobe_router
+	tl.add_child(title_ui)
+	title_ui.started.connect(func():
+		if ledger_ui: ledger_ui.begin_session()
+		_set_captain_hud_portrait(wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()) if is_instance_valid(wardrobe_router) else load("res://scripts/faces.gd").hero())
+		_snap_captain()
+		near_port = GameState.port_id
+		_build_port(GameState.port_id)   # 고른 나라의 항구에서 시작
+		_refresh_local_weather()
+		if market: market.refresh())
+
+# 빠른 검사: 항해 사건 33종 효과를 양 끝 값으로 한 번씩 적용해 값이 망가지지 않는지(빌드 서버에서도 실행)
+func _smoke_events() -> void:
+	GameState.new_game("portugal")
+	var ok := 0
+	var bad := 0
+	for e in Voyage.EVENT_WEIGHTS:
+		for amt in [0.1, 50.0]:
+			GameState.apply_voyage_event({"kind": e[0], "amount": amt}, Combat.lcg(7))
+			if GameState.hull < 1 or GameState.crew < 1 or GameState.supplies < 0 or GameState.morale < 0 or GameState.morale > 100 or GameState.coins < 0:
+				bad += 1
+				printerr("SMOKE_BAD ", e[0])
+			else:
+				ok += 1
+	var got: Array = []
+	if not GameState.grant_card("zoo_orca", "voyage", got) or GameState.grant_card("zoo_orca", "voyage", got):
+		bad += 1  # 처음엔 등록되고 두 번째는 막혀야 한다
+		printerr("SMOKE_BAD card")
+	GameState.new_game("portugal")
+	GameState.hull = 10
+	GameState.crew = 5
+	GameState.supplies = 0
+	var r1: Array = GameState.repair()
+	var r2: Array = GameState.resupply("both")
+	if r1[0] != "SVC_REPAIR_OK" or GameState.hull <= 10 or GameState.crew <= 5 or GameState.supplies <= 0 or GameState.coins < 0:
+		bad += 1
+		printerr("SMOKE_BAD services ", r1, " ", r2)
+	var dep: Array = []
+	GameState.voyage_depart(20, 999, dep)
+	GameState.voyage_scurvy(20, "storm", dep)
+	# 조선소: 리스본에서 플루트선 = 1800 - floor(0*0.5), 원판 BuyShip
+	GameState.new_game("portugal")
+	GameState.coins = 3000
+	var by: Array = GameState.buy_ship("fluyt")
+	if by[0] == "SHIP_BOUGHT" and GameState.coins == 1200 and GameState.ship_id == "fluyt" and GameState.hull == 120:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD buy_ship ", by, " coins=", GameState.coins)
+	# 항만청 면허: 리스본, 명성 30·돈 300 → 연안 면허(원판 BuyLicense)
+	GameState.new_game("portugal")
+	GameState.fame = 29
+	var l0: Array = GameState.buy_license()
+	GameState.fame = 30
+	GameState.coins = 300
+	var l1: Array = GameState.buy_license()
+	if l0[0] == "LIC_FAME" and l1[0] == "LIC_GOT" and GameState.license == 1 and GameState.coins == 0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD license ", l0, l1)
+	# 왕궁 알현: 리스본, 명성 49 거절 → 50이면 기사 +300, 판매가는 0.5% 비율만큼(원판 Audience·titleBonus)
+	GameState.new_game("portugal")
+	GameState.fame = 49
+	var a0: Array = GameState.audience()
+	GameState.fame = 50
+	var c0: int = GameState.coins
+	var sp0: int = GameState.sell_price("lisbon", "spice")
+	var a1: Array = GameState.audience()
+	var sp1: int = GameState.sell_price("lisbon", "spice")
+	if a0[0] == "AUD_NEED" and a1[0] == "AUD_GOT" and GameState.title == 1 and GameState.coins == c0 + 300 and sp1 >= sp0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD audience ", a0, a1, " ", sp0, "->", sp1)
+	# 항구 투자: 리스본 300+300 → 600 = 교역 거점(500), 명성 +6, 선원 단가 floor(8*0.95)=7, 작위는 투자 300으로도(원판 Invest·cost·courtTitle)
+	GameState.new_game("portugal")
+	GameState.coins = 1000
+	var f0: int = GameState.fame
+	GameState.invest(300)
+	var iv: Array = GameState.invest(300)
+	var bad_amt: Array = GameState.invest(500)
+	var aud: Array = GameState.audience()
+	if GameState.harbor_level("lisbon") == 2 and GameState.fame == f0 + 6 and GameState.svc_cost(8) == 7 and bad_amt[0][0] == "INV_BAD" and iv.size() == 3 and aud[0] == "AUD_GOT":
+		ok += 1
+	else:
+		bad += 1
+		print("BAD invest lv=", GameState.harbor_level("lisbon"), " ", iv, bad_amt, aud)
+	# 항구 자연 성장·세금: 리스본 1000 투자 상태로 100일 만에 재입항 → 1517 활력 1.43×파동 ≥0.5 라 성장, 세금 = floor(누적*0.0006*100)
+	GameState.new_game("portugal")
+	GameState.harbor = {"lisbon": 1000}
+	GameState.harbor_seen = {"lisbon": 0}
+	GameState._grow_port = "london"
+	GameState.port_id = "lisbon"
+	GameState.day = 100
+	var hc0: int = GameState.coins
+	var hm: Array = GameState.harbor_grow()
+	var hm2: Array = GameState.harbor_grow()  # 같은 항구에선 다시 안 돎
+	var hv: int = int(GameState.harbor.lisbon)
+	var keys := hm.map(func(x): return x[0])
+	if hv > 1000 and keys.has("HG_GROW") and keys.has("HG_TAX") and GameState.coins == hc0 + int(floor(hv * 0.0006 * 100)) and hm2.is_empty():
+		ok += 1
+	else:
+		bad += 1
+		print("BAD harbor_grow ", hm, " inv=", hv, " coins=", GameState.coins - hc0)
+	# 우호도·관세·특산품: 포르투갈로 런던(외국) 특산은 잠김 → 판매 관세 5%, 매출/150 만큼 우호도 → 25 되면 열림(원판 Trade)
+	GameState.new_game("portugal")
+	var lgood := ""
+	for g in GameState.port("london").get("produces", []):
+		if GameState.data.Goods.has(g):
+			lgood = g
+			break
+	var locked0 := not GameState.buy_lock("london", lgood).is_empty()
+	var home_ok := GameState.buy_lock("lisbon", "salt").is_empty()
+	GameState.cargo = {"pepper": 10}
+	GameState.basis = {"pepper": 1.0}
+	var cb: int = GameState.coins
+	GameState.sell("london", "pepper", 10)
+	var t1: int = GameState.last_tariff
+	var rp1: float = GameState.rep_of("london")
+	GameState.rep["england"] = 25.0
+	var open1 := GameState.buy_lock("london", lgood).is_empty()
+	if locked0 and home_ok and t1 > 0 and rp1 > 0.0 and open1 and GameState.coins > cb:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD rep_tariff ", lgood, " ", locked0, home_ok, " t=", t1, " r=", rp1, " ", open1, " ", GameState.port("london").get("country"))
+	# 길드 허가증: 리스본 명품은 본국이어도 허가증 필요 → 수요품 6개 납품 → 보상 200·명성 8·허가증, 명품은 허가증+(우호도 50 또는 투자 3단계)
+	GameState.new_game("portugal")
+	var pq: Dictionary = GameState.permit_quest("lisbon")
+	var prem := GameState.premium_of("lisbon")
+	var pl0 := not GameState.buy_lock("lisbon", prem).is_empty()
+	GameState.cargo = {str(pq.goodId): 6}
+	var pc0: int = GameState.coins
+	var pf0: int = GameState.fame
+	var ti: Array = GameState.permit_turn_in()
+	var cl: Array = GameState.permit_claim()
+	var pl1 := not GameState.buy_lock("lisbon", prem).is_empty()  # 허가증만으론 아직(우호도·투자 조건)
+	GameState.harbor = {"lisbon": 2000}
+	var pl2 := GameState.buy_lock("lisbon", prem).is_empty()
+	var pepper_ok := GameState.buy_lock("lisbon", "pepper").is_empty()  # 튜토리얼 후추
+	if pl0 and ti[0] == "PQ_DELIVERED" and cl[0] == "PQ_DONE" and GameState.coins == pc0 + 200 and GameState.fame == pf0 + 8 and pl1 and pl2 and pepper_ok:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD permit ", prem, " ", pl0, ti, cl, pl1, pl2, pepper_ok)
+	# 경력: 이익 판매 → 교역 경험치 floor(이익/8)+1, 교역 Lv2(60) 넘으면 판매 비율 +0.5%, 전투 승리 경험치(원판 Careers·gainXp)
+	GameState.new_game("portugal")
+	GameState.cargo = {"pepper": 10}
+	GameState.basis = {"pepper": 1.0}
+	var sr0: float = GameState.sell_rate("lisbon") if GameState.has_method("sell_rate") else 0.0
+	GameState.sell("lisbon", "pepper", 10)
+	var txp: int = int(GameState.careers.trade.xp) + (Careers.xp_for_next(1) if int(GameState.careers.trade.level) >= 2 else 0)
+	var bmsg: Array = GameState.battle_settle({"winner": "a", "reason": "sunk", "a": {"hull": 80, "crew": 18}}, 1)
+	if txp > 0 and int(GameState.careers.battle.xp) == 55 and Careers.sell_bonus(int(GameState.careers.trade.level)) >= 0.0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD careers ", GameState.careers, bmsg, sr0)
+	# 치안: 리스본(유럽 70) 순찰 200 → 82, 10일 쿨, 하루 0.5씩 70으로, 판매 보너스 (v-50)*0.0004, 첫 작위는 순찰로도(원판 Order·courtMerit)
+	GameState.new_game("portugal")
+	GameState.coins = 1000
+	var o0: float = GameState.order_current("lisbon")
+	var op: Array = GameState.order_patrol()
+	var op2: Array = GameState.order_patrol()
+	var o1: float = GameState.order_current("lisbon")
+	GameState.day += 4
+	var o2: float = GameState.order_current("lisbon")
+	var oa: Array = GameState.audience()
+	if is_equal_approx(o0, 70.0) and op[0] == "ORDER_DONE" and op2[0] == "ORDER_COOLDOWN" and is_equal_approx(o1, 82.0) and is_equal_approx(o2, 80.0) and oa[0] == "AUD_GOT" and is_equal_approx(GameState.order_sell_bonus("lisbon"), 30.0 * 0.0004):
+		ok += 1
+	else:
+		bad += 1
+		print("BAD order ", o0, op, op2, o1, " ", o2, oa)
+	# 흥정: 리스본 후추 한 번만, 12% 성공 → 다음 구매 합계 floor(합*0.88), 한 번 쓰면 사라짐(원판 HagglePlay·Buy deal)
+	GameState.new_game("portugal")
+	GameState.coins = 5000
+	var hgs1 := GameState.haggle_start("pepper")
+	var hgs2 := GameState.haggle_start("pepper")
+	GameState.haggle_finish("pepper", 12)
+	var hgp: int = GameState.buy_price("lisbon", "pepper")
+	var hgc0: int = GameState.coins
+	GameState.buy("lisbon", "pepper", 1)
+	var hgpaid: int = hgc0 - GameState.coins
+	var hgp2: int = GameState.buy_price("lisbon", "pepper")
+	var hgc1: int = GameState.coins
+	GameState.buy("lisbon", "pepper", 1)
+	var hgpaid2: int = hgc1 - GameState.coins
+	if hgs1 and not hgs2 and hgpaid == maxi(1, int(floor(hgp * 0.88))) and hgpaid2 == hgp2 and GameState.haggle_deal_pct("pepper") == 0 and TradeMath.reel_grade(3.0) == 12 and TradeMath.reel_grade(1.0) == 0:
+		ok += 1
+	else:
+		bad += 1
+		print("BAD haggle ", hgs1, hgs2, " ", hgp, " ", hgpaid, " ", hgpaid2)
+	# 퀘스트: 포르투갈 서막 1장(포르투 소금 6 납품) → 2장 열림, 다른 나라 서막·미이식 종류는 안 보임(원판 visible·TurnIn·payout)
+	GameState.new_game("portugal")
+	var qz := Quests.by_id("pr_portugal_1")
+	var qv0 := GameState.quest_visible(Quests.by_id("pr_portugal_2"))
+	var qe := GameState.quest_visible(Quests.by_id("pr_england_1"))
+	var qu := GameState.quest_visible(Quests.by_id("pr_portugal_4"))
+	GameState.port_id = "lisbon"
+	var qt0: Array = GameState.quest_turn_in("pr_portugal_1")
+	GameState.port_id = "porto"
+	GameState.cargo = {"salt": 4}
+	var qt1: Array = GameState.quest_turn_in("pr_portugal_1")
+	var qc0: Array = GameState.quest_claim("pr_portugal_1")
+	GameState.cargo = {"salt": 9}
+	var qt2: Array = GameState.quest_turn_in("pr_portugal_1")
+	var qcoins := GameState.coins
+	var qc1: Array = GameState.quest_claim("pr_portugal_1")
+	if qv0 == "Q_NEED_AFTER" and qe == "Q_NEED_NATION" and qu == "Q_NEED_AFTER" and qt0[0] == "Q_NEED_PORT" and qt1[0] == "Q_DELIVERED" and qc0[0] == "Q_NOT_YET" and int(qt2[1].n) == 2 and int(GameState.cargo.get("salt", 0)) == 7 and qc1[0][0] == "Q_DONE_MSG" and GameState.coins == qcoins + int(qz.rewardCoins) and GameState.quest_visible(Quests.by_id("pr_portugal_2")) == "":
+		ok += 1
+	else:
+		bad += 1
+		print("BAD quest ", qv0, qe, qu, qt0, qt1, qc0, qt2, qc1)
+	# 지식 보고: 처음부터 열린 천문학의 선행 없는 지식 3장 발견(지금 고도판 항해 발견은 지리·동물·신화뿐이라 그 학문들은 원판대로 닫혀 있음) → 서재 보고 → 이해 3·명성=등급표·돈=명성×8, 서막 4장(understand 3) 완수 가능(원판 ReportKnowledge·status)
+	GameState.new_game("portugal")
+	var kmy: Array = []
+	for kn in GameState.Knowledge.data().nodes:
+		if str(kn.disc) == "astronomy" and (kn.needs as Array).is_empty() and GameState.Knowledge.discipline_open({}, "astronomy") and kmy.size() < 3:
+			kmy.append(str(kn.id))
+	for kid in kmy:
+		GameState.discovered[kid] = true
+	var kf0 := GameState.fame
+	var kc0 := GameState.coins
+	var kr: Array = GameState.report_knowledge()
+	var kexp := 0
+	for kid in kmy:
+		kexp += int(GameState.Knowledge.data().fame.get(str(GameState.Knowledge.data().rarity.get(kid, "Common")), 3))
+	var kq := Quests.by_id("pr_portugal_4")
+	if kmy.size() == 3 and kr[0][0] == "KN_HEAD" and GameState.Knowledge.understood_count(GameState.reported) == 3 and GameState.fame - kf0 == kexp and GameState.coins - kc0 == kexp * 8 and GameState.quest_progress(kq) >= 3 and GameState.report_knowledge()[0][0] == "KN_NONE":
+		ok += 1
+	else:
+		bad += 1
+		print("BAD knowledge ", kmy, kr, GameState.fame - kf0, kexp)
+	for part in [_smoke_story(), _smoke_life(), _smoke_naval()]:
+		ok += part[0]
+		bad += part[1]
+	print("SMOKE_EVENTS ok=%d bad=%d depart_msgs=%d crew=%d morale=%d" % [ok, bad, dep.size(), GameState.crew, GameState.morale])
+	GameState.new_game("portugal")
+	get_tree().quit(1 if bad > 0 else 0)
+
+# 이야기 엔진 검사: 원판 규칙(빚·단계 보상·동료 자리·호감·항구 이야기·역사 사건·갈래)이 그대로 도는지
+func _smoke_story() -> Array:
+	var G = GameState
+	var S = G.Saga
+	var r := [0, 0]
+	var check := func(name: String, good: bool, info: Variant = "") -> void:
+		if good: r[0] += 1
+		else:
+			r[1] += 1
+			print("BAD story ", name, " ", info)
+	for nid in G.data.Nations:   # 열다섯 나라 모두: 오프닝·동료·날짜 사건 10개·길잡이가 비지 않음
+		G.new_game(nid)
+		S.drama_start("who")
+		var j: Array = S.recruit(str(S.data().origin[nid]))
+		G.day = 28
+		S.settle()
+		var g: Dictionary = S.guide()
+		check.call("nation " + nid, j[0] == "CR_JOIN" and int(S.drama().debt) == 3000 and S.drama().pending.size() == 10 and int(S.drama().clues) >= 2 and str(g.get("text", "")) != "", [j, S.drama(), g])
+	G.new_game("portugal")
+	S.drama_start("repay")
+	check.call("prologue waits for debt", G.quest_visible(Quests.by_id("pr_portugal_1")) == "Q_NEED_DEBT")
+	check.call("debt port and coins", S.pay_block()[0] == "DR_PAY_COIN")
+	S.drama()["first_profit"] = 5
+	var c0: int = G.coins
+	S.settle()
+	S.settle()
+	check.call("stage reward once", G.coins == c0 + 150, G.coins - c0)
+	G.coins = 3100
+	var paid: Array = S.pay()
+	check.call("pay", paid[0] == "DR_PAID" and G.coins == 100 and G.quest_visible(Quests.by_id("pr_portugal_1")) == "", paid)
+	S.recruit("n_portugal")
+	check.call("seat match speed", absf(S.speed_mult() - (1.0 + 0.05 * 1.2)) < 1e-6, S.speed_mult())
+	S.seat("n_portugal", "gunner")
+	check.call("seat mismatch speed", absf(S.speed_mult() - (1.0 + 0.05 * 0.6)) < 1e-6, S.speed_mult())
+	S.talk("n_portugal", func(): return 0.0)
+	S.talk("n_portugal", func(): return 0.0)
+	check.call("talk once a day", S.affinity("n_portugal") == 2)
+	# 항구 이야기: 런던 엘리너의 사연 → 한 번만, 돈·명성은 원판 값
+	G.port_id = "london"
+	G.fame = 10
+	var e: Dictionary = S.event("h_england_1")
+	var m: Dictionary = S.story_choose("h_england_1", 0)
+	check.call("story", S.story_block(e) == "seen" and m.ok and G.fame == 14 and not S.story_choose("h_england_1", 0).ok, m)
+	# 역사 사건: 1517년 10월(270일째)에 닥침, 명성 25·두카트 -200, 한 번만
+	G.day = 269
+	G.saga.auto_port = ""
+	var h0: String = S.hist_tick()
+	G.day = 270
+	G.coins = 500
+	var h1: String = S.hist_tick()
+	var f0: int = G.fame
+	var hr: Dictionary = S.hist_choose(0, func(): return 0.0)
+	check.call("history", h0 == "" and h1 == "reformation_95" and hr.ok and G.coins == 300 and G.fame == f0 + 25 and G.saga.history.seen.has("reformation_95"), [h0, h1, hr])
+	# 서막을 마치면 본편이 열린다
+	var before: int = G.quest_board().size()
+	for i in 4:
+		G.quests_done["pr_portugal_%d" % (i + 1)] = true
+	var after: int = G.quest_board().size()
+	check.call("chapters open", after > before + 20, [before, after])
+	# 갈래: 고르면 완수, 두 번 고를 수 없음
+	var cq: Dictionary = {}
+	var LR = load("res://scripts/land_rules.gd")
+	var lp: Dictionary = LR.new_player()
+	var l3 := [LR.try_move(lp, "rush", 0.0)[1], LR.try_move(lp, "rush", 0.3)[1], LR.try_move(lp, "rush", 0.6)[1], LR.try_move(lp, "rush", 0.9)[1]]
+	lp.parry_at = 1.0
+	var lh1: Array = LR.take_hit(lp, 20.0, 1.2)
+	lp.guard = true
+	var lh2: Array = LR.take_hit(lp, 20.0, 2.0)
+	LR.try_move(lp, "dodge", 3.0)
+	var lh3: Array = LR.take_hit(lp, 20.0, 3.3)
+	var le: Dictionary = LR.new_enemy("shield")
+	var ld: Array = LR.damage(le, 1.0, {"blocked": true})
+	var lb: Dictionary = LR.new_enemy("boss")
+	lb.hp = lb.max * 0.3
+	check.call("land_rules", l3 == [1.0, 1.0, 1.6, 1.0] and lh1 == [0, true] and lh2 == [6, false] and lh3 == [0, false] and is_equal_approx(lp.stamina, 90.0) and LR.enemy_hp("grunt") == 94 and LR.enemy_hp("boss") == 1980 and ld[0] == 3 and LR.boss_grow(lb).size() == 3 and LR.phase(lb) == 3 and LR.category("해군 포수") == "gunner", [l3, lh1, lh2, lh3, ld])
+	var CLk = load("res://scripts/captain_look.gd")
+	var lk0: Dictionary = load("res://scripts/human.gd").for_nation("korea")
+	lk0.dye["hose"] = Color(0.2, 0.3, 0.4)
+	var lk1: Dictionary = CLk.clean(JSON.parse_string(JSON.stringify(CLk.pack(lk0))))
+	var lk2: Dictionary = CLk.clean({"sex": "../x", "arms": "nuke", "morph": {"jaw": 99}, "height": 9.0, "dye": {"hose": "red"}, "acc": [1, "zzz"], "hair": 3})
+	check.call("captain_look", lk1.hair == lk0.hair and lk1.outfit == lk0.outfit and lk1.dye.hose.is_equal_approx(Color(0.2, 0.3, 0.4)) and lk2.sex == "m" and lk2.arms == "" and lk2.morph.jaw == 1.0 and lk2.height <= 1.1 and lk2.dye.is_empty() and lk2.acc.is_empty() and CLk.clean([]).is_empty(), lk2)
+	for q in Quests.all():
+		if str(q.kind) == "choice" and Quests.unported(q) == "" and q.get("after") == null:
+			if q.get("portId") != null: G.port_id = str(q.portId)
+			if G.quest_visible(q) == "":
+				cq = q
+				break
+	if not cq.is_empty():
+		var c1: Array = G.quest_choose(str(cq.id), 0)
+		check.call("choice", c1[0] == "Q_CHOSEN" and G.quest_progress(cq) == 1 and G.quest_choose(str(cq.id), 1)[0] == "Q_CANT", c1)
+	# 저장 왕복과 옛 저장
+	var js: Variant = JSON.parse_string(JSON.stringify(G.saga))
+	var back: Dictionary = S.restore(js)
+	check.call("save roundtrip", back.companions == ["n_portugal"] and int(back.drama.debt) == 3000 and back.history.seen.has("reformation_95"), back)
+	check.call("old save", S.restore(null).companions.is_empty() and S.restore({"companions": ["없는사람"], "history": 3}).companions.is_empty())
+	return r
+
+
+# 직접 조종 해전 검사: 주사위를 0.5 로 묶고 다 맞히면 원판 자동 해전과 한 칸도 다르지 않아야 한다
+func _smoke_naval() -> Array:
+	var r := [0, 0]
+	var check := func(name: String, good: bool, info: Variant = "") -> void:
+		if good: r[0] += 1
+		else:
+			r[1] += 1
+			print("BAD naval ", name, " ", info)
+	var half := func() -> float: return 0.5
+	var me: Dictionary = GameState.player_fighter()
+	me.hull = me.maxHull
+	me.crew = me.maxCrew
+	var foe: Dictionary = Combat.pirate(3, half)
+	var auto: Dictionary = Combat.run(me, foe, half)
+	var n = load("res://scripts/naval_rules.gd").new()
+	n.setup(me, foe, half, 3)
+	var out: Array = []
+	for i in Combat.RANGED_ROUNDS:   # 원판과 같은 차례: 나 → 적
+		for w in [[n.a, n.b], [n.b, n.a]]:
+			var v: Dictionary = n.volley(w[0], w[1], _peek(n, w[0]), 0.5)
+			for k in 4:
+				n.hit(w[1], v, 4)
+			w[1].f.hull = roundf(w[1].f.hull * 1000.0) / 1000.0
+			w[1].f.crew = roundf(w[1].f.crew * 1000.0) / 1000.0
+		out = n.down()
+		if not out.is_empty(): break
+	if out.is_empty(): out = n.before_board()
+	while out.is_empty():
+		n.board_round(_peek(n, n.a, "boarding"), 0.5)
+		out = n.board_over()
+	check.call("same as original", out[0] == auto.winner and out[1] == auto.reason and absf(float(n.a.f.hull) - float(auto.a.hull)) < 0.01 and absf(float(n.b.f.crew) - float(auto.b.crew)) < 0.01, [out, auto.winner, auto.reason, n.a.f.hull, auto.a.hull, n.b.f.crew, auto.b.crew])
+	n.setup(me, foe, half, 3)
+	var v2: Dictionary = n.volley(n.a, n.b, "", 1.0)
+	check.call("miss does nothing", float(n.b.f.hull) == float(foe.hull))
+	n.hit(n.b, v2, 10)
+	check.call("one ball of ten", absf(float(foe.hull) - float(n.b.f.hull) - float(v2.hull) / 10.0) < 1e-6)
+	# 선단: 화물칸·포·선체 합, 피해 나눔(원판 식), 유지비를 못 내면 한 척이 떠남
+	var keep: Array = [GameState.coins, GameState.hull, GameState.ship_id, GameState.saga.get("fleet")]
+	var F = GameState.Fleet
+	GameState.ship_id = "caravel"
+	GameState.hull = 100
+	GameState.saga.fleet = {"ships": [{"id": "carrack", "hull": 200}, {"id": "cog", "hull": 100}], "escorts": 1, "form": "crane"}
+	check.call("fleet sums", F.cannons() == int((8 + 3) * 0.6) + int(6 * 0.6) and F.hull() == 150 and GameState.player_fighter().hull == 250 and F.speed(7.0) == 5.0 and F.daily() == 65, [F.cannons(), F.hull(), F.daily()])
+	check.call("fleet damage", F.share_damage(100, 190.0) == 64 and int(F.st().ships[0].hull) == 176, F.st())
+	GameState.coins = 10
+	var um: Array = []
+	F.upkeep(3, um)
+	F.upkeep(3, um)
+	check.call("fleet upkeep", um[0][0] == "FL_ESC_GONE" and um[1][0] == "FL_GONE" and F.size() == 1, um)
+	GameState.coins = keep[0]
+	GameState.hull = keep[1]
+	GameState.ship_id = keep[2]
+	GameState.saga.fleet = keep[3]
+	var SF = load("res://scripts/ship_feel.gd")
+	check.call("ship skills", SF.special("geobukseon").id == "dash" and SF.special("junk").id == "guard" and SF.special("ship_of_line").name == "SF_LINE" and SF.wind("geobukseon", -1.0) == 1.0)
+	check.call("flee", absf(n.flee_chance() - clampf(0.5 + (float(me.speed) - 7.0) * 0.08, 0.15, 0.9)) < 1e-9)
+	return r
+
+## 원판 _pick 은 차례가 올 때 재사용을 먼저 하나 줄이고 고른다 → 줄어든 뒤 준비될 기술
+func _peek(n, who: Dictionary, phase := "ranged") -> String:
+	for id in who.f.skills:
+		var s: Dictionary = Combat.load_data().Skills.get(id, {})
+		if not s.is_empty() and (s.phase == "any" or s.phase == phase) and int(who.cd.get(id, 0)) <= 1 and not s.steamOnly:
+			return id
+	return ""
+
+
+# 생활 엔진 검사: 원판 추출 표본 대조 + 조업·사냥·요리·공방·농사를 처음부터 끝까지
+func _smoke_life() -> Array:
+	var G = GameState
+	var S = G.Saga
+	var F = G.Life
+	var r := [0, 0]
+	var check := func(name: String, good: bool, info: Variant = "") -> void:
+		if good: r[0] += 1
+		else:
+			r[1] += 1
+			print("BAD life ", name, " ", info)
+	var miss: Array = F.self_test()
+	check.call("original samples", miss.is_empty(), miss.slice(0, 3))
+	G.new_game("portugal")
+	S.drama_start("repay")
+	# 조업: 무리 1(3마리) 완벽 + 무리 2(2마리) 서툼 = 4마리, 같은 무리 두 번·시간 초과는 무효, 하루 세 번
+	var run: Dictionary = F.fish_start(1)
+	var res: Dictionary = F.fish_finish(run, [{"i": 0, "q": 1.0}, {"i": 0, "q": 1.0}, {"i": 1, "q": 0.5}], 60.0)
+	check.call("fish", int(G.cargo.get("fish", 0)) == 4 and F.count("catch", "fish") == 4 and res.n == 2, [res, G.cargo])
+	var short: Dictionary = F.fish_finish(run, [{"i": 2, "q": 1.0}, {"i": 3, "q": 1.0}], 4.5)
+	check.call("fish time cap", short.n == 1, short)
+	F.fish_start(2)
+	F.fish_start(3)
+	check.call("fish daily", F.fish_start(4).is_empty() and F.left_today("catch") == 0)
+	var c0: int = G.coins
+	S.settle()
+	check.call("gather stage", G.coins == c0 + 150, G.coins - c0)
+	# 사냥: 사슴 머리 명중 가죽 2·보급 3
+	G.cargo = {}
+	G.basis = {}
+	var s0: int = G.supplies
+	var h: Dictionary = F.hunt_finish({"spawns": ["deer", "quail"]}, [{"i": 0, "head": true}, {"i": 1, "head": false}], 30.0)
+	check.call("hunt", int(G.cargo.get("leather", 0)) == 2 and G.supplies == s0 + 4 and F.count("hunt") == 2 and int(G.saga.hunted.deer) == 1, [h, G.cargo])
+	# 의뢰: 시작 전 활동은 안 세고, 시작한 뒤 잡은 것만 센다
+	G.port_id = "bergen"
+	var q := Quests.by_id("q_life_bergen_cod_1")
+	var v0: String = G.quest_visible(q)
+	G.quest_start("q_life_bergen_cod_1")
+	var p0: int = G.quest_progress(q)
+	F.record("catch", "fish", 6)
+	check.call("life quest", v0 == "" and p0 == 0 and G.quest_progress(q) == 6 and G.quest_claim("q_life_bergen_cod_1")[0][0] == "Q_DONE_MSG", [v0, p0])
+	# 요리: 치즈 우유 수프에 생선 더하기 → 새 레시피, 재료는 줄지 않음, 같은 조합은 거절, 상극은 실패
+	G.port_id = "amsterdam"
+	G.cargo = {"fish": 1, "wine": 1}
+	var d1: Dictionary = F.develop("base:amsterdam", "add", 0, "fish")
+	var d2: Dictionary = F.develop("base:amsterdam", "add", 0, "fish")
+	var d3: Dictionary = F.develop("base:amsterdam", "add", 0, "wine")
+	check.call("cook", d1.ok and d2.why == "CK_KNOWN" and d3.why == "CK_FAIL_CLASH" and int(G.cargo.fish) == 1 and F.count("cook") == 1, [d1, d2, d3])
+	# 공방: 런던 연구 → 보고 → 주문 → 양모 4 → 암스테르담 납품 → 정식 공방에서 양모 2로 직물 1
+	G.port_id = "london"
+	G.cargo = {"wool": 8}
+	G.basis = {"wool": 10.0}
+	G.coins = 100
+	for i in 4:
+		F.shop_go()
+	var packed: bool = int(G.cargo.wool) == 4 and G.cargo_used() == 6
+	G.port_id = "amsterdam"
+	F.shop_go()
+	G.port_id = "london"
+	var mk: Array = F.shop_make("r_cloth_wool", 2)
+	check.call("workshop", packed and mk[0] == "WS_MADE" and int(G.cargo.get("p_cloth_wool", 0)) == 2 and not G.cargo.has("wool") and G.coins == 92 and absf(float(G.basis.p_cloth_wool) - 24.0) < 1e-6 and F.count("craft") == 2, [packed, mk, G.cargo, G.coins, G.basis])
+	# 농사: 부산 논 — 보기·보고·연구·실습(심기→돌보기→거두기→보고)·내 논
+	G.new_game("korea")
+	var site: Dictionary = {}
+	for f in F.farm_sites():
+		if f.id == "busan_rice": site = f
+	var steps: Array = []
+	for i in 40:
+		var st: Dictionary = F.farm_state(site) if not site.is_empty() else {"step": "none"}
+		if str(st.step) == "":
+			G.day += 1
+			continue
+		steps.append(st.step)
+		F.farm_do(site)
+		if steps.count("harvest") == 2: break
+	check.call("farm", steps == ["observe", "report", "study", "permit", "plant", "tend", "harvest", "submit", "open", "plant", "tend", "harvest"] and int(G.cargo.get("rice", 0)) == 2 and F.count("harvest", "rice") == 2, [steps, G.cargo])
+	var back: Dictionary = S.restore(JSON.parse_string(JSON.stringify(G.saga)))
+	check.call("life save", int(back.life.harvest["*"]) == 2 and back.farm.parcels.has("busan_rice") and S.restore({"farm": 3, "workshop": {"stage": "licensed"}}).workshop.is_empty(), back.farm)
+	# 입문 의뢰: 동료 영입 → 첫 의뢰 완료 → 다음 단계 열림
+	S.recruit("n_korea")
+	var it: Array = G.quest_claim("intro_tavern_1")
+	check.call("starter chain", it[0][0] == "Q_DONE_MSG" and G.quest_visible(Quests.by_id("intro_guild_1")) == "Q_NEED_AFTER" and G.quest_visible(Quests.by_id("intro_tavern_2")) == "", it)
+	return r
+
+
+func _load_json(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("데이터 없음: " + path)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
+
+# ---------- 환경 ----------
+func _build_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var mat := ShaderMaterial.new()   # 구름 하늘(색은 LocalWeatherVisual 이 날씨대로 넣음)
+	mat.shader = load("res://shaders/sky_clouds.gdshader")
+	mat.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
+	mat.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
+	sky.sky_material = mat
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.45
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 6.0
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.86, 0.80, 0.72)
+	env.fog_density = 0.0009
+	env.fog_aerial_perspective = 0.4
+	env.glow_enabled = true
+	env.glow_intensity = 0.15
+	var we := WorldEnvironment.new()
+	we.environment = env
+	local_environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-31, 66, 0)   # 옆에서 비춰 집·나무 그림자가 보이게
+	sun.light_color = Color(1.0, 0.92, 0.80)
+	sun.light_energy = 1.7
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 420.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # 네 번 그리던 그림자를 두 번으로
+	local_sun = sun
+	add_child(sun)
+
+func _build_ocean() -> void:
+	var plane := _ocean_grid(110 if quality == "low" else 170)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/ocean.gdshader")
+	var wv: Array = []
+	for w in WAVES:
+		wv.append(w)
+	sm.set_shader_parameter("waves", wv)
+	sm.set_shader_parameter("foam_tex", load("res://assets/env/foam.webp"))
+	sm.set_shader_parameter("port_pos", PORTS[0].center)
+	sm.set_shader_parameter("sun_dir", local_sun.global_transform.basis.z)
+	sm.set_shader_parameter("ripple_a", _ripple_tex(0.012, 7))
+	sm.set_shader_parameter("ripple_b", _ripple_tex(0.03, 21))
+	ocean_mat = sm
+	var mi := MeshInstance3D.new()
+	mi.mesh = plane
+	mi.material_override = sm
+	mi.name = "Ocean"
+	add_child(mi)
+
+# 가까이는 촘촘하고 멀수록 성긴 바다 판(같은 정점 수로 잔파도까지 모양이 산다)
+func _ocean_grid(n: int) -> ArrayMesh:
+	var ax := PackedFloat32Array()
+	for i in n + 1:
+		var u := lerpf(-1.0, 1.0, float(i) / n)
+		ax.append((0.10 * u + 0.90 * u * u * u) * 2200.0)
+	var v := PackedVector3Array()
+	var nm := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var tg := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for j in n + 1:
+		for i in n + 1:
+			v.append(Vector3(ax[i], 0, ax[j]))
+			nm.append(Vector3.UP)
+			uv.append(Vector2(ax[i], ax[j]) * 0.01)
+			tg.append_array([1.0, 0.0, 0.0, -1.0])
+	for j in n:
+		for i in n:
+			var a := j * (n + 1) + i
+			idx.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nm
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TANGENT] = tg
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.custom_aabb = AABB(Vector3(-2300, -12, -2300), Vector3(4600, 24, 4600))
+	return m
+
+# 파도 크기: 날씨 × 항구에서 떨어진 거리(셰이더 sea_scale 과 같은 식 → 배와 물결이 맞는다). 보이는 것만 바꾸고 항해 계산엔 안 쓴다.
+var sea_state := 1.0
+func _sea_scale(p: Vector2) -> float:
+	var c: Vector3 = PORTS[0].center
+	return sea_state * lerpf(0.52, 1.0, smoothstep(60.0, 330.0, p.distance_to(Vector2(c.x, c.z))))
+
+func _refresh_local_weather() -> void:
+	# Location-local visuals only; map travel continues with its own departure snapshot.
+	var day := int(GameState.day)
+	var pid := GameState.port_id
+	if local_weather_day == day and local_weather_port == pid:
+		return
+	var w := Voyage.weather(day,pid)
+	LocalWeatherVisual.apply(str(w.id),local_environment,local_sun,ocean_mat)
+	sea_state = {"calm": 0.45, "storm": 1.75, "rain": 1.2, "head": 1.15}.get(str(w.id), 0.9)
+	ocean_mat.set_shader_parameter("sea_state", sea_state)
+	local_weather_day = day
+	local_weather_port = pid
+
+func _ripple_tex(freq: float, seed_n: int) -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = freq
+	n.seed = seed_n
+	n.fractal_octaves = 3
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.as_normal_map = true
+	t.bump_strength = 6.0
+	t.noise = n
+	return t
+
+# 나무결: 한 방향으로 길게 늘인 잡음을 세 방향 투영으로 곱해 판자 결과 얼룩을 만든다.
+var _wood_grain: NoiseTexture2D
+func _wood_tex() -> NoiseTexture2D:
+	if _wood_grain:
+		return _wood_grain
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_PERLIN
+	n.frequency = 0.02
+	n.fractal_octaves = 4
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 128
+	t.seamless = true
+	t.noise = n
+	var g := Gradient.new()
+	g.set_color(0, Color(0.70, 0.66, 0.60))
+	g.set_color(1, Color(1.08, 1.04, 0.98))
+	t.color_ramp = g
+	_wood_grain = t
+	return t
+
+# ---------- 항구 ----------
+func _place(path: String, pos: Vector3, yaw_deg: float, target_size: float, parent: Node3D = null) -> Node3D:
+	var scene: PackedScene = load(path)
+	if scene == null:
+		push_error("모델 없음: " + path)
+		return null
+	var n: Node3D = scene.instantiate()
+	(parent if parent else (port_root if port_root else self)).add_child(n)
+	var aabb := _aabb(n)
+	var biggest: float = max(aabb.size.x, max(aabb.size.y, aabb.size.z))
+	if target_size > 0.0 and biggest > 0.001:
+		n.scale = Vector3.ONE * (target_size / biggest)
+	n.rotation_degrees.y = yaw_deg
+	aabb = _aabb(n)
+	n.position = pos - Vector3(0, aabb.position.y - n.position.y, 0)
+	return n
+
+# 로블록스용으로 만든 원본은 색을 sRGB 값 그대로 glTF 선형 색칸에 적었다. 고도에서 원래 색으로 보이게 되돌린다.
+func _fix_roblox_colors(root: Node) -> void:
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture == null:
+				var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate()
+				dup.albedo_color = dup.albedo_color.srgb_to_linear()
+				dup.roughness = max(dup.roughness, 0.7)
+				var nm := String(mat.resource_name).to_lower()
+				if nm.begins_with("sail"):
+					# 돛: 양면, 리넨 천(빛이 비치는 느낌은 약한 뒷빛)
+					dup.cull_mode = BaseMaterial3D.CULL_DISABLED
+					dup.roughness = 0.95
+					dup.backlight_enabled = true
+					dup.backlight = Color(0.35, 0.30, 0.22)
+					_grain(dup, "cloth", 0.5)
+				elif nm in ["darkwood", "hull", "hull2", "seam", "wood", "pale", "decklight", "deck", "window", "rig", "rope"]:
+					_grain(dup, "wood", 0.42)
+				elif nm in ["bronze", "gold", "iron"]:
+					dup.metallic = 0.75 if nm != "iron" else 0.55
+					dup.roughness = 0.38
+				else:
+					var ac: Color = (mat as StandardMaterial3D).albedo_color
+					_grain(dup, "stone" if ac.s < 0.22 else ("wood" if ac.v < 0.62 and ac.h < 0.14 else "plaster"), 0.24)
+					dup.metallic = minf(dup.metallic, 0.15)  # 텍스처 없는 건물 재질이 쇠처럼 번쩍이지 않게
+				mi.set_surface_override_material(i, dup)
+
+# 사진 재질의 무늬만 세 방향에서 입힌다(원본 UV 없어도 됨). 색은 원본 그대로.
+func _grain(m: StandardMaterial3D, kind: String, scale: float) -> void:
+	m.albedo_texture = load("res://assets/env/one_%s.webp" % kind)
+	m.albedo_color = Color(m.albedo_color.r * 1.36, m.albedo_color.g * 1.36, m.albedo_color.b * 1.36, m.albedo_color.a)   # 무늬 평균(회색)만큼 되돌림
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/env/one_%s_n.webp" % kind)
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * scale
+
+func _aabb(root: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		if first:
+			out = box
+			first = false
+		else:
+			out = out.merge(box)
+	return out
+
+# [A7 항구 3D 자동 이식] 로블록스판 항구 자산을 그대로: data/port_kits.json(tools/port_kits.py)이
+# 항구마다 랜드마크·광장·노점·가로등·주택을 고른다(전용 자산이 없으면 같은 문화권 공용). 입항할 때마다 다시 짓는다.
+# Lisbon pilot remains disabled until actual approved native wear/orientation,
+# animation envelope, camera and PC/mobile visuals have been reviewed.
+const QUAY_NATIVE_WEAR_REVIEWED := false
+const QuayPilot=preload("res://scripts/lisbon_quay_pilot.gd")
+var quay_pilot:Node3D
+var quay_geometry_ready:=false
+var quay_growth_ready:=false
+var port_root: Node3D
+var port_kits := {}
+var port_growth_root: Node3D
+var rendered_port_id := ""
+var rendered_port_level := 0
+
+func _build_port(pid: String) -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:
+		quay_pilot.leave(false)
+	quay_geometry_ready=false
+	quay_growth_ready=false
+	if port_kits.is_empty():
+		var f := FileAccess.open("res://data/port_kits.json", FileAccess.READ)
+		port_kits = (JSON.parse_string(f.get_as_text()) as Dictionary).get("kits", {}) if f else {}
+	if port_root:
+		port_root.queue_free()
+	port_root = Node3D.new()
+	port_root.name = "Port"
+	add_child(port_root)
+	var kit: Dictionary = port_kits.get(pid, port_kits.get("lisbon", {}))
+	quay_geometry_ready=pid=="lisbon" and kit.get("own")==true and kit.get("region")=="atlantic_europe" and kit.get("plaza")=="lisbon_plaza_center" and kit.get("landmark")=="lisbon_landmark_full" and kit.get("stalls")==["lisbon_stall_pepper","lisbon_stall_porcelain","lisbon_stall_salt","lisbon_stall_sugar"]
+	var port_center: Vector3 = PORTS[0].center
+	var quay := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(240, 4, 80)
+	quay.mesh = box
+	var stone := ShaderMaterial.new()
+	stone.shader = load("res://shaders/stone_blocks.gdshader")
+	PortCity._photo(stone)
+	quay.material_override = stone
+	quay.position = port_center + Vector3(0, 0.5, -24)
+	quay.name = "Quay"
+	port_root.add_child(quay)
+	var top := port_center.y + 2.5
+	PortCity.build(port_root, pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), port_center, quality == "low")
+	var wc: Array = PortCity.Land.water(PortCity.Land.spec(pid))
+	if ocean_mat:
+		ocean_mat.set_shader_parameter("deep_color", Color(wc[0]))
+		ocean_mat.set_shader_parameter("shallow_color", Color(wc[1]))
+		ocean_mat.set_shader_parameter("sss_color", Color(wc[2]))
+	var folk: Node3D = load("res://scripts/port_folk.gd").new()
+	folk.name = "PortFolk"
+	folk.setup(pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), quality == "low", auto_tier)
+	folk.position = port_center + Vector3(0, top, 0)
+	port_root.add_child(folk)
+	var T := "res://assets/shared/town/%s.glb"
+	# 가운데 광장, 양옆 노점
+	if kit.get("plaza"):
+		var plaza:=_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
+		if plaza==null:quay_geometry_ready=false
+	var stalls: Array = kit.get("stalls", [])
+	for i in stalls.size():
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var stall:=_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
+		if stall==null:quay_geometry_ready=false
+	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
+	if kit.get("landmark"):
+		var landmark:=_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
+		if landmark==null:quay_geometry_ready=false
+	else:
+		_place(T % "london_bld_lighthouse", port_center + Vector3(118, top, 4), 0.0, 40.0)
+	var N := "res://assets/shared/naval/%s.glb"
+	for i in 5:
+		var dock := _place(N % "dock-side", port_center + Vector3(-60 + i * 30, top - 1.8, 22), 0.0, 14.0)
+		if dock==null:quay_geometry_ready=false
+		if dock != null:
+			# Dock-side는 석축 모듈: 상단을 부두 상단에 맞추고 수평 배치·크기는 유지.
+			dock.position.y += top - _aabb(dock).end.y
+	_fix_roblox_colors(port_root)
+	port_growth_root = null
+	rendered_port_id = pid
+	rendered_port_level = 0
+	_refresh_port_growth(pid)
+	if auto_tier >= 4:   # 새 항구를 지어도 정한 화질 유지
+		for n in get_tree().get_nodes_in_group("extra_detail"):
+			(n as Node3D).visible = false
+
+func _refresh_port_growth(pid: String) -> void:
+	if not is_instance_valid(port_root) or rendered_port_id != pid:
+		return
+	var level := clampi(GameState.harbor_level(pid),1,5)
+	if level == rendered_port_level and is_instance_valid(port_growth_root):
+		return
+	if is_instance_valid(quay_pilot) and quay_pilot.active:
+		quay_pilot.leave(false)
+	quay_growth_ready=pid=="lisbon"
+	if is_instance_valid(port_growth_root):
+		port_root.remove_child(port_growth_root)
+		port_growth_root.queue_free()
+	port_growth_root = Node3D.new()
+	port_growth_root.name = "PortGrowthVisuals"
+	port_root.add_child(port_growth_root)
+	var center: Vector3 = PORTS[0].center
+	var ground := center + Vector3(0,2.5,0)
+	var p := PortVisualGrowth.plan(level)
+	for i in int(p.cargo):
+		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,1.5,port_growth_root)
+		if crate: crate.name = "GrowthCargo%d" % i
+		else:quay_growth_ready=false
+	for i in int(p.buoys):
+		var buoy := _place("res://assets/shared/naval/buoy.glb",center+PortVisualGrowth.buoy_offset(i),0.0,4.0,port_growth_root)
+		if buoy: buoy.name = "GrowthBuoy%d" % i
+		else:quay_growth_ready=false
+	_fix_roblox_colors(port_growth_root)
+	for c in port_growth_root.get_children():   # 짐 상자: 분홍 장난감 색 대신 나무결
+		if str(c.name).begins_with("GrowthCargo"):
+			for m in c.find_children("*", "MeshInstance3D", true, false): m.material_override = load("res://scripts/port_folk.gd").wood()
+	rendered_port_level = level
+
+# ---------- 배 ----------
+var built_ship := ""
+var main_cam_shot := Vector3.ZERO   # 촬영용 카메라 자리
+
+## 배를 사거나 다른 저장을 열면 모델도 바뀐다
+func _swap_ship() -> void:
+	var at := ship.position if ship else Vector3(0, 0, 60)
+	if ship:
+		remove_child(ship)
+		ship.queue_free()
+	_build_ship()
+	ship.position = at
+
+func _build_ship() -> void:
+	ship = Node3D.new()
+	ship.name = "PlayerShip"
+	add_child(ship)
+	built_ship = GameState.ship_id   # 지금 타는 배의 모델(tools/adopt_assets.py 가 연결). 없는 배만 캐랙으로
+	var scene: PackedScene = load(load("res://scripts/ship_feel.gd").model(built_ship))
+	var model: Node3D = scene.instantiate()
+	ship.add_child(model)
+	_fix_roblox_colors(model)
+	var aabb := _aabb(model)
+	var length: float = max(aabb.size.x, aabb.size.z)
+	var s: float = 34.0 / max(length, 0.001)
+	model.scale = Vector3.ONE * s
+	aabb = _aabb(model)
+	# 원본은 X축이 길면 90도 돌려 뱃머리가 -Z(앞)를 보게 한다.
+	if aabb.size.x > aabb.size.z:
+		model.rotation_degrees.y = 90.0
+		aabb = _aabb(model)
+	ship_length = max(aabb.size.x, aabb.size.z)
+	ship_beam = min(aabb.size.x, aabb.size.z)
+	_build_spray()
+	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
+	ship_draft = aabb.position.y + minf(aabb.size.y * 0.18, ship_length * 0.075)   # 돛대가 높은 배가 물에 잠기지 않게 길이로도 묶는다
+	model.position.y -= ship_draft
+	load("res://scripts/ship_paint.gd").skin(ship)
+	ship.position = Vector3(0, 0, 60)
+
+func _wave_height(p: Vector2, t: float) -> Dictionary:
+	# 셰이더와 같은 게르스트너 식(배가 파도를 탄다).
+	var h := 0.0
+	var nx := 0.0
+	var nz := 0.0
+	var sc := _sea_scale(p)
+	for w0: Vector4 in WAVES:
+		var w := Vector4(w0.x, w0.y, w0.z * sc, w0.w)
+		var k: float = TAU / w.w
+		var c: float = sqrt(9.8 / k)
+		var d := Vector2(w.x, w.y).normalized()
+		var f: float = k * (d.dot(p) - c * t)
+		var a: float = w.z / k
+		h += a * sin(f)
+		nx += d.x * w.z * cos(f)
+		nz += d.y * w.z * cos(f)
+	return {"h": h, "nx": nx, "nz": nz}
+
+# 뱃머리 물보라: 속도에 비례해 흰 물방울이 튄다(호환 렌더러에서도 도는 CPU 입자).
+func _build_spray() -> void:
+	bow_spray = CPUParticles3D.new()
+	bow_spray.amount = 90
+	bow_spray.lifetime = 1.1
+	bow_spray.local_coords = false
+	bow_spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	bow_spray.emission_box_extents = Vector3(ship_beam * 0.35, 0.2, 0.8)
+	bow_spray.direction = Vector3(0, 1, -0.4)
+	bow_spray.spread = 35.0
+	bow_spray.initial_velocity_min = 2.5
+	bow_spray.initial_velocity_max = 5.5
+	bow_spray.gravity = Vector3(0, -9.8, 0)
+	bow_spray.scale_amount_min = 0.5
+	bow_spray.scale_amount_max = 1.3
+	var q := QuadMesh.new()
+	q.size = Vector2(0.9, 0.9)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	var grad := GradientTexture2D.new()
+	grad.fill = GradientTexture2D.FILL_RADIAL
+	grad.fill_from = Vector2(0.5, 0.5)
+	grad.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.95))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	grad.gradient = g
+	m.albedo_texture = grad
+	q.material = m
+	bow_spray.mesh = q
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 0.9))
+	cr.set_color(1, Color(1, 1, 1, 0.0))
+	bow_spray.color_ramp = cr
+	bow_spray.position = Vector3(0, 0.4, -ship_length * 0.47)
+	ship.add_child(bow_spray)
+
+# ---------- 카메라 ----------
+func _hide_hud() -> void:
+	for n in [hud_panel, hud_prompt, map_btn, touch] + hud_face:
+		if n:
+			(n as CanvasItem).visible = false
+	if ledger_ui:
+		ledger_ui.visible = false
+
+func _build_camera() -> void:
+	cam = Camera3D.new()
+	cam.fov = 55.0
+	cam.far = 2500.0
+	add_child(cam)
+
+## 꾸민 선장: 장부에서 다시 꾸미기 → 저장 → 초상 새로 찍기
+var _look_room: Control
+func _open_captain_look() -> void:
+	if is_instance_valid(_look_room): return
+	var top := CanvasLayer.new()
+	top.layer = 24
+	add_child(top)
+	_look_room = load("res://scripts/human_room.gd").new()
+	top.add_child(_look_room)
+	var CL = load("res://scripts/captain_look.gd")
+	var now: Dictionary = CL.clean(GameState.saga.get("look", {}))
+	_look_room.open(now if not now.is_empty() else load("res://scripts/human.gd").for_nation(GameState.nation_id))
+	_look_room.done.connect(func(l):
+		GameState.saga["look"] = CL.pack(l)
+		GameState.save_game()
+		top.queue_free()
+		_snap_captain())
+	_look_room.closed.connect(top.queue_free)
+
+func _snap_captain() -> void:
+	var CL = load("res://scripts/captain_look.gd")
+	CL.portrait = null
+	var l: Dictionary = CL.clean(GameState.saga.get("look", {}))
+	if l.is_empty() or DisplayServer.get_name() == "headless": return
+	var v = CL.new()
+	add_child(v)
+	v.shot.connect(func(t):
+		_set_captain_hud_portrait(wardrobe_router.active_portrait_or(t) if is_instance_valid(wardrobe_router) else t)
+		if is_instance_valid(market) and market.has_method("refresh"): market.refresh())
+	v.snap(l)
+
+# Keep ring, layout and other HUD data untouched. Only the verified active
+# generated portrait replaces the captain image, not a pending starter draft.
+func _set_captain_hud_portrait(texture: Texture2D)->void:
+	if hud_face.is_empty() or not is_instance_valid(hud_face[0]): return
+	var face:=hud_face[0] as TextureRect
+	if face==null:return
+	if texture!=null:face.texture=texture
+	else:face.texture=load("res://scripts/faces.gd").hero()
+
+func _build_hud() -> void:
+	# Hidden until a trusted, pinned production manifest and ownership are supplied.
+	var wardrobe_layer := CanvasLayer.new()
+	wardrobe_layer.layer = 25
+	add_child(wardrobe_layer)
+	wardrobe_router = load("res://scripts/wardrobe_access_router.gd").new()
+	wardrobe_layer.add_child(wardrobe_router)
+	wardrobe_router.active_portrait_changed.connect(_set_captain_hud_portrait)
+	wardrobe_router.selection_requested.connect(func(location:String,_selection:Dictionary,_captured:Dictionary):
+		# Only verified cabin Apply is an explicit update on this voyage.
+		# New starter captures are saved by the existing New writer.
+		if location=="cabin":
+			GameState.appearance_hint=wardrobe_router.active_appearance_hint()
+			GameState.save_game())
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	# 항해 정보판: 가죽판 위에 초상(금테)·항구 이름·아이콘 숫자. 글자만 떠 있어 배경에 묻히던 것을 바꿈
+	hud_panel = PanelContainer.new()
+	hud_panel.position = Vector2(56, 14)
+	hud_panel.add_theme_stylebox_override("panel", UISkin.plate())
+	hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(hud_panel.get_theme_stylebox("panel") as StyleBoxTexture).content_margin_left = 58
+	layer.add_child(hud_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 2)
+	hud_panel.add_child(vb)
+	hud_title = Label.new()
+	hud_title.add_theme_font_size_override("font_size", 22)
+	hud_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.52))
+	if L.title_font:
+		hud_title.add_theme_font_override("font", L.title_font)
+	vb.add_child(hud_title)
+	for row in [["speed", "compass", "port"], ["coin", "crate"]]:
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 14)
+		for k in row:
+			var p := UISkin.pair(k, 15)
+			hud_val[k] = p.get_node("V")
+			hb.add_child(p)
+		vb.add_child(hb)
+	var face := TextureRect.new()
+	face.texture = load("res://scripts/faces.gd").hero()
+	hud_face.append(face)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.position = Vector2(21, 19)
+	face.size = Vector2(76, 76)
+	var fm := ShaderMaterial.new()
+	fm.shader = Shader.new()
+	fm.shader.code = "shader_type canvas_item; void fragment() { float d = distance(UV, vec2(0.5)); COLOR.a *= smoothstep(0.5, 0.485, d); }"
+	face.material = fm
+	layer.add_child(face)
+	var ring := TextureRect.new()
+	ring.texture = load("res://assets/ui/kit/ring.png")
+	ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ring.position = Vector2(12, 10)
+	ring.size = Vector2(94, 94)
+	hud_face.append(ring)
+	layer.add_child(ring)
+	# [모바일 대비] 터치 조작 + 마우스 겸용. 터치 기기에서 마우스 흉내 입력을 켠다.
+	touch = load("res://scripts/touch_controls.gd").new()
+	layer.add_child(touch)
+	touch.dock_pressed.connect(_toggle_dock)
+	market = load("res://scripts/market_ui.gd").new()
+	market.wardrobe_router = wardrobe_router
+	quay_pilot=QuayPilot.new()
+	add_child(quay_pilot)
+	market.quay_offer=_quay_offer
+	market.quay_open=_quay_open
+	market.wardrobe_docked = func(): return docked and market.visible and market.port_id == GameState.port_id
+	market.visible = false
+	layer.add_child(market)
+	market.closed.connect(_toggle_dock)
+	ledger_ui = load("res://scripts/ledger_ui.gd").new()
+	ledger_ui.wardrobe_router = wardrobe_router
+	ledger_ui.captain_look.connect(_open_captain_look)
+	layer.add_child(ledger_ui)
+	map_ui = load("res://scripts/map_ui.gd").new()
+	map_ui.visible = false
+	layer.add_child(map_ui)
+	map_ui.closed.connect(func(): map_ui.visible = false)
+	map_ui.arrived.connect(_on_arrived)
+	# 항해 중 선택(상선·봉쇄): 지도 위에 띄우고, 고르는 동안 항해를 멈춘다(원판 VoyageChoice)
+	choice_ui = load("res://scripts/choice_ui.gd").new()
+	layer.add_child(choice_ui)
+	choice_ui.finished.connect(func(): map_ui.voyage.erase("paused"))
+	map_btn = UISkin.button("", "paper", Vector2(130, 64))
+	map_btn.icon = UISkin.icon("map")
+	map_btn.anchor_left = 1.0
+	map_btn.anchor_right = 1.0
+	map_btn.offset_left = -290
+	map_btn.offset_right = -156
+	map_btn.offset_top = 14
+	map_btn.offset_bottom = 78
+	map_btn.pressed.connect(_open_map)
+	layer.add_child(map_btn)
+	hud_prompt = Label.new()
+	hud_prompt.anchor_left = 1.0
+	hud_prompt.anchor_right = 1.0
+	hud_prompt.anchor_top = 0.45
+	hud_prompt.anchor_bottom = 0.45
+	hud_prompt.offset_left = -420
+	hud_prompt.offset_right = -30
+	hud_prompt.offset_top = 78
+	hud_prompt.offset_bottom = 110
+	hud_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud_prompt.add_theme_font_size_override("font_size", 17)
+	hud_prompt.add_theme_color_override("font_color", Color(1.0, 0.86, 0.5))
+	hud_prompt.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
+	hud_prompt.add_theme_constant_override("outline_size", 6)
+	layer.add_child(hud_prompt)
+	# Keep pending voyage choices above the exchange after the map closes.
+	layer.move_child(choice_ui, -1)
+
+## 이야기 장면이 3D 무대를 쓸 때(scripts/cinema.gd). "" 이면 원래대로
+var cinema: Node3D
+func cine(kind: String) -> void:
+	if ship == null or cam == null:
+		return
+	if cinema == null:
+		cinema = load("res://scripts/cinema.gd").new()
+		cinema.main = self
+		add_child(cinema)
+	if rendered_port_id != GameState.port_id and kind != "":
+		_build_port(GameState.port_id)
+	cinema.start(kind)
+
+func _toggle_dock() -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:return
+	docked = not docked
+	ship_speed = 0.0
+	if docked:
+		near_port = GameState.port_id
+		GameState.mark_visit(near_port)
+		GameState.remember_prices(near_port)
+		market.open(near_port)
+	else:
+		_refresh_port_growth(GameState.port_id)
+	market.visible = docked
+
+func _open_map() -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:return
+	if market.visible:
+		return
+	map_ui.visible = true
+	map_ui.open_map()
+
+# 먼 바다 항해를 마치고 새 항구에 닿으면: 배를 항구 앞바다에 두고 교역소를 연다.
+func _on_arrived(pid: String) -> void:
+	map_ui.visible = false
+	near_port = pid
+	_build_port(pid)
+	_refresh_local_weather()
+	ship.position = Vector3(0, 0, -200)
+	ship_heading = 0.0
+	ship_speed = 0.0
+	docked = false
+	_toggle_dock()
+
+# [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
+func _apply_quality() -> void:
+	# 작은 화면(폰)에서는 글자·버튼이 반으로 줄지 않게 UI 배율을 올린다.
+	var vs := Vector2(DisplayServer.window_get_size())
+	if OS.has_feature("mobile") or vs.y < 500.0:
+		get_tree().root.content_scale_factor = 1.7
+	if quality != "low":
+		var gl := CanvasLayer.new()   # 화면 색 보정(HUD 아래)
+		gl.layer = 0
+		gl.name = "Grade"
+		var gr := ColorRect.new()
+		var gm := ShaderMaterial.new()
+		gm.shader = load("res://shaders/grade.gdshader")
+		gr.material = gm
+		gr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		gr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gl.add_child(gr)
+		add_child(gl)
+		return
+	for n in find_children("*", "DirectionalLight3D", true, false):
+		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
+	Engine.max_fps = 30
+
+# [자동 화질] 느린 기기(내장 그래픽)에서 2초 평균이 45 아래면 티가 덜 나는 것부터 한 단계씩 끈다. 노트북 실측(인텔 UHD 20프레임)으로 만든 순서.
+var auto_tier := 0
+var _fps_t := -3.0
+var _fps_n := 0
+func _process(delta: float) -> void:
+	if (shot_path != "") or auto_tier >= 5:
+		return
+	_fps_t += delta
+	if _fps_t < 0.0:
+		return
+	_fps_n += 1
+	if _fps_t < 2.0:
+		return
+	var fps := _fps_n / _fps_t
+	_fps_t = -0.8   # 바꾼 뒤 잠깐 쉬고 다시 잰다
+	_fps_n = 0
+	var goal := 26.0 if Engine.max_fps == 30 else 45.0
+	if fps < goal:
+		_lower_quality()
+
+func _lower_quality() -> void:
+	auto_tier += 1
+	var vp := get_viewport()
+	match auto_tier:
+		1:
+			var g := get_node_or_null("Grade")
+			if g:
+				g.queue_free()
+			vp.msaa_3d = Viewport.MSAA_DISABLED
+			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		2:
+			local_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			local_sun.directional_shadow_max_distance = 170.0
+		3:
+			vp.scaling_3d_scale = 0.8
+		4:
+			for n in get_tree().get_nodes_in_group("extra_detail"):
+				(n as Node3D).visible = false
+		5:
+			vp.scaling_3d_scale = 0.62
+			local_sun.shadow_enabled = false
+
+func _read_quality() -> void:
+	if OS.has_feature("mobile"):
+		quality = "low"
+	quality = str(L._load_settings().get("quality", quality))  # 시작 화면 설정
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--quality="):
+			quality = a.substr(10)
+
+func _port_name(pid := "") -> String:
+	return GameState.port_name(pid if pid != "" else near_port)
+
+func _physics_process(delta: float) -> void:
+	if is_instance_valid(quay_pilot) and quay_pilot.active:
+		quay_pilot.tick(delta)
+		return
+	if is_instance_valid(wardrobe_router) and wardrobe_router.visible:
+		return
+	if ship == null:
+		return
+	if choice_ui and not GameState.voyage_choice.is_empty() and not choice_ui.visible:
+		if not map_ui.voyage.is_empty():
+			map_ui.voyage["paused"] = true
+		choice_ui.open(str(GameState.voyage_choice.kind))
+	if built_ship != GameState.ship_id and (cinema == null or not cinema.active()):
+		_swap_ship()
+	var filming: bool = cinema != null and cinema.active()
+	if title_ui and title_ui.visible and not shot_title and not filming:
+		return  # 시작 화면이 떠 있는 동안 배를 움직이지 않는다
+	if map_ui and not map_ui.visible and not filming:
+		_refresh_local_weather()
+	var t := Time.get_ticks_msec() / 1000.0
+	var throttle := Input.get_axis("throttle_down", "throttle_up")
+	var rudder := Input.get_axis("rudder_right", "rudder_left")
+	if touch and touch.stick != Vector2.ZERO:
+		throttle = touch.stick.y
+		rudder = -touch.stick.x
+	if shot_path != "" and not shot_market and not shot_ledger:
+		throttle = 0.8
+		rudder = 0.0 if shot_frames < 100 else 0.12
+	if filming:
+		rudder = 0.0
+	elif not docked:
+		ship_speed = move_toward(ship_speed, throttle * 14.0, delta * 4.0)
+		ship_heading += rudder * delta * 0.5 * clamp(abs(ship_speed) / 6.0, 0.2, 1.0)
+	var fwd := Vector3(-sin(ship_heading), 0, -cos(ship_heading))
+	ship.position += fwd * ship_speed * delta
+	# 바다 판은 배를 따라 움직인다(셰이더가 세계 좌표로 파도를 그려서 이음매가 없다).
+	var ocean := get_node_or_null("Ocean") as Node3D
+	if ocean:
+		ocean.position = Vector3(snappedf(ship.position.x, 2.0), 0, snappedf(ship.position.z, 2.0))
+	# [부력 4점] 뱃머리·고물·좌현·우현 수면 높이로 기울기·높이를 정하고, 스프링으로 부드럽게 따라간다.
+	var right := Vector3(cos(ship_heading), 0, -sin(ship_heading))
+	var half := ship_length * 0.42
+	var hb := float(_wave_height(Vector2(ship.position.x + fwd.x * half, ship.position.z + fwd.z * half), t).h)
+	var hs := float(_wave_height(Vector2(ship.position.x - fwd.x * half, ship.position.z - fwd.z * half), t).h)
+	var hp := float(_wave_height(Vector2(ship.position.x - right.x * ship_beam * 0.5, ship.position.z - right.z * ship_beam * 0.5), t).h)
+	var hr := float(_wave_height(Vector2(ship.position.x + right.x * ship_beam * 0.5, ship.position.z + right.z * ship_beam * 0.5), t).h)
+	var target_y := (hb + hs + hp + hr) * 0.25
+	heave_vel += ((target_y - ship.position.y) * 14.0 - heave_vel * 4.5) * delta
+	ship.position.y += heave_vel * delta
+	var pitch: float = clamp(atan2(hb - hs, half * 2.0) * 0.9, -0.14, 0.14)
+	var roll: float = clamp(atan2(hp - hr, ship_beam) * 0.7 - rudder * ship_speed * 0.006, -0.18, 0.18)
+	ship.rotation.x = lerp_angle(ship.rotation.x, pitch, clamp(delta * 3.0, 0.0, 1.0))
+	ship.rotation.z = lerp_angle(ship.rotation.z, roll, clamp(delta * 2.5, 0.0, 1.0))
+	ship.rotation.y = ship_heading
+	# [항적] 0.25초마다 배 고물 위치를 기록해 셰이더가 갈라지는 물길·거품을 그린다.
+	trail_timer += delta
+	if trail_timer >= 0.25:
+		trail_timer = 0.0
+		var stern := ship.position - fwd * half
+		trail.push_front([stern.x, stern.z, t, abs(ship_speed)])
+		if trail.size() > 24:
+			trail.resize(24)
+	if ocean_mat:
+		var pts: Array = []
+		for i in 24:
+			if i < trail.size():
+				var e: Array = trail[i]
+				pts.append(Vector4(e[0], e[1], t - float(e[2]), e[3]))
+			else:
+				pts.append(Vector4(0, 0, -1, 0))
+		ocean_mat.set_shader_parameter("trail", pts)
+		ocean_mat.set_shader_parameter("ship_pos", ship.position)
+		ocean_mat.set_shader_parameter("ship_fwd", Vector2(fwd.x, fwd.z))
+		ocean_mat.set_shader_parameter("ship_speed", abs(ship_speed))
+		ocean_mat.set_shader_parameter("ship_len", ship_length)
+		ocean_mat.set_shader_parameter("ship_beam", ship_beam)
+	if bow_spray:
+		bow_spray.emitting = abs(ship_speed) > 2.0
+		var k: float = clamp(abs(ship_speed) / 14.0, 0.0, 1.0)
+		bow_spray.initial_velocity_min = 1.5 + 2.0 * k
+		bow_spray.initial_velocity_max = 2.5 + 4.5 * k
+	if filming:
+		cinema.drive(delta)
+		_hide_hud()
+		return
+	# 카메라: 배 뒤 비스듬히 위에서 부드럽게 따라간다.
+	cam_yaw = lerp_angle(cam_yaw, ship_heading, delta * 1.5)
+	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
+	var want := ship.position + back * ship_length * 1.6 + Vector3(0, ship_length * 0.44 + sin(t * 0.55) * 0.35, 0) + back.cross(Vector3.UP) * ship_length * 0.35
+	cam.position = cam.position.lerp(want, clamp(delta * 3.0, 0.0, 1.0)) if cam.position.length() > 1.0 else want
+	cam.look_at(ship.position + Vector3(0, ship_length * 0.12, 0) - back * ship_length * 0.4, Vector3.UP)
+	var dist := 1e9
+	var near := false
+	for P in PORTS:
+		var d := Vector2(ship.position.x - P.center.x, ship.position.z - P.center.z - 60).length()
+		if d < dist:
+			dist = d
+	near_port = GameState.port_id
+	near = dist < 90.0
+	hud_title.text = _port_name()
+	hud_val.speed.text = "%.1f kn" % (abs(ship_speed) * 1.94)
+	hud_val.compass.text = "%03d°" % int(fposmod(-rad_to_deg(ship_heading), 360.0))
+	hud_val.port.text = "%d m" % int(dist)
+	hud_val.coin.text = str(GameState.coins)
+	hud_val.crate.text = "%d/%d" % [GameState.cargo_used(), GameState.cargo_cap()]
+	if touch: touch.visible = true
+	if ledger_ui: ledger_ui.visible = true
+	hud_prompt.visible = true
+	hud_prompt.text = L.t("DOCK_PROMPT", {"port": _port_name()}) if near and not docked else (L.t("DOCKED_PROMPT", {"port": _port_name()}) if docked else "")
+	if market and market.visible:
+		hud_prompt.text = ""
+	hud_title.visible = not (market and market.visible) and not (ledger_ui and ledger_ui.open) and not (map_ui and map_ui.visible)
+	if map_btn:
+		map_btn.text = L.t("MAP_OPEN")
+		map_btn.visible = not (market and market.visible) and not (map_ui and map_ui.visible)
+	hud_panel.visible = hud_title.visible
+	for c in hud_face:
+		c.visible = hud_title.visible
+	# 교역소가 열려 있으면 장부 버튼을 숨긴다(창의 닫기 버튼과 겹치지 않게, 한 화면 한 창)
+	if ledger_ui and ledger_ui.toggle:
+		ledger_ui.toggle.visible = not (market and market.visible)
+	if touch:
+		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
+	if Input.is_action_just_pressed("dock") and (near or docked):
+		_toggle_dock()
+	if shot_path != "":
+		shot_frames += 1
+		if shot_market and shot_frames == 20 and not docked:
+			ship.position = Vector3(0, 0, -200)
+			GameState.buy("lisbon", "salt", 3)
+			_toggle_dock()
+		if not shot_market and not shot_ledger and shot_frames == 3 and ledger_ui:
+			ledger_ui.set_open(false)
+		if shot_invest and shot_frames == 30:
+			GameState.coins = 2500
+			GameState.invest(1000)
+			market.tab = "port"
+			market.refresh()
+		if shot_haggle != "" and shot_frames == 30:  # 촬영: 흥정 회전판(spin/win/lose)
+			var hg = market._open_haggle("pepper")
+			if hg:
+				hg.call_deferred("debug_state", shot_haggle)
+		if shot_detail and shot_frames == 30:  # 촬영: 상품 하나 상세(폰은 격자 대신 상세)
+			market.sel_gid = "pepper"
+			market.qty = 3
+			market.refresh()
+		if shot_permit and shot_frames == 30:  # 촬영: 리스본 길드 허가증 의뢰(4개 납품한 상태)
+			var pqq: Dictionary = GameState.permit_quest("lisbon")
+			GameState.cargo = {str(pqq.goodId): 4}
+			GameState.permit_turn_in()
+			GameState.cargo[str(pqq.goodId)] = 2
+			market.tab = "port"
+			market.refresh()
+			if DisplayServer.window_get_size().x < 1000:  # 폰 촬영: 의뢰 본문까지 내려서 보이기
+				market.scroll.scroll_vertical = 150
+		if shot_foreign and shot_frames == 30:  # 촬영: 런던(외국) 교역소 — 특산품 잠금·관세
+			GameState.cargo = {"pepper": 10, "salt": 6, "sugar": 3}
+			GameState.basis = {"pepper": 30.0, "salt": 13.0, "sugar": 60.0}
+			market.open("london")
+			GameState.sell("london", "pepper", 4)
+			market.refresh()
+			market._act("")
+		if shot_quest and shot_frames == 30:
+			GameState.port_id = "porto"
+			GameState.cargo = {"salt": 6}
+			market.open("porto")
+			market.tab = "quest"
+			market.refresh()
+			if shot_quest_scene != "":
+				var sq := Quests.by_id("pr_portugal_1")
+				var sr: Array = []
+				if shot_quest_scene == "end":
+					GameState.quest_turn_in("pr_portugal_1")
+					sr = GameState.quest_claim("pr_portugal_1")
+				market._quest_scene(sq, shot_quest_scene, sr)
+		if shot_quest_scene != "" and shot_frames == 140 and market.scene_node:
+			market.scene_node.finish_now()
+		if shot_yard and shot_frames == 30:
+			GameState.coins = 3000
+			GameState.license = 1
+			market.tab = "yard"
+			market.refresh()
+		if shot_market and shot_frames == 25 and ledger_ui:
+			ledger_ui.set_open(false)
+		if shot_ledger and shot_frames == 20:
+			# 튜토리얼 한 바퀴를 실제 규칙으로 실행: 리스본 후추 5개 → 런던 입항 → 판매
+			GameState.buy("lisbon", "pepper", 5)
+			GameState.day += 3
+			GameState.port_id = "london"
+			GameState.mark_visit("london")
+			GameState.sell("london", "pepper", 5)
+			GameState.grant_card("zoo_orca", "voyage", [])  # 촬영: 도감 한 줄 보이게
+			ledger_ui.set_open(true)
+			ledger_ui.refresh()
+		if shot_map and shot_frames == 15:
+			ledger_ui.set_open(false)
+			_open_map()
+			map_ui.selected = "london"
+			map_ui._refresh_text()
+			map_ui.queue_redraw()
+			if shot_grow:  # 촬영: 100일 만에 리스본 재입항(투자 1000)했을 때 원판 성장·세금 문구
+				GameState.harbor = {"lisbon": 1000}
+				GameState.harbor_seen = {"lisbon": 0}
+				GameState._grow_port = "london"
+				GameState.day = 100
+				var gl: Array = []
+				for m in GameState.harbor_grow():
+					gl.append(L.t(m[0], m[1]))
+				map_ui.log_label.text = "\n".join(gl)
+		if shot_port and shot_frames < 140:
+			ship.position = Vector3(10, 0, -175)  # 항구 가까이(항구 3D 검사용)
+			ship_speed = 0.0
+		if shot_choice and shot_frames == 10:
+			ledger_ui.set_open(false)
+			_open_map()
+			GameState.voyage_choice = {"kind": "merchant", "amount": 85}
+		if shot_choice and shot_frames == 60:
+			choice_ui._pick(1)
+		if shot_battle and shot_frames == 10:
+			ledger_ui.set_open(false)
+			_open_map()
+			map_ui.naval.start(Combat.lcg(4242))
+		if shot_battle and shot_frames == 40:
+			map_ui.naval.skip_to_end()
+		if shot_frames == 150:
+			var img := get_viewport().get_texture().get_image()
+			img.save_png(shot_path)
+			get_tree().quit()
+
+# 촬영 전용: 탐험 장소 한 곳을 눈높이에서 본다. 발견·보상 규칙은 아직 옮기지 않아 게임 메뉴에는 없다.
+func _shot_explore(site_id: String) -> void:
+	var S = load("res://scripts/explore_scene.gd")
+	var site: Dictionary = {}
+	for e in Explore.data().sites:
+		if str(e.id) == site_id:
+			site = e
+	if site.is_empty():
+		push_error("탐험 장소 없음: " + site_id)
+		return
+	for c in get_children():
+		if c is CanvasLayer and c.name != "Grade":
+			(c as CanvasLayer).visible = false
+		elif c is Node3D and not (c is Light3D):
+			(c as Node3D).visible = false
+	set_physics_process(false)
+	var ex: Node3D = S.new()
+	add_child(ex)
+	ex.build(site, PortCity.Land.spec(str(site.port)), quality == "low")
+	local_environment.fog_density = 0.005
+	local_sun.rotation_degrees = Vector3(-38, 130, 0)
+	local_sun.directional_shadow_max_distance = 90.0
+	var y: float = ex.ground(ex.path_x(8.0), 8.0)
+	cam.fov = 62.0
+	cam.position = Vector3(ex.path_x(8.0), y + 2.0, 8.0)
+	cam.look_at(Vector3(ex.path_x(-16.0) - 1.5, y + 1.7, -16.0))
+	for i in 12:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if shot_path != "":
+		get_viewport().get_texture().get_image().save_png(shot_path)
+	get_tree().quit()
+
+
+func _shot_ui(what: String) -> void:
+	if what=="wardrobe":
+		_shot_wardrobe()
+		return
+	set_physics_process(what in ["drama", "story"])
+	var ids: Array = Explore.data().cards.keys()
+	for i in 260:   # 도감이 어느 정도 찬 상태로
+		var id := str(ids[(i * 37) % ids.size()])
+		GameState.discovered[id] = true
+		GameState.card_origins[id] = {"portId": "lisbon", "day": i * 9, "method": "explore", "siteId": str(Explore.where(id).id)}
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var wait := 40
+	if what.begins_with("codex") or what == "flip":
+		var c = load("res://scripts/codex_ui.gd").new()
+		layer.add_child(c)
+		c.open(str(ids[37]) if what != "codex" else "")
+		if what == "flip":
+			for i in 8:
+				await get_tree().process_frame
+			c.turning = true
+			c.live[1].queue_free()
+			var under: Control = c._page(c.at + 1, 1)
+			under.position = Vector2(c.pw, 0)
+			c.book.add_child(under)
+			c.book.add_child(c.flip)
+			c.flip.start(await c._snap(c._page(c.at, 1)), await c._snap(c._page(c.at + 1, 0)), true, c.pw)
+			c.flip.turn = 0.38
+	elif what == "reward":
+		var r = load("res://scripts/reward_scene.gd").new()
+		layer.add_child(r)
+		var k := "site_belem_tower"
+		var cd: Dictionary = GameState.card_def(k)
+		r.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(k), "rarity": "Legendary", "rarity_name": GameState.rarity_name("Legendary"), "desc": GameState.card_desc(k), "icon": UISkin.icon("column"), "why": Explore.why_at(k, str(Explore.where(k).name)), "coins": int(cd.coins), "fame": int(cd.fame), "xp": 45})
+		r.tw.custom_step(30.0)
+	elif what == "explore":
+		GameState.discovered.clear()
+		var s: Dictionary = Explore.at("lisbon")[3]
+		var v = load("res://scripts/explore_view.gd").new()
+		layer.add_child(v)
+		v.open(GameState.explore_begin(s, func(): return 0.1))
+		wait = 14
+	elif what.begins_with("folk"):   # 촬영: 부두 주민(folk · folk_work · folk_port_<항구> · 끝에 _long 이면 영상)
+		for c in get_children():
+			if c is CanvasLayer and c.name != "Grade": c.visible = false
+		for p in ["korea", "malabar", "china", "ottoman", "japan", "swahili", "england"]:
+			if what.contains(p):
+				for q in GameState.data.Ports:
+					if str(GameState.data.Ports[q].get("country", "")) == p:
+						GameState.port_id = q
+						_build_port(q)
+						break
+		var fc := Camera3D.new()
+		add_child(fc)
+		fc.fov = 42
+		fc.current = true
+		var at := Vector3(0, 2.5, -260)
+		var path := [at + Vector3(-16, 3.2, 21), at + Vector3(-2, 1.0, 4), at + Vector3(2, 3.0, 20), at + Vector3(6, 1.0, 4)]
+		if what.contains("work"): path = [at + Vector3(20, 2.2, 13), at + Vector3(27, 0.9, 3), at + Vector3(24, 2.0, 10), at + Vector3(28, 0.9, 3)]
+		if what.contains("carry"): path = [at + Vector3(-15, 1.7, 14), at + Vector3(-12.5, 1.0, 8), at + Vector3(-5, 1.7, 15), at + Vector3(-2, 1.0, 9)]
+		var n := 420 if what.contains("_long") else (150 if what.contains("carry") else 60)
+		for f in port_root.get_children():
+			if f.name == "PortFolk": f.want = 8 if what.contains("carry") else 18
+		if what.contains("see"):   # 일꾼 여섯을 가까이서 한 장에
+			var crew: Node3D = port_root.get_node("PortFolk")
+			fc.position = at + Vector3(0, 2, 16)
+			fc.look_at(at)
+			for i in 60: await get_tree().process_frame
+			var sheet := Image.create(1920, 1080, false, Image.FORMAT_RGB8)
+			var jobs := [0, 3, 4, 6, 8, 9]
+			for j in 6:
+				for i in 14:
+					var m: Node3D = crew.folk[jobs[j]].m
+					fc.position = m.global_position + m.global_basis.orthonormalized() * Vector3(2.2, 0, 2.6) + Vector3(0, 1.5, 0)
+					fc.look_at(m.global_position + Vector3(0, 0.95, 0))
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image()
+				im.convert(Image.FORMAT_RGB8)
+				var w := im.get_height() * 640 / 540
+				var cut := im.get_region(Rect2i((im.get_width() - w) / 2, 0, w, im.get_height()))
+				cut.resize(640, 540)
+				sheet.blit_rect(cut, Rect2i(0, 0, 640, 540), Vector2i((j % 3) * 640, (j / 3) * 540))
+			sheet.save_png(shot_path)
+			get_tree().quit()
+			return
+		for i in n:
+			var k := smoothstep(0.0, 1.0, float(i) / n)
+			fc.position = path[0].lerp(path[2], k)
+			fc.look_at(path[1].lerp(path[3], k))
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+		return
+	elif what.begins_with("land"):   # 촬영: 지상전(land 무리 · land_boss 두목 · land_long 영상용)
+		GameState.discovered.clear()
+		GameState.saga.captain = "선장"
+		GameState.saga.companions = ["n_korea"]
+		GameState.saga["mastery"] = {"rapier": 800}
+		var st: Dictionary = (Explore.at("lisbon")[0] as Dictionary).duplicate()
+		st["minLevel"] = 3 if what.contains("boss") else 2
+		st["days"] = 1
+		var vb = load("res://scripts/explore_view.gd").new()
+		layer.add_child(vb)
+		vb.open({"site": st, "card": str(st.pool[0]), "beast": what.get_slice("_", 1) if what.get_slice("_", 1) in ["wolf", "tiger", "lion", "bear", "jaguar", "boar", "troll", "oni", "minotaur", "cyclops", "golem", "rakshasa", "draugr", "ghoul", "tengu"] else ""})
+		vb.z = vb.goal_z
+		if str(vb.run.beast) != "": vb.ex.theme = "zoo" if vb.run.beast in ["wolf", "tiger", "lion", "bear", "jaguar", "boar"] else "relic"
+		vb._go()
+		vb.war.bot = true
+		vb.war.ult = 100.0 if what.contains("ult") else 40.0
+		wait = 700 if what.contains("long") else (110 if not what.contains("ult") else 100)
+	elif what == "mylook":   # 촬영: 꾸민 선장의 초상이 화면에 쓰이는지
+		var CLs = load("res://scripts/captain_look.gd")
+		var lks: Dictionary = load("res://scripts/human.gd").for_nation("ottoman")
+		lks.beard = "full"
+		GameState.saga["look"] = CLs.pack(lks)
+		_snap_captain()
+		wait = 40
+	elif what.begins_with("captain"):   # 촬영: captain_face·captain_hair… — 선장 꾸미기 화면
+		var rm: Control = load("res://scripts/human_room.gd").new()
+		layer.add_child(rm)
+		var ex := {"captain_hair": {"type": "east_asia", "skin": 1, "hair_col": "black", "hair": "sangtu", "outfit": "jeogori", "shoes": "shoes_low"}, "captain_cloth": {"sex": "f", "hair": "braid01", "outfit": "voyager", "hat": "beret"}, "captain_job": {"beard": "full", "arms": "matchlock_musket", "hat": "beret", "outfit": "merchant"}}
+		rm.tab = what.get_slice("_", 1)
+		rm.zoom_to = 1.0 if rm.tab in ["face", "detail", "hair"] else 0.0
+		rm.zoom = rm.zoom_to
+		rm.open(ex.get(what, {"beard": "full"}))
+		wait = 12
+	elif what in ["nation", "drama"]:
+		GameState.new_game("korea" if what == "nation" else "venice")
+		var op: Control = load("res://scripts/opening_ui.gd").new()
+		op.pick = GameState.nation_id
+		layer.add_child(op)
+		if what == "drama":
+			op._start()
+			for i in 30:   # 첫 쪽이 다 뜬 뒤에 넘긴다
+				await get_tree().process_frame
+			var sc: Control = null
+			for ch in op.get_children():
+				if ch.has_method("_finish_line"):
+					sc = ch
+			sc._show(int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 5)
+			sc._finish_line()
+			for i in 4:
+				await get_tree().process_frame
+			if cinema:
+				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
+			wait = 14
+	elif what.begins_with("fish") or what.begins_with("hunt"):   # 촬영: fish·fish_haul·fish_deck·hunt·hunt_kill
+		GameState.new_game("portugal")
+		set_physics_process(true)
+		market.visible = true
+		market.open("lisbon")
+		market.dim.visible = false
+		market.panel_box.visible = false
+		var fishing: bool = what.begins_with("fish")
+		var v: Control = load("res://scripts/%s_view.gd" % ("fishing" if fishing else "hunt")).new()
+		market.add_child(v)
+		v.open(GameState.Life.fish_start(1) if fishing else GameState.Life.hunt_start(7))
+		for i in 12:
+			await get_tree().process_frame
+		if what.begins_with("fish_"):
+			v.net.throw(v._hand(), v._sea(v.schools[0].p))
+			v.phase = "fly"
+			for i in 40:
+				await get_tree().process_frame
+				if v.phase == "haul": break
+			for i in (6 if what == "fish_haul" else 1):
+				await get_tree().process_frame
+			if what == "fish_haul":
+				v.haul_t = 1.6
+				wait = 5
+			else:
+				v.hauls = [{"i": 0, "q": 1.0}, {"i": 1, "q": 1.0}, {"i": 2, "q": 1.0}, {"i": 3, "q": 1.0}, {"i": 4, "q": 1.0}, {"i": 5, "q": 1.0}]
+				v.spent = 60.0
+				v._finish()
+				wait = 26
+		elif what == "hunt":
+			v.beasts[0].n.position = Vector3(v.ex.path_x(-4.0) + 2.0, 0, -4.0)
+			v.beasts[0].t = 99.0
+			wait = 6
+		elif what == "hunt_kill":
+			v.beasts[0].n.position = Vector3(v.ex.path_x(-6.0) + 2.0, 0, -6.0)
+			v._hit(v.beasts[0], true)
+			v.kcam.t = 0.4
+			v.stamp_t = -0.05
+			wait = 12
+	elif what.begins_with("sea"):   # 촬영: sea·sea_fire·sea_warn·sea_board·sea_end
+		GameState.new_game("portugal")
+		set_physics_process(true)
+		seed(7)
+		await get_tree().process_frame
+		if what == "sea_fleet":
+			GameState.saga.fleet = {"ships": [{"id": "carrack", "hull": 200}, {"id": "galleon", "hull": 220}], "escorts": 1, "form": "crane"}
+		for lk in ["dusk", "night", "rain", "storm", "fog"]:   # 촬영: sea_fire_storm 처럼 뒤에 붙인다
+			if what.ends_with("_" + lk):
+				map_ui.naval.look = "battle_" + lk
+				what = what.trim_suffix("_" + lk)
+		if what.contains("@"):
+			GameState.port_id = what.get_slice("@", 1)
+			what = what.get_slice("@", 0)
+		if what.contains("+"):   # 촬영: sea_gun+galleon
+			GameState.ship_id = what.get_slice("+", 1)
+			GameState.hull = int(GameState.ship_def().hull)
+			what = what.get_slice("+", 0)
+		if what.contains("&"):   # 촬영: sea&burn&convoy — 의뢰 무대 소품
+			map_ui.naval.props = Array(what.split("&")).slice(1)
+			what = what.get_slice("&", 0)
+			if map_ui.naval.look == "": map_ui.naval.look = "battle"
+		map_ui.naval.start(Combat.lcg(4242))
+		var nv: Control = map_ui.naval
+		nv.foe.position = ship.position + Vector3(46, 0, -8)
+		ship_heading = 0.1
+		nv.foe_h = 0.2
+		for i in 6:
+			await get_tree().process_frame
+		if what == "sea_fire":
+			nv.hud.t = 9.0
+			nv.hud.cue_t = 0.0
+			nv._broadside(true, "", 0.9)
+			for i in 11: await get_tree().process_frame
+			nv.fx.splash(nv.foe.position + Vector3(-9, 0, 15), 1.0)
+			nv.fx.splash(nv.foe.position + Vector3(-14, 0, -14), 0.8)
+			nv.fx.hit(nv.foe.position + Vector3(-nv.foe_beam * 0.5, 2.6, 3.0), Vector3(-1, 0.1, 0.1), nv.foe)
+			for i in 11: await get_tree().process_frame
+			wait = 0
+		elif what == "sea_warn":
+			nv.warn = {"t": 0.4, "at": ship.position, "p": Vector3(ship.position.x + 3.0, 0, ship.position.z - 6.0)}
+			nv.hold = "-"
+			nv.aim = 0.7
+			nv.hud.buttons.fire.held = true
+			wait = 2
+		elif what.begins_with("sea_gun"):   # 배·포별 불꽃 가까이
+			nv.hud.cue_t = 0.0
+			nv.hud.t = 9.0
+			nv.hold = ""
+			main_cam_shot = ship.position + Vector3(30, 8, 33)
+			nv._broadside(true, "", 1.0)
+			for i in 5: await get_tree().process_frame
+			wait = 0
+		elif what == "sea_items":
+			nv.hud.cue_t = 0.0
+			nv.hud.t = 9.0
+			for k in ["water", "mine", "barrel"]:
+				nv._drop(k)
+			var spots := [Vector3(-12, 0, -26), Vector3(8, 0, -30), Vector3(24, 0, 20)]
+			for i in nv.items.size():
+				nv.items[i].n.position = ship.position + spots[i]
+			for i in 8: await get_tree().process_frame
+			wait = 0
+		elif what == "sea_board":
+			nv._grapple()
+			nv.pause = 0.05
+			nv.foe.position = ship.position + Vector3(12, 0, 0)
+			wait = 8
+		elif what == "sea_end":
+			nv.rules.b.f.hull = 0.0
+			nv._end(["a", "sunk"])
+			nv.end_t = 3.4
+			wait = 14
+		else:
+			wait = 6
+	elif what == "life":
+		GameState.new_game("korea")
+		GameState.discovered.clear()
+		GameState.cargo = {"fish": 3, "rice": 2, "pepper": 1}
+		market.visible = true
+		market.open("busan")
+		market.tab = "life"
+		market.refresh()
+	elif what in ["people", "quest", "story"]:
+		GameState.new_game("portugal")
+		GameState.discovered.clear()
+		GameState.Saga.drama_start("who")
+		GameState.Saga.recruit("n_portugal")
+		if what == "quest":
+			GameState.saga.drama.paid = true
+			for i in 4:
+				GameState.quests_done["pr_portugal_%d" % (i + 1)] = true
+		market.visible = true
+		market.open("lisbon")
+		market.tab = "people" if what != "quest" else "quest"
+		market.refresh()
+		if what == "story":
+			market._play(load("res://scripts/story_scene.gd").of_story(GameState.Saga.stories_here()[0]))
+			for i in 6:
+				await get_tree().process_frame
+			market.scene_node._show(market.scene_node.pages.size() - 1)
+			market.scene_node._finish_line()
+			wait = 14
+	elif what == "explore_tab":
+		market.visible = true
+		market.open("lisbon")
+		market.tab = "explore"
+		market.refresh()
+	for i in wait:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(shot_path)
+	get_tree().quit()
+
+func _wardrobe_capture_refused(reason:String)->void:
+	print("WARDROBE_CAPTURE_NOT_READY ",reason)
+	set_physics_process(false)
+	get_tree().quit(3)
+
+func _shot_wardrobe()->void:
+	set_physics_process(false)
+	if not GameState.no_save or not is_instance_valid(wardrobe_router) or not wardrobe_router.real_wardrobe_capture_available():
+		_wardrobe_capture_refused("catalog_unavailable")
+		return
+	if not wardrobe_router.open_initial_free(L.lang,null,false):
+		_wardrobe_capture_refused("route_unavailable")
+		return
+	for i in 3:await get_tree().process_frame
+	if not wardrobe_router.focus_real_wardrobe_capture():
+		_wardrobe_capture_refused("preview_unavailable")
+		return
+	var frames:Array[int]=[0]
+	var on_draw:=func():frames[0]+=1
+	RenderingServer.frame_post_draw.connect(on_draw)
+	var deadline:=Time.get_ticks_msec()+3000
+	while frames[0]<2 and Time.get_ticks_msec()<deadline:await get_tree().process_frame
+	RenderingServer.frame_post_draw.disconnect(on_draw)
+	var first:Dictionary=wardrobe_router.real_wardrobe_capture_receipt()
+	if frames[0]<2 or first.is_empty():
+		_wardrobe_capture_refused("render_unverified")
+		return
+	var screen:=get_viewport().get_texture().get_image()
+	var second:Dictionary=wardrobe_router.real_wardrobe_capture_receipt()
+	if second.is_empty() or first.token!=second.token or first.generation!=second.generation or first.rect!=second.rect or not WardrobeCapture.matches_screen(screen,second.image,second.rect,get_viewport().get_visible_rect().size):
+		_wardrobe_capture_refused("screen_unverified")
+		return
+	if not GameState.no_save or not WardrobeCapture.write_new(screen,shot_path):
+		_wardrobe_capture_refused("output_refused")
+		return
+	print("WARDROBE_CAPTURE_OK ",second.token.id," ",second.token.catalog_sha256," ",screen.get_size())
+	get_tree().quit()
+
+# Optional quay promenade. Never modifies save, economy, quest, voyage, or ship.
+func _quay_other_modal()->bool:
+	return (is_instance_valid(title_ui) and title_ui.visible) or (is_instance_valid(wardrobe_router) and wardrobe_router.visible) or is_instance_valid(_look_room) or (is_instance_valid(map_ui) and map_ui.visible) or (is_instance_valid(choice_ui) and choice_ui.visible) or (is_instance_valid(ledger_ui) and ledger_ui.open) or (is_instance_valid(cinema) and cinema.active()) or (is_instance_valid(market) and is_instance_valid(market.scene_node))
+
+func _quay_context()->bool:
+	if not QUAY_NATIVE_WEAR_REVIEWED or GameState.no_save or shot_path!="" or _quay_other_modal():return false
+	if not docked or near_port!="lisbon" or GameState.port_id!="lisbon" or rendered_port_id!="lisbon" or not quay_geometry_ready or not quay_growth_ready or rendered_port_level!=clampi(GameState.harbor_level("lisbon"),1,5):return false
+	if not is_instance_valid(port_root) or not is_instance_valid(market) or market.port_id!="lisbon" or not is_instance_valid(ship) or built_ship!=GameState.ship_id or not is_zero_approx(ship_speed):return false
+	# Admit only a genuinely docked, separated hull; freeze native ship input
+	# while active. This margin does not certify sea animation or bow spray.
+	var hull:=_aabb(ship)
+	if hull.size==Vector3.ZERO or not hull.position.is_finite() or not hull.size.is_finite():return false
+	var hull_xz:=Rect2(Vector2(hull.position.x,hull.position.z),Vector2(hull.size.x,hull.size.z))
+	return not hull_xz.grow(20.0).intersects(Rect2(-12.0,-254.0,24.0,6.0))
+
+func _quay_offer()->bool:
+	return is_instance_valid(quay_pilot) and is_instance_valid(market) and market.visible and quay_pilot.can_offer(QUAY_NATIVE_WEAR_REVIEWED,port_root,wardrobe_router,_quay_context)
+
+func _quay_open()->void:
+	if not _quay_offer():return
+	var controls:Array=[touch,hud_panel,hud_prompt,map_btn,ledger_ui]
+	controls.append_array(hud_face)
+	quay_pilot.enter(QUAY_NATIVE_WEAR_REVIEWED,port_root,wardrobe_router,cam,market,controls,_quay_context,_quay_restore_market,L.lang)
+
+func _quay_restore_market()->void:
+	# Existing market panel, not open() or transactions: no save/economy mutation.
+	if docked and near_port=="lisbon" and GameState.port_id=="lisbon" and rendered_port_id=="lisbon" and is_instance_valid(market) and market.port_id=="lisbon" and not _quay_other_modal() and not GameState.no_save:
+		market.visible=true

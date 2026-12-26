@@ -1,0 +1,100 @@
+# 마레 에센티아 계정 이전 재등록(일회성, 수동 실행만). 2026-12-22 오너 "새 계정으로 모두, 사용하는 자산만 다시 제대로 등록".
+# 장부(asset-ledger.json)의 REUPLOAD·CHECK_RUNTIME 자산을 새 계정(API 키 주인)으로 올리고 새 게임에 사용 권한을 준다.
+# 진행 기록(asset-migration.json)과 --apply 결과(AssetIds·assets-registered.json)를 claude/account-migrate-<run> PR로 낸다.
+# 이전이 끝나면 이 워크플로는 삭제한다.
+name: Mare Account Migrate
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: '대분류(Town, CardArt, People …) 비우면 전체'
+        default: ''
+      category:
+        description: '중분류 코드(STL, LMP …) 비우면 전체'
+        default: ''
+      limit:
+        description: '이번 실행 최대 개수'
+        default: '50'
+      apply:
+        description: '완료분을 AssetIds·등록 원장에 반영'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: mare-account-migrate
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: true   # fbx·오디오 원본은 Git LFS(포인터 대신 실제 파일)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Upload batch to the new account
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
+          MARE_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
+        run: |
+          set -euo pipefail
+          args=(--limit "${{ inputs.limit }}")
+          [ -n "${{ inputs.group }}" ] && args+=(--group "${{ inputs.group }}")
+          [ -n "${{ inputs.category }}" ] && args+=(--category "${{ inputs.category }}")
+          # group=Audio 이면 음악·효과음(audio/uploaded.json)을 옮긴다.
+          if [ "${{ inputs.group }}" = "Audio" ]; then args+=(--audio); fi
+          node tools/mare_account_migrate.mjs "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${{ inputs.apply }}" = "true" ]; then node tools/mare_account_migrate.mjs --apply | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - name: App token
+        id: app
+        if: always()
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Keep migration record artifact
+        if: always()   # 기록 PR 단계가 권한 오류로 실패해도 재업로드 없이 복구하도록 원장 사본을 남긴다
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-record-${{ github.run_id }}
+          path: |
+            roblox-games/mare-essentia/asset-migration*.json
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau
+            roblox-games/mare-essentia/audio/uploaded.json
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtHeld.luau
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Propose migration record
+        if: always()   # 시간 초과·취소여도 그때까지 올린 기록을 남긴다(중복 업로드 방지)
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: |
+          set -euo pipefail
+          files=(roblox-games/mare-essentia/asset-migration.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/audio/uploaded.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArtHeld.luau)
+          for f in roblox-games/mare-essentia/asset-migration-*.json; do [ -f "$f" ] && files+=("$f"); done   # 옛 계정 기록 보관본
+          if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "MIGRATE_NO_CHANGE"; exit 0; fi
+          head=$(git rev-parse HEAD)
+          echo "MIGRATE_RECORD_STAGE=tree"; tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
+          entries=()
+          for f in "${files[@]}"; do
+            [ -f "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] || continue
+            # 큰 파일은 명령 인수 길이 제한에 걸린다 → 요청 본문을 파일로 보낸다
+            python3 -c 'import base64,json,sys; json.dump({"encoding":"base64","content":base64.b64encode(open(sys.argv[1],"rb").read()).decode()},open(sys.argv[2],"w"))' "$f" "$RUNNER_TEMP/blob.json"
+            echo "MIGRATE_RECORD_STAGE=blob $f"; blob=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)
+            entries+=(-f "tree[][path]=$f" -f "tree[][mode]=100644" -f "tree[][type]=blob" -f "tree[][sha]=$blob")
+          done
+          echo "MIGRATE_RECORD_STAGE=trees"; newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" -f base_tree="$tree" "${entries[@]}" --jq .sha)
+          echo "MIGRATE_RECORD_STAGE=commit"; commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="Mare account migration record (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          branch="claude/account-migrate-${GITHUB_RUN_ID}"
+          echo "MIGRATE_RECORD_STAGE=ref commit=$commit"; gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
+          printf '## 요약\n계정 이전 재등록 기록(run %s).\n\n## 기준\n- main: %s\n- finalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 업로드 작업 완료·사용 권한 부여된 것만 반영\n\n## 미검증\n- Studio 화면\n' "$GITHUB_RUN_ID" "$head" > "$RUNNER_TEMP/body.md"
+          echo "MIGRATE_RECORD_STAGE=pr branch=$branch"; gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "Mare account migration record (run ${GITHUB_RUN_ID})" --body-file "$RUNNER_TEMP/body.md"

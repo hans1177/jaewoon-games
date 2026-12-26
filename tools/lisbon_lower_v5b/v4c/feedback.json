@@ -1,0 +1,172 @@
+{
+  "status": "HOLD_PRIVATE_DIAGNOSTIC_NO_EQUIP_NO_DEPLOY",
+  "source_manifest_sha256": "bc6121b92a911bd69ebfd69297759c6f04234bd32ab4413d33f9d68e953e0ca0",
+  "v4_bad_frames": 85,
+  "min_failed_gain": 0.663923182441701,
+  "learned_fade_start": 0.28,
+  "learned_fade_end": 0.57,
+  "v4b_bad_frames": 9,
+  "v4b_min_failed_gain": 0.4,
+  "v4c_fade_end": 0.28,
+  "v4c_fade_start": 0.08,
+  "candidates": [
+    {
+      "name": "V3",
+      "sha256": "5894699b481534177e3b689d0aeb44e736ef906db230b49f25410ac77799588f",
+      "contact_gate_pass": true,
+      "receipt": {
+        "frames": 205,
+        "body_module_samples": 820,
+        "frames_with_contacts": 0,
+        "contacts": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 0,
+          "source/Female_Peasant_Feet.gltf": 0
+        },
+        "max_contacts_per_frame": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 0,
+          "source/Female_Peasant_Feet.gltf": 0
+        },
+        "waist_samples": 32800,
+        "waist_median_mm": 8.487483486533165,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_min_mm": 4.905944690108299,
+        "waist_max_mm": 10.785763151943684,
+        "waist_2_to_15mm": 1.0,
+        "hem_min_ground_height_m": 0.0459450744092464,
+        "hem_max_frame_delta_mm": 27.69310372976322,
+        "hem_p95_frame_delta_mm": 25.281870964081076,
+        "final_cloth_coefficients": [
+          -0.0183503460139,
+          -0.05048557370901
+        ],
+        "status": "HOLD_VISUAL_AND_RUNTIME"
+      },
+      "final_foreaft_m": 0.9623143672943151,
+      "max_foreaft_m": 1.008423686027522,
+      "geometry_only_hold": true
+    },
+    {
+      "name": "V4 rejected",
+      "sha256": "5181c80dc79ab244123873d4b7810019024b2897a6aa8ba6d971c69c05f754e9",
+      "contact_gate_pass": false,
+      "receipt": {
+        "frames": 205,
+        "body_module_samples": 820,
+        "frames_with_contacts": 85,
+        "contacts": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 2053,
+          "source/Female_Peasant_Feet.gltf": 6880
+        },
+        "max_contacts_per_frame": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 90,
+          "source/Female_Peasant_Feet.gltf": 151
+        },
+        "waist_samples": 32800,
+        "waist_median_mm": 8.487483486533165,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_min_mm": 4.905944690108299,
+        "waist_max_mm": 10.785763151943684,
+        "waist_2_to_15mm": 1.0,
+        "hem_min_ground_height_m": 0.066441148519516,
+        "hem_max_frame_delta_mm": 19.04111943978286,
+        "hem_p95_frame_delta_mm": 16.658193386083205,
+        "final_cloth_coefficients": [
+          -0.0183503460139,
+          -0.05048557370901
+        ],
+        "status": "HOLD_VISUAL_AND_RUNTIME"
+      },
+      "final_foreaft_m": 0.740480959415433,
+      "max_foreaft_m": 0.762245178222658,
+      "geometry_only_hold": true
+    },
+    {
+      "name": "V4b",
+      "sha256": "7ce9064fc8c8273daaf04fe5f497af6a70e173329190456e212eca1063917a80",
+      "contact_gate_pass": false,
+      "receipt": {
+        "frames": 205,
+        "body_module_samples": 820,
+        "frames_with_contacts": 9,
+        "contacts": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 0,
+          "source/Female_Peasant_Feet.gltf": 83
+        },
+        "max_contacts_per_frame": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 0,
+          "source/Female_Peasant_Feet.gltf": 12
+        },
+        "waist_samples": 32800,
+        "waist_median_mm": 8.487483486533165,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_min_mm": 4.905944690108299,
+        "waist_max_mm": 10.785763151943684,
+        "waist_2_to_15mm": 1.0,
+        "hem_min_ground_height_m": 0.0459450744092464,
+        "hem_max_frame_delta_mm": 31.42908113631114,
+        "hem_p95_frame_delta_mm": 26.40112072130557,
+        "final_cloth_coefficients": [
+          -0.0183503460139,
+          -0.05048557370901
+        ],
+        "status": "HOLD_VISUAL_AND_RUNTIME"
+      },
+      "final_foreaft_m": 0.756393313407896,
+      "max_foreaft_m": 1.008423686027522,
+      "geometry_only_hold": true
+    },
+    {
+      "name": "V4c",
+      "sha256": "7ce9064fc8c8273daaf04fe5f497af6a70e173329190456e212eca1063917a80",
+      "contact_gate_pass": true,
+      "receipt": {
+        "frames": 205,
+        "body_module_samples": 820,
+        "frames_with_contacts": 0,
+        "contacts": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 0,
+          "source/Female_Peasant_Feet.gltf": 0
+        },
+        "max_contacts_per_frame": {
+          "source/Female_Peasant_Body.gltf": 0,
+          "source/Female_Peasant_Arms.gltf": 0,
+          "source/Female_Peasant_Legs.gltf": 0,
+          "source/Female_Peasant_Feet.gltf": 0
+        },
+        "waist_samples": 32800,
+        "waist_median_mm": 8.487483486533165,
+        "waist_p95_mm": 9.33012431487441,
+        "waist_min_mm": 4.905944690108299,
+        "waist_max_mm": 10.785763151943684,
+        "waist_2_to_15mm": 1.0,
+        "hem_min_ground_height_m": 0.0459450744092464,
+        "hem_max_frame_delta_mm": 31.69105424055591,
+        "hem_p95_frame_delta_mm": 26.74252351078549,
+        "final_cloth_coefficients": [
+          -0.0183503460139,
+          -0.05048557370901
+        ],
+        "status": "HOLD_VISUAL_AND_RUNTIME"
+      },
+      "final_foreaft_m": 0.756393313407896,
+      "max_foreaft_m": 1.008423686027522,
+      "geometry_only_hold": true
+    }
+  ],
+  "best_by_final_foreaft_among_passed": "V4c",
+  "scope": "Observed 205 samples, not full cloth physics/gait surface or gameplay certification. V4b retains V3 width at full stride on purpose."
+}

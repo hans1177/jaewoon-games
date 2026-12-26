@@ -35,6 +35,20 @@ local plans = {
 		props={{"Interior/bookcaseclosed",-.66,-.68,4.4,true},{"Interior/bookcaseopenlow",.72,-.58,4.6,true},
 			{"Cargo/mortar-pestle",.72,-.15,1.9},{"Interior/stoolbar",-.64,-.17,2,true},
 			{"Interior/ruground",0,.05,7}} },
+	-- Only two confirmed wooden shipyard cultures. Functional tools are mandatory for a workroom.
+	yard = { tile=18, counter="Interior/tablecross", action="조선소 업무 보기",
+		counterProp="Relics/saw",
+		required={"Relics/saw","Cargo/wood-planks-stack-small","Relics/rope-bundle-a"},
+		props={{"Cargo/wood-planks-stack-small",-.70,-.50,4.8,true},
+			{"Cargo/wood-log-stack",.70,-.58,4.5,true},{"Relics/rope-bundle-a",.72,.10,2.2,true},
+			{"Interior/tablecross",-.70,.17,4.5,true}} },
+	-- London original only: an audience waiting/administration room, not an invented throne hall.
+	royal_london = { tile=18, counter="Interior/tablecrosscloth", action="왕궁 알현 업무 보기",
+		counterProp="Relics/journal-open",
+		required={"Relics/journal-open","Town/london-column-leg-bench-source","Interior/rugrectangle"},
+		props={{"Town/london-column-leg-bench-source",-.60,.03,5.1,true},
+			{"Town/london-column-leg-bench-source",.60,.03,5.1,true},
+			{"Interior/sidetabledrawers",.74,-.59,3.9,true},{"Interior/rugrectangle",0,.04,11}} },
 	codex = { tile=18, counter="Interior/tableround", action="도감 열기",
 		counterProp="Relics/journal-open",
 		props={{"Interior/bookcaseclosedwide",-.70,-.64,6,true},{"Interior/bookcaseclosedwide",.70,-.64,6,true},
@@ -45,10 +59,17 @@ local plans = {
 function Room.plan(role, culture)
 	local plan, family = plans[role], families[culture]
 	if not plan or not family then return nil end
+	if role == "yard" and culture ~= "britain" and culture ~= "brick" then return nil end
+	if role == "royal_london" then
+		if culture ~= "britain" then return nil end
+		family = "grey" -- Tudor audience anteroom stone/arch; no unsupported regional substitutions.
+	end
 	return plan, "Town/kenney_"..family.."_wall_01", "Town/kenney_"..family.."_arch_01", family
 end
 
 function Room.open(ctx)
+	if ctx.role == "yard" and ctx.port ~= "london" and ctx.port ~= "amsterdam" then return nil, "CULTURE_OR_ROLE_UNSUPPORTED" end
+	if ctx.role == "royal_london" and ctx.port ~= "london" then return nil, "CULTURE_OR_ROLE_UNSUPPORTED" end
 	local plan, wallKey, archKey, family = Room.plan(ctx.role, ctx.culture)
 	if not plan then return nil, "CULTURE_OR_ROLE_UNSUPPORTED" end
 	local E = ctx.engine
@@ -70,7 +91,9 @@ function Room.open(ctx)
 		local m = group and group:FindFirstChild(name)
 		return if m and m:IsA("Model") and m:FindFirstChildWhichIsA("BasePart",true) then m else nil
 	end
-	for _, key in {floorKey,wallKey,archKey,plan.counter} do if not template(key) then return nil, "REGISTERED_TEMPLATE_UNAVAILABLE" end end
+	local required = { floorKey, wallKey, archKey, plan.counter }
+	for _, key in plan.required or {} do table.insert(required, key) end
+	for _, key in required do if not template(key) then return nil, "REGISTERED_TEMPLATE_UNAVAILABLE" end end
 
 	-- Scene-local space out of the exterior camera/path. All visible geometry comes from the registered meshes.
 	local origin = V.new(1650,80,1650)
@@ -156,10 +179,14 @@ function Room.open(ctx)
 		local service=origin+V.new(0,0,-halfZ+3.9)
 		local _, desk=put(plan.counter,service,5.6,"max",0,true)
 		assert(desk)
-		if plan.counterProp then put(plan.counterProp,service+V.new(.40,desk.Y,-.17),1.35,"max",0,false) end
+		if plan.counterProp then
+			local placed = put(plan.counterProp,service+V.new(.40,desk.Y,-.17),1.35,"max",0,false)
+			if table.find(plan.required or {}, plan.counterProp) then assert(placed) end
+		end
 		local props=0
 		for _, v in plan.props do
 			local p=put(v[1],origin+V.new(v[2]*halfX,.02,v[3]*halfZ),v[4],"max",0,v[5]==true)
+			if table.find(plan.required or {}, v[1]) then assert(p) end
 			if p then props+=1 end
 		end
 		for _, z in {-.45,.48} do

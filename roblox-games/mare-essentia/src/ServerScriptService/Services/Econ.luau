@@ -527,6 +527,8 @@ return function(D, S)
 
 	-- 교역 한도: 이 항구에서 지금 살 수 있는/팔 수 있는 수량과 내 한 번 주문 상한. 시뮬이 없으면 nil(제한 없음).
 	function X.limits(state, portId, goodId)
+		local captureGood = D.Ports and D.Ports.Goods and D.Ports.Goods[goodId]
+		if captureGood and captureGood.captureOnly then return { supply = 0, absorb = E.MIN_ABSORB } end
 		local w = ensure(state)
 		local t = w and w.towns[portId]
 		if not t or t.stock[goodId] == nil then
@@ -610,6 +612,8 @@ return function(D, S)
 		end
 	end
 	function X.give(state, portId, goodId, n)
+		local good = D.Ports and D.Ports.Goods and D.Ports.Goods[goodId]
+		if good and good.captureOnly then return nil, 0 end
 		local w = ensure(state)
 		local t = w and w.towns[portId]
 		if t then

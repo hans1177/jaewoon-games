@@ -237,21 +237,21 @@ end
 -- 좌표는 각 원본 메시에 있는 손잡이 중심을 장착용 경계 상자 비율로 옮긴 값이다.
 -- 대포/총/석궁/폭탄처럼 별도 고증 원본이 있는 품목은 기존 실물을 먼저 쓴다.
 local FIELD_WEAPON_DESIGNS = {
-	["weapon-sword"] = { id = 76441727260009, first = true, grip = {-0.008, -0.388, 0.006} },
-	["weapon-cutlass"] = { id = 136266459163268, first = true, grip = {-0.038, -0.365, 0.006} },
-	["weapon-dagger"] = { id = 73861965580273, first = true, grip = {-0.008, -0.307, 0.006} },
-	["weapon-axe"] = { id = 112570127402220, first = true, grip = {0.351, -0.380, -0.074} },
-	["weapon-doubleaxe"] = { id = 120660484266160, first = true, grip = {0, -0.383, -0.077} },
-	["weapon-spear"] = { id = 98179042737372, first = true, grip = {0.325, -0.268, 0.005} },
-	["weapon-hammer"] = { id = 131269434002908, first = true, grip = {0.007, -0.380, -0.036} },
-	["weapon-mace"] = { id = 94030049408303, first = true, grip = {0, -0.346, 0} },
-	["weapon-bow"] = { id = 88240376038575, first = true, grip = {0, 0, -0.249} },
-	["weapon-crossbow"] = { id = 121867860454826, grip = {0, -0.311, -0.1} },
-	["weapon-flintlock-pistol"] = { id = 106619185439913, grip = {-0.352, -0.331, -0.022} },
-	["weapon-flintlock-musket"] = { id = 100040491980642, grip = {0.02, -0.226, -0.04} },
-	["weapon-pirate-pistol"] = { id = 82748334601561, grip = {-0.294, -0.377, -0.032} },
-	["weapon-bomb"] = { id = 76710464308762, grip = {0, 0, 0} },
-	["weapon-knuckle"] = { id = 80422509107869, first = true },
+	["weapon-sword"] = { id = 90795410928518, first = true, grip = {-0.008, -0.388, 0.006} },
+	["weapon-cutlass"] = { id = 81081900725210, first = true, grip = {-0.038, -0.365, 0.006} },
+	["weapon-dagger"] = { id = 104303537896187, first = true, grip = {-0.008, -0.307, 0.006} },
+	["weapon-axe"] = { id = 74889126380463, first = true, grip = {0.351, -0.380, -0.074} },
+	["weapon-doubleaxe"] = { id = 136658910786501, first = true, grip = {0, -0.383, -0.077} },
+	["weapon-spear"] = { id = 97924234053858, first = true, grip = {0.325, -0.268, 0.005} },
+	["weapon-hammer"] = { id = 139901719263469, first = true, grip = {0.007, -0.380, -0.036} },
+	["weapon-mace"] = { id = 99320546245729, first = true, grip = {0, -0.346, 0} },
+	["weapon-bow"] = { id = 129437340790277, first = true, grip = {0, 0, -0.249} },
+	["weapon-crossbow"] = { id = 139539868835227, grip = {0, -0.311, -0.1} },
+	["weapon-flintlock-pistol"] = { id = 106328531824846, grip = {-0.352, -0.331, -0.022} },
+	["weapon-flintlock-musket"] = { id = 87258532877179, grip = {0.02, -0.226, -0.04} },
+	["weapon-pirate-pistol"] = { id = 88231673538757, grip = {-0.294, -0.377, -0.032} },
+	["weapon-bomb"] = { id = 81654411531313, grip = {0, 0, 0} },
+	["weapon-knuckle"] = { id = 135273732900582, first = true },
 }
 
 local function fieldWeaponTemplate(assetGroup, assetKind, modelName, shield)
@@ -478,20 +478,20 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		-- Presentation only. Exact IDs pin source orientation so a future replacement
 		-- falls back to its own grip marker or the existing placement.
 		local visualGripProfiles = {
-			[94183321788602] = {"Y", -0.39, 0}, -- sword
-			[72682351156120] = {"Y", -0.42, 0}, -- cutlass
-			[131409452631533] = {"Y", -0.34, 0}, -- dagger
-			[98119058401242] = {"Y", -0.33, 0}, -- axe
-			[125409232375994] = {"Y", -0.31, 0}, -- double axe
-			[114910370681170] = {"Y", -0.36, 0}, -- hammer
-			[83690982555479] = {"X", -0.36, 0}, -- mace
-			[105667855022451] = {"Y", -0.11, 0}, -- spear
-			[112122395777633] = {"Y", 0, 0}, -- bow
-			[91262394695157] = {"Z", 0.24, -0.17}, -- crossbow
-			[135534350055137] = {"Y", -0.25, -0.20}, -- musket
-			[101278683482636] = {"X", -0.32, -0.17}, -- pistol
-			[74536816061710] = {"X", -0.35, -0.31}, -- sea pistol
-			[107536521206468] = {"Y", -0.12, 0}, -- fantasy bomb prop
+			[136730554871436] = {"Y", -0.39, 0}, -- sword
+			[119840526949172] = {"Y", -0.42, 0}, -- cutlass
+			[100154325170166] = {"Y", -0.34, 0}, -- dagger
+			[111499722262385] = {"Y", -0.33, 0}, -- axe
+			[70517087670901] = {"Y", -0.31, 0}, -- double axe
+			[70513405242817] = {"Y", -0.36, 0}, -- hammer
+			[95785490688288] = {"X", -0.36, 0}, -- mace
+			[137540263681148] = {"Y", -0.11, 0}, -- spear
+			[107129302150593] = {"Y", 0, 0}, -- bow
+			[103340526777126] = {"Z", 0.24, -0.17}, -- crossbow
+			[106756015667160] = {"Y", -0.25, -0.20}, -- musket
+			[137660283150240] = {"X", -0.32, -0.17}, -- pistol
+			[136755440344032] = {"X", -0.35, -0.31}, -- sea pistol
+			[107543894935190] = {"Y", -0.12, 0}, -- fantasy bomb prop
 		}
 		local gripMarker = held:FindFirstChild("WeaponGrip", true) or held:FindFirstChild("GripAttachment", true)
 		local preciseGrip = false
@@ -2160,6 +2160,36 @@ function FieldScene.start(opts)
 		CFrame.new(ORIGIN + Vector3.new(0, -2, -(if questTerrain == "mine" then 0 else math.max(0, math.max(400, half + 150) + 120 - half)) * 0.5)), biome.ground, biome.mat)
 	ground.Name = "FieldGround"
 	ground.CanCollide, ground.CanQuery = true, true
+	-- [바닥 얼룩 2026-12-22 오너 "지형 너무 똑같아"] 한 가지 색 바닥 위에 흙·풀·자갈빛 얼룩을 납작하게 깐다.
+	-- 충돌·조회·그림자 없음(전투·이동 판정 불변). 바닥 부품 위에만 놓고 복셀 언덕 위에는 놓지 않는다.
+	do
+		local pr = Random.new(SIZE * 31 + #questTerrain * 977 + math.floor(ORIGIN.X))
+		local count = if visualMobile then 7 else 14
+		local hp, hs, hv = biome.ground:ToHSV()
+		local mats = if biome.mat == Enum.Material.Grass or biome.mat == Enum.Material.LeafyGrass
+			then { Enum.Material.Ground, Enum.Material.LeafyGrass, biome.mat }
+			elseif biome.mat == Enum.Material.Sand then { Enum.Material.Sand, Enum.Material.Pebble, Enum.Material.Ground }
+			elseif biome.mat == Enum.Material.Snow then { Enum.Material.Snow, Enum.Material.Ice, Enum.Material.Glacier }
+			else { biome.mat, Enum.Material.Ground, Enum.Material.Pebble }
+		local patches = 0
+		for _ = 1, count do
+			local at = ORIGIN + Vector3.new(pr:NextNumber(-half * 0.9, half * 0.9), 0, pr:NextNumber(-half * 0.9, half * 0.9))
+			local hit = workspace:Raycast(at + Vector3.new(0, 60, 0), Vector3.new(0, -80, 0))
+			if hit and hit.Instance == ground then
+				local d = pr:NextNumber(14, 46)
+				local mat = mats[pr:NextInteger(1, #mats)]
+				local col = Color3.fromHSV((hp + pr:NextNumber(-0.03, 0.03)) % 1, math.clamp(hs * pr:NextNumber(0.8, 1.25), 0, 1),
+					math.clamp(hv * pr:NextNumber(0.82, 1.12), 0, 1))
+				local patch = part(folder, Vector3.new(0.12, d, d * pr:NextNumber(0.6, 1)),
+					CFrame.new(hit.Position + Vector3.new(0, 0.03 + patches * 0.002, 0)) * CFrame.Angles(0, pr:NextNumber(0, math.pi), math.pi / 2), col, mat)
+				patch.Shape = Enum.PartType.Cylinder
+				patch.Name = "FieldGroundPatch"
+				patch.CanCollide, patch.CanQuery, patch.CanTouch, patch.CastShadow = false, false, false, false
+				patches += 1
+			end
+		end
+		folder:SetAttribute("FieldGroundPatches", patches)
+	end
 	for _, w in {
 		{ Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, half) }, { Vector3.new(SIZE, 50, 2), Vector3.new(0, 20, -half) },
 		{ Vector3.new(2, 50, SIZE), Vector3.new(half, 20, 0) }, { Vector3.new(2, 50, SIZE), Vector3.new(-half, 20, 0) },
@@ -2527,6 +2557,34 @@ function FieldScene.start(opts)
 		end
 		if entry[7] and entry[7] ~= 0 then
 			m:PivotTo(CFrame.new(pos) * CFrame.Angles(0, math.rad(entry[7]), 0) * CFrame.new(-pos) * m:GetPivot())
+		end
+		-- [지형 다양화 2026-12-22 오너 "지형 너무 똑같아"] 나무·덤불·바위는 같은 원본이라도 개체마다
+		-- 크기(±15%)·기울기(나무 ±4°)·색(밝기·색조 조금)을 다르게 해 복사본처럼 보이지 않게 한다.
+		-- 위치에서 정한 난수라 매번 같은 장면이 나온다. 구조물·원경·랜드마크·충돌 모델은 건드리지 않는다.
+		if entry[1] == "Terrain" and not structural and not entry.horizon and not entry.briefBackdrop
+			and not entry.landmark and entry[6] ~= true then
+			local vr = Random.new(math.floor(pos.X * 7.3 + pos.Z * 13.1) % 2147483647)
+			local leafy = assetName:find("tree", 1, true) or assetName:find("veg", 1, true) or assetName:find("palm", 1, true)
+				or assetName:find("pine", 1, true) or assetName:find("bush", 1, true) or assetName:find("birch", 1, true)
+				or assetName:find("bamboo", 1, true) or assetName:find("willow", 1, true) or assetName:find("conifer", 1, true)
+			pcall(function()
+				m:ScaleTo(m:GetScale() * vr:NextNumber(0.85, 1.15))
+				if leafy then
+					local pivot = m:GetPivot()
+					local base = Vector3.new(pivot.Position.X, pos.Y, pivot.Position.Z)
+					m:PivotTo(CFrame.new(base) * CFrame.Angles(math.rad(vr:NextNumber(-4, 4)), 0, math.rad(vr:NextNumber(-4, 4)))
+						* CFrame.new(-base) * pivot)
+				end
+				local bright, hue = vr:NextNumber(-0.07, 0.07), vr:NextNumber(-0.02, 0.02)
+				for _, d in m:GetDescendants() do
+					if d:IsA("BasePart") and not d:FindFirstChildOfClass("SurfaceAppearance")
+						and (not d:IsA("MeshPart") or d.TextureID == "") then
+						local h, sat, v = d.Color:ToHSV()
+						d.Color = Color3.fromHSV((h + hue) % 1, sat, math.clamp(v * (1 + bright), 0, 1))
+					end
+				end
+			end)
+			m:SetAttribute("FieldSceneryVaried", true)
 		end
 		-- 독립 건축물과 전용 원경은 전체 바닥의 높낮이를 비교해 평탄한 접지 위치를 선택한다.
 		-- 항구 실루엣의 층별 조립물은 기존 공통 기준 높이를 그대로 유지한다.
@@ -3643,6 +3701,13 @@ function FieldScene.start(opts)
 			local siteId = opts.siteId
 			if type(siteId) == "string" and string.match(siteId, "^[a-z0-9_]+$") then
 				local asset = "field_" .. siteId
+				-- [계절 원경] 2026-12-22 오너 "아이디어 모두 적용": 위도 계절이 겨울이고 바이브 겨울 변형이 등록돼 있으면 우선.
+				local okWinter, winter = pcall(function()
+					local port = require(script.Parent:WaitForChild("Ports")).Ports[opts.portId]
+					return type(opts.day) == "number" and port ~= nil
+						and require(script.Parent:WaitForChild("Voyage")).season(opts.day, port.lat or 0) == 1
+				end)
+				if okWinter and winter and AssetIds["Terrain/" .. asset .. "_winter"] then asset ..= "_winter" end
 				if AssetIds["Terrain/" .. asset] then
 					-- [전용 원경 접지] 전장 크기에 비례한 X는 기존 원경 복셀 지반을 벗어날 수 있다.
 					-- 지반 중심의 제한된 좌표에서 실제 지면을 확인한 뒤 기존 지연 배치로 전달한다.
@@ -3722,6 +3787,29 @@ function FieldScene.start(opts)
 				or questTerrain == "glacier" or arid then "kenney_rock_smallFlatA"
 				elseif winterScene or northern then "tree-pinedefaulta"
 				elseif tropical then "kenney_tree_palmShort" else "kenney_tree_defaultDark"
+			-- [공식 무료 Roblox 원본] 녹색 단풍나무를 온대 숲의 기존 원경 슬롯 1개에만 사용.
+			-- https://create.roblox.com/docs/art/modeling/project-files
+			-- 이미 등록된 게임 권한 ID이며 원본 PBR 보존. 스킨 메시의 모바일 메모리는 추가하지 않는다.
+			local officialMaple = "official_maple_leaf_tree_mapleleaftree_skinned_e5b33c82"
+			local mapleReady = false
+			if not visualMobile and not tropical and not arid and not winterScene
+				and (region == "britain" or region == "france" or region == "brick")
+				and questTerrain == "forest" and (season == "봄" or season == "여름")
+				and AssetIds["Terrain/" .. officialMaple] == 139648376630976 then
+				local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+				local terrain = lib and lib:FindFirstChild("Terrain")
+				local template = terrain and terrain:FindFirstChild(officialMaple)
+				if template and template:IsA("Model") and not template:FindFirstChildWhichIsA("LuaSourceContainer", true) then
+					local texturedMeshes = 0
+					for _, mesh in template:GetDescendants() do
+						if mesh:IsA("MeshPart") and mesh.Transparency < 0.98 and mesh.MeshId ~= ""
+							and (mesh.TextureID ~= "" or mesh:FindFirstChildOfClass("SurfaceAppearance")) then
+							texturedMeshes += 1
+						end
+					end
+					mapleReady = texturedMeshes >= 2
+				end
+			end
 			if AssetIds["Terrain/" .. asset] then
 				for _, side in { -1, 1 } do
 					for index = 1, (if visualMobile then 2 else 3) do
@@ -3734,7 +3822,17 @@ function FieldScene.start(opts)
 							entry.band, entry.horizon, entry.horizonNature = "far", true, true
 							entry.lowPolyVariant = true
 							entry[7] = side * index * 29
-							stageFeature(entry)
+							if mapleReady and side == -1 and index == 1 then
+								entry[2], entry.lowPolyVariant = officialMaple, false
+								-- 원경 배치 실패 시 같은 좌표의 기존 나무만 재사용하고,
+								-- 공식 후보의 지연 중복 배치나 기존 나무 수 증가를 만들지 않는다.
+								if not placeFeature(entry) then
+									entry[2], entry.lowPolyVariant = asset, true
+									stageFeature(entry)
+								end
+							else
+								stageFeature(entry)
+							end
 						end
 					end
 				end
@@ -5669,7 +5767,7 @@ function FieldScene.start(opts)
 		-- 기존 R15 피격 프록시를 유지하고, 승인된 조우만 검증된 뼈대 원본으로 표시한다.
 		if isBoss then model:SetAttribute("FieldBossRole", bossRole) end
 		local creatureName = if isBoss and i == enemyCount + 1
-			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId) else nil
+			then MonsterVisual.pick(bossRole, folder:GetAttribute("FieldQuestTerrainTheme"), opts.portId, targetCard, danger0, isWildlife, opts.siteId, biome.region, (biome.clock or 12) >= 19 or (biome.clock or 12) < 5) else nil
 		-- [모바일 최적화] 가까운 선발대·정예·두목 우선으로 메시 복식을 적용한다.
 		-- 멀리 있는 일반 적의 원본 R15·무기는 변경하지 않는다.
 		if isBoss or not visualMobile or i <= 28 or i % 6 == 0 then
@@ -6481,7 +6579,7 @@ function FieldScene.start(opts)
 			end
 			local basePivot = model:GetPivot()
 			local right = forward:Cross(Vector3.yAxis)
-			local profile = gait[species]
+			local profile = gait[species] or { 3.2, 2.2, 0.45, 0.06, 0.25 }
 			model:SetAttribute("FieldAnimalFacing", if facingKnown then "ANATOMICAL_FORWARD" else "UNVERIFIED_STATIC")
 			local _, ext = model:GetBoundingBox()
 			local bodySize = math.max(ext.X, ext.Y, ext.Z)
@@ -6592,10 +6690,14 @@ function FieldScene.start(opts)
 			local canWalk = facingKnown and legCount == requiredLegs
 			model:SetAttribute("AnimalLegGroups", legCount)
 			model:SetAttribute("AnimalRequiredLegGroups", requiredLegs)
+			-- [몸통 보행 2026-12-25] 뼈대 없는 한 덩어리 실물(AI 메시 등)도 정지 상태로 두지 않는다.
+			-- 동물 실물의 정면은 -Z 규약(DevChecks와 같은 기준)이라 그 방향으로 걷고, 다리 대신 몸통 들썩임·좌우 흔들림·풀 뜯기로 움직인다.
+			local bodyGait = not canWalk and #bones + #parts == 0
 			model:SetAttribute("FieldAnimalMotionRig", if canWalk then "WALK_RIG"
-				elseif #bones + #parts > 0 then "IDLE_RIG" else "STATIC_UNRIGGED")
+				elseif #bones + #parts > 0 then "IDLE_RIG" else "BODY_GAIT")
 			table.insert(animals, { model = model, center = basePivot, bornAt = os.clock(),
 				phase = wildlifeRng:NextNumber(0, 7), bones = bones, parts = parts, canWalk = canWalk,
+				bodyGait = bodyGait, bodySize = bodySize,
 				forward = forward, profile = profile, visiblePieces = visiblePieces,
 				heading = 0, travel = 0, step = 0, stepWeight = 0, homeFloor = pos.Y, groundOffset = 0,
 				legSwingScale = if species == "sheep" or species == "elephant" then 0.65 elseif biped then 0.80 else 0.75 })
@@ -6619,15 +6721,17 @@ function FieldScene.start(opts)
 				elseif not root0 or (root0.Position - a.center.Position).Magnitude < (80 + 80 * Pose.visualScale()) then
 					local time = now - a.bornAt
 					local cycle = time * 0.33 + a.phase
-					local target = if a.canWalk then 5.5 * math.sin(cycle) else 0
+					local target = if a.canWalk then 5.5 * math.sin(cycle)
+						elseif a.bodyGait then 4.5 * math.sin(cycle) * (if math.sin(cycle * 0.5 + a.phase) > -0.35 then 1 else 0.2) else 0
 					-- [전진 보행] 실제 남은 이동량을 기준으로 먼저 몸을 돌린 뒤 움직인다.
 					local delta = target - a.travel
 					local want = if delta < -0.025 then math.pi elseif delta > 0.025 then 0 else a.heading
 					local turn = math.atan2(math.sin(want - a.heading), math.cos(want - a.heading))
 					a.heading += math.clamp(turn, -2.8 * elapsed, 2.8 * elapsed)
 					local remainingTurn = math.atan2(math.sin(want - a.heading), math.cos(want - a.heading))
-					local stepDistance = if a.canWalk and math.abs(remainingTurn) < 0.12
-						then math.clamp(delta, -a.profile[2] * elapsed, a.profile[2] * elapsed) else 0
+					local gaitSpeed = if a.bodyGait then a.profile[2] * 0.6 else a.profile[2]
+					local stepDistance = if (a.canWalk or a.bodyGait) and math.abs(remainingTurn) < 0.12
+						then math.clamp(delta, -gaitSpeed * elapsed, gaitSpeed * elapsed) else 0
 					local proposed = a.travel + stepDistance
 					local p = a.center.Position + a.forward * proposed
 					-- 이동할 발밑을 먼저 검사한다. 절벽·구멍·급경사에는 들어가지 않는다.
@@ -6645,12 +6749,36 @@ function FieldScene.start(opts)
 					a.stepWeight += ((if moving then 1 else 0) - a.stepWeight) * (1 - math.exp(-12 * elapsed))
 					local position = a.center.Position + a.forward * a.travel + Vector3.new(0, a.groundOffset, 0)
 					-- 원본의 회전(수입 리그의 Up축 포함)은 보존하고 월드 Y축만 돌린다.
-					local pivot = CFrame.new(position) * CFrame.Angles(0, a.heading, 0) * a.center.Rotation
+					-- [자연스러움] 서 있을 때만 아주 작게 숨쉬듯 몸통이 오르내린다(이동 중에는 걸음이 대신한다).
+					local rest = 1 - a.stepWeight
+					local breathe = math.sin(time * (if a.canWalk then 1.6 else 1.2) + a.phase) * 0.012 * rest
+					local pivot = CFrame.new(position) * CFrame.Angles(0, a.heading, 0) * CFrame.Angles(breathe, 0, 0) * a.center.Rotation
+					local bodyLift = 0
+					if a.bodyGait then
+						-- 걷기: 걸음마다 몸통이 들썩이고(두 번), 좌우로 체중이 실린다. 쉬기: 두리번거림·풀 뜯기·숨쉬기.
+						local yawW = CFrame.Angles(0, a.heading, 0)
+						local fwdW = yawW:VectorToWorldSpace(a.forward)
+						local rightW = fwdW:Cross(Vector3.yAxis)
+						local walkW = a.stepWeight
+						local graze = math.max(0, math.sin(time * 0.21 + a.phase * 2.3) - 0.55) / 0.45
+						local pitchAmt = -0.16 * graze * rest + math.sin(a.step * 2) * 0.025 * walkW + breathe
+						local roll = math.sin(a.step) * 0.045 * walkW
+						local look = math.sin(time * 0.37 + a.phase * 1.7) * 0.3 * rest * (1 - graze)
+						bodyLift = math.abs(math.sin(a.step)) * math.min(0.35, (a.bodySize or 3) * 0.03) * walkW
+						if rightW.Magnitude > 0.01 then
+							pivot = CFrame.new(position) * CFrame.fromAxisAngle(rightW.Unit, pitchAmt) * CFrame.fromAxisAngle(fwdW, roll)
+								* CFrame.Angles(0, a.heading + look, 0) * a.center.Rotation
+						end
+					end
 					a.model:PivotTo(pivot)
+					-- 꼬리: 걸으면 빨라지고 커지며, 몸을 돌리면 반대쪽으로 늦게 따라 휜다. 머리: 쉴 때 천천히 두리번.
+					a.turnLag = (a.turnLag or 0) + ((-turn * 0.35) - (a.turnLag or 0)) * (1 - math.exp(-4 * elapsed))
+					local tailWag = math.sin(time * (2.2 + 1.4 * a.stepWeight) + a.phase) * a.profile[5] * (0.75 + 0.5 * a.stepWeight) + a.turnLag
+					local headLook = math.sin(time * 0.37 + a.phase * 1.7) * 0.22 * rest
 					for _, limb in a.bones do
 						local pitch = if limb.kind == "leg" then math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * (if limb.lower then -0.38 else 1)
 							elseif limb.kind == "head" then (if moving then math.sin(a.step * 2) * a.profile[4] else math.sin(time * 1.4) * a.profile[4]) else 0
-						local wag = if limb.kind == "tail" then math.sin(time * 2.2) * a.profile[5] else 0
+						local wag = if limb.kind == "tail" then tailWag elseif limb.kind == "head" then headLook else 0
 						if limb.legGroup then
 							pitch = if limb.legChild then 0 else math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * a.legSwingScale
 						end
@@ -6659,7 +6787,7 @@ function FieldScene.start(opts)
 					for _, limb in a.parts do
 						local pitch = if limb.kind == "leg" then math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * (if limb.lower then -0.38 else 1)
 							elseif limb.kind == "head" then (if moving then math.sin(a.step * 2) * a.profile[4] else math.sin(time * 1.4) * a.profile[4]) else 0
-						local wag = if limb.kind == "tail" then math.sin(time * 2.2) * a.profile[5] else 0
+						local wag = if limb.kind == "tail" then tailWag elseif limb.kind == "head" then headLook else 0
 						if limb.legHinge then
 							pitch = math.sin(a.step + limb.phase) * a.profile[3] * a.stepWeight * a.legSwingScale
 							limb.part.CFrame = pivot * CFrame.new(limb.legHinge) * CFrame.fromAxisAngle(limb.legAxis, pitch)
@@ -6680,7 +6808,7 @@ function FieldScene.start(opts)
 						end
 					end
 					if low < math.huge then
-						a.model:PivotTo(a.model:GetPivot() + Vector3.new(0, a.homeFloor + a.groundOffset - low, 0))
+						a.model:PivotTo(a.model:GetPivot() + Vector3.new(0, a.homeFloor + a.groundOffset - low + bodyLift, 0))
 					end
 				end
 			end
@@ -6746,7 +6874,7 @@ function FieldScene.start(opts)
 		local companionRows = {}
 		for _, row in (if type(opts.allies) == "table" then opts.allies else {}) do
 			if type(row) == "table" and type(row.id) == "string" and row.id ~= "" and type(row.name) == "string"
-				and not companionRows[row.id] and #companionRows < 2 then
+				and row.animal ~= true and not companionRows[row.id] and #companionRows < 2 then
 				companionRows[row.id] = row
 				table.insert(companionRows, row)
 			end

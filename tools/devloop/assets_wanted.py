@@ -2853,10 +2853,28 @@ def animal_source_practice():
         proof_path = model + ".license.json"
         if os.path.isfile(proof_path):
             proof = read_json(proof_path)
-            if (row.get("sourceSha256") and row.get("sourceSha256") == proof.get("sourceSha256")
-                    and row.get("assetType") == "Model" and row.get("license") == "CC0-1.0"
-                    and row.get("usePermissionGranted") is True and proof.get("discoveryCardId")):
+            if (not row.get("sourceSha256") or row.get("sourceSha256") != proof.get("sourceSha256")
+                    or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True):
+                continue
+            if row.get("license") == "CC0-1.0" and proof.get("discoveryCardId"):
                 acquired_cards.add(proof["discoveryCardId"])
+            elif (row.get("license") == "PROJECT_ORIGINAL_ART"
+                    and proof.get("license") == "PROJECT_ORIGINAL_ART"
+                    and proof.get("source") == "owner-directed-original-production"
+                    and proof.get("projectOriginal") is True and proof.get("targetAssetKey") == name
+                    and proof.get("registrationApproved") is True and proof.get("visualQualityApproved") is True):
+                # 이미 승인된 정확한 자체 원본은 외부 원본 재수집 대상으로 세지 않는다.
+                # 와피티로 등록된 유럽 엘크는 종 불일치로 계속 보류한다.
+                if name == "Animals/zoo_elk" and any(re.search(r"cervus\s+canadensis|wapiti",
+                        str(proof.get(field, "")), re.I) for field in ("scientificIdentity", "taxon")):
+                    continue
+                review = proof.get("sourceVisualContentReview", {})
+                if (review.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                        and review.get("targetAssetKey") == name
+                        and review.get("sourceSha256") == row["sourceSha256"]
+                        and review.get("registrationApproved") is True
+                        and review.get("subjectMatch") is True and review.get("uncertain") is False):
+                    acquired_cards.add(name.split("/", 1)[1])
     for card, name in discovery:
         if card not in acquired_cards:
             targets.setdefault(name, []).append(card)
@@ -2939,12 +2957,25 @@ def animal_source_practice():
                             or geometry["jointCount"] != proof.get("rigBones", proof.get("jointCount"))
                             or geometry["animationCount"] <= 0):
                         raise ValueError("HELD_PROJECT_ORIGINAL_GEOMETRY_UNVERIFIED")
+                    identity = next((value.strip()[:160] for value in
+                        (proof.get("scientificIdentity"), proof.get("taxon"))
+                        if isinstance(value, str) and value.strip()), asset_name)
+                    # ZOOLOGY_ANIMAL_PRODUCTION_GUIDE.md: 북유럽 elk는 무스(Alces alces)다.
+                    # 원본 출처의 북미 와피티 표기를 게임 슬롯의 기대 종으로 사용하지 않는다.
+                    if asset_name == "zoo_elk":
+                        if re.search(r"cervus\s+canadensis|wapiti", identity, re.I):
+                            report["rejected"].append({
+                                "name": name, "state": "HELD_SOURCE_SPECIES_MISMATCH",
+                                "scientificIdentity": identity, "expectedIdentity": "Alces alces",
+                                "sourceSha256": digest})
+                            continue
+                        identity = "European elk / moose (Alces alces)"
                     seen.add(digest)
                     report["candidates"].append({
                         "name": asset_name, "targets": [key], "source": source,
                         "projectOriginal": True, "sourceProvenanceVerified": True,
                         "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
-                        "scientificIdentity": str(proof.get("scientificIdentity") or asset_name)[:160],
+                        "scientificIdentity": identity,
                         "directModel": True, "sourceSha256": digest, "bytes": len(data), "license": proof["license"],
                         "sourceUrl": proof["source"], "geometry": geometry,
                         "modelMembers": [{"member": os.path.basename(source), "format": "GLB",
@@ -4093,18 +4124,28 @@ def render_animal_review_candidates(report, out):
     fresh = [row for row in ordered if not row.get("sourceVisualObservation") and not row.get("priorRenderRetry")]
     preferred = [row for row in fresh if row.get("geometryQualityState") != "SOURCE_GEOMETRY_REPAIR_REQUIRED"]
     # 한 자리만 실제 수리에 배정하고 기존 신규·재시도 순환도 유지한다.
-    quality = [row for row in ordered if not row.get("sceneKind") and row.get("license") == "CC0-1.0"
-               and row.get("directModel") is True
-               and row.get("geometryQualityState") == "SOURCE_GEOMETRY_REPAIR_REQUIRED"
-               and 0 < (row.get("geometry", {}).get("triangles") or 0) < 1000
+    quality = [row for row in ordered if not row.get("sceneKind") and row.get("directModel") is True
                and len(row["modelMembers"]) == 1 and row["modelMembers"][0]["format"] == "GLB"
                and row.get("lastQualityComparison", {}).get("state") not in (
                    "QUALITY_COMPARISON_OBSERVED_ONLY", "QUALITY_COMPARISON_CONTENT_BLOCKED")
                and row.get("sourceVisualObservation", {}).get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
                and row["sourceVisualObservation"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
                and row["sourceVisualObservation"].get("contentSafe") is True
-               and row["sourceVisualObservation"].get("speciesMatch") is True
-               and row["sourceVisualObservation"].get("uncertain") is False]
+               and row["sourceVisualObservation"].get("uncertain") is False
+               and ((row.get("license") == "CC0-1.0"
+                     and row.get("geometryQualityState") == "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+                     and 0 < (row.get("geometry", {}).get("triangles") or 0) < 1000
+                     and row["sourceVisualObservation"].get("speciesMatch") is True)
+                    or (row.get("projectOriginal") is True
+                        and row.get("sourceProvenanceVerified") is True
+                        and row.get("license") == "PROJECT_ORIGINAL_ART"
+                        and 1000 <= (row.get("geometry", {}).get("triangles") or 0) <= 3000
+                        and row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True
+                        and row["sourceVisualObservation"].get("subjectMatch") is True
+                        and row["sourceVisualObservation"].get("visualQuality") is False
+                        and not (row.get("lastQualityCandidate", {}).get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
+                                 and row["lastQualityCandidate"].get("failureReason") in (
+                                     "ANIMAL_QUALITY_NO_SURFACE_REPAIR", "ANIMAL_QUALITY_SOURCE_UNSUPPORTED"))))]
     # 실제 GLB 재제작에 성공했지만 무료 검수 한도 등으로 비교가 중단된 원본을 먼저 마무리한다.
     # 과거 성공은 우선순위에만 사용하고 현재 GLB/이미지/권리 검사를 다시 실행한다.
     quality.sort(key=lambda row: (
@@ -4324,7 +4365,8 @@ def render_animal_review_candidates(report, out):
                         if (evidence["stage"] == "IMPORT" and row.get("projectOriginal") is True
                                 and row.get("sourceProvenanceVerified") is True
                                 and row.get("directModel") is True and not row.get("sceneKind")
-                                and member["format"] == "GLB" and row.get("license") == "CC0-1.0"):
+                                and member["format"] == "GLB"
+                                and row.get("license") in ("CC0-1.0", "PROJECT_ORIGINAL_ART")):
                             from glb_tool import Glb
                             original = Glb(data)
                             before_binary = original.bin

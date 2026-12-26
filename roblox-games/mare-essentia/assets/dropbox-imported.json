@@ -7172,7 +7172,7 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb": {
       "content_hash": "9a3eb3af19f01b4a76414a14ae848d8d8147d86ccea92d32033038eda3e4f1f3",
-      "at": "2026-12-13T09:38Z",
+      "at": "2026-12-21T18:52Z",
       "kind": "Naval",
       "proof_hash": [
         "ebfb464439ece99d5542409537b678105bea48ac80e95717cf13da6536557dee"
@@ -7196,7 +7196,7 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb": {
       "content_hash": "64a6e032d120920b6bf4b693b308a4451791f82df8d1d5b0060e0d1ba56ed5e5",
-      "at": "2026-12-13T09:38Z",
+      "at": "2026-12-21T18:52Z",
       "kind": "Naval",
       "proof_hash": [
         "c39063ecf581e28403f1fcf5490728a78d431b866d21e38f5ade6466f374c17b"
@@ -7220,7 +7220,7 @@
     },
     "/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb": {
       "content_hash": "582743c910bac0fc958a81f15f572881b6fd9b3b6907fb5bf645594268ea7e9c",
-      "at": "2026-12-13T09:38Z",
+      "at": "2026-12-21T18:52Z",
       "kind": "Naval",
       "proof_hash": [
         "c630f0dd64fdafba17ff2093bec9f94363559359f6b5cc9a854c2bcbcc5a3f60"
@@ -11603,50 +11603,50 @@
     },
     "/Vibe2Transfer/inbox/Animals/camel.glb": {
       "content_hash": "8d81705e920f6305aaf76e831f1065fe1d51058ff1ee3f4ffeeb68578c8dc616",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-21T12:14Z",
       "kind": "Animals",
       "proof_hash": [
         "86d084717d3e7a20abb96015c82f000391b05d6a526b676be09341e90e11297f"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "camel.glb",
       "sha256": "81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d",
-      "reason": "MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID"
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/turkey.glb": {
       "content_hash": "a0c08db0e2d687dfa9d0a78b4bf86402ae0c29a7b203660371c2964b7a80a0ce",
-      "at": "2026-12-20T04:01Z",
+      "at": "2026-12-21T12:14Z",
       "kind": "Animals",
       "proof_hash": [
         "32103ef7365e7bbd94942422b13df10118aafdfddf1ff1f89b900f3ff1f89d7d"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "turkey.glb",
       "sha256": "8dd5950c7481eb22f050f528e8a5c3375d35ecf98400f614ba452e32ade9d7f1",
-      "reason": "MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID"
-    },
-    "/Vibe2Transfer/inbox/Animals/goat_v2.glb": {
-      "content_hash": "f3fd4a88862795d8b49a7ce6b4d9a9eb60605acbecd4207fa48e5304f9d0f885",
-      "at": "2026-12-20T06:37Z",
-      "kind": "Animals",
-      "proof_hash": [
-        "85e3206c11c3847efba5cd77890e1cb9a45dd7ca0ca9af72935234ad13d20b1a"
-      ],
-      "status": "private_archive_only",
-      "file": "goat_v2.glb",
-      "sha256": "3af7409875682001d7d5b2df2f16e2ea2acd3bb3793c31ebc5acb3bc0c61633c",
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
-    "/Vibe2Transfer/inbox/Animals/duck_v2.glb": {
-      "content_hash": "c5152d7277b742a377401ce935d38bb673f15e279e01854df432aadeb46a7360",
-      "at": "2026-12-15T02:52Z",
+    "/Vibe2Transfer/inbox/Animals/goat_v2.glb": {
+      "content_hash": "6446301328ad0803d158d9e0b65df368b07cd7d273826731db3b3546f361a296",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "d322f686f298b55c6cc198446fad2be261a96a985d6b46d7b2ff5e9e616db87c"
+        "3712432b8f9f196c36a880fc37b08493447f287c341dcf405d76b79ab4e1cb4b"
+      ],
+      "status": "pending_model_proof",
+      "file": "goat_v2.glb",
+      "sha256": "aff8f6f2866cb3b552fc590d00c365fdc3c3111e8f24081cc5c365b8240b3fdd",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Animals/duck_v2.glb": {
+      "content_hash": "160e6ac44d4bea4765bcda75e44104650a8ddc46d7908c51639da3fe0a586619",
+      "at": "2026-12-21T20:51Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "56ace343a88307e7fe68b5e9e899fa6f6ca664b66e9422358f93316ade674e91"
       ],
       "status": "private_archive_only",
       "file": "duck_v2.glb",
-      "sha256": "e18efb47bc52db98d86494d4e647383c33a13b5ec010e7c05b7316e7a9393d73",
+      "sha256": "f19cdf8560add387a905a2dec7c0026a6a685be956344b4680821e492dc4ba74",
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/goose.glb": {
@@ -11998,16 +11998,16 @@
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_herring.glb": {
-      "content_hash": "8a6e22bae2f88e6d1df4b49b94ac2657038a1a8e7dabf5624ef68a5324e3f4ae",
-      "at": "2026-12-20T15:57Z",
+      "content_hash": "17505f972478bac4d691c5e738db8f9ac1292d611707d5438d86fa6c384f1147",
+      "at": "2026-12-21T06:55Z",
       "kind": "Animals",
       "proof_hash": [
-        "edbf87f15194e94cd3ed2f1b8bfd7b03b953c4d01231454ac571aebd19161865"
+        "aee22eb645abc0b25be00c61dacdf45816db6d6813da459cf2dda1569a4c6cfa"
       ],
-      "status": "private_archive_only",
+      "status": "accepted",
       "file": "zoo_herring.glb",
-      "sha256": "76dcaca97bd46ead54a3ad8af7a3cbb23608bed251a061d6b38ad4de5e9beca2",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "sha256": "5688bacc384001a186a6fd486c245d0d8d8e45425ef050a3f29d168ccf542e99",
+      "reason": "경고 3: 떠 있는 작은 조각 1개; 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 필수 애니 이름 없음: Walk, Attack, Hit, Death (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_orca.glb": {
       "content_hash": "aece7d65f50d52856a057950bc1e8796f854b17effedcf9e0957f7ac7d82798d",
@@ -12046,16 +12046,16 @@
       "reason": "경고 3: 텍스처 walrus_basecolor 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 walrus_roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러  (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_narwhal.glb": {
-      "content_hash": "66b7dba0cd90ded46347ee7cc3a5adb7ca4c0161c3f9361275a2f93af19622b5",
-      "at": "2026-12-15T02:52Z",
+      "content_hash": "cefddc2a67677115bd4e5d127ea6e34cad8edbf675db3030b3545ce9d1edfb2e",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "04293ed0a759e3408ab90f328efcb7e4572abe883741afb126b3294a6a34eaa7"
+        "44067b8d27453289fc3237c7ebcd5d433409c392a5d8250b72eaafc77849a278"
       ],
-      "status": "private_archive_only",
+      "status": "pending_model_proof",
       "file": "zoo_narwhal.glb",
-      "sha256": "5c4392133cf7cd63e9e548f01623c3360a2e255a7771223861ab1b6b5663ec22",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "sha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_whale_shark.glb": {
       "content_hash": "1340ae9d0f3baccb72472bcfc4509fb4777c27719a575554f4776b5364a9d673",
@@ -12070,15 +12070,15 @@
       "reason": "경고 4: 뒤집힌 면 의심 132변; 텍스처 image1 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체); 텍스처 image2 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로  (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_dugong.glb": {
-      "content_hash": "bff86ac27cbe6b8c2c29a59afa567049c32ecb9561d5dcd0fe4437998d758166",
-      "at": "2026-12-15T02:52Z",
+      "content_hash": "e7fbaca56c3669b4eaa9076a615269836de756a291810c06c61b3ee8472357b1",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "a6c2e532fc03957552ec07c59446c4a1548af1493bd41ec2f6d5e60fa60ef45b"
+        "9a9f9816f3b4d28f4da5991bd959208f6d8526883f1fbead3308ac57212e1f10"
       ],
       "status": "private_archive_only",
       "file": "zoo_dugong.glb",
-      "sha256": "1448c09486dd571b79c662e5956c3bef89a6efbb38b9c95eadfd8c0d1fdd9e61",
+      "sha256": "0ead3db6edacd66d959b1bfcc757a61e5a133148460540c662c20381101486ab",
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_penguin.glb": {
@@ -12167,27 +12167,27 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_elk.glb": {
       "content_hash": "a5d4279133177189823df669284c91171fd69d9bbb60254c30fed9c1d83254cb",
-      "at": "2026-12-20T14:37Z",
+      "at": "2026-12-21T11:55Z",
       "kind": "Animals",
       "proof_hash": [
         "c82aa4c6431fa81533c15f4b196285cab47f8ee8dba485f4b33882793c5dd57c"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "zoo_elk.glb",
       "sha256": "ae99238ef746b6dc4e2585a702b74f2476c83ff8ece8f6b371364d46cc341aa1",
-      "reason": "MODEL_PROJECT_ORIGINAL_PARENT_REVIEW_REQUIRED"
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_orangutan.glb": {
       "content_hash": "0e26f87bd2fe1a67540b0cc603ed27738c99bb853bffab2c67fd416f1ab3f828",
-      "at": "2026-12-20T04:02Z",
+      "at": "2026-12-21T01:09Z",
       "kind": "Animals",
       "proof_hash": [
         "f2c1d75bc9feeeab2739f91698c94fa7406c222fda003489d421ba03be82f80c"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "zoo_orangutan.glb",
       "sha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_oryx.glb": {
       "content_hash": "b57f056b8b69c3bac04d47d3df26ca4250629f796df0ff6c420ac9ac870dd44d",
@@ -12250,28 +12250,28 @@
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/pac_sea_otter.glb": {
-      "content_hash": "ef813b028be7c511ad9bdc9f2361eca6ba4e30fe83f7df090a9b299a959eaa80",
-      "at": "2026-12-20T04:02Z",
+      "content_hash": "03473a77d37ce6d7b07be7a76017774291d43e641b5c85deb63e627504bab74f",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "7482b55580e569184f9afdceb3657fdec77e894eb9f9199799fcf5b95f6059d9"
+        "4ea78bd9bdd30f063314d854ed276cd9786cd647c9486f5e895e70676c67b717"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "pac_sea_otter.glb",
-      "sha256": "e26c6be6784f62df1b57d776620a92cfd9abcbdba55975c5c745fd5211ee1e48",
-      "reason": "MODEL_PROJECT_ORIGINAL_PROOF_INVALID"
+      "sha256": "cdd11172fd12ae50ae5cc63d08ecfa54f3444c6a5138163e5b138042aa6219f6",
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_barbary_ape.glb": {
       "content_hash": "f69d80438671b18377c136f2256a8fb2157d923279a8aaf96cb69498ed915af5",
-      "at": "2026-12-20T06:07Z",
+      "at": "2026-12-21T01:09Z",
       "kind": "Animals",
       "proof_hash": [
         "3acc5143e64bc09d0157ec5d420fe88b9ea72593930045f27d19f34cea7d6eab"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "zoo_barbary_ape.glb",
       "sha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_macaque.glb": {
       "content_hash": "052a812ed512890958d6d761d3c17c66d5d3070093ec0542c666154a3b969e6a",
@@ -13999,87 +13999,87 @@
     },
     "/Vibe2Transfer/inbox/Animals/zoo_crab_hermit.glb": {
       "content_hash": "07546c63f31e50f252b3c92a982ab73e862fcfb1f0d18d10cec80c656597e168",
-      "at": "2026-12-20T10:39Z",
+      "at": "2026-12-21T11:00Z",
       "kind": "Animals",
       "proof_hash": [
         "3bd73696c6dc9a355abb63323053ded686e00e42ede2bda30bec9dedf6862b0c"
       ],
-      "status": "pending_model_proof",
+      "status": "private_archive_only",
       "file": "zoo_crab_hermit.glb",
       "sha256": "5d67e6d28618038d18d95f1b986873ec11a9b36ade5ae4908307ef06f314cb42",
-      "reason": "MODEL_PROJECT_ORIGINAL_GEOMETRY_INVALID"
-    },
-    "/Vibe2Transfer/inbox/Animals/zoo_manatee.glb": {
-      "content_hash": "90d9d89f522bf18c3a1cc20350391f1dede8527c5f2bf3e28eaf7c3b056c7fad",
-      "at": "2026-12-20T10:39Z",
-      "kind": "Animals",
-      "proof_hash": [
-        "ff4928d4c6c13a1f0c6f88a1fb87a4d04fdeb0581d6a63b1e7cbc7888442f839"
-      ],
-      "status": "private_archive_only",
-      "file": "zoo_manatee.glb",
-      "sha256": "acb7c65760d137d4445f9e11d27ce7bcb075b2f920c72bc51fd0d6b9843f8cce",
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
-    "/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb": {
-      "content_hash": "a7642d6daeaf0e3e5d2ac669d02c024048ec338016def61d3448fc7c549d832c",
-      "at": "2026-12-20T10:39Z",
+    "/Vibe2Transfer/inbox/Animals/zoo_manatee.glb": {
+      "content_hash": "c11f21ad615eb7eb3e63745a9430bcbdaf80b55e6a3973bc226d7b8575d46b9e",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "529ecd38b651f20c635023a7da9859c981e29b4531448fa26de6e2c9d72e37fb"
+        "762ae9a5a9ed183d75362b543327424a7a1e95675a3ab2a128ea31a41c70610a"
+      ],
+      "status": "pending_model_proof",
+      "file": "zoo_manatee.glb",
+      "sha256": "16d3e598451c4ef602d7b60101ed6f89a2fc2aee41730abbaf945e9204ce7c39",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Animals/zoo_flamingo.glb": {
+      "content_hash": "99151ed47bf2a47680cd02f286df6d9fc65c9b0863eed686b8a6215ead846b99",
+      "at": "2026-12-21T20:51Z",
+      "kind": "Animals",
+      "proof_hash": [
+        "024b47f791b5162fd3296532d02985357471381673781bef1416e4642d03182d"
       ],
       "status": "private_archive_only",
       "file": "zoo_flamingo.glb",
-      "sha256": "a6f619190f52cb31b82e7fe76187dbf7b7702de8691b8c519ae34186b1bf7f31",
+      "sha256": "dac936b7b205c15ba71a0bb47b5533fd0164d6b57f9425067b383a795091c0a8",
       "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_frigatebird.glb": {
-      "content_hash": "671ff82606f892f49d539b9c22d14c461aa55112adeea76d8c212a8517dabad6",
-      "at": "2026-12-20T10:39Z",
+      "content_hash": "0131682f04c756ef46f7cd6b0d7344041f4c9f9fd3f1517f34e412ca37f79489",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "524f550fe8087e699736034e4462692bd4a471efc4691043c8952eba54ad177d"
+        "d1db1bd612e2c98cfcf9996a2c003ae6cb2652aa98953776655af121e4c6be84"
       ],
-      "status": "private_archive_only",
+      "status": "already_approved",
       "file": "zoo_frigatebird.glb",
-      "sha256": "01332d0b359732986fd88e8dcfba643c01015062fb3854cf4f16e795b5f4b17c",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "sha256": "f8a5041ed89e02e84590e2d1bc4d957f6a1761a30d5dfc907f9c84a9715c0d56",
+      "reason": "동일 등록 원본 보존"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_seal.glb": {
-      "content_hash": "20f125bc8352ae753df309dc92f07e6aee53806deef3077e852a28077909418f",
-      "at": "2026-12-20T10:39Z",
+      "content_hash": "b31198a0d3878e23803018e193702c65b1a2d0b66b404d8a1adf485f4eea63a2",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "91bd658d0fd9ca503a14967ad08256ea353dae1a19f896df00d9ca98001ecda3"
+        "c6042749b81bdde7f9a588b282ecb6b14e3d9d13cbeddac7bc48b10f798b7a34"
       ],
-      "status": "private_archive_only",
+      "status": "pending_model_proof",
       "file": "zoo_seal.glb",
-      "sha256": "1bd6cb1eeced5361de8683ca413cd63542a2ce90bf7f07c25a739c0720a89c82",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "sha256": "72364bf8a7d1306a79cc6649470e95fb616143376e18d4dcf3d4d66530645e9e",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_pelican.glb": {
-      "content_hash": "78da9bc45f1f3d3f71ae874d39f4c4d0aab31f35b4695d2f8c1ef49639a55aa2",
-      "at": "2026-12-20T10:39Z",
+      "content_hash": "ed514f1e62c2a80418b3403e9584a12d8436f2568094dc5e789e3af7ccf9ed80",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "3aac4b21b4e5b674f198fc22e308cf8bb93994cb09f633a852a282562051879c"
+        "6bc99aa4afbcbe201acca070b8453c377100767632333345ae4a55ee8d1bb694"
       ],
-      "status": "private_archive_only",
+      "status": "pending_model_proof",
       "file": "zoo_pelican.glb",
-      "sha256": "929176b1ca4e17f1967b5075dc6c0f8ec730e900591486f9b9019357a51e8108",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "sha256": "2c6f88f6fe1a4166fb73b687c8d61ce426d0d7ac36df69ed1c7e8900d871bf7a",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     },
     "/Vibe2Transfer/inbox/Animals/zoo_puffin.glb": {
-      "content_hash": "b04aa32d58ee437f2b9ff8c585435636ae4e5e3f76d866200924b2aab86198cc",
-      "at": "2026-12-20T10:39Z",
+      "content_hash": "eb5c6aa07a6b6464912cd3f427e231e24aaff57f4432ab5f826714b13ec25a1d",
+      "at": "2026-12-21T20:51Z",
       "kind": "Animals",
       "proof_hash": [
-        "366ca123c1092bd9e3fa593de9469f954f21fd4cdeb2e5696249be11e951c4be"
+        "70e791393e9fe96c104388081973905edf72e98bada7db2f8eed6db1f982d6c5"
       ],
-      "status": "private_archive_only",
+      "status": "pending_model_proof",
       "file": "zoo_puffin.glb",
-      "sha256": "3df2be2a0afa5ba40fd6694d6a9e039756f05adb14ed3ca6a4e543992c9bfc75",
-      "reason": "MODEL_PRIVATE_ARCHIVE_ONLY"
+      "sha256": "c4c78d88405e5fdc8c2666ac2263a34908afa39a41d732575d4f6d3fbccaf209",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     }
   }
 }

@@ -993,7 +993,7 @@
   "sourceRevision": "e735b949186911caa8cf10e331c0c458de6376f4",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Dublin period-specific Gothic church historical fit, authentic slate roof texture and tracery detail",
     "Window fittings over solid wall and rear arch trim, tower/nave connection, actual walkability/collision and clock/bell motion",
@@ -1016,5 +1016,19 @@
       20
     ]
   },
-  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED"
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Dublin period-specific Gothic church historical fit, authentic slate roof texture and tracery detail",
+      "Window fittings over solid wall and rear arch trim, tower/nave connection, actual walkability/collision and clock/bell motion",
+      "Full PBR maps and Studio visual/mobile QA"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

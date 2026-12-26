@@ -111,8 +111,28 @@ return function(D, S)
 		}
 
 		view.captain = S.Intro.viewOf(state)
+		-- [첫 시작 드라마] 빚·기한·선택 결과(없으면 nil)
+		if type(state.stats) == "table" and type(state.stats.drama) == "table" then
+			local dr = state.stats.drama
+			view.drama = { debt = dr.debt, deadlineDay = dr.deadlineDay, daysLeft = if dr.deadlineDay then dr.deadlineDay - (state.day or 0) else nil,
+				paid = dr.paid == true, failed = dr.failed == true, choice = dr.choice, clues = dr.clues or 0, creditorPort = dr.creditorPort }
+			if type(dr.pendingEvents) == "table" and dr.pendingEvents[1] then view.drama.event = dr.pendingEvents[1] end
+			view.drama.nationId = state.nationId
+			if D.OpeningDrama and D.OpeningDrama.STAGES and D.LifeLog then
+				local cooked = type(state.tavernKitchen) == "table" and (tonumber(state.tavernKitchen.xp) or 0) >= 1
+				local life = function(kind) return D.LifeLog.count(state.stats, kind) end
+				local stages = {}
+				for _, st in D.OpeningDrama.STAGES do
+					table.insert(stages, { id = st.id, text = st.text, why = st.why, tab = st.tab, reward = st.reward,
+						done = D.OpeningDrama.stageDone(st.id, state, life, cooked) })
+				end
+				view.drama.stages = stages
+			end
+		end
 		if D.MareWardrobe then
-			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe)
+			state.wardrobe = D.MareWardrobe.grantEarned(state.wardrobe, state.fame)
+			view.wardrobe = D.MareWardrobe.view(D.AssetIds, state.wardrobe,
+				state.nationId == "spain" and state.portId == D.Ports.Nations.spain.startPort)
 			view.wardrobeAccessory = D.MareWardrobe.bundledAccessory(D.AssetIds, state.wardrobe, state.nationId)
 		end
 		local og = state.origin and D.Specialties.OriginById[state.origin]
@@ -231,11 +251,13 @@ return function(D, S)
 			local good = D.Ports.Goods[goodId]
 			local stockLimit = S.Econ.limits(state, port.id, goodId) or {}
 			local lock = S.Trade.buyLockOf(state, port.id, goodId, stockLimit)
-			local hiddenSource = lock and (lock.tier == "source" or lock.tier == "source_stock")
+			local hiddenSource = lock and (lock.tier == "source" or lock.tier == "source_stock" or lock.tier == "capture_only")
 			local owned = state.cargo[goodId] or 0
 			if hiddenSource and owned == 0 and not targetGoods[goodId] then continue end
 			local purpose = "타 항구 운송 및 판매"
-			if goodId == "coal" then
+			if good.captureOnly then
+				purpose = "직접 포획한 성체 어획물 · 정식 판매 전용"
+			elseif goodId == "coal" then
 				purpose = "증기선 연료 · 가공 산업 자원"
 			elseif goodId == "timber" then
 				purpose = "조선·건축 및 목재 가공"
@@ -441,10 +463,128 @@ return function(D, S)
 		end
 		view.gear = { slots = D.Gear.SLOTS, list = {}, itemBox = state.gear.itemBox }
 		for _, g in D.Gear.Items do
+			if g.rewardOnly and not table.find(state.gear.owned, g.id) then continue end -- 이야기 유물은 얻은 뒤에만 목록에
 			table.insert(view.gear.list, {
 				id = g.id, name = g.name, price = g.price, summary = g.summary, minFame = g.minFame,
 				owned = table.find(state.gear.owned, g.id) ~= nil, equipped = table.find(state.gear.equipped, g.id) ~= nil,
 			})
+		end
+		-- [집 L-HOME] 현재 항구 집·시설 단계·진열 가능 목록(서버 판정 결과만)
+		do
+			local H = D.Gear.Homes
+			local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+			local cset = culture and H.Culture[culture]
+			local owned = {}
+			for portId, h in state.homes or {} do
+				local t = H.ById[h.type]
+				table.insert(owned, { portId = portId, portName = D.Ports.Ports[portId] and D.Ports.Ports[portId].name or portId, typeName = t and t.name or h.type })
+			end
+			local here = state.homes and state.homes[state.portId]
+			local hv = { owned = owned, here = nil, types = {}, culture = culture, props = cset and cset.props or {} }
+			for _, t in H.Types do
+				table.insert(hv.types, { id = t.id, name = (cset and cset.names[t.id]) or t.name, price = t.price, minFame = t.minFame, slots = t.slots, summary = t.summary })
+			end
+			if here then
+				local t = H.ById[here.type]
+				local hh = { type = here.type, name = (cset and cset.names[here.type]) or t.name, rooms = t.rooms, slots = t.slots, decorSlots = H.DecorSlots[here.type] or 6, facilities = {}, decor = {} }
+				for _, f in H.Facilities do
+					local lv = here.facilities[f.id] or 0
+					table.insert(hh.facilities, { id = f.id, name = f.name, level = lv, tier = if lv > 0 then f.tiers[lv] else nil, nextTier = f.tiers[lv + 1], nextCost = if lv < 3 then f.price * (lv + 1) else nil,
+						field = f.field, need = f.need[lv + 1], have = if f.field then S.Perk.homeFieldCount(state, f.field) else 0, link = f.link })
+				end
+				local setTotal, setHave = {}, {}
+				for _, d in H.Decor do
+					local placed = table.find(here.decor, d.id) ~= nil
+					setTotal[d.set] = (setTotal[d.set] or 0) + 1
+					if placed then setHave[d.set] = (setHave[d.set] or 0) + 1 end
+					table.insert(hh.decor, { id = d.id, name = d.name, set = d.set, setName = H.Sets[d.set], summary = d.summary, placed = placed, unlocked = S.Perk.homeDecorUnlocked(state, d) })
+				end
+				hh.completeSets = {}
+				for set, n in setTotal do if (setHave[set] or 0) >= n then table.insert(hh.completeSets, H.Sets[set]) end end
+				hv.here = hh
+			end
+			view.homes = hv
+		end
+		-- [생활 숙련] 직접 활동 누적으로 분야별 칭호(읽기 전용)
+		if D.LifeMastery then view.lifeMastery = D.LifeMastery.summary(state.stats) end
+		-- [생활 디테일] 계절·도구 손때·이웃 주문·장터·첫 기록(읽기 전용)
+		if D.LifeDetail then
+			local okW, w = pcall(D.Voyage.weather, state.day or 0, state.portId or "")
+			view.lifeDetail = D.LifeDetail.summary(state, D.Ports.Goods, okW and w and w.id or nil)
+		end
+		-- [동물 동료] 들일 수 있는 종·기르는 동물·탐험 동행(서버 판정 결과만)
+		if D.AnimalCompanions then
+			local AC = D.AnimalCompanions
+			local an = state.animals or { list = {} }
+			local kennel = 0
+			for _, h in state.homes or {} do kennel = math.max(kennel, (h.facilities and h.facilities.kennel) or 0) end
+			local hunted = (state.stats :: any).hunted
+			local total, birds = AC.huntCounts(hunted)
+			local av = { kinds = {}, list = {}, active = an.active, kennel = kennel, hunt = total, birds = birds, max = AC.MAX }
+			local have = {}
+			for _, a in an.list do have[a.kind] = true end
+			local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+			for _, k in AC.KINDS do
+				local ok, why = AC.canAdopt(k, kennel, hunted, culture)
+				table.insert(av.kinds, { id = k.id, name = k.name, group = k.group, desc = k.desc, ok = ok and not have[k.id], owned = have[k.id] == true, why = why, model = AC.modelAsset(k.id) })
+			end
+			for _, a in an.list do
+				local k = AC.ById[a.kind]
+				table.insert(av.list, { id = a.id, kind = a.kind, kindName = AC.breedName(a), name = a.name, stats = a.stats, gen = a.gen, bond = a.bond,
+					active = an.active == a.id, bredToday = a.bredDay == state.day, role = k and k.role, group = k and k.group, mix = a.mix ~= nil, parents = a.parents,
+					model = AC.modelAsset(a.kind), trait = D.LifeDetail and D.LifeDetail.traitOf(a.id) or nil })
+			end
+			view.animals = av
+		end
+		-- [요리 개발] 쓸 수 있는 뼈대·재료·조리법과 내 요리책(서버 판정 결과만)
+		if D.RecipeLab then
+			local RL = D.RecipeLab
+			local rec = state.recipes or { book = {}, fails = 0 }
+			local home = state.homes and state.homes[state.portId]
+			local kitchen = if home and home.facilities then (home.facilities.kitchen or 0) else 0
+			local rv = { bases = {}, ings = {}, methods = {}, book = {}, fails = rec.fails or 0, lastFail = rec.lastFail, kitchen = kitchen, maxIngs = RL.maxIngs(kitchen), records = {} }
+			local function nm(id) return RL.ingName(id, D.Ports.Goods) end
+			for _, b in RL.BASES do
+				local known = b.starter or state.discovered["recipe_tavern_" .. b.port] == true
+				if known then
+					local names = {}
+					for _, id in b.ings do table.insert(names, nm(id)) end
+					table.insert(rv.bases, { key = b.key, name = b.name, ings = b.ings, ingNames = names, method = b.method, base = true })
+				end
+			end
+			local seenIng = {}
+			local function addIng(id)
+				if seenIng[id] or not RL.tagsOf(id) then return end
+				seenIng[id] = true
+				table.insert(rv.ings, { id = id, name = nm(id), rare = (string.match(id, "^game:(.+)$") and RL.SPECIAL[string.match(id, "^game:(.+)$")]) ~= nil })
+			end
+			for id, n in state.cargo do if (n or 0) >= 1 then addIng(id) end end
+			local life = (state.stats :: any).life
+			if type(life) == "table" then for _, row in life do if type(row) == "table" then for id in row do if id ~= "*" then addIng(id) end end end end end
+			local hunted = (state.stats :: any).hunted or {}
+			for sp, n in hunted do
+				if (n or 0) > 0 then
+					addIng("game:" .. sp)
+					if RL.TROPHY[sp] and D.LifeHunt.Species[sp] then
+						table.insert(rv.records, { id = sp, name = D.LifeHunt.Species[sp].name, count = n, special = RL.SPECIAL[sp] and RL.SPECIAL[sp].name or nil, cookable = not RL.NO_COOK[sp] })
+					end
+				end
+			end
+			table.sort(rv.ings, function(a, b) return a.name < b.name end)
+			for _, m in RL.METHODS do table.insert(rv.methods, { id = m.id, name = m.name, open = kitchen >= m.kitchen, kitchen = m.kitchen }) end
+			for _, r in rec.book do
+				local names = {}
+				for _, id in r.ings do table.insert(names, nm(id)) end
+				table.insert(rv.book, { key = r.key, name = r.name, parent = r.parent, ings = r.ings, ingNames = names, method = r.method, stars = r.stars, rare = r.rare,
+					portName = r.port and D.Ports.Ports[r.port] and D.Ports.Ports[r.port].name or nil })
+			end
+			local got = {}
+			for _, r in rec.book do got[r.key] = true end
+			rv.legends = {}
+			for _, l in RL.LEGENDS do table.insert(rv.legends, { name = if got[l.key] then l.name else "???", rumor = l.rumor, found = got[l.key] == true }) end
+			local culture = D.CultureRegions and D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
+			rv.culture = culture
+			view.recipes = rv
 		end
 		view.maps = {}
 		for _, m in state.maps do
@@ -710,6 +850,17 @@ return function(D, S)
 
 		-- 탐험 지점
 		view.fieldWildlifeTrack = if S.FieldWildlifeTracks then S.FieldWildlifeTracks.view(state, ctx) else nil
+		-- This read-only status is visible even when exact native and settlement providers are absent.
+		if S.LandHuntOperations then
+			view.landHunt = {}
+			for siteId, profile in S.LandHuntOperations.profiles do
+				if profile.portId == state.portId then
+					local row = S.LandHuntOperations.view(state, siteId, ctx.landHunt)
+					if row then table.insert(view.landHunt, row) end
+				end
+			end
+			view.landHuntActive = S.LandHuntOperations.active(state, ctx.landHunt)
+		end
 	view.mineralDiscovery = if S.MineralDiscovery then S.MineralDiscovery.view(state, ctx) else nil
 		view.sites = {}
 		local court = S.Facility.courtCurrent(state, true)
@@ -990,6 +1141,7 @@ return function(D, S)
 		table.sort(view.quests.done, function(a, b) return a.name < b.name end)
 		-- [이야기책] 내가 고른 이야기 선택(작은 표). 저널의 소설처럼 읽기에서 "나의 선택"으로 보여 준다.
 		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
+		view.quests.firstBasicFisherySupplies = state.stats.firstBasicFisherySupplies
 		for _, q in D.Quests.Quests do
 			-- The main journal is not subject to the tavern board's four-delivery display limit.
 			-- Combat readiness and linked routes come from the exact existing portStoryActions gates.
@@ -1466,7 +1618,8 @@ return function(D, S)
 				end
 				table.insert(view.codex.resources, {
 					id = id, name = good.name, category = kindId,
-					categoryName = group and group.name or "가공품",
+					categoryName = if good.captureOnly then (group and group.name or "해양 자원") .. " · 성체 포획 전용" else (group and group.name or "가공품"),
+					captureOnly = if good.captureOnly then true else nil,
 					discipline = subject and subject.name or "기타",
 					appliedDiscipline = if good.discipline and D.KnowledgeTree.TaxonomyById[good.discipline] then D.KnowledgeTree.TaxonomyById[good.discipline].name else nil,
 					cardId = card and card.id or nil,

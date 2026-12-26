@@ -14,7 +14,7 @@ import {prepareCharacterFinishes} from './mare-essentia-character-finish.mjs';
 import {requestVibe4LoopbackModel} from './vibe2-v4-loopback-model.mjs';
 import {buildProviders,askChain} from './vibe-llm.mjs';
 
-const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10775310508';
+const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10792746752';
 const ROOT = 'roblox-games/mare-essentia';
 // 기존 항구 지시서의 정확한 자산 슬롯만 자동 등록 대상으로 사용한다.
 const portAssetNames = new Set((await fs.readFile(ROOT + '/docs/port_asset_prompts.csv','utf8')).split(/\r?\n/)
@@ -100,9 +100,14 @@ const seaAreaBlock = (await fs.readFile(shared+'SeaAreas.luau','utf8')).match(/S
 const runtimeSeaAreas = new Set(Array.from(seaAreaBlock.matchAll(/^\s*([a-z0-9_]+)\s*=/gm), m=>m[1]));
 function backdropHasSlot(id) {
   if (!BACKDROP_KEY.test(id)) return false;
-  return id.startsWith('Terrain/')
-    ? runtimeFieldSites.has(id.slice('Terrain/field_'.length))
-    : runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
+  if (id.startsWith('Terrain/')) {
+    const site = id.slice('Terrain/field_'.length);
+    if (runtimeFieldSites.has(site)) return true;
+    // FieldScene selects a winter variant only for the exact base site.
+    // Slot existence does not approve source bytes; the existing provenance and rights gates still apply.
+    return site.endsWith('_winter') && runtimeFieldSites.has(site.slice(0, -'_winter'.length));
+  }
+  return runtimeSeaAreas.has(/^Naval\/sea_(.+)_(?:near|mid|far)$/.exec(id)?.[1]);
 }
 function backdropCanBind(id, row) {
   return backdropHasSlot(id) && row?.assetType === 'Model' && row.usePermissionGranted === true
@@ -113,11 +118,20 @@ function backdropCanBind(id, row) {
 // This accepts only the output of the existing intake/review path after the source is canonical.
 // A filename in MYBOX or inbox-hold is never registration approval.
 async function acceptedBackdropProof(id, entry) {
+  return backdropHasSlot(id) ? acceptedReviewedModelProof(id, entry) : null;
+}
+
+function isAdditionalReviewedModelKind(kind, filename) {
+  if (kind === 'Relics') return !/^(?:weapon-|shield-)|-refined\.glb$/.test(filename);
+  return ['Castle','Interior','Cargo'].includes(kind);
+}
+
+async function acceptedReviewedModelProof(id, entry) {
   const [kind, name] = id.split('/');
   const filename = name+'.glb';
   const file = ROOT+'/assets/'+kind.toLowerCase()+'/'+filename;
   const proofFile = file+'.license.json', digest = entry?.sha256;
-  if (!backdropHasSlot(id) || entry?.status !== 'accepted' || entry.kind !== kind || entry.file !== filename
+  if (entry?.status !== 'accepted' || entry.kind !== kind || entry.file !== filename
       || !/^[a-f0-9]{64}$/.test(digest || '') || blockedHashes.has(digest)
       || blockedPaths.has(file) || blockedPaths.has(proofFile)) return null;
   try {
@@ -145,6 +159,45 @@ async function acceptedBackdropProof(id, entry) {
   }
 }
 let backdropInboxFiles;
+// Vibe field backdrop generator outputs (owner directive 2026-12-21): only exact files listed in the
+// generator manifest, with the same SHA-256 / git blob / size and an automated QA PASS, are owner scope.
+// The manifest reaches main only through the existing candidate PR checks.
+const vibeFieldManifestCache = {};
+async function vibeFieldManifest(dir = 'terrain') {
+  if (vibeFieldManifestCache[dir]) return vibeFieldManifestCache[dir];
+  const found = vibeFieldManifestCache[dir] = {};
+  const pattern = dir === 'naval' ? /^(?:sea_[a-z0-9_]+_far|refitkit_[a-z0-9_]+)\.glb$/ : dir === 'town' ? /^(?:[a-z]+(?:_[a-z]+)*_(?:street_lamp|plaza_center|stall_[a-z_]+|house_[123]|bld_[a-z_]+|workshop_[a-z]+)|[a-z][a-z0-9_]*_landmark_(?:base|full))(?:_r[2-9])?\.glb$/ : /^field_[a-z0-9_]+\.glb$/;
+  // [바이브 건물] 문화권 묶음 집·시설·공방(west|south|levant|tropical|eastasia|japan)은 3,000 삼각형까지.
+  const maxTriangles = dir === 'town' ? 1500 : 2500;
+  const buildingMax = 3000;
+  try {
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-field-manifest.json'), 'utf8'));
+    for (const row of raw?.files || []) {
+      if (pattern.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
+          && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS'
+          && Number.isSafeInteger(row.triangles)
+          && row.triangles <= (dir === 'town' && (/^(?:west|south|levant|tropical|eastasia|japan)_(?:house_|bld_|workshop_)/.test(row.file)
+              || /_landmark_(?:base|full)(?:_r[2-9])?\.glb$/.test(row.file))
+            ? buildingMax : maxTriangles)) found[row.file] = row;
+    }
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return found;
+}
+
+const vibeRefineManifestCache = {};
+async function vibeRefineManifest(dir) {
+  if (vibeRefineManifestCache[dir]) return vibeRefineManifestCache[dir];
+  const found = vibeRefineManifestCache[dir] = {};
+  try {
+    const raw = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, 'vibe-refine-manifest.json'), 'utf8'));
+    for (const row of raw?.files || []) {
+      if (/^[A-Za-z0-9_.-]+_r[2-9]\.glb$/.test(row?.file || '') && /^[a-f0-9]{64}$/.test(row.sha256 || '')
+          && /^[a-f0-9]{40}$/.test(row.gitBlobSha1 || '') && Number.isSafeInteger(row.bytes) && row.qa === 'PASS') found[row.file] = row;
+    }
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return found;
+}
+
 async function backdropIntakeFiles() {
   return backdropInboxFiles ??= JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8')).files || {};
 }
@@ -1012,7 +1065,7 @@ if (process.argv.includes('--animal-source-preflight')) {
   const runtimeIds = await fs.readFile(LUAU_OUT,'utf8');
   const sceneIntakePending = new Set();
   for (const [source, entry] of Object.entries(inboxFiles)) {
-    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval|People)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
+    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval|People|Castle|Interior|Cargo|Relics)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
     if (!match || entry.kind !== match[1] || entry.file !== match[2]) continue;
     const [, kind, filename] = match;
     const resident = kind === 'People';
@@ -1034,6 +1087,10 @@ if (process.argv.includes('--animal-source-preflight')) {
     // 등록 완료·다른 해시·다른 타입의 기존 번호는 건드리지 않는다.
     if (row?.assetId && (row.assetType !== 'Model' || row.sourceSha256 !== digest
         || row.usePermissionGranted === true || blockedIds.has(String(row.assetId)))) continue;
+    if (['Castle','Interior','Cargo','Relics'].includes(kind)) {
+      if (isAdditionalReviewedModelKind(kind,filename) && await acceptedReviewedModelProof(id,entry)) sceneIntakePending.add(id);
+      continue;
+    }
     const proofFile = file+'.license.json';
     const stat = await fs.lstat(file).catch(error=>{ if(error.code==='ENOENT') return null; throw error; });
     const proofStat = await fs.lstat(proofFile).catch(error=>{ if(error.code==='ENOENT') return null; throw error; });
@@ -1069,6 +1126,38 @@ if (process.argv.includes('--animal-source-preflight')) {
     if (resident && crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') !== proof.sourceGitBlobSha1) continue;
     sceneIntakePending.add(id);
   }
+  // Directly authored Cargo on main has no Dropbox receipt. If a push upload was
+  // cancelled, let the same periodic registrar resume these exact owner-approved sources.
+  const approvedCargo = {
+    milk: 'ec344719ee75c43859a876d92d1ceaa1675fe6f485d86025385978b8becfc581',
+    potato: '83e1268ab579c0fcbb749a3dbc74b2c4260e08cb821e84f9a192db5dd7a1c895',
+    p_aged_cheese: '06faa37f8d75c5e1e537f07dcc9da61aa27884c5062b6b60b2476400fbb71c96',
+    p_silver_coin: '7a243866f645506ec037f01332a63d252d764094982398c2bd61d752b45d961a',
+    p_fine_glass: 'fc80fa867fbe17d7dbede2554bbe329946b44ba93d57bb77ccce508a585ee8f3',
+  };
+  for (const [name,digest] of Object.entries(approvedCargo)) {
+    const id='Cargo/'+name, file=ROOT+'/assets/cargo/'+name+'.glb', proofFile=file+'.license.json', row=animalRegistry[id];
+    if (blockedHashes.has(digest) || blockedPaths.has(file) || blockedPaths.has(proofFile)
+        || (row?.assetId && (row.assetType!=='Model' || row.source!==file || row.sourceSha256!==digest
+          || blockedIds.has(String(row.assetId))
+          || (row.usePermissionGranted===true && runtimeIds.includes('\t["'+id+'"] = '+row.assetId+','))))) continue;
+    try {
+      const [stat, proofStat] = await Promise.all([fs.lstat(file),fs.lstat(proofFile)]);
+      if (!stat.isFile() || !proofStat.isFile() || stat.size<28 || stat.size>550_000 || proofStat.size>64_000
+          || await fs.realpath(file)!==path.resolve(file) || await fs.realpath(proofFile)!==path.resolve(proofFile)) continue;
+      const proof=JSON.parse(await fs.readFile(proofFile,'utf8'));
+      if (proof?.license!=='PROJECT_ORIGINAL_ART' || proof.projectOriginal!==true || proof.derived!==false
+          || proof.targetAssetKey!==id || proof.sourceSha256!==digest || proof.bytes!==stat.size
+          || proof.registrationApproved!==true || proof.registrationStatus!=='OWNER_APPROVED_REGISTRATION') continue;
+      const bytes=await fs.readFile(file);
+      if (bytes.length===stat.size && crypto.createHash('sha256').update(bytes).digest('hex')===digest) {
+        sceneIntakePending.add(id);
+        console.log('MARE_DIRECT_CARGO_REGISTRATION_PENDING',id);
+      }
+    } catch (error) {
+      if (error.code!=='ENOENT' && !(error instanceof SyntaxError)) throw error;
+    }
+  }
   console.log('MARE_SCENE_INTAKE_PENDING',sceneIntakePending.size,[...sceneIntakePending].sort().join(','));
   if(process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT,'pending='+Boolean(pending.length||reviewedSceneModels.length||sceneIntakePending.size)+'\n');
   process.exit(0);
@@ -1083,7 +1172,7 @@ const studioReregister = process.env.MARE_STUDIO_REREGISTER === 'true';
 if (studioReregister && (!studioRegrantPath || !process.env.MARE_STUDIO_REGRANT_SOURCE || modelsOnly
     || process.env.GITHUB_RUN_ATTEMPT !== '1' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
     || process.env.GITHUB_REF !== 'refs/heads/main' || process.env.GITHUB_REPOSITORY !== 'hans1177/jaewoon-games'
-    || UNIVERSE_ID !== '10775310508')) throw Error('MARE_STUDIO_REREGISTER_EXACT_RUN_REQUIRED');
+    || UNIVERSE_ID !== '10792746752')) throw Error('MARE_STUDIO_REREGISTER_EXACT_RUN_REQUIRED');
 if (!key) throw new Error('MISSING_ROBLOX_OPEN_CLOUD_API_KEY');
 // [강화 통합형] 기존 업로드 루프의 대상 장부만 분리한다. 실서버 등록은 기존 오너 워크플로에서만 허용.
 let refinedPlan = null;
@@ -2568,6 +2657,20 @@ async function request(url, options = {}) {
 }
 
 let creatorId = process.env.ROBLOX_CREATOR_USER_ID;
+// [계정 이전 2026-12-22] 업로드 주인은 API 키의 주인이다. 키를 먼저 보고(새 계정 키면 새 계정), 판단이 안 될 때만 게임 소유자로.
+if (!creatorId) {
+  try {
+    const permission = await introspectRobloxApiKey({apiKey: key});
+    const creators = new Set();
+    for (const scope of permission.scopes) {
+      if (!/asset/i.test(scope.name || '')) continue;
+      if (!scope.operations.some(op => /write|create/i.test(op))) continue;
+      for (const id of scope.userIds) if (/^[1-9][0-9]*$/.test(id)) creators.add(id);
+    }
+    if (permission.authorizedUserId) creatorId = String(permission.authorizedUserId);   // 키 주인(범위가 '*'여도 확정)
+    else if (creators.size === 1) creatorId = [...creators][0];
+  } catch {}
+}
 if (!creatorId && cookie) {
   try {
     const r = await fetch('https://develop.roblox.com/v1/universes/' + UNIVERSE_ID, {headers: {cookie}, signal: AbortSignal.timeout(15000)});
@@ -2575,17 +2678,7 @@ if (!creatorId && cookie) {
     if (r.ok && o.creatorType === 'User' && /^[1-9][0-9]*$/.test(String(o.creatorTargetId))) creatorId = String(o.creatorTargetId);
   } catch {}
 }
-if (!creatorId) {
-  const permission = await introspectRobloxApiKey({apiKey: key});
-  const creators = new Set();
-  for (const scope of permission.scopes) {
-    if (!/asset/i.test(scope.name || '')) continue;
-    if (!scope.operations.some(op => /write|create/i.test(op))) continue;
-    for (const id of scope.userIds) if (/^[1-9][0-9]*$/.test(id)) creators.add(id);
-  }
-  if (creators.size !== 1) throw new Error('ASSET_CREATOR_AMBIGUOUS: provide ROBLOX_CREATOR_USER_ID');
-  creatorId = [...creators][0];
-}
+if (!creatorId) throw new Error('ASSET_CREATOR_AMBIGUOUS: provide ROBLOX_CREATOR_USER_ID');
 
 // kind(MareAssets 하위 폴더) / 모델 이름 / 원본 파일. OBJ는 Open Cloud가 받지 않아 제외한다.
 const plan = [];
@@ -2683,6 +2776,17 @@ const transparentKnowledge = cardApprovalDocument.transparentKnowledgeReplacemen
 const dropboxZooIds = modelsOnly ? new Set() : zoologyCardIds(await fs.readFile(ROOT + '/docs/encyclopedia_articles_needed.csv','utf8'));
 const dropboxImageLedger = modelsOnly ? {} : JSON.parse(await fs.readFile(ROOT + '/assets/dropbox-imported.json','utf8')).files;
 if (typeof modelOriginals !== 'object' || Array.isArray(modelOriginals)) throw new Error('MODEL_ORIGINAL_REVIEW_MAP_INVALID');
+const modelOriginalRunHolds = new Set();
+const imagePreSubmitHolds = new Map();
+function recordImagePreSubmitHold(id, reason, phase) {
+  imagePreSubmitHolds.set(id, {reason, phase});
+  console.log('MARE_IMAGE_REGISTRATION_HOLD', JSON.stringify({id, reason, phase}));
+}
+function holdModelOriginal(id, reason) {
+  modelOriginalRunHolds.add(id);
+  if (studioReregister || studioRegrantPath || refinedPlan) planFailures.push(id + ': ' + reason);
+  recordImagePreSubmitHold(id, reason, 'model-original-preflight');
+}
 if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries(modelOriginals)) {
   const match = /^CardArt\/((?:eu|ea|me|nw|af|sa)_(?:0[1-9]|[1-4][0-9]))$/.exec(id);
   if (!match) throw new Error('MODEL_ORIGINAL_CARD_ID_INVALID:' + id);
@@ -2705,24 +2809,33 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
     || review.reviewer !== 'VIBE_AGENT_VISUAL_REVIEW' || review.license !== 'PROJECT_ORIGINAL_ART'
     || !/^\d{4}-\d{2}-\d{2}$/.test(review.reviewedAt || '')
     || !reviewChecks.every(key => review[key] === true))
-    throw new Error('MODEL_ORIGINAL_QA_REQUIRED:' + id);
-  const bytes = await fs.readFile(sourcePath);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_QA_REQUIRED'); continue; }
+  let bytes;
+  try { bytes = await fs.readFile(sourcePath); }
+  catch (error) {
+    if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR' && error.code !== 'EISDIR') throw error;
+    holdModelOriginal(id, 'MODEL_ORIGINAL_SOURCE_UNAVAILABLE_' + error.code);
+    continue;
+  }
   if (bytes.length < 50000 || bytes.length > 20 * 1024 * 1024
     || !bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
     || bytes.toString('ascii', 12, 16) !== 'IHDR'
     || bytes.readUInt32BE(16) < 768 || bytes.readUInt32BE(20) < 768
     || bytes.readUInt32BE(16) > 4096 || bytes.readUInt32BE(20) > 4096)
-    throw new Error('MODEL_ORIGINAL_FULL_RESOLUTION_PNG_REQUIRED:' + id);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_FULL_RESOLUTION_PNG_REQUIRED'); continue; }
   if (replacingPortrait && (bytes.readUInt32BE(16) !== 1400 || bytes.readUInt32BE(20) !== 2000))
-    throw new Error('MODEL_ORIGINAL_PORTRAIT_RESOLUTION_INVALID:' + id);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_PORTRAIT_RESOLUTION_INVALID'); continue; }
   // [세로 7:10 원본] 원화의 실제 바이트를 유지하며 가짜 확대·팔레트 복원을 허용하지 않는다.
   if (replacingExisting && Math.abs(bytes.readUInt32BE(16) * 10 - bytes.readUInt32BE(20) * 7)
     > bytes.readUInt32BE(20) * 0.05)
-    throw new Error('MODEL_ORIGINAL_PORTRAIT_RATIO_INVALID:' + id);
+    { holdModelOriginal(id, 'MODEL_ORIGINAL_PORTRAIT_RATIO_INVALID'); continue; }
   const hash = crypto.createHash('sha256').update(bytes).digest('hex');
-  if (review.sourceSha256 !== hash || cardApprovalDocument.approved?.[id] !== hash
-    || blockedHashes.has(hash) || blockedPaths.has(sourcePath) || blockedPaths.has(targetPath))
+  if (blockedHashes.has(hash) || blockedPaths.has(sourcePath) || blockedPaths.has(targetPath))
     throw new Error('MODEL_ORIGINAL_APPROVAL_OR_SAFETY_MISMATCH:' + id);
+  if (review.sourceSha256 !== hash || cardApprovalDocument.approved?.[id] !== hash) {
+    holdModelOriginal(id, 'MODEL_ORIGINAL_APPROVAL_HASH_MISMATCH');
+    continue;
+  }
   let current = null;
   try { current = await fs.readFile(targetPath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   const currentHash = current && crypto.createHash('sha256').update(current).digest('hex');
@@ -2739,12 +2852,12 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
       && currentHash === hash && previous?.sourceSha256 === hash
       && previous?.assetType === 'Image' && previous?.usePermissionGranted === true
       && Boolean(previous?.assetId);
-    if (!legacyIndexed) throw new Error('MODEL_ORIGINAL_RGB_RGBA_REQUIRED:' + id);
+    if (!legacyIndexed) { holdModelOriginal(id, 'MODEL_ORIGINAL_RGB_RGBA_REQUIRED'); continue; }
     console.log('MODEL_ORIGINAL_LEGACY_PALETTE_REPLACEMENT_REQUIRED', id);
   }
   if (current && currentHash !== hash) {
     // [기존 번호 보호] 새 원본이 아닌 모든 덮어쓰기는 등록표를 읽기 전부터 즉시 차단한다.
-    if (!replacingExisting) throw new Error('MODEL_ORIGINAL_EXISTING_CARD_PRESERVED:' + id);
+    if (!replacingExisting) { holdModelOriginal(id, 'MODEL_ORIGINAL_EXISTING_CARD_PRESERVED'); continue; }
     // 신규 업로드나 사용 권한이 실패하면 아래 기존 원자적 롤백이 이전 번호를 복구한다.
     const previous = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')).assets?.[id];
     if (review.replacesSha256 !== currentHash
@@ -2752,11 +2865,19 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
       || String(previous?.assetId || '') !== String(review.replacesAssetId || '')
       || previous?.assetType !== 'Image' || previous?.usePermissionGranted !== true
       || !/^[1-9][0-9]*$/.test(String(review.replacesAssetId || '')))
-      throw new Error('MODEL_ORIGINAL_EXISTING_CARD_PRESERVED:' + id);
+      { holdModelOriginal(id, 'MODEL_ORIGINAL_EXISTING_CARD_PRESERVED'); continue; }
     await fs.copyFile(sourcePath, targetPath);
     console.log('MODEL_ORIGINAL_APPROVED_REPLACEMENT_STAGED', id, previous.assetId, hash);
   } else if (!current) {
-    if (replacingExisting) throw new Error('MODEL_ORIGINAL_REPLACEMENT_TARGET_MISSING:' + id);
+    if (replacingExisting) {
+      // A reviewed portrait can be the first source for a card, not a replacement.
+      // A missing local file is never a reason to replace an existing registry entry.
+      const previous = JSON.parse(await fs.readFile(JSON_OUT, 'utf8')).assets?.[id];
+      const firstPortrait = replacingPortrait && review.replacesSha256 === undefined
+        && review.replacesAssetId === undefined && previous === undefined;
+      if (!firstPortrait) { holdModelOriginal(id, 'MODEL_ORIGINAL_REPLACEMENT_TARGET_MISSING'); continue; }
+      console.log('MODEL_ORIGINAL_FIRST_PORTRAIT', id, hash);
+    }
     await fs.copyFile(sourcePath, targetPath);
     console.log('MODEL_ORIGINAL_PROMOTED', id, hash);
   } else console.log(legacyIndexed ? 'MODEL_ORIGINAL_LEGACY_PALETTE_HELD' : 'MODEL_ORIGINAL_VERIFIED', id);
@@ -2977,6 +3098,32 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const compressedGlb = f.toLowerCase().endsWith('.glb.gz');
     const ext = compressedGlb ? '.glb' : path.extname(f).toLowerCase();
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
+    // [바이브 가공 개정판] 2026-12-22 오너 "내가 넣거나 외부 원본 상관없이 모든 자산(원화 제외) 자동 가공 업데이트".
+    // tools/vibe_refine.py 가 원본 GLB의 색 배율 굽기·노멀맵·큰 텍스처 축소만 한 <이름>_rN 은 정확한 매니페스트 해시와
+    // 원본 등록·권리 승계(ND 제외) 확인 후 원본과 같은 라이선스로 등록한다. AssetLoader가 최신 개정판을 <이름>에 올린다.
+    const refineMatch = !compressedGlb && ext === '.glb' && /^(.+)_r([2-9])$/.exec(name);
+    if (refineMatch) {
+      const refineEntry = (await vibeRefineManifest(dir))[f];
+      if (refineEntry) {
+        const baseKey = kind + '/' + refineMatch[1];
+        let proof = null;
+        try { proof = JSON.parse(await fs.readFile(sourcePath + '.license.json', 'utf8')); } catch {}
+        const bytes = await fs.readFile(sourcePath);
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+        if (!animalRegistry[baseKey]?.assetId || !proof || proof.source !== 'vibe-refine'
+          || proof.ownerDirective !== '2026-12-22-vibe-refine-all' || proof.revisionOf !== baseKey || !proof.license
+          || /\bND\b|NoDeriv/i.test(String(proof.license)) || proof.sourceSha256 !== digest || proof.sourceGitBlobSha1 !== blob
+          || proof.bytes !== bytes.length || refineEntry.sha256 !== digest || refineEntry.gitBlobSha1 !== blob
+          || blockedHashes.has(digest) || blockedHashes.has(proof.originalSha256) || bytes.length > 20_000_000
+          || bytes.toString('ascii', 0, 4) !== 'glTF' || animalRegistry[kind + '/' + name]?.assetId) {
+          if (!animalRegistry[kind + '/' + name]?.assetId) console.log('MARE_VIBE_REFINE_PROOF_INVALID', kind + '/' + name);
+          continue;
+        }
+        plan.push({kind, name, file: sourcePath, ext, compressed: false, sourceLicense: proof, assetType: 'Model', license: proof.license});
+        continue;
+      }
+    }
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
     if (isExcludedCompanionPortrait(kind + '/' + name)) continue;
     // Leave the old JPEG in the repository; plan only the reviewed replacement for opted-in knowledge IDs.
@@ -3050,6 +3197,11 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "field_stockholm_mine.glb": {"digest":"78643c0dfee8ed3aab27524fe4dcbbac2ec20a92aad7ea64d5ee289dd2c591db","originals":[{"path":"roblox-games/mare-essentia/assets/terrain/field_boyne_valley.glb","digest":"eff9785008c689e762b5b81a9492f253e4bc1798fc89526bf8db6af92ee4a3e1","blob":"21131d33c37731a3db0247e6f457a1b68405413f","license":"PROJECT_ORIGINAL_ART"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeD.glb","digest":"e4fefd8d8d7deab42be61bd222bcd088330012f0025789146b81f25a46095ffd","blob":"0137c12d9b027702ec4a3c4ab089ce36e80d30cd","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_largeB.glb","digest":"caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b","blob":"52cdb4c8f63256a9756e9aced040808439c47e5b","license":"CC0-1.0"},{"path":"roblox-games/mare-essentia/assets/terrain/kenney_rock_tallE.glb","digest":"21f135fa85c5fde5f1136ceefe7f9c9103f292109a5b1d77a6675e97d7a782fb","blob":"4bf466f8c44efbd319dba1b2cd1ccbf86577a68b","license":"CC0-1.0"}]}
     };
     const approvedFieldDerivative = kind === 'Terrain' && Object.hasOwn(ownerFieldDerivatives, f) ? ownerFieldDerivatives[f] : null;
+    const vibeFieldEntry = kind === 'Terrain' && !approvedFieldDerivative ? (await vibeFieldManifest('terrain'))[f] || null
+      : kind === 'Naval' ? (await vibeFieldManifest('naval'))[f] || null
+      : kind === 'Town' ? (await vibeFieldManifest('town'))[f] || null : null;
+    // 선박 강화 키트(공용 포신·함종별 선체 띠): 승인 V5 원본에서 바이브 제작기가 만든 정확 해시만.
+    const vibeShipKit = kind === 'Naval' && !!vibeFieldEntry && /^refitkit_[a-z0-9_]+\.glb$/.test(f);
     const backdropId = kind+'/'+name;
     const isBackdrop = BACKDROP_KEY.test(backdropId);
     if (isBackdrop && !backdropHasSlot(backdropId)) continue;
@@ -3210,7 +3362,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         }
       }
     }
-    const portOriginalModel = !stagedLondon && kind === 'Town' && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
+    // Vibe town generator originals (exact manifest hash) use the owner-scope proof below, not the CC0 port route.
+    const portOriginalModel = !stagedLondon && kind === 'Town' && !vibeFieldEntry && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
     const townOriginal = kind === 'Town' && ['greenhouse-source.glb','clock-tower-source.glb','scarecrow-source.glb','bread-oven-source.glb','stage-curtain-source.glb','observatory-dome-source.glb','opera-curtain-double-source.glb','opera-curtain-single-source.glb','london-rope-twist-02-source.glb','london-wooden-ladder-source.glb','london-wood-stake-source.glb','london-brick-source.glb','london-scroll-01-source.glb','london-wheelbarrow-source.glb','london-building-scaffolding-source.glb','london-firewood-01-source.glb','london-wood-barrel-source.glb','london-clothes-peg-source.glb','london-noticeboard-source.glb','london-shovel-01-source.glb','london-chicken-coop-source.glb','london-awning-02-source.glb','london-column-leg-bench-source.glb','london-pick-axe-source.glb','london-saw-horse-source.glb','london-wooden-mallet-source.glb','london-wooden-produce-crate-source.glb','london-curved-stone-bench-source.glb','london-finger-post-sign-01-source.glb','london-flower-pot-source.glb','london-rustic-wood-hand-basket-source.glb','london-statue-base-source.glb','london-architrave-heritage-source.glb','london-awning-01-source.glb','london-brick-hammer-source.glb','london-brick-trowel-source.glb','london-cartwheel-source.glb','london-chisel-source.glb','london-english-bond-brick-source.glb','london-iron-flambeaux-01-source.glb','london-stone-archway-01-source.glb','london-stone-archway-02-source.glb','london-wall-open-scaffold-source.glb','london-water-drip-source.glb','london-wooden-gate-01-source.glb'].includes(sourceFileName);
     const derivedVegetation = kind === 'Terrain' && f.startsWith('veg_');
     const harborAnimalOriginal = kind === 'Animals' && sourceFileName === 'pigeon.glb';
@@ -3338,7 +3491,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         sourceLicense=candidate;
       }
     }
-    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) {
+    if (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || externalR15Item || portOriginalModel || townOriginal || discoveryBird || reviewedAnimal || harborAnimalOriginal || pendingBackdrop || (kind === 'Town' && vibeFieldEntry) || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative || vibeFieldEntry)))) {
       try { sourceLicense = JSON.parse(await fs.readFile(path.join(ROOT, 'assets', dir, sourceFileName + '.license.json'), 'utf8')); }
       catch (error) { if (error.code !== 'ENOENT') throw error; }
       // [검증 대기 원본 보호] 3D 도시 파생 모델은 CC0 원본 기록만 있고 검수·등록이
@@ -3354,7 +3507,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       // Owner-approved project originals: exact near-sea keys only. No Studio precondition; two exact new gap assets use the same guard.
       const originalFieldBackdrop = kind === 'Terrain' && f === 'field_london_fields.glb';
       const originalNavalBackdrop = kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery';
-      const existingOwnerBackdrop = originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || (kind === 'Naval' && f === 'sea_north_sea_far.glb');
+      const existingOwnerBackdrop = originalNavalBackdrop || originalFieldBackdrop || approvedFieldDerivative || vibeFieldEntry
+        || (kind === 'Naval' && f === 'sea_north_sea_far.glb');
       if (pendingBackdrop && !existingOwnerBackdrop) {
         const intake = (await backdropIntakeFiles())['/Vibe2Transfer/inbox/'+kind+'/'+sourceFileName];
         const approved = !compressedGlb && ext === '.glb' && await acceptedBackdropProof(backdropId,intake);
@@ -3413,6 +3567,13 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           || originalNavalBackdrop && sourceFileName === 'sea_north_sea_far.glb'
             && sourceLicense?.ownerDirective === '2026-12-12-backdrop-gaps'
             && sourceLicense.sourceSha256 === 'd0f6450811adf493c1975a0c48ca6f471cf98dd1981889f5c832120800697edb'
+          || vibeFieldEntry && (kind === 'Town'
+              ? sourceLicense?.source === 'vibe-town-prop-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-town-generator'
+              : vibeShipKit
+              ? sourceLicense?.source === 'vibe-ship-kit-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-ship-generator'
+              : sourceLicense?.source === 'vibe-field-backdrop-generator' && sourceLicense.ownerDirective === '2026-12-21-vibe-field-generator')
+            && sourceLicense.sourceSha256 === vibeFieldEntry.sha256 && sourceLicense.sourceGitBlobSha1 === vibeFieldEntry.gitBlobSha1
+            && sourceLicense.bytes === vibeFieldEntry.bytes
           || originalFieldBackdrop && sourceLicense?.source === 'owner-directed-original-field-scenery'
             && sourceLicense.ownerDirective === '2026-12-12-backdrop-gaps'
             && sourceLicense.sourceSha256 === 'f2d4479affab5d44df8f9a7cf67f7c372cb5861d6e3bd8d16f07bb99d5cafaa8'
@@ -3440,7 +3601,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         const digest = crypto.createHash('sha256').update(bytes).digest('hex');
         const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
         if (compressedGlb || !ownerScope || sourceLicense?.license !== 'PROJECT_ORIGINAL_ART'
-            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== Boolean(approvedFieldDerivative || exactNavalLod)
+            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== Boolean(approvedFieldDerivative || exactNavalLod || (vibeShipKit && sourceLicense.derived === true))
             || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
             || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
             || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
@@ -3792,11 +3953,20 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         stagedLondon ? 'MARE_LONDON_PLAN_REJECTED' : 'MARE_VEGETATION_PLAN_REJECTED', failure);
       continue;
     }
+    const structureIntake = !compressedGlb && ext === '.glb' && isAdditionalReviewedModelKind(kind,sourceFileName)
+      ? (await backdropIntakeFiles())['/Vibe2Transfer/inbox/'+kind+'/'+sourceFileName] : null;
+    if (structureIntake?.status === 'accepted') {
+      const id = kind+'/'+name, prior = animalRegistry[id];
+      if (prior?.assetId && (prior.assetType !== 'Model' || prior.sourceSha256 !== structureIntake.sha256
+          || blockedIds.has(String(prior.assetId)))) continue;
+      sourceLicense = await acceptedReviewedModelProof(id,structureIntake);
+      if (!sourceLicense) continue;
+    }
     plan.push({kind, name, file: path.join(ROOT, 'assets', dir, f), ext, compressed: compressedGlb, sourceLicense, stagedLondon, dropboxZoo,
       // [실제 Studio 검증] Goods/Menu/Portraits 모두 ImageLabel에서 사용한다. Decal 번호는 Client에서 로딩되지 않았다.
       // 실패 원본을 재업로드하지 않고 승인된 기존 PNG/JPG로 Image 자산을 발급한다.
       assetType: image ? 'Image' : 'Model',
-      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal) ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
+      license: (reviewedDropboxImage || ownerOriginalBoss || ownerOriginalAnimal || structureIntake?.status === 'accepted') ? sourceLicense.license : (kind === 'Cargo' || kind === 'Naval' || kind === 'Relics' || kind === 'Materials' || characterFinish || portOriginalModel || townOriginal || stagedLondon || pendingBackdrop || (kind === 'Town' && vibeFieldEntry) || (kind === 'Terrain' && (f.startsWith('kenney_') || f.startsWith('veg_') || (f === 'field_london_fields.glb' || approvedFieldDerivative)))) && sourceLicense ? sourceLicense.license : kind === 'CardArt' ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && ['parchment_grain.png', 'leather_grain.png', 'naval_skill.png', 'naval_fire.png', 'naval_speed.png', 'field_attack.png', 'field_dodge.png', 'field_weapon.png', 'field_ultimate.png', 'ui_icon_card_battle_1.png', 'ui_icon_card_battle_2.png', 'ui_frame_leader.png'].includes(f) ? 'PROJECT_ORIGINAL_ART'
         : kind === 'Menu' && f.startsWith('vfx_') ? 'CC0-1.0'
         : kind === 'Portraits' && f.startsWith('scholar_') ? 'PUBLIC-DOMAIN'
@@ -3992,7 +4162,7 @@ const officialPacks = [
 const officialPackTerms='https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use';
 if (!refinedPlan && !studioRegrantPath && process.env.GITHUB_ACTIONS==='true'
     && process.env.GITHUB_REPOSITORY==='hans1177/jaewoon-games'
-    && process.env.GITHUB_REF==='refs/heads/main' && UNIVERSE_ID==='10775310508') {
+    && process.env.GITHUB_REF==='refs/heads/main' && UNIVERSE_ID==='10792746752') {
   const policy=JSON.parse(await fs.readFile('company-learning/platform-release-roadmap.json','utf8')).ownerCanonicalRules.rule5.ownerRobloxOfficialSourceException;
   if (policy?.enabled!==true || policy.freeOnly!==true || policy.authorizedPrivateAcquisition!==true
       || policy.publicGitHubRestrictedSourceOrDerivativeBinaryForbidden!==true
@@ -4188,7 +4358,7 @@ if (studioRegrantPath) {
     const first = client?.firstPassMissing;
     if (process.env.GITHUB_ACTIONS !== 'true' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
       || process.env.GITHUB_REPOSITORY !== 'hans1177/jaewoon-games' || process.env.GITHUB_REF !== 'refs/heads/main'
-      || UNIVERSE_ID !== '10775310508' || !/^[a-f0-9]{40}$/.test(sourceRevision)
+      || UNIVERSE_ID !== '10792746752' || !/^[a-f0-9]{40}$/.test(sourceRevision)
       || report.sourceRevision !== sourceRevision
       || report.assetAudit?.models?.status !== 'PASS' || report.assetAudit?.features?.status !== 'PASS'
       || client?.mode !== 'VISIBLE_CLIENT_IMAGE_AND_SOUND_ISLOADED' || client.retryVerified !== true
@@ -4325,10 +4495,43 @@ async function allowsPinnedCompanionImage(id,item,bytes,digest,prior) {
   } catch { return false; }
 }
 
+// Only source-local image errors are isolated. Unknown/global trust failures
+// still throw, and nothing in this helper can submit or retry a Roblox POST.
+async function readRegistrationSource(item, id) {
+  try {
+    const stored = await fs.readFile(item.file);
+    return item.compressed ? gunzipSync(stored) : stored;
+  } catch (error) {
+    if (item.assetType !== 'Image') throw error;
+    const reason = ({ENOENT: 'SOURCE_MISSING', ENOTDIR: 'SOURCE_PATH_INVALID',
+      EISDIR: 'SOURCE_NOT_FILE', Z_DATA_ERROR: 'SOURCE_COMPRESSED_INVALID',
+      Z_BUF_ERROR: 'SOURCE_COMPRESSED_TRUNCATED'})[error?.code];
+    if (!reason) throw error;
+    holdRegistrationImage(id, reason);
+    return null;
+  }
+}
+function holdRegistrationImage(id, reason) {
+  if (studioReregister || studioRegrantPath || refinedPlan || previousTypeAssets.has(id))
+    failures.push(id + ': ' + reason);
+  recordImagePreSubmitHold(id, reason, 'pre-submit');
+}
+
+// Only owner-scope Town models that passed the existing generator proof route.
+const exactVibeTown = item => item.kind === 'Town' && item.assetType === 'Model' && item.ext === '.glb'
+  && item.sourceLicense?.source === 'vibe-town-prop-generator'
+  && item.sourceLicense?.ownerDirective === '2026-12-21-vibe-town-generator';
+
 async function registerPlannedItem(item) {
   if (accountBlocked || (studioReregister && failures.length)) return;
   const id = item.kind + '/' + item.name;
   if (isExcludedCompanionPortrait(id, {source: item.file})) return;
+  if (modelOriginalRunHolds.has(id)) return;
+  // Legacy revision receipts without exact registered-source proof are preserved, not re-uploaded or auto-bound.
+  if (Object.hasOwn(registry.heldAnimalRevisionReceipts || {}, id)) {
+    console.log('MARE_ANIMAL_REVISION_HELD', id);
+    return;
+  }
   let storedBytes;
   if (item.officialNativeRig) {
     try {
@@ -4353,8 +4556,11 @@ async function registerPlannedItem(item) {
   } else if (item.officialPackMember) {
     storedBytes = item.officialBytes;
     if (!Buffer.isBuffer(storedBytes) || storedBytes.length !== item.sourceLicense.sourceSizeBytes) { failures.push(id+': OFFICIAL_PACK_BYTES_INVALID'); return; }
-  } else storedBytes = await fs.readFile(item.file);
-  const originalBytes = item.compressed ? gunzipSync(storedBytes) : storedBytes;
+  }
+  const originalBytes = storedBytes !== undefined
+    ? (item.compressed ? gunzipSync(storedBytes) : storedBytes)
+    : await readRegistrationSource(item, id);
+  if (!originalBytes) return;
   const sourceSha256 = crypto.createHash('sha256').update(originalBytes).digest('hex');
   if (item.sourceLicense && ((item.stagedLondon || (item.kind === 'Terrain' && item.name.startsWith('veg_'))) ? item.sourceLicense.sha256 : item.sourceLicense.sourceSha256) !== sourceSha256) {
     failures.push(id + ': ORIGINAL_MODEL_SHA256_MISMATCH');
@@ -4370,7 +4576,15 @@ async function registerPlannedItem(item) {
     return;
   }
   if (item.kind==='Portraits' && !(await allowsPinnedCompanionImage(id,item,originalBytes,sourceSha256,registry.assets[id]))) {
-    console.log('MARE_COMPANION_DIRECT_REVIEW_REQUIRED',id);
+    holdRegistrationImage(id, 'COMPANION_DIRECT_REVIEW_REQUIRED');
+    return;
+  }
+  // A different Town key cannot mint a second ID for the same model bytes.
+  // Keep the original key and the candidate proof; do not alias different goods automatically.
+  if (exactVibeTown(item) && !registry.assets[id] && !previousTypeAssets.has(id) &&
+      Object.entries(registry.assets).some(([other, row]) =>
+        other !== id && row.sourceSha256 === sourceSha256)) {
+    console.log('MARE_VIBE_TOWN_DUPLICATE_SOURCE_HELD', id);
     return;
   }
   // [동물 원본] 등록된 이름의 다른 해시를 자동 교체하거나 중복 발급하지 않는다.
@@ -4536,7 +4750,8 @@ async function registerPlannedItem(item) {
   if (item.assetType !== 'Model' && !registry.assets[id]?.assetId) {
     const hash = crypto.createHash('sha256').update(originalBytes).digest('hex');
     if (approvedImages[id] !== hash) {
-      if (previousTypeAssets.has(id)) failures.push(id + ': IMAGE_REPLACEMENT_APPROVAL_MISSING');
+      holdRegistrationImage(id, previousTypeAssets.has(id)
+        ? 'IMAGE_REPLACEMENT_APPROVAL_MISSING' : approvedImages[id] ? 'IMAGE_APPROVAL_HASH_MISMATCH' : 'IMAGE_APPROVAL_MISSING');
       console.log('SKIP_IMAGE_NOT_HUMAN_APPROVED', id);
       return;
     }
@@ -4571,7 +4786,7 @@ async function registerPlannedItem(item) {
         return;
       }
       if (String(oldVfx.assetId) === String(receipt.assetId)) {
-        if (UNIVERSE_ID !== '10775310508' || oldVfx.source !== item.file
+        if (UNIVERSE_ID !== '10792746752' || oldVfx.source !== item.file
             || oldVfx.assetType !== 'Image' || oldVfx.license !== 'CC0-1.0'
             || oldVfx.sourceSha256 !== sourceSha256)
           throw Error('MARE_SHARED_VFX_EXISTING_PROOF_INVALID:' + id);
@@ -4897,9 +5112,9 @@ if (!studioReregister && !studioRegrantPath && !refinedPlan && !accountBlocked) 
     if (alreadyScheduled.has(item) || registry.assets[id] || previousTypeAssets.has(id) ||
         plannedKeys.get(id) !== 1 || !/^[a-f0-9]{64}$/.test(digest || '')) continue;
     if (occupiedDigests.has(digest)) {
-      if (!preferred.has(item)) continue;
+      if (!preferred.has(item) && !exactVibeTown(item)) continue;
       alreadyScheduled.add(item);
-      console.log('MARE_PARALLEL_INTAKE_DUPLICATE_SOURCE_HELD', id);
+      console.log(exactVibeTown(item) ? 'MARE_VIBE_TOWN_DUPLICATE_SOURCE_HELD' : 'MARE_PARALLEL_INTAKE_DUPLICATE_SOURCE_HELD', id);
       continue;
     }
     occupiedDigests.add(digest);
@@ -4934,7 +5149,7 @@ for (const item of plan) {
 }
 // 사용 권한: 공식 BatchGrantPermissionsRequest/Response로 25개씩 부여하고 실제 성공 목록만 기록한다.
 // HTTP 200이라도 일부 assetId가 오류면 그 항목은 승인되지 않은 것으로 유지한다.
-const grantablePermissions = pendingPermissions.filter(item => !isExcludedCompanionPortrait(item.id, item));
+const grantablePermissions = pendingPermissions.filter(item => !imagePreSubmitHolds.has(item.id) && !isExcludedCompanionPortrait(item.id, item));
 for (let offset = 0; !accountBlocked && offset < grantablePermissions.length; offset += 25) {
   const batch = grantablePermissions.slice(offset, offset + 25);
   try {
@@ -5013,9 +5228,14 @@ function cardArtProofMatches(id, row, proof) {
       && isPositiveAssetId(proof.replacesAssetId) && String(proof.replacesAssetId) !== String(row.assetId)
       && sha256LooksValid(proof.replacesSha256) && proof.replacesSha256 !== row.sourceSha256;
   }
+  if (proof.kind === 'europeOriginal') {
+    return /^eu_(?:0[1-9]|[1-4][0-9])$/.test(name)
+      && proof.replacesAssetId === undefined && proof.replacesSha256 === undefined;
+  }
   return proof.kind === 'zoologyOriginal';
 }
 async function persistCardArtProof(id, row, proof) {
+  if (imagePreSubmitHolds.has(id)) return;
   if (!cardArtProofMatches(id, row, proof)) return;
   try {
     if (await fs.realpath(row.source) !== path.resolve(row.source)) return;
@@ -5032,10 +5252,13 @@ for (const id of reviewedDropboxSources.keys()) {
   const review = modelOriginals[id];
   const row = registry.assets[id];
   if (!review || !row || approvedImages[id] !== review.sourceSha256) continue;
-  await persistCardArtProof(id, row, {
+  const replacing = 'replacesAssetId' in review || 'replacesSha256' in review;
+  await persistCardArtProof(id, row, replacing ? {
     kind: 'europeReplacement', assetId: String(row.assetId),
     sourceSha256: review.sourceSha256, replacesAssetId: String(review.replacesAssetId || ''),
     replacesSha256: review.replacesSha256 || '',
+  } : {
+    kind: 'europeOriginal', assetId: String(row.assetId), sourceSha256: review.sourceSha256,
   });
 }
 for (const item of plan) {
@@ -5093,7 +5316,8 @@ const animalProofLines = Object.entries(registry.assets).filter(([key,row]) => e
 await fs.writeFile(ANIMAL_PROOF_OUT, '--!strict\n-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n'
   + (animalProofLines.length ? animalProofLines.join('\n') + '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
-  + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
+  + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount
+  + ' IMAGE_PRE_SUBMIT_HOLD_COUNT=' + imagePreSubmitHolds.size);
 // [카드 그림 미등록 기록 · 2026-12-08] 승인됐고 파일도 있는데 등록 장부에 없는 카드를 매번 이름으로 남긴다(읽기만).
 // 건너뛴 이유가 로그에 없어 myth_siren 이 며칠째 빠져 있던 것을 못 찾았다. 실패 목록에 있으면 그 이유도 같이 적는다.
 if (!modelsOnly) {
@@ -5117,7 +5341,7 @@ if (!modelsOnly) {
       policyHeldCards.push(base + ' [' + heldReason + ']');
       continue;
     }
-    const why = failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
+    const why = imagePreSubmitHolds.get(k)?.reason || failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
     missingCards.push(base + ' [' + why + ']');
   }
   console.log('CARD_APPROVED_POLICY_HELD count=' + policyHeldCards.length + (policyHeldCards.length ? ' ' + policyHeldCards.slice(0, 30).join(' | ') : ''));

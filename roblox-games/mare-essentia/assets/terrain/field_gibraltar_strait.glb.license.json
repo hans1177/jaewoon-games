@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 187412,
+  "triangles": 2399,
+  "sourceSha256": "10df9a7fcd2db5f95ec1f1855039c2726ddbb64a3b6f95be90a8ccf7c42fe81d",
+  "sha256": "10df9a7fcd2db5f95ec1f1855039c2726ddbb64a3b6f95be90a8ccf7c42fe81d",
+  "sourceGitBlobSha1": "25711848db4bca0e5e1eb862c9e3d98a2828a31a",
+  "targetAssetKey": "Terrain/field_gibraltar_strait",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "mediterranean",
+    "crop": null,
+    "coast": "bluff",
+    "seed": 4715
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 187412,
+    "autofix": ""
+  },
+  "externalSources": []
+}

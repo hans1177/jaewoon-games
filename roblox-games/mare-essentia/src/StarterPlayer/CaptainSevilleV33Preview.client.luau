@@ -1,6 +1,6 @@
 -- Scoped Seville V37 starter outfit for the verified Roblox experience. Existing game apparel is the fallback.
 local RunService = game:GetService("RunService")
-if not RunService:IsStudio() and not (game.GameId == 10775310508 and game.PlaceId == 73607605986189) then return end
+if not RunService:IsStudio() and not (game.GameId == 10792746752 and game.PlaceId == 81948189282449) then return end
 local Skin = require(game:GetService("ReplicatedStorage").Shared.CaptainGarmentSkin)
 local rest = {
  Head = CFrame.new(-4.294514670429428e-05, 1.5612288748999998, -0.015792727500000003),
@@ -31,9 +31,9 @@ local assetIds = require(rs.Shared.AssetIds)
 local sourceKey = "captain_source_spain_v37"
 local registeredId = assetIds["People/" .. sourceKey]
 local softKey = "captain_source_spain_v37_soft_motion"
-local verifiedSoftId = 109728262550467
+local verifiedSoftId = 126144350055639
 -- Coverage is valid only for this exact garment and matching registered footwear.
-if registeredId ~= 87425917944754 then return end
+if registeredId ~= 133172812435358 then return end
 local coveredBodyParts = {
  "UpperTorso", "LowerTorso",
  "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm",
@@ -41,8 +41,8 @@ local coveredBodyParts = {
  "LeftFoot", "RightFoot",
 }
 local shoeDefinitions = {
- {name = "CaptainLeftShoe", key = "captain_spain_shoe_left", id = 123382888297287},
- {name = "CaptainRightShoe", key = "captain_spain_shoe_right", id = 119558713041527},
+ {name = "CaptainLeftShoe", key = "captain_spain_shoe_left", id = 133247214625661},
+ {name = "CaptainRightShoe", key = "captain_spain_shoe_right", id = 73056076649827},
 }
 local requiredShoePieces = {["Footwear upper"] = true, ["Footwear sole"] = true, ["Woven instep binding"] = true}
 local function readShoes(character)
@@ -98,13 +98,30 @@ end
 local live, pending, lastAttempt
 
 local function eligible(character, old)
- local portrait = character and character:GetAttribute("CaptainDesiredPortrait")
  return character and player.Character == character and character.Parent and old and old.Parent == character
   and character:GetAttribute("CaptainSevilleV33Pilot") == true
-  and type(portrait) == "string" and portrait:match("^hv2:spain:0[1-6]$")
   and character:GetAttribute("MareOfficialRigJoints") == 52
   and old:GetAttribute("CaptainSourceKey") == "captain_source_spain"
-  and old:GetAttribute("RegisteredAssetId") == 70900542964633
+  and old:GetAttribute("RegisteredAssetId") == 124115461340851
+end
+
+-- Both callers have already validated the exact registered parent and its fit.
+-- Only reduce the two authored shoulder meshes; never change a partial pair.
+local function lowerDoubletShoulders(pieces)
+ local first, second
+ for _, piece in pieces do
+  if piece.Name == "Separate doublet shoulder wing" then
+   if first then return end
+   first = piece
+  elseif piece.Name == "Separate doublet shoulder wing.001" then
+   if second then return end
+   second = piece
+  end
+ end
+ if not first or not second or first.MeshId == "" or second.MeshId == "" then return end
+ local profile = Vector3.new(.90, .60, .90)
+ first.Size *= profile
+ second.Size *= profile
 end
 
 local function release()
@@ -234,6 +251,7 @@ local function mount(character, old, source)
  align()
  local rows = Skin.capture(garment, character, neutral)
  if not rows or #rows ~= 11 then garment:Destroy(); return end
+ lowerDoubletShoulders(pieces)
  local mapsReady, mapsApplied = false, false
  if compatibleMaps and sourceMaps["rbxassetid://135672695749624"]
   and sourceMaps["rbxassetid://107420948245456"] and sourceMaps["rbxassetid://123573054866078"] then
@@ -259,7 +277,7 @@ local function mount(character, old, source)
 
  local function trySoft()
   if not verifiedSoftId or assetIds["People/" .. softKey] ~= verifiedSoftId
-   or (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then return end
+   or character:GetAttribute("MareSevilleOutfitStyle") ~= "seville_soft_doublet" then return end
   local approved = people:FindFirstChild(softKey)
   if not approved or not approved:IsA("Model") or approved == softAttempt then return end
   softAttempt = approved
@@ -308,7 +326,7 @@ local function mount(character, old, source)
     assert(not failed, "native garment content did not load")
     if generation ~= softGeneration or not coveredReady or not live or live.garment ~= garment
      or garment.Parent ~= character or not eligible(character, old) or not hasSameShoes()
-     or (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then return end
+     or character:GetAttribute("MareSevilleOutfitStyle") ~= "seville_soft_doublet" then return end
     local scale = silhouette.Size.Y / revisedSilhouette.Size.Y
     assert(scale > .8 and scale < 1.2, "native garment scale mismatch")
     revised:ScaleTo(revised:GetScale() * scale)
@@ -319,17 +337,7 @@ local function mount(character, old, source)
     local joint, issue = Skin.attachNativeImport(revised, root, 15, Instance.new)
     assert(joint, issue)
     Skin.apply(revisedRows)
-    if character:GetAttribute("CaptainDesiredPortrait") == "hv2:spain:03" then
-     local left = revised:FindFirstChild("Separate doublet shoulder wing", true)
-     local right = revised:FindFirstChild("Separate doublet shoulder wing.001", true)
-     if left and right and left:IsA("MeshPart") and right:IsA("MeshPart") then
-      -- Keep the authored gold texture and geometry; reduce only the broad shoulder highlight.
-      for _, wing in {left, right} do
-       local tint = wing.Color
-       wing.Color = Color3.new(tint.R * .81, tint.G * .76, tint.B * .71)
-      end
-     end
-    end
+    lowerDoubletShoulders(meshes)
     local previous = {}
     revised.Name = "CaptainSevilleSoftMotion"
     revised.Parent = character
@@ -394,7 +402,7 @@ local function mount(character, old, source)
    end
    garment.Parent = character
   elseif now - resetAt >= 0.45 then
-   if soft and (character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:01" and character:GetAttribute("CaptainDesiredPortrait") ~= "hv2:spain:03") then releaseSoft() end
+   if (soft or softAttempt) and character:GetAttribute("MareSevilleOutfitStyle") ~= "seville_soft_doublet" then releaseSoft() end
    if soft and (soft.model.Parent ~= character or not pcall(Skin.apply, soft.rows)) then
     local attempted = softAttempt
     releaseSoft()
@@ -442,9 +450,9 @@ end
 -- Reuse the registered Iberia mesh on the existing block head when no native hair was mounted.
 local officialRig = require(rs.Shared.OfficialAdvancedRig)
 local hairProfiles = {
- female = {gender="female", key="hair_iberia_female", asset=132316894346623,
+ female = {gender="female", key="hair_iberia_female", asset=118174031499271,
   meshes={["114271127334171"]=true, ["119440878473437"]=true}, count=2, y=1.05, tint=Color3.fromRGB(72,46,32)},
- male = {gender="male", key="hair_iberia_male", asset=115578014520134,
+ male = {gender="male", key="hair_iberia_male", asset=70663429271190,
   meshes={["104182882972157"]=true}, count=1, y=.90, tint=Color3.fromRGB(57,38,27)},
 }
 local function hairContentId(value)
@@ -566,7 +574,7 @@ local function seatMaleHat(character, old)
  local hat = head and character:FindFirstChild("R15Asset_captain_source_captain_spain_hat_Head")
  if seatedHat and (seatedHat.hat ~= hat or seatedHat.head ~= head) then releaseHat() end
  if seatedHat or not head or not head:IsA("MeshPart") or not hat or not hat:IsA("Model")
-  or assetIds["People/captain_source_captain_spain_hat"] ~= 128462357218052 then return end
+  or assetIds["People/captain_source_captain_spain_hat"] ~= 73408276447487 then return end
  local parts, welds = {}, {}
  local low = math.huge
  for _, part in hat:GetDescendants() do
@@ -590,95 +598,10 @@ local function seatMaleHat(character, old)
  print("[CaptainSevilleV37] REGIONAL_HAT_SEATED", lift)
 end
 
--- Keep the face silhouette specific to the chosen Seville portrait.
-local residentHeadwear = require(rs.Shared.ResidentHeadwear)(Vector3, Color3, Enum.Material.SmoothPlastic)
-local facialProfiles = {
- ["hv2:spain:04"] = {key="hair_mustache", asset=75727312883022, mesh="119623211582055",
-  fit=Vector3.new(.58,.18,.19), lift=.19, forward=0, tint=hairProfiles.male.tint},
- ["hv2:spain:05"] = {key="hair_beard_long", asset=130955439204554, mesh="126684571945710",
-  fit=Vector3.new(.68,.43,.28), lift=.21, forward=.08, tint=Color3.fromRGB(123,110,95)},
- ["hv2:spain:06"] = {key="hair_goatee", asset=129933152719914, mesh="128111933571340",
-  fit=Vector3.new(.43,.32,.22), lift=.15, forward=.075, tint=hairProfiles.male.tint},
-}
-local facialHair, facialPending, attemptedFaceHead, attemptedFaceProfile
-local function facialTarget(character, old)
- if not eligible(character, old) or character:GetAttribute("MareCommonCaptainGender") ~= "male" then return nil end
- local profile = facialProfiles[character:GetAttribute("CaptainDesiredPortrait")]
- if not profile or assetIds["People/" .. profile.key] ~= profile.asset
-  or character:FindFirstChild("R15Asset_" .. profile.key .. "_Head") then return nil end
- local head = character:FindFirstChild("Head")
- if head and head:IsA("MeshPart") and officialRig.isComplete(character) then return head, profile end
- return nil
-end
-local function updateFacialHair(character, old)
- local head, profile = facialTarget(character, old)
- if facialHair and (facialHair.head ~= head or facialHair.profile ~= profile or facialHair.model.Parent ~= character) then
-  facialHair.model:Destroy(); facialHair = nil
- end
- if not head then attemptedFaceHead, attemptedFaceProfile = nil, nil; return end
- if facialHair or facialPending or (attemptedFaceHead == head and attemptedFaceProfile == profile) then return end
- local source = people:FindFirstChild(profile.key)
- if not source or not source:IsA("Model") then return end
- facialPending, attemptedFaceHead, attemptedFaceProfile = true, head, profile
- task.spawn(function()
-  local copy
-  local ok, reason = pcall(function()
-   copy = source:Clone()
-   copy.Name = if profile.key == "hair_mustache" then "CaptainSevilleRegionalMustache" else "CaptainSevilleRegionalBeard"
-   local part
-   for _, node in copy:GetDescendants() do
-    if node:IsA("LuaSourceContainer") or node:IsA("JointInstance") or node:IsA("Constraint")
-     or node:IsA("WeldConstraint") or node:IsA("Clothing") or node:IsA("ClickDetector") or node:IsA("ProximityPrompt") then
-     node:Destroy()
-    elseif node:IsA("BasePart") then
-     assert(not part and node:IsA("MeshPart") and hairContentId(node.MeshId) == profile.mesh
-      and node.Transparency < .95, "unexpected facial hair mesh")
-     part = node
-    end
-   end
-   assert(part, "missing facial hair mesh")
-   local ready, failed, started = false, false, os.clock()
-   provider:PreloadAsync({part}, function(uri, status)
-    if hairContentId(uri) == profile.mesh and status == Enum.AssetFetchStatus.Success then ready = true end
-    if status ~= Enum.AssetFetchStatus.Success then failed = true end
-   end)
-   assert(ready and not failed and os.clock() - started <= 8, "facial hair content not ready")
-   local latestHead, latestProfile = facialTarget(character, old)
-   if not script.Parent or latestHead ~= head or latestProfile ~= profile then copy:Destroy(); return end
-   local _, size = copy:GetBoundingBox()
-   assert(math.min(size.X, size.Y, size.Z) > .001, "facial hair bounds")
-   local desired = head.Size * profile.fit
-   local ratio = math.min(desired.X / size.X, desired.Y / size.Y, desired.Z / size.Z)
-   assert(ratio > 0 and ratio < 20, "facial hair scale")
-   copy:ScaleTo(copy:GetScale() * ratio)
-   local frame, fitted = copy:GetBoundingBox()
-   local offset = residentHeadwear.offset(residentHeadwear.get(profile.key), head.Size, fitted)
-   copy:PivotTo(head.CFrame * CFrame.new(offset + Vector3.new(0, head.Size.Y * profile.lift, -head.Size.Z * profile.forward)) * frame:ToObjectSpace(copy:GetPivot()))
-   part.Anchored, part.Massless = false, true
-   part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
-   if part.Material == Enum.Material.Fabric then part.Material = Enum.Material.SmoothPlastic end
-   part.Color = profile.tint
-   local finish = part:FindFirstChildOfClass("SurfaceAppearance")
-   if finish then finish.Color = profile.tint end
-   local weld = Instance.new("WeldConstraint")
-   weld.Part0, weld.Part1, weld.Parent = head, part, part
-   copy.Parent = character
-   facialHair = {head=head, profile=profile, model=copy}
-   print("[CaptainSevilleV37] REGIONAL_FACIAL_HAIR_READY", profile.key, profile.asset)
-  end)
-  if not ok then
-   if copy then copy:Destroy() end
-   warn("[CaptainSevilleV37] REGIONAL_FACIAL_HAIR_FALLBACK", profile.key, profile.asset, reason)
-  end
-  facialPending = false
- end)
-end
-
 while script.Parent do
  local character = player.Character
  local old = character and character:FindFirstChild("CaptainOutfit")
  updateHair(character, old)
- updateFacialHair(character, old)
  seatMaleHat(character, old)
  local source = people:FindFirstChild(sourceKey)
  if not eligible(character, old) then lastAttempt = nil end
@@ -694,5 +617,4 @@ while script.Parent do
 end
 release()
 if hair then hair.model:Destroy() end
-if facialHair then facialHair.model:Destroy() end
 releaseHat()

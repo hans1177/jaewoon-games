@@ -1,0 +1,52 @@
+{
+  "frames": 241,
+  "body_module_samples": 964,
+  "frames_with_contacts": 0,
+  "contacts": {
+    "source/Female_Peasant_Body.gltf": 0,
+    "source/Female_Peasant_Arms.gltf": 0,
+    "source/Female_Peasant_Legs.gltf": 0,
+    "source/Female_Peasant_Feet.gltf": 0
+  },
+  "max_contacts_per_frame": {
+    "source/Female_Peasant_Body.gltf": 0,
+    "source/Female_Peasant_Arms.gltf": 0,
+    "source/Female_Peasant_Legs.gltf": 0,
+    "source/Female_Peasant_Feet.gltf": 0
+  },
+  "waist_samples": 38560,
+  "waist_median_mm": 6.68514403514564,
+  "waist_p95_mm": 7.357483729720116,
+  "waist_min_mm": 4.054463002830744,
+  "waist_max_mm": 8.796846494078636,
+  "waist_2_to_15mm": 1.0,
+  "hem_min_ground_height_m": 0.0459450744092464,
+  "hem_max_frame_delta_mm": 29.155665869592575,
+  "hem_p95_frame_delta_mm": 25.727839410764517,
+  "final_cloth_coefficients": [
+    0.000209647550946102,
+    -0.0002573786478
+  ],
+  "waist_segments": {
+    "front": {
+      "min_mm": 4.054463002830744,
+      "median_mm": 7.262138184159994,
+      "max_mm": 8.796846494078636,
+      "samples": 10365
+    },
+    "back": {
+      "min_mm": 5.3196195513010025,
+      "median_mm": 6.545955780893564,
+      "max_mm": 7.038063369691372,
+      "samples": 10829
+    },
+    "side": {
+      "min_mm": 5.333989858627319,
+      "median_mm": 6.665636552497745,
+      "max_mm": 7.2821080684661865,
+      "samples": 17366
+    }
+  },
+  "first205_max_frame_delta_mm": 29.155665869592575,
+  "status": "HOLD_VISUAL_AND_RUNTIME"
+}
