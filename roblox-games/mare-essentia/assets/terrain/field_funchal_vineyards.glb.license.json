@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 128928,
+  "triangles": 2400,
+  "sourceSha256": "a41616da2acb50dd63abd2720417fdd3814139ea28e4feeb6b9cbc8db1cce579",
+  "sha256": "a41616da2acb50dd63abd2720417fdd3814139ea28e4feeb6b9cbc8db1cce579",
+  "sourceGitBlobSha1": "c1a44a0690962ac3d6aae1b839aaf2446b7f8ab7",
+  "targetAssetKey": "Terrain/field_funchal_vineyards",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "62c832ebca588908d38e4dc469e7b844648c6efc",
+  "workflowRun": "51034524577",
+  "params": {
+    "archetype": "fields",
+    "palette": "mediterranean",
+    "crop": "vineyard",
+    "coast": null,
+    "seed": 6437
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 128928,
+    "autofix": ""
+  },
+  "externalSources": []
+}

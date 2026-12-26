@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 131544,
+  "triangles": 2399,
+  "sourceSha256": "e46e670f0c8a0fd28b186ea8155e86cb04e39c78b1df08b5f50619d06332fdad",
+  "sha256": "e46e670f0c8a0fd28b186ea8155e86cb04e39c78b1df08b5f50619d06332fdad",
+  "sourceGitBlobSha1": "595890eeeaea1ec0fb1032891af67fcf84a686a4",
+  "targetAssetKey": "Terrain/field_porto_douro",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "62c832ebca588908d38e4dc469e7b844648c6efc",
+  "workflowRun": "51034524577",
+  "params": {
+    "archetype": "fields",
+    "palette": "mediterranean",
+    "crop": "vineyard",
+    "coast": null,
+    "seed": 7267
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 131544,
+    "autofix": ""
+  },
+  "externalSources": []
+}
