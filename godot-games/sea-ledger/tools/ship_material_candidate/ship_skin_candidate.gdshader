@@ -5,7 +5,7 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D skin : source_color, hint_default_white, filter_linear_mipmap;
 uniform bool vcol = false;
 uniform bool srgb_v = true;
-// 0 legacy fallback, 1 hull/deck, 2 sail or sailshade, 3 rope, 4 trim/tar, 5 flag, 6 fitting.
+// 0 legacy fallback, 1 hull/deck, 2 sail or sailshade, 3 rope, 4 trim/tar, 5 flag, 6 fitting, 8 mast timber (grain follows vertical axis).
 uniform int surface_role = 0;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood_n : hint_normal, repeat_enable, filter_linear_mipmap;
@@ -58,7 +58,9 @@ void fragment() {
 	// Distinct coarse hemp, tarred timber, and small fittings.
 	float hemp_fibre = 0.78 + 0.28 * texture(cloth, vec2(q.x * 3.8, q.y * 8.0)).r;
 	float trim_grain = 0.72 + 0.39 * texture(wood, vec2(q.x * 0.5, q.y * 0.28)).r;
-	vec3 non_plank = surface_role == 3 ? c * hemp_fibre : (surface_role == 4 ? c * trim_grain : c);
+	vec2 mast_uv = vec2(lp.y * 0.30, (lp.x + lp.z) * 0.45);
+	float mast_grain = 0.68 + 0.44 * texture(wood, mast_uv).r;
+	vec3 non_plank = surface_role == 3 ? c * hemp_fibre : (surface_role == 4 ? c * trim_grain : (surface_role == 8 ? c * mast_grain : c));
 	vec3 flag_cloth = c * mix(0.82, 1.07, texture(cloth, sq * 1.05).r);
 	ALBEDO = surface_role == 5 ? flag_cloth : (surface_role >= 3 ? non_plank : mix(wd, sc, sail));
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
@@ -66,6 +68,7 @@ void fragment() {
 	if (surface_role == 3) { nt = texture(cloth_n, vec2(q.x * 3.8, q.y * 8.0)).xyz * 2.0 - 1.0; }
 	if (surface_role == 4) { nt = texture(wood_n, vec2(q.x * 0.5, q.y * 0.28)).xyz * 2.0 - 1.0; }
 	if (surface_role == 6) { nt = vec3(0.0, 0.0, 1.0); }
+	if (surface_role == 8) { nt = texture(wood_n, mast_uv).xyz * 2.0 - 1.0; }
 	vec3 up = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4((inverse(to_ship) * vec4(deck ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), 0.0)).xyz, 0.0)).xyz);
 	vec3 si = normalize(cross(up, NORMAL) + vec3(0.0001));
 	NORMAL = normalize(NORMAL + si * nt.x * 0.55 + up * (nt.y * 0.55 - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - fabric) * plank));
