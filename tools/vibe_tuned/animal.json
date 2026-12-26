@@ -1,4 +1,150 @@
 {
+ "am_lobster_spiny": {
+  "base": {},
+  "donor": null,
+  "gemini": {
+   "after": 4,
+   "before": 4,
+   "issues": [
+    "Model depicts a clawed lobster instead of a spiny lobster (Panulirus argus), which lacks large claws",
+    "Antennae proportions and shape do not match the long, thick, spiny antennae characteristic of Panulirus argus"
+   ]
+  },
+  "history": [
+   {
+    "after": 61.6,
+    "before": 61.6
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 61.6,
+  "tabu": []
+ },
+ "am_manatee_carib": {
+  "base": {
+   "hw": 0.9
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "Tail fluke is shaped more like a whale/dolphin fluke than a rounded manatee paddle",
+    "Body proportions are a bit too slender and elongated compared to a round manatee"
+   ]
+  },
+  "history": [
+   {
+    "after": 81.9,
+    "before": 81.9
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 81.9,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
+ "am_manowar_jelly": {
+  "base": {},
+  "donor": null,
+  "gemini": {
+   "after": 5,
+   "before": 5,
+   "issues": [
+    "pneumatophore shape lacks characteristic high crest and asymmetric profile",
+    "tentacles are too uniform and rigid, lacking natural variation and thin fishing tentacle distinction"
+   ]
+  },
+  "history": [
+   {
+    "after": 66.9,
+    "before": 66.9
+   }
+  ],
+  "params": {},
+  "plan": "chain",
+  "round": 1,
+  "score": 66.9,
+  "tabu": []
+ },
+ "am_piranha": {
+  "base": {
+   "hw": 1.3
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Body is too deeply rounded and lacks the characteristic deep, compressed disk-like silhouette of a piranha",
+    "Head profile lacks the steep, concave forehead typical of Pygocentrus nattereri"
+   ]
+  },
+  "history": [
+   {
+    "after": 87.1,
+    "before": 87.1
+   }
+  ],
+  "params": {},
+  "plan": "swim",
+  "round": 1,
+  "score": 87.1,
+  "tabu": [
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    1
+   ],
+   [
+    "hw",
+    -1
+   ]
+  ]
+ },
  "insect_stag_beetle": {
   "gemini": null,
   "history": [
