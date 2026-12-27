@@ -1,0 +1,63 @@
+{
+  "status": "partial shape/material refinement; HOLD finished appearance due original disconnected-looking mounting and other stock defects",
+  "engine": "Godot4.3 official 77dcf97d8 Compatibility llvmpipe",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "candidate_sha256": "51f7143d21239a7cc94a9b3fe3c2a4e6274047e007916e72e4a5c0abb7e388db",
+  "bow_geometry_receipt_sha256": "6727c0d0248f9d774d836ef7451d8420b831978ab5e3a4c632e8dfffda1c2b30",
+  "fixture_sha256": "cf32a15e70f7d1d0e8a62428f7eed399d3b3b8a181122200a5e23366e722a617",
+  "prow_shader_sha256": "db28ba4e85b83e04a90287fea6f12aff3cb52f8486d44615c1e2d5e42ef085c8",
+  "same_hull_material": "V3 hull material #22419 applied identically before/after",
+  "native_geometry": {
+    "all_other_mesh_arrays_transforms_exact": 17,
+    "original_stern18tri_corner_bytes_exact": true,
+    "original_lower9_positions_exact": true,
+    "refined_front_triangles": 45
+  },
+  "pairs": {
+    "full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 852,
+      "changed_pixels_over8": 851,
+      "max_delta": 184,
+      "bbox_delta_over8_exclusive": [
+        631,
+        432,
+        670,
+        483
+      ]
+    },
+    "bow": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 10490,
+      "changed_pixels_over8": 10455,
+      "max_delta": 197,
+      "bbox_delta_over8_exclusive": [
+        556,
+        169,
+        693,
+        348
+      ]
+    }
+  },
+  "images": {
+    "jahazi_bow_after_full.png": "6e5299519a0adbdeb4b2fc7b0fc6c01129c0419b8e78ec17d1732a7ad8cbe819",
+    "jahazi_bow_before_full.png": "0cf4e8fa9bd2ecfbd06c4ac338eb9d1280ac7e8c97c584520b03871ada864e4f",
+    "jahazi_bow_before_bow.png": "de8efd279dbbc1199325e8fa0b99574b88d2e10a13bb26bd23cd94799ae2d635",
+    "jahazi_bow_before_stern.png": "e35ab0a4f6f91adf926221c59040a780b8a26f5d749081b19f36c53730f26356",
+    "jahazi_bow_after_bow.png": "322ea96c821db3fd186d5cf74836613be069ffba8a8ff0509e287f5645451b6a"
+  },
+  "visual_conclusion": "Pale blunt cylinder visibly replaced by thinner tapered aged-wood stem-like design, projection .752 to .338m. But close camera still shows separate-looking attachment and source main rail open cylindrical end; original teal underlying hull overlap remained and stern stock primitivism remains. HOLD finished appearance, no historical exact claim. No structural source hull/rig/collision/physics/game change. Stern view audit only."
+}
