@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "source_revision": "5b18a15bc5c646bd9763f029e65b0acf6f40b8f3",
+  "scope": "Explicit source package profiles; advisory, never silently change geometry or live values",
+  "camera": {
+    "producer": {
+      "source": "tools/glb_thumbs.gd",
+      "front_dir": [
+        1.2,
+        0.3,
+        0.35
+      ],
+      "fov": 40,
+      "radius_multiplier": 2.9
+    },
+    "runtime": {
+      "source": "scripts/model_view.gd",
+      "front_yaw": -1.5707963267948966,
+      "fov": 35,
+      "radius_multiplier": 2.95,
+      "pedestal": true
+    },
+    "keep_existing": true
+  },
+  "casks": {
+    "beer": {
+      "art": "oak_cask_barley.png",
+      "art_sha256": "1bb065eaf62d395faf3c366a7e0d3f18981fd50c71eed52ad2ce042b40623798",
+      "metadata_git_blob": "efb05af1fa4eb97cb6c3ac222ae5eb87cb546fc1",
+      "existing_roughness": 0.8
+    },
+    "p_aged_beer": {
+      "art": "oak_cask_barley_reserve.png",
+      "art_sha256": "5c502cd95d7ad01ac8d110069967018d0826f130a7d9e4d894f4a6115c3a4b8a",
+      "metadata_git_blob": "aa28165525c8021a8922348180d28810213a8c8e",
+      "existing_roughness": 0.8
+    },
+    "p_beer": {
+      "art": "oak_cask_maize.png",
+      "art_sha256": "0bad005f4c7160b1c28d089316bae71db1ac0e7b11e2e3cae5a3e71dc3cb6758",
+      "metadata_git_blob": "ea8727ebe417c8a104f94108549efd6502de9449",
+      "existing_roughness": 0.8
+    },
+    "p_sake": {
+      "art": "oak_cask_rice.png",
+      "art_sha256": "a2abaa6eab1318dfd40f55e3840cec84d87fb050f1fe9d2ad09a8b82998d3ff9",
+      "metadata_git_blob": "ea6e5fa17880f328f4b8d5f02803bfd0ce928e40",
+      "existing_roughness": 0.8
+    },
+    "p_sugar_rum": {
+      "art": "oak_cask_cane.png",
+      "art_sha256": "4505b94cd9bc359dfb505cd9728d03f60f1c103a551019ea0a19cc5c846d4e1c",
+      "metadata_git_blob": "5de985ad505c4fcbd7600f338d983ef6003592ca",
+      "existing_roughness": 0.97
+    },
+    "p_vintage_wine": {
+      "art": "oak_cask_grape_reserve.png",
+      "art_sha256": "efa670f0fdbb385388bc4005ef45fdf18cad824c315ee23621a55e8a39cbacab",
+      "metadata_git_blob": "8e6106d55f527319bb86764194341554a34eab07",
+      "existing_roughness": 0.5
+    },
+    "p_wine": {
+      "art": "oak_cask_dried_fruit.png",
+      "art_sha256": "0573e1138435569f0b927fb2576955e42846857ebbb26adb588ed6c129f93e14",
+      "metadata_git_blob": "4073cee7be5c38a9ebf143a391ed5bde0fd3ec4a",
+      "existing_roughness": 0.5
+    },
+    "rum": {
+      "art": "oak_cask_cane.png",
+      "art_sha256": "4505b94cd9bc359dfb505cd9728d03f60f1c103a551019ea0a19cc5c846d4e1c",
+      "metadata_git_blob": "2d053568e7ad934aaca1e6f9628fae94f9945d71",
+      "existing_roughness": 0.8
+    },
+    "sake": {
+      "art": "oak_cask_rice.png",
+      "art_sha256": "a2abaa6eab1318dfd40f55e3840cec84d87fb050f1fe9d2ad09a8b82998d3ff9",
+      "metadata_git_blob": "62509b15f5e83920ed2eafb83743580411d25488",
+      "existing_roughness": 0.8
+    },
+    "wine": {
+      "art": "oak_cask_grape.png",
+      "art_sha256": "0287bfad89b953101693c03dc8a1ad5afecc919d132c8ebd56cf97805c05bfe3",
+      "metadata_git_blob": "a06ce0a04475b64dc498f4c5d753558ccfcd8725",
+      "existing_roughness": 0.5
+    }
+  },
+  "verified_candidate_only": {
+    "wine": {
+      "source_glb_sha256": "6c36e674e4e1daacb358dbfde961e88e66ff114622fe2292e258ba6d10aeaf9d",
+      "before": 0.5,
+      "after": 0.8
+    },
+    "p_sugar_rum": {
+      "source_glb_sha256": "2e537b5aa16bef683382461e1c3917314ec167355b191ba399322decf5c85e0d",
+      "before": 0.97,
+      "after": 0.8
+    }
+  },
+  "aliases": {
+    "b_bordeaux_vintage_wine": "p_vintage_wine",
+    "b_hamburg_aged_beer": "p_aged_beer",
+    "b_osaka_sake": "p_sake",
+    "b_havana_sugar_rum": "p_sugar_rum",
+    "b_bridgetown_sugar_rum": "p_sugar_rum",
+    "b_lisbon_sugar_rum": "p_sugar_rum"
+  },
+  "family_observations": {
+    "barrel": {
+      "examples": [
+        "beer",
+        "wine",
+        "p_sugar_rum"
+      ],
+      "roles": [
+        "oak stave/lid",
+        "iron hoop",
+        "rope/plug if modeled",
+        "liquid only if actually visible"
+      ],
+      "recipe": "Single global roughness0.8 baseline only, then split real material regions before iron/wood/liquid normal/roughness maps."
+    },
+    "sack": {
+      "examples": [
+        "pepper"
+      ],
+      "roles": [
+        "burlap",
+        "sewn seam",
+        "loose contents"
+      ],
+      "recipe": "Woven textile normal, matte roughness, seam stitch relief; contents separate."
+    },
+    "crate": {
+      "examples": [
+        "gold",
+        "tea"
+      ],
+      "roles": [
+        "wooden chest",
+        "iron/brass fixtures",
+        "contents"
+      ],
+      "recipe": "Wood grain longitudinal, edge wear, distinct metal roughness; gold/tea contents separate."
+    },
+    "textile": {
+      "examples": [
+        "cloth",
+        "p_dye"
+      ],
+      "roles": [
+        "folded or rolled cloth only as actually observed",
+        "woven fabric",
+        "dye pattern"
+      ],
+      "recipe": "Folded cloth observed; no claim of roll geometry; preserve silhouette, weave normal, natural roughness. cloth/p_dye highly similar icons require actual source-art identity review."
+    },
+    "jar": {
+      "examples": [
+        "p_perfume",
+        "p_glass",
+        "p_resin"
+      ],
+      "roles": [
+        "glass or ceramic according to exact item",
+        "stopper",
+        "content if visible"
+      ],
+      "recipe": "Do not use liquid/commodity ID roughness for vessels; split material before transmission/reflectivity changes."
+    },
+    "loose": {
+      "examples": [
+        "p_fish_cure",
+        "cocoa",
+        "p_spice_blend",
+        "p_timber_plank"
+      ],
+      "roles": [
+        "actual anatomy/material or raw commodity",
+        "secondary prop if visible"
+      ],
+      "recipe": "Preserve irregular silhouette, individual texture direction, no generic box/pedestal geometry replacement."
+    }
+  },
+  "policy": "Unknown or changed source HOLD; source art + exact GLB SHA + exact metadata required, never inferred from product substring. No automatic runtime/producer integration. No default changes."
+}
