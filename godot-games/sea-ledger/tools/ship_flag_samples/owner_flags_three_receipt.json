@@ -1,0 +1,154 @@
+{
+  "scope": "Three verified exact missing flag roles, optional owner regional symbol only. Not historical maritime ensign and not forced by ship type. Current two approved symbol assets only, unknown/non-player and duplicate refused. No original model or physics changes. Static new cloth geometry, no wind animation or game integration. Native isolated PC/phone-size, not actual game/device; entire ships remain original flat materials.",
+  "engine": "Godot 4.3.stable.official.77dcf97d8 Compatibility Mesa llvmpipe",
+  "captures_native": 15,
+  "exit": 0,
+  "owner_assets_sha256": {
+    "portugal": "ca174833278e8d7735200284d1d4b0a2be88a91dece4e239db7ae286ff253a8b",
+    "denmark": "cf5efb8fa53c3957bb2bfdd26727c6836a7d6cfe458f45d417f33bff1184f40a"
+  },
+  "profiles": {
+    "jahazi": {
+      "node": 9,
+      "mesh": 7,
+      "axis": 2,
+      "x": -0.16741732,
+      "top": 9.315,
+      "bottom": 9.05,
+      "base_y": -0.09052052,
+      "ref": 9.348451,
+      "slope": 0.052571428571428575,
+      "length": 0.46,
+      "wave": 0.035,
+      "mast_comp": 0,
+      "sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+      "git_blob": "070d0112897a19de76d88acfa9b73cf784523292",
+      "node_name": "jahazi teak masts sloped yards",
+      "source_other_triangles_in_extent": 23,
+      "source_other_intersection_pairs": 0,
+      "hoist_max_distance": 8.674157210312028e-09,
+      "free_vertex_min_mast_distance": 0.015715746133368833,
+      "mast_triangles": 18,
+      "cloth_triangles": 256,
+      "local_bounds": [
+        [
+          -0.20241030350107655,
+          -0.10621051542857142,
+          9.05
+        ],
+        [
+          -0.16741732,
+          0.3677209131428571,
+          9.315
+        ]
+      ]
+    },
+    "kotia": {
+      "node": 10,
+      "mesh": 8,
+      "axis": 2,
+      "x": -0.1772653955,
+      "top": 9.57,
+      "bottom": 9.37,
+      "base_y": -0.62877,
+      "ref": 9.59867,
+      "slope": 0.042600896860986545,
+      "length": 0.38,
+      "wave": 0.025,
+      "mast_comp": 0,
+      "sha256": "61c0b2ad2b55146f50e6ec02d227442189cc75ccf3bfd865f31e978346f47f82",
+      "git_blob": "5d03422cc03a7fe9743d5452723bd7cce46c47bc",
+      "node_name": "kotia teak masts sloped yards",
+      "source_other_triangles_in_extent": 18,
+      "source_other_intersection_pairs": 0,
+      "hoist_max_distance": 1.6540622282175737e-06,
+      "free_vertex_min_mast_distance": 0.012836916057050587,
+      "mast_triangles": 18,
+      "cloth_triangles": 256,
+      "local_bounds": [
+        [
+          -0.20226038371505467,
+          -0.6385115470852019,
+          9.37
+        ],
+        [
+          -0.1772653955,
+          -0.24999136771300456,
+          9.57
+        ]
+      ]
+    },
+    "kadirga": {
+      "node": 3,
+      "mesh": 3,
+      "axis": 1,
+      "x": -0.1379,
+      "top": 9.06,
+      "bottom": 8.69,
+      "base_y": 1.90523,
+      "ref": 9.09827,
+      "slope": -0.038560411311053984,
+      "length": 0.62,
+      "wave": 0.045,
+      "mast_comp": 359,
+      "sha256": "3cf20503f3257c276d7a74fbb19b4419290c5c03ebf2d20e94a24dea9ff49915",
+      "git_blob": "f2f010cb1acc391221857e1b188048572eb41499",
+      "node_name": "kadirga wood",
+      "source_other_triangles_in_extent": 0,
+      "source_other_intersection_pairs": 0,
+      "hoist_max_distance": 1.7668692109410967e-06,
+      "free_vertex_min_mast_distance": 0.013884826461044714,
+      "mast_triangles": 10,
+      "cloth_triangles": 256,
+      "local_bounds": [
+        [
+          -0.1828909787870984,
+          8.69,
+          1.906705706940874
+        ],
+        [
+          -0.1379,
+          9.06,
+          2.540973059125964
+        ]
+      ]
+    }
+  },
+  "stats": {
+    "jahazi": {
+      "before_to_portugal_changed_pixels": 7823,
+      "portugal_to_denmark_changed_pixels": 7822,
+      "original_mesh_pointer_transform_material_changes": 0
+    },
+    "kotia": {
+      "before_to_portugal_changed_pixels": 4853,
+      "portugal_to_denmark_changed_pixels": 4852,
+      "original_mesh_pointer_transform_material_changes": 0
+    },
+    "kadirga": {
+      "before_to_portugal_changed_pixels": 8777,
+      "portugal_to_denmark_changed_pixels": 8773,
+      "original_mesh_pointer_transform_material_changes": 0
+    }
+  },
+  "proof_sha256": {
+    "jahazi_pc_portugal.png": "d511f6672686db32e86385ff2b02a41e3f3dffd8fc59d2908ddbee3f41cb47a4",
+    "kotia_phone_denmark.png": "d7d3631c98e90f95cb9bfa8485e635e178021fbfb330347dc179b8587adb1e0f",
+    "kadirga_pc_before.png": "dd04fcbf9f42fb52b2464422c49852399311ca1ea7ace43a7517e79cbc8b06ac",
+    "kadirga_phone_denmark.png": "72c679e6dabf99378f7fb320769f1cb0b9238817a4236bd14e68029303ebceca",
+    "jahazi_pc_denmark.png": "0a3383dd0cd96ba3a35d7e1af10f7786ce49a660a0a7389063475df5a6c7439a",
+    "jahazi_phone_denmark.png": "d5c49c20c7d299fbe2b04a07f2f33864a88df5c9bbe76b3a5184e3bfd9a44b2a",
+    "kotia_pc_portugal.png": "76ca14b982695502d0a4f2d4de21dcc594d25cb9b1d75d267e898a7cc928a79d",
+    "kotia_pc_context.png": "f63dda4a9dd830244a49aff1f158e17617c3211e1cbed30635ff88b1abc1a9ff",
+    "kotia_pc_denmark.png": "89dde9e03ee121419c44b873efd4202ff779c78e8a799138062fb0d9329836c1",
+    "owner_flags_three_context.png": "497ec91e61606868e4621de9275288b93ef61d041c2bc1d3fb184744a1c81d21",
+    "kotia_pc_before.png": "c7e215476ed5c8bb914574bc91f6d5d01dbe49979349bafffddf4fcb8786fec3",
+    "jahazi_pc_context.png": "50eae65a024ed70c8e55e8fe3eb782767bd6f4c3977a05be84892209592124a8",
+    "jahazi_pc_before.png": "782ee51b1dd4ceb828733d1d4675492cef44235c8f370c6e4c6c5651fc5dc474",
+    "kadirga_pc_denmark.png": "adcb66ef2928a5612b2257efe539c951ba0027001d2973b5d075692b30f580a7",
+    "owner_flags_three_close.png": "a8c826c8ea5df407d05d9eff60d1573cb243feb0cc633a647f132c0de388e5a8",
+    "kadirga_pc_portugal.png": "9a0cdc8256d9f86f6815bbbbe94cddaf67d26a70b468cfa0ff34582eada1e9f8",
+    "kadirga_pc_context.png": "ad3d5a02823ad5c4644741ce5f9305483cd4eb73bab377088bc2f8924f4cd415"
+  },
+  "static_geometry_test_limit": "Candidate triangles vs source nearby extent, noncoplanar segment-triangle intersection; no physical simulation or dynamic cloth collision. Hoist exact fitted to mast side."
+}
