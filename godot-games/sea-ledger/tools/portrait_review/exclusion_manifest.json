@@ -28,7 +28,7 @@
   },
   "rubric": {
     "format": "Each class uses current runtime contract: hero 350x460 RGB opaque; NPC approximately square (299–301x300 RGB opaque). All runtime files present; no failure solely due to source-downsampled resolution. No global 1400x2000 imposed on these game crops.",
-    "composition": "Face legible, head scale reasonably consistent within selection family, subject not obscured by props, gaze/pose read at reduced size. Clear severe framing outliers EXCLUDE; intentional profile or lowered gaze HOLD pending actual UI.",
+    "composition": "Face legible, head scale reasonably consistent within selection family, subject not obscured by props, gaze/pose read at reduced size. Clear severe framing outliers EXCLUDE; intentional profile or lowered gaze HOLD pending actual UI. Owner explicitly identified excessive top headroom in fifth-row France creditor/rival, so replacement design must use consistent readable head scale and controlled upper margin, with no cropping through head or hat. No imposed universal pixel threshold absent director approval.",
     "style": "Painterly uniform family, natural facial/wardrobe detail, coherent light/palette. Older parchment NPC family differs from richer hero family; recommend unified future direction without blanket exclusion merely for style.",
     "identity": "Named role, story contextual props, historical/cultural clothing cues; explicit duplicate identity or unmistakable wrong props EXCLUDE; uncertainty HOLD, never infer ethnicity/gender from face. Current user customized 3D capture is separate, preserve avatar approval.",
     "safe_action": "EXCLUDE/HOLD are review classifications, not current active asset deletion. Preserve six index slots/nation, stable saved identity, story links and original source. Director selects replacement ID or remap. Combat enemy portrait has no tex mapping; genuinely missing type/ID to be authorized before generating.",
@@ -854,7 +854,8 @@
       "status": "EXCLUDE_OWNER_STYLE",
       "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
       "previous_status": "KEEP",
-      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check.",
+      "owner_composition_note": "Owner additionally rejected displayed fifth-row France creditor/rival for excessive face-top headroom/composition; this is explicit owner feedback, not a measured pixel threshold. Keep source and stable role path until approved replacement."
     },
     {
       "nation": "france",
@@ -865,7 +866,8 @@
       "status": "EXCLUDE_OWNER_STYLE",
       "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
       "previous_status": "KEEP",
-      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check.",
+      "owner_composition_note": "Owner additionally rejected displayed fifth-row France creditor/rival for excessive face-top headroom/composition; this is explicit owner feedback, not a measured pixel threshold. Keep source and stable role path until approved replacement."
     },
     {
       "nation": "denmark",
