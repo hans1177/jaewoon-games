@@ -1,0 +1,103 @@
+{
+  "source_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+  "source_explicit_no_flags": true,
+  "mast_component": 139,
+  "mast_triangles": 52,
+  "mast_bounds": [
+    [
+      -0.2980833649635315,
+      5.6061506271362305,
+      -0.5980833768844604
+    ],
+    [
+      0.2980833649635315,
+      27.126171112060547,
+      -0.0019166568526998162
+    ]
+  ],
+  "cap_component": 154,
+  "cap_triangles": 78,
+  "cap_bounds": [
+    [
+      -0.16573773324489594,
+      27.13616943359375,
+      -0.4700000286102295
+    ],
+    [
+      0.16573776304721832,
+      27.356170654296875,
+      -0.1300000101327896
+    ]
+  ],
+  "mast_local_center_xz": [
+    0,
+    -0.3
+  ],
+  "source_body_offset": [
+    0.0,
+    0.0,
+    -2.491110324859619
+  ],
+  "cloth_hoist_y": [
+    26.22,
+    26.88
+  ],
+  "mast_radius_samples": [
+    [
+      26.1062,
+      0.21
+    ],
+    [
+      26.9062,
+      0.15
+    ]
+  ],
+  "hoist_attachment_inset_m": 0.025,
+  "cloth_width_m": 0.99,
+  "cloth_height_m": 0.66,
+  "cloth_padded_local_volume": [
+    [
+      -0.13,
+      26.12,
+      -1.5
+    ],
+    [
+      0.13,
+      26.9,
+      -0.4
+    ]
+  ],
+  "mast_attachment_overlap_triangle_bounds": 8,
+  "non_mast_body_overlap_triangle_bounds": 0,
+  "other_source_meshes": [
+    {
+      "mesh": "galleon_lamp_flame",
+      "overlapping_triangle_bounds": 0
+    },
+    {
+      "mesh": "galleon_lamp_flame",
+      "overlapping_triangle_bounds": 0
+    },
+    {
+      "mesh": "galleon_lamp_glass",
+      "overlapping_triangle_bounds": 0
+    },
+    {
+      "mesh": "galleon_window_glow",
+      "overlapping_triangle_bounds": 0
+    },
+    {
+      "mesh": "nau mizzen lateen cloth",
+      "overlapping_triangle_bounds": 0
+    },
+    {
+      "mesh": "nau mizzen oak mast and lateen yard",
+      "overlapping_triangle_bounds": 0
+    },
+    {
+      "mesh": "nau mizzen ropes and rigging",
+      "overlapping_triangle_bounds": 0
+    }
+  ],
+  "limitation": "AABB conservative static clearance excludes all non-mast source triangles; attachment is intentionally on mast and not a dedicated historical anchor. Native both-side visual check required. New generic game cosmetic regional symbol, not historical maritime ensign."
+}

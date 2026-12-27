@@ -1,0 +1,92 @@
+{
+  "engine": "Godot 4.3 official 77dcf97d8; compatibility llvmpipe native",
+  "capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+  "adapter_sha256": "959504c7304c8cd7c48035172b6904ca869dc4e62939eadbf603d3c5a10a8ec5",
+  "anchor_receipt_sha256": "9c0441943cd14d0b723930670e9c70e0dd636c842fd17c1b9d96fe946253a8c6",
+  "source_receipt_sha256": "3eb729350ff8ec51a9301352f8ed7de540cebb7c8dd25ece22460023d90cfaa2",
+  "texture_sha256": {
+    "portugal": "ca174833278e8d7735200284d1d4b0a2be88a91dece4e239db7ae286ff253a8b",
+    "denmark": "cf5efb8fa53c3957bb2bfdd26727c6836a7d6cfe458f45d417f33bff1184f40a"
+  },
+  "images": {
+    "flag_portugal_back_close.png": "12ddddae1bffc67a46ff9d5b0c11a628836cb1c8041b803d7565c0e1aa3e32ab",
+    "flag_portugal_front_close.png": "632a7292de6f5eb2041eeb6969b19f0bf86b44cfb0bb0d28ec46d280cb7b4db4",
+    "flag_denmark_front_close.png": "b8704e0a9f8a7e1157968e9768ed3102b1b75ade0a342e05373e35db7f31358f",
+    "base_back_close.png": "859a53b32fb0f8b30034c0943e721a2220ef9f5ed626ec16b100189b97866ad8",
+    "flag_portugal_front_full.png": "ea35b66eea699cf7dca59f03a485b43e1622a5cabea88ab7bf4a1934eee9cc03",
+    "base_front_close.png": "0f9787b5ce0895187a8ce785d187efb4e2e719a36b8951eb3625b41bcf1fa963",
+    "base_front_full.png": "18036ea17b08c30241d8c16a8642b4214cb4dbaabab3ab8a8f8cab45453ab504"
+  },
+  "same_camera_differences": {
+    "front_close": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 15740,
+      "changed_pixels_over_8": 15740,
+      "max_delta": 142,
+      "bbox_delta_over_8_exclusive": [
+        400,
+        240,
+        561,
+        347
+      ]
+    },
+    "back_close": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 15761,
+      "changed_pixels_over_8": 15761,
+      "max_delta": 148,
+      "bbox_delta_over_8_exclusive": [
+        339,
+        240,
+        500,
+        345
+      ]
+    },
+    "front_full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 227,
+      "changed_pixels_over_8": 227,
+      "max_delta": 137,
+      "bbox_delta_over_8_exclusive": [
+        467,
+        54,
+        485,
+        68
+      ]
+    },
+    "owner_switch": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 15733,
+      "changed_pixels_over_8": 15322,
+      "max_delta": 191,
+      "bbox_delta_over_8_exclusive": [
+        400,
+        240,
+        561,
+        347
+      ]
+    }
+  },
+  "visual_conclusion": "Clear symbol on both sides seated at source mast, no visible floating or intersection. Source mast cap already has visible gap; source hull/sail stock visual issues unchanged. Whole-ship scale shows modest small visible owner pennant. Regional symbols only; other 13 owner mappings HOLD. Not live game or mobile. Native render fallback audio warnings; graphical process exited 0; earlier two X11 local socket attempts failed, final authenticated TCP Xorg succeeded."
+}
