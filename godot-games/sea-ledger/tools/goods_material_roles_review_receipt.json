@@ -1,0 +1,457 @@
+{
+  "source_commit": "e59c1cde34aae0e2c46399ba74191863e2554261",
+  "role_count": 9,
+  "source_maps_verified": 13,
+  "tier_plan_cases": 27,
+  "processed_cases": 10,
+  "atlas_extraction_byte_exact_cases": 3,
+  "invalid_hash_rejected": true,
+  "invalid_surface_rejected": 3,
+  "source_sha256": {
+    "goods_material_roles.py": "77f8a10d96a853aef9fd3028609fd1d572b65a907f240aebcb3aba38424083a0",
+    "goods_material_roles.json": "b4a0cfdad40d2cad84727c6a2fa8c0f2f51cffa74d264255aab36d66742781a7"
+  },
+  "outputs": [
+    {
+      "role": "wood_plank",
+      "tier": "near",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "082c475888f61ba9d2c972c8825672c4586d8ce169612025aa49d0875943cbef",
+          "source": "assets/env/one_wood.webp",
+          "source_sha256": "be3cb0a4860e36a624151e2cc131e5ab61d457ad16a0f692c7d14ec63eb6cf6a",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "dcdafab1c9e907b28ef55cb01e4a95c9f6690b4733cfb7e023ab6ebd5834b316",
+          "source": "assets/env/one_wood_n.webp",
+          "source_sha256": "02a8070ad7086e5af39c2b51da018bd0e5fe5c0753155456fe07bfa05296e7b3",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "roughness": {
+          "file": "roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "c88e00f1ddbdda684b1ad466714d345610ff5e39302c646c05093102fddb6387",
+          "source": "assets/env/mat_normal.webp",
+          "source_sha256": "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a",
+          "color_space": "linear",
+          "crop": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "component": "B",
+          "resampled": false
+        },
+        "metallic": null
+      }
+    },
+    {
+      "role": "wood_plank",
+      "tier": "medium",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "1fbea08ac6402e988a0f08e84cb98d4f2d2e2687b51d89fa97c490937e203ce4",
+          "source": "assets/env/one_wood.webp",
+          "source_sha256": "be3cb0a4860e36a624151e2cc131e5ab61d457ad16a0f692c7d14ec63eb6cf6a",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "dbce078dc301e9ec4e14ad8dd5586b5cfff77e939edf0e141b868090c35a634d",
+          "source": "assets/env/one_wood_n.webp",
+          "source_sha256": "02a8070ad7086e5af39c2b51da018bd0e5fe5c0753155456fe07bfa05296e7b3",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "roughness": null,
+        "metallic": null
+      }
+    },
+    {
+      "role": "stone_masonry",
+      "tier": "near",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "ae1176cc759840077ddc5c98adfd40c671528763734413596ad053fd82bc85fe",
+          "source": "assets/env/one_stone.webp",
+          "source_sha256": "f34391622a4ef9f40f6d4679dbe7e28bfad59d70a6a9406145cc274690e3d56d",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "7b396864a5f947feddb1a88a975967a2c482050773b01f59f2fd62bbdfab11fc",
+          "source": "assets/env/one_stone_n.webp",
+          "source_sha256": "4ca037018950aa363412c9159f73c8a73bd13e646f7ca68e634ae7a11e8f2819",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "roughness": {
+          "file": "roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "0252cf5c8d36e0c6f5971a0ed429a5da24b1c7270cf2975312f402737fac38d6",
+          "source": "assets/env/mat_normal.webp",
+          "source_sha256": "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a",
+          "color_space": "linear",
+          "crop": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "component": "B",
+          "resampled": false
+        },
+        "metallic": null
+      }
+    },
+    {
+      "role": "stone_masonry",
+      "tier": "medium",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "a9f7a0d86db64afe7a1f668a28cf4cfa3a0b875cdccbd254851115fe2262d944",
+          "source": "assets/env/one_stone.webp",
+          "source_sha256": "f34391622a4ef9f40f6d4679dbe7e28bfad59d70a6a9406145cc274690e3d56d",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "fa8ef127f58509727e1783641e1b27f60a0940019625afea8c87e0fc5538dd2b",
+          "source": "assets/env/one_stone_n.webp",
+          "source_sha256": "4ca037018950aa363412c9159f73c8a73bd13e646f7ca68e634ae7a11e8f2819",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "roughness": null,
+        "metallic": null
+      }
+    },
+    {
+      "role": "rough_linen_sack",
+      "tier": "near",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "608053a215b187bcf1029d72598e01fc3708503b55172b7fc33eb74ab6729e92",
+          "source": "assets/env/one_cloth.webp",
+          "source_sha256": "51c75d1f64c01ce4e5b5cb14a130fb55b24f4141d6346d8717c2d6d6e6f2205f",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "a58f423d058abeadc6a74b0c78d4617b56e4a3bd45103fd3a87277683bc20618",
+          "source": "assets/env/one_cloth_n.webp",
+          "source_sha256": "3ceae5b790657024d58ccf5c651675e98b04c2345f6378cde0e6b4180f0e4ec5",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "roughness": {
+          "file": "roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "54a98065f79aa28ad138ea153a91b91b7d4257faeef909dcae4d27d82da7aedf",
+          "source": "assets/env/mat_normal.webp",
+          "source_sha256": "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a",
+          "color_space": "linear",
+          "crop": [
+            1024,
+            1536,
+            1536,
+            2048
+          ],
+          "component": "B",
+          "resampled": false
+        },
+        "metallic": null
+      }
+    },
+    {
+      "role": "rough_linen_sack",
+      "tier": "medium",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "78e9c551a1a3eb4b397699dbc7b5934efb4f80f82acaf016899085b49501f704",
+          "source": "assets/env/one_cloth.webp",
+          "source_sha256": "51c75d1f64c01ce4e5b5cb14a130fb55b24f4141d6346d8717c2d6d6e6f2205f",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "cd3799058b9addca92586171dc7d4dba541d7393580df42d91ea9592004f93f6",
+          "source": "assets/env/one_cloth_n.webp",
+          "source_sha256": "3ceae5b790657024d58ccf5c651675e98b04c2345f6378cde0e6b4180f0e4ec5",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "roughness": null,
+        "metallic": null
+      }
+    },
+    {
+      "role": "linen_fabric",
+      "tier": "near",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "3204a138bdd8b61bc0248fdada13f2dadf3cf4d6480e3ffa6b2ec55cd6a37f2d",
+          "source": "assets/people/tex/fab_linen_dif.jpg",
+          "source_sha256": "bb2058c56b468df15c83c0d3fb6526c4e6cb60749ba107acbe1812cd282901a7",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "e59613cceff338df8253d6791e4b1e91508567002974d5cd36d9e4fcc0f175fa",
+          "source": "assets/people/tex/fab_linen_nor.jpg",
+          "source_sha256": "f53155d6bc387cf26301a8d5e5fbefca1e8a52b940a4b4fd5f730a8c83809373",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "roughness": {
+          "file": "roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "d1191fde51f714dbb17c766778a85db6d6192ac209fb9b86bb13772372e9af99",
+          "source": "assets/people/tex/fab_linen_rou.jpg",
+          "source_sha256": "2399bc169e0262f353a25582554958d74caf0b052ee9bb2b26921da13b2da59d",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "metallic": null
+      }
+    },
+    {
+      "role": "linen_fabric",
+      "tier": "medium",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "469bf6d24678fcd2fc394b373bb16ffec4b5bbdc9cc021ea5db205693eec6de3",
+          "source": "assets/people/tex/fab_linen_dif.jpg",
+          "source_sha256": "bb2058c56b468df15c83c0d3fb6526c4e6cb60749ba107acbe1812cd282901a7",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "d703d7a4f66b4ef49b4b2585bebccaa7f223c216e9ef6b5dc8cdbfab5f5d1031",
+          "source": "assets/people/tex/fab_linen_nor.jpg",
+          "source_sha256": "f53155d6bc387cf26301a8d5e5fbefca1e8a52b940a4b4fd5f730a8c83809373",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "roughness": null,
+        "metallic": null
+      }
+    },
+    {
+      "role": "leather_strap",
+      "tier": "near",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "8fdf70056b9847ba921917987d9911025070b8360c38eb18d7b3253749edf1d0",
+          "source": "assets/people/tex/fab_leather_dif.jpg",
+          "source_sha256": "3a98db98ffbd83c915bc9f5a7938c18991982e8e23226c6fb1476071df93416e",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "96482879d5efea486428204cbc75dac87b205a6250b176bae530ad72b2bcd661",
+          "source": "assets/people/tex/fab_leather_nor.jpg",
+          "source_sha256": "d25aacda6b8f692b013a5d85fa381bbbe1c7fb5e29633722dff1545eee819b6c",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "roughness": {
+          "file": "roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "11b569a07fbfe6aae83e7143c6b2a116d3a5695e3bb3542ad5a35dc9bbf8188d",
+          "source": "assets/people/tex/fab_leather_rou.jpg",
+          "source_sha256": "4fa0a165648922c280c0f7b5d3f913d78eacd1f410d796be4fdd02738c71d027",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "metallic": null
+      }
+    },
+    {
+      "role": "leather_strap",
+      "tier": "medium",
+      "maps": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "e83117659dab03d397f51550ced05227cff99cd0d3e91ace0a1bc0f7230fa80b",
+          "source": "assets/people/tex/fab_leather_dif.jpg",
+          "source_sha256": "3a98db98ffbd83c915bc9f5a7938c18991982e8e23226c6fb1476071df93416e",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "e2266ca467cfc18221340c85d6576be72d48b3b410d90ac686f9d34429c6a1d5",
+          "source": "assets/people/tex/fab_leather_nor.jpg",
+          "source_sha256": "d25aacda6b8f692b013a5d85fa381bbbe1c7fb5e29633722dff1545eee819b6c",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "roughness": null,
+        "metallic": null
+      }
+    }
+  ],
+  "visual_status": "source map processing only; no rendered QA, no claim commercial appearance"
+}
