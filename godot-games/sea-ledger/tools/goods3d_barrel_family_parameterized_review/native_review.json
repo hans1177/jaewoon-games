@@ -1,0 +1,207 @@
+{
+	"auto_score": false,
+	"failure_count": 0,
+	"requested": 3,
+	"review_state": "NEEDS_VISUAL_REVIEW",
+	"rows": [
+		{
+			"bbox_size": [
+				0.995814204216003,
+				1.0574779510498,
+				0.944235801696777
+			],
+			"index": 0,
+			"review_state": "NEEDS_VISUAL_REVIEW",
+			"source_name": "old_wine.glb",
+			"source_sha256": "6c36e674e4e1daacb358dbfde961e88e66ff114622fe2292e258ba6d10aeaf9d",
+			"triangles": 9999,
+			"views": {
+				"front": {
+					"alpha_bounds": [
+						122,
+						105,
+						272,
+						307
+					],
+					"file": "0000_front.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"left": {
+					"alpha_bounds": [
+						119,
+						105,
+						279,
+						311
+					],
+					"file": "0000_left.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"rear": {
+					"alpha_bounds": [
+						123,
+						104,
+						269,
+						283
+					],
+					"file": "0000_rear.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"right": {
+					"alpha_bounds": [
+						115,
+						104,
+						278,
+						314
+					],
+					"file": "0000_right.png",
+					"size": [
+						512,
+						512
+					]
+				}
+			}
+		},
+		{
+			"bbox_size": [
+				0.985389471054077,
+				1.11588001251221,
+				0.950749516487122
+			],
+			"index": 1,
+			"review_state": "NEEDS_VISUAL_REVIEW",
+			"source_name": "wine_sample_param.glb",
+			"source_sha256": "f69352b6c88102a4b182194ce8f042e1b2257da154d5ac8ab29fe5649fc887a9",
+			"triangles": 9860,
+			"views": {
+				"front": {
+					"alpha_bounds": [
+						121,
+						99,
+						291,
+						370
+					],
+					"file": "0001_front.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"left": {
+					"alpha_bounds": [
+						116,
+						100,
+						269,
+						349
+					],
+					"file": "0001_left.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"rear": {
+					"alpha_bounds": [
+						119,
+						99,
+						275,
+						348
+					],
+					"file": "0001_rear.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"right": {
+					"alpha_bounds": [
+						123,
+						98,
+						266,
+						358
+					],
+					"file": "0001_right.png",
+					"size": [
+						512,
+						512
+					]
+				}
+			}
+		},
+		{
+			"bbox_size": [
+				0.852423429489136,
+				1.11199998855591,
+				0.947438716888428
+			],
+			"index": 2,
+			"review_state": "NEEDS_VISUAL_REVIEW",
+			"source_name": "beer_param.glb",
+			"source_sha256": "b6fbe9040ff4508083d05e810d53f36c054af5f69c58b59cb3a221013798740f",
+			"triangles": 9944,
+			"views": {
+				"front": {
+					"alpha_bounds": [
+						117,
+						92,
+						298,
+						359
+					],
+					"file": "0002_front.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"left": {
+					"alpha_bounds": [
+						127,
+						93,
+						253,
+						363
+					],
+					"file": "0002_left.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"rear": {
+					"alpha_bounds": [
+						115,
+						92,
+						278,
+						354
+					],
+					"file": "0002_rear.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"right": {
+					"alpha_bounds": [
+						130,
+						92,
+						245,
+						364
+					],
+					"file": "0002_right.png",
+					"size": [
+						512,
+						512
+					]
+				}
+			}
+		}
+	],
+	"source_axes_note": "Front is +X for existing TripoSR goods; side/rear directions are source-relative, not verified artwork views."
+}

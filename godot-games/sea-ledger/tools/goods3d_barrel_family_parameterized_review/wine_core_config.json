@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "variant": "wine",
+  "source": "source_wine.png",
+  "source_sha256": "fcbb82197351dcb08a565fa1d3a5005f76f51e480c5d1ff6fc26337d9e05e7cb",
+  "output": "wine_core_param",
+  "staves": 26,
+  "base_radius": 0.345,
+  "bulge": 0.082,
+  "hoop_z": [
+    -0.397,
+    -0.014,
+    0.412
+  ],
+  "hoop_widths": [
+    0.075,
+    0.087,
+    0.08
+  ],
+  "metallic": 0.28,
+  "hoop_roughness": 0.83,
+  "wood_roughness": 0.89,
+  "stave_patches": [
+    [
+      270,
+      522,
+      307,
+      614
+    ],
+    [
+      340,
+      519,
+      385,
+      629
+    ],
+    [
+      467,
+      523,
+      530,
+      648
+    ],
+    [
+      560,
+      520,
+      600,
+      624
+    ]
+  ],
+  "hoop_patch": [
+    468,
+    477,
+    605,
+    498
+  ],
+  "lid_patch": [
+    377,
+    156,
+    481,
+    197
+  ],
+  "cup_patch": [
+    590,
+    748,
+    657,
+    793
+  ],
+  "package": "wine_core_only"
+}

@@ -1,0 +1,66 @@
+{
+  "beer_default": {
+    "reference_sha256": "7409057ee96f137df1021260f13b18b83bafdf4b8af3c789af7224dc0f81302e",
+    "parameterized_sha256": "b6fbe9040ff4508083d05e810d53f36c054af5f69c58b59cb3a221013798740f",
+    "json_identical": true,
+    "same_bytes_except_index_order": true,
+    "differing_index_views": [
+      {
+        "bufferView": 11,
+        "indices_accessor": 9,
+        "oriented_triangle_multiset_equal": true,
+        "triangles": 2160
+      }
+    ],
+    "all_other_buffer_views_exact": 44,
+    "buffer_views_total": 45
+  },
+  "beer_param.glb": {
+    "sha256": "b6fbe9040ff4508083d05e810d53f36c054af5f69c58b59cb3a221013798740f",
+    "bytes": 581240,
+    "triangles": 9944,
+    "degenerate_uv": 0,
+    "degenerate_geometry": 0,
+    "all_tangents": true,
+    "surfaces": 8,
+    "images": 5,
+    "glass": []
+  },
+  "wine_sample_param.glb": {
+    "sha256": "f69352b6c88102a4b182194ce8f042e1b2257da154d5ac8ab29fe5649fc887a9",
+    "bytes": 567320,
+    "triangles": 9860,
+    "degenerate_uv": 0,
+    "degenerate_geometry": 0,
+    "all_tangents": true,
+    "surfaces": 9,
+    "images": 6,
+    "glass": [
+      {
+        "alphaMode": "BLEND",
+        "name": "Olive glass",
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.18000000715255737,
+            0.2199999988079071,
+            0.07500000298023224,
+            0.46000000834465027
+          ],
+          "metallicFactor": 0.05999999865889549,
+          "roughnessFactor": 0.2199999988079071
+        }
+      }
+    ]
+  },
+  "old_wine.glb": {
+    "sha256": "6c36e674e4e1daacb358dbfde961e88e66ff114622fe2292e258ba6d10aeaf9d",
+    "bytes": 459468,
+    "triangles": 9999,
+    "degenerate_uv": 2,
+    "degenerate_geometry": 0,
+    "all_tangents": false,
+    "surfaces": 1,
+    "images": 1,
+    "glass": []
+  }
+}
