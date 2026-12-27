@@ -1,0 +1,10 @@
+config_version=5
+[application]
+config/name="Jahazi teak hull private review"
+run/main_scene="res://fixture.tscn"
+[display]
+window/size/viewport_width=900
+window/size/viewport_height=600
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
