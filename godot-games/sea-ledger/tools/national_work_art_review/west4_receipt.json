@@ -1,0 +1,115 @@
+{
+  "title": "National works completion illustrations — west4",
+  "source": "godot-games/sea-ledger/data/post.json",
+  "source_git_blob": "eec9adf9b6a87e6b5a99074138b833c5530d0094",
+  "reviewed_base": "34bfa524fd31722613042f81716e9bf779e5deb9",
+  "authoring": "OpenAI built-in ImageGen, original project art; no external reference image or other provider, 1517-inspired artistic reconstruction not exact named monument. No historic certainty asserted.",
+  "export": "Pillow ImageOps.contain Lanczos 1642x958 → 1200x700 (all exact, no crop/no pad), RGB opaque WebP quality88 method6. No manual retouch, no text overlays.",
+  "items": [
+    {
+      "id": "venice",
+      "raw_git_blob": "3a0e599e3f1190f22cdc2f210423434f3b93768f",
+      "raw_sha256": "3616925d49130855116591b05c00ac236d86dc34f991581337cd61285474281b",
+      "raw_bytes": 3286901,
+      "raw_size": [
+        1642,
+        958
+      ],
+      "contained_size": [
+        1200,
+        700
+      ],
+      "export_git_blob": "19714858862a9c597bfe306dfc01add3dd78c82f",
+      "export_sha256": "b2628cb9735b725716f52c7501e71ee850f91c635d03ad744c825e7e8f2e769c",
+      "export_bytes": 297748,
+      "export_size": [
+        1200,
+        700
+      ],
+      "export_mode": "RGB",
+      "path": "assets/post/work_venice.webp",
+      "source_title": "하루에 배 한 척, 무기창",
+      "source_ending": "종이 울리자 문이 열리고 배가 미끄러져 나왔다. 그날 저녁까지 이름이 하나 더 벽에 새겨졌다.",
+      "visual_review": "motif matches; no visible text/national flags/weapons; artwork only, actual game view pending"
+    },
+    {
+      "id": "ottoman",
+      "raw_git_blob": "66c1394a6684c42534eedf6851296df53d6334e6",
+      "raw_sha256": "bfdfc58315cb8e5c56120c4c1576284931b5835c274329e2c325228d6f6b024f",
+      "raw_bytes": 3284384,
+      "raw_size": [
+        1642,
+        958
+      ],
+      "contained_size": [
+        1200,
+        700
+      ],
+      "export_git_blob": "2c3a42a1bdb75b846e24fdfd76beb1a193e11e7a",
+      "export_sha256": "a60055ca2fda21f4467ef106b7f08d8357ae8c375eea57d6bf6b09b6f390279a",
+      "export_bytes": 267180,
+      "export_size": [
+        1200,
+        700
+      ],
+      "export_mode": "RGB",
+      "path": "assets/post/work_ottoman.webp",
+      "source_title": "언덕 위의 큰 사원",
+      "source_ending": "큰 둥근 지붕 아래에서 속삭인 말이 끝까지 들렸다. 샘가 돌에는 도운 이들의 이름이 남았다.",
+      "visual_review": "motif matches; no visible text/national flags/weapons; artwork only, actual game view pending"
+    },
+    {
+      "id": "netherlands",
+      "raw_git_blob": "5de391efaeef9bd4abdc070c801818a960655230",
+      "raw_sha256": "2154b3f0086aaab85c8a38f302ed0dcaa2486d6a85dc51972a3761437da4d87c",
+      "raw_bytes": 3192782,
+      "raw_size": [
+        1642,
+        958
+      ],
+      "contained_size": [
+        1200,
+        700
+      ],
+      "export_git_blob": "3f3e23d05575f9fc135d7a599d26468e0c9edf3e",
+      "export_sha256": "a7ee24319d7fe96b432fb648d76874eb06984ae45aac0d7adb2704a841606279",
+      "export_bytes": 246930,
+      "export_size": [
+        1200,
+        700
+      ],
+      "export_mode": "RGB",
+      "path": "assets/post/work_netherlands.webp",
+      "source_title": "바다를 막는 둑",
+      "source_ending": "물이 빠진 자리에 첫 소가 섰다. 수문 손잡이에는 이름들이 닳지 않게 깊이 파였다.",
+      "visual_review": "motif matches; no visible text/national flags/weapons; artwork only, actual game view pending"
+    },
+    {
+      "id": "denmark",
+      "raw_git_blob": "e303db1cbdf3ee5705d32748ba33999a19ba9e41",
+      "raw_sha256": "97279f883d599145d7c0bb62d9e085e98782d79a237718c24d6e2797b3e4875a",
+      "raw_bytes": 2767940,
+      "raw_size": [
+        1642,
+        958
+      ],
+      "contained_size": [
+        1200,
+        700
+      ],
+      "export_git_blob": "7261ea67bcb489345cbcba53d2dcade629037f66",
+      "export_sha256": "3aa7afe8a63bddff11e72b6b00bda8621ab1ea77961a7db2ed6090cab62c037a",
+      "export_bytes": 183778,
+      "export_size": [
+        1200,
+        700
+      ],
+      "export_mode": "RGB",
+      "path": "assets/post/work_denmark.webp",
+      "source_title": "해협의 등불",
+      "source_ending": "두 불빛이 물 위에서 만났다. 그해 겨울, 바위에 걸린 배는 한 척도 없었다.",
+      "visual_review": "motif matches; no visible text/national flags/weapons; artwork only, actual game view pending"
+    }
+  ],
+  "status": "Review draft only, no runtime code or active source merge. Original PNG preserved privately; raw SHA and blob pinned. No added CI."
+}
