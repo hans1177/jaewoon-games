@@ -1,0 +1,686 @@
+{
+  "fluyt": {
+    "source_sha256": "a3688cc2df2d41f0e52e336b02f5bd4a9d4f2ff1d96f8766b3abe83ae26d7f70",
+    "active_indices": [
+      0,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "inactive_nodes": [
+      {
+        "source_node_index": 1,
+        "source_node_name": "flag-a",
+        "native_name": "flag-a"
+      },
+      {
+        "source_node_index": 2,
+        "source_node_name": "sail-b",
+        "native_name": "sail-b"
+      },
+      {
+        "source_node_index": 3,
+        "source_node_name": "sail-a",
+        "native_name": "sail-a"
+      },
+      {
+        "source_node_index": 4,
+        "source_node_name": "flag-c",
+        "native_name": "flag-c"
+      },
+      {
+        "source_node_index": 5,
+        "source_node_name": "flag-b",
+        "native_name": "flag-b"
+      }
+    ],
+    "expected_native_meshes": {
+      "flag-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 5.680975, 4.215322)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            253,
+            264,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-b": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.837976, -0.342734)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            253,
+            264,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-c": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.237974, -5.357266)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            253,
+            264,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "fluyt cloth": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            674,
+            672,
+            "fluyt cloth"
+          ]
+        ],
+        "visible": true
+      },
+      "fluyt metal": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            144,
+            144,
+            "fluyt metal"
+          ]
+        ],
+        "visible": true
+      },
+      "fluyt rope": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            144,
+            144,
+            "fluyt rope"
+          ]
+        ],
+        "visible": true
+      },
+      "fluyt stripe": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            240,
+            240,
+            "fluyt stripe"
+          ]
+        ],
+        "visible": true
+      },
+      "fluyt trim": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            1584,
+            1584,
+            "fluyt trim"
+          ]
+        ],
+        "visible": true
+      },
+      "fluyt wood": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            414,
+            414,
+            "fluyt wood"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 3.13852, -0.35634)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            582,
+            540,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-b": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 4.547456, -5.357266)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            599,
+            540,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "ship-large": {
+        "local_transform": "[X: (1.16, 0, 0), Y: (0, 1.03, 0), Z: (0, 0, 0.9), O: (0, 0, 0)]",
+        "parent": "ship-large2",
+        "surfaces": [
+          [
+            2269,
+            3675,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      }
+    },
+    "source_has_no_animation_skin_or_inactive_children": true
+  },
+  "junk": {
+    "source_sha256": "fda771eaaca7204ef7250344393a84cad5522d2d457692ee2ff12312fa393952",
+    "active_indices": [
+      0,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "inactive_nodes": [
+      {
+        "source_node_index": 1,
+        "source_node_name": "sail-b",
+        "native_name": "sail-b"
+      },
+      {
+        "source_node_index": 2,
+        "source_node_name": "sail-a",
+        "native_name": "sail-a"
+      },
+      {
+        "source_node_index": 3,
+        "source_node_name": "flag-c",
+        "native_name": "flag-c"
+      },
+      {
+        "source_node_index": 4,
+        "source_node_name": "flag-c",
+        "native_name": "flag-c2"
+      },
+      {
+        "source_node_index": 5,
+        "source_node_name": "flag-c",
+        "native_name": "flag-c3"
+      }
+    ],
+    "expected_native_meshes": {
+      "flag-c": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 5.680975, 4.215322)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-c2": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.837976, -0.342734)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-c3": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.237974, -5.357266)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "junk bronze": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            1176,
+            1176,
+            "junk bronze"
+          ]
+        ],
+        "visible": true
+      },
+      "junk linen": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            294,
+            294,
+            "junk linen"
+          ]
+        ],
+        "visible": true
+      },
+      "junk red": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            330,
+            330,
+            "junk red"
+          ]
+        ],
+        "visible": true
+      },
+      "junk rope": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            252,
+            252,
+            "junk rope"
+          ]
+        ],
+        "visible": true
+      },
+      "junk wood": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            1938,
+            1938,
+            "junk wood"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 3.13852, -0.35634)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            788,
+            825,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-b": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 4.547456, -5.357266)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            718,
+            540,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "ship-pirate-large": {
+        "local_transform": "[X: (1.1, 0, 0), Y: (0, 0.94, 0), Z: (0, 0, 0.96), O: (0, 0, 0)]",
+        "parent": "ship-pirate-large2",
+        "surfaces": [
+          [
+            2310,
+            3675,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      }
+    },
+    "source_has_no_animation_skin_or_inactive_children": true
+  },
+  "galley": {
+    "source_sha256": "535fad164405af610fb2de83d98a275e7221bed557b52351efbba195bbd4bfa1",
+    "active_indices": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "inactive_nodes": [
+      {
+        "source_node_index": 1,
+        "source_node_name": "sail-a",
+        "native_name": "sail-a"
+      },
+      {
+        "source_node_index": 2,
+        "source_node_name": "flag-b",
+        "native_name": "flag-b"
+      },
+      {
+        "source_node_index": 3,
+        "source_node_name": "flag-a",
+        "native_name": "flag-a"
+      }
+    ],
+    "expected_native_meshes": {
+      "flag-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 5.480975, 2.265322)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-b": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.837976, -0.619766)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "galley black": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            576,
+            576,
+            "galley black"
+          ]
+        ],
+        "visible": true
+      },
+      "galley bronze": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            636,
+            636,
+            "galley bronze"
+          ]
+        ],
+        "visible": true
+      },
+      "galley linen": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            384,
+            384,
+            "galley linen"
+          ]
+        ],
+        "visible": true
+      },
+      "galley rope": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            72,
+            72,
+            "galley rope"
+          ]
+        ],
+        "visible": true
+      },
+      "galley wood": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            1026,
+            1026,
+            "galley wood"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 3.13852, -0.633372)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            788,
+            825,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "ship-pirate-small": {
+        "local_transform": "[X: (0.86, 0, 0), Y: (0, 0.68, 0), Z: (0, 0, 1.08), O: (0, 0, 0)]",
+        "parent": "ship-pirate-small2",
+        "surfaces": [
+          [
+            1906,
+            3042,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      }
+    },
+    "source_has_no_animation_skin_or_inactive_children": true
+  },
+  "xebec": {
+    "source_sha256": "85ef7e46dcac938be52254c379f90381beb7bce61a9a6f555cef59c1d56cff86",
+    "active_indices": [
+      0,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "inactive_nodes": [
+      {
+        "source_node_index": 1,
+        "source_node_name": "flag-b",
+        "native_name": "flag-b"
+      },
+      {
+        "source_node_index": 2,
+        "source_node_name": "sail-b",
+        "native_name": "sail-b"
+      },
+      {
+        "source_node_index": 3,
+        "source_node_name": "sail-a",
+        "native_name": "sail-a"
+      },
+      {
+        "source_node_index": 4,
+        "source_node_name": "flag-c",
+        "native_name": "flag-c"
+      },
+      {
+        "source_node_index": 5,
+        "source_node_name": "flag-a",
+        "native_name": "flag-a"
+      }
+    ],
+    "expected_native_meshes": {
+      "flag-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 5.480975, 2.965322)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-b": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.837976, 0.680234)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "flag-c": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 8.237974, -4.007266)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            202,
+            258,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-a": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 3.13852, 0.666628)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            788,
+            825,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "sail-b": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (-0, 4.547456, -4.007266)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            718,
+            540,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "ship-pirate-medium": {
+        "local_transform": "[X: (0.78, 0, 0), Y: (0, 0.94, 0), Z: (0, 0, 1.19), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            2059,
+            3297,
+            "colormap"
+          ]
+        ],
+        "visible": true
+      },
+      "xebec cloth": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            384,
+            384,
+            "xebec cloth"
+          ]
+        ],
+        "visible": true
+      },
+      "xebec metal": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            432,
+            432,
+            "xebec metal"
+          ]
+        ],
+        "visible": true
+      },
+      "xebec rope": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            216,
+            216,
+            "xebec rope"
+          ]
+        ],
+        "visible": true
+      },
+      "xebec stripe": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            192,
+            192,
+            "xebec stripe"
+          ]
+        ],
+        "visible": true
+      },
+      "xebec trim": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            1644,
+            1644,
+            "xebec trim"
+          ]
+        ],
+        "visible": true
+      },
+      "xebec wood": {
+        "local_transform": "[X: (1, 0, 0), Y: (0, 1, 0), Z: (0, 0, 1), O: (0, 0, 0)]",
+        "parent": "ship-pirate-medium2",
+        "surfaces": [
+          [
+            642,
+            642,
+            "xebec wood"
+          ]
+        ],
+        "visible": true
+      }
+    },
+    "source_has_no_animation_skin_or_inactive_children": true
+  }
+}
