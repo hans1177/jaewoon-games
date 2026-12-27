@@ -1,0 +1,190 @@
+{
+  "source": "original AI-assisted programmatic UI sprite drawing, no external images or model-generated bitmap; not photoreal",
+  "style_reference": "existing tools/ui_kit.py palette and board #20742 comment8108463561; no bytes copied",
+  "base_commit": "588d734e832a92d1481e467ae9e82199ba9850d5",
+  "render": "Pillow 13.0.0 / NumPy 2.3.5 deterministic seeded procedural shapes",
+  "files": [
+    {
+      "file": "env_1.png",
+      "size": [
+        900,
+        600
+      ],
+      "mode": "RGBA",
+      "bytes": 133525,
+      "sha256": "a3daaff1720d68c8f366ff1d3092c2d810a296507415d039a7a21eb38976d3f8",
+      "git_blob": "39b9b44229d04b54c069edc10b5d714d1a3cc6c2",
+      "outside_alpha_bbox": [
+        116,
+        135,
+        783,
+        465
+      ],
+      "transparent_px": 329396,
+      "partial_alpha_px": 1125
+    },
+    {
+      "file": "env_2.png",
+      "size": [
+        900,
+        600
+      ],
+      "mode": "RGBA",
+      "bytes": 180703,
+      "sha256": "a5eb4a921ca250428e8b2b3d09d9fbd14b8aa4569d038b39d0573c603a3b53f2",
+      "git_blob": "3d7c1dbb34c25807890f70716f083071e0dcec18",
+      "outside_alpha_bbox": [
+        83,
+        97,
+        817,
+        506
+      ],
+      "transparent_px": 244968,
+      "partial_alpha_px": 0
+    },
+    {
+      "file": "env_3.png",
+      "size": [
+        900,
+        600
+      ],
+      "mode": "RGBA",
+      "bytes": 198204,
+      "sha256": "3065e33417fa1701fbf951fc2693b26ae496084064e467b7aba68d90a7f464b0",
+      "git_blob": "8df53931b9a73d89a210dcebf1b5074af8088753",
+      "outside_alpha_bbox": [
+        67,
+        81,
+        833,
+        520
+      ],
+      "transparent_px": 206643,
+      "partial_alpha_px": 0
+    },
+    {
+      "file": "env_4.png",
+      "size": [
+        900,
+        600
+      ],
+      "mode": "RGBA",
+      "bytes": 217945,
+      "sha256": "45d9d49eaf6a4eb189ceda5f3f588724fa704389effbf3d2dec3dceb8bbd345c",
+      "git_blob": "41b790765ad2d198095296942992ecd7ba4a8cec",
+      "outside_alpha_bbox": [
+        55,
+        70,
+        845,
+        529
+      ],
+      "transparent_px": 180454,
+      "partial_alpha_px": 0
+    },
+    {
+      "file": "env_5.png",
+      "size": [
+        900,
+        600
+      ],
+      "mode": "RGBA",
+      "bytes": 128139,
+      "sha256": "7f9cdf057f6edfd60e470cf7265c66dc329445fe3791e304d022c1f67ac8aa06",
+      "git_blob": "3e2dbd689cce4fad93a877032d1958e142d9aca8",
+      "outside_alpha_bbox": [
+        60,
+        111,
+        843,
+        482
+      ],
+      "transparent_px": 282379,
+      "partial_alpha_px": 0
+    },
+    {
+      "file": "paper_1.webp",
+      "size": [
+        1200,
+        1500
+      ],
+      "mode": "RGB",
+      "bytes": 14496,
+      "sha256": "4ed0c7404a97a7188caca7ce91066683c20586ce6aafbbbb38207c9de3e416bf",
+      "git_blob": "02da57fc912058ae153a397ea77fd5cbb1c2002f",
+      "blank_centre_rgb_mean": [
+        228.22,
+        209.22,
+        172.45
+      ],
+      "blank_centre_luma_sd": 1.92
+    },
+    {
+      "file": "paper_2.webp",
+      "size": [
+        1200,
+        1500
+      ],
+      "mode": "RGB",
+      "bytes": 16022,
+      "sha256": "8d110e65d8fa9f02eb236a6e3d47be484685f0dddbbff261a4db778b70bbc6b7",
+      "git_blob": "abd11fb5306bb10d91a6b7ef11c0cb78c609d819",
+      "blank_centre_rgb_mean": [
+        239.52,
+        225.09,
+        189.09
+      ],
+      "blank_centre_luma_sd": 2.07
+    },
+    {
+      "file": "paper_3.webp",
+      "size": [
+        1200,
+        1500
+      ],
+      "mode": "RGB",
+      "bytes": 17126,
+      "sha256": "478365d9fc96842ae6bdf8baed7359a8d0d4dcf2e92321a1853618a7689ba404",
+      "git_blob": "9dbe7fe697c0e447b4066dbdc57d24ca4b8be549",
+      "blank_centre_rgb_mean": [
+        232.12,
+        210.12,
+        162.47
+      ],
+      "blank_centre_luma_sd": 2.01
+    },
+    {
+      "file": "paper_4.webp",
+      "size": [
+        1200,
+        1500
+      ],
+      "mode": "RGB",
+      "bytes": 20918,
+      "sha256": "2713d90e508a78576d0df1b1e01c7bb85df195d077eb8dd141d7161d9565db90",
+      "git_blob": "1ce4506493ca775bb77a03315b4386a12247d0de",
+      "blank_centre_rgb_mean": [
+        247.43,
+        230.96,
+        191.16
+      ],
+      "blank_centre_luma_sd": 2.14
+    },
+    {
+      "file": "paper_5.webp",
+      "size": [
+        1200,
+        1500
+      ],
+      "mode": "RGB",
+      "bytes": 18098,
+      "sha256": "9e5a2fbe98f6359b68be754fa14963fe8eadcc1a31e75cbba2bc17b0e4eaa5fb",
+      "git_blob": "c692674a34b0763dbae1dd8d7715258e67450c18",
+      "blank_centre_rgb_mean": [
+        235.43,
+        219.26,
+        179.26
+      ],
+      "blank_centre_luma_sd": 1.96
+    }
+  ],
+  "visual": "actual 72x48 scaled source sprite review distinguishes five tiers; no engine integration screenshot",
+  "scope": "env_1–5 and paper_1–5 only; box.webp missing and not claimed. Game source unchanged."
+}
