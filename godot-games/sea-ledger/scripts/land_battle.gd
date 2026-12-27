@@ -116,6 +116,14 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	_place_cam(1.0)
 
 
+## 탐험하던 자리에서 그대로 이어서 싸운다
+func start_from(p: Dictionary) -> void:
+	hero.position = p.hero
+	hero.rotation.y = p.yaw
+	if not pet.is_empty(): pet.man.position = p.dog
+	if mate.has("man"): mate.man.position = p.mate
+
+
 func _man(l: Dictionary, at: Vector3) -> Node3D:
 	var m: Node3D = Human.new()
 	world.add_child(m)
@@ -148,6 +156,7 @@ func _pet() -> void:
 	world.add_child(b)
 	b.build("dog")
 	b.fx = hero
+	b.body.ground = ex.ground
 	b.position = hero.position + Vector3(-1.4, 0, 0.8)
 	b.rotation.y = PI
 	b.guard()
@@ -232,7 +241,7 @@ func _dog_land(b: Node3D, foe: Dictionary, at: float) -> void:
 		b.hit_mark(Human.links().weapons.dagger)
 		foe.man.hit_mark(Human.links().weapons.dagger)
 		Sfx.play("reel_hit", -9.0, 1.5)
-		if not (foe.man is Beast) and foe.man.body: foe.man.body.hit(foe.man.position - b.position, 0.6)
+		if foe.man.body: foe.man.body.hit(foe.man.position - b.position, 0.6)
 		if not foe.boss and foe.ac.state in ["chase", "recover", "idle"]:
 			foe.react = now + 0.7
 			foe.man.play("stagger", 0.05)
@@ -293,6 +302,7 @@ func _spawn(port: String, theme: String) -> void:
 			world.add_child(m)
 			m.build(sp, -1, Color(1, 1, 1).lerp([Color(0.75, 0.72, 0.70), Color(1.1, 1.0, 0.88), Color(0.9, 0.95, 1.05)][i % 3], 0.7))
 			m.fx = hero
+			m.body.ground = ex.ground
 			m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
 		else:
 			var og := ""
@@ -575,7 +585,8 @@ func _hurt(e: Dictionary, mult: float, knock: float, stag: bool, beat: int, mine
 		if ac.state in ["chase", "recover", "idle"] and not e.boss:   # 치려는 중엔 예고 동작을 끊지 않는다
 			e.react = now + 0.25
 			m.play("hit", 0.04)
-	if m is Human and m.body: m.body.hit(away, 0.45 if e.boss else clampf(0.7 + knock * 0.12, 0.7, 1.5))
+	if m.body and m is Beast: m.body.hurt = clampf(1.15 - float(ac.hp) / float(ac.max) * 1.6, 0.0, 1.0)   # 다칠수록 절뚝인다(겉모습만)
+	if m.body: m.body.hit(away, 0.45 if e.boss else clampf(0.7 + knock * 0.12, 0.7, 1.5))
 	if not e.boss: e.kb += away * knock * 0.55
 	if e.boss:
 		for k in R.boss_grow(ac):
@@ -725,6 +736,10 @@ func _foe(e: Dictionary, d: float) -> void:
 	to.y = 0.0
 	var dist := to.length() / U
 	if e.boss: _boss(e, dist)
+	_tread(e)
+	if m is Beast:   # 노릴 때는 낮게, 칠 때는 성난 몸짓으로
+		m.body.low = 0.55 if ac.state == "windup" else (0.3 if ac.state == "chase" and dist < 9.0 and m._state in ["walk", "guard", "idle"] else 0.0)
+		m.body.mood = "angry"
 	if not (e.cast as Dictionary).is_empty(): return
 	var live := foes.filter(func(x): return x.ac.state in ["windup", "active"] or not (x.cast as Dictionary).is_empty()).size()
 	var may: bool = live < R.MELEE_TOKENS and now >= next_turn and now >= e.turn and now >= e.react and now >= e.act
@@ -787,6 +802,19 @@ func _tactic(e: Dictionary, dist: float) -> Vector3:
 	h.y = 0.0
 	if h.length() < 1.3: v += h.normalized() * 2.0
 	return v
+
+
+## 덩치가 걸으면 발마다 땅이 울린다
+func _tread(e: Dictionary) -> void:
+	var m: Node3D = e.man
+	if not (m is Ogre or (e.boss and m is Beast)) or not m._state in ["walk", "run", "trot"]: return
+	var half := int(m.anim.current_animation_position / maxf(0.01, m.anim.current_animation_length) * 2.0)
+	if half == int(e.get("half", -1)): return
+	e["half"] = half
+	var near := clampf(1.0 - m.position.distance_to(hero.position) / 14.0, 0.0, 1.0)
+	shake = maxf(shake, 0.10 * near)
+	Sfx.play("flop", -16.0 + 8.0 * near, 0.45)
+	_dust(m.position, 4)
 
 
 func _act(e: Dictionary, secs: float) -> void:   # 예고 시간에 맞춰 휘두르기 속도를 조절한다

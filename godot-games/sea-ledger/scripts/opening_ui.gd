@@ -225,6 +225,7 @@ func _commit_start()->void:
 	if _started_story:return
 	_started_story=true
 	GameState.new_game(pick)
+	load("res://scripts/village.gd").begin()   # 서막: 배가 불탄 밤을 캐며 마을을 한 바퀴
 	var nm := name_in.text.strip_edges()
 	GameState.saga.captain = nm if nm != "" else L.t("OP_DEFAULT")
 	GameState.saga["face"] = face_i

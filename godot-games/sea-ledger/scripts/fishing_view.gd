@@ -394,7 +394,7 @@ func _finish() -> void:
 	if phase == "deck":
 		return
 	phase = "deck"
-	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent)
+	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not run.get("lesson", false) else {"n": hauls.size(), "goods": {}, "lost": 0}   # 배우는 판은 물건이 생기지 않는다
 	var count := 0
 	for h in hauls:
 		count += maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))

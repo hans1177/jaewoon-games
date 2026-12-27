@@ -4,7 +4,7 @@ const R = preload("res://scripts/duel_rules.gd")
 const TINT := [Color("2f6f8f"), Color("4a7f9f"), Color("85492a"), Color("3f7f78"), Color("5f7f3e"), Color("7a5aa8"), Color("3f7f3c"), Color("3f5aa0"), Color("8f6a28"), Color("96713a")]
 const SZ := Vector2(209, 298.6)
 const STORY := ["wind", "route", "cargo", "discovery", "city", "gold"]
-const HANDS := 8
+var HANDS := 8
 const START := 20
 var art := {}
 var chips := [START, START]
@@ -18,6 +18,7 @@ var on: Array = []           # 판 위의 패 그림
 var pressed := ""
 
 func _ready() -> void:
+	if lesson: HANDS = 3
 	stage()
 	nerve = float(TEMPER[temper][1])
 	for i in 2:
@@ -289,6 +290,10 @@ func _play() -> void:
 		await pause(1.2)
 	over = true
 	var w := signi(chips[0] - chips[1])
+	if lesson:
+		await pause(0.6)
+		closed.emit()
+		return
 	record("duel", w, chips[0], used.keys())
 	if w > 0: await gift()
 	if w > 0: won.emit()

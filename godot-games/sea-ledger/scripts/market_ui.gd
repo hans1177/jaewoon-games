@@ -1321,6 +1321,9 @@ func _play(spec: Dictionary, after := Callable()) -> void:
 func _story_queue() -> void:
 	if not visible or (scene_node and is_instance_valid(scene_node)) or GameState.no_save and not OS.get_cmdline_user_args().has("--shot-story"):
 		return
+	if load("res://scripts/village.gd").live():   # 서막 첫머리: 마을 한 바퀴를 마치고(또는 접고) 나서 장사가 열린다
+		open_village()
+		return
 	for m in Saga.settle():
 		msg.text += ("\n" if msg.text != "" else "") + L.t(m[0], m[1])
 	var d: Dictionary = Saga.drama()
@@ -1495,6 +1498,22 @@ func _talk_tab() -> void:
 	var kl := _label(L.t("TG_KNOWN") + "\n" + "\n".join(known), 15, INK_SOFT)
 	list.add_child(kl)
 
+func open_village() -> Control:
+	if village_node and is_instance_valid(village_node): return village_node
+	village_node = load("res://scripts/village_ui.gd").new()
+	dim.visible = false
+	panel_box.visible = false
+	add_child(village_node)
+	village_node.closed.connect(func():
+		village_node.queue_free()
+		village_node = null
+		dim.visible = true
+		panel_box.visible = true
+		refresh()
+		_story_queue.call_deferred())
+	return village_node
+
+var village_node: Control
 func _open_album() -> Control:
 	var v: Control = load("res://scripts/album_ui.gd").new()
 	add_child(v)

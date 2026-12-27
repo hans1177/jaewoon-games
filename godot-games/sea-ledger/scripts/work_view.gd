@@ -115,6 +115,7 @@ func _beats() -> void:
 			for i in 10: beats.append({"kind": "ring", "at": origin + Vector3(-0.05 + 0.16 * sin(i * 2.4), 1.0, -0.62), "i": i, "anim": "hammer"})
 		"cook":
 			for i in 8: beats.append({"kind": "stir" if i in [0, 4] else "ring", "at": origin + Vector3(0, 1.0, -0.72), "i": i, "anim": "cook"})
+	if int(job.get("lesson", 0)) > 0: beats = beats.slice(0, int(job.lesson))   # 배우는 판은 짧게
 
 func _spot(i: int) -> Vector3:
 	var x := origin.x + (i - 3.5) * GAP

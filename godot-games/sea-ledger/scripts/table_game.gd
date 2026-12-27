@@ -15,6 +15,7 @@ var top: Control             # 띠·판이 놓이는 맨 앞
 ## 상대의 성격 = 촛불 빛. 겁 · 허풍 · 셈 · 종잡을 수 없음. [불빛, 배짱, 실력]
 const TEMPER := {"timid": [Color(0.45, 0.72, 1.0), 0.05, 0.70], "bluff": [Color(1.0, 0.42, 0.24), 0.95, 0.72], "cool": [Color(0.96, 0.96, 0.90), 0.35, 0.92], "wild": [Color(0.78, 0.50, 1.0), 0.70, 0.60]}
 var temper := "cool"
+var lesson := false          # 배우는 판: 기록·밑그림이 남지 않는다
 var used := {}               # 이 판에서 내가 쓴 원화 → 이기면 별이 붙는다
 
 func stage(game := true) -> void:

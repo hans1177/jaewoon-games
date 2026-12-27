@@ -135,3 +135,5 @@
 - **말 갈래 낱말**(`data/tongues.json`): 널리 쓰는 기본 낱말을 로마자로 적은 것(저작물 아님).
 - **대륙 카드 뒷면 7장**(`assets/tablegame/back_*.webp`): 오너 직접 제작 원화(PROJECT_ORIGINAL_ART, 로블록스판 `cardart/ui_cardback_*`). 크기·모서리만 다듬음.
 - **살아난 그림**(`assets/live/wx_great_storm`): 지식카드 원화(ChatGPT 직접 제작)를 `tools/live/` 로 층만 나눈 것. 움직임 = `shaders/live_storm.gdshader`(자체 제작). **Steam AI 공개 대상.**
+- `assets/portraits/village/*.webp` 32장(서막 이웃), `assets/post/*`, `assets/letters/paper.webp`: GPT 가 이 게임을 위해 새로 만든 원화(PR #22362·#22364·#22369·#22370·#22371·#22323·#22335, 각 receipt 참고). **AI 생성 → 스팀 AI 사용 공개 대상.**
+- `scripts/motion_core.gd` 등 움직임 엔진·일 동작·짐승 짓: 이 프로젝트에서 직접 짠 코드(외부 동작 자료 없음).
