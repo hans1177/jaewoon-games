@@ -4,6 +4,8 @@ render_mode cull_disabled;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D skin : source_color, hint_default_white, filter_linear_mipmap;
 uniform bool vcol = false;
+uniform bool continuous_carved = false; // exact continuous carved wood role, never a generic hull role
+uniform float carved_scale = 1.0;
 uniform bool srgb_v = true;
 uniform sampler2D wood : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D wood_n : hint_normal, repeat_enable, filter_linear_mipmap;
@@ -28,6 +30,7 @@ void fragment() {
 	vec3 a = abs(ln);
 	float mat = mat_sail * smoothstep(high.x, high.x * 1.15, lp.y) * step(a.y, 0.6);
 	float sail = max(is_sail(c, lp.y), mat);
+	if (continuous_carved) { sail = 0.0; }
 	// 희게 칠해진 나무는 햇볕에 바랜 참나무 빛으로 낮춘다
 	float hl = max(c.r, max(c.g, c.b)); vec3 cw = hl > 0.30 ? mix(c * (0.30 + (hl - 0.30) * 0.25) / hl, vec3(0.36, 0.26, 0.165) * (0.8 + 0.5 * hl), 0.55 * smoothstep(0.30, 0.75, hl)) : c;
 	// 널빤지: 옆면은 위아래로 쌓고, 갑판은 앞뒤로 깐다
@@ -38,15 +41,19 @@ void fragment() {
 	vec2 e = vec2(abs(fract((q.x + off) / 4.2) - 0.5) * 2.0, abs(fract(q.y / w) - 0.5) * 2.0);
 	float fw = fwidth(q.y / w) * 2.0 + 0.001;
 	float gap = max(smoothstep(0.90 - fw, 0.98, e.y), smoothstep(0.988, 0.997, e.x)) * clamp(1.0 - fw * 1.2, 0.0, 1.0);
+	if (continuous_carved) { gap = 0.0; }
 	vec2 wuv = vec2(q.x * 0.33 + id * 3.0, q.y * 0.9 + id * 7.0);
+	// Sample interior of one source board (same exact 512 texture/normal). Do not synthesize seams over carved timber.
+	if (continuous_carved) { vec3 cp = lp / max(carved_scale, 0.001); wuv = vec2(mix(75.0,340.0,clamp((cp.y-1.05)/1.40,0.0,1.0)),mix(128.0,145.0,clamp((cp.z+0.25)/0.50,0.0,1.0))) / 512.0; }
 	vec3 wt = texture(wood, wuv).rgb; float wl = dot(wt, vec3(0.33)) * 2.3;
 	vec3 wd = cw * mix(0.42, 1.02, clamp(wl, 0.0, 1.0)) * mix(0.80, 1.10, id) * mix(1.0, 0.34, gap);
+	if (continuous_carved) { wd = cw * mix(0.42, 1.02, clamp(wl, 0.0, 1.0)) * 0.95; }
 	float nail = smoothstep(0.035, 0.02, length(vec2((e.x - 0.95) * 2.1, (abs(fract(q.y / w) - 0.5) - 0.22) * w))) * clamp(1.0 - fw * 3.0, 0.0, 1.0);
-	wd *= 1.0 - 0.6 * nail;
+	if (!continuous_carved) { wd *= 1.0 - 0.6 * nail; }
 	wd = mix(wd, wd * vec3(0.55, 0.50, 0.46), worn * smoothstep(0.35, 0.75, n1(vec2(q.x * 1.8, lp.y * 0.35))));
 	// 뱃전의 세월: 널마다 다른 빛, 이음매에서 번진 역청, 못에서 흐른 녹물, 볕에 바랜 윗난간
 	float hull = (1.0 - step(0.62, a.y)) * (1.0 - smoothstep(high.x, high.x * 1.3, lp.y));
-	wd = mix(wd, wd * vec3(0.45, 0.40, 0.36), hull * 0.55 * smoothstep(0.62, 0.95, e.y) * n1(vec2(q.x * 1.3, row)));
+	if (!continuous_carved) { wd = mix(wd, wd * vec3(0.45, 0.40, 0.36), hull * 0.55 * smoothstep(0.62, 0.95, e.y) * n1(vec2(q.x * 1.3, row))); }
 	float drip = smoothstep(0.62, 0.86, n1(vec2(q.x * 3.1, q.y * 0.22 + 9.0))) * hull; wd = mix(wd, vec3(0.15, 0.075, 0.035), drip * 0.42);
 	float bleach = smoothstep(0.55, 1.0, lp.y / max(high.x, 0.1)) * n1(vec2(q.x * 0.8, q.y * 2.0) + 3.0); wd = mix(wd, vec3(dot(wd, vec3(0.4))) * vec3(1.22, 1.12, 0.98) + 0.02, bleach * 0.45);
 	wd *= mix(0.86, 1.06, n1(q * vec2(5.0, 22.0)));
@@ -79,8 +86,10 @@ void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 nt = mix(texture(wood_n, wuv).xyz, texture(cloth_n, sq * 0.8).xyz, sail) * 2.0 - 1.0;
 	vec3 up = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4((inverse(to_ship) * vec4(deck ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), 0.0)).xyz, 0.0)).xyz);
+	if (continuous_carved) { up = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4((inverse(to_ship) * vec4(vec3(0.0, 1.0, 0.0), 0.0)).xyz, 0.0)).xyz); }
 	vec3 si = normalize(cross(up, NORMAL) + vec3(0.0001));
-	NORMAL = normalize(NORMAL + si * nt.x * 0.55 + up * (nt.y * 0.55 - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - sail)));
+	if (continuous_carved) { NORMAL = normalize(NORMAL + up * nt.x * 0.55 + si * nt.y * 0.55); }
+	else { NORMAL = normalize(NORMAL + si * nt.x * 0.55 + up * (nt.y * 0.55 - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - sail))); }
 	ROUGHNESS = mix(mix(0.82, 0.24, wet), 0.96, sail); SPECULAR = mix(0.35, 0.15, sail);
 	BACKLIGHT = vec3(0.42, 0.36, 0.26) * sail;
 }
