@@ -119,7 +119,8 @@ func _start(k: int, id: String, loop: bool) -> void:
 	if id == "" or not ResourceLoader.exists(p):
 		return
 	var a: AudioStreamPlayer = decks[k * 2 + on[k]]
-	var s: AudioStreamOggVorbis = load(p)
+	var s := load(p) as AudioStreamOggVorbis
+	if s == null: return   # 파일이 깨졌으면 조용히
 	s.loop = loop
 	a.stream = s
 	a.volume_db = -60.0
