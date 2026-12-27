@@ -1,0 +1,134 @@
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_v7m_review.gdshader
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_v7m_review.gdshader
+@@ -2,6 +2,7 @@
+ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+ // Private source-pinned visual review approximation. No movement, anchor, gameplay or hull physics.
+ uniform int role = 0;
++uniform bool deck_plank_detail = false;
+ uniform bool use_atlas = true;
+ uniform vec4 source_factor : source_color = vec4(1.0);
+ uniform float source_roughness = 1.0;
+@@ -117,6 +118,23 @@
+         } else {hc.y*=.88;hc.z*=.80;}
+         base=rgb(hc);
+         vec2 t=vec2(role==4?p.x:p.z,p.y)*vec2(1.45,.20);
++        float deck_mask=0.0;
++        float deck_row=0.0;
++        float deck_across=0.0;
++        float deck_along=0.0;
++        if(role==4 && deck_plank_detail) {
++            // Source geometry: 263 proven deck triangles; near-horizontal area 131.032/131.282 m².
++            // Material-only detail. Re-time the existing CC0 plank map across beam, retain atlas below.
++            // The source map has 5 boards across one tile. .667 -> ~0.30m board visual width.
++            vec3 surface_geo=cross(dFdx(p),dFdy(p));
++            if(length(surface_geo)>0.000001) deck_mask=smoothstep(.55,.80,abs(normalize(surface_geo).z));
++            float across=p.x*.667 + .42;
++            deck_across=across*5.0;
++            deck_row=floor(deck_across);
++            deck_along=p.y;
++            // Separate repeating texture-phase per plank, avoiding simultaneous knots/stain repeats.
++            t=mix(t,vec2(across,p.y*.20 + h3(vec3(deck_row,4.0,21.0))*.79),deck_mask);
++        }
+         float wm=(role==0||role==7||role==8)?ramp(p.z,8.2,10.3,.76,0.0):.75;
+         float grain=texture(wood_disp,t).r;
+         float shade=ramp(lum(texture(wood_diffuse,t).rgb),.015,.25,.49,1.18);
+@@ -142,6 +160,37 @@
+                 float join=ramp(ping(p.y+p.z*.81+abs(p.x)*.13,1.45),0.0,.023,1.0,0.0);
+                 base=mix(base,base*vec3(.26,.18,.11),join*.30);height-=join*.15;
+             }
++            if(role==4 && deck_plank_detail) {
++                // Staggered optical butt joints within each plank. 2.55–3.10m board-length
++                // impression is an art scale, not a documented original ship dimension.
++                float board_length=mix(2.55,3.10,h3(vec3(deck_row,7.0,5.0)));
++                float stagger=fract(deck_row*.382+0.17)*board_length;
++                float q=deck_along+stagger;
++                float d=abs(fract(q/board_length+.5)-.5)*board_length;
++                float aa=clamp(fwidth(q)*.48, .003, .028);
++                float joint=(1.0-smoothstep(.012,.024+aa,d))*deck_mask;
++                // Contact wear at walking strip, not uniform dirt or black painted stripes.
++                float walk=(1.0-smoothstep(.35,1.2,abs(p.x)))*deck_mask;
++                float wear_variation=ramp(noise2(vec3(p.x*2.1,p.y*.40,p.z*.70)),.25,.8,.25,1.0);
++                float local_polish=walk*wear_variation;
++                vec3 dust_tone=vec3(.50,.42,.31);
++                // Continuous longitudinal caulking aligned with source map's 5-plank tile.
++                // Slightly dark seams and individual timber tone, not unsupported displaced boards.
++                float longitudinal=abs(fract(deck_across+.5)-.5)*.300;
++                float lateral_aa=clamp(fwidth(deck_across)*.30*.42,.003,.028);
++                float caulk=(1.0-smoothstep(.006,.018+lateral_aa,longitudinal))*deck_mask;
++                float timber_tone=mix(.88,1.05,h3(vec3(deck_row,2.0,31.0)));
++                base=mix(base,base*.84*timber_tone,deck_mask*.88);
++                base=mix(base,base*vec3(.38,.32,.25),caulk*.42);
++                base=mix(base,base*vec3(.47,.40,.31),joint*.25);
++                base=mix(base,mix(base,dust_tone,.30),local_polish*.12);
++                float plank_rough=ramp(texture(wood_rough,t).r,0.0,1.0,.67,.91);
++                rough=mix(rough,plank_rough,deck_mask*.55);
++                rough=mix(rough,clamp(rough-.045,.58,.95),local_polish);
++                height-=joint*.06+caulk*.085;
++                // Attenuate derivative grain to avoid amplified raster noise.
++                bump_scale*=mix(1.0,.68,deck_mask);
++            }
+         }
+     }
+     ALBEDO=clamp(base,vec3(0.0),vec3(1.0));ROUGHNESS=clamp(rough,.05,1.0);METALLIC=clamp(metal,0.0,1.0);EMISSION=emission;SPECULAR=.5;
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_material_adapter.gd
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_material_adapter.gd
+@@ -21,7 +21,7 @@
+ func init_maps():
+  for k in MAPS:
+   textures[k]=_texture(MAPS[k])
+-func apply(root: Node3D, cloth_back: bool=false) -> Array:
++func apply(root: Node3D, cloth_back: bool=false, deck_detail: bool=false) -> Array:
+  assert(FileAccess.get_sha256("res://nau_v7m_review.glb")==MODEL_SHA)
+  init_maps()
+  var result:Array=[]
+@@ -45,7 +45,7 @@
+     assert(node.mesh.get_surface_count()==3)
+     r=[0,7,8][surface]
+    var m=ShaderMaterial.new();m.shader=cloth_shader if cloth_back and r==1 else SHADER
+-   m.set_shader_parameter("role",r);m.set_shader_parameter("source_offset",tr.origin)
++   m.set_shader_parameter("role",r);m.set_shader_parameter("deck_plank_detail",deck_detail and r==4);m.set_shader_parameter("source_offset",tr.origin)
+    var atlas:bool=found!="nau mizzen lateen cloth" and found!="nau mizzen oak mast and lateen yard" and found!="galleon_window_glow"
+    m.set_shader_parameter("use_atlas",atlas)
+    if found=="nau mizzen lateen cloth":
+@@ -55,5 +55,5 @@
+    for k in textures:m.set_shader_parameter(k,textures[k])
+    node.set_surface_override_material(surface,m)
+    var arr=node.mesh.surface_get_arrays(surface)
+-   result.append({"name":found,"surface":surface,"role":r,"cloth_cull_back":cloth_back and r==1,"vertices":arr[Mesh.ARRAY_VERTEX].size(),"triangles":arr[Mesh.ARRAY_INDEX].size()/3})
++   result.append({"name":found,"surface":surface,"role":r,"cloth_cull_back":cloth_back and r==1,"deck_plank_detail":deck_detail and r==4,"vertices":arr[Mesh.ARRAY_VERTEX].size(),"triangles":arr[Mesh.ARRAY_INDEX].size()/3})
+  return result
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/review.gd
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/review.gd
+@@ -11,7 +11,7 @@
+  original=doc.generate_scene(state)
+  add_child(original)
+  var roles:Array=[]
+- if enable:roles=Adapter.new().apply(original,args.has("cloth_back"))
++ if enable:roles=Adapter.new().apply(original,args.has("cloth_back"),args.has("deck_detail"))
+  var tris=0;var meshes=0;var native=[]
+  for n in original.find_children("*","MeshInstance3D",true,false):
+   meshes+=1
+@@ -32,6 +32,14 @@
+  assert(meshes==14 and tris==21654)
+  if enable:assert(roles.size()==13)
+  var cam=Camera3D.new();add_child(cam);cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=22.1;cam.position=Vector3(44,23,-24 if args.has("back_view") else 26);cam.look_at(Vector3(0,11,1));cam.current=true
++ if args.has("deck_view"):
++  cam.size=10.5
++  cam.position=Vector3(16,15.4,6.4)
++  cam.look_at(Vector3(0.0,6.4,0.5))
++ if args.has("deck_inspect"):
++  # Review fixture visibility only, same both renders: reveal deck hidden by foreground sails.
++  for n in original.find_children("*","MeshInstance3D",true,false):
++   if String(n.name) in ["nau_sail_panels","nau_mizzen_lateen_cloth"]: n.visible=false
+  var w=WorldEnvironment.new();var env=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color(.47,.54,.61)
+  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color(.75,.80,.87);env.ambient_light_energy=.78;w.environment=env;add_child(w)
+  var sun=DirectionalLight3D.new();add_child(sun);sun.light_energy=.78;sun.light_color=Color(.98,.95,.88);sun.rotation_degrees=Vector3(-49,-33,0);sun.shadow_enabled=args.has("shadow");sun.shadow_bias=.15;sun.shadow_normal_bias=1.35
+@@ -43,5 +51,8 @@
+  var tag=("shadow_" if args.has("shadow") else "neutral_")+("after" if enable else "before")
+  if args.has("back_view"):tag+="_backview"
+  if args.has("cloth_back"):tag+="_clothcull"
++ if args.has("deck_view"):tag+="_deckview"
++ if args.has("deck_inspect"):tag+="_inspect"
++ if args.has("deck_detail"):tag+="_deckdetail"
+  var path="user://nau_native_"+tag+".png"
+  image.save_png(path);print("SAVED ",ProjectSettings.globalize_path(path));get_tree().quit()
