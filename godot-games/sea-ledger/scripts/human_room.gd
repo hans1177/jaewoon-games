@@ -30,6 +30,7 @@ var touch := {}
 var nar := false
 var touch_min := 44.0
 var category_scroll: ScrollContainer
+var right_panel: PanelContainer
 var side: VBoxContainer
 var list: VBoxContainer
 var scroll: ScrollContainer
@@ -236,6 +237,43 @@ func _btn(t: String, on: bool, cb: Callable, w := 0.0) -> Button:
 	UISkin.juice(b)
 	return b
 
+func _nation_columns() -> int:
+	var vs := get_viewport_rect().size
+	return 3 if not nar or (vs.x >= 900.0 and vs.y >= 400.0) else 2
+
+func _right_width() -> float:
+	if not nar: return 380.0
+	# Wide landscape phones have room for all 15 countries while the
+	# central full-body preview still clears the panel.
+	return 300.0 if tab == "nation" and _nation_columns() == 3 else 262.0
+
+func _nation_tile(n: String, cb: Callable) -> Button:
+	var label := L.t("HR_N_" + n.to_upper())
+	var b := _btn(label, str(look.get("nation", "")) == n, cb)
+	b.set_meta("nation_id", n)
+	b.tooltip_text = label
+	b.custom_minimum_size = Vector2(touch_min if nar else 80.0, maxf(touch_min, 56.0) if nar else 68.0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_FILL
+	b.icon = load("res://assets/ui/flags/%s.png" % n)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.clip_text = true
+	b.add_theme_font_size_override("font_size", 12 if nar else 15)
+	b.add_theme_constant_override("icon_max_width", 25 if nar else 36)
+	b.add_theme_constant_override("h_separation", 2)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var s: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
+		s.content_margin_left = 3 if nar else 5
+		s.content_margin_right = s.content_margin_left
+		s.content_margin_top = 2
+		s.content_margin_bottom = 2
+		b.add_theme_stylebox_override(st, s)
+	return b
+
 func _frame() -> void:
 	var m := 8 if nar else 18
 	var left := PanelContainer.new()
@@ -263,9 +301,10 @@ func _frame() -> void:
 	else:
 		left.add_child(side)
 	var right := PanelContainer.new()
+	right_panel = right
 	right.add_theme_stylebox_override("panel", _sbox(0.72, true))
 	right.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	right.offset_left = -m - (262 if nar else 380)
+	right.offset_left = -m - _right_width()
 	right.offset_top = m
 	right.offset_right = -m
 	right.offset_bottom = -m - (touch_min + 8.0 if nar else 62)
@@ -390,6 +429,7 @@ func random() -> void:
 
 # ---------- 갈래별 내용 ----------
 func _refresh() -> void:
+	if right_panel: right_panel.offset_left = -(8.0 if nar else 18.0) - _right_width()
 	for c in side.get_children(): c.queue_free()
 	for c in list.get_children(): c.queue_free()
 	var prior_category_scroll := category_scroll.scroll_vertical if nar else 0
@@ -412,25 +452,21 @@ func _refresh() -> void:
 		side.add_child(_btn(L.t("HR_BACK"), false, func(): closed.emit()))
 	match tab:
 		"nation":
-			var f := _flow("HR_NATION")
+			list.add_child(_lab(L.t("HR_NATION"), 12 if nar else 16, GOLD))
+			var grid := GridContainer.new()
+			grid.columns = _nation_columns()
+			grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_theme_constant_override("h_separation", 4 if nar else 7)
+			grid.add_theme_constant_override("v_separation", 3 if nar else 7)
+			list.add_child(grid)
 			for n in Human.NATION:
-				var b := _btn(L.t("HR_N_" + str(n).to_upper()), str(look.get("nation", "")) == n, func():
+				var b := _nation_tile(str(n), func():
 					past.append(look.duplicate(true))
 					later.clear()
 					look = Human.nation_look(n, look)
 					look["nation"] = n
-					_show(), (118 if nar else 168))
-				b.icon = load("res://assets/ui/flags/%s.png" % n)
-				b.expand_icon = true
-				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.add_theme_constant_override("icon_max_width", 26 if nar else 36)
-				if nar:
-					var font := b.get_theme_font("font")
-					var text_w := font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
-					var style := b.get_theme_stylebox("normal")
-					var icon_w := 26.0 + b.get_theme_constant("h_separation") if b.icon else 0.0
-					b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, ceilf(text_w + style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT) + icon_w + 2.0))
-				f.add_child(b)
+					_show())
+				grid.add_child(b)
 			var tip := _lab(L.t("HR_NATION_TIP"), 11 if nar else 15, Color(0.70, 0.65, 0.57))
 			tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			list.add_child(tip)
