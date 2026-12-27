@@ -1,0 +1,1656 @@
+{
+  "pin": "6512cb4915e3a7ec0520566153f26030373986c1",
+  "ship_ids": 51,
+  "distinct_models": 42,
+  "stand_in": {
+    "ship-pirate-small": "bermuda_sloop",
+    "brigantine": "atlantic_brigantine",
+    "privateer": "atlantic_brigantine",
+    "corvette": "chesapeake_schooner",
+    "east_indiaman": "galleon",
+    "fluyt": "cog",
+    "galley": "chola_warship",
+    "junk": "treasure_ship",
+    "xebec": "pattamar",
+    "frigate": "carrack"
+  },
+  "records": [
+    {
+      "model": "astheria_flagship",
+      "ship_ids": [
+        "astheria_flagship"
+      ],
+      "source_sha256": "f44b572ad222e11e9319f327c9d477413bed0383d889a09d28f4911060d2901b",
+      "git_blob": "195f1e1190b81cf4003af11ce5d5f31221d4abf3",
+      "mesh_count": 44,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            38,
+            "astheria_flagship_flags_hull2"
+          ],
+          [
+            39,
+            "astheria_flagship_flags_turquoise"
+          ],
+          [
+            40,
+            "astheria_flagship_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            37,
+            "astheria_flagship_flags_hull2"
+          ],
+          [
+            38,
+            "astheria_flagship_flags_turquoise"
+          ],
+          [
+            39,
+            "astheria_flagship_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "atlantic_brigantine",
+      "ship_ids": [
+        "atlantic_brigantine",
+        "brigantine",
+        "privateer"
+      ],
+      "source_sha256": "07845aa8fc960990b4b88e41889679f0885b1f97db7db72c281e942adbc11ce3",
+      "git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "mesh_count": 34,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            30,
+            "atlantic_brigantine_flags_wood"
+          ],
+          [
+            31,
+            "atlantic_brigantine_flags_blue"
+          ],
+          [
+            32,
+            "atlantic_brigantine_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            29,
+            "atlantic_brigantine_flags_wood"
+          ],
+          [
+            30,
+            "atlantic_brigantine_flags_blue"
+          ],
+          [
+            31,
+            "atlantic_brigantine_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "atlantis_carrier",
+      "ship_ids": [
+        "atlantis_carrier"
+      ],
+      "source_sha256": "86d59b6169c971c2ced5b092d0d335fe73536983e73bc9f0a4fb2638566249e4",
+      "git_blob": "4138d4d2a1e70cd564b623bc5c4d7530d94180c2",
+      "mesh_count": 43,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            40,
+            "atlantis_carrier_flags_hull2"
+          ],
+          [
+            41,
+            "atlantis_carrier_flags_turquoise"
+          ],
+          [
+            42,
+            "atlantis_carrier_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            39,
+            "atlantis_carrier_flags_hull2"
+          ],
+          [
+            40,
+            "atlantis_carrier_flags_turquoise"
+          ],
+          [
+            41,
+            "atlantis_carrier_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "baghlah",
+      "ship_ids": [
+        "baghlah"
+      ],
+      "source_sha256": "61a4873eea0cdf2ceb4f7cd009d91a44c37c3516caadb2f65e61359fb176762f",
+      "git_blob": "7360a76fddb2026ace9ab57414191a73868c159c",
+      "mesh_count": 41,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            34,
+            "baghlah_flags_wood"
+          ],
+          [
+            35,
+            "baghlah_flags_olive"
+          ],
+          [
+            36,
+            "baghlah_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            33,
+            "baghlah_flags_wood"
+          ],
+          [
+            34,
+            "baghlah_flags_olive"
+          ],
+          [
+            35,
+            "baghlah_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "bermuda_sloop",
+      "ship_ids": [
+        "bermuda_sloop"
+      ],
+      "source_sha256": "92b0d474dd61b0b98251ace59f16c611f2a54105d2c11e797897decd42c3c2de",
+      "git_blob": "6d34559ad21eb7618982adb7714be7b54cbc8775",
+      "mesh_count": 32,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            30,
+            "bermuda_sloop_flags_wood"
+          ],
+          [
+            31,
+            "bermuda_sloop_flags_blue"
+          ],
+          [
+            32,
+            "bermuda_sloop_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            29,
+            "bermuda_sloop_flags_wood"
+          ],
+          [
+            30,
+            "bermuda_sloop_flags_blue"
+          ],
+          [
+            31,
+            "bermuda_sloop_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "caravel",
+      "ship_ids": [
+        "caravel"
+      ],
+      "source_sha256": "0be21269c18d81b7de740acc4fc95d3e541dfaa7d596732a75a369a3cdf8506e",
+      "git_blob": "ca48d571ed495fccd2f5fe4b936987d7ee3b256f",
+      "mesh_count": 31,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            29,
+            "caravel_flags_wood"
+          ],
+          [
+            30,
+            "caravel_flags_red"
+          ],
+          [
+            31,
+            "caravel_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            28,
+            "caravel_flags_wood"
+          ],
+          [
+            29,
+            "caravel_flags_red"
+          ],
+          [
+            30,
+            "caravel_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "carrack",
+      "ship_ids": [
+        "carrack",
+        "frigate"
+      ],
+      "source_sha256": "54334e879450822c7b329638ecc855db2534810dc4e10e3aa782797d0761985d",
+      "git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "mesh_count": 41,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            38,
+            "carrack_flags_wood"
+          ],
+          [
+            39,
+            "carrack_flags_red"
+          ],
+          [
+            40,
+            "carrack_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            37,
+            "carrack_flags_wood"
+          ],
+          [
+            38,
+            "carrack_flags_red"
+          ],
+          [
+            39,
+            "carrack_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "chesapeake_schooner",
+      "ship_ids": [
+        "chesapeake_schooner",
+        "corvette"
+      ],
+      "source_sha256": "85038905ec043d98b054c47223cc4eb0d4bd785f174fe49475063ce72e3713d1",
+      "git_blob": "3b88b0e0432d4a879d84b0029442ce74d7a09da7",
+      "mesh_count": 29,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            27,
+            "chesapeake_schooner_flags_wood"
+          ],
+          [
+            28,
+            "chesapeake_schooner_flags_blue"
+          ],
+          [
+            29,
+            "chesapeake_schooner_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            26,
+            "chesapeake_schooner_flags_wood"
+          ],
+          [
+            27,
+            "chesapeake_schooner_flags_blue"
+          ],
+          [
+            28,
+            "chesapeake_schooner_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "chola_warship",
+      "ship_ids": [
+        "chola_warship",
+        "galley"
+      ],
+      "source_sha256": "d75068012365d16399d1d7cf3cb46b9be209b798f871248a64455128aa615a7c",
+      "git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "mesh_count": 39,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            37,
+            "chola_warship_flags_wood"
+          ],
+          [
+            38,
+            "chola_warship_flags_vermillion"
+          ],
+          [
+            39,
+            "chola_warship_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            36,
+            "chola_warship_flags_wood"
+          ],
+          [
+            37,
+            "chola_warship_flags_vermillion"
+          ],
+          [
+            38,
+            "chola_warship_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "cog",
+      "ship_ids": [
+        "cog",
+        "fluyt"
+      ],
+      "source_sha256": "c4dbed5bbeeb8612431e77dec9c063bf03fc7c1c609936cedc021c3d7e02a03e",
+      "git_blob": "084e66daae186e7f7c753a74ad57759ca88e18dd",
+      "mesh_count": 39,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            37,
+            "cog_flags_wood"
+          ],
+          [
+            38,
+            "cog_flags_red"
+          ],
+          [
+            39,
+            "cog_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            36,
+            "cog_flags_wood"
+          ],
+          [
+            37,
+            "cog_flags_red"
+          ],
+          [
+            38,
+            "cog_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "coracora",
+      "ship_ids": [
+        "coracora"
+      ],
+      "source_sha256": "b09f87da5dffb82626ee8ba226e2016578006a4e69448a39b3fa66cf2ad7154e",
+      "git_blob": "e22fcfe8b90319eee242ee6abe57a5d6ecce512d",
+      "mesh_count": 29,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            26,
+            "coracora_flags_wood"
+          ],
+          [
+            27,
+            "coracora_flags_vermillion"
+          ],
+          [
+            28,
+            "coracora_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            25,
+            "coracora_flags_wood"
+          ],
+          [
+            26,
+            "coracora_flags_vermillion"
+          ],
+          [
+            27,
+            "coracora_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "dhow",
+      "ship_ids": [
+        "dhow"
+      ],
+      "source_sha256": "871744c3415f4ce3c9f73bcb399fc190ed1b47823a71c3a35a28d2b7cd72f802",
+      "git_blob": "a9793024397c2c83da1dce5915a47131e460b6de",
+      "mesh_count": 38,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            34,
+            "dhow_flags_wood"
+          ],
+          [
+            35,
+            "dhow_flags_olive"
+          ],
+          [
+            36,
+            "dhow_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            33,
+            "dhow_flags_wood"
+          ],
+          [
+            34,
+            "dhow_flags_olive"
+          ],
+          [
+            35,
+            "dhow_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "galleon",
+      "ship_ids": [
+        "east_indiaman",
+        "galleon"
+      ],
+      "source_sha256": "da8d325f12a68d2f5f7fbb88a63639dda48488e10e00b962bd6b120219b4f1d8",
+      "git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+      "mesh_count": 44,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            39,
+            "galleon_flags_wood"
+          ],
+          [
+            40,
+            "galleon_flags_red"
+          ],
+          [
+            41,
+            "galleon_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            38,
+            "galleon_flags_wood"
+          ],
+          [
+            39,
+            "galleon_flags_red"
+          ],
+          [
+            40,
+            "galleon_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "flying_dutchman",
+      "ship_ids": [
+        "flying_dutchman"
+      ],
+      "source_sha256": "87b0110ae0941e3562cbd65baf0b37c63c853fdcc78669ef6f62afc331c51f81",
+      "git_blob": "b8accc0dca0cf7da05ca620bacdede4e58f1dcd7",
+      "mesh_count": 43,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            39,
+            "flying_dutchman_flags_hull2"
+          ],
+          [
+            40,
+            "flying_dutchman_flags_ghost"
+          ],
+          [
+            41,
+            "flying_dutchman_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            38,
+            "flying_dutchman_flags_hull2"
+          ],
+          [
+            39,
+            "flying_dutchman_flags_ghost"
+          ],
+          [
+            40,
+            "flying_dutchman_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "geobukseon",
+      "ship_ids": [
+        "geobukseon"
+      ],
+      "source_sha256": "a9bf14482f13db3a3c1f4868fb113d38ce1ecba5e8335f8260ce24684542332d",
+      "git_blob": "0b1d3079ce0c69aefefcb198cff8329d36f0ca8e",
+      "mesh_count": 26,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            24,
+            "geobukseon_flags_wood"
+          ],
+          [
+            25,
+            "geobukseon_flags_red"
+          ],
+          [
+            26,
+            "geobukseon_flags_bronze"
+          ]
+        ],
+        "meshes": [
+          [
+            23,
+            "geobukseon_flags_wood"
+          ],
+          [
+            24,
+            "geobukseon_flags_red"
+          ],
+          [
+            25,
+            "geobukseon_flags_bronze"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "ironclad_frigate",
+      "ship_ids": [
+        "ironclad_frigate"
+      ],
+      "source_sha256": "acfb50c9b52025b3ec042ac090f3aba1bca6984d419e0db07d9233485ed847bc",
+      "git_blob": "8df5856010cda74623f5db86112efdc9999ded57",
+      "mesh_count": 7,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            3,
+            "flag-c"
+          ],
+          [
+            4,
+            "flag-c"
+          ],
+          [
+            5,
+            "flag-c"
+          ]
+        ],
+        "meshes": [
+          [
+            3,
+            "flag-c"
+          ],
+          [
+            4,
+            "flag-c"
+          ],
+          [
+            5,
+            "flag-c"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "jahazi",
+      "ship_ids": [
+        "jahazi"
+      ],
+      "source_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+      "git_blob": "070d0112897a19de76d88acfa9b73cf784523292",
+      "mesh_count": 18,
+      "flag_label_matches": {
+        "nodes": [],
+        "meshes": [],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "javanese_jong",
+      "ship_ids": [
+        "javanese_jong"
+      ],
+      "source_sha256": "ec5790ac96d92bf6cbbb6eb4724bed6005791943bd5bb994bb921c41bae91a17",
+      "git_blob": "3f846679a012b08a09c07589dda42dcf048a78eb",
+      "mesh_count": 36,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            32,
+            "javanese_jong_flags_wood"
+          ],
+          [
+            33,
+            "javanese_jong_flags_vermillion"
+          ],
+          [
+            34,
+            "javanese_jong_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            31,
+            "javanese_jong_flags_wood"
+          ],
+          [
+            32,
+            "javanese_jong_flags_vermillion"
+          ],
+          [
+            33,
+            "javanese_jong_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "treasure_ship",
+      "ship_ids": [
+        "junk",
+        "treasure_ship"
+      ],
+      "source_sha256": "03a2c360a2837fb00eb0b809d8f56b60b524d8e79ab79854b02ee2f5dbfcefc6",
+      "git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "mesh_count": 39,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            34,
+            "treasure_ship_flags_wood"
+          ],
+          [
+            35,
+            "treasure_ship_flags_red"
+          ],
+          [
+            36,
+            "treasure_ship_flags_bronze"
+          ]
+        ],
+        "meshes": [
+          [
+            33,
+            "treasure_ship_flags_wood"
+          ],
+          [
+            34,
+            "treasure_ship_flags_red"
+          ],
+          [
+            35,
+            "treasure_ship_flags_bronze"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "kadirga",
+      "ship_ids": [
+        "kadirga"
+      ],
+      "source_sha256": "3cf20503f3257c276d7a74fbb19b4419290c5c03ebf2d20e94a24dea9ff49915",
+      "git_blob": "f2f010cb1acc391221857e1b188048572eb41499",
+      "mesh_count": 8,
+      "flag_label_matches": {
+        "nodes": [],
+        "meshes": [],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "kobaya",
+      "ship_ids": [
+        "kobaya"
+      ],
+      "source_sha256": "5322a127b4d96ab0f0925ff637f344d3442b5cb72780788326e1ae363fd868fc",
+      "git_blob": "034dcdafe154d534ef6b709df6ab57f70b037bab",
+      "mesh_count": 28,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            24,
+            "kobaya_flags_wood"
+          ],
+          [
+            25,
+            "kobaya_flags_red"
+          ],
+          [
+            26,
+            "kobaya_flags_bronze"
+          ]
+        ],
+        "meshes": [
+          [
+            23,
+            "kobaya_flags_wood"
+          ],
+          [
+            24,
+            "kobaya_flags_red"
+          ],
+          [
+            25,
+            "kobaya_flags_bronze"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "kotia",
+      "ship_ids": [
+        "kotia"
+      ],
+      "source_sha256": "61c0b2ad2b55146f50e6ec02d227442189cc75ccf3bfd865f31e978346f47f82",
+      "git_blob": "5d03422cc03a7fe9743d5452723bd7cce46c47bc",
+      "mesh_count": 20,
+      "flag_label_matches": {
+        "nodes": [],
+        "meshes": [],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "lemuria_scout",
+      "ship_ids": [
+        "lemuria_scout"
+      ],
+      "source_sha256": "60e3c13c35a9d7ac31a43ba80e731e1035e3d1ac466fa6e04b5e3dcd7e25d276",
+      "git_blob": "5b4785801c4a7d52d2f35a9b9efc42cc234330d1",
+      "mesh_count": 29,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            27,
+            "lemuria_scout_flags_hull2"
+          ],
+          [
+            28,
+            "lemuria_scout_flags_turquoise"
+          ],
+          [
+            29,
+            "lemuria_scout_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            26,
+            "lemuria_scout_flags_hull2"
+          ],
+          [
+            27,
+            "lemuria_scout_flags_turquoise"
+          ],
+          [
+            28,
+            "lemuria_scout_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "manila_galleon",
+      "ship_ids": [
+        "manila_galleon"
+      ],
+      "source_sha256": "62efc81d5394e6b9a2839f9edaf101bf4133fc16695141bad507258f068c8be2",
+      "git_blob": "78abeedcad0d35b5526ba452dd0a0a1fa783c39d",
+      "mesh_count": 42,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            39,
+            "manila_galleon_flags_wood"
+          ],
+          [
+            40,
+            "manila_galleon_flags_blue"
+          ],
+          [
+            41,
+            "manila_galleon_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            38,
+            "manila_galleon_flags_wood"
+          ],
+          [
+            39,
+            "manila_galleon_flags_blue"
+          ],
+          [
+            40,
+            "manila_galleon_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "mist_seeker",
+      "ship_ids": [
+        "mist_seeker"
+      ],
+      "source_sha256": "afa41a254d89de6fe43a1876595d009c10b6c1f32032448b9c62c6c431f3a285",
+      "git_blob": "d3fb03f1ff1505fc2c9c07e6f7ecb11b92769253",
+      "mesh_count": 29,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            27,
+            "mist_seeker_flags_hull2"
+          ],
+          [
+            28,
+            "mist_seeker_flags_turquoise"
+          ],
+          [
+            29,
+            "mist_seeker_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            26,
+            "mist_seeker_flags_hull2"
+          ],
+          [
+            27,
+            "mist_seeker_flags_turquoise"
+          ],
+          [
+            28,
+            "mist_seeker_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "mtepe",
+      "ship_ids": [
+        "mtepe"
+      ],
+      "source_sha256": "bb59a8ebe0ef55af09357a62869bb54c33e0b0e1094d44346a0c54ee9ba0a191",
+      "git_blob": "ed124e155a2d2e4f58b326b8e0d523e3910fced9",
+      "mesh_count": 28,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            26,
+            "mtepe_flags_wood"
+          ],
+          [
+            27,
+            "mtepe_flags_pale"
+          ],
+          [
+            28,
+            "mtepe_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            25,
+            "mtepe_flags_wood"
+          ],
+          [
+            26,
+            "mtepe_flags_pale"
+          ],
+          [
+            27,
+            "mtepe_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "mu_voyager",
+      "ship_ids": [
+        "mu_voyager"
+      ],
+      "source_sha256": "81f38d2fcad21db295b79f30b6e8ac11c5d80ffb97af050c2074620f596386df",
+      "git_blob": "2057b81132e4199cef29706fd58fe1fd7ff669e2",
+      "mesh_count": 30,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            27,
+            "mu_voyager_flags_hull2"
+          ],
+          [
+            28,
+            "mu_voyager_flags_turquoise"
+          ],
+          [
+            29,
+            "mu_voyager_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            26,
+            "mu_voyager_flags_hull2"
+          ],
+          [
+            27,
+            "mu_voyager_flags_turquoise"
+          ],
+          [
+            28,
+            "mu_voyager_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "nau",
+      "ship_ids": [
+        "nau"
+      ],
+      "source_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+      "git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+      "mesh_count": 7,
+      "flag_label_matches": {
+        "nodes": [],
+        "meshes": [],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "new_england_ketch",
+      "ship_ids": [
+        "new_england_ketch"
+      ],
+      "source_sha256": "36e7284e0c56b12f37c7d43544bd7c0413627925d280e1ba5fae65b54833615d",
+      "git_blob": "8d06c031f1d77bdd9b8425b859fb217b97122e1a",
+      "mesh_count": 39,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            37,
+            "new_england_ketch_flags_wood"
+          ],
+          [
+            38,
+            "new_england_ketch_flags_blue"
+          ],
+          [
+            39,
+            "new_england_ketch_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            36,
+            "new_england_ketch_flags_wood"
+          ],
+          [
+            37,
+            "new_england_ketch_flags_blue"
+          ],
+          [
+            38,
+            "new_england_ketch_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "nile_papyrus",
+      "ship_ids": [
+        "nile_papyrus"
+      ],
+      "source_sha256": "ea10bf2aebe2bce157e000e40e73477d9596bf91454ca0c21bb8bea61af35a9b",
+      "git_blob": "d64f3fd755f54193322315688f08e86eec288b4e",
+      "mesh_count": 19,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            15,
+            "nile_papyrus_flags_wood"
+          ],
+          [
+            16,
+            "nile_papyrus_flags_pale"
+          ],
+          [
+            17,
+            "nile_papyrus_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            14,
+            "nile_papyrus_flags_wood"
+          ],
+          [
+            15,
+            "nile_papyrus_flags_pale"
+          ],
+          [
+            16,
+            "nile_papyrus_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "oman_boom",
+      "ship_ids": [
+        "oman_boom"
+      ],
+      "source_sha256": "f0780006d5da41936937bdcb7ff84831aa7d178520364a8e7adb31f4dc769ad6",
+      "git_blob": "4bf1b9db3919e8b9b9a9e822efdaa4ec32a8d106",
+      "mesh_count": 39,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            34,
+            "oman_boom_flags_wood"
+          ],
+          [
+            35,
+            "oman_boom_flags_olive"
+          ],
+          [
+            36,
+            "oman_boom_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            33,
+            "oman_boom_flags_wood"
+          ],
+          [
+            34,
+            "oman_boom_flags_olive"
+          ],
+          [
+            35,
+            "oman_boom_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "paddle_steamer",
+      "ship_ids": [
+        "paddle_steamer"
+      ],
+      "source_sha256": "4e9f1fb79a79c076866b46f658e8fd2ae97ee3fd4a47cf608ad6f12a1e65c251",
+      "git_blob": "870f71c96a3423dd417a327acc9280548e6dc015",
+      "mesh_count": 7,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            3,
+            "flag-c"
+          ],
+          [
+            4,
+            "flag-b"
+          ],
+          [
+            5,
+            "flag-a"
+          ]
+        ],
+        "meshes": [
+          [
+            3,
+            "flag-c"
+          ],
+          [
+            4,
+            "flag-b"
+          ],
+          [
+            5,
+            "flag-a"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "panokseon",
+      "ship_ids": [
+        "panokseon"
+      ],
+      "source_sha256": "822626a92b8b2bfce8d8148de1175673fc4171af00cb77f8e1a4c5ebf7d77cb4",
+      "git_blob": "c39c0c43766ebe5f0716ede6d042d47ddc73973f",
+      "mesh_count": 39,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            36,
+            "panokseon_flags_wood"
+          ],
+          [
+            37,
+            "panokseon_flags_red"
+          ],
+          [
+            38,
+            "panokseon_flags_bronze"
+          ]
+        ],
+        "meshes": [
+          [
+            35,
+            "panokseon_flags_wood"
+          ],
+          [
+            36,
+            "panokseon_flags_red"
+          ],
+          [
+            37,
+            "panokseon_flags_bronze"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "pattamar",
+      "ship_ids": [
+        "pattamar",
+        "xebec"
+      ],
+      "source_sha256": "d66624b9e7c4e751ba8463c2c21ae5f93d45308f48cf6eb1f636e93b321ff17b",
+      "git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "mesh_count": 28,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            26,
+            "pattamar_flags_wood"
+          ],
+          [
+            27,
+            "pattamar_flags_vermillion"
+          ],
+          [
+            28,
+            "pattamar_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            25,
+            "pattamar_flags_wood"
+          ],
+          [
+            26,
+            "pattamar_flags_vermillion"
+          ],
+          [
+            27,
+            "pattamar_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "pirogue",
+      "ship_ids": [
+        "pirogue"
+      ],
+      "source_sha256": "1ae96311a9463aa454de8d10ac07fb1e03feefbcfdbdaa275f90207a9751adc1",
+      "git_blob": "342f954133eae062d8ad4aa3be5efc2968f72788",
+      "mesh_count": 30,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            28,
+            "pirogue_flags_wood"
+          ],
+          [
+            29,
+            "pirogue_flags_pale"
+          ],
+          [
+            30,
+            "pirogue_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            27,
+            "pirogue_flags_wood"
+          ],
+          [
+            28,
+            "pirogue_flags_pale"
+          ],
+          [
+            29,
+            "pirogue_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "prau",
+      "ship_ids": [
+        "prau"
+      ],
+      "source_sha256": "3492124272462b27c1cbd7b9e4a696044b7f722b1e87920ab1d0e03b1a233a9d",
+      "git_blob": "b6e6718504684c591c4978d5b91cec1ac25548d5",
+      "mesh_count": 29,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            26,
+            "prau_flags_wood"
+          ],
+          [
+            27,
+            "prau_flags_vermillion"
+          ],
+          [
+            28,
+            "prau_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            25,
+            "prau_flags_wood"
+          ],
+          [
+            26,
+            "prau_flags_vermillion"
+          ],
+          [
+            27,
+            "prau_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "sambuk",
+      "ship_ids": [
+        "sambuk"
+      ],
+      "source_sha256": "1c15eb50845013439255d572f5e371e8f36bf55dcfe777161900d0b33614dddf",
+      "git_blob": "2cc04b4b07479e51dcbdb646b287158343b2a012",
+      "mesh_count": 30,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            26,
+            "sambuk_flags_wood"
+          ],
+          [
+            27,
+            "sambuk_flags_olive"
+          ],
+          [
+            28,
+            "sambuk_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            25,
+            "sambuk_flags_wood"
+          ],
+          [
+            26,
+            "sambuk_flags_olive"
+          ],
+          [
+            27,
+            "sambuk_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "sekibune",
+      "ship_ids": [
+        "sekibune"
+      ],
+      "source_sha256": "91cb4da09529ebe128d9e7353f8df1d16f839d277f8e9c11ce13c89ca10947f4",
+      "git_blob": "90f6824ff00194f0db76b20cfc30d5a72c59ad7a",
+      "mesh_count": 40,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            36,
+            "sekibune_flags_wood"
+          ],
+          [
+            37,
+            "sekibune_flags_red"
+          ],
+          [
+            38,
+            "sekibune_flags_bronze"
+          ]
+        ],
+        "meshes": [
+          [
+            35,
+            "sekibune_flags_wood"
+          ],
+          [
+            36,
+            "sekibune_flags_red"
+          ],
+          [
+            37,
+            "sekibune_flags_bronze"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "ship_of_line",
+      "ship_ids": [
+        "ship_of_line"
+      ],
+      "source_sha256": "5a6f710634421d348e691b4d37060306f0767c77959bade003034c372fe39a10",
+      "git_blob": "2855a0dedcc459e64472af4645459b7d97322044",
+      "mesh_count": 36,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            33,
+            "ship_of_line_flags_darkwood"
+          ],
+          [
+            34,
+            "ship_of_line_flags_red"
+          ],
+          [
+            35,
+            "ship_of_line_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            32,
+            "ship_of_line_flags_darkwood"
+          ],
+          [
+            33,
+            "ship_of_line_flags_red"
+          ],
+          [
+            34,
+            "ship_of_line_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "zanzibar_dhow",
+      "ship_ids": [
+        "zanzibar_dhow"
+      ],
+      "source_sha256": "0d4eece17ff6e8d1dbc033f9558837368e63c6a16ee2f10c299ab1cf604b3213",
+      "git_blob": "a2fa534c474f0786ebc52c15dd4381a94796ce4f",
+      "mesh_count": 38,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            34,
+            "zanzibar_dhow_flags_wood"
+          ],
+          [
+            35,
+            "zanzibar_dhow_flags_pale"
+          ],
+          [
+            36,
+            "zanzibar_dhow_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            33,
+            "zanzibar_dhow_flags_wood"
+          ],
+          [
+            34,
+            "zanzibar_dhow_flags_pale"
+          ],
+          [
+            35,
+            "zanzibar_dhow_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "zanzibar_jahazi",
+      "ship_ids": [
+        "zanzibar_jahazi"
+      ],
+      "source_sha256": "f3b46f725fed78440d5f88bc650ce512196522a99e7e3630968a595e312918f3",
+      "git_blob": "870b06233bff64b336309e9fa3f11bb5f56625a4",
+      "mesh_count": 40,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            34,
+            "zanzibar_jahazi_flags_wood"
+          ],
+          [
+            35,
+            "zanzibar_jahazi_flags_pale"
+          ],
+          [
+            36,
+            "zanzibar_jahazi_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            33,
+            "zanzibar_jahazi_flags_wood"
+          ],
+          [
+            34,
+            "zanzibar_jahazi_flags_pale"
+          ],
+          [
+            35,
+            "zanzibar_jahazi_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    },
+    {
+      "model": "zaruk",
+      "ship_ids": [
+        "zaruk"
+      ],
+      "source_sha256": "92098d47f81ae85b4f4f947a5f7126caf3fc4f9b0892985400725e935dbe9af7",
+      "git_blob": "ec804c50203a9ae02606b5680a577029ff182510",
+      "mesh_count": 30,
+      "flag_label_matches": {
+        "nodes": [
+          [
+            26,
+            "zaruk_flags_wood"
+          ],
+          [
+            27,
+            "zaruk_flags_olive"
+          ],
+          [
+            28,
+            "zaruk_flags_gold"
+          ]
+        ],
+        "meshes": [
+          [
+            25,
+            "zaruk_flags_wood"
+          ],
+          [
+            26,
+            "zaruk_flags_olive"
+          ],
+          [
+            27,
+            "zaruk_flags_gold"
+          ]
+        ],
+        "materials": [],
+        "images": []
+      }
+    }
+  ],
+  "limitations": "Explicit named flag-role presence only: does not certify national design, visibility or actual cloth semantics. Nau source extras explicitly no flags. Others lack role labels only and must inspect topology. Existing 38 may be neutral pennants. 9 active ship IDs use stand-ins (10 configured in source); 51 ship IDs resolve 42 distinct exact GLB filenames.",
+  "active_standin_mappings": 9,
+  "labelled_models": 38,
+  "labelled_mesh_name_count": 114,
+  "unlabelled_models": [
+    "jahazi",
+    "kadirga",
+    "kotia",
+    "nau"
+  ]
+}
