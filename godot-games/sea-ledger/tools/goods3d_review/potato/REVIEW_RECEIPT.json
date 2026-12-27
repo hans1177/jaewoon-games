@@ -1,0 +1,57 @@
+{
+  "status": "HOLD_DIRECTOR_REVIEW_ONLY",
+  "good": "potato",
+  "source_art": {
+    "pr": 22407,
+    "commit": "4507069ec585afaa8c92b839e574f2c7b2e6017f",
+    "git_blob": "09a32f1c258a03a4d8592b8157ab02cc168d0497",
+    "sha256": "b8d2a10a58be064d959a9012dff480ad4dbe09d37444206124147b7068de2d5f"
+  },
+  "legacy": {
+    "git_blob": "d4f4a5a66b112c93831078475dea9c45263ac9f4",
+    "sha256": "83e1268ab579c0fcbb749a3dbc74b2c4260e08cb821e84f9a192db5dd7a1c895",
+    "triangles": 1280
+  },
+  "candidate": {
+    "sha256": "3e3b080718085415d3e52473b3ea1bac4329734f5654604a9e98ca4b98635e73",
+    "git_blob": "4abf13f348e47034d7321fa81e1a7864b7a62b9a",
+    "bytes": 655300,
+    "triangles": 9048,
+    "meshes": 5,
+    "embedded_images": 6,
+    "degenerate_faces": 0,
+    "nonfinite_normals": 0,
+    "zero_normals": 0,
+    "ground_min_z": -5.587935447692871e-9,
+    "individual_tuber_bag_surface_bvh_overlap_count": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "loose_ground_min_abs_lt": 6e-9,
+    "creator": "GPT Blender original authored geometry with exact source-art UV patch maps; no TripoSR"
+  },
+  "qa": {
+    "godot": "4.3.stable.official.77dcf97d8",
+    "model_view_git": "f33dda79500bb4258b14af21fefa9e5d5ec6ba75",
+    "native_final_frames": 4,
+    "legacy_frames": 4,
+    "legacy_new_views": [
+      "front",
+      "quarter",
+      "side",
+      "back"
+    ],
+    "scope": "isolated exact model_view; no full game release verification",
+    "visual": "V1 visible wall penetration and oversized weave rejected. V2 smaller woven burlap, cuff and stitch, tubers no visible wall penetration. Skin remains somewhat brighter/rougher than reference, game viewer light offsets shadow. Headless import warns face with non-finite normal during LOD generation; GLB own normal/triangle numeric inspection 0 nonfinite/zero/degenerate; LOD/mobile runtime not established."
+  },
+  "no_adoption": true,
+  "no_runtime_change": true
+}
