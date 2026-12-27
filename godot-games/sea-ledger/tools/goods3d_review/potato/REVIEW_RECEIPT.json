@@ -13,6 +13,81 @@
     "triangles": 1280
   },
   "candidate": {
+    "sha256": "c6d0ff5b09a1e2be2b5d5acf6c474db739f2c956471e2a28b1d38db1ab898009",
+    "git_blob": "9f63b77f0776dce7ab264421c6e27b946f057f77",
+    "bytes": 655300,
+    "triangles": 9048,
+    "meshes": 5,
+    "embedded_images": 6,
+    "degenerate_faces": 0,
+    "nonfinite_normals": 0,
+    "zero_normals": 0,
+    "ground_min_z": -5.587935447692871e-9,
+    "individual_tuber_bag_surface_bvh_overlap_count": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "loose_ground_min_abs_lt": 6e-9,
+    "creator": "GPT Blender original authored geometry with exact source-art UV patch maps; no TripoSR",
+    "revision": "V3 lowered/widened sack per owner",
+    "sack_rim_max_height": [
+      0.9812741279602051,
+      0.7712740898132324
+    ],
+    "nominal_inner_radius": [
+      0.45,
+      0.505
+    ],
+    "fruit_mesh_parts_exact_position_index_normal_uv_equal": true,
+    "fruit_material_mesh_hashes": [
+      "90cdcc3861c6ce2a0847b30fef477438067cf2d403c50070f2b0c40ebf77daa5",
+      "57eec5ea0daa3eb617c373547eb4d8b2de44047aef7e9f5ea6e509bc9defbbf1"
+    ]
+  },
+  "qa": {
+    "godot": "4.3.stable.official.77dcf97d8",
+    "model_view_git": "f33dda79500bb4258b14af21fefa9e5d5ec6ba75",
+    "native_final_frames": 4,
+    "legacy_frames": 4,
+    "legacy_new_views": [
+      "front",
+      "quarter",
+      "side",
+      "back"
+    ],
+    "scope": "isolated exact model_view; no full game release verification",
+    "visual": "V3 user readability correction, all tuber geometry unchanged; prior V2 and V1 limitations recorded. Native render succeeds; full deployment/mobile hardware not verified.",
+    "v3_native_comparison": {
+      "engine": "4.3.stable.official.77dcf97d8",
+      "v2_v3_frames": 4,
+      "pixels": [
+        330,
+        330
+      ],
+      "yaw": [
+        -1.5707963267948966,
+        -0.9424777960769379
+      ],
+      "views": [
+        "front",
+        "quarter"
+      ],
+      "list_size_downsample_preview": 150,
+      "actual_live_list": false,
+      "visual": "V3 has three large top tubers distinctly above lowered rolled cuff; V2 rim occluded most contents. No visible wall penetration. 150px downsamples still readable. Existing actual ModelView code unchanged."
+    }
+  },
+  "no_adoption": true,
+  "no_runtime_change": true,
+  "prior_v2": {
     "sha256": "3e3b080718085415d3e52473b3ea1bac4329734f5654604a9e98ca4b98635e73",
     "git_blob": "4abf13f348e47034d7321fa81e1a7864b7a62b9a",
     "bytes": 655300,
@@ -36,22 +111,8 @@
       0
     ],
     "loose_ground_min_abs_lt": 6e-9,
-    "creator": "GPT Blender original authored geometry with exact source-art UV patch maps; no TripoSR"
-  },
-  "qa": {
-    "godot": "4.3.stable.official.77dcf97d8",
-    "model_view_git": "f33dda79500bb4258b14af21fefa9e5d5ec6ba75",
-    "native_final_frames": 4,
-    "legacy_frames": 4,
-    "legacy_new_views": [
-      "front",
-      "quarter",
-      "side",
-      "back"
-    ],
-    "scope": "isolated exact model_view; no full game release verification",
-    "visual": "V1 visible wall penetration and oversized weave rejected. V2 smaller woven burlap, cuff and stitch, tubers no visible wall penetration. Skin remains somewhat brighter/rougher than reference, game viewer light offsets shadow. Headless import warns face with non-finite normal during LOD generation; GLB own normal/triangle numeric inspection 0 nonfinite/zero/degenerate; LOD/mobile runtime not established."
-  },
-  "no_adoption": true,
-  "no_runtime_change": true
+    "creator": "GPT Blender original authored geometry with exact source-art UV patch maps; no TripoSR",
+    "head": "c9ca6a770cdd759d37459741fb962bea38d2d8bf",
+    "visual": "Rejected by owner: tall sack hides contents."
+  }
 }
