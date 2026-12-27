@@ -1,0 +1,125 @@
+{
+  "source_sha256": "4852d26e04c983cf515f42e3b932b31473ba32562e2f40a9022d9d64a744b313",
+  "candidate_sha256": "813e4045f5afed1e8b2f1857b96b336f7f40035646218a0378eb442194e279b9",
+  "source_mixed_triangles": 13301,
+  "residual_triangles": 11779,
+  "selected_triangles": 1522,
+  "selected_compact_vertices": 1364,
+  "selected_area_m2": 193.93527221679688,
+  "excluded_face_indices": [
+    1687,
+    2871,
+    3462,
+    3477,
+    3668
+  ],
+  "excluded_area_m2": 0.03846130147576332,
+  "hull_feather_sha256": "b01584eaaabf232280f71bbe4c195caed148d7696aeea84f5ecdfaa777d96abe",
+  "source_binary_prefix_byte_exact": true,
+  "positions_normals_uv_corner_bytes_exact": true,
+  "all_original_nodes_images_materials_other_meshes_exact": true,
+  "largest_mixed_component_triangles": 3805,
+  "selected_island_records": [
+    {
+      "island_id": 14893,
+      "triangles": 346,
+      "area_m2": 49.763832092285156,
+      "radial_outward_area_weighted": 0.9265697528125217,
+      "v_curved_longitudinal_area_weighted": 0.9971716398843321,
+      "v_m_per_uv": 123.64300537109375,
+      "u_m_per_uv": 118.01844024658203
+    },
+    {
+      "island_id": 2409,
+      "triangles": 94,
+      "area_m2": 16.15736198425293,
+      "radial_outward_area_weighted": 0.9369307025179188,
+      "v_curved_longitudinal_area_weighted": 0.9962157423752102,
+      "v_m_per_uv": 123.14057159423828,
+      "u_m_per_uv": 122.21368408203125
+    },
+    {
+      "island_id": 2755,
+      "triangles": 94,
+      "area_m2": 16.04916763305664,
+      "radial_outward_area_weighted": 0.9163771544375816,
+      "v_curved_longitudinal_area_weighted": 0.9969444171153051,
+      "v_m_per_uv": 120.7759780883789,
+      "u_m_per_uv": 117.05874633789062
+    },
+    {
+      "island_id": 2743,
+      "triangles": 97,
+      "area_m2": 16.042829513549805,
+      "radial_outward_area_weighted": 0.931013154062775,
+      "v_curved_longitudinal_area_weighted": 0.9967969630643029,
+      "v_m_per_uv": 122.61297607421875,
+      "u_m_per_uv": 118.70347595214844
+    },
+    {
+      "island_id": 951,
+      "triangles": 98,
+      "area_m2": 14.18460750579834,
+      "radial_outward_area_weighted": 0.9278335368837481,
+      "v_curved_longitudinal_area_weighted": 0.9970111660659317,
+      "v_m_per_uv": 122.711669921875,
+      "u_m_per_uv": 125.40534973144531
+    },
+    {
+      "island_id": 2820,
+      "triangles": 72,
+      "area_m2": 8.593592643737793,
+      "radial_outward_area_weighted": 0.9012332188848649,
+      "v_curved_longitudinal_area_weighted": 0.9969200042514916,
+      "v_m_per_uv": 120.57589721679688,
+      "u_m_per_uv": 116.46977996826172
+    },
+    {
+      "island_id": 16402,
+      "triangles": 49,
+      "area_m2": 8.241227149963379,
+      "radial_outward_area_weighted": 0.9212796699654316,
+      "v_curved_longitudinal_area_weighted": 0.984664142469835,
+      "v_m_per_uv": 119.51136016845703,
+      "u_m_per_uv": 124.79143524169922
+    },
+    {
+      "island_id": 13239,
+      "triangles": 367,
+      "area_m2": 35.8779296875,
+      "radial_outward_area_weighted": 0.8867768415974691,
+      "v_curved_longitudinal_area_weighted": 0.9669473653089506,
+      "v_m_per_uv": 128.97702026367188,
+      "u_m_per_uv": 129.60252380371094
+    },
+    {
+      "island_id": 2837,
+      "triangles": 232,
+      "area_m2": 22.018741607666016,
+      "radial_outward_area_weighted": 0.8785033417801319,
+      "v_curved_longitudinal_area_weighted": 0.954161331115859,
+      "v_m_per_uv": 128.21981811523438,
+      "u_m_per_uv": 126.0308837890625
+    },
+    {
+      "island_id": 2636,
+      "triangles": 43,
+      "area_m2": 3.678884983062744,
+      "radial_outward_area_weighted": 0.8845999785131262,
+      "v_curved_longitudinal_area_weighted": 0.924764200143671,
+      "v_m_per_uv": 120.78179931640625,
+      "u_m_per_uv": 137.30441284179688
+    },
+    {
+      "island_id": 15523,
+      "triangles": 30,
+      "area_m2": 3.3270890712738037,
+      "radial_outward_area_weighted": 0.8944078137803899,
+      "v_curved_longitudinal_area_weighted": 0.942882012033482,
+      "v_m_per_uv": 117.58935546875,
+      "u_m_per_uv": 128.2283172607422
+    }
+  ],
+  "selected_original_face_index_sha256": "b7e80230eca2a67057f8272d0bae628fd6d941fe964c855815f86d38209082a1",
+  "notes": "Conservative outward brown hull UV islands using true curved tangent and exact failed-face exclusion; no interior/cyan/white/unknown patches, optional optical feather only. Visual overlay must confirm external plank identity."
+}

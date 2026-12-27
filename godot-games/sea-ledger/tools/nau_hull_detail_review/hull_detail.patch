@@ -1,0 +1,212 @@
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_v7m_review.gdshader
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_v7m_review.gdshader
+@@ -3,6 +3,8 @@
+ // Private source-pinned visual review approximation. No movement, anchor, gameplay or hull physics.
+ uniform int role = 0;
+ uniform bool deck_plank_detail = false;
++uniform bool hull_uv_detail = false;
++uniform bool hull_selection_overlay = false;
+ uniform bool use_atlas = true;
+ uniform vec4 source_factor : source_color = vec4(1.0);
+ uniform float source_roughness = 1.0;
+@@ -15,6 +17,7 @@
+ uniform sampler2D wood_rough : filter_linear_mipmap, repeat_enable;
+ uniform sampler2D linen_ao : filter_linear_mipmap, repeat_enable;
+ uniform sampler2D linen_rough : filter_linear_mipmap, repeat_enable;
++uniform sampler2D hull_uv_feather : filter_linear_mipmap, repeat_disable;
+ varying vec3 ref_pos;
+ void vertex() {
+     // Local scene position + hash-pinned source translation (all verified source node bases identity).
+@@ -111,7 +114,7 @@
+         height+=fray*.15+stitch*.03;bump_scale=.008*.30+.003*.35;metal=0.0;
+     } else {
+         vec3 hc=hsv(base);
+-        if(role==0 || role==7 || role==8) {
++        if(role==0 || role==7 || role==8 || role==9) {
+             float cy=ramp(hc.x,.26,.37,0.0,1.0)*ramp(hc.x,.62,.70,1.0,0.0);
+             float rd=max(ramp(hc.x,.013,.040,1.0,0.0),ramp(hc.x,.91,.96,0.0,1.0));
+             hc.y*=.85-max(cy*.49,rd*.30);hc.z*=.86; 
+@@ -135,12 +138,28 @@
+             // Separate repeating texture-phase per plank, avoiding simultaneous knots/stain repeats.
+             t=mix(t,vec2(across,p.y*.20 + h3(vec3(deck_row,4.0,21.0))*.79),deck_mask);
+         }
+-        float wm=(role==0||role==7||role==8)?ramp(p.z,8.2,10.3,.76,0.0):.75;
++        float wm=(role==0||role==7||role==8||role==9)?ramp(p.z,8.2,10.3,.76,0.0):.75;
++        float hull_across=0.0; float hull_row=0.0; float hull_along=0.0;
++        float hull_weight=0.0; vec2 hull_t=t;
++        if(role==9 && hull_uv_detail) {
++            // Measured source UV islands: V follows longitudinal hull tangents, U follows vertical tangents.
++            // Average source scale 116–125m/UV; 5-board CC0 map gives ~0.28m optical board width.
++            float across=UV.x*84.0; hull_across=across*5.0; hull_row=floor(hull_across);
++            hull_along=UV.y*121.0;
++            hull_t=vec2(across,UV.y*24.0+h3(vec3(hull_row,8.0,37.0))*.79);
++            hull_weight=texture(hull_uv_feather,UV).r;
++            wm=mix(wm,.80,hull_weight);
++        }
+         float grain=texture(wood_disp,t).r;
+         float shade=ramp(lum(texture(wood_diffuse,t).rgb),.015,.25,.49,1.18);
++        if(role==9 && hull_uv_detail) {
++            grain=mix(grain,texture(wood_disp,hull_t).r,hull_weight);
++            float hull_shade=ramp(lum(texture(wood_diffuse,hull_t).rgb),.025,.24,.44,1.24);
++            shade=mix(shade,hull_shade,hull_weight);
++        }
+         if(role==5){grain=noise2(p*vec3(14.0,14.0,.5)*4.0);shade=ramp(grain,.25,.75,.5,1.15);}
+         base=mix(base,base*shade,wm);
+-        if(role==0 || role==7 || role==8) {
++        if(role==0 || role==7 || role==8 || role==9) {
+             float st=ramp(noise2(p*vec3(1.75,1.3,.22)*2.8),.48,.84,0.0,.52)*wm;
+             base=mix(base,base*vec3(.28,.24,.20),st*.75);
+             float sc=ramp(noise2(p*vec3(2.6,.8,3.3)*3.2),.53,.76,0.0,.28)*wm;
+@@ -152,6 +171,33 @@
+             rough=mix(rough,ramp(texture(wood_rough,t).r,0.0,1.0,.62,.97),wm);rough=mix(rough,.49,wet);
+             height=(grain+.35*noise2(p*vec3(13.0,1.1,13.0)*5.0))*wm;
+             bump_scale=.045*.62*1.14*1.08*.55;
++            if(role==9 && hull_uv_detail) {
++                // Original UV-following wood grain, caulk impression and staggered joins on proven external panels.
++                float lateral=abs(fract(hull_across+.5)-.5)*.288;
++                float aa=clamp(fwidth(hull_across)*.288*.38,.002,.018);
++                float seam=1.0-smoothstep(.004,.013+aa,lateral);
++                float span=mix(2.85,3.70,h3(vec3(hull_row,6.0,5.0)));
++                float along=hull_along+fract(hull_row*.382+.11)*span;
++                float end_distance=abs(fract(along/span+.5)-.5)*span;
++                float joint=1.0-smoothstep(.006,.017+clamp(fwidth(along)*.35,.002,.024),end_distance);
++                float board_tone=mix(.83,1.08,h3(vec3(hull_row,2.0,19.0)));
++                base*=mix(1.0,board_tone*.89,hull_weight);
++                // Bleached grain in exposed upper timber, localized waterline salt on low eligible wood only.
++                float grain_light=ramp(grain,.24,.78,.15,1.0);
++                float sunwear=ramp(p.z,5.9,9.25,.05,.44)*grain_light;
++                base=mix(base,vec3(.57,.47,.34),sunwear*.42*hull_weight);
++                float edgewear=seam*ramp(noise2(vec3(UV.x*210.0,UV.y*42.0,2.4)),.35,.72,.10,.74);
++                base=mix(base,vec3(.58,.46,.31),edgewear*.24*hull_weight);
++                base=mix(base,base*vec3(.43,.35,.27),(seam*.31+joint*.16)*hull_weight);
++                float salt2=ramp(p.z,2.8,3.25,0.0,1.0)*ramp(p.z,3.25,4.05,1.0,0.0);
++                salt2*=ramp(noise2(vec3(UV.x*25.0,UV.y*70.0,13.0)),.52,.82,0.0,.24)*grain_light;
++                base=mix(base,vec3(.51,.48,.39),salt2*hull_weight);
++                rough=mix(rough,ramp(texture(wood_rough,hull_t).r,0.0,1.0,.73,.99),.81*hull_weight);
++                float hull_height=texture(wood_disp,hull_t).r*.88+noise2(vec3(UV.x*1800.0,UV.y*150.0,3.0))*.10;
++                hull_height-=seam*.075+joint*.035;
++                height=mix(height,hull_height,hull_weight);
++                bump_scale=mix(bump_scale,.0165,hull_weight);
++            }
+         } else {
+             float wear=ramp(noise2(p*vec3(3,.7,3)*2.0),.48,.81,0.0,.25);
+             base=mix(base,vec3(.52,.42,.30),wear);rough=mix(rough,.77,.65);height=grain;
+@@ -193,6 +239,7 @@
+             }
+         }
+     }
++    if(role==9 && hull_selection_overlay) {base=vec3(.02,.82,.88);rough=.8;metal=0.0;emission=vec3(.02,.23,.24);bump_scale=0.0;}
+     ALBEDO=clamp(base,vec3(0.0),vec3(1.0));ROUGHNESS=clamp(rough,.05,1.0);METALLIC=clamp(metal,0.0,1.0);EMISSION=emission;SPECULAR=.5;
+     // Derivative height perturbation in view-space. No vertex displacement.
+     vec3 dp1=dFdx(VERTEX),dp2=dFdy(VERTEX);
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_material_adapter.gd
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/nau_material_adapter.gd
+@@ -1,10 +1,10 @@
+ extends RefCounted
+ const SHADER = preload("res://nau_v7m_review.gdshader")
+-const MODEL_SHA = "4852d26e04c983cf515f42e3b932b31473ba32562e2f40a9022d9d64a744b313"
++const MODEL_SHA = "813e4045f5afed1e8b2f1857b96b336f7f40035646218a0378eb442194e279b9"
+ const MAPS = {
+  "source_atlas":"embedded0.jpg", "source_mr":"embedded1.jpg",
+  "wood_diffuse":"wood_Diffuse.jpg", "wood_disp":"wood_Displacement.jpg",
+- "wood_rough":"wood_Rough.jpg", "linen_ao":"linen_AO.jpg", "linen_rough":"linen_Rough.jpg"
++ "wood_rough":"wood_Rough.jpg", "linen_ao":"linen_AO.jpg", "linen_rough":"linen_Rough.jpg", "hull_uv_feather":"hull_uv_feather.png"
+ }
+ const ROLES = {
+  "galleon_body":0,"nau_sail_panels":1,"nau mizzen lateen cloth":2,
+@@ -19,10 +19,11 @@
+  im.generate_mipmaps()
+  return ImageTexture.create_from_image(im)
+ func init_maps():
++ assert(FileAccess.get_sha256("res://hull_uv_feather.png")=="b01584eaaabf232280f71bbe4c195caed148d7696aeea84f5ecdfaa777d96abe")
+  for k in MAPS:
+   textures[k]=_texture(MAPS[k])
+-func apply(root: Node3D, cloth_back: bool=false, deck_detail: bool=false) -> Array:
+- assert(FileAccess.get_sha256("res://nau_v7m_review.glb")==MODEL_SHA)
++func apply(root: Node3D, cloth_back: bool=false, deck_detail: bool=false, hull_detail: bool=false, hull_overlay: bool=false) -> Array:
++ assert(FileAccess.get_sha256("res://nau_hull_v9b_review.glb")==MODEL_SHA)
+  init_maps()
+  var result:Array=[]
+  var cloth_shader:Shader=null
+@@ -42,10 +43,10 @@
+   for surface in node.mesh.get_surface_count():
+    var r=role
+    if found=="galleon_body":
+-    assert(node.mesh.get_surface_count()==3)
+-    r=[0,7,8][surface]
++    assert(node.mesh.get_surface_count()==4)
++    r=[0,7,8,9][surface]
+    var m=ShaderMaterial.new();m.shader=cloth_shader if cloth_back and r==1 else SHADER
+-   m.set_shader_parameter("role",r);m.set_shader_parameter("deck_plank_detail",deck_detail and r==4);m.set_shader_parameter("source_offset",tr.origin)
++   m.set_shader_parameter("role",r);m.set_shader_parameter("deck_plank_detail",deck_detail and r==4);m.set_shader_parameter("hull_uv_detail",hull_detail and r==9);m.set_shader_parameter("hull_selection_overlay",hull_overlay and r==9);m.set_shader_parameter("source_offset",tr.origin)
+    var atlas:bool=found!="nau mizzen lateen cloth" and found!="nau mizzen oak mast and lateen yard" and found!="galleon_window_glow"
+    m.set_shader_parameter("use_atlas",atlas)
+    if found=="nau mizzen lateen cloth":
+@@ -55,5 +56,5 @@
+    for k in textures:m.set_shader_parameter(k,textures[k])
+    node.set_surface_override_material(surface,m)
+    var arr=node.mesh.surface_get_arrays(surface)
+-   result.append({"name":found,"surface":surface,"role":r,"cloth_cull_back":cloth_back and r==1,"deck_plank_detail":deck_detail and r==4,"vertices":arr[Mesh.ARRAY_VERTEX].size(),"triangles":arr[Mesh.ARRAY_INDEX].size()/3})
++   result.append({"name":found,"surface":surface,"role":r,"cloth_cull_back":cloth_back and r==1,"deck_plank_detail":deck_detail and r==4,"hull_uv_detail":hull_detail and r==9,"hull_overlay":hull_overlay and r==9,"vertices":arr[Mesh.ARRAY_VERTEX].size(),"triangles":arr[Mesh.ARRAY_INDEX].size()/3})
+  return result
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/review.gd
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/review.gd
+@@ -6,12 +6,12 @@
+  var enable=args.has("after")
+  var doc=GLTFDocument.new()
+  var state=GLTFState.new()
+- var err=doc.append_from_file("res://nau_v7m_review.glb",state,64)
++ var err=doc.append_from_file("res://nau_hull_v9b_review.glb",state,64)
+  assert(err==OK)
+  original=doc.generate_scene(state)
+  add_child(original)
+  var roles:Array=[]
+- if enable:roles=Adapter.new().apply(original,args.has("cloth_back"),args.has("deck_detail"))
++ if enable:roles=Adapter.new().apply(original,args.has("cloth_back"),args.has("deck_detail"),args.has("hull_detail"),args.has("hull_overlay"))
+  var tris=0;var meshes=0;var native=[]
+  for n in original.find_children("*","MeshInstance3D",true,false):
+   meshes+=1
+@@ -30,8 +30,12 @@
+     native.append({"name":String(n.name),"surface":i,"position":pp,"normal":nn,"uv":uu,"index":ii,"origin":[tr.origin.x,tr.origin.y,tr.origin.z],"basis":[[tr.basis.x.x,tr.basis.x.y,tr.basis.x.z],[tr.basis.y.x,tr.basis.y.y,tr.basis.y.z],[tr.basis.z.x,tr.basis.z.y,tr.basis.z.z]]})
+  print("NATIVE_IMPORT meshes=",meshes," triangles=",tris," assigned=",JSON.stringify(roles))
+  assert(meshes==14 and tris==21654)
+- if enable:assert(roles.size()==13)
++ if enable:assert(roles.size()==14)
+  var cam=Camera3D.new();add_child(cam);cam.projection=Camera3D.PROJECTION_ORTHOGONAL;cam.size=22.1;cam.position=Vector3(44,23,-24 if args.has("back_view") else 26);cam.look_at(Vector3(0,11,1));cam.current=true
++ if args.has("hull_view"):
++  cam.size=13.9
++  cam.position=Vector3(-34 if args.has("hull_other_side") else 34,12.0,16.5)
++  cam.look_at(Vector3(0.0,5.9,-.5))
+  if args.has("deck_view"):
+   cam.size=10.5
+   cam.position=Vector3(16,15.4,6.4)
+@@ -54,5 +58,9 @@
+  if args.has("deck_view"):tag+="_deckview"
+  if args.has("deck_inspect"):tag+="_inspect"
+  if args.has("deck_detail"):tag+="_deckdetail"
++ if args.has("hull_view"):tag+="_hullview"
++ if args.has("hull_other_side"):tag+="_otherside"
++ if args.has("hull_detail"):tag+="_hulldetail"
++ if args.has("hull_overlay"):tag+="_hulloverlay"
+  var path="user://nau_native_"+tag+".png"
+  image.save_png(path);print("SAVED ",ProjectSettings.globalize_path(path));get_tree().quit()
+--- a/godot-games/sea-ledger/tools/nau_v7m_portable_review/verify_native.py
++++ b/godot-games/sea-ledger/tools/nau_v7m_portable_review/verify_native.py
+@@ -1,7 +1,7 @@
+ """Verify native Godot fixture arrays against the exact portable GLB (requires numpy)."""
+ import struct,json,numpy as np
+ from pathlib import Path
+-b=Path('nau_v7m_review.glb').read_bytes();n=struct.unpack_from('<I',b,12)[0];j=json.loads(b[20:20+n]);raw=b[28+n:]
++b=Path('nau_hull_v9b_review.glb').read_bytes();n=struct.unpack_from('<I',b,12)[0];j=json.loads(b[20:20+n]);raw=b[28+n:]
+ def acc(i):
+  a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];dt={5126:'<f4',5125:'<u4',5123:'<u2'}[a['componentType']];nc={'VEC3':3,'VEC2':2,'SCALAR':1}[a['type']];return np.frombuffer(raw,dtype=dt,count=a['count']*nc,offset=v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,nc)
+ nat=json.load(open('native_arrays.json'));lookup={(m['name'],i):p for m in j['meshes'] for i,p in enumerate(m['primitives'])}
+@@ -18,6 +18,6 @@
+  off=0 if x['name'].startswith('nau mizzen') else -2.491110324859619
+  assert abs(x['origin'][2]-off)<1e-6 and x['origin'][:2]==[0,0]
+  out.append({'name':x['name'],'surface':x['surface'],'triangles':len(A),'corner_position_max_m':float(pd.max()),'corner_uv_max':uv,'corner_normal_max':no,'source_missing_normal':'NORMAL' not in at,'source_offset_verified':True})
+-assert len(out)==17 and sum(x['triangles'] for x in out)==21654
+-report={'engine':'Godot 4.3 official 77dcf97d8','flag':64,'flag_source':'https://github.com/godotengine/godot/blob/4.3-stable/modules/gltf/gltf_document.cpp','triangle_order':'same, expected reversed winding','triangles':21654,'surfaces':17,'corner_position_max_m':max(x['corner_position_max_m'] for x in out),'corner_uv_max':max(x['corner_uv_max'] for x in out),'corner_normal_max':max(x['corner_normal_max'] for x in out),'all_source_offsets_verified':True,'surface_records':out}
++assert len(out)==18 and sum(x['triangles'] for x in out)==21654
++report={'engine':'Godot 4.3 official 77dcf97d8','flag':64,'flag_source':'https://github.com/godotengine/godot/blob/4.3-stable/modules/gltf/gltf_document.cpp','triangle_order':'same, expected reversed winding','triangles':21654,'surfaces':18,'corner_position_max_m':max(x['corner_position_max_m'] for x in out),'corner_uv_max':max(x['corner_uv_max'] for x in out),'corner_normal_max':max(x['corner_normal_max'] for x in out),'all_source_offsets_verified':True,'surface_records':out}
+ json.dump(report,open('native_geometry_receipt.json','w'),indent=2);print(report)

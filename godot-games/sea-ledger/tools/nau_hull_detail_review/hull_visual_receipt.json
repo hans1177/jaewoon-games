@@ -1,0 +1,46 @@
+{
+  "engine": "Godot 4.3 stable official 77dcf97d8",
+  "native_process_exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+  "portable_source_sha256": "4852d26e04c983cf515f42e3b932b31473ba32562e2f40a9022d9d64a744b313",
+  "candidate_sha256": "813e4045f5afed1e8b2f1857b96b336f7f40035646218a0378eb442194e279b9",
+  "patch_sha256": "a0e6af0229916b246566ac861c97c43c57c16956d19ac2e4c48c11c72eb22bf0",
+  "generated_mask_sha256": "b01584eaaabf232280f71bbe4c195caed148d7696aeea84f5ecdfaa777d96abe",
+  "images": {
+    "nau_native_shadow_after_clothcull_deckdetail_hullview.png": "932182834dcce57d00cd171163ab4739618c29359a8608a06302f26f65555409",
+    "nau_native_shadow_after_clothcull_deckdetail_hullview_hulldetail.png": "aa8516324ba0ccd4b4e3b9e7079c20dc8fc653c21f2084fefbadf34f64ab2da7",
+    "nau_native_shadow_after_clothcull_deckdetail_hullview_hulloverlay.png": "3448c7ab739d8f6999dc1fd96eb026c7b7c2ccd4f6c02426b37573cea3e7773f",
+    "nau_native_shadow_after_clothcull_deckdetail_hullview_otherside_hulloverlay.png": "e08b4afeec6b5f011e40cc1b6989bbef87fabb73c7d11a5c897545bb28f751b7"
+  },
+  "comparison": {
+    "dimensions": [
+      900,
+      585
+    ],
+    "same_camera_and_light": true,
+    "shadow_enabled": true,
+    "deck_v8b_preserved": true,
+    "square_cloth_backface_cull_preserved": true,
+    "changed_pixels": 95545,
+    "changed_pixels_over_8": 51917,
+    "max_channel_difference": 84,
+    "bbox_pixels_over_8_exclusive": [
+      115,
+      159,
+      900,
+      449
+    ],
+    "partition_only_base_vs_v9_changed_pixels": 2,
+    "partition_only_base_max_channel_difference": 27
+  },
+  "visual_review": {
+    "V9": "HOLD abrupt staircase patchwork",
+    "V9b": "review candidate: continuous curved seam direction, less smooth plank surface; visible improvement compared to baseline",
+    "remaining": "stylized source silhouette and mixed residual/white/cyan/fittings unchanged; not production/photoreal; no actual game or mobile proof"
+  }
+}
