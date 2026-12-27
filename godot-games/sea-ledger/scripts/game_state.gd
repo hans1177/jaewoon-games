@@ -1618,6 +1618,7 @@ func quest_progress(q: Dictionary) -> int:
 func _starter_progress(k: String, q: Dictionary) -> int:
 	match k:
 		"starter_crew": return saga.companions.size()
+		"starter_pet": return 0 if saga.get("pet", {}).is_empty() else 1
 		"starter_station": return 1 if saga.tour.get("seat") == true and not saga.stations.is_empty() else 0
 		"starter_support": return 1 if saga.stations.keys().any(func(st): return str(Saga.data().seat.get(str(saga.stations[st]), "")) == str(st)) else 0
 		"starter_cargo": return cargo_used()

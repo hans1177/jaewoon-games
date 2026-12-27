@@ -1,5 +1,5 @@
 extends Control
-## 놀이 방법 한 장(오너 2026-12-27 18:33 "규칙설명 필요"). 처음 앉으면 저절로 펴지고 "?" 로 다시 본다. 네 칸 그림 + 한 줄씩.
+## 놀이 방법 한 장(오너 2026-12-27 18:33 "규칙설명 필요"). 놀이판의 "놀이 방법" 단추로 언제든 펴고 닫는다(18:45). 네 칸 그림 + 한 줄씩.
 const PAGE := {"duel": 4, "pairs": 4, "lineup": 4}
 const Duel = preload("res://scripts/duel_rules.gd")
 var kind := ""
@@ -51,6 +51,12 @@ func open(k: String) -> void:
 	p.add_child(b)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
+
+
+func _gui_input(e: InputEvent) -> void:   # 아무 데나 누르면 닫힌다
+	if e is InputEventMouseButton and e.pressed:
+		accept_event()
+		queue_free()
 
 
 func _label(to: Control, s: String, r: Rect2, fs: int, c: Color, head: bool) -> void:

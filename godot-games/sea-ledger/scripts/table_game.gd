@@ -62,11 +62,16 @@ func stage(game := true) -> void:
 	x.pressed.connect(func(): closed.emit())
 	top.add_child(x)
 	if game and load("res://scripts/table_rules.gd").PAGE.has(game_kind()):
-		var ask_b := UISkin.button("?", "paper", Vector2(54, 48) * maxf(u, 0.72))
-		ask_b.position = Vector2(x.position.x - ask_b.custom_minimum_size.x - 8, 10)
-		ask_b.pressed.connect(show_rules)
-		top.add_child(ask_b)
-		if not load("res://scripts/table_rules.gd").seen(game_kind()) and DisplayServer.get_name() != "headless": show_rules.call_deferred()
+		rule_b = UISkin.button(L.t("TR_TITLE"), "ink", Vector2(134, 48) * maxf(u, 0.72))
+		rule_b.add_theme_font_size_override("font_size", int(17 * maxf(u, 0.76)))
+		rule_b.position = Vector2(x.position.x - rule_b.custom_minimum_size.x - 8, 10)
+		rule_b.pressed.connect(show_rules)
+		top.add_child(rule_b)
+		if not load("res://scripts/table_rules.gd").seen(game_kind()):   # 처음 하는 놀이: 단추가 반짝인다(저절로 펴지지는 않는다)
+			var tw := rule_b.create_tween().set_loops()
+			tw.tween_property(rule_b, "modulate", Color(1.7, 1.5, 1.0), 0.5).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(rule_b, "modulate", Color.WHITE, 0.5).set_trans(Tween.TRANS_SINE)
+			rule_b.set_meta("tw", tw)
 	var n := streak() if game else 0
 	if n >= 2:
 		heat(minf(0.8, n * 0.14))
@@ -377,11 +382,20 @@ func pause(s: float) -> void:
 
 ## 놀이 방법 한 장
 var rules: Control
+var rule_b: Button
 func show_rules() -> void:
-	if is_instance_valid(rules): return
+	if is_instance_valid(rules):
+		rules.queue_free()
+		return
+	if rule_b and rule_b.has_meta("tw"):
+		(rule_b.get_meta("tw") as Tween).kill()
+		rule_b.remove_meta("tw")
+		rule_b.modulate = Color.WHITE
 	rules = load("res://scripts/table_rules.gd").new()
 	top.add_child(rules)
 	rules.open(game_kind())
+	top.move_child(rule_b, -1)   # 단추를 다시 눌러 닫을 수 있게 위에 둔다
+	rule_b.z_index = 61
 
 func game_kind() -> String:
 	return str(get_script().resource_path.get_file().get_basename()).trim_prefix("table_")

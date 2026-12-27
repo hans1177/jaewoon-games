@@ -1941,3 +1941,48 @@ TR_LINEUP_3,맞으면 줄에 남아요. 틀리면 버려지고 새로 한 장 �
 TR_LINEUP_4,손을 먼저 비우면 이겨요.,First to empty the hand wins.,先に手札をなくせば勝ちです。,先出完手牌者胜。
 TR_LAST,점수 (끝자리),Last digit,和の末尾,和的尾数
 TR_SCORE,2+2장 3점 6장 5점 8장 8점,2+2 cards 3 · 6 cards 5 · 8 cards 8,2+2枚 3点 6枚 5点 8枚 8点,2+2张 3分 6张 5分 8张 8分
+TR_RANKS,족보,Ranks,役一覧,牌型
+PU_GO,강아지 보러 가기,Go see the puppy,子犬に会いに行く,去看小狗
+PU_HOLD,꾹 누르고 가만히 있어. 움직이면 겁먹어,Hold and stay still. Moving scares it,長押ししてじっと待つ。動くとおびえる,按住别动 一动它就害怕
+PU_RUB,살살 문질러 쓰다듬어,Rub gently to pet it,そっとなでる,轻轻抚摸
+PU_LOOK,이쪽을 쳐다본다,It looks your way,こちらを見ている,它看过来了
+PU_SNIFF,킁킁 냄새를 맡는다,Sniff sniff,くんくん匂いをかぐ,嗅了嗅
+PU_ATE,받아먹었다!,It ate the treat!,食べてくれた!,它吃了!
+PU_SPOOK,앗 놀랐나 봐,Oh it got scared,あっ驚いたみたい,啊 吓到它了
+PU_NAME,이름을 지어 줘,Give it a name,名前をつけよう,给它取个名字
+PU_NAMES,몽이/바람/보리/파도,Mango/Breeze/Barley/Wave,モコ/カゼ/ムギ/ナミ,毛毛/小风/麦子/浪花
+PU_COAT,털빛,Coat,毛色,毛色
+PU_COAT_0,얼룩,Patched,ぶち,花斑
+PU_COAT_1,밤빛,Chestnut,栗色,栗色
+PU_COAT_2,꿀빛,Honey,はちみつ色,蜜色
+PU_COAT_3,먹빛,Slate,墨色,墨色
+PU_OK,같이 가자!,Come with me!,一緒に行こう!,一起走吧!
+PU_JOIN,{name}가 따라나섰다!,{name} joins you!,{name}がついて来た!,{name}跟你走了!
+CB_TITLE,동료 배치판,Crew stations,仲間の配置,伙伴岗位
+CB_DESC,배 그림 위에서 누가 어떤 일을 맡을지 정한다,Decide who does what on a plan of your ship,船の図の上で役目を決める,在船图上安排各人职责
+CB_OPEN,배치하기,Assign,配置する,安排
+CB_AUTO,모두 제자리로,Best seats,全員適所へ,全部归位
+"CB_SUM","항해 속도 {a}
+포격 {b}
+치료 {c}","Speed {a}
+Gunnery {b}
+Healing {c}","航海速度 {a}
+砲撃 {b}
+治療 {c}","航速 {a}
+炮击 {b}
+治疗 {c}"
+CB_HINT,얼굴을 끌어 자리에 놓아. 금빛 테두리가 제자리야,Drag a face onto a station. A gold ring means a perfect fit,顔をつまんで席に置こう。金の輪が適所だ,把头像拖到岗位上。金圈表示最合适
+CB_REST,쉬는 동료,Off duty,休み中,休息中
+CB_FIT,제자리라 힘을 다 낸다,In the right place at full strength,適所で全力を出せる,岗位合适 全力发挥
+CB_WANT,{seat} 자리에 앉히면 힘이 두 배가 된다,Twice as effective at the {seat} station,{seat}の席なら力が倍になる,坐上{seat}岗位效果翻倍
+HA_BOW,활,Bow,弓,弓
+HA_CROSSBOW,석궁,Crossbow,石弓,弩
+HA_GUN,화승총,Matchlock,火縄銃,火绳枪
+HA_GIFT,사냥꾼이 {name}을 물려주었다,The hunter passed down a {name},狩人が{name}を譲ってくれた,猎人把{name}传给了你
+CH_DROP,화살은 휘어 떨어져. 멀수록 조금 위를 겨눠,Arrows drop as they fly. Aim a little higher when far,矢は落ちる。遠いほど少し上を狙え,箭会下坠 越远越要瞄高一点
+FT_NET,그물,Net,網,渔网
+FT_SPEAR,작살,Harpoon,銛,鱼叉
+FT_NET_HINT,그물: 작은 물고기 떼에 넓게 던져,Net: cast wide over small fish,網は小魚の群れに広く投げる,渔网 撒向小鱼群
+FT_SPEAR_HINT,작살: 큰 물고기가 헤엄치는 앞쪽을 노려,Harpoon: aim ahead of a big fish,銛は大きな魚の進む先を狙う,鱼叉 瞄准大鱼前方
+FT_SMALL,작은 고기는 그물로 잡아야 해,Small fish need a net,小魚は網で獲ろう,小鱼要用网捕
+FT_GRAZE,스쳐 꽂혔다,A grazing hit,かすって刺さった,擦中了

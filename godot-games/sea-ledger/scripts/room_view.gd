@@ -604,10 +604,8 @@ func _home() -> void:
 	gl.metallic = 0.85
 	box(gl, Vector3(X - 0.34, 0.6 if low else 0.75, 0.30), Vector3(X - 0.31, 1.2 if low else 1.75, 0.72))
 	_rug(Vector3(0, 0, 0.3), 1.7, 1.05)
-	if ResourceLoader.exists("res://assets/beasts/dog.glb"):
-		var b = load("res://scripts/beast.gd").new()
-		vp.add_child(b)
-		b.build("dog", 4 if nar else 10)
+	if not GameState.saga.get("pet", {}).is_empty():   # 친해진 내 강아지
+		var b = load("res://scripts/puppy_view.gd").make(vp, 4 if nar else 10)
 		b.position = Vector3(-X + 2.6, 0.02, -1.35)
 		b.rotation.y = 0.9
 		b.play("lie" if b.clips.has("lie") else "idle")

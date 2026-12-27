@@ -9,7 +9,6 @@ const Scene = preload("res://scripts/explore_scene.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Beast = preload("res://scripts/beast.gd")
 const M := 0.36            # 원판 스터드 → 미터
-const RELOAD := 2.3
 # 사냥터 이름 → 땅 모양(항구 풍경보다 사냥터가 먼저)
 const GROUND := [["습지", {"veg": "temperate", "form": "flat"}], ["사구", {"veg": "heath", "form": "dune"}], ["관목", {"veg": "med", "form": "hills"}], ["툰드라", {"veg": "boreal", "form": "flat"}], ["침엽수", {"veg": "boreal", "form": "hills"}],
 	["밀림", {"veg": "jungle", "form": "hills"}], ["열대림", {"veg": "jungle", "form": "flat"}], ["산호숲", {"veg": "palm", "form": "flat"}], ["초원", {"veg": "savanna", "form": "flat"}], ["사바나", {"veg": "savanna", "form": "flat"}], ["서고츠", {"veg": "jungle", "form": "ridge"}],
@@ -80,7 +79,6 @@ func open(r: Dictionary) -> void:
 	cam = Camera3D.new()
 	cam.fov = 62.0
 	vp.add_child(cam)
-	_gun()
 	hud = Control.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,7 +95,13 @@ func open(r: Dictionary) -> void:
 	pad = Pad.new()
 	pad.keys = [{"id": "shoot", "label": "PP_SHOOT", "icon": "shoot", "at": Vector2(92, 104), "r": 56, "axis": JOY_AXIS_TRIGGER_RIGHT},
 		{"id": "crouch", "label": "PP_CROUCH", "icon": "crouch", "at": Vector2(214, 72), "r": 38, "joy": JOY_BUTTON_B, "key": KEY_C, "toggle": true}]
-	pad.down.connect(func(id): if id == "shoot": aiming = true)
+	var ok_arms := unlocked()
+	arm = str(L._load_settings().get("hunt_arm", "")) if not run.get("lesson", false) else "bow"
+	if not ok_arms.has(arm): arm = ok_arms[-1]
+	if ok_arms.size() > 1: pad.keys.append({"id": "swap", "label": "HA_" + arm.to_upper(), "icon": "swap", "at": Vector2(196, 172), "r": 34, "joy": JOY_BUTTON_Y, "key": KEY_Q})
+	pad.down.connect(func(id):
+		if id == "shoot": aiming = true
+		elif id == "swap": _swap_arm())
 	pad.up.connect(func(id):
 		if id == "shoot" and aiming:
 			aiming = false
@@ -114,6 +118,13 @@ func open(r: Dictionary) -> void:
 	ask.pressed.connect(_teach)
 	add_child(ask)
 	px = ex.path_x(z)
+	_gun()
+	_arm_key()
+	for q in ["crossbow", "gun"]:   # 새 무기를 물려받은 첫날
+		if ok_arms.has(q) and not Coach.seen("arm_" + q) and not run.get("lesson", false):
+			L._save_settings({"taught_arm_" + q: true, "hunt_arm": q})
+			stamp = L.t("HA_GIFT", {"name": L.t("HA_" + q.to_upper())})
+			stamp_t = -0.4
 	ptr = get_viewport_rect().size * Vector2(0.5, 0.45)
 	for i in 3:
 		_spawn()
@@ -131,7 +142,7 @@ func _teach() -> void:
 		{"say": "CH_LOOK", "at": func(): return size * Vector2(0.62, 0.52), "drag": Vector2(90, 0), "done": func(): return absf(angle_difference(yaw, o.y)) > 0.25},
 		{"say": "CH_AIM", "glow": "shoot", "done": func(): return aiming and hold > 0.9},
 		{"say": "CH_FIRE", "glow": "shoot", "done": func(): return fired > o.f},
-		{"say": "CH_HEAD", "info": true},
+		{"say": "CH_DROP" if arm == "bow" else "CH_HEAD", "info": true},
 		{"say": "CH_BEAST", "info": true}], L.t("CO_HUNTER"), _coach_face("hunter"), pad)
 
 
@@ -143,6 +154,36 @@ static func _coach_face(id: String) -> Texture2D:
 
 ## 머스킷: 오른쪽 아래에 총열만 보인다
 var gun: Node3D
+## 무기 셋(오너 2026-12-27 19:02): 활은 조용하지만 화살이 휘어 떨어지고, 석궁은 흔들리지 않지만 느리고, 화승총은 곧고 멀지만 다 달아난다.
+## 잡는 힘(급소 한 방·몸통 한 칸)과 보상은 셋이 같다. 여는 때: 활 처음부터 · 석궁 여덟 마리 · 화승총 숙련(원판 등급 20)
+const ARM := {"bow": {"load": 1.2, "noise": 7.0, "v": 44.0, "drop": 7.5}, "crossbow": {"load": 3.4, "noise": 16.0, "v": 66.0, "drop": 6.0}, "gun": {"load": 2.3, "noise": 48.0, "v": 0.0, "drop": 0.0}}
+var arm := "bow"
+var arrows: Array = []     # 날아가는 화살 {n, p, v, t}
+var cord: MeshInstance3D   # 당기는 활시위
+var nock: Node3D           # 메긴 화살
+var tips: Array = []
+static func unlocked() -> Array:
+	var l: Array = ["bow"]
+	if GameState.Life.count("hunt") >= 8: l.append("crossbow")
+	if int(GameState.Life.rank("hunt").i) >= 1: l.append("gun")
+	return l
+
+func _swap_arm() -> void:
+	var l := unlocked()
+	if l.size() < 2 or aiming: return
+	arm = l[(l.find(arm) + 1) % l.size()]
+	L._save_settings({"hunt_arm": arm})
+	gun.queue_free()
+	_gun()
+	load_t = 0.6
+	Sfx.play("wear", -4.0)
+	_say(L.t("HA_" + arm.to_upper()))
+	_arm_key()
+
+func _arm_key() -> void:
+	for q in pad.keys:
+		if q.id == "swap": q.label = "HA_" + arm.to_upper()
+		elif q.id == "shoot": q.icon = {"gun": "shoot"}.get(arm, arm)
 func _match_mat() -> Material:   # 화승: 꼰 삼끈
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.34, 0.28, 0.19)
@@ -151,6 +192,9 @@ func _match_mat() -> Material:   # 화승: 꼰 삼끈
 func _gun() -> void:
 	gun = Node3D.new()
 	cam.add_child(gun)
+	if arm != "gun":
+		_bow()
+		return
 	var m0: Node3D = (load("res://assets/people/arm_matchlock_musket.glb") as PackedScene).instantiate()
 	for n in m0.find_children("*", "MeshInstance3D", true, false):
 		(n as MeshInstance3D).material_override = load("res://scripts/human.gd").worn(str(n.name), "matchlock_musket") if str(n.name) != "rope" else _match_mat()
@@ -194,6 +238,136 @@ func _gun() -> void:
 	smoke.mesh = q
 	smoke.position = Vector3(0, 0, -1.25)
 	gun.add_child(smoke)
+
+
+## 활과 석궁: 고장 활 모형 그대로. 시위는 당기는 만큼 뒤로 간다
+func _bow() -> void:
+	var H = load("res://scripts/human.gd")
+	var name_: String = "crossbow" if arm == "crossbow" else str(H.NATION_BOW.get(GameState.nation_id, "english_longbow"))
+	var m0: Node3D = (load("res://assets/people/arm_%s.glb" % name_) as PackedScene).instantiate()
+	var rope := AABB()
+	for n in m0.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.material_override = H.worn(str(mi.name), name_) if str(mi.name) != "rope" else _match_mat()
+		if str(mi.name) == "rope":
+			rope = mi.get_aabb()
+			if arm == "bow": mi.visible = false
+	gun.add_child(m0)
+	if arm == "crossbow":
+		m0.basis = Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)) * Basis.from_scale(Vector3.ONE * 1.15)   # 총처럼 앞으로 눕혀 겨눈다
+		m0.position = Vector3(-0.02, -0.02, -0.32)
+		nock = _arrow_mesh(0.36)
+		nock.position = Vector3(-0.02, 0.028, -0.40)
+	else:
+		var back := signf(rope.get_center().x) if absf(rope.get_center().x) > 0.01 else 1.0   # 시위가 사수 쪽(+z)
+		var k := 0.62
+		m0.basis = Basis(Vector3(0, 0, back), Vector3(0, 1, 0), Vector3(-back, 0, 0)).rotated(Vector3(0, 0, -1), 0.32) * Basis.from_scale(Vector3.ONE * k)
+		m0.position = Vector3(-0.10, 0.03, -0.62)
+		var x := rope.get_center().x
+		for y in [rope.position.y, rope.end.y]: tips.append(m0.position + m0.basis * Vector3(x, y, 0))
+		if tips.size() > 2: tips = tips.slice(-2)
+		cord = MeshInstance3D.new()
+		cord.mesh = ImmediateMesh.new()
+		cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var cm := StandardMaterial3D.new()
+		cm.albedo_color = Color(0.86, 0.80, 0.66)
+		cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cord.material_override = cm
+		gun.add_child(cord)
+		nock = _arrow_mesh(0.62)
+	gun.add_child(nock)
+
+
+static func _arrow_mesh(ln: float) -> Node3D:   # 촉이 -z
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var F = load("res://scripts/port_folk.gd")
+	F._tube(s, [Vector3.ZERO, Vector3(0, 0, -ln)], 0.0045, Color("b08a58"), 6)
+	F._tube(s, [Vector3(0, 0, -ln), Vector3(0, 0, -ln - 0.05)], 0.008, Color("6a6c70"), 5)
+	for i in 3:
+		var a := TAU * i / 3.0
+		var d := Vector3(cos(a), sin(a), 0) * 0.026
+		for q in [[Vector3(0, 0, -0.02), d + Vector3(0, 0, -0.03), d * 0.7 + Vector3(0, 0, -0.10)], [Vector3(0, 0, -0.02), d * 0.7 + Vector3(0, 0, -0.10), Vector3(0, 0, -0.13)]]:
+			for v in q:
+				s.set_color(Color("e8e0cc"))
+				s.set_normal(Vector3.UP)
+				s.add_vertex(v)
+	var mi := MeshInstance3D.new()
+	mi.mesh = s.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var n := Node3D.new()
+	n.add_child(mi)
+	return n
+
+
+func _bow_tick() -> void:   # 시위와 화살
+	if arm == "gun" or nock == null: return
+	nock.visible = load_t <= 0.25
+	if arm != "bow" or tips.size() < 2: return
+	var u := clampf(hold / 0.85, 0.0, 1.0) if aiming else 0.0
+	var mid: Vector3 = (tips[0] + tips[1]) * 0.5
+	var pull := Vector3(mid.x + 0.02, mid.y, mid.z + 0.03 + 0.30 * u)
+	nock.position = pull
+	var im: ImmediateMesh = cord.mesh
+	im.clear_surfaces()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q in [[tips[0], pull], [pull, tips[1]]]:
+		var side := Vector3(0.0016, 0, 0)
+		for v in [q[0] - side, q[0] + side, q[1] + side, q[0] - side, q[1] + side, q[1] - side]: im.surface_add_vertex(v)
+	im.surface_end()
+
+
+func _loose(o: Vector3, dir: Vector3) -> void:   # 화살을 놓는다
+	var a: Dictionary = ARM[arm]
+	var u := clampf(hold / 0.85, 0.35, 1.0) if arm == "bow" else 1.0
+	var n := _arrow_mesh(0.62 if arm == "bow" else 0.36)
+	ex.add_child(n)
+	arrows.append({"n": n, "p": o + dir * 0.6 + Vector3(0, -0.04, 0), "v": dir * float(a.v) * u, "t": 0.0, "g": float(a.drop)})
+
+
+func _fly(d: float) -> void:
+	for w in arrows.duplicate():
+		var p0: Vector3 = w.p
+		w.v.y -= w.g * d
+		w.p += w.v * d
+		w.t += d
+		var seg: Vector3 = w.p - p0
+		w.n.position = w.p
+		w.n.look_at(ex.to_global(w.p + w.v), Vector3.UP if absf(w.v.normalized().y) < 0.95 else Vector3.RIGHT)
+		var hit := _aimed(ex.to_global(p0), seg.normalized(), seg.length())
+		if not hit.is_empty():
+			arrows.erase(w)
+			w.n.queue_free()
+			_hit(hit.b, hit.head)
+		elif w.p.y < ex.ground(w.p.x, w.p.z) or w.t > 4.0:   # 땅에 꽂혀 남는다. 가까이 떨어지면 짐승이 고개를 든다
+			arrows.erase(w)
+			_say(L.t("HV_MISS"))
+			Sfx.play("drop", -10.0, 1.4)
+			for b in beasts:
+				if b.st in ["graze", "walk"] and b.n.position.distance_to(w.p) < 6.0: _state(b, "alert", randf_range(0.8, 1.5))
+
+
+## 이 선분이 처음 닿는 짐승 {b, head, d}
+func _aimed(o: Vector3, dir: Vector3, far := 1e9) -> Dictionary:
+	var best := {}
+	var bd := far
+	for b in beasts:
+		if b.st in ["dead", "gone"]: continue
+		var f := Vector3(sin(b.n.rotation.y), 0, cos(b.n.rotation.y))
+		var p: Vector3 = b.n.position
+		for s in [[p + f * b.len * 0.38 + Vector3(0, b.h * 0.84, 0), b.h * 0.17, true], [p + f * b.len * 0.12 + Vector3(0, b.h * 0.56, 0), b.h * 0.30, false], [p - f * b.len * 0.18 + Vector3(0, b.h * 0.54, 0), b.h * 0.29, false]]:
+			var q := _ray(o, dir, s[0], s[1] + 0.06)
+			if q > 0.0 and (q < bd or (s[2] and not best.is_empty() and best.b == b and not best.head and q < far)):
+				bd = q
+				best = {"b": b, "head": s[2]}
+	return best
 
 
 # ---------- 짐승 ----------
@@ -436,49 +610,43 @@ func _run(b: Dictionary) -> void:
 
 # ---------- 쏘기 ----------
 func _sway() -> Vector2:
-	var k := 26.0 if not aiming else (lerpf(20.0, 3.0, clampf(hold / 0.9, 0, 1)) + maxf(0.0, hold - 2.4) * 9.0)
+	var k := 26.0 if not aiming else (lerpf(20.0, 3.0, clampf(hold / 0.9, 0, 1)) + (0.0 if arm == "crossbow" else maxf(0.0, hold - (3.2 if arm == "bow" else 2.4)) * 9.0))   # 석궁은 오래 겨눠도 떨리지 않는다
 	return Vector2(sin(t * 1.9) + 0.4 * sin(t * 4.7), cos(t * 1.5) + 0.4 * cos(t * 5.1)) * k * (1.0 + creep)
 
 
 func _fire() -> void:
 	if load_t > 0.0 or over or not kcam.is_empty():
 		return
-	load_t = RELOAD
+	load_t = float(ARM[arm].load)
 	fired += 1
-	flash = 1.0
-	shake = 0.55
-	smoke.restart()
-	Sfx.play("shot")
-	ex.wild.startle(cam.global_position + Vector3(0, 0, -22))
-	ex.wild.blast(cam.global_position - cam.global_basis.z * 3.0)
-	get_tree().create_timer(0.9).timeout.connect(func(): if not over: Sfx.play("reload", -4.0))
+	flash = 1.0 if arm == "gun" else 0.0
+	shake = 0.55 if arm == "gun" else 0.12
 	var at := (ptr + _sway()) * Vector2(vp.size) / size
 	var o := cam.project_ray_origin(at)
 	var dir := cam.project_ray_normal(at)
-	var best := {}
-	var bd := 1e9
-	var head := false
-	for b in beasts:
-		if b.st in ["dead", "gone"]:
-			continue
-		var f := Vector3(sin(b.n.rotation.y), 0, cos(b.n.rotation.y))
-		var p: Vector3 = b.n.position
-		for s in [[p + f * b.len * 0.38 + Vector3(0, b.h * 0.84, 0), b.h * 0.17, true], [p + f * b.len * 0.12 + Vector3(0, b.h * 0.56, 0), b.h * 0.30, false], [p - f * b.len * 0.18 + Vector3(0, b.h * 0.54, 0), b.h * 0.29, false]]:
-			var q := _ray(o, dir, s[0], s[1] + 0.06)
-			if q > 0.0 and (q < bd or (s[2] and best == b and not head)):
-				bd = q
-				best = b
-				head = s[2]
-	for b in beasts:   # 총소리에 놀람
-		if b != best and b.st in ["graze", "walk", "alert"] and (b.n.position - cam.position).length() < 48.0:
-			if str(b.sp.act) == "charge" and randf() < 0.6:
-				_state(b, "threat", 1.3)
-			else:
-				_run(b)
-	if best.is_empty():
+	var hit := {}
+	if arm == "gun":
+		smoke.restart()
+		Sfx.play("shot")
+		ex.wild.startle(cam.global_position + Vector3(0, 0, -22))
+		ex.wild.blast(cam.global_position - cam.global_basis.z * 3.0)
+		get_tree().create_timer(0.9).timeout.connect(func(): if not over: Sfx.play("reload", -4.0))
+		hit = _aimed(o, dir)
+	else:
+		Sfx.play("whoosh", -5.0, 1.5 if arm == "bow" else 1.2)
+		if arm == "crossbow":
+			Sfx.play("lever", -4.0, 1.2)
+			get_tree().create_timer(1.6).timeout.connect(func(): if not over: Sfx.play("lever", -8.0, 0.8))
+		_loose(o, dir)
+	for b in beasts:   # 쏘는 소리에 놀람: 활은 바로 곁만, 총은 멀리까지
+		if (hit.is_empty() or b != hit.b) and b.st in ["graze", "walk", "alert"] and (b.n.position - cam.position).length() < float(ARM[arm].noise):
+			if str(b.sp.act) == "charge" and randf() < 0.6: _state(b, "threat", 1.3)
+			else: _run(b)
+	if arm != "gun": return
+	if hit.is_empty():
 		_say(L.t("HV_MISS"))
 		return
-	_hit(best, head)
+	_hit(hit.b, hit.head)
 
 
 func _ray(o: Vector3, d: Vector3, c: Vector3, r: float) -> float:
@@ -538,6 +706,8 @@ func _process(d: float) -> void:
 		load_t = maxf(0.0, load_t - d)
 		hold = hold + d if aiming else 0.0
 		_move(d)
+		_bow_tick()
+		_fly(d)
 		for b in beasts:
 			if b.st != "gone" and not (coach.active() and b.st in ["alert", "threat", "charge"]):
 				_think(b, d)
@@ -600,10 +770,11 @@ func _move(d: float) -> void:
 	gun.visible = true
 	var g := cam.project_ray_normal(ptr * Vector2(vp.size) / vs)
 	gun.position = Vector3(0.20 if not aiming else 0.09, -0.21 if not aiming else -0.13, -0.45 + flash * 0.10)
+	if arm == "bow": gun.position = Vector3(0.24 if not aiming else 0.16, -0.24 if not aiming else -0.12, -0.10)
 	gun.look_at(gun.global_position + g, Vector3.UP)
-	if load_t > 0.0 and load_t < RELOAD - 0.25:
-		gun.position.y -= 0.16 * sin(clampf(load_t / RELOAD, 0, 1) * PI)
-		gun.rotation.x += 0.5 * sin(clampf(load_t / RELOAD, 0, 1) * PI)
+	if load_t > 0.0 and load_t < float(ARM[arm].load) - 0.25:
+		gun.position.y -= 0.16 * sin(clampf(load_t / float(ARM[arm].load), 0, 1) * PI)
+		gun.rotation.x += 0.5 * sin(clampf(load_t / float(ARM[arm].load), 0, 1) * PI)
 
 
 ## 탄환을 따라 날아가 쓰러지는 순간을 천천히 돈다
@@ -649,7 +820,7 @@ func _draw_hud() -> void:
 			hud.draw_line(p + v * r * 0.45, p + v * r, c, 2.0, true)
 		hud.draw_circle(p, 2.0, c)
 		if not ready:
-			hud.draw_arc(p, r + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - load_t / RELOAD), 32, Color(1, 0.8, 0.4, 0.9), 3.0, true)
+			hud.draw_arc(p, r + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - load_t / float(ARM[arm].load)), 32, Color(1, 0.8, 0.4, 0.9), 3.0, true)
 	else:   # 영화 띠
 		var h := s.y * 0.09
 		hud.draw_rect(Rect2(0, 0, s.x, h), Color.BLACK)

@@ -7,7 +7,7 @@ extends Node
 ## 이름이 바뀐 더 좋은 녹음: 예전 이름으로 불러도 새 소리가 난다
 const BETTER := {"paper": "page", "coin": "coins"}
 ## 화면 스크립트 → [음악, 자연 소리]. "" 는 끄기, "=" 는 아래 화면 것을 그대로
-const VIEW := {"title_ui": ["title", ""], "sea_battle_view": ["battle", "amb_sea"], "land_battle": ["battle", ""], "duel": ["battle", ""], "hunt_view": ["wild", "amb_forest"], "herd_view": ["wild", "amb_forest"], "explore_view": ["wild", "amb_forest"],
+const VIEW := {"title_ui": ["title", ""], "sea_battle_view": ["battle", "amb_sea"], "land_battle": ["battle", ""], "duel": ["battle", ""], "hunt_view": ["wild", "amb_forest"], "herd_view": ["wild", "amb_forest"], "puppy_view": ["home", "amb_port"], "explore_view": ["wild", "amb_forest"],
 	"fishing_view": ["sea", "amb_sea"], "work_view": ["work", "work"], "room_view": ["room", "room"], "table_game": ["tavern", "amb_tavern"], "table_duel": ["tavern", "amb_tavern"], "table_pairs": ["tavern", "amb_tavern"], "table_lineup": ["tavern", "amb_tavern"]}
 const LAND := {"atlantic_europe": "europe", "mediterranean": "europe", "north_sea": "north", "red_sea": "middle_east", "west_africa": "middle_east", "east_africa": "middle_east", "south_asia": "india", "east_asia": "east_asia", "southeast_asia": "southeast_asia", "americas": "americas"}   # 아프리카 음악은 아직 없어 가까운 고장 것을 쓴다
 const IBERIA := ["portugal", "spain", "castile"]
@@ -76,6 +76,18 @@ func play(name: String, db := 0.0, pitch := 1.0) -> void:
 	if name in ["win", "lose"] and db >= 0.0 and views.any(func(v): return is_instance_valid(v) and v.get_script() and v.get_script().resource_path.get_file().contains("battle")): sting(name)
 
 
+## 사람 목소리 한마디: 음악을 잠깐 낮춘다
+var _voice: AudioStreamPlayer
+func speak(s: AudioStream) -> void:
+	if muted or s == null: return
+	if _voice == null:
+		_voice = AudioStreamPlayer.new()
+		add_child(_voice)
+	_voice.stream = s
+	_voice.volume_db = linear_to_db(maxf(0.001, vol_sfx)) + 1.0
+	_voice.play()
+
+
 ## 크게 이기고 졌을 때 잠깐 울리는 가락
 func sting(id: String) -> void:
 	_start(0, id, false)
@@ -88,7 +100,7 @@ func _process(d: float) -> void:
 	for i in 4:   # 서서히 섞기
 		var a: AudioStreamPlayer = decks[i]
 		var k := i / 2
-		var full := (vol_music if k == 0 else vol_sfx * 0.55) if i % 2 == on[k] and now[k] != "" else 0.0
+		var full := (vol_music * (0.45 if _voice and _voice.playing else 1.0) if k == 0 else vol_sfx * 0.55) if i % 2 == on[k] and now[k] != "" else 0.0
 		var v := move_toward(db_to_linear(a.volume_db), full, d / FADE)
 		a.volume_db = linear_to_db(maxf(v, 0.0001))
 		if v <= 0.001 and a.playing and full == 0.0: a.stop()

@@ -4,7 +4,7 @@ extends RefCounted
 
 const KINDS := ["deliver", "visit", "win", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "choice", "quests_done", "history", "people", "people_talk", "war_clear", "duel_leader",
 	"catch", "hunt", "harvest", "craft", "cook",
-	"starter_crew", "starter_station", "starter_support", "starter_cargo", "starter_profit", "starter_repair", "starter_supply", "starter_explore", "starter_fame", "starter_title", "starter_event"]
+	"starter_crew", "starter_pet", "starter_station", "starter_support", "starter_cargo", "starter_profit", "starter_repair", "starter_supply", "starter_explore", "starter_fame", "starter_title", "starter_event"]
 # 원판 AUTO_KINDS 중 고도판 종류: 수락 없이 상태로 진행도 계산
 const AUTO := ["visit", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "quests_done", "history", "people", "people_talk", "war_clear", "duel_leader"]
 # 원판 ACTION_BOUND: 실제 행동으로 시작해야 진행이 쌓임
@@ -26,12 +26,20 @@ static func text(q: Dictionary, field: String) -> String:
 	var ko := str(q.get(field, "")) if q.get(field) != null else ""
 	if L.lang == "ko":
 		return L.josa(ko)
+	if swap().has(str(q.get("id", ""))) and _swap[str(q.id)].get(L.lang, {}).has(field): return str(_swap[str(q.id)][L.lang][field])
 	if not _i18n_loaded:
 		_i18n_loaded = true
 		var f := FileAccess.open("res://data/quests_i18n.json", FileAccess.READ)
 		if f:
 			_i18n = JSON.parse_string(f.get_as_text())
 	return str(_i18n.get(str(q.get("id", "")), {}).get(L.lang, {}).get(field, ko))
+
+
+## 스팀판에서 이야기만 바꾼 의뢰(data/quest_swap.json). 보상과 차례는 원판 그대로
+static var _swap: Dictionary = {}
+static func swap() -> Dictionary:
+	if _swap.is_empty(): _swap = JSON.parse_string(FileAccess.get_file_as_string("res://data/quest_swap.json"))
+	return _swap
 
 
 static func all() -> Array:
@@ -42,6 +50,7 @@ static func all() -> Array:
 		followups = d.get("followups", {})
 		new_world = d.get("newWorld", {})
 		for q in _all:
+			if swap().has(str(q.id)): (q as Dictionary).merge(_swap[str(q.id)].ko, true)
 			_by[str(q.id)] = q
 	return _all
 
