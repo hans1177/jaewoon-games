@@ -1,0 +1,552 @@
+{
+  "version": 1,
+  "source_commit": "e59c1cde34aae0e2c46399ba74191863e2554261",
+  "source_docs": {
+    "ASSET_SOURCES.md": "3a46c9a51361d840b3e7fa7cc597b06ad37532d1",
+    "tools/photo_materials.py": "c563808c0855c29c20b40d9201f477e6246ebe11",
+    "tools/people/README.md": "78d987e89677b80d260036d3fdeacffc1d73d603",
+    "scripts/sea_kit.gd": "66cc1e3783f940bd8a8a3d5916e91f46889362fa",
+    "scripts/human.gd": "6c1b3e35137bb707c741cd836b1cc7783aa9bb7f"
+  },
+  "budgets": {
+    "near": {
+      "max_resolution": 512,
+      "keep_channels": [
+        "base_color",
+        "normal",
+        "roughness",
+        "metallic"
+      ]
+    },
+    "medium": {
+      "max_resolution": 256,
+      "keep_channels": [
+        "base_color",
+        "normal"
+      ]
+    },
+    "far": {
+      "max_resolution": 128,
+      "keep_channels": [
+        "base_color"
+      ]
+    }
+  },
+  "sources": {
+    "wood_dif": {
+      "path": "assets/env/one_wood.webp",
+      "sha256": "be3cb0a4860e36a624151e2cc131e5ab61d457ad16a0f692c7d14ec63eb6cf6a",
+      "git_blob": "fcc2f9a854fc6a697a7a4b1d4a2b2c8936c0c184",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 36086,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven raw_plank_wall",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py single-map extraction"
+    },
+    "wood_nor": {
+      "path": "assets/env/one_wood_n.webp",
+      "sha256": "02a8070ad7086e5af39c2b51da018bd0e5fe5c0753155456fe07bfa05296e7b3",
+      "git_blob": "cf45d19b593d48c832c2b1e639a2fab8b247ee61",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 22026,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven raw_plank_wall",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py single-map extraction"
+    },
+    "stone_dif": {
+      "path": "assets/env/one_stone.webp",
+      "sha256": "f34391622a4ef9f40f6d4679dbe7e28bfad59d70a6a9406145cc274690e3d56d",
+      "git_blob": "5f7c39e44e189377ccf3dd07a3387a85b43223ee",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 76806,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven old_stone_wall",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py single-map extraction"
+    },
+    "stone_nor": {
+      "path": "assets/env/one_stone_n.webp",
+      "sha256": "4ca037018950aa363412c9159f73c8a73bd13e646f7ca68e634ae7a11e8f2819",
+      "git_blob": "fd540d776807bb1873a05db07ff7e54e426387d8",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 95626,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven old_stone_wall",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py single-map extraction"
+    },
+    "cloth_dif": {
+      "path": "assets/env/one_cloth.webp",
+      "sha256": "51c75d1f64c01ce4e5b5cb14a130fb55b24f4141d6346d8717c2d6d6e6f2205f",
+      "git_blob": "d49e68e76892299474e563f7592e6ca50d3e66c7",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 56754,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven rough_linen",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py single-map extraction"
+    },
+    "cloth_nor": {
+      "path": "assets/env/one_cloth_n.webp",
+      "sha256": "3ceae5b790657024d58ccf5c651675e98b04c2345f6378cde0e6b4180f0e4ec5",
+      "git_blob": "df7e48b0cc5c5f5c43a37585e91e1531dcb6d57c",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 22134,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven rough_linen",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py single-map extraction"
+    },
+    "packed": {
+      "path": "assets/env/mat_normal.webp",
+      "sha256": "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a",
+      "git_blob": "019f4e3766647578a69498a44088531703c61248",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "bytes": 1293696,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven 16-material atlas",
+      "provenance": "ASSET_SOURCES.md; tools/photo_materials.py: RG=normal XY, B=roughness, 4x4 tiles 512px"
+    },
+    "fab_linen_dif": {
+      "path": "assets/people/tex/fab_linen_dif.jpg",
+      "sha256": "bb2058c56b468df15c83c0d3fb6526c4e6cb60749ba107acbe1812cd282901a7",
+      "git_blob": "6a3e8a90386b8e9ebe806276378527932379f733",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "bytes": 37106,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven CC0 project linen set; exact upstream slug not identified in README",
+      "provenance": "ASSET_SOURCES.md; tools/people/README.md; scripts/human.gd fabric()"
+    },
+    "fab_linen_nor": {
+      "path": "assets/people/tex/fab_linen_nor.jpg",
+      "sha256": "f53155d6bc387cf26301a8d5e5fbefca1e8a52b940a4b4fd5f730a8c83809373",
+      "git_blob": "10fc2a6c1d36b5dd2712335f95e295893376d738",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 40057,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven CC0 project linen set; exact upstream slug not identified in README",
+      "provenance": "ASSET_SOURCES.md; tools/people/README.md; scripts/human.gd fabric()"
+    },
+    "fab_linen_rou": {
+      "path": "assets/people/tex/fab_linen_rou.jpg",
+      "sha256": "2399bc169e0262f353a25582554958d74caf0b052ee9bb2b26921da13b2da59d",
+      "git_blob": "0aa881404696f753fb54c4011b0b24b58b44b636",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "bytes": 96982,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven CC0 project linen set; exact upstream slug not identified in README",
+      "provenance": "ASSET_SOURCES.md; tools/people/README.md; scripts/human.gd fabric()"
+    },
+    "fab_leather_dif": {
+      "path": "assets/people/tex/fab_leather_dif.jpg",
+      "sha256": "3a98db98ffbd83c915bc9f5a7938c18991982e8e23226c6fb1476071df93416e",
+      "git_blob": "5424e28b5d05f08b3fda75ba347eeb7bd78373dc",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "bytes": 96657,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven CC0 project leather set; exact upstream slug not identified in README",
+      "provenance": "ASSET_SOURCES.md; tools/people/README.md; scripts/human.gd fabric()"
+    },
+    "fab_leather_nor": {
+      "path": "assets/people/tex/fab_leather_nor.jpg",
+      "sha256": "d25aacda6b8f692b013a5d85fa381bbbe1c7fb5e29633722dff1545eee819b6c",
+      "git_blob": "c1b9aaff321bd139198ee111127feb6a914f8e36",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 36549,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven CC0 project leather set; exact upstream slug not identified in README",
+      "provenance": "ASSET_SOURCES.md; tools/people/README.md; scripts/human.gd fabric()"
+    },
+    "fab_leather_rou": {
+      "path": "assets/people/tex/fab_leather_rou.jpg",
+      "sha256": "4fa0a165648922c280c0f7b5d3f913d78eacd1f410d796be4fdd02738c71d027",
+      "git_blob": "2ee1b5fa2368ffeab179f4ced76c2d198619973f",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "L",
+      "bytes": 112442,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven CC0 project leather set; exact upstream slug not identified in README",
+      "provenance": "ASSET_SOURCES.md; tools/people/README.md; scripts/human.gd fabric()"
+    }
+  },
+  "roles": {
+    "wood_plank": {
+      "maps": {
+        "base_color": {
+          "source": "wood_dif",
+          "color_space": "sRGB"
+        },
+        "normal": {
+          "source": "wood_nor",
+          "color_space": "linear",
+          "normal_convention": "OpenGL tangent +Y"
+        },
+        "roughness": {
+          "source": "packed",
+          "color_space": "linear",
+          "crop": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "component": "B"
+        },
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.62,
+          0.42,
+          0.26,
+          1
+        ],
+        "roughness_fallback": 0.85,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U along the horizontal board grain",
+        "V across boards"
+      ],
+      "suggested_tile_m": [
+        0.8,
+        0.8
+      ],
+      "quality": "verified_reusable_maps",
+      "warning": "Neutralized photo of joined planks, joints and nails included. Not suitable for bark or a continuous single cask stave without a separately reviewed crop. Atlas B roughness is lossy WebP derived source, not measured absolute roughness."
+    },
+    "stone_masonry": {
+      "maps": {
+        "base_color": {
+          "source": "stone_dif",
+          "color_space": "sRGB"
+        },
+        "normal": {
+          "source": "stone_nor",
+          "color_space": "linear",
+          "normal_convention": "OpenGL tangent +Y"
+        },
+        "roughness": {
+          "source": "packed",
+          "color_space": "linear",
+          "crop": [
+            1024,
+            512,
+            1536,
+            1024
+          ],
+          "component": "B"
+        },
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.75,
+          0.72,
+          0.67,
+          1
+        ],
+        "roughness_fallback": 0.85,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U across wall course",
+        "V along wall height"
+      ],
+      "suggested_tile_m": [
+        1.0,
+        1.0
+      ],
+      "quality": "verified_reusable_maps",
+      "warning": "Neutralized old stone wall photo; visible mortar joints. For solid carved ceramic or individual pebble choose other sources. Atlas B roughness is lossy, not measured absolute roughness."
+    },
+    "rough_linen_sack": {
+      "maps": {
+        "base_color": {
+          "source": "cloth_dif",
+          "color_space": "sRGB"
+        },
+        "normal": {
+          "source": "cloth_nor",
+          "color_space": "linear",
+          "normal_convention": "OpenGL tangent +Y"
+        },
+        "roughness": {
+          "source": "packed",
+          "color_space": "linear",
+          "crop": [
+            1024,
+            1536,
+            1536,
+            2048
+          ],
+          "component": "B"
+        },
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.62,
+          0.49,
+          0.34,
+          1
+        ],
+        "roughness_fallback": 0.88,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U warp direction on unwrapped fabric",
+        "V weft direction on unwrapped fabric"
+      ],
+      "suggested_tile_m": [
+        0.25,
+        0.25
+      ],
+      "quality": "verified_reusable_maps",
+      "warning": "Rough linen photo; can suggest sack cloth, not proof of hemp fiber. Real woven grain; avoid world triplanar if it breaks fold/seam alignment. Atlas B roughness is lossy source."
+    },
+    "linen_fabric": {
+      "maps": {
+        "base_color": {
+          "source": "fab_linen_dif",
+          "color_space": "sRGB"
+        },
+        "normal": {
+          "source": "fab_linen_nor",
+          "color_space": "linear",
+          "normal_convention": "OpenGL tangent convention used by existing Godot fabric shader"
+        },
+        "roughness": {
+          "source": "fab_linen_rou",
+          "color_space": "linear"
+        },
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.62,
+          0.49,
+          0.34,
+          1
+        ],
+        "roughness_fallback": 0.85,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U follows fabric warp or strap length",
+        "V across cloth or strap"
+      ],
+      "suggested_tile_m": [
+        0.2,
+        0.2
+      ],
+      "quality": "verified_reusable_maps",
+      "warning": "Project licensed material; upstream asset slug not confirmed. Neutral map may need tint; tile metres are adjustable authoring defaults."
+    },
+    "leather_strap": {
+      "maps": {
+        "base_color": {
+          "source": "fab_leather_dif",
+          "color_space": "sRGB"
+        },
+        "normal": {
+          "source": "fab_leather_nor",
+          "color_space": "linear",
+          "normal_convention": "OpenGL tangent convention used by existing Godot fabric shader"
+        },
+        "roughness": {
+          "source": "fab_leather_rou",
+          "color_space": "linear"
+        },
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.24,
+          0.15,
+          0.08,
+          1
+        ],
+        "roughness_fallback": 0.85,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U follows fabric warp or strap length",
+        "V across cloth or strap"
+      ],
+      "suggested_tile_m": [
+        0.3,
+        0.3
+      ],
+      "quality": "verified_reusable_maps",
+      "warning": "Project licensed material; upstream asset slug not confirmed. Neutral map may need tint; tile metres are adjustable authoring defaults. Actual leather image contains a straight center join: for a continuous narrow strap avoid the join using a separately reviewed continuous crop."
+    },
+    "iron": {
+      "maps": {
+        "base_color": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.13,
+          0.13,
+          0.14,
+          1
+        ],
+        "roughness_fallback": 0.46,
+        "metallic": 0.75
+      },
+      "uv_axes": [
+        "U along formed iron surface",
+        "V across"
+      ],
+      "suggested_tile_m": [
+        0.5,
+        0.5
+      ],
+      "quality": "scalar_only_existing_reference",
+      "warning": "Current sea_kit.gd mat iron scalar reference; no licensed iron texture map identified. Not photorealistic map proof."
+    },
+    "iron_oxide": {
+      "maps": {
+        "base_color": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.28,
+          0.12,
+          0.055,
+          1
+        ],
+        "roughness_fallback": 0.87,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U along formed iron surface",
+        "V across"
+      ],
+      "suggested_tile_m": [
+        0.5,
+        0.5
+      ],
+      "quality": "scalar_only_proposed",
+      "warning": "Oxide color/roughness are provisional authoring scalars. No separate oxide texture, no fabricated metallic map, no claim physical measurement."
+    },
+    "ceramic": {
+      "maps": {
+        "base_color": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.48,
+          0.29,
+          0.19,
+          1
+        ],
+        "roughness_fallback": 0.64,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U around vessel",
+        "V from foot to rim"
+      ],
+      "suggested_tile_m": [
+        0.5,
+        0.5
+      ],
+      "quality": "scalar_only_proposed",
+      "warning": "No approved ceramic map identified; authoring starting point only, no false use of roof tiles as glaze."
+    },
+    "glass": {
+      "maps": {
+        "base_color": null,
+        "normal": null,
+        "roughness": null,
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          0.45,
+          0.86,
+          0.92,
+          0.72
+        ],
+        "roughness_fallback": 0.08,
+        "metallic": 0,
+        "alpha": 0.72
+      },
+      "uv_axes": [
+        "U around vessel",
+        "V from foot to rim"
+      ],
+      "suggested_tile_m": [
+        0.5,
+        0.5
+      ],
+      "quality": "scalar_only_existing_reference",
+      "warning": "Existing sea_kit.gd glass tint/roughness/alpha scalar reference, no approved transparent material texture identified. Refraction and real transmission are not implemented or measured."
+    }
+  },
+  "notes": [
+    "Only opt-in producer-side recipe; not runtime changes or mandatory acceptance gate.",
+    "Suggested tile sizes are editable UV scales, not measured texel density.",
+    "Preserve source license and exact hashes. Separate base color sRGB from linear normal/roughness data. Mobile tiers explicitly drop channels and use fallback scalars.",
+    "No paid, external downloads or fabricated missing maps by this module.",
+    "Example: python tools/goods_material_roles.py . rough_linen_sack 0.45 0.70 --tier near --export /fresh/review-directory (run from game root; parent directory must exist). For authoring only."
+  ]
+}
