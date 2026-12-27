@@ -1,0 +1,31 @@
+{
+  "source_sha256": "4852d26e04c983cf515f42e3b932b31473ba32562e2f40a9022d9d64a744b313",
+  "mesh": "nau_sail_panels",
+  "triangles": 1443,
+  "components": 7,
+  "exact_or_rounded_duplicate_extra_by_decimals": {
+    "7": 0,
+    "6": 0,
+    "5": 0,
+    "4": 0,
+    "3": 0,
+    "2": 1
+  },
+  "degenerate_faces": 0,
+  "source_double_sided": true,
+  "opposite_winding_overlap_pairs": 3707,
+  "overlapping_triangles": 1443,
+  "median_projected_coverage": 0.9999999999999922,
+  "opposing_depth_quantiles_m": {
+    "0": 6.233137895250707e-05,
+    "1": 0.0009057557916897441,
+    "10": 0.008412242539580372,
+    "50": 0.07714927301120733,
+    "90": 0.08489624052790994,
+    "99": 0.09127403832867372,
+    "100": 0.09850563780998556
+  },
+  "pairs_under_10mm": 398,
+  "pairs_under_50mm": 1010,
+  "hypothesis": "Closely facing layers can produce self-shadow artifacts with shadow maps; causation not established until culling and camera tests. No exact duplicate faces at 1mm tolerance."
+}

@@ -1,0 +1,38 @@
+{
+  "mode": "only role1 shader variant cull_back; all source faces/positions/UV/transforms unchanged; all other shader roles cull_disabled; shadows enabled, same lighting and cameras per pair",
+  "visual_front": "Strong repetitive square-sail shadow banding/acne removed; real mast/sail cast shadow remains.",
+  "visual_back": "All visible square cloth retained; no material dropout; already subdued backside; minor visible differences.",
+  "status": "promising source-specific visual fix, HOLD until live shadow/animation mobile review; no game integration",
+  "views": [
+    {
+      "view": "front",
+      "resolution": [
+        900,
+        585
+      ],
+      "pixels_changed_gt8": 52028,
+      "mean_abs_rgb": 3.9038531180753404,
+      "foreground_mask_xor": 17,
+      "foreground_iou": 0.9999349409301916,
+      "foreground_default": 261301,
+      "foreground_cull": 261284,
+      "default_sha256": "753db4a02012ab6f1d64c63f82a3ece7f9fba784c593cd3a274029c34a6bd085",
+      "cull_sha256": "4ea17395bec6602262d42fa8777e07a04eaf80814a8e7c3b258e3ac717b6a1ad"
+    },
+    {
+      "view": "back",
+      "resolution": [
+        900,
+        585
+      ],
+      "pixels_changed_gt8": 3021,
+      "mean_abs_rgb": 0.2927065527065527,
+      "foreground_mask_xor": 5,
+      "foreground_iou": 0.9999804561533802,
+      "foreground_default": 255835,
+      "foreground_cull": 255830,
+      "default_sha256": "26ea31cea33db4309856b791d3fc86d081d1b6007ca7c752f35451dae7cad57b",
+      "cull_sha256": "efd6ebf53b48b090919417cb9f858b9bf7774c50674cd81163ed3d248f639ea4"
+    }
+  ]
+}

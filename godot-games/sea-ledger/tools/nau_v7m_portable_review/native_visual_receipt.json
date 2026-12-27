@@ -1,0 +1,33 @@
+{
+  "engine": "Godot 4.3 official GL compatibility Mesa llvmpipe",
+  "shader_approximation": true,
+  "shader_sha256": "eccf9656d49d73e8a4b880c9901ff64193a7364c3fbf95031e84bb78b1a9c664",
+  "fixture_sha256": "463b40fd8680ba57e8f57ace52f92f9c8d455bb9b4433298d4e2ce72a6c51b73",
+  "neutral_result": "Material inspection: no visible V1 shadow acne when shadows off; after shows source-based plank texture, linen fading, seams, patch, optical stitches. Lower hull weather remains coarser than Blender target.",
+  "shadow_result": "HOLD: both source and after show severe square-sail shadow banding/acne even after precision import and bias adjustment; present before shader overrides. Do not hide defect by disabling shadows in game.",
+  "game_activation": false,
+  "records": [
+    {
+      "mode": "neutral",
+      "pixel_delta_gt8": 232170,
+      "mean_abs_rgb": 12.168408357075023,
+      "dimensions": [
+        900,
+        585
+      ],
+      "before_sha256": "be5035d4e7153e0879531519c7372fc38f3726183f015ee752d4a1d9d32e39b1",
+      "after_sha256": "0068cd0f7ca22b022952924428e0e178756e1b45aad29cc5e8becf36335cc7e9"
+    },
+    {
+      "mode": "shadow",
+      "pixel_delta_gt8": 228141,
+      "mean_abs_rgb": 12.490027223805,
+      "dimensions": [
+        900,
+        585
+      ],
+      "before_sha256": "3dade265620fa50042503c9fe60dad8173d3e88d63beb5a550d1943c83ecfd76",
+      "after_sha256": "753db4a02012ab6f1d64c63f82a3ece7f9fba784c593cd3a274029c34a6bd085"
+    }
+  ]
+}
