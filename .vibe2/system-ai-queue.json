@@ -441240,14 +441240,163 @@
       "impactComponents": null,
       "createdAt": "2026-12-27T02:45:25.032Z",
       "updatedAt": "2026-12-27T02:45:25.032Z"
+    },
+    {
+      "id": "sys-qa-source-sync-5e723d69463089b6acf3b228",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/fleet.gd",
+        "godot-games/sea-ledger/scripts/naval_rules.gd",
+        "godot-games/sea-ledger/scripts/ship_feel.gd",
+        "godot-games/sea-ledger/scripts/wild_life.gd",
+        "godot-games/sea-ledger/tools/art_requests.py",
+        "godot-games/sea-ledger/tools/photo_plants.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e119061859bd281e13ed51a97ed3bb03a597d158",
+        "qa-auto-source-head:647a3e1181c6de9762b41eadd23a130b458fd939",
+        "qa-auto-source-blob:83669fd4261df73b51b1d3e95d3dfcd89c125f48:godot-games/sea-ledger/scripts/fleet.gd",
+        "qa-auto-source-blob:908788b869ffbd632615f980b32c7f1394205d1c:godot-games/sea-ledger/scripts/naval_rules.gd",
+        "qa-auto-source-blob:a3e6e0b7410eebb742bc0e36756973458c1a3b73:godot-games/sea-ledger/scripts/ship_feel.gd",
+        "qa-auto-source-blob:768fcad999788463de4bba43a9033e96807208da:godot-games/sea-ledger/scripts/wild_life.gd",
+        "qa-auto-source-blob:7f30eae7016814e26cfd6cfbdc9b48a9d6b58153:godot-games/sea-ledger/tools/art_requests.py",
+        "qa-auto-source-blob:78f2077c3cd28dac82792489726029abdf5a132a:godot-games/sea-ledger/tools/photo_plants.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "recovery-recovery-e94110df486742b0ea60",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": "fantasy-survival",
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:ddf9a35269b6ee4959afc68484d8cf46ac36023d:fantasy-survival"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:ddf9a35269b6ee4959afc68484d8cf46ac36023d:fantasy-survival"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "ddf9a35269b6ee4959afc68484d8cf46ac36023d",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:52048972879:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:ddf9a35269b6ee4959afc68484d8cf46ac36023d",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/52048972879",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-e94110df486742b0ea60",
+        "recovery-exact-stage:DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-e94110df486742b0ea60"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2026-12-27T03:26:46.415Z",
+      "updatedAt": "2026-12-27T03:26:46.415Z"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50575431123",
-      "head": "04373251fbf122ff471dee9e3ec65b868485fee6",
-      "createdAt": "2026-12-20T03:24:41.000Z"
-    },
     {
       "runId": "50578212621",
       "head": "d433206ad9626112f82dab5706c346cf76749c7a",
@@ -444682,6 +444831,16 @@
       "runId": "51900544380",
       "head": "ee12e19879575acbc14f1840c6e77bfbd6a33b7c",
       "createdAt": "2026-12-26T05:04:49.000Z"
+    },
+    {
+      "runId": "51902178178",
+      "head": "647a3e1181c6de9762b41eadd23a130b458fd939",
+      "createdAt": "2026-12-26T05:20:17.000Z"
+    },
+    {
+      "runId": "51902728336",
+      "head": "4e9a44e8b48097a066062ca44b63c92fdd993751",
+      "createdAt": "2026-12-26T05:25:26.000Z"
     },
     {
       "runId": "51905012575",
