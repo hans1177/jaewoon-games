@@ -1,0 +1,312 @@
+{
+  "source_receipt": "source_receipt.json",
+  "rows": [
+    {
+      "asset": "fine_grained_wood",
+      "tier": "near",
+      "crop_xyxy": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "effective_source_pixels": 1024,
+      "physical_patch_width_m": 0.6,
+      "rotation": "CCW90; normal xy (-ny,nx) then renormalize",
+      "files": {
+        "albedo": {
+          "file": "fine_grained_wood_near_albedo.webp",
+          "bytes": 716858,
+          "sha256": "8797fd9568d4177a281e4218faec092126f2e9526b50a678aff61c1c14bc4a3f",
+          "dimensions": [
+            1024,
+            1024
+          ]
+        },
+        "normal_gl": {
+          "file": "fine_grained_wood_near_normal_gl.png",
+          "bytes": 731439,
+          "sha256": "4f6393f0d55355d69c3b0c761570f1e93f9831cc8f57ee011e593355e78a4141",
+          "dimensions": [
+            1024,
+            1024
+          ]
+        },
+        "roughness": {
+          "file": "fine_grained_wood_near_roughness.png",
+          "bytes": 415208,
+          "sha256": "e5601171822e8762372ec62b073b2d919a43cb61439e3d685b62b656871bafad",
+          "dimensions": [
+            1024,
+            1024
+          ]
+        }
+      },
+      "roughness": {
+        "min": 0.5058823823928833,
+        "median": 0.8901960849761963,
+        "max": 0.9686274528503418
+      },
+      "encoded_median_luminance": 0.19926273822784424,
+      "vertical_horizontal_gradient_ratio": 1.9144131575890801,
+      "normal_unit_max_error_before_quantization": 0.0,
+      "repeat_candidate": true
+    },
+    {
+      "asset": "fine_grained_wood",
+      "tier": "mid",
+      "crop_xyxy": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "effective_source_pixels": 1024,
+      "physical_patch_width_m": 0.6,
+      "rotation": "CCW90; normal xy (-ny,nx) then renormalize",
+      "files": {
+        "albedo": {
+          "file": "fine_grained_wood_mid_albedo.webp",
+          "bytes": 64178,
+          "sha256": "6cd8eddfb5af799baae347ab0b3c8d7a1be65872487323c89e2beb6b11529b19",
+          "dimensions": [
+            256,
+            256
+          ]
+        },
+        "normal_gl": {
+          "file": "fine_grained_wood_mid_normal_gl.png",
+          "bytes": 46677,
+          "sha256": "480004101b09578a3d108f8d6c4168dd24def398e98ed3ecac4ca9e323426749",
+          "dimensions": [
+            256,
+            256
+          ]
+        },
+        "roughness": {
+          "file": "fine_grained_wood_mid_roughness.png",
+          "bytes": 28453,
+          "sha256": "6dbca48afb71a6201dbdddf166d9d91194d7fa0f42ae7b09f51b6fdf2b4b697b",
+          "dimensions": [
+            256,
+            256
+          ]
+        }
+      },
+      "roughness": {
+        "min": 0.7322661280632019,
+        "median": 0.8920892477035522,
+        "max": 0.9494503140449524
+      },
+      "encoded_median_luminance": 0.19926699995994568,
+      "vertical_horizontal_gradient_ratio": 1.6004943519923103,
+      "normal_unit_max_error_before_quantization": 1.1920928955078125e-07,
+      "repeat_candidate": true
+    },
+    {
+      "asset": "fine_grained_wood",
+      "tier": "far",
+      "crop_xyxy": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "effective_source_pixels": 1024,
+      "physical_patch_width_m": 0.6,
+      "rotation": "CCW90; normal xy (-ny,nx) then renormalize",
+      "files": {
+        "albedo": {
+          "file": "fine_grained_wood_far_albedo.webp",
+          "bytes": 16286,
+          "sha256": "b4a4213d4d299506c9a5be9c29ae120d71de160b27a990e070512563ef305758",
+          "dimensions": [
+            128,
+            128
+          ]
+        },
+        "normal_gl": {
+          "file": "fine_grained_wood_far_normal_gl.png",
+          "bytes": 10714,
+          "sha256": "aa7e228d106f3ee5a13e602a5cad74dbd3feb90fd795c2de932790ef7f828ca3",
+          "dimensions": [
+            128,
+            128
+          ]
+        },
+        "roughness": {
+          "file": "fine_grained_wood_far_roughness.png",
+          "bytes": 7122,
+          "sha256": "579b89578702c03d9160159047472bd94ce63176951fe595324abbfca1b3b0ac",
+          "dimensions": [
+            128,
+            128
+          ]
+        }
+      },
+      "roughness": {
+        "min": 0.8150902986526489,
+        "median": 0.8920272588729858,
+        "max": 0.9357860088348389
+      },
+      "encoded_median_luminance": 0.19952750205993652,
+      "vertical_horizontal_gradient_ratio": 1.2859442419386784,
+      "normal_unit_max_error_before_quantization": 1.1920928955078125e-07,
+      "repeat_candidate": true
+    },
+    {
+      "asset": "rough_wood",
+      "tier": "near",
+      "crop_xyxy": [
+        480,
+        120,
+        864,
+        504
+      ],
+      "effective_source_pixels": 384,
+      "physical_patch_width_m": 0.1875,
+      "rotation": "CCW90; normal xy (-ny,nx) then renormalize",
+      "files": {
+        "albedo": {
+          "file": "rough_wood_near_albedo.webp",
+          "bytes": 264390,
+          "sha256": "5c26d165e4dd7571c5433f0b7a7d9dd5d32d53db2979e1fc84bd4df97304c71e",
+          "dimensions": [
+            512,
+            512
+          ]
+        },
+        "normal_gl": {
+          "file": "rough_wood_near_normal_gl.png",
+          "bytes": 407669,
+          "sha256": "4ef6af0c99ae067619ea033697adf594611c156f4d0285ce21bdb6b641aac2a1",
+          "dimensions": [
+            512,
+            512
+          ]
+        },
+        "roughness": {
+          "file": "rough_wood_near_roughness.png",
+          "bytes": 78953,
+          "sha256": "c3d5f2e89cd6f044c17dbe202d42a2cd0fd45e85b4e28977fa8a7769d1a52074",
+          "dimensions": [
+            512,
+            512
+          ]
+        }
+      },
+      "roughness": {
+        "min": 0.46690571308135986,
+        "median": 0.501031756401062,
+        "max": 0.710545003414154
+      },
+      "encoded_median_luminance": 0.39736104011535645,
+      "vertical_horizontal_gradient_ratio": 1.9773530410845181,
+      "normal_unit_max_error_before_quantization": 1.7881393432617188e-07,
+      "repeat_candidate": false
+    },
+    {
+      "asset": "rough_wood",
+      "tier": "mid",
+      "crop_xyxy": [
+        480,
+        120,
+        864,
+        504
+      ],
+      "effective_source_pixels": 384,
+      "physical_patch_width_m": 0.1875,
+      "rotation": "CCW90; normal xy (-ny,nx) then renormalize",
+      "files": {
+        "albedo": {
+          "file": "rough_wood_mid_albedo.webp",
+          "bytes": 74930,
+          "sha256": "4141008409ec10bf8a13d12ed6bbd75a58033a7a3a787efe4b8ebe137ffef866",
+          "dimensions": [
+            256,
+            256
+          ]
+        },
+        "normal_gl": {
+          "file": "rough_wood_mid_normal_gl.png",
+          "bytes": 112446,
+          "sha256": "c30591f2968f0c0be8a0b62c72122d7b6f9b2b88b241435d514f3d899fef24f5",
+          "dimensions": [
+            256,
+            256
+          ]
+        },
+        "roughness": {
+          "file": "rough_wood_mid_roughness.png",
+          "bytes": 24562,
+          "sha256": "b6b54827e1604dd75cafb6078206e946069d0109f53b500054bbc739bc6fcc27",
+          "dimensions": [
+            256,
+            256
+          ]
+        }
+      },
+      "roughness": {
+        "min": 0.47356659173965454,
+        "median": 0.5007271766662598,
+        "max": 0.6949350833892822
+      },
+      "encoded_median_luminance": 0.3978027105331421,
+      "vertical_horizontal_gradient_ratio": 1.9318015499908798,
+      "normal_unit_max_error_before_quantization": 1.7881393432617188e-07,
+      "repeat_candidate": false
+    },
+    {
+      "asset": "rough_wood",
+      "tier": "far",
+      "crop_xyxy": [
+        480,
+        120,
+        864,
+        504
+      ],
+      "effective_source_pixels": 384,
+      "physical_patch_width_m": 0.1875,
+      "rotation": "CCW90; normal xy (-ny,nx) then renormalize",
+      "files": {
+        "albedo": {
+          "file": "rough_wood_far_albedo.webp",
+          "bytes": 18796,
+          "sha256": "d948799c87cad1986d88a1c491e155f27b0e9c47b4aa453462aa4b05b5f71182",
+          "dimensions": [
+            128,
+            128
+          ]
+        },
+        "normal_gl": {
+          "file": "rough_wood_far_normal_gl.png",
+          "bytes": 24802,
+          "sha256": "15950e22595b5f0aa60fdb3d8522e1ff0b50946f69861efeefa86953a010fbf6",
+          "dimensions": [
+            128,
+            128
+          ]
+        },
+        "roughness": {
+          "file": "rough_wood_far_roughness.png",
+          "bytes": 6364,
+          "sha256": "fc1b054998d2a16a4e410bb9b0235b3afa4ad91a3dd79e55dddc713c93b89daf",
+          "dimensions": [
+            128,
+            128
+          ]
+        }
+      },
+      "roughness": {
+        "min": 0.48366302251815796,
+        "median": 0.5002957582473755,
+        "max": 0.6646738648414612
+      },
+      "encoded_median_luminance": 0.3987216353416443,
+      "vertical_horizontal_gradient_ratio": 1.816610410097605,
+      "normal_unit_max_error_before_quantization": 1.1920928955078125e-07,
+      "repeat_candidate": false
+    }
+  ],
+  "note": "Rough crop is 384px source enlarged to512 near for engine texture sizing, no claimed new detail; cropped patch must not repeat. No baked wet/dirt alteration. Full fine scan repeat candidate only, edge jump not proven seamless; see swatch_receipt.json. No map bytes changed by this metadata correction."
+}
