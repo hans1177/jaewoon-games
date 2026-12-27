@@ -279,6 +279,7 @@ func start(rng: Callable) -> void:
 	view_eye = Eye.new()
 	view_eye.open(self, hud, "view_sea", ["CV_0", "CV_4", "CV_2", "CV_5"], 112.0 if UISkin.small() else 150.0)
 	_pick_goal()
+	_crew_up()
 	hud.hint = L.t("NB_HINT_M") if UISkin.small() else L.t("NB_HINT")
 	top_box = VBoxContainer.new()
 	top_box.anchor_left = 1.0
@@ -343,7 +344,7 @@ func _model(on: Node3D, id: String, want: float) -> float:   # 돌려주는 값 
 	if bb.size.x > bb.size.z:
 		m.rotation_degrees.y = 90.0
 		bb = main._aabb(m)
-	m.position -= Vector3(bb.get_center().x, bb.position.y + minf(bb.size.y * 0.18, want * 0.075), bb.get_center().z)
+	m.position -= Vector3(bb.get_center().x, bb.position.y + minf(bb.size.y * 0.10, want * 0.040), bb.get_center().z)
 	on.position = keep
 	on.set_meta("top", bb.size.y * 0.82)
 	return minf(bb.size.x, bb.size.z)
@@ -446,7 +447,8 @@ func _ride(n: Node3D, h: float, ln: float, bm: float, d: float) -> void:
 	var b := _water(p - f * ln * 0.42)
 	var l := _water(p - r * bm * 0.5)
 	var e := _water(p + r * bm * 0.5)
-	n.position.y = lerpf(p.y, (a + b + l + e) * 0.25, clampf(d * 5.0, 0, 1))
+	var mean := (a + b + l + e) * 0.25
+	n.position.y = lerpf(p.y, mean + (maxf(maxf(a, b), maxf(l, e)) - mean) * 0.45, clampf(d * 5.0, 0, 1))
 	n.rotation.x = lerp_angle(n.rotation.x, clampf(atan2(a - b, ln * 0.84) * 0.9, -0.14, 0.14), clampf(d * 3.0, 0, 1))
 	n.rotation.z = lerp_angle(n.rotation.z, clampf(atan2(l - e, bm) * 0.7, -0.18, 0.18), clampf(d * 2.5, 0, 1))
 	n.rotation.y = h
@@ -742,6 +744,100 @@ func _drive(d: float) -> void:
 	_camera(d)
 
 
+var turn_v := 0.0
+var helm_t := 0.0
+# ---------- 동료가 알아서 거든다(오너 2026-12-28 01:13 "누르는 게 아니라 자동 지원"). 피해 수치는 건드리지 않고 배 다루기만 돕는다 ----------
+var helpers: Array = []      # [{id, st, at}]
+func _crew_up() -> void:
+	helpers = []
+	var S = GameState.Saga
+	var seat := {}
+	for st in GameState.saga.stations: seat[str(GameState.saga.stations[st])] = str(st)
+	for id in GameState.saga.companions:
+		var st: String = seat.get(str(id), str(S.data().seat.get(str(id), "")))
+		if st == "" or helpers.any(func(q): return q.st == st) or helpers.size() >= 4: continue
+		helpers.append({"id": str(id), "st": st, "at": 5.0 + helpers.size() * 4.0})
+
+func _mates(d: float) -> void:
+	for q in helpers:
+		q.at -= d
+		if q.at > 0.0: continue
+		var used := false
+		match q.st:
+			"gunner":   # 재장전을 끝내 준다
+				for k in ["L", "R"]:
+					if float(reload[k]) > 1.2:
+						reload[k] = 0.0
+						used = true
+			"helm":   # 포격이 예고되면 배를 빠르게 튼다
+				if not warn.is_empty():
+					helm_t = 3.0
+					main.ship_speed *= 1.15
+					used = true
+			"scholar":   # 탄이 떨어질 때를 더 일찍 읽어 준다
+				if warn.has("t") and float(warn.t) > 0.5:
+					warn.t = float(warn.t) + 0.45
+					used = true
+			"mate":   # 돛줄을 노려 적 배를 늦춘다
+				if _gap().length() < 60.0 and foe_slow <= 0.0:
+					foe_slow = 4.0
+					used = true
+			"boatswain":   # 고유 기술을 곧바로 다시 쓰게
+				if hud.buttons.evade.cd > 3.0:
+					hud.buttons.evade.cd = 0.0
+					used = true
+			"surgeon":   # 어지럼·끌림을 풀고 기술을 한 박자 앞당긴다
+				if daze_t > 0.0 or drag_t > 0.0 or slow_t > 0.0 or rules.a.cd.values().any(func(v): return int(v) > 0):
+					daze_t = 0.0
+					drag_t = 0.0
+					slow_t = 0.0
+					for k in rules.a.cd: rules.a.cd[k] = maxi(0, int(rules.a.cd[k]) - 1)
+					used = true
+		if not used:
+			q.at = 0.4
+			continue
+		q.at = 20.0
+		for o in helpers: o.at = maxf(o.at, 3.0)   # 한꺼번에 나서지 않는다
+		_cut_in(q)
+		break
+
+func _cut_in(q: Dictionary) -> void:   # 얼굴이 옆에서 들어와 한마디
+	var nar := UISkin.small()
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.plate(true))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	p.add_child(h)
+	var f := TextureRect.new()
+	f.texture = Faces.crew(q.id)
+	f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	f.clip_contents = true
+	f.custom_minimum_size = Vector2.ONE * (46.0 if nar else 72.0)
+	h.add_child(f)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	h.add_child(v)
+	for w in [[str(GameState.Saga.comp(q.id).get("name", "")) + " · " + L.t("NB_SP_" + str(q.st).to_upper()), 14 if nar else 20, Color(0.60, 0.94, 1.0)], [L.t("NB_SL_" + str(q.st).to_upper()), 12 if nar else 17, Color(1.0, 0.95, 0.84)]]:
+		var l := Label.new()
+		l.text = w[0]
+		l.add_theme_font_size_override("font_size", w[1])
+		l.add_theme_color_override("font_color", w[2])
+		v.add_child(l)
+	add_child(p)
+	p.reset_size()
+	var y := 146.0 if nar else 200.0
+	p.position = Vector2(-p.size.x - 20.0, y)
+	var tw := p.create_tween()
+	tw.tween_property(p, "position:x", 12.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.9)
+	tw.tween_property(p, "position:x", -p.size.x - 20.0, 0.25)
+	tw.tween_callback(p.queue_free)
+	Sfx.play("ring", 0.0)
+
+
 func _duel(d: float) -> void:
 	var ship: Node3D = main.ship
 	var gap := _gap()
@@ -757,15 +853,20 @@ func _duel(d: float) -> void:
 	# 내 배: 좌우 = 키, 위아래 = 돛. 키를 놓으면 옆면을 대도록 살짝 도와준다(원판 조종 보조)
 	var st: Vector2 = hud.stick
 	throttle = clampf(throttle + st.y * d * 0.8, 0.0, 1.0)
-	if absf(st.x) > 0.12:
-		main.ship_heading -= (-1.0 if daze_t > 0.0 else 1.0) * st.x * d * Feel.turn(my_id) * (1.73 if evade_t > 0.0 else 1.0)   # 원판 2.6 : 1.5
+	# 키를 돌리면 배가 무게를 싣고 천천히 따라 돌고, 놓으면 스르르 멎는다(전에는 뚝뚝 꺾였다)
+	turn_v = lerpf(turn_v, (-1.0 if daze_t > 0.0 else 1.0) * st.x * Feel.turn(my_id) * (1.73 if evade_t > 0.0 else 1.0) * (1.35 if helm_t > 0.0 else 1.0) if absf(st.x) > 0.12 else 0.0, 1.0 - exp(-d * 3.6))   # 원판 2.6 : 1.5
+	main.ship_heading -= turn_v * d
+	main.lean = turn_v
+	helm_t -= d
+	_mates(d)
+	if absf(st.x) > 0.12: pass
 	elif dash:   # 돌진: 뱃머리를 적에게
 		main.ship_heading = rotate_toward(main.ship_heading, head(gap), d * 1.4)
 	elif dist < 80.0:
 		var w1 := head(gap) + PI * 0.5
 		var w2 := head(gap) - PI * 0.5
 		var w := w1 if absf(wrapf(w1 - main.ship_heading, -PI, PI)) < absf(wrapf(w2 - main.ship_heading, -PI, PI)) else w2
-		main.ship_heading = rotate_toward(main.ship_heading, w, d * 0.26)
+		main.ship_heading = rotate_toward(main.ship_heading, w, d * 0.26 * smoothstep(0.02, 0.35, absf(wrapf(w - main.ship_heading, -PI, PI))))
 	var top := (12.0 + float(rules.a.f.speed) * 1.2) * M * 0.62
 	main.ship_speed = move_toward(main.ship_speed, top * (1.0 if dash else throttle) * _wind_f(my_id, main.ship_heading) * (1.0 - float(rules.a.speedDebuff)) * (2.0 if dash else (1.3 if evade_t > 0.0 else 1.0)) * (0.62 if slow_t > 0.0 else 1.0) * (0.65 if drag_t > 0.0 else 1.0), d * 5.0)
 	# 적: 원판처럼 거리를 재며 옆면을 대고 맴돈다
@@ -1473,6 +1574,8 @@ func _result() -> void:
 func _close() -> void:
 	visible = false
 	phase = "idle"
+	main.lean = 0.0
+	turn_v = 0.0
 	main.cine("")
 	main._swap_ship()   # 바꿔 둔 크기를 되돌린다
 	stage.queue_free()

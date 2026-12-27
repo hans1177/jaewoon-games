@@ -191,6 +191,10 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	if items.is_empty(): return
 	var it: Dictionary = items[0]
 	for q in items: if q.head == picked.get(tab, ""): it = q
+	_side_fill(it)
+
+func _side_fill(it: Dictionary) -> void:
+	var nar := _narrow()
 	if not nar: fr.stage(it.art)
 	var h := _label(it.head, 17 if nar else 25, INK)
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -925,7 +929,18 @@ func _chips(items: Array) -> void:
 		ic.custom_minimum_size = Vector2(20, 20) if nar else Vector2(28, 28)
 		ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		h.add_child(ic)
-		h.add_child(_label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84)))
+		var vl := _label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84))
+		h.add_child(vl)
+		if it[0] == "coin":
+			if was_coins >= 0 and was_coins != GameState.coins: load("res://scripts/coin_fx.gd").change.call_deferred(vl, was_coins, GameState.coins, _commas, self)
+			was_coins = GameState.coins
+		pc.mouse_filter = Control.MOUSE_FILTER_STOP   # 누르면 그 정보나 자리로 간다(오너 2026-12-28 01:12)
+		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var key: String = it[0]
+		pc.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: chip_info(key))
 		chips.add_child(pc)
 	var n: int = GameState.Post.fresh_count()   # 우편함: 새 편지가 있으면 금빛
 	var mb := UISkin.button(L.t("PO_BTN", {"n": n}), "gold" if n > 0 else "paper", Vector2(96, 28) if nar else Vector2(150, 40))
@@ -938,6 +953,57 @@ func _chips(items: Array) -> void:
 		var tw := mb.create_tween().set_loops(3)
 		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
+
+var was_coins := -1
+## 위쪽 칸을 누르면: 돈 = 빚과 벌이 길, 화물 = 내 화물칸, 선체·선원·보급 = 배 정비, 날짜 = 기한과 잔치
+func chip_info(k: String) -> void:
+	Sfx.play("confirm", -4.0)
+	var GS = GameState
+	if k == "crate" and tab != "goods" and GS.cargo_used() > 0:
+		_go_tab("goods")
+		return
+	var sd: Dictionary = GS.ship_def()
+	var d: Dictionary = Saga.drama()
+	var fa: Array = []
+	var body := ""
+	var btns: Array = []
+	var go := func(txt: String, to: String) -> void: btns.append(_btn(L.t(txt), "gold", true, func():
+		_go_tab(to)
+		return ["", {}]))
+	match k:
+		"coin":
+			fa = [["coin", _commas(GS.coins)]]
+			if not d.is_empty() and not d.paid:
+				fa += [["mail" if UISkin.icon("mail") else "quest", L.t("CI_DEBT") + " " + _commas(int(d.debt))], ["day", "D-%d" % maxi(0, int(d.deadline) - GS.day), int(d.deadline) - GS.day < 7]]
+			if not d.is_empty() and not d.paid:
+				for st in Saga.stages(): fa.append(["star" if st.done else "quest", str(st.text) + ("" if st.done else "  +%d" % int(st.reward))])
+			var plan := Saga.best_trade()
+			body = str(plan.text) + "  (+%d)" % int(plan.gain) if not plan.is_empty() else L.t("CI_NOTRADE")
+			go.call("CI_GO_TRADE", "goods")
+			go.call("CI_GO_QUEST", "quest")
+		"crate":
+			fa = [["crate", "%d / %d" % [GS.cargo_used(), GS.cargo_cap()]]]
+			for g in GS.cargo: if int(GS.cargo[g]) > 0: fa.append([GoodIcon.texture3d(str(g), port_id, false), "%s ×%d" % [GS.good_name(str(g)), int(GS.cargo[g])]])
+			body = "" if GS.cargo_used() > 0 else L.t("CARGO_EMPTY")
+			go.call("CI_GO_TRADE", "goods")
+		"day":
+			fa = [["day", L.t("DAY_N", {"day": GS.day + 1})]]
+			if not d.is_empty() and not d.paid: fa.append(["coin", "D-%d" % maxi(0, int(d.deadline) - GS.day)])
+			var fest = load("res://scripts/festival.gd")
+			var nx: Array = fest.next(port_id)
+			if not nx.is_empty(): body = str(fest.title(port_id, nx[1])) + "  D-%d" % int(nx[0])
+			go.call("CI_GO_QUEST", "quest")
+		_:
+			fa = [["hull", "%d / %d" % [GS.hull, int(sd.get("hull", 100))], GS.hull * 10 < int(sd.get("hull", 100)) * 4], ["crew", "%d / %d" % [GS.crew, int(sd.get("crew", 20))], GS.crew * 2 < int(sd.get("crew", 20))], ["food", "%d / %d" % [GS.supplies, GS.MAX_SUPPLIES], GS.supplies < 20]]
+			body = L.t("CI_SHIP")
+			go.call("CI_GO_YARD", "yard")
+	_side({"head": L.t("CI_" + k.to_upper()), "facts": fa, "body": body, "buttons": btns, "art": UISkin.icon(k)})
+
+## 오른쪽 판(전화기는 팝업)에 아무 내용이나 펼친다
+func _side(it: Dictionary) -> void:
+	fr.clear_side()
+	_side_fill(it)
+	if _narrow(): fr.show_pop(true)
 
 func open_post() -> void:
 	var p: Control = load("res://scripts/post_ui.gd").new()
@@ -1872,6 +1938,17 @@ func _story_queue() -> void:
 		return
 	if GameState.Post.prologue_done() and str(GameState.saga.family) == "":   # 서막이 끝나면: 어린 시절 한 장면에서 집안을 고르고 본편이 열린다
 		_play(load("res://scripts/opening_ui.gd").family_spec(), refresh)
+		return
+	var Lead = load("res://scripts/lead.gd")   # 동료가 다음 할 일을 말로 이끈다
+	var ld: String = Lead.due()
+	if ld != "":
+		var back := is_instance_valid(walk) and not panel_box.visible
+		_play(Lead.spec(ld), func():
+			if back:
+				dim.visible = false
+				panel_box.visible = false
+				if is_instance_valid(walk): walk._aim()
+			_story_queue())
 		return
 	if str(GameState.saga.auto_port) == port_id:
 		_step_out()

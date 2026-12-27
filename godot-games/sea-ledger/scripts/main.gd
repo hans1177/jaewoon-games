@@ -21,6 +21,7 @@ var ship_speed := 0.0
 var ship_heading := 0.0
 var ship_length := 20.0
 var ship_draft := 0.0
+var lean := 0.0              # 키를 돌릴 때 기우는 정도(해전·직접 몰기)
 var ship_beam := 8.0
 var ocean_mat: ShaderMaterial
 var local_environment: Environment
@@ -1410,7 +1411,7 @@ func _build_ship() -> void:
 	ship_beam = min(aabb.size.x, aabb.size.z)
 	_build_spray()
 	model.position -= Vector3(aabb.get_center().x, 0, aabb.get_center().z)
-	ship_draft = aabb.position.y + minf(aabb.size.y * 0.18, ship_length * 0.075)   # 돛대가 높은 배가 물에 잠기지 않게 길이로도 묶는다
+	ship_draft = aabb.position.y + minf(aabb.size.y * 0.10, ship_length * 0.040)   # 돛대가 높은 배가 물에 잠기지 않게 길이로도 묶는다
 	model.position.y -= ship_draft
 	load("res://scripts/ship_paint.gd").skin(ship)
 	ship.position = Vector3(0, 0, 60)
@@ -1564,6 +1565,10 @@ func _build_hud() -> void:
 		hb.add_theme_constant_override("separation", 14)
 		for k in row:
 			var p := UISkin.pair(k, 15)
+			if k in ["coin", "crate"]:   # 누르면 내 돈·화물칸으로(오너 2026-12-28 01:12)
+				p.mouse_filter = Control.MOUSE_FILTER_STOP
+				for c in p.get_children(): if c is Control: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				p.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _hud_info(k))
 			hud_val[k] = p.get_node("V")
 			hb.add_child(p)
 		vb.add_child(hb)
@@ -1820,10 +1825,11 @@ func _physics_process(delta: float) -> void:
 	var hp := float(_wave_height(Vector2(ship.position.x - right.x * ship_beam * 0.5, ship.position.z - right.z * ship_beam * 0.5), t).h)
 	var hr := float(_wave_height(Vector2(ship.position.x + right.x * ship_beam * 0.5, ship.position.z + right.z * ship_beam * 0.5), t).h)
 	var target_y := (hb + hs + hp + hr) * 0.25
+	target_y += (maxf(maxf(hb, hs), maxf(hp, hr)) - target_y) * 0.45   # 물마루가 뱃전을 덮어 가라앉는 것처럼 보이지 않게(오너 2026-12-28 01:12)
 	heave_vel += ((target_y - ship.position.y) * 14.0 - heave_vel * 4.5) * delta
 	ship.position.y += heave_vel * delta
 	var pitch: float = clamp(atan2(hb - hs, half * 2.0) * 0.9, -0.14, 0.14)
-	var roll: float = clamp(atan2(hp - hr, ship_beam) * 0.7 - rudder * ship_speed * 0.006, -0.18, 0.18)
+	var roll: float = clamp(atan2(hp - hr, ship_beam) * 0.7 - rudder * ship_speed * 0.006 + lean * 0.16, -0.20, 0.20)
 	ship.rotation.x = lerp_angle(ship.rotation.x, pitch, clamp(delta * 3.0, 0.0, 1.0))
 	ship.rotation.z = lerp_angle(ship.rotation.z, roll, clamp(delta * 2.5, 0.0, 1.0))
 	ship.rotation.y = ship_heading
@@ -2035,6 +2041,58 @@ func _shot_explore(site_id: String) -> void:
 	if shot_path != "":
 		get_viewport().get_texture().get_image().save_png(shot_path)
 	get_tree().quit()
+
+
+## 바다에서 위 아이콘을 누르면 그 자리에서 작은 판으로 보여 준다
+var info_pop: Control
+func _hud_info(k: String) -> void:
+	if is_instance_valid(info_pop):
+		info_pop.queue_free()
+		return
+	Sfx.play("paper", -4.0)
+	var nar := UISkin.small()
+	info_pop = ColorRect.new()
+	info_pop.color = Color(0.03, 0.02, 0.01, 0.45)
+	info_pop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	info_pop.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: info_pop.queue_free())
+	hud_panel.get_parent().add_child(info_pop)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.card(nar))
+	p.custom_minimum_size.x = 340 if nar else 460
+	info_pop.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	var h := Label.new()
+	h.text = L.t("CI_" + k.to_upper())
+	h.add_theme_font_size_override("font_size", 19 if nar else 26)
+	h.add_theme_color_override("font_color", Color(0.24, 0.14, 0.06))
+	v.add_child(h)
+	var fa: Array = []
+	var d: Dictionary = GameState.Saga.drama()
+	if k == "coin":
+		fa.append(["coin", str(GameState.coins)])
+		if not d.is_empty() and not d.paid:
+			fa.append(["quest", L.t("CI_DEBT") + " " + str(int(d.debt))])
+			fa.append(["day", "D-%d" % maxi(0, int(d.deadline) - GameState.day), int(d.deadline) - GameState.day < 7])
+	else:
+		fa.append(["crate", "%d / %d" % [GameState.cargo_used(), GameState.cargo_cap()]])
+		for g in GameState.cargo: if int(GameState.cargo[g]) > 0: fa.append([load("res://scripts/good_icon.gd").texture3d(str(g), GameState.port_id, false), "%s ×%d" % [GameState.good_name(str(g)), int(GameState.cargo[g])]])
+	v.add_child(UISkin.facts(fa))
+	var g: Dictionary = GameState.Saga.guide()
+	if k == "coin" and not g.is_empty():
+		var b := Label.new()
+		b.text = str(g.text)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.x = 300 if nar else 410
+		b.add_theme_font_size_override("font_size", 14 if nar else 18)
+		b.add_theme_color_override("font_color", Color(0.36, 0.25, 0.14))
+		v.add_child(b)
+	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(110, 44))
+	x.pressed.connect(func(): info_pop.queue_free())
+	v.add_child(x)
+	p.reset_size()
+	(func(): if is_instance_valid(p): p.position = (info_pop.size - p.size) * 0.5).call_deferred()
 
 
 func _shot_ui(what: String) -> void:
@@ -2751,6 +2809,16 @@ func _shot_ui(what: String) -> void:
 			nv.fx.hit(nv.foe.position + Vector3(-nv.foe_beam * 0.5, 2.6, 3.0), Vector3(-1, 0.1, 0.1), nv.foe)
 			for i in 11: await get_tree().process_frame
 			wait = 0
+		elif what == "sea_crew":   # 검사: 동료 자동 지원
+			nv.helpers = []
+			for q in [["t_gunner", "gunner"], ["t_helmsman", "helm"], ["t_surgeon", "surgeon"], ["t_mate", "mate"]]: nv.helpers.append({"id": q[0], "st": q[1], "at": 2.0 + nv.helpers.size()})
+			nv.reload.L = 5.0
+			nv.reload.R = 5.0
+			for i in 60:
+				await get_tree().process_frame
+				if nv.helpers[0].at > 15.0: break
+			print("CREW ", nv.helpers, " reload=", nv.reload)
+			wait = 12
 		elif what == "sea_warn":
 			nv.warn = {"t": 0.4, "at": ship.position, "p": Vector3(ship.position.x + 3.0, 0, ship.position.z - 6.0)}
 			nv.hold = "-"
@@ -2816,6 +2884,45 @@ func _shot_ui(what: String) -> void:
 		market.open("busan")
 		market.tab = "life"
 		market.refresh()
+	elif what.begins_with("lead_") or what.begins_with("chip_"):   # 촬영: lead_plan · chip_coin …
+		GameState.new_game("portugal")
+		GameState.Saga.drama_start("who")
+		if what != "lead_plan": GameState.Saga.recruit("n_portugal")
+		GameState.cargo = {"wine": 6, "salt": 4}
+		market.visible = true
+		market.open("lisbon")
+		if what.begins_with("lead_"):
+			market._play(load("res://scripts/lead.gd").spec(what.substr(5)))
+			for i in 6: await get_tree().process_frame
+			market.scene_node._show(clampi(int(OS.get_environment("PAGE")), 0, market.scene_node.pages.size() - 1))
+			market.scene_node._finish_line()
+		else: market.chip_info(what.substr(5))
+		wait = 14
+	elif what == "money":   # 촬영: 돈이 오르는 순간
+		market.visible = true
+		market.open(GameState.port_id)
+		await get_tree().process_frame
+		GameState.coins += int(OS.get_environment("GAIN")) if OS.has_environment("GAIN") else 320
+		market.refresh()
+		wait = 8
+	elif what == "helm":
+		visible = true
+		var hv = load("res://scripts/helm_view.gd").new()
+		add_child(CanvasLayer.new())
+		get_child(get_child_count() - 1).add_child(hv)
+		set_physics_process(true)
+		hv.open()
+		wait = 60
+		if OS.has_environment("RUN"):   # 검사: 부표를 따라 끝까지 몰아 본다
+			hv.pad.set_process(false)
+			hv.finished.connect(func(all): print("HELM all=", all, " got=", hv.got, " left=", snappedf(hv.left, 0.1)))
+			for i in 1700:
+				if not is_instance_valid(hv) or hv.done: break
+				var to: Vector3 = hv.gates[mini(hv.at, 4)].p - ship.position
+				hv.pad.move = Vector2(clampf(-wrapf(atan2(-to.x, -to.z) - ship_heading, -PI, PI) * 3.0, -1, 1), 0.6)
+				if hv.at == 3 and i % 40 == 0: get_viewport().get_texture().get_image().save_png(shot_path.replace(".png", "_mid.png"))
+				await get_tree().process_frame
+			for i in 60: await get_tree().process_frame
 	elif what in ["people", "quest", "story"]:
 		GameState.new_game("portugal")
 		GameState.discovered.clear()
