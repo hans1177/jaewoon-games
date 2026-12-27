@@ -1,0 +1,9 @@
+{
+ "status": "REVIEW_ONLY",
+ "common_candidate": "b2c893fe242fa60e904156238ef1cc5690903771",
+ "source_manifest": "1d2310211cfe35038bd2e36695904a024bdecf25",
+ "vessels": {
+  "cog": {"git_blob":"084e66daae186e7f7c753a74ad57759ca88e18dd","source_sha256":"c4dbed5bbeeb8612431e77dec9c063bf03fc7c1c609936cedc021c3d7e02a03e","surfaces":[{"node":"cog_sails_sail","mesh":31,"primitive":0,"material":"sail","topology":[299,299]},{"node":"cog_sails_sailbright","mesh":35,"primitive":0,"material":"sailbright","topology":[210]}],"default":"HOLD_NEVER_DEFORM"},
+  "ship_of_line": {"git_blob":"2855a0dedcc459e64472af4645459b7d97322044","source_sha256":"5a6f710634421d348e691b4d37060306f0767c77959bade003034c372fe39a10","surfaces":[{"node":"ship_of_line_sails_sail","mesh":26,"primitive":0,"material":"sail","topology":[299,299,299,299,299,299,299,299,299]},{"node":"ship_of_line_sails_sailbright","mesh":31,"primitive":0,"material":"sailbright","topology":[210]}],"default":"HOLD_NEVER_DEFORM"}
+ }
+}
