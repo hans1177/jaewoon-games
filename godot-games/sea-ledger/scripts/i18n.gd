@@ -65,6 +65,22 @@ func t(key: String, args := {}) -> String:
 	var s: String = e.get(lang, e.get("ko", key))
 	for k in args:
 		s = s.replace("{" + str(k) + "}", str(args[k]))
+	return josa(s) if lang == "ko" else s
+
+## 「시난과(와)」 → 「시난과」: 앞 글자의 받침을 보고 알맞은 토씨 하나만 남긴다
+const JOSA := [["을(를)", "을", "를"], ["를(을)", "을", "를"], ["이(가)", "이", "가"], ["가(이)", "이", "가"], ["은(는)", "은", "는"], ["는(은)", "은", "는"], ["과(와)", "과", "와"], ["와(과)", "과", "와"], ["(으)로", "으로", "로"], ["으로(로)", "으로", "로"], ["로(으로)", "으로", "로"]]
+static func josa(s: String) -> String:
+	if not s.contains("("): return s
+	for j in JOSA:
+		var at := s.find(j[0])
+		while at > 0:
+			var i := at - 1
+			while i > 0 and s[i] in ["」", "』", "\"", "'", ")", " ", "”", "’"]: i -= 1
+			var c := s.unicode_at(i)
+			var tail := (c - 0xAC00) % 28 if c >= 0xAC00 and c <= 0xD7A3 else (1 if s[i] in ["0", "1", "3", "6", "7", "8"] else 0)
+			var closed: bool = tail > 0 and not (j[1] == "으로" and (tail == 8 or s[i] in ["1", "7", "8"]))   # ㄹ 받침은 「로」
+			s = s.substr(0, at) + (j[1] if closed else j[2]) + s.substr(at + (j[0] as String).length())
+			at = s.find(j[0], at)
 	return s
 
 func set_lang(l: String) -> void:

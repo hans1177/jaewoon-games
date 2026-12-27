@@ -1313,7 +1313,6 @@ func move(speed: float) -> void:
 
 
 ## 무기·도구: 손과 허리에 붙인다(tools/people/arms.py 가 만든 실물 크기, 원점 = 쥐는 곳, 날 = +Y)
-const ARM_MAT := {"steel": [Color(0.60, 0.62, 0.65), 0.26, 0.55], "iron": [Color(0.17, 0.165, 0.16), 0.42, 0.45], "brass": [Color(0.66, 0.46, 0.18), 0.34, 0.9]}
 func _arm() -> void:
 	if tool_at: tool_at.queue_free()
 	tool_at = null
@@ -1332,7 +1331,7 @@ func _arm() -> void:
 		var g: Node3D = (load(DIR + "arm_%s.glb" % l[i]) as PackedScene).instantiate()
 		at.add_child(g)
 		for m in g.find_children("*", "MeshInstance3D", true, false):
-			(m as MeshInstance3D).material_override = _arm_mat(str(m.name))
+			(m as MeshInstance3D).material_override = _arm_mat(str(m.name), l[i])
 		_pose(g, str(l[i]), i)
 		if i == 0:
 			blade_at = g
@@ -1341,23 +1340,30 @@ func _arm() -> void:
 				top = maxf(top, (m as MeshInstance3D).get_aabb().end.y)
 			edge = [top * (0.30 if FAMILY.get(l[i], "") in ["blade", "katana", "dagger"] else 0.72), top]
 
-func _arm_mat(k: String) -> Material:
-	if ARM_MAT.has(k):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = ARM_MAT[k][0]
-		m.roughness = ARM_MAT[k][1]
-		m.metallic = ARM_MAT[k][2]
-		m.roughness_texture = tex("fab_leather_rou.jpg")
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		return m
+## 손때 묻은 무기 재질(shaders/arm_worn.gdshader). 총은 총구와 약실이 그을렸다
+const ARM_SOOT := {"matchlock_musket": [1.095, 0.13], "tanegashima": [1.055, 0.13], "flintlock_musket": [1.155, 0.13], "wheellock_pistol": [0.475, 0.12], "flintlock_pistol": [0.345, 0.11], "ottoman_kubur": [0.395, 0.11]}
+static var _arm_mats := {}
+static func worn(k: String, arm := "") -> Material:
+	var key := k + (arm if ARM_SOOT.has(arm) else "")
+	if _arm_mats.has(key): return _arm_mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/arm_worn.gdshader")
+	m.set_shader_parameter("wood", load("res://assets/env/one_wood.webp"))
+	m.set_shader_parameter("kind", {"steel": 1, "iron": 2, "brass": 3}.get(k, 0))
+	m.set_shader_parameter("base", {"steel": Color(0.50, 0.505, 0.51), "iron": Color(0.27, 0.262, 0.25), "brass": Color(0.44, 0.315, 0.15)}.get(k, Color(0.29, 0.178, 0.10)))
+	if ARM_SOOT.has(arm):
+		m.set_shader_parameter("soot_y", ARM_SOOT[arm][0])
+		m.set_shader_parameter("soot_y2", ARM_SOOT[arm][1])
+	_arm_mats[key] = m
+	return m
+
+func _arm_mat(k: String, arm := "") -> Material:
 	match k:
 		"grip": return fabric("leather", Color(0.10, 0.05, 0.03), 1.0)
 		"horn": return fabric("satin", Color(0.13, 0.065, 0.03), 0.5)
 		"rope": return fabric("linen", Color(0.45, 0.38, 0.26), 1.0)
 		"straw": return fabric("linen", Color(0.40, 0.29, 0.13), 2.0)
-	var w := fabric("leather", Color(0.30, 0.17, 0.085), 0.4)
-	w.uv1_scale = Vector3(0.5, 0.12, 1)
-	return w
+	return worn(k, arm)
 
 func _pose(g: Node3D, k: String, slot: int) -> void:
 	var sd := "r" if slot == 0 else "l"

@@ -25,7 +25,7 @@ static var _i18n_loaded := false
 static func text(q: Dictionary, field: String) -> String:
 	var ko := str(q.get(field, "")) if q.get(field) != null else ""
 	if L.lang == "ko":
-		return ko
+		return L.josa(ko)
 	if not _i18n_loaded:
 		_i18n_loaded = true
 		var f := FileAccess.open("res://data/quests_i18n.json", FileAccess.READ)

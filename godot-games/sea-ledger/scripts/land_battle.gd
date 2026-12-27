@@ -80,8 +80,11 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	_soft()   # 먼지 그림을 미리 만들어 첫 장이 검게 나오지 않게
 	var l: Dictionary = Look.clean(GameState.saga.get("look", {}))
 	if l.is_empty(): l = Human.for_nation(GameState.nation_id)
-	if not Human.FAMILY.has(l.arms): l.arms = Human.NATION_SWORD.get(GameState.nation_id, "rapier")
+	var sword: String = Human.NATION_SWORD.get(GameState.nation_id, "rapier")
+	var far_arm: String = Human.NATION_BOW.get(GameState.nation_id, "crossbow")
+	if not Human.FAMILY.has(l.arms) and not _far(l.arms): l.arms = sword   # 지팡이·관측기로는 싸우지 않는다
 	arms = l.arms
+	reserve = sword if _far(arms) else far_arm   # 원본 reserveWeapon: 쏘는 무기면 칼, 칼이면 활
 	wpn = R.weapon(arms)
 	rank = Human.rank_of(int((GameState.saga.get("mastery", {}) as Dictionary).get(arms, 0)))
 	pl = R.new_player()
@@ -107,6 +110,7 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	hud.put("dodge", 1, "field_dodge", L.t("LB_DODGE"), KEY_R)
 	hud.put("guard", 2, "field_weapon", L.t("LB_GUARD"), KEY_G)
 	hud.put("ult", 3, "naval_skill", L.t("LB_ULT"), KEY_Q)
+	hud.put("swap", 4, "field_weapon", L.t("LB_SWAP"), KEY_E)
 	hud.down.connect(_down)
 	hud.up.connect(func(id): if id == "hit": held = false)
 	hud.over = _marks
@@ -332,6 +336,7 @@ func _spawn(port: String, theme: String) -> void:
 			hud_boss = e
 		m.rank = 3 if e.elite else (8 if e.boss else 1)
 		m.guard()
+		_at_home(e, i)
 		foes.append(e)
 		m.glide.connect(func(z): if not over and not e.ac.dead: _glide(m, z, {"man": hero, "ac": {"dead": false}}))
 var hud_boss: Dictionary = {}
@@ -355,6 +360,7 @@ func _down(id: String) -> void:
 			hud.cool("guard", R.MOVES.parry.cd)
 			Sfx.play("whoosh", -8.0, 1.3)
 		"ult": _ultimate()
+		"swap": _swap()
 var guard_end := -1.0
 
 
@@ -362,9 +368,141 @@ func _busy() -> bool:   # 큰 기술·쓰러짐 중에는 새 동작을 받지 �
 	return skill != "" or hero._state in ["knock_down", "get_up"] or hero._state.begins_with("dg_") and now < dodge_end
 
 
+# ---------- 무기 바꾸기 · 쏘기 (원본 FieldScene: 예비 무기, 명중 0.94/0.92/0.89, 거리·움직임·회피로 깎임, 한 번에 한 발) ----------
+var reserve := ""
+var next_shot := 0.0
+var bolts: Array = []             # 날아갈 화살·탄: [닿을 때, 적, 피해 배수, 큰 기술인가, 평타인가]
+var swap_at := -1.0
+
+static func _far(a: String) -> bool:
+	return a != "" and bool(R.weapon(a)[1]) and Human.ARMS.has(a)
+
+func _swap() -> void:
+	if over or _busy() or now < swap_at: return
+	swap_at = now + 0.7
+	_learn()
+	var a := arms
+	arms = reserve
+	reserve = a
+	wpn = R.weapon(arms)
+	rank = Human.rank_of(int((GameState.saga.get("mastery", {}) as Dictionary).get(arms, 0)))
+	pl.guard = false
+	pl.combo = 0
+	bolts.clear()
+	hero.look.arms = arms
+	hero.play("idle", 0.08)
+	hero._arm()
+	hero.guard()
+	next_shot = now + 0.45
+	hud.cool("swap", 0.7)
+	hud.say(L.t("HR_W_" + arms.to_upper()), Color(0.86, 0.92, 1.0), 0.9)
+	Sfx.play("rope" if wpn[1] else "whoosh", -6.0, 1.3)
+
+func _fire(big: bool) -> void:
+	if now < next_shot: return
+	var r := R.try_move(pl, "heavy" if big else "rush", now)
+	if not r[0]: return
+	_aim()
+	if not target.is_empty(): hero.rotation.y = lerp_angle(hero.rotation.y, face, 0.8)
+	next_shot = now + (1.05 if str(wpn[0]) == "firearm" else 0.85)
+	hero.attack(0)
+	bolts.append([now + 0.20, target, float(r[1]) * (R.ult_mult(rank) if big else 1.0), big, not big])
+
+func _loose(b: Array) -> void:   # 시위를 놓는 순간
+	var gun := _is_gun(arms)
+	var from: Vector3 = hero.position + Vector3(0, 1.42, 0) + hero.global_basis.z.normalized() * 0.7
+	var fwd: Vector3 = hero.global_basis.z.normalized()
+	var aim_at: Vector3 = from + fwd * 14.0
+	var e: Dictionary = b[1]
+	var landed := false
+	if not e.is_empty() and not e.ac.dead:
+		var to: Vector3 = e.man.position - hero.position
+		to.y = 0.0
+		var ang := rad_to_deg(absf(wrapf(_yaw_to(hero.position, e.man.position) - hero.rotation.y, -PI, PI)))
+		if to.length() / U <= float(wpn[2]) + 1.5 and ang <= 40.0:
+			var acc := (0.94 if arms == "crossbow" else (0.92 if str(wpn[0]) == "bow" else 0.89)) - 0.27 * clampf(to.length() / U / float(wpn[2]), 0.0, 1.0)
+			if vel.length() > 1.5: acc -= 0.10
+			if e.man._state in ["walk", "run"]: acc -= 0.085
+			if b[3]: acc += 0.08
+			landed = rng.randf() <= clampf(acc, 0.35, 0.98)
+			var tall: float = 1.2 if not e.man is Beast else 0.6
+			aim_at = e.man.position + Vector3(0, tall, 0)
+			if not landed: aim_at += hero.global_basis.x.normalized() * (1.0 if rng.randf() < 0.5 else -1.0) * (0.9 + to.length() * 0.055) + Vector3(0, 0.36 if rng.randf() < 0.5 else -0.27, 0) + fwd * 4.0
+	_shot(from, aim_at, arms)
+	shake = maxf(shake, 0.16 if gun else 0.05)
+	if gun: _muzzle(from + fwd * 0.55, fwd)
+	if landed:
+		if _hurt(e, float(b[2]), 5.0 if b[3] else 2.5, bool(b[3]), 9 if b[3] else basic, true, float(wpn[3])) and b[4]:
+			streak = streak + 1 if now - streak_t < 3.0 else 1
+			streak_t = now
+			hits += 1
+			_gain(7.0)
+	elif not e.is_empty(): hud.pop_text(_screen(e.man, 1.9), L.t("LB_STRAY"), Color(0.78, 0.76, 0.70))
+
+static func _is_gun(w: String) -> bool:
+	return w.contains("pistol") or w.contains("musket") or w == "tanegashima" or w == "ottoman_kubur"
+
+func _muzzle(at: Vector3, fwd: Vector3) -> void:   # 총구 불꽃 한 번과 흰 화약 연기
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.72, 0.36)
+	l.light_energy = 5.0
+	l.omni_range = 6.0
+	world.add_child(l)
+	l.position = at
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, 0.12)
+	tw.tween_callback(l.queue_free)
+	_gun_smoke(at, fwd)
+
+func _gun_smoke(at: Vector3, fwd: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.92
+	p.amount = 12 if low else 22
+	p.lifetime = 1.7
+	p.direction = fwd
+	p.spread = 14.0
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 4.5
+	p.damping_min = 2.5
+	p.damping_max = 4.5
+	p.gravity = Vector3(0.25, 0.3, 0)
+	p.scale_amount_min = 0.35
+	p.scale_amount_max = 1.0
+	var g := Gradient.new()
+	g.set_color(0, Color(0.95, 0.92, 0.86, 0.55))
+	g.set_color(1, Color(0.8, 0.8, 0.8, 0.0))
+	p.color_ramp = g
+	var q := QuadMesh.new()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _soft()
+	q.material = m
+	p.mesh = q
+	world.add_child(p)
+	p.position = at
+	p.emitting = true
+	get_tree().create_timer(2.2).timeout.connect(p.queue_free)
+
+func _learn() -> void:   # 숙련은 실제로 맞힌 무기에 쌓인다(원본). 바꿀 때마다 따로 적는다
+	if hits <= 0: return
+	var ms: Dictionary = GameState.saga.get("mastery", {})
+	var was := Human.rank_of(int(ms.get(arms, 0)))
+	ms[arms] = mini(9999, int(ms.get(arms, 0)) + hits)
+	GameState.saga["mastery"] = ms
+	hits = 0
+	GameState.save_game()
+	if Human.rank_of(int(ms[arms])) > was: hud.hint = L.t("LB_RANK", {"n": Human.rank_of(int(ms[arms]))})
+
 func _swing() -> void:
 	if _busy() or over: return
 	pl.guard = false
+	if wpn[1]:
+		_fire(false)
+		return
 	_aim()
 	if not target.is_empty() and _gap(target) < 3.4:   # 빈틈이면 특별한 한 방
 		if now < pl.counter or target.ac.stagger > 0.9:
@@ -402,6 +540,15 @@ var dodge_end := -1.0
 func _ultimate() -> void:
 	if ult < 100.0 or now < next_ult or _busy() or foes.all(func(e): return e.ac.dead or _gap(e) > 30.0 * U): return
 	_aim()
+	if wpn[1]:   # 쏘는 무기: 숨을 멈추고 한 발에 싣는다
+		next_shot = 0.0
+		pl.cd.erase("heavy")
+		_fire(true)
+		ult = 0.0
+		next_ult = now + 18.0
+		hud.fired("ult", 1.2)
+		hud.say(L.t("LB_AIMED"), Color(1.0, 0.86, 0.53), 1.2)
+		return
 	if not hero.ultimate(): return
 	hero.rank = rank
 	ult = 0.0
@@ -430,7 +577,7 @@ func _aim() -> void:
 			bd = d
 			best = e
 	target = best
-	if not best.is_empty() and bd < 7.0: face = _yaw_to(hero.position, best.man.position)
+	if not best.is_empty() and bd < (float(wpn[2]) * U if wpn[1] else 7.0): face = _yaw_to(hero.position, best.man.position)
 var face := PI
 
 
@@ -496,7 +643,7 @@ func _strike(mult: float, reach: float, arc: float, knock: float, stag: bool, be
 		hits += 1
 		_gain(7.0)
 		if streak % 5 == 0: hud.say(L.t("LB_STREAK", {"n": streak}), Color(1.0, 0.73, 0.36) if streak < 10 else Color(1.0, 0.49, 0.41), 0.9)
-		if now - last_auto >= 4.0 and rng.randf() < R.skill_chance(rank):   # 숙련 기술은 저절로 나간다(원본)
+		if not wpn[1] and now - last_auto >= 4.0 and rng.randf() < R.skill_chance(rank):   # 숙련 기술은 저절로 나간다(원본)
 			last_auto = now
 			var near := foes.filter(func(e): return not e.ac.dead and _gap(e) < 14.0 * STUD).size()
 			var id := "sweep" if rank >= 4 and near >= 2 and rng.randf() < 0.5 else "heavy"
@@ -585,6 +732,8 @@ func _hurt(e: Dictionary, mult: float, knock: float, stag: bool, beat: int, mine
 		if ac.state in ["chase", "recover", "idle"] and not e.boss:   # 치려는 중엔 예고 동작을 끊지 않는다
 			e.react = now + 0.25
 			m.play("hit", 0.04)
+	if e.has("wake"):   # 맞으면 모두 깬다
+		for x in foes: if x.has("wake"): x.wake = now
 	if m.body and m is Beast: m.body.hurt = clampf(1.15 - float(ac.hp) / float(ac.max) * 1.6, 0.0, 1.0)   # 다칠수록 절뚝인다(겉모습만)
 	if m.body: m.body.hit(away, 0.45 if e.boss else clampf(0.7 + knock * 0.12, 0.7, 1.5))
 	if not e.boss: e.kb += away * knock * 0.55
@@ -611,13 +760,7 @@ func _finish(win: bool) -> void:
 	if over: return
 	over = true
 	held = false
-	if hits > 0:
-		var ms: Dictionary = GameState.saga.get("mastery", {})
-		var was := Human.rank_of(int(ms.get(arms, 0)))
-		ms[arms] = mini(9999, int(ms.get(arms, 0)) + hits)
-		GameState.saga["mastery"] = ms
-		GameState.save_game()
-		if Human.rank_of(int(ms[arms])) > was: hud.hint = L.t("LB_RANK", {"n": Human.rank_of(int(ms[arms]))})
+	_learn()
 	hud.say(L.t("LB_WIN" if win else "LB_LOSE"), Color(1.0, 0.86, 0.5) if win else Color(0.9, 0.5, 0.42), 3.0)
 	for b in hud.buttons.values(): b.show = false
 	if win:
@@ -706,7 +849,12 @@ func _hero(d: float) -> void:
 			_strike(1.0, 6.0, 140.0, 2.5, false, 5, true)
 			hud.say(L.t("LB_" + s.to_upper()), Color(0.48, 0.94, 0.96), 0.9)
 	elif skill == "ult" and not hero._state.begins_with("ult_"): skill = ""
-	if held and not _busy() and not hero._state.ends_with("_chain"): _swing()
+	for b in bolts.duplicate():
+		if now >= float(b[0]):
+			bolts.erase(b)
+			_loose(b)
+	if held and wpn[1]: _swing()
+	elif held and not _busy() and not hero._state.ends_with("_chain"): _swing()
 	elif held and hero._state.ends_with("_chain") and hero.beat_i >= hero.chain_to: hero.chain_to = mini(maxi(rank, 3), hero.chain_to + 1)
 	var w := _wish()
 	var acting: bool = hero.is_act(hero._state) and hero.anim.is_playing()
@@ -732,6 +880,7 @@ func _foe(e: Dictionary, d: float) -> void:
 	if ac.dead or over:
 		if not ac.dead and m._state in ["walk", "run"]: m.guard()
 		return
+	if _asleep(e): return
 	var to: Vector3 = hero.position - m.position
 	to.y = 0.0
 	var dist := to.length() / U
@@ -802,6 +951,27 @@ func _tactic(e: Dictionary, dist: float) -> Vector3:
 	h.y = 0.0
 	if h.length() < 1.3: v += h.normalized() * 2.0
 	return v
+
+
+## 싸움 전 모습: 불을 쬐고, 이야기하고, 순찰하고, 짐승은 기지개를 켠다 → 우리를 알아채면 차례로 일어선다
+var calm_until := 2.4
+func _at_home(e: Dictionary, i: int) -> void:
+	var m: Node3D = e.man
+	e["wake"] = calm_until + 0.18 * i
+	m.rotation.y = rng.randf_range(-1.2, 1.2) if not e.boss else 0.0
+	if m is Beast:
+		m.play("idle", 0.0)
+		m.body.act(["stretch", "yawn", "scan", "shake", "groom"][i % 5])
+	elif not m is Ogre: m.play(["talk", "idle_fold", "drink", "idle_b", "talk"][i % 5], 0.0)
+	else: m.play("idle", 0.0)
+
+func _asleep(e: Dictionary) -> bool:   # 아직 모르고 있나
+	if not e.has("wake"): return false
+	if now < e.wake and not over: return true
+	e.erase("wake")
+	e.man.guard()
+	Sfx.play("whoosh", -14.0, 1.3)
+	return false
 
 
 ## 덩치가 걸으면 발마다 땅이 울린다
@@ -1119,7 +1289,7 @@ func _help(id: String, foe: Dictionary) -> bool:
 
 
 func _shot(a: Vector3, b: Vector3, w: String) -> void:   # 화살·총알 한 발
-	var gun := w.contains("pistol") or w.contains("musket") or w == "tanegashima" or w == "ottoman_kubur"
+	var gun := _is_gun(w)
 	var mi := MeshInstance3D.new()
 	var bx := BoxMesh.new()
 	bx.size = Vector3(0.02, 0.02, 0.35 if gun else 0.75)
@@ -1361,7 +1531,12 @@ func _auto() -> void:
 	elif ult >= 100.0: _down("ult")
 	elif not target.is_empty():
 		var g := _gap(target)
-		if g > 2.6 and not hero.is_act(hero._state):
+		if g > 7.5 and not wpn[1] and foes.size() > 1 and now > swap_at + 3.0: _down("swap")   # 멀면 활, 붙으면 칼
+		elif g < 3.0 and wpn[1] and now > swap_at + 1.0: _down("swap")
+		elif wpn[1]:
+			held = false
+			_swing()
+		elif g > 2.6 and not hero.is_act(hero._state):
 			held = false
 			_move(hero, (target.man.position - hero.position).normalized() * 4.5 * get_process_delta_time())
 			hero.move(4.5)

@@ -123,7 +123,153 @@ func _ready() -> void:
 	msg = _label("", 18, Color(0.58, 0.12, 0.06))
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
+	if not _narrow(): _frame_up(col, panel)
 	L.changed.connect(refresh)
+
+# ---------- 공통 메뉴 틀(PC): 큰 갈래 7 → 작은 탭 → 목록 · 장면 · 설명 (오너 2026-12-27 배치 시안) ----------
+var fr: Control                      # scripts/menu_frame.gd. 폰에서는 없음(예전 한 줄 배치)
+var items: Array = []                # 이번 화면의 카드들 [{head, body, buttons, art}]
+var picked := {}                     # 탭 → 고른 카드 이름
+const CAT_OF := {"goods": "trade", "quest": "story", "people": "story", "explore": "quest", "life": "life", "yard": "ship", "port": "port", "talk": "port", "book": "book"}
+const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "TAB_YARD"]], "port": [["port", "TAB_PORT"], ["talk", "TAB_TALK"]], "book": [["tree", "SUB_TREE"], ["book", "SUB_ALBUM"]]}
+
+func _frame_up(col: Control, panel: PanelContainer) -> void:
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	fr = load("res://scripts/menu_frame.gd").new()
+	panel.add_child(fr)
+	for n in [title, close_btn, chips]:
+		n.get_parent().remove_child(n)
+		fr.add_child(n)
+	scroll.get_parent().remove_child(scroll)
+	fr.book.add_child(scroll)
+	msg.get_parent().remove_child(msg)
+	fr.acts.get_parent().add_child(msg)
+	fr.acts.get_parent().move_child(msg, 1)
+	col.visible = false
+	fr.cat.connect(func(id): _go_tab(str(SUBS[id][0][0])))
+	fr.sub.connect(_go_tab)
+
+func _go_tab(t: String) -> void:
+	if t == "mail":
+		open_post()
+		return
+	if t == "book":
+		_open_album()
+		return
+	if t == "tree":
+		_open_tree()
+		return
+	tab = t
+	msg.text = ""
+	refresh()
+	scroll.scroll_vertical = 0
+
+func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼친다
+	var c: String = CAT_OF.get(tab, "trade")
+	fr.set_cat(c, (SUBS[c] as Array).map(func(q): return [q[0], L.t(q[1]), GameState.Post.fresh_count() if q[0] == "mail" else 0]), tab)
+	title.text = L.t({"trade": "CAT_TRADE", "story": "CAT_STORY", "quest": "CAT_ADVENTURE", "life": "CAT_LIFE", "ship": "CAT_SHIP", "port": "CAT_PORT", "book": "CAT_BOOK"}[c])
+	fr.place.text = GameState.nation_name(GameState.nation_id) + " · " + GameState.port_name(port_id)
+	title.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	title.position = Vector2(80, 4)
+	title.size = Vector2(300, 38)
+	title.add_theme_font_size_override("font_size", 26)
+	close_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	close_btn.custom_minimum_size = Vector2(96, 44)
+	close_btn.size = Vector2(96, 44)
+	close_btn.position = Vector2(fr.size.x - 112, 11)
+	chips.size = Vector2(minf(720.0, fr.size.x - 460), 40)
+	chips.position = Vector2(fr.size.x - 124 - chips.size.x, 14)
+	chips.alignment = FlowContainer.ALIGNMENT_END
+	if tab == "goods": return
+	fr.clear_side()
+	if items.is_empty(): return
+	var it: Dictionary = items[0]
+	for q in items: if q.head == picked.get(tab, ""): it = q
+	fr.stage(it.art)
+	var h := _label(it.head, 25, INK)
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if L.title_font: h.add_theme_font_override("font", L.title_font)
+	fr.info.add_child(h)
+	fr.info.add_child(HSeparator.new())
+	if it.body != "":
+		var b := _label(it.body, 17, INK_SOFT)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_constant_override("line_spacing", 6)
+		fr.info.add_child(b)
+	for bt in it.buttons:
+		if bt.get_parent(): bt.get_parent().remove_child(bt)
+		bt.custom_minimum_size = Vector2(0, 58)
+		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bt.add_theme_font_size_override("font_size", 19)
+		fr.acts.add_child(bt)
+
+## 목록 한 줄: 그림·이름·첫 줄. 누르면 오른쪽에 펼쳐진다
+func _entry(it: Dictionary, strip: Color) -> void:
+	var on: bool = picked.get(tab, "") == it.head or (not items.any(func(q): return q.head == picked.get(tab, "")) and items[0] == it)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 74)
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_meta("item", it.head)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var f := StyleBoxFlat.new()
+		f.bg_color = Color(1.0, 0.965, 0.86) if on else (Color(1.0, 0.95, 0.82, 0.9) if st == "hover" else Color(0.985, 0.935, 0.80, 0.75))
+		f.border_color = Color(0.80, 0.52, 0.16) if on else Color(0.74, 0.60, 0.38)
+		f.set_border_width_all(3 if on else 1)
+		f.set_corner_radius_all(8)
+		b.add_theme_stylebox_override(st, f)
+	b.pressed.connect(func():
+		picked[tab] = it.head
+		Sfx.play("paper", -10.0)
+		var keep := scroll.scroll_vertical
+		refresh()
+		scroll.set_deferred("scroll_vertical", keep))
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 8
+	row.offset_right = -8
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(row)
+	if it.art:
+		var im := TextureRect.new()
+		im.texture = it.art
+		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if str(it.art.resource_path).contains("portraits") else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		im.custom_minimum_size = Vector2(56, 60)
+		im.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		im.clip_contents = true
+		im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if str(it.art.resource_path).ends_with(".svg"): im.modulate = Color(0.48, 0.30, 0.13)
+		row.add_child(im)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(v)
+	for q in [[it.head, 18, INK, true], [str(it.body).get_slice("\n", 0), 14, INK_SOFT, false]]:
+		if q[0] == "": continue
+		var l := _label(q[0], q[1], q[2])
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.clip_text = true
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if q[3] and L.title_font: l.add_theme_font_override("font", L.title_font)
+		v.add_child(l)
+	if (it.buttons as Array).any(func(x): return not x.disabled) or strip.a > 0.0:   # 지금 할 수 있는 일이 있으면 금빛 점
+		var dot := Control.new()
+		dot.custom_minimum_size = Vector2(14, 0)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var can: bool = (it.buttons as Array).any(func(x): return not x.disabled)
+		dot.draw.connect(func():
+			dot.draw_circle(Vector2(7, dot.size.y * 0.5), 5.5, Color(0.30, 0.17, 0.05))
+			dot.draw_circle(Vector2(7, dot.size.y * 0.5), 4.2, Color(0.95, 0.70, 0.26) if can else Color(0.66, 0.54, 0.38)))
+		row.add_child(dot)
+	var hold := Control.new()   # 고르지 않은 카드의 단추는 숨겨 두었다가 함께 지운다
+	hold.visible = false
+	b.add_child(hold)
+	for x in it.buttons: hold.add_child(x)
+	list.add_child(b)
 
 func open(pid: String) -> void:
 	var changed_port := port_id != pid
@@ -188,6 +334,12 @@ func _ship_rows() -> void:
 		var blk: Array = GS.ship_block(sid)
 		if not blk.is_empty() and blk[0] in ["SHIP_REGION", "SHIP_NATION", "SHIP_SPECIAL"]:
 			continue  # 다른 지역·나라·특수 조선소 전용 배는 목록에서 뺀다(여기서는 절대 못 사니까)
+		if fr:
+			var bs: Array = [_btn(L.t("SHIPYARD_BUY") if blk.is_empty() else L.t(blk[0], blk[1]), "gold", blk.is_empty(), func(): return GS.buy_ship(sid))]
+			var fb2: Array = GS.Fleet.block(sid)
+			if fb2.is_empty() or fb2[0] in ["FL_FAME", "FL_COINS"]: bs.append(_btn(L.t("FL_JOIN", {"n": _commas(int(d.price))}) if fb2.is_empty() else L.t(fb2[0], fb2[1]), "ink", fb2.is_empty(), func(): return GS.Fleet.buy(sid)))
+			_card(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), L.t("SHIPYARD_PRICE", {"n": _commas(GS.ship_net_price(sid))}) + "\n" + L.t("SHIPYARD_ROW", {"cargo": d.cargo, "speed": d.speed, "hull": d.hull, "crew": d.crew, "cannons": d.cannons}) + "\n" + ShipFeel.line(sid), bs, UISkin.icon("ship"))
+			continue
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var nm := _label(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), 20, INK)
@@ -231,6 +383,7 @@ func _ship_rows() -> void:
 
 func _compact_content_width() -> float:
 	# 전체 창: 화면 너비에서 장정 테두리 안쪽 여백(양쪽 34)과 스크롤 막대만 뺀다
+	if fr: return fr.list_width()
 	return maxf(1.0, size.x - (20.0 if _narrow() else 68.0) - 8.0)
 
 
@@ -239,6 +392,11 @@ func _narrow() -> bool:
 	return OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 
 func _card(head: String, body: String, buttons: Array, art: Texture2D = null, strip := Color(0, 0, 0, 0)) -> void:
+	if fr:
+		var it := {"head": head, "body": body, "buttons": buttons, "art": art}
+		items.append(it)
+		_entry(it, strip)
+		return
 	var bg := PanelContainer.new()
 	var sb := UISkin.card(_narrow())
 	bg.add_theme_stylebox_override("panel", sb)
@@ -409,6 +567,18 @@ func _port_tab() -> void:
 		var kr: Array = GS.knowledge_ready()
 		_card(L.t("KN_CARD"), L.t("KN_CARD_DESC", {"ready": kr.size(), "done": Knowledge.understood_count(GS.reported), "era": str(Knowledge.data().eras[GS.era - 1].name)}),
 			[_btn(L.t("KN_BTN"), "gold", true, func(): return GS.report_knowledge())])
+		# 학회: 이 항구 학자와 논문 공동 발표(원판 JointPresent)
+		if GS.Race.live: _academy_card()
+	# 박람회(원판 Expo): 찾은 것들을 내놓고 심사를 받는다
+	if GS.Race.live and (GS.harbor_level(port_id) >= 2 or not GS.discovered.is_empty()):
+		var AX = GS.Academy
+		var eb: Array = []
+		for fm in AX.FORMS:
+			var fk: String = fm
+			var qt: Dictionary = AX.expo_quote(port_id, fk)
+			eb.append(_btn(L.t("EX2_F_" + fk.to_upper(), {"s": qt.score, "fee": qt.fee}), "gold" if fk == "specimen" else "ink", AX.expo_block(port_id, fk).is_empty(), func(): return AX.expo(fk), 200))
+		var why: Array = AX.expo_block(port_id)
+		_card(L.t("EX2_HEAD"), L.t("EX2_HELP") + ("\n" + L.t(why[0], why[1]) if not why.is_empty() else ""), eb, UISkin.icon("flag"))
 	# 길드 허가증
 	var q: Dictionary = GS.permit_quest(port_id)
 	if not q.is_empty():
@@ -664,6 +834,7 @@ func _chips(items: Array) -> void:
 	mb.add_theme_font_size_override("font_size", 13 if nar else 17)
 	mb.pressed.connect(open_post)
 	chips.add_child(mb)
+	mb.visible = fr == null   # 틀에서는 이야기 갈래에 우편함이 있다
 	if n > 0:
 		mb.pivot_offset = Vector2(75, 20)
 		var tw := mb.create_tween().set_loops(3)
@@ -687,6 +858,11 @@ func open_post() -> void:
 func refresh() -> void:
 	if port_id == "":
 		return
+	items = []
+	_refresh_body()
+	if fr: _frame_fill()
+
+func _refresh_body() -> void:
 	var GS = GameState
 	if L.title_font:
 		title.add_theme_font_override("font", L.title_font)
@@ -770,14 +946,17 @@ func _goods_tab() -> void:
 	if not _narrow(): list.add_child(gh)
 	else: gh.queue_free()
 	var grid := GridContainer.new()
-	grid.columns = maxi(3, int((_compact_content_width() + 8.0) / 150.0))
+	grid.columns = maxi(3, int((_compact_content_width() + 8.0) / (150.0 if fr == null else 132.0)))
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_child(grid)
 	for row in goods:
 		grid.add_child(_tile(str(row[0]), str(row[1])))
-	if sel_gid != "":
+	if fr:   # 넓은 화면: 고른 상품이 늘 가운데와 오른쪽에 펼쳐져 있다
+		if sel_gid == "": sel_gid = str(goods[0][0])
+		_goods_side(sel_gid, _tag_of(goods, sel_gid))
+	elif sel_gid != "":
 		_popup(sel_gid, _tag_of(goods, sel_gid))
 
 # 상품 팝업(오너 "팝업창에서 구매, 내 물건 판매도 마찬가지"): 큰 원화 + 값·보유·이익 + 수량 + 사기·팔기·흥정
@@ -893,6 +1072,23 @@ func _popup(gid: String, tag: String) -> void:
 	tw.tween_property(art_box, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(art_box, "modulate:a", 1.0, 0.18)
 
+func _goods_side(gid: String, tag: String) -> void:
+	fr.clear_side()
+	var mv = load("res://scripts/model_view.gd").new()
+	var k := int(clampf(fr.mid.size.x * 0.96, 180.0, 380.0))
+	fr._glow(Rect2(Vector2.ZERO, fr.mid.size))
+	if mv.show_model(GoodIcon.model_path(gid), k):
+		mv.position = Vector2((fr.mid.size.x - k) * 0.5, fr.mid.size.y * 0.42 - k * 0.5)
+		mv.size = Vector2(k, k)
+		fr.mid.add_child(mv)
+	else:
+		mv.free()
+		var t: TextureRect = fr._pic(GoodIcon.texture_hd(gid, port_id, false), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		t.position = Vector2((fr.mid.size.x - k) * 0.5, fr.mid.size.y * 0.42 - k * 0.5)
+		t.size = Vector2(k, k)
+		fr.mid.add_child(t)
+	_detail_into(fr.info, gid, tag, false)
+
 # 내 화물 줄(오너 "내 물건 팔 때는? 내 화물 보여?"): 교역 탭 맨 위, 가진 물건마다 그림·수량·이 항구에서 팔면 개당 이익
 func _cargo_bar() -> void:
 	var GS = GameState
@@ -913,6 +1109,7 @@ func _cargo_bar() -> void:
 	var head := _label(L.t("CARGO_HEAD_SHORT" if nar else "CARGO_HEAD", {"used": GS.cargo_used(), "cap": GS.cargo_cap()}), 14 if nar else 17, Color(0.16, 0.30, 0.52))
 	if L.title_font:
 		head.add_theme_font_override("font", L.title_font)
+	if fr: head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(head)
 	var ids: Array = GS.cargo.keys().filter(func(g): return int(GS.cargo[g]) > 0)
 	if ids.is_empty():
@@ -982,7 +1179,7 @@ func _tile(gid: String, tag: String) -> Control:
 	var lock: Array = GS.buy_lock(port_id, gid)
 	var have := int(GS.cargo.get(gid, 0))
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(120, 122) if _narrow() else Vector2(142, 150)
+	b.custom_minimum_size = Vector2(120, 122) if _narrow() else Vector2(142 if fr == null else 118, 150)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_NONE
 	var sb := StyleBoxFlat.new()
@@ -1076,6 +1273,7 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nmrow.add_child(nm)
 	var xb := UISkin.button(L.t("CLOSE"), "paper", Vector2(104, 54))
+	xb.visible = fr == null
 	xb.add_theme_font_size_override("font_size", 15)
 	xb.pressed.connect(func():
 		sel_gid = ""
@@ -1146,16 +1344,16 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	qrow.add_theme_constant_override("separation", 8)
 	qrow.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(qrow)
-	var minus := UISkin.button("-", "paper", Vector2(64, 52))
+	var minus := UISkin.button("-", "paper", Vector2(64 if fr == null else 52, 52))
 	minus.pressed.connect(func():
 		qty = maxi(1, qty - 1)
 		refresh())
 	qrow.add_child(minus)
 	var ql := _label(L.t("QTY_N", {"n": qty}), 20, INK)
-	ql.custom_minimum_size = Vector2(70, 0)
+	ql.custom_minimum_size = Vector2(70 if fr == null else 52, 0)
 	ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	qrow.add_child(ql)
-	var plus := UISkin.button("+", "paper", Vector2(64, 52))
+	var plus := UISkin.button("+", "paper", Vector2(64 if fr == null else 52, 52))
 	plus.pressed.connect(func():
 		qty = mini(max_n, qty + 1)
 		refresh())
@@ -1183,13 +1381,13 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 		act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
 		col.add_child(act)
-	var bb := UISkin.button(L.t("BUY_N", {"n": qty, "total": _commas(bp * qty)}), "gold" if lock.is_empty() else "paper", Vector2(160, 60))
+	var bb := UISkin.button(L.t("BUY_N", {"n": qty, "total": _commas(bp * qty)}), "gold" if lock.is_empty() else "paper", Vector2(160 if fr == null else 120, 60))
 	bb.add_theme_font_size_override("font_size", 16)
 	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bb.disabled = not lock.is_empty() or max_buy <= 0
 	bb.pressed.connect(func(): _act(GS.buy(port_id, gid, qty)))
 	act.add_child(bb)
-	var sbtn := UISkin.button(L.t("SELL_N", {"n": mini(qty, maxi(have, 1))}), "ink", Vector2(140, 60))
+	var sbtn := UISkin.button(L.t("SELL_N", {"n": mini(qty, maxi(have, 1))}), "ink", Vector2(140 if fr == null else 110, 60))
 	sbtn.add_theme_font_size_override("font_size", 16)
 	sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sbtn.disabled = have <= 0
@@ -1474,6 +1672,9 @@ func _talk_tab() -> void:
 	for l in AB.LANDS:
 		var q: Array = AB.count(l)
 		an = [an[0] + q[0], an[1] + q[1]]
+	_card(L.t("GT_TITLE"), L.t("GT_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
+		_open_tree()
+		return ["", {}])], UISkin.icon("find"))
 	_card(L.t("AL_TITLE"), L.t("AL_SUM", {"n": an[0], "all": an[1]}) + "\n" + L.t("AL_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
 		_open_album()
 		return ["", {}])], load("res://assets/tablegame/back_%s.webp" % AB.land_of(port_id)))
@@ -1516,6 +1717,14 @@ func open_village() -> Control:
 var village_node: Control
 func _open_album() -> Control:
 	var v: Control = load("res://scripts/album_ui.gd").new()
+	add_child(v)
+	v.closed.connect(func():
+		v.queue_free()
+		refresh())
+	return v
+
+func _open_tree() -> Control:
+	var v: Control = load("res://scripts/growth_tree.gd").new()
 	add_child(v)
 	v.closed.connect(func():
 		v.queue_free()
@@ -1725,3 +1934,13 @@ func _flow(items: Array) -> void:
 		b.custom_minimum_size.y = 40 if _narrow() else 46
 		UISkin.flat_skin(b, "ink" if it[1] else "paper")
 		f.add_child(b)
+
+func _academy_card() -> void:
+	var AC = GameState.Academy
+	var ab: Array = []
+	var who: Array = AC.scholars(port_id)
+	for sc in who:
+		for dc in sc.disc:
+			var dsc: String = dc
+			if ab.size() < 3 and AC.understood(dsc) > 0: ab.append(_btn(L.t("AC_JOINT", {"d": AC.disc_name(dsc)}), "ink", AC.block(port_id, dsc).is_empty(), func(): return AC.present(dsc), 200))
+	_card(L.t("AC_HEAD"), "\n".join(who.map(func(q9): return L.t("AC_SCHOLAR", {"name": q9.name, "d": ", ".join((q9.disc as Array).map(func(d9): return AC.disc_name(d9)))}) + ("\n“%s”" % q9.line if L.lang == "ko" and str(q9.line) != "" else ""))) + "\n" + L.t("AC_HELP") + "\n" + L.t("AC_PAPERS", {"n": (AC.st().papers as Array).size()}), ab, UISkin.icon("book"))

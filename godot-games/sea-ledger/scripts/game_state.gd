@@ -11,6 +11,10 @@ const Fleet = preload("res://scripts/fleet.gd")
 const Legends = preload("res://scripts/legends.gd")
 const Refit = preload("res://scripts/refit.gd")
 const Tongues = preload("res://scripts/tongues.gd")
+const Race = preload("res://scripts/nation_race.gd")
+const Ties = preload("res://scripts/nation_ties.gd")
+const Academy = preload("res://scripts/academy.gd")
+const Diplo = preload("res://scripts/diplomacy.gd")
 const Post = preload("res://scripts/post.gd")
 const Wars = preload("res://scripts/wars.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
@@ -126,6 +130,8 @@ func new_game(nid: String) -> void:
 	last_tariff = 0
 	last_rep_up = false
 	last_level_up = []
+	Race.st()
+	Race.sync()
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
@@ -505,6 +511,7 @@ func load_game() -> bool:
 		harbor_seen[port_id] = day
 	last_tariff = 0
 	last_rep_up = false
+	Race.sync()   # 연구로 늘어난 교역품을 기술·발전도에서 다시 센다
 	return true
 
 func ship_def() -> Dictionary:   # 원판 State.shipDef: 대포·보강이 반영된 배
@@ -1189,12 +1196,13 @@ func invest(amount: int) -> Array:
 	var after := harbor_level(port_id)
 	if after > before:
 		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+		Race.sync(msgs)
 	save_game()
 	return msgs
 
 
 # ---------- 항구 자연 성장·세금 — 원판 Services/Harbor.luau grow 그대로 ----------
-# 고도판에 없는 것은 원판에서도 값이 0/없음인 경우와 같다: 학자 기술(techSum 0 → 문화·학술·해양 부흥 조건 불가, 자율 연구 없음),
+# 고도판에 없는 것: 학자 자율 연구(학자 기술은 공동 발표로만 쌓인다 — academy.gd),
 # 세계 사건(spillover·windfall 1, 재해·행운 없음). 특산품 해금 메시지는 아직 없음.
 const REVIVAL_BAD := ["depression", "bust", "deflation", "recession"]
 
@@ -1234,9 +1242,9 @@ func harbor_grow() -> Array:
 	harbor_trade.erase(port_id)
 	var region := str(hg.get("region", {}).get(port_id, ""))
 	var vit := float(HarborGrow.at_year(hg.get("vit0", {}).get(port_id, []), y)) * (1.0 + 0.8 * clampf(activity, 0.0, 1.0))
-	# 부흥: 원판 조건을 고도판 상태로 그대로 평가(학자 기술이 아직 없어 0)
-	var tech := 0
-	var nav_tech := 0
+	# 부흥: 원판 조건을 고도판 상태로 그대로 평가(학자 기술 = 이 항구에서 함께 발표한 학문 단계의 합)
+	var tech: int = Academy.tech_sum(port_id)
+	var nav_tech: int = Academy.level(port_id, "geography") + Academy.level(port_id, "shipbuilding")
 	for rv in hg.get("REVIVALS", []):
 		var key := port_id + "|" + str(rv.id)
 		var cond := false
@@ -1303,7 +1311,7 @@ func tariff_rate(pid: String) -> float:
 	return maxf(0.0, maxf(0.0, 0.05 - rep_of(pid) / 100.0 * 0.05) * (1.0 - trait_of("tariff")))
 
 func premium_of(pid: String) -> String:
-	var prod: Array = port(pid).get("produces", [])
+	var prod: Array = Race.base_goods(pid)   # 연구로 늘어난 물건은 으뜸 특산품을 바꾸지 않는다
 	if prod.size() < 2:
 		return ""
 	var best := ""
