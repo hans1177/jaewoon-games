@@ -20,7 +20,7 @@ for path in ('i18n/ui.csv', 'store/glossary.csv'):
         cols = [i for i, h in enumerate(rows[0]) if h.strip().lower() in LANG_COLS]
         for row in rows[1:]:
             texts.extend(row[i] for i in cols if i < len(row))
-for path in ('data/sea_cards.json', 'data/combat.json', 'data/story.json', 'data/quests.json', 'data/explore.json'):
+for path in ('data/sea_cards.json', 'data/combat.json', 'data/story.json', 'data/quests.json', 'data/explore.json', 'data/post.json', 'data/post_i18n.json', 'data/tongues.json', 'data/study_sites.json', 'data/chart_names.json', 'data/life_detail_i18n.json'):
     p = os.path.join(proj, path)
     if os.path.exists(p):
         texts.append(open(p, encoding='utf-8').read())
