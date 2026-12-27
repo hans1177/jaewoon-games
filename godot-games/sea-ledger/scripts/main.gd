@@ -185,6 +185,31 @@ func _ready() -> void:
 			add_child(g)
 
 # 시작 화면: 촬영 모드(시장·장부·지도)가 아니면 늘 먼저 띄운다.
+## 휴대폰 뒤로 가기: 열린 창을 하나 닫는다. 닫을 것이 없으면 두 번 눌러 끝낸다
+var _back_t := -9999
+func _notification(w: int) -> void:
+	if w != NOTIFICATION_WM_GO_BACK_REQUEST: return
+	if is_instance_valid(_look_room): _look_room.closed.emit()
+	elif ledger_ui and ledger_ui.open and ledger_ui.is_visible_in_tree(): ledger_ui.set_open(false)
+	elif map_ui and map_ui.visible and map_ui.voyage.is_empty(): map_ui.visible = false
+	elif Time.get_ticks_msec() - _back_t < 2500:
+		if not GameState.no_save and not (is_instance_valid(title_ui) and title_ui.visible): GameState.save_game()
+		get_tree().quit()
+	else:
+		_back_t = Time.get_ticks_msec()
+		var l := CanvasLayer.new()
+		l.layer = 99
+		add_child(l)
+		var t2 := Label.new()
+		t2.text = L.t("BACK_AGAIN")
+		t2.add_theme_font_size_override("font_size", 22)
+		t2.add_theme_color_override("font_outline_color", Color.BLACK)
+		t2.add_theme_constant_override("outline_size", 8)
+		l.add_child(t2)
+		t2.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 30)
+		get_tree().create_timer(2.4).timeout.connect(l.queue_free)
+
+# 시작 화면: 촬영 모드
 func _build_title() -> void:
 	if shot_path != "" and not shot_title:
 		if ledger_ui: ledger_ui.begin_session()
@@ -821,6 +846,15 @@ func _smoke_life() -> Array:
 	F.shop_go()
 	G.port_id = "london"
 	var mk: Array = F.shop_make("r_cloth_wool", 2)
+	var lu: Control = load("res://scripts/ledger_ui.gd").new()
+	add_child(lu)
+	lu.begin_session()
+	var shut: bool = not lu.open
+	lu.set_open(true)
+	var lc: Button = lu.book.get_node("BookClose")
+	lc.pressed.emit()
+	check.call("ledger closes", shut and not lu.open and lc.mouse_filter == Control.MOUSE_FILTER_STOP and lu.left.get_parent() is ScrollContainer)
+	lu.queue_free()
 	var GR = load("res://scripts/greeting.gd")
 	check.call("greeting", GR.pick("lisbon", 9, 0.2)[0] == "pt" and GR.pick("busan", 14, 0.2)[0] == "ko" and GR.pick("lisbon", 20, 0.9)[1] == "evening" and GR.data().voice.size() == 11)
 	var snd: Array = Sfx.want()
@@ -1779,6 +1813,7 @@ func _physics_process(delta: float) -> void:
 		c.visible = hud_title.visible
 	# 교역소가 열려 있으면 장부 버튼을 숨긴다(창의 닫기 버튼과 겹치지 않게, 한 화면 한 창)
 	if ledger_ui and ledger_ui.toggle:
+		if market and market.visible and ledger_ui.open and shot_path == "": ledger_ui.set_open(false)   # 교역소가 열리면 장부는 덮는다(한 화면 한 창)
 		ledger_ui.toggle.visible = not (market and market.visible)
 	if touch:
 		touch.set_dock_visible((near or docked) and not (market and market.visible), L.t("UNDOCK") if docked else L.t("DOCK"))
@@ -2421,7 +2456,7 @@ func _shot_ui(what: String) -> void:
 		if OS.has_environment("NOCOACH"): v.coach.skip()
 		if OS.has_environment("ARM") and not fishing:
 			v.arm = OS.get_environment("ARM")
-			v.gun.queue_free()
+			v._drop_arm()
 			v._gun()
 			v.aiming = true
 			v.hold = 0.8

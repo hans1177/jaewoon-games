@@ -2,6 +2,8 @@
 config_version=5
 
 [application]
+
+config/quit_on_go_back=false
 config/name="바다의 장부"
 config/description="1517, 항구에서 시작해 세계를 장부에 적는 교역·항해 게임"
 run/main_scene="res://scenes/main.tscn"

@@ -3,6 +3,7 @@ extends Control
 const PAGE := {"duel": 4, "pairs": 4, "lineup": 4}
 const Duel = preload("res://scripts/duel_rules.gd")
 var kind := ""
+var compact_scale := 1.0
 
 
 static func seen(k: String) -> bool: return bool(L._load_settings().get("rule_" + k, false))
@@ -16,37 +17,40 @@ func open(k: String) -> void:
 	z_index = 60
 	var sm := UISkin.small()
 	var vs := get_viewport_rect().size
+	# Canvas-items expand keeps a larger logical canvas on a phone. Size controls for actual pixels.
+	compact_scale = maxf(1.0, vs.y / maxf(1.0, float(get_window().size.y))) if sm else 1.0
 	var shade := ColorRect.new()
 	shade.color = Color(0.03, 0.02, 0.01, 0.72)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	var w := minf(vs.x * 0.94, 1080.0)
-	var h := minf(vs.y * 0.94, 600.0)
+	var w := minf(vs.x * 0.94, 1080.0 * compact_scale)
+	var h := minf(vs.y * 0.94, 600.0 * compact_scale)
 	var p := Panel.new()
 	p.add_theme_stylebox_override("panel", UISkin.card(sm))
 	p.size = Vector2(w, h)
 	p.position = (vs - p.size) * 0.5
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(p)
-	var th := 34.0 if sm else 60.0
-	_label(p, L.t("TR_TITLE") + " · " + L.t("TB_" + k.to_upper()), Rect2(0, 8 if sm else 18, w, th), 19 if sm else 30, Color(0.45, 0.22, 0.06), true)
-	var bh := 46.0 if sm else 60.0
+	var th := 34.0 * compact_scale if sm else 60.0
+	_label(p, L.t("TR_TITLE") + " · " + L.t("TB_" + k.to_upper()), Rect2(0, 8 * compact_scale if sm else 18, w, th), int(19 * compact_scale) if sm else 30, Color(0.45, 0.22, 0.06), true)
+	var bh := 46.0 * compact_scale if sm else 60.0
 	var n: int = PAGE[k]
-	var gap := 10.0 if sm else 18.0
-	var cw := (w - gap * (n + 1) - 16) / n
-	var top_ := th + (12 if sm else 24)
-	var ch := h - top_ - bh - (18 if sm else 34)
+	var gap := 10.0 * compact_scale if sm else 18.0
+	var cw := (w - gap * (n + 1) - 16 * compact_scale) / n
+	var top_: float = th + (12 * compact_scale if sm else 24)
+	var ch: float = h - top_ - bh - (18 * compact_scale if sm else 34)
 	for i in n:
 		var c := Control.new()
-		c.position = Vector2(8 + gap + i * (cw + gap), top_)
+		c.position = Vector2(8 * compact_scale + gap + i * (cw + gap), top_)
 		c.size = Vector2(cw, ch)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(c)
 		c.draw.connect(_pic.bind(c, i, Rect2(0, 0, cw, ch * 0.50)))
-		_label(c, L.t("TR_%s_%d" % [k.to_upper(), i + 1]), Rect2(0, ch * 0.52, cw, ch * 0.48), 14 if sm else 18, Color(0.20, 0.12, 0.05), false)
-	var b := UISkin.button(L.t("TR_OK"), "gold", Vector2(190 if sm else 240, bh))
-	b.position = Vector2((w - b.custom_minimum_size.x) * 0.5, h - bh - (10 if sm else 18))
+		_label(c, L.t("TR_%s_%d" % [k.to_upper(), i + 1]), Rect2(0, ch * 0.52, cw, ch * 0.48), int(14 * compact_scale) if sm else 18, Color(0.20, 0.12, 0.05), false)
+	var b := UISkin.button(L.t("TR_OK"), "gold", Vector2(190 * compact_scale if sm else 240, bh))
+	if sm: b.add_theme_font_size_override("font_size", int(19 * compact_scale))
+	b.position = Vector2((w - b.custom_minimum_size.x) * 0.5, h - bh - (10 * compact_scale if sm else 18))
 	b.pressed.connect(queue_free)
 	p.add_child(b)
 	modulate.a = 0.0
@@ -61,6 +65,7 @@ func _gui_input(e: InputEvent) -> void:   # 아무 데나 누르면 닫힌다
 
 func _label(to: Control, s: String, r: Rect2, fs: int, c: Color, head: bool) -> void:
 	var l := Label.new()
+	l.size = r.size
 	l.text = s
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF if head else TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -71,7 +76,7 @@ func _label(to: Control, s: String, r: Rect2, fs: int, c: Color, head: bool) -> 
 	if head and L.title_font: l.add_theme_font_override("font", L.title_font)
 	to.add_child(l)
 	l.position = r.position
-	l.size = r.size
+	l.set_deferred("size", r.size)
 
 
 const TINT := [Color("3f6f8f"), Color("6f8fa0"), Color("b0702c"), Color("5f8f4f"), Color("a0503c"), Color("8a6fa8"), Color("4f8f6a"), Color("33508f"), Color("a8863a"), Color("7a5a44")]
@@ -117,7 +122,16 @@ func _pic(c: Control, i: int, r: Rect2) -> void:
 				var y := rh * (k + 0.5)
 				_card(c, Vector2(r.size.x * 0.12, y), rh * 0.84, rows[k][0], TINT[int(rows[k][0]) - 1])
 				_card(c, Vector2(r.size.x * 0.12 + rh * 0.70, y), rh * 0.84, rows[k][1], TINT[int(rows[k][1]) - 1])
-				_word(c, L.t(rows[k][2]), Vector2(r.size.x * 0.66, y), 12 if UISkin.small() else 17)
+				var name_: String = L.t(rows[k][2])
+				var fs := int(12 * compact_scale) if UISkin.small() else 17
+				var f: Font = L.title_font if L.title_font else ThemeDB.fallback_font
+				# The two example cards and their shadow keep their existing positions.
+				# Fit the translated rank in the remaining column, without touching the cards.
+				var left := r.size.x * 0.12 + rh * 0.70 + rh * 0.84 * 0.68 * 0.5 + 2.0 + 4.0 * compact_scale
+				var right := r.size.x - 4.0 * compact_scale
+				while fs > 10 and f.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > right - left:
+					fs -= 1
+				_word(c, name_, Vector2((left + right) * 0.5, y), fs)
 		"duel2":
 			for k in 5:
 				var p := m + Vector2((k - 2) * h * 0.34, absf(k - 2) * 5.0)
@@ -137,10 +151,10 @@ func _pic(c: Control, i: int, r: Rect2) -> void:
 			_arrow(c, m + Vector2(-x * 0.42, 0), m + Vector2(x * 0.30, -h * 0.05))
 		"pairs1":
 			for k in 4: _card(c, m + Vector2((k - 1.5) * h * 0.44, 0), h * 0.62, "", TINT[4] if k < 2 else TINT[3])
-			_word(c, L.t("TB_PTS", {"n": 3}), m + Vector2(0, h * 0.58), 14 if UISkin.small() else 20)
+			_word(c, L.t("TB_PTS", {"n": 3}), m + Vector2(0, h * 0.58), int(14 * compact_scale) if UISkin.small() else 20)
 		"pairs2":
-			_word(c, L.t("TB_STOP"), m - Vector2(h * 0.55, 0), 15 if UISkin.small() else 22)
-			_word(c, L.t("TB_GO") + " ×2", m + Vector2(h * 0.55, 0), 15 if UISkin.small() else 22, Color(0.62, 0.12, 0.06))
+			_word(c, L.t("TB_STOP"), m - Vector2(h * 0.55, 0), int(15 * compact_scale) if UISkin.small() else 22)
+			_word(c, L.t("TB_GO") + " ×2", m + Vector2(h * 0.55, 0), int(15 * compact_scale) if UISkin.small() else 22, Color(0.62, 0.12, 0.06))
 			c.draw_line(m - Vector2(0, h * 0.4), m + Vector2(0, h * 0.4), Color(0.55, 0.38, 0.14, 0.6), 2)
 		"pairs3":
 			_card(c, m, h, "?", TINT[7], 0.0, true)
@@ -163,4 +177,4 @@ func _pic(c: Control, i: int, r: Rect2) -> void:
 					c.draw_line(p - Vector2(9, -9), p + Vector2(9, -9), Color(1, 1, 1), 5, true)
 		"lineup3":
 			for k in 3: _card(c, m + Vector2((k - 1) * h * 0.30, -h * 0.05), h * 0.62, "", Color(0.70, 0.62, 0.48, 0.35), (k - 1) * 0.14)
-			_word(c, L.t("TB_WIN"), m + Vector2(0, h * 0.50), 15 if UISkin.small() else 22)
+			_word(c, L.t("TB_WIN"), m + Vector2(0, h * 0.50), int(15 * compact_scale) if UISkin.small() else 22)

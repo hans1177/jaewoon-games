@@ -161,19 +161,32 @@ var arm := "bow"
 var arrows: Array = []     # 날아가는 화살 {n, p, v, t}
 var cord: MeshInstance3D   # 당기는 활시위
 var nock: Node3D           # 메긴 화살
-var tips: Array = []
+var tips: Array = []       # 시위가 걸리는 활 양 끝(활 기준)
+var rig: Node3D            # 내 몸: 활 든 두 팔이 보인다(오너 2026-12-27 19:08 "실사화")
+var archer: Node3D
+var stave: Node3D
+var _back := 1.0
+var _half := 0.9
+var _u := 0.0
 static func unlocked() -> Array:
 	var l: Array = ["bow"]
 	if GameState.Life.count("hunt") >= 8: l.append("crossbow")
 	if int(GameState.Life.rank("hunt").i) >= 1: l.append("gun")
 	return l
 
+func _drop_arm() -> void:
+	gun.queue_free()
+	if rig: rig.queue_free()
+	rig = null
+	archer = null
+	nock = null
+
 func _swap_arm() -> void:
 	var l := unlocked()
 	if l.size() < 2 or aiming: return
 	arm = l[(l.find(arm) + 1) % l.size()]
 	L._save_settings({"hunt_arm": arm})
-	gun.queue_free()
+	_drop_arm()
 	_gun()
 	load_t = 0.6
 	Sfx.play("wear", -4.0)
@@ -243,63 +256,120 @@ func _gun() -> void:
 ## 활과 석궁: 고장 활 모형 그대로. 시위는 당기는 만큼 뒤로 간다
 func _bow() -> void:
 	var H = load("res://scripts/human.gd")
-	var name_: String = "crossbow" if arm == "crossbow" else str(H.NATION_BOW.get(GameState.nation_id, "english_longbow"))
-	var m0: Node3D = (load("res://assets/people/arm_%s.glb" % name_) as PackedScene).instantiate()
-	var rope := AABB()
-	for n in m0.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.material_override = H.worn(str(mi.name), name_) if str(mi.name) != "rope" else _match_mat()
-		if str(mi.name) == "rope":
-			rope = mi.get_aabb()
-			if arm == "bow": mi.visible = false
-	gun.add_child(m0)
 	if arm == "crossbow":
+		var m0: Node3D = (load("res://assets/people/arm_crossbow.glb") as PackedScene).instantiate()
+		for n in m0.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.material_override = H.worn(str(mi.name), "crossbow") if str(mi.name) != "rope" else _match_mat()
+		gun.add_child(m0)
 		m0.basis = Basis(Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, -1, 0)) * Basis.from_scale(Vector3.ONE * 1.15)   # 총처럼 앞으로 눕혀 겨눈다
 		m0.position = Vector3(-0.02, -0.02, -0.32)
 		nock = _arrow_mesh(0.36)
 		nock.position = Vector3(-0.02, 0.028, -0.40)
-	else:
-		var back := signf(rope.get_center().x) if absf(rope.get_center().x) > 0.01 else 1.0   # 시위가 사수 쪽(+z)
-		var k := 0.62
-		m0.basis = Basis(Vector3(0, 0, back), Vector3(0, 1, 0), Vector3(-back, 0, 0)).rotated(Vector3(0, 0, -1), 0.32) * Basis.from_scale(Vector3.ONE * k)
-		m0.position = Vector3(-0.10, 0.03, -0.62)
-		var x := rope.get_center().x
-		for y in [rope.position.y, rope.end.y]: tips.append(m0.position + m0.basis * Vector3(x, y, 0))
-		if tips.size() > 2: tips = tips.slice(-2)
-		cord = MeshInstance3D.new()
-		cord.mesh = ImmediateMesh.new()
-		cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var cm := StandardMaterial3D.new()
-		cm.albedo_color = Color(0.86, 0.80, 0.66)
-		cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		cord.material_override = cm
-		gun.add_child(cord)
-		nock = _arrow_mesh(0.62)
-	gun.add_child(nock)
+		gun.add_child(nock)
+		return
+	# 활: 선장의 몸을 눈 자리에 세우고 머리만 감춘다. 두 팔과 활은 실제 활쏘기 동작으로 움직인다
+	var name_: String = str(H.NATION_BOW.get(GameState.nation_id, "english_longbow"))
+	rig = Node3D.new()
+	cam.add_child(rig)
+	archer = H.new()
+	rig.add_child(archer)
+	var l: Dictionary = load("res://scripts/captain_look.gd").clean(GameState.saga.get("look", {}))
+	if l.is_empty(): l = H.for_nation(GameState.nation_id)
+	l = l.duplicate(true)
+	l.arms = name_
+	archer.build(l)
+	archer.rotation.y = PI
+	archer.position = Vector3(-0.05, -1.64, 0.10) * Vector3(1, archer.scale.y, 1)
+	archer.set_process(false)
+	for k in archer.parts:
+		var mi: MeshInstance3D = archer.parts[k]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for h in ["hat_", "hair_", "beard_", "brow", "lashes", "eyes", "tie_", "gat_", "manggeon", "earring", "eyepatch", "collar", "necklace", "cross"]:
+			if str(k).begins_with(h): mi.visible = false
+	tips.clear()
+	for at in archer.skel.get_children():
+		if not at is BoneAttachment3D: continue
+		if at.bone_name != "hand_l":
+			at.visible = false
+			continue
+		stave = at.get_child(0)
+	var span := AABB()
+	for n in stave.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if str(mi.name) == "rope":
+			span = mi.get_aabb()
+			mi.visible = false
+	_back = signf(span.get_center().x) if absf(span.get_center().x) > 0.01 else 1.0
+	_half = maxf(absf(span.position.y), absf(span.end.y))
+	tips = [Vector3(span.get_center().x, span.position.y, 0), Vector3(span.get_center().x, span.end.y, 0)]
+	for n in stave.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var role: String = str(mi.name)
+		if not role in ["wood", "horn", "grip"]: continue
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/hunt_bow_cosmetic.gdshader")
+		m.set_shader_parameter("wood", load("res://assets/env/one_wood.webp"))
+		m.set_shader_parameter("base", {"wood": Color(0.38, 0.24, 0.14), "horn": Color(0.29, 0.22, 0.16), "grip": Color(0.14, 0.085, 0.05)}[role])
+		m.set_shader_parameter("cosmetic_role", {"wood": 1, "horn": 2, "grip": 3}[role])
+		m.set_shader_parameter("bend", Vector2(_back * 0.26 / _half, 0.09 / (_half * _half)))
+		mi.material_override = m
+		mi.add_to_group("hunt_bow_display", false)
+	cord = MeshInstance3D.new()
+	cord.mesh = ImmediateMesh.new()
+	cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color(0.78, 0.70, 0.56)
+	cm.roughness = 1.0
+	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cord.material_override = cm
+	rig.add_child(cord)
+	nock = _arrow_mesh(0.76)
+	rig.add_child(nock)
+	archer.anim.play("aim")
+	archer.anim.pause()
 
 
-static func _arrow_mesh(ln: float) -> Node3D:   # 촉이 -z
+## 화살 한 대: 가늘어지는 물푸레 대, 실로 감은 깃 셋(하나는 빛깔이 다른 수깃), 잎 모양 쇠촉. 촉이 -z
+static func _arrow_mesh(ln: float) -> Node3D:
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var F = load("res://scripts/port_folk.gd")
-	F._tube(s, [Vector3.ZERO, Vector3(0, 0, -ln)], 0.0045, Color("b08a58"), 6)
-	F._tube(s, [Vector3(0, 0, -ln), Vector3(0, 0, -ln - 0.05)], 0.008, Color("6a6c70"), 5)
+	F._tube(s, [Vector3.ZERO, Vector3(0, 0, -ln)], 0.0042, Color("a9814f"), 8)
+	F._tube(s, [Vector3(0, 0, 0.004), Vector3(0, 0, -0.016)], 0.0050, Color("3c2415"), 8)
+	for z in [-0.026, -0.150, -ln + 0.012]: F._tube(s, [Vector3(0, 0, z), Vector3(0, 0, z - 0.014)], 0.0052, Color("5a1f16"), 8)
+	F._tube(s, [Vector3(0, 0, -ln + 0.004), Vector3(0, 0, -ln - 0.020)], 0.0052, Color("55565a"), 8)   # 촉 자루
+	var tip := [Vector3(0, 0, -ln - 0.066), Vector3(0.0105, 0, -ln - 0.032), Vector3(0, 0, -ln - 0.012), Vector3(-0.0105, 0, -ln - 0.032)]
+	for up in [0.0034, -0.0034]:
+		var ridge := Vector3(0, up, -ln - 0.030)
+		for i in 4:
+			var tri := [ridge, tip[i], tip[(i + 1) % 4]]
+			if up < 0.0: tri.reverse()
+			for q in tri:
+				s.set_color(Color("74767c"))
+				s.add_vertex(q)
 	for i in 3:
-		var a := TAU * i / 3.0
-		var d := Vector3(cos(a), sin(a), 0) * 0.026
-		for q in [[Vector3(0, 0, -0.02), d + Vector3(0, 0, -0.03), d * 0.7 + Vector3(0, 0, -0.10)], [Vector3(0, 0, -0.02), d * 0.7 + Vector3(0, 0, -0.10), Vector3(0, 0, -0.13)]]:
-			for v in q:
-				s.set_color(Color("e8e0cc"))
-				s.set_normal(Vector3.UP)
+		var a := TAU * i / 3.0 + PI * 0.5
+		var d := Vector3(cos(a), sin(a), 0)
+		var side: Vector3 = d.cross(Vector3.BACK)
+		var c0 := Color("e9e2d2") if i > 0 else Color("c9a27a")
+		for j in 12:   # 앞은 낮고 뒤로 갈수록 높다가 비스듬히 끊긴다
+			var q := []
+			for w in [j / 12.0, (j + 1) / 12.0]:
+				var h: float = 0.0185 * pow(sin(minf(1.0, w * 1.15) * PI * 0.5), 1.4) * (1.0 if w < 0.88 else 1.0 - (w - 0.88) * 4.0)
+				q.append([Vector3(0, 0, lerpf(-0.148, -0.038, w)) + d * 0.004, Vector3(0, 0, lerpf(-0.148, -0.038, w) + h * 0.55) + d * (0.004 + h) + side * h * 0.18])
+			var c: Color = c0.darkened(0.16 * float(j % 2) + (0.28 if j in [3, 8] else 0.0))
+			for v in [q[0][0], q[0][1], q[1][1], q[0][0], q[1][1], q[1][0]]:
+				s.set_color(c)
 				s.add_vertex(v)
+	s.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = s.commit()
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/hunt_bow_cosmetic.gdshader")
+	m.set_shader_parameter("cosmetic_role", 4)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var n := Node3D.new()
@@ -307,20 +377,43 @@ static func _arrow_mesh(ln: float) -> Node3D:   # 촉이 -z
 	return n
 
 
-func _bow_tick() -> void:   # 시위와 화살
+func _bow_tick() -> void:   # 팔·활대·시위·화살
 	if arm == "gun" or nock == null: return
 	nock.visible = load_t <= 0.25
-	if arm != "bow" or tips.size() < 2: return
+	if arm != "bow" or archer == null: return
+	var d := get_process_delta_time()
 	var u := clampf(hold / 0.85, 0.0, 1.0) if aiming else 0.0
-	var mid: Vector3 = (tips[0] + tips[1]) * 0.5
-	var pull := Vector3(mid.x + 0.02, mid.y, mid.z + 0.03 + 0.30 * u)
+	_u = lerpf(_u, u, 1.0 - exp(-(40.0 if u < _u else 18.0) * d))
+	# 동작 자리: 0.62 = 시위에 손을 얹음 · 1.05 = 귀까지 당김 · 1.75 = 막 놓음. 메기는 동안은 처음(화살 꺼내기)부터
+	var lt: float = float(ARM.bow.load)
+	var at := lerpf(0.66, 1.05, smoothstep(0.0, 1.0, _u))
+	if load_t > lt - 0.22: at = 1.75
+	elif load_t > 0.0: at = lerpf(0.0, 0.62, clampf(1.0 - load_t / (lt - 0.22), 0.0, 1.0))
+	archer.anim.seek(at, true)
+	for g in archer.get_tree().get_nodes_in_group("hunt_bow_display"):
+		(g.material_override as ShaderMaterial).set_shader_parameter("display_pose", _u)
+	var inv := rig.global_transform.affine_inverse()
+	var sk: Skeleton3D = archer.skel
+	var ends: Array = []
+	for q in tips:
+		var yy: float = q.y * q.y
+		ends.append(inv * (stave.global_transform * Vector3(q.x + _back * 0.26 / _half * yy * _u, q.y * (1.0 - 0.09 / (_half * _half) * yy * _u), 0)))
+	var pull: Vector3 = (ends[0] + ends[1]) * 0.5
+	if load_t <= 0.25:   # 손가락이 시위를 쥔 자리
+		var f1 := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("index_02_r")).origin
+		var f2 := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("middle_02_r")).origin
+		pull = pull.lerp(inv * ((f1 + f2) * 0.5), smoothstep(0.0, 0.25, _u) if _u > 0.02 else 0.0)
+	var rest: Vector3 = inv * (stave.global_transform * Vector3(-_back * 0.012, 0.045, 0))   # 줌통 위
 	nock.position = pull
+	if rest.distance_to(pull) > 0.05: nock.look_at(rig.global_transform * (pull + (rest - pull).normalized()), cam.global_basis.y)
 	var im: ImmediateMesh = cord.mesh
 	im.clear_surfaces()
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for q in [[tips[0], pull], [pull, tips[1]]]:
-		var side := Vector3(0.0016, 0, 0)
-		for v in [q[0] - side, q[0] + side, q[1] + side, q[0] - side, q[1] + side, q[1] - side]: im.surface_add_vertex(v)
+	for q in [[ends[0], pull], [pull, ends[1]]]:
+		var side: Vector3 = (q[1] - q[0]).cross(Vector3(0, 0, 1)).normalized() * 0.0014
+		for v in [q[0] - side, q[0] + side, q[1] + side, q[0] - side, q[1] + side, q[1] - side]:
+			im.surface_set_normal(Vector3(0, 0, 1))
+			im.surface_add_vertex(v)
 	im.surface_end()
 
 
@@ -770,8 +863,10 @@ func _move(d: float) -> void:
 	gun.visible = true
 	var g := cam.project_ray_normal(ptr * Vector2(vp.size) / vs)
 	gun.position = Vector3(0.20 if not aiming else 0.09, -0.21 if not aiming else -0.13, -0.45 + flash * 0.10)
-	if arm == "bow": gun.position = Vector3(0.24 if not aiming else 0.16, -0.24 if not aiming else -0.12, -0.10)
 	gun.look_at(gun.global_position + g, Vector3.UP)
+	if rig:
+		rig.position = rig.position.lerp(Vector3.ZERO if aiming else Vector3(0.04, -0.13, 0.05), 1.0 - exp(-9.0 * d))
+		rig.look_at(rig.global_position + g, Vector3.UP)
 	if load_t > 0.0 and load_t < float(ARM[arm].load) - 0.25:
 		gun.position.y -= 0.16 * sin(clampf(load_t / float(ARM[arm].load), 0, 1) * PI)
 		gun.rotation.x += 0.5 * sin(clampf(load_t / float(ARM[arm].load), 0, 1) * PI)

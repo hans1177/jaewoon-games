@@ -9,6 +9,13 @@ extends RefCounted
 ## 값·보상·세금은 건드리지 않는다. 같은 저장이면 늘 같은 결과(주사위 없음).
 ## 한 번에 켜고 끄는 스위치: 나라 연구·사건·외교·전쟁·연구 생산·학회·박람회. 오너 2026-12-27 15:25 「추후 구현, 일단 정리 먼저」
 static var live := false
+## 서막을 마치면 세상이 움직인다(오너 2026-12-27 20:42 "내 지시사항 미구현 구현시켜"). 그날부터 센다: 지나간 날은 거슬러 셈하지 않는다
+static func wake(out: Array = []) -> void:
+	live = GameState.quests_done.has("pr_%s_4" % GameState.nation_id)
+	if live and not st().has("on"):
+		st()["on"] = GameState.day
+		st().day = GameState.day
+		out.append(["RACE_WAKE", {}])
 const COST := 2200.0         # 뿌리 기술 하나에 드는 품(힘 1인 나라가 하루에 1). 앞선 나라가 대략 3년에 하나
 const SPREAD := 0.5
 const LEARN_TONGUE := 3      # 학문 카드가 없어도 그 나라 말이 술집 말만큼 트였으면 배울 수 있다
@@ -117,6 +124,7 @@ static func progress(nid: String) -> float:
 
 ## 입항할 때: 지나간 날만큼 모든 나라가 한 걸음씩(날짜 순서대로 익힌다)
 static func arrive(out: Array) -> void:
+	if not live: wake(out)
 	if not live: return
 	_memo.clear()
 	var s := st()
@@ -127,7 +135,7 @@ static func arrive(out: Array) -> void:
 	var pw := {}
 	var left := n
 	while left > 0:
-		var step := mini(left, 5)
+		var step := mini(left, maxi(5, ceili(n / 8.0)))   # 긴 항해도 여덟 번 안에 센다(휴대폰에서 멈칫하지 않게)
 		left -= step
 		var moved := happen(GameState.day - left, out)
 		moved = luck(GameState.day - left, out) or moved

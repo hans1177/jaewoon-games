@@ -389,10 +389,10 @@ func _loom_step(d: float) -> void:
 		val += d
 		var x := sh.position.x
 		if v.auto: x = move_toward(x, -side * 0.62, d * 2.2)
+		elif Input.is_action_pressed("ui_accept"): x = move_toward(x, -side * 0.62, d * 2.0)
 		elif parts.go and down:
 			var want := clampf(_at(TOP + 0.12).x, -0.62, 0.62)
 			x = lerpf(x, want, 1.0 - exp(-16.0 * d)) if signf(want - x) == -side else x   # 되돌아가지는 않는다
-		elif Input.is_action_pressed("ui_accept"): x = move_toward(x, -side * 0.62, d * 2.0)
 		if val < 0.05 and x != sh.position.x: Sfx.play("whoosh", -12.0, 1.3)
 		sh.position.x = x
 		sh.position.y = TOP + 0.12 + 0.01 * sin(t * 6.0)
@@ -768,11 +768,10 @@ func _mix_step(d: float) -> void:
 		if parts.wait and t > 0.45: _done(parts.q)
 	else:
 		var a: float = parts.get("ang", 0.0)
-		if v.auto: a += d * 6.0
+		if v.auto or Input.is_action_pressed("ui_accept"): a += d * 6.0
 		elif down:
 			var p := _at(TOP + float(parts.level))
 			a = atan2(p.z - c0.z, p.x)
-		elif Input.is_action_pressed("ui_accept"): a += d * 6.0
 		else: parts.last = null
 		if parts.last != null:
 			var da := absf(angle_difference(parts.last, a))

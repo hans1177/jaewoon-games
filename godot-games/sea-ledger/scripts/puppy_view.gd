@@ -298,7 +298,7 @@ func _naming() -> void:
 	var line := LineEdit.new()
 	line.max_length = 10
 	line.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.custom_minimum_size = Vector2(270 if small else 380, 44 if small else 54)
+	line.custom_minimum_size = Vector2(270 if small else 380, 52 if small else 54)
 	line.add_theme_font_size_override("font_size", 18 if small else 24)
 	var names: PackedStringArray = L.t("PU_NAMES").split("/")
 	line.text = names[randi() % names.size()]
@@ -307,7 +307,7 @@ func _naming() -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(h)
 	for n in names:
-		var b := UISkin.button(n, "paper", Vector2(62 if small else 88, 44 if small else 50))
+		var b := UISkin.button(n, "paper", Vector2(62 if small else 88, 52 if small else 50))
 		b.pressed.connect(func(): line.text = n)
 		h.add_child(b)
 	lab.call(L.t("PU_COAT"), 14 if small else 18)
@@ -315,12 +315,12 @@ func _naming() -> void:
 	h2.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(h2)
 	for i in COATS.size():
-		var b := UISkin.button(L.t("PU_COAT_%d" % i), "ink", Vector2(62 if small else 88, 44 if small else 50))
+		var b := UISkin.button(L.t("PU_COAT_%d" % i), "ink", Vector2(62 if small else 88, 52 if small else 50))
 		b.pressed.connect(func():
 			coat = i
 			_recoat())
 		h2.add_child(b)
-	var ok := UISkin.button(L.t("PU_OK"), "gold", Vector2(200, 48 if small else 58))
+	var ok := UISkin.button(L.t("PU_OK"), "gold", Vector2(200, 52 if small else 58))
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(func():
 		var nm := line.text.strip_edges()
