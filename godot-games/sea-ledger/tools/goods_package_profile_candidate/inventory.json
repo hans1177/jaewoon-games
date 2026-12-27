@@ -1,0 +1,2050 @@
+{
+  "source_revision": "5b18a15bc5c646bd9763f029e65b0acf6f40b8f3",
+  "Goods_blob": "167b054635911adc9929a2fa4864b3f43a6f3064",
+  "fallback_blob": "c66695c5b6a5da7f082b52b0f64b9496028c0a37",
+  "queue_blob": "254bb4279e1f55e6cbc471e6ffecae45475ef12d",
+  "params_blob": "4a3c4206bf5ca9f7d1438160f09b9beefe5fbfff",
+  "rows": [
+    {
+      "id": "amber",
+      "adopted_metadata_blob": "4e587865ab61b5cf0d4b4e9710e04ea7a7dbabdd",
+      "glb_import_blob": "ff0ebb9bfe7d4c52dd4dac1ca687b1c76f2dd187",
+      "icon_import_blob": "27f7283c5c64d249c0f34ebebea2408fa18f709c",
+      "source_art": "amber.png",
+      "source_art_sha256": "d69543990147f7d17127d91f8d3566f75d0165efbac1accee75e6312115eb8e5",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "amber",
+      "alias": null
+    },
+    {
+      "id": "ambergris",
+      "adopted_metadata_blob": "ba94314b6670f556aebcad9a9da204adf7d87c87",
+      "glb_import_blob": "dcef25d59c3eede96f61e7195e4f8052ff5c72f2",
+      "icon_import_blob": "e193547d7feda4d0f36c579da3b01005700f8b96",
+      "source_art": "ambergris.png",
+      "source_art_sha256": "5f2871ef01cace4e9d90a969bdcea935a47df842e588ebdde6e6c9bd21c8c7e0",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "ambergris",
+      "alias": null
+    },
+    {
+      "id": "apple",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "apple",
+      "alias": null
+    },
+    {
+      "id": "b_amsterdam_aged_cheese",
+      "adopted_metadata_blob": "790c39303b9eb9b2f39e4d2548f25b4c00846d69",
+      "glb_import_blob": "5a0f8ee7db42d259050f03ad42099fd2effd1231",
+      "icon_import_blob": "b8903f32174caaf176383583ec878a4907c84d20",
+      "source_art": "b_amsterdam_aged_cheese.png",
+      "source_art_sha256": "0dbb3a7e7327bb45a422c0c96c4c1d15c6e8cbee60dfd2abcd2236f0bef39851",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "p_aged_cheese",
+      "alias": null
+    },
+    {
+      "id": "b_batavia_tea_cure",
+      "adopted_metadata_blob": "77f561f0605de4d745cb74c958c13075e86e1b05",
+      "glb_import_blob": "25b91dfb1f3645f00a4333d9318039c6f00cb22d",
+      "icon_import_blob": "c3b70e7846219fea64d3baa63a3e8b0492a66c75",
+      "source_art": "b_batavia_tea_cure.png",
+      "source_art_sha256": "b41d2965ed19ff385b0f1fc7c65b1ba692e35044b26978646b11d4f6ff6bbaee",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "cup-tea",
+      "alias": null
+    },
+    {
+      "id": "b_bordeaux_vintage_wine",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "barrel",
+      "alias": "p_vintage_wine"
+    },
+    {
+      "id": "b_bridgetown_sugar_rum",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "barrel",
+      "alias": "p_sugar_rum"
+    },
+    {
+      "id": "b_busan_ginseng_medicine",
+      "adopted_metadata_blob": "d846ee64561cab9973dfaf7e0f187babca118af3",
+      "glb_import_blob": "b46f6e22367ba1d3a236f0591f8bb76756f7f6a1",
+      "icon_import_blob": "345ee4c00a6233c66c0c8fe349e8c1ee0356c36c",
+      "source_art": "b_busan_ginseng_medicine.png",
+      "source_art_sha256": "01f194519a7483772a1bf80f90d6c698810605d007f0c9959ca6e74ae443b787",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "ginseng",
+      "alias": null
+    },
+    {
+      "id": "b_calicut_cloth_cotton",
+      "adopted_metadata_blob": "4a16e7b3c63991968f02b668f1d187bdd04c8839",
+      "glb_import_blob": "6f2c77ddc21dfb917f6efea81baadda3fb6aae74",
+      "icon_import_blob": "783649c5a4444249ae367903dab8cc05392b72e6",
+      "source_art": "b_calicut_cloth_cotton.png",
+      "source_art_sha256": "c6db201151f7c4004408e68f01a86fecb4fa894d8040357448d51020d0202d0d",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "cotton",
+      "alias": null
+    },
+    {
+      "id": "b_goa_spice_blend",
+      "adopted_metadata_blob": "4439c5f7bf5fac6b3990469e98d5973928eca5b5",
+      "glb_import_blob": "86411c459efd41220f86f77c9cf6d3262d7bb1e1",
+      "icon_import_blob": "8178334a0959e2b91a770d5bc5be3248751b14d1",
+      "source_art": "b_goa_spice_blend.png",
+      "source_art_sha256": "82d2656ca1143f3f8da604735ef2425d94151ff663f0556e5cbe4ac76935ae31",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "spice",
+      "alias": null
+    },
+    {
+      "id": "b_hamburg_aged_beer",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "barrel",
+      "alias": "p_aged_beer"
+    },
+    {
+      "id": "b_havana_sugar_rum",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "barrel",
+      "alias": "p_sugar_rum"
+    },
+    {
+      "id": "b_lisbon_sugar_rum",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "barrel",
+      "alias": "p_sugar_rum"
+    },
+    {
+      "id": "b_london_cloth_wool",
+      "adopted_metadata_blob": "9d81ed2555c85e7735009d2bd48bb88ce3d7a9ec",
+      "glb_import_blob": "a4ae5b32a87c966c950891d0596ddc4a4f414535",
+      "icon_import_blob": "c1648941e3633c78f738e2aa8391a2527576e9d3",
+      "source_art": "b_london_cloth_wool.png",
+      "source_art_sha256": "ae3e553296e0a63e9f72dae49e93b655354fa6c2e5b0cc238c226006b94e2250",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "wool",
+      "alias": null
+    },
+    {
+      "id": "b_nagasaki_smelt_copper",
+      "adopted_metadata_blob": "b028dd45e46256b22d1650d986973c70777dec1f",
+      "glb_import_blob": "6ed48b87bb841b4be13a423f819c26b588ba9393",
+      "icon_import_blob": "0b3e87bdda33f09cc6bd1bd57774bfdd9d080ba5",
+      "source_art": "b_nagasaki_smelt_copper.png",
+      "source_art_sha256": "489a1facf0f6a9bf500b0c6b3652e15b4f7bd96c07eb1c5d2a8286b0d12f0640",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "copper-bar",
+      "alias": null
+    },
+    {
+      "id": "b_osaka_sake",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "barrel",
+      "alias": "p_sake"
+    },
+    {
+      "id": "b_seville_leather",
+      "adopted_metadata_blob": "1370b1dfcdc7cba78f9e0fbbe3b2ae3af4104bfa",
+      "glb_import_blob": "ebcebcff9014056fc203bd8a76dfe78689441639",
+      "icon_import_blob": "09bb8766ff9264eb5ed5e6477ff598b9ef46b706",
+      "source_art": "b_seville_leather.png",
+      "source_art_sha256": "94628a4a61be5cfb8b634549eaa0ba826ad75090db066e6cb4e5db3aaa7645a8",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "leather",
+      "alias": null
+    },
+    {
+      "id": "b_venice_fine_glass",
+      "adopted_metadata_blob": "babf3b11f2ba4df8dca752a712a7eee83c1f5067",
+      "glb_import_blob": "99feef4120393a278ffa3a88778bc7f473ae08d4",
+      "icon_import_blob": "0dedf88d3c4560dfee71eca8c543429f56a4b8ed",
+      "source_art": "b_venice_fine_glass.png",
+      "source_art_sha256": "89c6ef9f71579c988ec5c8963787ef8e5a53da636b1ba3a0a3ef2ae1fcb942a9",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "p_fine_glass",
+      "alias": null
+    },
+    {
+      "id": "beer",
+      "adopted_metadata_blob": "efb05af1fa4eb97cb6c3ac222ae5eb87cb546fc1",
+      "glb_import_blob": "d791019b48e2479cbbb24305c8826110982b87bd",
+      "icon_import_blob": "7a265cca57abd2393bf0c8a37a298a9f340d2cda",
+      "source_art": "oak_cask_barley.png",
+      "source_art_sha256": "1bb065eaf62d395faf3c366a7e0d3f18981fd50c71eed52ad2ce042b40623798",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "brazilwood",
+      "adopted_metadata_blob": "b30dd32d198f9c442afa89808a79d72f6695cd8c",
+      "glb_import_blob": "8a3017ab6f6966e227e54bac98550415dbf4d17f",
+      "icon_import_blob": "51468f6ed068b63cb2df57b0a0ee3d24c989c16d",
+      "source_art": "brazilwood.png",
+      "source_art_sha256": "6b524348e3c7d8d38214b4c8620f608be229fd21e98dc6ab3ffc775c7cfa3bc4",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "brazilwood",
+      "alias": null
+    },
+    {
+      "id": "camphor",
+      "adopted_metadata_blob": "f53a76ae446ef16e4fde7a7048e46ef199939d16",
+      "glb_import_blob": "291418b31c250b511288c5cf9cc7433fbefe65ca",
+      "icon_import_blob": "2ddb385817749a5cd56f630a409314bed23287c5",
+      "source_art": "camphor.png",
+      "source_art_sha256": "734b42033e0493f26b1201781a446efca3007cddaeb269c2185f544db6ad96be",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "camphor",
+      "alias": null
+    },
+    {
+      "id": "capture_mahi",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "fish-large",
+      "alias": null
+    },
+    {
+      "id": "capture_swordfish",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "fish-large",
+      "alias": null
+    },
+    {
+      "id": "carpet",
+      "adopted_metadata_blob": "2c179db6f2aa48ef82daf45f7f04b666637f6c90",
+      "glb_import_blob": "93787b3c6ee0d1bd97b3c92751424691e4d19fe6",
+      "icon_import_blob": "d84a7c9faaa90921b737e827c51d4710b95ec339",
+      "source_art": "carpet.png",
+      "source_art_sha256": "4351fd773952cebe999b2968d39a6640d30d4df85987dc317248c5b34e6aad71",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "carpet",
+      "alias": null
+    },
+    {
+      "id": "cheese",
+      "adopted_metadata_blob": "e2dd049a9aa8a35e65f261559b1f3426f67a42b1",
+      "glb_import_blob": "ad204525d5b5fc3559cf6f62dbf2dc17adb1ddfc",
+      "icon_import_blob": "29b3464085423a023d929ca66da309a89da6fff8",
+      "source_art": "cheese.png",
+      "source_art_sha256": "129a421df2e52a1e426796ef3dcad2861c3e7fc1165b61a423f954615d952461",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "cheese",
+      "alias": null
+    },
+    {
+      "id": "cinnamon",
+      "adopted_metadata_blob": "33d041f93fa6b5038f152c76e0923d78f09ab27a",
+      "glb_import_blob": "667ab871c8e2fae371922d36ac4bb74ecdca4c37",
+      "icon_import_blob": "d22584a7706d5de33143d639fcf52c1e3dcfccfa",
+      "source_art": "cinnamon.png",
+      "source_art_sha256": "b61c0fe028f42f1e58a39bb1e97bb08ec473524e23a69413a026e9c5fe01176c",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "cinnamon",
+      "alias": null
+    },
+    {
+      "id": "cloth",
+      "adopted_metadata_blob": "50540086278c6702b578b58ea25c02a3fda6ec14",
+      "glb_import_blob": "693698d4bd49576f6838303c865b7ac298361b4b",
+      "icon_import_blob": "a854ddc0345bdd0ed06b60871405b0803d05e601",
+      "source_art": "cloth.png",
+      "source_art_sha256": "ea9ee94411127db9d4a9dfde2d9759dbab17162e331abc55898bac16c3365b27",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "textiles-stack-large",
+      "alias": null
+    },
+    {
+      "id": "cloves",
+      "adopted_metadata_blob": "7b6176e48cfcb7aa68d72fdd24a11776c58e75ba",
+      "glb_import_blob": "e22bea901fce642451b151eae419ae20c857a883",
+      "icon_import_blob": "e7b9d4a1abec08905c14f2a501e5952e55f1cbec",
+      "source_art": "cloves.png",
+      "source_art_sha256": "d592fbb1ae8d1a78785d7f6b01c2d4fa12ffb80bdfe42e255bcdf9dbc4a8375b",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "cloves",
+      "alias": null
+    },
+    {
+      "id": "coal",
+      "adopted_metadata_blob": "8a5c564658800148e3a6f2541417e9f2c83def98",
+      "glb_import_blob": "ad60b8078e88e0377295e1447d53b5c1f3038f2e",
+      "icon_import_blob": "fbaf8bcf0c0b4c16a8e41b761f18813dc61a06c1",
+      "source_art": "coal.png",
+      "source_art_sha256": "5999345f16b92035b6eda05ff27097434f2d5d435e472565619719b183be1479",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "coal",
+      "alias": null
+    },
+    {
+      "id": "cochineal",
+      "adopted_metadata_blob": "598307cd972e4e735bbbf3796a89c31759f89a69",
+      "glb_import_blob": "22778ee91e395bb8624069d76388dfd4800f9b42",
+      "icon_import_blob": "5d6ceb911eefa9e7788d277c6fa1b01228d50f91",
+      "source_art": "cochineal.png",
+      "source_art_sha256": "4c4d81007d069e4d10517affe3adadce16a1dd02ec20722c5bdb3efc5c626aca",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "cochineal",
+      "alias": null
+    },
+    {
+      "id": "cocoa",
+      "adopted_metadata_blob": "86cc4dbe8dc9619e3d7ecc2bc535f987a10cb39c",
+      "glb_import_blob": "f3c4d7281404a6f90d4b3665bc3d168cfdc9c25e",
+      "icon_import_blob": "d25ad4e62c53829e84490807c75967c0c26753a2",
+      "source_art": "cocoa.png",
+      "source_art_sha256": "fca84bd21a350c435d231117ecdce860a18a934dced9df241bc9cd83772ce539",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "cocoa",
+      "alias": null
+    },
+    {
+      "id": "coffee",
+      "adopted_metadata_blob": "fbf51e6222cd810ab85e2f7f792d1d211a86effa",
+      "glb_import_blob": "91ffe89f549dd22e5b47c22b3b7a80f9c767d135",
+      "icon_import_blob": "62109f171451828ddde8de22905582115f8a49c5",
+      "source_art": "coffee.png",
+      "source_art_sha256": "3566e3477dd0b7daafae9e858b36f7de54922fb5d6bb0a06d82a9a8f08f45c9a",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "cup-coffee",
+      "alias": null
+    },
+    {
+      "id": "copper",
+      "adopted_metadata_blob": "2047bd2456503ab0e7e0ddf252e71b9bd2b38a7c",
+      "glb_import_blob": "90558f1d1f08b64e1a612c85c6d4dd69275f2437",
+      "icon_import_blob": "de38550580f63f18b54a3049a42d53dd73dd2cd0",
+      "source_art": "copper.png",
+      "source_art_sha256": "3266d6bba4dba36bf930436629117b33617c8a7dcf71033647e5c11034eb3990",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "copper-bar",
+      "alias": null
+    },
+    {
+      "id": "coral",
+      "adopted_metadata_blob": "da67f827184dfddeafabecd403dce02f04aaf5b6",
+      "glb_import_blob": "0e5e13d7147e701aa31c5b127c4d745665a376a5",
+      "icon_import_blob": "762adedb7b7fe930178bfbaa1a211db1889fcab8",
+      "source_art": "coral.png",
+      "source_art_sha256": "a209c170a34310d7d4b225e84c89470c3b5b7e3b2add1b6b45b96591cc3b98a3",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "coral",
+      "alias": null
+    },
+    {
+      "id": "cotton",
+      "adopted_metadata_blob": "fb48e5b7c86aa8257fad348dd62af1c6aba3ec80",
+      "glb_import_blob": "ff597f048205416e749bc0213d07a4ab49a7215e",
+      "icon_import_blob": "109b6e54bbb08e291fb0552e258c1bb656ab3308",
+      "source_art": "cotton.png",
+      "source_art_sha256": "5f8fef6c9750dbb28594ae59adced41f0169cba2fbd3ff8a1ef12c4bf7c52f63",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "cotton",
+      "alias": null
+    },
+    {
+      "id": "dates",
+      "adopted_metadata_blob": "52da48816b1e88b2de3f4f200ff7de70da5adec9",
+      "glb_import_blob": "1dc9bec373d3bac9e9fade4b3f3b3ae73b64cb3f",
+      "icon_import_blob": "c6dba96ec79fd78301d2df8ce30bffe6ec759f7a",
+      "source_art": "dates.png",
+      "source_art_sha256": "1a34b064d329464f0d5597087f0bfd29d0c7b113744edd84b798bf0c2ef73fe4",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "dates",
+      "alias": null
+    },
+    {
+      "id": "ebony",
+      "adopted_metadata_blob": "34d3db9203f03bb608a690c5a2200cdffb55060b",
+      "glb_import_blob": "dad5bb2cdd62c36ecba036ac8e70aa7745f2dfb6",
+      "icon_import_blob": "bdd4afb8628b97eb95a930f1a4c9e3c8da0a8992",
+      "source_art": "ebony.png",
+      "source_art_sha256": "778157f7cbf3c0d4cea56c387abc6b1c63e5817ee67c2c7b62b169010c994511",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "ebony",
+      "alias": null
+    },
+    {
+      "id": "feathers",
+      "adopted_metadata_blob": "17ec938e0a0acf7b467b815e41e993f7aa66c317",
+      "glb_import_blob": "9eedcdd6b6b622fb9c2a92e778a4069bc3c29304",
+      "icon_import_blob": "7e3c13ff8c261a1ab662916431fd38ab7c820ae7",
+      "source_art": "feathers.png",
+      "source_art_sha256": "6a92f3b1d55c36b49aa8bcf62da929f4481a5cdec11ef2ff3998f11388e5acf2",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "feathers",
+      "alias": null
+    },
+    {
+      "id": "fish",
+      "adopted_metadata_blob": "fdbca28f2832a674d6ec573ea5e4f3879ec9bf32",
+      "glb_import_blob": "89ac807702990bc93979206c0e021cb89aa3da61",
+      "icon_import_blob": "175ff8bf6cfd95bfcb67e5bf86b7bc4431af56d2",
+      "source_art": "fish.png",
+      "source_art_sha256": "ae55b8de4d49f9113d666a7ea3d2d4b5e3774fd927062e936d7a91e050ab75e5",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "fish",
+      "alias": null
+    },
+    {
+      "id": "fur",
+      "adopted_metadata_blob": "e8b2f58b6a5c3450bdcd20c362b111775e89c49e",
+      "glb_import_blob": "2959b241b942f603a29f2e621d38d9b5fa5fc3b5",
+      "icon_import_blob": "4b07148754af500f7fea53e80a4bf0dde220ae93",
+      "source_art": "fur.png",
+      "source_art_sha256": "2772d6bf6493b2a669f980194e99de7825a53e51a313e58f24f8bf3a7a595d7c",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "fur",
+      "alias": null
+    },
+    {
+      "id": "gems",
+      "adopted_metadata_blob": "2dc21a40a510ea294bbf7ebfbc6157ee95aec708",
+      "glb_import_blob": "45b6beb1e0728ee1702d528be057d6c83fd0b583",
+      "icon_import_blob": "fa5550c716606a3bc254517b3b37d9a14d695fab",
+      "source_art": "gems.png",
+      "source_art_sha256": "30d43e13297a44ad06017a6610511cc795c2566b37fb2eb1e69b945e14da9d80",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "gems-sack",
+      "alias": null
+    },
+    {
+      "id": "ginseng",
+      "adopted_metadata_blob": "3821594323c295adebe0c42ba90ba738f2e8c0c8",
+      "glb_import_blob": "d90f83cc502f300fc514f8ba6f02815d779d953f",
+      "icon_import_blob": "e8de5423b308c4c9d9637b5cfd1bf16e1bd917c9",
+      "source_art": "ginseng.png",
+      "source_art_sha256": "7bd23d480fb9529148d2f0a5221c4157ba06f71d931fddaef957e8fb9261a2f0",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "ginseng",
+      "alias": null
+    },
+    {
+      "id": "glass",
+      "adopted_metadata_blob": "26f40983d462af847acfb73c021ccf22140f175b",
+      "glb_import_blob": "c4e46eed881a8be2ed051ad3c9cba130ed8b023d",
+      "icon_import_blob": "ed70d29efbe5a384076ce67a36718d4f5e5a1ce8",
+      "source_art": "glass.png",
+      "source_art_sha256": "d748cfba8cebd4d662d132b1a8a852989042eab4f212a3bc0dd353e7c45f72fc",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "glass",
+      "alias": null
+    },
+    {
+      "id": "gold",
+      "adopted_metadata_blob": "f658d9f792a839fb6ddf6f94303c76c5a9414ce8",
+      "glb_import_blob": "1b8cb6b579088c4871ecbfcc7598224e62076408",
+      "icon_import_blob": "825423ea3cebe0f23d73a477aef3dece2fb1822f",
+      "source_art": "gold.png",
+      "source_art_sha256": "a9a21bae451bc99e8427a15d341ecd97dc59a8a54c007c79c9650ec83c08be58",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "gold",
+      "alias": null
+    },
+    {
+      "id": "guano",
+      "adopted_metadata_blob": "312e73411c66993f23656b107c1b9347045db7c2",
+      "glb_import_blob": "3bbe61846621d4972b5eaa1a9d7e9d1e4a93f4fa",
+      "icon_import_blob": "6a7d4b834f8ac0ee55f3c367a9b563ab12f5468b",
+      "source_art": "guano.png",
+      "source_art_sha256": "8bcb65ec61bff683d441b49c4bc4462f4f2ccf75dc87146a51af3fa232d46d4a",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "guano",
+      "alias": null
+    },
+    {
+      "id": "gum_arabic",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": false
+      },
+      "fallback": "gum_arabic",
+      "alias": null
+    },
+    {
+      "id": "incense",
+      "adopted_metadata_blob": "fbc98fa8ec2a5ee96a30c885b266323326272f32",
+      "glb_import_blob": "e9d639d1d17cf981f1620e83fbb8ccdee164ba32",
+      "icon_import_blob": "7a3c0bc3688922be38dc5b85974d4b3011ecb9f5",
+      "source_art": "incense.png",
+      "source_art_sha256": "bd73aa48af06b4a85430280235a520008a805148220dbae4913088057c7b6e29",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": false
+      },
+      "fallback": "incense",
+      "alias": null
+    },
+    {
+      "id": "indigo",
+      "adopted_metadata_blob": "65c78a53672482c8e03a354ac2600be7cf579721",
+      "glb_import_blob": "0cb35e1d2efc5c936caadd29646a756e69b93558",
+      "icon_import_blob": "7b285dab21e83494719fba4502eb9159d4ae74b4",
+      "source_art": "indigo.png",
+      "source_art_sha256": "62787d2a2afd7eb2dcf90be3fb889e08cc6db1e7646fe1e5404a8712b4a96cf6",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "indigo",
+      "alias": null
+    },
+    {
+      "id": "iron",
+      "adopted_metadata_blob": "5e25672bc3cbf32f7b36e79025037bebe0934fea",
+      "glb_import_blob": "ce3f7cd6b471401e7356a03c8fe732032345f38e",
+      "icon_import_blob": "705db7e1c2a0d4f94b71a1db0ae9aa71a1dfb89c",
+      "source_art": "iron.png",
+      "source_art_sha256": "b24e12ab32cfd17442acafca3880ce78126dcfbb88b52f13b1338c53abbc28b7",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "iron-bars",
+      "alias": null
+    },
+    {
+      "id": "ivory",
+      "adopted_metadata_blob": "387301c69a12f43debda899537ccba7be871406e",
+      "glb_import_blob": "1bb77a0a7fad30ab6be5571fbf41e8b847996e23",
+      "icon_import_blob": "88f069f412e7594434576131d389eaa04ab7f39a",
+      "source_art": "ivory.png",
+      "source_art_sha256": "a183f17fdd6db6ebeab23daae24ea869978272537a71f891cbc558d334351fc3",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "ivory",
+      "alias": null
+    },
+    {
+      "id": "jade",
+      "adopted_metadata_blob": "d2f27f7c59280f1ce4a2b724fcf9afe6ca9d1d37",
+      "glb_import_blob": "e8542e92ea4bb2c3f4e1ed4ffe1e1585244af1e4",
+      "icon_import_blob": "4299141f0806cd1815fbd1ef260da9d56edfca77",
+      "source_art": "jade.png",
+      "source_art_sha256": "0842cee328c76f2337bffdf589739cff36d9a76bbcaeb48ff7ced152b94dd9d3",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "jade",
+      "alias": null
+    },
+    {
+      "id": "kauri",
+      "adopted_metadata_blob": "de56824a97156b9166120d3df47c17320bf186d8",
+      "glb_import_blob": "637615f61464551ffec590f964f85312edcf33b3",
+      "icon_import_blob": "9d0bd623076f101743697059b539c4b2240eb20f",
+      "source_art": "kauri.png",
+      "source_art_sha256": "ab24b419bcdd0114632d0905d05206c830e421c243302c7646c7ee7d195a7af6",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "kauri",
+      "alias": null
+    },
+    {
+      "id": "lacquer",
+      "adopted_metadata_blob": "fd3525b053fa724cad2208b65ff7132bf003b9a4",
+      "glb_import_blob": "8ffca2d2d514182aad2212222142125a5ce7bf49",
+      "icon_import_blob": "cbc3e72e6c48ef477db7eaf61b9ff04ee08957e1",
+      "source_art": "lacquer.png",
+      "source_art_sha256": "5e00f6160ae1b759668d4326c742a67c6fd107150f4e45982cc3ceadc4d01c22",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "lacquer",
+      "alias": null
+    },
+    {
+      "id": "leather",
+      "adopted_metadata_blob": "0ab87b9db53ab5a04d176752bd22465a4501a520",
+      "glb_import_blob": "8bcaa0bef19b5a31ffa6bfb1870f78f776b1507e",
+      "icon_import_blob": "ef49646fd3a51c50f5b61796ecbce408872eb8db",
+      "source_art": "leather.png",
+      "source_art_sha256": "343ff51528c73c5015b166c2f21c551ea28224c3a4c6027186b0aa6d6f21780b",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "leather",
+      "alias": null
+    },
+    {
+      "id": "linen",
+      "adopted_metadata_blob": "be35ad6194b2e308d64bf81f5cf9753f487ace04",
+      "glb_import_blob": "fbd45e6d0e24ed29d67c334dd2d3a8bd7a94894b",
+      "icon_import_blob": "c7f4c3dc05ab502b086f4a802fa8102f3490d458",
+      "source_art": "linen.png",
+      "source_art_sha256": "e06c40c0961e8d286612c6d45e24b30107565543e0ed432f744fa39cbf6ef4bf",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "linen",
+      "alias": null
+    },
+    {
+      "id": "logwood",
+      "adopted_metadata_blob": "0bcb44537ba436cbe44a4cec1f6d119be2010561",
+      "glb_import_blob": "8ca071c5ef93a117b9d1f739525f7fc32799eb46",
+      "icon_import_blob": "1f77624d4c34867df91e00e0499d69b53347f6d8",
+      "source_art": "logwood.png",
+      "source_art_sha256": "6bc38492e744eb45f1280a1e727a06d816be573eb63b891cb0df461095788881",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "logwood",
+      "alias": null
+    },
+    {
+      "id": "mahogany",
+      "adopted_metadata_blob": "1a0a9f22e3347e9142c8e03c1fb480267e5ee730",
+      "glb_import_blob": "3dbc64475ef20c9c803f7e1d41de0818820af2dd",
+      "icon_import_blob": "16d5aa5b99fa530246746eaf35a82268268e9fe8",
+      "source_art": "mahogany.png",
+      "source_art_sha256": "6ded7fba64f5fdc508a5a616951a78534ac328cb675d717bcca1a081eb5a9b1f",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "mahogany",
+      "alias": null
+    },
+    {
+      "id": "maize",
+      "adopted_metadata_blob": "a6a47c30c081c6d17a5baa4b943d296bbb36621b",
+      "glb_import_blob": "41e335f95eef9c70f5e7980b7b7acefd47ca9981",
+      "icon_import_blob": "dc0ed503e0bfc65a89e46cd7cf79d24d2e2e774e",
+      "source_art": "maize.png",
+      "source_art_sha256": "0ab6631904adb763f68ea84f5b0741c80477dd944c9d19387b0d01024bdb04a4",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "corn",
+      "alias": null
+    },
+    {
+      "id": "marble",
+      "adopted_metadata_blob": "f3f110a70393caee6946f914be945da49d7c6beb",
+      "glb_import_blob": "6edd9d9cdf96400e8cc044a1f4d0a060160161bc",
+      "icon_import_blob": "3f821eb300e1dba87c28d5f6c421ec54d6a4a9b1",
+      "source_art": "marble.png",
+      "source_art_sha256": "67d8b5a73a30568ec1b766becd96909fdabde558021ddbad4c54ab33c26ed564",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "marble",
+      "alias": null
+    },
+    {
+      "id": "milk",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "milk",
+      "alias": null
+    },
+    {
+      "id": "nitrate",
+      "adopted_metadata_blob": "b11253a2daec4bf4e304f9dd1c54fcb006c6f95c",
+      "glb_import_blob": "8136c315f1f952b91b0c942be2e23edf3d5d6ae2",
+      "icon_import_blob": "3420a8cb8533d36b69e146baa7a71405995edbbd",
+      "source_art": "nitrate.png",
+      "source_art_sha256": "86f01d8e1d931baab70eddc90d8999dd39e8d67e9e88afa103db58bfea198a66",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "nitrate",
+      "alias": null
+    },
+    {
+      "id": "nutmeg",
+      "adopted_metadata_blob": "d26942efeea50a507fee2fbb94f98251a29085a3",
+      "glb_import_blob": "ff272911647ab89df0606e74621453c7c0093fab",
+      "icon_import_blob": "33077e54e2394c4d2c64e8a94700f46b4358e6d2",
+      "source_art": "nutmeg.png",
+      "source_art_sha256": "55197c8db655e5829cfe0361debc02722a0687b3353040e1da26161770356ecd",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "nutmeg",
+      "alias": null
+    },
+    {
+      "id": "olive_oil",
+      "adopted_metadata_blob": "69d395eeaa88c919a56c93f2591aff20fcb00d07",
+      "glb_import_blob": "cb52b1cc0c618211971bbffc98a374ca8587d17d",
+      "icon_import_blob": "fcbc735c6ce9e75486748b712723461e9b3a2032",
+      "source_art": "olive_oil.png",
+      "source_art_sha256": "caeeeeb1ef358d64e3bc82c59bc5521672ddaa973430eb83ace28c5fdac297e1",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "bottle-oil",
+      "alias": null
+    },
+    {
+      "id": "p_aged_beer",
+      "adopted_metadata_blob": "aa28165525c8021a8922348180d28810213a8c8e",
+      "glb_import_blob": "5d45c6cc0b473114320afcee071aa41c2416c1c5",
+      "icon_import_blob": "9623e1fe99bafaad1c39742b401df1ff9df2e182",
+      "source_art": "oak_cask_barley_reserve.png",
+      "source_art_sha256": "5c502cd95d7ad01ac8d110069967018d0826f130a7d9e4d894f4a6115c3a4b8a",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "p_aged_cheese",
+      "adopted_metadata_blob": "851326135219375326dbcec2c33a8808004f0c07",
+      "glb_import_blob": "1b42bd9f01a0803b7db433a0340461ba1a5a58c6",
+      "icon_import_blob": "3e6ac80cf7ccae8942639f1952d196269ca7b233",
+      "source_art": "p_aged_cheese.png",
+      "source_art_sha256": "101f3271ea6994c0b45f9a00083ee08f51daade093cb0757395fdd2cd5b280b1",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "p_aged_cheese",
+      "alias": null
+    },
+    {
+      "id": "p_amber_craft",
+      "adopted_metadata_blob": "21601131e72779553319dfe7546edd1fe969fb2c",
+      "glb_import_blob": "3bcef30218ee0f782d74895a4e1481302b2db8f5",
+      "icon_import_blob": "53e38afa5b7d51bd6e377a6456b7bd4551ab0568",
+      "source_art": "p_amber_craft.png",
+      "source_art_sha256": "4524a2c665ef6e8b7b7474ba8d744f1be637a55ce36b9faf0be0cba12b290d40",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "amber",
+      "alias": null
+    },
+    {
+      "id": "p_beer",
+      "adopted_metadata_blob": "ea8727ebe417c8a104f94108549efd6502de9449",
+      "glb_import_blob": "fcd0020f55d9a5e2d8fe06e4e4ecda7d970feafa",
+      "icon_import_blob": "42b0d5db86ce06feb6b0f1d02af5ee2487d3eacc",
+      "source_art": "oak_cask_maize.png",
+      "source_art_sha256": "0bad005f4c7160b1c28d089316bae71db1ac0e7b11e2e3cae5a3e71dc3cb6758",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "p_cloth_cotton",
+      "adopted_metadata_blob": "1f07f61be0575ed0821ad4bcde0e0dd0e1b26261",
+      "glb_import_blob": "6ddfa12c92c4d4c88561c5165f345b53e6ca0e15",
+      "icon_import_blob": "58f1e107d0be1b2e1746ad0a208ae9dc15711f2c",
+      "source_art": "p_cloth_cotton.png",
+      "source_art_sha256": "f9a34cf8dcc1136d16e1d60fdd30f3960a3d028dff0a4c4a0c66b4a2fc2634b6",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "cotton",
+      "alias": null
+    },
+    {
+      "id": "p_cloth_wool",
+      "adopted_metadata_blob": "b89bcc2edb71016b6609fc6257b8c7d79ac48ea9",
+      "glb_import_blob": "92a13b24fcb46eb50519fae9317b0164c8a05f80",
+      "icon_import_blob": "386ebf5ad5691202006c8264d6f89c01675cf641",
+      "source_art": "p_cloth_wool.png",
+      "source_art_sha256": "34ef63c892a3c2c99015e940388aac5fe2d7fee5b4f1b16e78dc143816ffe21f",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "wool",
+      "alias": null
+    },
+    {
+      "id": "p_dye",
+      "adopted_metadata_blob": "488e2a5327f97c56503ecaae862d1dc152f3fd99",
+      "glb_import_blob": "dceab6e9070ecd37c20264e97cb364524a9b9344",
+      "icon_import_blob": "28450d897b20ed80956e873b237bcf1464816d38",
+      "source_art": "p_dye.png",
+      "source_art_sha256": "9e9b2e3a2f0bee7d8d6749cf23ddabd72c17ff4ac0057f1ad97b10907eb00d6e",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "indigo",
+      "alias": null
+    },
+    {
+      "id": "p_fertilizer",
+      "adopted_metadata_blob": "fa46aec4f1935b0e81ec5efea227309948abd8d5",
+      "glb_import_blob": "2e76a1005681d683ac4f31a6cc0929d7c9e4db5d",
+      "icon_import_blob": "f2ba63079a8a99ef0227b310c1cba31a6e9d4055",
+      "source_art": "p_fertilizer.png",
+      "source_art_sha256": "798ef7fb10a3d3903810e70d5c117bdf50716e4ff78e4a75eb5040babb60763c",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "guano",
+      "alias": null
+    },
+    {
+      "id": "p_fine_glass",
+      "adopted_metadata_blob": "f1b5c60dda70a6d719e900f5b8d26fd520094ca2",
+      "glb_import_blob": "ad34419b47b1ade09ea16ffe6f1573cd871df243",
+      "icon_import_blob": "9dfde4b2af177d2e9e783399a74c8a8823c60abc",
+      "source_art": "p_fine_glass.png",
+      "source_art_sha256": "a3922653e65b1f0f3501851c2555033bbd740a68f29ecbd91e969dca1b5afbec",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "p_fine_glass",
+      "alias": null
+    },
+    {
+      "id": "p_fine_wood",
+      "adopted_metadata_blob": "568e44acb26e88b5a72d20d3157d66b0c400e7f8",
+      "glb_import_blob": "f375192d47048a40873450304e772ae133e4bf90",
+      "icon_import_blob": "c397771ca1b7893dc0e4f31319aa57a86428f050",
+      "source_art": "p_fine_wood.png",
+      "source_art_sha256": "132a3e8d99b7460e513cd0ccb8ee7adb956bd372b4ac775073556c1c4a94dc9b",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "mahogany",
+      "alias": null
+    },
+    {
+      "id": "p_fish_cure",
+      "adopted_metadata_blob": "40855d2c5d47d3a6e14e1366e0f0755a96ac3d3a",
+      "glb_import_blob": "87667b59432bea4f0521c495eb98b7f9407de023",
+      "icon_import_blob": "c7bd4d79cc6b34ba44e1b9c7fac3332421abac5b",
+      "source_art": "p_fish_cure.png",
+      "source_art_sha256": "540b6f2152b6ffb9a2b85741800f3baafab640165635e1b69cc98bb9fb76586e",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "food-barrel-fish",
+      "alias": null
+    },
+    {
+      "id": "p_fur_goods",
+      "adopted_metadata_blob": "f032203510114b197bc5e62060d17e3775fd3edb",
+      "glb_import_blob": "70c33de185b51e50c6346afb66896c1c804b3667",
+      "icon_import_blob": "2a3dfa91925a814da559080fa112d5efe800462a",
+      "source_art": "p_fur_goods.png",
+      "source_art_sha256": "0508117ffb41a63c0208e0df1c5d6134df8cc9eb74034905324b44a272db2752",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "fur",
+      "alias": null
+    },
+    {
+      "id": "p_ginseng_medicine",
+      "adopted_metadata_blob": "b0de4562b05587390da963a903cbc74386ae4fc6",
+      "glb_import_blob": "1ea06007d3cfc8134be53a2b4c065167b55d85c6",
+      "icon_import_blob": "3dd708dd898a33019c1fee7f4f80e19f627121b4",
+      "source_art": "p_ginseng_medicine.png",
+      "source_art_sha256": "becd74567fabe169993f7cf68a15a407a12324d3887e73e86f29455dc5453e46",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "ginseng",
+      "alias": null
+    },
+    {
+      "id": "p_glass",
+      "adopted_metadata_blob": "4aa78709724754cd920983c12bb2ae51963e67a7",
+      "glb_import_blob": "401562b506dba9b0ed6d851472f91ca902707a07",
+      "icon_import_blob": "9fa75514a703bcdda9184bcf879392d503b49d83",
+      "source_art": "p_glass.png",
+      "source_art_sha256": "b95ffbedc9a56202585d283196964edab1b145784a0072f48182061068075d48",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "glass",
+      "alias": null
+    },
+    {
+      "id": "p_gunpowder",
+      "adopted_metadata_blob": "f0f99500f7c476565b164633298dfa17522650f9",
+      "glb_import_blob": "d3c0e274d3dd38a64102c4599e9b959338834859",
+      "icon_import_blob": "1d8bd55992802e1e6303d1d7f703da6b6bad2920",
+      "source_art": "p_gunpowder.png",
+      "source_art_sha256": "797eee46e624a2ec5240143e759f0015b6c3d3e8f16e546b99c8252ae8050020",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "nitrate",
+      "alias": null
+    },
+    {
+      "id": "p_ivory_carving",
+      "adopted_metadata_blob": "f574b5d25d9eaafbfa818908119bef4e55d0be86",
+      "glb_import_blob": "8c47a1ad7347c7e2e1357cc6fcfdbe8647bfa60e",
+      "icon_import_blob": "9d70a88b8cbc850eccf2efc83d67e0d0b548acc3",
+      "source_art": "p_ivory_carving.png",
+      "source_art_sha256": "c5d21e625da5ac815601b0afc4c4589a9c0281d6a16e932e9b90b5d8c68b9729",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "ivory",
+      "alias": null
+    },
+    {
+      "id": "p_jewelry",
+      "adopted_metadata_blob": "0c299d1d1c2311823ab09839e0bc8edf3fc9d1a2",
+      "glb_import_blob": "07be7db822c4d91020f403df5ca1725e2874a813",
+      "icon_import_blob": "a2b51f8dbae1ec68a6b0aa90288a3468e891de2b",
+      "source_art": "p_jewelry.png",
+      "source_art_sha256": "072a352354b384effba5c5a75405ff75ddc8e9dcc4bf3ca0d3f2f5dd90299090",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": false
+      },
+      "fallback": "gem-medium",
+      "alias": null
+    },
+    {
+      "id": "p_leather",
+      "adopted_metadata_blob": "86bf038960908eab678b6b4852b018b80ac09ca4",
+      "glb_import_blob": "1f5f8bb7e905ee8fa26737935782ae97a864332f",
+      "icon_import_blob": "780e172b7b4f305396fc24067b1b2d109039e9c4",
+      "source_art": "p_leather.png",
+      "source_art_sha256": "ef704aa844f891614535e0c89f2f7452b4ad14d0a353240e1fc1fadb4729b3d0",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "leather",
+      "alias": null
+    },
+    {
+      "id": "p_marble_carving",
+      "adopted_metadata_blob": "c410c750b35ee175a72768c25aa830e055ebde00",
+      "glb_import_blob": "f25340609b2cf7482040547872ec902a77622d0e",
+      "icon_import_blob": "634e2cfc046e5cb06a4b040a82d02ae6b33b4b1d",
+      "source_art": "p_marble_carving.png",
+      "source_art_sha256": "ded569cbfaf836eed1fc26afb5d9012a8a73ae44a7de8d2331f0b3cfdbb9b7c3",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "marble",
+      "alias": null
+    },
+    {
+      "id": "p_olive",
+      "adopted_metadata_blob": "021d958d6473daf7731fe6ce058bd5be07a8b644",
+      "glb_import_blob": "7529eacce8da9eadcb61ca6cf94edbd420b3b1de",
+      "icon_import_blob": "0e1b3dda360f87335a36dc1e61f96bb6da099f3e",
+      "source_art": "p_olive.png",
+      "source_art_sha256": "208ae6738561e48619545839ac852879397c0645e94b55f2c13ce137152f787e",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "bottle-oil",
+      "alias": null
+    },
+    {
+      "id": "p_perfume",
+      "adopted_metadata_blob": "da16bd43edbcf8f23e5474819bfb8a2ef9e5c871",
+      "glb_import_blob": "0a55f24b7581d01069204cac5e0f49c3ba76cdd5",
+      "icon_import_blob": "55ea12aab69e972c0221bb65dece5f013337c3a2",
+      "source_art": "p_perfume.png",
+      "source_art_sha256": "57c7ee24b400e3f54223fda2e8a5c775bf669eaf9babd1cf432dd27c2b35f4ba",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "ambergris",
+      "alias": null
+    },
+    {
+      "id": "p_resin",
+      "adopted_metadata_blob": "c36b49423ba9a1630ed74f766e98419bd9e951ff",
+      "glb_import_blob": "17870368ba51f99adc0426080c71ab552ac74b44",
+      "icon_import_blob": "78ac84b900b110f526fae889379d89c146646eac",
+      "source_art": "p_resin.png",
+      "source_art_sha256": "c32037f48024d127ba470e9c5b26a1b3f3fc08d12365dbaf10f0e975bdc6d8b1",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "gum_arabic",
+      "alias": null
+    },
+    {
+      "id": "p_sake",
+      "adopted_metadata_blob": "ea6e5fa17880f328f4b8d5f02803bfd0ce928e40",
+      "glb_import_blob": "4cb7fbe7ea0e81a162ecbcef6e4952bb534a6a1c",
+      "icon_import_blob": "0764c8e13548478f0757df83dffc17f8dafe53a1",
+      "source_art": "oak_cask_rice.png",
+      "source_art_sha256": "a2abaa6eab1318dfd40f55e3840cec84d87fb050f1fe9d2ad09a8b82998d3ff9",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "p_silver_coin",
+      "adopted_metadata_blob": "f691fc73065941190b15ff13bac3719a53b9f068",
+      "glb_import_blob": "228085f309a0f835c46b2f96775e7689e0f91524",
+      "icon_import_blob": "05c89ed6b40cbd21a2ca2b6888b3e47308e01164",
+      "source_art": "p_silver_coin.png",
+      "source_art_sha256": "2605f74f08d06b5672eace74cbe53c6acfbd1fcde4bacd348ec5457bcf76112d",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "p_silver_coin",
+      "alias": null
+    },
+    {
+      "id": "p_smelt_copper",
+      "adopted_metadata_blob": "0302fb4c93101179feacccb00cc7df0037a4ed1d",
+      "glb_import_blob": "82b6d149719b298fa27373476d7188d409041ea2",
+      "icon_import_blob": "8b892a1b0084534487f38b5518da0fba79768f84",
+      "source_art": "p_smelt_copper.png",
+      "source_art_sha256": "e92eaee9e9a6a05b6d78468a568225d85cf338231d05003bb0842a312351e79f",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "copper-bar",
+      "alias": null
+    },
+    {
+      "id": "p_smelt_iron",
+      "adopted_metadata_blob": "f51a156b74c8705d144b5190267069cf0c50dd90",
+      "glb_import_blob": "d35688e50e1141b06be40a0e02e55526888f73a8",
+      "icon_import_blob": "4305fa5dd7d8ab91806c5f39ed630fdafdc98db9",
+      "source_art": "p_smelt_iron.png",
+      "source_art_sha256": "fc18da7ad50f0e2b0d5b5d565a7c2cda889bda9d58da22a0e3f8c6d74e97bbe9",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "iron-bar",
+      "alias": null
+    },
+    {
+      "id": "p_spice_blend",
+      "adopted_metadata_blob": "dfc82ff644e5fa5136882fa883fbccc8f7ac1186",
+      "glb_import_blob": "cd5c91db36a0af18443bc0bf6c7a8dc915cddfc1",
+      "icon_import_blob": "13d63ea215a427189213fdf4718da3b634aebfdf",
+      "source_art": "p_spice_blend.png",
+      "source_art_sha256": "d16de6568668a457959e97ac712b00835f6dbd876df30fef7943f089fe7f7610",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "spice",
+      "alias": null
+    },
+    {
+      "id": "p_sugar_rum",
+      "adopted_metadata_blob": "5de985ad505c4fcbd7600f338d983ef6003592ca",
+      "glb_import_blob": "49d61b3a0f6527a5180c29e159999304c8c590ce",
+      "icon_import_blob": "40bd9f994726458b495a8420937fac42e3097616",
+      "source_art": "oak_cask_cane.png",
+      "source_art_sha256": "4505b94cd9bc359dfb505cd9728d03f60f1c103a551019ea0a19cc5c846d4e1c",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "p_tea_cure",
+      "adopted_metadata_blob": "96574655009fa5631e0a41d3e2db7a5c85b18920",
+      "glb_import_blob": "b96ab852d9f040cbca4667676ce098c2f8bd8723",
+      "icon_import_blob": "8fa6e6188ce1871f2e0bba07bc3f7a3b0a4f4b87",
+      "source_art": "p_tea_cure.png",
+      "source_art_sha256": "5bd1f5e1a32935e9b94b2e2dadef11aef98099a1c25ca32b15b50a71aa0fd61d",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "cup-tea",
+      "alias": null
+    },
+    {
+      "id": "p_timber_plank",
+      "adopted_metadata_blob": "6dc625be7c6ad30842e5785039abafa5c0e7a63d",
+      "glb_import_blob": "8bdad7eaa39ebe6069e36d89171c938df9b5877d",
+      "icon_import_blob": "051a8a6a0ab546e3d6e5533826001ea782c72b8e",
+      "source_art": "p_timber_plank.png",
+      "source_art_sha256": "0cb3f0e26e5a08600d29087366428c43ae58e15a756fcb16677727ddc3915fe2",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "wood-plank-a",
+      "alias": null
+    },
+    {
+      "id": "p_vintage_wine",
+      "adopted_metadata_blob": "8e6106d55f527319bb86764194341554a34eab07",
+      "glb_import_blob": "bdd62f05723f30f91bc6386fe3648b9700343f48",
+      "icon_import_blob": "873d729cda6a771015a15a225b6e3bb4b1c00314",
+      "source_art": "oak_cask_grape_reserve.png",
+      "source_art_sha256": "efa670f0fdbb385388bc4005ef45fdf18cad824c315ee23621a55e8a39cbacab",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "p_whale_oil",
+      "adopted_metadata_blob": "50f457142147b56aeb10bebf059f4aaf4dcd6863",
+      "glb_import_blob": "79f88ccfaee34a4d55fae82a0d0a2a50421a9ba5",
+      "icon_import_blob": "85aec03571be55140b646c342ce8a3b29bcf3af1",
+      "source_art": "p_whale_oil.png",
+      "source_art_sha256": "83a8e4fd0ca503ec07d103cf14543039c4f67aaf13cf27b062a1aff94cb365cd",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "whale_oil",
+      "alias": null
+    },
+    {
+      "id": "p_wine",
+      "adopted_metadata_blob": "4073cee7be5c38a9ebf143a391ed5bde0fd3ec4a",
+      "glb_import_blob": "75b58aca9ea14de5c9664dc6676a34817c8f8700",
+      "icon_import_blob": "5322cb4d2a83009b0e4e180be1d823260673614e",
+      "source_art": "oak_cask_dried_fruit.png",
+      "source_art_sha256": "0573e1138435569f0b927fb2576955e42846857ebbb26adb588ed6c129f93e14",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "palm_oil",
+      "adopted_metadata_blob": "8a287789e59cbf5fb4e04c91d665e76dcadbca59",
+      "glb_import_blob": "f2842ef8c4783567552dfd732d73b4cfa43f9afa",
+      "icon_import_blob": "4e02ccbe1c7f12c7c3a897a23e62d468e056fec7",
+      "source_art": "palm_oil.png",
+      "source_art_sha256": "9b46820f462df7d4c6b972b103f6cb9804f48671d581b803cfed5ed95c56acb6",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "palm_oil",
+      "alias": null
+    },
+    {
+      "id": "pearl_shell",
+      "adopted_metadata_blob": "c669b74219ca130c586d1109917e07be35a73e6f",
+      "glb_import_blob": "0dcdc7820ab33dc028349e02fe8a064e6b4219e8",
+      "icon_import_blob": "ef8e2c850acfb3100b119e3e27369588fe09224e",
+      "source_art": "pearl_shell.png",
+      "source_art_sha256": "7255f3d25b99ab423e6c69024c8916233167f138c0e574f1cec24ace589c2f1b",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "pearl_shell",
+      "alias": null
+    },
+    {
+      "id": "pearls",
+      "adopted_metadata_blob": "c55437d265c277775804d7ccac549afb4965b9cc",
+      "glb_import_blob": "fb6935fdba23e52845b919baee7cf5dd9a190231",
+      "icon_import_blob": "9e1323db72927c80f9e9deb954e3fd18c95c12a3",
+      "source_art": "pearls.png",
+      "source_art_sha256": "09b586647d59dfffa4056a9efd772ee21587869d3767b1c55214017f0c348ee7",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "pearls",
+      "alias": null
+    },
+    {
+      "id": "pepper",
+      "adopted_metadata_blob": "846afa16e3b99bf3292746b3deaf3e94a553c164",
+      "glb_import_blob": "b1416ceb377599f3eb3661f11da6b820c7964d08",
+      "icon_import_blob": "7c5d29454e4821bf5ada2b115f2dd90a5b77cc40",
+      "source_art": "pepper.png",
+      "source_art_sha256": "07dddb45b4ddf4915917e111a54a3c1d5819a0ee6ae710c84d35ef2c68c20bfd",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "pepper-mill",
+      "alias": null
+    },
+    {
+      "id": "porcelain",
+      "adopted_metadata_blob": "9fcd5d2504ec24b3904d63a9463b8af10536ef3e",
+      "glb_import_blob": "5637c58a5e8a8c5d60a379a2a0ee51c908c615f9",
+      "icon_import_blob": "3b493098416e15315ae693d2dc283fe8edd94a31",
+      "source_art": "porcelain.png",
+      "source_art_sha256": "b619ba2d3eef65fbf87fda509f14f7eca2d8c28d7911b5a40d93a46d434f3576",
+      "recorded_roughness": 0.28,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "porcelain",
+      "alias": null
+    },
+    {
+      "id": "potato",
+      "adopted_metadata_blob": null,
+      "glb_import_blob": null,
+      "icon_import_blob": null,
+      "source_art": null,
+      "source_art_sha256": null,
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": null,
+      "attempt_params": null,
+      "fallback": "potato",
+      "alias": null
+    },
+    {
+      "id": "raisins",
+      "adopted_metadata_blob": "96fc1a201991b8f150693dba27d8271aa098d2a5",
+      "glb_import_blob": "38602d1d76997d9ddd6c1fea7a1be22a83016f4c",
+      "icon_import_blob": "2023c72d041c8e7f411b98c451910f4c9a87a7e5",
+      "source_art": "raisins.png",
+      "source_art_sha256": "fb480707a0c56ab070c5312d32c0d6256da141af49ea552f5663271d9bd23faf",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "raisins",
+      "alias": null
+    },
+    {
+      "id": "rice",
+      "adopted_metadata_blob": "12588dc3c03eabf93566a6df62da4cc7807fadef",
+      "glb_import_blob": "80b7b3740e57c521297b9050cc4ebb82fcffb97e",
+      "icon_import_blob": "21617fe135d2c67041f2bca19a1c818962edad09",
+      "source_art": "rice.png",
+      "source_art_sha256": "af0025b8829db2b72e4ddd6534be0b4b4f86bea358b144b1f1fc9e8ac69192b4",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "rice",
+      "alias": null
+    },
+    {
+      "id": "rum",
+      "adopted_metadata_blob": "2d053568e7ad934aaca1e6f9628fae94f9945d71",
+      "glb_import_blob": "8a3b777f818088e8774b752df99b1136c0a3b01c",
+      "icon_import_blob": "ac0e060e5d1389f70f72070a8439b6b65fcf2711",
+      "source_art": "oak_cask_cane.png",
+      "source_art_sha256": "4505b94cd9bc359dfb505cd9728d03f60f1c103a551019ea0a19cc5c846d4e1c",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "saffron",
+      "adopted_metadata_blob": "b541737a1a88987bae3e3c1b419f9366c5157d32",
+      "glb_import_blob": "49b46c58199c47d2ccfccba1294438a292211b38",
+      "icon_import_blob": "472afba8679f6fbf3ff68735f5ac5d3b91849fcc",
+      "source_art": "saffron.png",
+      "source_art_sha256": "64ddd746be581a8328dc6ed9990a1a4709d95aae9c1f9fc6f29f261373315349",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "saffron",
+      "alias": null
+    },
+    {
+      "id": "sake",
+      "adopted_metadata_blob": "62509b15f5e83920ed2eafb83743580411d25488",
+      "glb_import_blob": "e01477f64d76085494d7fc117127899b973a2a82",
+      "icon_import_blob": "de96a6e50994fd38e9a3ba8a23b248233fe04a06",
+      "source_art": "oak_cask_rice.png",
+      "source_art_sha256": "a2abaa6eab1318dfd40f55e3840cec84d87fb050f1fe9d2ad09a8b82998d3ff9",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "salt",
+      "adopted_metadata_blob": "92ca50fa61b03243c7fdf8b0b05f82c88c4f42b3",
+      "glb_import_blob": "974c9c33af97c3058ef74a990c9963639fb862fe",
+      "icon_import_blob": "64c8109a50260da92b8a6f5db2a2424a0386432d",
+      "source_art": "salt.png",
+      "source_art_sha256": "b4d59bc67a4d2be16663a638af9c51cabf75220d51f571ea787f34c17dd66f5e",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "bag",
+      "alias": null
+    },
+    {
+      "id": "sandalwood",
+      "adopted_metadata_blob": "30d020fac78286834248949257d0695e102aa421",
+      "glb_import_blob": "a330e4f129b6bc86225bf36b83cb3ad95b0f132b",
+      "icon_import_blob": "229ecf362ed33cc8e88e0fc1e7ebea3c575406ba",
+      "source_art": "sandalwood.png",
+      "source_art_sha256": "8ddda83748370e13b1a70041ad0ace5c0eda09ab5f5819f04af92cb7b7cfd88e",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "sandalwood",
+      "alias": null
+    },
+    {
+      "id": "sandalwood_hi",
+      "adopted_metadata_blob": "1f01ae88c068479fd122261f000986c50cf22a15",
+      "glb_import_blob": "a4c82a4647f2d244b0b8ecf605c0973aa66125a1",
+      "icon_import_blob": "050e11028cf04b25f376099109880fd138285471",
+      "source_art": "sandalwood_hi.png",
+      "source_art_sha256": "58a2748494bbaae85673481eabe7e79bce65f7fbd07555063c34ffd16c4cb6ba",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "sandalwood_hi",
+      "alias": null
+    },
+    {
+      "id": "sealskin",
+      "adopted_metadata_blob": "6b3f94dd0c0196e81163b787906a8e2a2c1150bb",
+      "glb_import_blob": "ba93faa67b6581e0e92560e5d2d0a604cf91b2f5",
+      "icon_import_blob": "a239c94b4b9838c53a6ecc6192c2d8988aea725e",
+      "source_art": "sealskin.png",
+      "source_art_sha256": "861d205e19145f210149cfd767f765459fe0e3842822d3860a261b508161d755",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "sealskin",
+      "alias": null
+    },
+    {
+      "id": "silk",
+      "adopted_metadata_blob": "7964d2e67c188fa77b36bfe510fdbfca6a627e23",
+      "glb_import_blob": "5bce32c972ebedcce590336b5c8d99d46a129bec",
+      "icon_import_blob": "2483bd62f07ab1ca4878ff42f8868745f41b76cd",
+      "source_art": "silk.png",
+      "source_art_sha256": "b73a6d1e2d89f8243b722902b47d9b8f26252562c404a92adfc0e969d5dee338",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.75,
+        "strip": true
+      },
+      "fallback": "silk",
+      "alias": null
+    },
+    {
+      "id": "silver",
+      "adopted_metadata_blob": "eb098502b3f1ecdabceceba21fd49af6adb58554",
+      "glb_import_blob": "d010d01554266a34a18647020e2b22e3db8612af",
+      "icon_import_blob": "30959f8e2ba06d495e97ea50bc03d75c716530d7",
+      "source_art": "silver.png",
+      "source_art_sha256": "6d504fb815e5863ad8c9734cf0c087c5f4c8343024ef71dbd3ca454d9bc4c31d",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "silver-bar",
+      "alias": null
+    },
+    {
+      "id": "spice",
+      "adopted_metadata_blob": "8663987141ddad768b754f77b28759799ca018f1",
+      "glb_import_blob": "8b17aaa118e8ed75b790a1479e28b873723fd37a",
+      "icon_import_blob": "d51a9384c7c593f910d6008a045d892121063b57",
+      "source_art": "spice.png",
+      "source_art_sha256": "559de65e3cc3436a851483911c463a60fc8ccf5e3c6b4a5f0499a44813f4e9ba",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "spice",
+      "alias": null
+    },
+    {
+      "id": "sugar",
+      "adopted_metadata_blob": "cdc0c6ef5a2d8d39558165e3d4d8953f10cb3f49",
+      "glb_import_blob": "eb2805bcf8f4ff911df4a24fdc5b92d1e24d7cbe",
+      "icon_import_blob": "2d7741b863ec7b02a47cb0975d25141922d12602",
+      "source_art": "sugar.png",
+      "source_art_sha256": "b8d383ec18e37285ea0787c3db21424f9a3dc0c5792987385229f3f449218b24",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "sugar",
+      "alias": null
+    },
+    {
+      "id": "tea",
+      "adopted_metadata_blob": "eb75fc3467f750e9b41973198e83c8bb0068bb16",
+      "glb_import_blob": "083363ae5870d8413933f2bda7905a22667839c5",
+      "icon_import_blob": "821a459628f2dba694c3e90b54365dfa1a044262",
+      "source_art": "tea.png",
+      "source_art_sha256": "3160f8725ca19eb40cdf7e5ddb46a2243a4d1877f5433b7d4a12f21e77be9871",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "cup-tea",
+      "alias": null
+    },
+    {
+      "id": "timber",
+      "adopted_metadata_blob": "547190a9b982a45518d24c458413c99a9c16bb43",
+      "glb_import_blob": "2a0f18deb15361c86ea431fcd3920fd0e5a99a5c",
+      "icon_import_blob": "39e92279b9e99e7640324ead1e42735b09fb21a8",
+      "source_art": "timber.png",
+      "source_art_sha256": "0765c93f26388e40421a8158fd1c84e59bebd224b78e5ceb6df22d311fca49b7",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": true
+      },
+      "fallback": "wood-log-stack",
+      "alias": null
+    },
+    {
+      "id": "tin",
+      "adopted_metadata_blob": "0af803f0d1580dd4f28c081888e709f60f6cfc26",
+      "glb_import_blob": "6bf6485835d488d0450e1bc52f117f189eac076e",
+      "icon_import_blob": "e7e8cb7abcb5d56535b9bd2bb3ceab44b3e6b64d",
+      "source_art": "tin.png",
+      "source_art_sha256": "0a8d8dba546bfdae77607da0a4acb39cb576c954dd67530430db3cf91c8e9ade",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "tin",
+      "alias": null
+    },
+    {
+      "id": "vanilla",
+      "adopted_metadata_blob": "2f9bde2ff4bc61bd83de5e518b98946c372f5ece",
+      "glb_import_blob": "cbb7917defe63d99543d28bddfb523db9356f576",
+      "icon_import_blob": "91747252fd085a806bc46abb8f15c21173751180",
+      "source_art": "vanilla.png",
+      "source_art_sha256": "86da5bcea26f1d8b376677886975f764edf7041c0a71df16fb41dbb94ca0b5da",
+      "recorded_roughness": 0.8,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "vanilla",
+      "alias": null
+    },
+    {
+      "id": "whale_oil",
+      "adopted_metadata_blob": "34e6886d9e111bc6dcf59f7aee2236c0b623e399",
+      "glb_import_blob": "e1084577d521831275d03fcb3b1a20ba8f21dc38",
+      "icon_import_blob": "8004482ac43a28e091f0c7e052be69c87350197c",
+      "source_art": "whale_oil.png",
+      "source_art_sha256": "63c5f04a327f7b2027dedb107d596be0788f36202ae27fdf87b069b8d1332cf5",
+      "recorded_roughness": null,
+      "texture": null,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": false
+      },
+      "fallback": "whale_oil",
+      "alias": null
+    },
+    {
+      "id": "wine",
+      "adopted_metadata_blob": "a06ce0a04475b64dc498f4c5d753558ccfcd8725",
+      "glb_import_blob": "cde245728d894823f06006f583f9ffa1fc45e7f0",
+      "icon_import_blob": "49fe65d26237f02246d51fbd23d34d462dc07319",
+      "source_art": "oak_cask_grape.png",
+      "source_art_sha256": "0287bfad89b953101693c03dc8a1ad5afecc919d132c8ebd56cf97805c05bfe3",
+      "recorded_roughness": 0.5,
+      "texture": 768,
+      "tris": 9999,
+      "attempt_params": {
+        "fg": 0.85,
+        "strip": false
+      },
+      "fallback": "barrel",
+      "alias": null
+    },
+    {
+      "id": "wool",
+      "adopted_metadata_blob": "fda8b9445f1c755e11c963521dbd3ed40c8cf456",
+      "glb_import_blob": "392ab5e1f13e02a1442745a422494471eed335ed",
+      "icon_import_blob": "51e50f0fed723e6781f6e2abb052cfa25c998d7c",
+      "source_art": "wool.png",
+      "source_art_sha256": "e32e2c7afb61fe3f0fda4a76c6309e68ed8072dd190571b5d9f81ee31f70b446",
+      "recorded_roughness": 0.97,
+      "texture": 768,
+      "tris": 10000,
+      "attempt_params": {
+        "fg": 0.95,
+        "strip": true
+      },
+      "fallback": "wool",
+      "alias": null
+    }
+  ]
+}
