@@ -60,7 +60,8 @@ void fragment() {
 	float an = (0.030 * sin(now * 0.95 + 0.8) + 0.010 * sin(now * 1.7)) * alive;
 	vec2 q = sp * R; q = mat2(vec2(cos(an), -sin(an)), vec2(sin(an), cos(an))) * q; sp = q / R + piv;
 	sp.x += sin(sp.y * 60.0 + now * 9.0) * 0.0006 * smoothstep(0.52, 0.30, sp.y) * alive;
-	vec4 s = texture(ship, sp);
+	vec2 sc = (sp * R - vec2(600.0, 400.0)) / vec2(449.0, 500.0);   // 잘라 둔 배 조각
+	vec4 s = texture(ship, sc) * step(0.0, min(sc.x, sc.y)) * step(max(sc.x, sc.y), 1.0);
 	s.rgb += vec3(0.95, 0.52, 0.16) * smoothstep(0.10, 0.35, s.r - s.b) * step(0.53, sp.y) * (0.25 * n(vec2(now * 5.0, 2.0)));   // 선미 등
 	float foam = smoothstep(0.545, 0.572, sp.y + 0.006 * swell(sp * 4.0));   // 뱃전에 부서지는 물
 	c = mix(c, s.rgb * (1.0 + bl * 0.5), s.a * (1.0 - foam * 0.75));

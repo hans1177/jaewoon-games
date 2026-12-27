@@ -22,7 +22,8 @@ func setup(q: String, sz: Vector2) -> void:
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/live_storm.gdshader")
-	for k in ["bg", "ship", "land", "full", "m1", "m2"]: m.set_shader_parameter(k, load(DIR % [q, k]))
+	for k in ["bg", "ship", "land", "m1", "m2"]: m.set_shader_parameter(k, load(DIR % [q, k]))
+	m.set_shader_parameter("full", GameState.Explore.art(q))   # 물보라는 원래 카드 그림에서
 	art.material = m
 	add_child(art)
 	frame = ColorRect.new()
