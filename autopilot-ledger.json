@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798323501751,
-      "pending": false,
-      "lastSha": "5642d08844e4ab9a525fe3536ee605fa54287299",
+      "lastAt": 1798335689171,
+      "pending": true,
+      "lastSha": "f0b4e0c9bfae5aa32e1de18b8c491d42bf9e2be9",
       "runs": 26,
       "ema": 0.999,
       "failStreak": 10,
@@ -741,7 +741,6 @@
     }
   },
   "history": [
-    "mare-essentia:ships",
     "mare-essentia:ports",
     "mare-essentia:regions",
     "mare-essentia:poselab",
@@ -752,10 +751,11 @@
     "mare-essentia:trade",
     "mare-essentia:health",
     "mare-essentia:town",
-    "mare-essentia:europe"
+    "mare-essentia:europe",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798326546884,
-  "lastDecisionAt": 1798326546884,
+  "lastDispatchAt": 1798335689171,
+  "lastDecisionAt": 1798335689171,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
