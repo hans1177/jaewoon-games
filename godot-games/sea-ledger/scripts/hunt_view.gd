@@ -250,6 +250,18 @@ func _bow() -> void:
 		var mi := n as MeshInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.material_override = H.worn(str(mi.name), name_) if str(mi.name) != "rope" else _match_mat()
+		# 사냥 화면의 그림 전용: 공용 무기 재질·메시 원본은 그대로 둔다.
+		if arm == "bow" and str(mi.name) in ["wood", "horn", "grip"]:
+			var display_mat := ShaderMaterial.new()
+			display_mat.shader = load("res://shaders/hunt_bow_cosmetic.gdshader")
+			display_mat.set_shader_parameter("wood", load("res://assets/env/one_wood.webp"))
+			var role: String = str(mi.name)
+			display_mat.set_shader_parameter("base", {"wood": Color(0.38, 0.24, 0.14), "horn": Color(0.29, 0.22, 0.16), "grip": Color(0.14, 0.085, 0.05)}[role])
+			display_mat.set_shader_parameter("cosmetic_role", {"wood": 1, "horn": 2, "grip": 3}[role])
+			var bb := mi.get_aabb()
+			display_mat.set_shader_parameter("display_span", Vector2(bb.position.y, bb.end.y))
+			mi.material_override = display_mat
+			mi.add_to_group("hunt_bow_display", false)
 		if str(mi.name) == "rope":
 			rope = mi.get_aabb()
 			if arm == "bow": mi.visible = false
@@ -271,8 +283,8 @@ func _bow() -> void:
 		cord.mesh = ImmediateMesh.new()
 		cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var cm := StandardMaterial3D.new()
-		cm.albedo_color = Color(0.86, 0.80, 0.66)
-		cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		cm.albedo_color = Color(0.78, 0.70, 0.56)
+		cm.roughness = 1.0
 		cm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		cord.material_override = cm
 		gun.add_child(cord)
@@ -292,14 +304,14 @@ static func _arrow_mesh(ln: float) -> Node3D:   # 촉이 -z
 		for q in [[Vector3(0, 0, -0.02), d + Vector3(0, 0, -0.03), d * 0.7 + Vector3(0, 0, -0.10)], [Vector3(0, 0, -0.02), d * 0.7 + Vector3(0, 0, -0.10), Vector3(0, 0, -0.13)]]:
 			for v in q:
 				s.set_color(Color("e8e0cc"))
-				s.set_normal(Vector3.UP)
 				s.add_vertex(v)
+	# 같은 게임용 외형 꼭짓점, 재질과 조명만 보강한다.
+	s.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = s.commit()
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/hunt_bow_cosmetic.gdshader")
+	m.set_shader_parameter("cosmetic_role", 4)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var n := Node3D.new()
@@ -312,6 +324,11 @@ func _bow_tick() -> void:   # 시위와 화살
 	nock.visible = load_t <= 0.25
 	if arm != "bow" or tips.size() < 2: return
 	var u := clampf(hold / 0.85, 0.0, 1.0) if aiming else 0.0
+	# 연출 값만 읽는다. 게임 판정·발사·재장전에는 연결하지 않는다.
+	for n in gun.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.is_in_group("hunt_bow_display") and mi.material_override is ShaderMaterial:
+			(mi.material_override as ShaderMaterial).set_shader_parameter("display_pose", u)
 	var mid: Vector3 = (tips[0] + tips[1]) * 0.5
 	var pull := Vector3(mid.x + 0.02, mid.y, mid.z + 0.03 + 0.30 * u)
 	nock.position = pull
