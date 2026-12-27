@@ -1,0 +1,141 @@
+{
+	"auto_score": false,
+	"failure_count": 0,
+	"requested": 2,
+	"review_state": "NEEDS_VISUAL_REVIEW",
+	"rows": [
+		{
+			"bbox_size": [
+				0.655584335327148,
+				0.738961219787598,
+				0.882509708404541
+			],
+			"index": 0,
+			"review_state": "NEEDS_VISUAL_REVIEW",
+			"source_name": "goods3d_glb_cloth.glb",
+			"source_sha256": "5940a04ab1f2bf9c447ca905b9d3f0be9ecc8e1a31acd4ab970c338304a6725e",
+			"triangles": 10000,
+			"views": {
+				"front": {
+					"alpha_bounds": [
+						93,
+						117,
+						316,
+						295
+					],
+					"file": "0000_front.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"left": {
+					"alpha_bounds": [
+						121,
+						120,
+						255,
+						280
+					],
+					"file": "0000_left.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"rear": {
+					"alpha_bounds": [
+						89,
+						120,
+						308,
+						239
+					],
+					"file": "0000_rear.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"right": {
+					"alpha_bounds": [
+						139,
+						116,
+						222,
+						284
+					],
+					"file": "0000_right.png",
+					"size": [
+						512,
+						512
+					]
+				}
+			}
+		},
+		{
+			"bbox_size": [
+				0.655584335327148,
+				0.738961219787598,
+				0.882509708404541
+			],
+			"index": 1,
+			"review_state": "NEEDS_VISUAL_REVIEW",
+			"source_name": "cloth_pbr_candidate_v3.glb",
+			"source_sha256": "4a37a5e9a1f0da9c565057c2ad9c82a9e7505f3b41d897a3055705e5859e911c",
+			"triangles": 10000,
+			"views": {
+				"front": {
+					"alpha_bounds": [
+						93,
+						117,
+						316,
+						295
+					],
+					"file": "0001_front.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"left": {
+					"alpha_bounds": [
+						121,
+						120,
+						255,
+						280
+					],
+					"file": "0001_left.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"rear": {
+					"alpha_bounds": [
+						89,
+						120,
+						308,
+						239
+					],
+					"file": "0001_rear.png",
+					"size": [
+						512,
+						512
+					]
+				},
+				"right": {
+					"alpha_bounds": [
+						139,
+						116,
+						222,
+						284
+					],
+					"file": "0001_right.png",
+					"size": [
+						512,
+						512
+					]
+				}
+			}
+		}
+	],
+	"source_axes_note": "Front is +X for existing TripoSR goods; side/rear directions are source-relative, not verified artwork views."
+}
