@@ -3,18 +3,21 @@ extends RefCounted
 ## Existing source declared no flags. This is a new cosmetic game-design candidate,
 ## not a historical maritime ensign. Never apply to NPCs, neutral or unknown owners.
 const PIN := "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab"
-const VERIFIED_OWNERS := {"portugal":"ca174833278e8d7735200284d1d4b0a2be88a91dece4e239db7ae286ff253a8b", "denmark":"cf5efb8fa53c3957bb2bfdd26727c6836a7d6cfe458f45d417f33bff1184f40a"}
+const Catalog = preload("res://tools/ship_flag_samples/owner_symbol_catalog.gd")
 static func apply_verified_player(model: Node3D, source_path: String, owner_nation: String, is_player_owner: bool) -> MeshInstance3D:
-	if not is_player_owner or not VERIFIED_OWNERS.has(owner_nation) or not FileAccess.file_exists(source_path) or FileAccess.get_sha256(source_path) != PIN:
+	return _attach(model, source_path, owner_nation, Catalog.texture_for_owner(owner_nation,is_player_owner))
+
+static func apply_verified_player_state(model: Node3D, source_path: String, state: Object, is_player_owner: bool) -> MeshInstance3D:
+	var tex := Catalog.texture_for_player_state(state,is_player_owner)
+	if tex == null:
+		return null
+	return _attach(model,source_path,str(state.get("nation_id")),tex)
+
+static func _attach(model: Node3D, source_path: String, owner_nation: String, tex: Texture2D) -> MeshInstance3D:
+	if tex == null or not FileAccess.file_exists(source_path) or FileAccess.get_sha256(source_path) != PIN:
 		return null
 	var mast := model.find_child("galleon_body", true, false) as MeshInstance3D
 	if mast == null or mast.get_node_or_null("OwnerRegionalBanner") != null:
-		return null
-	var texture_path := "res://assets/ui/flags/%s.png" % owner_nation
-	if not FileAccess.file_exists(texture_path) or FileAccess.get_sha256(texture_path) != VERIFIED_OWNERS[owner_nation]:
-		return null
-	var tex: Texture2D = load(texture_path) if ResourceLoader.exists(texture_path) else null
-	if tex == null or tex.get_width() <= 0 or tex.get_height() <= 0:
 		return null
 	# Source component 139, 52 triangles: tapered wooden mainmast between
 	# y=26.1062/r=.210 and y=26.9062/r=.150, centered x=0,z=-.300.

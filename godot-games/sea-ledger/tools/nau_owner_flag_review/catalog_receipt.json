@@ -1,0 +1,48 @@
+{
+  "engine": "Godot 4.3 official 77dcf97d8 headless",
+  "source_nau_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+  "shared_catalog_pr": 22394,
+  "shared_catalog_head": "924d5482f41d0529d76129b9b30912cfdbe51c57",
+  "shared_catalog_blob": "eb586f2f8a56b666f6ac011720e5ff81525e95a9",
+  "shared_catalog_sha256": "bbd135483bbe7e44c9b1f656d00dd133edec53919e5a94b77d1bcf8c67048935",
+  "six_replacement_symbols_dependency_pr": 22393,
+  "owner_ids": [
+    "china",
+    "denmark",
+    "england",
+    "france",
+    "japan",
+    "korea",
+    "malabar",
+    "netherlands",
+    "new_spain",
+    "ottoman",
+    "portugal",
+    "spain",
+    "swahili",
+    "sweden",
+    "venice"
+  ],
+  "all_texture_source_hashes_exact": true,
+  "texture_dimensions": [
+    480,
+    320
+  ],
+  "candidate_adapter_sha256": "942c4dd7bfefa52ce1d64770229f9669b7f010634209775137f84c4a1ff24486",
+  "previous_adapter_sha256": "959504c7304c8cd7c48035172b6904ca869dc4e62939eadbf603d3c5a10a8ec5",
+  "geometry_producing_suffix_byte_identical": true,
+  "flag_triangles_each": 256,
+  "all_15_native_mesh_arrays_exact": true,
+  "original_mesh_refs_transforms_materials_preserved_per_owner": 7,
+  "native_owner_map_pass": 15,
+  "negative_guard_checks": 48,
+  "negative_breakdown": {
+    "nonplayer": 15,
+    "duplicate": 15,
+    "explicit_invalid_owner_routes": 14,
+    "state_or_source_guards": 4
+  },
+  "qa_log_sha256": "e07f7c9c1ceeea21ec6c953fa4be8302c74edd04a83ab14b5117527928897fb2",
+  "dummy_renderer_shutdown_diagnostic": "Parameter m is null after freeing mesh; headless exit0, actual routing PASS; not clean zero-error runtime claim",
+  "limits": "Synthetic state uses exact source Nation ID set; no user save or live GameState accessed. Actual packed-game exported-file loader not tested. Common catalog is review-only pinned regional/port symbols, not official historical ensigns. No source model, mast anchor, geometry, physics, navigation, runtime, CI, merge changes."
+}
