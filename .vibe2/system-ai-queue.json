@@ -314733,7 +314733,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -314762,7 +314762,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -314773,7 +314773,7 @@
       "knownGoodRevision": null,
       "repairRisk": 1,
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-27T01:43:03.801Z",
+      "sourceMutationBaseline": "2026-12-27T08:10:15.003Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
@@ -314781,7 +314781,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -318027,7 +318027,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-27T08:26:10.553Z"
+      "updatedAt": "2026-12-27T08:29:05.078Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -442573,6 +442586,72 @@
       },
       "createdAt": "2026-12-27T08:05:43.033Z",
       "updatedAt": "2026-12-27T08:26:10.553Z"
+    },
+    {
+      "id": "sys-qa-source-sync-e5bcc94034d85bb2ea2c1d39",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/port_city.gd",
+        "godot-games/sea-ledger/scripts/port_country.gd",
+        "godot-games/sea-ledger/scripts/port_folk.gd",
+        "godot-games/sea-ledger/scripts/port_land.gd",
+        "godot-games/sea-ledger/scripts/port_town.gd",
+        "godot-games/sea-ledger/scripts/port_traffic.gd",
+        "godot-games/sea-ledger/tools/building_stages.py",
+        "godot-games/sea-ledger/tools/catalog.py",
+        "godot-games/sea-ledger/tools/countries.py",
+        "godot-games/sea-ledger/tools/faith.py",
+        "godot-games/sea-ledger/tools/growth_table.py",
+        "godot-games/sea-ledger/tools/nation_tech.py",
+        "godot-games/sea-ledger/tools/port_growth.py",
+        "godot-games/sea-ledger/tools/port_plots.py",
+        "godot-games/sea-ledger/tools/science_tree.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:597c62b3ab95d90d191b9d1bae43363678419996",
+        "qa-auto-source-head:18e922bfdcaa9386bad42ea1ab90d0eac6486301",
+        "qa-auto-source-blob:24d6b166173be2563ebd15c5d0ff0b72d18fa3ee:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:562a2c0b1b55370b6092bec79357cf5bce96be17:godot-games/sea-ledger/scripts/port_city.gd",
+        "qa-auto-source-blob:a4ff6aca3e3447f52f3253beb891e09b62809c53:godot-games/sea-ledger/scripts/port_country.gd",
+        "qa-auto-source-blob:772cf07a56b34c829cfede386d490714e19d7216:godot-games/sea-ledger/scripts/port_folk.gd",
+        "qa-auto-source-blob:9e71a00412d847b9c2c207c0a76f9e493331d0fe:godot-games/sea-ledger/scripts/port_land.gd",
+        "qa-auto-source-blob:fa6386592d51a549b0e30532976ed8a8258a263a:godot-games/sea-ledger/scripts/port_town.gd",
+        "qa-auto-source-blob:ff38a352bf1e4912e7899fc52aa11cefc768a10e:godot-games/sea-ledger/scripts/port_traffic.gd",
+        "qa-auto-source-blob:f8fa74f84925722f0d582086d9839f088d967df6:godot-games/sea-ledger/tools/building_stages.py",
+        "qa-auto-source-blob:5785ffceb99e9da58dde0c70baf5f9058ba34ea9:godot-games/sea-ledger/tools/catalog.py",
+        "qa-auto-source-blob:731b9ff2046be11599f7d9540559d8cd7ae42400:godot-games/sea-ledger/tools/countries.py",
+        "qa-auto-source-blob:27742c4bf67946832fbc9400982a64ebc2d86d7a:godot-games/sea-ledger/tools/faith.py",
+        "qa-auto-source-blob:08565ec2514159ffb5d0e7bb956816e4f7907854:godot-games/sea-ledger/tools/growth_table.py",
+        "qa-auto-source-blob:f3e538231a213d3b4c42634a93c955e3c2a719fc:godot-games/sea-ledger/tools/nation_tech.py",
+        "qa-auto-source-blob:d73f6dfdf51f5be8f8d42dcbdf5e2c303051b7dd:godot-games/sea-ledger/tools/port_growth.py",
+        "qa-auto-source-blob:6ec608bf1836682cdb665c0685eadeb332968482:godot-games/sea-ledger/tools/port_plots.py",
+        "qa-auto-source-blob:a0d92272ad0825f98539f69915c362e094c22cbd:godot-games/sea-ledger/tools/science_tree.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -446047,6 +446126,11 @@
       "createdAt": "2026-12-26T12:42:48.000Z"
     },
     {
+      "runId": "51959760421",
+      "head": "3f15f907a6bc56e628857d7ca3957fce0d93eeac",
+      "createdAt": "2026-12-26T14:15:37.000Z"
+    },
+    {
       "runId": "51967467621",
       "head": "f183199c97ded36c181e85273db987143e032f25",
       "createdAt": "2026-12-26T15:21:50.000Z"
@@ -446110,6 +446194,11 @@
       "runId": "52075177242",
       "head": "5444cc8057cedb2671aba392a51a2f6b771c8157",
       "createdAt": "2026-12-27T07:28:41.000Z"
+    },
+    {
+      "runId": "52080323994",
+      "head": "18e922bfdcaa9386bad42ea1ab90d0eac6486301",
+      "createdAt": "2026-12-27T08:17:49.000Z"
     }
   ]
 }
