@@ -1,0 +1,52 @@
+{
+  "status": "OPTIONAL_SWATCH_VALIDATED_ONLY",
+  "wood_roles": {
+    "hull_upper_dry": {
+      "asset": "fine_grained_wood",
+      "grain": "along verified plank longitudinal UV U; do not derive from a combined hull global axis",
+      "quarter_turn": false,
+      "normal_strength": 0.65,
+      "local_waterline_enabled": false,
+      "continuous_tile": true,
+      "repeat_note": "full scan; boundary not proven seamless; align repeat boundaries to real plank breaks or avoid visible extreme repeats"
+    },
+    "hull_lower_damp": {
+      "asset": "fine_grained_wood",
+      "grain": "same verified plank UV direction and physical scale as dry upper hull",
+      "normal_strength": 0.65,
+      "local_waterline_enabled": true,
+      "local_waterline_mapping_required": "measure actual part-local Y bounds and waterline per hull, provide wet_below and dry_above with dry_above > wet_below; leave disabled until measured",
+      "damp_amount": 0.65,
+      "wet_tint_min": [0.79, 0.77, 0.74],
+      "wet_roughness_multiplier_min": 0.78
+    },
+    "deck_or_old_trim": {
+      "asset": "rough_wood",
+      "grain": "continuous cropped worn timber patch aligned to individual deck plank or trim UV",
+      "continuous_tile": false,
+      "uv_repeat": [1, 1],
+      "normal_strength": 0.65,
+      "local_waterline_enabled": false,
+      "scale_note": "0.1875m physical patch; cropped scan not seamless, do not stretch across huge hull or repeat"
+    },
+    "mast_longitudinal": {
+      "asset": "fine_grained_wood",
+      "grain": "use along actual mast length, quarter_turn only if U follows circumference and V along length",
+      "quarter_turn": true,
+      "normal_strength": 0.65,
+      "local_waterline_enabled": false
+    }
+  },
+  "tier": {
+    "near": "fine 1024; rough 512 resampled from 384 source pixels (no added detail)",
+    "mid": "256 for both maps",
+    "far": "128 for both maps; prefer material color only if device GPU budget requires"
+  },
+  "integration_constraints": [
+    "No automatic application to active mesh. Verify actual UV orientation, tangent basis and material role per component.",
+    "No wet mask inferred from anchor weight, UV alone or generic hull height. Explicit local measured waterline only.",
+    "No artificial modern nails, plank wall seams, black dirt, fake displacement or geometry mutation.",
+    "Use engine imports and project compressed textures for real game; isolated swatch raw-image loader is not export-safe.",
+    "Swatch only, actual ship visual/performance/mobile not tested; supervisor adoption review required."
+  ]
+}

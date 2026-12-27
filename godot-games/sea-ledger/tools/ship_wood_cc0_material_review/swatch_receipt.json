@@ -1,0 +1,42 @@
+{
+  "actual_ship": false,
+  "native_localized_damp": {
+    "fine": {
+      "upper45_rgb_changed_pixels": 0,
+      "alpha_changed_pixels": 0,
+      "lower18_mean_RGB_dry": 60.55757151741294,
+      "lower18_mean_RGB_damp": 57.316044776119405,
+      "overall_rgb_changed_pixels": 79099,
+      "max_delta": 17.0
+    },
+    "rough": {
+      "upper45_rgb_changed_pixels": 0,
+      "alpha_changed_pixels": 0,
+      "lower18_mean_RGB_dry": 113.69550684079601,
+      "lower18_mean_RGB_damp": 96.77193718905473,
+      "overall_rgb_changed_pixels": 82729,
+      "max_delta": 28.0
+    }
+  },
+  "map_edge_measurement": {
+    "fine_grained_wood": {
+      "edge_jump_x": 3.5530598958333335,
+      "adjacent_gradient_x": 2.0578335649845227,
+      "edge_adjacent_ratio_x": 1.7266021685578137,
+      "edge_jump_y": 5.762044270833333,
+      "adjacent_gradient_y": 3.9177030511770936,
+      "edge_adjacent_ratio_y": 1.4707710603799076,
+      "repeat_note": "not proven seamless; rough crop clamp"
+    },
+    "rough_wood": {
+      "edge_jump_x": 20.097005208333332,
+      "adjacent_gradient_x": 3.7573933361872145,
+      "edge_adjacent_ratio_x": 5.348656211948949,
+      "edge_jump_y": 13.763671875,
+      "adjacent_gradient_y": 7.283022209311807,
+      "edge_adjacent_ratio_y": 1.889829727197903,
+      "repeat_note": "not proven seamless; rough crop clamp"
+    }
+  },
+  "swatch_native_version": "4.3.stable.official.77dcf97d8"
+}
