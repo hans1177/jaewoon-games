@@ -1,6 +1,6 @@
 {
   "base": "5e6413d12d22e247082acde4bf397ed222b9e749",
-  "stage": "Verified first representative 24 source contact; further 90+30 review running",
+  "stage": "Full exact 90 static hero presets +30 story creditor/rival source contact visually reviewed (120). Initial representative contact included two additional roles.",
   "policy": "EXCLUDE means candidate from future active adoption/role replacement review only; do not delete physical source, change save ID/index, story mapping, avatar approval, or runtime. HOLD means more role review required. Existing active game remains unchanged until director approves exact remap and replacement. Low resolution alone not exclusion; 350x460 hero selection source retained pending full review.",
   "counts": {
     "hero_slots": 90,
@@ -11,27 +11,751 @@
     "missing_existing": 0,
     "duplicate_blob_sha": 0,
     "duplicate_cast_identity_slots": 2,
-    "combat_enemy_portrait_mapping": "absent (not yet allocated asset IDs)"
+    "combat_enemy_portrait_mapping": "absent (not yet allocated asset IDs)",
+    "exact_visual_hero": 90,
+    "exact_visual_villain": 30,
+    "hero": {
+      "KEEP": 77,
+      "HOLD": 9,
+      "EXCLUDE": 4
+    },
+    "villain": {
+      "EXCLUDE": 8,
+      "KEEP": 13,
+      "HOLD": 9
+    },
+    "cast_keepers_reuse_crew": 10
   },
-  "entries": [
+  "rubric": {
+    "format": "Each class uses current runtime contract: hero 350x460 RGB opaque; NPC approximately square (299–301x300 RGB opaque). All runtime files present; no failure solely due to source-downsampled resolution. No global 1400x2000 imposed on these game crops.",
+    "composition": "Face legible, head scale reasonably consistent within selection family, subject not obscured by props, gaze/pose read at reduced size. Clear severe framing outliers EXCLUDE; intentional profile or lowered gaze HOLD pending actual UI.",
+    "style": "Painterly uniform family, natural facial/wardrobe detail, coherent light/palette. Older parchment NPC family differs from richer hero family; recommend unified future direction without blanket exclusion merely for style.",
+    "identity": "Named role, story contextual props, historical/cultural clothing cues; explicit duplicate identity or unmistakable wrong props EXCLUDE; uncertainty HOLD, never infer ethnicity/gender from face. Current user customized 3D capture is separate, preserve avatar approval.",
+    "safe_action": "EXCLUDE/HOLD are review classifications, not current active asset deletion. Preserve six index slots/nation, stable saved identity, story links and original source. Director selects replacement ID or remap. Combat enemy portrait has no tex mapping; genuinely missing type/ID to be authorized before generating."
+  },
+  "hero": [
+    {
+      "nation": "china",
+      "slot": 1,
+      "path": "assets/portraits/hero/china_01.webp",
+      "source_git_blob": "776cb339d957cbf5c61d3f4ac29ebc9fbfe2323b",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "china",
+      "slot": 2,
+      "path": "assets/portraits/hero/china_02.webp",
+      "source_git_blob": "3212fbe845042058f4cebf610126060ccf5f3da9",
+      "status": "HOLD_IDENTITY_ALIGNMENT",
+      "reason": "Portrait presentation looks discordant with Persona._hero default slot sex (2=f,5=m); cannot determine person's gender from appearance. Verify intended source identity and generated 3D look with director."
+    },
+    {
+      "nation": "china",
+      "slot": 3,
+      "path": "assets/portraits/hero/china_03.webp",
+      "source_git_blob": "2461fab5c0d4db9835dd0ba675c6fa8e568996be",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "china",
+      "slot": 4,
+      "path": "assets/portraits/hero/china_04.webp",
+      "source_git_blob": "f9c672d5c026b47ed8b8a9fdc15ae3037b4669a5",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "china",
+      "slot": 5,
+      "path": "assets/portraits/hero/china_05.webp",
+      "source_git_blob": "ea1c4611ff01d18ad7079a4119cd1e36692ab2fd",
+      "status": "HOLD_IDENTITY_ALIGNMENT",
+      "reason": "Portrait presentation looks discordant with Persona._hero default slot sex (2=f,5=m); cannot determine person's gender from appearance. Verify intended source identity and generated 3D look with director."
+    },
+    {
+      "nation": "china",
+      "slot": 6,
+      "path": "assets/portraits/hero/china_06.webp",
+      "source_git_blob": "b18f7a1589d272eab00da37dbd4e9010237ea4c1",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "denmark",
+      "slot": 1,
+      "path": "assets/portraits/hero/denmark_01.webp",
+      "source_git_blob": "403d80b42750db21fa7d88596f423a457986f5ff",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "denmark",
+      "slot": 2,
+      "path": "assets/portraits/hero/denmark_02.webp",
+      "source_git_blob": "54f624642d8fb355050b1bda2fb32a857557e5d4",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "denmark",
+      "slot": 3,
+      "path": "assets/portraits/hero/denmark_03.webp",
+      "source_git_blob": "3e4d6f5a8dddd134b81828e9441ca963bb28e64b",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "denmark",
+      "slot": 4,
+      "path": "assets/portraits/hero/denmark_04.webp",
+      "source_git_blob": "f5daf768af3abee69786d1de9f0b386738cacbea",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "denmark",
+      "slot": 5,
+      "path": "assets/portraits/hero/denmark_05.webp",
+      "source_git_blob": "f2c004c239c6c4115be5987cc979c1f762014c6e",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "denmark",
+      "slot": 6,
+      "path": "assets/portraits/hero/denmark_06.webp",
+      "source_git_blob": "e1bbfc183442d30894e72a06622c612e14688385",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "england",
+      "slot": 1,
+      "path": "assets/portraits/hero/england_01.webp",
+      "source_git_blob": "82be54a94de374a59ec88163cee5e5b6897a02dc",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "england",
+      "slot": 2,
+      "path": "assets/portraits/hero/england_02.webp",
+      "source_git_blob": "a983fa5e24f22121c96a0d38fc77b43fadc2b67e",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "england",
+      "slot": 3,
+      "path": "assets/portraits/hero/england_03.webp",
+      "source_git_blob": "f37512e744ee92850a85153f2a04d5b3a8471a64",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "england",
+      "slot": 4,
+      "path": "assets/portraits/hero/england_04.webp",
+      "source_git_blob": "4427f8ae9ec01355aa95e5e253e60110211214a2",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "england",
+      "slot": 5,
+      "path": "assets/portraits/hero/england_05.webp",
+      "source_git_blob": "acf40a092acf1d3977416c28446cec81227d72bd",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "england",
+      "slot": 6,
+      "path": "assets/portraits/hero/england_06.webp",
+      "source_git_blob": "d095fe4061197496fc8086b4d2314076d74ea117",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
     {
       "nation": "france",
-      "role": "mentor",
-      "character": "드 몽클레르 백작",
-      "path": "assets/portraits/npc/event_europe_07.webp",
-      "source_git_blob": "d69b41d2b876a8cee5f8e7aa85ffb1cde631d64f",
-      "status": "HOLD_IDENTITY_DUPLICATE",
-      "reason": "Same file as New Spain creditor; retain French mentor candidate until director assigns distinct replacement, no shared-file overwrite."
+      "slot": 1,
+      "path": "assets/portraits/hero/france_01.webp",
+      "source_git_blob": "b9efa4d43768dfade5dba3e16a155a1c95be5213",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "france",
+      "slot": 2,
+      "path": "assets/portraits/hero/france_02.webp",
+      "source_git_blob": "117c508441eee4d93aed5215001343396906fd43",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "france",
+      "slot": 3,
+      "path": "assets/portraits/hero/france_03.webp",
+      "source_git_blob": "f5a598e0190ada2278242ad5780535f3371aee5d",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "france",
+      "slot": 4,
+      "path": "assets/portraits/hero/france_04.webp",
+      "source_git_blob": "e20cbd4fc132b6be2ef856c6a9f64eebf3d17a10",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "france",
+      "slot": 5,
+      "path": "assets/portraits/hero/france_05.webp",
+      "source_git_blob": "561744fe73ffcdb83348d98c79b4a1ee5aaf47d7",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "france",
+      "slot": 6,
+      "path": "assets/portraits/hero/france_06.webp",
+      "source_git_blob": "e4fe253caba37798cb4c429292c709432aa231e4",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "japan",
+      "slot": 1,
+      "path": "assets/portraits/hero/japan_01.webp",
+      "source_git_blob": "99d7f4a7e9a1f334bd7a00bb72d8f177c364f5d3",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "japan",
+      "slot": 2,
+      "path": "assets/portraits/hero/japan_02.webp",
+      "source_git_blob": "49201a1c7e35cbdd5b0ed060d66952fe1e244eab",
+      "status": "HOLD_IDENTITY_ALIGNMENT",
+      "reason": "Portrait presentation looks discordant with Persona._hero default slot sex (2=f,5=m); cannot determine person's gender from appearance. Verify intended source identity and generated 3D look with director."
+    },
+    {
+      "nation": "japan",
+      "slot": 3,
+      "path": "assets/portraits/hero/japan_03.webp",
+      "source_git_blob": "32ad8799fbc7c2c848ceff46e9bbde232a6070f3",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "japan",
+      "slot": 4,
+      "path": "assets/portraits/hero/japan_04.webp",
+      "source_git_blob": "57f94c46420be2d2f2098a9a4d8d3f83272f5b68",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "japan",
+      "slot": 5,
+      "path": "assets/portraits/hero/japan_05.webp",
+      "source_git_blob": "4d9476f3cf9692394845c1928548e2b68de61c5e",
+      "status": "HOLD_IDENTITY_ALIGNMENT",
+      "reason": "Portrait presentation looks discordant with Persona._hero default slot sex (2=f,5=m); cannot determine person's gender from appearance. Verify intended source identity and generated 3D look with director."
+    },
+    {
+      "nation": "japan",
+      "slot": 6,
+      "path": "assets/portraits/hero/japan_06.webp",
+      "source_git_blob": "f3e27914b60d36b695ed9e7fe49c068b9dfa0275",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "korea",
+      "slot": 1,
+      "path": "assets/portraits/hero/korea_01.webp",
+      "source_git_blob": "b2b343907bad9ff2d60d3a236aa48674e1ef7f8d",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "korea",
+      "slot": 2,
+      "path": "assets/portraits/hero/korea_02.webp",
+      "source_git_blob": "a6f96a6d8f16844220701997a09768cb1986ba05",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "korea",
+      "slot": 3,
+      "path": "assets/portraits/hero/korea_03.webp",
+      "source_git_blob": "e16b751c6474bdd11fa087c66badead646d5d6ca",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "korea",
+      "slot": 4,
+      "path": "assets/portraits/hero/korea_04.webp",
+      "source_git_blob": "5e6a1f2f54363f7cac21f47691f1ddb0b27fb4f0",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "korea",
+      "slot": 5,
+      "path": "assets/portraits/hero/korea_05.webp",
+      "source_git_blob": "582b93d7778bb8be5e0bd82c3459feba4cb365fd",
+      "status": "HOLD_GAZE",
+      "reason": "Eyes lowered toward held object; facial recognition at reduced selection size needs actual UI review, not a deletion."
+    },
+    {
+      "nation": "korea",
+      "slot": 6,
+      "path": "assets/portraits/hero/korea_06.webp",
+      "source_git_blob": "a822d312ee73366a275c63e1d758950b2bc0552e",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "malabar",
+      "slot": 1,
+      "path": "assets/portraits/hero/malabar_01.webp",
+      "source_git_blob": "49fe0c20c880a13b472449ba89a3c97f26bd2db9",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "malabar",
+      "slot": 2,
+      "path": "assets/portraits/hero/malabar_02.webp",
+      "source_git_blob": "f9616c0cad4e144416f4975b711604a2e45a28bd",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "malabar",
+      "slot": 3,
+      "path": "assets/portraits/hero/malabar_03.webp",
+      "source_git_blob": "fe7c283095915f53590b8b125315b5306c57e453",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "malabar",
+      "slot": 4,
+      "path": "assets/portraits/hero/malabar_04.webp",
+      "source_git_blob": "58da17d355c9ef0b72dcc1a0156a4aa29a2c49a3",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "malabar",
+      "slot": 5,
+      "path": "assets/portraits/hero/malabar_05.webp",
+      "source_git_blob": "04540bea0223dbc224625d2ef93723276c65c8fd",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "malabar",
+      "slot": 6,
+      "path": "assets/portraits/hero/malabar_06.webp",
+      "source_git_blob": "bc5a8fee21c07990018385ffcfa32c6abc8b87fc",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "netherlands",
+      "slot": 1,
+      "path": "assets/portraits/hero/netherlands_01.webp",
+      "source_git_blob": "01d8cd3ea42c3ee3570b39aec044e853032b5533",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "netherlands",
+      "slot": 2,
+      "path": "assets/portraits/hero/netherlands_02.webp",
+      "source_git_blob": "367fd044615aa329149a3813dc95533d377bf296",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "netherlands",
+      "slot": 3,
+      "path": "assets/portraits/hero/netherlands_03.webp",
+      "source_git_blob": "33f99a3543c3e33d6e3595db6e81112798e24e7d",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "netherlands",
+      "slot": 4,
+      "path": "assets/portraits/hero/netherlands_04.webp",
+      "source_git_blob": "f67b50d87e44e5081f61dd2b0b7f9bfe8a7e5404",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "netherlands",
+      "slot": 5,
+      "path": "assets/portraits/hero/netherlands_05.webp",
+      "source_git_blob": "c95e9b26ebe5a097b433d7c93df9375f30070a93",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "netherlands",
+      "slot": 6,
+      "path": "assets/portraits/hero/netherlands_06.webp",
+      "source_git_blob": "2d442e23e91d4254550ce91fdf7a61a14d2f15cb",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
     },
     {
       "nation": "new_spain",
-      "role": "creditor",
-      "character": "돈 페르난도",
-      "path": "assets/portraits/npc/event_europe_07.webp",
-      "source_git_blob": "d69b41d2b876a8cee5f8e7aa85ffb1cde631d64f",
-      "status": "EXCLUDE_ROLE_ALIAS",
-      "reason": "Same exact file as France mentor; independent named Spanish merchant should use separate approved ID. Do not overwrite existing shared source."
+      "slot": 1,
+      "path": "assets/portraits/hero/new_spain_01.webp",
+      "source_git_blob": "6eb0acab762a353c4885f443b076a801873fe3a7",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
     },
+    {
+      "nation": "new_spain",
+      "slot": 2,
+      "path": "assets/portraits/hero/new_spain_02.webp",
+      "source_git_blob": "c17bd28aeb6764f222476fefb3c2f9e2bdad11e1",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "new_spain",
+      "slot": 3,
+      "path": "assets/portraits/hero/new_spain_03.webp",
+      "source_git_blob": "9bee328c08af5f440f20b6a268917dbd003f3067",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "new_spain",
+      "slot": 4,
+      "path": "assets/portraits/hero/new_spain_04.webp",
+      "source_git_blob": "59eed23a0dbeac1271b556d4668f25d5732b429b",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "new_spain",
+      "slot": 5,
+      "path": "assets/portraits/hero/new_spain_05.webp",
+      "source_git_blob": "2e8991e87b730d8d5dcc263f76f764bb1a8556eb",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "new_spain",
+      "slot": 6,
+      "path": "assets/portraits/hero/new_spain_06.webp",
+      "source_git_blob": "9cbd81fa69e7997608296e8243f10acbf7376458",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "ottoman",
+      "slot": 1,
+      "path": "assets/portraits/hero/ottoman_01.webp",
+      "source_git_blob": "39ea34147f8981ced7bae1a73acc72b12a4aeb8d",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "ottoman",
+      "slot": 2,
+      "path": "assets/portraits/hero/ottoman_02.webp",
+      "source_git_blob": "a79ce7f512b7c16c7a98e6bb80ea7f206211b6fe",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "ottoman",
+      "slot": 3,
+      "path": "assets/portraits/hero/ottoman_03.webp",
+      "source_git_blob": "55edf15aae0ae520d010e2130d71717e56186230",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "ottoman",
+      "slot": 4,
+      "path": "assets/portraits/hero/ottoman_04.webp",
+      "source_git_blob": "cee57a6f3ba90a49d5b438e20ed78af99493f53c",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "ottoman",
+      "slot": 5,
+      "path": "assets/portraits/hero/ottoman_05.webp",
+      "source_git_blob": "a159886dc8295ca1f0824b95be800f7916abe8d4",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "ottoman",
+      "slot": 6,
+      "path": "assets/portraits/hero/ottoman_06.webp",
+      "source_git_blob": "7050f271de62e3e7d297989f5be0159a53739a0f",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "portugal",
+      "slot": 1,
+      "path": "assets/portraits/hero/portugal_01.webp",
+      "source_git_blob": "aea2e40025e1e63dabd1166a5fb9924010d8df98",
+      "status": "EXCLUDE_COMPOSITION",
+      "reason": "Subject face/head visibly too small against wide scenic background compared to six-slot selection family; poorer face legibility at small display. Keep stable index; replace same approved slot after director review."
+    },
+    {
+      "nation": "portugal",
+      "slot": 2,
+      "path": "assets/portraits/hero/portugal_02.webp",
+      "source_git_blob": "903695b3e70ed343263cedf89067c1d1b364f47a",
+      "status": "EXCLUDE_COMPOSITION",
+      "reason": "Subject face/head visibly too small against wide scenic background compared to six-slot selection family; poorer face legibility at small display. Keep stable index; replace same approved slot after director review."
+    },
+    {
+      "nation": "portugal",
+      "slot": 3,
+      "path": "assets/portraits/hero/portugal_03.webp",
+      "source_git_blob": "8292d7f2deb91a908cf4a5b3c852c6f77d20fe70",
+      "status": "EXCLUDE_COMPOSITION",
+      "reason": "Subject face/head visibly too small against wide scenic background compared to six-slot selection family; poorer face legibility at small display. Keep stable index; replace same approved slot after director review."
+    },
+    {
+      "nation": "portugal",
+      "slot": 4,
+      "path": "assets/portraits/hero/portugal_04.webp",
+      "source_git_blob": "20c9ac76f14db238d375221551486b793bceb76b",
+      "status": "HOLD_GAZE",
+      "reason": "Eyes lowered toward held object; facial recognition at reduced selection size needs actual UI review, not a deletion."
+    },
+    {
+      "nation": "portugal",
+      "slot": 5,
+      "path": "assets/portraits/hero/portugal_05.webp",
+      "source_git_blob": "637b7986876743f27d2da360163e23fcd5efb55c",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "portugal",
+      "slot": 6,
+      "path": "assets/portraits/hero/portugal_06.webp",
+      "source_git_blob": "d5617e18178cf11b1813ffed0cc95f70820b0ada",
+      "status": "EXCLUDE_COMPOSITION",
+      "reason": "Subject face/head visibly too small against wide scenic background compared to six-slot selection family; poorer face legibility at small display. Keep stable index; replace same approved slot after director review."
+    },
+    {
+      "nation": "spain",
+      "slot": 1,
+      "path": "assets/portraits/hero/spain_01.webp",
+      "source_git_blob": "395dfc84476d1db8dbb598ab8ee5125e41d2b018",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "spain",
+      "slot": 2,
+      "path": "assets/portraits/hero/spain_02.webp",
+      "source_git_blob": "16c9f97ad37cad24019c5412613a86b84414a08a",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "spain",
+      "slot": 3,
+      "path": "assets/portraits/hero/spain_03.webp",
+      "source_git_blob": "df83fe68ddeca0e5603a60b815c856935751637c",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "spain",
+      "slot": 4,
+      "path": "assets/portraits/hero/spain_04.webp",
+      "source_git_blob": "43bedd6b28791f6461fe6174ce6d1dd134aa2179",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "spain",
+      "slot": 5,
+      "path": "assets/portraits/hero/spain_05.webp",
+      "source_git_blob": "f87004bd8ae502d602f6e5a582181a7436aaa35a",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "spain",
+      "slot": 6,
+      "path": "assets/portraits/hero/spain_06.webp",
+      "source_git_blob": "992e2015c35d035ddfbc436d3784fc5b9df459a6",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "swahili",
+      "slot": 1,
+      "path": "assets/portraits/hero/swahili_01.webp",
+      "source_git_blob": "a036bfcd1dcc7ac2a6bfbbc192455903a8886207",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "swahili",
+      "slot": 2,
+      "path": "assets/portraits/hero/swahili_02.webp",
+      "source_git_blob": "1f106074f0078a1e628ede602553ee15a70f8355",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "swahili",
+      "slot": 3,
+      "path": "assets/portraits/hero/swahili_03.webp",
+      "source_git_blob": "6fa2cd502e73c54d59ef71bfe9b6997a77dc761f",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "swahili",
+      "slot": 4,
+      "path": "assets/portraits/hero/swahili_04.webp",
+      "source_git_blob": "dd7864170d93f53b40415b2877aab8434e9ac8eb",
+      "status": "HOLD_GAZE",
+      "reason": "Eyes lowered toward held object; facial recognition at reduced selection size needs actual UI review, not a deletion."
+    },
+    {
+      "nation": "swahili",
+      "slot": 5,
+      "path": "assets/portraits/hero/swahili_05.webp",
+      "source_git_blob": "8031820e718146c65b6067c4ef27306b03270d74",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "swahili",
+      "slot": 6,
+      "path": "assets/portraits/hero/swahili_06.webp",
+      "source_git_blob": "1cbed1360afd5cc85105f46cc8d0eaab128b5950",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "sweden",
+      "slot": 1,
+      "path": "assets/portraits/hero/sweden_01.webp",
+      "source_git_blob": "06ce704e3e71ff579136c27754864521a409400d",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "sweden",
+      "slot": 2,
+      "path": "assets/portraits/hero/sweden_02.webp",
+      "source_git_blob": "652fb737c6dd26390eea6fc66a4c0c7193b318f6",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "sweden",
+      "slot": 3,
+      "path": "assets/portraits/hero/sweden_03.webp",
+      "source_git_blob": "4b96976b503e2a36a22fe764dc61c74c69c1c164",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "sweden",
+      "slot": 4,
+      "path": "assets/portraits/hero/sweden_04.webp",
+      "source_git_blob": "f5292e65d4ded1d6557de6d1c6fd12d54a7f3a33",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "sweden",
+      "slot": 5,
+      "path": "assets/portraits/hero/sweden_05.webp",
+      "source_git_blob": "f96521b019d71949d6a41212f16b449f03d3a10c",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "sweden",
+      "slot": 6,
+      "path": "assets/portraits/hero/sweden_06.webp",
+      "source_git_blob": "7485defd7ce44420f0f603ba19d950824630c122",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "venice",
+      "slot": 1,
+      "path": "assets/portraits/hero/venice_01.webp",
+      "source_git_blob": "6b1937fedf045940c1dfbfe1a785ccaac73abf90",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "venice",
+      "slot": 2,
+      "path": "assets/portraits/hero/venice_02.webp",
+      "source_git_blob": "3a71c871694c3ab7be893a69854025135cc89f3d",
+      "status": "HOLD_IDENTITY_ALIGNMENT",
+      "reason": "Portrait presentation looks discordant with Persona._hero default slot sex (2=f,5=m); cannot determine person's gender from appearance. Verify intended source identity and generated 3D look with director."
+    },
+    {
+      "nation": "venice",
+      "slot": 3,
+      "path": "assets/portraits/hero/venice_03.webp",
+      "source_git_blob": "8b9e17d22eda73ad9f2f18bd57cebcbe86d07f7d",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "venice",
+      "slot": 4,
+      "path": "assets/portraits/hero/venice_04.webp",
+      "source_git_blob": "f6f94ad477d93bd46450bb6ea37ac47420c1dc2f",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    },
+    {
+      "nation": "venice",
+      "slot": 5,
+      "path": "assets/portraits/hero/venice_05.webp",
+      "source_git_blob": "1a308518e637188f09a7c402de71cc33c2df99ea",
+      "status": "HOLD_IDENTITY_ALIGNMENT",
+      "reason": "Portrait presentation looks discordant with Persona._hero default slot sex (2=f,5=m); cannot determine person's gender from appearance. Verify intended source identity and generated 3D look with director."
+    },
+    {
+      "nation": "venice",
+      "slot": 6,
+      "path": "assets/portraits/hero/venice_06.webp",
+      "source_git_blob": "5921eee19e340f541bf91ad865a917d4ff0cbaf2",
+      "status": "KEEP",
+      "reason": "Actual source contact: complete head, readable face, coherent painterly portrait and opaque350x460; no definite failure. Keep existing index."
+    }
+  ],
+  "villain": [
     {
       "nation": "portugal",
       "role": "creditor",
@@ -49,6 +773,204 @@
       "source_git_blob": "f9697f2d9628a0b04cf6f4e021aa6212593ecd6c",
       "status": "EXCLUDE_ROLE_MISMATCH",
       "reason": "Actual portrait features conspicuous fleur-de-lis heraldic garment behind/near subject; role is Lisbon rival, red-anchor clasp is absent in visible source. Specific heraldic design must be reviewed, not assumed nationality."
+    },
+    {
+      "nation": "spain",
+      "role": "creditor",
+      "character": "로드리고 데 메나",
+      "path": "assets/portraits/npc/jobs_europe_08.webp",
+      "source_git_blob": "42549c5a32a49b796f4b6df384cf05340cbe8954",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "spain",
+      "role": "rival",
+      "character": "이녜스 데 메나",
+      "path": "assets/portraits/npc/event_europe_19.webp",
+      "source_git_blob": "702f16e7a1c720406fb5a8d883b0bc6526633739",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "england",
+      "role": "creditor",
+      "character": "에드먼드 크레인",
+      "path": "assets/portraits/npc/event_europe_08.webp",
+      "source_git_blob": "9cbaca5fe7d088186fd0d347fbfa538906ed3cd0",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "London trade creditor agent but portrait holds armillary sphere, scholarly gesture and no trade-accountant cue."
+    },
+    {
+      "nation": "england",
+      "role": "rival",
+      "character": "아서 크레인",
+      "path": "assets/portraits/npc/event_europe_02.webp",
+      "source_git_blob": "99f989c54e5be5052666bb140614c3990ac53581",
+      "status": "HOLD_COMPOSITION",
+      "reason": "Strong side profile hides one eye; portrait may be deliberate but compare to role portrait family at small UI size."
+    },
+    {
+      "nation": "netherlands",
+      "role": "creditor",
+      "character": "헨드릭 보스",
+      "path": "assets/portraits/npc/event_europe_med_bg_05.webp",
+      "source_git_blob": "6f62aa433fe792603c839a9d7c2e67e2b700de22",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "Exchange house creditor depicted cooking in a pot with herbs; unmistakably wrong contextual trade role prop."
+    },
+    {
+      "nation": "netherlands",
+      "role": "rival",
+      "character": "요하너스 보스",
+      "path": "assets/portraits/npc/event_europe_med_bg_04.webp",
+      "source_git_blob": "50c0c7450f8e4e86cad8cf07621b352b4f9d6cbd",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "france",
+      "role": "creditor",
+      "character": "뒤발",
+      "path": "assets/portraits/npc/event_europe_05.webp",
+      "source_git_blob": "a0f288a21543e5703938e62e9341159c096af485",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "france",
+      "role": "rival",
+      "character": "가스파르 뒤발",
+      "path": "assets/portraits/npc/event_europe_med_bg_07.webp",
+      "source_git_blob": "8871a5f27a97115acbdd01e3ac6e171ff0779167",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "denmark",
+      "role": "creditor",
+      "character": "페데르 스코우",
+      "path": "assets/portraits/npc/event_europe_med_bg_09.webp",
+      "source_git_blob": "017afcb92d0cd86e6f44971e5934188eca06f5f2",
+      "status": "HOLD_ERA_ROLE",
+      "reason": "Story Sound customs chief; source wears ornate military shoulder epaulettes and naval rigging backdrop. Era and role accuracy need documented review, not inferred date."
+    },
+    {
+      "nation": "denmark",
+      "role": "rival",
+      "character": "잉에르 스코우",
+      "path": "assets/portraits/npc/event_europe_20.webp",
+      "source_git_blob": "c5ebc5d04f8241b2700b85e715094ce99f33ac74",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "sweden",
+      "role": "creditor",
+      "character": "구스타프 렌",
+      "path": "assets/portraits/npc/jobs_europe_02.webp",
+      "source_git_blob": "6142a9778f6278614caad65dd794df70dd21213c",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "Ship supply contract agent shown as manual artisan with carpenter's tools; wrong story-role cue."
+    },
+    {
+      "nation": "sweden",
+      "role": "rival",
+      "character": "카린 렌",
+      "path": "assets/portraits/npc/jobs_europe_13.webp",
+      "source_git_blob": "e8799fd70ca65c0fcde2979d66a9528c3cdeb8fe",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "venice",
+      "role": "creditor",
+      "character": "로렌초 단돌로",
+      "path": "assets/portraits/npc/event_europe_med_bg_14.webp",
+      "source_git_blob": "55135c9282bb2f73db1fdb5b21d41c860f9e4af4",
+      "status": "HOLD_COMPOSITION",
+      "reason": "Full side profile with books, character face partly hidden; check small dialogue crop against agreed composition rule."
+    },
+    {
+      "nation": "venice",
+      "role": "rival",
+      "character": "카테리나 단돌로",
+      "path": "assets/portraits/npc/event_europe_15.webp",
+      "source_git_blob": "92d08e6dd40ed764129bd7349a7f80b105db13ad",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "ottoman",
+      "role": "creditor",
+      "character": "세빔 아아",
+      "path": "assets/portraits/npc/jobs_middle_east_08.webp",
+      "source_git_blob": "d4543bd4fa8bb7c9a639c63623531679ea4afc54",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "ottoman",
+      "role": "rival",
+      "character": "레일라 하늠",
+      "path": "assets/portraits/npc/event_middle_east_19.webp",
+      "source_git_blob": "066441c7c4837e376f5663677c4cbced05695c9c",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "swahili",
+      "role": "creditor",
+      "character": "아흐메드 알 바르와니",
+      "path": "assets/portraits/npc/event_africa_06.webp",
+      "source_git_blob": "692031a01da2a8a041d738787f2a9bd01bdc6a5a",
+      "status": "HOLD_GAZE",
+      "reason": "Cowrie inspection is trade-plausible, but gaze downward and eyes hard to read at small size."
+    },
+    {
+      "nation": "swahili",
+      "role": "rival",
+      "character": "자이납 알 바르와니",
+      "path": "assets/portraits/npc/event_africa_19.webp",
+      "source_git_blob": "ee789971e56f79fbefa2b800b041427031f11593",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "malabar",
+      "role": "creditor",
+      "character": "바스쿠 로부",
+      "path": "assets/portraits/npc/event_europe_13.webp",
+      "source_git_blob": "d6198f6947ffb854d1662f83af671d58488a7785",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "malabar",
+      "role": "rival",
+      "character": "실바 로부",
+      "path": "assets/portraits/npc/event_europe_04.webp",
+      "source_git_blob": "aa0f41553a3c1eb6c86e504de70ab6797598f91b",
+      "status": "KEEP",
+      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+    },
+    {
+      "nation": "china",
+      "role": "creditor",
+      "character": "왕 대인",
+      "path": "assets/portraits/npc/event_east_asia_03.webp",
+      "source_git_blob": "73c52d5748c3340cc5504be0e1025b9f27987a39",
+      "status": "HOLD_GAZE",
+      "reason": "Clerk writing document fits role, but head down/eyes poorly readable at thumbnail. Actual UI crop check before replacement."
+    },
+    {
+      "nation": "china",
+      "role": "rival",
+      "character": "왕샤오",
+      "path": "assets/portraits/npc/event_east_asia_13.webp",
+      "source_git_blob": "c5a1867ab82c1cc3d14b58186c9a6c991362f045",
+      "status": "HOLD_GAZE",
+      "reason": "Head down reading book, eyes not clear; compare intended rival expressions and dialogue portrait legibility."
     },
     {
       "nation": "korea",
@@ -69,13 +991,31 @@
       "reason": "Story Heo Yun merchant rival; actual generic East Asian navigator with ornate garment/compass and harbor backdrop, not clear Joseon merchant role. Do not infer ethnicity from face."
     },
     {
-      "nation": "malabar",
-      "role": "keeper",
-      "character": "라마",
-      "path": "assets/portraits/npc/event_middle_east_02.webp",
-      "source_git_blob": "9528c2d81af4fbc6b5160b2bdd5bc4517fcfd905",
-      "status": "HOLD_CULTURE_ROLE",
-      "reason": "Story Rama local keeper; actual generic middle_east source shows ornate wrapped headwear/garment and no local Malabar role cue. Cultural uncertainty, not proof of wrong ancestry."
+      "nation": "japan",
+      "role": "creditor",
+      "character": "요도야",
+      "path": "assets/portraits/npc/jobs_east_asia_08.webp",
+      "source_git_blob": "fe6c0ef402e8374b2b5b0bd237275e69f51119de",
+      "status": "HOLD_CULTURAL_COSTUME",
+      "reason": "Merchant holding a box is broadly appropriate but generic patterned headwrap/garment lacks explicit 1517 Sakai-specific evidence; director historical review, no ethnicity inference."
+    },
+    {
+      "nation": "japan",
+      "role": "rival",
+      "character": "요도야 신자에몬",
+      "path": "assets/portraits/npc/jobs_east_asia_02.webp",
+      "source_git_blob": "b2fef06c82c1da98508de2bb3086991ce54ed53e",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "Story rival Yodoya Shinzaemon tied to trading family, source is carpenter with mallet/tools; wrong role-specific props."
+    },
+    {
+      "nation": "new_spain",
+      "role": "creditor",
+      "character": "돈 페르난도",
+      "path": "assets/portraits/npc/event_europe_07.webp",
+      "source_git_blob": "d69b41d2b876a8cee5f8e7aa85ffb1cde631d64f",
+      "status": "EXCLUDE_ROLE_ALIAS",
+      "reason": "Same exact file as France mentor; independent named Spanish merchant should use separate approved ID. Do not overwrite existing shared source."
     },
     {
       "nation": "new_spain",
@@ -85,6 +1025,26 @@
       "source_git_blob": "01de2d1d19e01c3f94c1d9192b7a42d320922d0a",
       "status": "HOLD_ROLE_MISMATCH",
       "reason": "Story Isabel Fernando competing merchant; actual generic artisan with tools, role/period clothing needs story-specific reviewer. No ethnicity inference."
+    }
+  ],
+  "extra_initial_review": [
+    {
+      "nation": "france",
+      "role": "mentor",
+      "character": "드 몽클레르 백작",
+      "path": "assets/portraits/npc/event_europe_07.webp",
+      "source_git_blob": "d69b41d2b876a8cee5f8e7aa85ffb1cde631d64f",
+      "status": "HOLD_IDENTITY_DUPLICATE",
+      "reason": "Same file as New Spain creditor; retain French mentor candidate until director assigns distinct replacement, no shared-file overwrite."
+    },
+    {
+      "nation": "malabar",
+      "role": "keeper",
+      "character": "라마",
+      "path": "assets/portraits/npc/event_middle_east_02.webp",
+      "source_git_blob": "9528c2d81af4fbc6b5160b2bdd5bc4517fcfd905",
+      "status": "HOLD_CULTURE_ROLE",
+      "reason": "Story Rama local keeper; actual generic middle_east source shows ornate wrapped headwear/garment and no local Malabar role cue. Cultural uncertainty, not proof of wrong ancestry."
     }
   ]
 }
