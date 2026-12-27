@@ -1,0 +1,143 @@
+{
+  "character": "zanzibar_star",
+  "task": "Four expression variants per supervisor collaboration, adult fictional navigator approximately 34",
+  "art_method": "Built-in OpenAI ImageGen original calm portrait; smile referenced exact calm image; shy referenced calm and smile; sad referenced calm/smile/shy. All edits instructed to preserve same identity, pose, costume, jewelry, lighting, framing and alter only expression.",
+  "historical_context": [
+    "https://www.metmuseum.org/fr/perspectives/kilwa-kisiwani-songo-mnara",
+    "https://artistproject.metmuseum.org/toah/ht/08/afa.html",
+    "https://www.metmuseum.org/exhibitions/listings/2013/interwoven-globe"
+  ],
+  "historical_caution": "Museum context supports early Swahili coast Indian Ocean textile trade; modest indigo/ochre woven cotton drape, ivory underlayer, beads/headwrap design is fictional artistic inference, not authenticated exact Zanzibar 1517 costume. No name/portrait of a real person reproduced.",
+  "export": "1086×1448 RGBA all; fixed shared aspect-preserving Lanczos to 882×1176 then transparent canvas900×1200 offset9,24, bottom anchored; WebP quality92 method6 exact=true, genuine source alpha preserved. No frame/background added. Pixel-exact identity/costume is NOT proven: silhouette IoU 0.9942–0.9981 against calm for variants, lower garment RGB mean absolute deviation8.71–12.16 (0–255); actual visually similar same folds/role/identity but fine texture changes. No claims of pixel exact. Transparent top/side edges all verified. Subject reaches bottom as intended cropped portrait.",
+  "items": [
+    {
+      "id": "calm",
+      "raw_blob": "506fea5da685dd0a2de7665c10f3475ef07d56b0",
+      "raw_sha256": "066960b6422a8e6bfff3e6f3022dde1e573968cbdbca72831cc4f27ff134af4b",
+      "raw_bytes": 2501755,
+      "raw_size": [
+        1086,
+        1448
+      ],
+      "output_blob": "360ba3434598b2498e49c963c37df02d38ca8f6c",
+      "output_sha256": "1220e76613ea3d8d7eea03317fce1cc7b9f2790d8915593930e60b8a7b2f30e0",
+      "output_bytes": 339184,
+      "output_size": [
+        900,
+        1200
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent": 400114,
+      "opaque": 603,
+      "alpha_bbox": [
+        20,
+        27,
+        880,
+        1200
+      ],
+      "silhouette_iou_vs_calm": 1,
+      "lower_garment_rgb_mae_vs_calm": 0,
+      "path": "assets/love/zanzibar_star_calm.webp",
+      "visual_review": "same visually identifiable adult and outfit; distinct requested expression"
+    },
+    {
+      "id": "smile",
+      "raw_blob": "739baafd322b6fd6d3efcf4477d2904372f34bfc",
+      "raw_sha256": "1ea022207f9e29105d406e56d421b919083e9c2cda9a945d21d2d5cc86db3c9e",
+      "raw_bytes": 2229347,
+      "raw_size": [
+        1086,
+        1448
+      ],
+      "output_blob": "71c170e8e7aff11d31610243c388a34f8b93a7f9",
+      "output_sha256": "d26b737a2fe20b4e23c5feac694dfd6a9816fda1c19a29a28587b35e9d5cc81d",
+      "output_bytes": 246776,
+      "output_size": [
+        900,
+        1200
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent": 400446,
+      "opaque": 253,
+      "alpha_bbox": [
+        20,
+        24,
+        878,
+        1200
+      ],
+      "silhouette_iou_vs_calm": 0.9981437422811114,
+      "lower_garment_rgb_mae_vs_calm": 8.71360840356436,
+      "path": "assets/love/zanzibar_star_smile.webp",
+      "visual_review": "same visually identifiable adult and outfit; distinct requested expression"
+    },
+    {
+      "id": "shy",
+      "raw_blob": "c4005dc2305fd028bc04e0c73c0872fc66e84d99",
+      "raw_sha256": "2b64f2f1207ff1704b1cfe955faa100913a2f871536ea25378d7cf91acd59628",
+      "raw_bytes": 2331519,
+      "raw_size": [
+        1086,
+        1448
+      ],
+      "output_blob": "f3c57bb03a1a2e2f6f761fd514e505b015c14e66",
+      "output_sha256": "e51ee257573aed21cf4561fe3c2d1854b18775a810d1e90b376c5ca704176ac0",
+      "output_bytes": 256068,
+      "output_size": [
+        900,
+        1200
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent": 399389,
+      "opaque": 813,
+      "alpha_bbox": [
+        19,
+        24,
+        880,
+        1200
+      ],
+      "silhouette_iou_vs_calm": 0.9955867656427032,
+      "lower_garment_rgb_mae_vs_calm": 12.157279501414186,
+      "path": "assets/love/zanzibar_star_shy.webp",
+      "visual_review": "same visually identifiable adult and outfit; distinct requested expression"
+    },
+    {
+      "id": "sad",
+      "raw_blob": "dc9482025ee1d803934bb7b7946b95b7f3a9bbce",
+      "raw_sha256": "046ba7becb6cf7c52d42d30cfbd351a1335eb007fbafcdf4122aaf78eaf4c0e0",
+      "raw_bytes": 2285843,
+      "raw_size": [
+        1086,
+        1448
+      ],
+      "output_blob": "b4601284e36fc96401079f159d8b945bdf7ddd36",
+      "output_sha256": "648dcdf97254f8ae59a1d490d962094bbbe413021768f40242fde93313040635",
+      "output_bytes": 250560,
+      "output_size": [
+        900,
+        1200
+      ],
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent": 397321,
+      "opaque": 966,
+      "alpha_bbox": [
+        18,
+        24,
+        881,
+        1200
+      ],
+      "silhouette_iou_vs_calm": 0.9941957152639646,
+      "lower_garment_rgb_mae_vs_calm": 11.263756061826179,
+      "path": "assets/love/zanzibar_star_sad.webp",
+      "visual_review": "same visually identifiable adult and outfit; distinct requested expression"
+    }
+  ],
+  "status": "Draft review only. No runtime edits or merge; actual game dialog compositing and approval pending."
+}
