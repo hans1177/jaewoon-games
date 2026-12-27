@@ -26,6 +26,13 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 			var n := ShaderMaterial.new()
 			n.shader = _sh
 			n.set_shader_parameter("tint", o.albedo_color)
+			# Carved trim is also used by hull plank joints: opt in only this exact decorative mesh.
+			if String(mi.name) == "jahazi woven details and high prow carvings" and o.resource_name == "jahazi carved trim":
+				var role_scale := to.basis.get_scale()
+				# Source crop uses model coordinates; support positive uniform scaling only.
+				if ship.global_transform.basis.determinant() > 0.0 and to.basis.determinant() > 0.0 and role_scale.y > 0.001 and is_equal_approx(role_scale.x, role_scale.y) and is_equal_approx(role_scale.z, role_scale.y):
+					n.set_shader_parameter("continuous_carved", true)
+					n.set_shader_parameter("carved_scale", role_scale.y)
 			if o.albedo_texture:
 				n.set_shader_parameter("skin", o.albedo_texture)
 			n.set_shader_parameter("vcol", o.vertex_color_use_as_albedo)
