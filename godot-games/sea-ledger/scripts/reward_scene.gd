@@ -130,7 +130,9 @@ func play(d: Dictionary) -> void:
 		fx = RevealFx.new()
 		add_child(fx)
 		fx.start(str(d.field), Rect2(center - cs * 0.5, cs))
-		if not fx.OVER.has(fx.kind): move_child(fx, card.get_index())
+		move_child(fx, 0)   # 장면은 맨 뒤, 가리는 것은 카드 바로 앞
+		add_child(fx.front)
+		move_child(fx.front, card.get_index() + 1)
 	tw = create_tween()
 	tw.tween_property(self, "modulate:a", 1.0, 0.25)
 	if with_card:

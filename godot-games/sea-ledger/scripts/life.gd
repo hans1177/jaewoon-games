@@ -137,9 +137,9 @@ static func spawns(seed_n: int, common: Array, rare: Array) -> Array:
 		out.append(common[next.call(common.size())])
 	return out
 
-## 합격한 모델이 들어온 짐승만 나온다(data/animal_ready.json → tools/animals.py). 하나도 없으면 사냥은 닫힌다.
+## 모델이 있는 짐승만 나온다(assets/beasts = 원화로 만든 네발짐승, assets/animals = 그 밖). 하나도 없으면 사냥은 닫힌다.
 static func has_beast(id: String) -> bool:
-	return ResourceLoader.exists("res://assets/animals/%s.glb" % id)
+	return ResourceLoader.exists("res://assets/animals/%s.glb" % id) or ResourceLoader.exists("res://assets/beasts/%s.glb" % id)
 
 static func hunt_open() -> bool:
 	return here().common.any(has_beast)

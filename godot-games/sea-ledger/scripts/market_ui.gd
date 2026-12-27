@@ -1415,13 +1415,13 @@ func _talk_tab() -> void:
 		return ["", {}], 230))
 	# 아는 말 한눈에
 	var perks := PackedStringArray()
-	for i in range(1, 6): perks.append(("● " if lv >= i else "○ ") + L.t("TG_PERK_%d" % i))
+	for i in range(1, 6): perks.append(("★ " if lv >= i else "· ") + L.t("TG_PERK_%d" % i))
 	var pk := _label("\n".join(perks), 15, INK_SOFT)
 	pk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(pk)
 	var known := PackedStringArray()
 	for k in TG.data().tongues:
-		if TG.level(k) > 0: known.append("%s %s" % [TG.label(k), "●".repeat(TG.level(k)) + "○".repeat(5 - TG.level(k))])
+		if TG.level(k) > 0: known.append("%s %s" % [TG.label(k), "★".repeat(TG.level(k)) + "·".repeat(5 - TG.level(k))])
 	var kl := _label(L.t("TG_KNOWN") + "\n" + "\n".join(known), 15, INK_SOFT)
 	list.add_child(kl)
 
