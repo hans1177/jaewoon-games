@@ -1,0 +1,66 @@
+{
+  "board_order": "#20742 comment 8110692233",
+  "historical_sources": {
+    "project": "Current art/attire/attire_1517.csv blob ced71ee1b4592a45b66aea52be5180ba56e5d2e8, Roblox NationAttire HEAD1517 blob ffa1e0abfb033198d10a399bd0af9f968c61167e.",
+    "ottoman": [
+      {
+        "url": "https://www.metmuseum.org/de/essays/islamic-art-and-culture-the-venetian-perspective",
+        "scope": "Met notes Bellini studied dress of varied social groups in Istanbul 1479–81; useful near-period turban/dress context, not exact 1517 ordinary merchant wrap."
+      },
+      {
+        "url": "https://www.metmuseum.org/art/collection/search/451095",
+        "scope": "Mid-16C Istanbul-attributed luxury kaftan textile fragment, later than game date; not a source for ordinary merchant footwear or exact wrap."
+      },
+      {
+        "url": "https://islamicworld.britishmuseum.org/collection/RRM186200",
+        "scope": "Fez known from later Ottoman reform; do not backdate."
+      }
+    ],
+    "malabar": [
+      {
+        "url": "https://www.metmuseum.org/essays/indian-textiles-trade-and-production",
+        "scope": "Indian cotton and silk trade/material background, many specimens later and not exact 1517 headwear or footwear."
+      },
+      {
+        "url": "https://www.gutenberg.org/files/38253/38253-h/38253-h.htm",
+        "scope": "Early 16C Malabar travel description attributed to Duarte Barbosa, 1867 translated edition; confirms diverse trading communities and coastal commerce, observer perspective and attribution caveats. Does not establish exact pictured sandal or wrap."
+      }
+    ]
+  },
+  "view_layout": "Both 2x6 panels, male and female adult; per row bare head front/side, fitted headwear or optional hair accessory front/side, shoe frontal pair and right-facing profile. All 24 panels visually inspected.",
+  "ottoman": "Merchant-inspired adult hair/beard, low naturally wrapped linen turban, no court badge/oversized wrap/fez; optional for a specific trading community, not forced ethnicity. Female low braided bun and fitted linen headscarf with face visible, earrings, simple leather closed slip-ons. Exact wrap, jewelry and shoe seam historical inference; source confidence medium, not a documented 1517 specimen.",
+  "malabar": "Coastal merchant-inspired adult short curly hair and optional compact cotton wrap, female low bun and plain cotton accessory and gold hoop, no forced female hat. Simple low leather cross-strap sandals. Exact sandals, hair accessory and wrap construction low-confidence artistic inference; modest opaque cotton tunics game coverage interpretation. No later European colonial dress or modern standardized kasavu.",
+  "reuse_context": "Godot shared footwear/hair slots and Roblox-era candidate sources are not automatically approved fitting references. These supply missing detail sheets and do not replace approved GLBs or actual game fit.",
+  "provenance": "Actual original AI-generated PNGs 2026-12-27; no external copied artwork. Preserve originals and disclose AI art as required.",
+  "scope": "Source-only draft. No model/rig/animation/game changes, new CI, merge or deployment.",
+  "files": [
+    {
+      "id": "ottoman_1517_detail",
+      "path": "godot-games/sea-ledger/tools/people/ref/detail/ottoman_1517_detail.png",
+      "git_blob": "0d6ce824bb1d693e10de33e52e7e4f6943730e59",
+      "sha256": "70c45884e27f3aabc5ffd73cb7b516cd3a686f7846ecae8ab6f0eabc284e5da0",
+      "bytes": 3071068,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "views": 12,
+      "mode": "opaque",
+      "source": "Original ChatGPT ImageGen; unchanged PNG"
+    },
+    {
+      "id": "malabar_1517_detail",
+      "path": "godot-games/sea-ledger/tools/people/ref/detail/malabar_1517_detail.png",
+      "git_blob": "a3bab7a7568f0d97a6325cdd2faa5cd591773053",
+      "sha256": "d060d0a0af6576e5e9c65ae79332b04aac2e06103850d9d954107b8b05fba9e0",
+      "bytes": 3236808,
+      "dimensions": [
+        1774,
+        887
+      ],
+      "views": 12,
+      "mode": "opaque",
+      "source": "Original ChatGPT ImageGen; unchanged PNG"
+    }
+  ]
+}
