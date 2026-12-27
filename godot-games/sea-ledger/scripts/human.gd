@@ -637,11 +637,13 @@ func _step_anim(d: float) -> void:
 	if anim.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL: anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if anim.is_playing():
 		anim.advance(d)
+		if not _state in ["run", "sprint"]: _run_w = 0.0
 		if _state in ["idle", "walk"] and _full():   # 폭 넓은 치마를 입으면 팔이 옷을 파고들지 않게 조금 벌린다
 			for q in [["upperarm_l", 0.13], ["upperarm_r", -0.13]]:
 				var ub := skel.find_bone(q[0])
 				var pr := skel.get_bone_global_pose(skel.get_bone_parent(ub)).basis.orthonormalized()
 				skel.set_bone_pose_rotation(ub, (pr.inverse() * Basis(Vector3(0, 0, 1), q[1]) * pr).get_rotation_quaternion() * skel.get_bone_pose_rotation(ub))
+		if str(look.arms) == "" and _state in ["run", "sprint"]: _run_arms()
 		_pose0.clear()
 		if body:
 			for n in body.ix:
@@ -651,6 +653,54 @@ func _step_anim(d: float) -> void:
 		for b in _pose0:
 			skel.set_bone_pose_rotation(b, _pose0[b][0])
 			skel.set_bone_pose_position(b, _pose0[b][1])
+
+## 맨손 달리기의 팔: 반대쪽 다리에 맞춰 팔꿈치를 뒤까지 치고, 주먹은 몸 옆을 스쳐 가슴 앞으로 온다
+## (전에는 두 손이 배 앞에 모여 있었다. 오너 휴대폰 2026-12-27 20:53)
+var _run_w := 0.0
+func _run_arms() -> void:
+	_run_w = minf(1.0, _run_w + 0.12)
+	var ps := func(n: String) -> Vector3: return skel.get_bone_global_pose(skel.find_bone(n)).origin
+	var hip: Vector3 = ps.call("thigh_l") - ps.call("thigh_r")
+	var chest: Vector3 = ps.call("upperarm_l") - ps.call("upperarm_r")
+	var yaw := lerp_angle(atan2(-hip.z, hip.x), atan2(-chest.z, chest.x), 0.5)
+	var yb := Basis(Vector3.UP, yaw)
+	for sd in ["l", "r"]:
+		var g := 1.0 if sd == "l" else -1.0
+		var op := "r" if sd == "l" else "l"
+		var th: Vector3 = ps.call("calf_" + op) - ps.call("thigh_" + op)
+		var sw := clampf((atan2(th.z, -th.y) - 0.12) * 1.35, -0.85, 0.85)
+		var front := maxf(0.0, sw)
+		var up := -0.40 + sw * 0.95
+		var el := 1.62 + front * 0.28 + sw * 0.10
+		var ab := 0.20 - front * 0.08 + maxf(0.0, -sw) * 0.18
+		var inn := 0.06 + front * 0.42
+		var u := yb * Vector3(g * sin(ab), -cos(ab) * cos(up), cos(ab) * sin(up))
+		var a2 := up + el
+		var w := yb * Vector3(-g * sin(inn), -cos(a2) * cos(inn), sin(a2) * cos(inn)).normalized()
+		_aim_bone("upperarm_" + sd, "lowerarm_" + sd, u)
+		_aim_bone("lowerarm_" + sd, "hand_" + sd, w)
+		# 손목은 팔뚝과 곧게, 엄지가 위로
+		var h := skel.find_bone("hand_" + sd)
+		var gr := skel.get_bone_global_pose(h).basis.orthonormalized()
+		var rs := skel.get_bone_global_rest(h).basis.orthonormalized()
+		var at := func(n: String) -> Vector3: return skel.get_bone_global_rest(skel.find_bone(n + "_" + sd)).origin
+		var fw: Vector3 = (gr * rs.inverse() * ((at.call("middle_01") as Vector3) - (at.call("hand") as Vector3))).normalized()
+		gr = Basis(Quaternion(fw, w)) * gr
+		var thumb: Vector3 = gr * rs.inverse() * ((at.call("index_01") as Vector3) - (at.call("pinky_01") as Vector3))
+		thumb = (thumb - w * thumb.dot(w)).normalized()
+		var top := yb * Vector3(-g * 0.25, 1.0, -0.6)
+		top = (top - w * top.dot(w)).normalized()
+		gr = Basis(w, thumb.signed_angle_to(top, w) * 0.8) * gr
+		var pr := skel.get_bone_global_pose(skel.get_bone_parent(h)).basis.orthonormalized()
+		skel.set_bone_pose_rotation(h, skel.get_bone_pose_rotation(h).slerp((pr.inverse() * gr).get_rotation_quaternion(), _run_w))
+
+func _aim_bone(n: String, tip: String, to: Vector3) -> void:
+	var b := skel.find_bone(n)
+	var gp := skel.get_bone_global_pose(b)
+	var dir := (skel.get_bone_global_pose(skel.find_bone(tip)).origin - gp.origin).normalized()
+	var pr := skel.get_bone_global_pose(skel.get_bone_parent(b)).basis.orthonormalized()
+	var nb := Basis(Quaternion(dir, to.normalized())) * gp.basis.orthonormalized()
+	skel.set_bone_pose_rotation(b, skel.get_bone_pose_rotation(b).slerp((pr.inverse() * nb).get_rotation_quaternion(), _run_w))
 
 ## 동작에 담긴 만큼 앞으로 나아간다(발이 미끄러지지 않게). 받는 쪽이 부딪침을 보고 옮긴다
 signal glide(dist: float)
@@ -1227,7 +1277,9 @@ func grip() -> void:
 		var r: float = GRIP_R.get(thing, 0.0205 if ARM_GROUPS.gun.has(thing) else (0.0155 if armed else 0.015))
 		if i == 1 and two: r = 0.0215
 		var trigger: bool = i == 0 and (two or ARM_GROUPS.gun.has(thing))
-		_fingers(sd, i == 0, armed or tool, r, trigger, thing == "astrolabe")
+		var fist: bool = thing == "" and not tool and _state in ["run", "sprint"]   # 뛸 때는 가볍게 쥔 주먹
+		if fist: r = 0.007
+		_fingers(sd, i == 0, armed or tool or fist, r, trigger, thing == "astrolabe")
 
 ## 한 손의 손가락. 손바닥 쪽을 뼈에서 구해 왼손·오른손이 저절로 갈린다.
 ## 쥘 때는 마디마다 자루에 닿을 때까지만 굽힌다. 안 쥘 때는 새끼로 갈수록 조금 더 굽은 힘 뺀 손.
@@ -1240,8 +1292,7 @@ func _fingers(sd: String, right: bool, hold: bool, r: float, trigger: bool, pinc
 	var back: Vector3 = ax.cross(out) * (1.0 if right else -1.0)   # 손등
 	var inn := -back                                              # 손바닥
 	var c: Vector3 = hand + (at.call("middle_01") - hand) * 0.82 + inn * (r + 0.0115)   # 자루가 지나는 점, 방향 = out
-	var fist: float = 2.6 if _state == "run" and not hold else 1.0
-	var loose := {"index": 0.24 * fist, "middle": 0.33 * fist, "ring": 0.40 * fist, "pinky": 0.46 * fist}
+	var loose := {"index": 0.24, "middle": 0.33, "ring": 0.40, "pinky": 0.46}
 	var mid_dir: Vector3 = (at.call("middle_02") - at.call("middle_01")).normalized()
 	for f in loose:
 		var p: Array = [at.call(f + "_01"), at.call(f + "_02"), at.call(f + "_03")]
@@ -1252,7 +1303,8 @@ func _fingers(sd: String, right: bool, hold: bool, r: float, trigger: bool, pinc
 			axes.append((x - ax * x.dot(ax)).normalized())
 		var a: Array = [loose[f] * 0.8, loose[f] * 1.25, loose[f] * 0.9]
 		if pinch: a = [0.55, 0.75, 0.45]
-		if hold:   # 세 마디가 함께 굽다가, 닿으면 끝마디만 마저 감는다
+		if hold and r < 0.01: a = [1.20 + loose[f] * 0.2, 1.62, 0.95]   # 맨주먹
+		elif hold:   # 세 마디가 함께 굽다가, 닿으면 끝마디만 마저 감는다
 			var k := 0.30
 			while k < 1.0 and _gap(p, axes, [1.30 * (k + 0.02), 1.55 * (k + 0.02), 0.95 * (k + 0.02)], c, out) > r + 0.0055:
 				k += 0.02
