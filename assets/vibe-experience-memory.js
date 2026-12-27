@@ -636,11 +636,23 @@ function scoreRecord(record, query) {
   return freeze({ record, score: Number(score.toFixed(4)), reasons: freezeList(reasons) });
 }
 
+// A caller with an exact source must never retrieve unrelated asset evidence as proof.
+// Omission preserves the existing broad semantic planning search; malformed explicit
+// hashes and conflicting/missing source markers fail closed.
+function matchesExactAssetSource(record, sourceSha256) {
+  if (!/^[0-9a-f]{64}$/.test(sourceSha256)) return false;
+  const markers = unique(record.evidence).filter(value => /^asset-source-sha256:/i.test(value));
+  return markers.length === 1 && markers[0] === `asset-source-sha256:${sourceSha256}`;
+}
+
 export function searchVibeExperience(memory, query = {}, { limit = 5, minimumScore = 1 } = {}) {
   const current = createVibeExperienceMemory(memory);
+  const exactAssetSource = Object.prototype.hasOwnProperty.call(query, 'assetSourceSha256');
+  const assetSourceSha256 = clean(query.assetSourceSha256).toLowerCase();
   const max = Math.max(1, Math.floor(Number(limit) || 5));
   const minimum = Math.max(0, Number(minimumScore) || 0);
   const matches = current.records
+    .filter(record => !exactAssetSource || matchesExactAssetSource(record, assetSourceSha256))
     .map((record) => scoreRecord(record, query))
     .filter((match) => match.score >= minimum)
     .sort((a, b) => b.score - a.score || b.record.confidence - a.record.confidence || String(b.record.lastVerifiedAt || b.record.createdAt || '').localeCompare(String(a.record.lastVerifiedAt || a.record.createdAt || '')) || a.record.id.localeCompare(b.record.id))
@@ -654,7 +666,8 @@ export function searchVibeExperience(memory, query = {}, { limit = 5, minimumSco
       departments: freezeList(query.departments || []),
       problem: clean(query.problem),
       goal: clean(query.goal),
-      text: clean(query.text)
+      text: clean(query.text),
+      ...(exactAssetSource ? { assetSourceSha256: assetSourceSha256 || null } : {})
     }),
     matches: freeze(matches),
     count: matches.length,
