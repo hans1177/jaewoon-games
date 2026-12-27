@@ -1,0 +1,257 @@
+--- a/godot-games/sea-ledger/scripts/story_scene.gd
++++ b/godot-games/sea-ledger/scripts/story_scene.gd
+@@ -31,6 +31,12 @@
+ var panel: PanelContainer
+ var tint: ColorRect
+ var fx: Control
++var detail: TextureRect
++var detail_box: Panel
++var touch_dragged := false
++var touch_started := false
++var gated_button: Button
++const MORE := {"ko":"더 읽기","en":"Read more","ja":"続きを読む","zh_CN":"继续阅读"}
+ var plate: TextureRect            # 장면 그림(쪽의 art). 있으면 3D 무대 대신 보인다
+ 
+ 
+@@ -62,6 +68,25 @@
+ 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	fx.draw.connect(_draw_fx)
+ 	add_child(fx)
++	detail_box = Panel.new()
++	detail_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	var detail_bg := StyleBoxFlat.new()
++	detail_bg.bg_color = Color(0.10, 0.065, 0.035, 0.90)
++	detail_bg.border_color = Color(0.72, 0.53, 0.25)
++	detail_bg.set_border_width_all(2)
++	detail_bg.set_corner_radius_all(8)
++	detail_box.add_theme_stylebox_override("panel", detail_bg)
++	add_child(detail_box)
++	detail = TextureRect.new()
++	detail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++	detail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
++	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	var detail_size := 160.0 if nar else 180.0
++	detail.size = Vector2.ONE * detail_size
++	detail.position = Vector2(vs.x * 0.82 - detail_size * 0.5, vs.y * 0.09)
++	detail_box.size = detail.size + Vector2.ONE * 12.0
++	detail_box.position = detail.position - Vector2.ONE * 6.0
++	add_child(detail)
+ 	var bar := vs.y * (0.05 if nar else 0.075)
+ 	if str(s.get("title", "")) != "":
+ 		var cap := _label(str(s.get("chapter", "")), 13 if nar else 18, Color(0.93, 0.78, 0.46))
+@@ -118,7 +143,8 @@
+ 	body.add_theme_font_size_override("normal_font_size", 16 if nar else 22)
+ 	body.add_theme_constant_override("line_separation", 3 if nar else 7)
+ 	body.add_theme_color_override("default_color", Color(0.98, 0.94, 0.85))
+-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	body.mouse_filter = Control.MOUSE_FILTER_PASS
++	body.gui_input.connect(_body_input)
+ 	v.add_child(body)
+ 	opts = VBoxContainer.new()
+ 	opts.add_theme_constant_override("separation", 4 if nar else 8)
+@@ -165,6 +191,15 @@
+ 		m.cine(cine)
+ 	if p.has("sfx"):
+ 		Sfx.play(str(p.sfx))
++	var did := str(p.get("selected_icon", ""))
++	detail.texture = load(did) if did != "" and ResourceLoader.exists(did) else null
++	detail.visible = detail.texture != null
++	detail_box.visible = detail.visible
++	for c in opts.get_children():
++		opts.remove_child(c)
++		c.queue_free()
++	body.custom_minimum_size.y = 0
++	gated_button = null
+ 	var pic := str(p.get("art", ""))
+ 	var had := plate.texture
+ 	plate.texture = load(pic) if pic != "" and ResourceLoader.exists(pic) else null
+@@ -189,8 +224,11 @@
+ 	panel.position.x = left
+ 	panel.size.x = size.x * 0.95 - left
+ 	var high := frame.size.y * (1.0 if f != null or not (spec.get("choices", []) as Array).is_empty() and i == pages.size() - 1 else 0.52)   # 글만 있는 장면은 판을 낮춰 무대가 보이게
++	if f == null and i == pages.size()-1 and (picked >= 0 or (spec.get("choices",[]) as Array).is_empty()):
++		high = maxf(high, size.y * 0.36)
+ 	panel.size.y = high
+ 	panel.position.y = frame.position.y + frame.size.y - high
++	call_deferred("_reset_panel", high, i)
+ 	who.text = str(p.get("who", ""))
+ 	role.text = str(p.get("role", ""))
+ 	who.get_parent().visible = who.text != ""
+@@ -199,14 +237,18 @@
+ 	body.visible_characters = 0
+ 	shown = 0.0
+ 	typing = true
+-	for c in opts.get_children():
+-		c.queue_free()
+ 	hint.text = ""
+ 
+ 
+ func _finish_line() -> void:
+ 	typing = false
+ 	body.visible_characters = -1
++	if picked < 0 and at == pages.size()-1 and not (spec.get("choices",[]) as Array).is_empty():
++		# A choice prompt should never be squeezed away by rows. Only short prompts in this family-style scene.
++		body.custom_minimum_size.y = minf(54.0, float(body.get_content_height()))
++	if _more_text() and at < pages.size()-1:
++		_read_hint()
++		return
+ 	if at < pages.size() - 1:
+ 		hint.text = L.t("QS_TAP_NEXT") + "  %d / %d" % [at + 1, pages.size()]
+ 		return
+@@ -232,18 +274,22 @@
+ 			if ResourceLoader.exists(str(c.get("icon", ""))):
+ 				b.icon = load(str(c.icon))
+ 				b.add_theme_constant_override("icon_max_width", 40 if nar else 72)
+-				b.custom_minimum_size.y = 44 if nar else 78
++				b.custom_minimum_size.y = 52 if nar else 78
+ 			b.pressed.connect(func(): _choose(idx))
+ 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 			into.add_child(b)
+ 			b.modulate.a = 0.0
+ 			create_tween().tween_property(b, "modulate:a", 1.0, 0.25).set_delay(0.12 * i)
+ 			i += 1
++		call_deferred("_fit_choice_panel")
+ 	else:
+-		var b := UISkin.button(str(spec.get("last", L.t("CLOSE"))) if picked < 0 else L.t("CLOSE"), "gold", Vector2(200, 40 if nar else 56))
++		var b := UISkin.button(str(spec.get("last", L.t("CLOSE"))) if picked < 0 else L.t("CLOSE"), "gold", Vector2(200, 52 if nar else 56))
+ 		b.size_flags_horizontal = Control.SIZE_SHRINK_END
+ 		b.pressed.connect(_close)
++		gated_button = b
++		b.disabled = true
+ 		opts.add_child(b)
++		call_deferred("_gate_after_layout")
+ 
+ 
+ func _choose(i: int) -> void:
+@@ -269,6 +315,9 @@
+ 	last.text = text
+ 	last.erase("cine")
+ 	last.erase("sfx")
++	var selected_icon := str(spec.choices[i].get("icon", ""))
++	if selected_icon.begins_with("res://assets/house/hold_"):
++		last["selected_icon"] = selected_icon
+ 	pages = [last] + (r.get("then", []) as Array)   # 고른 뒤 이어지는 장면
+ 	_show(0)
+ 
+@@ -350,14 +399,76 @@
+ 	fx.draw_polygon(PackedVector2Array([Vector2(0, s.y * 0.30), Vector2(s.x, s.y * 0.30), Vector2(s.x, s.y), Vector2(0, s.y)]), PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.02, 0.015, 0.01, 0.72), Color(0.02, 0.015, 0.01, 0.72)]))
+ 
+ 
++func _reset_panel(high:float, idx:int):
++	await get_tree().process_frame
++	if idx != at: return
++	if not opts.get_children().is_empty(): return
++	panel.size.y = high
++	panel.position.y = frame.position.y + frame.size.y - high
++
++func _fit_choice_panel():
++	await get_tree().process_frame
++	# Keep panel bottom fixed; only use required height, never cover more art than necessary.
++	var want := maxf(frame.size.y, panel.get_combined_minimum_size().y)
++	panel.size.y = want
++	panel.position.y = frame.position.y + frame.size.y - want
++
++func _gate_after_layout():
++	await get_tree().process_frame
++	_read_hint()
++
++func _more_text() -> bool:
++	var sb := body.get_v_scroll_bar()
++	return sb.max_value - sb.page - sb.value > 0.5
++
++func _read_hint() -> void:
++	var sb := body.get_v_scroll_bar()
++	if is_instance_valid(gated_button): gated_button.disabled = _more_text()
++	var step := maxf(1.0, sb.page - 10.0)
++	var page_n := maxi(1, int(ceil((sb.max_value-sb.page)/step))+1)
++	var page_i := mini(page_n, int(floor(sb.value/step))+1) if _more_text() else page_n
++	hint.text = str(MORE.get(L.lang, MORE.en)) + "  %d/%d" % [page_i,page_n] if _more_text() else ("%d/%d" % [page_i,page_n] if is_instance_valid(gated_button) else L.t("QS_TAP_NEXT") + "  %d/%d" % [page_i,page_n])
++
++func _step() -> void:
++	if typing:
++		_finish_line()
++	elif _more_text():
++		var sb := body.get_v_scroll_bar()
++		sb.value = minf(sb.max_value-sb.page, sb.value + maxf(1.0, sb.page-10.0))
++		_read_hint()
++	elif at < pages.size()-1:
++		_show(at+1)
++		Sfx.play("click")
++
++func _body_input(e: InputEvent) -> void:
++	if e is InputEventMouseButton and e.pressed:
++		if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
++			var sb := body.get_v_scroll_bar()
++			sb.value += -20.0 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 20.0
++			_read_hint()
++		elif e.button_index==MOUSE_BUTTON_LEFT:
++			_step()
++		body.accept_event()
++	elif e is InputEventScreenTouch:
++		if e.pressed:
++			touch_started=true
++			touch_dragged=false
++		elif touch_started:
++			if not touch_dragged: _step()
++			touch_started=false
++		body.accept_event()
++	elif e is InputEventScreenDrag:
++		if touch_started:
++			touch_dragged=true
++			var sb := body.get_v_scroll_bar()
++			sb.value -= e.relative.y
++			_read_hint()
++		body.accept_event()
++
+ func _gui_input(e: InputEvent) -> void:
+-	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
++	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and not e.pressed):
+ 		accept_event()
+-		if typing:
+-			_finish_line()
+-		elif at < pages.size() - 1:
+-			_show(at + 1)
+-			Sfx.play("click")
++		_step()
+ 
+ 
+ # ---------- 만들어 쓰는 틀 ----------
+--- a/godot-games/sea-ledger/scripts/post_ui.gd
++++ b/godot-games/sea-ledger/scripts/post_ui.gd
+@@ -140,7 +140,17 @@
+ 	return l
+ 
+ func _paper(tier: int, nar: bool) -> StyleBox:
+-	var p := "res://assets/post/paper_%d.webp" % tier
++	var p := "res://assets/letters/paper.webp"
++	if str(sel.get("k", "")) == "f" and ResourceLoader.exists(p):
++		var b := StyleBoxTexture.new()
++		b.texture = load(p)
++		b.set_texture_margin_all(110)
++		b.content_margin_left = 44
++		b.content_margin_right = 44
++		b.content_margin_top = 22 if nar else 46
++		b.content_margin_bottom = 22 if nar else 46
++		return b
++	p = "res://assets/post/paper_%d.webp" % tier
+ 	if ResourceLoader.exists(p):
+ 		var b := StyleBoxTexture.new()
+ 		b.texture = load(p)
+@@ -210,7 +220,7 @@
+ 	if st == 0: b.draw_circle(Vector2(b.size.x - 14, 14), 6, Color(0.90, 0.22, 0.12))
+ 
+ func _btn(s: String, on: bool, f: Callable, kind := "gold") -> Button:
+-	var b := UISkin.button(s, kind, Vector2(0, 42) if UISkin.small() else Vector2(0, 58))
++	var b := UISkin.button(s, kind, Vector2(0, 52 if str(sel.get("k",""))=="f" else 42) if UISkin.small() else Vector2(0, 58))
+ 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	b.add_theme_font_size_override("font_size", 14 if UISkin.small() else 19)
+ 	b.disabled = not on
+@@ -256,7 +266,7 @@
+ 		tr.texture = load(sk)
+ 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+-		tr.custom_minimum_size = Vector2(0, 80 if nar else 190)
++		tr.custom_minimum_size = Vector2(0, 104 if nar else 190)
+ 		sheet.add_child(tr)
+ 	if str(l.id) == "f1":
+ 		sheet.add_child(_wrap(GameState.Saga.fill(Post.tr_(str(Post.home().found))), 13 if nar else 17, Color(0.50, 0.32, 0.16)))
