@@ -118,6 +118,19 @@ func _mat(c: Color, rough := 0.7, metal := 0.0) -> StandardMaterial3D:
 	return m
 
 
+## 지피티가 그린 공방 재질(쇠·구리·가죽·모직·대리석)
+func _tex(n: String, k: float, rough := 0.7, metal := 0.0, c := Color.WHITE) -> StandardMaterial3D:
+	var m := _mat(c, rough, metal)
+	var p := "res://assets/env/craft_%s" % n
+	if ResourceLoader.exists(p + ".webp"):
+		m.albedo_texture = load(p + ".webp")
+		m.normal_enabled = true
+		m.normal_texture = load(p + "_n.webp")
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3.ONE * k
+	return m
+
+
 func _box(c: Vector3, d: Vector3, m: Material, to: Node3D = node) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var b := BoxMesh.new()
@@ -413,10 +426,7 @@ func _cloth_row(n: int) -> void:
 		var z := -0.95 + w * n + w * (r + 0.5) / rows
 		var band := c.darkened(0.22) if (n * rows + r) % 9 == 4 else c
 		for i in 1:
-			var m := _mat(band.lightened(0.05 * ((n * rows + r) % 2)), 0.97)
-			m.normal_enabled = true
-			m.normal_texture = load("res://assets/env/one_plaster_n.webp") if ResourceLoader.exists("res://assets/env/one_plaster_n.webp") else null
-			m.uv1_scale = Vector3(8, 1, 1)
+			var m := _tex("wool", 5.0, 0.97, 0.0, band.lightened(0.18 + 0.05 * ((n * rows + r) % 2)))
 			_box(Vector3(0, TOP + 0.122, z), Vector3(1.0, 0.012, w / rows * 0.94), m, parts.cloth)
 
 
@@ -424,7 +434,7 @@ func _cloth_row(n: int) -> void:
 const HITS := 5
 func _forge_set() -> void:
 	_bench_cam(Vector3(-0.42, 1.72, -2.30), Vector3(0.02, 1.02, -0.45))
-	var ir := _mat(Color(0.20, 0.205, 0.22), 0.45, 0.75)
+	var ir := _tex("forge_iron", 3.0, 0.5, 0.6)
 	_box(Vector3(0, TOP + 0.03, -0.62), Vector3(0.42, 0.06, 0.26), ir)
 	_box(Vector3(0, TOP + 0.10, -0.62), Vector3(0.24, 0.10, 0.17), ir)
 	_box(Vector3(0, TOP + 0.18, -0.62), Vector3(0.62, 0.07, 0.24), ir)
@@ -610,7 +620,7 @@ func _trace_set() -> void:
 	for w in GameState.Life.data().workshop:
 		if str(w.output) == good: g = str(w.group)
 	parts.g = g
-	var m: Material = {"wood": v.slab("wood", Color(0.84, 0.62, 0.40), 1.6), "stone": v.slab("plaster", Color(0.95, 0.93, 0.90), 1.6)}.get(g, v.slab("plaster", Color(0.50, 0.30, 0.17), 2.4))
+	var m: Material = {"wood": v.slab("wood", Color(0.84, 0.62, 0.40), 1.6), "stone": _tex("marble", 1.6, 0.35)}.get(g, _tex("leather", 2.0, 0.8))
 	_box(Vector3(0, TOP + 0.02, -0.62), Vector3(1.12, 0.04 if g != "hide" else 0.012, 0.52), m)
 	parts.y = TOP + (0.041 if g != "hide" else 0.027)
 	parts.groove = _mat({"wood": Color(0.22, 0.12, 0.06), "stone": Color(0.42, 0.39, 0.36)}.get(g, Color(0.95, 0.86, 0.62)), 0.95)
@@ -685,7 +695,7 @@ func _groove(a: Vector3, b: Vector3, j: int) -> void:
 # ---------- 달이고 빚기: 금까지 붓고 고르게 젓는다 ----------
 func _mix_set() -> void:
 	_bench_cam(Vector3(-0.15, 1.95, -2.05), Vector3(0.0, 1.06, -0.52))
-	var cu := _mat(Color(0.74, 0.42, 0.24), 0.32, 0.85)
+	var cu := _tex("copper", 3.0, 0.34, 0.75)
 	cu.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var pot := _turned([[0.0, 0.0], [0.0, 0.15], [0.03, 0.22], [0.10, 0.275], [0.20, 0.29], [0.27, 0.28], [0.275, 0.305], [0.285, 0.305], [0.285, 0.275], [0.20, 0.275], [0.10, 0.262], [0.035, 0.20]], cu, 40)
 	pot.position = Vector3(0, TOP, -0.60)

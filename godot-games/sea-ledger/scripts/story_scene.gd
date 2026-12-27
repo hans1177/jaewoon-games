@@ -334,9 +334,6 @@ func _process(d: float) -> void:
 	elif auto and at < pages.size() - 1 and body:
 		rest += d
 		if rest > clampf(1.2 + body.get_total_character_count() * (0.055 if L.lang in ["ko", "ja", "zh_CN"] else 0.030), 1.8, 7.5): _next()
-	if frame:   # 숨 쉬듯 아주 조금
-		face.pivot_offset = face.size * Vector2(0.5, 1.0)
-		face.scale = Vector2.ONE * (1.0 + 0.008 * sin(t * 1.4))
 	if mood == "storm":
 		next_bolt -= d
 		bolt = maxf(0.0, bolt - d * 2.6)

@@ -105,9 +105,6 @@ func _draw() -> void:
 
 
 func _finger(p: Vector2) -> void:
-	if ResourceLoader.exists("res://assets/ui/pad/finger.webp"):
-		draw_texture_rect(load("res://assets/ui/pad/finger.webp"), Rect2(p - Vector2(12, 4), Vector2(52, 52)), false)
-		return
 	var ink := Color(0.18, 0.10, 0.05)
 	var skin := Color(1.0, 0.93, 0.82)
 	for q in [[10.0, ink], [7.5, skin]]:   # 집게손가락 하나 편 손

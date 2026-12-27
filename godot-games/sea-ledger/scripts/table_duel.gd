@@ -378,13 +378,32 @@ func _lit(i: int) -> float:   # 1 = 지금 이것 · 0.4 = 될 수 있다 · 0 =
 	if i == 1: return 0.4
 	return 0.4 if i < 8 and a in R.MATCH[i - 2] else 0.0
 
+var fold := false
+func _fold() -> void:
+	ladder.size = Vector2(110, 60) * maxf(u, 0.7) if fold else Vector2(210, 500) * u
+	ladder.position = pt(Vector2(1268, 96)) - Vector2(ladder.size.x, 0)
+	ladder.queue_redraw()
+
 func _build_ladder() -> void:
 	ladder = Control.new()
 	ladder.position = pt(Vector2(1058, 96))
 	ladder.size = Vector2(210, 500) * u
-	ladder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fold = bool(L._load_settings().get("ladder_fold", false))
+	ladder.gui_input.connect(func(e: InputEvent):   # 누르면 접히고 다시 누르면 펴진다
+		if e is InputEventMouseButton and e.pressed:
+			fold = not fold
+			L._save_settings({"ladder_fold": fold})
+			_fold())
 	add_child(ladder)
+	_fold()
 	ladder.draw.connect(func():
+		if fold:
+			var ff: Font = L.title_font if L.title_font else ThemeDB.fallback_font
+			ladder.draw_rect(Rect2(Vector2.ZERO, ladder.size), Color(0.07, 0.045, 0.03, 0.82))
+			ladder.draw_rect(Rect2(Vector2.ZERO, ladder.size), Color(0.72, 0.55, 0.26, 0.9), false, 1.5)
+			var z := maxi(13, int(18 * u))
+			ladder.draw_string(ff, Vector2(0, ladder.size.y * 0.5 + z * 0.36), L.t("TR_RANKS"), HORIZONTAL_ALIGNMENT_CENTER, ladder.size.x, z, Color(1.0, 0.86, 0.5))
+			return
 		var f: Font = L.title_font if L.title_font else ThemeDB.fallback_font
 		var l := _rows()
 		var rh := ladder.size.y / l.size()

@@ -138,6 +138,12 @@ func _input(e0: InputEvent) -> void:
 	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION and e.relative.length() > 3.0 and not OS.has_feature("mobile") and not OS.has_environment("TOUCH"): dev = "mouse"
 
 
+static var _pics := {}
+static func _pic(p: String) -> Texture2D:   # 그리는 동안 놓치면 흰 네모가 된다: 붙들어 둔다
+	if not _pics.has(p): _pics[p] = load(p)
+	return _pics[p]
+
+
 const JOY := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y"}
 func _draw() -> void:
 	var f: Font = L.title_font if L.title_font else ThemeDB.fallback_font
@@ -145,26 +151,31 @@ func _draw() -> void:
 	if dev == "touch" and stick:
 		var c := _o if _stick_id >= 0 else center("stick")
 		var a := 1.0 if _stick_id >= 0 else 0.55
-		draw_circle(c, 70 * k, Color(0.07, 0.05, 0.03, 0.34 * a + 0.05))
-		draw_arc(c, 70 * k, 0, TAU, 48, Color(brass, 0.75 * a), 3.0, true)
-		draw_circle(_knob if _stick_id >= 0 else c, 29 * k, Color(brass, 0.80 * a))
+		var kn := _knob if _stick_id >= 0 else c
+		var bp := "res://assets/ui/pad/stick_base.webp"
+		if ResourceLoader.exists(bp):
+			draw_texture_rect(_pic(bp), Rect2(c - Vector2.ONE * 74 * k, Vector2.ONE * 148 * k), false, Color(1, 1, 1, 0.80 * a))
+			draw_texture_rect(_pic("res://assets/ui/pad/stick_knob.webp"), Rect2(kn - Vector2.ONE * 32 * k, Vector2.ONE * 64 * k), false, Color(1, 1, 1, 0.55 + 0.45 * a))
+		else:
+			draw_circle(c, 70 * k, Color(0.07, 0.05, 0.03, 0.34 * a + 0.05))
+			draw_arc(c, 70 * k, 0, TAU, 48, Color(brass, 0.75 * a), 3.0, true)
+			draw_circle(kn, 29 * k, Color(brass, 0.80 * a))
 		if glow == "stick": draw_arc(c, (80 + 6 * sin(t * 6.0)) * k, 0, TAU, 48, Color(1, 0.9, 0.5), 4.0, true)
 	if dev == "mouse": return
 	for q in keys:
 		var c := center(q.id)
 		var r := float(q.r) * k * (0.92 if held(q.id) else 1.0)
-		draw_circle(c, r, Color(0.30, 0.20, 0.09, 0.80) if held(q.id) else Color(0.07, 0.05, 0.03, 0.52))
-		draw_arc(c, r, 0, TAU, 48, Color(brass, 0.95), 3.0, true)
 		var ip := "res://assets/ui/pad/%s.webp" % q.icon
-		var fs := int((17 if r > 40 * k else 14) * maxf(k, 0.9))
-		if ResourceLoader.exists(ip):
-			var z := r * 1.25
-			draw_texture_rect(load(ip), Rect2(c - Vector2(z, z) * 0.5 - Vector2(0, r * 0.14), Vector2(z, z)), false)
-			fs = int(fs * 0.8)
+		var has := ResourceLoader.exists(ip)
+		var fs := int((16 if r > 40 * k else 14) * maxf(k, 0.9))
+		if has: draw_texture_rect(_pic(ip), Rect2(c - Vector2(r, r) * 1.06, Vector2(r, r) * 2.12), false, Color(1.25, 1.2, 1.1) if held(q.id) else Color(1, 1, 1, 0.94))   # 그림에 황동 테가 함께 있다
+		else:
+			draw_circle(c, r, Color(0.30, 0.20, 0.09, 0.80) if held(q.id) else Color(0.07, 0.05, 0.03, 0.52))
+			draw_arc(c, r, 0, TAU, 48, Color(brass, 0.95), 3.0, true)
 		var s := L.t(q.label)
 		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var y := c.y + fs * 0.36 + (r * 0.62 if ResourceLoader.exists(ip) else 0.0)
-		draw_string_outline(f, Vector2(c.x - w * 0.5, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0.05, 0.03, 0.02, 0.9))
+		var y := c.y + (r + fs * 0.85 if has else fs * 0.36)
+		draw_string_outline(f, Vector2(c.x - w * 0.5, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.05, 0.03, 0.02, 0.9))
 		draw_string(f, Vector2(c.x - w * 0.5, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.84))
 		if dev == "pad":
 			var b: String = JOY.get(q.get("joy", -1), "RT" if q.get("axis", -1) == JOY_AXIS_TRIGGER_RIGHT else "LT")

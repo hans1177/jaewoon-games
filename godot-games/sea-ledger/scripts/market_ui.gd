@@ -282,9 +282,14 @@ func open(pid: String) -> void:
 		tab = "goods"
 	refresh()
 	_story_queue.call_deferred()
+	_hail.call_deferred()
 	# A new exchange starts at its first goods; same-port refresh/reopen keeps reading position.
 	if changed_port:
 		scroll.scroll_vertical = 0
+
+func _hail() -> void:   # 이야기나 마을 수업이 펼쳐진 때는 말을 걸지 않는다
+	if not is_visible_in_tree() or is_instance_valid(scene_node) or load("res://scripts/village.gd").live(): return
+	load("res://scripts/greeting.gd").hail(port_id)
 
 func _label(t: String, size: int, color: Color) -> Label:
 	var l := Label.new()
@@ -653,6 +658,10 @@ func _quest_tab() -> void:
 		var btns: Array = []
 		if q.get("hook") != null:
 			btns.append(_btn(L.t("Q_STORY"), "paper", true, func(): _quest_scene(q, "start", []); return ["", {}], 110))
+		if k == "starter_pet" and e.prog < 1:
+			btns.append(_btn(L.t("PU_GO"), "gold", true, func():
+				_puppy()
+				return ["", {}]))
 		if r == 0:
 			btns.append(_btn(L.t("Q_CLAIM"), "gold", true, func():
 				var qres: Array = GS.quest_claim(qid)
@@ -1574,19 +1583,18 @@ func _people_tab() -> void:
 		_card(str(e.title), str(e.npc) + (" · " + str(e.chapter) if e.get("chapter") != null else ""), [_btn(L.t("ST_MEET"), "gold", true, func(): _play(StoryScene.of_story(e)); return ["", {}])], Faces.npc(str(e.npc), port_id, " ".join(e.lines)), Color(0.86, 0.60, 0.16))
 	# 동료
 	list.add_child(_label(L.t("CR_HEAD", {"n": GS.saga.companions.size(), "max": Saga.slots()}), 18, INK_SOFT))
+	if not GS.saga.companions.is_empty():
+		_card(L.t("CB_TITLE"), L.t("CB_DESC"), [_btn(L.t("CB_OPEN"), "gold", true, func():
+			_board()
+			return ["", {}])], UISkin.icon("crew"), Color(0.20, 0.33, 0.52))
 	for id in GS.saga.companions:
 		var c: Dictionary = Saga.comp(str(id))
 		var st := Saga.seat_of(str(id))
 		var good := st == str(Saga.data().seat.get(str(id), ""))
 		_card(str(c.name), L.t("CR_LINE", {"seat": Saga.station_name(st), "fit": L.t("CR_FIT" if good else "CR_UNFIT"), "aff": Saga.affinity(str(id))}) + "\n" + str(c.summary),
 			[_btn(L.t("CR_TALK"), "gold", true, func(): _talk(str(id)); return ["", {}], 110), _btn(L.t("CR_SEAT"), "paper", true, func():
-				var all: Array = Saga.data().stations
-				var at := 0
-				for i in all.size():
-					if str(all[i].id) == st: at = i
-				var to := str(all[(at + 1) % all.size()].id)
-				Saga.seat(str(id), to)
-				return ["CR_SEATED", {"name": str(c.name), "seat": Saga.station_name(to)}], 110)], Faces.crew(str(id)))
+				_board().chosen = str(id)
+				return ["", {}], 110)], Faces.crew(str(id)))
 	# 영입: 지금 되는 사람 먼저, 조건이 남은 사람은 까닭과 함께
 	var rows: Array = []
 	for c in Saga.data().companions:
@@ -1707,6 +1715,20 @@ func _talk_tab() -> void:
 		if TG.level(k) > 0: known.append("%s %s" % [TG.label(k), "★".repeat(TG.level(k)) + "·".repeat(5 - TG.level(k))])
 	var kl := _label(L.t("TG_KNOWN") + "\n" + "\n".join(known), 15, INK_SOFT)
 	list.add_child(kl)
+
+func _board() -> Control:
+	var b: Control = load("res://scripts/crew_board.gd").new()
+	add_child(b)
+	b.closed.connect(func(): refresh.call_deferred())
+	return b
+
+func _puppy() -> Control:
+	var v: Control = load("res://scripts/puppy_view.gd").new()
+	_open_view(v)
+	v.finished.connect(func(r: Dictionary):
+		if not r.is_empty(): msg.text = L.t("PU_JOIN", r))
+	v.open({})
+	return v
 
 func open_village() -> Control:
 	if village_node and is_instance_valid(village_node): return village_node
@@ -1895,7 +1917,7 @@ func _life_tab() -> void:
 	# 공방
 	var ws: Dictionary = Life.shop_step()
 	if not ws.is_empty():
-		_card(L.t("LF_SHOP"), L.t(str(ws.key) + "_DESC", {"port": GS.port_name(str(ws.port))}), [_btn(L.t(str(ws.key)), "gold", ws.ok, func(): return Life.shop_go())] if GS.port_id == str(ws.port) else [], UISkin.icon("crate"))
+		_card(L.t("LF_SHOP"), L.t(str(ws.key) + "_DESC", {"port": GS.port_name(str(ws.port))}), [_btn(L.t(str(ws.key)), "gold", ws.ok, func(): return Life.shop_go() if str(ws.key) != "WS_WEAVE" else _work({"kind": "craft", "good": "p_cloth_wool", "from": "wool", "title": L.t("WS_WEAVE"), "life": "craft", "lesson": 7, "done": func(): return Life.shop_go()}))] if GS.port_id == str(ws.port) else [], UISkin.icon("crate"))
 	else:
 		_card(L.t("LF_SHOP") + " · " + L.t("WS_SLOTS", {"n": (Life.shop().ports as Array).size(), "max": Life.shop_slots()}), _rank_text("craft"),
 			[_btn(L.t("WS_OPEN"), "gold", true, func(): return Life.shop_open())] if not Life.shop_here() and (Life.shop().studies as Dictionary).has(port_id) else [], UISkin.icon("crate"))

@@ -46,7 +46,7 @@ func setup(scene: Node3D, z: float, is_low: bool, port: String) -> void:
 		mate = _man(ml, Vector3(ex.path_x(z) + 1.5, 0, z + 1.3))
 		mate.rotation.y = PI
 		mate.body.friend = hero
-	if Beast.has("dog"):
+	if Beast.has("dog") and not GameState.saga.get("pet", {}).is_empty():   # 친해진 내 강아지만 따라온다
 		dog = _beast("dog", Vector3(ex.path_x(z) - 1.3, 0, z - 1.0), 5 if low else 12)
 		dog.rotation.y = PI
 		dog.body.mood = "happy"
@@ -70,7 +70,7 @@ func _man(l: Dictionary, at: Vector3) -> Node3D:
 func _beast(id: String, at: Vector3, layers: int) -> Node3D:
 	var b: Node3D = Beast.new()
 	add_child(b)
-	b.build(id, layers)
+	b.build(id, layers, Color.WHITE if id != "dog" else Color(load("res://scripts/puppy_view.gd").COATS[clampi(int(GameState.saga.get("pet", {}).get("coat", 0)), 0, 3)]))
 	b.body.ground = ex.ground
 	b.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
 	return b

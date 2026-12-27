@@ -821,6 +821,8 @@ func _smoke_life() -> Array:
 	F.shop_go()
 	G.port_id = "london"
 	var mk: Array = F.shop_make("r_cloth_wool", 2)
+	var GR = load("res://scripts/greeting.gd")
+	check.call("greeting", GR.pick("lisbon", 9, 0.2)[0] == "pt" and GR.pick("busan", 14, 0.2)[0] == "ko" and GR.pick("lisbon", 20, 0.9)[1] == "evening" and GR.data().voice.size() == 11)
 	var snd: Array = Sfx.want()
 	var no_file: Array = ["title", "battle", "home", "tavern", "sea", "storm", "wild", "sad", "win", "lose", "amb_sea", "amb_port", "amb_storm", "amb_tavern", "amb_forest", "amb_fire"].filter(func(n): return not ResourceLoader.exists("res://assets/audio/%s.ogg" % n))
 	for g in Sfx.LAND.values() + ["iberia"]:
@@ -876,8 +878,10 @@ func _smoke_life() -> Array:
 	check.call("life save", int(back.life.harvest["*"]) == 2 and back.farm.parcels.has("busan_rice") and S.restore({"farm": 3, "workshop": {"stage": "licensed"}}).workshop.is_empty(), back.farm)
 	# 입문 의뢰: 동료 영입 → 첫 의뢰 완료 → 다음 단계 열림
 	S.recruit("n_korea")
+	var pet0: int = G.quest_progress(Quests.by_id("intro_tavern_1"))
+	G.saga["pet"] = {"name": "몽이", "coat": 1, "day": 1}   # 첫 의뢰는 강아지(보상은 원판 그대로)
 	var it: Array = G.quest_claim("intro_tavern_1")
-	check.call("starter chain", it[0][0] == "Q_DONE_MSG" and G.quest_visible(Quests.by_id("intro_guild_1")) == "Q_NEED_AFTER" and G.quest_visible(Quests.by_id("intro_tavern_2")) == "", it)
+	check.call("starter chain", pet0 == 0 and int(Quests.by_id("intro_tavern_1").rewardCoins) == 50 and S.restore({"pet": {"name": "a"}}).pet.name == "a" and it[0][0] == "Q_DONE_MSG" and G.quest_visible(Quests.by_id("intro_guild_1")) == "Q_NEED_AFTER" and G.quest_visible(Quests.by_id("intro_tavern_2")) == "", it)
 	return r
 
 
@@ -2009,6 +2013,25 @@ func _shot_ui(what: String) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
 		return
+	elif what.begins_with("crewboard"):   # 촬영: 동료 배치판
+		GameState.new_game("portugal")
+		market.visible = true
+		market.open("lisbon")
+		for q in GameState.Saga.data().companions.slice(3, 6): GameState.saga.companions.append(str(q.id))
+		if GameState.saga.companions.size() > 1: GameState.Saga.seat(str(GameState.saga.companions[0]), str(GameState.Saga.data().seat.get(str(GameState.saga.companions[0]), "helm")))
+		GameState.Saga.seat(str(GameState.saga.companions[1]), "boatswain")
+		var bd: Control = market._board()
+		bd.chosen = str(GameState.saga.companions[-1])
+		bd._refresh()
+	elif what.begins_with("puppy"):   # 촬영: puppy_<몇 틀 뒤>
+		GameState.new_game("portugal")
+		market.visible = true
+		market.open("lisbon")
+		var pv: Control = market._puppy()
+		for hn in [hud_panel, hud_prompt, map_btn, touch, ledger_ui] + hud_face:
+			if hn: hn.visible = false
+		if not what.contains("wait"): pv.auto = true
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 60
 	elif what.begins_with("cine_"):   # 촬영: cine_<무대>
 		for hn in [hud_panel, hud_prompt, map_btn, touch, ledger_ui] + hud_face:
 			if hn: hn.visible = false
@@ -2396,6 +2419,22 @@ func _shot_ui(what: String) -> void:
 		for i in 12:
 			await get_tree().process_frame
 		if OS.has_environment("NOCOACH"): v.coach.skip()
+		if OS.has_environment("ARM") and not fishing:
+			v.arm = OS.get_environment("ARM")
+			v.gun.queue_free()
+			v._gun()
+			v.aiming = true
+			v.hold = 0.8
+		if what == "fishspear":
+			v.spear = true
+			for q in v.schools: q.kind = "참치"
+			v._dart(v._hand(), v._sea(v.schools[0].p))
+			v.schools[0].fish[0][0].position = v.dart_b
+			for i in 60:
+				await get_tree().process_frame
+				if v.phase == "haul": break
+			v.haul_t = 1.0
+			wait = 6
 		if what.begins_with("fish_"):
 			v.net.throw(v._hand(), v._sea(v.schools[0].p))
 			v.phase = "fly"
