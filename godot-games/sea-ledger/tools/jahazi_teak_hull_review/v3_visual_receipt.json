@@ -1,0 +1,103 @@
+{
+  "status": "Material candidate: visible improvement; whole ship quality still not commercial, supervisor review",
+  "engine": "Godot4.3 official 77dcf97d8 Compatibility llvmpipe",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "original_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "shader_sha256": "2a4c0d65aca4a652a9d58a564170fc3d8f8b9a9040f1f2e8719d26b92dd73f00",
+  "wale_shader_sha256": "3844848b8f5e2b10f64ba47c24fca3eaf18ebe709ad215253a6d7f166be8b299",
+  "shared_helper_sha256": "c4ccacc7e33b89fb29bafed650be06c1ef1fa1e0926957406b1dc5bddd03f705",
+  "adapter_sha256": "728ab4a6cb709498eaa904ed8297fc03cdf678cf3cd905beaecee9b0f92537e0",
+  "fixture_sha256": "2137f80c588c68f451517aa86e27a7a7756f3f7ae7645c27eb856a0fe60dca28",
+  "wood_profiles_receipt_sha256": "752aecd5b21321dc50db0edf7753abd6aadcf8807505f9f134c4243323ff5794",
+  "diagnostic_receipt_sha256": "eabc7ca7cd0f0054b9db8a02b36b0305518c3157223670208ed874e193a39d95",
+  "corrected_normalization": {
+    "actual_compatibility_output_is_srgb": true,
+    "manual_decode_matches_linear_max_levels": 1,
+    "median_linear": 0.06101564645,
+    "p10_linear": 0.03946137238,
+    "p90_linear": 0.090528272995,
+    "bounded_gain": 0.26,
+    "untested_forward_mobile": true
+  },
+  "native_geometry": {
+    "mesh_count": 18,
+    "triangle_count": 33397,
+    "selected_triangles_by_surface": [
+      624,
+      1440,
+      4608
+    ],
+    "surface_overrides_before": 0,
+    "surface_overrides_after": 3,
+    "all_source_arrays_mesh_refs_transforms_exact": true,
+    "new_uv_or_normal_attributes": 0,
+    "mast_palm_stakes_shared_material_unchanged": true
+  },
+  "same_camera_lighting": "Identical ambient .34 sun .64 shadow enabled bias .15 normal bias .7; V1/V2/V3 baselines pixel-identical at all cameras",
+  "images": {
+    "jahazi_hull_v3_after_front_detail.png": "fa5518e9cebaea2c68713148e90b6e919cad1f897024332b026aa62e62da2134",
+    "jahazi_hull_v3_before_front_detail.png": "e721f29ada3ef4c3ba302c99893aa4d7273c31b0ca0a237eafcb9d6f4796e026",
+    "jahazi_hull_v3_after_front_full.png": "0cf4e8fa9bd2ecfbd06c4ac338eb9d1280ac7e8c97c584520b03871ada864e4f",
+    "jahazi_hull_v3_after_front_close.png": "e5154442e10333678a516555d900bb94adea72e9180d80d7df4530437b3265e3",
+    "jahazi_hull_v3_before_front_close.png": "87d66fddd24cd69c8cedd2f1a944a4427dac2ccd664232aa6238af2aa935b6c2",
+    "jahazi_hull_v3_before_front_full.png": "0cd561fe5e4c059fff1fc1a63643e37ecd4b82f30832537a5385971034e8de82"
+  },
+  "pairs": {
+    "full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 24644,
+      "changed_pixels_over8": 22130,
+      "max_delta": 87,
+      "bbox_delta_over8_exclusive": [
+        276,
+        420,
+        641,
+        558
+      ],
+      "v1_v2_v3_baseline_pixel_exact": true
+    },
+    "close": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 228985,
+      "changed_pixels_over8": 205484,
+      "max_delta": 98,
+      "bbox_delta_over8_exclusive": [
+        0,
+        210,
+        900,
+        570
+      ],
+      "v1_v2_v3_baseline_pixel_exact": true
+    },
+    "detail": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 357343,
+      "changed_pixels_over8": 318406,
+      "max_delta": 91,
+      "bbox_delta_over8_exclusive": [
+        0,
+        66,
+        900,
+        600
+      ],
+      "v1_v2_v3_baseline_pixel_exact": true
+    }
+  },
+  "visual_conclusion": "V3 measured correction restores clear horizontal plank grain and vertical rib grain, worn matte timber and darker relative lower panels, unlike flat/clipped V2. This is a visible material-only improvement on verified source roles. Whole original Jahazi still stylized: unchanged bright separate carved plank joint strips, flat mast/sail, blocky geometry; no final photoreal/commercial or gameplay claim. No source mesh/UV/rig/other material changes."
+}

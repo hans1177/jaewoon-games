@@ -41,4 +41,4 @@ func _ready()->void:
 	for i in 4:await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var tag:= ("after" if "after" in args else "before")+("_back" if "back" in args else "_front")+("_detail" if "detail" in args else ("_close" if "close" in args else "_full"))
-	var img:=get_viewport().get_texture().get_image();assert(img.save_png("user://jahazi_hull_v2_"+tag+".png")==OK);print("SAVED ",tag," ",img.get_size());get_tree().quit()
+	var img:=get_viewport().get_texture().get_image();assert(img.save_png("user://jahazi_hull_v3_"+tag+".png")==OK);print("SAVED ",tag," ",img.get_size());get_tree().quit()

@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://wood_luminance.gdshaderinc"
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // Directional source component grain; vertex-ID lookup has no geometry deformation.
 uniform vec4 timber_base : source_color=vec4(.33,.19,.08,1.0);
@@ -15,10 +16,10 @@ void fragment(){
  float folded=1.-abs(2.*fract(fiber.y)-1.);
  vec2 uv=vec2(fiber.x,.30+.60*folded);
  vec3 tex=texture(wood_diff,uv).rgb;
- float g=dot(tex,vec3(.2126,.7152,.0722));
+ float norm_grain=wood_normalized_luminance(tex,OUTPUT_IS_SRGB,.06101564645,.03946137238,.090528272995);
  float relief=texture(wood_disp,uv).r;
  float r=texture(wood_rough,uv).r;
- float detail=clamp((g-.061)*10.5,-.39,.52)+(relief-.49)*.36;
+ float detail=.26*norm_grain+(relief-.49)*.20;
  float weather=n2(vec2(local_pos.y*1.5,local_pos.z*2.0)+vec2(step(0.,local_pos.x)*7.,fiber.w*5.));
  float dry=smoothstep(.7,1.8,local_pos.z)*(.35+.65*weather);
  float wet=(1.-smoothstep(-.15,.55,local_pos.z))*(.55+.45*weather);

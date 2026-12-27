@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://wood_luminance.gdshaderinc"
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // Exact Jahazi outer hull source local Y fore-aft, Z height. No geometry deformation.
 uniform vec4 teak_base : source_color = vec4(.49,.31,.14,1.0);
@@ -24,18 +25,18 @@ void fragment(){
  float folded=1.-abs(2.*along-1.);
  vec2 uv=vec2((board+.065+.87*u)/5.,.29+.62*folded);
  vec3 photo=texture(wood_diff,uv).rgb;
- float grey=dot(photo,vec3(.2126,.7152,.0722));
+ float norm_grain=wood_normalized_luminance(photo,OUTPUT_IS_SRGB,.06101564645,.03946137238,.090528272995);
  float relief=texture(wood_disp,uv).r;
  float rough=texture(wood_rough,uv).r;
  // Teak tone preserved; old photo intensity controls grain rather than copying grey board paint.
- float grain=clamp((grey-.061)*12.0,-.42,.55);
+ float grain=.26*norm_grain;
  float macro=n2(vec2(p.y*.73,level*.84)+vec2(side*10.,2.6));
  float row_tone=mix(.88,1.09,hash2(vec2(row,side+11.)));
  float damp=(1.-smoothstep(.25,2.15,level))*(.55+.45*n2(vec2(p.y*1.2,side+5.)));
  float dry=smoothstep(3.4,5.95,level)*(.38+.62*macro);
  // Relative lower/upper exposure bands, not claimed exact game waterline.
  vec3 base=mix(teak_base.rgb,vec3(dot(teak_base.rgb,vec3(.2126,.7152,.0722))),.13);
- base*=row_tone*(1.02+grain+(relief-.49)*.40)*(.92+.15*macro);
+ base*=row_tone*(.94+grain+(relief-.49)*.20)*(.92+.15*macro);
  base*=1.-.17*damp;
  base=mix(base,base*vec3(1.18,1.18,1.06)+vec3(.012,.009,.004),dry*.55);
  float edge=min(u,1.-u);float aa=max(fwidth(edge),.003);
