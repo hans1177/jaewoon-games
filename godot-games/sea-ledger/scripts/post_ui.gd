@@ -11,9 +11,13 @@ var list: VBoxContainer
 var sheet: VBoxContainer
 var paper: PanelContainer
 var sel := {}
+var env_art := {}                    # 봉투 원화(그리는 순간에 읽으면 흰 네모가 되므로 붙잡아 둔다)
 var note := ""                       # 방금 답한 결과
 
 func _ready() -> void:
+	for i in range(1, 6):
+		var ep := "res://assets/post/env_%d.png" % i
+		if ResourceLoader.exists(ep): env_art[i] = load(ep)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var nar := UISkin.small()
@@ -102,7 +106,7 @@ func _info(b: Dictionary) -> Array:   # [보낸 이, 제목]
 		"m": return [GameState.captain_name(), Post.tr_(str(Post.home().mine.title))]
 		"w": return [L.t("PO_COURT", {"nation": GameState.nation_name(str(b.id))}), Post.tr_(str(Post.data().works[str(b.id)].title))]
 	var q: Dictionary = GameState.Quests.by_id(str(b.id))
-	return [L.t("PO_GUILD" if int(b.tier) == 3 else "PO_FROM", {"port": GameState.port_name(str(b.port))}), str(q.get("name", ""))]
+	return [L.t("PO_GUILD" if int(b.tier) == 3 else "PO_FROM", {"port": GameState.port_name(str(b.port))}), GameState.Quests.text(q, "name")]
 
 func _refresh() -> void:
 	var nar := UISkin.small()
@@ -141,6 +145,7 @@ func _wrap(s: String, px: int, c: Color, head := false) -> Label:
 
 func _paper(tier: int, nar: bool) -> StyleBox:
 	var p := "res://assets/post/paper_%d.webp" % tier
+	if str(sel.get("k", "")) == "f" and ResourceLoader.exists("res://assets/letters/paper.webp"): p = "res://assets/letters/paper.webp"   # 아버지의 편지지
 	if ResourceLoader.exists(p):
 		var b := StyleBoxTexture.new()
 		b.texture = load(p)
@@ -188,9 +193,8 @@ func _envelope(b: Dictionary, nar: bool) -> Control:
 func _seal(b: Button, tier: int, st: int) -> void:
 	var h := b.size.y
 	var r := Rect2(6, 6, h * 1.05, h - 12)
-	var p := "res://assets/post/env_%d.png" % tier
-	if ResourceLoader.exists(p):
-		var tx: Texture2D = load(p)
+	if env_art.has(tier):
+		var tx: Texture2D = env_art[tier]
 		var k := minf(r.size.x / tx.get_width(), r.size.y / tx.get_height())
 		var sz := tx.get_size() * k
 		b.draw_texture_rect(tx, Rect2(r.get_center() - sz * 0.5, sz), false, Color(1, 1, 1, 0.55 if st >= 2 else 1.0))
@@ -310,7 +314,7 @@ func _note(nar: bool) -> void:
 func _quest(nar: bool) -> void:   # 원판 의뢰: 사연을 전하고 의뢰판으로 이어 준다(조건·보상은 의뢰판이 정본)
 	var q: Dictionary = GameState.Quests.by_id(str(sel.id))
 	if q.is_empty(): return
-	sheet.add_child(_wrap(str(q.get("hook", "")) if str(q.get("hook", "")) != "" else str(q.get("summary", "")), 15 if nar else 20, INK))
+	sheet.add_child(_wrap(GameState.Quests.text(q, "hook") if GameState.Quests.text(q, "hook") != "" else GameState.Quests.text(q, "summary"), 15 if nar else 20, INK))
 	sheet.add_child(_wrap(L.t("Q_REWARD", {"coins": int(q.get("rewardCoins", 0)), "fame": int(q.get("rewardFame", 0))}), 14 if nar else 18, Color(0.50, 0.32, 0.08), true))
 	if GameState.quests_done.has(str(q.id)):
 		sel.st = 2

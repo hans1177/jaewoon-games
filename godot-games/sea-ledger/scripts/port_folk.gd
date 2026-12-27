@@ -342,12 +342,18 @@ func _add(i: int) -> void:
 	m.scale *= 1.12   # 건물·노점이 실물보다 커서 조금 키운다
 	var f := {"m": m, "job": str(j[0]), "home": m.position, "yaw": deg_to_rad(j[3]), "t": rng.randf_range(0.0, 3.0), "step": 0, "goal": m.position, "v": 0.0}
 	folk.append(f)
+	if f.job == "talk":   # 마주 선 이가 말 상대
+		for o in folk:
+			if o != f and o.job == "talk" and o.m.position.distance_to(m.position) < 3.0:
+				f.pal = o
+				o.pal = f
 	match f.job:
 		"sweep", "hammer", "saw", "rope": m.play(f.job, 0.0)
 		"fish": m.play("fish_reel", 0.0)
 		"talk": m.play(["talk", "idle_b"][i % 2], 0.0)
 		"guard": m.play("idle", 0.0)
 		_: m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.0)
+	m.alive(Callable(), true)
 	if m.anim.current_animation != "": m.anim.seek(rng.randf() * m.anim.current_animation_length, true)
 	match f.job:   # 일감
 		"hammer": _box(m.position + m.basis.z * 0.62, Vector3(1.0, 0.72, 0.6), f.yaw)
@@ -430,6 +436,7 @@ func _turn(f: Dictionary, yaw: float, d: float) -> void:
 func _live(f: Dictionary, d: float) -> void:
 	var m = f.m
 	f.t -= d
+	if f.has("pal"): m.body.friend = f.pal.m
 	match f.job:
 		"talk":   # 말하고, 듣고, 팔짱 끼고. 번갈아 가며
 			if f.t <= 0.0:

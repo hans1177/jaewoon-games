@@ -9,6 +9,7 @@ var gaze := Vector3.INF               # 바라볼 곳(세계 좌표)
 var rise := 0.0                       # 주저앉은 만큼을 이만큼 일으킨다
 var tired := 0.0                      # 숨찬 정도 0~1
 var on := 1.0
+var sway := Vector3.ZERO                # 골반을 옮긴 만큼(짝다리)
 var look := Vector2.ZERO
 var lift := Vector2.ZERO
 var sink := 0.0
@@ -68,6 +69,7 @@ func _legs(d: float) -> void:
 	var drop: float = maxf(0.0, float(rest.pelvis.y) * float(man.skel.motion_scale) - pp.y - 0.02)
 	sink = lerpf(sink, drop * rise + minf(0.0, minf(lift.x, lift.y)) * 0.85, 1.0 - exp(-d * 14.0))
 	pp.y += sink * on
+	pp += sway * on
 	sk.set_bone_pose_position(pb, pp)
 	for i in 2:
 		var s: String = "lr"[i]
@@ -128,10 +130,10 @@ func _torso(d: float, st: String) -> void:
 	var yaw := look.x * on * (0.45 if act else 1.0)
 	var pit := look.y * on
 	var br := sin(t * lerpf(1.7, 4.2, tired)) * lerpf(0.012, 0.045, tired) * (0.3 if act else 1.0)
-	var sway := sin(t * 0.63) * 0.014 * (0.0 if act else 1.0)
+	var rock := sin(t * 0.63) * 0.014 * (0.0 if act else 1.0)
 	for q in [["spine_02", 0.14, 0.16, 0.45], ["spine_03", 0.18, 0.20, 0.55], ["neck_01", 0.26, 0.26, -0.25], ["head", 0.34, 0.34, -0.45]]:
 		var x := Vector3(cos(yaw), 0, -sin(yaw))
-		var r := Quaternion(Vector3.UP, yaw * q[1] + sway) * Quaternion(x, -pit * q[2] - br * q[3])
+		var r := Quaternion(Vector3.UP, yaw * q[1] + rock) * Quaternion(x, -pit * q[2] - br * q[3])
 		var j: Vector3 = jolt * float(q[3]) * on
 		if j.length() > 0.0005: r = Quaternion(j.normalized(), minf(j.length(), 0.6)) * r
 		_turn(q[0], r)

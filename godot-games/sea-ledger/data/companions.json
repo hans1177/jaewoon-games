@@ -1,0 +1,470 @@
+{
+ "groups": {
+  "beast": "맹수",
+  "dog": "개",
+  "raptor": "맹금류"
+ },
+ "kinds": [
+  {
+   "base": {
+    "loyalty": 7,
+    "power": 4,
+    "sense": 7,
+    "speed": 6
+   },
+   "desc": "흔적을 쫓고 적의 발목을 문다. 사냥과 탐험의 오랜 짝.",
+   "group": "dog",
+   "hunt": 8,
+   "id": "hound",
+   "kennel": 1,
+   "name": "사냥개",
+   "names": [
+    "브루노",
+    "렉스",
+    "발도",
+    "세라",
+    "토르"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 8,
+    "power": 8,
+    "sense": 5,
+    "speed": 4
+   },
+   "desc": "육중한 경비견. 적을 밀어붙이고 쓰러진 선원 곁을 지킨다.",
+   "group": "dog",
+   "hunt": 20,
+   "id": "mastiff",
+   "kennel": 1,
+   "name": "마스티프",
+   "names": [
+    "볼드",
+    "타이탄",
+    "그레타",
+    "모르스"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 5,
+    "power": 4,
+    "sense": 8,
+    "speed": 9
+   },
+   "birds": 6,
+   "desc": "하늘에서 숨은 적과 길을 찾는다. 귀족의 매사냥으로 이름난 새.",
+   "group": "raptor",
+   "id": "falcon",
+   "kennel": 2,
+   "name": "송골매",
+   "names": [
+    "세이커",
+    "바람",
+    "루나",
+    "아퀼라"
+   ],
+   "role": "scholar"
+  },
+  {
+   "base": {
+    "loyalty": 5,
+    "power": 6,
+    "sense": 8,
+    "speed": 7
+   },
+   "birds": 12,
+   "desc": "숲속 사냥의 명수. 낮게 파고들어 적의 눈을 어지럽힌다.",
+   "group": "raptor",
+   "id": "goshawk",
+   "kennel": 2,
+   "name": "참매",
+   "names": [
+    "해동청",
+    "보라",
+    "칼리",
+    "페레"
+   ],
+   "role": "scholar"
+  },
+  {
+   "base": {
+    "loyalty": 4,
+    "power": 8,
+    "sense": 9,
+    "speed": 7
+   },
+   "birds": 20,
+   "desc": "바다 위를 도는 큰 수리. 높은 곳에서 지형을 읽어 해도를 돕는다.",
+   "group": "raptor",
+   "id": "eagle",
+   "kennel": 3,
+   "name": "흰꼬리수리",
+   "names": [
+    "오딘",
+    "하늘",
+    "에르네"
+   ],
+   "role": "scholar",
+   "species": "seaeagle"
+  },
+  {
+   "base": {
+    "loyalty": 4,
+    "power": 8,
+    "sense": 7,
+    "speed": 7
+   },
+   "desc": "늑대 피가 섞인 북방의 개. 겁 없이 맹수와 맞선다.",
+   "group": "beast",
+   "hunt": 25,
+   "id": "wolfdog",
+   "kennel": 3,
+   "name": "늑대개",
+   "names": [
+    "펜리르",
+    "스콜",
+    "아르테"
+   ],
+   "role": "warrior",
+   "species": "wolf"
+  },
+  {
+   "base": {
+    "loyalty": 3,
+    "power": 7,
+    "sense": 7,
+    "speed": 10
+   },
+   "desc": "무굴·페르시아 궁정이 사냥에 데리고 다닌 치타. 눈 깜짝할 새 돌진한다.",
+   "group": "beast",
+   "hunt": 30,
+   "id": "cheetah",
+   "kennel": 3,
+   "name": "사냥 치타",
+   "names": [
+    "바하두르",
+    "시린",
+    "자파르"
+   ],
+   "role": "warrior",
+   "species": "cheetah"
+  },
+  {
+   "base": {
+    "loyalty": 6,
+    "power": 4,
+    "sense": 6,
+    "speed": 9
+   },
+   "desc": "잉글랜드의 시각 사냥개. 깊은 가슴과 긴 다리로 누구보다 빨리 달린다.",
+   "group": "dog",
+   "hunt": 10,
+   "id": "greyhound",
+   "kennel": 1,
+   "name": "그레이하운드",
+   "names": [
+    "윈드",
+    "애로",
+    "릴리"
+   ],
+   "region": [
+    "north_sea"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 7,
+    "power": 5,
+    "sense": 10,
+    "speed": 4
+   },
+   "desc": "성 위베르 수도원의 후각 사냥개. 며칠 지난 흔적도 놓치지 않는다.",
+   "group": "dog",
+   "hunt": 10,
+   "id": "bloodhound",
+   "kennel": 1,
+   "name": "블러드하운드",
+   "names": [
+    "위베르",
+    "노아",
+    "뤼크"
+   ],
+   "region": [
+    "atlantic_europe"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 7,
+    "power": 4,
+    "sense": 8,
+    "speed": 7
+   },
+   "desc": "사냥감을 찾으면 한 발을 든 채 꼼짝 않고 가리킨다.",
+   "group": "dog",
+   "hunt": 12,
+   "id": "pointer",
+   "kennel": 1,
+   "name": "포인터",
+   "names": [
+    "펠로",
+    "돈",
+    "비타"
+   ],
+   "region": [
+    "atlantic_europe",
+    "mediterranean"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 9,
+    "power": 4,
+    "sense": 7,
+    "speed": 6
+   },
+   "desc": "덤불을 헤치고 물가에서 새를 몰아내는 다정한 개.",
+   "group": "dog",
+   "hunt": 8,
+   "id": "spaniel",
+   "kennel": 1,
+   "name": "스패니얼",
+   "names": [
+    "로사",
+    "핀",
+    "벨라"
+   ],
+   "region": [
+    "atlantic_europe"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 6,
+    "power": 4,
+    "sense": 8,
+    "speed": 9
+   },
+   "desc": "사막 유목민의 사냥개. 귀와 꼬리에 긴 장식털, 모래 위를 날듯 달린다.",
+   "group": "dog",
+   "hunt": 12,
+   "id": "saluki",
+   "kennel": 1,
+   "name": "살루키",
+   "names": [
+    "파라",
+    "자이드",
+    "누르"
+   ],
+   "region": [
+    "red_sea"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 6,
+    "power": 6,
+    "sense": 6,
+    "speed": 8
+   },
+   "desc": "러시아 귀족의 늑대 사냥개. 길고 곱슬한 털과 긴 주둥이.",
+   "group": "dog",
+   "hunt": 15,
+   "id": "borzoi",
+   "kennel": 2,
+   "name": "보르조이",
+   "names": [
+    "볼카",
+    "미샤",
+    "나타샤"
+   ],
+   "region": [
+    "north_sea"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 10,
+    "power": 6,
+    "sense": 8,
+    "speed": 6
+   },
+   "desc": "조선 남쪽 섬의 사냥개. 영리하고 주인을 끝까지 따른다.",
+   "group": "dog",
+   "hunt": 10,
+   "id": "jindo",
+   "kennel": 1,
+   "name": "진돗개",
+   "names": [
+    "백구",
+    "황구",
+    "누렁이"
+   ],
+   "region": [
+    "east_asia"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 9,
+    "power": 7,
+    "sense": 7,
+    "speed": 5
+   },
+   "desc": "일본 북쪽 산지의 큰 사냥개. 두꺼운 털로 눈 속에서도 곰을 쫓는다.",
+   "group": "dog",
+   "hunt": 12,
+   "id": "akita",
+   "kennel": 1,
+   "name": "아키타",
+   "names": [
+    "하치",
+    "유키",
+    "타로"
+   ],
+   "region": [
+    "east_asia"
+   ],
+   "role": "warrior"
+  },
+  {
+   "base": {
+    "loyalty": 6,
+    "power": 5,
+    "sense": 8,
+    "speed": 8
+   },
+   "birds": 8,
+   "desc": "아라비아 매사냥의 주인공. 사막 위 낮게 날며 사냥감을 몰아붙인다.",
+   "group": "raptor",
+   "id": "saker",
+   "kennel": 2,
+   "name": "세이커매",
+   "names": [
+    "사크르",
+    "하리스",
+    "알바"
+   ],
+   "region": [
+    "red_sea",
+    "south_asia"
+   ],
+   "role": "scholar"
+  },
+  {
+   "base": {
+    "loyalty": 6,
+    "power": 3,
+    "sense": 8,
+    "speed": 9
+   },
+   "birds": 5,
+   "desc": "작고 날쌘 매. 덤불 사이로 순식간에 방향을 바꾼다.",
+   "group": "raptor",
+   "id": "sparrowhawk",
+   "kennel": 2,
+   "name": "새매",
+   "names": [
+    "제비",
+    "키티",
+    "핀치"
+   ],
+   "role": "scholar"
+  },
+  {
+   "base": {
+    "loyalty": 5,
+    "power": 7,
+    "sense": 9,
+    "speed": 8
+   },
+   "birds": 18,
+   "desc": "조선이 귀하게 여긴 흰 매. 높은 하늘을 돌다 번개처럼 내리꽂는다.",
+   "group": "raptor",
+   "id": "gyrfalcon",
+   "kennel": 3,
+   "name": "해동청",
+   "names": [
+    "보라매",
+    "설매",
+    "송골"
+   ],
+   "region": [
+    "east_asia"
+   ],
+   "role": "scholar"
+  },
+  {
+   "base": {
+    "loyalty": 4,
+    "power": 9,
+    "sense": 8,
+    "speed": 6
+   },
+   "birds": 20,
+   "desc": "중앙아시아 초원의 독수리 사냥꾼이 기르던 큰 수리. 여우도 낚아챈다.",
+   "group": "raptor",
+   "id": "golden_eagle",
+   "kennel": 3,
+   "name": "검독수리",
+   "names": [
+    "베르쿠트",
+    "알탄",
+    "카라"
+   ],
+   "region": [
+    "red_sea",
+    "south_asia"
+   ],
+   "role": "scholar"
+  },
+  {
+   "base": {
+    "loyalty": 4,
+    "power": 6,
+    "sense": 8,
+    "speed": 8
+   },
+   "desc": "귀끝에 검은 술이 달린 사냥 고양이. 인도·페르시아 궁정이 새 사냥에 썼다.",
+   "group": "beast",
+   "hunt": 25,
+   "id": "caracal",
+   "kennel": 3,
+   "name": "카라칼",
+   "names": [
+    "시야",
+    "라일라",
+    "바바"
+   ],
+   "region": [
+    "south_asia",
+    "red_sea"
+   ],
+   "role": "warrior"
+  }
+ ],
+ "max": 8,
+ "stat_names": {
+  "loyalty": "충성",
+  "power": "힘",
+  "sense": "감각",
+  "speed": "속도"
+ },
+ "stats": [
+  "power",
+  "speed",
+  "sense",
+  "loyalty"
+ ]
+}

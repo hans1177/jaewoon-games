@@ -747,6 +747,33 @@ func _smoke_life() -> Array:
 	check.call("pairs fit", tally[3] <= 10)
 	var TR = load("res://scripts/duel_rules.gd")
 	check.call("duel rank", TR.rank(4, 14).k == "legend" and TR.rank(0, 1).k == "pair" and TR.rank(0, 2).k == "match" and TR.rank(2, 14).k == "bust" and TR.rank(18, 19).v > TR.rank(0, 1).v)
+	var VG = load("res://scripts/village.gd")
+	var ng: Array = [G.nation_id, G.port_id]
+	var vb := 0
+	for nid in G.Saga.data().opening.nations:
+		G.nation_id = nid
+		G.port_id = G.start_port(nid)
+		for s in VG.steps() + [{"id": "end", "before": VG.data().end.pages, "after": []}]:
+			for p in s.before + s.after:
+				if VG.say(str(p.text)).contains("{"): vb += 1
+			if str(s.id) != "end" and not (ResourceLoader.exists("res://scripts/%s.gd" % VG.job(str(s.id))[0]) and VG.face(str(s.id)) != null): vb += 1
+	G.nation_id = ng[0]
+	G.port_id = ng[1]
+	var broken: Array = []   # 모든 스크립트가 열리는지(글자 하나 틀려도 그 화면은 통째로 안 뜬다)
+	for sf in DirAccess.get_files_at("res://scripts"):
+		if sf.ends_with(".gd"):
+			var sg: Variant = load("res://scripts/" + sf)
+			if not sg is GDScript or not (sg as GDScript).can_instantiate(): broken.append(sf)
+	if not broken.is_empty(): print("BROKEN ", broken)
+	check.call("scripts open", broken.is_empty())
+	check.call("village text", vb == 0 and VG.steps().size() == 8)
+	VG.begin()
+	VG.learn("catch", true)
+	VG.learn("cook", false)
+	check.call("village steps", VG.live() and VG.at() == 2 and VG.got("catch") and not VG.got("cook"))
+	VG.leave()
+	check.call("village off", not VG.live())
+	G.saga["village"] = {}
 	var AB = load("res://scripts/album.gd")
 	var sk: String = AB.sketch("lisbon", rg)
 	check.call("album", AB.LANDS.all(func(l): return AB.count(l)[1] >= 8) and sk != "" and AB.step(sk) == 1 and AB.hint(sk) != "" and AB.back() == "europe")
@@ -1383,6 +1410,7 @@ func _build_hud() -> void:
 	ring.size = Vector2(94, 94)
 	hud_face.append(ring)
 	layer.add_child(ring)
+	for n in [hud_panel, face, ring]: n.add_to_group("sea_hud")   # 이야기 장면 동안 잠시 사라지는 것들
 	# [모바일 대비] 터치 조작 + 마우스 겸용. 터치 기기에서 마우스 흉내 입력을 켠다.
 	touch = load("res://scripts/touch_controls.gd").new()
 	layer.add_child(touch)
@@ -1859,6 +1887,15 @@ func _shot_ui(what: String) -> void:
 		var cd: Dictionary = GameState.card_def(k)
 		r.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(k), "rarity": "Legendary", "rarity_name": GameState.rarity_name("Legendary"), "desc": GameState.card_desc(k), "icon": UISkin.icon("column"), "why": Explore.why_at(k, str(Explore.where(k).name)), "coins": int(cd.coins), "fame": int(cd.fame), "xp": 45})
 		r.tw.custom_step(30.0)
+	elif what.begins_with("explore_walk"):   # 촬영: 함께 걷기(영상). explore_walk_fight 면 끝에서 싸움까지
+		GameState.discovered.clear()
+		var es: Dictionary = Explore.at("lisbon")[3]
+		var ev = load("res://scripts/explore_view.gd").new()
+		layer.add_child(ev)
+		ev.open(GameState.explore_begin(es, func(): return 0.1))
+		GameState.no_fight = not what.ends_with("fight")
+		for i in 3: get_tree().create_timer(3.0 + i * 6.0).timeout.connect(func(): if is_instance_valid(ev): ev._go())
+		wait = 100000
 	elif what == "explore":
 		GameState.discovered.clear()
 		var s: Dictionary = Explore.at("lisbon")[3]
@@ -2158,6 +2195,22 @@ func _shot_ui(what: String) -> void:
 		var tv: Control = market._open_table(what.get_slice("_", 1))
 		tv.auto = what.ends_with("_auto")
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 100
+	elif what.begins_with("village"):   # 촬영: village_<몇 번째>[_play] · village_end
+		GameState.new_game(OS.get_environment("NAT") if OS.has_environment("NAT") else "portugal")
+		var VG = load("res://scripts/village.gd")
+		VG.begin()
+		var vn: int = 8 if what.contains("end") else int(what.get_slice("_", 1))
+		for i in vn: VG.learn(str(VG.steps()[i].id), true)
+		ledger_ui.visible = false
+		map_btn.visible = false
+		market.visible = true
+		market.open(GameState.port_id)
+		await get_tree().process_frame
+		var vu: Control = market.open_village()
+		if what.ends_with("_play"):
+			vu.auto = true
+			vu._work(VG.steps()[vn])
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 60
 	elif what.begins_with("album"):   # 촬영: album · album_<대륙> · album_look
 		GameState.new_game("portugal")
 		ledger_ui.visible = false

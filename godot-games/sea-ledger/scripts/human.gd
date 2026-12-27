@@ -610,9 +610,13 @@ func _skirts() -> Array:   # 펄럭이는 조각들
 ## 살아 있는 몸놀림(발 디디기·바라보기·밀림·숨). alive() 를 부른 사람만 쓴다
 const Body = preload("res://scripts/body_layer.gd")
 var body: Body
-func alive(ground := Callable()) -> void:
-	body = Body.new(self)
+func alive(ground := Callable(), easy := false) -> void:   # easy = 서 있는 주민(손 자세·짝다리까지)
+	body = (load("res://scripts/work_moves.gd") if easy else Body).new(self)
 	body.ground = ground
+	if easy and body.book().has(_state):   # 하던 일을 엔진이 이어받는다
+		var s := _state
+		_state = ""
+		play(s)
 
 ## 동작을 직접 한 칸씩 넘긴다: 먼저 녹화 자세를 놓고, 그 위에 몸놀림을 얹는다.
 ## (전에는 얹은 것이 다음 장면에 지워지거나, 동작이 끝난 뒤 계속 쌓여 골격이 틀어졌다)
@@ -679,6 +683,9 @@ func _tool(k: String) -> void:
 ## 도구는 손바닥 가운데에. 두 손 도구는 자루가 양손을 지나고, 일하는 끝은 아래쪽(낚싯대는 앞쪽)으로 간다
 func _tool_tick() -> void:
 	if tool_at == null: return
+	if body and body.get("tool_on"):
+		tool_at.transform = body.tool_x
+		return
 	var c: Array = []
 	var ax := Vector3.UP
 	for sd in ["r", "l"]:
@@ -711,6 +718,13 @@ func play(s: String, blend := 0.35) -> void:
 	var clip := s
 	_wind_at = -1.0
 	_go = 0.0
+	if body and body.has_method("begin") and body.begin(s):   # 일하는 동작은 움직임 엔진이 푼다
+		_state = s
+		pace = 1.0
+		anim.speed_scale = 1.0
+		anim.play("idle", blend)
+		grip()
+		return
 	if s == "hit" and randf() < 0.5: clip = "hit_head"
 	if s == "block" and FAMILY.get(look.arms, "") == "shield": clip = "block_shield"
 	var h: String = str(ARMS[look.arms][3])

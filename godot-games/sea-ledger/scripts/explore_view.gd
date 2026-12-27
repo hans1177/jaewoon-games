@@ -19,6 +19,9 @@ var t := 0.0
 var busy := false
 var fought := false
 var war: Control
+const Life = preload("res://scripts/explore_life.gd")
+var life: Node3D            # 함께 걷는 주인공·개·동료와 그 땅의 짐승
+const BACK := 4.6          # 카메라가 주인공 뒤로 물러난 거리
 
 
 func open(r: Dictionary) -> void:
@@ -36,6 +39,9 @@ func open(r: Dictionary) -> void:
 	cam = Camera3D.new()
 	cam.fov = 60.0
 	vp.add_child(cam)
+	life = Life.new()
+	ex.add_child(life)
+	life.setup(ex, z - BACK, nar, str(run.site.port))
 	_place()
 	var plate := PanelContainer.new()
 	plate.add_theme_stylebox_override("panel", UISkin.plate(nar))
@@ -74,7 +80,7 @@ func _labels() -> void:
 func _place() -> void:
 	var x: float = ex.path_x(z)
 	var y: float = maxf(ex.ground(x, z), ex.ground(x, z - 1.0))
-	cam.position = Vector3(x, y + 1.9 + sin(t * 7.0) * 0.035 * clampf(absf(goal_z - z), 0.0, 1.0), z)
+	cam.position = Vector3(x + 0.95, y + 2.15 + sin(t * 7.0) * 0.020 * clampf(absf(goal_z - z), 0.0, 1.0), z)
 	var look := Vector3(ex.path_x(z - 16.0) - (4.0 if stage >= stages else 1.2), y + 1.55, z - 16.0)
 	cam.look_at(look)
 	cam.rotation.z += sin(t * 0.7) * 0.004
@@ -83,9 +89,11 @@ func _place() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	if ex and war == null:
-		z = move_toward(z, goal_z, delta * 5.0)
+		life.goal = goal_z - BACK
+		z = lerpf(z, life.hero.position.z + BACK, 1.0 - exp(-4.0 * delta))   # 주인공을 부드럽게 따라간다
 		_place()
-		ex.wild.part(0, cam.position, 1.5, clampf(absf(goal_z - z), 0.35, 1.0))
+		ex.wild.part(0, life.hero.position, 0.9, clampf(absf(goal_z - z), 0.35, 1.0))
+		if life.dog: ex.wild.part(1, life.dog.position, 0.6, 0.7)
 
 
 func _go() -> void:
@@ -95,12 +103,18 @@ func _go() -> void:
 		stage += 1
 		goal_z = 8.0 - (22.0 / stages) * (stage - 1)
 		_labels()
+		life.stage(goal_z - BACK)
 		ex.wild.startle(Vector3(ex.path_x(z - 16.0) + 5.0, 0, z - 16.0))   # 발소리에 새가 날아오른다
 		return
 	if not fought and int(run.site.get("minLevel", 1)) >= 1 and not GameState.no_fight:   # 원본: 탐험지 위험도 = minLevel
 		_fight()
 		return
 	busy = true
+	go.disabled = true
+	back_btn.disabled = true
+	await get_tree().create_timer(life.search()).timeout   # 숙여 살피고 주워 든다
+	if not is_inside_tree(): return
+	life.rest()
 	var out: Dictionary = GameState.explore_finish(run, func(): return randf())
 	go.disabled = true
 	back_btn.disabled = true
@@ -122,11 +136,16 @@ func _fight() -> void:
 	go.get_parent().visible = false
 	head.get_parent().visible = false
 	var zc := z - 9.0
+	life.alarm(life.hero.position)
+	var from: Dictionary = life.places()
+	life.hand_over(true)
 	war = load("res://scripts/land_battle.gd").new()
 	war.beast = str(run.get("beast", ""))
 	add_child(war)
 	war.open(ex, cam, Vector3(ex.path_x(zc), 0, zc), int(run.site.get("minLevel", 1)), str(run.site.port), {"site": "looter", "min": "mine", "zoo": "wolves", "bot": "bandit", "relic": "looter"}.get(ex.theme, "giant"))
+	war.start_from(from)
 	war.ended.connect(func(win: bool):
+		life.back_from(war)
 		war.close()
 		war = null
 		cam.h_offset = 0.0

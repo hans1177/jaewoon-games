@@ -40,6 +40,8 @@ func play(s: Dictionary) -> void:
 	pages = s.pages
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	get_tree().set_group("sea_hud", "modulate", Color(1, 1, 1, 0))
+	tree_exiting.connect(func(): get_tree().set_group("sea_hud", "modulate", Color.WHITE))
 	var vs := get_viewport_rect().size
 	nar = vs.y < 480.0
 	plate = TextureRect.new()

@@ -232,8 +232,17 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 			"alert":
 				q.play("idle", 0.25)
 				q.gaze = cam.global_position
-			"threat": q.play("growl" if str(b.sp.act) == "charge" else "idle", 0.2)
+				q.body.act("scan")
+			"threat":   # 덤비기 전 버릇: 곰은 앞발을 들고, 굽 있는 짐승은 땅을 긁고, 맹수는 낮게 노린다
+				var how := "rear" if q.id == "bear" else ("paw" if q.id in q.Body.HOOF else "")
+				q.play("idle" if how != "" else ("growl" if str(b.sp.act) == "charge" else "idle"), 0.2)
+				q.body.mood = "angry"
+				if how != "": q.body.act(how)
+				else: q.body.low = 0.8
 			"dead": q.die()
+		if st != "threat": q.body.low = 0.0
+		if st in ["graze", "walk"]: q.body.mood = "calm"
+		elif st == "flee": q.body.mood = "afraid"
 		return
 	match st:
 		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
@@ -389,6 +398,7 @@ func _ray(o: Vector3, d: Vector3, c: Vector3, r: float) -> float:
 
 func _hit(b: Dictionary, head: bool) -> void:
 	b.hp = 0 if head else int(b.hp) - 1
+	if b.beast: b.beast.body.hurt = 1.0 - float(b.hp) / maxf(1.0, float(b.sp.hp))   # 다친 짐승은 절뚝인다
 	Sfx.play("flop", 2.0, 0.7)
 	if b.hp > 0:
 		_say(L.t("HV_WOUND", {"name": str(b.sp.name)}))
@@ -444,7 +454,7 @@ func _process(d: float) -> void:
 		if next_t <= 0.0 and alive < 3 and next_i < run.spawns.size():
 			_spawn()
 			next_t = 3.0
-		if left <= 0.0 or (alive == 0 and next_i >= run.spawns.size()):
+		if left <= 0.0 or (run.get("lesson", false) and not kills.is_empty()) or (alive == 0 and next_i >= run.spawns.size()):
 			_end()
 			return
 	else:
@@ -575,7 +585,7 @@ func _end() -> void:
 	if over:
 		return
 	over = true
-	var out: Dictionary = GameState.Life.hunt_finish(run, kills, spent)
+	var out: Dictionary = GameState.Life.hunt_finish(run, kills, spent) if not run.get("lesson", false) else {"n": kills.size(), "goods": {}, "food": 0, "lost": 0}
 	var lines: Array = []
 	for k in kills:
 		lines.append(str(GameState.Life.data().species[k.id].name) + (" ★ " + L.t("HV_HEAD") if k.head else ""))

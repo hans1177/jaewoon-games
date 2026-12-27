@@ -9,6 +9,8 @@ var clips := {}
 var parts := {}
 var fur: Array = []
 var pace := 1.0
+const Body = preload("res://scripts/beast_body.gd")
+var body: Body
 var _state := ""
 var _sw := Vector3.ZERO
 var _sv := Vector3.ZERO
@@ -52,6 +54,7 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 		elif c != "die" and c != "sit": play("guard" if c in ["bite", "snap", "claw", "pounce", "growl", "hit", "stagger", "get_up", "howl"] else "idle", 0.25))
 	process_priority = 10   # 녹화 자세가 놓인 다음에 몸놀림을 얹는다
 	play("idle")
+	body = Body.new(self)
 	return self
 
 ## 덮치기의 전진(2m 남짓)을 동작에서 떼어 몸 자체를 옮긴다. 전에는 끝나면 제자리로 미끄러져 돌아왔다
@@ -194,7 +197,7 @@ func _process(d: float) -> void:
 	_sw += _sv * minf(d, 0.04)
 	var loc := global_basis.inverse() * _sw
 	for m in fur: m.set_shader_parameter("sway", loc)
-	_supple(d)
+	body.tick(d)   # 그 안에서 _supple 을 부른다
 
 
 ## 부드러운 몸놀림(녹화 동작 위에 얹는다): 돌 때 척추가 휘고, 꼬리는 늦게 따라오며 출렁이고, 가까운 사람을 바라본다
