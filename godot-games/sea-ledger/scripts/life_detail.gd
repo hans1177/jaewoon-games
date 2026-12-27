@@ -16,7 +16,7 @@ static func data() -> Dictionary:
 	return _d
 
 static func tr_(key: String, ko: String) -> String:
-	return str(_i.get(key, {}).get(L.lang, ko)) if L.lang != "ko" else ko
+	return str(_i.get(key, {}).get(L.lang, _i.get(key, {}).get(str(L.lang).substr(0, 2), ko))) if L.lang != "ko" else ko
 
 static func season(day: int) -> int:
 	return floori(maxi(0, day) / float(data().days)) % 4

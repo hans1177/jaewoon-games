@@ -1885,6 +1885,53 @@ func _shot_ui(what: String) -> void:
 			if cinema:
 				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
 			wait = 14
+	elif what.begins_with("reveal_"):   # 촬영: reveal_진행(0~1.2) — 지식카드 분류 22가지 발견 연출 모아 보기
+		var FX = load("res://scripts/reveal_fx.gd")
+		var g := GridContainer.new()
+		g.columns = 5
+		layer.add_child(g)
+		var l: Array = []
+		for f in FX.KIND:
+			var c := TextureRect.new()
+			var v := SubViewport.new()
+			v.size = Vector2i(400, 225)
+			v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			c.add_child(v)
+			c.texture = v.get_texture()
+			c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			c.custom_minimum_size = Vector2(252, 141)
+			g.add_child(c)
+			var bg := ColorRect.new()
+			bg.color = Color(0.07, 0.06, 0.09)
+			bg.size = v.size
+			v.add_child(bg)
+			var card := ColorRect.new()
+			card.color = Color(0.20, 0.13, 0.09)
+			card.size = Vector2(76, 104)
+			card.position = Vector2(162, 60)
+			v.add_child(card)
+			var x = FX.new()
+			v.add_child(x)
+			x.start(f, Rect2(card.position, card.size))
+			if not x.OVER.has(x.kind): v.move_child(x, 1)
+			x.set_process(false)
+			x.t = float(what.get_slice("_", 1)) * FX.SECONDS
+			var t := Label.new()
+			t.text = f
+			t.add_theme_font_size_override("font_size", 13)
+			v.add_child(t)
+	elif what.begins_with("chart_"):   # 촬영: chart_경도_위도_폭[_해역번호][_all]
+		var a := what.split("_")
+		for pid in ["london", "genoa", "istanbul", "alexandria", "elmina", "calicut", "havana"]: GameState.mark_visit(pid)
+		if what.ends_with("_all"):
+			for pid in GameState.data.Ports: GameState.mark_visit(pid)
+		_open_map()
+		map_ui.view_center = ChartView.merc(float(a[1]), float(a[2]))
+		map_ui.view_span = float(a[3])
+		if a.size() > 4 and a[4].is_valid_int():
+			map_ui.zone_box.visible = true
+			map_ui._pick_zone(int(a[4]))
+		map_ui.queue_redraw()
 	elif what.begins_with("work_"):   # 촬영: work_<plant|tend|harvest|orchard|craft|cook>_<물건>
 		GameState.new_game("korea" if what.ends_with("rice") else "portugal")
 		set_physics_process(true)

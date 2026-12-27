@@ -127,3 +127,5 @@
 - 생활 동작(씨뿌리기·수확·물주기·팔짱·말하기·질주 등) = Quaternius Universal Animation Library 1·2(CC0), `tools/people/daily.py`.
 - 밭 작물·사과나무·바구니·공방·부엌은 `scripts/work_view.gd` 가 만드는 자체 모양. 글·규칙은 원판 `LifeDetail.luau`(`tools/life_detail.py` 가 추출).
 - 3D 초상(`tools/people/booth.gd`): 도구만 넣었고 아직 켜지 않음. 지금 대화창 얼굴은 기존 그림.
+| data/chart.bin, data/chart_names.json, assets/ui/chart/chart_field.png, chart_zone.png | Natural Earth 10m/50m (퍼블릭 도메인, naturalearthdata.com) → tools/chart_vector.py | 해안선·강·바다 이름·산맥·사막 자리. 해역 구분은 원판 SeaAreas |
+| assets/ui/chart/chart_glyphs.png | tools/chart_glyphs.py 가 그린 자체 제작 | 산·숲·모래 언덕 그림 |
