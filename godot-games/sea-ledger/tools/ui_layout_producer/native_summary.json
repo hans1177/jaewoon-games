@@ -1,0 +1,168 @@
+{
+  "scope": "Optional native Godot4.3 design Control/Theme fixture, no real game state or transactions. Exact #22418 static layout/token profile, 24 pinned original asset blobs (#22400/#22403/current fonts), same exact shared labels. Native all 16 layouts and 3 actual button-state screenshots. Native input uses synthetic Viewport.push_input in isolated fixture; gold press once, round press once, disabled round ignores. Actual PC/phone-sized screen, no physical phone/live game. No active runtime/CI/main/paid.",
+  "actual_engine": "Godot 4.3.stable.official.77dcf97d8 Compatibility Mesa llvmpipe",
+  "captures_native": 19,
+  "exit": 0,
+  "template_count": 16,
+  "native_target_count": 104,
+  "native_label_count": 396,
+  "native_button_text_count": 40,
+  "native_round_labels_visual_only": 16,
+  "minimum_target": 44,
+  "actual_layout_errors": 0,
+  "state_pixel_deltas": {
+    "trade_ko_phone_gold_down": {
+      "changed_pixels": 6101,
+      "gt3": 5574,
+      "bounds": [
+        638,
+        299,
+        787,
+        342
+      ]
+    },
+    "trade_ko_phone_round_down": {
+      "changed_pixels": 1005,
+      "gt3": 946,
+      "bounds": [
+        736,
+        234,
+        772,
+        270
+      ]
+    },
+    "trade_ko_phone_round_off": {
+      "changed_pixels": 1012,
+      "gt3": 995,
+      "bounds": [
+        736,
+        234,
+        772,
+        270
+      ]
+    }
+  },
+  "fixture_receipt": {
+    "quest_en_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_en_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_ja_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_ja_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_ko_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_ko_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_zh_CN_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "quest_zh_CN_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 5,
+      "text_count": 23
+    },
+    "trade_en_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 8,
+      "text_count": 27
+    },
+    "trade_en_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 8,
+      "text_count": 26
+    },
+    "trade_ja_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 8,
+      "text_count": 27
+    },
+    "trade_ja_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 8,
+      "text_count": 26
+    },
+    "trade_ko_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 8,
+      "text_count": 27
+    },
+    "trade_ko_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 8,
+      "text_count": 26
+    },
+    "trade_zh_CN_desktop": {
+      "errors": [],
+      "min_target": 56,
+      "target_count": 8,
+      "text_count": 27
+    },
+    "trade_zh_CN_phone": {
+      "errors": [],
+      "min_target": 44,
+      "target_count": 8,
+      "text_count": 26
+    }
+  },
+  "proof_sha256": {
+    "static_native_phone_comparison.png": "3318e59d5e8c583617a5efeab72a671a55bbe956f80771871bf162ce28ca703f",
+    "trade_zh_CN_phone.png": "fe990be434e58eba1454b1801f13041e0b0c5479cc5dd3c4744d7922995ba197",
+    "quest_ko_desktop.png": "9e14e3c74b442632fffa2befb9b9d839cd4447a0040e81dedf1f7699305fd0c8",
+    "trade_ja_desktop.png": "fa10de22a7a977b3bb327e1ed05343512a226396221aafc584b27e0731fadef5",
+    "quest_en_phone.png": "22a04a8cd2612e9ee61c56c60f9195f386a8f8350f36659912b5e9d9cff3b1c4",
+    "trade_en_phone.png": "8e4b91bae8b1c7865a064ef44c34f61d843fb6dbb94a844a55163a95539512b8",
+    "quest_ja_phone.png": "b58dbf39ac69a2fca2ba749562fed8e569b80275648214afd7fa4ed40b2e4145",
+    "quest_ja_desktop.png": "f735b397442692c5def6cec6d123bcbbdb672c0d1dbba7883daeb626dca47bbc",
+    "trade_ko_phone.png": "088833cb4cfc7c309f59e6c841fc2b5008a076985524a2fe4450f4f86fe75118",
+    "quest_zh_CN_phone.png": "87db143a65d9d00fb7851e9ba862f05fd7d7d669df54418e39a1c87d527319e6",
+    "quest_zh_CN_desktop.png": "b98d4f813192d6327f1999b8f00779177224bd0d84a6d4741ed4da9cfdd2c625",
+    "trade_ja_phone.png": "314920b69f697eed0cb1bcfb9b5367b942a472e77effdf374aef951c33345ca6",
+    "quest_native_4language_contact.png": "5b65d48a5cf2f96dd060985a8ba7e376c3e64e003a0b9cf04cb0cd9a79d84c3e",
+    "trade_zh_CN_desktop.png": "bbe719d6d1c2e9cc5241eba04adf5860f7a5da9ccb96a5c7be112c295db2d7e0",
+    "trade_ko_phone_round_down.png": "d17964b354b080c8c635a2348043c78efe07db4b1ba9cd20773c11706fa0e3b1",
+    "native_button_states_contact.png": "993608f900ead4c38ab8353ccc1bc6643d73f276d30969bc09cda1cd21f7e146",
+    "quest_ko_phone.png": "b66231ac1640b9de1867856eec484d0b6d894606021ed31ed96aa040109ac167",
+    "trade_en_desktop.png": "c6353526362d1f738ab04da1dc76e090eac9fa1b7774ef0dc79204af9d378b5e",
+    "quest_en_desktop.png": "d73bee71d5eb00a2421d2bcd1ee3119191ccd84329f494da8771dd67c86e68af",
+    "trade_native_4language_contact.png": "d4f96a17eb80053504b1f4f0af587fe79f677eecc3e8e7b359c7eb473d05925a",
+    "trade_ko_phone_round_off.png": "1e0b4d15162d63785fe1a426c9ce22ecec75caee1ceb79de2f2ae776bd1a8a78",
+    "trade_ko_desktop.png": "e0dd5a80a0fbdfa0f45f519842155e861af16f8344850d0d98a9978718891f31",
+    "trade_ko_phone_gold_down.png": "243d0c099bd964ec0145af0212821ac5d0f7af2ce15c2f84efb24a65645c7b42"
+  }
+}
