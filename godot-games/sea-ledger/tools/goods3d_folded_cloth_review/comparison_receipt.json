@@ -1,0 +1,71 @@
+{
+  "crop_algorithm": "exact goods3d_adopt alpha>8; max side *1.08; centered 192 Lanczos",
+  "source_art_vs_old_native_iou": 0.8558065835207525,
+  "source_art_vs_v3_native_iou": 0.8747535596933187,
+  "old_vs_v3_native_iou": 0.8432120451693852,
+  "source_art_fg": 16907,
+  "old_native_fg": 19400,
+  "v3_native_fg": 17326,
+  "views": {
+    "front": {
+      "same_camera_uncropped_silhouette_iou": 0.8303430504106941,
+      "old_bounds": [
+        93,
+        117,
+        409,
+        412
+      ],
+      "v3_bounds": [
+        99,
+        122,
+        409,
+        410
+      ]
+    },
+    "left": {
+      "same_camera_uncropped_silhouette_iou": 0.8150565709312445,
+      "old_bounds": [
+        121,
+        120,
+        376,
+        400
+      ],
+      "v3_bounds": [
+        119,
+        126,
+        392,
+        377
+      ]
+    },
+    "rear": {
+      "same_camera_uncropped_silhouette_iou": 0.8223580213594479,
+      "old_bounds": [
+        89,
+        120,
+        397,
+        359
+      ],
+      "v3_bounds": [
+        98,
+        130,
+        403,
+        351
+      ]
+    },
+    "right": {
+      "same_camera_uncropped_silhouette_iou": 0.7524197265324934,
+      "old_bounds": [
+        139,
+        116,
+        361,
+        400
+      ],
+      "v3_bounds": [
+        121,
+        123,
+        382,
+        392
+      ]
+    }
+  }
+}
