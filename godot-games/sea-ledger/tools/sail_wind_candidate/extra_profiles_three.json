@@ -1,0 +1,132 @@
+{
+  "status": "REVIEW_ONLY",
+  "source_manifest": "1d2310211cfe35038bd2e36695904a024bdecf25",
+  "vessels": {
+    "pattamar": {
+      "path": "assets/ships/pattamar.glb",
+      "git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "surfaces": [
+        {
+          "node": "pattamar_sails_sail",
+          "mesh": 21,
+          "primitive": 0,
+          "material": "sail",
+          "status": "EXACT_MASK_CANDIDATE"
+        }
+      ],
+      "default": "HOLD_NEVER_DEFORM",
+      "mixed": []
+    },
+    "chola_warship": {
+      "path": "assets/ships/chola_warship.glb",
+      "git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "surfaces": [
+        {
+          "node": "chola_warship_sails_sail",
+          "mesh": 32,
+          "primitive": 0,
+          "material": "sail",
+          "status": "EXACT_MASK_CANDIDATE"
+        }
+      ],
+      "default": "HOLD_NEVER_DEFORM",
+      "mixed": []
+    },
+    "treasure_ship": {
+      "path": "assets/ships/treasure_ship.glb",
+      "git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "surfaces": [
+        {
+          "node": "treasure_ship_sails_ivory",
+          "mesh": 29,
+          "primitive": 0,
+          "material": "ivory",
+          "status": "EXACT_MASK_CANDIDATE"
+        }
+      ],
+      "default": "HOLD_NEVER_DEFORM",
+      "mixed": []
+    }
+  },
+  "aliases": [
+    {
+      "alias": "carrack-v5",
+      "canonical": "carrack",
+      "git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "bytes": 1081280,
+      "identical": true
+    }
+  ],
+  "substitutes": [
+    {
+      "requested_id": "ship-pirate-small",
+      "resolved_model_id": "bermuda_sloop",
+      "resolved_git_blob": "6d34559ad21eb7618982adb7714be7b54cbc8775",
+      "requested_asset_git_blob": "9a7ea72e84a4a04bdba1717cfd9d78897b0ecf31",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "brigantine",
+      "resolved_model_id": "atlantic_brigantine",
+      "resolved_git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "requested_asset_git_blob": "14abbc699f25bcb77dd405ec0b8fd1005a8c810c",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "privateer",
+      "resolved_model_id": "atlantic_brigantine",
+      "resolved_git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "requested_asset_git_blob": "ff39280951cb6eecae3ea7ed8dd9458519794997",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "corvette",
+      "resolved_model_id": "chesapeake_schooner",
+      "resolved_git_blob": "3b88b0e0432d4a879d84b0029442ce74d7a09da7",
+      "requested_asset_git_blob": "5323660fb45fb5a00a260fe13be3623b6b3f3f24",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "east_indiaman",
+      "resolved_model_id": "galleon",
+      "resolved_git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+      "requested_asset_git_blob": "14b1af6e9fb465347561d50be0cafea040056cac",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "fluyt",
+      "resolved_model_id": "cog",
+      "resolved_git_blob": "084e66daae186e7f7c753a74ad57759ca88e18dd",
+      "requested_asset_git_blob": "eff415eef59c9220b3a9d7046f4555dbff1456db",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "galley",
+      "resolved_model_id": "chola_warship",
+      "resolved_git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "requested_asset_git_blob": "f0d0ca2721ec4c1e5f5ad906dd2d8cb88bacf5f8",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "junk",
+      "resolved_model_id": "treasure_ship",
+      "resolved_git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "requested_asset_git_blob": "61866f605b149247dd427d56f7ee54526a2a6fc9",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "xebec",
+      "resolved_model_id": "pattamar",
+      "resolved_git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "requested_asset_git_blob": "0cd4b18e774652ee082ab4a352b8fbddb1771306",
+      "identity_equivalent": false
+    },
+    {
+      "requested_id": "frigate",
+      "resolved_model_id": "carrack",
+      "resolved_git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "requested_asset_git_blob": null,
+      "identity_equivalent": false
+    }
+  ]
+}
