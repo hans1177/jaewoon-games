@@ -13,6 +13,7 @@
 | 발전 표: 나무 아홉 × 다섯 단계 | `data/growth_table.json` | `tools/growth_table.py` |
 | 학문 59 → 기술 65 → 건물 96 → 가공품 33 | `data/science_tree.json` | `tools/science_tree.py` |
 | 현황판(됨·일부·아직) | `docs/STATUS_BOARD.md` | `tools/status_board.py` |
+| 세부 분류(자원 303 · 학문 주제 251 · 기술 기법 240). **새 콘텐츠는 여기에 이름 하나 더 적는 것부터** | `data/catalog/*.txt` → `docs/CATALOG.md` | `tools/catalog.py` |
 | 모든 것이 이어졌는지 세기 | `data/link_map.json` | `tools/link_check.py` |
 | 항구 181 구역·자원 길 | `data/port_growth.json` | `tools/port_growth.py` |
 | 나라 15 기술·통치자·일꾼 / 큰 사건 20 | `data/nation_tech.json` · `nation_events.json` | `tools/nation_tech.py` · `nation_events.py` |

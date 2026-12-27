@@ -6,7 +6,7 @@ const R = preload("res://scripts/nation_race.gd")
 const FIELDS := ["agri", "craft", "commerce", "sea", "medicine", "politics", "art", "culture", "learning"]
 const TONE := {"race": Color("e6c26a"), "res": Color("d8c08a"), "agri": Color("9fc45a"), "craft": Color("e8784a"), "commerce": Color("f0b04a"), "sea": Color("5fb4dc"), "medicine": Color("68cfa6"), "politics": Color("b894e0"), "art": Color("f08ab0"), "culture": Color("dcb468"), "learning": Color("86a8f0")}
 const DEEP := {"race": Color("141a2a"), "res": Color("1e1a14"), "agri": Color("1c2412"), "craft": Color("2a130c"), "commerce": Color("2a1c0a"), "sea": Color("0c1c28"), "medicine": Color("0d221c"), "politics": Color("1c1428"), "art": Color("281019"), "culture": Color("241a0c"), "learning": Color("101a30")}
-const ICON := {"granary": "@rice", "salt": "@salt", "sugar": "@sugar", "watermill": "@maize", "polder": "food", "ledger": "coin", "port_law": "trade", "council": "flag", "academy": "book", "printing": "quest", "star_nav": "compass", "projection": "map", "squadron": "swords", "carvel": "ship", "beacon": "port", "crane": "crate", "masonry": "@marble", "dome": "port", "frame": "@timber", "waterwork": "hull", "hygiene": "hull", "anatomy": "crew", "village_pact": "crew", "city_ledger": "coin", "embassy": "quest", "charter": "flag", "song": "crew", "pigment": "@cochineal", "perspective": "map", "engraving": "quest", "stagecraft": "flag", "rites": "port", "feast": "food", "collection": "book", "exposition": "trade", "letters": "book", "translation": "book", "experiment": "@glass", "society": "book", "sericulture": "@silk", "kiln": "@porcelain"}
+const ICON := {"granary": "@rice", "salt": "@salt", "sugar": "@sugar", "watermill": "@maize", "polder": "food", "ledger": "coin", "port_law": "trade", "council": "flag", "academy": "book", "printing": "quest", "star_nav": "compass", "projection": "map", "squadron": "swords", "carvel": "ship", "beacon": "port", "crane": "crate", "masonry": "@marble", "dome": "port", "frame": "@timber", "waterwork": "hull", "hygiene": "hull", "anatomy": "crew", "village_pact": "crew", "city_ledger": "coin", "embassy": "quest", "charter": "flag", "song": "crew", "pigment": "@brazilwood", "perspective": "map", "engraving": "quest", "stagecraft": "flag", "rites": "port", "feast": "food", "collection": "book", "exposition": "trade", "letters": "book", "translation": "book", "experiment": "@glass", "society": "book", "sericulture": "@silk", "kiln": "@porcelain"}
 static var _table := {}
 static var _cell := {}
 var field := "agri"
@@ -408,6 +408,11 @@ func _trace() -> void:   # 고른 기술의 앞길(필요한 것)과 뒷길(열�
 	for d in R.tech(pick).needs: lit["d:" + str(d)] = true
 	for n in nodes: if (n.from as Array).has(pick): lit[n.id] = true
 
+static var _cat := {}
+static func _catalog() -> Dictionary:
+	if _cat.is_empty(): _cat = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
+	return _cat
+
 func _show() -> void:
 	_trace()
 	for c in info.get_children(): c.queue_free()
@@ -425,6 +430,11 @@ func _show() -> void:
 	_txt(GameState.nation_name(nid) + " · " + st, 15 if nar else 17, Color(0.55, 0.32, 0.04) if n.known else Color(0.30, 0.36, 0.50))
 	_head("GT_ROOT")
 	_chips((q.needs as Array).map(func(d): return [L.t("DISC_" + str(d)), _known_disc(str(d))]))
+	if L.lang == "ko":   # 세부 기법(data/catalog.json)
+		for x in _catalog().craft:
+			if str(x.name) == R.tech_name(pick):
+				_head("GT_MORE")
+				_chips((x.items as Array).map(func(i): return [i, n.known]))
 	var bl: Array = []
 	for b in q.buildings: if (R.data().buildings[b].at as Array).has(nid): bl.append([R.b_name(b).get_slice("(", 0) + (" · " + L.t("GT_ST", {"n": int(R.data().buildings[b].min)})), n.known])
 	if not bl.is_empty() and L.lang == "ko":
