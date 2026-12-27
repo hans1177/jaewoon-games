@@ -11,6 +11,7 @@ var right: VBoxContainer
 var toggle: Button
 var flash: Label
 var open := true
+var _sig := ""
 var shown_first_profit := false
 var wardrobe_router: Control
 signal captain_look
@@ -41,8 +42,21 @@ func _ready() -> void:
 	book.mouse_filter = Control.MOUSE_FILTER_STOP
 	frame.add_child(book)
 	# 원화 가장자리 삽화(성·새·나침반·배)를 피해 안쪽 빈 종이에만 쓴다.
-	left = _page(0.21, 0.47)
+	left = _page(0.21, 0.47, true)   # 왼쪽도 넘치면 밀어 볼 수 있게
 	right = _page(0.54, 0.79, true)
+	# 닫기는 책 안에 늘 있다. 전에는 교역소 뒤에서 닫기 단추가 숨어 갇혔다(오너 휴대폰 2026-12-27 20:49)
+	var x := UISkin.button(L.t("CLOSE"), "gold", Vector2(120, 52))
+	x.name = "BookClose"
+	x.anchor_left = 0.5
+	x.anchor_right = 0.5
+	x.anchor_top = 1.0
+	x.anchor_bottom = 1.0
+	x.offset_left = -60
+	x.offset_right = 60
+	x.offset_top = -62
+	x.offset_bottom = -8
+	x.pressed.connect(func(): set_open(false))
+	book.add_child(x)
 	toggle = UISkin.button("", "paper", Vector2(130, 64))
 	toggle.anchor_left = 1.0
 	toggle.anchor_right = 1.0
@@ -66,7 +80,7 @@ func _ready() -> void:
 	L.changed.connect(refresh)
 	if is_instance_valid(wardrobe_router): wardrobe_router.availability_changed.connect(refresh)
 	GameState.changed.connect(refresh)
-	set_open(not GameState.tutorial_done())
+	set_open(false)
 	refresh()
 
 func _page(x0: float, x1: float, scroll_page := false) -> VBoxContainer:
@@ -101,13 +115,15 @@ func begin_session() -> void:
 	flash.modulate.a = 1.0
 	flash.scale = Vector2.ONE
 	shown_first_profit = GameState.first_profit > 0
-	set_open(not GameState.tutorial_done())
+	set_open(false)   # 저절로 펴지 않는다: 길 안내는 마을 이야기가 맡는다
 	refresh()
 
 func set_open(v: bool) -> void:
+	if v: _sig = ""
 	open = v
 	frame.visible = v
 	toggle.text = L.t("LEDGER_CLOSE") if v else L.t("LEDGER_OPEN")
+	if v: refresh()
 
 func _line(text: String, size: int, color: Color, done := false, font: Font = null) -> Label:
 	var l := Label.new()
@@ -125,6 +141,11 @@ func _sz(n: int) -> int:
 
 func refresh() -> void:
 	toggle.text = L.t("LEDGER_CLOSE") if open else L.t("LEDGER_OPEN")
+	if not open and shown_first_profit: return   # 덮여 있으면 다시 쓰지 않는다
+	# 내용이 그대로면 단추를 새로 만들지 않는다(누르는 사이에 단추가 바뀌어 안 눌리던 것)
+	var sig := str([L.lang, _session_active, GameState.tutorial_goals(), GameState.careers, GameState.profit_rows(7), GameState.total_profit(), GameState.discovered.size(), GameState.first_profit, GameState.Saga.guide()])
+	if sig == _sig and left.get_child_count() > 0: return
+	_sig = sig
 	for c in left.get_children(): c.queue_free()
 	for c in right.get_children(): c.queue_free()
 	var GS = GameState

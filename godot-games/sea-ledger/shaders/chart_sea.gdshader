@@ -2,6 +2,7 @@
 shader_type canvas_item;
 uniform sampler2D field : filter_linear, repeat_enable;   // r 해안까지(바다) g 해안까지(땅) b 깊은 바다
 uniform sampler2D zone : filter_nearest, repeat_enable;
+uniform sampler2D relief : filter_linear_mipmap, repeat_enable;   // 실제 수심(b)
 uniform vec2 center = vec2(0.5, 0.4);
 uniform float k = 1280.0;          // 세계 가로 1 이 몇 픽셀인가
 uniform vec2 px = vec2(1280.0, 720.0);
@@ -27,6 +28,11 @@ void fragment() {
 	float n = mix(vn(f * exp2(a) * 5.0) * 0.6 + vn(f * exp2(a) * 17.0) * 0.4, vn(f * exp2(a + 1.0) * 5.0) * 0.6 + vn(f * exp2(a + 1.0) * 17.0) * 0.4, w);
 	float fine = vn(UV * px * 0.55) - 0.5;
 	vec3 c = mix(sea_col.rgb, deep_col.rgb, clamp(q.b * 0.85 + (n - 0.5) * 0.55, 0.0, 1.0));
+	float dp = texture(relief, vec2(t.x, clamp(t.y, 0.0, 1.0))).b;      // 진짜 깊이: 대륙붕은 밝고 바다 밑 골짜기는 짙다
+	c = mix(c, vec3(0.640, 0.745, 0.660), (1.0 - smoothstep(0.02, 0.16, dp)) * 0.55);
+	c = mix(c, vec3(0.270, 0.430, 0.445), smoothstep(0.30, 0.95, dp) * 0.62);
+	float iso = abs(fract(dp * 7.0) - 0.5) / max(fwidth(dp * 7.0), 1e-4);                // 등심선
+	c = mix(c, ink.rgb, (1.0 - smoothstep(0.35, 1.2, iso)) * 0.10 * step(0.05, dp));
 	c *= 0.93 + 0.14 * n; c += fine * 0.022;
 	// 얕은 물은 밝게, 해안선을 따라 잉크 물결선 네 줄
 	float sp = max(6.0, 0.75 * texel);

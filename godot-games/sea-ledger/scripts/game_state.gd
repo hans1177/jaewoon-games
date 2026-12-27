@@ -132,6 +132,7 @@ func new_game(nid: String) -> void:
 	last_rep_up = false
 	last_level_up = []
 	Race.st()
+	Race.wake()
 	Race.sync()
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
@@ -512,6 +513,7 @@ func load_game() -> bool:
 		harbor_seen[port_id] = day
 	last_tariff = 0
 	last_rep_up = false
+	Race.wake()
 	Race.sync()   # 연구로 늘어난 교역품을 기술·발전도에서 다시 센다
 	return true
 

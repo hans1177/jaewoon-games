@@ -12,6 +12,7 @@
 | assets/ui/cabin_broadside.webp | roblox-games/mare-essentia/assets/cardart/ui_cabin_broadside.jpg (SHA256 db1350dc…, 1024×576) | PROJECT_ORIGINAL_ART | 예(ChatGPT) |
 | assets/audio/greet/*.ogg | tools/greet_voice.py (data/greeting.json 의 인사말) | AI 합성 목소리: Supertonic 3(코드 MIT · 모델 OpenRAIL-M), 중국말만 Kokoro 82M v1.0(Apache-2.0). 모델에 딸린 기본 목소리 | 예(음성 합성) |
 | assets/ui/pad/*.webp, assets/portraits/coach/*.webp, assets/env/craft_*.webp, assets/ui/decor/*.webp | GPT PR #22467·#22468·#22469·#22461 | PROJECT_ORIGINAL_ART | 예(ChatGPT) |
+| assets/ui/chart/chart_relief.webp | tools/chart_relief.py ← Terrain Tiles (Mapzen/AWS, https://registry.opendata.aws/terrain-tiles/) | 공개 자료(SRTM·ETOPO1·GMTED 등, 출처 표기) | 아니오 |
 | shaders/ocean.gdshader | 자체 작성 | 프로젝트 원본 | 아니오 |
 | assets/ui/*.png, strip_trade.jpg | roblox-games/mare-essentia/assets/cardart/ui_*.png | PROJECT_ORIGINAL_ART (오너 원본, 드롭박스 입고) | 확인 필요(원본 기록 참조) |
 | assets/ui/chart/chart_anchor.png | roblox-games/mare-essentia/assets/icons/chart_anchor.png (원본 blob 76c3c42b6741c9c9d0c21f634193a45bede8a06b, 승인 SHA256 600e95872531d13d3a57126903d9e985d55479fce34ebc9634a824eff2392338) | PROJECT_ORIGINAL_ART (기존 지도 인터페이스 스프라이트, SOURCES.md c043d022) | 확인 필요(원본 생성 방식 미기록) |

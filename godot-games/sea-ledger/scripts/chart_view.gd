@@ -71,7 +71,9 @@ func _ready() -> void:
 	_mats.coast = _line(Color(0.25, 0.15, 0.07), 1.7)
 	_mats.river = _line(Color(0.27, 0.45, 0.45, 0.85), 1.2)
 	_mats.edge = _line(Color(0.36, 0.20, 0.10, 0.55), 1.3)
-	for m in ["sea", "land"]: _mats[m].set_shader_parameter("field", field)
+	for m in ["sea", "land"]:
+		_mats[m].set_shader_parameter("field", field)
+		_mats[m].set_shader_parameter("relief", load("res://assets/ui/chart/chart_relief.webp"))   # 실제 수심·산맥(tools/chart_relief.py)
 	_hold = Node2D.new()
 	_hold.show_behind_parent = true
 	add_child(_hold)

@@ -49,6 +49,8 @@ var rope_t := 0.0
 var bag: Array = []
 var jumps: Array = []
 var hud: Control
+var _stop_button: Button
+var _help_button: Button
 var msg := ""
 var msg_t := 0.0
 var shown := 0
@@ -88,13 +90,14 @@ func open(r: Dictionary) -> void:
 	quit.offset_top = 12
 	quit.pressed.connect(_finish)
 	add_child(quit)
+	_stop_button = quit
 	ptr = get_viewport_rect().size * 0.5
 	_say(str(r.sea))
 	pad = Pad.new()
 	pad.stick = false
 	pad.look_drag = false
 	pad.keys = [{"id": "act", "label": "PP_THROW", "icon": "throw", "at": Vector2(170 if nar else 150, 96), "r": 54, "joy": JOY_BUTTON_A, "key": KEY_SPACE}]
-	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(282 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
+	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(298 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
 	pad.down.connect(func(id):
 		if id == "swap":
 			if phase == "aim":
@@ -116,6 +119,7 @@ func open(r: Dictionary) -> void:
 	ask.offset_top = 12
 	ask.pressed.connect(_teach)
 	add_child(ask)
+	_help_button = ask
 	if not Coach.seen("fish") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
 
 
@@ -551,14 +555,28 @@ func _draw_hud() -> void:
 		hud.draw_arc(Vector2.ZERO, 20 * pulse, 0, TAU, 30, Color(1, 0.80, 0.40, 0.9), 2.0, true)
 		hud.draw_set_transform(Vector2.ZERO)
 	elif phase == "haul" and not cur.is_empty():   # 밧줄 힘 눈금(세로)
-		var r := Rect2(s.x * 0.94, s.y * 0.26, 26, s.y * 0.48)
+		var pull_label := L.t("FV_PULL")
+		var pull_fs := 14 if nar else ts - 7
+		var pull_x := s.x * 0.94 - 6.0
+		var meter_top := s.y * 0.26
+		var meter_h := s.y * 0.48
+		if nar:
+			# 실제 위쪽 단추 아래에 설명을 배치하고 화면 안쪽 여백을 지킨다 (표시만).
+			var header_bottom := 12.0
+			for b in [_stop_button, _help_button]:
+				if is_instance_valid(b): header_bottom = maxf(header_bottom, b.get_rect().end.y)
+			meter_top = maxf(meter_top, header_bottom + f.get_ascent(pull_fs) + 30.0)
+			meter_h = minf(meter_h, maxf(24.0, s.y - meter_top - 24.0))
+			var half_w := f.get_string_size(pull_label, HORIZONTAL_ALIGNMENT_LEFT, -1, pull_fs).x * 0.5
+			pull_x = clampf(pull_x, 10.0 + half_w, s.x - 10.0 - half_w)
+		var r := Rect2(s.x * 0.94, meter_top, 26, meter_h)
 		hud.draw_rect(r.grow(4), Color(0.12, 0.07, 0.03, 0.85))
 		hud.draw_rect(r, Color(0.42, 0.20, 0.12))
 		var zc := r.end.y - _zone() * r.size.y
 		hud.draw_rect(Rect2(r.position.x, zc - 0.17 * r.size.y, r.size.x, 0.34 * r.size.y), Color(0.36, 0.62, 0.30))
 		var y := r.end.y - tension * r.size.y
 		hud.draw_rect(Rect2(r.position.x - 9, y - 4, r.size.x + 18, 8), Color(1, 0.90, 0.60))
-		_text(L.t("FV_PULL"), Vector2(s.x * 0.94 - 6, r.position.y - 14), ts - 7, Color(1, 0.94, 0.80), true)
+		_text(pull_label, Vector2(pull_x, r.position.y - 14), pull_fs, Color(1, 0.94, 0.80), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
 	if msg_t > 0.0:
