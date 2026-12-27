@@ -1,6 +1,6 @@
 # 나라·학문·축제 계획서 (오너 2026-12-27 14:07~14:25)
 
-**지금 상태: 정리 끝, 게임에는 켜지 않음.**
+**지금 상태: 서막을 마치면 켜진다(2026-12-27). 남은 일은 `docs/HANDOVER.md`.**
 
 ## 0. 정리본 (오너 2026-12-27 14:45~15:25)
 **차례: 정리 → 서막까지 구현 → 그다음에 아래를 켠다.** 스위치는 `scripts/nation_race.gd` 의 `live` 하나(지금 꺼짐).
@@ -42,12 +42,12 @@
 | 논문 공동 발표, 항구 학문 단계 | Knowledge.JointPresent | `academy.gd` | 규칙·단추 있음, 꺼짐 |
 | 박람회(전시·심사·메달·상금) | Knowledge.Expo | `academy.gd` | 규칙·단추 있음, 꺼짐 |
 | 전쟁 표·호감·선물·통행증·입항세 | Diplomacy, Specialties.Wars | `diplomacy.gd` | 규칙·단추 있음, 꺼짐 |
-| 재해·호황 32 | WorldEvents | `nation_race.gd` luck | 이름·날수만, 돈·값 변화 없음, 꺼짐 |
+| 재해·호황 58, 구호 | WorldEvents, Services/World | `world_life.gd` | 됨(서막 뒤) |
 | 연구하면 새 교역품 생산 | ProductionChains, Harbor 해금 | `nation_race.gd` crafts·sync | 꺼짐 |
 | 나라끼리 동맹·교역 약조·전쟁 | (새로 만듦) | `nation_ties.gd` | 꺼짐. 84년 돌리는 시험이 느림, 켜기 전에 줄일 것 |
-| 떠도는 항해자 20·라이벌 칼레브 | Diplomacy.Voyagers | — | 안 옮김 |
+| 떠도는 항해자 20·라이벌 칼레브 | Diplomacy.Voyagers | `world_life.gd` | 됨(서막 뒤, 사람들 탭) |
 | 세계 박람회(해마다 90일째) | WorldExpo | — | 안 옮김 |
-| 특수 건물(박물관·천문대·연구소·미술관·학술원) | KnowledgeTree.Landmarks | — | 안 옮김 |
+| 특수 건물(박물관·천문대·연구소·미술관·학술원) | KnowledgeTree.Landmarks | `academy.gd` BIG | 규칙 됨, 겉모습 아직 |
 
 ## 1. 순환 고리
 통치자·정치 → 나라가 미는 분야 → 학문·논문 → 기술 → 항구 건축물 → 주민 직업 → 생산·교역 → 여섯 점수 → 나라 힘 → 다시 기술
@@ -58,7 +58,7 @@
 | 나라 15곳 출발 기술·이웃·통치자, 주민 직업 56 ↔ 기술 | `data/nation_tech.json` (`tools/nation_tech.py`) | 자료 끝 |
 | 정치·경제·군사·문화·예술·기술 점수, 연구, 퍼짐, 배워서 전하기, 권하기 | `scripts/nation_race.gd` | 규칙 끝, 안 켬 |
 | 큰 사건 20 (역사대로 / 조건이 맞으면 다른 결말) | `data/nation_events.json` (`tools/nation_events.py`) | 자료·규칙 끝, 안 켬 |
-| 재해·호황 32 (원본 WorldEvents) | `data/world_sim.json` | 규칙 끝, 안 켬. 돈·값 변화는 미이식 |
+| 재해·호황 58 (원본 WorldEvents) | `data/world_life.json` · `scripts/world_life.gd` | 켬. 값·돈·구호까지 원본 숫자 |
 | 학회 공동 발표 → 기술화 (원본 숫자) | `scripts/academy.gd` | 규칙 끝, 화면 없음 |
 | 호감·동맹·전쟁·선물·통행 증서 (원본 숫자) | `scripts/diplomacy.gd` | 규칙 끝, 화면 없음 |
 

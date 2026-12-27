@@ -835,6 +835,6 @@ func _news(q: Array) -> String:
 		for e in R.events(): if e.id == k.substr(1): return str(e.title[0 if L.lang == "ko" else 1])
 		return ""
 	if k.begins_with("?"):
-		for e in GameState.Diplo.data().events: if e.id == k.substr(1).get_slice(":", 0): return R.luck_title(e, k.get_slice(":", 1))
-		return ""
+		var e: Dictionary = GameState.World.event(k.substr(1).get_slice(":", 0))
+		return GameState.World.title(e, k.get_slice(":", 1)) if not e.is_empty() else ""
 	return L.t("RACE_FIRST" if q[3] else "RACE_GOT", {"nation": GameState.nation_name(q[1]), "tech": R.tech_name(k)})

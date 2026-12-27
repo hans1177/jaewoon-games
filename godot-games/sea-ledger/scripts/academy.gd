@@ -1,7 +1,7 @@
 extends RefCounted
 ## 학회 — 연구 → 논문 공동 발표 → 기술이 되는 길. 원판 Services/Knowledge.luau JointPresent 숫자 그대로(기여 점수·명성 4+점수·지원금 20×점수·45일 쉼·기술 단계 6/16/32/60).
 ## 다른 점: 1517년에는 원판 실존 학자가 아직 없어, 서재가 있는 항구에는 이름 없는 고장 학자가 학문 셋을 맡는다. 단계가 오르면 그 나라가 관련 기술을 익힌다(nation_race).
-## 아직 없는 것: 완료한 지식 의뢰 점수, 동료 연구 도움, 학술원 1.5배.
+## 아직 없는 것: 완료한 지식 의뢰 점수, 동료 연구 도움.
 const STEPS := [6, 16, 32, 60]
 const WAIT := 45
 const BASIC := ["astronomy", "physics", "chemistry", "botany", "zoology", "mineralogy", "geography", "medicine", "architecture", "shipbuilding", "linguistics", "history", "philosophy", "commerce", "mathematics", "art"]
@@ -48,7 +48,7 @@ static func understood(disc: String) -> int:
 static func block(pid: String, disc: String) -> Array:
 	if not scholars(pid).any(func(s): return (s.disc as Array).has(disc)): return ["AC_NEED_LIB", {}]
 	if understood(disc) < 1: return ["AC_NEED_CARD", {"d": disc_name(disc)}]
-	var left := WAIT - (GameState.day - int(st().last.get(pid + ":" + disc, -999)))
+	var left: int = (30 if built(pid, "hall") else WAIT) - (GameState.day - int(st().last.get(pid + ":" + disc, -999)))
 	return ["AC_WAIT", {"n": left}] if left > 0 else []
 
 static func present(disc: String) -> Array:
@@ -65,6 +65,7 @@ static func present(disc: String) -> Array:
 		if int(GameState.cargo[g]) <= 0: GameState.cargo.erase(g)
 		pts += n
 		gave.append("%s %d" % [GameState.good_name(g), n])
+	if built(pid, "hall"): pts = int(floor(pts * 1.5))   # 학술원(원판 jointMult)
 	var was := level(pid, disc)
 	var s := st()
 	s.last[pid + ":" + disc] = GameState.day
@@ -111,7 +112,7 @@ static func _use(pid: String, disc: String, out: Array) -> void:   # 단계가 �
 		out.append(["AC_SEED", {"tech": R.tech_name(wait)}])
 
 # ---------- 박람회 — 원판 Knowledge.luau expoPieces·Expo 숫자 그대로(자리 3+발전도, 값 4/8/16/32/64, 첫 전시 1.5배, 표본1·박제1.3(30)·생체1.7(80), 메달 25/60/120, 상금 점수×6, 명성 점수÷4+3×발전도, 90일) ----------
-## 아직 없는 것: 개량 교역품 점수(지식 효과가 물건 값을 올리는 규칙이 고도판에 없다), 박물관 자리 +2·점수 +15%.
+## 아직 없는 것: 개량 교역품 점수(지식 효과가 물건 값을 올리는 규칙이 고도판에 없다).
 const EXPO_WAIT := 90
 const FORMS := {"specimen": [1.0, 0], "taxidermy": [1.3, 30], "live": [1.7, 80]}
 const WORTH := {"Common": 4, "Uncommon": 8, "Rare": 16, "Epic": 32, "Legendary": 64}
@@ -131,12 +132,13 @@ static func expo_quote(pid: String, form: String) -> Dictionary:
 			elif form != "specimen": f = FORMS.taxidermy
 		l.append([str(id), int(floor(float(WORTH.get(str(c.get("rarity", "Common")), 4)) * float(f[0]) * (1.0 if shown.has(str(id)) else 1.5))), int(f[1])])
 	l.sort_custom(func(a, b): return a[1] > b[1] if a[1] != b[1] else a[0] < b[0])
-	l = l.slice(0, 3 + lv)
+	l = l.slice(0, 3 + lv + (2 if built(pid, "museum") else 0))
 	var score := 0
 	var fee := 0
 	for q in l:
 		score += int(q[1])
 		fee += int(q[2])
+	if built(pid, "museum"): score = int(floor(score * 1.15))
 	var medal := ""
 	for m in MEDALS:
 		if score >= int(m[0]):
@@ -172,3 +174,59 @@ static func expo(form: String) -> Array:
 	out.append(["EX2_GOT", {"coins": q.coins, "fame": q.fame, "fee": q.fee}])
 	GameState.save_game()
 	return out
+
+# ---------- 큰 건물 다섯 — 원판 KnowledgeTree.Landmarks·Knowledge.BuildLandmark 숫자 그대로 ----------
+## [이름, 짓는 값, 교역소 단계, 학문, 학문 단계, 연구 성과]
+const BIG := [["museum", 2500, 3, "any", 1, 0.02], ["observatory", 3000, 3, "astronomy", 1, 0.02], ["laboratory", 3000, 3, "chemistry", 1, 0.04], ["gallery", 2500, 3, "art", 1, 0.04], ["hall", 8000, 4, "any", 2, 0.03]]
+
+static func built(pid: String, id: String) -> bool: return (st().get("built", {}).get(pid, {}) as Dictionary).has(id)
+
+static func big_block(pid: String, q: Array) -> Array:
+	if built(pid, q[0]): return ["BG_HAS", {}]
+	if GameState.harbor_level(pid) < int(q[2]): return ["BG_LEVEL", {"n": q[2]}]
+	var best := 0
+	for d in st().tech.get(pid, {}):
+		if q[3] == "any" or str(d) == q[3]: best = maxi(best, level(pid, d))
+	if best < int(q[4]): return ["BG_TECH", {"d": L.t("BG_ANY") if q[3] == "any" else disc_name(q[3]), "n": q[4]}]
+	return ["DP_COINS", {"n": q[1]}] if GameState.coins < int(q[1]) else []
+
+static func build(id: String) -> Array:
+	var pid := GameState.port_id
+	for q in BIG:
+		if q[0] != id: continue
+		var b := big_block(pid, q)
+		if not b.is_empty(): return [b]
+		GameState.coins -= int(q[1])
+		if not st().has("built"): st()["built"] = {}
+		if not st().built.has(pid): st().built[pid] = {}
+		st().built[pid][id] = GameState.day
+		GameState.fame += int(q[1]) / 50
+		GameState.save_game()
+		return [["BG_DONE", {"port": GameState.port_name(pid), "b": L.t("BG_" + id.to_upper()), "f": int(q[1]) / 50}]]
+	return []
+
+## 천문대: 지은 곳마다 항해가 2% 빨라진다
+static func speed() -> float:
+	var n := 0
+	for p in st().get("built", {}): if built(p, "observatory"): n += 1
+	return minf(0.2, 0.02 * n)
+
+## 항구 연구 성과(원판 researchOf): 교역소 단계 3%씩 · 이 항구 학문의 지식 0.5%씩 · 항구 학문 단계 2%씩 · 큰 건물 · 시대 1%씩, 최대 30%. 그 학문과 맞닿은 물건이 그만큼 싸다
+static var _sup := {}
+static func research(pid: String) -> Array:
+	var key := "%s|%d|%d|%d|%s" % [pid, GameState.day, GameState.reported.size(), GameState.harbor_level(pid), str(st().tech.get(pid, {})) + str(st().get("built", {}).get(pid, {}))]
+	if _sup.get("key", "") == key: return _sup.v
+	var ds := {}
+	for s in scholars(pid): for d in s.disc: ds[str(d)] = true
+	var r := (GameState.harbor_level(pid) - 1) * 0.03 + 0.01 * (GameState.era - 1)
+	for d in ds: r += understood(d) * 0.005 + 0.02 * level(pid, d)
+	for q in BIG: if built(pid, q[0]): r += float(q[5])
+	_sup = {"key": key, "v": [minf(0.3, r), ds.keys()]}
+	return _sup.v
+
+static func supply_mult(pid: String, gid: String) -> float:
+	if not GameState.Race.live: return 1.0
+	var v := research(pid)
+	if float(v[0]) <= 0.0: return 1.0
+	for d in v[1]: if (GameState.Diplo.data().goods.get(d, []) as Array).has(gid): return 1.0 - float(v[0])
+	return 1.0

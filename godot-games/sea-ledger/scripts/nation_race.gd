@@ -132,13 +132,13 @@ static func arrive(out: Array) -> void:
 	var n := clampi(GameState.day - from, 0, 3650)
 	s.day = maxi(from, GameState.day)
 	_reign(from, out)
+	GameState.World.tick(out)
 	var pw := {}
 	var left := n
 	while left > 0:
 		var step := mini(left, maxi(5, ceili(n / 8.0)))   # 긴 항해도 여덟 번 안에 센다(휴대폰에서 멈칫하지 않게)
 		left -= step
 		var moved := happen(GameState.day - left, out)
-		moved = luck(GameState.day - left, out) or moved
 		moved = GameState.Ties.step(GameState.day - left, out) or moved
 		if moved or pw.is_empty():   # 사건이 있으면 나라 힘을 다시 잰다
 			for nid in data().nations: pw[nid] = power(nid)
@@ -337,39 +337,24 @@ static func happen(day: int, out: Array) -> bool:
 	if s.has("mood"): s.mood = (s.mood as Array).filter(func(m): return int(m[2]) >= day)
 	return any
 
-# ---------- 재해와 호황(원본 WorldEvents 이름·지역·날수·막아 주는 학문). 돈 손해·값 변화는 아직 옮기지 않았다 ----------
-const LUCK_GAP := 45
+# ---------- 재해와 호황이 나라 힘에 남기는 자국. 언제 무엇이 일어나고 값·돈이 어떻게 되는지는 world_life.gd(원판 숫자) ----------
 const LAND := {"portugal": "europe", "spain": "europe", "england": "europe", "france": "europe", "netherlands": "europe", "denmark": "europe", "sweden": "europe", "venice": "europe", "ottoman": "europe", "china": "far_east", "korea": "far_east", "japan": "far_east", "malabar": "indian", "swahili": "indian", "new_spain": "new_world"}
+const MOOD_GAP := 45   # 자국은 마흔닷새에 하나만 남는다(값·돈 소식보다 드물게)
 
-static func luck(day: int, out: Array) -> bool:   # 마흔닷새마다 한 지역에 한 가지. 이야기마다 순서가 다르고, 같은 저장이면 같다
+static func feel(e: Dictionary, reg: String) -> void:
 	var s := st()
-	var n := day / LUCK_GAP
-	if int(s.get("luck", n if day < LUCK_GAP else n - 1)) >= n:
-		if not s.has("luck"): s["luck"] = n
-		return false
-	s["luck"] = n
-	var y := 1517 + day / 365
-	var r := RandomNumberGenerator.new()
-	r.seed = hash("%s|%s|%d" % [GameState.nation_id, s.get("start", s.day), n])
-	var l: Array = GameState.Diplo.data().events.filter(func(q): return y >= int(q.frm) and y <= int(q.to))
-	var e: Dictionary = l[r.randi() % l.size()]
-	var rs: Array = e.regions.filter(func(q): return LAND.values().has(q))
-	if rs.is_empty(): return false
-	var reg: String = rs[r.randi() % rs.size()]
 	var bad: bool = e.kind == "disaster"
+	(s.news as Array).push_front([GameState.day, "", "?" + str(e.id) + ":" + reg, bad])
+	if s.news.size() > 40: s.news.resize(40)
+	if GameState.day - int(s.get("mood_day", -999)) < MOOD_GAP or not LAND.values().has(reg): return
+	s["mood_day"] = GameState.day
 	if not s.has("mood"): s["mood"] = []
+	s.mood = (s.mood as Array).filter(func(q): return int(q[2]) >= GameState.day)
 	for nid in LAND:
 		if LAND[nid] != reg: continue
 		var ready := false   # 막아 주는 학문을 함께 발표해 둔 항구가 있으면 덜 다친다
-		for p in _d.nations[nid].ports: ready = ready or GameState.Academy.level(p, str(e.guard)) > 0
-		(s.mood as Array).append([nid, (0.95 if ready else 0.82) if bad else 1.15, day + int(e.days)])
-	(s.news as Array).push_front([day, "", "?" + str(e.id) + ":" + reg, bad])
-	if reg in [LAND.get(GameState.nation_id, ""), LAND.get(nation_of(GameState.port_id), "")]:
-		out.append(["RACE_BAD" if bad else "RACE_GOOD", {"t": luck_title(e, reg)}])
-	return true
-
-static func luck_title(e: Dictionary, reg: String) -> String:
-	return str(e.title if L.lang == "ko" else e.en).replace("{r}", L.t("LAND_" + reg.to_upper()))
+		for p in data().nations[nid].ports: ready = ready or GameState.Academy.level(p, str(e.guard)) > 0
+		(s.mood as Array).append([nid, (0.95 if ready else 0.82) if bad else 1.15, GameState.day + int(e.days)])
 
 static func mood(nid: String) -> float:   # 전쟁·재해·평화가 남긴 힘의 오르내림
 	var m := 1.0

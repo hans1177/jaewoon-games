@@ -435,6 +435,7 @@ func _plan_to(pid: String) -> Dictionary:
 	var sd := GameState.ship_def()
 	# 원판 Sailing: 배 속도 × 나라 보정 × 동료 보정
 	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
+	speed *= 1.0 + GameState.Academy.speed()   # 천문대
 	var p: Dictionary
 	# Rowed wind clamp and steam fuel are later parity stages; retain their existing plan.
 	if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):

@@ -916,6 +916,40 @@ func _smoke_life() -> Array:
 	G.saga["pet"] = {"name": "몽이", "coat": 1, "day": 1}   # 첫 의뢰는 강아지(보상은 원판 그대로)
 	var it: Array = G.quest_claim("intro_tavern_1")
 	check.call("starter chain", pet0 == 0 and int(Quests.by_id("intro_tavern_1").rewardCoins) == 50 and S.restore({"pet": {"name": "a"}}).pet.name == "a" and it[0][0] == "Q_DONE_MSG" and G.quest_visible(Quests.by_id("intro_guild_1")) == "Q_NEED_AFTER" and G.quest_visible(Quests.by_id("intro_tavern_2")) == "", it)
+	# 세상 살이: 재해·호황, 항해자, 큰 건물
+	var keep_live: bool = GameState.Race.live
+	GameState.new_game("portugal")
+	GameState.Race.live = true
+	var wo: Array = []
+	var wmin := 9.0
+	var wmax := 0.0
+	for i in 60:
+		GameState.day += 15
+		GameState.coins = 5000
+		GameState.World.tick(wo)
+		check.call("world loss", GameState.coins >= 5000 - 900)
+		for g in ["timber", "pepper", "sugar"]:
+			var pm: float = float(GameState.buy_price("lisbon", g)) / maxf(1.0, float(GameState.data.Goods[g].basePrice))
+			wmin = minf(wmin, pm)
+			wmax = maxf(wmax, pm)
+	check.call("world events", wo.size() >= 20 and wmin > 0.2 and wmax < 5.0 and wo.all(func(m): return L.t(m[0], m[1]) != str(m[0])))
+	var seen := {}
+	for i in 400:
+		GameState.day += 1
+		for v in GameState.World.here():
+			var ot: Array = GameState.World.greet(str(v.id))
+			if ot.any(func(m): return L.t(m[0], m[1]).contains("{") or L.t(m[0], m[1]) == str(m[0])): seen["bad"] = true
+			seen[str(v.id)] = true
+	check.call("voyagers", seen.has("v_caleb") and seen.size() >= 3 and not seen.has("bad") and int(GameState.World.st().rival) == 5)
+	GameState.harbor["lisbon"] = 999999
+	GameState.Academy.st().tech["lisbon"] = {"astronomy": 6, "art": 16}
+	GameState.coins = 20000
+	for bq in GameState.Academy.BIG: GameState.Academy.build(bq[0])
+	check.call("big buildings", GameState.Academy.built("lisbon", "museum") and GameState.Academy.built("lisbon", "observatory") and GameState.Academy.built("lisbon", "hall") and not GameState.Academy.built("lisbon", "laboratory") and GameState.coins == 20000 - 2500 - 3000 - 2500 - 8000 and is_equal_approx(GameState.Academy.speed(), 0.02))
+	var js: Variant = GameState.Saga.restore(JSON.parse_string(JSON.stringify(GameState.saga)))
+	check.call("world save", js is Dictionary and int(js.world.rival) == 5)
+	GameState.new_game("portugal")
+	GameState.Race.live = keep_live
 	return r
 
 
@@ -2048,6 +2082,27 @@ func _shot_ui(what: String) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
 		return
+	elif what.begins_with("world_"):   # 촬영: world_port·world_people — 세상이 켜진 뒤의 항구
+		GameState.new_game("portugal")
+		GameState.Race.live = true
+		GameState.harbor["lisbon"] = 999999
+		GameState.Academy.st().tech["lisbon"] = {"astronomy": 6}
+		GameState.coins = 9000
+		for i in 700:
+			GameState.day += 1
+			GameState.World.tick([])
+			if GameState.World.here().size() >= 1 and GameState.World.active().any(func(a): return GameState.World.can_aid(a)): break
+		set_physics_process(true)
+		market.visible = true
+		market.open("lisbon")
+		market.tab = what.get_slice("_", 1)
+		market.refresh()
+		if OS.has_environment("SCROLL"):
+			for i in 4: await get_tree().process_frame
+			var sc: Node = market.list
+			while sc and not sc is ScrollContainer: sc = sc.get_parent()
+			if sc: (sc as ScrollContainer).scroll_vertical = int(OS.get_environment("SCROLL"))
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 40
 	elif what.begins_with("crewboard"):   # 촬영: 동료 배치판
 		GameState.new_game("portugal")
 		market.visible = true
