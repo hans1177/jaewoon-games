@@ -443288,14 +443288,47 @@
       "impactComponents": null,
       "createdAt": "2026-12-27T09:02:27.647Z",
       "updatedAt": "2026-12-27T09:02:27.647Z"
+    },
+    {
+      "id": "sys-qa-source-sync-2024cc7f7db50aac2312ace1",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6d33a4c8fa12151f308143bf2efb7832362dc978",
+        "qa-auto-source-head:f60348d6aca59cef20aed657d1b15ee0c51f8c4d",
+        "qa-auto-source-blob:32c01e9f6f6cd631d8fdcf6fb430327146ba443e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+        "qa-auto-source-blob:6b9a18a0b922a88fe046e84a6c53caf54a0a70a3:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50608134599",
-      "head": "234c34ec783aece6b1496620b90dfcbd14b96de0",
-      "createdAt": "2026-12-20T09:33:26.000Z"
-    },
     {
       "runId": "50612053234",
       "head": "71540124723d83d4e4bef9df079b84042358bec4",
@@ -446327,6 +446360,11 @@
       "createdAt": "2026-12-25T10:34:58.000Z"
     },
     {
+      "runId": "51771709355",
+      "head": "01c71220ee98cde416f2d8a3da1297bbb0bb18ac",
+      "createdAt": "2026-12-25T10:37:46.000Z"
+    },
+    {
       "runId": "51772046397",
       "head": "1cfe1a3b5175907da2e2bbb36f690c3d8772073a",
       "createdAt": "2026-12-25T10:40:34.000Z"
@@ -446865,6 +446903,11 @@
       "runId": "52080323994",
       "head": "18e922bfdcaa9386bad42ea1ab90d0eac6486301",
       "createdAt": "2026-12-27T08:17:49.000Z"
+    },
+    {
+      "runId": "52088010091",
+      "head": "f60348d6aca59cef20aed657d1b15ee0c51f8c4d",
+      "createdAt": "2026-12-27T09:26:58.000Z"
     }
   ]
 }
