@@ -1,0 +1,1502 @@
+{
+  "schema": 1,
+  "source_revision": "99a5444d5a25a6116676bb5cffcfa92bb3f59c0c",
+  "role_manifest_reference": {
+    "draft": 22289,
+    "head": "1d2310211cfe35038bd2e36695904a024bdecf25",
+    "blob": "19faac84375db825f3d66d491d5b9baf8970da97",
+    "current_exact": 18
+  },
+  "no_saved_cosmetic_field": true,
+  "default_profile": "as_original",
+  "scope": "Review recipe only. Explicit non-functional appearance choice, no game-state read/write or geometry/material modification, no weapon-specific or operative functionality.",
+  "requests": {
+    "astheria_flagship": "astheria_flagship",
+    "atlantic_brigantine": "atlantic_brigantine",
+    "atlantis_carrier": "atlantis_carrier",
+    "baghlah": "baghlah",
+    "bermuda_sloop": "bermuda_sloop",
+    "brigantine": "atlantic_brigantine",
+    "caravel": "caravel",
+    "carrack": "carrack",
+    "chesapeake_schooner": "chesapeake_schooner",
+    "chola_warship": "chola_warship",
+    "cog": "cog",
+    "coracora": "coracora",
+    "corvette": "chesapeake_schooner",
+    "dhow": "dhow",
+    "east_indiaman": "galleon",
+    "fluyt": "cog",
+    "flying_dutchman": "flying_dutchman",
+    "frigate": "carrack",
+    "galleon": "galleon",
+    "galley": "chola_warship",
+    "geobukseon": "geobukseon",
+    "ironclad_frigate": "ironclad_frigate",
+    "jahazi": "jahazi",
+    "javanese_jong": "javanese_jong",
+    "junk": "treasure_ship",
+    "kadirga": "kadirga",
+    "kobaya": "kobaya",
+    "kotia": "kotia",
+    "lemuria_scout": "lemuria_scout",
+    "manila_galleon": "manila_galleon",
+    "mist_seeker": "mist_seeker",
+    "mtepe": "mtepe",
+    "mu_voyager": "mu_voyager",
+    "nau": "nau",
+    "new_england_ketch": "new_england_ketch",
+    "nile_papyrus": "nile_papyrus",
+    "oman_boom": "oman_boom",
+    "paddle_steamer": "paddle_steamer",
+    "panokseon": "panokseon",
+    "pattamar": "pattamar",
+    "pirogue": "pirogue",
+    "prau": "prau",
+    "privateer": "atlantic_brigantine",
+    "sambuk": "sambuk",
+    "sekibune": "sekibune",
+    "ship_of_line": "ship_of_line",
+    "treasure_ship": "treasure_ship",
+    "xebec": "pattamar",
+    "zanzibar_dhow": "zanzibar_dhow",
+    "zanzibar_jahazi": "zanzibar_jahazi",
+    "zaruk": "zaruk"
+  },
+  "models": {
+    "astheria_flagship": {
+      "source_import_blob": "6fdaae0cf9901feab27ff3fa8fdd82856e100024",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "atlantic_brigantine": {
+      "source_git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "source_import_blob": "fdd4547d23f7bd5e16d1d8d647d3057fa991ced3",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "atlantic_brigantine_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "atlantic_brigantine_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "atlantic_brigantine_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "atlantic_brigantine_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 17,
+          "node_name": "atlantic_brigantine_fittings_rope",
+          "mesh_index": 16,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 23,
+          "node_name": "atlantic_brigantine_masts_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 25,
+          "node_name": "atlantic_brigantine_sails_sail",
+          "mesh_index": 24,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 27,
+          "node_name": "atlantic_brigantine_rigging_rope",
+          "mesh_index": 26,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 29,
+          "node_name": "atlantic_brigantine_sails_sailbright",
+          "mesh_index": 28,
+          "primitive_index": 0,
+          "material_index": 17,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3,
+        "ornament": 2
+      }
+    },
+    "atlantis_carrier": {
+      "source_import_blob": "1a4a5a1279b6ac05caf22ecc97d5f1ce34d2e9ac",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "baghlah": {
+      "source_import_blob": "51c5880b5c8545a2deb4f18017d918287ca11d70",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "bermuda_sloop": {
+      "source_git_blob": "6d34559ad21eb7618982adb7714be7b54cbc8775",
+      "source_import_blob": "915c3d0b499deb7f4aeee38238bec1e7106b59a5",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "bermuda_sloop_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "bermuda_sloop_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "bermuda_sloop_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "bermuda_sloop_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 17,
+          "node_name": "bermuda_sloop_fittings_rope",
+          "mesh_index": 16,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 23,
+          "node_name": "bermuda_sloop_masts_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 25,
+          "node_name": "bermuda_sloop_sails_sail",
+          "mesh_index": 24,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 27,
+          "node_name": "bermuda_sloop_rigging_rope",
+          "mesh_index": 26,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 29,
+          "node_name": "bermuda_sloop_sails_sailbright",
+          "mesh_index": 28,
+          "primitive_index": 0,
+          "material_index": 17,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "caravel": {
+      "source_git_blob": "ca48d571ed495fccd2f5fe4b936987d7ee3b256f",
+      "source_import_blob": "8b856185a836e03a4d96800d27332d35923aa264",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "caravel_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "caravel_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "caravel_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "caravel_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 17,
+          "node_name": "caravel_fittings_rope",
+          "mesh_index": 16,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 23,
+          "node_name": "caravel_masts_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 25,
+          "node_name": "caravel_sails_sail",
+          "mesh_index": 24,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 27,
+          "node_name": "caravel_rigging_rope",
+          "mesh_index": 26,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "carrack": {
+      "source_git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "source_import_blob": "186fe7b6b38ec39e54965d3cc967661c6b3844a7",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "carrack_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "carrack_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "carrack_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "carrack_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 23,
+          "node_name": "carrack_fittings_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 30,
+          "node_name": "carrack_masts_rope",
+          "mesh_index": 29,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 32,
+          "node_name": "carrack_sails_sail",
+          "mesh_index": 31,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 34,
+          "node_name": "carrack_rigging_rope",
+          "mesh_index": 33,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 37,
+          "node_name": "carrack_sails_sailbright",
+          "mesh_index": 36,
+          "primitive_index": 0,
+          "material_index": 18,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 6,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 4,
+        "rigging": 2,
+        "sail_seam_shade": 1,
+        "flags": 3,
+        "windows": 1
+      }
+    },
+    "chesapeake_schooner": {
+      "source_git_blob": "3b88b0e0432d4a879d84b0029442ce74d7a09da7",
+      "source_import_blob": "71483d81a70998087cbbfb58b39c225621794195",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "chesapeake_schooner_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "chesapeake_schooner_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "chesapeake_schooner_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "chesapeake_schooner_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 14,
+          "node_name": "chesapeake_schooner_fittings_rope",
+          "mesh_index": 13,
+          "primitive_index": 0,
+          "material_index": 9,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 20,
+          "node_name": "chesapeake_schooner_masts_rope",
+          "mesh_index": 19,
+          "primitive_index": 0,
+          "material_index": 9,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 22,
+          "node_name": "chesapeake_schooner_sails_sail",
+          "mesh_index": 21,
+          "primitive_index": 0,
+          "material_index": 14,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 24,
+          "node_name": "chesapeake_schooner_rigging_rope",
+          "mesh_index": 23,
+          "primitive_index": 0,
+          "material_index": 9,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 26,
+          "node_name": "chesapeake_schooner_sails_sailbright",
+          "mesh_index": 25,
+          "primitive_index": 0,
+          "material_index": 16,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "chola_warship": {
+      "source_git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "source_import_blob": "28f9dc7adbdf940ebee8b980879648d6dc014a80",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "chola_warship_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "chola_warship_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "chola_warship_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "chola_warship_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 23,
+          "node_name": "chola_warship_fittings_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 31,
+          "node_name": "chola_warship_masts_rope",
+          "mesh_index": 30,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 33,
+          "node_name": "chola_warship_sails_sail",
+          "mesh_index": 32,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 35,
+          "node_name": "chola_warship_rigging_rope",
+          "mesh_index": 34,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 6,
+        "railings": 1,
+        "fittings": 6,
+        "oars_named": 2,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "cog": {
+      "source_git_blob": "084e66daae186e7f7c753a74ad57759ca88e18dd",
+      "source_import_blob": "38cae89ac304306178dec59f04d8f1306e56d430",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "cog_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "cog_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "cog_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "cog_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 23,
+          "node_name": "cog_fittings_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 30,
+          "node_name": "cog_masts_rope",
+          "mesh_index": 29,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 32,
+          "node_name": "cog_sails_sail",
+          "mesh_index": 31,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 34,
+          "node_name": "cog_rigging_rope",
+          "mesh_index": 33,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 36,
+          "node_name": "cog_sails_sailbright",
+          "mesh_index": 35,
+          "primitive_index": 0,
+          "material_index": 17,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 6,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 4,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "coracora": {
+      "source_import_blob": "04fa73533adab830456be4445731c30b84804a31",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "dhow": {
+      "source_import_blob": "aca35a3303beb7bf121370cb85a8b1f6dc61b126",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "galleon": {
+      "source_git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+      "source_import_blob": "b0a9a4f4a23cd4b7ce6b9b35bcc86c6869b08645",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "galleon_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "galleon_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "galleon_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "galleon_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 24,
+          "node_name": "galleon_fittings_rope",
+          "mesh_index": 23,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 31,
+          "node_name": "galleon_masts_rope",
+          "mesh_index": 30,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 33,
+          "node_name": "galleon_sails_sail",
+          "mesh_index": 32,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 35,
+          "node_name": "galleon_rigging_rope",
+          "mesh_index": 34,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 38,
+          "node_name": "galleon_sails_sailbright",
+          "mesh_index": 37,
+          "primitive_index": 0,
+          "material_index": 18,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 7,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 4,
+        "rigging": 2,
+        "sail_seam_shade": 1,
+        "flags": 3,
+        "windows": 1,
+        "ornament": 2
+      }
+    },
+    "flying_dutchman": {
+      "source_import_blob": "654a245899b3eb40bc3b8fe271552d8a96d20b79",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "geobukseon": {
+      "source_import_blob": "856425cea0347f197b82c01ed13d924f781ede48",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "ironclad_frigate": {
+      "source_import_blob": "4577fac454519c274182cef5c50a9ba0bcac41d1",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "jahazi": {
+      "source_import_blob": "48d7e7249e4ca1d148fa117f9a7dcaeacf58eda3",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "javanese_jong": {
+      "source_import_blob": "0617e1f122210dac80ca96f6acf4497a1ea1ec83",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "treasure_ship": {
+      "source_git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "source_import_blob": "f83aa3510a179a5f43228eccfbaddbe5f2b20e1f",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 7,
+          "node_name": "treasure_ship_hull_decklight",
+          "mesh_index": 6,
+          "primitive_index": 0,
+          "material_index": 6,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 8,
+          "node_name": "treasure_ship_hull_deck",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 22,
+          "node_name": "treasure_ship_fittings_rope",
+          "mesh_index": 21,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 28,
+          "node_name": "treasure_ship_masts_rope",
+          "mesh_index": 27,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 30,
+          "node_name": "treasure_ship_sails_ivory",
+          "mesh_index": 29,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "ivory",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 33,
+          "node_name": "treasure_ship_rigging_rope",
+          "mesh_index": 32,
+          "primitive_index": 0,
+          "material_index": 11,
+          "material_name": "rope",
+          "role": "rope"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_red_named": 1,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 6,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3,
+        "ornament": 3
+      }
+    },
+    "kadirga": {
+      "source_import_blob": "f36e643c21871ef126f190d656b276c7cfb2c759",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "kobaya": {
+      "source_import_blob": "713993c58d50a8ca41bf18a4a42db42668a24505",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "kotia": {
+      "source_import_blob": "957017063952783de30e8aeff6ba9dd4d3dd01cb",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "lemuria_scout": {
+      "source_import_blob": "ca0acfb4d671d463d2638b2c1911d45e2deb8a32",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "manila_galleon": {
+      "source_git_blob": "78abeedcad0d35b5526ba452dd0a0a1fa783c39d",
+      "source_import_blob": "20b1c70f1ad4cc1fcb9f52b8614e085423c38673",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 3,
+          "node_name": "manila_galleon_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "manila_galleon_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "manila_galleon_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 24,
+          "node_name": "manila_galleon_fittings_rope",
+          "mesh_index": 23,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 31,
+          "node_name": "manila_galleon_masts_rope",
+          "mesh_index": 30,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 33,
+          "node_name": "manila_galleon_sails_sail",
+          "mesh_index": 32,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 35,
+          "node_name": "manila_galleon_rigging_rope",
+          "mesh_index": 34,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 38,
+          "node_name": "manila_galleon_sails_sailbright",
+          "mesh_index": 37,
+          "primitive_index": 0,
+          "material_index": 17,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_red_named": 1,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 7,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 4,
+        "rigging": 2,
+        "sail_seam_shade": 1,
+        "flags": 3,
+        "windows": 1
+      }
+    },
+    "mist_seeker": {
+      "source_import_blob": "9cccc7c528e3520ba78865656fd76c6039b6e3c5",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "mtepe": {
+      "source_import_blob": "9bba85245dd755b8865312f5054cd8c22aadf22a",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "mu_voyager": {
+      "source_import_blob": "f2a5ea3d12f0d5b52c4cf80e1e5959579b1e3580",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "nau": {
+      "source_git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+      "source_import_blob": "48b4b78d3f421a07692000a59ae7b9073a35ee32",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 5,
+          "node_name": "nau mizzen lateen cloth",
+          "mesh_index": 4,
+          "primitive_index": 0,
+          "material_index": 5,
+          "material_name": "Portuguese nau lateen linen",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 7,
+          "node_name": "nau mizzen ropes and rigging",
+          "mesh_index": 6,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "Portuguese nau tarred rigging",
+          "role": "rope"
+        }
+      ],
+      "excluded_role_counts": {
+        "combined_body": 1,
+        "lights": 4,
+        "mast_yard_combined": 1
+      }
+    },
+    "new_england_ketch": {
+      "source_git_blob": "8d06c031f1d77bdd9b8425b859fb217b97122e1a",
+      "source_import_blob": "b2c56c52b2ec92d88e3bb41dc3035b433275ecf3",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "new_england_ketch_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "new_england_ketch_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "new_england_ketch_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "new_england_ketch_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 23,
+          "node_name": "new_england_ketch_fittings_rope",
+          "mesh_index": 22,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 30,
+          "node_name": "new_england_ketch_masts_rope",
+          "mesh_index": 29,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 32,
+          "node_name": "new_england_ketch_sails_sail",
+          "mesh_index": 31,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 34,
+          "node_name": "new_england_ketch_rigging_rope",
+          "mesh_index": 33,
+          "primitive_index": 0,
+          "material_index": 13,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 36,
+          "node_name": "new_england_ketch_sails_sailbright",
+          "mesh_index": 35,
+          "primitive_index": 0,
+          "material_index": 17,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 6,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 4,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "nile_papyrus": {
+      "source_import_blob": "26cb58f093fb945744968ebfcd4043c956e8ad6c",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "oman_boom": {
+      "source_import_blob": "25c8abcb3c91347095d0af6b9f2b790d55f5fa10",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "paddle_steamer": {
+      "source_import_blob": "7f49dcfbff6fa87b560834e53b385d1388f77709",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "panokseon": {
+      "source_import_blob": "69b20b4f91beffe69e1a2b45ba4bdbfbb8ba9ef0",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "pattamar": {
+      "source_git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "source_import_blob": "3bb27286a18aeb2489ea55ad7dd04837d1f83c12",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 2,
+          "node_name": "pattamar_hull_hull",
+          "mesh_index": 1,
+          "primitive_index": 0,
+          "material_index": 1,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 3,
+          "node_name": "pattamar_hull_hull2",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull2",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 8,
+          "node_name": "pattamar_hull_decklight",
+          "mesh_index": 7,
+          "primitive_index": 0,
+          "material_index": 7,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 9,
+          "node_name": "pattamar_hull_deck",
+          "mesh_index": 8,
+          "primitive_index": 0,
+          "material_index": 8,
+          "material_name": "deck",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 14,
+          "node_name": "pattamar_fittings_rope",
+          "mesh_index": 13,
+          "primitive_index": 0,
+          "material_index": 9,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 20,
+          "node_name": "pattamar_masts_rope",
+          "mesh_index": 19,
+          "primitive_index": 0,
+          "material_index": 9,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 22,
+          "node_name": "pattamar_sails_sail",
+          "mesh_index": 21,
+          "primitive_index": 0,
+          "material_index": 14,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 24,
+          "node_name": "pattamar_rigging_rope",
+          "mesh_index": 23,
+          "primitive_index": 0,
+          "material_index": 9,
+          "material_name": "rope",
+          "role": "rope"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "railings": 1,
+        "fittings": 6,
+        "masts": 3,
+        "rigging": 1,
+        "sail_seam_shade": 1,
+        "flags": 3
+      }
+    },
+    "pirogue": {
+      "source_import_blob": "20b52a6569ca5a63953613aa6ece5502273f2659",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "prau": {
+      "source_import_blob": "9612d82d535f0e14e2e1eb52189ba2f81ba30610",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "sambuk": {
+      "source_import_blob": "21af6a714094c9f2a8c55e142351911aa8d95231",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "sekibune": {
+      "source_import_blob": "809b21a7554c3cadc7957baf846f5c58c67f9183",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "ship_of_line": {
+      "source_git_blob": "2855a0dedcc459e64472af4645459b7d97322044",
+      "source_import_blob": "4e7b4630d577a136a1e2052407ee8209296ba91a",
+      "review_status": "NAMED_MATERIAL_REVIEW_ONLY",
+      "candidate_surfaces": [
+        {
+          "node_index": 3,
+          "node_name": "ship_of_line_hull_hull",
+          "mesh_index": 2,
+          "primitive_index": 0,
+          "material_index": 2,
+          "material_name": "hull",
+          "role": "hull_plank"
+        },
+        {
+          "node_index": 7,
+          "node_name": "ship_of_line_hull_decklight",
+          "mesh_index": 6,
+          "primitive_index": 0,
+          "material_index": 6,
+          "material_name": "decklight",
+          "role": "deck_wood"
+        },
+        {
+          "node_index": 19,
+          "node_name": "ship_of_line_fittings_rope",
+          "mesh_index": 18,
+          "primitive_index": 0,
+          "material_index": 10,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 25,
+          "node_name": "ship_of_line_masts_rope",
+          "mesh_index": 24,
+          "primitive_index": 0,
+          "material_index": 10,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 27,
+          "node_name": "ship_of_line_sails_sail",
+          "mesh_index": 26,
+          "primitive_index": 0,
+          "material_index": 12,
+          "material_name": "sail",
+          "role": "sail_cloth"
+        },
+        {
+          "node_index": 29,
+          "node_name": "ship_of_line_rigging_rope",
+          "mesh_index": 28,
+          "primitive_index": 0,
+          "material_index": 10,
+          "material_name": "rope",
+          "role": "rope"
+        },
+        {
+          "node_index": 32,
+          "node_name": "ship_of_line_sails_sailbright",
+          "mesh_index": 31,
+          "primitive_index": 0,
+          "material_index": 15,
+          "material_name": "sailbright",
+          "role": "sail_cloth"
+        }
+      ],
+      "excluded_role_counts": {
+        "hull_other": 4,
+        "hull_seams": 1,
+        "existing_decorative_mesh": 3,
+        "raised_deck_group": 5,
+        "railings": 1,
+        "fittings": 5,
+        "masts": 3,
+        "rigging": 2,
+        "sail_seam_shade": 1,
+        "flags": 3,
+        "windows": 1
+      }
+    },
+    "zanzibar_dhow": {
+      "source_import_blob": "3aa565ce9e31f96b082d8d5d43d69e9b64411c0c",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "zanzibar_jahazi": {
+      "source_import_blob": "ec4c3d12bce7d32ad9393d56e2c11024df2e0d9b",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    },
+    "zaruk": {
+      "source_import_blob": "01980319a7e32d4074df509a9f3a3987d690a4e3",
+      "review_status": "HOLD_NOT_IN_VERIFIED_ROLE_MANIFEST",
+      "candidate_surfaces": []
+    }
+  },
+  "styles": {
+    "as_original": {},
+    "restored": {
+      "hull_plank": {
+        "intent": "freshly cleaned existing wood grain and restrained pigment; preserve source material identity"
+      },
+      "deck_wood": {
+        "intent": "cleaned worn deck fibers; preserve natural wear and original seams"
+      },
+      "rope": {
+        "intent": "cleaner coarse fiber and subdued discoloration"
+      },
+      "sail_cloth": {
+        "intent": "mended clean linen, retained source hue and panel construction"
+      }
+    },
+    "voyage_worn": {
+      "hull_plank": {
+        "intent": "sun and sea weathering, subtle irregular old grain and edge wear"
+      },
+      "deck_wood": {
+        "intent": "trodden timber, restrained salt haze and seam contrast"
+      },
+      "rope": {
+        "intent": "faded rough fiber, subtle weathering without geometry edits"
+      },
+      "sail_cloth": {
+        "intent": "sun-faded cloth, localized optical hem wear and modest mended patches"
+      }
+    }
+  },
+  "always_preserve": [
+    "ornament",
+    "windows",
+    "flags/owner_identity",
+    "lights",
+    "existing decorative meshes",
+    "mixed or unknown structures",
+    "inactive nodes",
+    "other materials"
+  ],
+  "no_runtime_integration": true
+}

@@ -1,0 +1,37 @@
+{
+  "status": "READ_ONLY source plan proof; no runtime",
+  "checks_passed": 104,
+  "models_tested": [
+    {
+      "requested": "caravel",
+      "resolved": "caravel",
+      "source_git_blob": "ca48d571ed495fccd2f5fe4b936987d7ee3b256f",
+      "operation_count": 8,
+      "all_node_mesh_material_ids_exact": true,
+      "cache_deterministic": true,
+      "restored_vs_worn_cache_distinct": true
+    },
+    {
+      "requested": "carrack",
+      "resolved": "carrack",
+      "source_git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "operation_count": 9,
+      "all_node_mesh_material_ids_exact": true,
+      "cache_deterministic": true,
+      "restored_vs_worn_cache_distinct": true
+    },
+    {
+      "requested": "nau",
+      "resolved": "nau",
+      "source_git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+      "operation_count": 2,
+      "all_node_mesh_material_ids_exact": true,
+      "cache_deterministic": true,
+      "restored_vs_worn_cache_distinct": true
+    }
+  ],
+  "alias_frigate_to_carrack": true,
+  "default_all_51_no_operations": true,
+  "source_unchanged": true,
+  "candidate_surface_total": 110
+}
