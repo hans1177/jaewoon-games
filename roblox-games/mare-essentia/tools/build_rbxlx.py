@@ -106,7 +106,7 @@ body = (
     service("Workspace", baseplate + spawn)
     + service("ReplicatedStorage", shared + folder_item("MareAssets", "".join(folder_item(n, "") for n in ("Ships", "Naval", "Town", "People"))))
     + service("ServerScriptService", server)
-    + service("StarterPlayer", players_scripts)
+    + service("StarterPlayer", players_scripts, '<token name="AvatarJointUpgrade">2</token>')
 )
 
 xml = (

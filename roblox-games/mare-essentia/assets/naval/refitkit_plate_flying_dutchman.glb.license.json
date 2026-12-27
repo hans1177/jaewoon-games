@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_flying_dutchman",
+  "bytes": 45364,
+  "triangles": 1672,
+  "sourceSha256": "46740daed70059c29a50387cbc537b711d263ea7aad1302030a7598586fab49e",
+  "sha256": "46740daed70059c29a50387cbc537b711d263ea7aad1302030a7598586fab49e",
+  "sourceGitBlobSha1": "041fb126e7973db36d9c0e787b19c3ca4df15ce7",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "flying_dutchman",
+    "parent": "roblox-games/mare-essentia/assets/naval/flying_dutchman-v5.glb",
+    "parentSha256": "87b0110ae0941e3562cbd65baf0b37c63c853fdcc78669ef6f62afc331c51f81"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1672,
+    "bytes": 45364
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flying_dutchman-v5.glb",
+      "sha256": "87b0110ae0941e3562cbd65baf0b37c63c853fdcc78669ef6f62afc331c51f81",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

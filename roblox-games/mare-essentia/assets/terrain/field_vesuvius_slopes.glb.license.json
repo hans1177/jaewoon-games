@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 168396,
+  "triangles": 2399,
+  "sourceSha256": "e9c2f7509a2ec0d79bbd2bdf3a55aae43bdf7fe2b24248e411193c54f44a5172",
+  "sha256": "e9c2f7509a2ec0d79bbd2bdf3a55aae43bdf7fe2b24248e411193c54f44a5172",
+  "sourceGitBlobSha1": "9f6c88895cd08e7c73eec8b8d494d6893a10b8f4",
+  "targetAssetKey": "Terrain/field_vesuvius_slopes",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "volcano",
+    "palette": "volcanic",
+    "crop": null,
+    "coast": null,
+    "seed": 3239
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 168396,
+    "autofix": ""
+  },
+  "externalSources": []
+}

@@ -1,0 +1,131 @@
+{
+ "note": "교역품 원화 제작부(2026-12-26): 원화가 납작한 아이콘이던 상품을 유화풍 원화로 새로 그림 → 검수 후 교역품 3D 제작부 원화로. 무료 공개 모델, 스팀 AI 공개 대상.",
+ "kind": "item",
+ "model": {
+  "diffusion": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q3_K.gguf",
+  "llm": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "vae": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/resolve/main/vae/diffusion_pytorch_model.safetensors",
+  "license": "Apache-2.0 (Z-Image-Turbo, Qwen3-4B)",
+  "paid": false
+ },
+ "always": "single trade good still life, one compact centered group, whole object fully visible with wide empty margin around it, three-quarter view slightly from above, highly detailed realistic oil painting style game item art, crisp material texture, soft studio light from upper left, plain flat light grey background, no table, no text",
+ "negative": "text, letters, watermark, people, hands, cropped, cut off, busy background, flat icon, vector, cartoon, lowres, blurry",
+ "per_run": 3,
+ "subjects": [
+  {
+   "id": "ambergris",
+   "nation": "goods",
+   "text": "one large waxy grey ambergris lump, marbled pale and dark grey crust with tiny squid beak fragments, a broken piece showing amber-grey layers, resting on a folded linen cloth"
+  },
+  {
+   "id": "camphor",
+   "nation": "goods",
+   "text": "translucent white camphor crystals heaped in a small dark lacquered wooden box, a few camphor laurel leaves and a sliver of camphor wood beside it"
+  },
+  {
+   "id": "cinnamon",
+   "nation": "goods",
+   "text": "a tied bundle of rolled cinnamon bark quills with warm brown curled edges, bound with rough twine, two loose quills and a pinch of ground cinnamon in front"
+  },
+  {
+   "id": "cloves",
+   "nation": "goods",
+   "text": "a small round woven basket heaped with dried cloves, some spilled in front, clearly visible four-pronged bud heads"
+  },
+  {
+   "id": "cochineal",
+   "nation": "goods",
+   "text": "an open small burlap sack of dried silver-grey cochineal grains beside a shallow ceramic dish of vivid carmine red powder and a prickly pear pad"
+  },
+  {
+   "id": "feathers",
+   "nation": "goods",
+   "text": "a lavish bundle of long exotic plumes, white ostrich and iridescent green and turquoise feathers, tied at the quills with a red silk cord"
+  },
+  {
+   "id": "guano",
+   "nation": "goods",
+   "text": "a coarse jute sack open at the top filled with pale tan crumbly guano fertilizer, small wooden scoop stuck in it"
+  },
+  {
+   "id": "gum_arabic",
+   "nation": "goods",
+   "text": "a wooden bowl heaped with glossy translucent amber gum arabic tears, a small acacia twig with thorns beside it"
+  },
+  {
+   "id": "incense",
+   "nation": "goods",
+   "text": "a small ornate bronze censer with pierced lid next to a heap of pale golden frankincense resin tears on a cloth"
+  },
+  {
+   "id": "lacquer",
+   "nation": "goods",
+   "text": "an elegant black and red lacquered lidded box with fine gold maki-e cranes and pine branches, glossy deep surface"
+  },
+  {
+   "id": "nitrate",
+   "nation": "goods",
+   "text": "a sturdy open wooden crate filled with rough white and pale yellow saltpeter crystals, a few crystals in front"
+  },
+  {
+   "id": "nutmeg",
+   "nation": "goods",
+   "text": "a pile of whole brown nutmegs with one cracked open and one wrapped in bright red lacy mace, small leaf"
+  },
+  {
+   "id": "sealskin",
+   "nation": "goods",
+   "text": "a neatly folded stack of glossy dark silver-spotted seal fur pelts tied with leather strap"
+  },
+  {
+   "id": "vanilla",
+   "nation": "goods",
+   "text": "a tied bundle of long glossy dark brown vanilla pods with twine and one pale cream vanilla orchid flower"
+  },
+  {
+   "id": "whale_oil",
+   "nation": "goods",
+   "text": "a squat iron-hooped oak barrel with a wooden spigot, a small brass oil lamp and a glass flask of golden whale oil beside it"
+  },
+  {
+   "id": "raisins",
+   "nation": "goods",
+   "text": "a round wicker basket filled with wrinkled dark purple raisins with a small dried grape stem and vine leaf"
+  },
+  {
+   "id": "olive_oil",
+   "nation": "goods",
+   "text": "a rustic glazed ceramic olive oil jug with cork stopper, olive branch with green and black olives leaning on it"
+  },
+  {
+   "id": "pearl_shell",
+   "nation": "goods",
+   "text": "a large polished mother-of-pearl oyster shell with iridescent pink and green sheen, with a few cut nacre inlay pieces"
+  },
+  {
+   "id": "apple",
+   "nation": "goods",
+   "text": "a rustic wicker basket of red and yellow heirloom apples with leaves, one cut in half in front"
+  },
+  {
+   "id": "potato",
+   "nation": "goods",
+   "text": "an open burlap sack of earthy brown potatoes, several spilled in front, a little soil"
+  },
+  {
+   "id": "milk",
+   "nation": "goods",
+   "text": "a wooden milk pail with rope handle filled with fresh milk next to a small earthenware jug"
+  },
+  {
+   "id": "capture_mahi",
+   "nation": "goods",
+   "text": "a single fresh mahi-mahi fish with vivid gold and blue-green skin and blunt head, lying on wet kelp"
+  },
+  {
+   "id": "capture_swordfish",
+   "nation": "goods",
+   "text": "a single swordfish with long flat bill and dark blue back, full body side view, lying on coiled rope"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+  "targetAssetKey": "Animals/camel",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "tool": "Python glTF additive motion authoring; project original rigs",
+  "projectOriginal": true,
+  "externalInputs": [],
+  "derived": true,
+  "parentSourceSha256": "81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d",
+  "sourceSha256": "47fa7d78144d700e1f3626f7efe39a5b11d3e57fe4dd74437760312985a090c0",
+  "sourceGitBlobSha1": "846d50ffb66b877c6597d4e8f904c0678abaf267",
+  "bytes": 1761188,
+  "triangles": 1680,
+  "rigBones": 31,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Walk",
+    "Gallop",
+    "Alert",
+    "Drink",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "preservedOriginalBinaryBytes": 1728976,
+  "newAnimations": [
+    {
+      "name": "Attack",
+      "channels": 8
+    },
+    {
+      "name": "Hit",
+      "channels": 7
+    },
+    {
+      "name": "Death",
+      "channels": 15
+    }
+  ],
+  "motionGrounding": "Sampled deformed Blender bounds at half-frame resolution (24 fps); applied a vertical skeleton-root track only for clips with floor penetration.",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "date": "2026-12-20",
+  "sha256": "47fa7d78144d700e1f3626f7efe39a5b11d3e57fe4dd74437760312985a090c0",
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "originalFiles": [
+    {
+      "file": "camel.glb",
+      "sha256": "81a05d4f3e5bb9678f9d88d92c03f1231ca852f3d23015538c3e6b92d9670b2d",
+      "gitBlobSha1": "060b82ba26e6bf6bb1866539c519eb0ac8a836ee",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Preserved project-original geometry and textures; added Attack, Hit and Death motion and grounded existing clips where required. Rendering verified; visual quality and native runtime remain pending."
+}

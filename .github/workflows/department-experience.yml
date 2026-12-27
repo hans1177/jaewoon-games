@@ -60,7 +60,7 @@ jobs:
           branch="automation/department-experience-${SOURCE_RUN_ID}-${GITHUB_RUN_ID}"
           git checkout -b "$branch"
           git add -- department-experience.json assets/department-experience-state.js
-          git commit -m "company-xp: record verified department experience [skip ci]"
+          git commit -m "company-xp: record verified department experience"
           git push origin "HEAD:refs/heads/$branch"
 
           pr_url="$(gh pr create \
@@ -71,4 +71,10 @@ jobs:
             --body "Verified department experience update from Vibe QA.\n\n- source SHA: ${SOURCE_SHA}\n- source run: ${SOURCE_RUN_ID}\n- workflow run: ${GITHUB_RUN_ID}\n- direct main write: NO")"
 
           echo "DEPARTMENT_EXPERIENCE_PR=$pr_url"
+          # [경험치 누적] 2026-12-22: 예전엔 PR만 열고 병합하지 않아 74건이 쌓이고 main 경험치가 멈춰 있었다.
+          # 장부 두 파일만 바꾸는 PR이므로 바로 병합한다(다른 자동 PR과 같은 방식). 실패하면 다음 실행이 다시 계산한다.
+          changed_files="$(gh pr diff "$pr_url" --repo "$GITHUB_REPOSITORY" --name-only | sort | tr '\n' ' ')"
+          if [ "$changed_files" = "assets/department-experience-state.js department-experience.json " ]; then
+            gh pr merge "$pr_url" --repo "$GITHUB_REPOSITORY" --squash --delete-branch || echo "DEPARTMENT_EXPERIENCE_MERGE_DEFERRED=$pr_url"
+          fi
           echo "PUBLIC_MAIN_WRITE=NO"

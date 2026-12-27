@@ -53,6 +53,10 @@ function K.choose(state: any, quest: any, value: any): (boolean, string)
 	if not pick then
 		return false, "알 수 없는 선택이에요"
 	end
+	-- [출신 전용 선택지] 그 출신 플레이어만 고를 수 있다(다른 출신에게는 보이지도 않는다).
+	if pick.originOnly and (type(state) ~= "table" or state.origin ~= pick.originOnly) then
+		return false, "이 출신만 고를 수 있는 선택이에요"
+	end
 	local st = stats(state)
 	st.storyChoices = st.storyChoices or {}
 	local n = 0
@@ -100,13 +104,31 @@ function K.duelFoe(D: any, state: any, questId: any): any
 	if not quest or quest.kind ~= "duel_leader" or not state.quests.active[quest.id] then
 		return nil
 	end
+	local acq = quest.cardAcquisitionRegion and D.Quests.CardAcquisition
+	local route = acq and acq.ByQuest[quest.id]
+	local choice = route and route.choiceEventId and state.story[route.choiceEventId]
+	if acq and (not route or state.quests.done[quest.id]
+		or (route.choiceEventId and not (choice and route.choicePorts and route.choicePorts[choice]))
+		or state.portId~=acq.finishPort(route,choice)
+		or acq.progress(route,state.quests.active[quest.id]) ~= acq.step(route,"Duel")) then
+		return nil
+	end
 	local B = D.BoardingCards
 	local leader = quest.leaderId and B.Leaders[quest.leaderId]
 	local faction = quest.duelFaction or (leader and leader.faction)
 	if not leader or not faction or not B.Factions[faction] then
 		return nil
 	end
-	return { faction = faction, leader = quest.leaderId, questId = quest.id }
+	local theme = route and route.story and B.StorySeries[route.reward]
+	local storyDeck
+	if theme then
+		storyDeck = {}
+		for i = 3, #theme do
+			local id = theme[i]
+			if B.Units[id] or B.Specials[id] then table.insert(storyDeck, id) end
+		end
+	end
+	return { faction = faction, leader = quest.leaderId, questId = quest.id, storyDeck = storyDeck }
 end
 
 function K.recordDuelWin(state: any, leaderId: string)
@@ -219,8 +241,11 @@ end
 function K.questExtras(state: any, quest: any): any
 	if quest.kind == "choice" and type(quest.choices) == "table" then
 		local opts = {}
+		local origin = type(state) == "table" and state.origin or nil
 		for _, o in quest.choices do
-			table.insert(opts, { value = o.value, label = o.label })
+			if not o.originOnly or o.originOnly == origin then
+				table.insert(opts, { value = o.value, label = o.label, mine = o.originOnly ~= nil })
+			end
 		end
 		return { choices = opts, picked = K.choice(state, quest.choiceKey or quest.id) }
 	elseif quest.kind == "duel_leader" then
@@ -228,7 +253,9 @@ function K.questExtras(state: any, quest: any): any
 	elseif quest.kind == "war_clear" and quest.warId then
 		return { warId = quest.warId }
 	elseif quest.speaker and quest.line then
-		return { speaker = quest.speaker, line = quest.line }
+		-- [출신 이야기] 같은 출신이면 '내 이야기' 대사
+		local mine = quest.originId and quest.originLine and type(state) == "table" and state.origin == quest.originId
+		return { speaker = quest.speaker, line = if mine then quest.originLine else quest.line, mine = mine or nil }
 	end
 	return nil
 end

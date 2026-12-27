@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/seville_stall_pepper",
+  "bytes": 153044,
+  "triangles": 868,
+  "sourceSha256": "e02d970087ef139f5a39d6590a878db1c8636b84ef1c64be86bab7cede145347",
+  "sha256": "e02d970087ef139f5a39d6590a878db1c8636b84ef1c64be86bab7cede145347",
+  "sourceGitBlobSha1": "40ff6822c26591f831d327042fb674be22250c1c",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "seville",
+    "style": "iberia",
+    "good": "pepper"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 868,
+    "bytes": 153044
+  }
+}

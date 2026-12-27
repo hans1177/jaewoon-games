@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 200052,
+  "triangles": 2399,
+  "sourceSha256": "c92a258099ed30ae1d2989b2b698981a8e2161603dfb351a4c7684fa9f645298",
+  "sha256": "c92a258099ed30ae1d2989b2b698981a8e2161603dfb351a4c7684fa9f645298",
+  "sourceGitBlobSha1": "9a7fb1bda830f74d2c22ded5180c3f905bd85dc3",
+  "targetAssetKey": "Terrain/field_cape_good_hope",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "mediterranean",
+    "crop": null,
+    "coast": "cliff",
+    "seed": 1014
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 200052,
+    "autofix": ""
+  },
+  "externalSources": []
+}

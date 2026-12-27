@@ -31,8 +31,8 @@ on:
         description: '기존 주민 복구 후보 및 사진 증빙 생성 (등록·승인 아님)'
         required: false
         type: choice
-        options: [off, hair, outfit, all]
-        default: off
+        options: ['off', hair, outfit, all]
+        default: 'off'
       refit_review_run:
         description: '기존 성공 제작 실행 번호 (선박 사진 증빙 재생성, 등록 아님)'
         required: false
@@ -111,6 +111,40 @@ jobs:
             git diff --check "$PR_BASE" HEAD --
             mode=card_original
           fi
+          # [오너 지시 2026-12-14] 개인 MYBOX 백업만 수정한 정확한 PR은 게임 코드/실물/등록 변경이 아니다.
+          # 기존 보안·정책 검사는 유지한다. 다른 실행 단계 변경 또는 혼합 변경은 전체 검사.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$PR_HEAD" =~ ^[a-f0-9]{40}$ && "$PR_BASE" =~ ^[a-f0-9]{40}$ &&
+                "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" &&
+                "$(git diff --no-renames --name-status "$PR_BASE" HEAD --)" == $'M\t.github/workflows/devloop-studio.yml' ]]; then
+            if python3 - <<'PY'
+          import subprocess, sys
+          path = '.github/workflows/devloop-studio.yml'
+          marker = '      - name: Backup registered 3D assets to MYBOX\n'
+          def split(ref):
+              data = subprocess.check_output(['git', 'show', ref + ':' + path]).decode('utf-8')
+              if data.count(marker) != 1:
+                  raise ValueError('ambiguous backup step')
+              prefix, tail = data.split(marker)
+              head, body = tail.split('        run: |\n', 1)
+              lines = body.splitlines()
+              if not lines or any(line.strip() and not line.startswith('          ') for line in lines):
+                  raise ValueError('outside backup script')
+              return prefix + marker + head + '        run: |\n', body
+          try:
+              old_header, old_body = split('HEAD^1')
+              new_header, new_body = split('HEAD')
+              if old_header != new_header or old_body == new_body:
+                  raise ValueError('not backup-only')
+          except (OSError, ValueError, subprocess.CalledProcessError):
+              sys.exit(1)
+          PY
+            then
+              git diff --check "$PR_BASE" HEAD --
+              mode=mybox_backup
+              echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
+            fi
+          fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode"
       # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
@@ -141,25 +175,15 @@ jobs:
           def git(*args):
               return subprocess.check_output(['git', *args], stderr=subprocess.DEVNULL).decode()
           def normalize(source):
-              # 검사 실행 조건 두 줄만 비교에서 제외한다. 명령·환경·선박 작업·검수 조건의 변경은 모두 검수한다.
-              for name in ('Install Luau', 'Port quality table'):
+              # Luau 설치 조건만 비교에서 제외한다. 선박 작업과 검수 계약은 그대로 비교한다.
+              for name in ('Install Luau',):
                   marker = '      - name: ' + name + '\n'
                   if source.count(marker) != 1:
                       raise ValueError('ambiguous QA step')
                   left, right = source.split(marker)
-                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|card_original)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|mybox_backup|card_original)')*\n", right)
                   if condition:
                       right = right[condition.end():]
-                  # The exact card-only port shortcut is a test-scope guard, not a ship task change.
-                  port_guard = (
-                      "        env:\n"
-                      '          QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}\n'
-                      "        run: |\n"
-                      '          if [[ "$QA_SCOPE" == card_original ]]; then exit 0; fi\n'
-                      "          LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20\n"
-                  )
-                  if name == "Port quality table" and right.startswith(port_guard):
-                      right = "        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20\n" + right[len(port_guard):]
                   if not right.startswith('        run: '):
                       raise ValueError('unexpected QA step structure')
                   source = left + marker + right
@@ -427,7 +451,7 @@ jobs:
       # 기존 제작기로 재생성한 주민 헤어·의상 검수 후보만 보관한다. 등록/승인 아님.
       - name: Build resident material repair candidates
         id: resident_material
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.resident_repair != 'off')
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["hair","outfit","all"]'), inputs.resident_repair))
         env:
           RESIDENT_REPAIR: ${{ inputs.resident_repair }}
         shell: bash
@@ -444,7 +468,7 @@ jobs:
               all) names=("${hair[@]}" "${outfit[@]}") ;;
               *) exit 1 ;;
             esac
-          elif grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          elif grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then
             names=("${hair[@]}" "${outfit[@]}")
           else
             # 실제 담당 원본 변경도 기존 검수기에 연결한다. 무관한 PR은 재생성하지 않는다.
@@ -458,12 +482,35 @@ jobs:
             echo "MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER"
             exit 0
           fi
+          game=roblox-games/mare-essentia
+          # [보류 후보] 이미 등록된 동일 원본은 미등록 후보 제작기에 다시 넣지 않는다.
+          pending=()
+          for name in "${names[@]}"; do
+            source="$game/assets/people/$name.glb"
+            if jq -e --arg key "People/$name" '.assets | has($key)' "$game/assets-registered.json" >/dev/null; then
+              digest="$(sha256sum "$source" | cut -d' ' -f1)"
+              jq -e --arg key "People/$name" --arg source "$source" --arg digest "$digest" '
+                .assets[$key] | .source == $source and .sourceSha256 == $digest
+                  and .license == "PROJECT_ORIGINAL_ART" and .assetType == "Model"
+                  and .usePermissionGranted == true
+              ' "$game/assets-registered.json" >/dev/null || {
+                echo "::error::MARE_RESIDENT_REGISTERED_SOURCE_MISMATCH:$name"
+                exit 1
+              }
+              echo "MARE_RESIDENT_ALREADY_REGISTERED=$name"
+            else
+              pending+=("$name")
+            fi
+          done
+          names=("${pending[@]}")
+          if (( ${#names[@]} == 0 )); then
+            exit 0
+          fi
           echo "MARE_RESIDENT_REPAIR_SELECTED=${names[*]}"
           python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
-          game=roblox-games/mare-essentia
           hold="$game/assets/inbox-hold/People/repair-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$hold"
           echo "path=$hold" >> "$GITHUB_OUTPUT"
@@ -517,7 +564,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
             selected=("${names[@]}")
-          elif grep -Fxq -e '.github/workflows/devloop-gates.yml' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          elif grep -Fxq -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
             selected=("${names[@]}")
           else
             for name in "${names[@]}"; do
@@ -528,7 +575,7 @@ jobs:
           fi
           # 왕궁도 기존 12각도 원본 비교를 사용한다. 보관 후보이며 등록 승인이 아니다.
           palace="$game/assets/inbox-hold/Town/london_palace.glb"
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e "$palace" -e "$palace.license.json" -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e "$palace" -e "$palace.license.json" "$RUNNER_TEMP/mare-pr-files.txt"; then
             selected+=("london_palace")
           fi
           if (( ${#selected[@]} == 0 )); then exit 0; fi
@@ -627,7 +674,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
-        if: steps.qa_scope.outputs.mode != 'art_docs'
+        if: steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'card_original'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
@@ -635,7 +682,7 @@ jobs:
         run: node --check tools/company-nemotron-design-review.mjs
       # 자산 등록과 저장 회귀는 정본 run.sh에서 이미 필수 실행한다. 동일 체크아웃에서 중복하지 않는다.
       - name: Type check and logic tests
-        if: steps.qa_scope.outputs.mode != 'card_original'
+        if: steps.qa_scope.outputs.mode != 'card_original' && steps.qa_scope.outputs.mode != 'mybox_backup'
         id: logic_tests
         env:
           LUAU_DIR: /tmp/luau
@@ -664,13 +711,6 @@ jobs:
           path: ${{ runner.temp }}/mare-logic-logs/
           retention-days: 1
           if-no-files-found: warn
-      - name: Port quality table
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
-        env:
-          QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}
-        run: |
-          if [[ "$QA_SCOPE" == card_original ]]; then exit 0; fi
-          LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source

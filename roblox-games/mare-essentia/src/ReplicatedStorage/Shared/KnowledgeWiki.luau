@@ -4,9 +4,11 @@
 -- 본문은 위키백과 해당 항목을 참고해 직접 요약·재서술했다(문장 복사 없음). 카드 id·저장·보상은 건드리지 않는다.
 -- 출처 표기: 위키백과 영문판 항목(CC BY-SA 4.0). source 의 topic 은 Articles 와 같은 제목을 쓴다.
 
-export type WikiSection = { title: string, body: string }
-export type WikiQuestion = { q: string, options: { string }, answer: number }
-export type WikiEntry = { summary: string, sections: { WikiSection }, topic: string, quiz: { WikiQuestion }? }
+local Expansion = require(script.Parent.KnowledgeQuizExpansion)
+
+export type WikiSection = Expansion.Section
+export type WikiQuestion = Expansion.Question
+export type WikiEntry = Expansion.Entry
 
 -- 읽기 퀴즈: 3문제를 모두 맞히면 카드당 한 번 보상(서버가 정답·중복을 판정한다). 정답은 1부터 센 보기 번호.
 local QUIZ_REWARD = { coins = 30, fame = 1 }
@@ -312,6 +314,15 @@ local Wiki: { [string]: WikiEntry } = {
 	},
 
 }
+
+-- 기존 해설과 문항은 원본 그대로 유지한다. 새 카드 ID만 이 표를 통해 같은 채점 경로에 연결한다.
+for id, entry in Expansion do
+	if Wiki[id] == nil then Wiki[id] = entry end
+end
+-- [쳇지피티 백과 채우기] 지시서(docs/knowledge/WIKI_FILL_GUIDE.md)대로 채운 항목. 기존 항목은 덮지 않는다.
+for id, entry in require(script.Parent.KnowledgeWikiGpt) do
+	if Wiki[id] == nil then Wiki[id] = entry end
+end
 
 -- 서버 판정. 서비스 쪽 타입 추론 부담을 줄이려고 이 모듈에 둔다.
 local function grade(state: any, p: any): (boolean, string)

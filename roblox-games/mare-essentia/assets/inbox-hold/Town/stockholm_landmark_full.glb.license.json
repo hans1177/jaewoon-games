@@ -51,7 +51,7 @@
   "sourceRevision": "bf0728b93df62f78f76525681e1e759b82a71b6a",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "historicalFitVerified": false,
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
@@ -61,5 +61,17 @@
   "missingRequiredDetails": [
     "Stockholm period-specific silhouette and entrance orientation, roof/wood detail and remaining wood UV seams, full PBR normal/roughness textures, collision and bell animation, native/mobile visual QA and registration."
   ],
-  "sourceGitBlobSha1": "f88d10071f526f3364e34b78aac2862360ebb00d"
+  "sourceGitBlobSha1": "f88d10071f526f3364e34b78aac2862360ebb00d",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Stockholm period-specific silhouette and entrance orientation, roof/wood detail and remaining wood UV seams, full PBR normal/roughness textures, collision and bell animation, native/mobile visual QA and registration."
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

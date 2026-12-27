@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 111936,
+  "triangles": 2399,
+  "sourceSha256": "0189364640cda4fc47429a2ca25736bab9bd7829b72bb98de80d733d3dbef3bb",
+  "sha256": "0189364640cda4fc47429a2ca25736bab9bd7829b72bb98de80d733d3dbef3bb",
+  "sourceGitBlobSha1": "2864abcb54a27671ba4b56fbdc4202b47859e17c",
+  "targetAssetKey": "Terrain/field_incheon_flats",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "7829a967b4599ef9ef7e8870a9b7123b47aa3d27",
+  "workflowRun": "50876327085",
+  "params": {
+    "archetype": "wetland",
+    "palette": "temperate",
+    "crop": null,
+    "coast": null,
+    "seed": 9691
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 111936,
+    "autofix": ""
+  },
+  "externalSources": []
+}

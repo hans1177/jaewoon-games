@@ -1,0 +1,34 @@
+{
+ "good": "cotton",
+ "art": "cotton.png",
+ "art_sha256": "5f8fef6c9750dbb28594ae59adced41f0169cba2fbd3ff8a1ef12c4bf7c52f63",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.8886,
+   "iou": 0.9545
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 79320,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 14092,
+ "score": 0.8886,
+ "iou": 0.9545,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 38.1,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

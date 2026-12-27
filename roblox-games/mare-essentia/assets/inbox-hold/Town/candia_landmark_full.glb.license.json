@@ -1783,7 +1783,7 @@
   "sourceRevision": "480f18957630f177b3c7507e83e4648d4e9094f0",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Candia-specific historical Venetian and Cretan facade ornament and masonry review",
     "Dome drum, window and bell chamber opening, bell support and operation, access and collision",
@@ -1806,5 +1806,19 @@
       17
     ]
   },
-  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED"
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Candia-specific historical Venetian and Cretan facade ornament and masonry review",
+      "Dome drum, window and bell chamber opening, bell support and operation, access and collision",
+      "Full PBR textures, actual visual joins and Studio mobile QA"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

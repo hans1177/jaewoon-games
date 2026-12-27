@@ -154,7 +154,7 @@ function TF.rareLot(Ports, Regions, portId: string, day: number)
 	-- 비싼 상품 중 이 항구 특산이 아닌 것
 	local goods = {}
 	for id, g in Ports.Goods do
-		if g.basePrice >= 100 and not table.find(port.produces, id) then table.insert(goods, id) end
+		if not g.captureOnly and g.basePrice >= 100 and not table.find(port.produces, id) then table.insert(goods, id) end
 	end
 	table.sort(goods)
 	if #goods == 0 then return nil end

@@ -16,21 +16,7 @@ on:
       - 'qa/game-development-sync.test.mjs'
       - 'qa/game-development-qa-runner.test.mjs'
       - '.github/workflows/game-development-sync.yml'
-  pull_request:
-    paths:
-      - 'game-catalog.json'
-      - 'web-games/**'
-      - 'roblox-games/**'
-      - 'unity-games/**'
-      - 'godot-games/**'
-      - 'uefn-games/**'
-      - 'assets/**'
-      - 'qa/**'
-      - 'tools/**'
-      - 'tools/game-development-qa-runner.mjs'
-      - 'qa/game-development-sync.test.mjs'
-      - 'qa/game-development-qa-runner.test.mjs'
-      - '.github/workflows/game-development-sync.yml'
+  # [검사 최소화 2026-12-22 오너 "필수만 남겨, 가볍고 빠르게"] PR에서는 안 돈다. main 병합 때만 동기화.
   workflow_dispatch:
     inputs:
       game_id:
@@ -87,10 +73,36 @@ jobs:
               # REST 비교 호출 대신 정확한 이벤트 커밋의 Git 조상 관계를 확인한다.
               # 얕은 경계가 공통 조상 밖에 남으면 결과가 불완전하므로 한정된 깊이로 보강한다.
               proven=false
+              # A depth-2 checkout can mark the event head shallow even when its exact
+              # event base is already present. An immutable header parent proves that
+              # base is the best common ancestor; never infer it from the commit message.
+              if [[ "$base" =~ ^[a-f0-9]{40}$ && "$head" =~ ^[a-f0-9]{40}$ ]] &&
+                  GIT_NO_REPLACE_OBJECTS=1 git cat-file commit "$head" |
+                    awk -v base="$base" '
+                      NR==1 { parents=(/^tree [a-f0-9]+$/ && length($2)==40); next }
+                      parents && /^parent [a-f0-9]+$/ && length($2)==40 {
+                        if ($2==base) found=1
+                        next
+                      }
+                      { parents=0 }
+                      END { exit !found }
+                    '; then
+                common_base="$base"
+                proven=true
+                echo 'GAME_QA_PR_BASE=EXACT_HEAD_PARENT'
+              fi
               shallow_file="$(git rev-parse --git-path shallow)"
               for depth in 0 32 128 512; do
+                if [ "$proven" = true ]; then break; fi
                 if [ "$depth" -ne 0 ]; then
                   git fetch --no-tags --depth="$depth" --filter=blob:none origin "$base" "$head"
+                fi
+                # An exact ancestor proves the requested base is the unique best common ancestor.
+                # In this case unrelated shallow branches cannot change the comparison.
+                if git merge-base --is-ancestor "$base" "$head"; then
+                  common_base="$base"
+                  proven=true
+                  break
                 fi
                 common_base="$(git merge-base --all "$base" "$head" || true)"
                 if ! [[ "$common_base" =~ ^[a-f0-9]{40}$ ]]; then continue; fi

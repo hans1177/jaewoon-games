@@ -1,0 +1,25 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "donkey-rig.glb",
+  "sourceGitBlobSha1": "408de349a14a3d270441fc61033f09646cdca866",
+  "provenance": "Original donkey OBJ converted to immutable donor GLB, then authored as skinned GLB without geometry/material modification.",
+  "originalGeometryPreserved": true,
+  "expectedSkinJoints": 12,
+  "animations": [
+    "idle",
+    "walk",
+    "trot",
+    "graze",
+    "drink",
+    "shake"
+  ],
+  "rigVersion": 1,
+  "visualApproval": "PENDING_NATIVE_ROBLOX_QA",
+  "runtimeVerified": false,
+  "originalAssetIdPreserved": true,
+  "derived": true,
+  "modification": "tools/animals/bake_vertex_colors.py: baked baseColorTexture/material color into COLOR_0 (Roblox import dropped textures → white/gray). Bones, skin, animations, UVs unchanged.",
+  "sha256": "44a3784accb56c8012724b1bf297135b76795fa7e3b6699cdf228912f4fab5f5",
+  "bytes": 351388
+}

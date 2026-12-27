@@ -1,0 +1,763 @@
+extends Control
+## 조업 갑판: 움직이는 물고기 떼를 보고 앞질러 그물을 던진다 → 떨어진 곳이 떼 한가운데면 완벽 → 밧줄을 당겼다 놓았다 하며 힘을 맞춰 끌어올린다.
+## 떼 6무리·80초·보상은 원판(Life.fish_finish) 그대로. 서툴게 끌면 절반만 남는다.
+signal finished(result: Dictionary)
+
+const Net = preload("res://scripts/net_cloth.gd")
+const MODEL := {"청어": "zoo_herring", "정어리": "zoo_herring", "대구": "zoo_cod", "고등어": "zoo_mackerel", "연어": "zoo_salmon", "참치": "zoo_tuna", "가다랑어": "zoo_tuna", "만새기": "zoo_mahi", "도미": "zoo_mackerel", "농어": "zoo_cod", "조기": "zoo_mackerel"}
+const HAUL := 3.3
+const Pad = preload("res://scripts/play_pad.gd")
+const Coach = preload("res://scripts/coach.gd")
+var pad: Pad
+var coach: Coach
+var casts := 0
+## 작살(오너 2026-12-27 19:02): 몸길이 1.1 넘는 큰 물고기 떼에만. 한 마리를 꿰어 줄다리기로 끌어온다. 세는 법은 그물과 같다(원판 규칙)
+var spear := false
+var told_big := false
+var prog := 0.0
+var idle_t := 0.0
+var dart: Node3D           # 날아가는·꽂힌 작살
+var dart_t := 0.0
+var dart_a := Vector3.ZERO
+var dart_b := Vector3.ZERO
+var line: MeshInstance3D
+var pulled := 0.0
+
+## 어종마다 다른 떼(오너 2026-12-27 18:28). 잡히는 수와 보상은 원판 그대로, 그림자의 크기·수·깊이·빠르기·버릇만 다르다.
+##  [몸길이, 그림자 배수, 떼 너비, 빠르기, 물속 깊이(옅음), 꺾는 정도, 튀어오름, 물낯 빛]
+const WAY := {"정어리": [0.55, 9, 1.25, 2.6, 0.0, 2.0, 0.5, "4d7d96"], "청어": [0.65, 8, 1.3, 2.2, 0.0, 1.5, 0.4, "4d7d96"], "고등어": [0.8, 6, 1.2, 3.6, 0.0, 1.1, 0.5, "2f6f78"], "조기": [0.75, 5, 1.0, 1.7, 0.25, 0.8, 0.15, "8a7a4a"],
+	"대구": [1.35, 3, 1.1, 1.2, 0.45, 0.5, 0.0, ""], "도미": [0.95, 4, 0.9, 1.4, 0.2, 0.7, 0.1, "8d4a48"], "농어": [1.15, 3, 1.0, 2.0, 0.1, 0.9, 0.3, ""], "연어": [1.2, 4, 0.8, 3.0, 0.0, 0.35, 1.5, "7d5a5a"],
+	"참치": [2.1, 2, 1.5, 4.8, 0.1, 0.25, 0.35, "20405e"], "가다랑어": [1.3, 4, 1.3, 4.4, 0.0, 0.45, 0.6, "20405e"], "만새기": [1.6, 2, 1.0, 3.4, 0.0, 1.0, 0.9, "3f8a5a"]}
+static func way(k: String) -> Array: return WAY.get(k, [1.0, 5, 1.0, 2.5, 0.0, 0.9, 0.35, ""])
+
+
+var run: Dictionary
+var main: Node3D
+var stage: Node3D
+var net: MeshInstance3D
+var schools: Array = []
+var hauls: Array = []
+var left := 80.0
+var spent := 0.0
+var t := 0.0
+var phase := "aim"          # aim · fly · haul · deck
+var cur: Dictionary = {}
+var quality := 1.0
+var ptr := Vector2.ZERO
+var pulling := false
+var tension := 0.5
+var good_t := 0.0
+var haul_t := 0.0
+var rope_t := 0.0
+var bag: Array = []
+var jumps: Array = []
+var hud: Control
+var _stop_button: Button
+var _help_button: Button
+var msg := ""
+var msg_t := 0.0
+var shown := 0
+var shake := 0.0
+
+
+func open(r: Dictionary) -> void:
+	run = r
+	left = float(r.duration)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	main = get_tree().current_scene
+	main.cine("fish")
+	main.cinema.director = _camera
+	load("res://scripts/quiet.gd").hush(self, get_tree().root, true)   # 휴대폰에서 끊기지 않게
+	stage = Node3D.new()
+	main.add_child(stage)
+	net = Net.new()
+	net.water = _water
+	net.visible = false
+	stage.add_child(net)
+	for i in r.schools.size():
+		schools.append({"i": i, "n": int(r.schools[i]), "live": false, "done": false, "p": Vector2.ZERO, "a": randf() * TAU, "v": 0.0, "fish": [], "fear": 0.0, "born": 0.0, "kind": str(r.kinds[i % r.kinds.size()])})
+	for i in 3:
+		_enter(schools[i])
+	hud = Control.new()
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.draw.connect(_draw_hud)
+	add_child(hud)
+	var nar := UISkin.small()
+	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 52 if nar else 54))
+	quit.anchor_left = 1.0
+	quit.anchor_right = 1.0
+	quit.offset_left = -126
+	quit.offset_right = -14
+	quit.offset_top = 12
+	quit.pressed.connect(_finish)
+	add_child(quit)
+	_stop_button = quit
+	ptr = get_viewport_rect().size * 0.5
+	_say(str(r.sea))
+	pad = Pad.new()
+	pad.stick = false
+	pad.look_drag = false
+	pad.keys = [{"id": "act", "label": "PP_THROW", "icon": "throw", "at": Vector2(170 if nar else 150, 96), "r": 54, "joy": JOY_BUTTON_A, "key": KEY_SPACE}]
+	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(298 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
+	pad.down.connect(func(id):
+		if id == "swap":
+			if phase == "aim":
+				spear = not spear
+				Sfx.play("wear", -4.0)
+				_say(L.t("FT_SPEAR_HINT" if spear else "FT_NET_HINT"))
+			return
+		pulling = true
+		if phase == "aim": _throw())
+	pad.up.connect(func(id): if id == "act": pulling = false)
+	add_child(pad)
+	coach = Coach.new()
+	add_child(coach)
+	var ask := UISkin.button("?", "paper", Vector2(52, 52))
+	ask.anchor_left = 1.0
+	ask.anchor_right = 1.0
+	ask.offset_left = -186
+	ask.offset_right = -134
+	ask.offset_top = 12
+	ask.pressed.connect(_teach)
+	add_child(ask)
+	_help_button = ask
+	if not Coach.seen("fish") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
+
+
+## 한 수 배우기: 떼 위에 던지기 → 가라앉기 기다리기 → 눈금 맞춰 당기기
+func _teach() -> void:
+	if phase == "deck" or coach.active(): return
+	var o := {"c": casts, "p": pulled}
+	coach.start("fish", [
+		{"say": "CF_THROW", "at": _near_school, "done": func(): return casts > o.c},
+		{"say": "CF_PULL", "glow": "act", "done": func(): return pulled - o.p > 1.2 or phase == "aim" and casts > o.c and pulled > o.p},
+		{"say": "CF_GREEN", "info": true},
+		{"say": "CF_BIG", "info": true}], L.t("CO_FISHER"), load("res://scripts/hunt_view.gd")._coach_face("fisher"), pad)
+
+
+func _near_school() -> Vector2:   # 가장 가까운 물고기 떼의 화면 자리
+	var cam: Camera3D = main.cam
+	var best := size * Vector2(0.5, 0.55)
+	var bd := 1e9
+	for s in schools:
+		if not s.live or s.done: continue
+		var p := _sea(s.p)
+		if cam.is_position_behind(p): continue
+		var q := cam.unproject_position(p) * size / Vector2(get_viewport().get_visible_rect().size)
+		var dd := q.distance_to(size * 0.5)
+		if dd < bd and Rect2(Vector2.ZERO, size).grow(-30).has_point(q):
+			bd = dd
+			best = q
+	return best
+
+
+func _water(x: float, z: float) -> float:
+	return float(main._wave_height(Vector2(x, z), Time.get_ticks_msec() / 1000.0).h)
+
+func _hand() -> Vector3:
+	return main.ship.to_global(Vector3(main.ship_beam * 0.42, main.ship_length * 0.13, -1.0))
+
+## 배 오른쪽 바다를 기준으로 한 자리 → 세계 좌표
+func _sea(p: Vector2) -> Vector3:
+	var h: float = main.ship_heading
+	var right := Vector3(cos(h), 0, -sin(h))
+	var fwd := Vector3(-sin(h), 0, -cos(h))
+	var w: Vector3 = Vector3(main.ship.position.x, 0, main.ship.position.z) + right * p.x + fwd * p.y
+	w.y = _water(w.x, w.z)
+	return w
+
+
+func _camera(d: float) -> void:
+	var cam: Camera3D = main.cam
+	var side := main.ship.to_global(Vector3(main.ship_beam * 0.36, 0, 5.5)) as Vector3
+	var eye := Vector3(side.x, main.ship.position.y + main.ship_length * 0.30, side.z)
+	var focus := _sea(Vector2(15.0, 0.0))
+	if phase in ["fly", "haul"] and not cur.is_empty():
+		focus = focus.lerp(net.center() if not spear else dart.position, 0.55)
+	eye += Vector3(sin(t * 0.7) * 0.10, sin(t * 0.9) * 0.14, 0) + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
+	cam.position = cam.position.lerp(eye, clampf(d * 4.0, 0, 1)) if cam.position.distance_to(eye) < 30.0 else eye
+	cam.fov = lerpf(cam.fov, 50.0 if phase == "haul" else 60.0, clampf(d * 3.0, 0, 1))
+	cam.look_at(focus)
+
+
+# ---------- 물고기 떼 ----------
+func _enter(s: Dictionary) -> void:
+	s.live = true
+	s.born = t
+	s.p = Vector2(randf_range(11, 25), randf_range(-13, 13))
+	var w := way(str(s.kind))
+	s.v = float(w[3]) * randf_range(0.85, 1.15)
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dark.albedo_color = Color(0.02, 0.07, 0.11, 0.66 - 0.55 * float(w[4]))
+	if str(w[7]) != "": dark.albedo_color = Color(dark.albedo_color.lerp(Color(str(w[7])), 0.35), dark.albedo_color.a)
+	for k in int(s.n) * int(w[1]):
+		var m := MeshInstance3D.new()
+		var q := SphereMesh.new()
+		q.radius = 0.5
+		q.height = 1.0
+		q.radial_segments = 8
+		q.rings = 4
+		m.mesh = q
+		m.material_override = dark
+		m.scale = Vector3(0.26, 0.03 / float(w[0]), randf_range(0.85, 1.12)) * float(w[0])
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stage.add_child(m)
+		s.fish.append([m, randf() * TAU, randf_range(0.4, 2.3) * float(w[2]), randf_range(0.6, 1.4)])
+
+
+func _swim(s: Dictionary, d: float) -> void:
+	s.fear = maxf(0.0, s.fear - d * 0.35)
+	var w0 := way(str(s.kind))
+	s.a += (sin(t * 0.6 + s.i * 2.1) * 0.9 + 0.25) * float(w0[5]) * d
+	var v: Vector2 = Vector2.from_angle(s.a) * float(s.v) * (1.0 + s.fear * 2.2)
+	s.p += v * d
+	if s.p.x < 9.0 or s.p.x > 29.0 or absf(s.p.y) > 17.0:   # 어장 가운데로 되돌아옴
+		s.a = lerp_angle(s.a, (Vector2(18, 0) - s.p).angle(), clampf(d * 3.0, 0, 1))
+	var fade := clampf((t - s.born) * 0.8, 0.0, 1.0)
+	for f in s.fish:
+		f[1] += d * f[3] * (1.6 + s.fear * 3.0)
+		var off: Vector2 = Vector2(cos(f[1]), sin(f[1]) * 0.7) * f[2] * (1.0 + s.fear * 0.7)
+		var w := _sea(s.p + off)
+		var m: MeshInstance3D = f[0]
+		m.position = w + Vector3(0, 0.10, 0)
+		if float(w0[3]) >= 2.9:   # 빨리 헤엄치는 종은 떼가 한 방향으로 달린다
+			off = Vector2(cos(f[2] * 7.0 + f[3] * 9.0), sin(f[2] * 5.0 + f[3] * 11.0)) * f[2] * (1.0 + s.fear * 0.7) + Vector2.from_angle(s.a) * sin(f[1] * 0.7) * 0.5
+			m.position = _sea(s.p + off) + Vector3(0, 0.10, 0)
+			m.rotation.y = s.a - PI * 0.5 - main.ship_heading + sin(t * (9.0 + 4.0 / float(w0[0])) + f[1]) * 0.18
+		else: m.rotation.y = -(f[1] + PI * 0.5) - main.ship_heading + sin(t * 9.0 / sqrt(float(w0[0])) + f[1]) * 0.25
+		m.transparency = 1.0 - fade
+	if randf() < d * float(w0[6]):   # 떼가 있는 곳에서 한 마리가 튀어오름
+		_leap(_sea(s.p + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5))), str(s.kind))
+
+
+func _model(kind: String, long: float) -> Node3D:
+	var p := "res://assets/animals/%s.glb" % str(MODEL.get(kind, "zoo_mackerel"))
+	var h := Node3D.new()
+	var n: Node3D = (load(p) as PackedScene).instantiate()
+	h.add_child(n)
+	var bb: AABB = load("res://scripts/hunt_view.gd")._bounds_of(n)
+	var k := long / maxf(0.01, maxf(bb.size.z, bb.size.x))
+	n.scale = Vector3.ONE * k
+	n.position = -bb.get_center() * k
+	for a in n.find_children("*", "AnimationPlayer", true, false):
+		if not a.get_animation_list().is_empty():
+			var nm: String = a.get_animation_list()[0]
+			a.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
+			a.play(nm, -1, 2.0)
+	return h
+
+
+func _leap(at: Vector3, kind: String) -> void:
+	if jumps.size() > 5:
+		return
+	var n := _model(kind, clampf(float(way(kind)[0]) * 1.1, 0.75, 1.9))
+	stage.add_child(n)
+	var a := randf() * TAU
+	jumps.append({"n": n, "o": at, "v": Vector3(cos(a) * 2.2, 5.2, sin(a) * 2.2), "t": 0.0, "a": a})
+	_splash(at, 0.5)
+
+
+func _splash(at: Vector3, big: float) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = int(14 + 46 * big)
+	p.lifetime = 0.9
+	p.gravity = Vector3(0, -9.8, 0)
+	p.direction = Vector3.UP
+	p.spread = 38.0
+	p.initial_velocity_min = 2.0 * big + 1.0
+	p.initial_velocity_max = 6.0 * big + 2.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 4.4 * big if big > 0.8 else 0.3
+	p.emission_ring_inner_radius = 3.4 * big if big > 0.8 else 0.0
+	p.emission_ring_height = 0.1
+	p.scale_amount_min = 0.05
+	p.scale_amount_max = 0.22
+	p.mesh = main.bow_spray.mesh
+	p.color_ramp = main.bow_spray.color_ramp
+	p.position = at
+	stage.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
+
+
+# ---------- 던지기·당기기 ----------
+func _throw() -> void:
+	var cam: Camera3D = main.cam
+	var at := ptr * Vector2(get_viewport().get_visible_rect().size) / size
+	var o := cam.project_ray_origin(at)
+	var dir := cam.project_ray_normal(at)
+	if dir.y > -0.03:
+		return
+	var p := o + dir * (o.y / -dir.y)
+	var from := _hand()
+	var flat := Vector3(p.x - from.x, 0, p.z - from.z)
+	if flat.length() > 34.0:
+		p = from + flat.normalized() * 34.0
+	p.y = _water(p.x, p.z)
+	if spear:   # 손가락은 굵고 물고기는 빠르다: 가까운 고기의 앞쪽으로 겨눔을 당겨 준다(오너 2026-12-28 01:12 "작살 안 되고")
+		var near: Node3D = null
+		var bd := 5.0
+		for s in schools:
+			if not s.live or s.done: continue
+			for f in s.fish:
+				var q: float = Vector2(f[0].position.x - p.x, f[0].position.z - p.z).length() - 1.6 * minf(1.5, float(way(str(s.kind))[0]))
+				if q < bd:
+					bd = q
+					near = f[0]
+		if near:
+			var was: Vector3 = near.get_meta("was", near.position)
+			var v: Vector3 = (near.position - was) / maxf(get_process_delta_time(), 0.008)
+			var goal := near.position + v.limit_length(4.0) * maxf(6.0, from.distance_to(near.position)) / 24.0
+			p = p.lerp(Vector3(goal.x, _water(goal.x, goal.z), goal.z), 0.85 if bd < 2.5 else 0.6)
+		_dart(from, p)
+		return
+	net.throw(from, p)
+	phase = "fly"
+	casts += 1
+	cur = {}
+	Sfx.play("whoosh")
+
+
+func _dart(from: Vector3, p: Vector3) -> void:
+	if dart == null:
+		dart = Node3D.new()
+		stage.add_child(dart)
+		var m0: Node3D = (load("res://assets/people/arm_spear.glb") as PackedScene).instantiate()
+		for q in m0.find_children("*", "MeshInstance3D", true, false): (q as MeshInstance3D).material_override = load("res://scripts/human.gd").worn(str(q.name), "spear")
+		m0.basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 1.25)   # 촉이 -z
+		dart.add_child(m0)
+		line = MeshInstance3D.new()
+		line.mesh = ImmediateMesh.new()
+		var lm := StandardMaterial3D.new()
+		lm.albedo_color = Color(0.72, 0.62, 0.42)
+		lm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		line.material_override = lm
+		stage.add_child(line)
+	dart.visible = true
+	line.visible = true
+	dart_a = from + Vector3(0, 0.6, 0)
+	dart_b = p
+	dart_t = 0.0
+	phase = "dart"
+	casts += 1
+	cur = {}
+	Sfx.play("whoosh", 0.0, 1.35)
+
+
+func _rope(a: Vector3, b: Vector3, slack: float) -> void:   # 작살 밧줄
+	var im: ImmediateMesh = line.mesh
+	im.clear_surfaces()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var side := (b - a).cross(Vector3.UP).normalized() * 0.022
+	for i in 17:
+		var u := i / 16.0
+		var q := a.lerp(b, u) - Vector3(0, sin(u * PI) * slack, 0)
+		q.y = maxf(q.y, _water(q.x, q.z) + 0.02)
+		im.surface_set_normal(Vector3.UP)
+		im.surface_add_vertex(q - side)
+		im.surface_set_normal(Vector3.UP)
+		im.surface_add_vertex(q + side)
+	im.surface_end()
+
+
+func _dart_fly(d: float) -> void:
+	var far := dart_a.distance_to(dart_b)
+	dart_t = minf(1.0, dart_t + d * 24.0 / maxf(6.0, far))
+	var at := dart_a.lerp(dart_b, dart_t) + Vector3(0, sin(dart_t * PI) * far * 0.07, 0)
+	var ahead := dart_a.lerp(dart_b, minf(1.0, dart_t + 0.05)) + Vector3(0, sin(minf(1.0, dart_t + 0.05) * PI) * far * 0.07 - 0.02, 0)
+	dart.position = at
+	if at.distance_to(ahead) > 0.01: dart.look_at(ahead, Vector3.UP)
+	_rope(_hand(), at, 0.4)
+	if dart_t < 1.0: return
+	_splash(dart_b, 0.7)
+	Sfx.play("splash", -2.0, 1.2)
+	shake = 0.25
+	var best := {}
+	var bd := 99.0
+	for s in schools:
+		if not s.live or s.done: continue
+		for f in s.fish:
+			var dd := Vector2(f[0].position.x - dart_b.x, f[0].position.z - dart_b.z).length()
+			if dd < bd:
+				bd = dd
+				best = s
+		var w := _sea(s.p)
+		if Vector2(w.x - dart_b.x, w.z - dart_b.z).length() < 8.0: s.fear = 1.0
+	var ln: float = way(str(best.get("kind", "")))[0] if not best.is_empty() else 1.0
+	if bd > 0.85 + ln * 0.60:
+		_say(L.t("FV_MISS"))
+	else:
+		cur = best
+		cur.done = true
+		quality = 1.0 if ln >= 1.1 and bd < 0.45 + ln * 0.35 else 0.5   # 작은 고기는 작살로 절반만 건진다
+		_say(L.t("FV_PERFECT" if quality == 1.0 else "FT_GRAZE"))
+		for f in cur.fish: (f[0] as Node3D).queue_free()
+		cur.fish = []
+		for k in int(cur.n):
+			var n := _model(str(cur.kind), clampf(ln * 1.1, 1.0, 2.1))
+			stage.add_child(n)
+			bag.append([n, randf() * TAU, randf_range(0.5, 1.5)])
+	phase = "haul"
+	haul_t = 0.0
+	good_t = 0.0
+	tension = 0.5
+
+
+func _land() -> void:
+	_splash(net.target, 1.0)
+	Sfx.play("splash")
+	shake = 0.4
+	var best := {}
+	var bd := 99.0
+	for s in schools:
+		if s.live and not s.done:
+			var w := _sea(s.p)
+			var d := Vector2(w.x - net.target.x, w.z - net.target.z).length()
+			if d < bd:
+				bd = d
+				best = s
+			if d < 11.0:
+				s.fear = 1.0
+	if bd > 5.6:
+		_say(L.t("FV_MISS"))
+		cur = {}
+	else:
+		cur = best
+		cur.done = true
+		cur.fear = 0.0
+		quality = 1.0 if bd < 2.5 else 0.5
+		_say(L.t("FV_PERFECT" if quality == 1.0 else "FV_EDGE"))
+		for f in cur.fish:
+			(f[0] as Node3D).queue_free()
+		cur.fish = []
+		for k in int(cur.n):
+			var n := _model(str(cur.kind), clampf(float(way(str(cur.kind))[0]) * 1.1, 0.8, 1.9))
+			stage.add_child(n)
+			bag.append([n, randf() * TAU, randf_range(0.5, 1.5)])
+	phase = "haul"
+	haul_t = 0.0
+	good_t = 0.0
+	tension = 0.5
+
+
+func _haul(d: float) -> void:
+	haul_t += d
+	var empty := cur.is_empty()
+	# 물고기는 끌어내리고, 누르면 올라간다. 초록 칸에 오래 둘수록 온전히 남는다.
+	var heavy := 0.0 if empty else 0.30 + 0.10 * float(cur.n)
+	tension = clampf(tension + ((0.95 if pulling else 0.0) - 0.42 - heavy * 0.25 * sin(t * 3.1 + sin(t * 1.3) * 2.0)) * d, 0.0, 1.0)
+	var ok := absf(tension - _zone()) < 0.17
+	if ok or empty:
+		good_t += d
+	# 당겨야 올라온다(오너 2026-12-28 00:03): 전에는 누르지 않아도 시간만 지나면 저절로 끌려와 당기는 보람이 없었다
+	if haul_t <= d * 1.5: prog = 0.0
+	prog += d / (1.4 if empty else HAUL) * (1.0 if empty else (1.35 if pulling and ok else (0.75 if pulling else (0.55 if ok else 0.12))))
+	net.pull = clampf(prog, 0.0, 1.0)
+	idle_t = 0.0 if pulling or empty else idle_t + d
+	if idle_t > 1.1 and msg_t <= 0.0:
+		_say(L.t("FV_HOLD"))
+		idle_t = 0.0
+	pad.glow = "act" if not empty and tension < _zone() - 0.10 else ""
+	rope_t -= d
+	if rope_t <= 0.0 and pulling:
+		Sfx.play("rope", -8.0, 0.9 + tension * 0.3)
+		rope_t = 0.28
+	var c: Vector3 = Vector3.ZERO if spear else net.center() - Vector3(0, 0.6, 0)
+	if spear:   # 꿰인 고기가 이리저리 버틴다
+		var hw := _hand()
+		c = dart_b.lerp(Vector3(hw.x, 0, hw.z), net.pull * 0.9)
+		var sd := (dart_b - hw).cross(Vector3.UP).normalized()
+		c += sd * sin(t * 1.9) * 2.4 * (1.0 - net.pull) * (0.0 if empty else 1.0)
+		c.y = _water(c.x, c.z) - 0.25
+		dart.position = c + Vector3(0, 0.45, 0)
+		dart.look_at(c + (c - hw).normalized() * 2.0 - Vector3(0, 0.9, 0), Vector3.UP)
+		_rope(hw, c + Vector3(0, 0.5, 0), lerpf(1.2, 0.05, tension))
+	for b in bag:   # 자루 안에서 파닥파닥
+		b[1] += d * 9.0 * b[2]
+		var n: Node3D = b[0]
+		n.position = c + Vector3(cos(b[1] * 0.4) * 0.8, sin(b[1]) * 0.35, sin(b[1] * 0.5) * 0.8)
+		n.rotation = Vector3(sin(b[1] * 1.7) * 0.6, b[1] * 0.3, cos(b[1] * 2.1) * 0.8)
+	if net.pull > 0.5 and randf() < d * 9.0:
+		_splash(Vector3(c.x, _water(c.x, c.z), c.z), 0.25)   # 물이 뚝뚝
+	if net.pull < 1.0:
+		return
+	for b in bag:
+		(b[0] as Node3D).queue_free()
+	bag.clear()
+	net.phase = "idle"
+	net.visible = false
+	if dart:
+		dart.visible = false
+		line.visible = false
+	phase = "aim"
+	if empty:
+		return
+	if quality == 1.0 and good_t / haul_t < 0.55:
+		quality = 0.5
+		_say(L.t("FV_TORN"))
+	hauls.append({"i": int(cur.i), "q": quality})
+	shown += maxi(1, int(floor(int(cur.n) * quality + 0.5)))
+	Sfx.play("flop")
+	shake = 0.25
+	cur = {}
+	for s in schools:
+		if not s.live:
+			_enter(s)
+			break
+	if hauls.size() >= schools.size():
+		_finish()
+
+
+func _zone() -> float:
+	return 0.5 + 0.16 * sin(t * 1.1)
+
+
+func _process(d: float) -> void:
+	d = minf(d, 0.05)
+	t += d
+	msg_t -= d
+	shake = maxf(0.0, shake - d * 1.5)
+	if phase == "deck":
+		return
+	if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
+	spent += d
+	if phase == "haul" and pulling: pulled += d
+	pad.keys[0].label = "PP_PULL" if phase == "haul" else "PP_THROW"
+	pad.keys[0].icon = "pull" if phase == "haul" else ("harpoon" if spear else "throw")
+	pad.keys[1].label = "FT_TO_NET" if spear else "FT_TO_SPEAR"   # 누르면 무엇이 되는지를 적는다
+	pad.keys[1].icon = "throw" if spear else "harpoon"
+	if phase == "aim" and not coach.active():   # 큰 물고기가 오면 작살 단추가 빛난다(오너 22:35 "작살은?")
+		var big: bool = schools.any(func(q): return q.live and not q.done and float(way(str(q.kind))[0]) >= 1.1)
+		if big and not spear and not told_big:
+			told_big = true
+			_say(L.t("FT_BIG"))
+		pad.glow = "swap" if big and not spear else ""
+	if pad.move.length() > 0.05: ptr = (ptr + pad.move * Vector2(1, -1) * size.y * 0.75 * d).clamp(Vector2(20, size.y * 0.2), size - Vector2(20, 20))   # 패드·글쇠로 겨누기
+	net.hand = _hand()
+	for s in schools:
+		for f in s.fish: if is_instance_valid(f[0]): f[0].set_meta("was", f[0].position)
+		if s.live and not s.done:
+			_swim(s, d)
+	for j in jumps.duplicate():
+		j.t += d
+		j.v.y -= 9.8 * d
+		j.o += j.v * d
+		j.n.position = j.o
+		j.n.rotation = Vector3(-atan2(j.v.y, 2.2), j.a, 0)
+		if j.t > 0.3 and j.o.y < _water(j.o.x, j.o.z):
+			_splash(j.o, 0.4)
+			j.n.queue_free()
+			jumps.erase(j)
+	if phase == "dart": _dart_fly(d)
+	elif phase == "fly" and net.phase == "sink":
+		_land()
+	elif phase == "haul":
+		if not spear: net.phase = "haul"
+		_haul(d)
+	if left <= 0.0 and phase == "aim":
+		_finish()
+	hud.queue_redraw()
+
+
+func _say(s: String) -> void:
+	msg = s
+	msg_t = 1.8
+
+
+func _draw_hud() -> void:
+	var s := hud.size
+	var f := L.title_font if L.title_font else ThemeDB.fallback_font
+	var nar := UISkin.small()
+	var ts := 16 if nar else 24
+	if phase == "aim" and spear:   # 작살: 좁은 과녁
+		for q in [[13.0, 2.0], [4.0, 3.0]]: hud.draw_arc(ptr, q[0], 0, TAU, 28, Color(1, 0.90, 0.60, 0.95), q[1], true)
+		for i in 4: hud.draw_line(ptr + Vector2.from_angle(i * PI * 0.5) * 18, ptr + Vector2.from_angle(i * PI * 0.5) * 28, Color(1, 0.90, 0.60, 0.9), 2.0, true)
+	elif phase == "aim":   # 떨어질 자리
+		var pulse := 1.0 + 0.06 * sin(t * 5.0)
+		hud.draw_set_transform(ptr, 0.0, Vector2(1.0, 0.45))
+		hud.draw_arc(Vector2.ZERO, 46 * pulse, 0, TAU, 40, Color(1, 0.94, 0.76, 0.9), 3.0, true)
+		hud.draw_arc(Vector2.ZERO, 20 * pulse, 0, TAU, 30, Color(1, 0.80, 0.40, 0.9), 2.0, true)
+		hud.draw_set_transform(Vector2.ZERO)
+	elif phase == "haul" and not cur.is_empty():   # 밧줄 힘 눈금(세로)
+		var pull_label := L.t("FV_PULL")
+		var pull_fs := 14 if nar else ts - 7
+		var pull_x := s.x * 0.94 - 6.0
+		var meter_top := s.y * 0.26
+		var meter_h := s.y * 0.48
+		if nar:
+			# 실제 위쪽 단추 아래에 설명을 배치하고 화면 안쪽 여백을 지킨다 (표시만).
+			var header_bottom := 12.0
+			for b in [_stop_button, _help_button]:
+				if is_instance_valid(b): header_bottom = maxf(header_bottom, b.get_rect().end.y)
+			meter_top = maxf(meter_top, header_bottom + f.get_ascent(pull_fs) + 30.0)
+			meter_h = minf(meter_h, maxf(24.0, s.y - meter_top - 24.0))
+			var half_w := f.get_string_size(pull_label, HORIZONTAL_ALIGNMENT_LEFT, -1, pull_fs).x * 0.5
+			pull_x = clampf(pull_x, 10.0 + half_w, s.x - 10.0 - half_w)
+		var r := Rect2(s.x * 0.94, meter_top, 26, meter_h)
+		hud.draw_rect(r.grow(4), Color(0.12, 0.07, 0.03, 0.85))
+		hud.draw_rect(r, Color(0.42, 0.20, 0.12))
+		var zc := r.end.y - _zone() * r.size.y
+		hud.draw_rect(Rect2(r.position.x, zc - 0.17 * r.size.y, r.size.x, 0.34 * r.size.y), Color(0.36, 0.62, 0.30))
+		var y := r.end.y - tension * r.size.y
+		hud.draw_rect(Rect2(r.position.x - 9, y - 4, r.size.x + 18, 8), Color(1, 0.90, 0.60))
+		# 지금 어떻게 할지 크게: 당겨 / 놓아 / 그대로
+		var off := tension - _zone()
+		var good := absf(off) < 0.17
+		var word := L.t("FV_G_OK" if good else ("FV_G_PULL" if off < 0.0 else "FV_G_REST"))
+		var wc := Color(0.55, 1.0, 0.55) if good else (Color(1.0, 0.86, 0.35) if off < 0.0 else Color(1.0, 0.50, 0.40))
+		_text(word, Vector2(s.x * 0.5, s.y * 0.60), (24 if nar else 38) + int(2.0 * sin(t * 8.0) * (0.0 if good else 1.0)), wc, true)
+		var bw := s.x * 0.34
+		var br := Rect2(s.x * 0.5 - bw * 0.5, s.y * 0.64, bw, 10 if nar else 14)
+		hud.draw_rect(br.grow(3), Color(0.06, 0.05, 0.04, 0.8))
+		hud.draw_rect(Rect2(br.position, Vector2(bw * clampf(prog, 0.0, 1.0), br.size.y)), Color(1.0, 0.78, 0.30))
+		_text(L.t("FV_G_UP", {"n": int(clampf(prog, 0.0, 1.0) * 100)}), Vector2(s.x * 0.5, br.end.y + (20 if nar else 28)), 13 if nar else 18, Color(1, 0.95, 0.85), true)
+		if not good:   # 화살표가 눈금을 초록 칸 쪽으로
+			var ax := r.position.x - 20.0
+			var sg := -1.0 if off < 0.0 else 1.0
+			var ay := y + sg * (14.0 + 5.0 * sin(t * 8.0))
+			hud.draw_colored_polygon(PackedVector2Array([Vector2(ax, ay + 12 * sg), Vector2(ax - 9, ay), Vector2(ax + 9, ay)]), wc)
+		_text(pull_label, Vector2(pull_x, r.position.y - 14), pull_fs, Color(1, 0.94, 0.80), true)
+	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
+	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
+	if msg_t > 0.0:
+		_text(msg, Vector2(s.x * 0.5, s.y * 0.2), ts + 10, Color(1, 0.90, 0.62, clampf(msg_t * 2.0, 0, 1)), true)
+
+
+func _text(tx: String, p: Vector2, n: int, c: Color, mid := false) -> void:
+	var f := L.title_font if L.title_font else ThemeDB.fallback_font
+	if mid:
+		p.x -= f.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x * 0.5
+	hud.draw_string_outline(f, p, tx, HORIZONTAL_ALIGNMENT_LEFT, -1, n, 7, Color(0.1, 0.06, 0.03, c.a))
+	hud.draw_string(f, p, tx, HORIZONTAL_ALIGNMENT_LEFT, -1, n, c)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and pad.held("act"): return   # 단추를 누른 손가락은 바다를 누른 것이 아니다
+	if e is InputEventMouseMotion:
+		ptr = e.position
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		ptr = e.position
+		pulling = e.pressed
+		if e.pressed and phase == "aim":
+			_throw()
+	accept_event()
+
+
+# ---------- 끝: 갑판에 쏟아붓기 ----------
+func _finish() -> void:
+	if phase == "deck":
+		return
+	phase = "deck"
+	pad.visible = false
+	coach.visible = false
+	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not run.get("lesson", false) else {"n": hauls.size(), "goods": {}, "lost": 0}   # 배우는 판은 물건이 생기지 않는다
+	var count := 0
+	for h in hauls:
+		count += maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
+	hud.visible = false
+	var full: bool = hauls.size() >= schools.size()
+	var stars: Array = []
+	for h in hauls:
+		var kd := str(schools[h.i].kind)
+		var got := maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
+		var had: Array = stars.filter(func(q): return q.name == kd)
+		if not had.is_empty(): had[0].n += got
+		else: stars.append({"name": kd, "sub": "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
+	stars.sort_custom(func(a, b): return float(way(a.name)[0]) > float(way(b.name)[0]))   # 큰 고기부터
+	var end := func():
+		stage.queue_free()
+		main.cine("")
+		load("res://scripts/catch_result.gd").show_on(self, L.t("FV_FULL") if full else (L.t("FV_RESULT", {"n": out.n}) if out.n > 0 else L.t("FV_NONE")), [], out, func(): finished.emit(out); queue_free(), stars)
+	if count == 0:
+		end.call()
+		return
+	_deck(count, out, full)
+	await get_tree().create_timer(4.6).timeout
+	end.call()
+
+
+## 갑판 위로 물고기가 와르르 — 쌓이고 튀고 파닥인다. 귀한 해산물은 빛나며 떠오른다.
+func _deck(n: int, out: Dictionary, full: bool) -> void:
+	var vp: SubViewport = load("res://scripts/explore_view.gd").world(self)
+	move_child(vp.get_parent(), 0)
+	var planks := StandardMaterial3D.new()
+	planks.albedo_texture = load("res://assets/env/one_wood.webp") if ResourceLoader.exists("res://assets/env/one_wood.webp") else null
+	planks.albedo_color = Color(0.72, 0.52, 0.36)
+	planks.uv1_scale = Vector3(1, 1, 1)
+	planks.roughness = 0.55
+	for i in 15:   # 널판 갑판
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.58, 0.12, 12)
+		b.mesh = bm
+		var m := planks.duplicate() as StandardMaterial3D
+		m.albedo_color = m.albedo_color.darkened(0.05 + 0.16 * fmod(i * 0.618, 1.0))
+		b.material_override = m
+		b.position = Vector3((i - 7) * 0.6, -0.06, 0)
+		vp.add_child(b)
+	var rail := MeshInstance3D.new()
+	var rm := BoxMesh.new()
+	rm.size = Vector3(9.4, 0.7, 0.2)
+	rail.mesh = rm
+	rail.material_override = planks
+	rail.position = Vector3(0, 0.35, -3.4)
+	vp.add_child(rail)
+	var cam := Camera3D.new()
+	vp.add_child(cam)
+	cam.fov = 48.0
+	var heap := Net.new()   # 그물이 열리며 떨어짐
+	heap.water = func(_x, _z): return 0.05
+	vp.add_child(heap)
+	heap.radius = 2.4
+	heap.throw(Vector3(0, 4.0, 0), Vector3(0, 0.1, 0))
+	if full:
+		Sfx.play("bell")
+	var fish: Array = []
+	var kinds: Array = hauls.map(func(h): return str(run.kinds[int(h.i) % run.kinds.size()]))
+	for i in mini(n, 24):
+		var f := _model(kinds[i % kinds.size()], randf_range(0.65, 0.85))
+		vp.add_child(f)
+		f.position = Vector3(0, 30, 0)
+		fish.append({"n": f, "p": Vector3(randf_range(-0.7, 0.7), 4.2 + i * 0.28, randf_range(-0.6, 0.6)), "v": Vector3(randf_range(-0.7, 0.7), 0, randf_range(-0.6, 0.6)), "r": Vector3(randf() * TAU, randf() * TAU, 0), "w": randf_range(3, 7), "hit": false, "s": randf() * TAU})
+	var gem: Sprite3D
+	for g in out.goods:
+		if str(g) != "fish":
+			gem = Sprite3D.new()
+			gem.texture = GoodIcon.texture3d(str(g), GameState.port_id, false)
+			gem.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			gem.pixel_size = 1.1 / maxf(1.0, gem.texture.get_width())
+			gem.modulate = Color(1.4, 1.3, 1.1, 0.0)
+			vp.add_child(gem)
+	var tt := 0.0
+	while tt < 3.4 and is_instance_valid(vp):
+		var d := minf(get_process_delta_time(), 0.05)
+		tt += d
+		cam.position = Vector3(sin(tt * 0.25) * 1.6, 2.7 - tt * 0.18, 4.8 - tt * 0.25)
+		cam.look_at(Vector3(0, 0.45, 0))
+		for f in fish:
+			f.v.y -= 9.8 * d
+			f.p += f.v * d
+			var pile: float = 0.12 + 0.42 * exp(-Vector2(f.p.x, f.p.z).length_squared() * 0.55) * clampf(n / 14.0, 0.3, 1.4)
+			if f.p.y < pile:
+				f.p.y = pile
+				if not f.hit:
+					f.hit = true
+					Sfx.play("flop", -6.0, randf_range(0.8, 1.25))
+				f.v = Vector3(f.v.x * 0.5 + randf_range(-0.25, 0.25), absf(f.v.y) * 0.24 + (1.5 if randf() < d * 1.6 else 0.0), f.v.z * 0.5 + randf_range(-0.25, 0.25))
+				f.r.x = lerp_angle(f.r.x, 0.0, 0.3)
+				f.r.z = lerp_angle(f.r.z, PI * 0.5, 0.3)
+			f.p.x = clampf(f.p.x, -2.4, 2.4)
+			f.p.z = clampf(f.p.z, -2.0, 1.8)
+			f.n.position = f.p
+			f.n.rotation = f.r + (Vector3(0, sin(tt * f.w * 3.0 + f.s) * 0.35, 0) if f.hit else Vector3(tt * f.w, 0, tt * 2.0))
+		if gem:
+			gem.modulate.a = clampf(tt - 1.6, 0, 1)
+			gem.position = Vector3(0, 0.7 + clampf(tt - 1.5, 0, 1.2) * 0.9, 0.5)
+		await get_tree().process_frame

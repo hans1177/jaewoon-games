@@ -273,4 +273,13 @@ for culture, architecture in HOUSE_ARCH do
 end
 
 
-return { MED = MED, STYLE = STYLE, REGION = REGION, PROFILE = PROFILE, OUTFIT = OUTFIT, HEADWEAR_15C = HEADWEAR_15C }
+-- [공용 소품 묶음] 항구 전용·문화권 소품이 없을 때 쓰는 문화권 묶음(가로등·광장·가판대). PortScene·AssetLoader 공용.
+local PROP_GROUP = {
+	britain = "west", brick = "west", nordic = "west", hanse = "west", france = "west", stone = "west", north = "west",
+	italy = "south", iberia = "south", med = "south", colonial = "south", creole = "south",
+	desert = "levant", ottoman = "levant",
+	tropic = "tropical", swahili = "tropical", malabar = "tropical", pacific = "tropical", wafrica = "tropical",
+	china = "eastasia", korea = "eastasia", seasia = "eastasia", japan = "japan",
+}
+
+return { MED = MED, STYLE = STYLE, REGION = REGION, PROP_GROUP = PROP_GROUP, PROFILE = PROFILE, OUTFIT = OUTFIT, HEADWEAR_15C = HEADWEAR_15C }

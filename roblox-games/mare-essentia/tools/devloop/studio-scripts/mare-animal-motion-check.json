@@ -1,0 +1,86 @@
+[
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "code": "local ch=game.Players.LocalPlayer.Character if ch and ch:FindFirstChild('HumanoidRootPart') then ch.HumanoidRootPart.Anchored=true end local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('DevGod',true) workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='나소 해적 소굴',portId='nassau',siteId='nassau_pirates',portScenery=require(RS.Shared.PortScene).Signatures.nassau,nodes=2,danger=1,seed=5,allies={{id='t_gunner',name='포수 아나',role='포수'}},onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
+ },
+ {
+  "type": "wait",
+  "ms": 20000
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal f=workspace:FindFirstChild('FieldScene') if not f then return 'NO_FIELD err='..tostring(workspace:GetAttribute('FieldErr')) end\nlocal list={} for _,m in ipairs(f:GetDescendants()) do if m:IsA('Model') and m.Name=='FieldAmbientAnimal' then table.insert(list,m) end end\nlocal out={} for i,m in ipairs(list) do local p=m:GetPivot() local lx,ly,lz=p:ToEulerAnglesYXZ() table.insert(out,string.format('%s rig=%s pos=%.2f,%.2f,%.2f rot=%.3f,%.3f,%.3f',tostring(m:GetAttribute('ObservedSpecies')),tostring(m:GetAttribute('FieldAnimalMotionRig')),p.X,p.Y,p.Z,lx,ly,lz)) end\nlocal prev=workspace:GetAttribute('QAAnimalPrev') workspace:SetAttribute('QAAnimalPrev',table.concat(out,' | '))\nreturn 'ANIMALS n='..#list..' :: '..table.concat(out,' | ')..' :: PREV '..tostring(prev)\n"
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal f=workspace:FindFirstChild('FieldScene') local best for _,m in ipairs(f and f:GetDescendants() or {}) do if m:IsA('Model') and m.Name=='FieldAmbientAnimal' then best=m break end end\nif not best then return 'NO_ANIMAL' end\nlocal run=game:GetService('RunService') pcall(function() run:UnbindFromRenderStep('MareFieldLandscapeShot') end) pcall(function() run:UnbindFromRenderStep('MareFieldShot') end) pcall(function() run:UnbindFromRenderStep('QAAnimalCam') end)\nlocal cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable\nrun:BindToRenderStep('QAAnimalCam',Enum.RenderPriority.Last.Value+2,function() if not best.Parent then return end local cf,sz=best:GetBoundingBox() local r=math.max(sz.X,sz.Y,sz.Z) cam.CFrame=CFrame.lookAt(cf.Position+Vector3.new(r*1.6,r*0.7,r*1.6),cf.Position) end)\nfor _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end\nreturn 'CAM '..tostring(best:GetAttribute('ObservedSpecies'))..' rig='..tostring(best:GetAttribute('FieldAnimalMotionRig'))\n"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "animal-motion-a"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "animal-motion-b"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "animal-motion-c"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "animal-motion-d"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "animal-motion-e"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "capture",
+  "name": "animal-motion-f"
+ },
+ {
+  "type": "wait",
+  "ms": 900
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal f=workspace:FindFirstChild('FieldScene') if not f then return 'NO_FIELD err='..tostring(workspace:GetAttribute('FieldErr')) end\nlocal list={} for _,m in ipairs(f:GetDescendants()) do if m:IsA('Model') and m.Name=='FieldAmbientAnimal' then table.insert(list,m) end end\nlocal out={} for i,m in ipairs(list) do local p=m:GetPivot() local lx,ly,lz=p:ToEulerAnglesYXZ() table.insert(out,string.format('%s rig=%s pos=%.2f,%.2f,%.2f rot=%.3f,%.3f,%.3f',tostring(m:GetAttribute('ObservedSpecies')),tostring(m:GetAttribute('FieldAnimalMotionRig')),p.X,p.Y,p.Z,lx,ly,lz)) end\nlocal prev=workspace:GetAttribute('QAAnimalPrev') workspace:SetAttribute('QAAnimalPrev',table.concat(out,' | '))\nreturn 'ANIMALS n='..#list..' :: '..table.concat(out,' | ')..' :: PREV '..tostring(prev)\n"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "code": "\nlocal f=workspace:FindFirstChild('FieldScene') if not f then return 'NO_FIELD err='..tostring(workspace:GetAttribute('FieldErr')) end\nlocal list={} for _,m in ipairs(f:GetDescendants()) do if m:IsA('Model') and m.Name=='FieldAmbientAnimal' then table.insert(list,m) end end\nlocal out={} for i,m in ipairs(list) do local p=m:GetPivot() local lx,ly,lz=p:ToEulerAnglesYXZ() table.insert(out,string.format('%s rig=%s pos=%.2f,%.2f,%.2f rot=%.3f,%.3f,%.3f',tostring(m:GetAttribute('ObservedSpecies')),tostring(m:GetAttribute('FieldAnimalMotionRig')),p.X,p.Y,p.Z,lx,ly,lz)) end\nlocal prev=workspace:GetAttribute('QAAnimalPrev') workspace:SetAttribute('QAAnimalPrev',table.concat(out,' | '))\nreturn 'ANIMALS n='..#list..' :: '..table.concat(out,' | ')..' :: PREV '..tostring(prev)\n"
+ }
+]

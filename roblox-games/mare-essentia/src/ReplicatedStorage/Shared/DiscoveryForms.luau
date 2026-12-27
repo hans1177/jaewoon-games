@@ -14,6 +14,12 @@ local OWN_GROUPS = { "Animals", "Terrain", "Relics", "Town", "Castle", "Naval", 
 function DF.ownModel(cardId: string)
 	local ids = DF.assetIds
 	if type(ids) ~= "table" then return nil end
+	-- 북유럽 엘크 카드는 Alces alces. 이미 승인·등록된 동일 종의 원본을 관찰에 공유한다.
+	-- 북미 와피티로 등록된 zoo_elk 모델을 카드 이름 일치만으로 선택하지 않는다.
+	if cardId == "zoo_elk" then
+		if ids["Animals/am_moose"] == 119371467872322 then return { "Animals", "am_moose" } end
+		return nil
+	end
 	for _, g in OWN_GROUPS do
 		if ids[g .. "/" .. cardId] ~= nil then return { g, cardId } end
 	end

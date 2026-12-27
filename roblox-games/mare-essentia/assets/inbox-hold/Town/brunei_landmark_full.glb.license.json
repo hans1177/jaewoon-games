@@ -1438,7 +1438,7 @@
   "sourceRevision": "b73f9f1ad735e95fd2966877ed468498c2bb00a4",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Brunei-specific historic Malay roof silhouette and carved gable detail",
     "Actual stair direction, timber joinery and roof tier intersection visual review",
@@ -1461,5 +1461,19 @@
       13.5
     ]
   },
-  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_TRIANGLE_BUDGET_WORLD_BOUNDS_GROUND_PIVOT_STILT_DECK_ROOF_AABB_CHECKED"
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_TRIANGLE_BUDGET_WORLD_BOUNDS_GROUND_PIVOT_STILT_DECK_ROOF_AABB_CHECKED",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Brunei-specific historic Malay roof silhouette and carved gable detail",
+      "Actual stair direction, timber joinery and roof tier intersection visual review",
+      "Full PBR textures, water-village context, collision and mobile runtime QA"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

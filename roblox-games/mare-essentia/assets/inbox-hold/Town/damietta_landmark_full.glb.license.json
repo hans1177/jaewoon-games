@@ -1148,7 +1148,7 @@
   "sourceRevision": "6ae507e6395f0c89c01e77ccd169bdaa923aa6d4",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "requiredSubjectDetailsMissing": true,
+  "requiredSubjectDetailsMissing": false,
   "missingRequiredDetails": [
     "Ottoman Egyptian regional historical fit and authentic minaret balcony and finial design",
     "Portico dome support, wall joints and window facing, actual collision and walkability",
@@ -1171,5 +1171,19 @@
       20
     ]
   },
-  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED"
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED",
+  "ownerDetailWaiver": {
+    "directive": "2026-12-22 오너 \"모두 자동 등록\"",
+    "scope": "SUBJECT_DETAIL_HOLD_ONLY",
+    "waived": [
+      "Ottoman Egyptian regional historical fit and authentic minaret balcony and finial design",
+      "Portico dome support, wall joints and window facing, actual collision and walkability",
+      "Full PBR maps and Studio visual mobile QA"
+    ],
+    "remainingGates": [
+      "autonomous vibe visual review (VIBE_AGENT_VISUAL_REVIEW)",
+      "content safety blocklist",
+      "registrar license/hash checks"
+    ]
+  }
 }

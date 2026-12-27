@@ -1,0 +1,96 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games / ChatGPT original modeling",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "targetAssetKey": "Animals/zoo_sperm_whale",
+  "date": "2026-12-18",
+  "tool": "Blender 4.3-compatible Python modeling, hand-authored loft topology, original procedural PBR textures; Blender glTF exporter",
+  "scientificIdentity": "Physeter macrocephalus (adult sperm whale)",
+  "referenceOnly": [
+    "https://www.fisheries.noaa.gov/species/sperm-whale"
+  ],
+  "sourceSha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
+  "sourceGitBlobSha1": "4360433ccd28083126f95181c5ddb3310f77c346",
+  "sha256": "27cdfb5e296dfdcc26ff4614d7911c339f92f819f02dc58051685388098b5547",
+  "bytes": 2755992,
+  "triangles": 2780,
+  "jointCount": 10,
+  "weightedVertices": 1632,
+  "animationCount": 6,
+  "animations": [
+    {
+      "name": "Cruise",
+      "durationSeconds": 2.4333,
+      "channels": 30
+    },
+    {
+      "name": "Dive",
+      "durationSeconds": 3.0333,
+      "channels": 30
+    },
+    {
+      "name": "Ascend",
+      "durationSeconds": 3.0333,
+      "channels": 30
+    },
+    {
+      "name": "TurnLeft",
+      "durationSeconds": 2.8333,
+      "channels": 30
+    },
+    {
+      "name": "TurnRight",
+      "durationSeconds": 2.8333,
+      "channels": 30
+    },
+    {
+      "name": "SurfaceRest",
+      "durationSeconds": 4.0333,
+      "channels": 30
+    }
+  ],
+  "embeddedPbrMaps": [
+    {
+      "name": "body_normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "b30c23d9ce327333a658d10b147885be72f0f8ef272604e85f99a9ef32faf5d7"
+    },
+    {
+      "name": "body_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "dfb9f484dd22f02187c8c91239420213746527f97b8be8c571a912fcd3567ac7"
+    },
+    {
+      "name": "body_roughness",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "5f5f5e12b190f31b0267c0ae0ee85195ee9f1bb401a53b11dc043c35ec685981"
+    }
+  ],
+  "visualReview": "Blender original still preview inspected: enormous square forehead, narrow lower jaw, single left-crown blowhole, wrinkled slate body, low dorsal hump, short paddle flippers and horizontal triangular flukes. Vertical tail beats authored; Roblox native import, motion and in-game placement not reviewed.",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "registrationApproved": false,
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "note": "Original source intake only; no registration approval or asset ID claimed.",
+  "exportRootScale": 3.45,
+  "nominalLengthMeters": 12.1,
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20"
+}
