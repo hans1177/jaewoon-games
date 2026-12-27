@@ -26,4 +26,4 @@ for id, a in C.Articles do
 	if a.sources and not e.src then e.src = table.concat(a.sources, " · ") end
 	out[id] = e
 end
-print(enc(out))
+print((string.gsub(enc(out), "₂", "2"))) -- 글꼴에 없는 글자
