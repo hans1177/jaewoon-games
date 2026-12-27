@@ -444885,6 +444885,168 @@
       "impactComponents": null,
       "createdAt": "2026-12-27T12:53:45.132Z",
       "updatedAt": "2026-12-27T12:53:45.132Z"
+    },
+    {
+      "id": "sys-qa-source-sync-72c3ba98d51e4cc519b3c70a",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/academy.gd",
+        "godot-games/sea-ledger/scripts/battle_eye.gd",
+        "godot-games/sea-ledger/scripts/battle_hud.gd",
+        "godot-games/sea-ledger/scripts/catch_result.gd",
+        "godot-games/sea-ledger/scripts/cinema.gd",
+        "godot-games/sea-ledger/scripts/codex_ui.gd",
+        "godot-games/sea-ledger/scripts/explore_life.gd",
+        "godot-games/sea-ledger/scripts/explore_view.gd",
+        "godot-games/sea-ledger/scripts/festival_view.gd",
+        "godot-games/sea-ledger/scripts/festival.gd",
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/flip.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/growth_tree.gd",
+        "godot-games/sea-ledger/scripts/haggle_ui.gd",
+        "godot-games/sea-ledger/scripts/human_room.gd",
+        "godot-games/sea-ledger/scripts/hunt_view.gd",
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/map_ui.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/menu_frame.gd",
+        "godot-games/sea-ledger/scripts/play_pad.gd",
+        "godot-games/sea-ledger/scripts/port_city.gd",
+        "godot-games/sea-ledger/scripts/port_country.gd",
+        "godot-games/sea-ledger/scripts/port_folk.gd",
+        "godot-games/sea-ledger/scripts/port_town.gd",
+        "godot-games/sea-ledger/scripts/port_walk.gd",
+        "godot-games/sea-ledger/scripts/quest_scene.gd",
+        "godot-games/sea-ledger/scripts/quiet.gd",
+        "godot-games/sea-ledger/scripts/reward_scene.gd",
+        "godot-games/sea-ledger/scripts/room_view.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/scripts/sea_battle_view.gd",
+        "godot-games/sea-ledger/scripts/sfx.gd",
+        "godot-games/sea-ledger/scripts/story_scene.gd",
+        "godot-games/sea-ledger/scripts/table_duel.gd",
+        "godot-games/sea-ledger/scripts/table_game.gd",
+        "godot-games/sea-ledger/scripts/table_lineup.gd",
+        "godot-games/sea-ledger/scripts/ui_skin.gd",
+        "godot-games/sea-ledger/tools/bgm_adopt.py",
+        "godot-games/sea-ledger/tools/export_wiki.luau",
+        "godot-games/sea-ledger/tools/sfx_gen.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d4636efbd1e372aa4cae1e5cd0b0b41e5e8bd3aa",
+        "qa-auto-source-head:f3c887b3ea24d06e1dde27a37d26440c1bf95626",
+        "qa-auto-source-blob:ae5ba85bdf7a58f15e173b82c29361c26a4fb1ec:godot-games/sea-ledger/scripts/academy.gd",
+        "qa-auto-source-blob:056f57c7a3ee5ef6cc65ea17ec4b1ffaf9b8ab1f:godot-games/sea-ledger/scripts/battle_eye.gd",
+        "qa-auto-source-blob:4774ac9a01d928ab9feaad7e2f626e780589e8bd:godot-games/sea-ledger/scripts/battle_hud.gd",
+        "qa-auto-source-blob:fb48dca895ae474d6e0b9c4f5539f8c8c4c920a5:godot-games/sea-ledger/scripts/catch_result.gd",
+        "qa-auto-source-blob:0cb91c94eac78cb80531b2e4031d1ddb3fe233ed:godot-games/sea-ledger/scripts/cinema.gd",
+        "qa-auto-source-blob:6ec9eddaa666d53ec993ef75bfeb1370d7bf8623:godot-games/sea-ledger/scripts/codex_ui.gd",
+        "qa-auto-source-blob:09add5d5411b0f2a18f4e3eb38a2f591d12f7d09:godot-games/sea-ledger/scripts/explore_life.gd",
+        "qa-auto-source-blob:e5fd40203b164d1444fdc5cb68d36b2d2e0473c3:godot-games/sea-ledger/scripts/explore_view.gd",
+        "qa-auto-source-blob:58b083839d93f6a0e6997e0e8265426b8a9f4687:godot-games/sea-ledger/scripts/festival_view.gd",
+        "qa-auto-source-blob:698c0a2157158bd47015277bba6d693790280b00:godot-games/sea-ledger/scripts/festival.gd",
+        "qa-auto-source-blob:bcdf11ab4b396f4ac4a70bde90b1746470aea2ae:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:d863fc790def9510df940debbc7513b3f94c2abb:godot-games/sea-ledger/scripts/flip.gd",
+        "qa-auto-source-blob:2f718506de6598eea25bbc5442f7f76a0ad92200:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:2642bfc5a7e5058f842f21bfafbdc5aec49ab93c:godot-games/sea-ledger/scripts/growth_tree.gd",
+        "qa-auto-source-blob:6020616c8477b41985739294cf4a3022e3d69cef:godot-games/sea-ledger/scripts/haggle_ui.gd",
+        "qa-auto-source-blob:28f64dd17d3d3dfe2522d4cad6d94b068f0a5278:godot-games/sea-ledger/scripts/human_room.gd",
+        "qa-auto-source-blob:d13515f058443ba8b7438f9031be3419f8a7fe1b:godot-games/sea-ledger/scripts/hunt_view.gd",
+        "qa-auto-source-blob:d30da94ac9cb9c74bc395d0dceeef2b164f33054:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:9fa1fb7c23ffad53110accd474556e80a375ef56:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:cf71342c26f4856c0160df497e81e23d43cf95d2:godot-games/sea-ledger/scripts/map_ui.gd",
+        "qa-auto-source-blob:9a154fa06c0e24b29bc4aea8b95be10a30b79647:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:d066a3a6fb71a5942445bd546b7134471fa32f8a:godot-games/sea-ledger/scripts/menu_frame.gd",
+        "qa-auto-source-blob:c00d3e553c5b1c97f762c5f8165e90c095574bcb:godot-games/sea-ledger/scripts/play_pad.gd",
+        "qa-auto-source-blob:c7289b68f8f1247782ff5e4b16870c7790307daa:godot-games/sea-ledger/scripts/port_city.gd",
+        "qa-auto-source-blob:ea476a305663e7d188a455b9dcfc2ff542153477:godot-games/sea-ledger/scripts/port_country.gd",
+        "qa-auto-source-blob:ab18086a4a1ce90e5480faf25de78c6c3ed6793c:godot-games/sea-ledger/scripts/port_folk.gd",
+        "qa-auto-source-blob:df86307f6bb62d0c98602069f1c3256dd7747c41:godot-games/sea-ledger/scripts/port_town.gd",
+        "qa-auto-source-blob:9c70e24010ba75699953b68e9a525eae70b1a74a:godot-games/sea-ledger/scripts/port_walk.gd",
+        "qa-auto-source-blob:46dd69ff3105f5a1722eb36b3eb88c58e6e831ac:godot-games/sea-ledger/scripts/quest_scene.gd",
+        "qa-auto-source-blob:a2dc965240f188848b33efe1d205a7408495cbaa:godot-games/sea-ledger/scripts/quiet.gd",
+        "qa-auto-source-blob:15be7f97372b62c25ae3f4872e2213ae723a62d2:godot-games/sea-ledger/scripts/reward_scene.gd",
+        "qa-auto-source-blob:d06a7457bb543518abacd4156b29a75503d9b41e:godot-games/sea-ledger/scripts/room_view.gd",
+        "qa-auto-source-blob:283f190886a29537690b2a75951899cb693eda5f:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:f59e0448b6e35c753391e98a6019530a98047974:godot-games/sea-ledger/scripts/sea_battle_view.gd",
+        "qa-auto-source-blob:d8fe9c2e8ea61ea4ed877738e182f228785df3e6:godot-games/sea-ledger/scripts/sfx.gd",
+        "qa-auto-source-blob:a573d83000ffe79a1885172b4046e960d87144d2:godot-games/sea-ledger/scripts/story_scene.gd",
+        "qa-auto-source-blob:a831de0b0b45a66872033ebe741fa2d8d3ab456f:godot-games/sea-ledger/scripts/table_duel.gd",
+        "qa-auto-source-blob:a707d0920cecc2784a12e3be896f444c14ce64e0:godot-games/sea-ledger/scripts/table_game.gd",
+        "qa-auto-source-blob:cd2e72cce868719d5b9ca9c214d143f93e454f9a:godot-games/sea-ledger/scripts/table_lineup.gd",
+        "qa-auto-source-blob:f907cc5537c1d1cbd27ccab000c5c38cd72d4a68:godot-games/sea-ledger/scripts/ui_skin.gd",
+        "qa-auto-source-blob:3695815e3f75c4943cdd5f8f54a598cca68f7dee:godot-games/sea-ledger/tools/bgm_adopt.py",
+        "qa-auto-source-blob:585e457f4b555f0982212e54287abb0b628aaca4:godot-games/sea-ledger/tools/export_wiki.luau",
+        "qa-auto-source-blob:1945e505d1f36be6f13f04d26897627b92ef85c9:godot-games/sea-ledger/tools/sfx_gen.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-f8ab305e92a96b586a495956",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/album_ui.gd",
+        "godot-games/sea-ledger/scripts/album.gd",
+        "godot-games/sea-ledger/scripts/pairs_rules.gd",
+        "godot-games/sea-ledger/tools/live/wx_great_storm.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ec17b3f10a63b3677b2ac2d25dfdb0097248aa80",
+        "qa-auto-source-head:7b220cdf4fd1644930d7519153278945ce1d05c4",
+        "qa-auto-source-blob:6bc0625e9055d72421c1ebc881ca4991b31049e4:godot-games/sea-ledger/scripts/album_ui.gd",
+        "qa-auto-source-blob:8127ca716feff49c66d6595cba8a7b7bb4fa52ca:godot-games/sea-ledger/scripts/album.gd",
+        "qa-auto-source-blob:b0370a417c200cfa785f15f714074f4a5e2969cc:godot-games/sea-ledger/scripts/pairs_rules.gd",
+        "qa-auto-source-blob:754e108a70c1277272c3dce985991f97cf29720e:godot-games/sea-ledger/tools/live/wx_great_storm.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -448464,6 +448626,11 @@
       "createdAt": "2026-12-27T02:43:20.000Z"
     },
     {
+      "runId": "52048066306",
+      "head": "7b220cdf4fd1644930d7519153278945ce1d05c4",
+      "createdAt": "2026-12-27T03:03:23.000Z"
+    },
+    {
       "runId": "52059035897",
       "head": "0ce9b9841cf5d20120e65cca838b7e006d46efa7",
       "createdAt": "2026-12-27T04:50:27.000Z"
@@ -448507,6 +448674,11 @@
       "runId": "52104859712",
       "head": "0ccfe5a7b6db0f09f248e236f79ab04c37138bb4",
       "createdAt": "2026-12-27T11:56:41.000Z"
+    },
+    {
+      "runId": "52120322614",
+      "head": "f3c887b3ea24d06e1dde27a37d26440c1bf95626",
+      "createdAt": "2026-12-27T14:07:50.000Z"
     }
   ]
 }
