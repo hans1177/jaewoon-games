@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """발전 표(data/growth_table.json): 나무 아홉(농업·공예·상업·바다·의술·정치·예술·문화·학문) × 발전 1~5단계. 칸 = 기술 → 건축 → 직업 → 교역품.
-기술 86·건물 96·직업 56·가공품 33·명품 15 가 한 번씩 꼭 들어간다(빠지면 실패). new=True 는 빈 단계를 잇느라 새로 제안한 이름이다(원본에 없음, 값·효과 없음)."""
+기술 92·건물 96·직업 56·가공품 33·명품 15 가 한 번씩 꼭 들어간다(빠지면 실패). new=True 는 빈 단계를 잇느라 새로 제안한 이름이다(원본에 없음, 값·효과 없음)."""
 import json, os, sys
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = json.load(open(P + '/data/nation_tech.json')); G = json.load(open(P + '/data/ports.json'))['Goods']
 F = {'agri': '농업', 'craft': '공예', 'commerce': '상업', 'sea': '바다', 'medicine': '의술', 'politics': '정치', 'art': '예술', 'culture': '문화', 'learning': '학문'}
-ST = {1: 'husbandry fishing rigging hunting logging herbgarden watermill salt curing ferment frame masonry forge loom ledger spice waterwork village_pact song rites letters', 2: 'mining papermaking caravan midwifery watch costume council granary press brew tanning port_law sawmill beacon carvel apothecary hygiene academy carving pigment feast', 3: 'grafting fortress instrument calendar manure sugar polder distill sericulture dye dome cabinet furnace refine glass kiln leafcure crane oil_lamp star_nav anatomy powder city_ledger embassy perspective translation', 4: 'clockwork insurance cannon diving seahealth jewel lens perfume projection printing squadron engraving collection experiment', 5: 'charter stagecraft exposition society'}
+ST = {1: 'husbandry fishing rigging hunting logging herbgarden watermill salt curing ferment frame masonry forge loom ledger spice waterwork village_pact song rites letters', 2: 'cavalry supply marine mining papermaking caravan midwifery watch costume council granary press brew tanning port_law sawmill beacon carvel apothecary hygiene academy carving pigment feast', 3: 'signal civil_exam grafting fortress instrument calendar manure sugar polder distill sericulture dye dome cabinet furnace refine glass kiln leafcure crane oil_lamp star_nav anatomy powder city_ledger embassy perspective translation', 4: 'drill clockwork insurance cannon diving seahealth jewel lens perfume projection printing squadron engraving collection experiment', 5: 'charter stagecraft exposition society'}
 stage = {t: s for s, l in ST.items() for t in l.split()}
 T = {t['id']: t for t in N['techs']}
 if set(stage) != set(T): sys.exit('단계 없는 기술 %s' % (set(stage) ^ set(T)))

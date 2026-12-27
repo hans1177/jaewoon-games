@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""나라별 기술 자료(data/nation_tech.json). science_tree.json 의 기술 86개에 나라 15곳의 출발점(1517년)·이웃·건물이 서는 곳·네 언어 이름을 붙인다.
+"""나라별 기술 자료(data/nation_tech.json). science_tree.json 의 기술 92개에 나라 15곳의 출발점(1517년)·이웃·건물이 서는 곳·네 언어 이름을 붙인다.
 출발점은 큰 줄기만 맞춘 고증 추정이다(베네치아 유리, 조선 금속활자, 오스만 이즈니크 가마 따위). 돈 숫자는 없다."""
 import json, os
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(P + '/data/science_tree.json')); G = json.load(open(P + '/data/ports.json'))
 FIELD = {'agri': 'husbandry grafting hunting watermill granary manure press curing ferment brew distill salt sugar polder', 'craft': 'mining papermaking clockwork logging loom sericulture dye tanning frame masonry cabinet furnace forge refine glass lens kiln',
- 'commerce': 'caravan insurance spice leafcure ledger port_law crane perfume', 'sea': 'fishing rigging cannon diving carvel sawmill beacon oil_lamp star_nav projection powder squadron', 'medicine': 'midwifery seahealth herbgarden apothecary anatomy hygiene waterwork', 'politics': 'watch fortress village_pact council city_ledger embassy charter', 'art': 'instrument song pigment carving perspective jewel engraving stagecraft', 'culture': 'costume rites feast dome collection exposition', 'learning': 'calendar letters academy translation printing experiment society'}
+ 'commerce': 'caravan insurance spice leafcure ledger port_law crane perfume', 'sea': 'fishing rigging cannon diving carvel sawmill beacon oil_lamp star_nav projection powder squadron marine signal', 'medicine': 'midwifery seahealth herbgarden apothecary anatomy hygiene waterwork', 'politics': 'watch drill cavalry supply civil_exam fortress village_pact council city_ledger embassy charter', 'art': 'instrument song pigment carving perspective jewel engraving stagecraft', 'culture': 'costume rites feast dome collection exposition', 'learning': 'calendar letters academy translation printing experiment society'}
 NAME = {l.split('|')[0]: l.split('|')[1:] for l in '''watermill|Water mills|水車製粉|水力磨坊
 granary|Granaries|穀倉|谷仓
 manure|Manuring|施肥|施肥
@@ -91,13 +91,19 @@ costume|Regional dress|土地の装い|地方服饰
 calendar|Calendar and observatory|暦と天文台|历法与天文台
 hunting|Hunting and traps|狩りと罠|狩猎与陷阱
 logging|Felling and forestry|伐採と育林|伐木与育林
-herbgarden|Physic gardens|薬草園|药草园'''.split('\n')}
+herbgarden|Physic gardens|薬草園|药草园
+drill|Pike and shot|槍と銃の陣|枪矛与火器阵
+cavalry|Horsemanship at arms|騎兵の調練|骑兵操练
+supply|Army supply wagons|兵站の荷車|辎重车队
+marine|Deck fighting drill|船上の戦い稽古|甲板战训练
+signal|Fleet signals|艦隊の信号旗|舰队旗号
+civil_exam|Choosing officials|役人えらび|选拔官吏'''.split('\n')}
 BASE = 'husbandry fishing rigging hunting logging herbgarden mining papermaking midwifery watch costume caravan village_pact song pigment rites feast letters granary curing ferment brew salt frame masonry loom forge tanning apothecary ledger waterwork'
-EU = 'fortress cannon watermill press dome carving furnace refine powder printing academy port_law council carvel crane'
-START = {'portugal': EU + ' star_nav beacon sugar', 'spain': EU + ' star_nav sugar', 'england': EU + ' translation', 'france': EU + ' glass translation perspective', 'netherlands': EU + ' polder dye', 'denmark': 'watermill dome furnace refine powder council beacon carvel',
- 'sweden': 'watermill dome furnace refine powder council carvel', 'venice': EU + ' glass beacon jewel spice dye hygiene insurance perspective translation embassy city_ledger', 'ottoman': 'watermill press dome carving furnace refine powder dye spice hygiene fortress cannon calendar academy jewel kiln glass perfume port_law translation city_ledger embassy',
- 'china': 'watermill press dome carving furnace refine powder printing academy port_law council crane kiln sericulture dye leafcure cabinet sawmill jewel translation city_ledger embassy collection', 'korea': 'watermill press dome carving furnace refine powder printing academy council kiln sericulture dye leafcure cabinet instrument calendar fortress translation city_ledger embassy',
- 'japan': 'watermill dome carving furnace refine sericulture dye leafcure kiln council port_law hygiene', 'malabar': 'calendar press dome carving furnace refine jewel spice dye port_law', 'swahili': 'dome carving spice furnace refine jewel star_nav', 'new_spain': 'calendar dome carving dye council port_law furnace refine jewel'}
+EU = 'supply cavalry marine fortress cannon watermill press dome carving furnace refine powder printing academy port_law council carvel crane'
+START = {'portugal': EU + ' star_nav beacon sugar', 'spain': EU + ' star_nav sugar', 'england': EU + ' translation', 'france': EU + ' glass translation perspective', 'netherlands': EU + ' polder dye', 'denmark': 'cavalry marine watermill dome furnace refine powder council beacon carvel',
+ 'sweden': 'cavalry marine watermill dome furnace refine powder council carvel', 'venice': EU + ' glass beacon jewel spice dye hygiene insurance perspective translation embassy city_ledger', 'ottoman': 'drill cavalry supply marine watermill press dome carving furnace refine powder dye spice hygiene fortress cannon calendar academy jewel kiln glass perfume port_law translation city_ledger embassy',
+ 'china': 'civil_exam cavalry supply watermill press dome carving furnace refine powder printing academy port_law council crane kiln sericulture dye leafcure cabinet sawmill jewel translation city_ledger embassy collection', 'korea': 'civil_exam cavalry supply marine signal watermill press dome carving furnace refine powder printing academy council kiln sericulture dye leafcure cabinet instrument calendar fortress translation city_ledger embassy',
+ 'japan': 'cavalry marine watermill dome carving furnace refine sericulture dye leafcure kiln council port_law hygiene', 'malabar': 'calendar press dome carving furnace refine jewel spice dye port_law', 'swahili': 'dome carving spice furnace refine jewel star_nav', 'new_spain': 'calendar dome carving dye council port_law furnace refine jewel'}
 LEAN = {'portugal': 'sea', 'spain': 'sea', 'england': 'sea', 'france': 'craft', 'netherlands': 'commerce', 'denmark': 'sea', 'sweden': 'craft', 'venice': 'commerce', 'ottoman': 'medicine', 'china': 'craft', 'korea': 'learning', 'japan': 'craft', 'malabar': 'commerce', 'swahili': 'commerce', 'new_spain': 'agri'}
 W = 'portugal spain england france netherlands denmark sweden venice'; E = 'china korea japan'; ALL = W + ' ottoman ' + E + ' malabar swahili new_spain'
 WHERE = {'유럽': W, '네덜란드': 'netherlands', '전 지역': ALL, '동아시아': E, '북유럽·북해': 'denmark sweden england netherlands', '북유럽': 'denmark sweden', '지중해·프랑스': 'france spain venice portugal', '북유럽·독일': 'denmark sweden netherlands', '지중해': 'spain venice ottoman portugal',

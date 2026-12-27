@@ -20,13 +20,17 @@ const WEAR := {
 	"japan": {"m": [["edo_work", ["hachi", "hachi", ""], "straw"], ["edo_work", ["cone", ""], "straw"], ["edo_work", ["", "cone"], "geta"]], "f": [["edo", ["", ""], "geta"], ["edo", ["cone", ""], "straw"]], "rich_m": [["edo", [""], "geta"]], "guard": ["edo", ["cone"], "straw"], "beard": ["", "", "mous", "wisp"], "dye": ["#22365a", "#3a4a5e", "#5d2f2c", "#5a5440", "#2b2f3a"]}}
 const WEAR_AS := {"spain": "portugal", "france": "england", "sweden": "denmark", "portugal": "portugal"}
 const NEAR := 170.0
+## 종교인(오너 2026-12-27 16:39): 그 항구 믿음(data/faith.json)에 맞는 수수한 옷. [옷, 겉빛, 속빛, 모자, 머리, 수염]. 노리개로 그리지 않는다
+const CLERIC := {"iberia": ["caftan", "#4a3626", "#d8cfb8", "", "short01", ""], "hansa": ["caftan", "#2c2a2a", "#d8cfb8", "", "short01", ""], "orthodox": ["caftan", "#1e1c20", "#3a3438", "cap", "long01", "full"], "ottoman": ["caftan", "#d9d0ba", "#e8e0cc", "turban", "", "full"], "levant": ["caftan", "#e2d8c0", "#d8cdb0", "turban", "", "full"], "gulf": ["caftan", "#3b4a44", "#d8cdb0", "turban", "", "full"],
+	"swahili": ["kurta", "#e6decb", "#e6decb", "cap", "", "goat"], "malay": ["kurta", "#dfe2d2", "#4b6a56", "cap", "short01", "wisp"], "kerala": ["kurta", "#c9862f", "#e6d6b0", "", "short01", "mous"], "haveli": ["kurta", "#e8dfc8", "#c98a3a", "", "", ""], "siam": ["kurta", "#c26a1c", "#a8521a", "", "", ""],
+	"china": ["ming_work", "#8f8468", "#5a5444", "", "", ""], "korea": ["joseon_work", "#8c8c86", "#5e5f5c", "", "", ""], "japan": ["edo_work", "#2c2a30", "#c9b27a", "", "", ""], "annam": ["ming_work", "#7a5a34", "#5a4430", "", "", "wisp"]}
 ## 항구 나라 → 옷차림 본. 없는 나라는 바다 구역으로 고른다. 원주민 지역의 옛 옷은 아직 없어 정착지 뱃사람 차림으로 둔다.
 const KIN := {"norway": "denmark", "finland": "sweden", "russia": "sweden", "gotland": "sweden", "scotland": "england", "ireland": "england", "germany": "netherlands", "poland": "netherlands", "prussia": "netherlands", "livonia": "netherlands", "estonia": "netherlands",
 	"sicily": "venice", "naples": "venice", "sardinia": "venice", "papal": "venice", "tuscany": "venice", "italy": "venice", "corsica": "venice", "crete": "venice", "dalmatia": "venice", "ragusa": "venice", "austria": "venice", "malta": "venice", "gibraltar": "spain", "mallorca": "spain", "canary": "spain",
 	"greece": "ottoman", "levant": "ottoman", "cyprus": "ottoman", "rhodes": "ottoman", "egypt": "ottoman", "algeria": "ottoman", "morocco": "ottoman", "tripoli": "ottoman", "tunisia": "ottoman", "hejaz": "ottoman", "yemen": "ottoman", "mesopotamia": "ottoman", "oman": "ottoman", "persia": "ottoman"}
 const ZONE := {"atlantic_europe": "portugal", "mediterranean": "venice", "north_sea": "netherlands", "red_sea": "ottoman", "east_asia": "china", "southeast_asia": "se_asia", "south_asia": "malabar", "west_africa": "west_africa", "east_africa": "swahili", "americas": "new_spain"}
 ## [하는 일, 자리 x, z, 보는 쪽(도, 0 = 바다)]. 자리는 부두 가운데가 원점, z 가 클수록 바다
-const JOBS := [["sweep", 13, 1, -40], ["talk", -3, 5, 62], ["talk", -1.7, 5.7, -118], ["carry", -14, 8, 0], ["fish", 9, 14.6, 0], ["walk", -20, 10.8, 0], ["hammer", 24, 4, 200], ["guard", 17, 11.5, 0], ["rope", -9, 13.0, -45], ["saw", 30, 2.5, 160], ["walk", 26, 9.0, 0], ["talk", 21, -9, 150], ["talk", 20.2, -10.4, -20], ["carry", 34, 8, 0], ["fish", -24, 14.6, 8], ["walk", 4, -31, 0], ["drink", -18, 1, 30], ["sweep", -34, -28, 90]]
+const JOBS := [["sweep", 13, 1, -40], ["talk", -3, 5, 62], ["talk", -1.7, 5.7, -118], ["carry", -14, 8, 0], ["fish", 9, 14.6, 0], ["walk", -20, 10.8, 0], ["hammer", 24, 4, 200], ["guard", 17, 11.5, 0], ["cleric", -4.5, -3.0, 25], ["rope", -9, 13.0, -45], ["saw", 30, 2.5, 160], ["walk", 26, 9.0, 0], ["talk", 21, -9, 150], ["talk", 20.2, -10.4, -20], ["carry", 34, 8, 0], ["fish", -24, 14.6, 8], ["walk", 4, -31, 0], ["drink", -18, 1, 30], ["sweep", -34, -28, 90]]
 ## 부두 살림: [무엇, x, z, 돌림]. 배 줄 말뚝·통·수레·독·그물·널·자루
 const STUFF := [["cask", 5.5, 4.5, 20], ["cart", -8.5, 1.0, 25], ["jar", 28, -6, 0], ["net", 5.5, 12.6, 30], ["plank", 34.5, 2.0, 80], ["sack", -13.4, 6.2, 0], ["cask", 38, 9.5, 200], ["net", -28, 12.4, -20], ["sack", 3.2, 6.6, 50], ["cask", -21.5, 3.4, 110], ["coil", -6.5, 13.4, 0], ["coil", 13.0, 13.6, 0], ["cart", 45, -2, -60], ["plank", -52, 4, 10], ["jar", -36, -7, 0]]
 ## 가판대(stall_row.gd) 뒤의 상인과 앞의 손님
@@ -251,7 +255,7 @@ var hero: Dictionary = load("res://scripts/captain_look.gd").clean(GameState.sag
 var faces_used: Array = []
 
 func look(i: int, job: String) -> Dictionary:
-	var sex := "f" if rng.randf() < 0.42 and job not in ["guard"] else "m"
+	var sex := "f" if rng.randf() < 0.42 and job not in ["guard", "cleric"] else "m"
 	var nid: String = {"se_asia": "malabar", "west_africa": "swahili"}.get(kin, kin)
 	var b: Dictionary = Human.DEFAULT.duplicate(true)
 	b.sex = sex
@@ -334,6 +338,14 @@ func look(i: int, job: String) -> Dictionary:
 			l.dye[k] = (Human.CLOTH[l.outfit][k][1] as Color).lerp([Color(0.34, 0.22, 0.12), Color(0.16, 0.20, 0.24), Color(0.42, 0.38, 0.30), Color(0.20, 0.22, 0.12), Color(0.30, 0.10, 0.07)][rng.randi() % 5], rng.randf_range(0.2, 0.75))
 	if sex == "f" and l.dye.has("doublet") and l.outfit in ["wife", "fishwife"]:   # 살빛으로 물든 윗옷은 맨등처럼 보인다 → 바랜 아마빛으로
 		l.dye.doublet = (l.dye.doublet as Color).lerp(Color(0.36, 0.38, 0.38), 0.7)
+	if job == "cleric":
+		var q9: Array = CLERIC.get(str(load("res://scripts/port_town.gd").faith(pid).get("shape", "")), ["kurta", "#d9cfb4", "#8a6a3a", "", "short01", "goat"])
+		l.merge({"outfit": q9[0], "hat": q9[3] if not (low and q9[3] == "turban") else "cap", "hair": q9[4], "beard": q9[5], "sex": "m", "arms": "", "acc": [], "dye": {}, "hair_col": "gray" if l.age > 0.5 else l.hair_col}, true)
+		var c9: Dictionary = Human.CLOTH[l.outfit]
+		for k in c9:
+			if not c9[k] is Array: continue
+			var col := Color(str(q9[2] if k in ["doublet", "wide", "sash", "neck_edge", "wrap_line", "jarak_s_edge_skirt", "wide_belt", "tail_knot", "caftan_trim"] else q9[1])).srgb_to_linear()
+			l.dye[k] = Color(col.r, col.g, col.b, 1)
 	return l
 
 

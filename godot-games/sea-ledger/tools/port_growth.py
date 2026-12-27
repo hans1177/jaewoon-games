@@ -25,6 +25,7 @@ ZB = {b: z for z, l in BZ.items() for b in l.split()}
 if set(ZB) ^ set(N['buildings']): sys.exit('구역 없는 건물: %s' % (set(ZB) ^ set(N['buildings'])))
 KIN = {'atlantic_europe': 'portugal', 'mediterranean': 'venice', 'north_sea': 'netherlands', 'red_sea': 'ottoman', 'east_asia': 'china', 'southeast_asia': 'malabar', 'south_asia': 'malabar', 'east_africa': 'swahili', 'west_africa': 'swahili', 'americas': 'new_spain'}
 TYPE = {'portugal': 'hill', 'spain': 'hill', 'venice': 'hill', 'france': 'hill', 'netherlands': 'canal', 'england': 'canal', 'denmark': 'canal', 'sweden': 'canal', 'ottoman': 'bazaar', 'china': 'axis', 'korea': 'axis', 'japan': 'axis', 'malabar': 'coral', 'swahili': 'coral', 'new_spain': 'plaza'}
+PORT_TYPE = {'venice': 'canal', 'bangkok': 'canal', 'osaka': 'canal', 'batavia': 'canal', 'ningbo': 'canal', 'recife': 'canal', 'basra': 'canal'}   # 물길로 사는 항구(나라 꼴보다 먼저)
 ROAD = {'hill': '노새', 'canal': '강배', 'bazaar': '낙타', 'axis': '수레와 강배', 'coral': '짐꾼과 나귀', 'plaza': '짐꾼과 노새'}
 # 자리(가로 -180~180, 세로 0 물가 → 안쪽). 강은 오른쪽을 흘러 내려온다
 BASE = {'salt': [-178, -26, -128, -4], 'fishery': [-116, -44, -30, -14], 'reef': [36, -44, 106, -16], 'fort': [126, -30, 158, -4],
@@ -46,7 +47,7 @@ nm = {g: v['name'] for g, v in G['Goods'].items()}
 out = {}
 for p, v in G['Ports'].items():
     n = v['country'] if v['country'] in N['nations'] else KIN[R[p]]
-    ty = TYPE[n]; res = {}
+    ty = PORT_TYPE.get(p, TYPE[n]); res = {}
     for g in v['produces']:
         if g in SITE: res.setdefault(SITE[g], []).append(g)
     crafts = []   # 원본 가공법 가운데 이 항구 재료로 되는 것

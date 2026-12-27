@@ -346,6 +346,7 @@
     "collection",
     "husbandry",
     "fishing",
+    "cavalry",
     "hunting"
    ],
    "goods_up": [
@@ -723,7 +724,8 @@
     "ledger",
     "port_law",
     "exposition",
-    "caravan"
+    "caravan",
+    "supply"
    ],
    "goods_up": []
   },
@@ -867,6 +869,7 @@
     "carvel",
     "jewel",
     "perspective",
+    "drill",
     "fortress"
    ],
    "goods_up": []
@@ -1063,7 +1066,8 @@
    ],
    "techs": [
     "beacon",
-    "lens"
+    "lens",
+    "signal"
    ],
    "goods_up": []
   },
@@ -1374,6 +1378,9 @@
     ]
    ],
    "techs": [
+    "drill",
+    "cavalry",
+    "supply",
     "fortress"
    ],
    "goods_up": []
@@ -1440,7 +1447,9 @@
     ]
    ],
    "techs": [
-    "squadron"
+    "squadron",
+    "marine",
+    "signal"
    ],
    "goods_up": []
   },
@@ -1637,7 +1646,8 @@
     "port_law",
     "charter",
     "insurance",
-    "watch"
+    "watch",
+    "civil_exam"
    ],
    "goods_up": []
   },
@@ -1672,7 +1682,8 @@
     "council",
     "city_ledger",
     "embassy",
-    "charter"
+    "charter",
+    "civil_exam"
    ],
    "goods_up": []
   },
@@ -3658,6 +3669,99 @@
    "buildings": [
     "public_55"
    ],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "drill",
+   "name": "창과 총 진형",
+   "line": "긴 창과 총이 한 몸으로 움직인다",
+   "needs": [
+    "military_science",
+    "geometry"
+   ],
+   "after": [
+    "fortress",
+    "powder"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "cavalry",
+   "name": "기병 조련",
+   "line": "말과 사람이 함께 발을 맞춘다",
+   "needs": [
+    "military_science",
+    "zoology"
+   ],
+   "after": [
+    "husbandry",
+    "forge"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": ""
+  },
+  {
+   "id": "supply",
+   "name": "병참 수레",
+   "line": "굶지 않는 군대가 멀리 간다",
+   "needs": [
+    "military_science",
+    "commerce"
+   ],
+   "after": [
+    "caravan"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "보급품"
+  },
+  {
+   "id": "marine",
+   "name": "배 위 싸움 훈련",
+   "line": "흔들리는 갑판에서 버티고 건너뛴다",
+   "needs": [
+    "naval_warfare"
+   ],
+   "after": [
+    "rigging"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "접현전"
+  },
+  {
+   "id": "signal",
+   "name": "함대 신호기",
+   "line": "깃발과 등불로 배끼리 말한다",
+   "needs": [
+    "naval_warfare",
+    "optics"
+   ],
+   "after": [
+    "beacon",
+    "marine"
+   ],
+   "buildings": [],
+   "goods": [],
+   "ship": "함대전"
+  },
+  {
+   "id": "civil_exam",
+   "name": "벼슬아치 뽑기",
+   "line": "집안보다 셈과 글로 관리를 고른다",
+   "needs": [
+    "political_science",
+    "law"
+   ],
+   "after": [
+    "letters",
+    "council"
+   ],
+   "buildings": [],
    "goods": [],
    "ship": ""
   },
