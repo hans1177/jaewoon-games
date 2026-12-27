@@ -446163,24 +446163,173 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-0c8acc8041cb073469ec4a0e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_bald_eagle.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_beaver.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_condor.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_flamingo_carib.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_hummingbird.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_macaw.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_toucan.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_turtle_green.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/duck_v2.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/goose.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/guinea_fowl.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/muscovy_duck.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_kiwi.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_marine_iguana.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_platypus.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_sea_otter.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pheasant.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/quail.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/turkey.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_albatross.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_barracuda.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_beaver.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_cod.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_dolphin.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_dugong.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_flamingo.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_flying_fish.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_frigatebird.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_gannet.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_gull.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_herring.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_komodo.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_mackerel.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_manatee.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_narwhal.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_orca.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_peacock.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_pelican.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_penguin.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_polar_bear.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_salmon.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_seal.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_stingray.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_tuna.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_walrus.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_whale_shark.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_whale.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:75cb07fc452ebe6ffaf1936e700430ffeceb9768",
+        "qa-auto-source-head:10b09439b353aaaf44a311b8038fb99f1bb99778",
+        "qa-auto-source-blob:97f507e021e2e79d84766739da19028a7991718a:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_bald_eagle.luau",
+        "qa-auto-source-blob:673810662a3853d8f37151a88321104e6c2c5235:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_beaver.luau",
+        "qa-auto-source-blob:1ec65240c80eea514798a8db8cb1e6ddb4ab6e1e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_condor.luau",
+        "qa-auto-source-blob:0d019a62988ebde45483616a7d67a2ad1dec6230:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_flamingo_carib.luau",
+        "qa-auto-source-blob:89a71223bab3838757386eb5ee2638a8d48a6b85:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_hummingbird.luau",
+        "qa-auto-source-blob:0a2dd93fddc02e4baaad7048a98a1d61f24e00ff:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_macaw.luau",
+        "qa-auto-source-blob:8d4985e6087edb8c55cea2f4cefdb9f057c5b4c1:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_toucan.luau",
+        "qa-auto-source-blob:7f36e922c6becd59c9dd0b03fe5c0e033a8c3c2b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_turtle_green.luau",
+        "qa-auto-source-blob:d60e610cfe4ef6411dfc4cc6f320d2abdf55871d:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/duck_v2.luau",
+        "qa-auto-source-blob:8db396cb91d0cfaa1b80244404b52b134ed10c01:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/goose.luau",
+        "qa-auto-source-blob:de7c6d627311c729528bd8132ac8be087a9934a8:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/guinea_fowl.luau",
+        "qa-auto-source-blob:f2fe5dc3fcd9114b328579c52650ce961cf845d8:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/muscovy_duck.luau",
+        "qa-auto-source-blob:b83674bdf234bdc3cc6ea0f38478e1e7e5233d26:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_kiwi.luau",
+        "qa-auto-source-blob:dcf1060c6be2f8183c58afe5ae865f1acb93df51:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_marine_iguana.luau",
+        "qa-auto-source-blob:67b3a4c3edbf20461f4c920f77257ff1d82fad78:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_platypus.luau",
+        "qa-auto-source-blob:cff175c4a0665a1dd5f4baf3408452af59e9df69:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pac_sea_otter.luau",
+        "qa-auto-source-blob:779fabc7649bf0fd59c16c1a78b339b55e91297c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/pheasant.luau",
+        "qa-auto-source-blob:1f5063577e9d8b95eb9e4e0744ec618ff2e6b676:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/quail.luau",
+        "qa-auto-source-blob:0f2e6dd881e92798da2d46969c0b5616ec9a981c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/turkey.luau",
+        "qa-auto-source-blob:05cc7d4e2d52dd1bfc7757d5235aafe54983952e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_albatross.luau",
+        "qa-auto-source-blob:23e72ba804e5db09e48d81a8ba96473b374b274a:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_barracuda.luau",
+        "qa-auto-source-blob:c1c144919bae22cfb882b5eb03ef9a82f1cdf257:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_beaver.luau",
+        "qa-auto-source-blob:d6729304467d11a6256c6917d1f6cff568c34e50:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_cod.luau",
+        "qa-auto-source-blob:36a5d4d6ab7395f1ded3acc2875a59f64ba236cf:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_dolphin.luau",
+        "qa-auto-source-blob:16d7490cd49b648b020b1128431df82738fb8692:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_dugong.luau",
+        "qa-auto-source-blob:7296e5f9b3e66f582d0d824e10b15a61ee57a739:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_flamingo.luau",
+        "qa-auto-source-blob:674f0ef0e505ec4bd6d42469f6bb9beeb2f23dc5:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_flying_fish.luau",
+        "qa-auto-source-blob:f0740fab0ee77f77c0ceeeda2045f566326517fc:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_frigatebird.luau",
+        "qa-auto-source-blob:4b9c612add2e5f9847425330f2a2d543c99ee7dd:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_gannet.luau",
+        "qa-auto-source-blob:e8812db808d178cd05efc6f1bb43ceecc8a38aa9:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_gull.luau",
+        "qa-auto-source-blob:8928e1c4066152802faa87a1b322ed8bea4d3572:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_herring.luau",
+        "qa-auto-source-blob:98f5bf9614662ae98689b5321b7f62390886d9b9:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_komodo.luau",
+        "qa-auto-source-blob:e2bedc53d173348a0b8430657dc53d9ac99716ab:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_mackerel.luau",
+        "qa-auto-source-blob:c2a35c01527a2c9724d5df2f8aa0d81db70cd4ba:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_manatee.luau",
+        "qa-auto-source-blob:fb3db6d5496002a956fe6a9868dedfdffaac250f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_narwhal.luau",
+        "qa-auto-source-blob:9af2ce0468378864011ab6ad75276e623aed468f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_orca.luau",
+        "qa-auto-source-blob:750bb72adc8a9deed48dd044c9ce5e16f32eb248:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_peacock.luau",
+        "qa-auto-source-blob:330e453e415d2f81136a5e533854708a90a6fc87:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_pelican.luau",
+        "qa-auto-source-blob:7a38bad0c5198e730a99499dc6f3c1acb69e7965:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_penguin.luau",
+        "qa-auto-source-blob:0eb20341d18645ce11ba916f19d502d7c521253a:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_polar_bear.luau",
+        "qa-auto-source-blob:277f95fc2e313509355f7651743cb79914cb82b3:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_salmon.luau",
+        "qa-auto-source-blob:db90cecf6984303f69ea040756908bef38307e15:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_seal.luau",
+        "qa-auto-source-blob:3ab85e4b2f29f03331df2445ceb33792d0c9f074:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_stingray.luau",
+        "qa-auto-source-blob:1b751e846f0f1d57984bcbf6f88675590cfda887:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_tuna.luau",
+        "qa-auto-source-blob:01667a3d81697b291d99a645f71a3f0672ab4749:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_walrus.luau",
+        "qa-auto-source-blob:2ccc67c4869d66195ddf05b5e1ff4f572d17812e:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_whale_shark.luau",
+        "qa-auto-source-blob:d1c505760e9fe287a2a36ac3f0fb15430e2c2d1d:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/zoo_whale.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-5d2b4c6fcbdbdfa71da6c8f3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ShipRegionStyle.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f02477d5ba1d3da682aae5227e54680b38f348bf",
+        "qa-auto-source-head:a09395d195ca2c3554102806afe421f6e9cc41f1",
+        "qa-auto-source-blob:4f902da59581e4990ff17b694ae69ff0e8ab2141:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ShipRegionStyle.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50646728882",
-      "head": "198571c52ffd52eb839c2286c2ff4dbc8d951208",
-      "createdAt": "2026-12-20T15:54:32.000Z"
-    },
-    {
-      "runId": "50649974001",
-      "head": "388f50cea74e0158ac1a63370a19a50788cb5055",
-      "createdAt": "2026-12-20T16:24:36.000Z"
-    },
-    {
-      "runId": "50650292924",
-      "head": "e43eedebfd91818fe3b639ec9bb4b63be91f8899",
-      "createdAt": "2026-12-20T16:27:32.000Z"
-    },
     {
       "runId": "50652021658",
       "head": "af7ff0105be4a2da494cadf38ca76c8a3cb73886",
@@ -447977,6 +448126,11 @@
       "createdAt": "2026-12-24T00:11:25.000Z"
     },
     {
+      "runId": "51471032675",
+      "head": "10b09439b353aaaf44a311b8038fb99f1bb99778",
+      "createdAt": "2026-12-24T00:14:16.000Z"
+    },
+    {
       "runId": "51471136066",
       "head": "9fe994424f7c8f93d3820cf5f0406c94897afe42",
       "createdAt": "2026-12-24T00:14:55.000Z"
@@ -448010,6 +448164,11 @@
       "runId": "51472536011",
       "head": "f02477d5ba1d3da682aae5227e54680b38f348bf",
       "createdAt": "2026-12-24T00:23:44.000Z"
+    },
+    {
+      "runId": "51472659679",
+      "head": "a09395d195ca2c3554102806afe421f6e9cc41f1",
+      "createdAt": "2026-12-24T00:24:32.000Z"
     },
     {
       "runId": "51473722334",
