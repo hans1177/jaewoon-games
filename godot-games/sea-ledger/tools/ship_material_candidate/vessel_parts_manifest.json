@@ -1,0 +1,3051 @@
+{
+  "schema_version": 1,
+  "status": "REVIEW_ONLY_NOT_RUNTIME",
+  "source_commit": "8acd8285c5baaa0d7e24d67956bd070f8338ce65",
+  "purpose": "Visual part identification and texture-only candidate selection; this is a pinned source audit, not a gameplay, ship customization or historical authenticity approval.",
+  "units": "Unscaled GLTF declared POSITION accessor bounds transformed into the selected default scene, x/y/z. Bounds are conservative transformed boxes, not measured waterline/LOA/physical model dimensions. No geometry modified. In player scene all models are currently normalized to 34 by full AABB length; raw ratios are only source shape indicators.",
+  "source_contract": {
+    "source_ship_definitions": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+    "source_ship_definitions_blob": "73c9c33c47be9d3b6e2d4bf26aa10589301ed848",
+    "model_resolver": "scripts/ship_feel.gd",
+    "model_resolver_blob": "a3e6e0b7410eebb742bc0e36756973458c1a3b73",
+    "player_build": "scripts/main.gd",
+    "player_build_blob": "2c8897d36e803af45387217d18ef89608d73f9cc",
+    "skin": "scripts/ship_paint.gd",
+    "skin_blob": "f821c239b27a8e5a6ca01dd8132f19a3874ca142",
+    "shader": "shaders/ship_skin.gdshader",
+    "shader_blob": "aa300199949cab24f454eeb5d9fd9e8f6c069a7d",
+    "scope": "Read-only metadata; scripts not modified. Current skin heuristics use color and height, not explicit roles; use names/material identity only for future reviewed candidate.",
+    "root_relative_to": "godot-games/sea-ledger/",
+    "game_state_blob": "94575e46e901708ea209455baa4a693e81111334"
+  },
+  "runtime_resolution": {
+    "same_blob_aliases": [
+      {
+        "alias": "carrack-v5",
+        "canonical": "carrack",
+        "git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+        "bytes": 1081280,
+        "identical": true
+      }
+    ],
+    "substitutes": [
+      {
+        "requested_id": "ship-pirate-small",
+        "resolved_model_id": "bermuda_sloop",
+        "resolved_git_blob": "6d34559ad21eb7618982adb7714be7b54cbc8775",
+        "requested_asset_git_blob": "9a7ea72e84a4a04bdba1717cfd9d78897b0ecf31",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "brigantine",
+        "resolved_model_id": "atlantic_brigantine",
+        "resolved_git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+        "requested_asset_git_blob": "14abbc699f25bcb77dd405ec0b8fd1005a8c810c",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "privateer",
+        "resolved_model_id": "atlantic_brigantine",
+        "resolved_git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+        "requested_asset_git_blob": "ff39280951cb6eecae3ea7ed8dd9458519794997",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "corvette",
+        "resolved_model_id": "chesapeake_schooner",
+        "resolved_git_blob": "3b88b0e0432d4a879d84b0029442ce74d7a09da7",
+        "requested_asset_git_blob": "5323660fb45fb5a00a260fe13be3623b6b3f3f24",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "east_indiaman",
+        "resolved_model_id": "galleon",
+        "resolved_git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+        "requested_asset_git_blob": "14b1af6e9fb465347561d50be0cafea040056cac",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "fluyt",
+        "resolved_model_id": "cog",
+        "resolved_git_blob": "084e66daae186e7f7c753a74ad57759ca88e18dd",
+        "requested_asset_git_blob": "eff415eef59c9220b3a9d7046f4555dbff1456db",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "galley",
+        "resolved_model_id": "chola_warship",
+        "resolved_git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+        "requested_asset_git_blob": "f0d0ca2721ec4c1e5f5ad906dd2d8cb88bacf5f8",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "junk",
+        "resolved_model_id": "treasure_ship",
+        "resolved_git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+        "requested_asset_git_blob": "61866f605b149247dd427d56f7ee54526a2a6fc9",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "xebec",
+        "resolved_model_id": "pattamar",
+        "resolved_git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+        "requested_asset_git_blob": "0cd4b18e774652ee082ab4a352b8fbddb1771306",
+        "identity_equivalent": false
+      },
+      {
+        "requested_id": "frigate",
+        "resolved_model_id": "carrack",
+        "resolved_git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+        "requested_asset_git_blob": null,
+        "identity_equivalent": false
+      }
+    ],
+    "fallback": {
+      "missing_model": "carrack-v5",
+      "identity_equivalent": false
+    },
+    "rule": "Resolve actual model ID first; never apply requested-ID-specific variant by proxy or alter shared substitute asset. Same-byte alias is not a gameplay identity equivalence. Never change model resolver in this manifest."
+  },
+  "historical_and_gate_policy": [
+    "Source blueprint era/hull/rig/deck text reproduced as design intent, not external archival validation of present GLB.",
+    "Caravel, carrack and nau proposed 1517 review priorities only. Later source era designs remain catalog-only candidates pending chronological review; no change to availability, license, region, nation, technology, research, or year gates.",
+    "At this snapshot GameState.ship_block guards shipyard, specialPort, adventure, nation, region, technology, license and affordability; it does not itself contain an explicit year check. Do not claim later models are runtime date-gated by this manifest; actual age-gate implementation is separately reviewable.",
+    "No flags, armament, rigging shape, deck layout or authenticity claims solely from inferred mesh labels. Unknowns stay HOLD."
+  ],
+  "candidate_policy": {
+    "candidate_hull_plank_material_only": "Texture-only candidate for explicitly named hull plank material; preserve geometry, color identity, scale, seam placement, waterline and original surface indices. No blanket replacement.",
+    "candidate_deck_wood_material_only": "Texture-only candidate for explicit flat deck named material; align grain to measured longitudinal axis; preserve geometry and color identity.",
+    "candidate_rope_material_only": "Texture-only candidate for explicitly rope-named material; no geometry, displacement, length or rig change.",
+    "candidate_cloth_material_only": "Texture-only candidate for named sail cloth; preserve color/dye identity, alpha and geometry; no animation or silhouette change.",
+    "review_mixed_structural_surface": "HOLD by default; broad role may include keel, hull fittings, spars or mixed castle faces, or same material on disparate structures. Need isolate and externally verify before edits.",
+    "preserve_material_or_ornament": "Preserve existing material and geometry; no wood/cloth generic shader or replacement on metal, windows, lights, decorative seams, flags, ornaments.",
+    "hold_unclassified": "HOLD: no reliable independent role; never infer from brightness/color alone; no changes.",
+    "hold_combined_pbr": "HOLD: one mixed textured mesh/surface; retain original PBR and all textures until region identity independently proven.",
+    "preserve_inactive": "Selected default scene cannot reach this node; do not activate or modify.",
+    "hold_legacy_named_material": "Legacy non-active asset; preserve mixed colormap and all additional pieces until source-specific review and resolution changes are approved.",
+    "preserve_existing_decorative": "Preserve existing decorative geometry and material without modifying functional gameplay.",
+    "hold_steering_undivided": "No independently verified steering role. Preserve geometry."
+  },
+  "surface_fields": [
+    "node_index",
+    "node_name",
+    "mesh_index",
+    "primitive_index",
+    "material_index",
+    "material_name",
+    "role",
+    "policy",
+    "scene_reachable"
+  ],
+  "counts": {
+    "audited_files_including_alias": 19,
+    "distinct_models": 18,
+    "all_mesh_primitives": 525,
+    "reachable_mesh_primitives": 507,
+    "unreachable_mesh_primitives": 18,
+    "material_only_candidates": 110,
+    "hold_or_review": 197
+  },
+  "reproduce": [
+    "Pin source commit. Parse GLB v2 header and JSON chunk. Compare GitHub returned blob SHA and GLB declared length to pinned asset list; reject mismatch.",
+    "Traverse selected glTF scene roots and child indices; unreachable nodes remain inactive. Enumerate every node.mesh primitive and exact material index/name. Match explicit node/material slots first, never infer from vertex color.",
+    "Transform POSITION accessor min/max by node and ancestor transforms, union transformed 8 corners; conservative AABB only. No BIN edits, no texture changes, no rigging geometry edits.",
+    "Always render source vs a reviewed texture-only candidate in the same Godot game camera PC/mobile, compare full and close views, check no geometry/physics/stat/datetime/mesh count differences. Unknowns preserve, no visual approval or new CI claimed."
+  ],
+  "vessels": {
+    "caravel": {
+      "path": "assets/ships/caravel.glb",
+      "git_blob": "ca48d571ed495fccd2f5fe4b936987d7ee3b256f",
+      "bytes": 830088,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 31,
+      "reachable_mesh_primitive_count": 31,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-18.404, -3.08, -5.603],
+        "max": [21.656, 29.052, 5.603],
+        "size": [40.06, 32.132, 11.205]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "15~16세기",
+        "hull": "얕은 흘수의 탐사 선체",
+        "rig": "삼각돛·사각돛 혼합",
+        "deck": "낮은 선수루"
+      },
+      "priority": 1,
+      "part_notes": "Raw named hull planking length/beam 4.028, deck y 1.276; preserve slim hull, lower open deck and low transverse sail-cloth span. Wood seam and deck grain candidates only. Individual lateen sail and yard separation is not established by grouped mesh; no geometry edits.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-18.404, -3.08, -4.672],
+            "max": [21.656, 4.8, 4.672],
+            "size": [40.06, 7.88, 9.343]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.28, -3.025, -4.29],
+            "max": [17.28, 1.815, 4.29],
+            "size": [34.56, 4.84, 8.579]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.323, -2.982, -4.35],
+            "max": [17.316, 1.503, 4.35],
+            "size": [34.64, 4.485, 8.7]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.28, 1.276, -4.204],
+            "max": [17.28, 1.276, 4.204],
+            "size": [34.56, 0, 8.408]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-12.509, -0.559, -4.509],
+            "max": [12.163, 0.119, 4.509],
+            "size": [24.671, 0.678, 9.019]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.037, 1.21, -4.214],
+            "max": [15.21, 3.04, 4.214],
+            "size": [30.246, 1.83, 8.427]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-16.665, -1.867, -5.603],
+            "max": [19.13, 8.25, 5.603],
+            "size": [35.795, 10.117, 11.205]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-4.129, 1.738, -3.834],
+            "max": [7.549, 2.068, 3.834],
+            "size": [11.678, 0.33, 7.669]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-9.196, 1.039, -1.155],
+            "max": [9.473, 29.052, 1.155],
+            "size": [18.668, 28.013, 2.31]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.225, 1.087, -3.473],
+            "max": [8.834, 25.163, 3.473],
+            "size": [20.059, 24.076, 6.946]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-8.702, 1.737, -0.063],
+            "max": [15.531, 24.61, 0.063],
+            "size": [24.233, 22.873, 0.126]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-16.56, 5.502, -0.216],
+            "max": [15.12, 28.215, 3.454],
+            "size": [31.68, 22.713, 3.671]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-16.663, 16.001, -0.253],
+            "max": [14.152, 28.434, 0.253],
+            "size": [30.816, 12.433, 0.506]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-16.627, 1.704, -0.11],
+            "max": [15.23, 28.227, 0.11],
+            "size": [31.857, 26.523, 0.22]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.827, 8.134, -0.055],
+            "max": [14.874, 25.583, 0.055],
+            "size": [29.702, 17.448, 0.11]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-17.118, 2.53, -0.198],
+            "max": [-13.309, 24.207, 0.198],
+            "size": [3.809, 21.677, 0.396]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"caravel_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"caravel_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"caravel_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"caravel_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"caravel_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"caravel_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"caravel_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"caravel_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"caravel_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"caravel_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"caravel_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"caravel_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"caravel_railings_wood",12,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [14,"caravel_fittings_darkwood",13,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [15,"caravel_fittings_wood",14,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [16,"caravel_fittings_seam",15,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [17,"caravel_fittings_rope",16,0,11,"rope","fittings_rope","candidate_rope_material_only",true],
+        [18,"caravel_fittings_iron",17,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [19,"caravel_fittings_window",18,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [20,"caravel_fittings_gold",19,0,13,"gold","fittings","preserve_material_or_ornament",true],
+        [21,"caravel_masts_darkwood",20,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [22,"caravel_masts_bronze",21,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [23,"caravel_masts_rope",22,0,11,"rope","masts_rope","candidate_rope_material_only",true],
+        [24,"caravel_masts_rig",23,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [25,"caravel_sails_sail",24,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [26,"caravel_rigging_wood",25,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [27,"caravel_rigging_rope",26,0,11,"rope","rigging_rope","candidate_rope_material_only",true],
+        [28,"caravel_rigging_sailshade",27,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [29,"caravel_flags_wood",28,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [30,"caravel_flags_red",29,0,17,"red","flags","preserve_material_or_ornament",true],
+        [31,"caravel_flags_gold",30,0,13,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "carrack": {
+      "path": "assets/ships/carrack.glb",
+      "git_blob": "448ca87cf5fd2c1173fb9ceef4da08286be63479",
+      "bytes": 1081280,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 41,
+      "reachable_mesh_primitive_count": 41,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-22.043, -7, -8.391],
+        "max": [25.876, 35.144, 8.391],
+        "size": [47.919, 42.144, 16.783]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "15~17세기",
+        "hull": "깊은 대형 원양 선체",
+        "rig": "앞 사각돛·뒤 삼각돛",
+        "deck": "높은 선수루·선미루"
+      },
+      "priority": 2,
+      "part_notes": "Raw named hull planking ratio 2.782, depth 8.75, raised-deck mesh group x -20.64..-7.525, y 1.302..7.157; preserve fuller/deeper hull and raised deck, wide sail set, rail and rope groups. Fore/stern identity and square/lateen inventory unverified.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-22.043, -7, -7.965],
+            "max": [25.876, 6.089, 7.965],
+            "size": [47.919, 13.089, 15.93]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-20.64, -6.44, -7.42],
+            "max": [20.64, 2.31, 7.42],
+            "size": [41.28, 8.75, 14.839]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-20.707, -6.062, -7.569],
+            "max": [20.716, 1.913, 7.569],
+            "size": [41.424, 7.975, 15.137]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-20.64, 1.624, -7.271],
+            "max": [20.64, 1.624, 7.271],
+            "size": [41.28, 0, 14.542]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-14.973, -0.711, -8.391],
+            "max": [14.56, 0.151, 8.391],
+            "size": [29.533, 0.862, 16.783]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-20.64, 1.302, -5.832],
+            "max": [-7.525, 7.157, 5.832],
+            "size": [13.115, 5.855, 11.664]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.974, 1.54, -7.65],
+            "max": [18.181, 3.869, 7.65],
+            "size": [36.155, 2.329, 15.301]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-19.97, -2.375, -7.129],
+            "max": [22.91, 10.5, 7.129],
+            "size": [42.88, 12.875, 14.259]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-5.044, 2.212, -4.88],
+            "max": [9.129, 2.632, 4.88],
+            "size": [14.173, 0.42, 9.76]
+          }
+        },
+        "masts_other": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-13.022, 1.317, -3.262],
+            "max": [13.452, 35.144, 3.262],
+            "size": [26.474, 33.826, 6.524]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.501, 1.363, -6.455],
+            "max": [14.931, 25.761, 6.455],
+            "size": [29.432, 24.397, 12.91]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.769, 4.464, -5.375],
+            "max": [14.126, 21.731, 5.375],
+            "size": [27.895, 17.267, 10.749]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-11.29, 4.34, -7.14],
+            "max": [20.64, 29.379, 7.14],
+            "size": [31.93, 25.039, 14.28]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-10.684, 11.027, -7.711],
+            "max": [20.716, 29.667, 7.711],
+            "size": [31.4, 18.64, 15.422]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-10.488, 1.53, -7.79],
+            "max": [20.698, 29.394, 7.79],
+            "size": [31.186, 27.864, 15.581]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-10.752, 6.022, -6.042],
+            "max": [18.56, 26.887, 6.076],
+            "size": [29.313, 20.865, 12.117]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-20.462, 3.22, -0.252],
+            "max": [-15.894, 29.301, 0.252],
+            "size": [4.568, 26.081, 0.504]
+          }
+        },
+        "ornament_windows": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-9.852, -1.82, -7.736],
+            "max": [7.375, -0.267, 7.736],
+            "size": [17.226, 1.553, 15.473]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"carrack_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"carrack_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"carrack_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"carrack_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"carrack_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"carrack_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"carrack_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"carrack_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"carrack_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"carrack_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"carrack_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"carrack_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"carrack_deck_hull2",12,0,2,"hull2","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"carrack_deck_decklight",13,0,7,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"carrack_deck_gold",14,0,11,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"carrack_deck_wood",15,0,5,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"carrack_deck_darkwood",16,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [18,"carrack_deck_window",17,0,12,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [19,"carrack_railings_wood",18,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [20,"carrack_fittings_darkwood",19,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [21,"carrack_fittings_wood",20,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [22,"carrack_fittings_seam",21,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [23,"carrack_fittings_rope",22,0,13,"rope","fittings_rope","candidate_rope_material_only",true],
+        [24,"carrack_fittings_iron",23,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [25,"carrack_fittings_window",24,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [26,"carrack_fittings_gold",25,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [27,"carrack_masts_darkwood",26,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [28,"carrack_masts_bronze",27,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [29,"carrack_masts_wood",28,0,5,"wood","masts","review_mixed_structural_surface",true],
+        [30,"carrack_masts_rope",29,0,13,"rope","masts_rope","candidate_rope_material_only",true],
+        [31,"carrack_masts_rig",30,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [32,"carrack_sails_sail",31,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [33,"carrack_rigging_wood",32,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [34,"carrack_rigging_rope",33,0,13,"rope","rigging_rope","candidate_rope_material_only",true],
+        [35,"carrack_rigging_sailshade",34,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [36,"carrack_rigging_red",35,0,17,"red","rigging","preserve_material_or_ornament",true],
+        [37,"carrack_sails_sailbright",36,0,18,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [38,"carrack_flags_wood",37,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [39,"carrack_flags_red",38,0,17,"red","flags","preserve_material_or_ornament",true],
+        [40,"carrack_flags_gold",39,0,11,"gold","flags","preserve_material_or_ornament",true],
+        [41,"carrack_windows_gold",40,0,11,"gold","windows","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "cog": {
+      "path": "assets/ships/cog.glb",
+      "git_blob": "084e66daae186e7f7c753a74ad57759ca88e18dd",
+      "bytes": 915704,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 39,
+      "reachable_mesh_primitive_count": 39,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-15.395, -4, -5.994],
+        "max": [18.056, 20.843, 5.994],
+        "size": [33.451, 24.843, 11.988]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "12~15세기",
+        "hull": "깊고 둥근 북해 화물선체",
+        "rig": "중앙 사각돛 1개",
+        "deck": "선수·선미 방어루"
+      },
+      "priority": null,
+      "part_notes": "Raw planking ratio 2.717 and single narrow mast group x-span 3.86. Separate hull/raised-deck/sail classes; fluyt currently substitutes this model, do not edit for fluyt identity.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-15.395, -4, -5.647],
+            "max": [18.056, 4.344, 5.647],
+            "size": [33.451, 8.344, 11.294]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.4, -3.4, -5.3],
+            "max": [14.4, 1.65, 5.3],
+            "size": [28.8, 5.05, 10.599]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.452, -3.218, -5.371],
+            "max": [14.459, 1.367, 5.371],
+            "size": [28.911, 4.585, 10.742]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.4, 1.16, -5.194],
+            "max": [14.4, 1.16, 5.194],
+            "size": [28.8, 0, 10.387]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-10.455, -0.508, -5.994],
+            "max": [10.167, 0.108, 5.994],
+            "size": [20.622, 0.616, 11.988]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-14.4, 0.97, -4.166],
+            "max": [-5.25, 4.312, 4.166],
+            "size": [9.15, 3.342, 8.331]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-12.544, 1.1, -5.306],
+            "max": [12.688, 2.763, 5.306],
+            "size": [25.232, 1.663, 10.611]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-13.95, -1.696, -5.092],
+            "max": [16, 7.5, 5.092],
+            "size": [29.95, 9.196, 10.184]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-3.549, 1.58, -3.486],
+            "max": [6.399, 1.88, 3.486],
+            "size": [9.948, 0.3, 6.972]
+          }
+        },
+        "masts_other": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-2.23, 0.942, -2.33],
+            "max": [1.63, 20.843, 2.33],
+            "size": [3.86, 19.902, 4.66]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-3.219, 0.976, -4.602],
+            "max": [2.618, 15.337, 4.602],
+            "size": [5.837, 14.362, 9.205]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-2.704, 3.337, -3.833],
+            "max": [2.048, 12.966, 3.833],
+            "size": [4.752, 9.629, 7.666]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-0.993, 2.78, -5.1],
+            "max": [14.4, 16.3, 5.1],
+            "size": [15.393, 13.52, 10.2]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-0.56, 6.755, -5.508],
+            "max": [14.447, 16.547, 5.508],
+            "size": [15.007, 9.792, 11.016]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-0.42, 1.093, -5.565],
+            "max": [14.438, 16.3, 5.565],
+            "size": [14.858, 15.207, 11.129]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-0.61, 3.781, -4.315],
+            "max": [12.948, 16.001, 4.34],
+            "size": [13.558, 12.22, 8.655]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-14.28, 2.3, -0.18],
+            "max": [-11.089, 17.769, 0.18],
+            "size": [3.191, 15.469, 0.36]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"cog_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"cog_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"cog_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"cog_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"cog_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"cog_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"cog_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"cog_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"cog_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"cog_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"cog_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"cog_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"cog_deck_hull2",12,0,2,"hull2","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"cog_deck_decklight",13,0,7,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"cog_deck_gold",14,0,11,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"cog_deck_wood",15,0,5,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"cog_deck_darkwood",16,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [18,"cog_deck_window",17,0,12,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [19,"cog_railings_wood",18,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [20,"cog_fittings_darkwood",19,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [21,"cog_fittings_wood",20,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [22,"cog_fittings_seam",21,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [23,"cog_fittings_rope",22,0,13,"rope","fittings_rope","candidate_rope_material_only",true],
+        [24,"cog_fittings_iron",23,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [25,"cog_fittings_window",24,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [26,"cog_fittings_gold",25,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [27,"cog_masts_darkwood",26,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [28,"cog_masts_bronze",27,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [29,"cog_masts_wood",28,0,5,"wood","masts","review_mixed_structural_surface",true],
+        [30,"cog_masts_rope",29,0,13,"rope","masts_rope","candidate_rope_material_only",true],
+        [31,"cog_masts_rig",30,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [32,"cog_sails_sail",31,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [33,"cog_rigging_wood",32,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [34,"cog_rigging_rope",33,0,13,"rope","rigging_rope","candidate_rope_material_only",true],
+        [35,"cog_rigging_sailshade",34,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [36,"cog_sails_sailbright",35,0,17,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [37,"cog_flags_wood",36,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [38,"cog_flags_red",37,0,18,"red","flags","preserve_material_or_ornament",true],
+        [39,"cog_flags_gold",38,0,11,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "galleon": {
+      "path": "assets/ships/galleon.glb",
+      "git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+      "bytes": 1219468,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 44,
+      "reachable_mesh_primitive_count": 44,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-26.137, -8.25, -10.784],
+        "max": [30.689, 40.219, 10.784],
+        "size": [56.826, 48.469, 21.567]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "16~18세기",
+        "hull": "길고 높은 무장 원양 선체",
+        "rig": "다중 사각돛",
+        "deck": "양현 함포갑판·후미 지휘부"
+      },
+      "priority": null,
+      "part_notes": "Broad raised-deck group extends from x -24.48 to 22.44; preserve silhouette, separate ornaments, cloth and wood groups. east_indiaman substitutes this model; do not treat as same asset identity for both.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-26.137, -8.25, -8.893],
+            "max": [30.689, 7.179, 8.893],
+            "size": [56.826, 15.429, 17.785]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-24.48, -7.59, -8.25],
+            "max": [24.48, 2.723, 8.25],
+            "size": [48.96, 10.313, 16.499]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-24.559, -7.144, -8.425],
+            "max": [24.566, 2.255, 8.425],
+            "size": [49.125, 9.399, 16.85]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-24.48, 1.914, -8.085],
+            "max": [24.48, 1.914, 8.085],
+            "size": [48.96, 0, 16.169]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-17.755, -2.406, -9.425],
+            "max": [17.265, 0.178, 9.425],
+            "size": [35.02, 2.584, 18.849]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 7,
+          "source_AABB_xyz": {
+            "min": [-24.48, 1.361, -6.873],
+            "max": [22.44, 12.268, 6.873],
+            "size": [46.92, 10.906, 13.747]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-21.317, 1.815, -8.521],
+            "max": [21.562, 4.56, 8.521],
+            "size": [42.878, 2.745, 17.043]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-23.677, -2.799, -8.403],
+            "max": [27.165, 12.375, 8.403],
+            "size": [50.843, 15.174, 16.805]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-5.969, 2.607, -5.752],
+            "max": [10.814, 3.102, 5.752],
+            "size": [16.782, 0.495, 11.503]
+          }
+        },
+        "masts_other": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-15.425, 1.552, -3.845],
+            "max": [15.934, 40.219, 3.845],
+            "size": [31.359, 38.667, 7.689]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.198, 1.607, -7.183],
+            "max": [17.708, 29.497, 7.183],
+            "size": [34.906, 27.889, 14.365]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-16.33, 5.15, -5.98],
+            "max": [16.753, 24.892, 5.98],
+            "size": [33.083, 19.741, 11.96]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.464, 5.015, -9.9],
+            "max": [24.48, 38.295, 9.9],
+            "size": [41.944, 33.28, 19.8]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-12.669, 12.646, -10.692],
+            "max": [24.567, 38.703, 10.692],
+            "size": [37.236, 26.057, 21.384]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.061, 1.793, -10.784],
+            "max": [24.547, 38.296, 10.784],
+            "size": [41.608, 36.502, 21.567]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.463, 6.935, -8.363],
+            "max": [22.013, 37.893, 8.405],
+            "size": [39.476, 30.958, 16.769]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-24.267, 3.795, -0.297],
+            "max": [-18.852, 33.546, 0.297],
+            "size": [5.415, 29.751, 0.594]
+          }
+        },
+        "ornament_windows": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-23.658, -2.145, -8.613],
+            "max": [29.205, 15.576, 8.613],
+            "size": [52.863, 17.721, 17.226]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"galleon_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"galleon_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"galleon_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"galleon_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"galleon_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"galleon_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"galleon_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"galleon_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"galleon_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"galleon_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"galleon_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"galleon_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"galleon_deck_hull2",12,0,2,"hull2","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"galleon_deck_decklight",13,0,7,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"galleon_deck_gold",14,0,11,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"galleon_deck_wood",15,0,5,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"galleon_deck_darkwood",16,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [18,"galleon_deck_window",17,0,12,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [19,"galleon_deck_deck",18,0,8,"deck","raised_deck_group","review_mixed_structural_surface",true],
+        [20,"galleon_railings_wood",19,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [21,"galleon_fittings_darkwood",20,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [22,"galleon_fittings_wood",21,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [23,"galleon_fittings_seam",22,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [24,"galleon_fittings_rope",23,0,13,"rope","fittings_rope","candidate_rope_material_only",true],
+        [25,"galleon_fittings_iron",24,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [26,"galleon_fittings_window",25,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [27,"galleon_fittings_gold",26,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [28,"galleon_masts_darkwood",27,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [29,"galleon_masts_bronze",28,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [30,"galleon_masts_wood",29,0,5,"wood","masts","review_mixed_structural_surface",true],
+        [31,"galleon_masts_rope",30,0,13,"rope","masts_rope","candidate_rope_material_only",true],
+        [32,"galleon_masts_rig",31,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [33,"galleon_sails_sail",32,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [34,"galleon_rigging_wood",33,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [35,"galleon_rigging_rope",34,0,13,"rope","rigging_rope","candidate_rope_material_only",true],
+        [36,"galleon_rigging_sailshade",35,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [37,"galleon_rigging_red",36,0,17,"red","rigging","preserve_material_or_ornament",true],
+        [38,"galleon_sails_sailbright",37,0,18,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [39,"galleon_flags_wood",38,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [40,"galleon_flags_red",39,0,17,"red","flags","preserve_material_or_ornament",true],
+        [41,"galleon_flags_gold",40,0,11,"gold","flags","preserve_material_or_ornament",true],
+        [42,"galleon_windows_gold",41,0,11,"gold","windows","preserve_material_or_ornament",true],
+        [43,"galleon_ornament_gold",42,0,11,"gold","ornament","preserve_material_or_ornament",true],
+        [44,"galleon_ornament_lightgold",43,0,19,"lightgold","ornament","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "nau": {
+      "path": "assets/ships/nau.glb",
+      "git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+      "bytes": 1208860,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 7,
+      "reachable_mesh_primitive_count": 8,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-6.1, 0, -14.928],
+        "max": [6.1, 27.356, 21.013],
+        "size": [12.2, 27.356, 35.941]
+      },
+      "long_axis": "z",
+      "source_blueprint_design_intent_only": null,
+      "priority": 3,
+      "part_notes": "galleon_body node 0 is one PBR surface, 23271 POSITION records include mixed body (not hull-only). HOLD all whole-body replacement; only independent lateen sail node 5, oak mast+yard node 6, rigging node 7 may be isolated candidates. Preserve lamps/glass/glow.",
+      "role_bounds_named_groups": {
+        "combined_body": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-6.1, 0, -14.928],
+            "max": [6.1, 27.356, 14.927],
+            "size": [12.2, 27.356, 29.854]
+          }
+        },
+        "lights": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-3.751, 6.811, -14.241],
+            "max": [3.751, 10.995, -8.661],
+            "size": [7.501, 4.183, 5.58]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [0, 3.5, 5.5],
+            "max": [1.15, 13, 20],
+            "size": [1.15, 9.5, 14.5]
+          }
+        },
+        "mast_yard_combined": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-3.8, 3.438, 2],
+            "max": [3.8, 13.062, 21],
+            "size": [7.6, 9.624, 19]
+          }
+        },
+        "rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-4.042, 3.458, 3.087],
+            "max": [4.042, 13.041, 21.013],
+            "size": [8.084, 9.583, 17.926]
+          }
+        }
+      },
+      "surfaces": [
+        [0,"galleon_body",0,0,0,"galleon_body_pbr","combined_body","hold_combined_pbr",true],
+        [1,"galleon_lamp_flame",1,0,1,"galleon_lamp_flame_glow_x","lights","preserve_material_or_ornament",true],
+        [1,"galleon_lamp_flame",1,1,2,"galleon_lamp_flame_core_x","lights","preserve_material_or_ornament",true],
+        [2,"galleon_lamp_glass",2,0,3,"galleon_lamp_glass_mat_x","lights","preserve_material_or_ornament",true],
+        [3,"galleon_window_glow",3,0,4,"galleon_window_glow_mat_x","lights","preserve_material_or_ornament",true],
+        [5,"nau mizzen lateen cloth",4,0,5,"Portuguese nau lateen linen","sail_cloth","candidate_cloth_material_only",true],
+        [6,"nau mizzen oak mast and lateen yard",5,0,6,"Portuguese nau oak spars","mast_yard_combined","review_mixed_structural_surface",true],
+        [7,"nau mizzen ropes and rigging",6,0,7,"Portuguese nau tarred rigging","rope","candidate_rope_material_only",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "fluyt": {
+      "path": "assets/ships/fluyt.glb",
+      "git_blob": "eff415eef59c9220b3a9d7046f4555dbff1456db",
+      "bytes": 253480,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 12,
+      "reachable_mesh_primitive_count": 7,
+      "unreachable_node_indices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_AABB_xyz": {
+        "min": [-2.784, 0, -5.925],
+        "max": [2.784, 10.262, 7.409],
+        "size": [5.568, 10.262, 13.334]
+      },
+      "long_axis": "z",
+      "source_blueprint_design_intent_only": null,
+      "priority": null,
+      "part_notes": "Legacy parked model only; active model resolves cog. Nodes 1..5 are not reachable from selected scene. Preserve mixed colormap and added geometry, do not tune cog to stand in for fluyt.",
+      "role_bounds_named_groups": {
+        "unclassified": {
+          "surface_count": 7,
+          "source_AABB_xyz": {
+            "min": [-2.784, 0, -5.925],
+            "max": [2.784, 10.262, 7.409],
+            "size": [5.568, 10.262, 13.334]
+          }
+        }
+      },
+      "surfaces": [
+        [0,"ship-large",0,0,0,"colormap","legacy_combined_colormap","hold_legacy_named_material",true],
+        [1,"flag-a",1,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [2,"sail-b",2,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [3,"sail-a",3,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [4,"flag-c",4,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [5,"flag-b",5,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [6,"fluyt trim",6,0,1,"fluyt trim","legacy_named_material","hold_legacy_named_material",true],
+        [7,"fluyt wood",7,0,2,"fluyt wood","legacy_named_material","hold_legacy_named_material",true],
+        [8,"fluyt rope",8,0,3,"fluyt rope","legacy_named_rope","hold_legacy_named_material",true],
+        [9,"fluyt cloth",9,0,4,"fluyt cloth","legacy_named_cloth","hold_legacy_named_material",true],
+        [10,"fluyt stripe",10,0,5,"fluyt stripe","legacy_named_material","hold_legacy_named_material",true],
+        [11,"fluyt metal",11,0,6,"fluyt metal","legacy_named_material","hold_legacy_named_material",true]
+      ],
+      "model_resolver_for_same_id": "substitute"
+    },
+    "new_england_ketch": {
+      "path": "assets/ships/new_england_ketch.glb",
+      "git_blob": "8d06c031f1d77bdd9b8425b859fb217b97122e1a",
+      "bytes": 910556,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 39,
+      "reachable_mesh_primitive_count": 39,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-18.929, -4.6, -6.893],
+        "max": [22.26, 28.148, 6.893],
+        "size": [41.189, 32.748, 13.786]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "17세기",
+        "hull": "튼튼하고 넓은 선체의 대서양 어업·교역용 목조 범선",
+        "rig": "두 돛대·종범장·선수 보조돛",
+        "deck": "선수 갑판·갑판 아래 화물창"
+      },
+      "priority": null,
+      "part_notes": "Fuller hull ratio 2.914; existing elevated deck group and two cloth materials, later era in source.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-18.929, -4.6, -6.494],
+            "max": [22.26, 5.014, 6.494],
+            "size": [41.189, 9.614, 12.988]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.76, -3.91, -6.095],
+            "max": [17.76, 1.898, 6.095],
+            "size": [35.52, 5.808, 12.189]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.817, -3.701, -6.177],
+            "max": [17.824, 1.572, 6.177],
+            "size": [35.641, 5.272, 12.354]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.76, 1.334, -5.973],
+            "max": [17.76, 1.334, 5.973],
+            "size": [35.52, 0, 11.945]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-12.863, -0.584, -6.893],
+            "max": [12.508, 0.124, 6.893],
+            "size": [25.371, 0.708, 13.786]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-17.76, 1.115, -4.791],
+            "max": [-6.475, 4.959, 4.791],
+            "size": [11.285, 3.844, 9.581]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.458, 1.265, -6.101],
+            "max": [15.635, 3.178, 6.101],
+            "size": [31.093, 1.913, 12.203]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-17.142, -1.951, -5.857],
+            "max": [19.675, 8.625, 5.857],
+            "size": [36.817, 10.576, 11.714]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-4.269, 1.817, -4.009],
+            "max": [7.784, 2.162, 4.009],
+            "size": [12.053, 0.345, 8.017]
+          }
+        },
+        "masts_other": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-11.099, 1.082, -2.68],
+            "max": [11.469, 28.148, 2.68],
+            "size": [22.569, 27.066, 5.359]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-12.474, 1.119, -5.252],
+            "max": [12.844, 20.642, 5.252],
+            "size": [25.318, 19.523, 10.505]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.846, 3.6, -4.374],
+            "max": [12.155, 17.418, 4.374],
+            "size": [24.001, 13.818, 8.749]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.03, 3.505, -0.226],
+            "max": [17.76, 23.307, 3.611],
+            "size": [31.79, 19.802, 3.838]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.041, 5.133, -0.328],
+            "max": [17.819, 23.636, 0.328],
+            "size": [31.86, 18.503, 0.656]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-12.586, 1.183, -0.115],
+            "max": [17.806, 20.642, 0.115],
+            "size": [30.392, 19.459, 0.23]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.064, 4.849, -0.058],
+            "max": [15.969, 21.44, 3.208],
+            "size": [29.033, 16.592, 3.266]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-17.597, 2.645, -0.207],
+            "max": [-13.678, 23.476, 0.207],
+            "size": [3.919, 20.831, 0.414]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"new_england_ketch_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"new_england_ketch_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"new_england_ketch_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"new_england_ketch_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"new_england_ketch_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"new_england_ketch_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"new_england_ketch_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"new_england_ketch_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"new_england_ketch_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"new_england_ketch_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"new_england_ketch_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"new_england_ketch_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"new_england_ketch_deck_hull2",12,0,2,"hull2","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"new_england_ketch_deck_decklight",13,0,7,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"new_england_ketch_deck_gold",14,0,11,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"new_england_ketch_deck_wood",15,0,5,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"new_england_ketch_deck_darkwood",16,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [18,"new_england_ketch_deck_window",17,0,12,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [19,"new_england_ketch_railings_wood",18,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [20,"new_england_ketch_fittings_darkwood",19,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [21,"new_england_ketch_fittings_wood",20,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [22,"new_england_ketch_fittings_seam",21,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [23,"new_england_ketch_fittings_rope",22,0,13,"rope","fittings_rope","candidate_rope_material_only",true],
+        [24,"new_england_ketch_fittings_iron",23,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [25,"new_england_ketch_fittings_window",24,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [26,"new_england_ketch_fittings_gold",25,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [27,"new_england_ketch_masts_darkwood",26,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [28,"new_england_ketch_masts_bronze",27,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [29,"new_england_ketch_masts_wood",28,0,5,"wood","masts","review_mixed_structural_surface",true],
+        [30,"new_england_ketch_masts_rope",29,0,13,"rope","masts_rope","candidate_rope_material_only",true],
+        [31,"new_england_ketch_masts_rig",30,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [32,"new_england_ketch_sails_sail",31,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [33,"new_england_ketch_rigging_wood",32,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [34,"new_england_ketch_rigging_rope",33,0,13,"rope","rigging_rope","candidate_rope_material_only",true],
+        [35,"new_england_ketch_rigging_sailshade",34,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [36,"new_england_ketch_sails_sailbright",35,0,17,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [37,"new_england_ketch_flags_wood",36,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [38,"new_england_ketch_flags_blue",37,0,18,"blue","flags","preserve_material_or_ornament",true],
+        [39,"new_england_ketch_flags_gold",38,0,11,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "bermuda_sloop": {
+      "path": "assets/ships/bermuda_sloop.glb",
+      "git_blob": "6d34559ad21eb7618982adb7714be7b54cbc8775",
+      "bytes": 818292,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 32,
+      "reachable_mesh_primitive_count": 32,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-15.339, -2.576, -4.686],
+        "max": [18.047, 24.514, 4.686],
+        "size": [33.386, 27.09, 9.372]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "17~18세기",
+        "hull": "버뮤다 삼나무로 건조한 가볍고 날렵한 대서양 교역 선체",
+        "rig": "돛대 하나·대형 종범장·선수 삼각돛",
+        "deck": "작은 화물창·후미 조타갑판"
+      },
+      "priority": null,
+      "part_notes": "Narrow mast group and slim planking ratio 4.013; later source era, also runtime substitute for ship-pirate-small. Keep distinct from caravel, no reclassification.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-15.339, -2.576, -3.907],
+            "max": [18.047, 4.014, 3.907],
+            "size": [33.386, 6.59, 7.814]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.4, -2.53, -3.588],
+            "max": [14.4, 1.518, 3.588],
+            "size": [28.8, 4.048, 7.176]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.436, -2.494, -3.638],
+            "max": [14.431, 1.257, 3.638],
+            "size": [28.867, 3.751, 7.277]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.4, 1.067, -3.516],
+            "max": [14.4, 1.067, 3.516],
+            "size": [28.8, 0, 7.032]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-10.425, -0.467, -3.772],
+            "max": [10.137, 0.099, 3.772],
+            "size": [20.562, 0.567, 7.543]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-12.531, 1.012, -3.524],
+            "max": [12.675, 2.542, 3.524],
+            "size": [25.206, 1.53, 7.048]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-13.89, -1.561, -4.686],
+            "max": [15.944, 6.9, 4.686],
+            "size": [29.834, 8.461, 9.372]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-3.445, 1.454, -3.207],
+            "max": [6.295, 1.729, 3.207],
+            "size": [9.74, 0.276, 6.414]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-0.765, 0.87, -0.966],
+            "max": [0.096, 24.514, 0.966],
+            "size": [0.86, 23.643, 1.932]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-2.455, 0.911, -2.912],
+            "max": [-0.439, 21.231, 2.912],
+            "size": [2.016, 20.32, 5.824]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-0.353, 1.457, -0.052],
+            "max": [5.143, 20.764, 0.052],
+            "size": [5.496, 19.307, 0.105]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-7.5, 3.012, -0.181],
+            "max": [14.4, 20.282, 2.889],
+            "size": [21.9, 17.27, 3.07]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-7.507, 5.491, -0.262],
+            "max": [14.451, 20.553, 0.262],
+            "size": [21.958, 15.062, 0.525]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-5.446, 0.942, -0.092],
+            "max": [14.439, 17.961, 0.092],
+            "size": [19.885, 17.019, 0.184]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-6.133, 4.217, -0.046],
+            "max": [12.949, 18.648, 2.567],
+            "size": [19.081, 14.431, 2.613]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-14.266, 2.116, -0.166],
+            "max": [-11.09, 20.835, 0.166],
+            "size": [3.175, 18.719, 0.331]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"bermuda_sloop_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"bermuda_sloop_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"bermuda_sloop_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"bermuda_sloop_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"bermuda_sloop_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"bermuda_sloop_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"bermuda_sloop_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"bermuda_sloop_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"bermuda_sloop_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"bermuda_sloop_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"bermuda_sloop_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"bermuda_sloop_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"bermuda_sloop_railings_wood",12,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [14,"bermuda_sloop_fittings_darkwood",13,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [15,"bermuda_sloop_fittings_wood",14,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [16,"bermuda_sloop_fittings_seam",15,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [17,"bermuda_sloop_fittings_rope",16,0,11,"rope","fittings_rope","candidate_rope_material_only",true],
+        [18,"bermuda_sloop_fittings_iron",17,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [19,"bermuda_sloop_fittings_window",18,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [20,"bermuda_sloop_fittings_gold",19,0,13,"gold","fittings","preserve_material_or_ornament",true],
+        [21,"bermuda_sloop_masts_darkwood",20,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [22,"bermuda_sloop_masts_bronze",21,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [23,"bermuda_sloop_masts_rope",22,0,11,"rope","masts_rope","candidate_rope_material_only",true],
+        [24,"bermuda_sloop_masts_rig",23,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [25,"bermuda_sloop_sails_sail",24,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [26,"bermuda_sloop_rigging_wood",25,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [27,"bermuda_sloop_rigging_rope",26,0,11,"rope","rigging_rope","candidate_rope_material_only",true],
+        [28,"bermuda_sloop_rigging_sailshade",27,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [29,"bermuda_sloop_sails_sailbright",28,0,17,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [30,"bermuda_sloop_flags_wood",29,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [31,"bermuda_sloop_flags_blue",30,0,18,"blue","flags","preserve_material_or_ornament",true],
+        [32,"bermuda_sloop_flags_gold",31,0,13,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "atlantic_brigantine": {
+      "path": "assets/ships/atlantic_brigantine.glb",
+      "git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "bytes": 914332,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 34,
+      "reachable_mesh_primitive_count": 34,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-22.952, -3.64, -7.234],
+        "max": [27.063, 35.992, 7.234],
+        "size": [50.015, 39.632, 14.468]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "17~19세기",
+        "hull": "북미·카리브 항로용 세장형 목조 범선체",
+        "rig": "앞돛대 사각돛·뒤돛대 종범장",
+        "deck": "중앙 화물창·소형 함포갑판"
+      },
+      "priority": null,
+      "part_notes": "Planking ratio 4.261; wide cloth group, ornaments separated. Runtime substitute for brigantine/privateer.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-22.952, -3.64, -5.521],
+            "max": [27.063, 5.69, 5.521],
+            "size": [50.015, 9.33, 11.042]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-21.6, -3.575, -5.07],
+            "max": [21.6, 2.145, 5.07],
+            "size": [43.2, 5.72, 10.139]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-21.649, -3.524, -5.141],
+            "max": [21.641, 1.777, 5.141],
+            "size": [43.289, 5.301, 10.282]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-21.6, 1.508, -4.968],
+            "max": [21.6, 1.508, 4.968],
+            "size": [43.2, 0, 9.937]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-15.608, -0.66, -5.329],
+            "max": [15.175, 0.14, 5.329],
+            "size": [30.783, 0.801, 10.659]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-18.784, 1.43, -4.98],
+            "max": [19, 3.593, 4.98],
+            "size": [37.784, 2.163, 9.959]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-20.775, -2.206, -6.622],
+            "max": [23.86, 9.75, 6.622],
+            "size": [44.635, 11.956, 13.244]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-5.064, 2.054, -4.532],
+            "max": [9.339, 2.444, 4.532],
+            "size": [14.403, 0.39, 9.063]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-11.457, 1.228, -1.365],
+            "max": [11.809, 35.992, 1.365],
+            "size": [23.265, 34.764, 2.73]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.027, 1.285, -3.934],
+            "max": [11.053, 31.162, 3.934],
+            "size": [25.081, 29.878, 7.868]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-10.873, 2.053, -0.074],
+            "max": [19.411, 30.478, 0.074],
+            "size": [30.284, 28.425, 0.148]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-11.701, 4.31, -6.63],
+            "max": [21.6, 29.769, 6.63],
+            "size": [33.301, 25.459, 13.26]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.138, 8.03, -7.16],
+            "max": [21.67, 30.139, 7.16],
+            "size": [32.808, 22.109, 14.321]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-10.956, 1.35, -7.234],
+            "max": [21.654, 26.338, 7.234],
+            "size": [32.61, 24.989, 14.468]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.203, 6.047, -5.61],
+            "max": [19.421, 27.366, 5.642],
+            "size": [30.625, 21.319, 11.252]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-21.384, 2.99, -0.234],
+            "max": [-16.637, 29.973, 0.234],
+            "size": [4.747, 26.983, 0.468]
+          }
+        },
+        "ornament_windows": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-20.33, 2.47, -4.524],
+            "max": [-9.216, 6.435, 4.524],
+            "size": [11.114, 3.965, 9.048]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"atlantic_brigantine_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"atlantic_brigantine_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"atlantic_brigantine_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"atlantic_brigantine_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"atlantic_brigantine_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"atlantic_brigantine_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"atlantic_brigantine_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"atlantic_brigantine_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"atlantic_brigantine_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"atlantic_brigantine_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"atlantic_brigantine_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"atlantic_brigantine_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"atlantic_brigantine_railings_wood",12,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [14,"atlantic_brigantine_fittings_darkwood",13,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [15,"atlantic_brigantine_fittings_wood",14,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [16,"atlantic_brigantine_fittings_seam",15,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [17,"atlantic_brigantine_fittings_rope",16,0,11,"rope","fittings_rope","candidate_rope_material_only",true],
+        [18,"atlantic_brigantine_fittings_iron",17,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [19,"atlantic_brigantine_fittings_window",18,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [20,"atlantic_brigantine_fittings_gold",19,0,13,"gold","fittings","preserve_material_or_ornament",true],
+        [21,"atlantic_brigantine_masts_darkwood",20,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [22,"atlantic_brigantine_masts_bronze",21,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [23,"atlantic_brigantine_masts_rope",22,0,11,"rope","masts_rope","candidate_rope_material_only",true],
+        [24,"atlantic_brigantine_masts_rig",23,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [25,"atlantic_brigantine_sails_sail",24,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [26,"atlantic_brigantine_rigging_wood",25,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [27,"atlantic_brigantine_rigging_rope",26,0,11,"rope","rigging_rope","candidate_rope_material_only",true],
+        [28,"atlantic_brigantine_rigging_sailshade",27,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [29,"atlantic_brigantine_sails_sailbright",28,0,17,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [30,"atlantic_brigantine_flags_wood",29,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [31,"atlantic_brigantine_flags_blue",30,0,18,"blue","flags","preserve_material_or_ornament",true],
+        [32,"atlantic_brigantine_flags_gold",31,0,13,"gold","flags","preserve_material_or_ornament",true],
+        [33,"atlantic_brigantine_ornament_wood",32,0,5,"wood","ornament","preserve_material_or_ornament",true],
+        [34,"atlantic_brigantine_ornament_bronze",33,0,4,"bronze","ornament","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "chesapeake_schooner": {
+      "path": "assets/ships/chesapeake_schooner.glb",
+      "git_blob": "3b88b0e0432d4a879d84b0029442ce74d7a09da7",
+      "bytes": 849176,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 29,
+      "reachable_mesh_primitive_count": 29,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-21.377, -3.22, -5.859],
+        "max": [25.253, 33.907, 5.859],
+        "size": [46.63, 37.127, 11.718]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "18~19세기",
+        "hull": "북아메리카 동부 해안용 날렵한 이중 돛대 목조 선체",
+        "rig": "두 돛대의 종범장·선수 삼각돛",
+        "deck": "교역 화물창·후미 조타석"
+      },
+      "priority": null,
+      "part_notes": "Very narrow named hull plank ratio 4.495; 29 surfaces, no existing cannon-named surface. Runtime substitute for corvette.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-21.377, -3.22, -4.884],
+            "max": [25.253, 5.048, 4.884],
+            "size": [46.63, 8.268, 9.768]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-20.16, -3.162, -4.485],
+            "max": [20.16, 1.898, 4.485],
+            "size": [40.32, 5.06, 8.969]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-20.201, -3.118, -4.548],
+            "max": [20.194, 1.572, 4.548],
+            "size": [40.395, 4.689, 9.096]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-20.16, 1.334, -4.395],
+            "max": [20.16, 1.334, 4.395],
+            "size": [40.32, 0, 8.79]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.522, 1.265, -4.405],
+            "max": [17.723, 3.178, 4.405],
+            "size": [35.245, 1.913, 8.81]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-19.343, -1.952, -5.859],
+            "max": [22.225, 8.625, 5.859],
+            "size": [41.568, 10.577, 11.718]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-4.644, 1.817, -4.009],
+            "max": [8.634, 2.162, 4.009],
+            "size": [13.278, 0.345, 8.017]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-10.661, 1.087, -1.207],
+            "max": [10.994, 33.907, 1.207],
+            "size": [21.655, 32.82, 2.415]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.088, 1.137, -3.48],
+            "max": [10.326, 29.344, 3.48],
+            "size": [23.414, 28.208, 6.961]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-10.145, 1.816, -0.066],
+            "max": [18.114, 28.698, 0.066],
+            "size": [28.258, 26.882, 0.131]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-15.926, 3.985, -0.226],
+            "max": [20.16, 28.03, 3.611],
+            "size": [36.086, 24.045, 3.838]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.938, 6.021, -0.328],
+            "max": [20.222, 28.357, 0.328],
+            "size": [36.16, 22.336, 0.656]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.279, 1.185, -0.115],
+            "max": [20.208, 24.788, 0.115],
+            "size": [34.487, 23.603, 0.23]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.825, 5.629, -0.058],
+            "max": [18.126, 25.758, 3.208],
+            "size": [32.951, 20.129, 3.266]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-19.947, 2.645, -0.207],
+            "max": [-15.529, 28.216, 0.207],
+            "size": [4.418, 25.571, 0.414]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"chesapeake_schooner_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"chesapeake_schooner_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"chesapeake_schooner_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"chesapeake_schooner_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"chesapeake_schooner_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"chesapeake_schooner_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"chesapeake_schooner_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"chesapeake_schooner_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"chesapeake_schooner_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"chesapeake_schooner_railings_wood",9,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [11,"chesapeake_schooner_fittings_darkwood",10,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [12,"chesapeake_schooner_fittings_wood",11,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [13,"chesapeake_schooner_fittings_seam",12,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [14,"chesapeake_schooner_fittings_rope",13,0,9,"rope","fittings_rope","candidate_rope_material_only",true],
+        [15,"chesapeake_schooner_fittings_iron",14,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [16,"chesapeake_schooner_fittings_window",15,0,11,"window","fittings","preserve_material_or_ornament",true],
+        [17,"chesapeake_schooner_fittings_gold",16,0,12,"gold","fittings","preserve_material_or_ornament",true],
+        [18,"chesapeake_schooner_masts_darkwood",17,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [19,"chesapeake_schooner_masts_bronze",18,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [20,"chesapeake_schooner_masts_rope",19,0,9,"rope","masts_rope","candidate_rope_material_only",true],
+        [21,"chesapeake_schooner_masts_rig",20,0,13,"rig","masts","review_mixed_structural_surface",true],
+        [22,"chesapeake_schooner_sails_sail",21,0,14,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [23,"chesapeake_schooner_rigging_wood",22,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [24,"chesapeake_schooner_rigging_rope",23,0,9,"rope","rigging_rope","candidate_rope_material_only",true],
+        [25,"chesapeake_schooner_rigging_sailshade",24,0,15,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [26,"chesapeake_schooner_sails_sailbright",25,0,16,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [27,"chesapeake_schooner_flags_wood",26,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [28,"chesapeake_schooner_flags_blue",27,0,17,"blue","flags","preserve_material_or_ornament",true],
+        [29,"chesapeake_schooner_flags_gold",28,0,12,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "manila_galleon": {
+      "path": "assets/ships/manila_galleon.glb",
+      "git_blob": "78abeedcad0d35b5526ba452dd0a0a1fa783c39d",
+      "bytes": 1185308,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 42,
+      "reachable_mesh_primitive_count": 42,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-27.712, -9, -11.764],
+        "max": [32.5, 42.305, 11.764],
+        "size": [60.212, 51.305, 23.527]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "16~19세기",
+        "hull": "누에바 에스파냐–마닐라 장거리 대형 선체",
+        "rig": "다중 사각돛·후방 삼각돛",
+        "deck": "대형 은·비단 화물창·상갑판 포문"
+      },
+      "priority": null,
+      "part_notes": "Red hull named material, preserve existing larger raised-deck and sail span, date-sensitive source design; no new availability.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 5,
+          "source_AABB_xyz": {
+            "min": [-27.712, -9, -9.701],
+            "max": [32.5, 7.819, 9.701],
+            "size": [60.212, 16.819, 19.402]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-25.92, -5.76, -8.999],
+            "max": [25.92, 2.97, 8.999],
+            "size": [51.84, 8.73, 17.999]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-26.008, -7.794, -9.191],
+            "max": [26.016, 2.46, 9.191],
+            "size": [52.024, 10.254, 18.382]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-25.92, 2.088, -8.819],
+            "max": [25.92, 2.088, 8.819],
+            "size": [51.84, 0, 17.639]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-18.819, -2.624, -10.254],
+            "max": [18.301, 0.194, 10.254],
+            "size": [37.12, 2.819, 20.508]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 7,
+          "source_AABB_xyz": {
+            "min": [-25.92, 1.485, -7.498],
+            "max": [23.76, 13.383, 7.498],
+            "size": [49.68, 11.898, 14.997]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-22.579, 1.98, -9.296],
+            "max": [22.838, 4.974, 9.296],
+            "size": [45.418, 2.994, 18.592]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-25.11, -3.053, -9.166],
+            "max": [28.8, 13.5, 9.166],
+            "size": [53.91, 16.553, 18.331]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-6.388, 2.844, -6.275],
+            "max": [11.518, 3.384, 6.275],
+            "size": [17.907, 0.54, 12.549]
+          }
+        },
+        "masts_other": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-16.434, 1.693, -4.194],
+            "max": [16.974, 42.305, 4.194],
+            "size": [33.408, 40.612, 8.388]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-18.213, 1.752, -7.835],
+            "max": [18.753, 31.048, 7.835],
+            "size": [36.966, 29.296, 15.671]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.292, 5.473, -6.524],
+            "max": [17.738, 26.212, 6.524],
+            "size": [35.03, 20.739, 13.047]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.207, 5.34, -10.8],
+            "max": [25.92, 40.284, 10.8],
+            "size": [40.127, 34.944, 21.6]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-13.428, 13.337, -11.664],
+            "max": [26.014, 40.729, 11.664],
+            "size": [39.442, 27.392, 23.328]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.176, 1.955, -11.764],
+            "max": [25.993, 40.285, 11.764],
+            "size": [39.169, 38.329, 23.527]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.514, 7.352, -9.124],
+            "max": [23.308, 39.866, 9.169],
+            "size": [36.822, 32.513, 18.293]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-25.704, 4.14, -0.324],
+            "max": [-19.96, 35.303, 0.324],
+            "size": [5.744, 31.163, 0.648]
+          }
+        },
+        "ornament_windows": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-12.395, -2.34, -9.396],
+            "max": [9.284, -0.344, 9.396],
+            "size": [21.679, 1.996, 18.792]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"manila_galleon_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"manila_galleon_hull_red",1,0,1,"red","hull_red_named","review_mixed_structural_surface",true],
+        [3,"manila_galleon_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"manila_galleon_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"manila_galleon_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"manila_galleon_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"manila_galleon_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"manila_galleon_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"manila_galleon_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"manila_galleon_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"manila_galleon_cannons_bronze",10,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"manila_galleon_cannons_iron",11,0,10,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"manila_galleon_deck_hull2",12,0,2,"hull2","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"manila_galleon_deck_decklight",13,0,7,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"manila_galleon_deck_gold",14,0,11,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"manila_galleon_deck_wood",15,0,5,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"manila_galleon_deck_darkwood",16,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [18,"manila_galleon_deck_window",17,0,12,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [19,"manila_galleon_deck_deck",18,0,8,"deck","raised_deck_group","review_mixed_structural_surface",true],
+        [20,"manila_galleon_railings_wood",19,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [21,"manila_galleon_fittings_darkwood",20,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [22,"manila_galleon_fittings_wood",21,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [23,"manila_galleon_fittings_seam",22,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [24,"manila_galleon_fittings_rope",23,0,13,"rope","fittings_rope","candidate_rope_material_only",true],
+        [25,"manila_galleon_fittings_iron",24,0,10,"iron","fittings","preserve_material_or_ornament",true],
+        [26,"manila_galleon_fittings_window",25,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [27,"manila_galleon_fittings_gold",26,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [28,"manila_galleon_masts_darkwood",27,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [29,"manila_galleon_masts_bronze",28,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [30,"manila_galleon_masts_wood",29,0,5,"wood","masts","review_mixed_structural_surface",true],
+        [31,"manila_galleon_masts_rope",30,0,13,"rope","masts_rope","candidate_rope_material_only",true],
+        [32,"manila_galleon_masts_rig",31,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [33,"manila_galleon_sails_sail",32,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [34,"manila_galleon_rigging_wood",33,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [35,"manila_galleon_rigging_rope",34,0,13,"rope","rigging_rope","candidate_rope_material_only",true],
+        [36,"manila_galleon_rigging_sailshade",35,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [37,"manila_galleon_rigging_gold",36,0,11,"gold","rigging","preserve_material_or_ornament",true],
+        [38,"manila_galleon_sails_sailbright",37,0,17,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [39,"manila_galleon_flags_wood",38,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [40,"manila_galleon_flags_blue",39,0,18,"blue","flags","preserve_material_or_ornament",true],
+        [41,"manila_galleon_flags_gold",40,0,11,"gold","flags","preserve_material_or_ornament",true],
+        [42,"manila_galleon_windows_gold",41,0,11,"gold","windows","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "junk": {
+      "path": "assets/ships/junk.glb",
+      "git_blob": "61866f605b149247dd427d56f7ee54526a2a6fc9",
+      "bytes": 294800,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 11,
+      "reachable_mesh_primitive_count": 6,
+      "unreachable_node_indices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_AABB_xyz": {
+        "min": [-2.64, 0, -7.51],
+        "max": [2.64, 10.15, 6.288],
+        "size": [5.28, 10.15, 13.798]
+      },
+      "long_axis": "z",
+      "source_blueprint_design_intent_only": null,
+      "priority": null,
+      "part_notes": "Legacy parked mixed colormap model, active model treasure_ship; selected scene excludes nodes 1..5.",
+      "role_bounds_named_groups": {
+        "unclassified": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-2.64, 0, -7.51],
+            "max": [2.64, 10.15, 6.288],
+            "size": [5.28, 10.15, 13.798]
+          }
+        }
+      },
+      "surfaces": [
+        [0,"ship-pirate-large",0,0,0,"colormap","legacy_combined_colormap","hold_legacy_named_material",true],
+        [1,"sail-b",1,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [2,"sail-a",2,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [3,"flag-c",3,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [4,"flag-c",4,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [5,"flag-c",5,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [6,"junk bronze",6,0,1,"junk bronze","legacy_named_material","hold_legacy_named_material",true],
+        [7,"junk wood",7,0,2,"junk wood","legacy_named_material","hold_legacy_named_material",true],
+        [8,"junk red",8,0,3,"junk red","legacy_named_material","hold_legacy_named_material",true],
+        [9,"junk rope",9,0,4,"junk rope","legacy_named_rope","hold_legacy_named_material",true],
+        [10,"junk linen",10,0,5,"junk linen","legacy_named_cloth","hold_legacy_named_material",true]
+      ],
+      "model_resolver_for_same_id": "substitute"
+    },
+    "ship_of_line": {
+      "path": "assets/ships/ship_of_line.glb",
+      "git_blob": "2855a0dedcc459e64472af4645459b7d97322044",
+      "bytes": 1326332,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 36,
+      "reachable_mesh_primitive_count": 36,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-27.641, -8.5, -11.111],
+        "max": [32.489, 43.154, 11.111],
+        "size": [60.131, 51.654, 22.221]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "17~19세기",
+        "hull": "폭넓은 복층 전투 선체",
+        "rig": "세 돛대 사각범장",
+        "deck": "다층 함포갑판"
+      },
+      "priority": null,
+      "part_notes": "Preserve differentiated hull black/wood appearance, elevated deck and wide rig; later source era. No geometry or weapon functionality modifications.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-27.641, -8.5, -9.672],
+            "max": [32.489, 7.407, 9.672],
+            "size": [60.131, 15.907, 19.344]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-25.92, -5.44, -9.009],
+            "max": [25.92, 2.805, 9.009],
+            "size": [51.84, 8.245, 18.019]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-25.999, -7.361, -9.19],
+            "max": [26.01, 2.323, 9.19],
+            "size": [52.009, 9.684, 18.381]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-25.92, 1.972, -8.829],
+            "max": [25.92, 1.972, 8.829],
+            "size": [51.84, 0, 17.659]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-18.781, -4.094, -10.234],
+            "max": [18.263, 0.184, 10.234],
+            "size": [37.045, 4.277, 20.467]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 5,
+          "source_AABB_xyz": {
+            "min": [-25.92, 1.479, -7.082],
+            "max": [23.76, 10.926, 7.082],
+            "size": [49.68, 9.447, 14.164]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-22.563, 1.87, -9.29],
+            "max": [22.822, 5.548, 9.29],
+            "size": [45.386, 3.678, 18.579]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 5,
+          "source_AABB_xyz": {
+            "min": [-25.035, -2.884, -8.658],
+            "max": [28.73, 12.75, 8.658],
+            "size": [53.765, 15.634, 17.316]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-6.259, 2.686, -5.926],
+            "max": [11.389, 3.196, 5.926],
+            "size": [17.647, 0.51, 11.852]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-16.241, 1.6, -3.961],
+            "max": [16.781, 43.154, 3.961],
+            "size": [33.022, 41.554, 7.922]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-18.206, 1.656, -7.838],
+            "max": [18.746, 31.626, 7.838],
+            "size": [36.953, 29.971, 15.677]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.289, 5.465, -6.526],
+            "max": [17.74, 26.676, 6.526],
+            "size": [35.029, 21.211, 13.053]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-14.138, 5.31, -10.2],
+            "max": [25.92, 41.086, 10.2],
+            "size": [40.058, 35.776, 20.4]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-13.402, 13.53, -11.016],
+            "max": [26.011, 41.506, 11.016],
+            "size": [39.413, 27.977, 22.032]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.164, 1.848, -11.111],
+            "max": [25.99, 41.087, 11.111],
+            "size": [39.154, 39.238, 22.221]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-13.485, 7.377, -8.617],
+            "max": [23.307, 40.65, 8.66],
+            "size": [36.793, 33.273, 17.277]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-25.686, 3.91, -0.306],
+            "max": [-19.962, 35.975, 0.306],
+            "size": [5.724, 32.065, 0.612]
+          }
+        },
+        "ornament_windows": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-12.34, -2.21, -9.394],
+            "max": [9.229, -0.325, 9.394],
+            "size": [21.569, 1.885, 18.788]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"ship_of_line_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"ship_of_line_hull_black",1,0,1,"black","hull_other","preserve_material_or_ornament",true],
+        [3,"ship_of_line_hull_hull",2,0,2,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"ship_of_line_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"ship_of_line_hull_bronze",4,0,4,"bronze","hull_other","preserve_material_or_ornament",true],
+        [6,"ship_of_line_hull_pale",5,0,5,"pale","hull_other","review_mixed_structural_surface",true],
+        [7,"ship_of_line_hull_decklight",6,0,6,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [8,"ship_of_line_cannons_black",7,0,1,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [9,"ship_of_line_cannons_bronze",8,0,4,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [10,"ship_of_line_cannons_iron",9,0,7,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"ship_of_line_deck_hull",10,0,2,"hull","raised_deck_group","review_mixed_structural_surface",true],
+        [12,"ship_of_line_deck_decklight",11,0,6,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [13,"ship_of_line_deck_gold",12,0,8,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [14,"ship_of_line_deck_darkwood",13,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"ship_of_line_deck_window",14,0,9,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"ship_of_line_railings_darkwood",15,0,0,"darkwood","railings","review_mixed_structural_surface",true],
+        [17,"ship_of_line_fittings_darkwood",16,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [18,"ship_of_line_fittings_seam",17,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [19,"ship_of_line_fittings_rope",18,0,10,"rope","fittings_rope","candidate_rope_material_only",true],
+        [20,"ship_of_line_fittings_iron",19,0,7,"iron","fittings","preserve_material_or_ornament",true],
+        [21,"ship_of_line_fittings_window",20,0,9,"window","fittings","preserve_material_or_ornament",true],
+        [22,"ship_of_line_fittings_gold",21,0,8,"gold","fittings","preserve_material_or_ornament",true],
+        [23,"ship_of_line_masts_darkwood",22,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [24,"ship_of_line_masts_bronze",23,0,4,"bronze","masts","preserve_material_or_ornament",true],
+        [25,"ship_of_line_masts_rope",24,0,10,"rope","masts_rope","candidate_rope_material_only",true],
+        [26,"ship_of_line_masts_rig",25,0,11,"rig","masts","review_mixed_structural_surface",true],
+        [27,"ship_of_line_sails_sail",26,0,12,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [28,"ship_of_line_rigging_darkwood",27,0,0,"darkwood","rigging","review_mixed_structural_surface",true],
+        [29,"ship_of_line_rigging_rope",28,0,10,"rope","rigging_rope","candidate_rope_material_only",true],
+        [30,"ship_of_line_rigging_sailshade",29,0,13,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [31,"ship_of_line_rigging_red",30,0,14,"red","rigging","preserve_material_or_ornament",true],
+        [32,"ship_of_line_sails_sailbright",31,0,15,"sailbright","sail_cloth","candidate_cloth_material_only",true],
+        [33,"ship_of_line_flags_darkwood",32,0,0,"darkwood","flags","preserve_material_or_ornament",true],
+        [34,"ship_of_line_flags_red",33,0,14,"red","flags","preserve_material_or_ornament",true],
+        [35,"ship_of_line_flags_gold",34,0,8,"gold","flags","preserve_material_or_ornament",true],
+        [36,"ship_of_line_windows_gold",35,0,8,"gold","windows","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "treasure_ship": {
+      "path": "assets/ships/treasure_ship.glb",
+      "git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "bytes": 1089556,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 39,
+      "reachable_mesh_primitive_count": 39,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-26.662, -6.8, -9.418],
+        "max": [31.293, 41.233, 9.418],
+        "size": [57.955, 48.033, 18.836]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "15세기",
+        "hull": "격벽이 있는 대형 원양 수송선",
+        "rig": "다중 돛대·댓살 돛",
+        "deck": "대형 선창·후미 조타부"
+      },
+      "priority": null,
+      "part_notes": "Ivory cloth and red hull material names; preserve as separate identity, currently also substitutes for junk. Source era is a design label, not release permission.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 5,
+          "source_AABB_xyz": {
+            "min": [-26.662, -6.8, -9.418],
+            "max": [31.293, 7.392, 9.418],
+            "size": [57.955, 14.192, 18.836]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-25.047, -5.471, -9.131],
+            "max": [25.059, 2.323, 9.131],
+            "size": [50.106, 7.794, 18.262]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-24.96, 1.972, -8.829],
+            "max": [24.96, 1.972, 8.829],
+            "size": [49.92, 0, 17.659]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-18.11, -0.864, -9.062],
+            "max": [17.61, 0.184, 9.062],
+            "size": [35.72, 1.047, 18.124]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-24.96, 1.649, -7.082],
+            "max": [-9.1, 7.331, 7.082],
+            "size": [15.86, 5.682, 14.164]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-21.738, 1.87, -9.019],
+            "max": [21.987, 4.698, 9.019],
+            "size": [43.725, 2.828, 18.039]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-24.155, -2.884, -8.657],
+            "max": [27.71, 12.75, 8.657],
+            "size": [51.865, 15.634, 17.314]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-6.109, 2.686, -5.926],
+            "max": [11.049, 3.196, 5.926],
+            "size": [17.157, 0.51, 11.852]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-15.418, 1.605, -1.785],
+            "max": [16.851, 41.233, 1.785],
+            "size": [32.269, 39.629, 3.57]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-18.301, 1.675, -7.302],
+            "max": [15.863, 35.743, 7.302],
+            "size": [34.165, 34.067, 14.604]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.655, 2.684, -0.097],
+            "max": [22.959, 34.955, 0.097],
+            "size": [37.615, 32.272, 0.194]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-20.55, 7.184, 0],
+            "max": [23.545, 35.802, 3.74],
+            "size": [44.095, 28.618, 3.74]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-20.594, 6.863, -0.194],
+            "max": [23.771, 36.255, 4.158],
+            "size": [44.365, 29.391, 4.351]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-18.526, 7.401, 0.175],
+            "max": [21.533, 35.8, 3.817],
+            "size": [40.059, 28.399, 3.642]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-19.896, 1.846, -0.113],
+            "max": [21.478, 35.344, 0.113],
+            "size": [41.374, 33.499, 0.226]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-24.746, 3.91, -0.306],
+            "max": [-19.221, 34.395, 0.306],
+            "size": [5.525, 30.485, 0.612]
+          }
+        },
+        "ornament_windows": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-22.017, 2.04, -7.395],
+            "max": [12.402, 13.664, 7.395],
+            "size": [34.419, 11.624, 14.789]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"treasure_ship_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"treasure_ship_hull_red",1,0,1,"red","hull_red_named","review_mixed_structural_surface",true],
+        [3,"treasure_ship_hull_seam",2,0,2,"seam","hull_seams","preserve_material_or_ornament",true],
+        [4,"treasure_ship_hull_iron",3,0,3,"iron","hull_other","preserve_material_or_ornament",true],
+        [5,"treasure_ship_hull_wood",4,0,4,"wood","hull_other","review_mixed_structural_surface",true],
+        [6,"treasure_ship_hull_pale",5,0,5,"pale","hull_other","review_mixed_structural_surface",true],
+        [7,"treasure_ship_hull_decklight",6,0,6,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [8,"treasure_ship_hull_deck",7,0,7,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"treasure_ship_cannons_black",8,0,8,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [10,"treasure_ship_cannons_bronze",9,0,9,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"treasure_ship_cannons_iron",10,0,3,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"treasure_ship_deck_red",11,0,1,"red","raised_deck_group","preserve_material_or_ornament",true],
+        [13,"treasure_ship_deck_decklight",12,0,6,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"treasure_ship_deck_bronze",13,0,9,"bronze","raised_deck_group","preserve_material_or_ornament",true],
+        [15,"treasure_ship_deck_wood",14,0,4,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [16,"treasure_ship_deck_darkwood",15,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"treasure_ship_deck_window",16,0,10,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [18,"treasure_ship_railings_wood",17,0,4,"wood","railings","review_mixed_structural_surface",true],
+        [19,"treasure_ship_fittings_darkwood",18,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [20,"treasure_ship_fittings_wood",19,0,4,"wood","fittings","review_mixed_structural_surface",true],
+        [21,"treasure_ship_fittings_seam",20,0,2,"seam","fittings","review_mixed_structural_surface",true],
+        [22,"treasure_ship_fittings_rope",21,0,11,"rope","fittings_rope","candidate_rope_material_only",true],
+        [23,"treasure_ship_fittings_iron",22,0,3,"iron","fittings","preserve_material_or_ornament",true],
+        [24,"treasure_ship_fittings_window",23,0,10,"window","fittings","preserve_material_or_ornament",true],
+        [25,"treasure_ship_fittings_bronze",24,0,9,"bronze","fittings","preserve_material_or_ornament",true],
+        [26,"treasure_ship_masts_darkwood",25,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [27,"treasure_ship_masts_bronze",26,0,9,"bronze","masts","preserve_material_or_ornament",true],
+        [28,"treasure_ship_masts_rope",27,0,11,"rope","masts_rope","candidate_rope_material_only",true],
+        [29,"treasure_ship_masts_rig",28,0,12,"rig","masts","review_mixed_structural_surface",true],
+        [30,"treasure_ship_sails_ivory",29,0,13,"ivory","sail_cloth","candidate_cloth_material_only",true],
+        [31,"treasure_ship_rigging_wood",30,0,4,"wood","rigging","review_mixed_structural_surface",true],
+        [32,"treasure_ship_rigging_sailshade",31,0,14,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [33,"treasure_ship_rigging_rope",32,0,11,"rope","rigging_rope","candidate_rope_material_only",true],
+        [34,"treasure_ship_flags_wood",33,0,4,"wood","flags","preserve_material_or_ornament",true],
+        [35,"treasure_ship_flags_red",34,0,1,"red","flags","preserve_material_or_ornament",true],
+        [36,"treasure_ship_flags_bronze",35,0,9,"bronze","flags","preserve_material_or_ornament",true],
+        [37,"treasure_ship_ornament_darkwood",36,0,0,"darkwood","ornament","preserve_material_or_ornament",true],
+        [38,"treasure_ship_ornament_bronze",37,0,9,"bronze","ornament","preserve_material_or_ornament",true],
+        [39,"treasure_ship_ornament_red",38,0,1,"red","ornament","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "galley": {
+      "path": "assets/ships/galley.glb",
+      "git_blob": "f0d0ca2721ec4c1e5f5ad906dd2d8cb88bacf5f8",
+      "bytes": 215500,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 9,
+      "reachable_mesh_primitive_count": 6,
+      "unreachable_node_indices": [1, 2, 3],
+      "source_AABB_xyz": {
+        "min": [-3.69, 0, -4.536],
+        "max": [3.69, 7.756, 7.138],
+        "size": [7.38, 7.756, 11.674]
+      },
+      "long_axis": "z",
+      "source_blueprint_design_intent_only": null,
+      "priority": null,
+      "part_notes": "Legacy parked mixed colormap model, active model chola_warship; selected scene excludes nodes 1..3.",
+      "role_bounds_named_groups": {
+        "unclassified": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-3.69, 0, -4.536],
+            "max": [3.69, 7.756, 7.138],
+            "size": [7.38, 7.756, 11.674]
+          }
+        }
+      },
+      "surfaces": [
+        [0,"ship-pirate-small",0,0,0,"colormap","legacy_combined_colormap","hold_legacy_named_material",true],
+        [1,"sail-a",1,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [2,"flag-b",2,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [3,"flag-a",3,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [4,"galley bronze",4,0,1,"galley bronze","legacy_named_material","hold_legacy_named_material",true],
+        [5,"galley wood",5,0,2,"galley wood","legacy_named_material","hold_legacy_named_material",true],
+        [6,"galley linen",6,0,3,"galley linen","legacy_named_cloth","hold_legacy_named_material",true],
+        [7,"galley rope",7,0,4,"galley rope","legacy_named_rope","hold_legacy_named_material",true],
+        [8,"galley black",8,0,5,"galley black","legacy_named_material","hold_legacy_named_material",true]
+      ],
+      "model_resolver_for_same_id": "substitute"
+    },
+    "pattamar": {
+      "path": "assets/ships/pattamar.glb",
+      "git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "bytes": 759804,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 28,
+      "reachable_mesh_primitive_count": 28,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-18.858, -2.94, -5.349],
+        "max": [22.25, 28.997, 5.349],
+        "size": [41.108, 31.937, 10.698]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "17~19세기",
+        "hull": "인도 서해안 세장형 선체",
+        "rig": "경사 범장",
+        "deck": "화물갑판·후미 조타"
+      },
+      "priority": null,
+      "part_notes": "Named hull, deck, rope and sails groups, no existing cannon-named meshes. Currently active substitute for xebec; source art era label not a runtime gate.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-18.858, -2.94, -4.347],
+            "max": [22.25, 4.6, 4.347],
+            "size": [41.108, 7.54, 8.694]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.76, -2.888, -4.095],
+            "max": [17.76, 1.732, 4.095],
+            "size": [35.52, 4.62, 8.19]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.799, -2.847, -4.152],
+            "max": [17.792, 1.435, 4.152],
+            "size": [35.591, 4.281, 8.305]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-17.76, 1.218, -4.013],
+            "max": [17.76, 1.218, 4.013],
+            "size": [35.52, 0, 8.026]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.442, 1.155, -4.022],
+            "max": [15.619, 2.902, 4.022],
+            "size": [31.061, 1.747, 8.044]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-17.067, -1.782, -5.349],
+            "max": [19.605, 7.875, 5.349],
+            "size": [36.672, 9.657, 10.698]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-4.139, 1.659, -3.66],
+            "max": [7.654, 1.974, 3.66],
+            "size": [11.793, 0.315, 7.32]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-9.41, 0.992, -1.102],
+            "max": [9.701, 28.997, 1.102],
+            "size": [19.112, 28.005, 2.205]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.532, 1.037, -3.178],
+            "max": [9.091, 25.106, 3.178],
+            "size": [20.624, 24.069, 6.355]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-8.939, 1.658, -0.06],
+            "max": [15.959, 24.555, 0.06],
+            "size": [24.898, 22.897, 0.12]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.02, 5.447, -0.207],
+            "max": [17.39, 28.16, 3.297],
+            "size": [34.41, 22.713, 3.504]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.116, 15.956, -0.242],
+            "max": [17.509, 28.37, 0.242],
+            "size": [34.625, 12.415, 0.483]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-17.083, 1.626, -0.105],
+            "max": [17.463, 28.172, 0.105],
+            "size": [34.546, 26.546, 0.21]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.237, 8.081, -0.052],
+            "max": [15.612, 25.526, 0.052],
+            "size": [30.849, 17.445, 0.105]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-17.579, 2.415, -0.189],
+            "max": [-13.68, 24.148, 0.189],
+            "size": [3.899, 21.733, 0.378]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"pattamar_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"pattamar_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"pattamar_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"pattamar_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"pattamar_hull_iron",4,0,4,"iron","hull_other","preserve_material_or_ornament",true],
+        [6,"pattamar_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"pattamar_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"pattamar_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"pattamar_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"pattamar_railings_wood",9,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [11,"pattamar_fittings_darkwood",10,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [12,"pattamar_fittings_wood",11,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [13,"pattamar_fittings_seam",12,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [14,"pattamar_fittings_rope",13,0,9,"rope","fittings_rope","candidate_rope_material_only",true],
+        [15,"pattamar_fittings_iron",14,0,4,"iron","fittings","preserve_material_or_ornament",true],
+        [16,"pattamar_fittings_window",15,0,10,"window","fittings","preserve_material_or_ornament",true],
+        [17,"pattamar_fittings_gold",16,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [18,"pattamar_masts_darkwood",17,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [19,"pattamar_masts_bronze",18,0,12,"bronze","masts","preserve_material_or_ornament",true],
+        [20,"pattamar_masts_rope",19,0,9,"rope","masts_rope","candidate_rope_material_only",true],
+        [21,"pattamar_masts_rig",20,0,13,"rig","masts","review_mixed_structural_surface",true],
+        [22,"pattamar_sails_sail",21,0,14,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [23,"pattamar_rigging_wood",22,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [24,"pattamar_rigging_rope",23,0,9,"rope","rigging_rope","candidate_rope_material_only",true],
+        [25,"pattamar_rigging_sailshade",24,0,15,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [26,"pattamar_flags_wood",25,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [27,"pattamar_flags_vermillion",26,0,16,"vermillion","flags","preserve_material_or_ornament",true],
+        [28,"pattamar_flags_gold",27,0,11,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "chola_warship": {
+      "path": "assets/ships/chola_warship.glb",
+      "git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "bytes": 884516,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": true,
+      "source_mesh_count": 39,
+      "reachable_mesh_primitive_count": 39,
+      "unreachable_node_indices": [],
+      "source_AABB_xyz": {
+        "min": [-23.512, -3.78, -13.341],
+        "max": [27.671, 31.303, 13.341],
+        "size": [51.183, 35.083, 26.681]
+      },
+      "long_axis": "x",
+      "source_blueprint_design_intent_only": {
+        "era": "11~13세기",
+        "hull": "남인도 원정용 목조 선체",
+        "rig": "범장·노 병용",
+        "deck": "병력·보급 공간"
+      },
+      "priority": null,
+      "part_notes": "Dedicated oars_wood and oars_darkwood names exist; preserve position and geometry; source era label and galley substitute are not interchangeable historical identity.",
+      "role_bounds_named_groups": {
+        "hull_other": {
+          "surface_count": 4,
+          "source_AABB_xyz": {
+            "min": [-23.512, -3.78, -6.033],
+            "max": [27.671, 6.11, 6.033],
+            "size": [51.183, 9.89, 12.067]
+          }
+        },
+        "hull_planking_named": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-22.08, -3.71, -5.6],
+            "max": [22.08, 2.31, 5.6],
+            "size": [44.16, 6.02, 11.199]
+          }
+        },
+        "hull_seams": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-22.152, -3.686, -5.724],
+            "max": [22.14, 1.913, 5.724],
+            "size": [44.292, 5.599, 11.448]
+          }
+        },
+        "deck_surface": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-22.08, 1.624, -5.488],
+            "max": [22.08, 1.624, 5.488],
+            "size": [44.16, 0, 10.975]
+          }
+        },
+        "existing_decorative_mesh": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-15.981, -0.711, -6.572],
+            "max": [15.539, 0.151, 6.572],
+            "size": [31.52, 0.862, 13.143]
+          }
+        },
+        "raised_deck_group": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-22.08, 1.344, -5.832],
+            "max": [-8.05, 4.917, 5.832],
+            "size": [14.03, 3.573, 11.664]
+          }
+        },
+        "railings": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-19.213, 1.54, -5.718],
+            "max": [19.434, 4.569, 5.718],
+            "size": [38.646, 3.029, 11.437]
+          }
+        },
+        "fittings_other": {
+          "surface_count": 6,
+          "source_AABB_xyz": {
+            "min": [-21.29, -2.376, -7.131],
+            "max": [24.44, 10.5, 7.131],
+            "size": [45.73, 12.876, 14.261]
+          }
+        },
+        "fittings_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-5.269, 2.212, -4.88],
+            "max": [9.639, 2.632, 4.88],
+            "size": [14.908, 0.42, 9.76]
+          }
+        },
+        "unclassified": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-16.302, -3.28, -13.341],
+            "max": [14.475, 1.18, 13.341],
+            "size": [30.777, 4.459, 26.681]
+          }
+        },
+        "masts_other": {
+          "surface_count": 2,
+          "source_AABB_xyz": {
+            "min": [-11.747, 1.321, -1.47],
+            "max": [12.102, 31.303, 1.47],
+            "size": [23.849, 29.982, 2.94]
+          }
+        },
+        "mast_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-14.343, 1.38, -4.375],
+            "max": [11.288, 27.148, 4.375],
+            "size": [25.631, 25.769, 8.75]
+          }
+        },
+        "mast_rig": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.117, 2.206, -0.08],
+            "max": [19.844, 26.56, 0.08],
+            "size": [30.961, 24.355, 0.16]
+          }
+        },
+        "sail_cloth": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.473, 7.314, -7.14],
+            "max": [21.62, 30.407, 7.14],
+            "size": [37.093, 23.093, 14.28]
+          }
+        },
+        "rigging_other": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-11.404, 12.893, -7.711],
+            "max": [21.761, 30.697, 7.711],
+            "size": [33.165, 17.804, 15.422]
+          }
+        },
+        "rigging_rope": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.13, 1.529, -7.79],
+            "max": [21.709, 30.426, 7.79],
+            "size": [36.84, 28.897, 15.581]
+          }
+        },
+        "sail_seam_shade": {
+          "surface_count": 1,
+          "source_AABB_xyz": {
+            "min": [-15.471, 7.773, -6.042],
+            "max": [19.408, 27.606, 6.076],
+            "size": [34.879, 19.833, 12.117]
+          }
+        },
+        "flags": {
+          "surface_count": 3,
+          "source_AABB_xyz": {
+            "min": [-21.872, 3.22, -0.252],
+            "max": [-17.005, 26.141, 0.252],
+            "size": [4.867, 22.921, 0.504]
+          }
+        }
+      },
+      "surfaces": [
+        [1,"chola_warship_hull_darkwood",0,0,0,"darkwood","hull_other","review_mixed_structural_surface",true],
+        [2,"chola_warship_hull_hull",1,0,1,"hull","hull_planking_named","candidate_hull_plank_material_only",true],
+        [3,"chola_warship_hull_hull2",2,0,2,"hull2","hull_planking_named","candidate_hull_plank_material_only",true],
+        [4,"chola_warship_hull_seam",3,0,3,"seam","hull_seams","preserve_material_or_ornament",true],
+        [5,"chola_warship_hull_iron",4,0,4,"iron","hull_other","preserve_material_or_ornament",true],
+        [6,"chola_warship_hull_wood",5,0,5,"wood","hull_other","review_mixed_structural_surface",true],
+        [7,"chola_warship_hull_pale",6,0,6,"pale","hull_other","review_mixed_structural_surface",true],
+        [8,"chola_warship_hull_decklight",7,0,7,"decklight","deck_surface","candidate_deck_wood_material_only",true],
+        [9,"chola_warship_hull_deck",8,0,8,"deck","deck_surface","candidate_deck_wood_material_only",true],
+        [10,"chola_warship_cannons_black",9,0,9,"black","existing_decorative_mesh","preserve_existing_decorative",true],
+        [11,"chola_warship_cannons_bronze",10,0,10,"bronze","existing_decorative_mesh","preserve_existing_decorative",true],
+        [12,"chola_warship_cannons_iron",11,0,4,"iron","existing_decorative_mesh","preserve_existing_decorative",true],
+        [13,"chola_warship_deck_hull2",12,0,2,"hull2","raised_deck_group","review_mixed_structural_surface",true],
+        [14,"chola_warship_deck_decklight",13,0,7,"decklight","raised_deck_group","review_mixed_structural_surface",true],
+        [15,"chola_warship_deck_gold",14,0,11,"gold","raised_deck_group","preserve_material_or_ornament",true],
+        [16,"chola_warship_deck_wood",15,0,5,"wood","raised_deck_group","review_mixed_structural_surface",true],
+        [17,"chola_warship_deck_darkwood",16,0,0,"darkwood","raised_deck_group","review_mixed_structural_surface",true],
+        [18,"chola_warship_deck_window",17,0,12,"window","raised_deck_group","preserve_material_or_ornament",true],
+        [19,"chola_warship_railings_wood",18,0,5,"wood","railings","review_mixed_structural_surface",true],
+        [20,"chola_warship_fittings_darkwood",19,0,0,"darkwood","fittings","review_mixed_structural_surface",true],
+        [21,"chola_warship_fittings_wood",20,0,5,"wood","fittings","review_mixed_structural_surface",true],
+        [22,"chola_warship_fittings_seam",21,0,3,"seam","fittings","review_mixed_structural_surface",true],
+        [23,"chola_warship_fittings_rope",22,0,13,"rope","fittings_rope","candidate_rope_material_only",true],
+        [24,"chola_warship_fittings_iron",23,0,4,"iron","fittings","preserve_material_or_ornament",true],
+        [25,"chola_warship_fittings_window",24,0,12,"window","fittings","preserve_material_or_ornament",true],
+        [26,"chola_warship_fittings_gold",25,0,11,"gold","fittings","preserve_material_or_ornament",true],
+        [27,"chola_warship_oars_wood",26,0,5,"wood","oars_named","review_mixed_structural_surface",true],
+        [28,"chola_warship_oars_darkwood",27,0,0,"darkwood","oars_named","review_mixed_structural_surface",true],
+        [29,"chola_warship_masts_darkwood",28,0,0,"darkwood","masts","review_mixed_structural_surface",true],
+        [30,"chola_warship_masts_bronze",29,0,10,"bronze","masts","preserve_material_or_ornament",true],
+        [31,"chola_warship_masts_rope",30,0,13,"rope","masts_rope","candidate_rope_material_only",true],
+        [32,"chola_warship_masts_rig",31,0,14,"rig","masts","review_mixed_structural_surface",true],
+        [33,"chola_warship_sails_sail",32,0,15,"sail","sail_cloth","candidate_cloth_material_only",true],
+        [34,"chola_warship_rigging_wood",33,0,5,"wood","rigging","review_mixed_structural_surface",true],
+        [35,"chola_warship_rigging_rope",34,0,13,"rope","rigging_rope","candidate_rope_material_only",true],
+        [36,"chola_warship_rigging_sailshade",35,0,16,"sailshade","sail_seam_shade","preserve_material_or_ornament",true],
+        [37,"chola_warship_flags_wood",36,0,5,"wood","flags","preserve_material_or_ornament",true],
+        [38,"chola_warship_flags_vermillion",37,0,17,"vermillion","flags","preserve_material_or_ornament",true],
+        [39,"chola_warship_flags_gold",38,0,11,"gold","flags","preserve_material_or_ornament",true]
+      ],
+      "model_resolver_for_same_id": "self"
+    },
+    "xebec": {
+      "path": "assets/ships/xebec.glb",
+      "git_blob": "0cd4b18e774652ee082ab4a352b8fbddb1771306",
+      "bytes": 272292,
+      "scene_index": 0,
+      "also_used_as_runtime_substitute": false,
+      "source_mesh_count": 12,
+      "reachable_mesh_primitive_count": 7,
+      "unreachable_node_indices": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source_AABB_xyz": {
+        "min": [-3.4, 0, -6.359],
+        "max": [3.4, 10.263, 9.184],
+        "size": [6.8, 10.263, 15.543]
+      },
+      "long_axis": "z",
+      "source_blueprint_design_intent_only": null,
+      "priority": null,
+      "part_notes": "Legacy parked mixed colormap model, active model pattamar; selected scene excludes nodes 1..5.",
+      "role_bounds_named_groups": {
+        "unclassified": {
+          "surface_count": 7,
+          "source_AABB_xyz": {
+            "min": [-3.4, 0, -6.359],
+            "max": [3.4, 10.263, 9.184],
+            "size": [6.8, 10.263, 15.543]
+          }
+        }
+      },
+      "surfaces": [
+        [0,"ship-pirate-medium",0,0,0,"colormap","legacy_combined_colormap","hold_legacy_named_material",true],
+        [1,"flag-b",1,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [2,"sail-b",2,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [3,"sail-a",3,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [4,"flag-c",4,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [5,"flag-a",5,0,0,"colormap","legacy_combined_colormap","preserve_inactive",false],
+        [6,"xebec trim",6,0,1,"xebec trim","legacy_named_material","hold_legacy_named_material",true],
+        [7,"xebec wood",7,0,2,"xebec wood","legacy_named_material","hold_legacy_named_material",true],
+        [8,"xebec cloth",8,0,3,"xebec cloth","legacy_named_cloth","hold_legacy_named_material",true],
+        [9,"xebec rope",9,0,4,"xebec rope","legacy_named_rope","hold_legacy_named_material",true],
+        [10,"xebec stripe",10,0,5,"xebec stripe","legacy_named_material","hold_legacy_named_material",true],
+        [11,"xebec metal",11,0,6,"xebec metal","legacy_named_material","hold_legacy_named_material",true]
+      ],
+      "model_resolver_for_same_id": "substitute"
+    }
+  },
+  "unverified_roles_default": [
+    "independent keel/stem/sternpost",
+    "rudder/tiller/steering assembly",
+    "separate forecastle vs sterncastle identity",
+    "individual mast poles vs yard/spar per sail",
+    "per-sail type/cloth panel count",
+    "separate deck hatches/hold/interiors and working fittings",
+    "historical authenticity and date of production geometry"
+  ],
+  "surface_count_semantics": "Counts are primitive surface occurrences on nodes, not unique mesh primitive definitions; material role assignments use names, not geometric semantic segmentation.",
+  "verify": {
+    "git_blob_sha1_recomputed_from_downloaded_glb_full_bytes": 19,
+    "expected_files": 19,
+    "glb_header_magic_version_declared_length_json_chunk_verified": 19,
+    "missing_or_mismatched": 0,
+    "geometry_modified": false,
+    "surface_node_mesh_primitive_material_identity_rows": 525,
+    "original_inspection_commit": "ac604b2bf4ceda0c664b9e544862f6c0cba315d7",
+    "latest_base_asset_hashes_same": 19,
+    "latest_base_source_contract_hashes_same": 6
+  }
+}
