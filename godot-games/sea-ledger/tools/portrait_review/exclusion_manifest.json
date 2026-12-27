@@ -1,6 +1,6 @@
 {
   "base": "5e6413d12d22e247082acde4bf397ed222b9e749",
-  "stage": "Full exact 90 static hero presets +30 story creditor/rival source contact visually reviewed (120). Initial representative contact included two additional roles.",
+  "stage": "Full120 exact source review plus owner explicitly rejects exact first ten antagonist source images. Remaining20 style-family candidates held where previously retained; pre-existing role exclusions remain for other exact proven reasons.",
   "policy": "EXCLUDE means candidate from future active adoption/role replacement review only; do not delete physical source, change save ID/index, story mapping, avatar approval, or runtime. HOLD means more role review required. Existing active game remains unchanged until director approves exact remap and replacement. Low resolution alone not exclusion; 350x460 hero selection source retained pending full review.",
   "counts": {
     "hero_slots": 90,
@@ -20,18 +20,19 @@
       "EXCLUDE": 4
     },
     "villain": {
-      "EXCLUDE": 8,
-      "KEEP": 13,
-      "HOLD": 9
+      "EXCLUDE": 14,
+      "HOLD": 16
     },
-    "cast_keepers_reuse_crew": 10
+    "cast_keepers_reuse_crew": 10,
+    "owner_style_exclude": 10
   },
   "rubric": {
     "format": "Each class uses current runtime contract: hero 350x460 RGB opaque; NPC approximately square (299–301x300 RGB opaque). All runtime files present; no failure solely due to source-downsampled resolution. No global 1400x2000 imposed on these game crops.",
     "composition": "Face legible, head scale reasonably consistent within selection family, subject not obscured by props, gaze/pose read at reduced size. Clear severe framing outliers EXCLUDE; intentional profile or lowered gaze HOLD pending actual UI.",
     "style": "Painterly uniform family, natural facial/wardrobe detail, coherent light/palette. Older parchment NPC family differs from richer hero family; recommend unified future direction without blanket exclusion merely for style.",
     "identity": "Named role, story contextual props, historical/cultural clothing cues; explicit duplicate identity or unmistakable wrong props EXCLUDE; uncertainty HOLD, never infer ethnicity/gender from face. Current user customized 3D capture is separate, preserve avatar approval.",
-    "safe_action": "EXCLUDE/HOLD are review classifications, not current active asset deletion. Preserve six index slots/nation, stable saved identity, story links and original source. Director selects replacement ID or remap. Combat enemy portrait has no tex mapping; genuinely missing type/ID to be authorized before generating."
+    "safe_action": "EXCLUDE/HOLD are review classifications, not current active asset deletion. Preserve six index slots/nation, stable saved identity, story links and original source. Director selects replacement ID or remap. Combat enemy portrait has no tex mapping; genuinely missing type/ID to be authorized before generating.",
+    "owner_override": "The ten source images explicitly rejected by owner are EXCLUDE_OWNER_STYLE regardless of earlier role/visual classification. Other images in same parchment family are HOLD_STYLE_FAMILY unless separate objective role exclusion already established. Existing active asset files and stable IDs unchanged; director applies approved replacements only."
   },
   "hero": [
     {
@@ -762,8 +763,10 @@
       "character": "두아르트 코엘류",
       "path": "assets/portraits/npc/jobs_europe_10.webp",
       "source_git_blob": "a45d389af5e202a935e74a96124fc929178d5a3d",
-      "status": "EXCLUDE_ROLE_MISMATCH",
-      "reason": "Story Casa da India accountant; actual portrait shows open medical tool case and generic scholar, not accountant."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "EXCLUDE_ROLE_MISMATCH",
+      "previous_reason": "Story Casa da India accountant; actual portrait shows open medical tool case and generic scholar, not accountant."
     },
     {
       "nation": "portugal",
@@ -771,8 +774,10 @@
       "character": "누누 코엘류",
       "path": "assets/portraits/npc/event_europe_med_bg_11.webp",
       "source_git_blob": "f9697f2d9628a0b04cf6f4e021aa6212593ecd6c",
-      "status": "EXCLUDE_ROLE_MISMATCH",
-      "reason": "Actual portrait features conspicuous fleur-de-lis heraldic garment behind/near subject; role is Lisbon rival, red-anchor clasp is absent in visible source. Specific heraldic design must be reviewed, not assumed nationality."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "EXCLUDE_ROLE_MISMATCH",
+      "previous_reason": "Actual portrait features conspicuous fleur-de-lis heraldic garment behind/near subject; role is Lisbon rival, red-anchor clasp is absent in visible source. Specific heraldic design must be reviewed, not assumed nationality."
     },
     {
       "nation": "spain",
@@ -780,8 +785,10 @@
       "character": "로드리고 데 메나",
       "path": "assets/portraits/npc/jobs_europe_08.webp",
       "source_git_blob": "42549c5a32a49b796f4b6df384cf05340cbe8954",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "spain",
@@ -789,8 +796,10 @@
       "character": "이녜스 데 메나",
       "path": "assets/portraits/npc/event_europe_19.webp",
       "source_git_blob": "702f16e7a1c720406fb5a8d883b0bc6526633739",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "england",
@@ -798,8 +807,10 @@
       "character": "에드먼드 크레인",
       "path": "assets/portraits/npc/event_europe_08.webp",
       "source_git_blob": "9cbaca5fe7d088186fd0d347fbfa538906ed3cd0",
-      "status": "EXCLUDE_ROLE_MISMATCH",
-      "reason": "London trade creditor agent but portrait holds armillary sphere, scholarly gesture and no trade-accountant cue."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "EXCLUDE_ROLE_MISMATCH",
+      "previous_reason": "London trade creditor agent but portrait holds armillary sphere, scholarly gesture and no trade-accountant cue."
     },
     {
       "nation": "england",
@@ -807,8 +818,10 @@
       "character": "아서 크레인",
       "path": "assets/portraits/npc/event_europe_02.webp",
       "source_git_blob": "99f989c54e5be5052666bb140614c3990ac53581",
-      "status": "HOLD_COMPOSITION",
-      "reason": "Strong side profile hides one eye; portrait may be deliberate but compare to role portrait family at small UI size."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "HOLD_COMPOSITION",
+      "previous_reason": "Strong side profile hides one eye; portrait may be deliberate but compare to role portrait family at small UI size."
     },
     {
       "nation": "netherlands",
@@ -816,8 +829,10 @@
       "character": "헨드릭 보스",
       "path": "assets/portraits/npc/event_europe_med_bg_05.webp",
       "source_git_blob": "6f62aa433fe792603c839a9d7c2e67e2b700de22",
-      "status": "EXCLUDE_ROLE_MISMATCH",
-      "reason": "Exchange house creditor depicted cooking in a pot with herbs; unmistakably wrong contextual trade role prop."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "EXCLUDE_ROLE_MISMATCH",
+      "previous_reason": "Exchange house creditor depicted cooking in a pot with herbs; unmistakably wrong contextual trade role prop."
     },
     {
       "nation": "netherlands",
@@ -825,8 +840,10 @@
       "character": "요하너스 보스",
       "path": "assets/portraits/npc/event_europe_med_bg_04.webp",
       "source_git_blob": "50c0c7450f8e4e86cad8cf07621b352b4f9d6cbd",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "france",
@@ -834,8 +851,10 @@
       "character": "뒤발",
       "path": "assets/portraits/npc/event_europe_05.webp",
       "source_git_blob": "a0f288a21543e5703938e62e9341159c096af485",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "france",
@@ -843,8 +862,10 @@
       "character": "가스파르 뒤발",
       "path": "assets/portraits/npc/event_europe_med_bg_07.webp",
       "source_git_blob": "8871a5f27a97115acbdd01e3ac6e171ff0779167",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "EXCLUDE_OWNER_STYLE",
+      "reason": "Owner explicitly rejected this exact image in the displayed ten-image source contact for incompatible visual quality/painting style. Flat parchment illustration and line-driven shading do not match the desired old-master oil-realistic hero portrait family. Do not delete source; director approves role-specific replacement/remap.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "denmark",
@@ -853,7 +874,8 @@
       "path": "assets/portraits/npc/event_europe_med_bg_09.webp",
       "source_git_blob": "017afcb92d0cd86e6f44971e5934188eca06f5f2",
       "status": "HOLD_ERA_ROLE",
-      "reason": "Story Sound customs chief; source wears ornate military shoulder epaulettes and naval rigging backdrop. Era and role accuracy need documented review, not inferred date."
+      "reason": "Story Sound customs chief; source wears ornate military shoulder epaulettes and naval rigging backdrop. Era and role accuracy need documented review, not inferred date.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "denmark",
@@ -861,8 +883,10 @@
       "character": "잉에르 스코우",
       "path": "assets/portraits/npc/event_europe_20.webp",
       "source_git_blob": "c5ebc5d04f8241b2700b85e715094ce99f33ac74",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "sweden",
@@ -879,8 +903,10 @@
       "character": "카린 렌",
       "path": "assets/portraits/npc/jobs_europe_13.webp",
       "source_git_blob": "e8799fd70ca65c0fcde2979d66a9528c3cdeb8fe",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "venice",
@@ -889,7 +915,8 @@
       "path": "assets/portraits/npc/event_europe_med_bg_14.webp",
       "source_git_blob": "55135c9282bb2f73db1fdb5b21d41c860f9e4af4",
       "status": "HOLD_COMPOSITION",
-      "reason": "Full side profile with books, character face partly hidden; check small dialogue crop against agreed composition rule."
+      "reason": "Full side profile with books, character face partly hidden; check small dialogue crop against agreed composition rule.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "venice",
@@ -897,8 +924,10 @@
       "character": "카테리나 단돌로",
       "path": "assets/portraits/npc/event_europe_15.webp",
       "source_git_blob": "92d08e6dd40ed764129bd7349a7f80b105db13ad",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "ottoman",
@@ -906,8 +935,10 @@
       "character": "세빔 아아",
       "path": "assets/portraits/npc/jobs_middle_east_08.webp",
       "source_git_blob": "d4543bd4fa8bb7c9a639c63623531679ea4afc54",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "ottoman",
@@ -915,8 +946,10 @@
       "character": "레일라 하늠",
       "path": "assets/portraits/npc/event_middle_east_19.webp",
       "source_git_blob": "066441c7c4837e376f5663677c4cbced05695c9c",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "swahili",
@@ -925,7 +958,8 @@
       "path": "assets/portraits/npc/event_africa_06.webp",
       "source_git_blob": "692031a01da2a8a041d738787f2a9bd01bdc6a5a",
       "status": "HOLD_GAZE",
-      "reason": "Cowrie inspection is trade-plausible, but gaze downward and eyes hard to read at small size."
+      "reason": "Cowrie inspection is trade-plausible, but gaze downward and eyes hard to read at small size.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "swahili",
@@ -933,8 +967,10 @@
       "character": "자이납 알 바르와니",
       "path": "assets/portraits/npc/event_africa_19.webp",
       "source_git_blob": "ee789971e56f79fbefa2b800b041427031f11593",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "malabar",
@@ -942,8 +978,10 @@
       "character": "바스쿠 로부",
       "path": "assets/portraits/npc/event_europe_13.webp",
       "source_git_blob": "d6198f6947ffb854d1662f83af671d58488a7785",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "malabar",
@@ -951,8 +989,10 @@
       "character": "실바 로부",
       "path": "assets/portraits/npc/event_europe_04.webp",
       "source_git_blob": "aa0f41553a3c1eb6c86e504de70ab6797598f91b",
-      "status": "KEEP",
-      "reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
+      "status": "HOLD_STYLE_FAMILY",
+      "reason": "Actual reviewed source has same noticeably line-dominant parchment illustration family as owner-rejected examples, rather than old-master painterly portrait finish. Owner did not explicitly reject this exact image; HOLD pending visual approval, not automatic deletion.",
+      "previous_status": "KEEP",
+      "previous_reason": "Source portrait visually legible and no definite role/composition failure from source; existing painterly NPC family retained pending actual dialogue scale check."
     },
     {
       "nation": "china",
@@ -961,7 +1001,8 @@
       "path": "assets/portraits/npc/event_east_asia_03.webp",
       "source_git_blob": "73c52d5748c3340cc5504be0e1025b9f27987a39",
       "status": "HOLD_GAZE",
-      "reason": "Clerk writing document fits role, but head down/eyes poorly readable at thumbnail. Actual UI crop check before replacement."
+      "reason": "Clerk writing document fits role, but head down/eyes poorly readable at thumbnail. Actual UI crop check before replacement.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "china",
@@ -970,7 +1011,8 @@
       "path": "assets/portraits/npc/event_east_asia_13.webp",
       "source_git_blob": "c5a1867ab82c1cc3d14b58186c9a6c991362f045",
       "status": "HOLD_GAZE",
-      "reason": "Head down reading book, eyes not clear; compare intended rival expressions and dialogue portrait legibility."
+      "reason": "Head down reading book, eyes not clear; compare intended rival expressions and dialogue portrait legibility.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "korea",
@@ -988,7 +1030,8 @@
       "path": "assets/portraits/npc/event_east_asia_10.webp",
       "source_git_blob": "35d39273c045a5aa04962ae267a51ac8d6067d83",
       "status": "HOLD_ROLE_MISMATCH",
-      "reason": "Story Heo Yun merchant rival; actual generic East Asian navigator with ornate garment/compass and harbor backdrop, not clear Joseon merchant role. Do not infer ethnicity from face."
+      "reason": "Story Heo Yun merchant rival; actual generic East Asian navigator with ornate garment/compass and harbor backdrop, not clear Joseon merchant role. Do not infer ethnicity from face.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "japan",
@@ -997,7 +1040,8 @@
       "path": "assets/portraits/npc/jobs_east_asia_08.webp",
       "source_git_blob": "fe6c0ef402e8374b2b5b0bd237275e69f51119de",
       "status": "HOLD_CULTURAL_COSTUME",
-      "reason": "Merchant holding a box is broadly appropriate but generic patterned headwrap/garment lacks explicit 1517 Sakai-specific evidence; director historical review, no ethnicity inference."
+      "reason": "Merchant holding a box is broadly appropriate but generic patterned headwrap/garment lacks explicit 1517 Sakai-specific evidence; director historical review, no ethnicity inference.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     },
     {
       "nation": "japan",
@@ -1024,7 +1068,8 @@
       "path": "assets/portraits/npc/jobs_new_world_07.webp",
       "source_git_blob": "01de2d1d19e01c3f94c1d9192b7a42d320922d0a",
       "status": "HOLD_ROLE_MISMATCH",
-      "reason": "Story Isabel Fernando competing merchant; actual generic artisan with tools, role/period clothing needs story-specific reviewer. No ethnicity inference."
+      "reason": "Story Isabel Fernando competing merchant; actual generic artisan with tools, role/period clothing needs story-specific reviewer. No ethnicity inference.",
+      "style_hold": "Same reviewed parchment illustration family; exact owner rejection not shown for this image, do not infer blanket rejection."
     }
   ],
   "extra_initial_review": [
