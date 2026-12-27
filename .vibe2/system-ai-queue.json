@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -4622,7 +4622,8 @@
         "system-ai-applied-answer-sha256:98b72d1efc68753d26c6e481b239948e404952e5fbf9539d2d090ed3884d1639",
         "repair-strategy-fingerprint:4373cbabc3e3208842bf23c27d80051b4fb1134ef567305a863c53baa7e57bba",
         "failed-strategy-fingerprint:4373cbabc3e3208842bf23c27d80051b4fb1134ef567305a863c53baa7e57bba",
-        "model-output-sha256:95f6030e2ef8bf4998eb283609574533678810bbd5489e7210125ebe4b08788a"
+        "model-output-sha256:95f6030e2ef8bf4998eb283609574533678810bbd5489e7210125ebe4b08788a",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -4638,7 +4639,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -164077,7 +164078,7 @@
     },
     {
       "id": "recovery-recovery-c6e7736588dc69fb9540",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -164176,12 +164177,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -173280,7 +173281,8 @@
         "failed-strategy-fingerprint:5a590cf721b3103f29f557493abcadf0dace10304a4614f41b91815f183ca21a",
         "model-output-sha256:eb01fd5bc1714d71a6e8cfd90ae0d71c663def8db6f1a8abc83736eed9564876",
         "system-ai-handoff-to-reservation:system-ai:52029738248:1",
-        "actions-run:52029738248"
+        "actions-run:52029738248",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1938,
@@ -173288,7 +173290,7 @@
         "severity": 4,
         "verifiedQaPriority": 0,
         "blockedTaskCount": 23,
-        "recurrenceCount": 3838,
+        "recurrenceCount": 3839,
         "dependencyCentrality": 22,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -173296,11 +173298,11 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-09T18:59:51.440Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "recovery-recovery-13016eae2090171271f7",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -173407,12 +173409,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -182579,7 +182581,8 @@
         "system-ai-handoff-to-reservation:system-ai:52027415452:1",
         "actions-run:52027415452",
         "system-ai-handoff-to-reservation:system-ai:52029738248:1",
-        "actions-run:52029738248"
+        "actions-run:52029738248",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2086,
@@ -182587,7 +182590,7 @@
         "severity": 4,
         "verifiedQaPriority": 0,
         "blockedTaskCount": 26,
-        "recurrenceCount": 3959,
+        "recurrenceCount": 3960,
         "dependencyCentrality": 26,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -182595,7 +182598,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-09T18:59:51.440Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "marketing-crystal-defense-pre-release-v1",
@@ -194317,7 +194320,7 @@
     },
     {
       "id": "recovery-recovery-907315c8bf74eb20724e",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -194375,12 +194378,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "deployment-failure-run:39070616916:1",
         "deployment-workflow:.github/workflows/vibe2-candidate-release.yml",
@@ -196668,7 +196671,8 @@
         "system-ai-handoff-to-reservation:system-ai:52027415452:1",
         "actions-run:52027415452",
         "system-ai-handoff-to-reservation:system-ai:52029738248:1",
-        "actions-run:52029738248"
+        "actions-run:52029738248",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2374,
@@ -196676,7 +196680,7 @@
         "severity": 4,
         "verifiedQaPriority": 0,
         "blockedTaskCount": 235,
-        "recurrenceCount": 781,
+        "recurrenceCount": 782,
         "dependencyCentrality": 2,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -196684,7 +196688,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-17T21:30:30.043Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "recovery-recovery-919dea22a6ccc3578fc7",
@@ -198270,7 +198274,7 @@
     },
     {
       "id": "recovery-recovery-14e80275e875a40a2953",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -198337,12 +198341,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "deployment-failure-run:39125330568:1",
         "deployment-workflow:.github/workflows/magic-forest-pages.yml",
@@ -201288,15 +201292,17 @@
         "actions-run:52027415452",
         "system-ai-blocked-task-count:767",
         "system-ai-handoff-to-reservation:system-ai:52029738248:1",
-        "actions-run:52029738248"
+        "actions-run:52029738248",
+        "system-ai-blocked-task-count:770",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2502,
       "impactComponents": {
         "severity": 4,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 767,
-        "recurrenceCount": 1102,
+        "blockedTaskCount": 770,
+        "recurrenceCount": 1103,
         "dependencyCentrality": 10,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -201304,7 +201310,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-10-18T12:05:12.952Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "recovery-recovery-d90b9f15e26888b0a88c",
@@ -241241,7 +241247,7 @@
     },
     {
       "id": "recovery-recovery-ad89d6a6bbf42a8096fd",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "recovery",
       "taskType": "bottleneck-repair",
@@ -241300,12 +241306,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "deployment-failure-run:44233435770:1",
         "deployment-workflow:.github/workflows/devloop-studio.yml",
@@ -245064,7 +245070,8 @@
         "system-ai-handoff-to-reservation:system-ai:52027415452:1",
         "actions-run:52027415452",
         "system-ai-handoff-to-reservation:system-ai:52029738248:1",
-        "actions-run:52029738248"
+        "actions-run:52029738248",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2374,
@@ -245072,7 +245079,7 @@
         "severity": 4,
         "verifiedQaPriority": 0,
         "blockedTaskCount": 376,
-        "recurrenceCount": 1498,
+        "recurrenceCount": 1499,
         "dependencyCentrality": 2,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -245080,7 +245087,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-11-18T05:29:44.865Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "recovery-recovery-450207b3d084c830bc47",
@@ -314574,7 +314581,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -314617,12 +314624,12 @@
       "sourceMutationBaseline": "2026-12-26T20:46:55.079Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -317813,7 +317820,8 @@
         "system-ai-handoff-to-reservation:system-ai:52027415452:1",
         "actions-run:52027415452",
         "system-ai-handoff-to-reservation:system-ai:52029738248:1",
-        "actions-run:52029738248"
+        "actions-run:52029738248",
+        "system-ai-handoff-to-reservation:system-ai:52031590038:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2190,
@@ -317829,7 +317837,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-27T00:28:31.484Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -423535,7 +423543,7 @@
     },
     {
       "id": "sys-qa-source-sync-5c1eda7f2dffc991592054b9",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -423577,8 +423585,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -423588,13 +423596,26 @@
         "qa-auto-source-base:0799250082471721fc82ef023d92c4c35398f80f",
         "qa-auto-source-head:17330325d13223934fba5b04c9ce5a03caeac61e",
         "qa-auto-source-blob:5b650baef82a0b190c93675ae0ed996b4348fe7b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
-        "qa-auto-source-blob:cc71a58db121829020ab26b7a61e52c1222d39a4:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+        "qa-auto-source-blob:cc71a58db121829020ab26b7a61e52c1222d39a4:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau",
+        "system-ai-impact-score:206",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 206,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 72.15,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-24T00:27:14.956Z",
-      "updatedAt": "2026-12-24T00:27:14.956Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "recovery-recovery-095f434af7754b7894f0",
@@ -438097,7 +438118,7 @@
     },
     {
       "id": "sys-qa-source-sync-97f94e2237f99ae59c05f4d9",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -438141,8 +438162,8 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:52031590038:1",
+      "reservedAt": "2026-12-27T00:36:44.434Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
@@ -438154,13 +438175,26 @@
         "qa-auto-source-blob:0dd1d4242cd276f51c2fc3ed39bb394b529eedc3:godot-games/sea-ledger/scripts/human.gd",
         "qa-auto-source-blob:f03aa147e606cd872ad4a5c9057bd395ffb9eb76:godot-games/sea-ledger/scripts/main.gd",
         "qa-auto-source-blob:648c29109354a66470ac54a0586619529076fb64:godot-games/sea-ledger/scripts/port_folk.gd",
-        "qa-auto-source-blob:79d622f1ed176059377d846e66078cbe252d30f5:godot-games/sea-ledger/tools/people/arms.py"
+        "qa-auto-source-blob:79d622f1ed176059377d846e66078cbe252d30f5:godot-games/sea-ledger/tools/people/arms.py",
+        "system-ai-impact-score:161",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 0,
-      "impactComponents": null,
+      "impactScore": 161,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 11.72,
+        "repairRisk": 2
+      },
       "createdAt": "2026-12-26T12:53:08.218Z",
-      "updatedAt": "2026-12-26T12:53:08.218Z"
+      "updatedAt": "2026-12-27T00:36:44.434Z"
     },
     {
       "id": "sys-qa-source-sync-4b26766cccd7f5aebf228368",
