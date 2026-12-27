@@ -19,9 +19,17 @@ var right: PanelContainer
 var info: VBoxContainer          # 오른쪽 내용
 var acts: VBoxContainer          # 오른쪽 아래 단추
 var now_cat := ""
+var nar := false                 # 전화기: 같은 배치를 작게(가운데 장면은 오른쪽 판 안으로)
+var pager: HBoxContainer         # 쪽 넘기기: ◀ ● ○ ▶
+signal turn(by: int)
+var pop := false                 # 전화기: 고른 것의 설명 팝업이 떠 있나(오너 2026-12-27 23:01)
+var shade: ColorRect
+var x_btn: Button
+signal popped_off
 var cat_btn := {}
 
 func _ready() -> void:
+	nar = UISkin.small()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg = TextureRect.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -70,20 +78,42 @@ func _ready() -> void:
 	bs.corner_radius_top_right = 8
 	bs.corner_radius_bottom_left = 8
 	bs.corner_radius_bottom_right = 8
-	bs.set_content_margin_all(12)
+	bs.set_content_margin_all(7 if nar else 12)
 	bs.shadow_color = Color(0, 0, 0, 0.5)
 	bs.shadow_size = 10
 	book.add_theme_stylebox_override("panel", bs)
 	add_child(book)
+	var bv := VBoxContainer.new()
+	bv.name = "Page"
+	bv.add_theme_constant_override("separation", 4)
+	book.add_child(bv)
+	pager = HBoxContainer.new()
+	pager.alignment = BoxContainer.ALIGNMENT_CENTER
+	pager.add_theme_constant_override("separation", 10)
+	bv.add_child(pager)
 	mid = Control.new()
 	mid.clip_contents = false
 	add_child(mid)
 	right = PanelContainer.new()
 	var rs := bs.duplicate() as StyleBoxFlat
 	rs.set_corner_radius_all(8)
-	rs.set_content_margin_all(16)
+	rs.set_content_margin_all(9 if nar else 16)
 	right.add_theme_stylebox_override("panel", rs)
+	if nar:
+		shade = ColorRect.new()
+		shade.color = Color(0.03, 0.018, 0.01, 0.74)
+		shade.visible = false
+		shade.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: show_pop(false))
+		add_child(shade)
+		right.visible = false
 	add_child(right)
+	if nar:
+		x_btn = UISkin.button("", "paper", Vector2(56, 44))
+		x_btn.icon = UISkin.icon("close")
+		x_btn.expand_icon = true
+		x_btn.visible = false
+		x_btn.pressed.connect(func(): show_pop(false))
+		add_child(x_btn)
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 8)
 	right.add_child(rv)
@@ -115,6 +145,30 @@ func place_all() -> void:
 	if top == null: return
 	var W := size.x
 	var H := size.y
+	if nar:
+		var r := 62.0
+		top.position = Vector2.ZERO
+		top.size = Vector2(W, 42)
+		crest.position = Vector2(12, 5)
+		crest.size = Vector2(32, 32)
+		place.visible = false
+		var rp0: Control = rail.get_parent()
+		rp0.position = Vector2(0, 42)
+		rp0.size = Vector2(r, H - 42)
+		var lw0 := list_w(W)
+		subs.position = Vector2(r + 8, 45)
+		book.position = Vector2(r + 8, 74)
+		book.size = Vector2(lw0, H - 80)
+		var pw := minf(520.0, W * 0.66)
+		var ph := minf(330.0, H - 34.0)
+		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
+		right.size = Vector2(pw, ph)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		x_btn.position = right.position + Vector2(pw - 44, -12)
+		x_btn.size = Vector2(56, 44)
+		mid.visible = false
+		mid.size = Vector2(120, 120)
+		return
 	var rw := 106.0
 	top.position = Vector2.ZERO
 	top.size = Vector2(W, 66)
@@ -135,12 +189,43 @@ func place_all() -> void:
 	mid.position = Vector2(x + lw + 12, 82)
 	mid.size = Vector2(maxf(40.0, right.position.x - mid.position.x - 12), H - 82 - 16)
 
-func list_width() -> float: return list_w(size.x) - 40.0
-static func list_w(W: float) -> float: return clampf((W - 106.0) * 0.385, 420.0, 640.0)
+func show_pop(on: bool) -> void:
+	if not nar or on == pop and right.visible == on: return
+	pop = on
+	for c in [shade, right, x_btn]:
+		c.visible = on
+		if on: move_child(c, -1)
+	if on:
+		right.pivot_offset = right.size * 0.5
+		right.scale = Vector2.ONE * 0.90
+		create_tween().tween_property(right, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else: popped_off.emit()
+
+func toast(s: String) -> void:   # 팝업이 닫힌 뒤의 짧은 알림
+	if s.strip_edges() == "": return
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.plate(true))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.text = s
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 15)
+	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72))
+	p.add_child(l)
+	add_child(p)
+	p.reset_size()
+	p.position = Vector2((size.x - p.size.x) * 0.5, size.y - p.size.y - 46)
+	var tw := p.create_tween()
+	tw.tween_interval(1.0 + s.length() * 0.05)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+func list_width() -> float: return list_w(size.x) - (22.0 if nar else 40.0)
+static func list_w(W: float) -> float: return W - 78.0 if UISkin.small() else clampf((W - 106.0) * 0.385, 420.0, 640.0)
 
 func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(104, 84)
+	b.custom_minimum_size = Vector2(60, 40) if nar else Vector2(104, 84)
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
@@ -148,8 +233,8 @@ func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 	b.draw.connect(func():
 		var on: bool = now_cat == c[0]
 		var hot: bool = on or b.is_hovered()
-		var o := Vector2(b.size.x * 0.5, b.size.y * 0.5 - 11)
-		var r := 25.0
+		var o := Vector2(b.size.x * 0.5, b.size.y * 0.5 - (6.0 if nar else 11.0))
+		var r := 15.0 if nar else 25.0
 		if on:
 			b.draw_rect(Rect2(0, 0, b.size.x, b.size.y), Color(0.80, 0.52, 0.20, 0.20))
 			b.draw_rect(Rect2(0, 0, 4, b.size.y), Color(1.0, 0.82, 0.46))
@@ -159,10 +244,10 @@ func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 		b.draw_circle(o + Vector2(-0.7, -0.9), r - 1, Color(0.95, 0.76, 0.42) if hot else Color(0.66, 0.49, 0.25))
 		b.draw_circle(o + Vector2(0.6, 0.8), r - 2.4, Color(0.48, 0.30, 0.13))
 		b.draw_circle(o, r - 4.2, Color(0.055, 0.095, 0.165))
-		b.draw_circle(o + Vector2(-3, -5), r - 11, Color(0.14, 0.22, 0.36, 0.55))
-		if ic: b.draw_texture_rect(ic, Rect2(o - Vector2(15, 15), Vector2(30, 30)), false)
+		b.draw_circle(o + Vector2(-3, -5) * r / 25.0, r * 0.56, Color(0.14, 0.22, 0.36, 0.55))
+		if ic: b.draw_texture_rect(ic, Rect2(o - Vector2.ONE * r * 0.6, Vector2.ONE * r * 1.2), false)
 		var f: Font = L.title_font if L.title_font else b.get_theme_font("font")
-		b.draw_string(f, Vector2(0, b.size.y * 0.5 + 34), L.t(c[2]), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 16, GOLD if hot else Color(0.79, 0.69, 0.52)))
+		b.draw_string(f, Vector2(0, b.size.y * 0.5 + (20.0 if nar else 34.0)), L.t(c[2]), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 11 if nar else 16, GOLD if hot else Color(0.79, 0.69, 0.52)))
 	b.mouse_entered.connect(b.queue_redraw)
 	b.mouse_exited.connect(b.queue_redraw)
 	b.pressed.connect(func(): cat.emit(c[0]))
@@ -182,15 +267,15 @@ func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름�
 		b.text = q[1] + ("  %d" % int(q[2]) if int(q[2]) > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE
 		if L.title_font: b.add_theme_font_override("font", L.title_font)
-		b.add_theme_font_size_override("font_size", 17)
+		b.add_theme_font_size_override("font_size", 13 if nar else 17)
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var f := _plate(Color(0.925, 0.850, 0.685) if hot else (Color(0.26, 0.16, 0.085, 0.95) if st == "hover" else Color(0.12, 0.068, 0.038, 0.92)), Color(0.88, 0.70, 0.40) if hot else Color(0.46, 0.33, 0.17), [1, 1, 1, 0])
 			f.corner_radius_top_left = 7
 			f.corner_radius_top_right = 7
-			f.content_margin_left = 18
-			f.content_margin_right = 18
-			f.content_margin_top = 6
-			f.content_margin_bottom = 7
+			f.content_margin_left = 10 if nar else 18
+			f.content_margin_right = 10 if nar else 18
+			f.content_margin_top = 3 if nar else 6
+			f.content_margin_bottom = 3 if nar else 7
 			b.add_theme_stylebox_override(st, f)
 		for k in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(k, Color(0.30, 0.15, 0.04) if hot else (Color(1.0, 0.72, 0.40) if int(q[2]) > 0 else Color(0.80, 0.70, 0.53)))
 		b.pressed.connect(func(): sub.emit(q[0]))
@@ -254,3 +339,40 @@ func _glow(r: Rect2) -> void:   # 물건 뒤 은은한 불빛과 바닥 그림�
 	a.size = Vector2(k, k)
 	a.position = Vector2(r.size.x * 0.5 - k * 0.5, r.size.y * 0.42 - k * 0.5)
 	mid.add_child(a)
+
+
+## 쪽 넘기기(오너 2026-12-27 22:33 "스크롤 내리기 귀찮아"): 누르거나, 옆으로 밀거나, 바퀴를 굴린다
+func pages(at: int, all: int) -> void:
+	for c in pager.get_children(): c.queue_free()
+	pager.visible = all > 1
+	if all <= 1: return
+	pager.add_child(_arrow(-1, at > 0))
+	var d := Control.new()
+	d.custom_minimum_size = Vector2(minf(all, 9) * (14.0 if nar else 18.0) if all <= 9 else 70.0, 26 if nar else 34)
+	d.draw.connect(func():
+		var m := d.size * 0.5
+		if all > 9:
+			d.draw_string(d.get_theme_default_font(), Vector2(0, m.y + 6), "%d / %d" % [at + 1, all], HORIZONTAL_ALIGNMENT_CENTER, d.size.x, 14 if nar else 17, Color(0.38, 0.22, 0.08))
+			return
+		var g := 14.0 if nar else 18.0
+		for i in all:
+			var p := Vector2(m.x + (i - (all - 1) * 0.5) * g, m.y)
+			d.draw_circle(p, 5.0 if i == at else 3.5, Color(0.72, 0.42, 0.10) if i == at else Color(0.62, 0.50, 0.34)))
+	pager.add_child(d)
+	pager.add_child(_arrow(1, at < all - 1))
+
+func _arrow(by: int, on: bool) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(74, 28) if nar else Vector2(96, 36)
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = not on
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var f := _plate(Color(0.20, 0.12, 0.065) if on else Color(0.20, 0.12, 0.065, 0.18), Color(0.80, 0.60, 0.30) if on else Color(0.6, 0.5, 0.3, 0.2), [1, 1, 1, 1])
+		f.set_corner_radius_all(14)
+		b.add_theme_stylebox_override(st, f)
+	b.draw.connect(func():
+		var m := b.size * 0.5
+		var k := 7.0 if nar else 9.0
+		b.draw_colored_polygon(PackedVector2Array([m + Vector2(k * by, 0), m + Vector2(-k * 0.7 * by, -k), m + Vector2(-k * 0.7 * by, k)]), Color(1.0, 0.86, 0.56, 1.0 if on else 0.35)))
+	b.pressed.connect(func(): turn.emit(by))
+	return b

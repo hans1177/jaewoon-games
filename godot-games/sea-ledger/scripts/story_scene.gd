@@ -37,7 +37,7 @@ var plate: TextureRect            # 장면 그림(쪽의 art). 있으면 3D 무�
 ## s = {title, chapter, mood, cine, pages:[{who, role, face, text, mood?, cine?, sfx?}], choices:[{label, hint, lock}], choose:Callable(i)->Dictionary{ok,result,msgs,card,why}, last:단추 글}
 func play(s: Dictionary) -> void:
 	spec = s
-	pages = s.pages
+	pages = (s.pages as Array).duplicate()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_tree().set_group("sea_hud", "modulate", Color(1, 1, 1, 0))
@@ -51,6 +51,11 @@ func play(s: Dictionary) -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.modulate.a = 0.0
 	add_child(plate)
+	veil = ColorRect.new()   # 무대가 바뀌는 순간을 덮는 막: 뚝 끊기지 않고 어두워졌다 밝아진다(오너 2026-12-27 21:42)
+	veil.color = Color(0.015, 0.012, 0.02)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(veil)
 	tint = ColorRect.new()
 	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,7 +135,7 @@ func play(s: Dictionary) -> void:
 	v.add_child(hint)
 	for c in [frame, panel] + frame.find_children("*", "Control", true, false) + panel.find_children("*", "Control", true, false):   # 글판·초상을 눌러도 넘어간다
 		if not c is BaseButton: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	auto = bool(L._load_settings().get("auto_story", false))
+	auto = bool(L._load_settings().get("auto_talk", true))
 	auto_b = UISkin.button("", "paper", Vector2(112, 46 if nar else 50))
 	auto_b.anchor_left = 1.0
 	auto_b.anchor_right = 1.0
@@ -140,7 +145,7 @@ func play(s: Dictionary) -> void:
 	auto_b.pressed.connect(func():
 		auto = not auto
 		rest = 0.0
-		L._save_settings({"auto_story": auto})
+		L._save_settings({"auto_talk": auto})
 		_auto_face())
 	add_child(auto_b)
 	_auto_face()
@@ -182,14 +187,89 @@ func _set_mood(m: String) -> void:
 		bits.append([randf(), randf(), randf_range(0.4, 1.0), randf() * TAU])
 
 
+var veil: ColorRect
+var _tv: Tween
+func _cut(m: Node, cine: String, first: bool) -> void:
+	if _tv: _tv.kill()
+	_tv = create_tween()
+	if not first: _tv.tween_property(veil, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	_tv.tween_callback(func():
+		if is_instance_valid(m): m.cine(cine))
+	_tv.tween_interval(0.30)   # 새 무대가 다 놓일 때까지 덮어 둔다
+	_tv.tween_property(veil, "modulate:a", 0.0, 0.95).set_trans(Tween.TRANS_SINE)
+
+
+## 글이 판 안에 다 들어가게: 판을 키우고, 글자를 조금 줄이고, 그래도 길면 문장에서 나눠 다음 쪽으로 넘긴다(오너 21:42 "대사 스크롤 없이")
+func _room(last: bool) -> float:   # 글에 쓸 수 있는 높이
+	var used := panel.get_theme_stylebox("panel").get_minimum_size().y + (13.0 if nar else 15.0) * 1.5 + (4.0 if nar else 12.0)
+	if who.text != "": used += (17.0 if nar else 25.0) * 1.5
+	var ch: Array = spec.get("choices", [])
+	if last and picked < 0 and not ch.is_empty():
+		var each := (44.0 if nar else 78.0) if ch.any(func(c): return ResourceLoader.exists(str(c.get("icon", "")))) else (38.0 if nar else 54.0)
+		used += ceilf(ch.size() / float(maxi(1, int(spec.get("cols", 1))))) * (each + (4.0 if nar else 8.0))
+	elif last: used += 46.0 if nar else 64.0
+	return used
+
+func _tall(s: String, fs: int) -> float:
+	var f := body.get_theme_font("normal_font")
+	var w := panel.size.x - panel.get_theme_stylebox("panel").get_minimum_size().x - 4.0
+	var h := f.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, w, fs, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE).y
+	return h + (h / f.get_height(fs)) * (3.0 if nar else 7.0) + 4.0
+
+func _bits(s: String) -> Array:   # 문장으로 나누기(따옴표 안에서는 자르지 않는다)
+	var out: Array = []
+	var cur := ""
+	var quoted := false
+	for i in s.length():
+		var c := s[i]
+		cur += c
+		if c == "\"": quoted = not quoted
+		elif c == "“": quoted = true
+		elif c == "”": quoted = false
+		var ends := c in ["。", "！", "？"] or (c in [".", "!", "?", "\"", "”"] and i + 1 < s.length() and s[i + 1] in [" ", "\n"])
+		if (ends and not quoted) or c == "\n":
+			out.append(cur)
+			cur = ""
+	if cur != "": out.append(cur)
+	return out
+
+func _fit(i: int) -> void:
+	var p: Dictionary = pages[i]
+	var top := size.y * (0.66 if nar else 0.60)
+	var text := str(p.text).strip_edges()
+	for fs in ([16, 15, 14] if nar else [22, 20, 18]):
+		body.add_theme_font_size_override("normal_font_size", fs)
+		var need := _tall(text, fs) + _room(i == pages.size() - 1)
+		if need <= top:
+			panel.size.y = clampf(need, size.y * 0.30, top)
+			return
+	var fs2 := 15 if nar else 20
+	body.add_theme_font_size_override("normal_font_size", fs2)
+	var got := ""
+	var parts := _bits(text)
+	while not parts.is_empty() and (got == "" or _tall(got + parts[0], fs2) + _room(false) <= top): got += parts.pop_front()
+	if parts.is_empty():
+		panel.size.y = top
+		return
+	var more := p.duplicate()
+	more.text = "".join(parts).strip_edges()
+	more.erase("cine")
+	more.erase("sfx")
+	p = p.duplicate()
+	p.text = got.strip_edges()
+	pages[i] = p
+	pages.insert(i + 1, more)
+	panel.size.y = clampf(_tall(str(p.text), fs2) + _room(false), size.y * 0.30, top)
+
+
 func _show(i: int) -> void:
 	at = i
 	var p: Dictionary = pages[i]
 	_set_mood(str(p.get("mood", spec.get("mood", "calm"))))
 	var cine := str(p.get("cine", spec.get("cine", "port") if i == 0 else ""))
 	var m := get_tree().current_scene
-	if cine != "" and m and m.has_method("cine"):
-		m.cine(cine)
+	if cine != "" and m and m.has_method("cine"): _cut(m, cine, i == 0 and picked < 0)
+	elif i == 0 and picked < 0: create_tween().tween_property(veil, "modulate:a", 0.0, 0.9)
 	if p.has("sfx"):
 		Sfx.play(str(p.sfx))
 	var pic := str(p.get("art", ""))
@@ -215,14 +295,13 @@ func _show(i: int) -> void:
 	var left := size.x * 0.05 + (frame.size.x + (10 if nar else 22) if f != null else 0.0)
 	panel.position.x = left
 	panel.size.x = size.x * 0.95 - left
-	var high := frame.size.y * (1.0 if f != null or not (spec.get("choices", []) as Array).is_empty() and i == pages.size() - 1 else 0.52)   # 글만 있는 장면은 판을 낮춰 무대가 보이게
-	panel.size.y = high
-	panel.position.y = frame.position.y + frame.size.y - high
 	who.text = str(p.get("who", ""))
 	role.text = str(p.get("role", ""))
 	who.get_parent().visible = who.text != ""
-	body.text = str(p.text)
-	body.scroll_to_line(0)
+	_fit(i)
+	panel.position.y = frame.position.y + frame.size.y - panel.size.y
+	body.text = str(pages[i].text).strip_edges()
+	body.scroll_active = false
 	body.visible_characters = 0
 	shown = 0.0
 	typing = true
@@ -331,9 +410,9 @@ func _process(d: float) -> void:
 		body.visible_characters = int(shown)
 		if shown >= body.get_total_character_count():
 			_finish_line()
-	elif auto and at < pages.size() - 1 and body:
+	elif auto and body and (at < pages.size() - 1 or picked >= 0 or (spec.get("choices", []) as Array).is_empty()):   # 고르는 쪽만 기다린다. 마지막 쪽도 스스로 닫힌다(오너 2026-12-27 22:03)
 		rest += d
-		if rest > clampf(1.2 + body.get_total_character_count() * (0.055 if L.lang in ["ko", "ja", "zh_CN"] else 0.030), 1.8, 7.5): _next()
+		if rest > clampf(1.2 + body.get_total_character_count() * (0.055 if L.lang in ["ko", "ja", "zh_CN"] else 0.030), 1.8, 7.5) + (1.2 if at >= pages.size() - 1 else 0.0): _next()
 	if mood == "storm":
 		next_bolt -= d
 		bolt = maxf(0.0, bolt - d * 2.6)

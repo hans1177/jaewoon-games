@@ -2,15 +2,40 @@ extends Node
 ## 다른 화면(사냥·과수·방·카드·꾸미기)이 바다를 다 덮는 동안 뒤 세계를 재운다(오너 2026-12-27 17:51 "프레임 너무 떨어져").
 ## 전에는 보이지 않는 바다·항구·주민 열아홉이 뒤에서 계속 그려지고 걸어 다녔다. 여러 화면이 겹치면 마지막 하나가 닫힐 때 깨운다.
 ## 3D 화면(vp)을 넘기면 기기 빠르기에 맞춰 선명함을 저절로 정한다.
-const STEPS := [1.0, 0.85, 0.7, 0.58, 0.48]
+## 폰 화질의 바닥을 정해 둔다(오너 2026-12-27 21:42 "화질이 구려"): 전에는 UI 배율 때문에 가로 900 점에서 절반까지 더 줄어 그림이 네모로 깨졌다.
+const STEPS := [1.0, 0.88, 0.76, 0.66]
+const LIVE := [0.80, 0.70, 0.62, 0.55]   # 바다를 그대로 쓰는 화면은 기기 해상도가 기준
 static var _n := 0
 static var _fps := 0
 var vp: Viewport
 var live := false            # 바다를 그대로 쓰는 화면(조업): 재우지 않고 항구 살림만 쉬게 하고 선명함을 기기에 맞춘다
 var _was := 1.0
 var step := 0
+var _lean := false
+var crowd := false: set = _crowd   # 항구를 걸을 때는 주민과 수레가 그대로 산다
+func _crowd(v: bool) -> void:
+	crowd = v
+	if v: _port(true)
 var _t := -1.2
 var _c := 0
+
+
+## 3D 화면을 UI 배율과 상관없이 제 해상도로 그린다(폰 세로 720, PC 세로 1080 까지)
+static func sharp(box: SubViewportContainer) -> void:
+	var fit := func():
+		if not is_instance_valid(box) or not box.is_inside_tree(): return
+		var par := box.get_parent_control()
+		var s: Vector2 = par.size if par else box.get_viewport_rect().size
+		if s.x < 2.0: return
+		var want := minf(float(DisplayServer.window_get_size().y), 720.0 if UISkin.small() else 1080.0)
+		var k := clampf(want / box.get_viewport_rect().size.y, 1.0, 3.0)
+		box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		box.position = Vector2.ZERO
+		box.size = s * k
+		box.scale = Vector2.ONE / k
+	box.ready.connect(func():
+		fit.call()
+		if box.get_parent_control(): box.get_parent_control().resized.connect(fit))
 
 
 static func hush(view: Node, sub: Viewport = null, on_sea := false) -> Node:
@@ -25,7 +50,9 @@ func _enter_tree() -> void:
 	if live:
 		_was = vp.scaling_3d_scale
 		_fps = Engine.max_fps
-		if UISkin.small(): Engine.max_fps = 60
+		if UISkin.small():
+			Engine.max_fps = 60
+			vp.scaling_3d_scale = minf(_was, LIVE[0])
 		_port(false)
 		return
 	_n += 1
@@ -37,7 +64,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	if vp and UISkin.small():
+	if vp and UISkin.small() and not live:
 		step = 1
 		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, STEPS[step])
 
@@ -82,10 +109,15 @@ func _process(d: float) -> void:
 	_c = 0
 	var goal := 52.0 if Engine.max_fps == 60 or Engine.max_fps == 0 else 27.0
 	if fps >= goal * (0.96 if UISkin.small() else 0.55): return
-	if step < STEPS.size() - 1:
+	var l: Array = LIVE if live else STEPS
+	if step == 1 and not live and not _lean:   # 흐리게 하기 전에 먼 풀숲부터 덜어 낸다
+		_lean = true
+		for n in vp.find_children("*", "GeometryInstance3D", true, false):
+			if n.is_in_group("extra_detail"): n.visible = false
+	elif step < l.size() - 1:
 		step += 1
-		vp.scaling_3d_scale = STEPS[step]
-		if step == 3 and not live:
-			for n in vp.find_children("*", "GeometryInstance3D", true, false):
-				if n.is_in_group("extra_detail"): n.visible = false
-	elif Engine.max_fps != 30 and UISkin.small(): Engine.max_fps = 30; step = 2; vp.scaling_3d_scale = STEPS[step]   # 들쭉날쭉한 45 보다 고른 30 이 낫다
+		vp.scaling_3d_scale = l[step]
+	elif Engine.max_fps != 30 and UISkin.small():   # 들쭉날쭉한 45 보다 고른 30 이 낫다. 30 이면 여유가 생기니 선명함을 되돌린다
+		Engine.max_fps = 30
+		step = 1
+		vp.scaling_3d_scale = l[step]

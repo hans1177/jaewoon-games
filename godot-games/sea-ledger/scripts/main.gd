@@ -71,6 +71,7 @@ var touch: Control
 var quality := "high"
 
 func _ready() -> void:
+	get_tree().node_added.connect(func(n): if n is ScrollContainer: load("res://scripts/flip.gd").on.call_deferred(n))   # 넘치는 창은 모두 쪽 넘기기로
 	var wardrobe_shot := "--shot-ui=wardrobe" in OS.get_cmdline_user_args()
 	if wardrobe_shot:
 		var request := WardrobeCapture.inspect(OS.get_cmdline_user_args(), GameState.no_save, DisplayServer.get_name()!="headless")
@@ -192,6 +193,7 @@ func _notification(w: int) -> void:
 	if is_instance_valid(_look_room): _look_room.closed.emit()
 	elif ledger_ui and ledger_ui.open and ledger_ui.is_visible_in_tree(): ledger_ui.set_open(false)
 	elif map_ui and map_ui.visible and map_ui.voyage.is_empty(): map_ui.visible = false
+	elif market and market.visible and market.go_back(): pass
 	elif Time.get_ticks_msec() - _back_t < 2500:
 		if not GameState.no_save and not (is_instance_valid(title_ui) and title_ui.visible): GameState.save_game()
 		get_tree().quit()
@@ -859,8 +861,10 @@ func _smoke_life() -> Array:
 	check.call("greeting", GR.pick("lisbon", 9, 0.2)[0] == "pt" and GR.pick("busan", 14, 0.2)[0] == "ko" and GR.pick("lisbon", 20, 0.9)[1] == "evening" and GR.data().voice.size() == 11)
 	var snd: Array = Sfx.want()
 	var no_file: Array = ["title", "battle", "home", "tavern", "sea", "storm", "wild", "sad", "win", "lose", "amb_sea", "amb_port", "amb_storm", "amb_tavern", "amb_forest", "amb_fire"].filter(func(n): return not ResourceLoader.exists("res://assets/audio/%s.ogg" % n))
-	for g in Sfx.LAND.values() + ["iberia"]:
-		if not ResourceLoader.exists("res://assets/audio/port_%s.ogg" % g): no_file.append(g)
+	for g in GameState.data.Ports:
+		for mk2 in [true, false]:
+			if not Sfx._has(Sfx.port_music(str(g), mk2)): no_file.append(g)
+	for g in Sfx.BETTER: if not ResourceLoader.exists("res://assets/sfx/%s.ogg" % Sfx.BETTER[g]): no_file.append(g)
 	check.call("music", no_file.is_empty() and str(snd[0]) != "" and Sfx.streams.has("anvil") and Sfx.streams.has("cannon"), "%s %s" % [snd, no_file])
 	check.call("workshop", packed and mk[0] == "WS_MADE" and int(G.cargo.get("p_cloth_wool", 0)) == 2 and not G.cargo.has("wool") and G.coins == 92 and absf(float(G.basis.p_cloth_wool) - 24.0) < 1e-6 and F.count("craft") == 2, [packed, mk, G.cargo, G.coins, G.basis])
 	# 농사: 부산 논 — 보기·보고·연구·실습(심기→돌보기→거두기→보고)·내 논
@@ -916,6 +920,11 @@ func _smoke_life() -> Array:
 	G.saga["pet"] = {"name": "몽이", "coat": 1, "day": 1}   # 첫 의뢰는 강아지(보상은 원판 그대로)
 	var it: Array = G.quest_claim("intro_tavern_1")
 	check.call("starter chain", pet0 == 0 and int(Quests.by_id("intro_tavern_1").rewardCoins) == 50 and S.restore({"pet": {"name": "a"}}).pet.name == "a" and it[0][0] == "Q_DONE_MSG" and G.quest_visible(Quests.by_id("intro_guild_1")) == "Q_NEED_AFTER" and G.quest_visible(Quests.by_id("intro_tavern_2")) == "", it)
+	# 축제: 15개국 모두 꾸밈·춤·축제일이 있다
+	var FS = load("res://scripts/festival.gd")
+	for nq in GameState.data.Nations:
+		var fhp: String = GameState.start_port(nq)
+		check.call("festival " + str(nq), FS.LOOK.has(nq) and FS.kin(fhp) == str(nq) and not FS._table(fhp).is_empty() and load("res://scripts/work_moves.gd").DANCES.has(FS.look(fhp).dance) and not FS.title(fhp, FS._table(fhp)[0]).begins_with("FEST_"))
 	# 세상 살이: 재해·호황, 항해자, 큰 건물
 	var keep_live: bool = GameState.Race.live
 	GameState.new_game("portugal")
@@ -948,6 +957,43 @@ func _smoke_life() -> Array:
 	check.call("big buildings", GameState.Academy.built("lisbon", "museum") and GameState.Academy.built("lisbon", "observatory") and GameState.Academy.built("lisbon", "hall") and not GameState.Academy.built("lisbon", "laboratory") and GameState.coins == 20000 - 2500 - 3000 - 2500 - 8000 and is_equal_approx(GameState.Academy.speed(), 0.02))
 	var js: Variant = GameState.Saga.restore(JSON.parse_string(JSON.stringify(GameState.saga)))
 	check.call("world save", js is Dictionary and int(js.world.rival) == 5)
+	# 지상전: 물결·화약통·회복약·별
+	var lst: Dictionary = (Explore.at("lisbon")[0] as Dictionary).duplicate()
+	lst["minLevel"] = 2
+	lst["days"] = 1
+	var lev = load("res://scripts/explore_view.gd").new()
+	add_child(lev)
+	lev.open({"site": lst, "card": str(lst.pool[0]), "beast": ""})
+	lev.z = lev.goal_z
+	lev._go()
+	var lw = lev.war
+	lw.bot = true
+	for i in 400:
+		if lw.over: break
+		lw._process(0.05)
+	check.call("land fights", lw.hits > 0)
+	var chained := 0
+	for nth in 300:   # 연속기: 합은 원판 한 대와 같고, 막으면 줄고, 패링하면 끊긴다
+		var fe: Dictionary = lw.foes[nth % lw.foes.size()]
+		if fe.ac.dead: continue
+		lw._pattern(fe, false)
+		if not fe.chain.is_empty(): chained += 1
+		fe.chain = []
+	check.call("land chains", chained > 60 and lw.CHAINS.values().all(func(k): return k.all(func(c): return is_equal_approx(c[1].reduce(func(a, b): return a + b[1], 0.0), 1.0))), chained)
+	var many := 0
+	while not lw.over and many < 9:
+		for e in lw.foes:
+			if not e.ac.dead: lw._hurt(e, 99.0, 1.0, true, 1, true, 1.0)
+		for e in lw.foes:
+			if not e.ac.dead: lw._hurt(e, 999.0, 1.0, true, 1, true, 1.0)
+		many += 1
+		if lw.resting: lw._next_wave()
+	check.call("land waves", lw.over and lw.wave == lw.waves and lw.waves >= 2 and int(lw._stars()[0]) in [1, 2, 3], [lw.over, lw.wave, lw.waves, many])
+	for i in 4:
+		lw.eye.next()
+		lw._process(0.05)
+	check.call("land views", lw.eye.view < 4 and lw.cam.position.is_finite())
+	lev.queue_free()
 	GameState.new_game("portugal")
 	GameState.Race.live = keep_live
 	return r
@@ -2082,6 +2128,48 @@ func _shot_ui(what: String) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
 		return
+	elif what.begins_with("walk"):   # 촬영: walk(VIEW=0~2, AT=x,z, YAW=도, NAT)
+		GameState.new_game(OS.get_environment("NAT") if OS.has_environment("NAT") else "portugal")
+		set_physics_process(true)
+		_build_port(GameState.port_id)
+		market.visible = true
+		market.open(GameState.port_id)
+		market.open_walk()
+		var wk: Control = market.walk
+		wk.mode = int(OS.get_environment("VIEW"))
+		if OS.has_environment("AT"):
+			var aw := OS.get_environment("AT").split(",")
+			wk.hero.position = Vector3(float(aw[0]), wk.ground(float(aw[0]), float(aw[1])), float(aw[1]))
+		wk.yaw = deg_to_rad(float(OS.get_environment("YAW")))
+		wk.hero.rotation.y = wk.yaw + PI
+		if OS.has_environment("TODO"): wk._todo()
+		if OS.has_environment("GO"):   # 검사: 고른 곳까지 저절로 걸어가 닿는가
+			for id in OS.get_environment("GO").split(","):
+				wk.chosen = id
+				wk._aim()
+				wk.auto = true
+				var n0 := 0
+				while wk.auto and n0 < 3000:
+					wk._process(0.05)
+					n0 += 1
+				print("GO ", id, " 걸린 초=", n0 * 0.05, " 닿음=", wk.near.get("id", ""), " ", wk.hero.position)
+			get_tree().quit()
+			return
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 50
+	elif what.begins_with("fest"):   # 촬영: fest(NAT=나라, JOY=0~1)
+		GameState.new_game(OS.get_environment("NAT") if OS.has_environment("NAT") else "portugal")
+		set_physics_process(true)
+		var fv = load("res://scripts/festival.gd")
+		GameState.day = int(fv._table(GameState.port_id)[0].day)
+		_build_port(GameState.port_id)
+		market.visible = true
+		market.open(GameState.port_id)
+		var fw: Control = load("res://scripts/festival_view.gd").new()
+		market._open_view(fw)
+		fw.open(GameState.port_id)
+		fw.joy = float(OS.get_environment("JOY")) if OS.has_environment("JOY") else 0.8
+		fw.clock = 2.0
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 40
 	elif what.begins_with("world_"):   # 촬영: world_port·world_people — 세상이 켜진 뒤의 항구
 		GameState.new_game("portugal")
 		GameState.Race.live = true
@@ -2155,6 +2243,10 @@ func _shot_ui(what: String) -> void:
 						break
 		for q: String in GameState.data.Ports:   # folk_port_<항구 이름표>_
 			if what.contains("port_" + q + "_"): GameState.port_id = q; _build_port(q); break
+		if what.contains("great"):   # 촬영: folk_great(_korea …) — 큰 건물 다섯이 선 항구
+			GameState.Academy.st()["built"] = {GameState.port_id: {"museum": 1, "observatory": 1, "laboratory": 1, "gallery": 1, "hall": 1}}
+			PortCity.force = 4
+			_build_port(GameState.port_id)
 		var fc := Camera3D.new()
 		add_child(fc)
 		fc.fov = 42
@@ -2210,6 +2302,7 @@ func _shot_ui(what: String) -> void:
 		get_tree().quit()
 		return
 	elif what.begins_with("land"):   # 촬영: 지상전(land 무리 · land_boss 두목 · land_long 영상용)
+		GameState.saga["pet"] = {"name": "몽이", "coat": 1, "day": 1}
 		GameState.discovered.clear()
 		GameState.saga.captain = "선장"
 		GameState.saga.companions = ["n_korea"]
@@ -2226,6 +2319,7 @@ func _shot_ui(what: String) -> void:
 		vb.war.bot = true
 		vb.war.ult = 100.0 if what.contains("ult") else 40.0
 		wait = 700 if what.contains("long") else (110 if not what.contains("ult") else 100)
+		if OS.has_environment("WAIT"): wait = int(OS.get_environment("WAIT"))
 	elif what == "mylook":   # 촬영: 꾸민 선장의 초상이 화면에 쓰이는지
 		var CLs = load("res://scripts/captain_look.gd")
 		var lks: Dictionary = load("res://scripts/human.gd").for_nation("ottoman")
@@ -2545,6 +2639,11 @@ func _shot_ui(what: String) -> void:
 			v.beasts[0].n.position = Vector3(v.px + 1.5, 0, v.z - 13.0)
 			v.beasts[0].t = 99.0
 			wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 6
+		elif what == "hunt_done":   # 촬영: 사냥 성공 장면
+			v.kills = [{"i": 0, "head": true, "id": "bear"}, {"i": 1, "head": false, "id": "wolf"}]
+			v.spent = 90.0
+			v._end()
+			wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 40
 		elif what == "hunt_kill":
 			v.beasts[0].n.position = Vector3(v.px + 2.0, 0, v.z - 14.0)
 			v._hit(v.beasts[0], true)
@@ -2573,6 +2672,23 @@ func _shot_ui(what: String) -> void:
 			map_ui.naval.props = Array(what.split("&")).slice(1)
 			what = what.get_slice("&", 0)
 			if map_ui.naval.look == "": map_ui.naval.look = "battle"
+		if what == "sea_drill":   # 검사: 모의 해전을 시작부터 결과까지
+			var nd = map_ui.naval
+			var was := [GameState.coins, GameState.hull, GameState.crew, GameState.fame, int(GameState.careers.battle.xp)]
+			nd.start_drill(Combat.lcg(4242))
+			for i in 200: nd._drive(0.05)
+			print("DRILL phase=", nd.phase, " t=", nd.fight_t)
+			for i in 4:
+				nd.view_eye.next()
+				for k in 3: nd._drive(0.05)
+			nd._end(["a", "sunk"])
+			nd._result()
+			for i in 30: await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(shot_path)
+			nd._close()
+			print("DRILL kept=", was == [GameState.coins, GameState.hull, GameState.crew, GameState.fame, int(GameState.careers.battle.xp)], " idle=", nd.phase == "idle" and not nd.drill)
+			get_tree().quit()
+			return
 		map_ui.naval.start(Combat.lcg(4242))
 		var nv: Control = map_ui.naval
 		nv.foe.position = ship.position + Vector3(46, 0, -8)
@@ -2689,6 +2805,10 @@ func _shot_ui(what: String) -> void:
 		market.open("lisbon")
 		market.tab = "explore"
 		market.refresh()
+	if market and market.visible:
+		if OS.has_environment("POP") and market.fr: market.fr.show_pop(true)
+		if map_btn: map_btn.visible = false
+		if ledger_ui: ledger_ui.visible = false
 	for i in wait:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -2761,6 +2881,8 @@ func _quay_restore_market()->void:
 	# Existing market panel, not open() or transactions: no save/economy mutation.
 	if docked and near_port=="lisbon" and GameState.port_id=="lisbon" and rendered_port_id=="lisbon" and is_instance_valid(market) and market.port_id=="lisbon" and not _quay_other_modal() and not GameState.no_save:
 		market.visible=true
+
+func run_first(v: Node) -> String: return str(v.run.spawns[0])
 
 func _show_found(fields: Array, layer: CanvasLayer) -> void:
 	var X = GameState.Explore

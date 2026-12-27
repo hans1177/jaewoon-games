@@ -202,6 +202,8 @@ static func build(id: String) -> Array:
 		st().built[pid][id] = GameState.day
 		GameState.fame += int(q[1]) / 50
 		GameState.save_game()
+		var m := (Engine.get_main_loop() as SceneTree).current_scene   # 항구에 바로 세운다
+		if m and m.has_method("_build_port") and str(m.get("rendered_port_id")) == pid: m._build_port.call_deferred(pid)
 		return [["BG_DONE", {"port": GameState.port_name(pid), "b": L.t("BG_" + id.to_upper()), "f": int(q[1]) / 50}]]
 	return []
 

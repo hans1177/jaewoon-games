@@ -38,6 +38,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## 그리는 동안만 불러온 그림은 바로 지워져 흰 네모로 나온다 → 붙들고 있는다(오너 2026-12-27 "버튼 체크해")
 static func _relief(id: String) -> String: return KIT + "icon/%s.png" % str(RELIEF.get(id, id))
 
 func put(id: String, slot: int, art: String, title: String, key: int) -> void:
@@ -180,9 +181,10 @@ func _input(e: InputEvent) -> void:
 				_stick_id = -1
 				stick = Vector2.ZERO
 	elif e is InputEventScreenDrag and e.index == _stick_id:
-		var off: Vector2 = (e.position - _org).limit_length(64.0)
-		_knob = _org + off
-		stick = Vector2(off.x, -off.y) / 64.0
+		if e.position.distance_to(_org) > 64.0: _org = e.position - (e.position - _org).limit_length(64.0)
+		var off: Vector2 = e.position - _org
+		_knob = e.position
+		stick = (Vector2(off.x, -off.y) / 44.0).limit_length(1.0)
 
 
 func _text(p: Vector2, s: String, px: int, c: Color, al := HORIZONTAL_ALIGNMENT_LEFT, w := -1.0, title := false) -> void:
@@ -281,7 +283,7 @@ func _button(b: Dictionary, nar: bool) -> void:
 		dim = dim.lerp(Color(1.25, 1.18, 1.05), float(b.heat) * 0.6)
 	if kit_on:
 		var base := "round/base_%s_%s.png" % ["main" if b.slot == 0 else ("seal" if b.get("seal", false) else "sub"), "off" if not live else ("down" if b.held else "on")]
-		draw_texture_rect(load(KIT + base), Rect2(c - Vector2(r, r) * 1.18, Vector2(r, r) * 2.36), false, Color.WHITE.lerp(dim, 0.4))
+		draw_texture_rect(UISkin.keep(KIT + base), Rect2(c - Vector2(r, r) * 1.18, Vector2(r, r) * 2.36), false, Color.WHITE.lerp(dim, 0.4))
 		draw_texture_rect(b.relief, Rect2(c - Vector2(r, r) * 0.74, Vector2(r, r) * 1.48), false, dim)
 	else: draw_texture_rect(b.art, Rect2(c - Vector2(r, r) * 1.12, Vector2(r, r) * 2.24), false, dim)
 	for w in b.rings:   # 누른 자리에서 퍼지는 빛 물결

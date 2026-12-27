@@ -46,6 +46,7 @@ func _stage() -> void:
 	c.stretch = true
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	load("res://scripts/quiet.gd").sharp(c)
 	add_child(c)
 	vp = SubViewport.new()
 	vp.own_world_3d = true

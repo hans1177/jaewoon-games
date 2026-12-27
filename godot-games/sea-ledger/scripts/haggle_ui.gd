@@ -271,6 +271,7 @@ func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
+var late: Array = [randf() * 0.9, randf() * 0.9, randf() * 0.9]   # 릴마다 도는 때가 달라 외울 수 없다(판정식은 원판 그대로)
 func _elapsed(r: int) -> float:
 	if started_at < 0:
 		return 0.0
@@ -278,7 +279,7 @@ func _elapsed(r: int) -> float:
 		return float(stops[r])
 	if debug_freeze >= 0.0:
 		return maxf(0.0, debug_freeze - r * STAGGER)
-	return maxf(0.0, _now() - started_at - r * STAGGER)
+	return maxf(0.0, _now() - started_at - r * STAGGER - float(late[r]))
 
 
 func _on_lever() -> void:

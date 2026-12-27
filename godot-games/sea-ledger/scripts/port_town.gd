@@ -89,6 +89,129 @@ static func holy(shape: String) -> ArrayMesh:
 	return s.commit()
 
 
+## 선장이 세운 큰 건물 다섯(academy.gd BIG). 몸통은 고장 벽·지붕을 따르고, 알아볼 것은 저마다 다르다. 앞은 +z
+static func great(id: String, arch: String) -> ArrayMesh:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var asia := arch in ASIA
+	var flat := arch in FLAT
+	var wl: Array = Arch.WALLS.get(arch, ["d8c294", 10, "c2a071"])
+	var wall := Arch.M(wl[0], wl[1])
+	var tile := Arch.M(wl[2], 7 if asia else 1)
+	var st := Arch.M("b3aa96", 5)
+	var pale := Arch.M("ddd2ba", 5)
+	var dark := Arch.M("4a3424", 4)
+	var gold := Arch.M("c9983c", 4)
+	var glass := Color(0.12, 0.17, 0.2, 0.4)
+	var hall := func(x: float, z: float, h: float, at := Vector3.ZERO) -> void:   # 몸통과 그 고장 지붕
+		Arch.box(s, at + Vector3(-x, 0.8, -z), at + Vector3(x, 0.8 + h, z), wall)
+		var y := at.y + 0.8 + h
+		if asia:
+			Arch.cyl(s, at + Vector3(0, 0.8 + h, 0), 1.0, 1.0, 0.01, tile, 4)
+			if at == Vector3.ZERO: Arch.asia_roof(s, x, z, y, z * 0.62, 1.5, 0.7, 1.4, 0.4, tile, Arch.M("33383a", 4), 0.4)
+		elif flat:
+			Arch.box(s, at + Vector3(-x - 0.3, 0.8 + h, -z - 0.3), at + Vector3(x + 0.3, 1.3 + h, z + 0.3), wall.darkened(0.1))
+			for i in int(x * 2.0 / 1.6): Arch.box(s, at + Vector3(-x + i * 1.6, 1.3 + h, z - 0.3), at + Vector3(-x + 0.8 + i * 1.6, 2.1 + h, z + 0.3), wall)
+		elif at == Vector3.ZERO: Arch.hipped(s, x, z, y, z * 0.55, 0.8, tile)
+	Arch.box(s, Vector3(-12.5, -16, -9.5), Vector3(12.5, 0.8, 11.0), st)
+	for i in 4: Arch.box(s, Vector3(-3.4, -1.0, 11.0), Vector3(3.4, 0.8 - i * 0.2, 11.5 + i * 0.5), st)
+	var wins := func(n: int, x: float, y: float, w: float, h: float, z: float) -> void:
+		for i in n: Arch.win(s, lerpf(-x, x, i / maxf(1.0, n - 1.0)), y, w, h, z, pale if not asia else dark, glass)
+	match id:
+		"museum":   # 기둥 늘어선 앞채와 가운데 돔(동아시아는 두 층 누각)
+			hall.call(11.0, 7.0, 7.0)
+			wins.call(6, 9.4, 3.0, 1.3, 2.6, 7.02)
+			for x: float in [-4.6, -2.75, -0.92, 0.92, 2.75, 4.6]: Arch.cyl(s, Vector3(x, 0.8, 9.4), 0.44, 0.36, 6.6, pale if not asia else Arch.M("8a3428", 4), 12)
+			Arch.box(s, Vector3(-5.4, 7.4, 7.0), Vector3(5.4, 8.2, 10.0), pale if not asia else dark)
+			if not asia and not flat: Arch.gable(s, 5.4, 1.7, 8.2, 2.0, 0.3, tile, pale, false)
+			if asia:
+				Arch.box(s, Vector3(-5.0, 9.6, -3.4), Vector3(5.0, 14.0, 3.4), wall)
+				Arch.asia_roof(s, 5.0, 3.4, 14.0, 2.6, 1.3, 0.7, 1.2, 0.4, tile, Arch.M("33383a", 4), 0.4)
+			else:
+				Arch.cyl(s, Vector3(0, 8.4, -0.5), 3.7, 3.7, 4.4, pale, 20)
+				Arch.dome(s, Vector3(0, 12.8, -0.5), 3.9, 3.6, Arch.M("6f8f80", 4))
+				Arch.cyl(s, Vector3(0, 16.3, -0.5), 0.5, 0.4, 1.2, pale, 8)
+			Arch.arch(s, 0, 0.8, 2.2, 4.6, 7.05, dark, pale)
+			for x: float in [-9.0, 9.0]:   # 받침 위 지구본
+				Arch.box(s, Vector3(x - 0.8, 0.8, 8.6), Vector3(x + 0.8, 2.2, 10.2), st)
+				Arch.cyl(s, Vector3(x, 2.2, 9.4), 0.4, 0.9, 0.8, gold, 10)
+				Arch.dome(s, Vector3(x, 3.0, 9.4), 1.0, 1.0, Arch.M("4f7f9a", 4))
+		"observatory":   # 갈라진 돔과 긴 관측통, 지붕 위 혼천의
+			hall.call(10.0, 5.6, 5.0)
+			wins.call(5, 8.4, 2.4, 1.1, 2.2, 5.62)
+			Arch.cyl(s, Vector3(0, 0.8, 0), 4.9, 4.5, 13.0, wall, 22)
+			Arch.cyl(s, Vector3(0, 13.8, 0), 5.1, 5.1, 0.7, pale, 22)
+			for sd: float in [0.0, PI]:   # 두 쪽 난 돔
+				for k in 8:
+					for j in 9:
+						var a0 := sd + PI * 0.06 + PI * 0.88 * j / 9.0 - PI * 0.5
+						var a1 := sd + PI * 0.06 + PI * 0.88 * (j + 1) / 9.0 - PI * 0.5
+						var e0 := PI * 0.5 * k / 8.0
+						var e1 := PI * 0.5 * (k + 1) / 8.0
+						var pt := func(a: float, e: float) -> Vector3: return Vector3(cos(a) * cos(e) * 4.8, 14.5 + sin(e) * 4.6, sin(a) * cos(e) * 4.8)
+						Arch.quad(s, pt.call(a1, e1), pt.call(a0, e1), pt.call(a0, e0), pt.call(a1, e0), Arch.M("5f8478", 4))
+						Arch.quad(s, pt.call(a0, e1), pt.call(a1, e1), pt.call(a1, e0), pt.call(a0, e0), Arch.M("3a4a44", 4))
+			Arch.beam(s, Vector3(0, 14.6, -1.0), Vector3(0, 20.6, 4.2), 0.7, 0.7, Arch.M("b08a3c", 4))
+			for q in [Vector3(-8.0, 0.8, 8.4), Vector3(8.0, 0.8, 8.4)]:
+				Arch.cyl(s, q, 0.8, 0.5, 1.3, st, 10)
+				for k in 3:
+					var r := Basis(Vector3(0.5, 1, 0.2).normalized(), k * PI / 3.0)
+					for i in 14: Arch.beam(s, q + Vector3(0, 2.9, 0) + r * Vector3(cos(TAU * i / 14.0), sin(TAU * i / 14.0), 0) * 1.5, q + Vector3(0, 2.9, 0) + r * Vector3(cos(TAU * (i + 1) / 14.0), sin(TAU * (i + 1) / 14.0), 0) * 1.5, 0.13, 0.13, gold)
+			Arch.arch(s, 0, 0.8, 1.9, 4.0, 5.0, dark, pale)
+		"laboratory":   # 굴뚝 셋, 큰 유리창, 구리 증류기
+			hall.call(10.5, 6.4, 6.2)
+			wins.call(4, 8.0, 2.4, 2.6, 3.4, 6.42)
+			for i in 3:
+				var x := -7.0 + i * 7.0
+				Arch.box(s, Vector3(x - 0.9, 5, -5.0), Vector3(x + 0.9, 13.5 + (i % 2) * 1.6, -3.2), Arch.M("8f4a34", 9))
+				Arch.box(s, Vector3(x - 1.1, 13.5 + (i % 2) * 1.6, -5.2), Vector3(x + 1.1, 14.1 + (i % 2) * 1.6, -3.0), Arch.M("6f3a2a", 9))
+			for x: float in [-9.4, 6.6]:
+				Arch.box(s, Vector3(x, 0.8, 8.0), Vector3(x + 2.8, 1.7, 10.4), Arch.M("8f4a34", 9))
+				Arch.cyl(s, Vector3(x + 1.4, 1.7, 9.2), 1.0, 1.05, 1.1, Arch.M("b8683c", 4), 14)
+				Arch.dome(s, Vector3(x + 1.4, 2.8, 9.2), 1.05, 1.1, Arch.M("b8683c", 4), 0.2)
+				Arch.beam(s, Vector3(x + 1.4, 3.8, 9.2), Vector3(x + 3.4, 2.4, 9.6), 0.24, 0.24, Arch.M("b8683c", 4))
+				Arch.cyl(s, Vector3(x + 3.5, 0.8, 9.6), 0.4, 0.45, 1.4, Arch.M("7a5636", 8), 10)
+			Arch.arch(s, 0, 0.8, 2.0, 4.0, 6.45, dark, pale)
+		"gallery":   # 아케이드 회랑과 하늘창, 조각상
+			hall.call(11.0, 6.0, 6.6)
+			for i in 7:
+				var x := -9.0 + i * 3.0
+				Arch.arch(s, x, 0.8, 2.1, 4.6, 6.05, dark if i != 3 else Arch.M("6a4a30", 8), pale, arch in ["levant", "maghreb", "gulf", "swahili", "haveli"])
+				Arch.cyl(s, Vector3(x + 1.5, 0.8, 6.9), 0.26, 0.22, 4.6, pale, 10)
+			Arch.box(s, Vector3(-11.0, 5.5, 6.0), Vector3(11.0, 6.1, 7.5), pale)
+			if not asia:
+				Arch.box(s, Vector3(-6.0, 8.6, -1.9), Vector3(6.0, 11.4, 1.9), pale)
+				wins.call(6, 5.0, 9.2, 1.2, 1.6, 1.92)
+				Arch.gable(s, 6.0, 1.9, 11.4, 1.2, 0.3, tile, pale)
+			for i in 4:
+				var x := -9.0 + i * 6.0
+				Arch.box(s, Vector3(x - 0.7, 0.8, 9.0), Vector3(x + 0.7, 2.3, 10.4), st)
+				Arch.cyl(s, Vector3(x, 2.3, 9.7), 0.55, 0.30, 2.2, Arch.M("e4dfd2", 5), 10)
+				Arch.dome(s, Vector3(x, 4.5, 9.7), 0.34, 0.62, Arch.M("e4dfd2", 5))
+				Arch.beam(s, Vector3(x, 3.9, 9.7), Vector3(x + 0.9 * (1 if i % 2 else -1), 4.7, 9.9), 0.2, 0.2, Arch.M("e4dfd2", 5))
+		"hall":   # 두 날개와 높은 종탑
+			hall.call(11.6, 6.0, 8.6)
+			for y: float in [2.4, 6.0]: wins.call(7, 10.2, y, 1.1, 1.9, 6.02)
+			for x: float in [-11.0, 11.0]:
+				Arch.box(s, Vector3(x - 2.2, 0.8, -4.0), Vector3(x + 2.2, 11.4, 8.6), wall)
+				for y: float in [2.4, 6.0, 9.0]: Arch.win(s, x, y, 1.4, 1.7, 8.62, pale if not asia else dark, glass)
+				if asia: Arch.cyl(s, Vector3(x, 11.4, 2.3), 6.6, 0.3, 3.0, tile, 4)
+				else: Arch.box(s, Vector3(x - 2.6, 11.4, -4.4), Vector3(x + 2.6, 12.0, 9.0), pale)
+			_tower(s, Vector3(0, 0, 4.6), 20.0, 2.6, wall, tile, asia)
+			if not asia:
+				for a in 28:   # 시계판
+					Arch.beam(s, Vector3(cos(TAU * a / 28.0) * 1.3, 14.4 + sin(TAU * a / 28.0) * 1.3, 7.26), Vector3(cos(TAU * (a + 1) / 28.0) * 1.3, 14.4 + sin(TAU * (a + 1) / 28.0) * 1.3, 7.26), 0.2, 0.2, gold)
+				Arch.beam(s, Vector3(0, 14.4, 7.3), Vector3(0, 15.4, 7.3), 0.14, 0.14, dark)
+				Arch.beam(s, Vector3(0, 14.4, 7.3), Vector3(0.7, 14.1, 7.3), 0.14, 0.14, dark)
+			Arch.arch(s, 0, 0.8, 2.4, 5.0, 7.25, dark, pale)
+			for x: float in [-7.0, 7.0]: _flag(s, Vector3(x, 0.8, 9.6), 9.0, "2f5a86" if x < 0 else "b03a2c", 2.6)
+	return s.commit()
+
+
+## 큰 건물이 서는 자리(부두 가운데 기준 x, 뒤로 깊이)
+const GREAT := {"museum": Vector2(-46, 30), "gallery": Vector2(46, 30), "observatory": Vector2(-84, 58), "laboratory": Vector2(84, 52), "hall": Vector2(4, 60)}
+
+
 static func _flag(s: SurfaceTool, at: Vector3, h: float, col: String, w := 3.4) -> void:
 	Arch.cyl(s, at, 0.16, 0.10, h, Arch.M("6a4a30", 4), 6)
 	var c := Arch.M(col, 3)

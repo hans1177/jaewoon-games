@@ -13,6 +13,7 @@ var coach: Coach
 var casts := 0
 ## 작살(오너 2026-12-27 19:02): 몸길이 1.1 넘는 큰 물고기 떼에만. 한 마리를 꿰어 줄다리기로 끌어온다. 세는 법은 그물과 같다(원판 규칙)
 var spear := false
+var told_big := false
 var dart: Node3D           # 날아가는·꽂힌 작살
 var dart_t := 0.0
 var dart_a := Vector3.ZERO
@@ -508,7 +509,14 @@ func _process(d: float) -> void:
 	if phase == "haul" and pulling: pulled += d
 	pad.keys[0].label = "PP_PULL" if phase == "haul" else "PP_THROW"
 	pad.keys[0].icon = "pull" if phase == "haul" else ("harpoon" if spear else "throw")
-	pad.keys[1].label = "FT_SPEAR" if spear else "FT_NET"
+	pad.keys[1].label = "FT_TO_NET" if spear else "FT_TO_SPEAR"   # 누르면 무엇이 되는지를 적는다
+	pad.keys[1].icon = "throw" if spear else "harpoon"
+	if phase == "aim" and not coach.active():   # 큰 물고기가 오면 작살 단추가 빛난다(오너 22:35 "작살은?")
+		var big: bool = schools.any(func(q): return q.live and not q.done and float(way(str(q.kind))[0]) >= 1.1)
+		if big and not spear and not told_big:
+			told_big = true
+			_say(L.t("FT_BIG"))
+		pad.glow = "swap" if big and not spear else ""
 	if pad.move.length() > 0.05: ptr = (ptr + pad.move * Vector2(1, -1) * size.y * 0.75 * d).clamp(Vector2(20, size.y * 0.2), size - Vector2(20, 20))   # 패드·글쇠로 겨누기
 	net.hand = _hand()
 	for s in schools:
@@ -616,15 +624,23 @@ func _finish() -> void:
 		count += maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
 	hud.visible = false
 	var full: bool = hauls.size() >= schools.size()
+	var stars: Array = []
+	for h in hauls:
+		var kd := str(schools[h.i].kind)
+		var got := maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
+		var had: Array = stars.filter(func(q): return q.name == kd)
+		if not had.is_empty(): had[0].n += got
+		else: stars.append({"name": kd, "sub": "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
+	stars.sort_custom(func(a, b): return float(way(a.name)[0]) > float(way(b.name)[0]))   # 큰 고기부터
 	var end := func():
 		stage.queue_free()
 		main.cine("")
-		load("res://scripts/catch_result.gd").show_on(self, L.t("FV_FULL") if full else (L.t("FV_RESULT", {"n": out.n}) if out.n > 0 else L.t("FV_NONE")), [], out, func(): finished.emit(out); queue_free())
+		load("res://scripts/catch_result.gd").show_on(self, L.t("FV_FULL") if full else (L.t("FV_RESULT", {"n": out.n}) if out.n > 0 else L.t("FV_NONE")), [], out, func(): finished.emit(out); queue_free(), stars)
 	if count == 0:
 		end.call()
 		return
 	_deck(count, out, full)
-	await get_tree().create_timer(3.4).timeout
+	await get_tree().create_timer(4.6).timeout
 	end.call()
 
 

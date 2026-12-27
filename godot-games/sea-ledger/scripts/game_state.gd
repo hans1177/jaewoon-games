@@ -587,6 +587,10 @@ func enemy_level(rng: Callable) -> int:
 	var base := Combat.equivalent_level(float(def.get("cannons", 4)), float(def.get("hull", 100)), float(def.get("crew", 20))) + Fleet.size()
 	return maxi(1, base + (int(careers.battle.level) - 1) / 5 + int(floor(rng.call() * 3)) - 1)
 
+## 의뢰로 나가는 해전: 함대전(wars.gd)과 같은 조건 — 선체 60% 이상, 하루가 간다
+func fight_block() -> Array:
+	return ["WR_HULL", {}] if hull < int(ship_def().get("hull", 100)) * 0.6 else []
+
 # 결과 반영. 돌려주는 값: 화면에 띄울 문장들
 func battle_settle(result: Dictionary, level: int) -> Array:
 	var msgs: Array = []

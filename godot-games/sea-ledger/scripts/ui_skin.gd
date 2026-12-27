@@ -18,12 +18,18 @@ static func box(name: String, margin: int, content := 12, ink_margin := -1) -> S
 	s.content_margin_bottom = content
 	return s
 
+## _draw 안에서 불러 그리는 그림은 이것으로: 붙들지 않으면 바로 지워져 흰 네모로 나온다
+static var _kept := {}
+static func keep(path: String) -> Texture2D:
+	if not _kept.has(path): _kept[path] = load(path)
+	return _kept[path]
+
 static func icon(name: String) -> Texture2D:
 	var rich := "res://assets/ui/icons3d/%s.png" % name   # 재질 아이콘(tools/icon_kit.py) 먼저, 없으면 선 그림
 	if ResourceLoader.exists(rich):
-		return load(rich) as Texture2D
+		return keep(rich) as Texture2D
 	var p := "res://assets/ui/icons/%s.svg" % name
-	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+	return keep(p) as Texture2D if ResourceLoader.exists(p) else null
 
 
 static func small() -> bool:
@@ -159,3 +165,49 @@ static func pair(icon_name: String, size: int) -> HBoxContainer:
 	l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
 	h.add_child(l)
 	return h
+
+
+## 숫자는 글 대신 그림 + 값으로(오너 2026-12-27 22:49). l = [[그림 이름, 값, 모자란가]…]
+static func facts(l: Array, dark := false) -> HFlowContainer:
+	var nar := small()
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 5 if nar else 8)
+	f.add_theme_constant_override("v_separation", 4 if nar else 6)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for q in l:
+		var pc := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		var bad: bool = q.size() > 2 and bool(q[2])
+		sb.bg_color = Color(0.55, 0.15, 0.08, 0.9) if bad else (Color(0.10, 0.06, 0.03, 0.82) if dark else Color(0.27, 0.17, 0.09, 0.92))
+		sb.border_color = Color(0.80, 0.60, 0.28)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(13)
+		sb.content_margin_left = 5
+		sb.content_margin_right = 9
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 4)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pc.add_child(h)
+		var pics: Array = q[0] if q[0] is Array else [q[0]]
+		for p in pics:
+			var ic := TextureRect.new()
+			ic.texture = p if p is Texture2D else icon(str(p))
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.custom_minimum_size = Vector2.ONE * (19.0 if nar else 26.0)
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.add_child(ic)
+		if str(q[1]) != "":
+			var t := Label.new()
+			t.text = str(q[1])
+			t.add_theme_font_size_override("font_size", 13 if nar else 17)
+			t.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.add_child(t)
+		f.add_child(pc)
+	return f

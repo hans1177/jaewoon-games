@@ -65,7 +65,7 @@ func _deal(c: int, who: int, i: int) -> Control:
 	sfx("paper", -3.0)
 	return t
 
-## 쪼기: 카드를 아래에서 위로 밀어 천천히 연다. 원화가 먼저, 숫자는 맨 끝에 보인다. 톡 누르면 저절로 열린다
+## 쪼기(오너 2026-12-27 22:53 "패 올리는 거 안 눌려"): 화면 아무 데나 꾹 누르고 있으면 천천히 열린다. 톡톡 치면 성큼성큼, 어느 쪽으로 문질러도 열린다. 다시 덮이지 않는다
 func _peel(t: Control) -> void:
 	var ghost: Control = t.get_node("Face").duplicate(0)
 	for q in ["Name", "Stars"]:   # 이름은 다 열릴 때까지 숨긴다
@@ -111,13 +111,11 @@ func _peel(t: Control) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
 				st.on = true
-				st.from = e.position.y
-				st.at = k[0]
-			else:
-				if absf(e.position.y - float(st.from)) < 6.0: st.auto = true
-				st.on = false
+				put.call(minf(1.0, k[0] + 0.16))
+				sfx("paper", -10.0)
+			else: st.on = false
 		elif e is InputEventMouseMotion and st.on:
-			var v := clampf(float(st.at) + (float(st.from) - e.position.y) / (sz.y * 1.15), 0.0, 1.0)
+			var v := clampf(k[0] + e.relative.length() / (sz.y * 2.2), 0.0, 1.0)
 			if int(v * 9) != int(k[0] * 9): sfx("paper", -16.0)
 			put.call(v))
 	var tip := text(L.t("TB_PEEL"), 20, Color(1.0, 0.90, 0.60), true)
@@ -131,9 +129,8 @@ func _peel(t: Control) -> void:
 		var d := get_process_delta_time()
 		wait_ += d
 		if st.auto: put.call(minf(1.0, k[0] + d * (0.75 if k[0] < 0.55 else 0.42)))
-		elif not st.on:
-			put.call(maxf(0.0, k[0] - d * 0.35))   # 손을 떼면 살며시 덮인다
-			if wait_ > 9.0: st.auto = true
+		elif st.on: put.call(minf(1.0, k[0] + d * (0.70 if k[0] < 0.55 else 0.45)))
+		elif wait_ > 3.5: st.auto = true   # 가만히 있으면 저절로 열린다
 	tip.queue_free()
 	pad.queue_free()
 	var tw := create_tween()
@@ -154,77 +151,35 @@ func _pay(who: int, n: int) -> int:
 	_show()
 	for i in mini(n, 6):   # 놀이 말이 판으로 굴러간다
 		var d := Control.new()
-		d.size = Vector2.ONE * 36 * maxf(u, 0.72)
+		d.size = Vector2.ONE * 64 * maxf(u, 0.72)
 		d.draw.connect(_counter.bind(d, who, i))   # 1517년 주점의 셈말
 		d.pivot_offset = d.size * 0.5
-		d.rotation = rng.randf() * TAU
+		d.rotation = rng.randf_range(-0.5, 0.5)
 		d.position = pt(Vector2(150, 620) if who == 0 else Vector2(300, 90))
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(d)
 		move_child(top, -1)
 		on.append(d)
-		create_tween().tween_property(d, "position", pt(Vector2(890 + rng.randf() * 130, 392 + rng.randf() * 60)), 0.30 + 0.05 * i).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		create_tween().tween_property(d, "position", pt(Vector2(800 + rng.randf() * 130, 400 + rng.randf() * 60)), 0.30 + 0.05 * i).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if n > 0: sfx("coin", -4.0)
 	return n
 
-## 카지노 칩 대신 그 시절 셈말(오너 2026-12-27 18:33): 유럽 구리 셈돌 · 아프리카와 인도양 조개 · 동아시아 산가지 · 그 밖 말린 콩
-static func counter_kind(pid: String) -> String:
-	var r: String = str(JSON.parse_string(FileAccess.get_file_as_string("res://data/port_regions.json")).get(pid, ""))
-	return {"east_asia": "stick", "southeast_asia": "shell", "south_asia": "shell", "east_africa": "shell", "west_africa": "shell", "americas": "bean"}.get(r, "jeton")
+## 셈말은 그 고장 교역품 견본(오너 2026-12-27 21:50 "칩 대체한 거 그래픽 구려"): 상인들이 주머니의 견본으로 셈한다. 로블판 3D 교역품 그림을 쓴다. 놀이가 끝나면 모두 돌려준다
+const SAMPLE := {"atlantic_europe": ["amber", "copper"], "north_sea": ["amber", "copper"], "mediterranean": ["coral", "amber"], "red_sea": ["dates", "copper"], "west_africa": ["ivory", "copper"], "east_africa": ["ivory", "cloves"], "south_asia": ["pepper", "cinnamon"], "southeast_asia": ["nutmeg", "cloves"], "east_asia": ["jade", "copper"], "americas": ["cocoa", "gems"]}
+static func counter_kind(pid: String) -> Array:
+	return SAMPLE.get(str(JSON.parse_string(FileAccess.get_file_as_string("res://data/port_regions.json")).get(pid, "")), SAMPLE.atlantic_europe)
 
-var _kind := ""
-func _counter(d: Control, who: int, i: int) -> void:
-	if _kind == "": _kind = counter_kind(GameState.port_id)
-	var c := d.size * 0.5
-	var q := d.size.x * 0.5
-	var dark := Color(0.12, 0.07, 0.03)
-	match _kind:
-		"stick":
-			var m := Color("c9a066") if who == 0 else Color("8a5a34")
-			d.draw_line(c + Vector2(-q * 1.5, 4), c + Vector2(q * 1.5, 4), Color(0, 0, 0, 0.35), q * 0.36)
-			d.draw_line(c - Vector2(q * 1.5, 0), c + Vector2(q * 1.5, 0), m.darkened(0.35), q * 0.36, true)
-			d.draw_line(c - Vector2(q * 1.45, q * 0.05), c + Vector2(q * 1.45, -q * 0.05), m, q * 0.22, true)
-			for s in [-1.0, 1.0]: d.draw_line(c + Vector2(q * 1.18 * s, 0), c + Vector2(q * 1.45 * s, 0), Color("9c2f22") if who == 0 else Color("2b2a2c"), q * 0.34, true)
-		"shell":
-			var m := Color("efe3c8") if who == 0 else Color("c8a27a")
-			var o := func(k: float, y: float) -> PackedVector2Array:
-				var p := PackedVector2Array()
-				for z in 26:
-					var a := TAU * z / 26.0
-					p.append(c + Vector2(cos(a) * q * 0.98 * k, sin(a) * q * (0.70 + 0.07 * cos(a)) * k + y))
-				return p
-			d.draw_colored_polygon(o.call(1.0, 4.0), Color(0, 0, 0, 0.32))
-			d.draw_colored_polygon(o.call(1.0, 0.0), m.darkened(0.30))
-			d.draw_colored_polygon(o.call(0.90, -1.0), m)
-			d.draw_colored_polygon(o.call(0.55, -q * 0.10), m.lightened(0.35))
-			d.draw_line(c - Vector2(q * 0.66, 0), c + Vector2(q * 0.66, 0), dark, q * 0.13, true)
-			for z in 9:
-				var x := (z - 4) * q * 0.15
-				d.draw_line(c + Vector2(x, -q * 0.17), c + Vector2(x, q * 0.17), m.darkened(0.45), 1.2, true)
-		"bean":
-			var m := Color("7a3b22") if who == 0 else Color("d8c39a")
-			for z in [[Vector2(-0.28, 0.0), 0.52], [Vector2(0.28, 0.0), 0.52], [Vector2(0.0, -0.10), 0.50]]: d.draw_circle(c + z[0] * q + Vector2(0, 3), z[1] * q, Color(0, 0, 0, 0.28))
-			for z in [[Vector2(-0.28, 0.0), 0.52], [Vector2(0.28, 0.0), 0.52], [Vector2(0.0, -0.10), 0.50]]: d.draw_circle(c + z[0] * q, z[1] * q, m)
-			d.draw_circle(c + Vector2(-0.22, -0.20) * q, q * 0.18, m.lightened(0.45))
-			d.draw_line(c + Vector2(-0.12, 0.30) * q, c + Vector2(0.12, 0.30) * q, m.lightened(0.6), 2.0, true)
-		_:   # 구리 셈돌: 얇고 가장자리가 고르지 않은 두드린 구리, 십자와 둥근 테
-			var m := Color("b87a3e") if who == 0 else Color("7d7468")
-			var e := PackedVector2Array()
-			var h := PackedVector2Array()
-			for z in 28:
-				var k := 1.0 + 0.035 * sin(z * 2.3 + i) + 0.03 * sin(z * 5.1 + i * 2.0)
-				var v := Vector2.from_angle(TAU * z / 28.0) * q * 0.92 * k
-				e.append(c + v)
-				h.append(c + v + Vector2(1.5, 3.5))
-			d.draw_colored_polygon(h, Color(0, 0, 0, 0.35))
-			d.draw_colored_polygon(e, m)
-			d.draw_arc(c, q * 0.90, PI * 0.95, PI * 1.75, 20, m.lightened(0.45), 1.6, true)
-			d.draw_arc(c, q * 0.70, 0, TAU, 28, m.darkened(0.42), 1.5, true)
-			for z in 16: d.draw_circle(c + Vector2.from_angle(TAU * z / 16.0) * q * 0.80, 0.9, m.darkened(0.45))
-			for z in 4:
-				var v := Vector2.from_angle(TAU * z / 4.0 + 0.3)
-				d.draw_line(c, c + v * q * 0.52, m.darkened(0.45), 2.4, true)
-				d.draw_circle(c + v * q * 0.52, q * 0.10, m.darkened(0.45))
+var _kind: Array = []
+var _look: Array = []
+func _counter(d: Control, who: int, _i: int) -> void:
+	if _kind.is_empty():
+		_kind = counter_kind(GameState.port_id)
+		_look = _kind.map(func(g): return GoodIcon.texture3d(str(g), GameState.port_id, false))
+	var r := Rect2(Vector2.ZERO, d.size)
+	d.draw_set_transform(d.size * Vector2(0.5, 0.80), 0.0, Vector2(1.0, 0.36))   # 천 위에 앉은 그림자
+	d.draw_circle(Vector2.ZERO, d.size.x * 0.42, Color(0, 0, 0, 0.34))
+	d.draw_set_transform(Vector2.ZERO)
+	d.draw_texture_rect(_look[who], r, false)
 
 func _act(owe: int, can_raise: bool) -> String:
 	for b in bar.get_children(): b.queue_free()

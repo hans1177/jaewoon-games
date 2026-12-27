@@ -15,6 +15,8 @@ void fragment() {
 	float fall = st * smoothstep(0.25, 0.70, n(vec2(UV.x * 16.0, UV.y * 0.9 + TIME * speed * 7.0)) * 0.7 + n(vec2(UV.x * 40.0, UV.y * 2.0 + TIME * speed * 11.0)) * 0.3 + st * 0.18);
 	float edge = smoothstep(0.86, 1.0, side) * smoothstep(0.45, 0.7, w) * 0.5;
 	c = mix(c, vec3(0.80, 0.86, 0.86), clamp(fall + edge, 0.0, 0.92));
-	EMISSION = c * 0.45; ALBEDO = c; ROUGHNESS = mix(0.32, 0.8, fall); SPECULAR = 0.3;
+	float gz = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 3.0) * (1.0 - fall);   // 멀리서 비스듬히 보면 하늘빛만 비친다(형광처럼 뜨던 것)
+	c = mix(c, vec3(0.36, 0.43, 0.46), gz * 0.8);
+	EMISSION = c * mix(0.45, 0.12, gz); ALBEDO = c; ROUGHNESS = mix(0.32, 0.8, fall); SPECULAR = 0.3;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((n(q * 1.7) - 0.5) * 0.35, 0.0, (n(q * 1.7 + 9.0) - 0.5) * 0.35, 0.0)).xyz);
 }
