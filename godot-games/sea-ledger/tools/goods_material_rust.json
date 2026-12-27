@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "source_commit": "new independent pack for optional resolver PR #22413; no runtime asset registration",
+  "credits": "Powered by Poly Haven",
+  "sources": {
+    "rust_base": {
+      "path": "tools/materials/rust_coarse_01/base_color.png",
+      "sha256": "6c155029d242a7eaa7a1a554fcb2e0bc3258519641ab6ed5bbb50c8b13358aa3",
+      "git_blob": "e857abfde551aae9cb650c6cbdb3344050b3ec46",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 441322,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven rust_coarse_01, Dimitrios Savva (photography), Rico Cilliers (processing)",
+      "source_api": "https://api.polyhaven.com/files/rust_coarse_01"
+    },
+    "rust_normal": {
+      "path": "tools/materials/rust_coarse_01/normal_gl.png",
+      "sha256": "cc3f4b3fc666eac9d440a84e3846878815dec163fe812e5578307867b5a1f3ee",
+      "git_blob": "9f327cfeeb58bb179cc46d40659026a2ef116d37",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 304801,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven rust_coarse_01, Dimitrios Savva (photography), Rico Cilliers (processing)",
+      "source_api": "https://api.polyhaven.com/files/rust_coarse_01"
+    },
+    "rust_arm": {
+      "path": "tools/materials/rust_coarse_01/arm.png",
+      "sha256": "98c748f702717057c907bc98f3c55d1001785bec251b03a8bdad2239859e81fc",
+      "git_blob": "678c52732859918d041cf3ff715f6812c7694644",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 364657,
+      "license": "CC0-1.0",
+      "upstream": "Poly Haven rust_coarse_01, Dimitrios Savva (photography), Rico Cilliers (processing)",
+      "source_api": "https://api.polyhaven.com/files/rust_coarse_01"
+    }
+  },
+  "budgets": {
+    "near": {
+      "max_resolution": 512,
+      "keep_channels": [
+        "base_color",
+        "normal",
+        "roughness",
+        "metallic"
+      ]
+    },
+    "medium": {
+      "max_resolution": 256,
+      "keep_channels": [
+        "base_color",
+        "normal"
+      ]
+    },
+    "far": {
+      "max_resolution": 128,
+      "keep_channels": [
+        "base_color"
+      ]
+    }
+  },
+  "roles": {
+    "iron_oxide_coarse_cc0": {
+      "maps": {
+        "base_color": {
+          "source": "rust_base",
+          "color_space": "sRGB"
+        },
+        "normal": {
+          "source": "rust_normal",
+          "color_space": "linear",
+          "normal_convention": "OpenGL tangent +Y"
+        },
+        "roughness": {
+          "source": "rust_arm",
+          "color_space": "linear",
+          "component": "G"
+        },
+        "metallic": null
+      },
+      "scalar": {
+        "base_color_factor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughness_fallback": 0.7782,
+        "metallic": 0
+      },
+      "uv_axes": [
+        "U across corroded surface",
+        "V along corroded surface"
+      ],
+      "suggested_tile_m": [
+        2.2,
+        2.2
+      ],
+      "quality": "verified_reusable_maps",
+      "warning": "Fully oxidized weathered flat iron/steel photograph, not clean iron, no exposed bare-metal layer. Source page reports capture height 2.2m (square texture suggests matching width; actual mesh author sets UV scale). Do not apply to wood or pretend this defines structurally sound metal. ARM R AO retained in source but not consumed by current role resolver; original ARM B is exactly zero so metallic is the verified constant 0, no separate metallic texture. No weapon use, no runtime application."
+    }
+  },
+  "official_source": {
+    "asset": "https://polyhaven.com/a/rust_coarse_01",
+    "license": "https://polyhaven.com/license",
+    "api": "https://api.polyhaven.com/files/rust_coarse_01",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "source_capture_height_m": 2.2,
+    "originals": {
+      "diffuse": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_diff_1k.jpg",
+        "size": 845196,
+        "md5": "c2d2facc7184f216d15a8f9957d3aa4c",
+        "sha256": "369f69eb86a7dcc4e5b6e30b1f3a4da5ce6ba50cf417de937efb4f09101f88d4",
+        "size_px": [
+          1024,
+          1024
+        ],
+        "mode": "RGB"
+      },
+      "normal_gl": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg",
+        "size": 763053,
+        "md5": "77f701cbbf5042f6531e7a5af3a4d171",
+        "sha256": "08ae69576b453b0970f5982d359897f09aae41c7cb18c19c02de37324160625c",
+        "size_px": [
+          1024,
+          1024
+        ],
+        "mode": "RGB"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_rough_1k.jpg",
+        "size": 712003,
+        "md5": "5c06aa68ed5f0d597ef92198050c0c6a",
+        "sha256": "f5b4a23044af1b49284e6adb082f49e6ea1a33c3753d5641e36f72de1ebf323e",
+        "size_px": [
+          1024,
+          1024
+        ],
+        "mode": "RGB"
+      },
+      "arm": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rust_coarse_01/rust_coarse_01_arm_1k.png",
+        "size": 4447937,
+        "md5": "2f5688161afe066738535c86c85d3829",
+        "sha256": "177dbe14b69e760c8ff188a3cb6191e21e764e38431ef17f005cd41e0205b6aa",
+        "size_px": [
+          1024,
+          1024
+        ],
+        "mode": "RGB"
+      }
+    }
+  },
+  "processing": {
+    "sRGB": "Lanczos resize 1024 -> 512 original diffuse, no tint",
+    "normal": "GL RGB downsample then unit vector renormalization",
+    "arm": "Lanczos resize of actual ARM; R AO/G roughness/B metal preserved, no generated gradients",
+    "ARM_G_vs_independent_rough_MAE_8bit": 0.44074535369873047,
+    "ARM_G_vs_independent_rough_correlation": 0.9992424052461675,
+    "ARM_B_nonzero_texels": 0,
+    "expected_metallic": 0,
+    "original_ARM_texels": 1048576,
+    "derived_ARM_B_nonzero_texels": 0
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "state": "verified public CC0 source maps and existing optional resolver compatibility; not native appearance",
+  "resolver_sha256": "77f8a10d96a853aef9fd3028609fd1d572b65a907f240aebcb3aba38424083a0",
+  "source_pack_sha256": "b37b21fbcf3575225f2a44212ffa4abddc7d7def5a22ee18d446a4655feab32c",
+  "source_map_count": 3,
+  "tier_cases": 3,
+  "near_ARM_G_extract_byte_exact": true,
+  "source_ARM_B_nonzero": 0,
+  "normal_512_positive_z_texels": 262144,
+  "normal_512_unit_error_max": 0.0045570905114780125,
+  "derived_bytes": 1110780,
+  "outputs": [
+    {
+      "tier": "near",
+      "uv_repeat": [
+        0.3863636363636363,
+        0.054545454545454536
+      ],
+      "outputs": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "6c155029d242a7eaa7a1a554fcb2e0bc3258519641ab6ed5bbb50c8b13358aa3",
+          "source": "tools/materials/rust_coarse_01/base_color.png",
+          "source_sha256": "6c155029d242a7eaa7a1a554fcb2e0bc3258519641ab6ed5bbb50c8b13358aa3",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "cc3f4b3fc666eac9d440a84e3846878815dec163fe812e5578307867b5a1f3ee",
+          "source": "tools/materials/rust_coarse_01/normal_gl.png",
+          "source_sha256": "cc3f4b3fc666eac9d440a84e3846878815dec163fe812e5578307867b5a1f3ee",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": false
+        },
+        "roughness": {
+          "file": "roughness.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "791245b63c2094a7128388f115d0cfa292aa83c5cb6d9d8d674ca5c0809e7410",
+          "source": "tools/materials/rust_coarse_01/arm.png",
+          "source_sha256": "98c748f702717057c907bc98f3c55d1001785bec251b03a8bdad2239859e81fc",
+          "color_space": "linear",
+          "crop": null,
+          "component": "G",
+          "resampled": false
+        },
+        "metallic": null
+      }
+    },
+    {
+      "tier": "medium",
+      "uv_repeat": [
+        0.3863636363636363,
+        0.054545454545454536
+      ],
+      "outputs": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "29e726c88eceecd5921525be5c9b6ed24fd7391b4c808009b0aa0baf68efef37",
+          "source": "tools/materials/rust_coarse_01/base_color.png",
+          "source_sha256": "6c155029d242a7eaa7a1a554fcb2e0bc3258519641ab6ed5bbb50c8b13358aa3",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": {
+          "file": "normal.png",
+          "size": [
+            256,
+            256
+          ],
+          "sha256": "5bcaa73740dc09ce86ced8c1ef60b3497581a46aee4ab800119eef66e2d40bfe",
+          "source": "tools/materials/rust_coarse_01/normal_gl.png",
+          "source_sha256": "cc3f4b3fc666eac9d440a84e3846878815dec163fe812e5578307867b5a1f3ee",
+          "color_space": "linear",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "roughness": null,
+        "metallic": null
+      }
+    },
+    {
+      "tier": "far",
+      "uv_repeat": [
+        0.3863636363636363,
+        0.054545454545454536
+      ],
+      "outputs": {
+        "base_color": {
+          "file": "base_color.png",
+          "size": [
+            128,
+            128
+          ],
+          "sha256": "f9d59f59e5d3edddf90b8b4930faca5e16977295ab6601b0e9c338efc225f6a2",
+          "source": "tools/materials/rust_coarse_01/base_color.png",
+          "source_sha256": "6c155029d242a7eaa7a1a554fcb2e0bc3258519641ab6ed5bbb50c8b13358aa3",
+          "color_space": "sRGB",
+          "crop": null,
+          "component": null,
+          "resampled": true
+        },
+        "normal": null,
+        "roughness": null,
+        "metallic": null
+      }
+    }
+  ]
+}
