@@ -72,6 +72,10 @@ for w in ('건축', '정치', '문화'):
         MORE[w].append({'group': g, 'sub': sub, 'items': [x[0] for x in it], 'ref': {x[0]: x[1] for x in it}, 'study': k[0], 'tech': k[1], 'uses': us, 'stage': int(k[3]), 'see': k[4]})
     once([i for x in MORE[w] for i in x['items']], w); once([x['sub'] for x in MORE[w]], w)
 ok(not LK, '분류_연결 남음', list(LK))
+ERA = {x[0]: (int(x[1]), x[2]) for x in rows('시대')}; ALL_N = {i for w in MORE for x in MORE[w] for i in x['items']} | {x['name'] for x in SEED}   # 1517년에 아직 없는 이름
+for k, (y, _) in ERA.items(): ok(k in ALL_N, '시대 표에만 있는 이름', k); ok(y > 1517, '시대', k, y)
+for x in SEED:
+    if x['name'] in ERA: x['since'], x['before'] = ERA[x['name']]
 # 들여오기: 다른 대륙 자원을 우리 땅에. 기후는 이름난 항구의 식생(landforms.json)에서 저절로 안다
 IMP = {x[0]: x[1:] for x in rows('자원_들여오기')}; ok(set(IMP) == subs, '들여오기 빠짐/남음', set(IMP) ^ subs)
 for k, x in IMP.items(): ok(x[0] in ('심기', '기르기', '본뜨기', '찾기', '못 옮김'), '들여오기', k, x[0]); ok(x[1] in T, '들여오기', k, '기술', x[1]); ok(x[2] in ('한 철', '몇 해', '십 년'), '들여오기', k, x[2])
@@ -93,7 +97,7 @@ for x in K:   # 학문 하나의 물결: 뿌리 → 전문 → 기술 → 자원
     x['tech'] = [t['name']['ko'] for t in ts]; x['res'] = list(dict.fromkeys(u for t in ts for u in TU[t['name']['ko']])); x['build'] = [N['buildings'][b]['name'].split('(')[0] for t in ts for b in t['buildings']]
     x['culture'], x['street'] = EFF[x['name']]
 for w, l in MORE.items(): c[w] = [len({x['group'] for x in l}), len(l), 0, sum(len(x['items']) for x in l)]
-json.dump({'note': __doc__, 'resource': R, 'study': K, 'craft': H, 'seeds': SEED, 'packs': PK, 'facility': FC, 'building': MORE['건축'], 'politics': MORE['정치'], 'culture': MORE['문화'], 'count': c}, open(P + '/data/catalog.json', 'w'), ensure_ascii=False, indent=0)
+json.dump({'note': __doc__, 'resource': R, 'study': K, 'craft': H, 'seeds': SEED, 'packs': PK, 'facility': FC, 'era': ERA, 'building': MORE['건축'], 'politics': MORE['정치'], 'culture': MORE['문화'], 'count': c}, open(P + '/data/catalog.json', 'w'), ensure_ascii=False, indent=0)
 full = lambda x: x[2] + x[3]
 seats = full(c['자원']) * 6 + full(c['학문']) * 3 + full(c['기술']) * 3
 UNLOCK = ''.join(f"| {' · '.join(DK[x] for x in TI[t]['needs'])} | {TI[t]['name']['ko']} | {' · '.join(r['sub'] for r in R if r['get'] == t)} |\n" for t in dict.fromkeys(r['get'] for r in R))

@@ -7,6 +7,7 @@ const Knowledge = preload("res://scripts/knowledge.gd")
 ## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
 
 signal closed
+signal captain_look
 var wardrobe_router: Control
 var wardrobe_docked: Callable
 var quay_offer:Callable
@@ -443,7 +444,7 @@ func _card(head: String, body: String, buttons: Array, art: Texture2D = null, st
 		for bt in buttons:
 			if nar:
 				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				(bt as Button).custom_minimum_size.y = 40
+				(bt as Button).custom_minimum_size.y = 52 if tab == "life" else 40
 			br.add_child(bt)
 		row.add_child(br)
 	list.add_child(bg)
@@ -1652,6 +1653,13 @@ func _talk_tab() -> void:
 		rt.text = "“" + TG.hear(str(_said.text), t) + "”"
 		v.add_child(rt)
 		list.add_child(pc)
+	if port_id == GameState.start_port(GameState.nation_id):
+		_card(L.t("RM_HOME"), L.t("RM_GO_HOME"), [_btn(L.t("RM_ENTER"), "gold", true, func():
+			open_room("home")
+			return ["", {}])], UISkin.icon("port"))
+	_card(L.t("RM_TAVERN", {"port": GameState.port_name(port_id)}), L.t("RM_GO_TAVERN"), [_btn(L.t("RM_ENTER"), "gold", true, func():
+		open_room("tavern")
+		return ["", {}])], UISkin.icon("food"))
 	var left: int = TG.talks_left(port_id)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -1715,9 +1723,44 @@ func open_village() -> Control:
 	return village_node
 
 var village_node: Control
+## 들어가는 방(내 집·주점). 방 안의 일은 이미 있는 화면을 열고, 닫으면 방으로 돌아온다
+var room: Control
+func open_room(kind: String) -> Control:
+	room = load("res://scripts/room_view.gd").new()
+	dim.visible = false
+	panel_box.visible = false
+	var lay := CanvasLayer.new()   # 지도·장부 단추보다 위
+	lay.layer = 20
+	add_child(lay)
+	lay.add_child(room)
+	room.open(kind, port_id)
+	room.closed.connect(_leave_room.bind(""))
+	room.act.connect(_room_act)
+	return room
+
+func _leave_room(to: String) -> void:
+	if is_instance_valid(room): room.get_parent().queue_free()
+	room = null
+	dim.visible = true
+	panel_box.visible = true
+	if to != "": tab = to
+	refresh()
+
+func _room_act(what: String) -> void:
+	match what:
+		"letters":
+			_leave_room("")
+			open_post()
+		"album": _open_album()
+		"look": captain_look.emit()
+		"cards": room.pick(["TB_PAIRS", "TB_DUEL", "TB_LINEUP"], func(i): _open_table(["pairs", "duel", "lineup"][i]))
+		"keeper": _leave_room("talk")
+		"crew": _leave_room("people")
+		"board": _leave_room("quest")
+
 func _open_album() -> Control:
 	var v: Control = load("res://scripts/album_ui.gd").new()
-	add_child(v)
+	(room if is_instance_valid(room) else self).add_child(v)
 	v.closed.connect(func():
 		v.queue_free()
 		refresh())
@@ -1733,7 +1776,7 @@ func _open_tree() -> Control:
 
 func _open_table(game: String) -> Control:
 	var v: Control = load("res://scripts/table_%s.gd" % game).new()
-	add_child(v)
+	(room if is_instance_valid(room) else self).add_child(v)
 	v.closed.connect(func():
 		v.queue_free()
 		refresh())
@@ -1931,7 +1974,7 @@ func _flow(items: Array) -> void:
 	list.add_child(f)
 	for it in items:
 		var b := _btn(str(it[0]), "ink" if it[1] else "paper", true, it[2], 90)
-		b.custom_minimum_size.y = 40 if _narrow() else 46
+		b.custom_minimum_size.y = (52 if tab == "life" else 40) if _narrow() else 46
 		UISkin.flat_skin(b, "ink" if it[1] else "paper")
 		f.add_child(b)
 

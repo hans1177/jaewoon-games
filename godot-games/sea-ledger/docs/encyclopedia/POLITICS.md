@@ -20,7 +20,7 @@
 ## 모여 정하기
 | 소분류 | 세부 | 학문 → 기술 | 쓰는 자원 | 단계 | 항구에서 보이는 것 |
 |---|---|---|---|---|---|
-| **모임** | [의회](https://en.wikipedia.org/wiki/Parliament) · [삼부회](https://en.wikipedia.org/wiki/States-General) · [코르테스](https://en.wikipedia.org/wiki/Cortes) · [리크스다그](https://en.wikipedia.org/wiki/Riksdag_of_the_Estates) · [대평의회](https://en.wikipedia.org/wiki/Great_Council_of_Venice) · 마을 모임 · [향약](https://en.wikipedia.org/wiki/Hyangyak) · [슈라](https://en.wikipedia.org/wiki/Shura) | 정치학 → 의회와 헌장 | 껍질과 줄기 · 집 짓는 돌 | 2 | 종소리에 모이는 광장 |
+| **모임** | [의회](https://en.wikipedia.org/wiki/Parliament) · [삼부회](https://en.wikipedia.org/wiki/States-General) · [코르테스](https://en.wikipedia.org/wiki/Cortes_Generales) · [리크스다그](https://en.wikipedia.org/wiki/Riksdag_of_the_Estates) · [대평의회](https://en.wikipedia.org/wiki/Great_Council_of_Venice) · [마을 모임](https://en.wikipedia.org/wiki/Town_meeting) · [향약](https://en.wikipedia.org/wiki/Hyangyak) · [슈라](https://en.wikipedia.org/wiki/Shura) | 정치학 → 의회와 헌장 | 껍질과 줄기 · 집 짓는 돌 | 2 | 종소리에 모이는 광장 |
 | **목소리** | [청원](https://en.wikipedia.org/wiki/Petition) · 신문고 · [투표](https://en.wikipedia.org/wiki/Voting) · [제비뽑기](https://en.wikipedia.org/wiki/Sortition) · [벽보](https://en.wikipedia.org/wiki/Big-character_poster) · [소책자](https://en.wikipedia.org/wiki/Pamphlet) · [민란](https://en.wikipedia.org/wiki/List_of_peasant_revolts) · [파업](https://en.wikipedia.org/wiki/Strike_action) | 윤리학 → 활판 인쇄 | 껍질과 줄기 · 물들이는 것 | 3 | 벽보와 북 |
 
 ## 법과 재판
@@ -32,7 +32,7 @@
 ## 나라 살림
 | 소분류 | 세부 | 학문 → 기술 | 쓰는 자원 | 단계 | 항구에서 보이는 것 |
 |---|---|---|---|---|---|
-| **세금** | [관세](https://en.wikipedia.org/wiki/Tariff) · [통행세](https://en.wikipedia.org/wiki/Toll_(fee)) · [십일조](https://en.wikipedia.org/wiki/Tithe) · [토지세](https://en.wikipedia.org/wiki/Land_value_tax) · [소금세](https://en.wikipedia.org/wiki/Gabelle) · [창문세](https://en.wikipedia.org/wiki/Window_tax) · [공물](https://en.wikipedia.org/wiki/Tribute) · 대동법 | 경제학 → 도시 살림 장부 | 곡식 · 귀금속 | 1 | 저울과 곡식 자루 |
+| **세금** | [관세](https://en.wikipedia.org/wiki/Tariff) · [통행세](https://en.wikipedia.org/wiki/Toll_road) · [십일조](https://en.wikipedia.org/wiki/Tithe) · [토지세](https://en.wikipedia.org/wiki/Land_value_tax) · [소금세](https://en.wikipedia.org/wiki/Gabelle) · [창문세](https://en.wikipedia.org/wiki/Window_tax) · [공물](https://en.wikipedia.org/wiki/Tribute) · 대동법 | 경제학 → 도시 살림 장부 | 곡식 · 귀금속 | 1 | 저울과 곡식 자루 |
 | **돈과 빚** | [금화 두카트](https://en.wikipedia.org/wiki/Ducat) · [은화 여덟 조각](https://en.wikipedia.org/wiki/Spanish_dollar) · 상평통보 · [나라 채권](https://en.wikipedia.org/wiki/Government_bond) · [어음](https://en.wikipedia.org/wiki/Negotiable_instrument) · [물가 혁명](https://en.wikipedia.org/wiki/Price_revolution) · [독점권](https://en.wikipedia.org/wiki/Monopoly) · [환전상](https://en.wikipedia.org/wiki/Money_changer) | 경제학 → 해상 보험과 은행 | 귀금속 · 껍질과 줄기 | 2 | 환전 탁자 |
 | **일과 백성** | [인구 조사](https://en.wikipedia.org/wiki/Census) · [호적](https://en.wikipedia.org/wiki/Hukou) · [부역](https://en.wikipedia.org/wiki/Corv%C3%A9e) · [빈민 구제](https://en.wikipedia.org/wiki/Poor_relief_in_England) · [나눔 곳간](https://en.wikipedia.org/wiki/Buffer_stock_scheme) · [도량형 통일](https://en.wikipedia.org/wiki/Unit_of_measurement) · [우편](https://en.wikipedia.org/wiki/Mail) · [신분 제도](https://en.wikipedia.org/wiki/Social_class) | 경제학 → 도시 살림 장부 | 곡식 · 껍질과 줄기 | 1 | 우편 자루와 나눔 곳간 |
 
@@ -40,7 +40,7 @@
 | 소분류 | 세부 | 학문 → 기술 | 쓰는 자원 | 단계 | 항구에서 보이는 것 |
 |---|---|---|---|---|---|
 | **사절** | [대사](https://en.wikipedia.org/wiki/Ambassador) · [통신사](https://en.wikipedia.org/wiki/Joseon_missions_to_Japan) · [연행사](https://en.wikipedia.org/wiki/Joseon_missions_to_China) · [신임장](https://en.wikipedia.org/wiki/Letter_of_credence) · [통역](https://en.wikipedia.org/wiki/Dragoman) · [선물 외교](https://en.wikipedia.org/wiki/Diplomatic_gift) · [왕실 혼인](https://en.wikipedia.org/wiki/Royal_intermarriage) · [인질](https://en.wikipedia.org/wiki/Hostage) | 언어학 → 외교 문서 | 털과 실 · 보석 | 2 | 낯선 옷차림의 행렬 |
-| **약속** | [조약](https://en.wikipedia.org/wiki/Treaty) · [휴전](https://en.wikipedia.org/wiki/Ceasefire) · [토르데시야스 조약](https://en.wikipedia.org/wiki/Treaty_of_Tordesillas) · [통상 특권](https://en.wikipedia.org/wiki/Capitulations_of_the_Ottoman_Empire) · [동맹](https://en.wikipedia.org/wiki/Alliance) · [중립](https://en.wikipedia.org/wiki/Neutral_country) · [바다 허가 도장](https://en.wikipedia.org/wiki/Red_Seal_ships) · 감합 무역 | 법학 → 외교 문서 | 껍질과 줄기 · 벌레가 주는 것 | 2 | 밀랍 도장과 두 나라 깃발 |
+| **약속** | [조약](https://en.wikipedia.org/wiki/Treaty) · [휴전](https://en.wikipedia.org/wiki/Ceasefire) · [토르데시야스 조약](https://en.wikipedia.org/wiki/Treaty_of_Tordesillas) · [통상 특권](https://en.wikipedia.org/wiki/Capitulations_of_the_Ottoman_Empire) · [동맹](https://en.wikipedia.org/wiki/Alliance) · [중립](https://en.wikipedia.org/wiki/Neutral_country) · [바다 허가 도장](https://en.wikipedia.org/wiki/Red_Seal_ships) · [감합 무역](https://en.wikipedia.org/wiki/Wokou) | 법학 → 외교 문서 | 껍질과 줄기 · 벌레가 주는 것 | 2 | 밀랍 도장과 두 나라 깃발 |
 | **바다의 다툼** | [사략선](https://en.wikipedia.org/wiki/Privateer) · [봉쇄](https://en.wikipedia.org/wiki/Blockade) · [해금령](https://en.wikipedia.org/wiki/Haijin) · [왜관](https://en.wikipedia.org/wiki/Waegwan) · [상관 섬 데지마](https://en.wikipedia.org/wiki/Dejima) · [난파 구조 약속](https://en.wikipedia.org/wiki/Marine_salvage) · [어업권 다툼](https://en.wikipedia.org/wiki/Cod_Wars) | 해전술 → 대포 주조 | 쇠붙이 · 불과 가루 | 2 | 포대와 검문 배 |
 
 ## 지킴과 싸움
@@ -52,4 +52,4 @@
 ## 상징
 | 소분류 | 세부 | 학문 → 기술 | 쓰는 자원 | 단계 | 항구에서 보이는 것 |
 |---|---|---|---|---|---|
-| **나라의 표** | [국기](https://en.wikipedia.org/wiki/Flag) · [문장](https://en.wikipedia.org/wiki/Coat_of_arms) · 옥새 · [왕관](https://en.wikipedia.org/wiki/Crown) · [의장 행렬](https://en.wikipedia.org/wiki/Royal_entry) · [기념 주화](https://en.wikipedia.org/wiki/Commemorative_coin) · [연호](https://en.wikipedia.org/wiki/Regnal_year) · [국가 노래](https://en.wikipedia.org/wiki/Anthem) | 예술 → 고장 옷차림 | 실이 되는 풀 · 물들이는 것 | 1 | 바람에 날리는 깃발 |
+| **나라의 표** | [국기](https://en.wikipedia.org/wiki/Flag) · [문장](https://en.wikipedia.org/wiki/Coat_of_arms) · [옥새](https://en.wikipedia.org/wiki/Seal_(emblem)) · [왕관](https://en.wikipedia.org/wiki/Crown) · [의장 행렬](https://en.wikipedia.org/wiki/Royal_entry) · [기념 주화](https://en.wikipedia.org/wiki/Commemorative_coin) · [연호](https://en.wikipedia.org/wiki/Regnal_year) · [국가 노래](https://en.wikipedia.org/wiki/Anthem) | 예술 → 고장 옷차림 | 실이 되는 풀 · 물들이는 것 | 1 | 바람에 날리는 깃발 |

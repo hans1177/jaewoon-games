@@ -92,7 +92,7 @@ func open(_j: Dictionary) -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	add_child(hud)
-	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 44 if small else 54))
+	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 52 if small else 54))
 	quit.anchor_left = 1.0
 	quit.anchor_right = 1.0
 	quit.offset_left = -126

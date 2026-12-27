@@ -58,7 +58,7 @@ func open(r: Dictionary) -> void:
 	hud.draw.connect(_draw_hud)
 	add_child(hud)
 	var nar := UISkin.small()
-	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 44 if nar else 54))
+	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 52 if nar else 54))
 	quit.anchor_left = 1.0
 	quit.anchor_right = 1.0
 	quit.offset_left = -126
