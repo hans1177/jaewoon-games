@@ -747,6 +747,10 @@ func _smoke_life() -> Array:
 	check.call("pairs fit", tally[3] <= 10)
 	var TR = load("res://scripts/duel_rules.gd")
 	check.call("duel rank", TR.rank(4, 14).k == "legend" and TR.rank(0, 1).k == "pair" and TR.rank(0, 2).k == "match" and TR.rank(2, 14).k == "bust" and TR.rank(18, 19).v > TR.rank(0, 1).v)
+	var AB = load("res://scripts/album.gd")
+	var sk: String = AB.sketch("lisbon", rg)
+	check.call("album", AB.LANDS.all(func(l): return AB.count(l)[1] >= 8) and sk != "" and AB.step(sk) == 1 and AB.hint(sk) != "" and AB.back() == "europe")
+	G.saga["album"] = {}
 	var LR = load("res://scripts/lineup_rules.gd")
 	var ld: Dictionary = {"theme": "size", "hand": [["zoo_elephant"], []], "line": ["am_hummingbird", "zoo_blue_whale"], "pile": ["zoo_komodo"]}
 	check.call("lineup", LR.spot(ld, "zoo_elephant") == 1 and LR.hint(ld, "zoo_elephant", rg).has(1) and not LR.put(ld, 0, "zoo_elephant", 0) and ld.hand[0] == ["zoo_komodo"] and LR.put(ld, 0, "zoo_komodo", 1) and ld.line.size() == 3)
@@ -2153,6 +2157,44 @@ func _shot_ui(what: String) -> void:
 		ledger_ui.visible = false
 		var tv: Control = market._open_table(what.get_slice("_", 1))
 		tv.auto = what.ends_with("_auto")
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 100
+	elif what.begins_with("album"):   # 촬영: album · album_<대륙> · album_look
+		GameState.new_game("portugal")
+		ledger_ui.visible = false
+		map_btn.visible = false
+		var AB = load("res://scripts/album.gd")
+		var rr := RandomNumberGenerator.new()
+		rr.seed = 5
+		for l in AB.LANDS:
+			for f in AB.book()[l]:
+				for c in AB.book()[l][f]:
+					var z := rr.randf()
+					if z < 0.55: GameState.discovered[c] = true
+					elif z < 0.75: AB.st().sketch[c] = 1
+					if z < 0.18: GameState.reported[c] = true
+		AB.fresh()
+		market.visible = true
+		market.open(GameState.port_id)
+		var av: Control = market._open_album()
+		await get_tree().process_frame
+		if what.contains("_"): av._open(what.trim_prefix("album_").trim_prefix("look_"))
+		if what.begins_with("album_look"): av._look(AB.book()[av.land][av.field][1])
+		wait = 40
+	elif what.begins_with("live_"):   # 촬영: 살아난 그림
+		market.visible = false
+		ledger_ui.visible = false
+		map_btn.visible = false
+		get_viewport().disable_3d = true
+		var bk := ColorRect.new()
+		bk.color = Color(0.035, 0.03, 0.03)
+		bk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(bk)
+		var la = load("res://scripts/live_art.gd").new()
+		var vs := get_viewport().get_visible_rect().size
+		la.setup(what.trim_prefix("live_"), Vector2(vs.y * 0.97 * 0.7, vs.y * 0.97))
+		la.position = (vs - la.size) * 0.5
+		la.demo = true
+		layer.add_child(la)
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 100
 	elif what == "war":   # 촬영: 함대전 첫 파도
 		GameState.new_game("portugal")

@@ -2,8 +2,8 @@ extends "res://scripts/table_game.gd"
 ## 그림 짝 맞추기 화면. 규칙·상대 머리 = pairs_rules.gd. 양옆 화첩에 모은 원화가 꽂힌다.
 const R = preload("res://scripts/pairs_rules.gd")
 const TINT := [Color("5f7f3e"), Color("3f7f78"), Color("3f7f3c"), Color("a8562e"), Color("7a5aa8"), Color("8f6a28"), Color("96713a"), Color("85492a"), Color("3f5aa0"), Color("2f6f8f"), Color("4a7f9f"), Color("8a3f7a")]
-const HAND_SZ := Vector2(142, 196)
-const FLOOR_SZ := Vector2(134, 185)
+const HAND_SZ := Vector2(140, 200)
+const FLOOR_SZ := Vector2(132, 188.6)
 var st := {}
 var tiles := {}              # 카드 번호 → Control
 var art := {}                # 카드 번호 → 원화 id
@@ -71,7 +71,17 @@ func _score() -> void:
 		var ks := R.kans(st.got[w])
 		for k in album[w]:
 			var on := ks.has(k)
-			(album[w][k].get_node("Pts") as Label).text = L.t("TB_PTS", {"n": ks[k]}) if on else ""
+			var near: bool = R.nearly(st.got[w], st.kan).has(k)
+			var pl: Label = album[w][k].get_node("Pts")
+			pl.text = L.t("TB_PTS", {"n": ks[k]}) if on else (L.t("TB_ONE") if near else "")
+			var old: Variant = pl.get_meta("tw") if pl.has_meta("tw") else null
+			if old and is_instance_valid(old): (old as Tween).kill()
+			album[w][k].modulate = Color.WHITE
+			if near:   # 한 장만 더! 두근두근
+				var tw := create_tween().set_loops()
+				tw.tween_property(album[w][k], "modulate", Color(1.55, 1.4, 1.0), 0.32).set_trans(Tween.TRANS_SINE)
+				tw.tween_property(album[w][k], "modulate", Color.WHITE, 0.42).set_trans(Tween.TRANS_SINE)
+				pl.set_meta("tw", tw)
 			var sb: StyleBoxFlat = album[w][k].get_theme_stylebox("panel")
 			sb.border_color = Color(1.0, 0.82, 0.36) if on else Color(0.72, 0.55, 0.26, 0.55)
 			sb.set_border_width_all(2 if on else 1)
@@ -163,7 +173,7 @@ func _play() -> void:
 		flip(tiles[c], true)
 		await pause(0.05)
 	_score()
-	say(L.t("TB_SH_HELLO"), Vector2(500, 112))
+	hello(L.t("TB_SH_HELLO"), Vector2(500, 112))
 	await pause(0.5)
 	while not over and not (st.hand[0].is_empty() and st.hand[1].is_empty()):
 		if await _turn(turn): return
@@ -188,11 +198,11 @@ func _turn(w: int) -> bool:
 			_glow([])
 	else:
 		await pause(0.8)
-		var th := R.think(st, 1, rng, 0.8)
+		var th := R.think(st, 1, rng, float(TEMPER[temper][2]))
 		c = th[0]
 		pick = th[1]
 	st.hand[w].erase(c)
-	await _drop(w, c, pick)
+	var hits := 1 if await _drop(w, c, pick) else 0
 	if not st.pile.is_empty():
 		var p: int = st.pile.pop_back()
 		var t := _tile(p, false)
@@ -202,12 +212,19 @@ func _turn(w: int) -> bool:
 		await pause(0.28)
 		await flip(t, true)
 		await pause(0.18)
-		await _drop(w, p, -1)
+		if await _drop(w, p, -1): hits += 1
+	if hits == 2: _extra(w, "TB_CHAIN")   # 한 차례에 두 번 맞았다
+	if hits > 0 and st.floor.is_empty(): _extra(w, "TB_SWEEP")
 	_lay()
 	_score()
 	return await _kan(w)
 
-func _drop(w: int, c: int, pick: int) -> void:
+func _extra(w: int, k: String) -> void:
+	st.extra[w] = int(st.extra[w]) + 1
+	shout(L.t(k), Vector2(640, 330 if k == "TB_CHAIN" else 400), Color(1.0, 0.84, 0.34) if w == 0 else Color(1.0, 0.50, 0.40))
+	sfx("coin")
+
+func _drop(w: int, c: int, pick: int) -> bool:   # 짝이 맞았나
 	var t: Control = tiles[c]
 	var m := R.same(st.floor, c)
 	t.move_to_front()
@@ -221,7 +238,7 @@ func _drop(w: int, c: int, pick: int) -> void:
 		await pause(0.24)
 		sfx("flop", -4.0)
 		R.drop(st, w, c, pick)
-		return
+		return false
 	var got := R.drop(st, w, c, pick)
 	# 두 원화가 가운데에서 나란히 붙는다
 	var n := got.size()
@@ -239,6 +256,7 @@ func _drop(w: int, c: int, pick: int) -> void:
 	for x in got: go(tiles[x], _album_at(w, x), 0.34, 0.26)
 	await pause(0.3)
 	mood("calm")
+	return true
 
 func _kan(w: int) -> bool:
 	var ks := R.kans(st.got[w])
@@ -272,7 +290,8 @@ func _end(w: int) -> void:
 	mood("smile" if w == 1 else ("tense" if w == 0 else "calm"))
 	sfx("win" if w == 0 else ("lose" if w == 1 else "paper"))
 	if w == 0: won.emit()
-	record("pairs", 1 if w == 0 else (-1 if w == 1 else 0), pts)
+	record("pairs", 1 if w == 0 else (-1 if w == 1 else 0), pts, st.got[0].map(func(x): return art[x]))
+	if w == 0: await gift()
 	if auto: return
 	var r := await ask(L.t(["TB_WIN", "TB_LOSE"][w]) if w >= 0 else L.t("TB_DRAW"), L.t("TB_RESULT", {"n": pts, "all": int(GameState.saga.table.pairs.get("pts", 0))}), [L.t("TB_AGAIN"), L.t("CLOSE")])
 	if r == 1: closed.emit()
