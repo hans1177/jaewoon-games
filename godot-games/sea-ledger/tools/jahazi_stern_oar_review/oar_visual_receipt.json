@@ -1,0 +1,61 @@
+{
+  "status": "Visible scoped cosmetic shape/material improvement for supervisor; whole original ship remains stylized",
+  "engine": "Godot4.3 official 77dcf97d8 Compatibility llvmpipe",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "candidate_sha256": "3d4f0df25cd128714b3039cf83e8aad62bbcd9a7642271b2d11abc442dd10fc5",
+  "geometry_receipt_sha256": "c07116945d41247e3181f0b4d1512b6e837ca8afab17157314d4d0bc28c96d90",
+  "fixture_sha256": "55e14e136659592ec0ec65f16dc94beefefe4d3eb5cb6c6b10aef26cc7c98eac",
+  "oar_shader_sha256": "0c170db0ad2af2cf60c47d6e6e0e0ddaf3bf71af25a62e783e98fae40e92e1b9",
+  "same_hull_material": "V3 hull material #22419 applied identically, original bow retained (bow HOLD separate #22431)",
+  "native_geometry": {
+    "all_other_mesh_arrays_transforms_exact": 17,
+    "original_tiller36tri_corner_bytes_exact": true,
+    "original_upper9_positions_exact": true,
+    "refined_steering_visual_triangles": 108
+  },
+  "images": {
+    "jahazi_oar_after_full.png": "05dc6ed61256b2e36cc8dbcc937d33283726418a2a88bc0b172a8ad55d3e5750",
+    "jahazi_oar_before_stern.png": "e35ab0a4f6f91adf926221c59040a780b8a26f5d749081b19f36c53730f26356",
+    "jahazi_oar_after_stern.png": "547c11648b8f539779b77a43430fdf0eaaff951944b99ecf9be263b3caf0f32f",
+    "jahazi_oar_before_full.png": "0cf4e8fa9bd2ecfbd06c4ac338eb9d1280ac7e8c97c584520b03871ada864e4f"
+  },
+  "pairs": {
+    "full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 780,
+      "changed_pixels_over8": 762,
+      "max_delta": 121,
+      "bbox_delta_over8_exclusive": [
+        258,
+        469,
+        296,
+        534
+      ]
+    },
+    "stern": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 8190,
+      "changed_pixels_over8": 7881,
+      "max_delta": 172,
+      "bbox_delta_over8_exclusive": [
+        216,
+        343,
+        337,
+        539
+      ]
+    }
+  },
+  "visual_conclusion": "Actual close shows former thick round cylinder changed to tapered flattened aged wood paddle-like silhouette with original tiller and mounted upper shaft retained. Whole source remains stylized: flat canopy, simple posts/boxes, original bow and exposed teal overlap unchanged. Design inference only, not exact historical equipment or actual mechanical/physics/gameplay behavior. No production/game/device/commercial approval."
+}

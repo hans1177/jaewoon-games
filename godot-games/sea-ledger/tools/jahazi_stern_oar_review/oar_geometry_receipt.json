@@ -1,0 +1,63 @@
+{
+  "source_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "candidate_sha256": "3d4f0df25cd128714b3039cf83e8aad62bbcd9a7642271b2d11abc442dd10fc5",
+  "source_mesh_index": 14,
+  "source_mesh_name": "jahazi aft steer oar and horizontal tiller",
+  "source_material_index": 7,
+  "old_steering_visual_triangles": 18,
+  "new_steering_visual_triangles": 108,
+  "new_vertices": 56,
+  "original_upper_attachment_9_positions_exact": true,
+  "original_upper_mount_region_t0_to_024_preserved_radius": true,
+  "original_axis_upper_lower_centers": [
+    [
+      0.0,
+      3.949999968210856,
+      0.9500000013245476
+    ],
+    [
+      0.0,
+      3.3799999554951987,
+      -0.21999999549653795
+    ]
+  ],
+  "original_bottom_center_preserved": true,
+  "original_tiller_arms36tri_corner_bytes_exact": true,
+  "original_binary_prefix_all_other_nodes_meshes_images_materials_exact": true,
+  "blade_profile_t_transverse_axis_scales": [
+    [
+      0.0,
+      1.0,
+      1.0
+    ],
+    [
+      0.24,
+      1.0,
+      1.0
+    ],
+    [
+      0.36,
+      0.52,
+      0.52
+    ],
+    [
+      0.58,
+      0.16,
+      0.84
+    ],
+    [
+      0.88,
+      0.14,
+      1.01
+    ],
+    [
+      1.0,
+      0.1,
+      0.7
+    ]
+  ],
+  "original_diameter_m": 0.2560500204563141,
+  "candidate_lower_blade_transverse_thickness_m": 0.035847002863883974,
+  "candidate_lower_blade_broad_width_m": 0.2626002499226092,
+  "design_limit": "Visual inference: credible flattened wooden steering-paddle silhouette, source original attachment and axis retained, no real mechanical performance/rig/pivot/physics/navigation claim. Original bow HOLD not included."
+}
