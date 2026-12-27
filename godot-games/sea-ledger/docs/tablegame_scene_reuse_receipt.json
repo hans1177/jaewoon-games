@@ -1,0 +1,88 @@
+{
+  "source_commit": "d4f31776f3f93f4837dae0060dd11475be4c87c8",
+  "source_license_record": "ASSET_SOURCES.md: 발견 연출 원화 22쌍, ChatGPT 직접 제작 (#22286, #22299, #22300, #22303, #22304), Steam AI disclosure required.",
+  "operation": "Exact existing project-owned 1920x1080 source -> 1600x900 Lanczos resize, RGB WebP quality 94 method 6. No crop, invented content or compositing.",
+  "files": [
+    {
+      "output": "assets/tablegame/scene_land.webp",
+      "source": "assets/reveal/zoology_bg.webp",
+      "source_git_blob": "e31ff6f63cf9255bb32797122cb2149f4f267ae3",
+      "source_sha256": "68924104c678fff27133a99d0567c1b75251d1b62ed6e22bb76e189ed9d42c3b",
+      "output_git_blob": "1dad5d2ab6e2d064c22fd5ba85c1febdd020fb35",
+      "output_sha256": "6e4d026f6e5176c5a9e2576b010059376e64cc01e8d592c6aa310303775e8bbf",
+      "bytes": 208300,
+      "dimensions": [
+        1600,
+        900
+      ],
+      "reason": "Living terrain: unoccupied forest, natural wet ground and vegetation; no culture-specific figures or symbols."
+    },
+    {
+      "output": "assets/tablegame/scene_treasure.webp",
+      "source": "assets/reveal/mystery_bg.webp",
+      "source_git_blob": "061e77f15ffbf6927bd74896185016ddbb8a56d9",
+      "source_sha256": "b914d9e045248ced7f1b2d497d446f8829fc10b398437e5418a7c64d9e9a575f",
+      "output_git_blob": "0cc72a41c2f55eeb0c9428cdafd516d26b5d500a",
+      "output_sha256": "5f5bfe3bf5cd7010c24b71a2bc52a1b3bfb3caf23543c29e8c8a836d72751366",
+      "bytes": 207944,
+      "dimensions": [
+        1600,
+        900
+      ],
+      "reason": "A chest in a recessed, candle-lit storage chamber, dark center for the card spread."
+    },
+    {
+      "output": "assets/tablegame/scene_lost.webp",
+      "source": "assets/reveal/lost_bg.webp",
+      "source_git_blob": "11312d3fe813a34f7e2ad66904b2e71798f09917",
+      "source_sha256": "548b054062fa9bcc88921c21f90e69e2c4323c1ed0a9e28814c272b4e9c83b7c",
+      "output_git_blob": "794f8a33a380665ddd9832d01c603bd3e306e664",
+      "output_sha256": "d020fd15ec82bd8571c0ae5d723bed0fcad539e02916e14390c97d8fd999607c",
+      "bytes": 385876,
+      "dimensions": [
+        1600,
+        900
+      ],
+      "reason": "Weathered stone ruins of an unspecified era; no national flag, figure or recognizable specific landmark."
+    },
+    {
+      "output": "assets/tablegame/scene_sky.webp",
+      "source": "assets/reveal/astronomy_bg.webp",
+      "source_git_blob": "561002b18a06104b027e43810df5d7d277a3fd9e",
+      "source_sha256": "4b2ed08f118ffc9845732564002c06bcc9ea667ceb101861c9ddfcd473b2c2e1",
+      "output_git_blob": "ca5b0845e5994d1be7e811ec04b89a28b10c6b50",
+      "output_sha256": "81044dc5bc539a8349da5a94e0acb082c6733cc85831853a54a92cd510dfec98",
+      "bytes": 205378,
+      "dimensions": [
+        1600,
+        900
+      ],
+      "reason": "Starry sky, armillary sphere and books of contemplation; the hanging cloth bears decorative sun/crescent/stars (astronomical motif), not a named national flag. Reviewer should confirm its neutral interpretation."
+    },
+    {
+      "output": "assets/tablegame/combo_route.webp",
+      "source": "assets/reveal/navigation_bg.webp",
+      "source_git_blob": "197d17b705fc1aa47ed48a150e3fd2d1d1cff8d5",
+      "source_sha256": "69eb164e16bd65b35ead0623840ebd28643b7dda13476ef4f25085693e4abf05",
+      "output_git_blob": "c8ffef771b318a916006b3df50512b65378a0b53",
+      "output_sha256": "1615f3d387ac8ef5c05f4c89601fe969946f9320c683504db56b42262d5d8d35",
+      "bytes": 115268,
+      "dimensions": [
+        1600,
+        900
+      ],
+      "reason": "Compass, hand-drawn charts and sea through ship window: planning a route."
+    }
+  ],
+  "hold": [
+    "scene_herb: outdoor herb garden required (existing medicine is indoor apothecary)",
+    "scene_star: star-guided navigation at sea required (existing astronomy observation terrace is not navigation)",
+    "combo_key",
+    "combo_wind",
+    "combo_cargo",
+    "combo_discovery",
+    "combo_city",
+    "combo_gold",
+    "post/box.webp (port mail cubbies not warehouse shelves)"
+  ]
+}
