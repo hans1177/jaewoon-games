@@ -1,0 +1,49 @@
+{
+  "id": "gum_arabic",
+  "triangles": 5602,
+  "meshes": 7,
+  "materials": 7,
+  "images": 12,
+  "bytes": 1080864,
+  "sha256": "707b24cb76a8ff61c6d937084d01c15246f1143c1357a74d00a0f5d9418aee77",
+  "git_blob": "843d085810d6ca85bb915f540a6bcef1b4687c52",
+  "front_axis": "+X",
+  "degenerate_raw_triangles": 0,
+  "invalid_normals": 0,
+  "native_show_model_headless": true,
+  "native_raster": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "size": [
+      512,
+      512
+    ],
+    "exit_code": 0,
+    "isolated_exact_source_modelview": true,
+    "comparison": "prior V3 versus V4 reviewed actual raster, private evidence available to reviewer",
+    "visual_corrections": [
+      "node transform baked for true model bounds; height .720399 to .444231 m",
+      "cloth texture finer, resin tears inward and no visible breakthrough",
+      "sack and scoop grounded, no visible floating"
+    ]
+  },
+  "adoption": "HOLD - director review only, inactive candidate path",
+  "exact_source_catalog_blob": "167b054635911adc9929a2fa4864b3f43a6f3064",
+  "source_reference": {
+    "original_art_pr": 22407,
+    "original_art_blob": "a9a3f1bb86029d472a7c0041aeb6e5613e06ec1a",
+    "legacy_glb_blob": "6bef9847e1da24c83116783e271b4c9f57903045",
+    "historical_material_comparator": "https://www.fao.org/4/v9236e/v9236e.pdf#page=21",
+    "description": "Open coarse cloth sack and carved wooden scoop of irregular matte amber gum tears; no modern packaging."
+  },
+  "source_modelview_blob": "f33dda79500bb4258b14af21fefa9e5d5ec6ba75",
+  "notes": [
+    "Actual authored meshes with embedded PBR texture maps, seven surfaces/materials. No runtime registration, product metadata, economic changes, game save or additional CI.",
+    "A prior Godot derived LOD warning was observed; exact raw triangle area and raw/imported normals all valid. Raw counts unchanged. Native V4 exact ModelView raster EXIT0; software raster, no mobile device performance claim.",
+    "Stylized 3D candidate only, not photoreal or commercial-final. Director adoption required."
+  ]
+}
