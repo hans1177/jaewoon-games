@@ -445734,6 +445734,58 @@
       "impactComponents": null,
       "createdAt": "2026-12-27T14:35:06.935Z",
       "updatedAt": "2026-12-27T14:35:06.935Z"
+    },
+    {
+      "id": "sys-qa-source-sync-877a3968e8bcb8aac562acb5",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/gfx_panel.gd",
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/scripts/hunt_view.gd",
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/quiet.gd",
+        "godot-games/sea-ledger/scripts/title_ui.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:baeb66b3eb31c5c7865a081c8a9ae7cc8f6b1ae2",
+        "qa-auto-source-head:94f846d693de7c9faadd094568e264f6b7701251",
+        "qa-auto-source-blob:87df8c12ead63e659d2a89723d3fdcb0dd2c0a13:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:3bcbe289e6db606b66a26ed4f1d47392c2a3aff4:godot-games/sea-ledger/scripts/gfx_panel.gd",
+        "qa-auto-source-blob:f81c8b44cef5c7221abb50b9b3b029ea9b3d75e9:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:9b80facdcf4b5fc1f05958b11e93176ca85bc7ea:godot-games/sea-ledger/scripts/hunt_view.gd",
+        "qa-auto-source-blob:08daea8717727d9204276d253bfc9b1eb4232931:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:e7578dfb200c6c4f83c38454e3944221395544e6:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:b839ee56a03e10f2720a92f05acd5dd13d87fd69:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:bdf7d24b7171eedc5cc406e8efeed3e842eac393:godot-games/sea-ledger/scripts/quiet.gd",
+        "qa-auto-source-blob:387ed8276b8a01bc3fc9e02859a02332a6c00804:godot-games/sea-ledger/scripts/title_ui.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -448348,6 +448400,11 @@
       "createdAt": "2026-12-24T12:12:39.000Z"
     },
     {
+      "runId": "51584316046",
+      "head": "b2ea3b69c36a6f6599c306039a9f520edb7231a1",
+      "createdAt": "2026-12-24T12:23:54.000Z"
+    },
+    {
       "runId": "51585310818",
       "head": "e6b3b5d19c37a4b6d297f7e33358e41d6f3ec7d4",
       "createdAt": "2026-12-24T12:30:05.000Z"
@@ -449376,6 +449433,11 @@
       "runId": "52120322614",
       "head": "f3c887b3ea24d06e1dde27a37d26440c1bf95626",
       "createdAt": "2026-12-27T14:07:50.000Z"
+    },
+    {
+      "runId": "52128086068",
+      "head": "94f846d693de7c9faadd094568e264f6b7701251",
+      "createdAt": "2026-12-27T15:11:09.000Z"
     }
   ]
 }
