@@ -1,0 +1,90 @@
+{
+  "base": "5e6413d12d22e247082acde4bf397ed222b9e749",
+  "stage": "Verified first representative 24 source contact; further 90+30 review running",
+  "policy": "EXCLUDE means candidate from future active adoption/role replacement review only; do not delete physical source, change save ID/index, story mapping, avatar approval, or runtime. HOLD means more role review required. Existing active game remains unchanged until director approves exact remap and replacement. Low resolution alone not exclusion; 350x460 hero selection source retained pending full review.",
+  "counts": {
+    "hero_slots": 90,
+    "crew": 52,
+    "npc": 234,
+    "cast_roles": 60,
+    "unique_referenced_webp": 376,
+    "missing_existing": 0,
+    "duplicate_blob_sha": 0,
+    "duplicate_cast_identity_slots": 2,
+    "combat_enemy_portrait_mapping": "absent (not yet allocated asset IDs)"
+  },
+  "entries": [
+    {
+      "nation": "france",
+      "role": "mentor",
+      "character": "드 몽클레르 백작",
+      "path": "assets/portraits/npc/event_europe_07.webp",
+      "source_git_blob": "d69b41d2b876a8cee5f8e7aa85ffb1cde631d64f",
+      "status": "HOLD_IDENTITY_DUPLICATE",
+      "reason": "Same file as New Spain creditor; retain French mentor candidate until director assigns distinct replacement, no shared-file overwrite."
+    },
+    {
+      "nation": "new_spain",
+      "role": "creditor",
+      "character": "돈 페르난도",
+      "path": "assets/portraits/npc/event_europe_07.webp",
+      "source_git_blob": "d69b41d2b876a8cee5f8e7aa85ffb1cde631d64f",
+      "status": "EXCLUDE_ROLE_ALIAS",
+      "reason": "Same exact file as France mentor; independent named Spanish merchant should use separate approved ID. Do not overwrite existing shared source."
+    },
+    {
+      "nation": "portugal",
+      "role": "creditor",
+      "character": "두아르트 코엘류",
+      "path": "assets/portraits/npc/jobs_europe_10.webp",
+      "source_git_blob": "a45d389af5e202a935e74a96124fc929178d5a3d",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "Story Casa da India accountant; actual portrait shows open medical tool case and generic scholar, not accountant."
+    },
+    {
+      "nation": "portugal",
+      "role": "rival",
+      "character": "누누 코엘류",
+      "path": "assets/portraits/npc/event_europe_med_bg_11.webp",
+      "source_git_blob": "f9697f2d9628a0b04cf6f4e021aa6212593ecd6c",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "Actual portrait features conspicuous fleur-de-lis heraldic garment behind/near subject; role is Lisbon rival, red-anchor clasp is absent in visible source. Specific heraldic design must be reviewed, not assumed nationality."
+    },
+    {
+      "nation": "korea",
+      "role": "creditor",
+      "character": "허 첨지",
+      "path": "assets/portraits/npc/jobs_east_asia_19.webp",
+      "source_git_blob": "4976578dc9674024764971703a264745b4dca601",
+      "status": "EXCLUDE_ROLE_MISMATCH",
+      "reason": "Story Dongnae merchant innkeeper; actual portrait antique scholar with botanical specimen and magnifier. Generic role and style conflict."
+    },
+    {
+      "nation": "korea",
+      "role": "rival",
+      "character": "허윤",
+      "path": "assets/portraits/npc/event_east_asia_10.webp",
+      "source_git_blob": "35d39273c045a5aa04962ae267a51ac8d6067d83",
+      "status": "HOLD_ROLE_MISMATCH",
+      "reason": "Story Heo Yun merchant rival; actual generic East Asian navigator with ornate garment/compass and harbor backdrop, not clear Joseon merchant role. Do not infer ethnicity from face."
+    },
+    {
+      "nation": "malabar",
+      "role": "keeper",
+      "character": "라마",
+      "path": "assets/portraits/npc/event_middle_east_02.webp",
+      "source_git_blob": "9528c2d81af4fbc6b5160b2bdd5bc4517fcfd905",
+      "status": "HOLD_CULTURE_ROLE",
+      "reason": "Story Rama local keeper; actual generic middle_east source shows ornate wrapped headwear/garment and no local Malabar role cue. Cultural uncertainty, not proof of wrong ancestry."
+    },
+    {
+      "nation": "new_spain",
+      "role": "rival",
+      "character": "이사벨 페르난도",
+      "path": "assets/portraits/npc/jobs_new_world_07.webp",
+      "source_git_blob": "01de2d1d19e01c3f94c1d9192b7a42d320922d0a",
+      "status": "HOLD_ROLE_MISMATCH",
+      "reason": "Story Isabel Fernando competing merchant; actual generic artisan with tools, role/period clothing needs story-specific reviewer. No ethnicity inference."
+    }
+  ]
+}
