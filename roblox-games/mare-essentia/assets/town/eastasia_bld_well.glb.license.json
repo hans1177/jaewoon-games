@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/eastasia_bld_well",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 146180,
+  "triangles": 248,
+  "sourceSha256": "536a28f9f73f9b374fc5e8e006bcd57bf54e51b4572cc1f04fab6a59082e1811",
+  "sha256": "536a28f9f73f9b374fc5e8e006bcd57bf54e51b4572cc1f04fab6a59082e1811",
+  "sourceGitBlobSha1": "c8b679e98fd3dddb950f9b702beb213f6f94a8e0",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "5444cc8057cedb2671aba392a51a2f6b771c8157",
+  "workflowRun": "52076590099",
+  "params": {
+    "port": "eastasia",
+    "style": "eastasia",
+    "kind": "bld_well"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 248,
+    "bytes": 146180
+  }
+}
