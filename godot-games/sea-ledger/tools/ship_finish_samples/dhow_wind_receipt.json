@@ -1,0 +1,92 @@
+{
+  "source_sha256": "871744c3415f4ce3c9f73bcb399fc190ed1b47823a71c3a35a28d2b7cd72f802",
+  "masked_sha256": "5387d75200ef7cb95309aec118ba45a64542647f4698dde231f24f81ae886242",
+  "source_bin_prefix_exact": true,
+  "components": [
+    {
+      "component": 0,
+      "vertices": 210,
+      "boundary": 57,
+      "rig_frozen": 37,
+      "zero_mask": 57,
+      "movable": 153,
+      "max_weight": 1.0,
+      "motion_normal": [
+        -0.15061137036817632,
+        0.9885930482841867
+      ]
+    },
+    {
+      "component": 1,
+      "vertices": 210,
+      "boundary": 57,
+      "rig_frozen": 37,
+      "zero_mask": 57,
+      "movable": 153,
+      "max_weight": 1.0,
+      "motion_normal": [
+        0.15061137393149177,
+        0.9885930477413182
+      ]
+    }
+  ],
+  "rig_triangles": 440,
+  "phases": 49,
+  "anchor_drift_max": 0.0,
+  "max_displacement": 0.6309413087019071,
+  "scope": "Exact Dhow derived additive mask, 2 lateen sails only; #22385 entire fragment byte-identical; #22302 motion function same. Native isolated fixture, not actual live game/hardware. No extra geometric fraying, wind rules, gameplay, or main merge. Source rig existing gaps remain; no full rig collision proof.",
+  "source_json_equal_after_only_additive_mask_diff": true,
+  "original_bin_prefix_bytes": 765192,
+  "masked_bin_bytes": 771912,
+  "repeat_bytes_exact": true,
+  "engine": "Godot 4.3.stable.official.77dcf97d8 Compatibility Mesa llvmpipe",
+  "actual_import_non_color_mesh_arrays_and_transform_mismatches": 0,
+  "native_captures": 9,
+  "native_exit": 0,
+  "pixel_stats": {
+    "pc_static_vs_pc_calm": {
+      "diff_any": 0,
+      "diff_gt3": 0,
+      "max": 0
+    },
+    "pc_calm_vs_pc_reduced": {
+      "diff_any": 0,
+      "diff_gt3": 0,
+      "max": 0
+    },
+    "pc_phase1_vs_pc_phase2": {
+      "diff_any": 107853,
+      "diff_gt3": 41497,
+      "max": 101
+    },
+    "pc_no_sail1_vs_pc_no_sail2": {
+      "diff_any": 0,
+      "diff_gt3": 0,
+      "max": 0
+    },
+    "phone_phase1_vs_phone_phase2": {
+      "diff_any": 27133,
+      "diff_gt3": 9539,
+      "max": 98
+    }
+  },
+  "outside_sail_contribution_union_changed": 0,
+  "sail_contribution_union_px": 120141,
+  "captures_sha256": {
+    "pc_calm.png": "13eaa47e930f196055a0e1a796ff97f50eef18de69fdbf66fcd97944f04cd64f",
+    "pc_phase2.png": "985dadcb0f0afa6d0803b5a34ff8429e3888c64d0b9ed4f2bce57156d3c54eb5",
+    "phone_phase1.png": "1efb573bfe117262e6b9004f2e972f0af9516e9854d868bc7f13bf7b510dd083",
+    "pc_static.png": "13eaa47e930f196055a0e1a796ff97f50eef18de69fdbf66fcd97944f04cd64f",
+    "pc_reduced.png": "13eaa47e930f196055a0e1a796ff97f50eef18de69fdbf66fcd97944f04cd64f",
+    "dhow_wind_native_comparison.png": "218620e9d5bbb00eb517da6cea9818be7468a6774d39137a7baa678af9b79922",
+    "pc_phase1.png": "7de38dd51e92dc3bd38f56086ee498a9c46a6416299a9d7f6d8695531bfd9673",
+    "pc_no_sail2.png": "8e01114ffb070932631f0d4aa74ee9212d0647a9384229d4d3606484b656c25b",
+    "phone_phase2.png": "ba82d9e7df7c148f4594a40624f4f51d313e89c5bc98b1ed1e46e4f5d1c1847f",
+    "pc_no_sail1.png": "8e01114ffb070932631f0d4aa74ee9212d0647a9384229d4d3606484b656c25b"
+  },
+  "source_files_git": {
+    "prepare_dhow_wind.py": "c0d00331ba5aae0e2d52bb1776ff23be1f36dc49",
+    "dhow_sail_wind.gd": "2fc20a497b01a92b23b0fc5a41af1cc2c78d239d",
+    "dhow_sail_wind.gdshader": "fb8dba9a00904a6571211c73033992bd52fcd2ec"
+  }
+}
