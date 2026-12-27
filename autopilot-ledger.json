@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798399738441,
+      "lastAt": 1798412944928,
       "pending": true,
-      "lastSha": "c68dad37dc11d5c909c29715b3080eac3cd80ffb",
+      "lastSha": "4f2a0311d44413d154c1a911704b0b58d08a2ce6",
       "runs": 26,
       "ema": 0.999,
       "failStreak": 10,
@@ -741,7 +741,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:ui",
     "mare-essentia:town",
     "mare-essentia:health",
@@ -752,10 +751,11 @@
     "mare-essentia:ui",
     "mare-essentia:health",
     "mare-essentia:town",
-    "mare-essentia:portcompare"
+    "mare-essentia:portcompare",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798405671400,
-  "lastDecisionAt": 1798405671400,
+  "lastDispatchAt": 1798412944928,
+  "lastDecisionAt": 1798412944928,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
