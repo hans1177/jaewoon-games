@@ -1,0 +1,40 @@
+{
+  "caravel": {
+    "baseline_off": {
+      "changed": 3,
+      "gt4": 3,
+      "max": 54,
+      "mean_foreground": 0.0009487171467592448,
+      "p95_foreground": 0.0
+    },
+    "off_on": {
+      "changed": 59241,
+      "gt4": 13114,
+      "max": 38,
+      "mean_foreground": 1.3746772450366107,
+      "p95_foreground": 6.0
+    },
+    "silhouette_xor_off": 0,
+    "silhouette_xor_on": 0,
+    "coverage": 95919
+  },
+  "carrack": {
+    "baseline_off": {
+      "changed": 2,
+      "gt4": 2,
+      "max": 91,
+      "mean_foreground": 0.0013083690503045342,
+      "p95_foreground": 0.0
+    },
+    "off_on": {
+      "changed": 48324,
+      "gt4": 11289,
+      "max": 85,
+      "mean_foreground": 1.3068351003834875,
+      "p95_foreground": 6.0
+    },
+    "silhouette_xor_off": 0,
+    "silhouette_xor_on": 0,
+    "coverage": 88660
+  }
+}
