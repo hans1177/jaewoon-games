@@ -1,0 +1,76 @@
+{
+  "motif_source": "#22489 exact original caravel lion Git ae50d6bab5c42c6916c38cb1fdb62ce4d1c81bfa, source SHA 1a3ca95fdc3aa533537f91fdc3bdde5220067d9d6ffd7646691f3ee895e57e7d",
+  "geometry": "new original Blender sculpt construction, voxel union skull, tapered mane; source inspiration only. All decorative, no operational parts",
+  "texture": {
+    "license": "Official Poly Haven public assets, CC0 https://polyhaven.com/license",
+    "author": "Rob Tuytel",
+    "raw": {
+      "asset": "fine_grained_wood",
+      "kind": "Diffuse",
+      "file": "fine_grained_wood_diffuse_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fine_grained_wood/fine_grained_wood_col_1k.jpg",
+      "official_md5": "3db9decdde678e087e67ff99d30c0a73",
+      "local_md5": "3db9decdde678e087e67ff99d30c0a73",
+      "sha256": "d171f45ef01bc6e239b00dfaa4961bcd27f7d8e93e3962da3bd3d0ce703d802c",
+      "bytes": 336305,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "mode": "RGB"
+    },
+    "derived_exact": {
+      "file": "fine_grained_wood_near_albedo.webp",
+      "bytes": 716858,
+      "sha256": "8797fd9568d4177a281e4218faec092126f2e9526b50a678aff61c1c14bc4a3f",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    "tint": {
+      "source": "Poly Haven (CC0) fine_grained_wood Rob Tuytel, source pack #22424",
+      "url": "https://polyhaven.com/a/fine_grained_wood",
+      "pack_sha256": "5d768f9edc88765fd8d727b654b267bc89810d4860bea3a9ad51fb74827ac614",
+      "albedo_webp_sha256": "8797fd9568d4177a281e4218faec092126f2e9526b50a678aff61c1c14bc4a3f",
+      "derivation": "measured percentile normalized actual fine grain photo luminance, historical-inspired tint; not arbitrary grime; no external model"
+    },
+    "final_maps": {
+      "worn_gold.png": "ebfbd6b553952117ab9ca13ecbd02bbe9fb9d6392bba044c626121fcde98c668",
+      "mount_dark.png": "e08b7c16318df30691e438cbbba70a6c30a66efcbcaaf33501070f1c6fd69fba",
+      "carved_aged.png": "ac2ca2fd13770facc5115dac91f53e099088d9a89f4ea9b189312f270d89afcf"
+    }
+  },
+  "asset": {
+    "glb_sha256": "e32628c6a78d7fa8b0e27345cca1f4d97e26e62ce477fa0ce24fcbed242079c8",
+    "bytes": 1140748,
+    "tris": 9208,
+    "meshes": 4,
+    "images": 3
+  },
+  "native_engine": "Godot4.3.stable.official.77dcf97d8",
+  "native_exit0_frames": {
+    "caravel_carved_whole.png": "c7eb8672b0d68cc69e418ee2fd06bcb21afe4726d2a6c63be8f6b6429eabdcb4",
+    "caravel_carved_opposite.png": "1afec83a0db2f84284c15df3ef17a6b1ec151fd5991adab90cf47dc409ceab6f",
+    "caravel_carved_close.png": "a48af596a4a598978aa1057c6478b50b9392bdd57b9a1e0197ff01334f2acf68",
+    "caravel_lion_direct_mount_close.png": "9c478a3f18a3961cad87f59dc5fe91e1a1d047043363bc608c71d7e2eb8ea240",
+    "caravel_stock_close.png": "e76b758f73d0fd2e01ecebc9cf1592be218fba2ee1b87e517fc4e2645e396a18",
+    "lion_carved_candidate_face.png": "bad0d88f6b7db5069f04a50ae8b71a49a0cbd7fa64fd66edf549a92fa66f761f",
+    "lion_carved_candidate.png": "19e65743925deb296449e57e958d87a71eaa6e76c4d51fa5b18987e639caf690",
+    "lion_face.png": "d2356d4f264fa435d17c1b52065fa15329ce04adb350ac138f233b1f23a9053d",
+    "lion.png": "b65fb4a966c67fc9e1d837348beb8ae84edb2f16a16214008f5efe1a90178556"
+  },
+  "mount": {
+    "caravel_exact": "5b5191ad6336e6bf5dd80412a6601bdbc5287f271969398b6502211545edfcb4",
+    "original_geometry_untouched": true,
+    "raw_upper_stem_vertex": [
+      19.13233,
+      4.219945,
+      0
+    ],
+    "scale": 0.7488745199623,
+    "yaw": 90,
+    "source_model_root_identity_child": true
+  },
+  "verdict": "HOLD commercial quality and mount fit. New face clearer, actual wood grain; still bear-like face, eyes shallow/hidden, blocky repetitive mane, visible stock stem projects below. No quantitative contact/collision check. Isolated stock material fixture, not active director shader or game."
+}
