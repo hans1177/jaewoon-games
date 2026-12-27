@@ -95,7 +95,8 @@ func _ready() -> void:
 	bubble.add_theme_color_override("font_color", Color(1, 0.95, 0.85))
 	bubble.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
 	bubble.add_theme_constant_override("outline_size", 6)
-	bubble.text = L.t("HAG_TALK_START")
+	var inner: String = GameState.Tongues.mutter(pid)   # 장사 말을 알면 상인의 혼잣말이 들린다
+	bubble.text = L.t("HAG_TALK_START") + ("\n" + inner if inner != "" else "")
 	left.add_child(bubble)
 	# 가운데: 금박 테두리 회전판 상자
 	cabinet = PanelContainer.new()

@@ -92,10 +92,10 @@ func _ready() -> void:
 			var bot = load("res://scripts/playtest_bot.gd").new()
 			add_child(bot)
 			var all_ok := true
-			for nid in GameState.data.get("Nations", {}).keys():
+			for nid in (OS.get_environment("NAT").split(",") if OS.get_environment("NAT") != "" else GameState.data.get("Nations", {}).keys()):
 				var res: Dictionary = bot.run(str(nid))
 				print("PLAYTEST " + JSON.stringify(res))
-				all_ok = all_ok and str(res.stuck).contains("Q_UNPORTED")
+				all_ok = all_ok and GameState.quests_done.has("pr_%s_4" % nid)
 			print("PLAYTEST_SUMMARY prologue_reachable=%s" % all_ok)
 			get_tree().quit()
 			return
@@ -1885,6 +1885,9 @@ func _shot_ui(what: String) -> void:
 			if cinema:
 				cinema.t = 9.0   # 촬영: 장면이 무르익은 때로
 			wait = 14
+	elif what.begins_with("found_"):   # 촬영: found_분류-분류-… — 발견 장면을 5.5초씩 이어 튼다
+		_show_found(Array(what.trim_prefix("found_").split("-")), layer)
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 100000
 	elif what.begins_with("reveal_"):   # 촬영: reveal_진행(0~1.2) — 지식카드 분류 22가지 발견 연출 모아 보기
 		var FX = load("res://scripts/reveal_fx.gd")
 		var g := GridContainer.new()
@@ -1907,13 +1910,14 @@ func _shot_ui(what: String) -> void:
 			v.add_child(bg)
 			var card := ColorRect.new()
 			card.color = Color(0.20, 0.13, 0.09)
-			card.size = Vector2(76, 104)
-			card.position = Vector2(162, 60)
+			card.size = Vector2(81, 111)
+			card.position = Vector2(79, 61)
 			v.add_child(card)
 			var x = FX.new()
 			v.add_child(x)
 			x.start(f, Rect2(card.position, card.size))
-			if not x.OVER.has(x.kind): v.move_child(x, 1)
+			v.move_child(x, 1)
+			v.add_child(x.front)
 			x.set_process(false)
 			x.t = float(what.get_slice("_", 1)) * FX.SECONDS
 			var t := Label.new()
@@ -1942,6 +1946,18 @@ func _shot_ui(what: String) -> void:
 		market._work({"kind": wk[1], "good": wk[2], "from": "timber", "ings": ["fish", "salt", "olive_oil"], "title": "%s · %s" % [L.t("LF_SHOP") if wk[1] == "craft" else L.t("LF_COOK") if wk[1] == "cook" else L.t("FM_" + wk[1].to_upper().replace("ORCHARD", "HARVEST")), GameState.good_name(wk[2])], "life": "harvest", "done": func(): return ["", {}]})
 		market.get_child(market.get_child_count() - 1).auto = true
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 75
+	elif what.begins_with("talk_"):   # 촬영: talk_항구_익힘점수[_quiz]
+		var tp := what.split("_")
+		GameState.new_game("portugal")
+		GameState.port_id = tp[1]
+		market.visible = true
+		market.open(tp[1])
+		market.tab = "talk"
+		GameState.saga["tongues"] = {"xp": {GameState.Tongues.of_port(tp[1]): int(tp[2])}, "day": {}}
+		var tl: Array = GameState.Tongues.tips(tp[1])
+		market._said = {"port": tp[1], "who": tl[1].who, "text": tl[1].text}
+		if tp.size() > 3: market._quiz = GameState.Tongues.quiz(tp[1], market._rng_talk())
+		market.refresh()
 	elif what.begins_with("fish") or what.begins_with("hunt"):   # 촬영: fish·fish_haul·fish_deck·hunt·hunt_kill
 		GameState.new_game("portugal")
 		set_physics_process(true)
@@ -2170,3 +2186,16 @@ func _quay_restore_market()->void:
 	# Existing market panel, not open() or transactions: no save/economy mutation.
 	if docked and near_port=="lisbon" and GameState.port_id=="lisbon" and rendered_port_id=="lisbon" and is_instance_valid(market) and market.port_id=="lisbon" and not _quay_other_modal() and not GameState.no_save:
 		market.visible=true
+
+func _show_found(fields: Array, layer: CanvasLayer) -> void:
+	var X = GameState.Explore
+	for fl in fields:
+		var ids: Array = X.data().cards.keys().filter(func(k): return str(GameState.card_def(str(k)).get("field", "")) == fl and ResourceLoader.exists("res://assets/cards/%s.webp" % k))
+		if ids.is_empty(): continue
+		var id := str(ids[absi(hash(fl)) % ids.size()])
+		var c: Dictionary = GameState.card_def(id)
+		var rw = load("res://scripts/reward_scene.gd").new()
+		layer.add_child(rw)
+		rw.play({"title": L.t("RW_FOUND"), "name": GameState.card_name(id), "rarity": str(c.rarity), "field": fl, "rarity_name": GameState.rarity_name(str(c.rarity)), "desc": GameState.card_desc(id), "icon": X.art(id), "why": X.why_at(id, GameState.port_name("lisbon")), "coins": 0, "fame": 0, "xp": 0})
+		await get_tree().create_timer(5.5).timeout
+		rw.queue_free()

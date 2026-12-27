@@ -64,6 +64,29 @@ func _init() -> void:
 		cam.fov = 21
 		cam.position = Vector3(0, 0.95, 6.6)
 		cam.look_at(Vector3(0.05, 0.5, 0))
+	elif a[1] == "heads":   # 얼굴 셋: 정면 · 비스듬히 · 옆
+		e.background_color = Color(0.30, 0.31, 0.32)
+		fl.visible = false
+		cam.fov = 5.6
+		var bs: Array = []
+		for i in 3:
+			var b = B.new()
+			root3.add_child(b)
+			b.build(a[0], 18)
+			b.rotation_degrees.y = [90, 0, 42][i]
+			bs.append(b)
+		await process_frame
+		var hb: int = bs[0].skel.find_bone("head")
+		var ns: Vector3 = bs[0].skel.get_bone_global_pose(bs[0].skel.find_bone("nose")).origin
+		var hd: Vector3 = bs[0].skel.get_bone_global_pose(hb).origin
+		var hl := maxf(ns.distance_to(hd), 0.02)
+		for i in 3:
+			var k: float = 0.20 / hl
+			bs[i].scale = Vector3.ONE * k
+			var c: Vector3 = (hd * 0.6 + ns * 0.4) * k
+			bs[i].position = Vector3((i - 1) * 0.55, 0, 0) - c.rotated(Vector3.UP, bs[i].rotation.y)
+		cam.position = Vector3(0, 0.05, 13.5)
+		cam.look_at(Vector3(0, 0.05, 0))
 	elif a[1] == "face":
 		var b = B.new()
 		root3.add_child(b)

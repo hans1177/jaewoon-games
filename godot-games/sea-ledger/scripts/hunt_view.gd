@@ -7,6 +7,7 @@ signal finished(result: Dictionary)
 const View = preload("res://scripts/explore_view.gd")
 const Scene = preload("res://scripts/explore_scene.gd")
 const Land = preload("res://scripts/port_land.gd")
+const Beast = preload("res://scripts/beast.gd")
 const M := 0.36            # 원판 스터드 → 미터
 const RELOAD := 2.3
 # 사냥터 이름 → 땅 모양(항구 풍경보다 사냥터가 먼저)
@@ -157,15 +158,27 @@ func _spawn() -> void:
 	var h := float(sp.h) * M
 	var n: Node3D
 	var ap: AnimationPlayer
-	var path := "res://assets/animals/%s.glb" % id
-	n = (load(path) as PackedScene).instantiate()
-	var list := n.find_children("*", "AnimationPlayer", true, false)
-	ap = list[0] if not list.is_empty() else null
 	var holder := Node3D.new()
-	holder.add_child(n)
 	ex.add_child(holder)
-	var bb := _bounds_of(n)
-	var k := h / maxf(0.01, bb.size.y)
+	var bb: AABB
+	var k := 1.0
+	var beast: Node3D = null
+	if Beast.has(id):   # 원화로 만든 네발짐승: 스스로 걷고 숨 쉰다
+		beast = Beast.new()
+		holder.add_child(beast)
+		beast.build(id)
+		n = beast
+		var bs: Array = Beast._info[id].size
+		bb = AABB(Vector3(-bs[0] * 0.5, 0, -bs[2] * 0.5), Vector3(bs[0], bs[1], bs[2]))
+		h = float(bs[1]) * randf_range(0.92, 1.08)   # 실제 몸집 그대로
+		k = h / float(bs[1])
+	else:
+		n = (load("res://assets/animals/%s.glb" % id) as PackedScene).instantiate()
+		var list := n.find_children("*", "AnimationPlayer", true, false)
+		ap = list[0] if not list.is_empty() else null
+		holder.add_child(n)
+		bb = _bounds_of(n)
+		k = h / maxf(0.01, bb.size.y)
 	n.scale = Vector3.ONE * k
 	n.position.y = -bb.position.y * k
 	var side := -1.0 if randf() < 0.5 else 1.0
@@ -173,7 +186,7 @@ func _spawn() -> void:
 	var p := Vector3(ex.path_x(bz) + side * randf_range(3.0, 15.0), 0, bz)
 	p.y = ex.ground(p.x, p.z)
 	holder.position = p
-	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": sp.get("flap") != null or id in ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey"], "up": 0.0, "near": false}
+	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": sp.get("flap") != null or id in ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey"], "up": 0.0, "near": false, "beast": beast, "v": 0.0}
 	beasts.append(b)
 	_anim(b, ["Graze", "Peck", "Idle"])
 	next_i += 1
@@ -211,6 +224,17 @@ func _anim(b: Dictionary, names: Array, speed := 1.0, loop := true) -> void:
 func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 	b.st = st
 	b.t = secs
+	if b.beast:
+		var q: Node3D = b.beast
+		q.gaze = Vector3.INF
+		match st:
+			"graze": q.play("graze" if q.clips.has("graze") else ("sniff" if randf() < 0.6 else "idle"), 0.5)
+			"alert":
+				q.play("idle", 0.25)
+				q.gaze = cam.global_position
+			"threat": q.play("growl" if str(b.sp.act) == "charge" else "idle", 0.2)
+			"dead": q.die()
+		return
 	match st:
 		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 		"walk": _anim(b, ["Walk", "Waddle"])
@@ -248,14 +272,17 @@ func _think(b: Dictionary, d: float) -> void:
 			b.dir = lerp_angle(b.dir, atan2(to.x, to.z), clampf(d * 5.0, 0, 1))
 			if b.t <= 0.0:
 				if str(b.sp.act) == "charge" and dist < 32.0:
-					_state(b, "threat", 1.1)
+					_state(b, "threat", 2.4 if b.id == "bear" else 1.2)
 				elif dist < 20.0 or creep > 0.4:
 					_run(b)
 				else:
 					_state(b, "graze", 3.0)
 		"threat":
 			b.dir = atan2(to.x, to.z)
-			if b.t <= 0.0:
+			if b.t <= 0.0 and creep < 0.1 and not aiming and dist > 12.0 and int(b.hp) == int(b.sp.hp):   # 멈춰 서서 총을 내리면 봐준다
+				_state(b, "graze", 4.0)
+				_say(L.t("HV_CALM", {"name": str(b.sp.name)}))
+			elif b.t <= 0.0:
 				_state(b, "charge")
 				_say(L.t("HV_CHARGE", {"name": str(b.sp.name)}))
 		"charge":
@@ -271,7 +298,12 @@ func _think(b: Dictionary, d: float) -> void:
 				_run(b)
 		"flee":
 			speed = float(b.sp.speed) * M * 1.5
-			b.dir += sin(t * 1.7 + b.i) * d * 0.5
+			b.dir += sin(t * (1.7 if b.h > 0.6 else 5.0) + b.i) * d * (0.5 if b.h > 0.6 else 2.2)   # 작은 짐승은 갈지자로 뛴다
+			if b.id == "fox" and not b.get("looked", false) and dist > 30.0:   # 여우는 멈춰서 한 번 돌아본다
+				b["looked"] = true
+				b.dir = atan2(to.x, to.z)
+				_state(b, "alert", 1.3)
+				return
 			if b.fly:
 				b.up += float(b.sp.get("climb", 6.0) if b.sp.get("climb") != null else 6.0) * M * d
 			if dist > 78.0 or absf(n.position.x) > 80.0:
@@ -282,6 +314,11 @@ func _think(b: Dictionary, d: float) -> void:
 			b.up = maxf(0.0, b.up - d * 9.0)
 			n.position.y = ex.ground(n.position.x, n.position.z) + b.up
 			return
+	if b.beast and b.st in ["walk", "flee", "charge"]:
+		b.v = move_toward(float(b.v), speed, d * 9.0)
+		b.beast.move(float(b.v))
+		speed = b.v
+	elif b.beast: b.v = 0.0
 	n.position += Vector3(sin(b.dir), 0, cos(b.dir)) * speed * d
 	n.position.y = ex.ground(n.position.x, n.position.z) + b.up
 	n.rotation.y = lerp_angle(n.rotation.y, b.dir, clampf(d * 7.0, 0, 1))
@@ -291,6 +328,10 @@ func _run(b: Dictionary) -> void:
 	var away: Vector3 = b.n.position - cam.position
 	b.dir = atan2(away.x, away.z) + randf_range(-0.7, 0.7)
 	_state(b, "flee")
+	for o in beasts:   # 무리는 한 마리가 뛰면 같은 쪽으로 함께 뛴다
+		if o != b and o.id == b.id and o.st in ["graze", "walk", "alert"] and (o.n.position - b.n.position).length() < 22.0:
+			_state(o, "flee")
+			o.dir = b.dir + randf_range(-0.25, 0.25)
 
 
 # ---------- 쏘기 ----------
@@ -363,6 +404,7 @@ func _hit(b: Dictionary, head: bool) -> void:
 	_say(L.t("HV_CLOSE") if close else (L.t("HV_HEAD") if head else L.t("HV_DOWN", {"name": str(b.sp.name)})))
 	if head or close or first or b.sp.get("rare") == true:   # 느린 화면으로 탄환을 따라가 한 바퀴
 		kcam = {"b": b, "t": 0.0, "from": cam.position, "a": randf_range(-0.6, 0.6)}
+		if b.beast: b.beast.pace = 0.35
 		if b.ap:
 			b.ap.speed_scale = 0.35
 	if first:
@@ -455,6 +497,7 @@ func _kill_cam(d: float) -> void:
 	cam.look_at(c)
 	cam.fov = lerpf(34.0, 48.0, u)
 	if kcam.t > 2.3:
+		if b.beast: b.beast.pace = 1.0
 		if b.ap:
 			b.ap.speed_scale = 1.0
 		kcam = {}
