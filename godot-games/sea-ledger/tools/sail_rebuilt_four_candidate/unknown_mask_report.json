@@ -1,0 +1,196 @@
+{
+  "fluyt": {
+    "source_sha256": "a3688cc2df2d41f0e52e336b02f5bd4a9d4f2ff1d96f8766b3abe83ae26d7f70",
+    "masked_sha256": "be4be5b64ed04f1af8081445cfa6becc8f2d31c762d0a7490ac0746e4e31338f",
+    "git_blob": "eff415eef59c9220b3a9d7046f4555dbff1456db",
+    "active_nodes": [
+      0,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cloth": [
+      {
+        "node": "fluyt cloth",
+        "component": 0,
+        "welded_vertices": 54,
+        "fixed": 26,
+        "movable": 28,
+        "boundary_nonmanifold": 26,
+        "normal": [
+          2.4677310542231545e-11,
+          1.0
+        ]
+      },
+      {
+        "node": "fluyt cloth",
+        "component": 1,
+        "welded_vertices": 54,
+        "fixed": 26,
+        "movable": 28,
+        "boundary_nonmanifold": 26,
+        "normal": [
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "node": "fluyt cloth",
+        "component": 2,
+        "welded_vertices": 37,
+        "fixed": 23,
+        "movable": 14,
+        "boundary_nonmanifold": 23,
+        "normal": [
+          0.9959601163864136,
+          0.08979655802249908
+        ]
+      },
+      {
+        "node": "fluyt stripe",
+        "component": 0,
+        "welded_vertices": 54,
+        "fixed": 26,
+        "movable": 28,
+        "boundary_nonmanifold": 26,
+        "normal": [
+          2.1707359867950693e-11,
+          1.0
+        ]
+      }
+    ]
+  },
+  "junk": {
+    "source_sha256": "fda771eaaca7204ef7250344393a84cad5522d2d457692ee2ff12312fa393952",
+    "masked_sha256": "08c55c56c046fddb20f396a60a5397d1ba36854dc6a25a41ffa341e02caa10ff",
+    "git_blob": "61866f605b149247dd427d56f7ee54526a2a6fc9",
+    "active_nodes": [
+      0,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "cloth": [
+      {
+        "node": "junk red",
+        "component": 1,
+        "welded_vertices": 64,
+        "fixed": 28,
+        "movable": 36,
+        "boundary_nonmanifold": 28,
+        "normal": [
+          1.0,
+          -5.8385143830719244e-08
+        ]
+      },
+      {
+        "node": "junk linen",
+        "component": 0,
+        "welded_vertices": 64,
+        "fixed": 28,
+        "movable": 36,
+        "boundary_nonmanifold": 28,
+        "normal": [
+          1.0,
+          -4.0440098492133814e-10
+        ]
+      }
+    ]
+  },
+  "galley": {
+    "source_sha256": "535fad164405af610fb2de83d98a275e7221bed557b52351efbba195bbd4bfa1",
+    "masked_sha256": "8676b22fc4df705a7bb29b42cefadcb38f5e6b32c0821a5c17f09aa5914af903",
+    "git_blob": "f0d0ca2721ec4c1e5f5ad906dd2d8cb88bacf5f8",
+    "active_nodes": [
+      0,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cloth": [
+      {
+        "node": "galley linen",
+        "component": 0,
+        "welded_vertices": 37,
+        "fixed": 23,
+        "movable": 14,
+        "boundary_nonmanifold": 23,
+        "normal": [
+          0.9980065822601318,
+          -0.06311007589101791
+        ]
+      },
+      {
+        "node": "galley linen",
+        "component": 1,
+        "welded_vertices": 37,
+        "fixed": 23,
+        "movable": 14,
+        "boundary_nonmanifold": 23,
+        "normal": [
+          0.9980065822601318,
+          -0.06311007589101791
+        ]
+      }
+    ]
+  },
+  "xebec": {
+    "source_sha256": "85ef7e46dcac938be52254c379f90381beb7bce61a9a6f555cef59c1d56cff86",
+    "masked_sha256": "45211036d5825735fbcb785577a286dd48b1904070104350003f09a6b5c76e54",
+    "git_blob": "0cd4b18e774652ee082ab4a352b8fbddb1771306",
+    "active_nodes": [
+      0,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "cloth": [
+      {
+        "node": "xebec cloth",
+        "component": 0,
+        "welded_vertices": 37,
+        "fixed": 23,
+        "movable": 14,
+        "boundary_nonmanifold": 23,
+        "normal": [
+          0.9976824522018433,
+          -0.06804225593805313
+        ]
+      },
+      {
+        "node": "xebec cloth",
+        "component": 1,
+        "welded_vertices": 37,
+        "fixed": 23,
+        "movable": 14,
+        "boundary_nonmanifold": 23,
+        "normal": [
+          0.9976824522018433,
+          -0.06804219633340836
+        ]
+      },
+      {
+        "node": "xebec stripe",
+        "component": 0,
+        "welded_vertices": 37,
+        "fixed": 23,
+        "movable": 14,
+        "boundary_nonmanifold": 23,
+        "normal": [
+          0.9983785152435303,
+          -0.05692370980978012
+        ]
+      }
+    ]
+  }
+}
