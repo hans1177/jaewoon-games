@@ -572,3 +572,21 @@ func _process(d: float) -> void:
 		var p := cam.unproject_position(s.at) * k2
 		var b: Button = s.b
 		b.position = Vector2(clampf(p.x - b.size.x * 0.5, 8, size.x - b.size.x - 8), clampf(p.y - b.size.y * 0.5, 76, size.y - b.size.y - 10))
+	# On landscape phones the wider localized diary button can cover the
+	# mirror's projected target. Keep both targets full-size and stack only
+	# this conflicting pair; unrelated spots and desktop positions stay.
+	if size.y < 480.0 and kind == "home":
+		var mirror: Button
+		var diary: Button
+		for s in spots:
+			if s.k == "look": mirror = s.b
+			elif s.k == "save": diary = s.b
+		if is_instance_valid(mirror) and is_instance_valid(diary):
+			var mrect := Rect2(mirror.position, mirror.size)
+			var drect := Rect2(diary.position, diary.size)
+			if mrect.grow(8.0).intersects(drect):
+				var below := mrect.end.y + 8.0
+				if below + diary.size.y <= size.y - 10.0:
+					diary.position.y = below
+				elif mrect.position.y - diary.size.y - 8.0 >= 76.0:
+					diary.position.y = mrect.position.y - diary.size.y - 8.0
