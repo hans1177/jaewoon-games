@@ -443975,6 +443975,64 @@
       "impactComponents": null,
       "createdAt": "2026-12-27T10:28:09.216Z",
       "updatedAt": "2026-12-27T10:28:09.216Z"
+    },
+    {
+      "id": "sys-qa-source-sync-136119d0f40a2fbddb2a2ce6",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/chart_view.gd",
+        "godot-games/sea-ledger/scripts/crew_board.gd",
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/hunt_view.gd",
+        "godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/nation_race.gd",
+        "godot-games/sea-ledger/scripts/puppy_view.gd",
+        "godot-games/sea-ledger/scripts/table_rules.gd",
+        "godot-games/sea-ledger/scripts/work_play.gd",
+        "godot-games/sea-ledger/tools/chart_relief.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:668cb770649c2e1ba3275abf51d775dfc5cdd09b",
+        "qa-auto-source-head:0ccfe5a7b6db0f09f248e236f79ab04c37138bb4",
+        "qa-auto-source-blob:6377b6a9b98b4e46f2fbbbd610dbc71dd06c3d47:godot-games/sea-ledger/scripts/chart_view.gd",
+        "qa-auto-source-blob:b7467fe1a8653b49d180d7cae84e00a564f8578f:godot-games/sea-ledger/scripts/crew_board.gd",
+        "qa-auto-source-blob:f92c8c60829e3326ddc385e5190df43355a5681a:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:cc4089331e6e104c1b719cf837431c7874c4b9e1:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:1fa4c3a94c1ac971ef088891b4054ad712331892:godot-games/sea-ledger/scripts/hunt_view.gd",
+        "qa-auto-source-blob:e5996266ad08ff67c9dc8b71f73634bea29097a7:godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "qa-auto-source-blob:bbb01edbec67b3498476225e4fb5fe042bd106bc:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:f9c878aa80cd4d13138e46377810661c24d8d37b:godot-games/sea-ledger/scripts/nation_race.gd",
+        "qa-auto-source-blob:1fd37b2b664a5a9da4199f01aa6e4ddbe6e0fc1a:godot-games/sea-ledger/scripts/puppy_view.gd",
+        "qa-auto-source-blob:d429751f4185588533e395b828c8d41b82f73284:godot-games/sea-ledger/scripts/table_rules.gd",
+        "qa-auto-source-blob:0654bc35c701056414830255c5ea3547d5d0ab42:godot-games/sea-ledger/scripts/work_play.gd",
+        "qa-auto-source-blob:3123f32e85c3d7d9b17c0ea0e2e7146a008c0133:godot-games/sea-ledger/tools/chart_relief.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -447019,6 +447077,11 @@
       "createdAt": "2026-12-25T10:41:58.000Z"
     },
     {
+      "runId": "51772631026",
+      "head": "55201902207bc015e7bb9c76ef1670eeb2e2caa7",
+      "createdAt": "2026-12-25T10:45:25.000Z"
+    },
+    {
       "runId": "51773243937",
       "head": "5d6f80c5379d7326357376f3854b462179ea9687",
       "createdAt": "2026-12-25T10:50:38.000Z"
@@ -447577,6 +447640,11 @@
       "runId": "52092807361",
       "head": "d7c2ac334dc72d7b92d626f143a32620142e78f6",
       "createdAt": "2026-12-27T10:09:41.000Z"
+    },
+    {
+      "runId": "52104859712",
+      "head": "0ccfe5a7b6db0f09f248e236f79ab04c37138bb4",
+      "createdAt": "2026-12-27T11:56:41.000Z"
     }
   ]
 }
