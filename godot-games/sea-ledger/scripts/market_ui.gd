@@ -1015,7 +1015,8 @@ func _popup(gid: String, tag: String) -> void:
 	# 진열대: 3D 상품 하나만 크게(오너 2026-12-26 "원화 안 두 개 보여줄 필요 없어"). 3D 가 없는 상품만 원화를 보여 준다.
 	var mv = load("res://scripts/model_view.gd").new()
 	var px := int(art.custom_minimum_size.x)
-	if mv.show_model(GoodIcon.model_path(gid), px):
+	var model_path := GoodIcon.model_path(gid)
+	if mv.show_model(model_path, px, model_path.begins_with("res://assets/goods3d_glb/")):
 		art.visible = false
 		var stage := TextureRect.new()   # 등급 색이 은은히 도는 조명 배경
 		var grad := Gradient.new()
