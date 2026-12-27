@@ -13,7 +13,7 @@ var sway_c := 0.0
 var sway_t := 0.0
 
 
-func show_model(path: String, px: int) -> bool:
+func show_model(path: String, px: int, goods_lighting := false) -> bool:
 	# 교역품 3D 제작부 모델은 원화 정면이 +x → 처음에 정면이 카메라(+z)를 보게 돌려 둔다
 	if path.contains("goods3d_glb"):
 		sway = true
@@ -38,17 +38,17 @@ func show_model(path: String, px: int) -> bool:
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.85, 0.82, 0.78)
-	e.ambient_light_energy = 0.75
+	e.ambient_light_energy = 0.60 if goods_lighting else 0.75
 	env.environment = e
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-58, -28, 0)
-	sun.light_energy = 0.85
+	sun.light_energy = 0.45 if goods_lighting else 0.85
 	sun.shadow_enabled = true
 	vp.add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, 150, 0)
-	fill.light_energy = 0.35
+	fill.light_energy = 0.20 if goods_lighting else 0.35
 	vp.add_child(fill)
 	holder = Node3D.new()
 	vp.add_child(holder)
