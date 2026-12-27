@@ -1513,6 +1513,14 @@ func _open_map() -> void:
 	if is_instance_valid(quay_pilot) and quay_pilot.active:return
 	if market.visible:
 		return
+	# 마을 수업 중에 지도부터 열면 다른 항구에서 고향 이야기가 시작된다.
+	# 기존의 '마을은 여기까지, 바로 출항' 선택으로 수업을 먼저 마친다.
+	if load("res://scripts/village.gd").live():
+		if not docked:
+			_toggle_dock()
+		else:
+			market.open(GameState.port_id)
+		return
 	map_ui.visible = true
 	map_ui.open_map()
 
