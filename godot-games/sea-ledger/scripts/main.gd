@@ -701,6 +701,55 @@ func _smoke_life() -> Array:
 	check.call("father letters", int(PO.father().n) == 13 and PO.father_text("f1").contains("고개를 숙이고") and PO.my_letter().length() > 200, PO.father())
 	var round_trip: Dictionary = G.Saga.restore(JSON.parse_string(JSON.stringify(G.saga)))
 	check.call("post save", round_trip.post.flags.has("cat") and round_trip.post.box.size() == PO.st().box.size())
+	# 함대전(원판 WARS): 잠금 → 출전 → 파도 → 완수, 이야기 의뢰 진행
+	var WR = G.Wars
+	check.call("wars data", WR.data().size() == 17 and WR.data().war_ch2.waves.size() == 3)
+	G.port_id = "lisbon"
+	var hull0: int = G.hull
+	G.hull = int(G.ship_def().hull)
+	var lv0: int = G.careers.battle.level
+	G.careers.battle.level = 1
+	check.call("wars lock", WR.block("war_europe")[0] == "WR_LEVEL")
+	G.careers.battle.level = 20
+	check.call("wars story lock", WR.block("war_ch2")[0] == "WR_STORY")
+	var c1: int = G.coins
+	check.call("wars begin", WR.begin("war_europe") and str(WR.now().name) == "바르바리 사략선")
+	check.call("wars wave", WR.settle({"winner": "a", "reason": "sunk"})[1] == true and WR.settle({"winner": "a", "reason": "sunk"})[1] == true)
+	var last_w: Array = WR.settle({"winner": "a", "reason": "sunk"})
+	check.call("wars win", last_w[1] == false and G.coins == c1 + 700 and WR.progress(Quests.by_id("q_war_europe")) == 1 and WR.block("war_europe")[0] == "WR_COOL")
+	WR.begin("war_w_africa")
+	WR.duel_won("rajaraja")
+	check.call("duel", WR.progress(Quests.by_id("ch3_3")) == 1 and Quests.unported(Quests.by_id("ch2_3")) == "" and Quests.unported(Quests.by_id("ch8_3")) == "")
+	G.careers.battle.level = lv0
+	G.hull = hull0
+	G.saga.wars = {}
+	var SR = load("res://scripts/pairs_rules.gd")
+	var rg := RandomNumberGenerator.new()
+	rg.seed = 3
+	var sd: Dictionary = SR.deal(rg)
+	check.call("pairs deal", sd.hand[0].size() == 6 and sd.floor.size() == 6 and sd.pile.size() == 14 and sd.kan.size() == 4 and SR.points([0, 1, 4, 5]) == 3 and SR.points(range(8)) == 8)
+	var tally := [0, 0, 0, 0]   # 스스로 60판: 이김·짐·비김, 바닥 최대
+	for z in 60:
+		var g2: Dictionary = SR.deal(rg)
+		var w2 := z % 2
+		var done := false
+		while not done and not (g2.hand[0].is_empty() and g2.hand[1].is_empty()):
+			var th: Array = SR.think(g2, w2, rg)
+			g2.hand[w2].erase(th[0])
+			SR.drop(g2, w2, th[0], th[1])
+			if not g2.pile.is_empty(): SR.drop(g2, w2, g2.pile.pop_back())
+			tally[3] = maxi(tally[3], g2.floor.size())
+			done = SR.points(g2.got[w2]) >= SR.ENOUGH
+			w2 = 1 - w2
+		tally[0 if done else 2] += 1
+	print("PAIRS ", tally)
+	check.call("pairs art", SR.GROUPS.all(func(x): return load("res://scripts/table_game.gd").art_for(x, 4, rg).size() == 4))
+	check.call("pairs fit", tally[3] <= 10)
+	var TR = load("res://scripts/duel_rules.gd")
+	check.call("duel rank", TR.rank(4, 14).k == "legend" and TR.rank(0, 1).k == "pair" and TR.rank(0, 2).k == "match" and TR.rank(2, 14).k == "bust" and TR.rank(18, 19).v > TR.rank(0, 1).v)
+	var LR = load("res://scripts/lineup_rules.gd")
+	var ld: Dictionary = {"theme": "size", "hand": [["zoo_elephant"], []], "line": ["am_hummingbird", "zoo_blue_whale"], "pile": ["zoo_komodo"]}
+	check.call("lineup", LR.spot(ld, "zoo_elephant") == 1 and LR.hint(ld, "zoo_elephant", rg).has(1) and not LR.put(ld, 0, "zoo_elephant", 0) and ld.hand[0] == ["zoo_komodo"] and LR.put(ld, 0, "zoo_komodo", 1) and ld.line.size() == 3)
 	G.saga["post"] = {}
 	G.saga.family = ""
 	G.saga.drama = {}
@@ -2096,6 +2145,34 @@ func _shot_ui(what: String) -> void:
 		if what == "post_end":
 			PO.choose(pu.sel, 0)
 			pu._refresh()
+	elif what.begins_with("table_"):   # 촬영: table_pairs · table_duel · table_lineup[_auto]
+		GameState.new_game("portugal")
+		market.visible = true
+		market.open(GameState.port_id)
+		map_btn.visible = false
+		ledger_ui.visible = false
+		var tv: Control = market._open_table(what.get_slice("_", 1))
+		tv.auto = what.ends_with("_auto")
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 100
+	elif what == "war":   # 촬영: 함대전 첫 파도
+		GameState.new_game("portugal")
+		GameState.careers.battle.level = 20
+		set_physics_process(true)
+		market.visible = false
+		map_btn.visible = false
+		ledger_ui.visible = false
+		await get_tree().process_frame
+		map_ui.naval.start_war("war_europe", Combat.lcg(7))
+		for i in 30: await get_tree().process_frame
+		map_ui.naval.rules.b.f.hull = 0
+		map_ui.naval.skip_to_end()
+		for i in 160:
+			await get_tree().process_frame
+			if map_ui.naval.panel: break
+		if OS.has_environment("NEXT"):   # 다음 파도로 이어지는지
+			for i in 30: await get_tree().process_frame
+			map_ui.naval._close()
+		wait = 70
 	elif what.begins_with("talk_"):   # 촬영: talk_항구_익힘점수[_quiz]
 		var tp := what.split("_")
 		GameState.new_game("portugal")

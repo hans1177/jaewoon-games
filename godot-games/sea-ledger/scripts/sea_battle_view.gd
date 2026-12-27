@@ -122,15 +122,25 @@ func start_legend(id: String, at_sea: bool, rng: Callable) -> bool:
 	return true
 
 
+## 함대전: 파도가 이어진다(wars.gd). 이기면 결과 판의 단추가 다음 파도를 연다
+var war := {}
+func start_war(id: String, rng: Callable) -> bool:
+	if not GameState.Wars.begin(id): return false
+	war = GameState.Wars.now()
+	start(rng)
+	return true
+
 func start(rng: Callable) -> void:
 	main = get_tree().current_scene
-	level = GameState.enemy_level(rng) if legend == "" else 10
+	level = maxi(1, GameState.enemy_level(rng) + int(war.get("lvOffset", 0))) if legend == "" else 10
 	foe_f = Combat.pirate(level, rng) if legend == "" else Legends.fighter(legend)
+	if not war.is_empty(): foe_f.name = str(war.name)
 	whole = legend != ""
 	me_f = GameState.player_fighter()
 	rules = Rules.new()
 	rules.setup(me_f, foe_f, rng, level)
 	foe_id = foe_ship(level) if legend == "" else str(LEGEND_SHIP.get(legend, ["galleon"])[0])
+	if war.has("shipId") and GameState.data.Ships.has(str(war.shipId)): foe_id = str(war.shipId)
 	my_id = GameState.ship_id
 	gun = Feel.GUN[Feel.gun(my_id)]
 	my_kind = str(GameState.Refit.st().cannon)
@@ -1352,6 +1362,12 @@ func _result() -> void:
 	p.add_child(v)
 	var lines: Array = [[L.t("NB_WIN" if win else ("NB_LOSE" if outcome[0] == "b" else "NB_DRAW")), 24 if nar else 38, Color(0.45, 0.22, 0.06)], [(L.t("BATTLE_REASON_" + str(outcome[1]).to_upper()) if beast == null else Legends.tx(legend, "title")), 14 if nar else 18, Color(0.35, 0.24, 0.13)]]
 	var said: Array = GameState.battle_settle(rules.result(outcome), level) if legend == "" else Legends.settle(legend, rules.result(outcome))
+	var more := false
+	if not war.is_empty():
+		var wr: Array = GameState.Wars.settle(rules.result(outcome))
+		said = said + wr[0]
+		more = wr[1]
+		war = GameState.Wars.now() if more else {}
 	for msg in said:
 		lines.append([L.t(msg[0], msg[1]), 15 if nar else 19, Color(0.24, 0.14, 0.06)])
 	for i in lines.size():
@@ -1366,7 +1382,7 @@ func _result() -> void:
 		l.modulate.a = 0.0
 		v.add_child(l)
 		create_tween().tween_property(l, "modulate:a", 1.0, 0.3).set_delay(0.25 * i)
-	var b := UISkin.button(L.t("BATTLE_CONTINUE"), "gold", Vector2(200, 46 if nar else 58))
+	var b := UISkin.button(L.t("WR_NEXT", {"name": str(war.name)}) if more else L.t("BATTLE_CONTINUE"), "gold", Vector2(200, 46 if nar else 58))
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(_close)
 	v.add_child(b)
@@ -1413,6 +1429,10 @@ func _close() -> void:
 	whole = false
 	decoys.clear()
 	for k in ["pull_t", "drag_t", "daze_t", "gone_t"]: set(k, 0.0)
+	if not war.is_empty():
+		await get_tree().process_frame
+		start(func() -> float: return randf())
+		return
 	finished.emit()
 
 

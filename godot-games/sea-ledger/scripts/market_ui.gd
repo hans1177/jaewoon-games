@@ -500,6 +500,18 @@ func _quest_tab() -> void:
 			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)) if not e.active else _btn(L.t("GD_GO"), "gold", true, func():
 				tab = "life"
 				return ["", {}]))
+		elif k == "war_clear":
+			for wd in ([str(q.warId)] if q.get("warId") != null else GS.Wars.here().filter(func(x): return x.get("region") == q.get("regionId")).map(func(x): return str(x.id))):
+				var wb: Array = GS.Wars.block(wd)
+				body += "\n" + _war_line(wd) + ("" if wb.is_empty() else "\n" + L.t(wb[0], wb[1]))
+				btns.append(_btn(L.t("WR_GO"), "gold", wb.is_empty(), func():
+					_war_go(wd)
+					return ["", {}]))
+		elif k == "duel_leader" and e.here:
+			btns.append(_btn(L.t("WR_DUEL"), "gold", true, func():
+				var tv := _open_table("duel")
+				tv.won.connect(func(): GS.Wars.duel_won(str(q.leaderId)))
+				return ["", {}]))
 		elif k == "win" and not e.active:
 			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
 		var tag := "★ " if q.get("strand") == "main" else ""
@@ -565,6 +577,20 @@ func _legend_cards() -> void:
 					return ["", {}]))
 		_card("%s · %s" % [LG.tx(id, "title"), LG.name(id)], body, btns, UISkin.icon("ship"), {"unread": Color(0.66, 0.54, 0.38), "clue": Color(0.20, 0.33, 0.52), "tracked": Color(0.70, 0.20, 0.14), "complete": Color(0.42, 0.52, 0.30)}[st])
 
+
+func _war_line(id: String) -> String:
+	var w: Dictionary = GameState.Wars.data()[id]
+	return "%s — %s\n%s" % [str(w.name), " → ".join((w.waves as Array).map(func(x): return str(x.name))), L.t("Q_REWARD", {"coins": _commas(int(w.coins)), "fame": int(w.fame)})]
+
+func _war_go(id: String) -> void:   # 함대전: 파도가 끝날 때까지 바다에 있는다
+	var nv = get_tree().current_scene.map_ui.naval
+	visible = false
+	if not nv.start_war(id, func() -> float: return randf()):
+		visible = true
+		return
+	nv.finished.connect(func():
+		visible = true
+		refresh(), CONNECT_ONE_SHOT)
 
 func _legend_go(id: String) -> void:
 	var game := get_tree().current_scene
@@ -1440,6 +1466,15 @@ func _talk_tab() -> void:
 		_quiz_at = 0
 		_quiz_right = 0
 		return ["", {}], 230))
+	# 주점의 놀이판: 걸린 것은 놀이 점수뿐(돈·물건과 바꿀 수 없다)
+	var tb: Dictionary = GameState.saga.get("table", {})
+	var games: Array = [["pairs", "TB_PAIRS"], ["duel", "TB_DUEL"], ["lineup", "TB_LINEUP"]]
+	for g in games:
+		var r: Dictionary = tb.get(g[0], {})
+		_card(L.t("TB_PLACE") + " · " + L.t(g[1]), L.t("TB_LOG", {"w": int(r.get("w", 0)), "l": int(r.get("l", 0)), "b": int(r.get("best", 0))}) + "\n" + L.t("TB_NOTE"),
+			[_btn(L.t("TB_PLAY"), "gold", true, func():
+				_open_table(g[0])
+				return ["", {}])], GameState.Explore.art({"pairs": "zoo_peacock", "duel": "relic_astrolabe", "lineup": "site_stonehenge"}[g[0]]))
 	# 아는 말 한눈에
 	var perks := PackedStringArray()
 	for i in range(1, 6): perks.append(("★ " if lv >= i else "· ") + L.t("TG_PERK_%d" % i))
@@ -1451,6 +1486,14 @@ func _talk_tab() -> void:
 		if TG.level(k) > 0: known.append("%s %s" % [TG.label(k), "★".repeat(TG.level(k)) + "·".repeat(5 - TG.level(k))])
 	var kl := _label(L.t("TG_KNOWN") + "\n" + "\n".join(known), 15, INK_SOFT)
 	list.add_child(kl)
+
+func _open_table(game: String) -> Control:
+	var v: Control = load("res://scripts/table_%s.gd" % game).new()
+	add_child(v)
+	v.closed.connect(func():
+		v.queue_free()
+		refresh())
+	return v
 
 func _rng_talk() -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()

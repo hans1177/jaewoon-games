@@ -1,0 +1,306 @@
+extends "res://scripts/table_game.gd"
+## 그림 짝 맞추기 화면. 규칙·상대 머리 = pairs_rules.gd. 양옆 화첩에 모은 원화가 꽂힌다.
+const R = preload("res://scripts/pairs_rules.gd")
+const TINT := [Color("5f7f3e"), Color("3f7f78"), Color("3f7f3c"), Color("a8562e"), Color("7a5aa8"), Color("8f6a28"), Color("96713a"), Color("85492a"), Color("3f5aa0"), Color("2f6f8f"), Color("4a7f9f"), Color("8a3f7a")]
+const HAND_SZ := Vector2(142, 196)
+const FLOOR_SZ := Vector2(134, 185)
+var st := {}
+var tiles := {}              # 카드 번호 → Control
+var art := {}                # 카드 번호 → 원화 id
+var slot := {}               # 바닥 카드 번호 → 자리
+var waiting := ""            # hand · floor
+var chosen := -1
+var want: Array = []
+var peek := 1
+var peek_b: Button
+var album: Array = [{}, {}]  # 장면 → 화첩 칸
+var pile_l: Label
+var seen := [{}, {}]
+
+func _ready() -> void:
+	stage()
+	st = R.deal(rng)
+	for k in st.kan:
+		for g in [k * 2, k * 2 + 1]:
+			var a := art_for(R.GROUPS[g], 4, rng)
+			for i in 4: art[g * 4 + i] = str(a[i % a.size()])
+	for w in 2: _album(w)
+	peek_b = UISkin.button(L.t("TB_PEEK"), "ink", Vector2(176, 50) * maxf(u, 0.72))
+	peek_b.add_theme_font_size_override("font_size", int(16 * maxf(u, 0.75)))
+	peek_b.position = Vector2(size.x - peek_b.custom_minimum_size.x - 12, size.y - peek_b.custom_minimum_size.y - 12)
+	peek_b.pressed.connect(_peek)
+	top.add_child(peek_b)
+	_play.call_deferred()
+
+# ---------- 화첩: 왼쪽 = 나, 오른쪽 = 상대 ----------
+func _slot_rect(w: int, i: int) -> Rect2:
+	return at(Rect2(18 if w == 0 else 1082, 172 + i * 118, 180, 110))
+
+func _album(w: int) -> void:
+	for i in 4:
+		var k: int = st.kan[i]
+		var r := _slot_rect(w, i)
+		var p := _panel(r.size, Color(0.05, 0.05, 0.06, 0.55), Color(0.72, 0.55, 0.26, 0.55), 1)
+		p.position = r.position
+		add_child(p)
+		var l := text(L.t("TB_KAN_" + str(R.KAN[k]).to_upper()), 15, CREAM, true)
+		l.position = Vector2(8, 1) * u
+		p.add_child(l)
+		var n := text("", 14, Color(1.0, 0.84, 0.40), true)
+		n.name = "Pts"
+		n.position = Vector2(8, 1) * u
+		n.size = Vector2(r.size.x - 16 * u, 20 * u)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		p.add_child(n)
+		for q in 2:   # 두 분류의 빈 칸 네 개씩
+			for z in 4:
+				var e := _panel(Vector2(18, 24) * u, Color(TINT[k * 2 + q], 0.20 if z >= 2 else 0.42), Color(TINT[k * 2 + q].lightened(0.3), 0.6), 1)
+				e.position = Vector2(8 + q * 86 + z * 20, 0) * u + Vector2(0, r.size.y - 0) - Vector2(0, 84) * u
+				e.size = Vector2(19, 56) * u
+				p.add_child(e)
+			var t := text(L.t("FIELD_" + str(R.GROUPS[k * 2 + q]).to_upper()), 12, Color(0.92, 0.88, 0.78))
+			t.position = Vector2(8 + q * 86, 86) * u
+			p.add_child(t)
+		album[w][k] = p
+	var who := text(L.t("TB_ME" if w == 0 else "TB_FOE"), 17, Color(1.0, 0.86, 0.5), true)
+	who.position = pt(Vector2(20 if w == 0 else 1084, 146))
+	add_child(who)
+
+func _score() -> void:
+	for w in 2:
+		var ks := R.kans(st.got[w])
+		for k in album[w]:
+			var on := ks.has(k)
+			(album[w][k].get_node("Pts") as Label).text = L.t("TB_PTS", {"n": ks[k]}) if on else ""
+			var sb: StyleBoxFlat = album[w][k].get_theme_stylebox("panel")
+			sb.border_color = Color(1.0, 0.82, 0.36) if on else Color(0.72, 0.55, 0.26, 0.55)
+			sb.set_border_width_all(2 if on else 1)
+
+func _album_at(w: int, c: int) -> Vector2:   # 화첩 안의 자리(가운데 점)
+	var g := R.group(c)
+	var n: int = st.got[w].filter(func(x): return R.group(x) == g).find(c)
+	return _slot_rect(w, st.kan.find(g / 2)).position + Vector2(8 + (g % 2) * 86 + n * 20 + 14, 54) * u
+
+# ---------- 카드 ----------
+func _tile(c: int, up: bool) -> Control:
+	var g := R.group(c)
+	var t := card(art[c], HAND_SZ, {"corner": L.t("FIELD_" + str(R.GROUPS[g]).to_upper()), "tint": TINT[g], "name": GameState.card_name(art[c])})
+	add_child(t)
+	move_child(top, -1)
+	t.pressed.connect(func():
+		if not t.get_meta("held", false): _click(c))
+	tiles[c] = t
+	show_face(t, up)
+	return t
+
+func _hand_at(i: int, n: int) -> Vector2:
+	return pt(Vector2(640 + (i - (n - 1) * 0.5) * 148, 604))
+
+func _floor_at(c: int) -> Vector2:
+	if not slot.has(c):
+		var i := 0
+		while slot.values().has(i): i += 1
+		slot[c] = i
+	var s: int = slot[c]
+	return pt(Vector2(344 + (s % 5) * 148, 204 + (s / 5) * 194))
+
+func _lay() -> void:
+	var fk := FLOOR_SZ.x / HAND_SZ.x
+	var n: int = st.hand[0].size()
+	for i in n:   # 짝이 있는 카드는 조금 올라와 있다
+		var c: int = st.hand[0][i]
+		var o := i - (n - 1) * 0.5
+		go(tiles[c], _hand_at(i, n) - Vector2(0, (16.0 if not R.same(st.floor, c).is_empty() else 0.0) - absf(o) * absf(o) * 1.6) * u, 0.32, 1.0, o * 0.022)
+	for c in st.floor: go(tiles[c], _floor_at(c), 0.32, fk, sin(c * 2.3) * 0.025)
+	for i in st.hand[1].size(): go(tiles[st.hand[1][i]], pt(Vector2(500 + i * 56, 56)), 0.3, 0.42, (i - 2.5) * 0.03)
+	pile_l.text = str(st.pile.size())
+
+func _glow(l: Array) -> void:
+	for c in tiles:
+		if is_instance_valid(tiles[c]): glow(tiles[c], l.has(c))
+
+func _click(c: int) -> void:
+	if waiting == "": return
+	if want.has(c):
+		waiting = ""
+		chosen = c
+	else: sfx("deny", -8.0)
+
+func _pick(from: Array, kind: String) -> int:
+	want = from
+	waiting = kind
+	chosen = -1
+	var t0 := ct
+	while chosen < 0:
+		if auto and ct - t0 > 0.7: chosen = R.think(st, 0, rng)[0] if kind == "hand" else from[0]
+		await get_tree().process_frame
+	waiting = ""
+	return chosen
+
+# ---------- 한 판 ----------
+const PILE := Vector2(1020, 612)
+func _play() -> void:
+	for i in 4:   # 더미
+		var d := card("", HAND_SZ)
+		show_face(d, false)
+		d.scale = Vector2.ONE * 0.72
+		d.position = pt(PILE + Vector2(114 + i * 3, -148 - i * 4)) - d.size * 0.5
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		d.visible = false
+		add_child(d)
+	pile_l = text("", 18, CREAM, true)
+	pile_l.visible = false
+	add_child(pile_l)
+	var turn := 0
+	for w in 2:
+		for c in st.hand[w]: _tile(c, false).position = pt(Vector2(640, 380)) - HAND_SZ * 0.5 * u
+	for c in st.floor: _tile(c, false).position = pt(Vector2(640, 380)) - HAND_SZ * 0.5 * u
+	await pause(0.3)
+	sfx("paper")
+	_lay()
+	await pause(0.45)
+	for c in st.floor + st.hand[0]:   # 차르르 뒤집힌다
+		flip(tiles[c], true)
+		await pause(0.05)
+	_score()
+	say(L.t("TB_SH_HELLO"), Vector2(500, 112))
+	await pause(0.5)
+	while not over and not (st.hand[0].is_empty() and st.hand[1].is_empty()):
+		if await _turn(turn): return
+		turn = 1 - turn
+	if not over:
+		var a := R.points(st.got[0])
+		var b := R.points(st.got[1])
+		await _end(0 if a > b else (1 if b > a else -1))
+
+func _turn(w: int) -> bool:
+	var c: int
+	var pick := -1
+	if w == 0:
+		_glow(st.hand[0].filter(func(x): return not R.same(st.floor, x).is_empty()))
+		c = await _pick(st.hand[0], "hand")
+		var m := R.same(st.floor, c)
+		_glow([])
+		if m.size() == 2:
+			_glow(m)
+			(tiles[c] as Control).position.y -= 24 * u
+			pick = await _pick(m, "floor")
+			_glow([])
+	else:
+		await pause(0.8)
+		var th := R.think(st, 1, rng, 0.8)
+		c = th[0]
+		pick = th[1]
+	st.hand[w].erase(c)
+	await _drop(w, c, pick)
+	if not st.pile.is_empty():
+		var p: int = st.pile.pop_back()
+		var t := _tile(p, false)
+		t.position = Vector2(size.x * 0.5, -t.size.y)   # 더미에서 한 장: 위에서 툭
+		t.scale = Vector2.ONE * 0.7
+		go(t, pt(Vector2(640, 400)), 0.26, 1.0)
+		await pause(0.28)
+		await flip(t, true)
+		await pause(0.18)
+		await _drop(w, p, -1)
+	_lay()
+	_score()
+	return await _kan(w)
+
+func _drop(w: int, c: int, pick: int) -> void:
+	var t: Control = tiles[c]
+	var m := R.same(st.floor, c)
+	t.move_to_front()
+	move_child(top, -1)
+	if not t.get_meta("up"):
+		go(t, pt(Vector2(640, 400)), 0.24, 1.0)
+		await pause(0.2)
+		await flip(t, true)
+	if m.is_empty():
+		go(t, _floor_at(c), 0.26, FLOOR_SZ.x / HAND_SZ.x)
+		await pause(0.24)
+		sfx("flop", -4.0)
+		R.drop(st, w, c, pick)
+		return
+	var got := R.drop(st, w, c, pick)
+	# 두 원화가 가운데에서 나란히 붙는다
+	var n := got.size()
+	for i in n:
+		var q: Control = tiles[got[i]]
+		slot.erase(got[i])
+		q.move_to_front()
+		go(q, pt(Vector2(640 + (i - (n - 1) * 0.5) * 226, 352)), 0.26, 1.5)
+	move_child(top, -1)
+	await pause(0.27)
+	sfx("stamp", -2.0)
+	burst(pt(Vector2(640, 352)), 22, TINT[R.group(c)].lightened(0.45))
+	mood("tense" if w == 0 else "smile")
+	await pause(0.5)
+	for x in got: go(tiles[x], _album_at(w, x), 0.34, 0.26)
+	await pause(0.3)
+	mood("calm")
+
+func _kan(w: int) -> bool:
+	var ks := R.kans(st.got[w])
+	for k in ks:
+		if int(seen[w].get(k, 0)) < int(ks[k]):
+			seen[w][k] = ks[k]
+			mood("tense" if w == 0 else "smile")
+			var ids: Array = st.got[w].filter(func(c): return R.group(c) / 2 == k)
+			ids.sort()
+			await banner(ids.map(func(c): return art[c]), L.t("TB_KAN_" + str(R.KAN[k]).to_upper()), L.t("TB_PTS", {"n": ks[k]}) + "  ·  " + L.t("TB_ME" if w == 0 else "TB_FOE"), Color(1.0, 0.80, 0.34) if w == 0 else Color(0.95, 0.45, 0.35), "scene_" + str(R.KAN[k]))
+	var s := R.points(st.got[w])
+	if s <= int(st.last[w]) or s < R.ENOUGH: return false
+	st.last[w] = s
+	var on := false
+	if not st.hand[w].is_empty():
+		if w == 0: on = await ask(L.t("TB_MORE_Q"), L.t("TB_MORE_D", {"n": R.final(st, 0), "x": 2 + int(st.go[0])}), [L.t("TB_STOP"), L.t("TB_GO")]) == 1
+		else: on = R.goes_on(st, 1, rng)
+	if on:
+		st.go[w] = int(st.go[w]) + 1
+		heat(minf(1.0, 0.45 * (int(st.go[0]) + int(st.go[1]))))
+		say(L.t("TB_GO_ME" if w == 0 else "TB_GO_FOE"), Vector2(500, 112))
+		sfx("whoosh")
+		await pause(0.7)
+		return false
+	await _end(w)
+	return true
+
+func _end(w: int) -> void:
+	over = true
+	var pts := R.final(st, w) if w >= 0 else 0
+	mood("smile" if w == 1 else ("tense" if w == 0 else "calm"))
+	sfx("win" if w == 0 else ("lose" if w == 1 else "paper"))
+	if w == 0: won.emit()
+	record("pairs", 1 if w == 0 else (-1 if w == 1 else 0), pts)
+	if auto: return
+	var r := await ask(L.t(["TB_WIN", "TB_LOSE"][w]) if w >= 0 else L.t("TB_DRAW"), L.t("TB_RESULT", {"n": pts, "all": int(GameState.saga.table.pairs.get("pts", 0))}), [L.t("TB_AGAIN"), L.t("CLOSE")])
+	if r == 1: closed.emit()
+	else: again("table_pairs")
+
+## 지식으로 엿보기(한 판에 한 번): 그림의 이름을 맞히면 상대 손에 든 분류를 잠깐 본다
+func _peek() -> void:
+	if peek <= 0 or waiting != "hand" or over: return
+	peek = 0
+	peek_b.disabled = true
+	var pool: Array = art.values().filter(func(x): return x != "")
+	var id: String = pool[rng.randi() % pool.size()]
+	var names := [GameState.card_name(id)]
+	while names.size() < 3:
+		var o := GameState.card_name(pool[rng.randi() % pool.size()])
+		if not names.has(o): names.append(o)
+	var order: Array = [[0, 1, 2], [1, 0, 2], [2, 1, 0]][rng.randi() % 3]
+	waiting = ""
+	var i := await ask(L.t("TB_PEEK_Q"), "", order.map(func(x): return names[x]), GameState.Explore.art(id))
+	waiting = "hand"
+	if order[i] != 0:
+		sfx("deny")
+		say(L.t("TB_PEEK_NO", {"name": names[0]}), Vector2(500, 112))
+		return
+	sfx("win")
+	for c in st.hand[1]: flip(tiles[c], true)   # 상대 손이 잠깐 뒤집혀 보인다
+	say(L.t("TB_PEEK_OK"), Vector2(500, 112))
+	for j in st.hand[1].size(): go(tiles[st.hand[1][j]], pt(Vector2(640 + (j - (st.hand[1].size() - 1) * 0.5) * 104, 84)), 0.25, 0.7)
+	await pause(2.6)
+	for c in st.hand[1]: flip(tiles[c], false)
+	if waiting == "hand": _lay()

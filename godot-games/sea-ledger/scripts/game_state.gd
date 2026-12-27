@@ -12,6 +12,7 @@ const Legends = preload("res://scripts/legends.gd")
 const Refit = preload("res://scripts/refit.gd")
 const Tongues = preload("res://scripts/tongues.gd")
 const Post = preload("res://scripts/post.gd")
+const Wars = preload("res://scripts/wars.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -1591,6 +1592,8 @@ func quest_progress(q: Dictionary) -> int:
 			return Saga.people_known(str(q.get("cat", "")) if q.get("cat") != null else "").size()
 		"people_talk":
 			return saga.people_talked.size()
+		"war_clear", "duel_leader":
+			return Wars.progress(q)
 		"understand_card":
 			return 1 if reported.get(str(q.get("cardId", ""))) == true else 0
 		"understand":
