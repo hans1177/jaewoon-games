@@ -24,8 +24,8 @@ func _ready()->void:
 		assert(m.mesh==originals[k][0] and m.transform==originals[k][1] and m.material_override==originals[k][2])
 		for i in m.mesh.get_surface_count():assert(m.mesh.surface_get_arrays(i)==originals[k][3][i])
 		for i in m.mesh.get_surface_count():
-			if m.get_surface_override_material(i)!=null:changed+=1;assert(m==sail)
-	assert(changed==(1 if "after" in args else 0))
+			if m.get_surface_override_material(i)!=null:changed+=1;assert(m==sail or m.name=="jahazi timber gunwale and ribs" or m.name=="jahazi individual teak strakes and outer wooden wales")
+	assert(changed==(3 if "after" in args else 0))
 	print("JAH_AUDIT meshes=",originals.size()," tris=",total," changed_surfaces=",changed," arrays_exact=true")
 	if "qa" in args:get_tree().quit();return
 	var world:=WorldEnvironment.new();world.environment=Environment.new();world.environment.background_mode=Environment.BG_COLOR;world.environment.background_color=Color(.38,.46,.53);world.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;world.environment.ambient_light_color=Color(.80,.85,.90);world.environment.ambient_light_energy=.34;add_child(world)
@@ -41,4 +41,4 @@ func _ready()->void:
 	for i in 4:await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var tag:= ("after" if "after" in args else "before")+("_back" if "back" in args else "_front")+("_detail" if "detail" in args else ("_close" if "close" in args else "_full"))
-	var img:=get_viewport().get_texture().get_image();assert(img.save_png("user://jahazi_hull_"+tag+".png")==OK);print("SAVED ",tag," ",img.get_size());get_tree().quit()
+	var img:=get_viewport().get_texture().get_image();assert(img.save_png("user://jahazi_hull_v2_"+tag+".png")==OK);print("SAVED ",tag," ",img.get_size());get_tree().quit()

@@ -1,0 +1,93 @@
+{
+  "status": "HOLD: brighter stylized timber, insufficient directional grain and used finish",
+  "engine": "Godot4.3 official 77dcf97d8 Compatibility llvmpipe",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "original_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "shader_sha256": "167d7a5f5204641be0c36b13445e2dfbfcc02fa17bed662ddcb90acca7dc5c08",
+  "wale_shader_sha256": "cfd5f699d4dbf2f4dd6c2e75837058ad18828bd44655595c5f94698f5904f49b",
+  "adapter_sha256": "728ab4a6cb709498eaa904ed8297fc03cdf678cf3cd905beaecee9b0f92537e0",
+  "fixture_sha256": "724be33d96eb1e940b54bbae040b361e748dd402c41536073c743cb55d1ae94c",
+  "source_receipt_sha256": "739e424dcedb57792859f0f2dd1e793423aa2a80c56e876522a75d5798b8c20d",
+  "wood_profiles_receipt_sha256": "752aecd5b21321dc50db0edf7753abd6aadcf8807505f9f134c4243323ff5794",
+  "native_geometry": {
+    "mesh_count": 18,
+    "triangle_count": 33397,
+    "selected_triangles_by_surface": [
+      624,
+      1440,
+      4608
+    ],
+    "surface_overrides_before": 0,
+    "surface_overrides_after": 3,
+    "all_source_arrays_mesh_refs_transforms_exact": true,
+    "shared_material_users_mast_and_roof_unchanged": true,
+    "new_uv_or_normal_attributes": 0
+  },
+  "same_camera_lighting": "Identical ambient .34 sun .64 shadow enabled bias .15 normal bias .7 per matched pair, same as V1",
+  "images": {
+    "jahazi_hull_v2_after_front_close.png": "6d27178c7a27fb082aedb896e8ac545197d9a8fdf116b929cdb0b19b93671832",
+    "jahazi_hull_v2_before_front_close.png": "87d66fddd24cd69c8cedd2f1a944a4427dac2ccd664232aa6238af2aa935b6c2",
+    "jahazi_hull_v2_before_front_full.png": "0cd561fe5e4c059fff1fc1a63643e37ecd4b82f30832537a5385971034e8de82",
+    "jahazi_hull_v2_before_front_detail.png": "e721f29ada3ef4c3ba302c99893aa4d7273c31b0ca0a237eafcb9d6f4796e026",
+    "jahazi_hull_v2_after_front_detail.png": "bce6020ba085338fb3160e6ceadfd7d354e96d68cea680e3c1fe220093242bb5",
+    "jahazi_hull_v2_after_front_full.png": "fd86f43ed8604bf981b4d29aec4b5e6382d11cf0310404ed9fedeb2b030f2490"
+  },
+  "pairs": {
+    "full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 24644,
+      "changed_pixels_over8": 24435,
+      "max_delta": 92,
+      "bbox_delta_over8_exclusive": [
+        276,
+        419,
+        641,
+        558
+      ],
+      "v1_v2_baseline_pixel_exact": true
+    },
+    "close": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 228985,
+      "changed_pixels_over8": 228037,
+      "max_delta": 91,
+      "bbox_delta_over8_exclusive": [
+        0,
+        210,
+        900,
+        569
+      ],
+      "v1_v2_baseline_pixel_exact": true
+    },
+    "detail": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 357343,
+      "changed_pixels_over8": 357343,
+      "max_delta": 86,
+      "bbox_delta_over8_exclusive": [
+        0,
+        66,
+        900,
+        600
+      ],
+      "v1_v2_baseline_pixel_exact": true
+    }
+  },
+  "visual_conclusion": "V2 adds directional photo material in 335 exact elongated wood components with raw/native vertex-ID mapping, but close/full visual still stylized: pale wale/rib brightness increases and grain remains weak. Do not approve. Original source unchanged. Likely color-space normalization mismatch: actual crop photo sRGB median .27451, sRGB-linear median .061246; shader subtracts .061 and scales 10.5\u201312, so encoded samples would saturate positive clamp. Hypothesis not yet measured shader sample; future swatch should verify OUTPUT_IS_SRGB/data sampler behavior before tuning. No third render, no actual game/device/commercial claim."
+}

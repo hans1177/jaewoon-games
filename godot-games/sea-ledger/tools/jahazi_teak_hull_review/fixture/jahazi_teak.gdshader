@@ -20,7 +20,7 @@ void fragment(){
  // Nail row near v=.15 excluded; original source geometry has its own joints/wales.
  float board=mod(row+side*2.,5.);
  float phase=hash2(vec2(row,side+2.));
- float along=fract((p.y+3.9)/4.7+phase);
+ float along=fract((p.y+3.9)/1.85+phase);
  float folded=1.-abs(2.*along-1.);
  vec2 uv=vec2((board+.065+.87*u)/5.,.29+.62*folded);
  vec3 photo=texture(wood_diff,uv).rgb;
@@ -28,15 +28,15 @@ void fragment(){
  float relief=texture(wood_disp,uv).r;
  float rough=texture(wood_rough,uv).r;
  // Teak tone preserved; old photo intensity controls grain rather than copying grey board paint.
- float grain=clamp((grey-.065)*5.1,-.26,.30);
+ float grain=clamp((grey-.061)*12.0,-.42,.55);
  float macro=n2(vec2(p.y*.73,level*.84)+vec2(side*10.,2.6));
  float row_tone=mix(.88,1.09,hash2(vec2(row,side+11.)));
  float damp=(1.-smoothstep(.25,2.15,level))*(.55+.45*n2(vec2(p.y*1.2,side+5.)));
  float dry=smoothstep(3.4,5.95,level)*(.38+.62*macro);
  // Relative lower/upper exposure bands, not claimed exact game waterline.
  vec3 base=mix(teak_base.rgb,vec3(dot(teak_base.rgb,vec3(.2126,.7152,.0722))),.13);
- base*=row_tone*(.91+grain+(relief-.5)*.10)*(.92+.12*macro);
- base*=1.-.25*damp;
+ base*=row_tone*(1.02+grain+(relief-.49)*.40)*(.92+.15*macro);
+ base*=1.-.17*damp;
  base=mix(base,base*vec3(1.18,1.18,1.06)+vec3(.012,.009,.004),dry*.55);
  float edge=min(u,1.-u);float aa=max(fwidth(edge),.003);
  float seam=1.-smoothstep(.012,.043+aa,edge);
