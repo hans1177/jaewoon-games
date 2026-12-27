@@ -799,7 +799,7 @@ func _popup(gid: String, tag: String) -> void:
 			refresh())
 	popup.add_child(dim)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UISkin.box("ui_frame_book.png", 70, 30))
+	card.add_theme_stylebox_override("panel", UISkin.page() if nar else UISkin.box("ui_frame_book.png", 70, 30))
 	card.anchor_left = 0.04 if nar else 0.14
 	card.anchor_right = 0.96 if nar else 0.86
 	card.anchor_top = 0.03 if nar else 0.10
@@ -883,7 +883,7 @@ func _popup(gid: String, tag: String) -> void:
 	art_col.add_child(rib)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.alignment = BoxContainer.ALIGNMENT_BEGIN if nar else BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
 	_detail_into(right, gid, tag, nar)
 	art_box.pivot_offset = art.custom_minimum_size * 0.5 + Vector2(0, 16)
@@ -1054,8 +1054,10 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	sb.border_color = Color(0.55, 0.40, 0.22, 0.0)
 	sb.set_border_width_all(0)
 	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(12)
+	sb.set_content_margin_all(6 if nar else 12)
 	bg.add_theme_stylebox_override("panel", sb)
+	if nar:
+		bg.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(bg)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
@@ -1074,6 +1076,7 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var nmrow := HBoxContainer.new()
 	hv.add_child(nmrow)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if nar: nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nmrow.add_child(nm)
 	var xb := UISkin.button(L.t("CLOSE"), "paper", Vector2(104, 54))
 	xb.add_theme_font_size_override("font_size", 15)
@@ -1081,8 +1084,19 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 		sel_gid = ""
 		refresh())
 	nmrow.add_child(xb)
+	# Phone: price and facts scroll independently, with actions permanently visible.
+	var facts := col
+	if nar:
+		var sc := ScrollContainer.new()
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(sc)
+		facts = VBoxContainer.new()
+		facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		facts.add_theme_constant_override("separation", 4)
+		sc.add_child(facts)
 	var gd: Dictionary = GS.data.get("Goods", {}).get(gid, {})
-	hv.add_child(_label(L.t(tag) + " · " + L.t("RK_" + str(gd.get("resourceKind", "manufactured"))), 15, _tag_color(tag)))
+	(facts if nar else hv).add_child(_label(L.t(tag) + " · " + L.t("RK_" + str(gd.get("resourceKind", "manufactured"))), 15, _tag_color(tag)))
 	var have := int(GS.cargo.get(gid, 0))
 	var basis := float(GS.basis.get(gid, 0.0))
 	var bp: int = GS.buy_price(port_id, gid)
@@ -1091,6 +1105,7 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var cheap := bp < base * 0.9
 	var dear := bp > base * 1.1
 	# 도감 설명(원판 KnowledgeCards: 상품의 지식 카드) — 용도·이야기, 출처, 생산·수요 항구 수
+	var detail_card: PanelContainer
 	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
 	if not gi.is_empty():
 		var dbox := PanelContainer.new()
@@ -1115,27 +1130,28 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 			if (p_.get("demands", []) as Array).has(gid):
 				nd += 1
 		dv.add_child(_label(L.t("INFO_SOURCE", {"src": _gi_text(str(gi.get("source", ""))), "np": np, "nd": nd}), 13 if nar else 14, INK_SOFT))
-		col.add_child(dbox)
-	hv.add_child(_label(L.t("DETAIL_CHEAP") if cheap else (L.t("DETAIL_DEAR") if dear else L.t("DETAIL_FAIR")), 15, Color(0.18, 0.45, 0.18) if cheap else (Color(0.62, 0.15, 0.08) if dear else INK_SOFT)))
+		if nar:
+			dt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			(dv.get_child(-1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			detail_card = dbox
+		else:
+			col.add_child(dbox)
+	(facts if nar else hv).add_child(_label(L.t("DETAIL_CHEAP") if cheap else (L.t("DETAIL_DEAR") if dear else L.t("DETAIL_FAIR")), 15, Color(0.18, 0.45, 0.18) if cheap else (Color(0.62, 0.15, 0.08) if dear else INK_SOFT)))
 	var prices := HBoxContainer.new()
 	prices.add_theme_constant_override("separation", 18)
-	if nar:
-		prices.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		headr.add_child(prices)
-	else:
-		col.add_child(prices)
+	facts.add_child(prices)
 	prices.add_child(_price_box(L.t("BUY"), bp, Color(0.55, 0.33, 0.05)))
 	prices.add_child(_price_box(L.t("SELL"), sp, Color(0.16, 0.30, 0.52)))
 	var info := L.t("HAVE", {"n": have})
 	if have > 0 and basis > 0.0:
 		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
 		info += "  ·  " + L.t("DETAIL_BASIS", {"n": int(round(basis))}) + "  ·  " + (("▲%d" % d) if d >= 0 else ("▼%d" % -d))
-	col.add_child(_label(info, 16, INK))
+	facts.add_child(_label(info, 16, INK))
 	var lock: Array = GS.buy_lock(port_id, gid)
 	if not lock.is_empty():
 		var lk := _label(L.t(lock[0], lock[1]), 15, Color(0.55, 0.20, 0.10))
 		lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(lk)
+		facts.add_child(lk)
 	# 수량: - n +  (최대 = 살 수 있는 만큼 / 가진 만큼)
 	var max_buy := 0
 	if bp > 0:
@@ -1170,19 +1186,21 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 	var dpct: int = GS.haggle_deal_pct(gid)
 	var hblk: String = GS.haggle_block(gid)
 	if dpct > 0:
-		col.add_child(_label(L.t("HAG_DEAL_ON", {"n": dpct}), 16, Color(0.18, 0.45, 0.18)))
+		facts.add_child(_label(L.t("HAG_DEAL_ON", {"n": dpct}), 16, Color(0.18, 0.45, 0.18)))
+	if nar and detail_card != null:
+		facts.add_child(detail_card)
 	var hb := UISkin.button(L.t("HAG_BTN") if hblk == "" else L.t(hblk), "ink" if hblk == "" else "paper", Vector2(160, 52))
 	hb.add_theme_font_size_override("font_size", 15)
 	hb.disabled = hblk != ""
 	hb.pressed.connect(func(): _open_haggle(gid))
-	col.add_child(hb)
+	if nar:
+		qrow.add_child(hb)
+		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		col.add_child(hb)
 	var act := HBoxContainer.new()
 	act.add_theme_constant_override("separation", 10)
-	if nar:  # 폰: 수량과 사기·팔기를 한 줄에
-		qrow.add_child(act)
-		act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
-		col.add_child(act)
+	col.add_child(act)
 	var bb := UISkin.button(L.t("BUY_N", {"n": qty, "total": _commas(bp * qty)}), "gold" if lock.is_empty() else "paper", Vector2(160, 60))
 	bb.add_theme_font_size_override("font_size", 16)
 	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
