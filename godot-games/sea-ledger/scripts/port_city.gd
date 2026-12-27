@@ -65,8 +65,11 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 	if out: out.build(city, out.ground, arch, sp.veg, now, lots, facility_plots(now), _plots.zones, rng, low, _arch_mat(), leaves, str(growth(pid).get("road", "")))
 	Land.rocks(city, sp, rng, low, ground)
 	_icon(city, hf, arch, skew, pid, now, lots)
+	_great(city, hf, arch, pid)
 	_facilities(city, hf, arch, rng, low, now, lots)
 	Land.far_land(city, sp, nz, rng, low, leaves)
+	root.set_meta("ground", out.ground if out else hf)   # 항구 걷기가 딛는 땅
+	if out: root.set_meta("land", out)
 	_boats(root, center, rng, low)
 	Land.life(root, center, rng, low, _arch_mat(), _far_ship())
 
@@ -201,7 +204,24 @@ static var _plots := {}
 static func plots(pid: String, level: int) -> Array:
 	if _plots.is_empty() and FileAccess.file_exists("res://data/port_plots.json"): _plots = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_plots.json"))
 	if not _plots.get("ports", {}).has(pid): return []
-	return (_plots.ports[pid].lots as Array).filter(func(q): return int(q[4]) <= level)
+	var big := great_at(pid)
+	return (_plots.ports[pid].lots as Array).filter(func(q): return int(q[4]) <= level and not big.any(func(b): return absf(float(q[0]) - b.x) < 19.0 and absf(float(q[1]) - b.y) < 17.0))
+
+static func great_at(pid: String) -> Array:   # 선장이 세운 큰 건물 자리에는 집을 비운다
+	return Town.GREAT.keys().filter(func(k): return GameState.Academy.built(pid, k)).map(func(k): return Town.GREAT[k])
+
+static func _great(city: Node3D, hf: Callable, arch: String, pid: String) -> void:
+	for k in Town.GREAT:
+		if not GameState.Academy.built(pid, k): continue
+		var g: Vector2 = Town.GREAT[k]
+		var y := 2.0
+		for c in [Vector2(0, -9), Vector2(-9, 0), Vector2(9, 0), Vector2(0, 6)]: y = maxf(y, hf.call(g.x + c.x, g.y + c.y))
+		var mi := MeshInstance3D.new()
+		mi.name = "Great_" + str(k)
+		mi.mesh = Town.great(k, arch)
+		mi.material_override = _arch_mat()
+		mi.position = Vector3(g.x, y, -g.y)
+		city.add_child(mi)
 
 static var _fac: Dictionary = {}
 static func facility_plots(lv: int) -> Dictionary:   # 시설마다 이 단계의 필지 수

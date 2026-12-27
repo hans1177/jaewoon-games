@@ -71,7 +71,10 @@ func _process(d: float) -> void:
 	t += d
 	k = 0.80 if UISkin.small() else 1.0
 	var m := Vector2.ZERO
-	if _stick_id >= 0: m = (_knob - _o) / (70.0 * k) * Vector2(1, -1)
+	if _stick_id >= 0:   # 조금만 밀어도 바로 걷고, 절반 넘게 밀면 다 민 것과 같다(오너 22:36 "반응이 느려")
+		m = (_knob - _o) / (46.0 * k) * Vector2(1, -1)
+		var n := m.length()
+		m = m / n * pow(clampf((n - 0.10) / 0.90, 0.0, 1.0), 0.7) if n > 0.10 else Vector2.ZERO
 	m += Vector2(Input.get_axis("ui_left", "ui_right"), 0) * (0.0 if dev == "pad" else 1.0)
 	if Input.is_physical_key_pressed(KEY_W): m.y += 1
 	if Input.is_physical_key_pressed(KEY_S): m.y -= 1
@@ -121,7 +124,9 @@ func _input(e0: InputEvent) -> void:
 			if e.index == _stick_id: _stick_id = -1
 			if e.index == _look_id: _look_id = -1
 	elif e is InputEventScreenDrag:
-		if e.index == _stick_id: _knob = _o + (e.position - _o).limit_length(70.0 * k)
+		if e.index == _stick_id:
+			_knob = e.position
+			if _knob.distance_to(_o) > 70.0 * k: _o = _knob - (_knob - _o).limit_length(70.0 * k)   # 손가락을 따라오는 스틱: 방향을 돌리면 바로 먹는다
 		elif e.index == _look_id or _held.has(e.index) and look_drag: look += e.relative * 1.15
 	elif e is InputEventJoypadButton:
 		dev = "pad"

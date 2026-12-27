@@ -30,7 +30,7 @@ func _ready() -> void:
 		var a := pt(Vector2(60, LINE_Y))
 		var b := pt(Vector2(1220, LINE_Y))
 		var art_: String = ART % ("line_%s.png" % st.theme)
-		if ResourceLoader.exists(art_): line.draw_texture_rect(load(art_), Rect2(a - Vector2(20, 40) * u, b - a + Vector2(40, 80) * u), false)
+		if ResourceLoader.exists(art_): line.draw_texture_rect(UISkin.keep(art_), Rect2(a - Vector2(20, 40) * u, b - a + Vector2(40, 80) * u), false)
 		else:
 			line.draw_line(a, b, Color(0, 0, 0, 0.4), 12 * u)
 			line.draw_line(a, b, c, 5 * u)

@@ -844,13 +844,13 @@ func _move(d: float) -> void:
 	var low: bool = pad.held("crouch")
 	var top := (1.5 if low else 3.6) * (0.25 if aiming else 1.0)
 	var want := (Vector2(-sin(yaw), -cos(yaw)) * mv.y + Vector2(cos(yaw), -sin(yaw)) * mv.x).limit_length(1.0) * top
-	vel = vel.lerp(want, 1.0 - exp(-7.0 * d))
+	vel = vel.lerp(want, 1.0 - exp(-13.0 * d))
 	var was := Vector2(px, z)
 	px = clampf(px + vel.x * d, -FAR, FAR)
 	z = clampf(z + vel.y * d, DEEP, 18.0)
 	if ex.has_stream() and absf(px - ex.stream_x(z)) < 1.7: px = ex.stream_x(z) + 1.7 * signf(was.x - ex.stream_x(was.y))   # 개울은 건너지 않는다
 	walked += was.distance_to(Vector2(px, z))
-	creep = move_toward(creep, clampf(vel.length() / 3.6, 0.0, 1.0) * (0.45 if low else 1.0), d * 2.0)
+	creep = move_toward(creep, clampf(vel.length() / 3.6, 0.0, 1.0) * (0.45 if low else 1.0), d * 5.0)
 	stoop = lerpf(stoop, 0.55 if low else 0.0, 1.0 - exp(-7.0 * d))
 	var b0 := bob
 	bob += vel.length() * d * 2.6
@@ -877,8 +877,9 @@ func _kill_cam(d: float) -> void:
 	kcam.t += d
 	var b: Dictionary = kcam.b
 	var n: Node3D = b.n
-	_think(b, d * 0.35)
+	_think(b, d * (0.22 if kcam.t < 0.9 else 0.5))   # 맞는 순간은 아주 느리게
 	gun.visible = false
+	if rig: rig.visible = false
 	var c := n.position + Vector3(0, b.h * 0.5, 0)
 	var r: float = maxf(2.4, float(b.len) * 1.5)
 	var a: float = atan2(kcam.from.x - c.x, kcam.from.z - c.z) + kcam.a + maxf(0.0, kcam.t - 0.45) * 0.55
@@ -888,11 +889,12 @@ func _kill_cam(d: float) -> void:
 	cam.position = (kcam.from as Vector3).lerp(orbit, u)
 	cam.look_at(c)
 	cam.fov = lerpf(34.0, 48.0, u)
-	if kcam.t > 2.3:
+	if kcam.t > 3.6:
 		if b.beast: b.beast.pace = 1.0
 		if b.ap:
 			b.ap.speed_scale = 1.0
 		kcam = {}
+		if rig: rig.visible = true
 
 
 func _say(s: String) -> void:
@@ -976,4 +978,19 @@ func _end() -> void:
 	var lines: Array = []
 	for k in kills:
 		lines.append(str(GameState.Life.data().species[k.id].name) + (" ★ " + L.t("HV_HEAD") if k.head else ""))
-	load("res://scripts/catch_result.gd").show_on(self, L.t("HV_RESULT", {"n": out.n}) if out.n > 0 else L.t("HV_NONE"), lines, out, func(): finished.emit(out); queue_free())
+	var stars: Array = []
+	for k in kills:   # 같은 짐승은 한 번만, 급소를 맞힌 것을 앞세운다
+		var nm := str(GameState.Life.data().species[k.id].name)
+		if stars.any(func(q): return q.name == nm): continue
+		var id := str(k.id)
+		stars.append({"name": nm, "sub": L.t("HV_HEAD") if k.head else "", "n": kills.filter(func(q): return q.id == k.id).size(), "node": func() -> Node3D: return _trophy(id)})
+	load("res://scripts/catch_result.gd").show_on(self, L.t("HV_RESULT", {"n": out.n}) if out.n > 0 else L.t("HV_NONE"), lines, out, func(): finished.emit(out); queue_free(), stars)
+
+
+## 성공 장면에 세울 짐승 한 마리
+static func _trophy(id: String) -> Node3D:
+	if Beast.has(id):
+		var b := Beast.new()
+		b.ready.connect(func(): b.build(id), CONNECT_ONE_SHOT)
+		return b
+	return (load("res://assets/animals/%s.glb" % id) as PackedScene).instantiate()

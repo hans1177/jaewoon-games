@@ -226,11 +226,12 @@ func card(id: String, sz: Vector2, opt := {}) -> Control:
 	t.button_down.connect(func():   # 길게 누르면 원화를 크게
 		t.set_meta("held", false)
 		if id == "" or not t.get_meta("up"): return
-		await pause(0.38)
+		await pause(0.65)
 		if is_instance_valid(t) and t.button_pressed:
 			t.set_meta("held", true)
 			_zoom(id))
 	t.button_up.connect(_unzoom)
+	t.keep_pressed_outside = true   # 손가락이 조금 미끄러져도 눌린 것으로
 	return t
 
 var zoomed: Control
@@ -589,4 +590,8 @@ static func art_for(field: String, n: int, rng_: RandomNumberGenerator) -> Array
 			var x: String = l[i]
 			l[i] = l[j]
 			l[j] = x
-	return (mine + rest).slice(0, n)
+	# 내가 찾은 것이 자주 나오되, 늘 같은 그림만 나오지 않게 섞는다(오너 22:53 "랜덤 아닌 것 같아")
+	var out: Array = []
+	while out.size() < n and not (mine.is_empty() and rest.is_empty()):
+		out.append(mine.pop_back() if not mine.is_empty() and (rest.is_empty() or rng_.randf() < 0.35) else rest.pop_back())
+	return out

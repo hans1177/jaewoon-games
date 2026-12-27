@@ -64,6 +64,9 @@ func _ready() -> void:
 	info.add_theme_font_size_override("font_size", 18)
 	info.add_theme_color_override("font_color", INK)
 	col.add_child(info)
+	facts = VBoxContainer.new()
+	facts.add_theme_constant_override("separation", 6)
+	col.add_child(facts)
 	sail_btn = UISkin.button("", "gold", Vector2(200, 64))
 	sail_btn.pressed.connect(_start_voyage)
 	col.add_child(sail_btn)
@@ -446,8 +449,10 @@ func _plan_to(pid: String) -> Dictionary:
 	p["band"] = band
 	return p
 
+var facts: VBoxContainer
 func _refresh_text() -> void:
 	close_btn.text = L.t("CLOSE")
+	for c in facts.get_children(): c.queue_free()
 	if selected == "" and zone >= 0:
 		var z: Dictionary = view.zones[zone]
 		var n := _zone_count(zone)
@@ -458,39 +463,53 @@ func _refresh_text() -> void:
 		sail_btn.visible = false
 		return
 	if selected == "":
-		info.text = L.t("MAP_HINT", {"port": GameState.port_name(GameState.port_id), "sup": GameState.supplies, "hull": GameState.hull})
+		info.text = L.t("MAP_PICK", {"port": GameState.port_name(GameState.port_id)})
+		facts.add_child(UISkin.facts([["food", str(GameState.supplies), GameState.supplies < 20], ["hull", str(GameState.hull)], ["crew", str(GameState.crew)], ["coin", str(GameState.coins)]]))
 		sail_btn.visible = false
 		return
 	var p := _plan_to(selected)
-	var lines := [L.t("MAP_DEST", {"port": GameState.port_name(selected)}),
-		L.t("MAP_PLAN", {"km": int(p.distance), "days": p.days, "sup": p.supplies, "have": GameState.supplies}),
-		L.t("MAP_WEATHER", {"w": L.t("W_" + str(p.weather.id).to_upper()), "band": ("+" if p.band >= 1.0 else "") + str(int(round((p.band - 1.0) * 100))) + "%"})]
-	# [무료 AI 기획부 채택] 아는 항구면 특산·수요 상품(원판 Ports 데이터, 가공품 제외 앞 3개). 소문만 들은 항구는 숨김.
+	# 글 대신 그림 + 숫자(오너 2026-12-27 22:49 "해도에서도 글씨만 많고 눈에 안 들어옴")
+	var lines := [L.t("MAP_DEST", {"port": GameState.port_name(selected)})]
+	var wid := str(p.weather.id)
+	facts.add_child(UISkin.facts([["map", "%d km" % int(p.distance)], ["day", str(p.days)], ["food", "%d / %d" % [int(p.supplies), GameState.supplies], int(p.supplies) > GameState.supplies],
+		[{"clear": "day", "fair": "day"}.get(wid, "cloud"), L.t("W_" + wid.to_upper())], ["wind", ("+" if p.band >= 1.0 else "") + str(int(round((p.band - 1.0) * 100))) + "%", p.band < 0.95]]))
 	var kn: String = GameState.knowledge(selected)
-	if kn == "visited" or kn == "known":
+	if kn == "visited" or kn == "known":   # 아는 항구: 싸게 사는 것(초록)과 잘 팔리는 것(금)을 그림으로
 		var pd := GameState.port(selected)
-		var names := func(ids: Array) -> String:
-			var out: Array = []
-			for gid in ids:
-				var g := str(gid)
-				if not g.begins_with("p_") and not g.begins_with("b_") and out.size() < 3:
-					out.append(GameState.good_name(g))
-			return ", ".join(out)
-		var pr: String = names.call(pd.get("produces", []))
-		var dm: String = names.call(pd.get("demands", []))
-		if pr != "" or dm != "":
-			lines.append(L.t("MAP_GOODS", {"pro": pr if pr != "" else "-", "dem": dm if dm != "" else "-"}))
-	var seen: Dictionary = GameState.price_seen.get(selected, {})
-	if seen.is_empty():
-		lines.append(L.t("MAP_NO_PRICES"))
-	else:
-		lines.append(L.t("MAP_PRICES_SEEN", {"day": int(seen.day) + 1}))
-		var n := 0
-		for gid in seen.goods:
-			if GameState.cargo.has(gid) and n < 4:
-				var pr: Array = seen.goods[gid]
-				lines.append("· " + GameState.good_name(gid) + "  " + L.t("SELL") + " " + str(pr[1]))
-				n += 1
+		var seen: Dictionary = GameState.price_seen.get(selected, {})
+		for q in [["produces", "MAP_BUY_HERE", Color(0.24, 0.46, 0.20)], ["demands", "MAP_SELL_HERE", Color(0.70, 0.42, 0.08)]]:
+			var ids: Array = (pd.get(q[0], []) as Array).filter(func(g): return not str(g).begins_with("p_") and not str(g).begins_with("b_")).slice(0, 4)
+			if q[0] == "demands":   # 지금 싣고 있는 것부터
+				for g in GameState.cargo: if seen.get("goods", {}).has(g) and not ids.has(g): ids.push_front(g)
+				ids = ids.slice(0, 4)
+			if ids.is_empty(): continue
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 6)
+			var tag := Label.new()
+			tag.text = L.t(q[1])
+			tag.add_theme_font_size_override("font_size", 13 if UISkin.small() else 16)
+			tag.add_theme_color_override("font_color", q[2])
+			row.add_child(tag)
+			for g in ids:
+				var v := VBoxContainer.new()
+				v.add_theme_constant_override("separation", -2)
+				var im := TextureRect.new()
+				im.texture = GoodIcon.texture3d(str(g), selected, false)
+				im.tooltip_text = GameState.good_name(str(g))
+				im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				im.custom_minimum_size = Vector2.ONE * (34.0 if UISkin.small() else 46.0)
+				v.add_child(im)
+				var pr: Array = seen.get("goods", {}).get(g, [])
+				var t := Label.new()   # 본 적 있으면 값, 없으면 이름
+				t.text = str(pr[1 if q[0] == "demands" else 0]) if pr.size() > 1 else GameState.good_name(str(g)).left(4)
+				t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				t.add_theme_font_size_override("font_size", 11 if UISkin.small() else 14)
+				t.add_theme_color_override("font_color", INK)
+				v.add_child(t)
+				row.add_child(v)
+			facts.add_child(row)
 	info.text = "\n".join(lines)
 	sail_btn.visible = true
 	# 모자라면 이번 항해만큼만 사서 떠난다. 통째로 채우다 빈털터리가 되지 않게

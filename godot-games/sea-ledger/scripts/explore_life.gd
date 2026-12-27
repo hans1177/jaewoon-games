@@ -124,7 +124,7 @@ func _walk(d: float) -> void:
 	if mood == "search": return
 	var left := hero.position.z - goal
 	var top := clampf(left * 0.9, 0.0, 3.4) if left > 0.12 else 0.0   # 멀면 달리고 가까우면 걸음을 줄인다
-	v = move_toward(v, top, d * (2.6 if top > v else 3.4))
+	v = move_toward(v, top, d * (5.5 if top > v else 5.0))
 	if v > 0.06:
 		mood = "walk"
 		var z: float = hero.position.z - v * d

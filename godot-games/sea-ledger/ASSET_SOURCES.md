@@ -76,6 +76,8 @@
 ## 교역품 3D 제작부 (2026-12-26, 검수 전·게임 미연결)
 - `tools/goods3d_gen.py` + Sea Ledger Build `goods3d` 작업: 원판 상품 원화(PROJECT_ORIGINAL_ART) → **TripoSR**(MIT, Stability AI·Tripo AI, 무료 공개 모델) CPU 로 3D. AI 생성물이라 채택 시 Steam AI 공개 대상.
 - **채택 98종(2026-12-26)**: `assets/goods3d_glb/<상품>.glb`(팝업 턴테이블) + `assets/goods3d_ai/<상품>.png`(목록 썸네일, 고도 렌더). 각 GLB 옆 `.json` 에 원화 해시·모델·생성 시간. 모음: `docs/goods3d_ai_sheet.png`. **AI 생성 3D — Steam AI 공개 대상.**
+- **사과·감자·아라비아 고무·우유(2026-12-27)**: GPT 가 블렌더로 직접 빚고 GPT 원화 무늬를 입힌 GLB(#22475 #22478 #22479). 제3자 모델·유료 생성 없음.
+- `assets/sfx/drum.wav`·`drum_hi.wav`·`clap.wav`: `tools/sfx_gen.py` 가 수식으로 합성. 축제 마당 꾸밈(`festival_view.gd`)과 큰 건물 다섯(`port_town.gd`)은 전부 코드로 만든 도형.
 - 2차(바닥 판 자동 제거 후) 12종 추가 채택 → 총 110종. 보류 1종(gum_arabic, 수지 방울이 같이 지워짐 → 기존 원판 Cargo 유지)
 
 ## 효과음 (2026-12-26)

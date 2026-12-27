@@ -85,7 +85,7 @@ func _ready() -> void:
 	close_btn.offset_right = -14
 	close_btn.offset_top = -32
 	close_btn.offset_bottom = 32
-	close_btn.pressed.connect(func(): closed.emit())
+	close_btn.pressed.connect(_shut)
 	head.add_child(close_btn)
 	header = _label("", 19, INK)
 	header.visible = false
@@ -124,7 +124,7 @@ func _ready() -> void:
 	msg = _label("", 18, Color(0.58, 0.12, 0.06))
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
-	if not _narrow(): _frame_up(col, panel)
+	_frame_up(col, panel)
 	L.changed.connect(refresh)
 
 # ---------- 공통 메뉴 틀(PC): 큰 갈래 7 → 작은 탭 → 목록 · 장면 · 설명 (오너 2026-12-27 배치 시안) ----------
@@ -142,7 +142,10 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 		n.get_parent().remove_child(n)
 		fr.add_child(n)
 	scroll.get_parent().remove_child(scroll)
-	fr.book.add_child(scroll)
+	fr.book.get_node("Page").add_child(scroll)
+	fr.book.get_node("Page").move_child(scroll, 0)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	fr.turn.connect(_turn)
 	msg.get_parent().remove_child(msg)
 	fr.acts.get_parent().add_child(msg)
 	fr.acts.get_parent().move_child(msg, 1)
@@ -170,45 +173,66 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	fr.set_cat(c, (SUBS[c] as Array).map(func(q): return [q[0], L.t(q[1]), GameState.Post.fresh_count() if q[0] == "mail" else 0]), tab)
 	title.text = L.t({"trade": "CAT_TRADE", "story": "CAT_STORY", "quest": "CAT_ADVENTURE", "life": "CAT_LIFE", "ship": "CAT_SHIP", "port": "CAT_PORT", "book": "CAT_BOOK"}[c])
 	fr.place.text = GameState.nation_name(GameState.nation_id) + " · " + GameState.port_name(port_id)
+	var nar := _narrow()
 	title.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	title.position = Vector2(80, 4)
+	title.position = Vector2(50, 2) if nar else Vector2(80, 4)
 	title.size = Vector2(300, 38)
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", 20 if nar else 26)
 	close_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	close_btn.custom_minimum_size = Vector2(96, 44)
-	close_btn.size = Vector2(96, 44)
-	close_btn.position = Vector2(fr.size.x - 112, 11)
-	chips.size = Vector2(minf(720.0, fr.size.x - 460), 40)
-	chips.position = Vector2(fr.size.x - 124 - chips.size.x, 14)
+	var cb := Vector2(84, 34) if nar else Vector2(96, 44)
+	close_btn.custom_minimum_size = cb
+	close_btn.size = cb
+	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), 4 if nar else 11)
+	chips.size = Vector2(minf(720.0, fr.size.x - (270 if nar else 460)), 34 if nar else 40)
+	chips.position = Vector2(close_btn.position.x - 8 - chips.size.x, 7 if nar else 14)
 	chips.alignment = FlowContainer.ALIGNMENT_END
 	if tab == "goods": return
 	fr.clear_side()
 	if items.is_empty(): return
 	var it: Dictionary = items[0]
 	for q in items: if q.head == picked.get(tab, ""): it = q
-	fr.stage(it.art)
-	var h := _label(it.head, 25, INK)
+	if not nar: fr.stage(it.art)
+	var h := _label(it.head, 17 if nar else 25, INK)
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if L.title_font: h.add_theme_font_override("font", L.title_font)
-	fr.info.add_child(h)
+	if nar and it.art:   # 전화기: 그림을 이름 옆에
+		var hr := HBoxContainer.new()
+		hr.add_theme_constant_override("separation", 10)
+		fr.info.add_child(hr)
+		var t: TextureRect = fr._pic(it.art, TextureRect.STRETCH_KEEP_ASPECT_COVERED if str(it.art.resource_path).contains("portraits") else TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		t.custom_minimum_size = Vector2(76, 76)
+		t.clip_contents = true
+		hr.add_child(t)
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		hr.add_child(h)
+	else: fr.info.add_child(h)
 	fr.info.add_child(HSeparator.new())
+	if not (it.facts as Array).is_empty(): fr.info.add_child(UISkin.facts(it.facts))
 	if it.body != "":
-		var b := _label(it.body, 17, INK_SOFT)
+		var long: int = str(it.body).length()
+		var b := _label(it.body, (14 if long < 130 else (12 if long < 240 else 11)) if nar else (17 if long < 420 else 15), INK_SOFT)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_constant_override("line_spacing", 6)
+		b.add_theme_constant_override("line_spacing", 1 if nar else 6)
 		fr.info.add_child(b)
 	for bt in it.buttons:
 		if bt.get_parent(): bt.get_parent().remove_child(bt)
-		bt.custom_minimum_size = Vector2(0, 58)
+		bt.custom_minimum_size = Vector2(0, 44 if nar else 58)
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bt.add_theme_font_size_override("font_size", 19)
-		fr.acts.add_child(bt)
+		bt.add_theme_font_size_override("font_size", 15 if nar else 19)
+		if nar:   # 전화기: 두 개씩 나란히
+			var ln: Node = fr.acts.get_child(fr.acts.get_child_count() - 1) if fr.acts.get_child_count() > 0 else null
+			if ln == null or ln.is_queued_for_deletion() or ln.get_child_count() >= 2:
+				ln = HBoxContainer.new()
+				fr.acts.add_child(ln)
+			ln.add_child(bt)
+		else: fr.acts.add_child(bt)
 
 ## 목록 한 줄: 그림·이름·첫 줄. 누르면 오른쪽에 펼쳐진다
 func _entry(it: Dictionary, strip: Color) -> void:
 	var on: bool = picked.get(tab, "") == it.head or (not items.any(func(q): return q.head == picked.get(tab, "")) and items[0] == it)
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 74)
+	b.custom_minimum_size = Vector2(0, 100)
 	b.focus_mode = Control.FOCUS_NONE
 	b.set_meta("item", it.head)
 	for st in ["normal", "hover", "pressed", "focus"]:
@@ -221,51 +245,53 @@ func _entry(it: Dictionary, strip: Color) -> void:
 	b.pressed.connect(func():
 		picked[tab] = it.head
 		Sfx.play("paper", -10.0)
-		var keep := scroll.scroll_vertical
-		refresh()
-		scroll.set_deferred("scroll_vertical", keep))
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 8
-	row.offset_right = -8
-	row.add_theme_constant_override("separation", 12)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(row)
-	if it.art:
-		var im := TextureRect.new()
-		im.texture = it.art
-		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if str(it.art.resource_path).contains("portraits") else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		im.custom_minimum_size = Vector2(56, 60)
-		im.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		im.clip_contents = true
-		im.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if str(it.art.resource_path).ends_with(".svg"): im.modulate = Color(0.48, 0.30, 0.13)
-		row.add_child(im)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 0)
+		if _narrow(): fr.show_pop.call_deferred(true)
+		refresh())
+	var nar := _narrow()
+	var v := VBoxContainer.new()   # 위 = 큰 그림, 아래 = 이름. 읽지 않아도 무엇인지 보이게
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for m in [[SIDE_LEFT, 5], [SIDE_TOP, 5], [SIDE_RIGHT, -5], [SIDE_BOTTOM, -4]]: v.set_offset(m[0], m[1])
+	v.add_theme_constant_override("separation", 1)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(v)
-	for q in [[it.head, 18, INK, true], [str(it.body).get_slice("\n", 0), 14, INK_SOFT, false]]:
-		if q[0] == "": continue
-		var l := _label(q[0], q[1], q[2])
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		l.clip_text = true
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if q[3] and L.title_font: l.add_theme_font_override("font", L.title_font)
-		v.add_child(l)
+	b.add_child(v)
+	var im := TextureRect.new()
+	im.texture = it.art
+	im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var face: bool = it.art != null and (str(it.art.resource_path).contains("portraits") or str(it.art.resource_path).contains("/cards/"))
+	if face and str(it.art.resource_path).contains("portraits"):   # 넓은 칸에서 머리가 잘리지 않게 얼굴 쪽을 쓴다
+		var at_ := AtlasTexture.new()
+		at_.atlas = it.art
+		var tw := float(it.art.get_width())
+		at_.region = Rect2(0, 0, tw, minf(it.art.get_height(), tw * 0.72))
+		im.texture = at_
+	im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if face else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	im.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	im.clip_contents = true
+	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if it.art and str(it.art.resource_path).ends_with(".svg"): im.modulate = Color(0.48, 0.30, 0.13)
+	v.add_child(im)
+	var l := _label(it.head, 12 if nar else 15, INK)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.max_lines_visible = 2
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.custom_minimum_size = Vector2(0, 36 if nar else 46)
+	l.add_theme_constant_override("line_spacing", -2)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if L.title_font: l.add_theme_font_override("font", L.title_font)
+	v.add_child(l)
 	if (it.buttons as Array).any(func(x): return not x.disabled) or strip.a > 0.0:   # 지금 할 수 있는 일이 있으면 금빛 점
-		var dot := Control.new()
-		dot.custom_minimum_size = Vector2(14, 0)
-		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var can: bool = (it.buttons as Array).any(func(x): return not x.disabled)
+		var dot := Control.new()
+		dot.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot.draw.connect(func():
-			dot.draw_circle(Vector2(7, dot.size.y * 0.5), 5.5, Color(0.30, 0.17, 0.05))
-			dot.draw_circle(Vector2(7, dot.size.y * 0.5), 4.2, Color(0.95, 0.70, 0.26) if can else Color(0.66, 0.54, 0.38)))
-		row.add_child(dot)
+			dot.draw_circle(Vector2(-11, 11), 6.0, Color(0.30, 0.17, 0.05))
+			dot.draw_circle(Vector2(-11, 11), 4.6, Color(1.0, 0.72, 0.20) if can else Color(0.66, 0.54, 0.38)))
+		b.add_child(dot)
 	var hold := Control.new()   # 고르지 않은 카드의 단추는 숨겨 두었다가 함께 지운다
 	hold.visible = false
 	b.add_child(hold)
@@ -344,7 +370,8 @@ func _ship_rows() -> void:
 			var bs: Array = [_btn(L.t("SHIPYARD_BUY") if blk.is_empty() else L.t(blk[0], blk[1]), "gold", blk.is_empty(), func(): return GS.buy_ship(sid))]
 			var fb2: Array = GS.Fleet.block(sid)
 			if fb2.is_empty() or fb2[0] in ["FL_FAME", "FL_COINS"]: bs.append(_btn(L.t("FL_JOIN", {"n": _commas(int(d.price))}) if fb2.is_empty() else L.t(fb2[0], fb2[1]), "ink", fb2.is_empty(), func(): return GS.Fleet.buy(sid)))
-			_card(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), L.t("SHIPYARD_PRICE", {"n": _commas(GS.ship_net_price(sid))}) + "\n" + L.t("SHIPYARD_ROW", {"cargo": d.cargo, "speed": d.speed, "hull": d.hull, "crew": d.crew, "cannons": d.cannons}) + "\n" + ShipFeel.line(sid), bs, UISkin.icon("ship"))
+			_card(L.name_of("ship", sid, str(d.get("name", sid))) + ("  ■" if sid == GS.ship_id else ""), ShipFeel.line(sid), bs, UISkin.icon("ship"), Color(0, 0, 0, 0),
+				[["coin", _commas(GS.ship_net_price(sid)), GS.ship_net_price(sid) > GS.coins], ["crate", str(int(d.cargo))], ["speed", str(d.speed)], ["hull", str(int(d.hull))], ["crew", str(int(d.crew))], ["swords", str(int(d.cannons))]])
 			continue
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -397,9 +424,10 @@ func _compact_content_width() -> float:
 func _narrow() -> bool:
 	return OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 
-func _card(head: String, body: String, buttons: Array, art: Texture2D = null, strip := Color(0, 0, 0, 0)) -> void:
+func _card(head: String, body: String, buttons: Array, art: Texture2D = null, strip := Color(0, 0, 0, 0), facts := []) -> void:
 	if fr:
-		var it := {"head": head, "body": body, "buttons": buttons, "art": art}
+		if art == null: art = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "life": "food", "yard": "ship", "port": "port", "talk": "talk"}.get(tab, "quest"))
+		var it := {"head": head, "body": body, "buttons": buttons, "art": art, "facts": facts}
 		items.append(it)
 		_entry(it, strip)
 		return
@@ -462,7 +490,8 @@ func _btn(text: String, style: String, enabled: bool, on_press: Callable, w := 1
 		var r: Variant = on_press.call()
 		var out: Array = r if r is Array and not r.is_empty() and r[0] is Array else [r]
 		refresh()
-		msg.text = "\n".join(out.map(func(x): return L.t(x[0], x[1]))))
+		msg.text = "\n".join(out.map(func(x): return L.t(x[0], x[1])))
+		if _narrow() and not fr.pop: fr.toast(msg.text))
 	return b
 
 const ShipFeel = preload("res://scripts/ship_feel.gd")
@@ -519,6 +548,9 @@ func _yard_tab() -> void:
 		_btn(L.t("SVC_BTN_CREW"), "gold", GS.crew < int(sd.get("crew", 20)), func(): return GS.resupply("crew"), 110),
 		_btn(L.t("SVC_BTN_SUP30", {"cost": mini(30, GS.MAX_SUPPLIES - GS.supplies) * GS.svc_cost(GS.SUPPLY_COST)}), "gold", GS.supplies < GS.MAX_SUPPLIES, func(): return GS.resupply_to(GS.supplies + 30), 150),
 		_btn(L.t("SVC_BTN_SUPMAX", {"cost": (GS.MAX_SUPPLIES - GS.supplies) * GS.svc_cost(GS.SUPPLY_COST)}), "paper", GS.supplies < GS.MAX_SUPPLIES and GS.coins >= (GS.MAX_SUPPLIES - GS.supplies) * GS.svc_cost(GS.SUPPLY_COST), func(): return GS.resupply("supplies"), 170)])
+	_card(L.t("NB_DRILL"), L.t("NB_DRILL_HELP"), [_btn(L.t("NB_DRILL_GO"), "gold", GS.hull > 0, func():
+		_drill_go()
+		return ["", {}])], UISkin.icon("swords"), Color(0.70, 0.20, 0.14))
 	if yard:
 		_refit_cards()
 	_fleet_cards(yard)
@@ -608,6 +640,17 @@ func _port_tab() -> void:
 			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", true, func(): return GS.audience())])
 
 # 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
+const QKIND := {"all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
+	"trade": ["deliver", "visit", "stock"], "life": ["catch", "hunt", "harvest", "craft", "cook", "home", "home_facility", "present"], "folk": ["choice", "people", "people_talk", "duel_leader", "chronicle"]}
+var q_only := "all"
+func _quest_fight(q: Dictionary) -> void:
+	var nv = get_tree().current_scene.map_ui.naval
+	visible = false
+	nv.start_quest(q, func() -> float: return randf())
+	nv.finished.connect(func():
+		visible = true
+		refresh(), CONNECT_ONE_SHOT)
+
 func _quest_tab() -> void:
 	var GS = GameState
 	var board: Array = GS.quest_board()
@@ -625,12 +668,30 @@ func _quest_tab() -> void:
 	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(head)
+	var row := HFlowContainer.new()   # 하는 일로 골라 보기: 해전 의뢰만, 탐험 의뢰만…
+	row.add_theme_constant_override("h_separation", 4)
+	row.add_theme_constant_override("v_separation", 4)
+	row.set_meta("pin", true)
+	list.add_child(row)
+	for f in QKIND:
+		var n: int = board.filter(func(e): return f == "all" or (QKIND[f] as Array).has(str(e.q.kind))).size()
+		if n == 0 and f != q_only: continue
+		var fb0 := _btn("%s %d" % [L.t("QF_" + f.to_upper()), n], "ink" if f == q_only else "paper", true, func():
+			q_only = f
+			page["quest"] = 0
+			picked.erase("quest")
+			return ["", {}], 60)
+		UISkin.flat_skin(fb0, "ink" if f == q_only else "paper")
+		fb0.custom_minimum_size = Vector2(0, 28 if _narrow() else 34)
+		fb0.add_theme_font_size_override("font_size", 12 if _narrow() else 14)
+		row.add_child(fb0)
+	if q_only != "all": board = board.filter(func(e): return (QKIND[q_only] as Array).has(str(e.q.kind)))
 	for e in board:
 		var q: Dictionary = e.q
 		var r: int = rank.call(e)
 		if r == 3:
 			others += 1
-			if others > 12:
+			if others > 30:
 				continue
 		var qid := str(q.id)
 		var k := str(q.kind)
@@ -650,12 +711,14 @@ func _quest_tab() -> void:
 				goal = Quests.text(q, "summary")
 				if int(q.amount) > 1:
 					goal += "  (%d/%d)" % [mini(e.prog, int(q.amount)), int(q.amount)]
-		var reward := L.t("Q_REWARD", {"coins": _commas(int(q.rewardCoins)), "fame": int(q.rewardFame)})
-		if q.get("rewardCareer") != null and int(q.get("rewardXp", 0)) > 0:
-			reward += " · " + L.t("CAREER_" + str(q.rewardCareer)) + " +%d" % int(q.rewardXp)
-		if q.get("rewardPermit") != null:
-			reward += " · " + L.t("Q_PERMIT_SHORT", {"port": GS.port_name(str(q.rewardPermit))})
-		var body := goal + "\n" + reward
+		var fa: Array = []
+		if int(q.amount) > 1: fa.append(["flag", "%d/%d" % [mini(int(e.prog), int(q.amount)), int(q.amount)]])
+		if int(q.rewardCoins) > 0: fa.append(["coin", "+" + _commas(int(q.rewardCoins))])
+		if int(q.rewardFame) > 0: fa.append(["star", "+%d" % int(q.rewardFame)])
+		if q.get("rewardCareer") != null and int(q.get("rewardXp", 0)) > 0: fa.append([{"trade": "trade", "battle": "swords", "adventure": "compass"}.get(str(q.rewardCareer), "book"), "+%d" % int(q.rewardXp)])
+		if q.get("rewardPermit") != null: fa.append(["lock", GS.port_name(str(q.rewardPermit))])
+		if k in ["win", "war_clear"]: fa.append(["day", "1"])
+		var body := goal
 		var btns: Array = []
 		if q.get("hook") != null:
 			btns.append(_btn(L.t("Q_STORY"), "paper", true, func(): _quest_scene(q, "start", []); return ["", {}], 110))
@@ -693,14 +756,27 @@ func _quest_tab() -> void:
 				var tv := _open_table("duel")
 				tv.won.connect(func(): GS.Wars.duel_won(str(q.leaderId)))
 				return ["", {}]))
-		elif k == "win" and not e.active:
-			btns.append(_btn(L.t("Q_START"), "gold", true, func(): return GS.quest_start(qid)))
+		elif k == "win":   # 탐험처럼 의뢰에서 바로 나가 싸운다(오너 2026-12-27 22:30)
+			var fb: Array = GS.fight_block()
+			if not fb.is_empty(): body += "\n" + L.t(fb[0], fb[1])
+			btns.append(_btn(L.t("Q_FIGHT"), "gold", fb.is_empty(), func():
+				if not GS.quests_active.has(qid): GS.quest_start(qid)
+				_quest_fight(q)
+				return ["", {}]))
+		elif k == "sea_boss" and GS.Legends.here().has(str(q.bossId)):
+			btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+				tab = "explore"
+				return ["", {}]))
 		var tag := "★ " if q.get("strand") == "main" else ""
 		var art: Texture2D = GoodIcon.texture3d(str(q.goodId), port_id, false) if k == "deliver" else UISkin.icon({"visit": "flag", "win": "swords", "order_patrol": "ship", "choice": "talk", "understand": "book", "understand_card": "book", "field": "book", "people": "crew", "people_talk": "talk", "history": "book"}.get(k, "find"))
-		_card(tag + Quests.text(q, "name"), body, btns, art, [Color(0.86, 0.60, 0.16), Color(0.20, 0.33, 0.52), Color(0.42, 0.52, 0.30), Color(0.66, 0.54, 0.38)][r])
+		var lore := str(q.get("loreCardId", ""))
+		if k != "deliver" and GS.discovered.has(lore) and ResourceLoader.exists("res://assets/cards/%s.webp" % lore): art = load("res://assets/cards/%s.webp" % lore)   # 이미 찾은 지식이면 그 그림
+		elif k in ["visit", "choice", "people", "people_talk", "understand", "understand_card", "field", "history", "chronicle"]:   # 부탁한 사람 얼굴
+			art = load("res://scripts/faces.gd").npc(str(q.get("speaker", q.get("guide", q.name))), str(q.portId) if q.get("portId") != null else port_id, str(q.name) + " " + str(q.get("summary", "")))
+		_card(tag + Quests.text(q, "name"), body, btns, art, [Color(0.86, 0.60, 0.16), Color(0.20, 0.33, 0.52), Color(0.42, 0.52, 0.30), Color(0.66, 0.54, 0.38)][r], fa)
 		shown += 1
-	if others > 12:
-		list.add_child(_label(L.t("Q_MORE", {"n": others - 12}), 15, INK_SOFT))
+	if others > 30:
+		list.add_child(_label(L.t("Q_MORE", {"n": others - 30}), 15, INK_SOFT))
 	if shown == 0:
 		list.add_child(_label(L.t("Q_NONE"), 16, INK_SOFT))
 
@@ -720,14 +796,17 @@ func _explore_tab() -> void:
 		var x: Dictionary = r[1]
 		var left: Array = GS.explore_left(x)
 		var ok: bool = r[2].is_empty()
-		var body := L.t("EX_LINE", {"days": int(x.days), "need": GS.explore_need(x), "left": left.size(), "pct": int(round(GS.explore_chance(str(left[0]) if left.size() > 0 else "") * 100.0))}) if left.size() > 0 else ""
+		var fa: Array = [["day", str(int(x.days))], ["food", str(GS.explore_need(x)), GS.supplies < GS.explore_need(x)]]
+		if left.size() > 0: fa += [["gem", "×%d" % left.size()], ["find", "%d%%" % int(round(GS.explore_chance(str(left[0])) * 100.0))]]
+		if int(x.get("minLevel", 1)) >= 1: fa.append(["swords", "★".repeat(clampi(int(x.get("minLevel", 1)), 1, 5))])
+		var body := ""
 		if not ok:
 			body += ("\n" if body != "" else "") + L.t(r[2][0], r[2][1])
 		var pick := str(left[0]) if left.size() > 0 else str(x.pool[0])
 		var script_: String = GS.Tongues.read_site(x)   # 글을 읽을 줄 알면 비문이 일러 준다
 		if script_ != "": body += "\n" + script_
 		_card(Explore.site_label(x), body, [_btn(L.t("EX_GO"), "gold", ok, func(): _explore_go(x); return ["", {}])] if r[0] < 2 else [], UISkin.icon(Explore.kind(pick)[0]),
-			[Color(0.86, 0.60, 0.16), Color(0.66, 0.54, 0.38), Color(0.42, 0.52, 0.30)][r[0]])
+			[Color(0.86, 0.60, 0.16), Color(0.66, 0.54, 0.38), Color(0.42, 0.52, 0.30)][r[0]], fa)
 	if rows.is_empty():
 		list.add_child(_label(L.t("EX_NONE"), 16, INK_SOFT))
 	_legend_cards()
@@ -769,6 +848,14 @@ func _war_go(id: String) -> void:   # 함대전: 파도가 끝날 때까지 바�
 	if not nv.start_war(id, func() -> float: return randf()):
 		visible = true
 		return
+	nv.finished.connect(func():
+		visible = true
+		refresh(), CONNECT_ONE_SHOT)
+
+func _drill_go() -> void:
+	var nv = get_tree().current_scene.map_ui.naval
+	visible = false
+	nv.start_drill(func() -> float: return randf())
 	nv.finished.connect(func():
 		visible = true
 		refresh(), CONNECT_ONE_SHOT)
@@ -871,7 +958,149 @@ func refresh() -> void:
 		return
 	items = []
 	_refresh_body()
-	if fr: _frame_fill()
+	if fr:
+		if tab != last_tab: fr.show_pop(false)
+		last_tab = tab
+		_frame_fill()
+		_paginate()
+		if fr.pop and tab != "goods" and not items.any(func(q): return q.head == picked.get(tab, "")): fr.show_pop(false)   # 끝난 일은 팝업도 닫는다
+
+## 쪽: 목록을 화면에 들어가는 그림 칸만큼씩 나눈다. 스크롤이 없다
+var page := {}
+var last_tab := ""
+var page_n := 1
+var _swipe := Vector2.INF
+func _turn(by: int) -> void:
+	var to := clampi(int(page.get(tab, 0)) + by, 0, page_n - 1)
+	if to == int(page.get(tab, 0)): return
+	page[tab] = to
+	page["go"] = true
+	Sfx.play("paper", -6.0)
+	refresh()
+
+func _input(e: InputEvent) -> void:
+	if fr == null or not panel_box.is_visible_in_tree() or not fr.book.get_global_rect().has_point(e.position if e is InputEventMouse else Vector2.INF):
+		if not (e is InputEventMouseButton and not e.pressed): return
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
+		_turn(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed: _swipe = e.position
+		elif _swipe != Vector2.INF:
+			var d: Vector2 = e.position - _swipe
+			_swipe = Vector2.INF
+			if absf(d.x) > 60.0 and absf(d.x) > absf(d.y) * 1.6: _turn(-1 if d.x > 0.0 else 1)
+
+func _paginate() -> void:
+	var nar := _narrow()
+	var kids: Array = list.get_children().filter(func(c): return not c.is_queued_for_deletion())
+	var grid0: GridContainer = null
+	for c in kids: if c is GridContainer: grid0 = c   # 교역: 상품 칸은 이미 격자다
+	var tiles: Array = grid0.get_children() if grid0 else kids.filter(func(c): return c.has_meta("item"))
+	var late: Array = kids.filter(func(c): return c.has_meta("late"))   # 자잘한 단추 묶음은 맨 뒤 한 쪽에 따로
+	var pins: Array = kids.filter(func(c): return c != grid0 and not c.has_meta("item") and not c.has_meta("late"))
+	var w: float = fr.list_width() + (4.0 if nar else 16.0)
+	var h: float = fr.book.size.y - (14.0 if nar else 24.0)
+	var bar := 32.0 if nar else 40.0
+	var at := int(page.get(tab, 0))
+	var first := true
+	if nar:   # 전화기: 나란한 단추가 옆으로 넘치지 않게 폭을 나눠 갖는다
+		for c in pins:
+			if c is HBoxContainer:
+				for q in c.get_children():
+					if q is Button:
+						q.custom_minimum_size = Vector2(0, 42)
+						q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+						q.clip_text = true
+						q.add_theme_font_size_override("font_size", 13)
+	for c in pins:   # 글 한 줄 머리말은 줄여서 늘 보이고, 큰 판은 첫 쪽에만
+		if c is Label:
+			c.autowrap_mode = TextServer.AUTOWRAP_OFF
+			c.clip_text = true
+			c.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			c.add_theme_font_size_override("font_size", 12 if nar else 15)
+			c.visible = first
+			first = false
+		elif at > 0 and not c.has_meta("pin"): c.visible = false
+	list.add_theme_constant_override("separation", 4 if nar else 6)
+	var used := func(p0: bool) -> float:
+		var u := 0.0
+		for c in pins:
+			if c is Label and not c.visible or not p0 and not (c is Label or c.has_meta("pin")): continue
+			var line: float = (c as Control).get_combined_minimum_size().y
+			if c is HFlowContainer:   # 줄이 몇 개로 나뉘는지 셈한다
+				var x := 0.0
+				var rows := 1
+				for q in c.get_children():
+					var qw: float = q.get_combined_minimum_size().x + 8.0
+					if x + qw > w + 8.0:
+						rows += 1
+						x = 0.0
+					x += qw
+				line = line * rows + 4.0 * (rows - 1)
+			u += line + (4.0 if nar else 6.0)
+		return u
+	var cw := 126.0 if nar else 132.0
+	var ch := (104.0 if grid0 else 112.0) if nar else 142.0
+	var cols := maxi(2, int((w + 6.0) / (cw + 6.0)))
+	var fit := func(left: float) -> int: return maxi(0, int((left + 6.0) / (ch + 6.0)))
+	var r0: int = fit.call(h - used.call(true))
+	var r1: int = maxi(1, fit.call(h - used.call(false)))
+	if tiles.size() > r0 * cols:   # 다 안 들어가면 넘기는 단추 자리를 뺀다
+		r0 = fit.call(h - bar - used.call(true))
+		r1 = maxi(1, fit.call(h - bar - used.call(false)))
+	if r0 == 0 and pins.filter(func(c): return c.visible and not c is Label).is_empty(): r0 = 1
+	var n0 := r0 * cols
+	var n1 := r1 * cols
+	page_n = 1 + (int(ceil(float(tiles.size() - n0) / n1)) if tiles.size() > n0 else 0)
+	var tile_pages := page_n
+	if not late.is_empty(): page_n += 1
+	at = clampi(at, 0, page_n - 1)
+	page[tab] = at
+	var a := 0 if at == 0 else n0 + (at - 1) * n1
+	var show_: Array = tiles.slice(a, a + (n0 if at == 0 else n1)) if at < tile_pages else []
+	for c in late: c.visible = at == page_n - 1
+	fr.pages(at, page_n)
+	if grid0:
+		grid0.columns = cols
+		for c in tiles:
+			c.visible = show_.has(c)
+			c.custom_minimum_size = Vector2(0, minf(ch * 1.3, (h - bar - used.call(at == 0) - 6.0 * maxi(1, r0 if at == 0 else r1)) / maxi(1, r0 if at == 0 else r1)) if nar else 150.0)
+		_trim(show_, maxi(1, r0 if at == 0 else r1))
+		return
+	var rows_: int = maxi(1, r0 if at == 0 else r1)   # 남는 자리가 없게 칸을 키운다
+	ch = minf(ch * 1.5, (h - (bar if page_n > 1 else 0.0) - used.call(at == 0) - 6.0 * rows_) / rows_)
+	var g := GridContainer.new()
+	g.columns = cols
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_child(g)
+	for c in tiles:
+		c.get_parent().remove_child(c)
+		if show_.has(c):
+			c.custom_minimum_size = Vector2(0, ch)
+			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			g.add_child(c)
+		else: c.queue_free()
+	for i in maxi(0, cols - show_.size()):   # 칸이 적어도 크기가 늘어지지 않게
+		var e := Control.new()
+		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(e)
+	if page.get("go", false) and not show_.is_empty():   # 넘기면 그 쪽 첫 칸을 펼친다
+		page.erase("go")
+		picked[tab] = str(show_[0].get_meta("item"))
+		refresh()
+		return
+	_trim(show_, rows_)
+
+func _trim(l: Array, rows: int) -> void:   # 셈이 어긋나 넘치면 넘친 만큼 칸을 줄여 꼭 맞춘다
+	for i in 2:
+		await get_tree().process_frame
+		if not is_instance_valid(list) or l.is_empty() or not is_instance_valid(l[0]): return
+		var over: float = list.get_combined_minimum_size().y - scroll.size.y
+		if over <= 0.5: return
+		for c in l: if is_instance_valid(c): c.custom_minimum_size.y = maxf(70.0, c.custom_minimum_size.y - ceilf(over / rows))
 
 func _refresh_body() -> void:
 	var GS = GameState
@@ -1099,7 +1328,88 @@ func _goods_side(gid: String, tag: String) -> void:
 		t.position = Vector2((fr.mid.size.x - k) * 0.5, fr.mid.size.y * 0.42 - k * 0.5)
 		t.size = Vector2(k, k)
 		fr.mid.add_child(t)
+	if _narrow():
+		_quick(gid, tag)
+		return
 	_detail_into(fr.info, gid, tag, false)
+
+## 전화기 교역판: 그림·값·수량·사기/팔기가 한 화면에. 값은 두카트 그림으로
+func _quick(gid: String, tag: String) -> void:
+	var GS = GameState
+	var have := int(GS.cargo.get(gid, 0))
+	var basis := float(GS.basis.get(gid, 0.0))
+	var bp: int = GS.buy_price(port_id, gid)
+	var sp: int = GS.sell_price(port_id, gid)
+	var base := float(GS.data.get("Goods", {}).get(gid, {}).get("basePrice", bp))
+	var box: VBoxContainer = fr.info
+	box.add_theme_constant_override("separation", 5)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	box.add_child(top)
+	var t: TextureRect = fr._pic(GoodIcon.texture3d(gid, port_id, false), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	t.custom_minimum_size = Vector2(92, 84)
+	top.add_child(t)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 3)
+	top.add_child(v)
+	var nm := _label(GS.good_name(gid), 20, INK)
+	if L.title_font: nm.add_theme_font_override("font", L.title_font)
+	v.add_child(nm)
+	var trend := "▼" if bp < base * 0.9 else ("▲" if bp > base * 1.1 else "＝")
+	var fa: Array = [[["coin"], L.t("BUY") + " %d %s" % [bp, trend]], [["coin"], L.t("SELL") + " %d" % sp], ["crate", "×%d" % have]]
+	if have > 0 and basis > 0.0:
+		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
+		fa.append(["trade", ("+%d" if d >= 0 else "%d") % d, d < 0])
+	v.add_child(UISkin.facts(fa))
+	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
+	if not gi.is_empty():
+		var dd := _label(_gi_text(str(gi.get("desc", ""))), 12, INK_SOFT)
+		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dd.max_lines_visible = 2
+		dd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		box.add_child(dd)
+	var lock: Array = GS.buy_lock(port_id, gid)
+	if not lock.is_empty():
+		var lk := _label(L.t(lock[0], lock[1]), 12, Color(0.55, 0.20, 0.10))
+		lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(lk)
+	var max_buy: int = mini(int(GS.coins / bp), GS.cargo_cap() - GS.cargo_used()) if bp > 0 else 0
+	var max_n := maxi(1, maxi(max_buy, have))
+	qty = clampi(qty, 1, max_n)
+	var q := HBoxContainer.new()
+	q.add_theme_constant_override("separation", 5)
+	fr.acts.add_child(q)
+	var q2 := HBoxContainer.new()
+	q2.add_theme_constant_override("separation", 5)
+	fr.acts.add_child(q2)
+	var put := func(row: HBoxContainer, txt: String, kind: String, w: float, on: bool, f: Callable, grow := false) -> void:
+		var b := UISkin.button(txt, kind if on else "paper", Vector2(w, 42))
+		b.add_theme_font_size_override("font_size", 14)
+		b.disabled = not on
+		if grow: b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(f)
+		row.add_child(b)
+	for st in [-10, -1]: put.call(q, str(st), "paper", 44.0, qty > 1, func():
+		qty = maxi(1, qty + st)
+		refresh())
+	var ql := _label(str(qty), 22, INK)
+	ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if L.title_font: ql.add_theme_font_override("font", L.title_font)
+	q.add_child(ql)
+	for st in [1, 10]: put.call(q, "+%d" % st, "paper", 44.0, qty < max_n, func():
+		qty = mini(max_n, qty + st)
+		refresh())
+	put.call(q, L.t("QTY_MAX"), "paper", 58.0, true, func():
+		qty = max_n
+		refresh())
+	var hblk: String = GS.haggle_block(gid)
+	var dpct: int = GS.haggle_deal_pct(gid)
+	put.call(q2, L.t("HAG_SHORT") + (" -%d%%" % dpct if dpct > 0 else ""), "ink", 86.0, hblk == "", func(): _open_haggle(gid))
+	put.call(q2, "%s ×%d  -%s" % [L.t("BUY"), qty, _commas(bp * qty)], "gold", 90.0, lock.is_empty() and max_buy > 0, func(): _act(GS.buy(port_id, gid, qty)), true)
+	put.call(q2, "%s ×%d  +%s" % [L.t("SELL"), mini(qty, maxi(have, 1)), _commas(sp * mini(qty, maxi(have, 1)))], "ink", 90.0, have > 0, func(): _act(GS.sell(port_id, gid, mini(qty, int(GS.cargo.get(gid, 0))))), true)
 
 # 내 화물 줄(오너 "내 물건 팔 때는? 내 화물 보여?"): 교역 탭 맨 위, 가진 물건마다 그림·수량·이 항구에서 팔면 개당 이익
 func _cargo_bar() -> void:
@@ -1121,7 +1431,9 @@ func _cargo_bar() -> void:
 	var head := _label(L.t("CARGO_HEAD_SHORT" if nar else "CARGO_HEAD", {"used": GS.cargo_used(), "cap": GS.cargo_cap()}), 14 if nar else 17, Color(0.16, 0.30, 0.52))
 	if L.title_font:
 		head.add_theme_font_override("font", L.title_font)
-	if fr: head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if fr:
+		head.clip_text = true
+		head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(head)
 	var ids: Array = GS.cargo.keys().filter(func(g): return int(GS.cargo[g]) > 0)
 	if ids.is_empty():
@@ -1149,7 +1461,8 @@ func _cargo_bar() -> void:
 		b.pressed.connect(func():
 			sel_gid = gid
 			qty = int(GameState.cargo.get(gid, 1))
-			refresh())
+			refresh()
+			if _narrow(): fr.show_pop(true))
 		var h := HBoxContainer.new()
 		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 6
@@ -1208,7 +1521,8 @@ func _tile(gid: String, tag: String) -> Control:
 	b.pressed.connect(func():
 		sel_gid = gid
 		qty = 1
-		refresh())
+		refresh()
+		if _narrow(): fr.show_pop(true))
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	v.offset_left = 6
@@ -1221,28 +1535,42 @@ func _tile(gid: String, tag: String) -> Control:
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(top)
-	var tg := _label(L.t(tag), 13, _tag_color(tag))
+	var tg := _label(L.t(tag), 11 if _narrow() else 13, _tag_color(tag))
 	tg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(tg)
 	if have > 0:
 		top.add_child(_label("×%d" % have, 14, INK))
 	var icon := TextureRect.new()
 	icon.texture = GoodIcon.texture3d(gid, port_id, (GameState.port(port_id).get("produces", []) as Array).has(gid))
-	icon.custom_minimum_size = Vector2(0, 50 if _narrow() else 68)
+	icon.custom_minimum_size = Vector2(0, 42 if _narrow() else 68)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not lock.is_empty():
 		icon.modulate = Color(0.55, 0.55, 0.55, 0.8)
 	v.add_child(icon)
-	var nm := _label(GS.good_name(gid), 16, INK)
+	var nm := _label(GS.good_name(gid), 13 if _narrow() else 16, INK)
+	nm.clip_text = true
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if L.title_font:
 		nm.add_theme_font_override("font", L.title_font)
 	v.add_child(nm)
-	var pr := _label(L.t("TILE_PRICE", {"n": GS.buy_price(port_id, gid)}) if lock.is_empty() else L.t("TILE_LOCKED"), 14, Color(0.45, 0.30, 0.10) if lock.is_empty() else Color(0.55, 0.20, 0.10))
-	pr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var pr := HBoxContainer.new()   # 값은 두카트 그림 + 숫자, 못 사는 것은 자물쇠
+	pr.alignment = BoxContainer.ALIGNMENT_CENTER
+	pr.add_theme_constant_override("separation", 3)
+	var pi := TextureRect.new()
+	pi.texture = UISkin.icon("coin" if lock.is_empty() else "lock")
+	pi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pi.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pi.custom_minimum_size = Vector2.ONE * (15.0 if _narrow() else 20.0)
+	pi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pr.add_child(pi)
+	if lock.is_empty():
+		var pt := _label(str(GS.buy_price(port_id, gid)), 13 if _narrow() else 16, Color(0.45, 0.30, 0.10))
+		pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pr.add_child(pt)
 	v.add_child(pr)
 	for c in v.get_children():
 		if c is Control:
@@ -1495,7 +1823,7 @@ func _guide_row() -> void:
 			if g.has("good"):
 				sel_gid = str(g.good)
 			return ["", {}], 110))
-	if _narrow() and btns.is_empty():   # 폰: 길잡이는 한 줄로 줄여 상품이 첫 화면에 보이게
+	if _narrow() and btns.is_empty() or fr and tab == "goods":   # 폰: 길잡이는 한 줄로 줄여 상품이 첫 화면에 보이게
 		var one := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14, INK)
 		one.autowrap_mode = TextServer.AUTOWRAP_OFF
 		one.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1546,15 +1874,27 @@ func _story_queue() -> void:
 		_play(load("res://scripts/opening_ui.gd").family_spec(), refresh)
 		return
 	if str(GameState.saga.auto_port) == port_id:
+		_step_out()
 		return
 	var h := Saga.hist_tick()
 	if h != "":
-		_play(StoryScene.of_history(Saga.hist_event(h)))
+		_play(StoryScene.of_history(Saga.hist_event(h)), _story_queue)
 		return
 	var a := Saga.auto_story()
 	GameState.saga.auto_port = port_id
 	if a != "":
-		_play(StoryScene.of_story(Saga.event(a)))
+		_play(StoryScene.of_story(Saga.event(a)), _story_queue)
+		return
+	_step_out()
+
+## 항구에 처음 발을 디디면 걷기로 시작한다(설정에서 끌 수 있다)
+var _stepped := ""
+func _step_out() -> void:
+	if _stepped == "%s|%d" % [port_id, GameState.day] or is_instance_valid(walk) or not bool(L._load_settings().get("walk", true)): return
+	var m := get_tree().current_scene
+	if m == null or str(m.get("shot_path")) != "" or GameState.no_save: return
+	_stepped = "%s|%d" % [port_id, GameState.day]
+	open_walk()
 
 
 func _quest_choice(q: Dictionary) -> void:
@@ -1664,6 +2004,11 @@ func _talk_tab() -> void:
 		rt.text = "“" + TG.hear(str(_said.text), t) + "”"
 		v.add_child(rt)
 		list.add_child(pc)
+	if not is_instance_valid(walk):
+		_card(L.t("PW_HEAD"), L.t("PW_HELP"), [_btn(L.t("PW_START"), "gold", true, func():
+			open_walk()
+			return ["", {}])], UISkin.icon("find"), Color(0.86, 0.60, 0.16))
+	_fest_card()
 	if port_id == GameState.start_port(GameState.nation_id):
 		_card(L.t("RM_HOME"), L.t("RM_GO_HOME"), [_btn(L.t("RM_ENTER"), "gold", true, func():
 			open_room("home")
@@ -1732,6 +2077,69 @@ func _puppy() -> Control:
 	v.open({})
 	return v
 
+## 항구 걷기: 부두를 걷다가 팻말에서 이 화면이 열리고, 닫으면 그 자리로 돌아간다
+var walk: Control
+func open_walk() -> void:
+	if is_instance_valid(walk) or not visible or port_id != GameState.port_id: return
+	dim.visible = false
+	panel_box.visible = false
+	walk = load("res://scripts/port_walk.gd").new()
+	walk.market = self
+	add_child(walk)
+	walk.open(port_id)
+	if not visibility_changed.is_connected(_walk_hidden): visibility_changed.connect(_walk_hidden)
+	walk.visit.connect(_walk_visit)
+	walk.sail.connect(func():
+		_end_walk()
+		closed.emit()
+		var m := get_tree().current_scene
+		if m and m.has_method("_open_map"): m._open_map.call_deferred())
+
+func _walk_hidden() -> void:   # 배로 돌아가는 어떤 길이든 걷던 사람은 거둔다
+	if not visible and is_instance_valid(walk): _end_walk()
+
+func _end_walk() -> void:
+	if is_instance_valid(walk): walk.queue_free()
+	walk = null
+	dim.visible = true
+	panel_box.visible = true
+
+## 안드로이드 뒤로 가기: 방 → 거리, 시설 → 거리, 메뉴 → 배
+func go_back() -> bool:
+	if fr and fr.pop:
+		fr.show_pop(false)
+		return true
+	if is_instance_valid(room): _leave_room("")
+	elif panel_box.visible: _shut()
+	else: return false
+	return true
+
+func _walk_visit(what: String) -> void:
+	if what.begins_with("room:"):
+		open_room(what.substr(5))
+		return
+	if what == "fest":
+		var v: Control = load("res://scripts/festival_view.gd").new()
+		get_tree().root.disable_3d = false
+		_open_view(v)
+		v.open(port_id)
+		v.finished.connect(func(_o): _walk_back.call_deferred())
+		return
+	dim.visible = true
+	panel_box.visible = true
+	tab = what.substr(4)
+	refresh()
+
+func _walk_back() -> void:
+	dim.visible = false
+	panel_box.visible = false
+	walk.rest(false)
+	_story_queue.call_deferred()
+
+func _shut() -> void:   # 닫기: 걷던 중이면 거리로, 아니면 배로
+	if is_instance_valid(walk): _walk_back()
+	else: closed.emit()
+
 func open_village() -> Control:
 	if village_node and is_instance_valid(village_node): return village_node
 	village_node = load("res://scripts/village_ui.gd").new()
@@ -1766,6 +2174,9 @@ func open_room(kind: String) -> Control:
 func _leave_room(to: String) -> void:
 	if is_instance_valid(room): room.get_parent().queue_free()
 	room = null
+	if to == "" and is_instance_valid(walk):
+		_walk_back()
+		return
 	dim.visible = true
 	panel_box.visible = true
 	if to != "": tab = to
@@ -1996,6 +2407,7 @@ func _flow(items: Array) -> void:
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", 6)
+	f.set_meta("late", true)
 	list.add_child(f)
 	for it in items:
 		var b := _btn(str(it[0]), "ink" if it[1] else "paper", true, it[2], 90)
@@ -2020,6 +2432,21 @@ func _world_cards() -> void:
 		var has: bool = A.built(port_id, bid)
 		_card(L.t("BG_" + bid.to_upper()), L.t("BG_T_" + bid.to_upper()) + ("" if why.is_empty() else "\n" + L.t(why[0], why[1])),
 			[] if has else [_btn(L.t("BG_BUILD", {"n": _commas(int(q[1]))}), "gold", why.is_empty(), func(): return A.build(bid), 170)], UISkin.icon("book"), Color(0.62, 0.48, 0.16) if has else Color(0, 0, 0, 0))
+
+## 고장 축제: 열리는 날이면 함께 춤추고, 아니면 다음 축제 날을 알려 준다
+func _fest_card() -> void:
+	var F = load("res://scripts/festival.gd")
+	var f: Dictionary = F.today(port_id)
+	var flag := "res://assets/ui/flags/%s.png" % F.kin(port_id)
+	if f.is_empty():
+		var nx: Array = F.next(port_id)
+		if not nx.is_empty(): _card(L.t("FS_HEAD"), L.t("FS_NEXT", {"n": nx[0], "name": F.title(port_id, nx[1])}) + " · " + L.t("FS_COUNT", {"n": F.stamps().size()}), [], load(flag))
+		return
+	_card(F.title(port_id, f), L.t("FS_TODAY"), [_btn(L.t("FS_GO"), "gold", true, func():
+		var v: Control = load("res://scripts/festival_view.gd").new()
+		_open_view(v)
+		v.open(port_id)
+		return ["", {}], 170)], load(flag), Color(0.86, 0.52, 0.16))
 
 ## 이 항구에 머무는 항해자들
 func _voyager_cards() -> void:

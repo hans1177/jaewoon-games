@@ -34,7 +34,14 @@ void fragment() {
 		// 흙
 		float rut = smoothstep(0.55, 0.95, sin(p.x * 0.0 + (p.y + sin(p.x * 0.05) * 3.0) * 1.9)) * smoothstep(9.0, 3.0, abs(p.y - 4.0));
 		vec3 dirt = earth.rgb * mix(0.70, 1.12, ns(p * 0.8) * 0.5 + ns(p * 3.1) * 0.3 + ns(p * 11.0) * 0.2) * (1.0 - 0.28 * rut);
-		float pud = smoothstep(0.66, 0.74, ns(p * 0.16 + 7.3) * 0.75 + ns(p * 0.6) * 0.25 + rut * 0.05);
+		// 걸어서 가까이 볼 때: 모래알과 드문드문 박힌 잔돌(멀면 사라진다)
+		float px = max(length(fwidth(p)), 0.0005), near = clamp(0.030 / px, 0.0, 1.0);
+		dirt *= mix(1.0, 0.66 + 0.40 * ns(p * 37.0) + 0.34 * ns(p * 96.0), near);
+		vec2 si = floor(p * 3.3), sf = fract(p * 3.3) - 0.5 - (vec2(h1(si + 2.0), h1(si + 6.0)) - 0.5) * 0.5;
+		float sr = 0.06 + 0.13 * h1(si + 4.0), sd = length(sf * vec2(1.0, 1.0 + 0.6 * h1(si))), rock = step(0.62, h1(si + 12.0));
+		float stn = rock * smoothstep(sr, sr * 0.7, sd) * near, shd = rock * smoothstep(sr * 1.7, sr * 0.8, length(sf - vec2(0.03, 0.05))) * near;
+		dirt = mix(dirt * (1.0 - 0.45 * shd), stone.rgb * mix(0.42, 0.80, h1(si + 21.0)) * (1.12 - 0.5 * sd / sr), stn);
+		float pud = smoothstep(0.71, 0.76, ns(p * 0.16 + 7.3) * 0.75 + ns(p * 0.6) * 0.25 + rut * 0.05);
 		float grass = smoothstep(0.62, 0.80, ns(p * 0.22 + 31.0)) * smoothstep(20.0, 42.0, far);
 		dirt = mix(dirt, vec3(0.16, 0.20, 0.07) * (0.7 + ns(p * 9.0) * 0.7), grass * 0.8);
 		// 자갈

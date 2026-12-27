@@ -88,7 +88,7 @@ func play(q: Dictionary, mode: String, rewards: Array = []) -> void:
 	body = RichTextLabel.new()
 	body.bbcode_enabled = true
 	body.fit_content = false
-	body.scroll_active = true
+	body.scroll_active = false
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_color_override("default_color", INK)
 	body.add_theme_font_size_override("normal_font_size", 16 if nar else 22)
@@ -155,13 +155,31 @@ func play(q: Dictionary, mode: String, rewards: Array = []) -> void:
 	for c in find_children("*", "Control", true, false):   # 덮개·판이 누름을 먹지 않게: 어디를 눌러도 넘어간다
 		if not c is BaseButton: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Sfx.play("paper" if mode == "start" else "win", -3.0)
+	_fit.call_deferred(panel, 16 if nar else 22)
+
+
+## 글이 넘치면 판을 위로 키우고, 그래도 넘치면 글자를 줄인다(스크롤 없이)
+func _fit(panel: PanelContainer, fs: int) -> void:
+	await get_tree().process_frame
+	for i in 14:
+		if body.get_content_height() <= body.size.y + 2.0: return
+		if panel.anchor_top > 0.24: panel.anchor_top -= 0.05
+		elif fs > 12:
+			fs -= 1
+			body.add_theme_font_size_override("normal_font_size", fs)
+		else: return
+		await get_tree().process_frame
 
 
 const Quests = preload("res://scripts/quests.gd")
 
 
+var _rest := 0.0
 func _process(d: float) -> void:
-	if body == null or full:
+	if body == null: return
+	if full:   # 다 읽을 만큼 기다렸다가 스스로 넘어간다
+		_rest += d
+		if _rest > clampf(2.0 + body.get_total_character_count() * 0.055, 3.0, 10.0) and bool(L._load_settings().get("auto_talk", true)): queue_free()
 		return
 	shown += speed * d
 	body.visible_characters = int(shown)

@@ -3,7 +3,7 @@ extends Control
 ## 차례: 학문마다 [찾아보기 펼침면들] → [기록한 항목 펼침면들]. 못 찾은 항목은 이름 대신 "?"와 찾을 만한 항구 힌트만.
 signal closed
 const Explore = preload("res://scripts/explore.gd")
-const PER := 10
+const PER := 9              # 한 쪽에 카드 아홉 장(3×3)
 var spreads: Array = []     # {field, kind:"index"|"entry", items|id}
 var at := 0
 var book: Control
@@ -20,7 +20,6 @@ var drag_x := 0.0
 func open(id := "") -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_plan()
 	var vs := get_viewport_rect().size
 	var nar := vs.y < 420.0
 	var dim := ColorRect.new()
@@ -30,6 +29,7 @@ func open(id := "") -> void:
 	add_child(dim)
 	ph = vs.y - (22.0 if nar else 74.0)
 	pw = minf(ph * (1.02 if nar else 0.80), (vs.x - (150.0 if nar else 330.0)) * 0.5)
+	_plan()
 	book = Control.new()
 	book.position = Vector2(vs.x * 0.5 - pw - (22.0 if nar else 10.0), 8.0 if nar else 30.0)
 	book.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,6 +136,56 @@ func _plan() -> void:
 		for id in ids:
 			if GameState.discovered.has(id):
 				spreads.append({"field": fd, "kind": "entry", "id": id})
+				var pg := _wiki_pages(str(id))
+				for k in range(0, pg.size(), 2): spreads.append({"field": fd, "kind": "wiki", "id": id, "pages": pg.slice(k, k + 2)})
+
+
+## 백과 해설(원판 로블록스 백과: tools/export_wiki.luau → data/wiki.json). 종이에 들어가는 만큼씩 쪽을 나눈다
+static var _wiki := {}
+static func wiki(id: String) -> Dictionary:
+	if L.lang != "ko": return {}   # 원판 글이 한국어뿐이다
+	if _wiki.is_empty(): _wiki = JSON.parse_string(FileAccess.get_file_as_string("res://data/wiki.json"))
+	return _wiki.get(id, {})
+
+func _wiki_pages(id: String) -> Array:   # [[[머리말, 글]…]…]
+	var w := wiki(id)
+	if w.is_empty(): return []
+	var nar := ph < 420.0
+	var mg := 12.0 if nar else 34.0
+	var f := get_theme_default_font()
+	var fs := 13 if nar else 19
+	var wide := pw - mg * 2
+	var room := ph - mg * 1.6 - (26.0 if nar else 44.0)
+	var out: Array = [[]]
+	var used := 0.0
+	var l: Array = (w.p as Array).duplicate()
+	if w.has("facts"): l.append(["한눈에", "\n".join((w.facts as Array).map(func(q): return "· " + " — ".join(q)))])
+	if w.has("src"): l.append(["", "출처: " + str(w.src)])
+	for q in l:
+		var left := str(q[1])
+		var head := str(q[0])
+		while left != "":
+			var hh := (22.0 if nar else 34.0) if head != "" else 0.0
+			var tall := func(t: String) -> float: return f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, wide, fs).y * 1.04 + hh + 8.0
+			if used + tall.call(left) <= room:
+				out[-1].append([head, left])
+				used += tall.call(left)
+				break
+			var got := ""   # 문장 단위로 자른다
+			for bit in left.split(". "):
+				var nx := got + bit + (". " if not left.ends_with(got + bit) else "")
+				if used + tall.call(nx) > room: break
+				got = nx
+			if got != "" and got.length() < left.length():
+				out[-1].append([head, got])
+				left = left.substr(got.length())
+				head = ""
+			elif used == 0.0:
+				out[-1].append([head, left])
+				break
+			out.append([])
+			used = 0.0
+	return out.filter(func(x): return not x.is_empty())
 
 
 func _first_of(fd: String) -> int:
@@ -196,27 +246,25 @@ func _page(n: int, side: int) -> Control:
 			v.add_child(h)
 			var got := (s.ids as Array).filter(func(x): return GameState.discovered.has(x)).size()
 			v.add_child(_lab(L.t("CX_COUNT", {"n": got, "all": s.ids.size()}), 12 if nar else 17, brown))
-		for id in items:
-			var known: bool = GameState.discovered.has(id)
-			var b := Button.new()
-			b.flat = true
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.clip_text = true
-			b.text = ("%s   %s" % [GameState.card_name(id), "★".repeat(["Common", "Uncommon", "Rare", "Epic", "Legendary"].find(str(GameState.card_def(id).rarity)) + 1)]) if known else "?   · · · · ·"
-			b.add_theme_font_size_override("font_size", 13 if nar else 20)
-			b.custom_minimum_size = Vector2(0, 20 if nar else 44)
-			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-				b.add_theme_color_override(k, Color(0.22, 0.13, 0.06) if known else Color(0.55, 0.45, 0.32))
-			if known:
-				b.pressed.connect(func():
-					for i in spreads.size():
-						if spreads[i].kind == "entry" and spreads[i].id == id:
-							_goto(i))
-			else:
-				var w := Explore.where(id)
-				b.tooltip_text = L.t("CX_HINT", {"port": GameState.port_name(str(w.port))}) if not w.is_empty() else L.t("CX_HINT_SEA")
-				b.pressed.connect(func(): b.text = "?   " + b.tooltip_text)
-			v.add_child(b)
+		var gr := GridContainer.new()   # 글 목록 대신 카드 그림(오너 2026-12-27 22:53 "카드 목록도 시각화")
+		gr.columns = 3
+		for q in ["h_separation", "v_separation"]: gr.add_theme_constant_override(q, 5 if nar else 12)
+		gr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(gr)
+		var gapx := 5.0 if nar else 12.0
+		var tw := (pw - mg * 2 - gapx * 2) / 3.0
+		var th := (ph - mg * 1.6 - (52.0 if nar else 92.0) - gapx * 2) / 3.0
+		for id in items: gr.add_child(_thumb(str(id), Vector2(tw, th), nar))
+	elif s.kind == "wiki":
+		var id := str(s.id)
+		var hd := HBoxContainer.new()
+		v.add_child(hd)
+		hd.add_child(_lab(GameState.card_name(id) if side == 0 else L.t("CX_WIKI"), 14 if nar else 22, brown, true))
+		hd.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if side < (s.pages as Array).size():
+			for q in s.pages[side]:
+				if q[0] != "": v.add_child(_lab(str(q[0]), 15 if nar else 24, Color(0.30, 0.15, 0.04), true))
+				v.add_child(_lab(str(q[1]), 13 if nar else 19, Color(0.20, 0.12, 0.05) if not str(q[1]).begins_with("출처") else Color(0.50, 0.40, 0.28)))
 	else:
 		var id := str(s.id)
 		var c: Dictionary = GameState.card_def(id)
@@ -240,6 +288,9 @@ func _page(n: int, side: int) -> Control:
 		else:
 			v.add_child(_lab(L.t("FIELD_" + str(s.field).to_upper()), 13 if nar else 18, brown, true))
 			v.add_child(_lab(GameState.card_desc(id), 14 if nar else 22))
+			var wk := wiki(id)
+			if wk.has("latin"): v.add_child(_lab(str(wk.latin), 12 if nar else 18, brown))
+			if str(wk.get("s", "")) != "" and str(wk.s) != "<null>" and str(wk.s) != GameState.card_desc(id): v.add_child(_lab(str(wk.s), 13 if nar else 20, Color(0.30, 0.18, 0.08)))
 			var o: Dictionary = GameState.card_origins.get(id, {})
 			var why := Explore.why(id, o)
 			if why != "":
@@ -339,3 +390,53 @@ static func _credit(id: String) -> String:
 		_cr = JSON.parse_string(f.get_as_text()) if f else {"-": {}}
 	var c: Dictionary = _cr.get(id, {})
 	return "%s (%s)" % [str(c.by), str(c.license)] if not c.is_empty() else ""
+
+
+## 카드 한 장(작게): 찾은 것은 원화와 이름·별, 못 찾은 것은 뒷면과 물음표
+func _thumb(id: String, sz: Vector2, nar: bool) -> Control:
+	var known: bool = GameState.discovered.has(id)
+	var b := Button.new()
+	b.custom_minimum_size = sz
+	b.clip_contents = true
+	b.focus_mode = Control.FOCUS_NONE
+	var rk := maxi(0, ["Common", "Uncommon", "Rare", "Epic", "Legendary"].find(str(GameState.card_def(id).get("rarity", "Common"))))
+	var edge: Color = [Color(0.55, 0.42, 0.26), Color(0.30, 0.55, 0.28), Color(0.22, 0.42, 0.74), Color(0.55, 0.28, 0.72), Color(0.92, 0.66, 0.18)][rk]
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var f := StyleBoxFlat.new()
+		f.bg_color = Color(0.98, 0.94, 0.82) if known else Color(0.42, 0.32, 0.22, 0.55)
+		f.border_color = edge if known else Color(0.45, 0.34, 0.22, 0.7)
+		f.set_border_width_all((2 if nar else 3) if known else 1)
+		f.set_corner_radius_all(5 if nar else 8)
+		b.add_theme_stylebox_override(st, f)
+	var nh := 17.0 if nar else 46.0
+	var im := TextureRect.new()
+	im.texture = Explore.art(id) if known else load("res://assets/tablegame/back_%s.webp" % load("res://scripts/album.gd").back())
+	im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if not known or im.texture.resource_path.contains("/cards/") else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	im.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	im.position = Vector2(3, 3)
+	im.size = Vector2(sz.x - 6, sz.y - 6 - (nh + 3.0 if known else 0.0))
+	im.clip_contents = true
+	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not known: im.modulate = Color(0.55, 0.50, 0.46, 0.55)
+	b.add_child(im)
+	var t := _lab(GameState.card_name(id) + ("" if nar else "\n" + "★".repeat(rk + 1)) if known else "?", (9 if nar else 14) if known else (20 if nar else 38), Color(0.24, 0.12, 0.04) if known else Color(1.0, 0.92, 0.74, 0.85), true)
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
+	t.clip_text = true
+	t.add_theme_constant_override("line_spacing", -3)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	t.position = Vector2(2, sz.y - nh - (6 if nar else 3)) if known else Vector2.ZERO
+	t.size = Vector2(sz.x - 4, nh) if known else sz
+	b.add_child(t)
+	if known: b.pressed.connect(func():
+		for i in spreads.size():
+			if spreads[i].kind == "entry" and spreads[i].id == id: _goto(i))
+	else:
+		var w := Explore.where(id)
+		var hint := L.t("CX_HINT", {"port": GameState.port_name(str(w.port))}) if not w.is_empty() else L.t("CX_HINT_SEA")
+		b.pressed.connect(func():
+			t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			t.add_theme_font_size_override("font_size", 10 if nar else 16)
+			t.text = hint)
+	return b

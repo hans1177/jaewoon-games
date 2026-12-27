@@ -781,7 +781,7 @@ func _race_row(b: Button, n: String, rank: int) -> void:
 	var px := 13 if nar else 17
 	b.draw_string(f, Vector2(8, h * 0.5 + px * 0.36), str(rank), HORIZONTAL_ALIGNMENT_CENTER, 24, px, Color(1.0, 0.84, 0.42) if rank <= 3 else Color(0.75, 0.72, 0.66))
 	var fp := "res://assets/ui/flags/%s.png" % n
-	if ResourceLoader.exists(fp): b.draw_texture_rect(load(fp), Rect2(38, h * 0.5 - 11, 33, 22), false)
+	if ResourceLoader.exists(fp): b.draw_texture_rect(UISkin.keep(fp), Rect2(38, h * 0.5 - 11, 33, 22), false)
 	var nw := 92.0 if nar else 150.0
 	b.draw_string(f, Vector2(80, h * 0.5 + px * 0.36), GameState.nation_name(n), HORIZONTAL_ALIGNMENT_LEFT, nw, px, Color(1.0, 0.94, 0.80))
 	var x := 84.0 + nw

@@ -1478,7 +1478,7 @@ TB_FOLD,접는다,Fold,降りる,弃牌
 TB_CALL,받는다,Call,受ける,跟注
 TB_CHECK,지켜본다,Check,様子を見る,看牌
 TB_RAISE,올린다 +{n},Raise +{n},上げる +{n},加注 +{n}
-TB_CHIPS,놀이 말 {n},Counters {n},駒 {n},筹子 {n}
+TB_CHIPS,견본 {n},Samples {n},見本 {n},样品 {n}
 TB_POT,판 {n},Pot {n},場 {n},底池 {n}
 TB_ROUND,{n}번째 판 / {m},Hand {n} / {m},{n}局目 / {m},第{n}局 / {m}
 TB_F_FOLD,이번엔 접을게요.,I fold this time.,今回は降ります。,这把我弃了。
@@ -1551,7 +1551,7 @@ TB_ONE,한 장!,One more!,あと一枚！,差一张！
 TB_CHAIN,연속!  +1,Chain!  +1,連続！  +1,连击！  +1
 TB_SWEEP,싹쓸이!  +1,Clean sweep!  +1,総取り！  +1,清空！  +1
 TB_COMBO,{n}번 연속!,{n} in a row!,{n}連続！,{n}连中！
-TB_PEEL,위로 밀어 천천히 열기,Drag up to peel it open,上へなぞってゆっくりめくる,向上滑动，慢慢揭开
+TB_PEEL,"꾹 누르면 열려","Hold to reveal","長押しでめくる","按住翻开"
 TB_L_MORE,계속 이어 볼까요?,Keep the line going?,続けて並べますか？,继续排下去吗？
 TB_L_MORE_D,한 번 틀리면 끝. 최고 기록 {n}장,One miss ends it. Best: {n} cards,一度間違えたら終わり。最高{n}枚,错一次就结束。最高纪录{n}张
 TB_L_GO,잇는다,Keep going,続ける,继续
@@ -1929,7 +1929,7 @@ TR_PAIR,한 쌍,Pair,ペア,一对
 TR_END,점수,Points (last digit),目（末尾）,点数（尾数）
 TR_DUEL_1,두 장을 받아 겨뤄요. 같은 분야 두 장이면 한 쌍이에요.,You get two cards. Two of the same field make a pair.,二枚で勝負。同じ分野が二枚ならペアです。,各得两张牌比大小。同领域两张即为一对。
 TR_DUEL_2,위에 있을수록 세요. 아무것도 아니면 두 수를 더한 끝자리로 겨뤄요.,Higher rows win. With nothing special the last digit of the sum decides.,上ほど強いです。役がなければ二つの和の末尾で比べます。,越靠上越强。没有牌型时比两数之和的尾数。
-TR_DUEL_3,자신 있으면 올리고 아니면 접어요. 셈말이 많은 쪽이 이겨요. 돈은 걸지 않아요.,Raise if you are sure or fold if not. Most counters wins. No money is staked.,自信があれば上げ なければ降ります。駒が多い方の勝ち。お金は賭けません。,有把握就加注 否则弃牌。筹子多者胜。不赌钱。
+TR_DUEL_3,자신 있으면 올리고 아니면 접어요. 견본이 많은 쪽이 이겨요. 돈은 걸지 않아요.,Raise if you are sure or fold if not. Most samples wins. No money is staked.,自信があれば上げ なければ降ります。見本が多い方の勝ち。お金は賭けません。,有把握就加注 否则弃牌。样品多者胜。不赌钱。
 TR_DUEL_4,촛불에 상대 속마음이 비쳐요. 가끔은 거짓말이에요.,The candle shows what the rival feels. Sometimes it lies.,ろうそくに相手の本心が映ります。たまに嘘です。,烛火映出对手的心思。有时是假的。
 TR_PAIRS_1,손에 든 그림을 바닥의 같은 분야 그림과 짝지어 가져와요.,Match a picture in hand with one of the same field on the table and take both.,手札を場の同じ分野の絵と合わせて取ります。,用手牌配桌上同领域的图画 一起拿走。
 TR_PAIRS_2,두 분야를 두 장씩 모으면 장면이 돼요. 더 모을수록 점수가 커요.,Two each of two fields make a scene. More cards score more.,二つの分野を二枚ずつ集めると場面になります。多いほど高得点です。,两个领域各收两张即成一景。越多分越高。
@@ -2040,3 +2040,95 @@ BG_LEVEL,"교역소를 {n}단계까지 키워야 한다","Trade post must reach 
 BG_TECH,"{d} 연구가 {n}단계여야 한다. 학자와 함께 발표해서 올린다","Needs {d} research level {n}. Raise it by joint papers","{d}の研究が{n}段階必要。学者との共同発表で上がる","需要{d}研究{n}级，与学者联合发表可提升"
 BG_ANY,"아무 학문","any study","いずれかの学問","任一学科"
 BG_DONE,"{port}에 {b} 완공! 명성 +{f}","{b} completed in {port}! Fame +{f}","{port}に{b}が完成！名声+{f}","{port}的{b}落成！名望+{f}"
+FS_HEAD,"고장 축제","Local festival","町の祭り","本地节庆"
+FS_NEXT,"{n}일 뒤 {name}","{name} in {n} days","{n}日後に{name}","{n}天后：{name}"
+FS_COUNT,"함께한 축제 {n}/15","Festivals joined {n}/15","参加した祭り {n}/15","参加过的节庆 {n}/15"
+FS_TODAY,"광장에 등불이 걸리고 북소리가 들린다. 춤판에 낄 수 있다","Lanterns hang in the square and drums are beating. You can join the dance","広場に灯りがともり、太鼓が響く。踊りの輪に入れる","广场挂起灯笼，鼓声阵阵，可以加入舞圈"
+FS_GO,"춤추러 가기","Join the dance","踊りに行く","去跳舞"
+FS_LEAVE,"그만하기","Leave","やめる","离开"
+FS_HOW,"북소리에 맞춰 화살표 쪽으로 쓸어 넘겨. 동그라미는 톡!","Swipe with the arrows on the drumbeat. Tap on circles!","太鼓に合わせて矢印の方へスワイプ。丸はタップ！","随鼓声朝箭头方向滑动，圆点轻点！"
+FS_GREAT,"얼씨구!","Wonderful!","いいぞ！","妙极！"
+FS_GOOD,"좋다!","Good!","よし！","好！"
+FS_MISS,"어이쿠","Oops","おっと","哎呀"
+FS_END_A,"온 광장이 함께 춤췄다!","The whole square danced together!","広場じゅうが一つになって踊った！","整个广场一起跳了起来！"
+FS_END_B,"모르던 얼굴들과 웃으며 어울렸다","You laughed along with new faces","初めて会う人たちと笑い合った","与陌生的面孔笑作一团"
+FS_END_C,"발은 꼬였지만 다들 손뼉을 쳐 주었다","Your feet tangled, but everyone clapped for you","足はもつれたが、みんなが拍手してくれた","虽然步子乱了，大家还是为你鼓掌"
+FS_STAMP,"{nation} 축제 도장을 받았다 ({n}/15)","You earned the {nation} festival stamp ({n}/15)","{nation}の祭りの印をもらった（{n}/15）","获得{nation}节庆印章（{n}/15）"
+FS_AGAIN,"{nation} 축제를 다시 즐겼다 ({n}/15)","You enjoyed the {nation} festival again ({n}/15)","{nation}の祭りをまた楽しんだ（{n}/15）","再次享受{nation}节庆（{n}/15）"
+CR_NEW,"새 기록","New record","新記録","新纪录"
+CR_TAP,"눌러서 넘기기","Tap to continue","タップで進む","点击继续"
+PW_GO,"들르기","Enter","入る","进入"
+PW_VIEW,"보는 법","View","視点","视角"
+PW_MENU,"메뉴","Menu","メニュー","菜单"
+PW_SAIL,"배로","To the ship","船へ","上船"
+PW_TAVERN,"주점","Tavern","酒場","酒馆"
+PW_TALK,"말 걸기","Talk","話しかける","交谈"
+PW_ENTER,"{n} 들르기","Visit: {n}","{n}に寄る","前往{n}"
+PW_TIP,"바닥의 금빛 화살표를 따라가. 왼쪽 위 판을 누르면 저절로 걸어가","Follow the golden arrows. Tap the panel at the top left to walk there","地面の金色の矢印をたどろう。左上の板を押すと自動で歩く","沿着地上的金色箭头走。点左上角的牌子可自动前往"
+PW_HEAD,"항구 걷기","Walk the port","港を歩く","漫步港口"
+PW_HELP,"부두와 거리를 직접 걸으며 시설에 들르고 사람들과 이야기한다","Walk the quay and streets, visit places and talk with people","埠頭と通りを歩き、施設に寄り、人々と話す","漫步码头与街道，造访设施，与人交谈"
+PW_START,"걸어서 둘러보기","Walk around","歩いて回る","步行游览"
+LB_WAVE,"또 몰려온다! {n}/{all}","More are coming! {n}/{all}","また来るぞ！{n}/{all}","又来了！{n}/{all}"
+LB_LAST,"마지막 무리다! {n}/{all}","The last wave! {n}/{all}","最後の一団だ！{n}/{all}","最后一波！{n}/{all}"
+LB_CLEAR,"한숨 돌리자. {n}/{all}","Catch your breath. {n}/{all}","一息つこう。{n}/{all}","喘口气。{n}/{all}"
+LB_AIM,"이번 목표: {t}","Goal: {t}","今回の目標：{t}","本次目标：{t}"
+LB_AIM_SPEED,"{n}초 안에 끝내기","finish within {n} seconds","{n}秒以内に終える","{n}秒内结束"
+LB_AIM_UNTOUCHED,"체력 70% 이상 지키기","keep 70% health","体力70%以上を守る","保持70%以上体力"
+LB_AIM_WEAK,"약점 5번 노리기","hit weak points 5 times","弱点を5回突く","击中弱点5次"
+LB_AIM_BOSS,"두목부터 쓰러뜨리기","bring down the boss first","頭目から倒す","先击倒头目"
+LB_AIM_OK,"목표 달성! {t}","Goal met! {t}","目標達成！{t}","目标达成！{t}"
+LB_AIM_NO,"목표 실패 · {t}","Goal missed · {t}","目標失敗 · {t}","目标未达成 · {t}"
+LB_BOOM,"폭발! {n}명이 휘말렸다","Boom! {n} caught in it","爆発！{n}人を巻き込んだ","爆炸！波及{n}人"
+LB_BOOM_0,"폭발! 아무도 없었다","Boom! No one was near","爆発！誰もいなかった","爆炸！没有人在附近"
+CV_0,"뒤에서","Behind","後ろから","身后"
+CV_1,"어깨너머","Shoulder","肩越し","越肩"
+CV_2,"위에서","Above","上から","俯视"
+CV_3,"내 눈","First person","自分の目","第一人称"
+CV_4,"갑판에서","On deck","甲板から","甲板上"
+CV_5,"물 가까이","Waterline","水面近く","贴近水面"
+NB_GOAL_SPEED,"{n}초 안에 끝내기","finish within {n} seconds","{n}秒以内に終える","{n}秒内结束"
+NB_GOAL_UNTOUCHED,"선체 70% 이상 지키기","keep 70% of the hull","船体70%以上を守る","保持70%以上船体"
+NB_GOAL_DODGE,"포격 3번 피하기","dodge 3 broadsides","砲撃を3回かわす","躲开3次炮击"
+NB_GOAL_TIGHT,"일제 사격 4번 맞히기","land 4 broadsides","一斉射撃を4回当てる","命中4次齐射"
+NB_DRILL,"모의 해전","Practice battle","模擬海戦","模拟海战"
+NB_DRILL_HELP,"항구 앞바다에서 바로 싸워 본다. 보상도 손해도 없다.","Fight right outside the harbour. Nothing gained, nothing lost.","港の沖ですぐに戦ってみる。報酬も損害もない。","在港口外海直接对战。没有奖励，也没有损失。"
+NB_DRILL_GO,"싸워 보기","Fight","戦ってみる","开战"
+NB_DRILL_END,"연습이 끝났다. 배와 선원은 그대로다.","Practice over. Ship and crew are unharmed.","練習終了。船も船員も無事だ。","练习结束。船和船员都安然无恙。"
+Q_FIGHT,"출전하기 (1일)","Set out (1 day)","出撃する（1日）","出战（1天）"
+QF_ALL,"전체","All","すべて","全部"
+QF_SEA,"해전","Battles","海戦","海战"
+QF_FIND,"탐험","Exploration","探検","探险"
+QF_TRADE,"교역","Trade","交易","贸易"
+QF_LIFE,"생활","Living","暮らし","生活"
+QF_FOLK,"사람","People","人々","人物"
+FT_TO_SPEAR,"작살로","To harpoon","銛に","换鱼叉"
+FT_TO_NET,"그물로","To net","網に","换渔网"
+FT_BIG,"큰 물고기다! 작살로 바꿔 던져","A big one! Switch to the harpoon","大物だ！銛に替えて投げろ","大鱼来了！换鱼叉吧"
+PW_NOW,"지금 할 일","Next up","次にやること","当前任务"
+PW_AUTO,"누르면 저절로 걸어가","Tap to walk there","押すと自動で歩く","点击自动前往"
+PW_AUTO_ON,"걸어가는 중 · 누르면 멈춤","Walking · tap to stop","移動中・押すと止まる","前往中 · 点击停止"
+PW_WHAT,"뭐 하지?","What to do?","何をする？","做什么？"
+PW_WHAT_HEAD,"{port}에서 할 수 있는 일","Things to do in {port}","{port}でできること","在{port}可以做的事"
+PW_I_TRADE,"이 고장 물건을 싸게 사서 다른 항구에 팔아","Buy local goods cheap and sell them elsewhere","土地の品を安く買い、別の港で売る","低价买入当地货物，运到别处卖"
+PW_I_QUEST,"사람들 부탁을 들어주고 보상을 받아. 해전 의뢰도 있어","Take on requests for rewards, sea battles too","頼みごとを引き受けて報酬を得る。海戦もある","接受委托获得奖励，也有海战"
+PW_I_PEOPLE,"동료를 만나고 배에 태워","Meet companions and bring them aboard","仲間に会い、船に乗せる","结识伙伴并邀请上船"
+PW_I_YARD,"배를 고치고 사고, 모의 해전으로 연습해","Repair or buy ships, and practise battles","船の修理と購入、模擬海戦の練習","修船买船，还能模拟海战"
+PW_I_LIFE,"물고기잡이, 사냥, 농사, 요리, 공방 일","Fish, hunt, farm, cook and craft","漁、狩り、畑、料理、工房","捕鱼、狩猎、种田、烹饪、工坊"
+PW_I_EXPLORE,"유적과 숲을 걸으며 지식을 찾아. 싸움도 있어","Search ruins and woods for knowledge. Expect fights","遺跡や森で知識を探す。戦いもある","在遗迹与森林寻找知识，也有战斗"
+PW_I_PORT,"시설을 키우고 항구 소식을 들어","Build up the harbour and hear the news","施設を育て、港の知らせを聞く","发展设施，打听港口消息"
+PW_I_TAVERN,"한잔하며 소문을 듣고 카드놀이를 해","Hear rumours over a drink and play cards","一杯やりながら噂話とカード遊び","喝一杯听传闻，玩纸牌"
+PW_I_SAIL,"배에 올라 다른 항구로 떠나","Board your ship and set sail","船に乗り、別の港へ","登船前往其他港口"
+PW_I_HOME,"집에서 쉬고 꾸미고 편지를 읽어","Rest, decorate and read letters at home","家で休み、飾り、手紙を読む","在家休息、布置、读信"
+PW_I_FEST,"오늘 열린 잔치에서 춤추고 등불을 띄워","Dance and light lanterns at today's festival","今日の祭りで踊り、灯をともす","在今天的节日跳舞放灯"
+MAP_BUY_HERE,"싸게 사기","Buy","安く買う","低价买"
+MAP_SELL_HERE,"비싸게 팔기","Sell","高く売る","高价卖"
+MAP_PICK,"지금 {port}. 갈 항구를 눌러","You are at {port}. Tap a port to sail to","今は{port}。行きたい港を押そう","当前在{port}。点击要去的港口"
+EX_CARD,"새 지식","New knowledge","新しい知識","新知识"
+HAG_SHORT,"흥정","Haggle","値切る","砍价"
+CX_WIKI,"백과 해설","Encyclopedia","百科解説","百科解说"
+LB_BLOCKED,"막았다!","Blocked!","防いだ！","挡住了！"
+LB_C_TWO,"두 번 베기","Double slash","二連斬り","二连斩"
+LB_C_THREE,"세 번 베기","Triple slash","三連斬り","三连斩"
+LB_C_BASH,"방패 밀치고 베기","Shield bash","盾打ち","盾击"
+LB_C_SPIN,"돌진 뒤 회전","Charge and spin","突進回転","冲锋回旋"
+LB_C_SHOTS,"연속 쏘기","Quick shots","連射","连射"

@@ -58,7 +58,15 @@ func open(r: Dictionary) -> void:
 		head.add_theme_font_override("font", L.title_font)
 	head.add_theme_font_size_override("font_size", 16 if nar else 24)
 	head.add_theme_color_override("font_color", Color(1.0, 0.88, 0.58))
-	plate.add_child(head)
+	var pv := VBoxContainer.new()   # 무엇을 하러 왔나 · 몇 걸음 남았나 · 무엇을 얻나를 그림으로(오너 2026-12-27 22:49)
+	pv.add_theme_constant_override("separation", 4)
+	plate.add_child(pv)
+	pv.add_child(head)
+	steps = Control.new()
+	steps.custom_minimum_size = Vector2((stages + 1 + int(_guarded())) * (34.0 if nar else 48.0), 26 if nar else 38)
+	steps.draw.connect(_draw_steps)
+	pv.add_child(steps)
+	pv.add_child(UISkin.facts(_gains(), true))
 	var col := VBoxContainer.new()   # 오른쪽 가운데(화면 아래 고정 버튼 없음)
 	col.anchor_left = 1.0
 	col.anchor_right = 1.0
@@ -77,8 +85,38 @@ func open(r: Dictionary) -> void:
 	_labels()
 
 
+var steps: Control
+func _guarded() -> bool: return int(run.site.get("minLevel", 1)) >= 1 and not GameState.no_fight
+
+func _gains() -> Array:   # 얻을 수 있는 것: 지식카드(찾을 확률)와 이 탐험지를 부탁한 의뢰의 보상
+	var out: Array = [["gem", L.t("EX_CARD") + " %d%%" % int(round(GameState.explore_chance(str(run.card)) * 100.0))]]
+	for row in GameState.quest_board():
+		var q: Dictionary = row.q
+		if row.active and str(q.get("exploreSite", "")) == str(run.site.get("id", "-")):
+			out.append(["quest", GameState.Quests.text(q, "name")])
+			if int(q.rewardCoins) > 0: out.append(["coin", "+%d" % int(q.rewardCoins)])
+			if int(q.rewardFame) > 0: out.append(["star", "+%d" % int(q.rewardFame)])
+			break
+	return out
+
+func _draw_steps() -> void:   # 깃발 = 걷기, 칼 = 싸움, 돋보기 = 조사. 지난 것은 금빛, 지금은 고리
+	var h := steps.size.y
+	var w := 34.0 if UISkin.small() else 48.0
+	var l: Array = []
+	for i in stages: l.append("flag")
+	if _guarded(): l.append("swords")
+	l.append("find")
+	var at := stage - 1
+	if stage >= stages: at = stages - 1 + (1 if war != null or fought else 0) + (1 if fought and war == null and _guarded() else 0)
+	for i in l.size():
+		var c := Vector2(w * (i + 0.5), h * 0.5)
+		if i > 0: steps.draw_line(c - Vector2(w * 0.72, 0), c - Vector2(w * 0.32, 0), Color(1.0, 0.80, 0.40) if i <= at else Color(0.55, 0.48, 0.38, 0.8), 2.0)
+		if i == at: steps.draw_circle(c, h * 0.50, Color(1.0, 0.76, 0.30, 0.34 + 0.12 * sin(t * 4.0)))
+		steps.draw_texture_rect(UISkin.icon(l[i]), Rect2(c - Vector2.ONE * h * 0.38, Vector2.ONE * h * 0.76), false, Color.WHITE if i <= at else Color(0.55, 0.52, 0.50, 0.75))
+
+
 func _labels() -> void:
-	head.text = L.t("EX_STAGE", {"name": str(run.site.name), "a": stage, "b": stages})
+	head.text = str(run.site.name)
 	go.text = L.t("EX_SEARCH") if stage >= stages else L.t("EX_NEXT")
 	go.icon = UISkin.icon("find" if stage >= stages else "flag")
 
@@ -94,6 +132,7 @@ func _place() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	if steps and steps.is_visible_in_tree(): steps.queue_redraw()
 	if ex and war == null:
 		life.goal = goal_z - BACK
 		z = lerpf(z, life.hero.position.z + BACK, 1.0 - exp(-4.0 * delta))   # 주인공을 부드럽게 따라간다
@@ -176,10 +215,12 @@ static func world(parent: Control) -> SubViewport:
 	box.stretch_shrink = 1
 	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # 폰에서 네모 점으로 깨져 보이던 것
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	load("res://scripts/quiet.gd").sharp(box)
 	parent.add_child(box)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_DISABLED if nar else Viewport.MSAA_2X
+	if DisplayServer.get_name() != "headless" and OS.has_environment("DRAFT"): vp.msaa_3d = Viewport.MSAA_DISABLED   # 촬영 초벌
+	else: vp.msaa_3d = Viewport.MSAA_2X   # 풀·나뭇잎 가장자리가 톱니로 깨지지 않게
 	box.add_child(vp)
 	var oil := ColorRect.new()   # 실사 마감: 붓결은 거의 없이 색·명암만 정리(오너 2026-12-26 "너무 유화야·과해")
 	oil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

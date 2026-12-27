@@ -29,6 +29,34 @@ func play(d: Dictionary) -> void:
 	rank = maxi(0, RANK.find(str(d.get("rarity", "Common"))))
 	var cs := Vector2(150, 214) if nar else Vector2(266, 380)
 	center = Vector2(vs.x * (0.27 if nar else 0.30), vs.y * 0.52)
+	# 뒤 배경: 방금 있던 곳이 흐려지고 카드의 빛깔로 물든다(오너 2026-12-27 22:53 "배경이랑 매치가 안 되는")
+	var melt := ColorRect.new()
+	melt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	melt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	melt.show_behind_parent = true
+	var mm := ShaderMaterial.new()
+	mm.shader = Shader.new()
+	mm.shader.code = """shader_type canvas_item;
+uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+uniform vec3 tone : source_color;
+uniform vec2 mid = vec2(0.3, 0.52);
+uniform float k = 1.0;
+void fragment() {
+	vec3 c = vec3(0.0); float w = 0.0;
+	for (int i = 0; i < 12; i++) { float a = float(i) * 2.4; vec2 o = vec2(cos(a), sin(a)) * sqrt(float(i) + 0.5) * 0.010 * k; c += textureLod(scr, SCREEN_UV + o, 3.0 * k).rgb; w += 1.0; }
+	c /= w;
+	float g = dot(c, vec3(0.3, 0.59, 0.11));
+	c = mix(c, vec3(g), 0.45) * mix(vec3(1.0), tone * 1.5, 0.45);
+	float d = distance(UV * vec2(1.6, 1.0), mid * vec2(1.6, 1.0));
+	c = c * mix(0.62, 0.16, smoothstep(0.15, 1.1, d)) + tone * 0.16 * smoothstep(0.75, 0.0, d);
+	COLOR = vec4(mix(textureLod(scr, SCREEN_UV, 0.0).rgb, c, k), 1.0);
+}"""
+	mm.set_shader_parameter("tone", Vector3(col.r, col.g, col.b))
+	mm.set_shader_parameter("mid", center / vs)
+	mm.set_shader_parameter("k", 0.0)
+	melt.material = mm
+	add_child(melt)
+	create_tween().tween_method(func(q: float): mm.set_shader_parameter("k", q), 0.0, 1.0, 0.6)
 	var title := _text(str(d.title), 20 if nar else 34, Color(1.0, 0.88, 0.58), true)
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	title.offset_top = 4 if nar else 34
@@ -216,7 +244,6 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.025, 0.05, 0.86))
 	var R := size.length()
 	var n := 14
 	for i in n:   # 돌아가는 빛줄기
@@ -226,7 +253,11 @@ func _draw() -> void:
 		c0.a = 0.30 * rays
 		var c1 := col
 		c1.a = 0.0
-		draw_polygon(PackedVector2Array([center, center + Vector2(cos(a - w), sin(a - w)) * R, center + Vector2(cos(a + w), sin(a + w)) * R]), PackedColorArray([c0, c1, c1]))
+		c0.a = 0.14 * rays
+		var c2 := col
+		c2.a = 0.05 * rays
+		for e in [-1.0, 1.0]:   # 가장자리가 스르르 사라지는 빛(예전엔 부채꼴이 뚝 끊겼다)
+			draw_polygon(PackedVector2Array([center, center + Vector2(cos(a), sin(a)) * R, center + Vector2(cos(a + w * 1.8 * e), sin(a + w * 1.8 * e)) * R]), PackedColorArray([c0, c2, c1]))
 	for k in 6:
 		var c := col
 		c.a = 0.055 * rays

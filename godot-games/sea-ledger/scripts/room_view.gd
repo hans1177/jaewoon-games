@@ -183,6 +183,7 @@ func _stage() -> void:
 	c.stretch = true
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	load("res://scripts/quiet.gd").sharp(c)
 	add_child(c)
 	vp = SubViewport.new()
 	vp.own_world_3d = true
@@ -1117,6 +1118,10 @@ func _captain() -> void:
 
 ## ---------- 단추 ----------
 func _frame() -> void:
+	if is_instance_valid(pad): pad.queue_free()
+	pad = load("res://scripts/play_pad.gd").new()
+	pad.look_drag = false
+	add_child(pad)
 	var ttl := PanelContainer.new()
 	ttl.add_theme_stylebox_override("panel", UISkin.plate(true))
 	ttl.position = Vector2(14, 12)
@@ -1223,8 +1228,15 @@ func _say(s: String) -> void:
 	tw.tween_callback(p.queue_free)
 
 
+var _tap := Vector2.ZERO
+var _tap_t := 0.0
 func _gui_input(e: InputEvent) -> void:
-	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT): return
+	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
+	if e.pressed:
+		_tap = e.position
+		_tap_t = t
+		return
+	if t - _tap_t > 0.35 or _tap.distance_to(e.position) > 16.0: return   # 스틱을 미는 손은 걸을 곳을 누른 것이 아니다
 	var k := Vector2(vp.size) / size
 	var o := cam.project_ray_origin(e.position * k)
 	var n := cam.project_ray_normal(e.position * k)
@@ -1338,6 +1350,71 @@ func _walk_to(target: Vector3, action: String) -> void:
 	after = action if not waypoints.is_empty() else ""
 	goal = waypoints.pop_front() if not waypoints.is_empty() else man.position
 
+## 스틱·글쇠로 걷기(오너 2026-12-27 22:36). 벽과 가구는 미끄러지듯 비켜 간다
+var pad: Control
+func _covered() -> bool:   # 고르기 창이 덮었나
+	if is_instance_valid(strip) or not is_visible_in_tree() or vp.render_target_update_mode == SubViewport.UPDATE_DISABLED: return true
+	return get_children().any(func(c): return c is ColorRect and c.visible)
+
+func _stroll(mv: Vector2, d: float) -> void:
+	waypoints.clear()
+	after = ""
+	var f := -cam.global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	var dir := (f * mv.y + Vector3(-f.z, 0, f.x) * mv.x)
+	var yaw := atan2(dir.x, dir.z)
+	man.rotation.y = lerp_angle(man.rotation.y, yaw, 1.0 - exp(-d * 14.0))
+	speed = move_toward(speed, lerpf(0.9, 2.1, mv.length()), d * 11.0)
+	var step := dir.normalized() * speed * d
+	var from: Vector3 = man.position
+	for q in [step, Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
+		if _walk_point_clear(man.position + q):
+			man.position += q
+			break
+	goal = man.position
+	var real: float = from.distance_to(man.position) / maxf(d, 0.001)
+	if real > 0.25: man.move(maxf(real, 0.8))
+	elif man._state != "idle": man.play("idle", 0.3)
+	walking = true
+
+var walking := false
+## 누른 곳까지 걷기: 모퉁이마다 멈칫하던 것을 없앴다. 남은 길 전체를 보고 속도를 정하고, 다음 모퉁이가 보이면 미리 돈다
+func _follow(d: float) -> void:
+	while not waypoints.is_empty() and (man.position.distance_to(goal) < 0.5 and _walk_segment_clear(man.position, waypoints[0], 0.26)): goal = waypoints.pop_front()
+	var to: Vector3 = goal - man.position
+	to.y = 0
+	var dist := to.length()
+	var rest := dist
+	var at := goal
+	for w in waypoints:
+		rest += at.distance_to(w)
+		at = w
+	if dist > 0.03:
+		var off := absf(wrapf(atan2(to.x, to.z) - man.rotation.y, -PI, PI))
+		man.rotation.y = lerp_angle(man.rotation.y, atan2(to.x, to.z), 1.0 - exp(-d * 11.0))
+		var want := minf(1.9, 0.55 + sqrt(rest) * 1.3) * clampf(1.25 - off * 0.7, 0.15, 1.0)   # 크게 돌 때는 먼저 몸을 돌리고 걷는다
+		speed = move_toward(speed, want, d * 8.0)
+		var next: Vector3 = man.position + to.normalized() * minf(speed * d, dist)
+		if _walk_segment_clear(man.position, next, 0.26):
+			man.position = next
+			man.move(maxf(speed, 0.7))
+			walking = true
+			return
+		waypoints.clear()   # 뜻밖에 막히면 도착한 것으로 치지 않는다
+		after = ""
+		goal = man.position
+	elif not waypoints.is_empty():
+		goal = waypoints.pop_front()
+		return
+	if walking or after != "":
+		walking = false
+		speed = 0.0
+		man.play("idle", 0.45)
+		man.anim.speed_scale = 1.0
+		if dist <= 0.03: _arrive()
+
+
 func _process(d: float) -> void:
 	if man == null: return
 	t += d
@@ -1350,32 +1427,11 @@ func _process(d: float) -> void:
 		if f[2] <= 0.0:
 			f[0].play([f[1], "idle", "idle_b", f[1]][randi() % 4], 0.7)
 			f[2] = randf_range(4.0, 9.0)
-	var to: Vector3 = goal - man.position
-	to.y = 0
-	var dist := to.length()
-	if dist > 0.001:
-		var yaw := atan2(to.x, to.z)
-		man.rotation.y = lerp_angle(man.rotation.y, yaw, 1.0 - exp(-d * 9.0))
-		speed = move_toward(speed, minf(1.5, 0.45 + dist * 1.4), d * 4.0)
-		var next: Vector3 = man.position + to.normalized() * minf(speed * d, dist)
-		if _walk_segment_clear(man.position, next, 0.26):
-			man.position = next
-			man.move(speed)
-		else:
-			# Unexpected blockage is not a successful arrival.
-			waypoints.clear()
-			after = ""
-			goal = man.position
-			speed = 0.0
-			man.play("idle", 0.3)
-			man.anim.speed_scale = 1.0
-	elif not waypoints.is_empty():
-		goal = waypoints.pop_front()
-	elif speed > 0.0 or after != "":
-		speed = 0.0
-		man.play("idle", 0.3)
-		man.anim.speed_scale = 1.0
-		_arrive()
+	d = minf(d, 0.05)
+	pad.visible = not _covered()
+	var mv: Vector2 = pad.move if pad.visible else Vector2.ZERO
+	if mv.length() > 0.05: _stroll(mv, d)
+	else: _follow(d)
 	_aim(1.0 - exp(-d * 2.5))
 	var k2 := size / Vector2(vp.size)
 	for s in spots:

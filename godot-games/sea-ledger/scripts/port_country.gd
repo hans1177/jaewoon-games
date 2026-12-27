@@ -198,6 +198,7 @@ func _water(city: Node3D, hf: Callable, lv: int, mat: Material, arch: String) ->
 			var a: Vector2 = p[i]
 			var b: Vector2 = p[i + 1]
 			if f.kind == "canal" and a.y > 0.0 and float(raw.call(a.x, a.y)) < 1.2 and float(raw.call(b.x, b.y)) < 1.2: continue   # 바다로 나간 끝은 그냥 바다
+			if f.kind != "canal" and minf(f.lv[i] - float(raw.call(a.x, a.y)), 99.0) > 3.0: continue   # 산등성이를 넘은 뒤 허공에 뜨던 강줄기
 			var ta := (p[mini(i + 1, p.size() - 1)] - p[maxi(i - 1, 0)] as Vector2).normalized()
 			var tb := (p[mini(i + 2, p.size() - 1)] - p[i] as Vector2).normalized()
 			var na := Vector2(-ta.y, ta.x)

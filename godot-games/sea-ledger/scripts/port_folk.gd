@@ -421,8 +421,26 @@ func _process(d: float) -> void:
 		visible = on
 		for f in folk: f.m.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 	if not on: return
-	if folk.size() < want: _add(folk.size())
-	for f in folk: _live(f, minf(d, 0.1))
+	wait -= d
+	if folk.size() < want and (wait <= 0.0 or folk.size() < 6):   # 나중 사람은 하나씩 천천히 나타난다(한꺼번에 만들면 끊긴다)
+		_add(folk.size())
+		wait = 0.45
+	for f in folk:
+		if walking:   # 거리를 걸을 때는 멀리 있는 이는 멈춰 둔다
+			var near: bool = f.m.global_position.distance_to(cam.global_position) < (28.0 if low else 60.0)
+			var pm := Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+			if f.m.process_mode != pm: f.m.process_mode = pm
+			if not near: continue
+		_live(f, minf(d, 0.1))
+
+
+## 항구를 걷는 동안 사람을 늘린다(전화기 10명, 컴퓨터는 모두)
+var walking := false
+var wait := 0.0
+func stroll(on_: bool) -> void:
+	walking = on_
+	if on_: want = maxi(want, 10 if low else jobs.size())
+	else: for f in folk: f.m.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 func _go(f: Dictionary, d: float, top := 1.25) -> bool:   # 부드럽게 출발하고 멈춘다. 닿으면 true

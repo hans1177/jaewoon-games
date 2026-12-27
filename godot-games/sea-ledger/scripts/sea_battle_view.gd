@@ -122,6 +122,21 @@ func start_legend(id: String, at_sea: bool, rng: Callable) -> bool:
 	return true
 
 
+## 모의 해전: 언제든 연습(오너 2026-12-27 22:29 "해전 어디서 진입?"). 보상도 손해도 없다
+var drill := false
+func start_drill(rng: Callable) -> void:
+	drill = true
+	start(rng)
+
+
+## 의뢰 해전: 그 의뢰의 무대에서 바로 싸운다. 판정·보상은 항해 중 만난 해적과 같다
+var job := {}
+func start_quest(q: Dictionary, rng: Callable) -> void:
+	job = q
+	GameState.day += 1
+	start(rng)
+
+
 ## 함대전: 파도가 이어진다(wars.gd). 이기면 결과 판의 단추가 다음 파도를 연다
 var war := {}
 func start_war(id: String, rng: Callable) -> bool:
@@ -154,6 +169,10 @@ func start(rng: Callable) -> void:
 	if main.built_ship != GameState.ship_id:
 		main._swap_ship()
 	var act: Dictionary = Scene.quest_stage() if look == "" else {"look": "", "props": props, "quest": {}}
+	if drill and look == "": act = {"look": "", "props": [], "quest": {}}
+	if not job.is_empty() and look == "":
+		act = Scene.stage_of(" ".join([str(job.get("name", "")), str(job.get("hook", "")), str(job.get("ending", ""))]))
+		act.quest = job
 	if legend != "" and look == "": act = {"look": str(LEGEND_SHIP[legend][1]) if LEGEND_SHIP.has(legend) else str(LEGEND_SEA.get(legend, "battle")), "props": [], "quest": {}}
 	var lk: String = look if look != "" else (str(act.look) if act.look != "" else Scene.look(GameState.day, GameState.port_id))
 	main.cine(lk)
@@ -257,6 +276,9 @@ func start(rng: Callable) -> void:
 	hud.buttons.board.show = false
 	hud.down.connect(_down)
 	hud.up.connect(_up)
+	view_eye = Eye.new()
+	view_eye.open(self, hud, "view_sea", ["CV_0", "CV_4", "CV_2", "CV_5"], 112.0 if UISkin.small() else 150.0)
+	_pick_goal()
 	hud.hint = L.t("NB_HINT_M") if UISkin.small() else L.t("NB_HINT")
 	top_box = VBoxContainer.new()
 	top_box.anchor_left = 1.0
@@ -282,7 +304,7 @@ func start(rng: Callable) -> void:
 		hud.tip = L.t("LG_PHASE", {"n": 1, "name": Legends.tx(legend, "p1")}) + "\n" + str(hud.tip)
 	if not act.quest.is_empty():
 		hud.tip = L.t("NB_QUEST", {"name": GameState.Quests.text(act.quest, "name")}) + "\n" + str(hud.tip)
-	Sfx.play("bell", -4.0, 0.8)
+	Sfx.play("horn", 2.0)
 	_bars()
 
 
@@ -594,7 +616,7 @@ func _balls(d: float) -> void:
 				b.a = (b.gun.n.get_parent() as Node3D).to_global(b.gun.mouth)   # 배가 움직인 만큼 포구도 옮겨 간다
 				b.gun.kick = 1.0
 			fx.muzzle(b.a, ((b.dir as Vector3) + up).normalized(), 1.0, b.gk)
-			Sfx.play("cannon", (-5.0 if b.mine else -9.0) - (4.0 if b.gk == "swivel" else 0.0), randf_range(0.95, 1.05) * {"swivel": 0.95, "culverin": 0.62, "mortar": 0.38, "carronade": 0.46, "steam_gun": 1.2}.get(b.gk, 0.54))
+			Sfx.play("cannon", (1.0 if b.mine else -2.0) - (4.0 if b.gk == "swivel" else 0.0), randf_range(0.95, 1.05) * {"swivel": 0.95, "culverin": 0.62, "mortar": 0.38, "carronade": 0.46, "steam_gun": 1.2}.get(b.gk, 0.54))
 			if b.mine:
 				shake = maxf(shake, 0.35)
 				main.ship.rotation.z += 0.010 * (1.0 if main.ship.global_basis.x.dot(b.dir) > 0.0 else -1.0)
@@ -610,7 +632,7 @@ func _balls(d: float) -> void:
 				b.skip = false
 				var on: Vector3 = flat((b.b as Vector3) - (b.a as Vector3)).normalized()
 				fx.splash(p, 0.5)
-				Sfx.play("splash", -12.0, 1.5)
+				Sfx.play("splash", -7.0, 1.5)
 				b.a = Vector3(p.x, _water(p) + 0.4, p.z)
 				b.b = b.a + on * randf_range(9.0, 15.0)
 				b.t = 0.0
@@ -637,7 +659,7 @@ func _land(b: Dictionary, p: Vector3) -> void:
 	if hit and phase in ["duel", "grapple"]:
 		if not b.mine and special.id == "guard" and spec_t > 0.0:   # 원판 2초 철벽: 피해를 막고 불티만
 			fx.clang(p, -(b.dir as Vector3))
-			Sfx.play("stamp", -2.0, 1.7)
+			Sfx.play("armor", 3.0, 0.8)
 			acc["guard"] = true
 			acc.left -= 1
 			if acc.left <= 0:
@@ -658,7 +680,7 @@ func _land(b: Dictionary, p: Vector3) -> void:
 		var ax := Vector3(-out.z, 0, out.x)
 		var rel := flat(p - tgt.position)
 		fx.hit(tgt.position + ax * rel.dot(ax) + out * hb * 0.48 + Vector3(0, ln * randf_range(0.04, 0.10), 0), out, tgt)
-		Sfx.play("hull_hit", 0.0, randf_range(0.85, 1.1))
+		Sfx.play("hull_hit", 5.0, randf_range(0.85, 1.1))
 		if not b.mine:
 			hud.hurt = maxf(hud.hurt, 0.7)
 			shake = maxf(shake, 1.0)
@@ -667,10 +689,11 @@ func _land(b: Dictionary, p: Vector3) -> void:
 	else:
 		_shot_water(p, b.mine)
 		fx.splash(p, 0.5 if b.kind == "grapeshot" else float(b.big))
-		Sfx.play("sea_splash", -8.0, randf_range(0.85, 1.1))
+		Sfx.play("sea_splash", -2.0, randf_range(0.85, 1.1))
 	acc.left -= 1
 	if acc.left <= 0:   # 마지막 한 발까지 떨어진 뒤 합계를 한 번에
 		bag.erase(b.v.no)
+		if acc.mine and acc.h + acc.c >= 0.5: goal.good = int(goal.good) + 1
 		if acc.h + acc.c >= 0.5:
 			var sp: Vector2 = main.cam.unproject_position(tgt.position + Vector3(0, ln * 0.4, 0))
 			hud.pop_text(sp, "-%d" % roundi(acc.h), Color(1.0, 0.84, 0.44) if acc.mine else Color(1.0, 0.40, 0.30))
@@ -679,6 +702,7 @@ func _land(b: Dictionary, p: Vector3) -> void:
 		elif acc.mine:
 			hud.say(L.t("NB_MISS"), Color(0.8, 0.86, 0.94), 0.9)
 		if not acc.mine and acc.h + acc.c < 0.5 and flat(main.ship.position - (acc.at as Vector3)).length() >= 4.0 * M:   # 원판: 가만히 있다 빗나간 것은 반격 틈이 아니다
+			goal.dodge = int(goal.dodge) + 1
 			counter_t = COUNTER   # 원판: 피해 냈으면 반격 틈
 			hud.say(L.t("NB_COUNTER"), Color(0.50, 1.0, 0.62), 1.6)
 			Sfx.play("win", -10.0, 1.4)
@@ -722,6 +746,7 @@ func _duel(d: float) -> void:
 	var ship: Node3D = main.ship
 	var gap := _gap()
 	var dist := gap.length()
+	fight_t += d
 	evade_t -= d
 	spec_t -= d
 	var dash: bool = special.id == "dash" and spec_t > 0.0
@@ -764,7 +789,7 @@ func _duel(d: float) -> void:
 			var fly := float(foe_gun[1]) * 1.5 * clampf(dist / (float(foe_gun[0]) * M), 0.35, 1.6) + 0.22
 			warn = {"t": WINDUP, "at": ship.position, "p": flat(ship.position + fwd(main.ship_heading) * float(main.ship_speed) * (WINDUP + fly))}
 			hud.say(L.t("NB_WARN"), Color(1.0, 0.42, 0.30), 0.9)
-			Sfx.play("bell", -9.0, 1.7)
+			Sfx.play("bell", -2.0, 1.7)
 	else:
 		warn.t -= d
 		if warn.t <= 0.0:
@@ -853,7 +878,7 @@ func _legend(d: float, dist: float) -> void:
 			next_hit = float(p.interval)
 			warn = {"t": WINDUP, "at": main.ship.position, "r": float(p.radius), "ph": stage_no, "p": flat(main.ship.position + fwd(main.ship_heading) * float(main.ship_speed) * float(p.lead))}
 			hud.say(Legends.tx(legend, "p%d" % stage_no) + "!", Color(1.0, 0.59, 0.41), 0.9)
-			Sfx.play("bell", -9.0, 1.7)
+			Sfx.play("bell", -2.0, 1.7)
 			if beast: beast.strike(stage_no, warn.p, WINDUP, float(p.radius) * M)
 			else: _salvo(warn.p, float(p.radius) * M)
 			if legend == "sea_serpent" and stage_no == 3:
@@ -935,7 +960,7 @@ func _salvo(at: Vector3, r: float) -> void:
 			if phase != "duel" or not is_instance_valid(fx): return
 			fx.muzzle(o, (out.normalized() + Vector3(0, 0.1, 0)).normalized(), 1.0, foe_kind)
 			gp.kick = 1.0
-			Sfx.play("cannon", -11.0, randf_range(0.7, 0.8)))
+			Sfx.play("cannon", -4.0, randf_range(0.7, 0.8)))
 
 
 func _recoil(d: float) -> void:
@@ -1111,6 +1136,29 @@ func _float_foe(d: float) -> void:
 		f.global_rotation = Vector3(0, -Vector2(wind.x, wind.y).angle(), 0)
 
 
+const Eye = preload("res://scripts/battle_eye.gd")
+var view_eye: Node
+var deck_look := Vector3.ZERO
+
+# ---------- 이번 목표와 별(지상전과 같은 규칙 · 표시만, 보상은 그대로) ----------
+var goal := {}
+func _pick_goal() -> void:
+	var l := ["speed", "untouched", "dodge", "tight"]
+	fight_t = 0.0
+	goal = {"kind": l[randi() % l.size()], "limit": 100 if legend == "" else 240, "dodge": 0, "shots": 0, "good": 0}
+	get_tree().create_timer(3.0).timeout.connect(func():
+		if is_instance_valid(hud) and phase == "duel": hud.say(L.t("LB_AIM", {"t": _goal_text()}), Color(0.72, 0.92, 1.0), 3.0))
+
+func _goal_text() -> String:
+	return L.t("NB_GOAL_" + str(goal.kind).to_upper(), {"n": goal.limit})
+
+func goal_stars() -> Array:   # [별, 이뤘나]
+	var hp: float = float(rules.a.f.hull) / float(rules.a.f.maxHull)
+	var ok: bool = {"speed": fight_t <= goal.limit, "untouched": hp >= 0.7, "dodge": int(goal.dodge) >= 3, "tight": int(goal.good) >= 4}[goal.kind]
+	return [1 + int(ok) + int(fight_t <= goal.limit * 1.5 and hp >= 0.5), ok]
+var fight_t := 0.0
+
+
 func _camera(d: float) -> void:
 	var cam: Camera3D = main.cam
 	var s: Vector3 = main.ship.position
@@ -1140,12 +1188,38 @@ func _camera(d: float) -> void:
 			eye = s - to.rotated(Vector3.UP, 0.86) * 50.0 * more + Vector3(0, 12.5 * more, 0)
 			look = s.lerp(foe.position, 0.60) + Vector3(0, 9.5, 0)
 		fov = 58.0 - (6.0 * aim if hold != "" else 0.0)
+		view_eye.tick(d)
+		var o: Vector2 = view_eye.orbit
+		var z: float = view_eye.zoom
+		match int(view_eye.view):
+			1:   # 갑판: 키 앞에 선 선장의 눈높이. 배가 기울면 눈도 같이 기운다
+				var h: float = main.ship_heading
+				eye = s - fwd(h) * float(main.ship_length) * 0.40 + Vector3(0, float(main.ship_length) * 0.235, 0)
+				var ahead := to.lerp(fwd(h), 0.15).normalized().rotated(Vector3.UP, o.x)
+				look = eye + ahead * 60.0 + Vector3(0, -7.0 - o.y * 26.0, 0)
+				fov = 70.0 - (14.0 * aim if hold != "" else 0.0)
+			2:   # 위에서: 두 배와 붉은 원이 한눈에
+				var mid := s.lerp(foe.position, 0.45)
+				eye = mid + Vector3(0, clampf(gap.length() * 0.95 + 26.0, 62.0, 130.0) * z, 0) - to.rotated(Vector3.UP, 0.62 + o.x) * 30.0 * z
+				look = mid
+				fov = 54.0
+			3:   # 뱃전: 물 가까이에서 두 배를 나란히
+				eye = s + to.rotated(Vector3.UP, 2.05 + o.x) * 44.0 * z + Vector3(0, 6.5 + maxf(0.0, o.y) * 34.0, 0)
+				look = s.lerp(foe.position, 0.34) + Vector3(0, 6.0, 0)
+				fov = 60.0
+			_:
+				var off := eye - s
+				eye = s + (off * z).rotated(Vector3.UP, o.x) + Vector3(0, o.y * 34.0, 0)
+				look = look.lerp(s + Vector3(0, 5, 0), clampf(absf(o.x) * 0.8, 0.0, 1.0))
 	eye.y = maxf(eye.y, _water(eye) + 1.6)
 	shake = maxf(0.0, shake - d * 1.9)
 	eye += Vector3(sin(t * 53.0), sin(t * 61.0), sin(t * 47.0)) * shake * 0.45
-	cam.position = cam.position.lerp(eye, clampf(d * 2.6, 0, 1)) if cam.position.distance_to(eye) < 160.0 else eye
+	var stick: float = 14.0 if phase == "duel" and view_eye.view == 1 else 2.6
+	if phase != "duel" and view_eye.button: view_eye.button.visible = false
+	cam.position = cam.position.lerp(eye, clampf(d * stick, 0, 1)) if cam.position.distance_to(eye) < 160.0 else eye
 	cam.fov = lerpf(cam.fov, fov, clampf(d * 4.0, 0, 1))
 	cam.look_at(look, Vector3.UP)
+	if phase == "duel" and view_eye.view == 1: cam.rotate_object_local(Vector3.FORWARD, main.ship.rotation.z * 0.35)
 	if main.main_cam_shot != Vector3.ZERO:
 		cam.position = main.main_cam_shot
 		cam.fov = 46.0
@@ -1318,7 +1392,7 @@ func _end(o: Array) -> void:
 		var at: Node3D = foe if o[0] == "a" else main.ship
 		for i in 4:
 			fx.hit(at.position + Vector3(randf_range(-4, 4), randf_range(3, 9), randf_range(-4, 4)), Vector3.UP, null)
-		Sfx.play("shot", 2.0, 0.4)
+		Sfx.play("cannon", 5.0, 0.6)
 		shake = 1.6
 
 
@@ -1361,7 +1435,7 @@ func _result() -> void:
 	v.add_theme_constant_override("separation", 6 if nar else 10)
 	p.add_child(v)
 	var lines: Array = [[L.t("NB_WIN" if win else ("NB_LOSE" if outcome[0] == "b" else "NB_DRAW")), 24 if nar else 38, Color(0.45, 0.22, 0.06)], [(L.t("BATTLE_REASON_" + str(outcome[1]).to_upper()) if beast == null else Legends.tx(legend, "title")), 14 if nar else 18, Color(0.35, 0.24, 0.13)]]
-	var said: Array = GameState.battle_settle(rules.result(outcome), level) if legend == "" else Legends.settle(legend, rules.result(outcome))
+	var said: Array = [["NB_DRILL_END", {}]] if drill else GameState.battle_settle(rules.result(outcome), level) if legend == "" else Legends.settle(legend, rules.result(outcome))
 	var more := false
 	if not war.is_empty():
 		var wr: Array = GameState.Wars.settle(rules.result(outcome))
@@ -1370,6 +1444,10 @@ func _result() -> void:
 		war = GameState.Wars.now() if more else {}
 	for msg in said:
 		lines.append([L.t(msg[0], msg[1]), 15 if nar else 19, Color(0.24, 0.14, 0.06)])
+	if win:
+		var gs: Array = goal_stars()
+		lines.insert(1, ["★".repeat(gs[0]) + "☆".repeat(3 - gs[0]), 24 if nar else 34, Color(0.80, 0.50, 0.08)])
+		lines.insert(2, [L.t("LB_AIM_OK" if gs[1] else "LB_AIM_NO", {"t": _goal_text()}), 14 if nar else 18, Color(0.20, 0.38, 0.18) if gs[1] else Color(0.45, 0.33, 0.22)])
 	for i in lines.size():
 		var l := Label.new()
 		l.text = lines[i][0]
@@ -1425,6 +1503,8 @@ func _close() -> void:
 	foe_reload = {"L": 1.6, "R": 1.6}
 	outcome = []
 	legend = ""
+	drill = false
+	job = {}
 	beast = null
 	whole = false
 	decoys.clear()
