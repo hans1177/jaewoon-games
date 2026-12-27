@@ -1,0 +1,153 @@
+{
+  "scope": "Shared source-only review catalog, not live activation. 15 exact roster from data/ports.json blob167b054635911adc9929a2fa4864b3f43a6f3064; GameState.nation_id source game_state.gd blob b60e9f97a003970820106618f6dc9b2caa94e457, explicit owner bool and state.data.Nations membership; synthetic state in fixture, no actual user save. Nine existing exact + six final draft #22393 ref cfeec2b035c8e0c7df134c2f8a126a2c40da8ccf, all direct remote Git blob equality checked. Source-only stacked on #22392; #22391 Nau may reuse common helper. No actual rendering caller, main merge, CI, asset changes, paid. Creative regional symbols not official historical maritime flags.",
+  "pins": {
+    "china": {
+      "sha256": "97a74b2c6d3d45dc8f57d99abbd7e75dc22afcbb29ad8d62cede3e87b92f665d",
+      "git_blob": "9e84ff2da7be35ff92dbc0564203017e5dcc620f",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "denmark": {
+      "sha256": "cf5efb8fa53c3957bb2bfdd26727c6836a7d6cfe458f45d417f33bff1184f40a",
+      "git_blob": "d07fda2695f8e5fe1ebbbae91a9cad81527b71a0",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "england": {
+      "sha256": "3e430bd93bbe945938787986ba5c0a1e740411f1f152d22f674f1e145fce88e0",
+      "git_blob": "5763c4a72f159cdd4c566b97025f4cd747a62f17",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "france": {
+      "sha256": "484f8176f28bf57a66943af2e7a5d60d44f7da4b325948ba6509b5c733d4081e",
+      "git_blob": "7937c8d85cbba5aae95609c19bcc057728d7a7d5",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "japan": {
+      "sha256": "8c5bd856f0cfef67ff0009d2deea2ecfc6c118e10106864b482c0f8ff94e3b49",
+      "git_blob": "24438a336f63fcedeee1bcda283a5f340e08cc6a",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "korea": {
+      "sha256": "2a59446d90c5954cc6f7e7d45f83ade835ab589d91f23bb7c9d5740074e6460d",
+      "git_blob": "ee2dcdf3a3e927619cbec0bf340b29c464ea9ef6",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "malabar": {
+      "sha256": "1bb2327f614cbeecaa63084bea2885e087fa3c9be2026e17e1390f8c09141c84",
+      "git_blob": "d8c654bc5d9f085b3480bbe16596878882fc1dbc",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "netherlands": {
+      "sha256": "2e2aa2714e9ff68773f2177250cc7e4a80e535cdf35f5c3110a58f16b6813e49",
+      "git_blob": "3e2ba1b34afe537de1aad15fbcb1606a178760ed",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "new_spain": {
+      "sha256": "0e3c92679f33383021cbad1fa60720887f6bcf9760a538b4215c768b036e4625",
+      "git_blob": "7c3ec210366f3215330838387bba69573045cd2b",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "ottoman": {
+      "sha256": "fe470b5c18cabe6b5b3f983ef2f623337ed68c4c3dea0824c85b2070e74ed96a",
+      "git_blob": "e98aa134943b858ea68a77ee4be86a3d1e42b857",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "portugal": {
+      "sha256": "ca174833278e8d7735200284d1d4b0a2be88a91dece4e239db7ae286ff253a8b",
+      "git_blob": "68191cf0af8be629e0bcf54aad2c0a1f286c176f",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "spain": {
+      "sha256": "4684fadbab7a64cbd0c38cfe935124ee4de4d4760adf6867e857af18e21f5329",
+      "git_blob": "56b7fc94613ba76f513c8860c320eb9f55d8515c",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "swahili": {
+      "sha256": "50284463405658d71793469648380ef371ea285b59bb02295dec6bb24e26df48",
+      "git_blob": "77d53c0a111b054a6c33adf1be19344ed1dc91f2",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "sweden": {
+      "sha256": "061394faf1e82a71b5c0aa5659321058d30968e1f3804e5a1898c56e48bc4c55",
+      "git_blob": "d8da6b51f5b540badf40747524ee77fdb4b9fa71",
+      "size": [
+        480,
+        320
+      ]
+    },
+    "venice": {
+      "sha256": "6bfbf9721603ac14e0641882cddbc33f368df00eafeedc417349a3a33bd814af",
+      "git_blob": "129eed51ea2ee4b4440b67fd4a1b381325fefb99",
+      "size": [
+        480,
+        320
+      ]
+    }
+  },
+  "actual_engine": "Godot4.3.stable.official.77dcf97d8 Compatibility Mesa llvmpipe",
+  "actual_checks": {
+    "owner_resource_exact_loaded_480x320": 15,
+    "nonplayer_rejected": 15,
+    "invalid_unrecognized_neutral_pirate_path_owner_rejected": 14,
+    "state_guards": 3,
+    "all_3_ship_x_15_owner_combinations": 45,
+    "total": 92,
+    "fail": 0,
+    "original_mesh_pointer_transform_material_override_change": 0,
+    "all_generated_banner_triangles": 256
+  },
+  "native_capture_count": 6,
+  "exit": 0,
+  "native_fixture_not_live_or_physical_device": true,
+  "proof_sha256": {
+    "jahazi_swahili_phone.png": "79382e58d7d4411a7a2789936a40d823b69c0b40e878535c520dfb2ae8e4e4ac",
+    "kadirga_ottoman_pc.png": "389436ca82e472cc0b84b8ed4d9bb2ede1a5c737858e46e9ebbf1a7a5bcfe345",
+    "jahazi_swahili_pc.png": "d79c4fe1b7270c02ae24538c39eff24419db2fa2ec6cf8b9e47a98fd29c8e0d1",
+    "kotia_malabar_phone.png": "2edc31eacf310cad6d95a057dbf733100c1209d95b827b2131cf94c7a25ce1ed",
+    "kadirga_ottoman_phone.png": "7906cb6ed0c50f4e446afced94c6dadd39449a98bf0598a6c6a34cd0f3b6b9bb",
+    "owner_catalog_native_examples.png": "8604f645525181974d8297d468052e979b5241bdcb93b366aadfcb424acfffe8",
+    "kotia_malabar_pc.png": "0ae0240e9be5b36e89b60088c587f834ff0899df9946c2b96fcbff96688d3844"
+  },
+  "source_git": {
+    "owner_symbol_catalog.gd": "eb586f2f8a56b666f6ac011720e5ff81525e95a9",
+    "owner_flag_missing_three.gd": "66accda44057f10f31f9a5759bbc7f29ba04a6b7"
+  }
+}
