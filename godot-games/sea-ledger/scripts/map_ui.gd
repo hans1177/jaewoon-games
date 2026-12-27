@@ -70,6 +70,16 @@ func _ready() -> void:
 	sail_btn = UISkin.button("", "gold", Vector2(200, 64))
 	sail_btn.pressed.connect(_start_voyage)
 	col.add_child(sail_btn)
+	helm_btn = UISkin.button("", "ink", Vector2(200, 52))
+	helm_btn.icon = UISkin.icon("compass")
+	helm_btn.expand_icon = true
+	helm_btn.add_theme_constant_override("icon_max_width", 30)
+	helm_btn.pressed.connect(func():
+		by_hand = true
+		_start_voyage()
+		by_hand = false)
+	col.add_child(helm_btn)
+	sail_btn.visibility_changed.connect(func(): helm_btn.visible = sail_btn.visible)
 	fast_btn = UISkin.button("", "ink", Vector2(200, 64))
 	fast_btn.visible = false
 	fast_btn.pressed.connect(func():
@@ -450,8 +460,10 @@ func _plan_to(pid: String) -> Dictionary:
 	return p
 
 var facts: VBoxContainer
+var helm_btn: Button
 func _refresh_text() -> void:
 	close_btn.text = L.t("CLOSE")
+	helm_btn.visible = false
 	for c in facts.get_children(): c.queue_free()
 	if selected == "" and zone >= 0:
 		var z: Dictionary = view.zones[zone]
@@ -517,6 +529,9 @@ func _refresh_text() -> void:
 	var bill: int = lack * GameState.svc_cost(GameState.SUPPLY_COST)
 	sail_btn.disabled = lack > 0 and (int(p.supplies) > GameState.MAX_SUPPLIES or bill > GameState.coins)
 	sail_btn.text = L.t("MAP_NEED_SUP") if sail_btn.disabled else (L.t("MAP_SAIL_BUY", {"n": lack, "cost": bill}) if lack > 0 else L.t("MAP_SAIL"))
+	helm_btn.visible = true
+	helm_btn.disabled = sail_btn.disabled
+	helm_btn.text = L.t("HM2_BTN")
 	if int(p.supplies) > GameState.MAX_SUPPLIES: info.text += "\n" + L.t("MAP_TOO_FAR")
 
 func _start_voyage() -> void:
@@ -537,6 +552,24 @@ func _start_voyage() -> void:
 	for m in dep:
 		log_label.text += L.t(m[0], m[1]) + "\n"
 	sail_btn.visible = false
+	helm_btn.visible = false
+	if by_hand:
+		by_hand = false
+		_take_helm()
+
+var by_hand := false
+func _take_helm() -> void:   # 직접 몰기: 다섯 부표를 모두 지나면 순풍 사건과 같은 하루 단축
+	voyage["paused"] = true
+	visible = false
+	var h = load("res://scripts/helm_view.gd").new()
+	get_parent().add_child(h)
+	h.open()
+	h.finished.connect(func(all: bool):
+		visible = true
+		if all: voyage.days = maxi(1, int(voyage.days) - 1)
+		voyage.event_day = mini(int(voyage.event_day), int(voyage.days))
+		log_label.text = L.t("HM2_ALL" if all else "HM2_LOG")
+		voyage.erase("paused"))
 
 func _fast_text() -> void:
 	fast_btn.text = L.t("MAP_FAST", {"n": fast})

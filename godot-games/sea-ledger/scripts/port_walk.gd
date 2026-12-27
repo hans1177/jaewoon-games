@@ -246,6 +246,7 @@ func _aim() -> void:
 	if g.is_empty(): return
 	var want := "sail" if str(g.get("port", "")) != "" and str(g.port) != pid else str(g.get("tab", ""))
 	if want == "goods": want = "trade"
+	if want == "map": want = "sail"
 	for s in spots: if s.id == want: goal = s
 	if not goal.is_empty(): goal["text"] = str(g.text)
 	pillar.visible = not goal.is_empty()

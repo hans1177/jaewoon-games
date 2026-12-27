@@ -39,8 +39,13 @@ func _ready() -> void:
 	top.add_child(bar)
 	_play.call_deferred()
 
+var was_chips := [-1, -1]
 func _show() -> void:
-	for i in 2: (chip_l[i] as Label).text = L.t("TB_ME" if i == 0 else "TB_FOE") + "  " + L.t("TB_CHIPS", {"n": chips[i]})
+	for i in 2:
+		var say := func(n: int) -> String: return L.t("TB_ME" if i == 0 else "TB_FOE") + "  " + L.t("TB_CHIPS", {"n": n})
+		(chip_l[i] as Label).text = say.call(chips[i])
+		if was_chips[i] >= 0 and was_chips[i] != chips[i]: load("res://scripts/coin_fx.gd").change(chip_l[i], was_chips[i], chips[i], say, self, GoodIcon.texture3d(str(counter_kind(GameState.port_id)[i]), GameState.port_id, false))
+		was_chips[i] = chips[i]
 	pot_l.text = L.t("TB_POT", {"n": pot}) if pot > 0 else ""
 
 func _strip(c: int, up: bool) -> Control:

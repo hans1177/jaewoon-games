@@ -301,7 +301,21 @@ func _throw() -> void:
 	if flat.length() > 34.0:
 		p = from + flat.normalized() * 34.0
 	p.y = _water(p.x, p.z)
-	if spear:
+	if spear:   # 손가락은 굵고 물고기는 빠르다: 가까운 고기의 앞쪽으로 겨눔을 당겨 준다(오너 2026-12-28 01:12 "작살 안 되고")
+		var near: Node3D = null
+		var bd := 5.0
+		for s in schools:
+			if not s.live or s.done: continue
+			for f in s.fish:
+				var q: float = Vector2(f[0].position.x - p.x, f[0].position.z - p.z).length() - 1.6 * minf(1.5, float(way(str(s.kind))[0]))
+				if q < bd:
+					bd = q
+					near = f[0]
+		if near:
+			var was: Vector3 = near.get_meta("was", near.position)
+			var v: Vector3 = (near.position - was) / maxf(get_process_delta_time(), 0.008)
+			var goal := near.position + v.limit_length(4.0) * maxf(6.0, from.distance_to(near.position)) / 24.0
+			p = p.lerp(Vector3(goal.x, _water(goal.x, goal.z), goal.z), 0.85 if bd < 2.5 else 0.6)
 		_dart(from, p)
 		return
 	net.throw(from, p)
@@ -377,14 +391,12 @@ func _dart_fly(d: float) -> void:
 		var w := _sea(s.p)
 		if Vector2(w.x - dart_b.x, w.z - dart_b.z).length() < 8.0: s.fear = 1.0
 	var ln: float = way(str(best.get("kind", "")))[0] if not best.is_empty() else 1.0
-	if bd > 0.45 + ln * 0.45:
+	if bd > 0.85 + ln * 0.60:
 		_say(L.t("FV_MISS"))
-	elif ln < 1.1:
-		_say(L.t("FT_SMALL"))   # 작은 고기는 작살 사이로 빠진다
 	else:
 		cur = best
 		cur.done = true
-		quality = 1.0 if bd < 0.30 + ln * 0.22 else 0.5
+		quality = 1.0 if ln >= 1.1 and bd < 0.45 + ln * 0.35 else 0.5   # 작은 고기는 작살로 절반만 건진다
 		_say(L.t("FV_PERFECT" if quality == 1.0 else "FT_GRAZE"))
 		for f in cur.fish: (f[0] as Node3D).queue_free()
 		cur.fish = []
@@ -530,6 +542,7 @@ func _process(d: float) -> void:
 	if pad.move.length() > 0.05: ptr = (ptr + pad.move * Vector2(1, -1) * size.y * 0.75 * d).clamp(Vector2(20, size.y * 0.2), size - Vector2(20, 20))   # 패드·글쇠로 겨누기
 	net.hand = _hand()
 	for s in schools:
+		for f in s.fish: if is_instance_valid(f[0]): f[0].set_meta("was", f[0].position)
 		if s.live and not s.done:
 			_swim(s, d)
 	for j in jumps.duplicate():
@@ -594,6 +607,22 @@ func _draw_hud() -> void:
 		hud.draw_rect(Rect2(r.position.x, zc - 0.17 * r.size.y, r.size.x, 0.34 * r.size.y), Color(0.36, 0.62, 0.30))
 		var y := r.end.y - tension * r.size.y
 		hud.draw_rect(Rect2(r.position.x - 9, y - 4, r.size.x + 18, 8), Color(1, 0.90, 0.60))
+		# 지금 어떻게 할지 크게: 당겨 / 놓아 / 그대로
+		var off := tension - _zone()
+		var good := absf(off) < 0.17
+		var word := L.t("FV_G_OK" if good else ("FV_G_PULL" if off < 0.0 else "FV_G_REST"))
+		var wc := Color(0.55, 1.0, 0.55) if good else (Color(1.0, 0.86, 0.35) if off < 0.0 else Color(1.0, 0.50, 0.40))
+		_text(word, Vector2(s.x * 0.5, s.y * 0.60), (24 if nar else 38) + int(2.0 * sin(t * 8.0) * (0.0 if good else 1.0)), wc, true)
+		var bw := s.x * 0.34
+		var br := Rect2(s.x * 0.5 - bw * 0.5, s.y * 0.64, bw, 10 if nar else 14)
+		hud.draw_rect(br.grow(3), Color(0.06, 0.05, 0.04, 0.8))
+		hud.draw_rect(Rect2(br.position, Vector2(bw * clampf(prog, 0.0, 1.0), br.size.y)), Color(1.0, 0.78, 0.30))
+		_text(L.t("FV_G_UP", {"n": int(clampf(prog, 0.0, 1.0) * 100)}), Vector2(s.x * 0.5, br.end.y + (20 if nar else 28)), 13 if nar else 18, Color(1, 0.95, 0.85), true)
+		if not good:   # 화살표가 눈금을 초록 칸 쪽으로
+			var ax := r.position.x - 20.0
+			var sg := -1.0 if off < 0.0 else 1.0
+			var ay := y + sg * (14.0 + 5.0 * sin(t * 8.0))
+			hud.draw_colored_polygon(PackedVector2Array([Vector2(ax, ay + 12 * sg), Vector2(ax - 9, ay), Vector2(ax + 9, ay)]), wc)
 		_text(pull_label, Vector2(pull_x, r.position.y - 14), pull_fs, Color(1, 0.94, 0.80), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
