@@ -183,6 +183,7 @@ def torso(s,J):
     md=np.median([o[1]-o[2] for o in out]); out=[(z,t,max(b_,t-md*1.18)) for z,t,b_ in out]; return out
 WID={'pig':(.78,.62,.80),'horse':(.62,.50,.74),'ox':(.86,.60,.80),'cow':(.84,.60,.80),'deer':(.66,.56,.66),'moose':(.80,.55,.68),'bison':(.80,.60,.66),'buffalo':(.84,.60,.80),'reindeer':(.72,.56,.70),'zebra':(.64,.50,.76),'hyena':(.86,.60,.66),'cheetah':(1.0,.62,.70),'rabbit':(.84,.66,.82),'sheep':(.68,.62,.84),'goat':(.66,.56,.74),'cat':(1.05,.66,.74),'dog':(.84,.60,.70)}   # 폭 비율(주둥이, 목, 몸통) = 폭/높이. 정면 원화가 오면 그 값으로 바꾼다
 def slices(s,J,N=46):
+    import heads as HD
     """코끝 → 머리 → 목 → 등줄기를 따라 자른 단면: [(가운데(y,z), 축 방향, 반높이, 반폭, 뼈)]"""
     from scipy import ndimage as nd
     n=s['ref']; r=REF[n]; g,_=silhouette(n); lw=max(5,int(r['_leg']/r['m']*1.15)) if '_leg' in r else 14
@@ -206,11 +207,17 @@ def slices(s,J,N=46):
     k_=np.where(near&(np.arange(len(X))<28))[0]
     if len(k_): i0,i1=max(1,k_[0]-1),min(len(X)-2,k_[-1]+1); lim=np.interp(np.arange(len(X)),[i0,i1],[up[i0],up[i1]]); up[k_]=np.minimum(up[k_],lim[k_])
     f=lambda v:nd.gaussian_filter1d(nd.median_filter(v,3,mode='nearest'),1.0,mode='nearest'); up[1:],dn[1:]=f(up)[1:],f(dn)[1:]; x0=(r['chest'][0]+r['pelvis'][0])/2; m=r['m']; wm,wn,wt=WID.get(n,(.75,.58,.74)); fu=.020*s['fur']*s['scale']
+    sheet=n in HD.H_
+    if sheet: hk,hR,hT=HD.fit(n,r); fw=HD.widths(n); hh_=HD.H_[n]; ye=hh_[1][1]; fmax=np.interp(ye,np.arange(len(fw)),fw); fmax=min(fmax,hh_[2]*{'lion':1.55,'sheep':1.45,'bear':2.0,'bison':1.4}.get(n,1.9))
+    if sheet:   # 눈이 정면 그림과 옆 그림에서 같은 자리에 오도록 눈 언저리 폭을 맞춘다
+        ey_=np.array(r['eye'],float); eq=float(np.clip(((ey_-no)@nrm(he-no))/np.linalg.norm(he-no),.30,.95)); ie=int(np.argmin(np.abs(u/hd-eq))); ce=C[ie]+nn[ie]*(up[ie]-dn[ie])/2; tt=float(np.clip(((ey_-ce)@nn[ie])/((up[ie]+dn[ie])/2),-.86,.86)); We=min(hh_[2]/np.sqrt(1-tt*tt),fmax*1.12)
     for i in range(len(X)):
         c=C[i]+nn[i]*(up[i]-dn[i])/2; H=(up[i]+dn[i])/2*m; q=u[i]/hd; wr=np.interp(q,[0,.12,.45,.80,1.0,1.25],[wm*.92,wm,wm*.92,.80,.78,wn]) if q<1.25 else np.interp((u[i]-hd)/(L[-1]-hd),[.0,.14,.34,.5,.9,1],[wn,wn,wt*.92,wt,wt*.96,wt*.90]); cp_={'dog':(.40,.46),'cat':(.62,.56),'cheetah':(.56,.62),'hyena':(.46,.60)}.get(n); wr=wr if cp_ is None or q>2.6 else min(wr,(cp_[0] if q<1.1 else cp_[0]+(cp_[1]-cp_[0])*min(1,(q-1.1)/.6)+max(0,q-1.7)*.5)*hd*m/max(H,1e-6)); H2=max(.004,H-fu*(0.25 if q<.7 else 1.)); zi,yi=(x0-c[0])*m,(r['g']-c[1])*m; bone='head' if q<1.02 else ('neck2' if X[i]<(r['neck2'][0]+r['neck1'][0])/2 else 'neck1' if X[i]<r['neck1'][0]*.55+r['chest'][0]*.45 else 'chest' if X[i]<r['chest'][0]*.6+r['spine2'][0]*.4 else 'spine2' if X[i]<(r['spine2'][0]+r['spine1'][0])/2 else 'spine1' if X[i]<(r['spine1'][0]+r['pelvis'][0])/2 else 'pelvis'); st=(np.linalg.norm(C[min(i+1,len(X)-1)]-C[max(i-1,0)])/2)*m
+        if sheet and q<1.25:   # 폭은 정면 원화에서: 코끝 주둥이 폭 → 눈 언저리에서 얼굴 폭
+            ys=float(np.clip(hT(c)[1],0,len(fw)-1)); row=float(np.interp(ys,np.arange(len(fw)),fw)); full=max(min(row,fmax),We*.92); mz=hh_[3]; w_=float(PchipInterpolator([0,.06,max(.12,eq*.45),eq,max(eq+.12,1.0),1.6],[mz*.80,mz,mz*1.04,We,full,full])(q)); w_=max(w_,hh_[3]*.8)/hk*m; W_h=max(.004,w_-fu*(.25 if q<.7 else .7)); wr=W_h/H2 if q<.95 else wr+(W_h/H2-wr)*float(np.clip((1.25-q)/.30,0,1))
         out.append((np.array([0,yi,zi]),np.array([0,-T[i,1],-T[i,0]]),H2,H2*wr,bone,st,q))
     return out
-SLICED=('cow','goat','sheep','cat','dog')   # 손으로 잰 종도 머리·몸은 단면으로
+SLICED=('cow','goat','sheep','cat','dog','jaguar')   # 손으로 잰 종도 머리·몸은 단면으로
 def flesh(s,J):   # (함수, 뼈, 붙는 부드러움). 해부 순서: 몸통 → 목 → 머리 → 다리 → 꼬리
     S=s['scale']; T=s['thick']; B=s['belly']; out=[]; A=lambda f,bone,k=.05:out.append((f,bone,k*S)); v=lambda x,y,z:V(x,y,z)*S; j=lambda n:J[n]
     def C(a,b,ra,rb,bone,k=.05): a=j(a) if isinstance(a,str) else a; b=j(b) if isinstance(b,str) else b; A(lambda p:cone(p,a,b,ra*S*T,rb*S*T),bone,k)
@@ -334,19 +341,24 @@ def ball(c,r,R=np.eye(3),nu=10,nv=14):
         for k in range(nv): a,b=i*nv+k,i*nv+(k+1)%nv; t+=[[a,b,a+nv],[b,b+nv,a+nv]]
     return (n*np.array(r))@R.T+c,np.array(t),nrm(n/np.array(r))@R.T
 def spike(a,b,r,seg=7,bend=V(0,0,0)):
-    rows=[]; m=6
+    rows=[]; m=22 if r>.008 else 6
     for i in range(m):
-        k=i/(m-1); c=a+(b-a)*k+bend*k*(1-k)*4*.5; ax=nrm(b-a+bend*(1-2*k)*2); u=nrm(np.cross(ax,V(1,.2,0))); w=np.cross(ax,u); rr=r*(1-k)**.7+1e-4; rows.append([c+(u*np.cos(q)+w*np.sin(q))*rr for q in np.linspace(0,2*np.pi,seg,endpoint=False)])
+        k=i/(m-1); c=a+(b-a)*k+bend*k*(1-k)*4*.5; ax=nrm(b-a+bend*(1-2*k)*2); u=nrm(np.cross(ax,V(1,.2,0))); w=np.cross(ax,u); rr=r*(1-k)**.7*(1+(.07*np.sin(k*64)*(1-k) if m>6 else 0))+1e-4; rows.append([c+(u*np.cos(q)+w*np.sin(q))*rr for q in np.linspace(0,2*np.pi,seg,endpoint=False)])
     v=np.array(rows).reshape(-1,3); t=[]
     for i in range(m-1):
         for k in range(seg): a_,b_=i*seg+k,i*seg+(k+1)%seg; t+=[[a_,b_,a_+seg],[b_,b_+seg,a_+seg]]
     n=nrm(v-np.repeat(np.array(rows).mean(1),seg,0)); return v,np.array(t),n
+def HD_():
+    import heads; return heads
 def extras(s,J,N,dist):
     S=s['scale']; B={x:i for i,x in enumerate(N)}; m=s['muzzle']; mw=s['mw']; h=J['head']; cv=lambda x,y,z:V(x,y,z)*S; S0=S; S=S*s['head']; HR=rx(s['hp']); v=lambda x,y,z:HR@V(x,y,z)*S; parts={'eyes':[],'horn':[],'ears':[],'mouth':[],'jaw':[]}
     def add(part,g,col,bone,fur=0.,comb=None):
-        p,t,n=g; a=p[t]; fc=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); t=t[:,::-1] if (fc*n[t[:,0]]).sum()<0 else t; W=np.zeros((len(p),len(N))); W[:,B[bone]]=1; col=np.array(col) if np.ndim(col)==2 else np.tile(col,(len(p),1)); cb=np.tile(V(0,.1,-1) if comb is None else comb,(len(p),1)); parts[part].append((p,t,n,W,col,np.full(len(p),fur*S0),nrm(cb-(cb*n).sum(1,keepdims=True)*n)))
+        p,t,n=g; a=p[t]; col=np.array(col,float); d_h=np.linalg.norm(p-p[:max(4,len(p)//30)].mean(0),axis=1); col=(col if col.ndim==2 else np.tile(col,(len(p),1)))*(1.12-.62*np.clip(d_h/max(d_h.max(),1e-6),0,1)**2+.16*np.sin(d_h/max(d_h.max(),1e-6)*70))[:,None] if part=='horn' and len(p)>100 else col; fc=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); t=t[:,::-1] if (fc*n[t[:,0]]).sum()<0 else t; W=np.zeros((len(p),len(N))); W[:,B[bone]]=1; col=np.array(col) if np.ndim(col)==2 else np.tile(col,(len(p),1)); cb=np.tile(V(0,.1,-1) if comb is None else comb,(len(p),1)); parts[part].append((p,t,n,W,col,np.full(len(p),fur*S0),nrm(cb-(cb*n).sum(1,keepdims=True)*n)))
     for sd,x in(('l',1),('r',-1)):
-        u=HR@nrm(V(.62*x,.10,.78)); o_=h+v(.022*x,.0165,.070); g_=np.linspace(0,.16*S,200); d_=dist(o_+g_[:,None]*u); EY=s.get('eyeyz'); o_,u=(o_,u) if EY is None else (V(0,EY[0],EY[1]),V(x*1.,0,0)); g_=g_ if EY is None else np.linspace(.004*S,.16*S,300); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-.0060*S); g=ball(c,V(.0135,.0135,.0135)*S,nu=14,nv=20); f=nrm(V(.60*x,.02,.80)); k=(g[2]@f); iris={'wolf':V(.62,.40,.10),'tiger':V(.60,.42,.10),'lion':V(.55,.36,.10),'leopard':V(.52,.50,.18),'fox':V(.55,.32,.07),'cat':V(.42,.45,.12)}.get(s['coat'] if s['name']!='rabbit' else '',V(.16,.08,.035)); col=np.where((k>.93)[:,None],V(.004,.004,.005),np.where((k>.60)[:,None],iris,V(.10,.075,.06))); add('eyes',g,col,'head')
+        u=HR@nrm(V(.62*x,.10,.78)); o_=h+v(.022*x,.0165,.070); g_=np.linspace(0,.16*S,200); d_=dist(o_+g_[:,None]*u); EY=s.get('eyeyz'); o_,u=(o_,u) if EY is None else (V(0,EY[0],EY[1]),V(x*1.,0,0)); g_=g_ if EY is None else np.linspace(.004*S,.16*S,300); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-.0060*S); R_e=.0135*S
+        if s.get('slice') and s['ref'] in HD_().H_:
+            hk,_,_=HD_().fit(s['ref'],REF[s['ref']]); m_=REF[s['ref']]['m']; ex=HD_().H_[s['ref']][2]/hk*m_; R_e=max(.0045,{'rabbit':22,'cat':21,'cow':17,'horse':18,'deer':17,'cheetah':17}.get(s['ref'],14)/hk*m_); u=nrm(V(.75*x,0,.66)) if ex/max(abs(ex),1e-6) and s['coat'] in('cat','tiger','lion','leopard','wolf','fox','dog','bear') else nrm(V(1.*x,0,.30)); o_=V(ex*x*.55,EY[0],EY[1]-.02*S); g_=np.linspace(0,.30*S,400); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-R_e*.62)
+        g=ball(c,V(1,1,1.)*R_e,nu=14,nv=20); f=nrm(V(.60*x,.02,.80)) if not s.get('slice') else u; k=(g[2]@f); iris={'wolf':V(.62,.40,.10),'tiger':V(.60,.42,.10),'lion':V(.55,.36,.10),'leopard':V(.52,.50,.18),'fox':V(.55,.32,.07),'cat':V(.42,.45,.12)}.get(s['coat'] if s['name']!='rabbit' else '',V(.16,.08,.035)); col=np.where((k>.93)[:,None],V(.004,.004,.005),np.where((k>.60)[:,None],iris,V(.10,.075,.06))); add('eyes',g,col,'head') if not(s.get('slice') and s['ref'] in HD_().H_) else None
         # 귀: 앞이 움푹한 세모
         e=J['ear_'+sd]; H_=(.098 if not s['round'] else .078)*S*s['ear']; rows=[]; nr=9; ns=9
         for i in range(nr):
@@ -357,7 +369,20 @@ def extras(s,J,N,dist):
         for i in range(nr-1):
             for k in range(ns-1): a=i*ns+k; t+=[[a,a+1,a+ns],[a+1,a+ns+1,a+ns]]
         t=np.array(t); a=p[t]; fn=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); n=np.zeros_like(p); [np.add.at(n,t[:,i],fn) for i in range(3)]; n=nrm(n); n=n if n[:,2].mean()<0 else -n
-        gy={'wolf':V(.24,.17,.11),'cat':{'hyena':V(.22,.15,.09),'rabbit':V(.46,.33,.22)}.get(s['name'],V(.17,.12,.08)),'hoof':{'cow':V(.24,.085,.035),'sheep':V(.55,.45,.34),'goat':V(.17,.135,.10),'pig':V(.52,.28,.24),'horse':V(.24,.09,.035),'ox':V(.32,.22,.14),'deer':V(.22,.13,.07),'moose':V(.07,.04,.028),'bison':V(.06,.045,.038),'buffalo':V(.07,.065,.066),'reindeer':V(.17,.13,.10),'zebra':V(.45,.42,.37)}.get(s['name'],V(.2,.15,.1)),'dog':V(.12,.07,.04),'bear':V(.12,.07,.04),'boar':V(.07,.055,.045),'fox':V(.05,.04,.035),'lion':V(.40,.26,.13)}.get(s['coat'],V(.05,.04,.03)); add('ears',(p,t,n),gy,'ear_'+sd,.010,V(0,1,0)); add('mouth',(p-n*.0035*S,t,-n),V(.30,.19,.15) if s['name'] in('rabbit','pig') else V(.10,.070,.055),'ear_'+sd)
+        if s.get('slice') and s['ref'] in HD_().H_:   # 정면 원화의 귀 윤곽을 그대로 세운다
+            HD=HD_(); r=REF[s['ref']]; hk,hR,hT=HD.fit(s['ref'],r); G,Le=HD.ear(s['ref']); m_=r['m']/hk; ro,co=G.shape[:2]; ba=np.array(HD.H_[s['ref']][4],float); p=np.zeros((ro,co,3)); xe=np.array(HD.H_[s['ref']][1],float); fl_=bool(s['flop'])
+            y0_=(r['g']-r['eye'][1])*r['m']+(xe[1]-ba[1])*m_; z0_=e[2]
+            for i in range(ro):
+                k=i/(ro-1); q=np.linspace(-1,1,co); wd=np.linalg.norm(G[i,-1]-G[i,0])*m_; p[i,:,0]=x*(750-G[i,:,0])*m_; p[i,:,1]=y0_-(G[i,:,1]-ba[1])*m_; p[i,:,2]=z0_-wd*.42*(1-q*q)*(1-.55*k)+wd*.10-Le*m_*(.10*k if not fl_ else -.10*k)
+            for z_ in range(6):   # 뿌리를 머리 살에 묻는다
+                if dist(p[1].mean(0)[None])[0]<.004*S: break
+                p[:,:,1]-=.10*Le*m_*(0 if abs(HD.H_[s['ref']][5][1]-ba[1])<40 else .5); p[:,:,0]-=x*.05*Le*m_*(1 if abs(HD.H_[s['ref']][5][1]-ba[1])<60 else .3); p[:,:,2]+=.02*Le*m_
+            p=p.reshape(-1,3); t=[]
+            for i in range(ro-1):
+                for k in range(co-1): a=i*co+k; t+=[[a,a+1,a+co],[a+1,a+co+1,a+co]]
+            t=np.array(t); a=p[t]; fn=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); n=np.zeros_like(p); [np.add.at(n,t[:,i],fn) for i in range(3)]; n=nrm(n); n=n if n[:,2].mean()>0 else -n
+            add('ears',(p,t,n),V(.3,.25,.2),'ear_'+sd,.003,V(0,1,0)); add('ears',(p-n*.0025*S,t,-n),V(.3,.25,.2),'ear_'+sd,.006,V(0,1,0)); s['_ear']=1
+        gy={'wolf':V(.24,.17,.11),'cat':{'hyena':V(.22,.15,.09),'rabbit':V(.46,.33,.22)}.get(s['name'],V(.17,.12,.08)),'hoof':{'cow':V(.24,.085,.035),'sheep':V(.55,.45,.34),'goat':V(.17,.135,.10),'pig':V(.52,.28,.24),'horse':V(.24,.09,.035),'ox':V(.32,.22,.14),'deer':V(.22,.13,.07),'moose':V(.07,.04,.028),'bison':V(.06,.045,.038),'buffalo':V(.07,.065,.066),'reindeer':V(.17,.13,.10),'zebra':V(.45,.42,.37)}.get(s['name'],V(.2,.15,.1)),'dog':V(.12,.07,.04),'bear':V(.12,.07,.04),'boar':V(.07,.055,.045),'fox':V(.05,.04,.035),'lion':V(.40,.26,.13)}.get(s['coat'],V(.05,.04,.03)); add('ears',(p,t,n),gy,'ear_'+sd,.010,V(0,1,0)) if not s.get('_ear') else None; None if s.get('_ear') else add('mouth',(p-n*.0035*S,t,-n),V(.30,.19,.15) if s['name'] in('rabbit','pig') else V(.10,.070,.055),'ear_'+sd)
         for q,bn,cnt in((('fpaw_','fpaw_',4),('hpaw_','hpaw_',4)) if not s.get('hoof') else ()):
             p0=J[q+sd]
             for dx,dz in((-.021,.052),(-.0085,.072),(.0085,.072),(.021,.052)): add('horn',spike(p0+cv(dx,-.024,dz+.006),p0+cv(dx*1.05,-.043,dz+.004+.014*s['claw']),(.0046 if s['claw'] else .0125)*S0,bend=cv(0,.004,.002)),V(.05,.042,.036),bn+sd)
@@ -384,7 +409,7 @@ def extras(s,J,N,dist):
     if s['tusk']:
         for x in(1,-1): add('horn',spike(h+v(.026*x*mw,-.058,.190*m),h+v(.050*x*mw,.012,.200*m),.0080*S,bend=v(.016*x,-.004,.016)),V(.80,.74,.60),'jaw')
     for i in (range(-2,3) if not s.get('slice') else ()): add('horn',spike(h+v(.0045*i,-.040,.236*m-.0012*i*i),h+v(.0045*i,-.051,.239*m-.0012*i*i),.0026*S),V(.80,.74,.60),'head')
-    if not (s.get('hoof') and s.get('slice')): add('eyes',ball((lambda g_:V(0,J['nose'][1]+.016*S,g_[np.argmax(dist(np.stack([0*g_,0*g_+J['nose'][1]+.016*S,g_],1))<0)]-.004*S))(np.linspace(h[2]+.5*S,h[2],600)),V(.0165*mw,.0125*mw**.5,.0125)*S*(.66 if s['coat'] in('tiger','lion','leopard') else 1)),V(.20,.085,.075) if s['coat'] in('tiger','lion','leopard') else V(.012,.011,.012),'head')
+    if not (s.get('slice') and (s.get('hoof') or s['ref'] in HD_().H_)): add('eyes',ball((lambda g_:V(0,J['nose'][1]+.016*S,g_[np.argmax(dist(np.stack([0*g_,0*g_+J['nose'][1]+.016*S,g_],1))<0)]-.004*S))(np.linspace(h[2]+.5*S,h[2],600)),V(.0165*mw,.0125*mw**.5,.0125)*S*(.66 if s['coat'] in('tiger','lion','leopard') else 1)),V(.20,.085,.075) if s['coat'] in('tiger','lion','leopard') else V(.012,.011,.012),'head')
     if s.get('slice'):
         Z=[z for z in s['_sl'] if .10<z[6]<.52]; c=sum(z[0] for z in Z)/len(Z); u=nrm(Z[0][0]-Z[-1][0]); H=np.mean([z[2] for z in Z]); Wd=np.mean([z[3] for z in Z]); l_=np.linalg.norm(Z[0][0]-Z[-1][0])/2; up=np.cross(u,V(1,0,0)); up=up if up[1]>0 else -up; R_=align(V(0,0,1.),u); add('mouth',ball(c-up*H*.10,V(Wd*.10,H*.05,l_*.3),R_),V(.22,.055,.05),'head')
     else:
@@ -508,6 +533,9 @@ def clips(sp):
         C['lick']=(fr,3.6,True,0)
     return C
 
+def nd_er(m):
+    from scipy import ndimage as nd
+    return nd.binary_erosion(m,iterations=5)
 def skin(name,out):
     from PIL import Image
     from scipy import ndimage as nd
@@ -531,7 +559,11 @@ def write(s,out):
     if s.get('auto'): autoset(s)
     if s['name'] in SLICED: s['slice']=1
     if s.get('ref'): r=REF[s['ref']]; x0=(r['chest'][0]+r['pelvis'][0])/2; s['eyeyz']=((r['g']-r['eye'][1])*r['m'],(x0-r['eye'][0])*r['m'])
-    J,P,N,v,t,n,W,dist=build(s); S=s['scale']; ln,col,cb=coat(s,J,v,n,dist); print(s['name'],'원화 겹침 전체 %.3f 머리 %.3f'%score(s,v,t)) if s.get('ref') and s['ref'] in REF else None; parts={'body':(v,t,n,W,col,ln,cb)}; parts.update(extras(s,J,N,dist)); g=Glb(); j=g.j; B={x:i for i,x in enumerate(N)}
+    import heads as HD
+    J,P,N,v,t,n,W,dist=build(s); S=s['scale']; ln,col,cb=coat(s,J,v,n,dist); print(s['name'],'원화 겹침 전체 %.3f 머리 %.3f'%score(s,v,t)) if s.get('ref') and s['ref'] in REF else None; 
+    if s['ref'] in HD.H_ and s.get('slice'):
+        r_=REF[s['ref']]; no_,he_=np.array(r_['nose'],float),np.array(r_['head'],float); ax_=he_-no_; Pb=np.stack([x0-v[:,2]/r_['m'],r_['g']-v[:,1]/r_['m']],1); qh=((Pb-no_)@ax_)/(ax_@ax_); dn_=np.linalg.norm(Pb-no_,axis=1)/np.linalg.norm(ax_); wob_=noise(v/S,14)*.25; hw=(1-sm(.95,1.55,np.maximum(qh,dn_*.86)+wob_-.12)); hk_,hR_,hT_=HD.fit(s['ref'],r_); fg_=HD.sheet(s['ref'])[1][:,:500]; fu_=fg_[::-1].cumsum(0)[::-1]>0; in_=HD.nd.distance_transform_edt(np.pad(fu_,2,mode='edge'))[2:-2,2:-2]; hp_=hT_(Pb); ins=HD.nd.map_coordinates(in_,[np.clip(hp_[:,1],0,fg_.shape[0]-1),np.clip(hp_[:,0],0,499)],order=1); ins=np.where((hp_[:,1]<0)|(hp_[:,1]>=fg_.shape[0]),0,ins); hw=hw*np.where(qh<.62,1,sm(3,26,ins)); s['_hw']=hw   # 머리 원화가 끝나는 곳(목 잘린 자리)에서는 몸 무늬로 넘어간다
+    parts={'body':(v,t,n,W,col,ln,cb)}; parts.update(extras(s,J,N,dist)); g=Glb(); j=g.j; B={x:i for i,x in enumerate(N)}
     j['nodes'].append({'name':s['name'],'children':[1]})
     for x in N: j['nodes'].append({'name':x,'translation':(J[x]-(J[P[x]] if P[x] else 0)).tolist()})
     for x in N:
@@ -542,7 +574,7 @@ def write(s,out):
     j['skins'].append({'joints':[i+1 for i in range(len(N))],'skeleton':1,'inverseBindMatrices':g.acc(ib.reshape(-1,16).astype('<f4'),'MAT4',5126)})
     for nm,(p,t_,n_,W_,c_,l_,cb_) in parts.items():
         top=np.argsort(-W_,1)[:,:4]; w=np.take_along_axis(W_,top,1); w/=w.sum(1,keepdims=True); top=np.where(w>0,top,0); f=lambda a,ty:g.acc(np.ascontiguousarray(a).astype('<f4'),ty,5126,tgt=34962)
-        at={'POSITION':g.acc(p.astype('<f4'),'VEC3',5126,True,34962),'NORMAL':f(n_,'VEC3'),'TANGENT':f(np.concatenate([cb_,np.ones((len(p),1))],1),'VEC4'),'TEXCOORD_0':f(p[:,:2],'VEC2'),'TEXCOORD_1':f(np.stack([p[:,2],l_],1),'VEC2'),'COLOR_0':f(np.concatenate([c_,np.ones((len(p),1))],1),'VEC4'),'JOINTS_0':g.acc(np.ascontiguousarray(top.astype('u1')),'VEC4',5121,tgt=34962),'WEIGHTS_0':f(w,'VEC4')}
+        at={'POSITION':g.acc(p.astype('<f4'),'VEC3',5126,True,34962),'NORMAL':f(n_,'VEC3'),'TANGENT':f(np.concatenate([cb_,np.ones((len(p),1))],1),'VEC4'),'TEXCOORD_0':f(p[:,:2],'VEC2'),'TEXCOORD_1':f(np.stack([p[:,2],l_],1),'VEC2'),'COLOR_0':f(np.concatenate([c_,(s['_hw'][:,None] if nm=='body' and '_hw' in s else np.ones((len(p),1)))],1),'VEC4'),'JOINTS_0':g.acc(np.ascontiguousarray(top.astype('u1')),'VEC4',5121,tgt=34962),'WEIGHTS_0':f(w,'VEC4')}
         j['materials'].append({'name':nm,'doubleSided':nm=='ears'}); j['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':g.acc(np.ascontiguousarray(t_).reshape(-1).astype('<u4'),'SCALAR',5125,tgt=34963),'material':len(j['materials'])-1}]}); j['nodes'].append({'name':nm,'mesh':len(j['meshes'])-1,'skin':0}); j['nodes'][0]['children'].append(len(j['nodes'])-1)
     R=Rig(J,P,N,S); R.stand=s.get('stand',(0,0)); info={}
     for nm,(fr,L,lp,sp) in clips(s).items():
@@ -550,7 +582,10 @@ def write(s,out):
         def ch(x,pt,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':B[x]+1,'path':pt}})
         for x in Q: ch(x,'rotation',Q[x],'VEC4')
         ch('pelvis','translation',ro-J['root'],'VEC3'); j['animations'].append(an); info[nm]={'length':round(L,3),'loop':bool(lp),'speed':round(sp*S,3)}
-    os.makedirs(out,exist_ok=True); g.save(f"{out}/{s['name']}.glb"); jf=out+'/beasts.json'; d=json.load(open(jf)) if os.path.exists(jf) else {}; mean=skin(s['ref'],out) if s.get('ref') else None; d[s['name']]={'clips':info,'uv':[round(x,5) for x in s['uv']] if s.get('ref') else [],'size':[round(float(x),3) for x in (v.max(0)-v.min(0))]}; json.dump(d,open(jf,'w'),indent=1)
+    os.makedirs(out,exist_ok=True); g.save(f"{out}/{s['name']}.glb"); jf=out+'/beasts.json'; d=json.load(open(jf)) if os.path.exists(jf) else {}; mean=skin(s['ref'],out) if s.get('ref') else None; hu=[]
+    if '_hw' in s:
+        r=REF[s['ref']]; hk,hR,hT=HD.fit(s['ref'],r); o=hT((x0,r['g'])); a=hk*hR@np.array([-1/r['m'],0]); b=hk*hR@np.array([0,-1/r['m']]); hu=[o[0]/1000,a[0]/1000,b[0]/1000,o[1]/667,a[1]/667,b[1]/667,hk/r['m']/1000,HD.H_[s['ref']][1][0]/1000,HD.H_[s['ref']][1][1]/667,HD.H_[s['ref']][2]/1000*(1 if s['ref'] in HD.FRONT_EYE else -1),HD.EYE_R.get(s['ref'],17)/1000]; im_,fg_=outline(s['ref']); H0,W0=fg_.shape; yy,xx=np.mgrid[0:H0,0:W0]; mk=nd_er(fg_)&(xx/W0*1000<r['head'][0])&(yy/H0*500<max(r['nose'][1],r['head'][1])+70)&(yy/H0*500>r['eye'][1]-20); HD.texture(s['ref'],out,im_,mk)
+    d[s['name']]={'clips':info,'uv':[round(x,5) for x in s['uv']] if s.get('ref') else [],'head':[round(float(x),6) for x in hu],'size':[round(float(x),3) for x in (v.max(0)-v.min(0))]}; json.dump(d,open(jf,'w'),indent=1)
     print(s['name'],{k:len(x[1]) for k,x in parts.items()},os.path.getsize(f"{out}/{s['name']}.glb")//1024,'KB')
 def score(s,v,t):
     """원화 윤곽과 만든 몸 옆그림자의 겹침(1 = 똑같음): 전체, 머리"""

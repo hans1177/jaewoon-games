@@ -10,6 +10,7 @@ const Life = preload("res://scripts/life.gd")
 const Fleet = preload("res://scripts/fleet.gd")
 const Legends = preload("res://scripts/legends.gd")
 const Refit = preload("res://scripts/refit.gd")
+const Tongues = preload("res://scripts/tongues.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -87,6 +88,7 @@ func new_game(nid: String) -> void:
 	# 원판 State.new: portId = PortEras.startPortFor(nation, startYear). 고도판 기준 연도 1517(GPT data/port_eras_1517.json 의 effectivePort).
 	# 지금까지 모든 나라가 리스본에서 시작하던 버그(자동 플레이 봇이 찾음: 중국·조선·말라바르·스와힐리 서막이 보급 부족으로 시작 불가).
 	port_id = start_port(nid)
+	_era_shelf()
 	visited = {port_id: true}
 	var sd: Dictionary = data.get("Ships", {}).get(ship_id, {})
 	hull = int(sd.get("hull", 100))
@@ -436,6 +438,7 @@ func load_game() -> bool:
 	# Optional hint errors never invalidate an otherwise valid legacy v1 save.
 	appearance_hint = AppearanceHint.sanitize(staged.get("appearance_hint", {}))
 	nation_id = staged.nation
+	_era_shelf()
 	coins = staged.coins
 	ship_id = staged.ship
 	cargo = staged.cargo
@@ -966,6 +969,16 @@ func repair() -> Array:
 	save_game()
 	return ["SVC_REPAIR_OK" if yard else "SVC_REPAIR_FIELD_OK", {"n": points, "cost": bill}]
 
+## 필요한 만큼만 보급(값은 원판 1개 4두카트 그대로). 통째로 채우는 단추만 있으면 500두카트로 시작한 선장이 첫 보급에 빈털터리가 된다.
+func resupply_to(want: int) -> Array:
+	var n := mini(mini(want, MAX_SUPPLIES) - supplies, int(floor(coins / float(svc_cost(SUPPLY_COST)))))
+	if n <= 0:
+		return [["SVC_FULL" if supplies >= mini(want, MAX_SUPPLIES) else "SVC_NO_COINS", {}]]
+	coins -= n * svc_cost(SUPPLY_COST)
+	supplies += n
+	save_game()
+	return [["SVC_SUP_OK", {"n": n, "cost": n * svc_cost(SUPPLY_COST)}]]
+
 func resupply(what: String) -> Array:
 	# Match the original Shipyard.Resupply request allowlist.
 	if what not in ["crew", "supplies", "both"]:
@@ -1297,7 +1310,7 @@ func buy_lock(pid: String, gid: String) -> Array:
 		return []
 	var r := int(rep_of(pid))
 	var lv := harbor_level(pid)
-	var home := str(data.get("Nations", {}).get(nation_id, {}).get("startPort", "")) == pid
+	var home := start_port(nation_id) == pid   # 1517년 실제 출발 항구(일본은 나가사키 대신 오사카). 표의 startPort 를 쓰면 일본 선장은 고향 물건도 잠겼다
 	var permit: bool = permits.get(pid, false) == true
 	if gid == premium_of(pid):
 		if permit and (r >= PREMIUM_REP or lv >= PREMIUM_LEVEL):
@@ -1695,6 +1708,15 @@ func quest_claim(qid: String) -> Array:
 	return msgs
 
 
+## 1517년 고향 진열대에 더 올리는 물건. 누에바에스파냐는 베라크루스(1519년)가 아직 없어 하바나에서 떠나는데,
+## 서막 첫 의뢰의 카카오를 허가 없이 살 곳이 하나도 없었다. 유카탄에서 건너온 카카오를 하바나에 둔다.
+const ERA_SHELF := {"new_spain": ["havana", "cocoa"]}
+func _era_shelf() -> void:
+	for nid in ERA_SHELF:
+		var p: Array = data.get("Ports", {}).get(ERA_SHELF[nid][0], {}).get("produces", [])
+		p.erase(ERA_SHELF[nid][1])
+		if nid == nation_id: p.append(ERA_SHELF[nid][1])
+
 ## 원판 PortEras.startPortFor(nation, 1517)
 func start_port(nid: String) -> String:
 	var f := FileAccess.open("res://data/port_eras_1517.json", FileAccess.READ)
@@ -1711,6 +1733,27 @@ func start_port(nid: String) -> String:
 func has_scholar(pid: String) -> bool:
 	var lv = Knowledge.data().get("scholar", {}).get(pid)
 	return lv != null and harbor_level(pid) >= int(lv)
+
+## 지금 배우면 바로 이해할 수 있는 지식과 그 자리(가까운 차례). 학문은 차례로 열리므로 아무 데나 뒤지면 헛걸음이 된다.
+func study_targets(limit := 3) -> Array:
+	var out: Array = []
+	for s in Explore.data().sites:
+		if int(s.minLevel) > int(careers.adventure.level) + 1 or not Saga.is_open(str(s.port), year()) or s.get("farm") == true:
+			continue
+		if s.get("fromYear") != null and year() < int(s.fromYear):
+			continue
+		for id in s.pool:
+			var n := Knowledge.node(str(id))
+			if n.is_empty() or discovered.has(str(id)) or not card_block(str(id)).is_empty() or not Knowledge.discipline_open(reported, str(n.disc)):
+				continue
+			if not (n.needs as Array).all(func(x): return reported.get(str(x)) == true):
+				continue
+			var a := port(port_id)
+			var b := port(str(s.port))
+			out.append({"site": s, "card": str(id), "km": 0.0 if str(s.port) == port_id else Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))})
+			break
+	out.sort_custom(func(x, y): return x.km < y.km)
+	return out.slice(0, limit)
 
 func knowledge_ready() -> Array:
 	var out: Array = []

@@ -92,10 +92,10 @@ func _ready() -> void:
 			var bot = load("res://scripts/playtest_bot.gd").new()
 			add_child(bot)
 			var all_ok := true
-			for nid in GameState.data.get("Nations", {}).keys():
+			for nid in (OS.get_environment("NAT").split(",") if OS.get_environment("NAT") != "" else GameState.data.get("Nations", {}).keys()):
 				var res: Dictionary = bot.run(str(nid))
 				print("PLAYTEST " + JSON.stringify(res))
-				all_ok = all_ok and str(res.stuck).contains("Q_UNPORTED")
+				all_ok = all_ok and str(res.stuck) == ""
 			print("PLAYTEST_SUMMARY prologue_reachable=%s" % all_ok)
 			get_tree().quit()
 			return
@@ -1895,6 +1895,18 @@ func _shot_ui(what: String) -> void:
 		market._work({"kind": wk[1], "good": wk[2], "from": "timber", "ings": ["fish", "salt", "olive_oil"], "title": "%s · %s" % [L.t("LF_SHOP") if wk[1] == "craft" else L.t("LF_COOK") if wk[1] == "cook" else L.t("FM_" + wk[1].to_upper().replace("ORCHARD", "HARVEST")), GameState.good_name(wk[2])], "life": "harvest", "done": func(): return ["", {}]})
 		market.get_child(market.get_child_count() - 1).auto = true
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 75
+	elif what.begins_with("talk_"):   # 촬영: talk_항구_익힘점수[_quiz]
+		var tp := what.split("_")
+		GameState.new_game("portugal")
+		GameState.port_id = tp[1]
+		market.visible = true
+		market.open(tp[1])
+		market.tab = "talk"
+		GameState.saga["tongues"] = {"xp": {GameState.Tongues.of_port(tp[1]): int(tp[2])}, "day": {}}
+		var tl: Array = GameState.Tongues.tips(tp[1])
+		market._said = {"port": tp[1], "who": tl[1].who, "text": tl[1].text}
+		if tp.size() > 3: market._quiz = GameState.Tongues.quiz(tp[1], market._rng_talk())
+		market.refresh()
 	elif what.begins_with("fish") or what.begins_with("hunt"):   # 촬영: fish·fish_haul·fish_deck·hunt·hunt_kill
 		GameState.new_game("portugal")
 		set_physics_process(true)

@@ -9,6 +9,8 @@ static func data() -> Dictionary:
 	if _d.is_empty():
 		var f := FileAccess.open("res://data/explore.json", FileAccess.READ)
 		_d = JSON.parse_string(f.get_as_text()) if f else {"sites": [], "cards": {}, "names": {}}
+		var more: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/study_sites.json"))
+		if more is Dictionary: _d.sites.append_array(more.sites)   # 유럽 밖 고향에서도 첫 학문을 배울 자리
 		for s in _d.sites:
 			if not _by_port.has(s.port):
 				_by_port[s.port] = []
@@ -56,6 +58,9 @@ static func why(id: String, origin: Dictionary) -> String:
 			return why_at(id, str(s.name))
 	return ""
 
+
+static func site_label(s: Dictionary) -> String:
+	return str((s.get("names", {}) as Dictionary).get(L.lang, s.name))
 
 static func site_name(id: String) -> String:
 	for s in data().sites:

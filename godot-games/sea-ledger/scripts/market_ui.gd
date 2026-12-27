@@ -94,14 +94,16 @@ func _ready() -> void:
 	chips.add_theme_constant_override("v_separation", 4)
 	col.add_child(chips)
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
+	tabs.add_theme_constant_override("separation", 4)
 	col.add_child(tabs)
-	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["people", "TAB_PEOPLE"], ["explore", "TAB_EXPLORE"], ["life", "TAB_LIFE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"]]:
-		var tb := UISkin.button("", "paper", Vector2(150, 56))
-		tb.add_theme_font_size_override("font_size", 18)
+	for spec in [["goods", "TAB_GOODS"], ["quest", "TAB_QUEST"], ["people", "TAB_PEOPLE"], ["explore", "TAB_EXPLORE"], ["life", "TAB_LIFE"], ["yard", "TAB_YARD"], ["port", "TAB_PORT"], ["talk", "TAB_TALK"]]:
+		var tb := UISkin.button("", "paper", Vector2(100, 54))
+		tb.add_theme_font_size_override("font_size", 16)
+		tb.add_theme_constant_override("icon_max_width", 30)
+		tb.clip_text = true
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.set_meta("key", spec[1])
-		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "life": "food", "yard": "ship", "port": "port"}[spec[0]])
+		tb.icon = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "life": "food", "yard": "ship", "port": "port", "talk": "talk"}[spec[0]])
 		tb.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tb.pressed.connect(func():
 			tab = spec[0]
@@ -351,7 +353,8 @@ func _yard_tab() -> void:
 	_card(L.t("CARD_MAINT"), L.t("SVC_STATUS", {"hull": GS.hull, "maxh": int(sd.get("hull", 100)), "crew": GS.crew, "maxc": int(sd.get("crew", 20)), "sup": GS.supplies, "maxs": GS.MAX_SUPPLIES, "morale": GS.morale}) + ("" if yard else "\n" + L.t("CARD_FIELD_REPAIR")), [
 		_btn(L.t("SVC_BTN_REPAIR"), "gold", GS.hull < int(sd.get("hull", 100)) or GS.Fleet.st().ships.any(func(f): return int(f.hull) < int(GS.Fleet.ships()[f.id].hull)), func(): return GS.repair(), 110),
 		_btn(L.t("SVC_BTN_CREW"), "gold", GS.crew < int(sd.get("crew", 20)), func(): return GS.resupply("crew"), 110),
-		_btn(L.t("SVC_BTN_SUP"), "gold", GS.supplies < GS.MAX_SUPPLIES, func(): return GS.resupply("supplies"), 110)])
+		_btn(L.t("SVC_BTN_SUP30", {"cost": mini(30, GS.MAX_SUPPLIES - GS.supplies) * GS.svc_cost(GS.SUPPLY_COST)}), "gold", GS.supplies < GS.MAX_SUPPLIES, func(): return GS.resupply_to(GS.supplies + 30), 150),
+		_btn(L.t("SVC_BTN_SUPMAX", {"cost": (GS.MAX_SUPPLIES - GS.supplies) * GS.svc_cost(GS.SUPPLY_COST)}), "paper", GS.supplies < GS.MAX_SUPPLIES and GS.coins >= (GS.MAX_SUPPLIES - GS.supplies) * GS.svc_cost(GS.SUPPLY_COST), func(): return GS.resupply("supplies"), 170)])
 	if yard:
 		_refit_cards()
 	_fleet_cards(yard)
@@ -528,7 +531,9 @@ func _explore_tab() -> void:
 		if not ok:
 			body += ("\n" if body != "" else "") + L.t(r[2][0], r[2][1])
 		var pick := str(left[0]) if left.size() > 0 else str(x.pool[0])
-		_card(str(x.name), body, [_btn(L.t("EX_GO"), "gold", ok, func(): _explore_go(x); return ["", {}])] if r[0] < 2 else [], UISkin.icon(Explore.kind(pick)[0]),
+		var script_: String = GS.Tongues.read_site(x)   # 글을 읽을 줄 알면 비문이 일러 준다
+		if script_ != "": body += "\n" + script_
+		_card(Explore.site_label(x), body, [_btn(L.t("EX_GO"), "gold", ok, func(): _explore_go(x); return ["", {}])] if r[0] < 2 else [], UISkin.icon(Explore.kind(pick)[0]),
 			[Color(0.86, 0.60, 0.16), Color(0.66, 0.54, 0.38), Color(0.42, 0.52, 0.30)][r[0]])
 	if rows.is_empty():
 		list.add_child(_label(L.t("EX_NONE"), 16, INK_SOFT))
@@ -689,6 +694,9 @@ func refresh() -> void:
 		return
 	if tab == "life":
 		_life_tab()
+		return
+	if tab == "talk":
+		_talk_tab()
 		return
 	_goods_tab()
 
@@ -1348,6 +1356,113 @@ func _people_tab() -> void:
 		if n >= int(t.need) and not GS.saga.people_claimed.has(str(int(t.need))):
 			_card(L.t("PP_READY", {"n": int(t.need)}), "", [_btn(L.t("Q_CLAIM"), "gold", true, func(): return Saga.people_claim())], UISkin.icon("star"))
 			break
+
+
+# ---------- 광장: 그 나라 말을 배우는 자리(scripts/tongues.gd) ----------
+var _said := {}            # 방금 들은 말
+var _quiz: Array = []      # [[소리, 번호], …]
+var _quiz_at := 0
+var _quiz_right := 0
+
+func _talk_tab() -> void:
+	var TG = GameState.Tongues
+	var t: String = TG.of_port(port_id)
+	var lv: int = TG.level(t)
+	var x: int = TG.xp(t)
+	var mine: bool = t == TG.native()
+	var next: int = TG.NEED[mini(lv + 1, 5)]
+	list.add_child(_label("%s · %s" % [TG.label(t), L.t("TG_LV_%d" % lv)], 22, INK))
+	if not mine and lv < 5:
+		var bar := ProgressBar.new()
+		bar.min_value = TG.NEED[lv]
+		bar.max_value = next
+		bar.value = x
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		list.add_child(bar)
+	if not _quiz.is_empty(): _quiz_card(t)
+	# 방금 들은 말: 모르는 낱말은 그 나라 소리로 들린다
+	if not _said.is_empty() and str(_said.port) == port_id:
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", UISkin.card(_narrow()))
+		var v := VBoxContainer.new()
+		pc.add_child(v)
+		v.add_child(_label(L.t(_said.who), 16, Color(0.52, 0.27, 0.08)))
+		var rt := RichTextLabel.new()
+		rt.bbcode_enabled = true
+		rt.fit_content = true
+		rt.scroll_active = false
+		rt.add_theme_font_size_override("normal_font_size", 20)
+		rt.add_theme_font_size_override("italics_font_size", 20)
+		rt.add_theme_color_override("default_color", INK)
+		rt.text = "“" + TG.hear(str(_said.text), t) + "”"
+		v.add_child(rt)
+		list.add_child(pc)
+	var left: int = TG.talks_left(port_id)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	list.add_child(row)
+	row.add_child(_btn(L.t("TG_TALK", {"n": left}), "gold", left > 0, func():
+		var r: Dictionary = TG.talk(port_id, _rng_talk())
+		if r.is_empty(): return ["", {}]
+		_said = {"port": port_id, "who": r.who, "text": r.text}
+		Sfx.play("paper")
+		return r.msgs if not r.msgs.is_empty() else ["TG_HEARD_ONE", {}], 230))
+	row.add_child(_btn(L.t("TG_QUIZ"), "gold", TG.quiz_ready(port_id) and _quiz.is_empty(), func():
+		_quiz = TG.quiz(port_id, _rng_talk())
+		_quiz_at = 0
+		_quiz_right = 0
+		return ["", {}], 230))
+	# 아는 말 한눈에
+	var perks := PackedStringArray()
+	for i in range(1, 6): perks.append(("● " if lv >= i else "○ ") + L.t("TG_PERK_%d" % i))
+	var pk := _label("\n".join(perks), 15, INK_SOFT)
+	pk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(pk)
+	var known := PackedStringArray()
+	for k in TG.data().tongues:
+		if TG.level(k) > 0: known.append("%s %s" % [TG.label(k), "●".repeat(TG.level(k)) + "○".repeat(5 - TG.level(k))])
+	var kl := _label(L.t("TG_KNOWN") + "\n" + "\n".join(known), 15, INK_SOFT)
+	list.add_child(kl)
+
+func _rng_talk() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r
+
+func _quiz_card(t: String) -> void:   # 낱말 맞추기: 소리를 듣고 뜻 고르기 다섯 번
+	var TG = GameState.Tongues
+	var q: Array = _quiz[_quiz_at]
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", UISkin.card(_narrow()))
+	list.add_child(pc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	pc.add_child(v)
+	v.add_child(_label("%d/5" % (_quiz_at + 1), 14, INK_SOFT))
+	var w := _label(str(q[0]), 34, Color(0.45, 0.20, 0.06))
+	w.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(w)
+	var g := HBoxContainer.new()
+	g.alignment = BoxContainer.ALIGNMENT_CENTER
+	g.add_theme_constant_override("separation", 10)
+	v.add_child(g)
+	var opts: Array = [int(q[1])]
+	var h := absi(hash(str(q[0])))
+	while opts.size() < 3:
+		h = (h * 31 + 7) % 1000003
+		if not opts.has(h % 12): opts.append(h % 12)
+	opts.sort_custom(func(a, b): return hash(str(a) + str(q[0])) < hash(str(b) + str(q[0])))
+	for o in opts:
+		g.add_child(_btn(TG.mean(o), "paper", true, func():
+			var ok: bool = o == int(q[1])
+			Sfx.play("coin" if ok else "deny")
+			if ok: _quiz_right += 1
+			_quiz_at += 1
+			var said: Array = ["TG_QUIZ_OK" if ok else "TG_QUIZ_NO", {"w": str(q[0]), "m": TG.mean(int(q[1]))}]
+			if _quiz_at < _quiz.size(): return said
+			_quiz = []
+			return [said] + TG.quiz_done(port_id, _quiz_right), 170))
 
 
 func _talk(id: String) -> void:

@@ -1309,3 +1309,46 @@ HR_B_LONG,긴 수염,Long beard,長いひげ,长须
 HR_B_WISP,성긴 수염,Wispy beard,まばらなひげ,稀疏须
 HR_B_SAGE,세 가닥 긴 수염,Three-strand beard,三筋の長ひげ,三绺长须
 HR_FRAME,덩치,Frame,骨格の大きさ,体格
+MAP_SAIL_BUY,보급 {n}개 사서 출항 (-{cost}),Buy {n} supplies & sail (-{cost}),補給{n}個を買って出港 (-{cost}),买{n}份补给并出港 (-{cost})
+MAP_TOO_FAR,한 번에 가기엔 너무 멀어요. 가까운 항구를 징검다리로 나눠 가세요.,Too far for one voyage. Hop through nearer ports.,一度では遠すぎます。近い港を中継して進みましょう。,一次航行太远。请经由较近的港口分段前往。
+SVC_BTN_SUP30,보급 +30 (-{cost}),Supplies +30 (-{cost}),補給+30 (-{cost}),补给+30 (-{cost})
+SVC_BTN_SUPMAX,가득 채우기 (-{cost}),Fill up (-{cost}),満タン (-{cost}),补满 (-{cost})
+GD_REPORT,배운 것 {n}가지를 이 항구 학자에게 보고하세요.,Report {n} findings to the scholar in this port.,学んだこと{n}つをこの港の学者に報告しましょう。,向本港学者报告{n}项所学。
+GD_REPORT_GO,배운 것이 {n}가지 있어요. 학자가 있는 항구로 가세요.,You have {n} findings. Go to a port with a scholar.,学んだことが{n}つあります。学者のいる港へ。,你有{n}项所学。前往有学者的港口。
+GD_STUDY,{port}의 「{site}」에서 {card}를 배울 수 있어요. ({have}/{need}),"Learn {card} at “{site}” in {port}. ({have}/{need})",{port}の「{site}」で{card}を学べます。({have}/{need}),可在{port}的“{site}”学习{card}。({have}/{need})
+TAB_TALK,광장,Square,広場,广场
+TG_LV_0,몸짓으로 통함,Gestures only,身ぶりで通じる,只能比划
+TG_LV_1,인사는 함,Greetings,あいさつ程度,会打招呼
+TG_LV_2,장사 말이 됨,Trade talk,商売の言葉,能谈买卖
+TG_LV_3,술집 말이 됨,Tavern talk,酒場の言葉,能在酒馆闲聊
+TG_LV_4,글을 읽음,Reads the script,文字が読める,能读文字
+TG_LV_5,토박이처럼 함,Like a native,土地の人のよう,如同本地人
+TG_PERK_1,인사: 길에서 만난 사람 말을 조금 알아들음,Greetings: catch a few words on the street,あいさつ：道行く人の言葉が少し分かる,问候：能听懂路人的几句话
+TG_PERK_2,장사 말: 흥정할 때 상인의 혼잣말이 들림,Trade talk: hear the merchant mutter while haggling,商売の言葉：値切りの時、商人の独り言が聞こえる,买卖用语：讨价还价时能听见商人的自言自语
+TG_PERK_3,술집 말: 입항할 때 가까운 항구 시세를 귀동냥,Tavern talk: overhear prices of a nearby port on arrival,酒場の言葉：入港時に近くの港の相場を小耳に挟む,酒馆用语：入港时听到附近港口的行情
+TG_PERK_4,글 읽기: 탐험지 비문에서 남은 발견물 이름을 읽음,Reading: inscriptions name what is left to find,文字：碑文から残る発見物の名を読み取る,识字：从碑文读出尚未发现之物的名称
+TG_PERK_5,토박이: 시세를 세 항구까지 들음,Native: overhear three ports,土地の人：三つの港の相場まで聞ける,本地人：可听到三个港口的行情
+TG_TALK,말 걸어 보기 (오늘 {n}번),Talk to someone ({n} left today),話しかける（今日あと{n}回）,搭话（今天还可{n}次）
+TG_QUIZ,낱말 맞추기 (하루 한 번),Word game (once a day),言葉当て（1日1回）,猜词（每日一次）
+TG_QUIZ_OK,맞았어요. {w} = {m},Right. {w} = {m},正解。{w} = {m},答对了。{w} = {m}
+TG_QUIZ_NO,아쉬워요. {w} = {m},Not quite. {w} = {m},残念。{w} = {m},可惜。{w} = {m}
+TG_QUIZ_DONE,다섯 낱말 중 {n}개를 맞혔어요.,You got {n} of 5 words.,5語のうち{n}語正解。,五个词答对了{n}个。
+TG_UP,{t}이(가) 늘었어요: {lv},{t} improved: {lv},{t}が上達：{lv},{t}进步了：{lv}
+TG_HEARD,술집에서 귀동냥했어요. 요즘 시세를 알게 된 항구: {ports},Overheard in the tavern. Fresh prices for: {ports},酒場で小耳に挟んだ。相場が分かった港：{ports},在酒馆里听来的消息。得知行情的港口：{ports}
+TG_HEARD_ONE,귀에 조금 익었어요.,Your ear is getting used to it.,耳が少し慣れてきた。,耳朵渐渐习惯了。
+TG_KNOWN,내가 아는 말,Tongues I know,知っている言葉,我会的语言
+TG_WHO_CHILD,부두에서 노는 아이,Child on the quay,波止場の子ども,码头上的孩子
+TG_WHO_PORTER,짐꾼,Porter,荷運び,脚夫
+TG_WHO_SELLER,좌판 장수,Stall keeper,露店の商人,摊贩
+TG_WHO_MONK,책을 든 사람,Someone with a book,本を持つ人,拿书的人
+TG_WHO_HUNTER,길을 아는 사냥꾼,Hunter who knows the paths,道に詳しい狩人,熟路的猎人
+TG_WHO_SAILOR,늙은 뱃사람,Old sailor,老水夫,老水手
+TG_SAY_HELLO,어서 와요 선장님 여기는 {port} 바람도 좋고 물고기도 많은 항구랍니다,Welcome captain this is {port} a port of good wind and plenty of fish,ようこそ船長さん、ここは{port}、風もよく魚も多い港だよ,欢迎船长，这里是{port}，风好鱼多的港口
+TG_SAY_WANT,요즘 이 동네 사람들은 {good} 이야기만 해요 배에 있으면 비싸게 팔 수 있을 거예요,People here talk of nothing but {good} these days bring some and it will sell dear,近ごろこの町は{good}の話ばかり、積んでいれば高く売れるよ,最近这里的人都在谈{good}，船上若有就能卖个好价
+TG_SAY_MAKE,우리 고장 자랑은 {good} 이랍니다 먼 바다 사람들도 이걸 사러 와요,The pride of our town is {good} folk cross the sea to buy it,この町の自慢は{good}、遠い海の人も買いに来るんだ,我们这里最有名的是{good}，远方的人也来买
+TG_SAY_SCHOLAR,배운 것이 있으면 언덕 위 학자에게 보고하세요 좋은 이야기를 들려줄 거예요,If you have learned something tell the scholar on the hill you will hear a fine tale,学んだことがあれば丘の上の学者に話しなさい、良い話が聞けるよ,若有所学，就去告诉山坡上的学者，他会讲好故事
+TG_SAY_NOSCHOLAR,여기에는 아직 학자가 없어요 큰 항구로 가 보세요,There is no scholar here yet try a larger port,ここにはまだ学者がいない、大きな港へ行ってごらん,这里还没有学者，去大港口看看吧
+TG_SAY_SITE,성문 밖 「{site}」 쪽에 볼 만한 것이 남아 있어요 해가 지기 전에 다녀와요,There is still something to see at “{site}” beyond the gate go before sunset,門の外の「{site}」にまだ見るべきものがある、日暮れ前に行きなさい,城门外的“{site}”还有值得一看的东西，日落前去吧
+TG_SAY_SKY,내일 하늘은 {w} 일 거예요 내 무릎은 틀린 적이 없지,Tomorrow the sky will be {w} my knee has never been wrong,明日の空は{w}だろう、わしの膝は外れたことがない,明天天气会是{w}，我的膝盖从没错过
+TG_MUTTER,(혼잣말) {good}을(를) {port}에 가져가면 값이 좋은데…,(muttering) {good} fetches a fine price in {port}…,（独り言）{good}は{port}で良い値がつくのに…,（自语）{good}拿到{port}能卖好价……
+TG_READ,비문을 읽었어요. 남은 발견: {names},You read the inscription. Still to find: {names},碑文を読んだ。残る発見：{names},你读懂了碑文。尚未发现：{names}

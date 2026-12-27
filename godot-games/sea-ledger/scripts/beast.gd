@@ -32,6 +32,11 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 	parts.body.material_override = _fur(many, 1.0, tint)
 	if parts.has("jaw"): parts.jaw.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
 	parts.ears.material_override = _fur(8 if many >= 8 else 2, 1.0, tint)
+	if (_info[id].get("head", []) as Array).size() == 11:
+		var em: ShaderMaterial = parts.ears.material_override
+		while em:
+			em.set_shader_parameter("front_only", 1.0)
+			em = em.next_pass
 	for q in [["eyes", 0.06, 0.7], ["horn", 0.35, 0.4], ["mouth", 0.42, 0.45]]:
 		if not parts.has(q[0]): continue
 		var m := StandardMaterial3D.new()
@@ -97,6 +102,13 @@ func _fur(n: int, k: float, tint: Color) -> ShaderMaterial:
 			m.set_shader_parameter("skin", load(DIR + id + "_skin.jpg"))
 			m.set_shader_parameter("skin_uv", Vector4(uv[0], uv[1], uv[2], uv[3]))
 			m.set_shader_parameter("skin_k", 1.0)
+			var hu: Array = _info[id].get("head", [])
+			if hu.size() == 11:
+				m.set_shader_parameter("head", load(DIR + id + "_head.jpg"))
+				m.set_shader_parameter("head_u", Vector3(hu[0], hu[1], hu[2]))
+				m.set_shader_parameter("head_v", Vector3(hu[3], hu[4], hu[5]))
+				m.set_shader_parameter("head_x", hu[6])
+				m.set_shader_parameter("eye", Vector4(hu[7], hu[8], hu[9], hu[10]))
 		if n < 8: m.set_shader_parameter("cell", 115.0)   # 겹이 적을 땐 굵은 다발로 — 멀리서 자글거리지 않게
 		if prev: prev.next_pass = m
 		else: first = m
@@ -136,7 +148,7 @@ func status(k: String, secs: float) -> void:
 func fade(_k := "dust") -> void:   # 짐승은 누워 있다가 조용히 사라진다
 	var tw := create_tween()
 	tw.tween_method(func(x: float): for m in fur: m.set_shader_parameter("gone", x), 0.0, 1.0, 1.4)
-	for n in ["eyes", "horn", "mouth"]: (parts[n] as MeshInstance3D).visible = false
+	for n in ["eyes", "horn", "mouth"]: if parts.has(n): (parts[n] as MeshInstance3D).visible = false
 	tw.tween_callback(func(): visible = false)
 
 func play(c: String, blend := 0.18) -> void:

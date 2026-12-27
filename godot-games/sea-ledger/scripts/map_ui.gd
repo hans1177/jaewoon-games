@@ -367,13 +367,19 @@ func _refresh_text() -> void:
 				n += 1
 	info.text = "\n".join(lines)
 	sail_btn.visible = true
-	sail_btn.disabled = GameState.supplies < int(p.supplies)
-	sail_btn.text = L.t("MAP_SAIL") if not sail_btn.disabled else L.t("MAP_NEED_SUP")
+	# 모자라면 이번 항해만큼만 사서 떠난다. 통째로 채우다 빈털터리가 되지 않게
+	var lack := maxi(0, int(p.supplies) - GameState.supplies)
+	var bill: int = lack * GameState.svc_cost(GameState.SUPPLY_COST)
+	sail_btn.disabled = lack > 0 and (int(p.supplies) > GameState.MAX_SUPPLIES or bill > GameState.coins)
+	sail_btn.text = L.t("MAP_NEED_SUP") if sail_btn.disabled else (L.t("MAP_SAIL_BUY", {"n": lack, "cost": bill}) if lack > 0 else L.t("MAP_SAIL"))
+	if int(p.supplies) > GameState.MAX_SUPPLIES: info.text += "\n" + L.t("MAP_TOO_FAR")
 
 func _start_voyage() -> void:
 	if selected == "" or not voyage.is_empty():
 		return
 	var p := _plan_to(selected)
+	if GameState.supplies < int(p.supplies):
+		GameState.resupply_to(int(p.supplies))
 	if GameState.supplies < int(p.supplies):
 		return
 	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
@@ -477,6 +483,10 @@ func _arrive() -> void:
 	for m in GameState.harbor_grow():
 		log_label.text += "\n" + L.t(m[0], m[1])
 	GameState.mark_visit(to)
+	var heard: Array = []
+	GameState.Tongues.arrive(to, heard)   # 그 나라 말이 귀에 익는다
+	for m in heard:
+		log_label.text += "\n" + L.t(m[0], m[1])
 	voyage = {}
 	selected = ""
 	arrived.emit(to)

@@ -38,7 +38,7 @@ static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
 		"life": {}, "life_day": {}, "life_first": {}, "neighbors": {}, "neighbor_done": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
-		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}}
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "tongues": {"xp": {}, "day": {}}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -710,6 +710,17 @@ static func _guide_quest(row: Dictionary) -> Dictionary:
 	var out := {"who": who, "port": pid, "tab": "quest", "quest": str(q.id), "title": name, "text": Quests.text(q, "summary")}
 	if row.ready:
 		out.text = L.t("GD_CLAIM", {"q": name}) if row.here else L.t("GD_CLAIM_GO", {"q": name, "port": pn})
+	elif str(q.kind) == "understand":   # 아무 데나 뒤지면 헛걸음: 지금 이해할 수 있는 지식이 나오는 자리를 알려 준다
+		if not GameState.knowledge_ready().is_empty():
+			var here_ok: bool = GameState.has_scholar(GameState.port_id)
+			out.text = L.t("GD_REPORT" if here_ok else "GD_REPORT_GO", {"n": GameState.knowledge_ready().size()})
+			out.tab = "people"
+		else:
+			var tg: Array = GameState.study_targets(1)
+			if not tg.is_empty():
+				out.text = L.t("GD_STUDY", {"site": Explore.site_label(tg[0].site), "port": GameState.port_name(str(tg[0].site.port)), "card": GameState.card_name(str(tg[0].card)), "have": int(row.prog), "need": int(q.amount)})
+				out.port = str(tg[0].site.port)
+				out.tab = "explore"
 	elif str(q.kind) == "deliver":
 		var left := int(q.amount) - int(row.prog)
 		var have := int(GameState.cargo.get(str(q.goodId), 0))
