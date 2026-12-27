@@ -27,6 +27,8 @@ var zoom_to := 0.0
 var held := false
 var touch := {}
 var nar := false
+var touch_min := 44.0
+var category_scroll: ScrollContainer
 var side: VBoxContainer
 var list: VBoxContainer
 var scroll: ScrollContainer
@@ -39,6 +41,11 @@ func open(start: Dictionary) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	nar = get_viewport_rect().size.y < 480.0
+	if nar:
+		var logical := get_viewport_rect().size
+		var pixels := Vector2(get_window().size)
+		if pixels.x > 0.0 and pixels.y > 0.0:
+			touch_min = ceilf(44.0 * maxf(1.0, maxf(logical.x / pixels.x, logical.y / pixels.y)))
 	_stage()
 	_frame()
 	_refresh()
@@ -172,7 +179,7 @@ func _lab(t: String, px: int, c := Color(0.90, 0.85, 0.76)) -> Label:
 func _btn(t: String, on: bool, cb: Callable, w := 0.0) -> Button:
 	var b := Button.new()
 	b.text = t
-	b.custom_minimum_size = Vector2(w, 34 if nar else 46)
+	b.custom_minimum_size = Vector2(maxf(w, touch_min) if nar else w, touch_min if nar else 46)
 	b.add_theme_font_size_override("font_size", 12 if nar else 17)
 	b.add_theme_color_override("font_color", Color(1.0, 0.93, 0.76) if on else Color(0.78, 0.73, 0.66))
 	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.82))
@@ -199,18 +206,31 @@ func _frame() -> void:
 	left.offset_left = m
 	left.offset_top = m
 	left.offset_right = m + (104 if nar else 190)
-	left.offset_bottom = -m
+	left.offset_bottom = -m - (touch_min + 8.0 if nar else 0.0)
 	add_child(left)
 	side = VBoxContainer.new()
 	side.add_theme_constant_override("separation", 3 if nar else 7)
-	left.add_child(side)
+	if nar:
+		var lt := VBoxContainer.new()
+		lt.add_theme_constant_override("separation", 4)
+		left.add_child(lt)
+		lt.add_child(_lab(L.t("HR_TITLE"), 15, GOLD))
+		category_scroll = ScrollContainer.new()
+		category_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		category_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		lt.add_child(category_scroll)
+		side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		category_scroll.add_child(side)
+		lt.add_child(_btn(L.t("HR_BACK"), false, func(): closed.emit()))
+	else:
+		left.add_child(side)
 	var right := PanelContainer.new()
 	right.add_theme_stylebox_override("panel", _sbox(0.72, true))
 	right.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	right.offset_left = -m - (262 if nar else 380)
 	right.offset_top = m
 	right.offset_right = -m
-	right.offset_bottom = -m - (42 if nar else 62)
+	right.offset_bottom = -m - (touch_min + 8.0 if nar else 62)
 	add_child(right)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -220,29 +240,48 @@ func _frame() -> void:
 	list.add_theme_constant_override("separation", 5 if nar else 9)
 	scroll.add_child(list)
 	var foot := HBoxContainer.new()
-	foot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	foot.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	foot.offset_right = -m
-	foot.offset_bottom = -m
-	foot.add_theme_constant_override("separation", 6)
-	add_child(foot)
+	var mid := HBoxContainer.new()
+	if nar:
+		# One physical-touch row prevents overlapping independent bottom controls.
+		var bottom := HBoxContainer.new()
+		bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		bottom.offset_left = m
+		bottom.offset_right = -m
+		bottom.offset_bottom = -m
+		bottom.add_theme_constant_override("separation", 8)
+		add_child(bottom)
+		for row in [mid, foot]:
+			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_theme_constant_override("separation", 4)
+			bottom.add_child(row)
+	else:
+		foot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		foot.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		foot.offset_right = -m
+		foot.offset_bottom = -m
+		foot.add_theme_constant_override("separation", 6)
+		add_child(foot)
+		mid.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		mid.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		mid.offset_left = m * 2 + 190
+		mid.offset_bottom = -m
+		mid.add_theme_constant_override("separation", 6)
+		add_child(mid)
 	foot.add_child(_btn(L.t("HR_UNDO"), false, undo))
 	foot.add_child(_btn(L.t("HR_REDO"), false, redo))
 	foot.add_child(_btn(L.t("HR_RANDOM"), false, random))
 	foot.add_child(_btn(L.t("HR_OK"), true, func(): done.emit(look.duplicate(true)), 84 if nar else 120))
-	var mid := HBoxContainer.new()
-	mid.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	mid.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	mid.offset_left = m * 2 + (104 if nar else 190)
-	mid.offset_bottom = -m
-	mid.add_theme_constant_override("separation", 6)
-	add_child(mid)
 	for a in ["idle", "walk", "run"]:
 		mid.add_child(_btn(L.t("HR_" + a.to_upper()), false, func():
 			man.play(a)
 			if a != "idle": zoom_to = 0.0))
 	mid.add_child(_btn(L.t("HR_ZOOM"), false, func(): zoom_to = 0.0 if zoom_to > 0.5 else 1.0))
+	if nar:
+		for row in [mid, foot]:
+			for child in row.get_children():
+				child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 # ---------- 바꾸기 ----------
@@ -310,7 +349,8 @@ func random() -> void:
 func _refresh() -> void:
 	for c in side.get_children(): c.queue_free()
 	for c in list.get_children(): c.queue_free()
-	side.add_child(_lab(L.t("HR_TITLE"), 15 if nar else 24, GOLD))
+	var prior_category_scroll := category_scroll.scroll_vertical if nar else 0
+	if not nar: side.add_child(_lab(L.t("HR_TITLE"), 24, GOLD))
 	for t in TABS:
 		var b := _btn(L.t("HR_T_" + t.to_upper()), t == tab, func():
 			tab = t
@@ -318,13 +358,15 @@ func _refresh() -> void:
 			scroll.scroll_vertical = 0
 			_refresh())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.size_flags_vertical = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
-		if nar: b.custom_minimum_size.y = 30
+		b.size_flags_vertical = Control.SIZE_FILL
 		side.add_child(b)
-	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if not nar: side.add_child(sp)
-	side.add_child(_btn(L.t("HR_BACK"), false, func(): closed.emit()))
+	if nar:
+		category_scroll.set_deferred("scroll_vertical", prior_category_scroll)
+	else:
+		var sp := Control.new()
+		sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		side.add_child(sp)
+		side.add_child(_btn(L.t("HR_BACK"), false, func(): closed.emit()))
 	match tab:
 		"nation":
 			var f := _flow("HR_NATION")
@@ -339,6 +381,12 @@ func _refresh() -> void:
 				b.expand_icon = true
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				b.add_theme_constant_override("icon_max_width", 26 if nar else 36)
+				if nar:
+					var font := b.get_theme_font("font")
+					var text_w := font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+					var style := b.get_theme_stylebox("normal")
+					var icon_w := 26.0 + b.get_theme_constant("h_separation") if b.icon else 0.0
+					b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, ceilf(text_w + style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT) + icon_w + 2.0))
 				f.add_child(b)
 			var tip := _lab(L.t("HR_NATION_TIP"), 11 if nar else 15, Color(0.70, 0.65, 0.57))
 			tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -442,7 +490,7 @@ func _swatch(title: String, cols: Array, at: int, cb: Callable) -> void:
 	var f := _flow(title)
 	for i in cols.size():
 		var b := Button.new()
-		var z := 36.0 if nar else 40.0
+		var z := touch_min if nar else 40.0
 		b.custom_minimum_size = Vector2(z, z)
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var s := StyleBoxFlat.new()
@@ -470,7 +518,7 @@ func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: fl
 	s.value = v
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.custom_minimum_size.y = 34 if nar else 36
+	s.custom_minimum_size.y = touch_min if nar else 36
 	var bar := StyleBoxFlat.new()
 	bar.bg_color = Color(0.25, 0.20, 0.15)
 	bar.content_margin_top = 3

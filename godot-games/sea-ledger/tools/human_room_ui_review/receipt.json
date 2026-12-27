@@ -1,0 +1,61 @@
+{
+  "task": "Legacy HumanRoom review, exact release dd f9a35269b6 captain_phone_ko path; supervisor coordination",
+  "base": "5a7d9c95fa3e2452949f1edb36b178f25ede5cac",
+  "original_blob": "43406669a190c7b3a96703f0a8f50ab746233568",
+  "source_pins": {
+    "human": "a481be06c6b0f1ae18a4e06e36db4a513af137be",
+    "i18n": "1ae8cf4e91c36a25b71082edfce8a6808f764d5c",
+    "ui_skin": "e932180f43dea53eccc37e51e3b463e7e7815675",
+    "ui_csv": "27db34678a27bdaaae905d46caf29bb6d3d372e3",
+    "nation_attire_palette": "e46713e43994a76bd955ca87219c234bd87f524a",
+    "project": "8e5ed42969db5566d01b0275c87e409e2f728588"
+  },
+  "method": "Godot4.3.stable.official.77dcf97d8 actual isolated headless UI fixture, 800×360 logical941×423 factor1.7, 1280×720 logical1280×720 factor1.0. Exact original human_room source and current HR translation rows plus exact project ui_skin/i18n/font/flag assets; Human constants and plain static selection methods copied unchanged, only irrelevant 3D character build/application/animations stubbed (capsule preview), Sfx no-op and GameState year1517/nation stub. No user save or real model. 2 versions ×2 sizes ×4 locales ×8 categories=128 rows, 16 state rows. Button & slider global logical rect transformed via window/logical ratio, visible layout and footer overlap; possible text overflow estimated using text widths and style/icon extents. Actual category GUI mouse press/release dispatched with Viewport.push_input in candidate narrow and scroll ensure_control_visible; exact selection/undo/redo/walk/zoom/confirm signals exercised in both versions. Final headless exited0 FIXTURE_DONE, no SCRIPT ERROR/Parse Error; dummy renderer cleanup null mesh/RID warnings from synthetic 3D not runtime claim.",
+  "result": {
+    "mobile": {
+      "narrow": true,
+      "total_button_occurrences_each": 1424,
+      "below_44_before": 1424,
+      "below_44_after": 0,
+      "min_button_width_before": 20.4038257598877,
+      "min_button_height_before": 28.9361705780029,
+      "min_button_width_after": 44.2082901000977,
+      "min_button_height_after": 44.2553215026855,
+      "min_slider_height_before": 28.9361705780029,
+      "min_slider_height_after": 44.2553215026855,
+      "possible_text_overflow_before": 11,
+      "possible_text_overflow_after": 0,
+      "unscrolled_outside_before": 0,
+      "unscrolled_outside_after": 0,
+      "footer_overlap_before": 0,
+      "footer_overlap_after": 0,
+      "actual_category_gui_press_release": 32,
+      "actual_category_pass": 32,
+      "preview_rect_same": "[P: (0, 0), S: (941, 423)]",
+      "camera_aim_method_unchanged": true
+    },
+    "pc": {
+      "narrow": false,
+      "below_44_before": 197,
+      "below_44_after": 197,
+      "possible_label_overflow_before": 11,
+      "possible_label_overflow_after": 11,
+      "preview_rect_same": "[P: (0, 0), S: (1280, 720)]",
+      "note": "Desktop unchanged; this is mobile-targeted candidate."
+    },
+    "state_rows": 16,
+    "state_signal_checks_all_true": [
+      "selected",
+      "undo",
+      "redo",
+      "walk",
+      "zoom",
+      "confirm",
+      "last_tab_reachable"
+    ]
+  },
+  "scope": "Small mobile/narrow layout candidate: physical min touch, independent scrollable category list/fixed back, unified footer group, same full SubViewport/camera method, swatch and slider sizes, ensure long nation labels fit. No new settings, inventory, purchase, save, motion, geometry or game-state behavior. Touch ratio measured on open, no new resize handling; further small screen/rotation and real phone QA required.",
+  "known_source_defect": "Existing exact ui.csv HR_NATION_TIP has unquoted commas in English text, native CSV importer expects4 locales but sees6. Fixture preserved exact row; no translation edit in this patch. Separate correction recommended.",
+  "render_blocker": "Native graphical render attempt was rejected before execution because authorization changed during cloud reconnect (not policy denial). Reattached and verified cloud reset (uptime1min, fixture receipt and exact Godot4.3 executable gone). No actual GUI raster/screenshots from this fixture. Aggregates above copied from actual verified headless tool results, complete receipt no longer local due reset. Do not claim screenshot/real phone/game verification or merge.",
+  "status": "Review draft only; no merge, no new CI. Source patch preserved despite environment reset."
+}
