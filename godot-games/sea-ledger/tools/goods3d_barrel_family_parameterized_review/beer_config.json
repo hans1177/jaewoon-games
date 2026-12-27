@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "variant": "beer",
+  "source": "source_beer.png",
+  "source_sha256": "35c42ab4bb277a2544aee4134af82593d5c84cb879c42a33ba7cca882474e4c5",
+  "output": "beer_param",
+  "staves": 24,
+  "base_radius": 0.335,
+  "bulge": 0.075,
+  "hoop_z": [
+    -0.405,
+    -0.035,
+    0.415
+  ],
+  "hoop_widths": [
+    0.086,
+    0.096,
+    0.075
+  ],
+  "metallic": 0.24,
+  "hoop_roughness": 0.86,
+  "wood_roughness": 0.86,
+  "stave_patches": [
+    [
+      279,
+      520,
+      327,
+      653
+    ],
+    [
+      336,
+      520,
+      388,
+      650
+    ],
+    [
+      465,
+      517,
+      537,
+      675
+    ],
+    [
+      541,
+      516,
+      581,
+      645
+    ]
+  ],
+  "hoop_patch": [
+    470,
+    477,
+    600,
+    498
+  ],
+  "lid_patch": [
+    394,
+    149,
+    489,
+    197
+  ],
+  "cup_patch": [
+    629,
+    690,
+    727,
+    766
+  ],
+  "package": "beer_full"
+}
