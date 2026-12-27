@@ -1,0 +1,115 @@
+{
+  "order": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8108780288",
+  "character": "osaka_shell",
+  "fictional_adult_age_intent": 34,
+  "historical_context": "1517 late Muromachi Naniwa/Osaka coastal shell matching expert; modest woven/hemp-like plain dyed kosode, narrow sash, low tied hair as historically informed artistic inference (not an exact known Osaka artisan portrait). Metropolitan Museum of Art exhibition describes Muromachi clothing and kosode precursor context; avoid later Edo patterned silk and broad obi.",
+  "historical_reference_urls": [
+    "https://www.metmuseum.org/press-releases/kimono-style-2nd-rotation-2022-exhibitions",
+    "https://www.metmuseum.org/art/collection/search/64896"
+  ],
+  "method": "Original built-in ImageGen calm master plus 3 actual referenced facial expression edits. Identical identity/pose/clothing visually reviewed, non-face differences measured; not guaranteed byte-identical because generative edits. Original PNG alpha preserved in Library, resize uniformly 1086x1448 -> 864x1152 and bottom-center pad on transparent 900x1200 canvas (18,48), no artistic local editing. WebP q95 alpha exact. No runtime, save, game code, merge or actual in-game claim.",
+  "assets": {
+    "calm": {
+      "raw_git": "7402548f031b1a4533906f159782e51225763d49",
+      "raw_dimensions": [
+        1086,
+        1448
+      ],
+      "raw_mode": "RGBA",
+      "final_dimensions": [
+        900,
+        1200
+      ],
+      "final_mode": "RGBA",
+      "final_git": "eec3ee9030790ce9817b8d9958df8affa1dc4c9d",
+      "final_sha256": "e19c8d73282aa5357029884c7d8530f8d37bcf83d13c81f97eda3e7c5d9c76ed",
+      "bytes": 317134,
+      "alpha_exact_after_encoding": true,
+      "alpha_zero_pct": 41.835,
+      "subject_bbox_alpha_ge_32": [
+        26,
+        54,
+        871,
+        1200
+      ]
+    },
+    "smile": {
+      "raw_git": "c08597456df73e11ecf32d5ef84e38ad74e5b279",
+      "raw_dimensions": [
+        1086,
+        1448
+      ],
+      "raw_mode": "RGBA",
+      "final_dimensions": [
+        900,
+        1200
+      ],
+      "final_mode": "RGBA",
+      "final_git": "dc6f8039fd89486822cb884601289f45d8edf21b",
+      "final_sha256": "75e0fc746c5639519a48748f75307ca85acc79bfa0a96482bf33c2c7ea277a8f",
+      "bytes": 256248,
+      "alpha_exact_after_encoding": true,
+      "alpha_zero_pct": 41.766,
+      "subject_bbox_alpha_ge_32": [
+        25,
+        49,
+        873,
+        1200
+      ],
+      "alpha_body_iou": 0.99079,
+      "non_face_rgb_mae_0_255": 8.398
+    },
+    "shy": {
+      "raw_git": "2cd1ed3e2beae111b15847d2f17109061ff8c18b",
+      "raw_dimensions": [
+        1086,
+        1448
+      ],
+      "raw_mode": "RGBA",
+      "final_dimensions": [
+        900,
+        1200
+      ],
+      "final_mode": "RGBA",
+      "final_git": "04564e8168d0df83c1ae54aafe71f06f92462f16",
+      "final_sha256": "d16c1d3cc1f909af9688dea54cbc7f6d1f8ed5bda3d46e1fa805446a35956822",
+      "bytes": 253388,
+      "alpha_exact_after_encoding": true,
+      "alpha_zero_pct": 41.672,
+      "subject_bbox_alpha_ge_32": [
+        25,
+        49,
+        873,
+        1200
+      ],
+      "alpha_body_iou": 0.986,
+      "non_face_rgb_mae_0_255": 8.483
+    },
+    "sad": {
+      "raw_git": "d3db1c86b0ff0cb523f2c0bd4926b862b6b05f4b",
+      "raw_dimensions": [
+        1086,
+        1448
+      ],
+      "raw_mode": "RGBA",
+      "final_dimensions": [
+        900,
+        1200
+      ],
+      "final_mode": "RGBA",
+      "final_git": "f5bde14d71000b3a86d45c1e419a64fb1d2f0c74",
+      "final_sha256": "0e4edaef8c5758b224629142fe9352619a6dce25235a4c5349b4c86083604373",
+      "bytes": 250230,
+      "alpha_exact_after_encoding": true,
+      "alpha_zero_pct": 41.687,
+      "subject_bbox_alpha_ge_32": [
+        24,
+        49,
+        874,
+        1200
+      ],
+      "alpha_body_iou": 0.9881,
+      "non_face_rgb_mae_0_255": 9.098
+    }
+  }
+}
