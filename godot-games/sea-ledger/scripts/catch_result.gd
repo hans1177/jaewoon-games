@@ -13,7 +13,7 @@ static func show_on(host: Control, title: String, lines: Array, out: Dictionary,
 	host.add_child(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4 if nar else 8)
-	v.custom_minimum_size.x = 300 if nar else 430
+	v.custom_minimum_size.x = 330 if nar else 470
 	p.add_child(v)
 	var add := func(s: String, size_px: int, c: Color, head := false) -> Label:
 		var l := Label.new()
@@ -59,7 +59,7 @@ static func show_on(host: Control, title: String, lines: Array, out: Dictionary,
 	if int(out.lost) > 0:
 		add.call(L.t("LF_LOST", {"n": int(out.lost)}), 14 if nar else 17, Color(0.62, 0.20, 0.12))
 	tw.tween_callback(func(): Sfx.play("win" if int(out.n) > 0 else "lose"))
-	var b := UISkin.button(L.t("EX_DONE"), "gold", Vector2(200, 44 if nar else 58))
+	var b := UISkin.button(L.t("EX_DONE"), "gold", Vector2(200, 52 if nar else 58))
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(done)
 	v.add_child(b)
