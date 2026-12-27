@@ -836,7 +836,8 @@ func _popup(gid: String, tag: String) -> void:
 	var mv = load("res://scripts/model_view.gd").new()
 	var px := int(art.custom_minimum_size.x)
 	var model_path := GoodIcon.model_path(gid)
-	if mv.show_model(model_path, px, model_path.begins_with("res://assets/goods3d_glb/")):
+	var adopted_preview := model_path.begins_with("res://assets/goods3d_glb/")
+	if mv.show_model(model_path, px, adopted_preview, adopted_preview):
 		art.visible = false
 		var stage := TextureRect.new()   # 등급 색이 은은히 도는 조명 배경
 		var grad := Gradient.new()

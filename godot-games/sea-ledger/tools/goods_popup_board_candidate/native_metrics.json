@@ -1,0 +1,130 @@
+[
+  {
+    "id": "wine",
+    "input_sha256": "6c36e674e4e1daacb358dbfde961e88e66ff114622fe2292e258ba6d10aeaf9d",
+    "board_top": -0.5287389755249023,
+    "object_bottom": -0.5287389755249023,
+    "contact_gap": 0.0,
+    "near_bottom_band_fraction": 0.01,
+    "footprint_radius": 0.19895847141742706,
+    "board_inner_half_min": 0.5221473574638367,
+    "all_yaw_footprint_inside": true,
+    "whole_object_horizontal_radius": 0.49913451075553894,
+    "before": {
+      "sha256": "e79f656510c1f3f123bdf25289f395de280e21bf6990afaced62248fad93d854",
+      "alpha_bbox": [
+        43,
+        44,
+        287,
+        330
+      ],
+      "min_border_px": 0
+    },
+    "after": {
+      "sha256": "d4430750339a50cd2095ba17553c9c88b5afc14a8a73a461f6b32a3b2f6d625f",
+      "alpha_bbox": [
+        34,
+        44,
+        296,
+        313
+      ],
+      "min_border_px": 17
+    }
+  },
+  {
+    "id": "cloth",
+    "input_sha256": "5940a04ab1f2bf9c447ca905b9d3f0be9ecc8e1a31acd4ab970c338304a6725e",
+    "board_top": -0.36948060989379883,
+    "object_bottom": -0.36948060989379883,
+    "contact_gap": 0.0,
+    "near_bottom_band_fraction": 0.01,
+    "footprint_radius": 0.2492741197347641,
+    "board_inner_half_min": 0.4646334648132324,
+    "all_yaw_footprint_inside": true,
+    "whole_object_horizontal_radius": 0.44558045268058777,
+    "before": {
+      "sha256": "d954a406e57813e692cb8f3e301169792d1086121391192a3e47b8f4624785cb",
+      "alpha_bbox": [
+        22,
+        51,
+        308,
+        330
+      ],
+      "min_border_px": 0
+    },
+    "after": {
+      "sha256": "c33821724f632dac9f9d9505166750d6d4eae49340b03559bde5d3b0923b5ae6",
+      "alpha_bbox": [
+        6,
+        51,
+        324,
+        314
+      ],
+      "min_border_px": 6
+    }
+  },
+  {
+    "id": "pepper",
+    "input_sha256": "de24b9cca463c151ccdac67e7e20ff24bb4149600a8ae32e08365a9ef5bcc569",
+    "board_top": -0.4023471474647522,
+    "object_bottom": -0.4023471474647522,
+    "contact_gap": 0.0,
+    "near_bottom_band_fraction": 0.01,
+    "footprint_radius": 0.3526945412158966,
+    "board_inner_half_min": 0.4744510054588318,
+    "all_yaw_footprint_inside": true,
+    "whole_object_horizontal_radius": 0.4526205360889435,
+    "before": {
+      "sha256": "67025934bf5848c2e7bb43d596bc21966606271d8dacee8850600cf5cd3b4f5d",
+      "alpha_bbox": [
+        28,
+        52,
+        302,
+        330
+      ],
+      "min_border_px": 0
+    },
+    "after": {
+      "sha256": "9286c1269abdc42df7d80799affe70e037858ffb82da865264346c8856f97b24",
+      "alpha_bbox": [
+        14,
+        52,
+        316,
+        313
+      ],
+      "min_border_px": 14
+    }
+  },
+  {
+    "id": "p_perfume",
+    "input_sha256": "bdcbb13c7c9b6e251341fb4050e5e725cf46c0aac1d0c2b94c0899c91d830279",
+    "board_top": -0.422134667634964,
+    "object_bottom": -0.422134667634964,
+    "contact_gap": 0.0,
+    "near_bottom_band_fraction": 0.01,
+    "footprint_radius": 0.28291845321655273,
+    "board_inner_half_min": 0.35365623235702515,
+    "all_yaw_footprint_inside": true,
+    "whole_object_horizontal_radius": 0.36177459359169006,
+    "before": {
+      "sha256": "2ce84a9d49652fefa41b9f9b0e97c5b5927bae0ae50c8b6a5120603583176cac",
+      "alpha_bbox": [
+        50,
+        32,
+        280,
+        330
+      ],
+      "min_border_px": 0
+    },
+    "after": {
+      "sha256": "e4cadca47ee48ad7a424a6049baaea4fc275cfafdf63c1403128387eaada4d8a",
+      "alpha_bbox": [
+        42,
+        32,
+        288,
+        322
+      ],
+      "min_border_px": 8
+    }
+  }
+]
