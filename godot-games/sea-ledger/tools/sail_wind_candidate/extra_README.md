@@ -1,0 +1,10 @@
+# Private additional sail wind candidates (review only)
+Five source-locked GLB masks verified in Godot 4.3; no source assets, runtime scripts, checks, or deployments modified. The two original generators are the exact scripts previously executed in isolated scratch and restored after a cloud executor reset. The profile subsets reproduce the prior configuration. Do not run in `assets/ships` or overwrite source files.
+
+## Reproduce in a separate scratch folder
+1. Copy the five exact source GLBs named in the profiles into a new private scratch folder. Verify source Git blob checksums against the profiles. These surfaces are POSITION-only and have no existing COLOR_0; stop on any mismatch. The scripts already fail closed on exact source Git blob mismatch, exact node/material/primitive role and transform assumptions, welded component topology and boundary assertions.
+2. Copy `extra_prepare_two.py` and rename `extra_profiles_two.json` to `profiles.json` in scratch; run `python extra_prepare_two.py`. Copy `extra_prepare_three.py` and rename `extra_profiles_three.json` to `profiles_next.json`; run `python extra_prepare_three.py`. Requires NumPy/SciPy. These scripts only write *_wind_mask.glb next to the scratch inputs; never install outputs.
+3. Compare output SHA256 with `extra_native_receipt.json`. If it differs, HOLD. Shader pin: pull request #22302 head b2c893fe, `sail_wind.gdshader` Git blob 5e24579e7087f822aee5be49239f56aac06abad7.
+4. Existing private native render evidence under Godot 4.3 confirms triangle positions, materials, transforms, required zero anchor retention, reduced-motion equality and fixed non-sail render equality. No source shape improvement or commercial readiness is claimed.
+
+Treasure battened cloth uses **actual point-to-rig-triangle** distances, not just proximity to sparse rigging vertices. All 502 source vertices within 0.16 source units of wooden/rigging geometry and all welded boundaries remain fixed; 301 source vertices can move only in inter-batten regions. Full collision sweep not performed; HOLD before any game adoption.
