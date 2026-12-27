@@ -1,0 +1,37 @@
+{
+  "engine": "Godot 4.3 stable official 77dcf97d8",
+  "resolution": [
+    900,
+    585
+  ],
+  "baseline": "V7M cloth cull, shadow on, all model visible, deck toggle off",
+  "variant": "same model camera lights shadow; only deck role4 toggle",
+  "model_sha256": "4852d26e04c983cf515f42e3b932b31473ba32562e2f40a9022d9d64a744b313",
+  "source_active_git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+  "native_meshes": 14,
+  "native_surfaces": 17,
+  "native_triangles": 21654,
+  "deck_triangles": 263,
+  "deck_vertices": 207,
+  "deck_near_horizontal_area_m2": 131.0322,
+  "deck_total_area_m2": 131.28171,
+  "native_position_error_max_m": 7.105427357601002e-15,
+  "native_uv_max": 0.0,
+  "native_normal_max": 0.00012535051791928709,
+  "changed_pixels_any": 60561,
+  "changed_pixels_gt8": 60467,
+  "all_pixels": 526500,
+  "bottom_185_rows_changed_pixels": 0,
+  "proof_sha256": {
+    "deck_before.png": "d46c7ab1c62f96b04162a8f22470e69aff0730145f2bdaa4d94aaa0b942db39e",
+    "deck_v8_first.png": "4b9b935026d0d65208bead080f5683b73150ce4f0d20894f53d64156082bf6ac",
+    "deck_v8b.png": "b42f11f68fa44e537dc40c849e2d82d71b1a686dab581c1ba8eed90c3a374b81"
+  },
+  "visual_state": "V8 first HOLD disconnected dashes; V8b visibly continuous aligned longitudinal seams/staggered butt joins. Bright lighting/source hull shape still stylized, not commercial/game approved. No new geometry, anchors, collision, weapon features, runtime or CI.",
+  "visible_change_bbox": [
+    44,
+    152,
+    900,
+    366
+  ]
+}
