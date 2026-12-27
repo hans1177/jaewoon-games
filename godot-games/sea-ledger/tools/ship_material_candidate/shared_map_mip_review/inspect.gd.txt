@@ -1,0 +1,21 @@
+extends SceneTree
+func _initialize() -> void:
+	var result := {}
+	for name in ["one_wood","one_wood_n","one_cloth","one_cloth_n"]:
+		var tex = load("res://assets/env/%s.webp" % name)
+		var img: Image = tex.get_image()
+		result[name]= {"class":tex.get_class(),"width":img.get_width(),"height":img.get_height(),"format":img.get_format(),"mips":img.has_mipmaps(),"mip_count":img.get_mipmap_count(),"bytes":img.get_data_size()}
+	var scene:PackedScene = load("res://assets/ships/caravel.glb")
+	var model = scene.instantiate()
+	var count=0
+	var pbr=0
+	for node in model.find_children("*","MeshInstance3D",true,false):
+		for i in node.mesh.get_surface_count():
+			var mat=node.get_active_material(i)
+			count+=1
+			if mat is StandardMaterial3D and mat.normal_enabled and mat.normal_texture != null and mat.roughness_texture != null:
+				pbr+=1
+	result["scene"]={"class":scene.get_class(),"surfaces":count,"normal_roughness":pbr}
+	model.free()
+	print(JSON.stringify(result))
+	quit()
