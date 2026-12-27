@@ -1,0 +1,225 @@
+{
+  "source": "original AI-assisted programmatic UI artwork; table reuses project-owned CC0 photo materials as texture inputs; other artwork no external material or AI raster generation",
+  "reference": "board #20742 exact final order 8109872318, tool source and hash record included",
+  "source_materials": "godot-games/sea-ledger/assets/env/one_wood.webp and one_cloth.webp credited in ASSET_SOURCES.md to Poly Haven CC0; files unchanged",
+  "base_commit": "d4f31776f3f93f4837dae0060dd11475be4c87c8",
+  "metrics": [
+    {
+      "file": "album.png",
+      "size": [
+        720,
+        1000
+      ],
+      "mode": "RGBA",
+      "bytes": 271879,
+      "sha256": "96857a45620152712944a7ec12769fb0076276b38c95df5f8c43953fd4d2e9d7",
+      "git_blob": "48cc487f003236b768f38230a2097130537a66e4",
+      "alpha_zero": 31004,
+      "alpha_box": [
+        9,
+        9,
+        711,
+        991
+      ]
+    },
+    {
+      "file": "candle.png",
+      "size": [
+        360,
+        480
+      ],
+      "mode": "RGBA",
+      "bytes": 4335,
+      "sha256": "73b749f4cc6fcc684fa97a90808b783c8f287e3601ba534cbe62b1382f831156",
+      "git_blob": "959ccc69cf7360c0f831711819306fc9ab6839f5",
+      "alpha_zero": 152248,
+      "alpha_box": [
+        61,
+        298,
+        300,
+        478
+      ],
+      "wick_alpha": 255,
+      "above_wick_alpha_nonzero": 0
+    },
+    {
+      "file": "card_back.png",
+      "size": [
+        512,
+        712
+      ],
+      "mode": "RGBA",
+      "bytes": 15985,
+      "sha256": "d6ab435431d1965a8c8cea0c37f35a0d7a3492d83e2c0356e1148679c6889a4f",
+      "git_blob": "828d932b7a933a036c375029b348a34aec40bcf4",
+      "alpha_zero": 444,
+      "alpha_box": [
+        0,
+        0,
+        512,
+        712
+      ],
+      "horizontal_symmetry": true,
+      "vertical_symmetry": true
+    },
+    {
+      "file": "card_frame.png",
+      "size": [
+        512,
+        712
+      ],
+      "mode": "RGBA",
+      "bytes": 20724,
+      "sha256": "0dfbf6754cd1ea76fcbc37b3acdfe101f7b5ac5e0d71a7198c8dda449a13f693",
+      "git_blob": "595af332cfbabdcb6a4e786bd58a0046733f0491",
+      "alpha_zero": 315282,
+      "alpha_box": [
+        0,
+        0,
+        512,
+        712
+      ],
+      "aperture_zero": 315234,
+      "aperture_fraction": 0.8647351211376404,
+      "nameband_h": 72,
+      "nameband_interior_opaque": true
+    },
+    {
+      "file": "card_frame_gold.png",
+      "size": [
+        512,
+        712
+      ],
+      "mode": "RGBA",
+      "bytes": 21606,
+      "sha256": "c187785be78f01097e2e9250ab623f24d33b408469436f5fb2c20b8c432c6deb",
+      "git_blob": "7de868e3e61dbeb06361081426452acbef3edd4a",
+      "alpha_zero": 315282,
+      "alpha_box": [
+        0,
+        0,
+        512,
+        712
+      ],
+      "aperture_zero": 315234,
+      "aperture_fraction": 0.8647351211376404,
+      "nameband_h": 72,
+      "nameband_interior_opaque": true
+    },
+    {
+      "file": "chip_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 10532,
+      "sha256": "c13db4a44c890ee3ced79a3cc4038a64c8524c11a827f1e4e4b9e87ff706cd1a",
+      "git_blob": "9e982eb44a7b47aec8b9063b43acc4acc6781f21",
+      "alpha_zero": 28603,
+      "alpha_box": [
+        16,
+        16,
+        239,
+        239
+      ]
+    },
+    {
+      "file": "chip_2.png",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA",
+      "bytes": 10455,
+      "sha256": "5117a1c085dedacc9b9b683591b83393fa3684b93c88b07a99b4b2004af6c6c9",
+      "git_blob": "ba9151edf869d33ab32b0c46ab4cf9a765395eda",
+      "alpha_zero": 27560,
+      "alpha_box": [
+        18,
+        18,
+        238,
+        238
+      ]
+    },
+    {
+      "file": "line_lat.png",
+      "size": [
+        2400,
+        160
+      ],
+      "mode": "RGBA",
+      "bytes": 5058,
+      "sha256": "b6855bbc64e7a38becfd7f23a6a8739d58c510447e1ec4917069bbb2b1ce9be3",
+      "git_blob": "94d9d9c24ed901e8a7521aead6303d22d23c406a",
+      "alpha_zero": 357720,
+      "alpha_box": [
+        52,
+        32,
+        2348,
+        128
+      ]
+    },
+    {
+      "file": "line_size.png",
+      "size": [
+        2400,
+        160
+      ],
+      "mode": "RGBA",
+      "bytes": 4951,
+      "sha256": "0eeafce0ad6d043ce527229d5a3d3f7b5a019e306a9df913a8c1bad8d6da94c3",
+      "git_blob": "5be1f21f69e63483632e183616d33027a759a40b",
+      "alpha_zero": 358838,
+      "alpha_box": [
+        90,
+        35,
+        2336,
+        115
+      ]
+    },
+    {
+      "file": "line_year.png",
+      "size": [
+        2400,
+        160
+      ],
+      "mode": "RGBA",
+      "bytes": 6213,
+      "sha256": "31f1ff349d7ecd469774b8ee7b133410088bb742cdb95da2c918156850f6c990",
+      "git_blob": "d10391278e01cba42aca38c2f7b5bf16ffd302cb",
+      "alpha_zero": 294960,
+      "alpha_box": [
+        80,
+        46,
+        2316,
+        115
+      ]
+    },
+    {
+      "file": "table.webp",
+      "size": [
+        2560,
+        1440
+      ],
+      "mode": "RGB",
+      "bytes": 118290,
+      "sha256": "094e3a9d06ecc11cd5bdf5807b800549d90f67b141cb387d38357110d1a14c2a",
+      "git_blob": "6a871f88ddef470b01691b21e59719c1a25bb4ea",
+      "felt_inner_fraction": 0.8574479166666666
+    },
+    {
+      "source": "one_wood.webp",
+      "git_blob": "fcc2f9a854fc6a697a7a4b1d4a2b2c8936c0c184",
+      "sha256": "be3cb0a4860e36a624151e2cc131e5ab61d457ad16a0f692c7d14ec63eb6cf6a"
+    },
+    {
+      "source": "one_cloth.webp",
+      "git_blob": "d49e68e76892299474e563f7592e6ca50d3e66c7",
+      "sha256": "51c75d1f64c01ce4e5b5cb14a130fb55b24f4141d6346d8717c2d6d6e6f2205f"
+    }
+  ],
+  "scope": "11 core/line assets only: table/back/frames/candle/buttons/album/lines. Scene/combo illustrations not part of this draft. No dice/poker, prior old table folders not restored. No rules/runtime/CI modifications.",
+  "visual": "actual source contact sheet inspected; Godot actual game not run. Candle wick position from current table_game.gd .5,.62. Frame aperture physical alpha 86.47%; name band 72px.",
+  "motion_idea": "Cards use a short eased slide and soft paper click, with only a brief border glow on correct completion. Line ordering settles the card to a single place; no celebratory casino spectacle."
+}
