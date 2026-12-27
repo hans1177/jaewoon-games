@@ -559,9 +559,16 @@ var _stir := 0.0
 var _pp := Vector3.INF
 var _py := 0.0
 var _fl := 0.0
+var lite := false        # 전화기 싸움터의 여럿: 치지 않을 때는 두 틀에 한 번만 움직인다(빠르게 돌 때만)
+var _skip := 0.0
 func _process(d: float) -> void:
 	if skel == null or d <= 0.0:
 		return
+	if lite and _skip == 0.0 and d < 0.026 and _state in ["idle", "walk", "run", "guard", "die_back", "die_front", "die_spin", "die_launch"]:
+		_skip = d
+		return
+	d += _skip
+	_skip = 0.0
 	_tempo()
 	_step_anim(d)
 	_trail(d)

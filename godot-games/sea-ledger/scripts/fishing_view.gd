@@ -14,6 +14,8 @@ var casts := 0
 ## 작살(오너 2026-12-27 19:02): 몸길이 1.1 넘는 큰 물고기 떼에만. 한 마리를 꿰어 줄다리기로 끌어온다. 세는 법은 그물과 같다(원판 규칙)
 var spear := false
 var told_big := false
+var prog := 0.0
+var idle_t := 0.0
 var dart: Node3D           # 날아가는·꽂힌 작살
 var dart_t := 0.0
 var dart_a := Vector3.ZERO
@@ -442,7 +444,15 @@ func _haul(d: float) -> void:
 	var ok := absf(tension - _zone()) < 0.17
 	if ok or empty:
 		good_t += d
-	net.pull = clampf(haul_t / (1.4 if empty else HAUL), 0.0, 1.0)
+	# 당겨야 올라온다(오너 2026-12-28 00:03): 전에는 누르지 않아도 시간만 지나면 저절로 끌려와 당기는 보람이 없었다
+	if haul_t <= d * 1.5: prog = 0.0
+	prog += d / (1.4 if empty else HAUL) * (1.0 if empty else (1.35 if pulling and ok else (0.75 if pulling else (0.55 if ok else 0.12))))
+	net.pull = clampf(prog, 0.0, 1.0)
+	idle_t = 0.0 if pulling or empty else idle_t + d
+	if idle_t > 1.1 and msg_t <= 0.0:
+		_say(L.t("FV_HOLD"))
+		idle_t = 0.0
+	pad.glow = "act" if not empty and tension < _zone() - 0.10 else ""
 	rope_t -= d
 	if rope_t <= 0.0 and pulling:
 		Sfx.play("rope", -8.0, 0.9 + tension * 0.3)

@@ -2008,6 +2008,9 @@ func _talk_tab() -> void:
 		_card(L.t("PW_HEAD"), L.t("PW_HELP"), [_btn(L.t("PW_START"), "gold", true, func():
 			open_walk()
 			return ["", {}])], UISkin.icon("find"), Color(0.86, 0.60, 0.16))
+	_card(L.t("GF_HEAD"), L.t("GF_AUTO"), [_btn(L.t("GF_OPEN"), "gold", true, func():
+		add_child(load("res://scripts/gfx_panel.gd").new())
+		return ["", {}])], UISkin.icon("star"))
 	_fest_card()
 	if port_id == GameState.start_port(GameState.nation_id):
 		_card(L.t("RM_HOME"), L.t("RM_GO_HOME"), [_btn(L.t("RM_ENTER"), "gold", true, func():

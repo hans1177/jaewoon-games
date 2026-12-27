@@ -2128,6 +2128,9 @@ func _shot_ui(what: String) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
 		return
+	elif what == "gfx":   # 촬영: 그림 설정 창
+		layer.add_child(load("res://scripts/gfx_panel.gd").new())
+		wait = 8
 	elif what.begins_with("walk"):   # 촬영: walk(VIEW=0~2, AT=x,z, YAW=도, NAT)
 		GameState.new_game(OS.get_environment("NAT") if OS.has_environment("NAT") else "portugal")
 		set_physics_process(true)
@@ -2320,6 +2323,41 @@ func _shot_ui(what: String) -> void:
 		vb.war.ult = 100.0 if what.contains("ult") else 40.0
 		wait = 700 if what.contains("long") else (110 if not what.contains("ult") else 100)
 		if OS.has_environment("WAIT"): wait = int(OS.get_environment("WAIT"))
+		if OS.has_environment("PROF"):   # 검사: 지상전 한 틀에 드는 계산 시간(ms)
+			for i in 40: await get_tree().process_frame
+			var tell := func(tag: String) -> void:
+				var sum := 0.0
+				for i in 60:
+					await get_tree().process_frame
+					sum += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+				print("PROF ", tag, " ", snappedf(sum / 60.0, 0.01), "ms nodes=", int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
+			await tell.call("all")
+			var men: Array = [vb.war.hero] + vb.war.foes.map(func(e): return e.man)
+			if vb.war.mate.has("man"): men.append(vb.war.mate.man)
+			var t0 := Time.get_ticks_usec()
+			for i in 30: vb.war._process(0.0001)
+			print("PROF war_script ", (Time.get_ticks_usec() - t0) / 30000.0)
+			for fn in [["_auto", []], ["_hero", [0.0001]], ["_foe0", []], ["_ally", [0.0001]], ["_dog", [0.0001]], ["_things", [0.0001]], ["_apart", []], ["_eyes", []], ["_ground_life", []], ["_place_cam", [0.1]], ["_panel", []], ["_watch", []]]:
+				t0 = Time.get_ticks_usec()
+				for i in 30:
+					if fn[0] == "_foe0":
+						for e in vb.war.foes: vb.war._foe(e, 0.0001)
+					else: vb.war.callv(fn[0], fn[1])
+				print("PROF   ", fn[0], " ", snappedf((Time.get_ticks_usec() - t0) / 30000.0, 0.001))
+			t0 = Time.get_ticks_usec()
+			for i in 30: for m in men: if m.has_method("_process"): m._process(0.0001)
+			print("PROF men_script ", (Time.get_ticks_usec() - t0) / 30000.0, " n=", men.size())
+			t0 = Time.get_ticks_usec()
+			for i in 30: for m in men: if m.get("body") and m.body and m.body.has_method("_process"): m.body._process(0.0001)
+			print("PROF body ", (Time.get_ticks_usec() - t0) / 30000.0)
+			for m in men: m.process_mode = Node.PROCESS_MODE_DISABLED
+			await tell.call("men off")
+			vb.life.process_mode = Node.PROCESS_MODE_DISABLED
+			await tell.call("life off")
+			vb.ex.process_mode = Node.PROCESS_MODE_DISABLED
+			await tell.call("scene off")
+			get_tree().quit()
+			return
 	elif what == "mylook":   # 촬영: 꾸민 선장의 초상이 화면에 쓰이는지
 		var CLs = load("res://scripts/captain_look.gd")
 		var lks: Dictionary = load("res://scripts/human.gd").for_nation("ottoman")
@@ -2629,6 +2667,7 @@ func _shot_ui(what: String) -> void:
 				await get_tree().process_frame
 			if what == "fish_haul":
 				v.haul_t = 1.6
+				v.prog = 0.45
 				wait = 5
 			else:
 				v.hauls = [{"i": 0, "q": 1.0}, {"i": 1, "q": 1.0}, {"i": 2, "q": 1.0}, {"i": 3, "q": 1.0}, {"i": 4, "q": 1.0}, {"i": 5, "q": 1.0}]
@@ -2639,6 +2678,12 @@ func _shot_ui(what: String) -> void:
 			v.beasts[0].n.position = Vector3(v.px + 1.5, 0, v.z - 13.0)
 			v.beasts[0].t = 99.0
 			wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 6
+		elif what == "hunt_arrow":   # 촬영: 화살이 날아가는 중
+			v.hold = 1.0
+			var od: Vector3 = v.ex.global_basis.inverse() * -v.cam.global_basis.z
+			v._loose(v.ex.to_local(v.cam.global_position), (od + Vector3(0.03, 0.03, 0)).normalized())
+			for i in 3: await get_tree().process_frame
+			wait = 0
 		elif what == "hunt_done":   # 촬영: 사냥 성공 장면
 			v.kills = [{"i": 0, "head": true, "id": "bear"}, {"i": 1, "head": false, "id": "wolf"}]
 			v.spent = 90.0

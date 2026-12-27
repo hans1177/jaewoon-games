@@ -157,6 +157,7 @@ func _mate() -> void:
 	l.arms = ALLY_ARMS[role]
 	mate = {"id": best, "name": str(c.name), "role": role, "ready": {}, "tex": Faces.crew(best), "man": _man(l, mid + Vector3(1.6, 0, 5.4)), "act": 0.0, "spar": 3.0, "line": ""}
 	mate.man.job = role
+	mate.man.lite = low
 	mate.man.glide.connect(func(z): _glide(mate.man, z, _near(mate.man)))
 	mate.man.rotation.y = PI
 	mate.man.guard()
@@ -295,6 +296,7 @@ func _foe_look(kind: String, i: int, nids: Array) -> Dictionary:
 	return l
 
 
+var coming := 0
 func _spawn(port: String, theme: String) -> void:
 	var regs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_regions.json"))
 	var nids: Array = REGION_NATION.get(str(regs.get(port, "")), ["portugal", "spain"])
@@ -305,7 +307,12 @@ func _spawn(port: String, theme: String) -> void:
 	ks = ks.slice(0, 3 if low else 5)   # 원본은 20명 넘게 흩어져 있다 → 스팀판은 한 구역 한 무리(사람마다 실사 몸)
 	if danger >= 3 and wave == waves: ks = ks.slice(0, 1 if low else 2) + ["boss"]
 	if theme == "wolves" and sp != "wolf": ks = ks.slice(-2)   # 큰 맹수는 떼로 다니지 않는다
+	coming = ks.size()
 	for i in ks.size():
+		if wave > 1 and i > 0 and not bot:   # 한꺼번에 만들면 뚝 끊긴다. 하나씩 달려온다
+			await get_tree().create_timer(0.5).timeout
+			if over or not is_instance_valid(hero): return
+		coming -= 1
 		var k: String = ks[i]
 		var a := lerpf(-0.9, 0.9, (i + 0.5) / ks.size())
 		var at := mid + Vector3(sin(a) * 5.0, 0, -2.0 - cos(a) * (4.5 if k == "archer" else (4.0 if k == "boss" else 2.4)))
@@ -348,6 +355,7 @@ func _spawn(port: String, theme: String) -> void:
 				for n in m.parts: (m.parts[n] as MeshInstance3D).material_overlay = glow
 			hud_boss = e
 		m.rank = 3 if e.elite else (8 if e.boss else 1)
+		if m is Human: m.lite = low
 		m.guard()
 		if wave == 1: _at_home(e, i)
 		foes.append(e)
@@ -967,7 +975,7 @@ func _fall(e: Dictionary, away: Vector3, big: bool) -> void:
 	_drop(e)
 	Sfx.play("chain", 0.0)
 	if e.boss: aim["boss_first"] = foes.any(func(x): return not x.ac.dead)
-	if foes.all(func(x): return x.ac.dead) and not resting:
+	if coming == 0 and foes.all(func(x): return x.ac.dead) and not resting:
 		if wave < waves:
 			resting = true
 			hud.say(L.t("LB_CLEAR", {"n": wave, "all": waves}), Color(0.74, 0.95, 0.70), 1.6)

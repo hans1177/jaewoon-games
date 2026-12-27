@@ -5,6 +5,34 @@ extends Node
 ## 폰 화질의 바닥을 정해 둔다(오너 2026-12-27 21:42 "화질이 구려"): 전에는 UI 배율 때문에 가로 900 점에서 절반까지 더 줄어 그림이 네모로 깨졌다.
 const STEPS := [1.0, 0.88, 0.76, 0.66]
 const LIVE := [0.80, 0.70, 0.62, 0.55]   # 바다를 그대로 쓰는 화면은 기기 해상도가 기준
+## 그림 설정(오너 2026-12-28 00:03 "렉이 있네, 설정에서 되나"): smooth 부드럽게 · balance 균형(폰 추천) · sharp 선명하게(PC 추천)
+## [세로 점 수, 시작 선명함 칸, 계단 현상 줄이기, 먼 풀숲, 목표 프레임]
+const GFX := {"smooth": [480.0, 1, false, false, 60], "balance": [600.0, 1, false, true, 60], "sharp": [720.0, 0, true, true, 60]}
+static var _gfx := ""
+static func gfx() -> String:
+	if _gfx == "": _gfx = str(L._load_settings().get("gfx", ""))
+	if not GFX.has(_gfx): _gfx = "balance" if UISkin.small() else "sharp"
+	return _gfx
+
+static func set_gfx(k: String) -> void:   # 열려 있는 화면에도 바로 먹는다
+	_gfx = k
+	L._save_settings({"gfx": k})
+	Engine.get_main_loop().call_group("quiet", "_apply_gfx")
+	for b in (Engine.get_main_loop() as SceneTree).get_nodes_in_group("sharp_box"): b.get_meta("fit").call()
+
+func _apply_gfx() -> void:
+	if vp == null: return
+	var g: Array = GFX[gfx()]
+	if vp is SubViewport: vp.msaa_3d = Viewport.MSAA_2X if g[2] else Viewport.MSAA_DISABLED
+	_lean = not g[3]
+	for n in vp.find_children("*", "GeometryInstance3D", true, false):
+		if n.is_in_group("extra_detail"): n.visible = g[3]
+	step = g[1]
+	vp.scaling_3d_scale = (LIVE if live else STEPS)[step]
+	if UISkin.small(): Engine.max_fps = g[4]
+	_t = -1.2
+	_c = 0
+
 static var _n := 0
 static var _fps := 0
 var vp: Viewport
@@ -27,12 +55,14 @@ static func sharp(box: SubViewportContainer) -> void:
 		var par := box.get_parent_control()
 		var s: Vector2 = par.size if par else box.get_viewport_rect().size
 		if s.x < 2.0: return
-		var want := minf(float(DisplayServer.window_get_size().y), 720.0 if UISkin.small() else 1080.0)
+		var want := minf(float(DisplayServer.window_get_size().y), GFX[gfx()][0] if UISkin.small() else {"smooth": 720.0, "balance": 900.0, "sharp": 1080.0}[gfx()])
 		var k := clampf(want / box.get_viewport_rect().size.y, 1.0, 3.0)
 		box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		box.position = Vector2.ZERO
 		box.size = s * k
 		box.scale = Vector2.ONE / k
+	box.add_to_group("sharp_box")
+	box.set_meta("fit", fit)
 	box.ready.connect(func():
 		fit.call()
 		if box.get_parent_control(): box.get_parent_control().resized.connect(fit))
@@ -64,9 +94,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	if vp and UISkin.small() and not live:
-		step = 1
-		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, STEPS[step])
+	add_to_group("quiet")
+	if vp and (UISkin.small() or gfx() != "sharp"): _apply_gfx.call_deferred()
 
 
 func _port(on: bool) -> void:   # 멀리 있는 항구의 주민·수레는 보이지 않으니 쉰다
