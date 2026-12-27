@@ -80,6 +80,10 @@ KINV = {'temperate': 'temperate eastasia heath med boreal', 'med': 'med temperat
 for x in SEED:
     m = IMP.get(x['sub']); v = VEG.get(x['port'], 'temperate')
     if m: x['bring'] = {'way': m[0], 'tech': m[1], 'time': m[2], 'hard': m[3], 'climate': [CN[q] for q in KINV[v].split()] if m[0] in ('심기', '기르기') else [], 'ports': sum(w in KINV[v].split() for w in VEG.values()) if m[0] in ('심기', '기르기') else 0}
+FC = {}   # 생활 시설 다섯 단계(오너 16:32 "모든 생활시설도 단계별로")
+for f, lv, look, plot, hand, power, tech in rows('시설_단계'):
+    ok(tech in T, '시설', f, '기술', tech); FC.setdefault(f, []).append({'lv': int(lv), 'look': look, 'plots': int(plot), 'hands': int(hand), 'power': int(power), 'tech': tech})
+for f, l in FC.items(): ok([x['lv'] for x in l] == [1, 2, 3, 4, 5], '시설', f, '단계가 다섯이 아님'); ok(all(a['plots'] <= b['plots'] and a['power'] < b['power'] for a, b in zip(l, l[1:])), '시설', f, '단계마다 커지지 않음')
 if bad: sys.exit('\n'.join(bad))
 c = {'자원': [len({r['group'] for r in R}), len(R), len(BR), sum(len(r['more']) for r in R)], '학문': [9, len(K), 0, sum(len(x['items']) for x in K)], '기술': [9, len(H), 0, sum(len(x['items']) for x in H)]}
 TU = {x['name']: x['uses'] for x in H}
@@ -89,7 +93,7 @@ for x in K:   # 학문 하나의 물결: 뿌리 → 전문 → 기술 → 자원
     x['tech'] = [t['name']['ko'] for t in ts]; x['res'] = list(dict.fromkeys(u for t in ts for u in TU[t['name']['ko']])); x['build'] = [N['buildings'][b]['name'].split('(')[0] for t in ts for b in t['buildings']]
     x['culture'], x['street'] = EFF[x['name']]
 for w, l in MORE.items(): c[w] = [len({x['group'] for x in l}), len(l), 0, sum(len(x['items']) for x in l)]
-json.dump({'note': __doc__, 'resource': R, 'study': K, 'craft': H, 'seeds': SEED, 'packs': PK, 'building': MORE['건축'], 'politics': MORE['정치'], 'culture': MORE['문화'], 'count': c}, open(P + '/data/catalog.json', 'w'), ensure_ascii=False, indent=0)
+json.dump({'note': __doc__, 'resource': R, 'study': K, 'craft': H, 'seeds': SEED, 'packs': PK, 'facility': FC, 'building': MORE['건축'], 'politics': MORE['정치'], 'culture': MORE['문화'], 'count': c}, open(P + '/data/catalog.json', 'w'), ensure_ascii=False, indent=0)
 full = lambda x: x[2] + x[3]
 seats = full(c['자원']) * 6 + full(c['학문']) * 3 + full(c['기술']) * 3
 UNLOCK = ''.join(f"| {' · '.join(DK[x] for x in TI[t]['needs'])} | {TI[t]['name']['ko']} | {' · '.join(r['sub'] for r in R if r['get'] == t)} |\n" for t in dict.fromkeys(r['get'] for r in R))
@@ -175,6 +179,9 @@ for w, l in MORE.items():
     for g in dict.fromkeys(x['group'] for x in l):
         em += f'\n## {g}\n| 소분류 | 세부 | 학문 → 기술 | 쓰는 자원 | 단계 | 항구에서 보이는 것 |\n|---|---|---|---|---|---|\n' + ''.join(f"| **{x['sub']}** | {' · '.join(link(w, i) for i in x['items'])} | {x['study']} → {x['tech']} | {' · '.join(x['uses'])} | {x['stage']} | {x['see']} |\n" for x in l if x['group'] == g)
     open(P + f'/docs/encyclopedia/{EN[w]}.md', 'w').write(em)
+fm = '# 생활 시설 다섯 단계 (자동 생성: tools/catalog.py)\n\n고치는 곳: `data/catalog/시설_단계.txt`. 생산 힘은 크기 비교일 뿐 게임 값이 아니다. 필지 수는 3D 규모(scripts/port_country.gd)가 그대로 읽는다.\n'
+for f, l in FC.items(): fm += f'\n## {f}\n| 단계 | 모습 | 필지 | 일손 | 생산 힘 | 기술 |\n|---|---|---|---|---|---|\n' + ''.join(f"| {x['lv']} | {x['look']} | {x['plots']} | {x['hands']} | {'■' * x['power']} | {x['tech']} |\n" for x in l)
+open(P + '/docs/FACILITIES.md', 'w').write(fm)
 open(P + '/docs/RESOURCES.md', 'w').write(rm); open(P + '/docs/CATALOG.md', 'w').write(md); print('세부 분류', c, '콘텐츠 자리', seats)
 if len(sys.argv) > 1:
     col = {'밭': '#93843a', '열매': '#7f9a3f', '숲': '#4d7a3e', '짐승': '#8a6238', '바다': '#3f7fa0', '땅속': '#5d6b78', '흙과 돌': '#9a5a3a', '약초와 물감': '#7a55a0'}; c2 = dict(zip(FN.values(), ['#7f9a3f', '#b5502f', '#c08227', '#3f7fa0', '#4f9a80', '#8467a8', '#b8597c', '#a0762e', '#4a6fb0']))
@@ -208,3 +215,6 @@ if len(sys.argv) > 1:
             h += '<tr>' + (f'<td rowspan={sum(y["group"] == x["group"] for y in l)} style="background:{W3[w]};color:#fff;font:700 23px Noto Serif KR,serif;text-align:center">{x["group"]}</td>' if x['group'] != last else ''); last = x['group']
             h += f"<td class=s>{x['sub']}</td><td>{' · '.join(x['items'])}</td><td class=n>{x['study']} → {x['tech']}</td><td><b>{' · '.join(x['uses'])}</b></td><td class=w style='text-align:center'>{x['stage']}</td><td class=n>{x['see']}</td></tr>"
         open(sys.argv[1] + '_' + EN[w] + '.html', 'w').write(h + '</table>')
+    h = css.replace('width:2000px', 'width:2400px').replace('font:19px', 'font:17px') + '<h1>생활 시설 다섯 단계 — 규모·필지·일손·생산 힘</h1><p>항구가 자라면 시설마다 모습이 바뀌고 필지가 는다. <b>■ = 생산 힘</b>(크기 비교, 게임 값 아님)</p><table><tr><th>시설</th>' + ''.join(f'<th style="width:18%">{i}단계</th>' for i in range(1, 6)) + '</tr>'
+    for f, l in FC.items(): h += f'<tr><td class=s>{f}</td>' + ''.join(f"<td>{x['look']}<br><span class=n>필지 {x['plots']} · 일손 {x['hands']}</span> <b>{'■' * x['power']}</b><br><span class=w>{x['tech']}</span></td>" for x in l) + '</tr>'
+    open(sys.argv[1] + '_fac.html', 'w').write(h + '</table>')

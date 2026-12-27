@@ -1970,6 +1970,8 @@ func _shot_ui(what: String) -> void:
 						GameState.port_id = q
 						_build_port(q)
 						break
+		for q: String in GameState.data.Ports:   # folk_port_<항구 이름표>_
+			if what.contains("port_" + q + "_"): GameState.port_id = q; _build_port(q); break
 		var fc := Camera3D.new()
 		add_child(fc)
 		fc.fov = 42
@@ -1983,6 +1985,9 @@ func _shot_ui(what: String) -> void:
 			var old: Node = port_growth_root.get_node("Stalls")
 			for q in old.get_children(): q.free()
 			old.build(GameState.port_id, lv, false)
+		if what.contains("air"): path = [at + Vector3(-60, 165, 120), at + Vector3(0, 0, -170), at + Vector3(-60, 165, 120), at + Vector3(0, 0, -170)]   # 하늘에서 도시와 들판 전체
+		if what.contains("town"): path = [at + Vector3(-34, 24, -34), at + Vector3(14, 5, -92), at + Vector3(-34, 24, -34), at + Vector3(14, 5, -92)]   # 집과 시설 가까이
+		if what.contains("back"): path = [at + Vector3(-110, 60, -150), at + Vector3(20, 5, -300), at + Vector3(-110, 60, -150), at + Vector3(20, 5, -300)]   # 성 밖 들과 내륙 길
 		if what.contains("far"): path = [at + Vector3(-70, 40, 95), at + Vector3(6, 4, -70), at + Vector3(-70, 40, 95), at + Vector3(6, 4, -70)]
 		if what.contains("wide"): path = [at + Vector3(-34, 13, 30), at + Vector3(2, 0, -8), at + Vector3(-34, 13, 30), at + Vector3(2, 0, -8)]
 		if what.contains("shop"): path = [at + Vector3(16.8, 2.3, -8.6), at + Vector3(21.2, 1.0, -15.5), at + Vector3(16.8, 2.3, -8.6), at + Vector3(21.2, 1.0, -15.5)]

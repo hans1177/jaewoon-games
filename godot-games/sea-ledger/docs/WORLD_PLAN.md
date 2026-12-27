@@ -11,14 +11,18 @@
 | 기초 자원 76 → 손질한 재료 → 완성품 → 명품 (얻는 법·제철·이름난 항구) | `data/base_resources.json` | `tools/base_resources.py` |
 | 자원 104 (있는 것 74 + 제안 30) | `data/resource_table.json` | `tools/resource_table.py` |
 | 발전 표: 나무 아홉 × 다섯 단계 | `data/growth_table.json` | `tools/growth_table.py` |
-| 학문 59 → 기술 86 → 건물 96 → 가공품 33 | `data/science_tree.json` | `tools/science_tree.py` |
+| 학문 59 → 기술 92 → 건물 96 → 가공품 33 | `data/science_tree.json` | `tools/science_tree.py` |
 | 현황판(됨·일부·아직) | `docs/STATUS_BOARD.md` | `tools/status_board.py` |
-| 세부 분류(자원 303 · 학문 주제 251 · 기술 기법 327, 기술마다 쓰는 자원까지). **새 콘텐츠는 여기에 이름 하나 더 적는 것부터** | `data/catalog/*.txt` → `docs/CATALOG.md` | `tools/catalog.py` |
+| 세부 분류(자원 303 · 학문 주제 262 · 기술 기법 351, 기술마다 쓰는 자원까지). **새 콘텐츠는 여기에 이름 하나 더 적는 것부터** | `data/catalog/*.txt` → `docs/CATALOG.md` | `tools/catalog.py` |
 | 자원 장부 303(하나마다 한 줄) · 볼륨 묶음 12 | `docs/RESOURCES.md` · `data/catalog/묶음.txt` | `tools/catalog.py` |
 | 학문의 물결 59(학문이 자라면 기술·자원·문화·예술·거리가 바뀜) | `docs/STUDY_WAVES.md` · `data/catalog/학문_영향.txt` | `tools/catalog.py` |
-| 항구 필지 30,269(181곳 × 5단계, 규칙 검사) | `data/port_plots.json` | `tools/port_plots.py` |
+| 항구 필지 29,461(181곳 × 5단계: 집·이름 있는 건물·시설 스물·우물, 빠진 시설 점검) | `data/port_plots.json` | `tools/port_plots.py` |
 | 항구 진짜 지형 161곳(고도 자료) | `data/port_relief.json` | `tools/port_relief.py` |
 | 항구 특산 후보(자원 × 공방) | `docs/SPECIALTIES.md` · `data/catalog/특산_꼴.txt` | `tools/port_specialty.py` |
+| 시설 32가지 다섯 단계(농사·물·길·관청·법·육군·해군·은행·병원·학교·믿음·예술·조경 …) | `data/catalog/시설_단계.txt` → `docs/FACILITIES.md` | `tools/catalog.py` |
+| 발전도별 건축물 한 장 | `docs/BUILDINGS_BY_STAGE.md` | `tools/building_stages.py` |
+| 믿음 23(1517년, 항구 181곳, 이웃 믿음) | `data/catalog/믿음.txt` → `docs/FAITH.md` | `tools/faith.py` |
+| 나라 76(다스림·벼슬·육군·해군·돈) | `data/catalog/나라.txt` → `docs/COUNTRIES.md` | `tools/countries.py` |
 | 건축 217 · 정치 152 · 문화 232 백과 분류 | `docs/encyclopedia/*.md` | `tools/catalog.py` |
 | 모든 것이 이어졌는지 세기 | `data/link_map.json` | `tools/link_check.py` |
 | 항구 181 구역·자원 길 | `data/port_growth.json` | `tools/port_growth.py` |
@@ -26,6 +30,10 @@
 
 플레이어가 보는 것은 **아홉 그루의 발전 나무 + 자원 선반**뿐이다(책장 → 발전 나무). 새 콘텐츠는 표의 한 칸에 먼저 적고 나서 만든다.
 앙상한 곳: 의술 3~5단계, 예술(건물 없음), 정치·문화(교역품 없음), 바다 1·5단계, 명품(15곳뿐).
+
+### 들어가는 건물 (오너 2026-12-27 16:58 "구현에 필요한 것만 우선 판단")
+안에서 걸어 다니며 할 일이 있는 곳만 방을 만든다: **내 집 · 주점**(서막), **의혹의 서재**(서막 뒤). 나머지 시설은 문 앞에서 메뉴로 한다. 궁전·감옥·극장은 이야기 장면으로만.
+3D 자리: 도시 시설 `scripts/port_town.gd`, 강·길·들 `scripts/port_country.gd`, 오가는 짐 `scripts/port_traffic.gd`.
 
 ### 원본에서 끌어온 것 / 상태
 | 규칙 | 원본 | 고도판 | 상태 |
@@ -45,7 +53,7 @@
 
 | 칸 | 자료·규칙 | 상태 |
 |---|---|---|
-| 학문 59(전문 38) → 기술 86 → 건물 96 → 가공품 33 | `data/science_tree.json` (`tools/science_tree.py` 가 빠진 고리를 막음) | 자료 끝 |
+| 학문 59(전문 38) → 기술 92 → 건물 96 → 가공품 33 | `data/science_tree.json` (`tools/science_tree.py` 가 빠진 고리를 막음) | 자료 끝 |
 | 나라 15곳 출발 기술·이웃·통치자, 주민 직업 56 ↔ 기술 | `data/nation_tech.json` (`tools/nation_tech.py`) | 자료 끝 |
 | 정치·경제·군사·문화·예술·기술 점수, 연구, 퍼짐, 배워서 전하기, 권하기 | `scripts/nation_race.gd` | 규칙 끝, 안 켬 |
 | 큰 사건 20 (역사대로 / 조건이 맞으면 다른 결말) | `data/nation_events.json` (`tools/nation_events.py`) | 자료·규칙 끝, 안 켬 |

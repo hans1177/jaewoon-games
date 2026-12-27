@@ -421,7 +421,7 @@ static func tree(kind: String, rng: RandomNumberGenerator) -> ArrayMesh:
 	return s.commit()
 
 
-static func plants(city: Node3D, hf: Callable, sp: Dictionary, rng: RandomNumberGenerator, low: bool, mat: ShaderMaterial) -> void:
+static func plants(city: Node3D, hf: Callable, sp: Dictionary, rng: RandomNumberGenerator, low: bool, mat: ShaderMaterial, shun := Callable()) -> void:
 	var veg: Dictionary = VEG[sp.veg]
 	var bag: Array = []
 	for e in veg.trees:
@@ -433,6 +433,7 @@ static func plants(city: Node3D, hf: Callable, sp: Dictionary, rng: RandomNumber
 		if not X.has(k):
 			X[k] = []
 			T[k] = []
+		if shun.is_valid() and shun.call(p.x, -p.z): return   # 물길과 길 위에는 안 난다
 		X[k].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(1, rng.randf_range(0.85, 1.2), 1) * sc), p))
 		var t := rng.randf_range(0.72, 1.0)
 		T[k].append(Color(t * rng.randf_range(0.88, 1.0), t, t * rng.randf_range(0.8, 0.95)))

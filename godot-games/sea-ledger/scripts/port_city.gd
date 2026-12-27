@@ -6,6 +6,8 @@ const Arch = preload("res://scripts/port_arch.gd")
 
 
 
+const Town = preload("res://scripts/port_town.gd")
+const Country = preload("res://scripts/port_country.gd")
 const Land = preload("res://scripts/port_land.gd")
 
 
@@ -41,6 +43,13 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 		var h := 2.2 + (hill * up + nz.get_noise_2d(x, z) * rough * smoothstep(20.0, 150.0, z)) * side
 		h = lerpf(-7.0, h, smoothstep(440.0, 250.0, absf(x)) * smoothstep(-26.0, 2.0, z + nz.get_noise_2d(x * 3.0, 7.0) * 12.0))
 		return maxf(h, Land.headland(sp, x, z, nz) - 3.0 + nz.get_noise_2d(x * 6.0, z * 6.0) * 3.0) if absf(x) > 185.0 else h
+	var now := clampi(force if force > 0 else (GameState.harbor_level(pid) if level < 1 else level), 1, 5)
+	var lots := plots(pid, now)
+	var rec: Dictionary = _plots.get("ports", {}).get(pid, {})
+	var out = null   # 강·운하·개울을 새긴 땅
+	if not rec.is_empty():
+		out = Country.make(rec, _plots.zones, hf, hash(pid), peak > 30.0)
+		hf = out.height
 	var city := Node3D.new()
 	city.name = "ProceduralCity"
 	city.position = center + Vector3(0, 0, -58)
@@ -49,13 +58,14 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 	leaves.shader = load("res://shaders/foliage.gdshader")
 	leaves.set_shader_parameter("leaves", load("res://assets/env/leaves.png"))
 	var ground := Land.terrain_mat(sp)
-	var now := clampi(force if force > 0 else (GameState.harbor_level(pid) if level < 1 else level), 1, 5)
-	_terrain(city, hf, Land.VEG[sp.veg], nz, low, ground, plots(pid, now), now)
+	_terrain(city, hf, Land.VEG[sp.veg], nz, low, ground, lots, now + (1 if str(rec.get("t", "")) == "canal" and now in [3, 4] else 0), 5 if str(rec.get("t", "")) == "canal" else 2)
 	_houses(city, hf, arch, rng, low, pid, now)
-	Land.plants(city, hf, sp, rng, low, leaves)
+	if out: out.mesh_grid(110 if low else 170, 48 if low else 72); Town.build(city, out.ground, arch, pid, now, lots, _plots.get("fac", []), rec.get("well", []), rng, low, _arch_mat(), leaves)
+	Land.plants(city, hf, sp, rng, low, leaves, (func(x: float, z: float) -> bool: return out.wet(x, z, 6.0) or out._road_far(x, z) < 5.0) if out else Callable())
+	if out: out.build(city, out.ground, arch, sp.veg, now, lots, facility_plots(now), _plots.zones, rng, low, _arch_mat(), leaves, str(growth(pid).get("road", "")))
 	Land.rocks(city, sp, rng, low, ground)
-	_icon(city, hf, arch, skew)
-	_facilities(city, hf, arch, rng, low)
+	_icon(city, hf, arch, skew, pid, now, lots)
+	_facilities(city, hf, arch, rng, low, now, lots)
 	Land.far_land(city, sp, nz, rng, low, leaves)
 	_boats(root, center, rng, low)
 	Land.life(root, center, rng, low, _arch_mat(), _far_ship())
@@ -98,14 +108,14 @@ static func _mat(rough := 0.92) -> StandardMaterial3D:
 	return m
 
 
-static func _terrain(city: Node3D, hf: Callable, st: Dictionary, nz: FastNoiseLite, low: bool, tm: ShaderMaterial, lots := [], lv := 3) -> void:
+static func _terrain(city: Node3D, hf: Callable, st: Dictionary, nz: FastNoiseLite, low: bool, tm: ShaderMaterial, lots := [], lv := 3, wide := 2) -> void:
 	var pave: float = [0.0, 0.0, 0.22, 0.55, 0.8, 1.0][lv]   # 돌길은 자란 만큼, 집 앞에만
 	var near := {}
 	for q: Array in lots:
-		for a in range(-2, 3):
-			for b in range(-1, 3): near[Vector2i(int(floor(float(q[0]) / 8.0)) + a, int(floor(float(q[1]) / 8.0)) + b)] = true
-	var nx := 74 if low else 170
-	var ny := 32 if low else 72
+		for a in range(-wide, wide + 1):
+			for b in range(1 - wide, wide + 1): near[Vector2i(int(floor(float(q[0]) / 8.0)) + a, int(floor(float(q[1]) / 8.0)) + b)] = true
+	var nx := 110 if low else 170
+	var ny := 48 if low else 72
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var g0 := Color(st.ground[0])
@@ -193,6 +203,20 @@ static func plots(pid: String, level: int) -> Array:
 	if not _plots.get("ports", {}).has(pid): return []
 	return (_plots.ports[pid].lots as Array).filter(func(q): return int(q[4]) <= level)
 
+static var _fac: Dictionary = {}
+static func facility_plots(lv: int) -> Dictionary:   # 시설마다 이 단계의 필지 수
+	if _fac.is_empty(): _fac = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json")).facility
+	var o := {}
+	for f in _fac: o[f] = int(_fac[f][lv - 1].plots)
+	return o
+
+
+static var _grow: Dictionary = {}
+static func growth(pid: String) -> Dictionary:
+	if _grow.is_empty(): _grow = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_growth.json")).ports
+	return _grow.get(pid, {})
+
+
 ## 건물 → 이미 있는 꼴(없으면 "" = 그 고장 집). 새 꼴이 생기면 여기에 잇는다
 const KIND := {"industry_43": "shipyard", "industry_44": "shipyard", "public_59": "fort", "food_03": "warehouse", "food_11": "warehouse", "c_27": "warehouse", "c_25": "warehouse", "c_31": "warehouse", "industry_47": "warehouse", "c_16": "icon", "c_17": "icon", "c_18": "icon", "c_19": "icon", "c_20": "icon", "c_21": "icon", "food_01": "windmill", "c_29": "windmill"}
 static func spot_kind(b: int) -> String:
@@ -208,16 +232,21 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 		meshes.append(Arch.house(arch, rng))
 		xf.append([])
 		tint.append([])
+	if level < 4 and pid != "":   # 어촌에는 낮은 집부터: 단계가 오르며 층이 높아진다
+		meshes.sort_custom(func(a, b): return a.get_aabb().end.y < b.get_aabb().end.y)
+	var tall: int = [kinds, 2, 4, 7 if not low else 4, kinds, kinds][level]
 	var lots := plots(pid, level)
 	for q: Array in lots:   # 필지 설계(tools/port_plots.py): [x, 깊이, 너비, 구역, 단계, 건물, 돌림]
-		if spot_kind(int(q[5])) != "" or int(q[1]) < 3: continue   # 창고·조선소·사원은 _facilities·_icon 이 세운다
+		if spot_kind(int(q[5])) != "" or (int(q[1]) < 3 and absf(float(q[0])) < 122.0): continue   # 창고·조선소·사원은 _facilities·_icon 이 세운다
+		if int(q[5]) < -1 and Town.no_house(str(_plots.fac[-2 - int(q[5])]), level): continue
 		var px := float(q[0])
 		var pz := float(q[1])
 		var py: float = hf.call(px, pz)
+		if int(q[1]) < 3: py = 1.7   # 물가 마을은 축대 위
 		if py < 1.5: continue
-		var kk := rng.randi() % kinds
+		var kk := rng.randi() % mini(tall, kinds)
 		var sc := clampf(float(q[2]) / 14.0, 0.72, 1.35) * (1.12 if int(q[5]) >= 0 else 1.0)
-		xf[kk].append(Transform3D(Basis(Vector3.UP, deg_to_rad(-float(q[6]) + rng.randf_range(-2, 2))) * Basis.from_scale(Vector3(sc, lerpf(sc, 1.0, 0.4), minf(sc, 1.05))), Vector3(px, py + 0.2, -pz - 5.0)))
+		xf[kk].append(Transform3D(Basis(Vector3.UP, deg_to_rad(-float(q[6]) + rng.randf_range(-2, 2))) * Basis.from_scale(Vector3(sc, lerpf(sc, 1.0, 0.4) * [1.0, 0.78, 0.9, 1.0, 1.0, 1.0][level], minf(sc, 1.05))), Vector3(px, py + 0.2, -pz - 5.0)))
 		var tt := rng.randf_range(0.86, 1.0)
 		tint[kk].append(Color(tt, tt * rng.randf_range(0.97, 1.0), tt * rng.randf_range(0.93, 1.0)))
 	if lots.is_empty():
@@ -257,25 +286,25 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 
 
 ## 창고·조선소·기중기·포대·풍차. 문화권에 맞는 벽·지붕을 쓴다.
-static func _facilities(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool) -> void:
+static func _facilities(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool, lv := 3, lots := []) -> void:
 	var put := func(kind: String, spots: Array) -> void:
 		var xf: Array = []
 		var tint: Array = []
 		for p in spots:
-			xf.append(Transform3D(Basis(Vector3.UP, p[1]), p[0]))
+			xf.append(Transform3D(Basis(Vector3.UP, p[1]) * Basis.from_scale(Vector3.ONE * float(p[2] if p.size() > 2 else 1.0)), p[0]))
 			tint.append(Color(1, 1, 1).darkened(rng.randf() * 0.12))
 		_multi(city, Arch.facility(kind, arch), xf, tint, _arch_mat())
-	put.call("warehouse", [[Vector3(-104, 2.4, 14), 0.0], [Vector3(-82, 2.4, 13), 0.03], [Vector3(74, 2.4, 14), -0.02]])
-	put.call("shipyard", [[Vector3(-146, 0.2, 40), 0.16]])
-	put.call("crane", [[Vector3(-84, 2.5, 62), 0.0], [Vector3(66, 2.5, 62), 0.2]])
-	put.call("fort", [[Vector3(158, 0, 26), 0.0]])
-	if arch in ["hansa", "iberia", "ottoman"]:
-		var spots: Array = []
-		for i in 4:
-			var x := [-168.0, 172.0, -120.0, 138.0][i] as float
-			var z := 60.0 + 38.0 * i
-			spots.append([Vector3(x, float(hf.call(x, z)), -z), rng.randf_range(-0.4, 0.4)])
-		put.call("windmill", spots)
+	var by := {}
+	for q: Array in lots:   # 이름 있는 건물도 제 필지에 선다(오너 2026-12-27 "부족한 거 체크": 예전에는 늘 같은 자리에 1단계부터 서 있었다)
+		var k := spot_kind(int(q[5]))
+		if k in ["", "icon"]: continue
+		var x := float(q[0])
+		var d := float(q[1])
+		if d < 3.0 and k in ["shipyard", "fort"]: x = signf(x) * maxf(absf(x), 146.0 if k == "shipyard" else 158.0)   # 하역장 밖 물가
+		var y: float = maxf(hf.call(x, d), 1.6) if d >= 3.0 else (2.4 if absf(x) < 118.0 else {"shipyard": 0.2, "fort": 0.0}.get(k, 1.7))
+		by.get_or_add(k, []).append([Vector3(x, y, -d - (4.0 if d > 3.0 else 0.0)), deg_to_rad(-float(q[6])), {"shipyard": 0.62 + 0.09 * lv, "fort": 0.55 + 0.1 * lv, "windmill": 0.8}.get(k, clampf(float(q[2]) / 19.0, 0.55, 1.0))])
+	for k in by: put.call(k, by[k])
+	if lv >= 2: put.call("crane", [[Vector3(-84, 2.5, 62), 0.0], [Vector3(66, 2.5, 62), 0.2]].slice(0, 1 if lv < 4 else 2))
 	if low:
 		return
 	var q := QuadMesh.new()   # 굴뚝 연기
@@ -315,12 +344,18 @@ static func _facilities(city: Node3D, hf: Callable, arch: String, rng: RandomNum
 		city.add_child(e)
 
 
-static func _icon(city: Node3D, hf: Callable, arch: String, skew: float) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = Arch.icon(arch)
-	mi.material_override = _arch_mat()
+static func _icon(city: Node3D, hf: Callable, arch: String, skew: float, pid := "", lv := 5, lots := []) -> void:
+	var shape := str(Town.faith(pid).get("shape", arch))
+	if arch in ["japan", "venice"] : shape = arch
 	var x := clampf(skew * 0.6, -80, 60)
-	mi.position = Vector3(x, float(hf.call(x, 150.0)) + 2.0, -138)
+	var d := 142.0
+	for q: Array in lots:
+		if str(_plots.zones[int(q[3])]) == "holy" and int(q[5]) >= 0: x = float(q[0]); d = float(q[1]) + 6.0   # 그 단계까지 선 가장 큰 사원
+	var mi := MeshInstance3D.new()
+	mi.mesh = Town.holy(shape)
+	mi.material_override = _arch_mat()
+	mi.scale = Vector3.ONE * [0.4, 0.4, 0.55, 0.7, 0.84, 0.95][lv]
+	mi.position = Vector3(x, maxf(hf.call(x, d - 6.0), hf.call(x, d)) + 0.4, -d)
 	city.add_child(mi)
 
 
