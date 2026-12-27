@@ -1392,3 +1392,40 @@ REG_INDIAN,남아프리카·인도양,South Africa & Indian Ocean,南アフリ�
 REG_FAR_EAST,동남아·극동,Southeast Asia & Far East,東南アジア・極東,东南亚·远东
 REG_PACIFIC,태평양·오세아니아,Pacific & Oceania,太平洋・オセアニア,太平洋·大洋洲
 HV_CALM,{name}: 총을 내리자 물러났다,{name} backs off as you lower the gun,{name}：銃を下ろすと退いた,{name}：你放下枪，它便退开了
+PO_TITLE,{port} 우편함,Post at {port},{port}の郵便箱,{port}的信箱
+PO_BTN,우편 {n},Mail {n},郵便 {n},信件 {n}
+PO_NEW,새 편지 {n}통이 와 있어요.,{n} new letters are waiting.,新しい手紙が{n}通届いています。,有{n}封新信。
+PO_EMPTY,아직 온 편지가 없어요.,No letters yet.,まだ手紙はありません。,还没有信。
+PO_TIER_1,이웃의 쪽지,A neighbour's note,隣人の書き付け,邻里便条
+PO_TIER_2,골목에서 온 편지,A letter from the street,町からの手紙,街坊来信
+PO_TIER_3,길드의 봉인,Sealed by the guild,ギルドの封印,行会封印
+PO_TIER_4,왕실의 봉인,Sealed by the court,王宮の封印,王室封印
+PO_TIER_5,나라 사이의 두루마리,A scroll between nations,国と国の巻物,国与国的卷轴
+PO_COURT,{nation} 왕실,Court of {nation},{nation}の宮廷,{nation}宫廷
+PO_GUILD,{port} 길드,Guild of {port},{port}のギルド,{port}行会
+PO_FROM,{port}에서,From {port},{port}より,来自{port}
+PO_AWAY,{port}에서 답할 수 있어요.,You can answer this in {port}.,{port}で返事ができます。,可在{port}答复。
+PO_REFUSE,이번에는 돕지 못한다고 답한다,Reply that you cannot help this time,今回は力になれないと返事する,回信说这次帮不上忙
+PO_REFUSED,정중히 거절했어요.,You politely declined.,丁重に断りました。,你婉言谢绝了。
+PO_DONE,마친 일이에요.,This is done.,済んだ用件です。,此事已办妥。
+PO_BOARD,의뢰판에서 맡기,Take it at the request board,依頼板で引き受ける,到委托板接下
+PO_N_LV,{t} 필요: {lv},Needs {t}: {lv},必要：{t}（{lv}）,需要{t}：{lv}
+PO_N_FIELD,{f} 발견 {n}/{m},{f} finds {n}/{m},{f}の発見 {n}/{m},{f}发现 {n}/{m}
+PO_N_GOOD,{good} {n}/{m},{good} {n}/{m},{good} {n}/{m},{good} {n}/{m}
+PO_N_SUP,보급이 {m} 필요해요,Needs {m} supplies,補給が{m}必要,需要补给{m}
+PO_N_COIN,{m} 두카트가 필요해요,Needs {m} ducats,{m}ドゥカート必要,需要{m}杜卡特
+PO_N_VISIT,다녀온 항구 {n}/{m},Ports visited {n}/{m},訪れた港 {n}/{m},到访港口 {n}/{m}
+PO_N_RECIPE,만든 요리 {m}가지가 필요해요,Needs {m} dishes of your own,自作料理が{m}品必要,需要{m}道自创菜
+PO_N_TONGUES,인사할 줄 아는 말 {n}/{m},Tongues you can greet in {n}/{m},挨拶できる言葉 {n}/{m},会打招呼的语言 {n}/{m}
+PO_C_SUP,보급 {n},{n} supplies,補給{n},补给{n}
+PO_C_COIN,{n} 두카트,{n} ducats,{n}ドゥカート,{n}杜卡特
+PO_C_DAY,{n}일,{n} days,{n}日,{n}天
+PO_STAGE_1,터 다지기,Foundations,地固め,打地基
+PO_STAGE_2,뼈대 세우기,Framework,骨組み,立骨架
+PO_STAGE_3,마무리,Finishing,仕上げ,收尾
+PO_W_GIVE,{good} 넘기기 (가진 것 {n}),Hand over {good} (have {n}),{good}を渡す（所持{n}）,交付{good}（持有{n}）
+PO_W_GAVE,{good} {n}개를 제값에 넘겼어요. +{coins},Handed over {n} {good} at market price. +{coins},{good}{n}個を相場で渡した。+{coins},按市价交付{good}{n}个。+{coins}
+PO_W_NONE,{good}이(가) 배에 없어요.,No {good} aboard.,船に{good}がありません。,船上没有{good}。
+PO_W_SKILL,{f} 발견이 다섯이면 물건 하나가 두 몫을 해요. (지금 {n}),With 5 {f} finds each item counts double. (now {n}),{f}の発見が5つあれば品物1つが2つ分に。（現在{n}）,拥有5个{f}发现时，每件物资抵两件。（现有{n}）
+PO_W_SKILL_ON,{f} 지식으로 더 나은 방법을 찾았어요. 물건 하나가 두 몫을 해요.,Your {f} knowledge found a better way: each item counts double.,{f}の知識でより良い方法を見つけた。品物1つが2つ分。,你的{f}知识找到了更好的方法：每件物资抵两件。
+PO_W_NAME,돌에 새긴 이름: {name} (보탠 물건 {n}),Name in the stone: {name} ({n} given),石に刻まれた名：{name}（届けた品{n}）,石上之名：{name}（贡献{n}件）

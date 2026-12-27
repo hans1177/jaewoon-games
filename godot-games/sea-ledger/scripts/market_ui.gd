@@ -633,6 +633,27 @@ func _chips(items: Array) -> void:
 		h.add_child(ic)
 		h.add_child(_label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84)))
 		chips.add_child(pc)
+	var n: int = GameState.Post.fresh_count()   # 우편함: 새 편지가 있으면 금빛
+	var mb := UISkin.button(L.t("PO_BTN", {"n": n}), "gold" if n > 0 else "paper", Vector2(96, 28) if nar else Vector2(150, 40))
+	mb.add_theme_font_size_override("font_size", 13 if nar else 17)
+	mb.pressed.connect(open_post)
+	chips.add_child(mb)
+	if n > 0:
+		mb.pivot_offset = Vector2(75, 20)
+		var tw := mb.create_tween().set_loops(3)
+		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
+
+func open_post() -> void:
+	var p: Control = load("res://scripts/post_ui.gd").new()
+	add_child(p)
+	p.closed.connect(func():
+		p.queue_free()
+		refresh())
+	p.go_quests.connect(func():
+		p.queue_free()
+		tab = "quest"
+		refresh())
 
 func refresh() -> void:
 	if port_id == "":

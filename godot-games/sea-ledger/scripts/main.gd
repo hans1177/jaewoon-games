@@ -657,6 +657,33 @@ func _smoke_life() -> Array:
 	var s0: int = G.supplies
 	var h: Dictionary = F.hunt_finish({"spawns": ["deer", "quail"]}, [{"i": 0, "head": true}, {"i": 1, "head": false}], 30.0)
 	check.call("hunt", int(G.cargo.get("leather", 0)) == 2 and G.supplies == s0 + 4 and F.count("hunt") == 2 and int(G.saga.hunted.deer) == 1, [h, G.cargo])
+	# 우편함: 배달·고르기·값 치르기·나라 사업·저장 되살리기
+	var PO = G.Post
+	var keep := [G.port_id, G.coins, G.day, G.cargo.duplicate(), G.basis.duplicate(), G.quests_done.duplicate()]
+	G.saga["post"] = {"box": "깨진 저장", "flags": 3}
+	check.call("post restore", PO.st().box.is_empty() and PO.st().flags.is_empty())
+	G.port_id = "lisbon"
+	check.call("post arrive", PO.arrive("lisbon") == 1 and int(PO.st().box[0].tier) == 1, PO.st().box)
+	PO._put("n", "cat", "lisbon", 1)
+	var pb: Dictionary = PO.st().box[0]
+	G.cargo = {}
+	check.call("post lack", PO.choose(pb, 1) == "" and int(pb.st) == 0)
+	G.cargo = {"fish": 1}
+	check.call("post choose", PO.choose(pb, 1) != "" and G.cargo.is_empty() and int(pb.st) == 2 and PO.st().flags.has("cat") and PO.choose(pb, 0) == "")
+	PO.work("portugal")
+	for g in PO.data().works.portugal.stages:
+		G.cargo = {g[0]: g[1]}
+		PO.work_give("portugal", 99)
+	check.call("post work", is_equal_approx(PO.work_part("portugal"), 1.0) and int(PO.work("portugal").done) >= 0 and PO.st().flags.has("work") and PO.work_at("lisbon") == "portugal", PO.work("portugal"))
+	var round_trip: Dictionary = G.Saga.restore(JSON.parse_string(JSON.stringify(G.saga)))
+	check.call("post save", round_trip.post.flags.has("cat") and round_trip.post.box.size() == PO.st().box.size())
+	G.saga["post"] = {}
+	G.port_id = keep[0]
+	G.coins = keep[1]
+	G.day = keep[2]
+	G.cargo = keep[3]
+	G.basis = keep[4]
+	G.quests_done = keep[5]
 	# 의뢰: 시작 전 활동은 안 세고, 시작한 뒤 잡은 것만 센다
 	G.port_id = "bergen"
 	var q := Quests.by_id("q_life_bergen_cod_1")
@@ -1008,6 +1035,7 @@ func _build_port(pid: String) -> void:
 			# Dock-side는 석축 모듈: 상단을 부두 상단에 맞추고 수평 배치·크기는 유지.
 			dock.position.y += top - _aabb(dock).end.y
 	_fix_roblox_colors(port_root)
+	_refresh_work_site(pid)
 	port_growth_root = null
 	rendered_port_id = pid
 	rendered_port_level = 0
@@ -1015,6 +1043,23 @@ func _build_port(pid: String) -> void:
 	if auto_tier >= 4:   # 새 항구를 지어도 정한 화질 유지
 		for n in get_tree().get_nodes_in_group("extra_detail"):
 			(n as Node3D).visible = false
+
+## 나라 사업이 벌어지는 항구: 공사장이 보탠 만큼 자란다(post.gd → work_site.gd)
+var work_seen := -1.0
+func _refresh_work_site(pid: String) -> void:
+	var old := port_root.get_node_or_null("WorkSite")
+	var wn: String = GameState.Post.work_at(pid)
+	if wn == "" or (old and is_equal_approx(work_seen, GameState.Post.work_part(wn))): return
+	if old:
+		port_root.remove_child(old)
+		old.queue_free()
+	work_seen = GameState.Post.work_part(wn)
+	var kit: Dictionary = port_kits.get(pid, port_kits.get("lisbon", {}))
+	var site: Node3D = load("res://scripts/work_site.gd").new()
+	site.name = "WorkSite"
+	site.position = PORTS[0].center + Vector3(-64, 2.5, -34)
+	port_root.add_child(site)
+	site.build(wn, pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), work_seen)
 
 func _refresh_port_growth(pid: String) -> void:
 	if not is_instance_valid(port_root) or rendered_port_id != pid:
@@ -1338,6 +1383,7 @@ func _toggle_dock() -> void:
 		market.open(near_port)
 	else:
 		_refresh_port_growth(GameState.port_id)
+		if is_instance_valid(port_root): _refresh_work_site(GameState.port_id)
 	market.visible = docked
 
 func _open_map() -> void:
@@ -1946,6 +1992,53 @@ func _shot_ui(what: String) -> void:
 		market._work({"kind": wk[1], "good": wk[2], "from": "timber", "ings": ["fish", "salt", "olive_oil"], "title": "%s · %s" % [L.t("LF_SHOP") if wk[1] == "craft" else L.t("LF_COOK") if wk[1] == "cook" else L.t("FM_" + wk[1].to_upper().replace("ORCHARD", "HARVEST")), GameState.good_name(wk[2])], "life": "harvest", "done": func(): return ["", {}]})
 		market.get_child(market.get_child_count() - 1).auto = true
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 75
+	elif what.begins_with("site_"):   # 촬영: site_나라_진행(%) — 나라 사업 공사장
+		var sn := what.get_slice("_", 1) if what.count("_") == 2 else what.trim_prefix("site_").rsplit("_", true, 1)[0]
+		GameState.new_game(sn)
+		GameState.port_id = GameState.start_port(sn)
+		var goal := float(what.rsplit("_", true, 1)[1]) / 100.0
+		var ws: Array = GameState.Post.data().works[sn].stages
+		var wk0: Dictionary = GameState.Post.work(sn)
+		wk0.stage = mini(int(goal * 3.0), 3)
+		if wk0.stage < 3: wk0.got = int((goal * 3.0 - wk0.stage) * float(ws[wk0.stage][1]))
+		_build_port(GameState.port_id)
+		for hn in [hud_panel, hud_prompt, map_btn, touch, ledger_ui] + hud_face:
+			if hn: hn.visible = false
+		var wc := Camera3D.new()
+		add_child(wc)
+		wc.fov = 50
+		wc.current = true
+		var wp: Vector3 = PORTS[0].center + Vector3(-64, 2.5, -34)
+		wc.position = wp + Vector3(20, 13, 44)
+		wc.look_at(wp + Vector3(0, 7, 0))
+		wait = 50
+	elif what.begins_with("post"):   # 촬영: post(이웃) · post_work · post_end(고른 뒤)
+		GameState.new_game("korea" if what == "post_work" else "portugal")
+		for i in 4: GameState.quests_done["pr_%s_%d" % [GameState.nation_id, i + 1]] = true
+		var PO = GameState.Post
+		PO.st().flags = {"cat": 1, "son": 1, "wed": 1, "work": 1}
+		for q in [["granny", 1], ["net", 2], ["guild", 3], ["map", 5]]: PO._put("n", q[0], GameState.port_id, q[1])
+		PO._put("w", GameState.nation_id, GameState.port_id, 4)
+		var pq: Dictionary = PO._quest_for(GameState.port_id)
+		if not pq.is_empty(): PO._put("q", str(pq.id), GameState.port_id, PO.tier_of(pq))
+		if what == "post_work":
+			GameState.cargo = {"copper": 3}
+			PO.work(GameState.nation_id).merge({"stage": 1, "got": 2, "mine": 5}, true)
+		else:
+			GameState.cargo = {"fish": 4}
+			GameState.saga.tongues.xp["romance"] = 200
+		market.visible = true
+		market.open(GameState.port_id)
+		map_btn.visible = false
+		ledger_ui.visible = false
+		market.open_post()
+		var pu: Control = market.get_child(market.get_child_count() - 1)
+		var want: String = GameState.nation_id if what == "post_work" else "granny"
+		for b in PO.st().box:
+			if b.id == want: pu.open(b)
+		if what == "post_end":
+			PO.choose(pu.sel, 0)
+			pu._refresh()
 	elif what.begins_with("talk_"):   # 촬영: talk_항구_익힘점수[_quiz]
 		var tp := what.split("_")
 		GameState.new_game("portugal")

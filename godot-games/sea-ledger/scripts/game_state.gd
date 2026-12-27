@@ -11,6 +11,7 @@ const Fleet = preload("res://scripts/fleet.gd")
 const Legends = preload("res://scripts/legends.gd")
 const Refit = preload("res://scripts/refit.gd")
 const Tongues = preload("res://scripts/tongues.gd")
+const Post = preload("res://scripts/post.gd")
 const SAVE_PATH := "user://sea_ledger_save.json"
 
 var data: Dictionary = {}
@@ -138,6 +139,15 @@ func cargo_used() -> int:
 	for k in cargo:
 		n += int(cargo[k])
 	return n + (2 if str(saga.workshop.get("stage", "")) == "packed" else 0)   # 봉인한 견본 두 상자
+
+func nation_name(nid: String) -> String:
+	return L.name_of("nation", nid, str(data.get("Nations", {}).get(nid, {}).get("name", nid)))
+
+func field_name(f: String) -> String:
+	return L.t("FIELD_" + f.to_upper())
+
+func captain_name() -> String:
+	return str(saga.captain) if str(saga.get("captain", "")) != "" else L.t("OP_DEFAULT")
 
 func good_name(gid: String) -> String:
 	return L.name_of("good", gid, str(data.get("Goods", {}).get(gid, {}).get("name", gid)))

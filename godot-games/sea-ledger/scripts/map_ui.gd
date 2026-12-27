@@ -601,6 +601,8 @@ func _arrive() -> void:
 	GameState.mark_visit(to)
 	var heard: Array = []
 	GameState.Tongues.arrive(to, heard)   # 그 나라 말이 귀에 익는다
+	var mail: int = GameState.Post.arrive(to)   # 의뢰가 먼저 찾아온다
+	if mail > 0: heard.append(["PO_NEW", {"n": mail}])
 	for m in heard:
 		log_label.text += "\n" + L.t(m[0], m[1])
 	voyage = {}
