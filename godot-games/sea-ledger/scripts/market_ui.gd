@@ -974,7 +974,7 @@ func chip_info(k: String) -> void:
 		"coin":
 			fa = [["coin", _commas(GS.coins)]]
 			if not d.is_empty() and not d.paid:
-				fa += [["mail" if UISkin.icon("mail") else "quest", L.t("CI_DEBT") + " " + _commas(int(d.debt))], ["day", "D-%d" % maxi(0, int(d.deadline) - GS.day), int(d.deadline) - GS.day < 7]]
+				fa += [["quest", L.t("CI_DEBT") + " " + _commas(int(d.debt))], ["day", "D-%d" % maxi(0, int(d.deadline) - GS.day), int(d.deadline) - GS.day < 7]]
 			if not d.is_empty() and not d.paid:
 				for st in Saga.stages(): fa.append(["star" if st.done else "quest", str(st.text) + ("" if st.done else "  +%d" % int(st.reward))])
 			var plan := Saga.best_trade()
