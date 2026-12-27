@@ -1,0 +1,157 @@
+{
+  "base": "2affc929e1f51831b942b65612e4aef2636d01f7",
+  "status": "Review-only, no runtime good ID or alias change. CPU raster of exact original and derivative geometry, not native Godot or mobile. Marks are fictional merchant marks, not historical city seals; rum-era availability requires separate director review. Bridgetown port opens1627; Havana/Lisbon listed open 1517 and currently produce rum brand in ports.json, no date in Goods record.",
+  "method": "UV inverse raster source surface camera +X, front-facing depth visible, ambiguous UV conflicts excluded. Local deterministic burn roughness, original texture RGB decoded unchanged outside actual marked pixels. Non-image buffer view payloads 4/4 exact each; original position/UV/indices/normal arrays, material fields, mesh/nodes, texture sampler exact. Existing JPEG replaced with same 768 square lossless PNG to avoid broad recompression; compacted buffer views with offsets updated. Candidate bytes larger and no actual device memory proof.",
+  "entries": [
+    {
+      "source": "original/p_aged_beer.glb",
+      "source_blob": "94642219cf41e934e2ffbfdad78ebc76c1f7557c",
+      "source_bytes": 513064,
+      "output_bytes": 1473132,
+      "output_blob": "a09b8fadb5d3666a0b91439fd577dc9835ede1e0",
+      "nonimage_buffer_views_exact": 4,
+      "changed_texels": 1082,
+      "uv_conflict_rejected": 6,
+      "center": [
+        128,
+        52
+      ],
+      "mark": "triad",
+      "id": "b_hamburg_aged_beer",
+      "decoded_actual_changed_texels": 1082,
+      "decoded_texture_size": [
+        768,
+        768
+      ],
+      "triangles": 9999,
+      "vertices": 7725,
+      "source_sha256": "f554abf000d35ea5a5aae8300411d642808bf8ba38c0449a0316aeba394ba526",
+      "output_sha256": "19e183eebe5ef5932630d423e36b65f0178d9cb61ddbcdf4c822c5106015680c"
+    },
+    {
+      "source": "original/p_sake.glb",
+      "source_blob": "589499192e24d15079dcad593360ba2131ef433c",
+      "source_bytes": 464520,
+      "output_bytes": 1367456,
+      "output_blob": "3a019bdeef6432c576e67edc3fb989a4777311d4",
+      "nonimage_buffer_views_exact": 4,
+      "changed_texels": 1851,
+      "uv_conflict_rejected": 1,
+      "center": [
+        128,
+        68
+      ],
+      "mark": "flower",
+      "id": "b_osaka_sake",
+      "decoded_actual_changed_texels": 1851,
+      "decoded_texture_size": [
+        768,
+        768
+      ],
+      "triangles": 9999,
+      "vertices": 6318,
+      "source_sha256": "6d9e4b58c273577bf9cad72de72c7826232bd71f134e4eb9c2d730fc8f0aaf21",
+      "output_sha256": "941b822e43921d4f9038c79097d96580fac619bffef6bd885273ff044de4a385"
+    },
+    {
+      "source": "original/p_vintage_wine.glb",
+      "source_blob": "ee07db595958ce04c98f4361d7ca754a53a95a69",
+      "source_bytes": 456816,
+      "output_bytes": 1276544,
+      "output_blob": "ddb2debbf183a7167ec0a4b2fa1a00e62f8beb70",
+      "nonimage_buffer_views_exact": 4,
+      "changed_texels": 1031,
+      "uv_conflict_rejected": 1,
+      "center": [
+        69,
+        100
+      ],
+      "mark": "diamond",
+      "id": "b_bordeaux_vintage_wine",
+      "decoded_actual_changed_texels": 1031,
+      "decoded_texture_size": [
+        768,
+        768
+      ],
+      "triangles": 10000,
+      "vertices": 6714,
+      "source_sha256": "c51f8d43441a6a8a8c23ac76ab49578082ad9e785f74764ada88a7774454d5ce",
+      "output_sha256": "dd371eee6cacfaf6fbf7740d9ec8a35e6b67de5f24a347b3867d24f71a041462"
+    },
+    {
+      "source": "original/p_sugar_rum.glb",
+      "source_blob": "7f07bea6de2acd037f2acc7d3735771a633e7322",
+      "source_bytes": 451708,
+      "output_bytes": 1285756,
+      "output_blob": "792d4c412780c86c7af7716d9b69fd64f6a117fe",
+      "nonimage_buffer_views_exact": 4,
+      "changed_texels": 3226,
+      "uv_conflict_rejected": 0,
+      "center": [
+        128,
+        42
+      ],
+      "mark": "sun",
+      "id": "b_havana_sugar_rum",
+      "decoded_actual_changed_texels": 3226,
+      "decoded_texture_size": [
+        768,
+        768
+      ],
+      "triangles": 9999,
+      "vertices": 6863,
+      "source_sha256": "2e537b5aa16bef683382461e1c3917314ec167355b191ba399322decf5c85e0d",
+      "output_sha256": "3b66754f0a3f201d406b02f2e87d8110bb3e19b6820a9e730e2614c2339058bd"
+    },
+    {
+      "source": "original/p_sugar_rum.glb",
+      "source_blob": "7f07bea6de2acd037f2acc7d3735771a633e7322",
+      "source_bytes": 451708,
+      "output_bytes": 1284612,
+      "output_blob": "80b8774a7691236f69005c8a182a50f9b83f5733",
+      "nonimage_buffer_views_exact": 4,
+      "changed_texels": 2580,
+      "uv_conflict_rejected": 0,
+      "center": [
+        128,
+        42
+      ],
+      "mark": "rings",
+      "id": "b_bridgetown_sugar_rum",
+      "decoded_actual_changed_texels": 2580,
+      "decoded_texture_size": [
+        768,
+        768
+      ],
+      "triangles": 9999,
+      "vertices": 6863,
+      "source_sha256": "2e537b5aa16bef683382461e1c3917314ec167355b191ba399322decf5c85e0d",
+      "output_sha256": "79eab902ab59e7978532c25da7f61347e2e6fd219920948781dfdc83e6a19417"
+    },
+    {
+      "source": "original/p_sugar_rum.glb",
+      "source_blob": "7f07bea6de2acd037f2acc7d3735771a633e7322",
+      "source_bytes": 451708,
+      "output_bytes": 1286756,
+      "output_blob": "482a14b12102b11adf26654aa9178d1c8834eb53",
+      "nonimage_buffer_views_exact": 4,
+      "changed_texels": 3531,
+      "uv_conflict_rejected": 0,
+      "center": [
+        128,
+        42
+      ],
+      "mark": "crossed",
+      "id": "b_lisbon_sugar_rum",
+      "decoded_actual_changed_texels": 3531,
+      "decoded_texture_size": [
+        768,
+        768
+      ],
+      "triangles": 9999,
+      "vertices": 6863,
+      "source_sha256": "2e537b5aa16bef683382461e1c3917314ec167355b191ba399322decf5c85e0d",
+      "output_sha256": "e76e554f2191d1c0312e7afe1e5a09c844541e510ffbaa8174342c93449982db"
+    }
+  ]
+}
