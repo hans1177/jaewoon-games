@@ -119,6 +119,15 @@ static func _tent(s: SurfaceTool, at: Vector3, col: String, k := 1.0) -> void:
 
 
 static func _tower(s: SurfaceTool, at: Vector3, h: float, w: float, wall: Color, tile: Color, asia: bool) -> void:
+	if asia:   # 기둥 위 누각: 낮고 넓은 지붕
+		h *= 0.66
+		Arch.box(s, at + Vector3(-w, -8, -w), at + Vector3(w, h * 0.62, w), Arch.M("8b8676", 5))
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]: Arch.cyl(s, at + Vector3(x * w * 0.85, h * 0.62, z * w * 0.85), 0.24, 0.24, h * 0.38, Arch.M("7a3a2a", 4), 7)
+		Arch.box(s, at + Vector3(-w * 1.15, h * 0.62, -w * 1.15), at + Vector3(w * 1.15, h * 0.62 + 0.25, w * 1.15), Arch.M("6b4a30", 8))
+		Arch.cyl(s, at + Vector3(0, h, 0), w * 2.3, w * 0.9, w * 0.55, tile, 4)
+		Arch.cyl(s, at + Vector3(0, h + w * 0.55, 0), w * 0.9, 0.12, w * 0.6, tile, 4)
+		return
 	Arch.box(s, at + Vector3(-w, -8, -w), at + Vector3(w, h, w), wall)
 	for y: float in [h * 0.55, h * 0.82]: Arch.box(s, at + Vector3(-w * 0.35, y, w), at + Vector3(w * 0.35, y + h * 0.10, w + 0.08), Arch.M("231e1a", 4))
 	Arch.box(s, at + Vector3(-w - 0.3, h, -w - 0.3), at + Vector3(w + 0.3, h + 0.5, w + 0.3), wall.darkened(0.12))
@@ -388,6 +397,7 @@ static func build(city: Node3D, hf: Callable, arch: String, pid: String, lv: int
 		if open: Land.multi(city, open_lot(f, lv, arch), xf, tint, mat); continue
 		if has_body(f, lv): Land.multi(city, Arch.facility("fort" if f == "지키는 곳" else "warehouse", arch), body, tint, mat)
 		if f == "지키는 곳" and lv >= 3: continue
+		if f == "공방": _signs(city, xf, pid)
 		Land.multi(city, mark(f, lv, arch), xf, tint, mat, true, f in ["공방", "창고와 곳간", "먹고 자는 곳"] and low)
 	var wx: Array = []
 	var wt: Array = []
@@ -399,6 +409,33 @@ static func build(city: Node3D, hf: Callable, arch: String, pid: String, lv: int
 	Land.multi(city, open_lot("물", lv, arch), wx, wt, mat, false)
 	var tx: Array = trees.map(func(p: Vector3): return Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.42, 0.6)), p))
 	Land.multi(city, Land.tree("round" if not asian_palm(arch) else "palm", rng), tx, tx.map(func(_t): return Color(0.92, 1.0, 0.86)), leaves)
+
+
+## 공방 간판(지피티 원화 12장): 그 항구가 실제로 하는 일부터 건다
+const SIGN := {"industry_38": "smith", "industry_39": "smith", "industry_40": "glass", "c_28": "glass", "industry_41": "pottery", "industry_45": "printing", "cloth_22": "dye_workshop", "cloth_23": "weaving", "cloth_24": "weaving", "cloth_25": "weaving", "cloth_26": "weaving", "cloth_27": "weaving", "food_07": "wine_cellar", "food_08": "brewery", "food_10": "bakery", "c_15": "apothecary", "c_25": "spices", "c_30": "wine_cellar"}
+static func _signs(city: Node3D, xf: Array, pid: String) -> void:
+	var l: Array = []
+	var g: Dictionary = load("res://scripts/port_city.gd").growth(pid).get("b", {})
+	for z in g:
+		for b in g[z]:
+			var k := str(SIGN.get(str(b[1]), ""))
+			if k != "" and not l.has(k): l.append(k)
+	for k in ["smith", "bakery", "weaving", "pottery", "apothecary", "spices", "jewelry"]:
+		if not l.has(k): l.append(k)
+	for i in mini(xf.size(), 12):
+		var n := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(2.7, 2.3)
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/city/sign/%s.webp" % l[i % l.size()])
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = 0.85
+		q.material = m
+		n.mesh = q
+		n.transform = (xf[i] as Transform3D) * Transform3D(Basis(), Vector3(4.6, 5.4, 7.6))
+		n.visibility_range_end = 170.0
+		city.add_child(n)
 
 
 static func asian_palm(arch: String) -> bool: return arch in ["malay", "kerala", "swahili", "siam", "hut", "colonial", "taino"]

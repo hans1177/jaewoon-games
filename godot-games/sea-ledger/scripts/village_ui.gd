@@ -140,7 +140,7 @@ func _show(fresh := "") -> void:
 	var dl := _lab(V.say(str(cur.do)), 12 if nar else int(19 * k))
 	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(dl)
-	var go := UISkin.button(V.ui("go"), "gold", Vector2(0, 40 if nar else 60 * k))
+	var go := UISkin.button(V.ui("go"), "gold", Vector2(0, 52 if nar else 60 * k))
 	go.pressed.connect(_go)
 	b.add_child(go)
 	var row2 := HBoxContainer.new()
@@ -151,9 +151,10 @@ func _show(fresh := "") -> void:
 		_show()], ["leave", func():
 		V.leave()
 		closed.emit()]]:
-		var bt := UISkin.button(V.ui(q[0]), "paper", Vector2(0, 32 if nar else 42 * k))
+		var bt := UISkin.button(V.ui(q[0]), "paper", Vector2(0, 52 if nar else 42 * k))
 		bt.add_theme_font_size_override("font_size", 11 if nar else int(15 * k))
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if nar: bt.size_flags_stretch_ratio = 1.5 if q[0] == "leave" else 1.0
 		bt.clip_text = true
 		bt.pressed.connect(q[1])
 		row2.add_child(bt)
@@ -211,5 +212,5 @@ func _work(s: Dictionary) -> void:
 		return
 	if "auto" in v: v.auto = auto
 	add_child(v)
-	v.finished.connect(func(r: Dictionary): done.call(not r.is_empty()))
+	v.finished.connect(func(r: Dictionary): done.call(not r.is_empty() and int(r.get("n", 1)) > 0))   # 한 마리도 못 잡고 그만두면 그 수업은 그대로 남는다(건너뛰기는 따로)
 	v.open(j[1])

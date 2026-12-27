@@ -85,7 +85,7 @@ func open(j: Dictionary) -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	add_child(hud)
-	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 44 if small else 54))
+	var quit := UISkin.button(L.t("LF_STOP"), "paper", Vector2(110, 52 if small else 54))
 	quit.anchor_left = 1.0
 	quit.anchor_right = 1.0
 	quit.offset_left = -126
@@ -256,7 +256,7 @@ func _finish() -> void:
 		l.add_theme_color_override("font_color", q[2])
 		if q[1] >= 20 and L.title_font and v.get_child_count() == 0: l.add_theme_font_override("font", L.title_font)
 		v.add_child(l)
-	var b := UISkin.button(L.t("EX_DONE"), "gold", Vector2(200, 44 if small else 58))
+	var b := UISkin.button(L.t("EX_DONE"), "gold", Vector2(200, 52 if small else 58))
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func():
 		finished.emit({"r": r, "grade": g})

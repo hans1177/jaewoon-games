@@ -1440,6 +1440,7 @@ func _build_hud() -> void:
 	market.visible = false
 	layer.add_child(market)
 	market.closed.connect(_toggle_dock)
+	market.captain_look.connect(_open_captain_look)
 	ledger_ui = load("res://scripts/ledger_ui.gd").new()
 	ledger_ui.wardrobe_router = wardrobe_router
 	ledger_ui.captain_look.connect(_open_captain_look)
@@ -1957,6 +1958,12 @@ func _shot_ui(what: String) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
 		return
+	elif what.begins_with("room_"):   # 촬영: room_home · room_tavern[_pick]
+		for q: String in GameState.data.Ports:
+			if what.ends_with("_" + q): GameState.port_id = q
+		if not docked: _toggle_dock()
+		var rv: Control = market.open_room(what.get_slice("_", 1))   # room_tavern_<항구>
+		if what.contains("pick"): rv.pick(["TB_PAIRS", "TB_DUEL", "TB_LINEUP"], func(_i): pass)
 	elif what.begins_with("folk"):   # 촬영: 부두 주민(folk · folk_work · folk_port_<항구> · 끝에 _long 이면 영상)
 		if what.contains("_lv"):
 			PortCity.force = int(what.get_slice("_lv", 1).left(1))
@@ -2224,14 +2231,14 @@ func _shot_ui(what: String) -> void:
 		market.open(GameState.port_id)
 		map_btn.visible = false
 		ledger_ui.visible = false
-		var tv: Control = market._open_table(what.get_slice("_", 1))
+		var tv: Control = market._open_table(what.get_slice("_", 1))   # room_tavern_<항구>
 		tv.auto = what.ends_with("_auto")
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 100
 	elif what.begins_with("village"):   # 촬영: village_<몇 번째>[_play] · village_end
 		GameState.new_game(OS.get_environment("NAT") if OS.has_environment("NAT") else "portugal")
 		var VG = load("res://scripts/village.gd")
 		VG.begin()
-		var vn: int = 8 if what.contains("end") else int(what.get_slice("_", 1))
+		var vn: int = 8 if what.contains("end") else int(what.get_slice("_", 1))   # room_tavern_<항구>
 		for i in vn: VG.learn(str(VG.steps()[i].id), true)
 		ledger_ui.visible = false
 		map_btn.visible = false
@@ -2437,7 +2444,7 @@ func _shot_ui(what: String) -> void:
 		var tv: Control = market._open_tree()
 		await get_tree().process_frame
 		await get_tree().process_frame
-		if what.get_slice_count("_") > 1: tv._open(what.get_slice("_", 1))
+		if what.get_slice_count("_") > 1: tv._open(what.get_slice("_", 1))   # room_tavern_<항구>
 		if what.get_slice_count("_") > 2:
 			tv.pick = what.substr(what.find("_", 5) + 1)
 			tv._show()
