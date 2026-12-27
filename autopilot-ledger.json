@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1798357856150,
+      "lastAt": 1798363936859,
       "pending": true,
-      "lastSha": "94a28f01fdc766270d585f0c1b47523c42ea3135",
+      "lastSha": "f60348d6aca59cef20aed657d1b15ee0c51f8c4d",
       "runs": 26,
       "ema": 0.999,
       "failStreak": 10,
@@ -741,7 +741,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:portcompare",
     "mare-essentia:assetsizes",
     "mare-essentia:trade",
@@ -752,10 +751,11 @@
     "mare-essentia:ui",
     "mare-essentia:town",
     "mare-essentia:health",
-    "mare-essentia:combat"
+    "mare-essentia:combat",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1798359820706,
-  "lastDecisionAt": 1798359820706,
+  "lastDispatchAt": 1798363936859,
+  "lastDecisionAt": 1798363936859,
   "syncRecoveries": {},
   "manualRequestId": 7677975395,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
