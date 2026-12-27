@@ -1,0 +1,119 @@
+{
+  "order": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8108463561",
+  "life_json_git": "2b4278ba412f0e78767351ac15f424a71b6eefdb",
+  "source_provenance": "Original built-in OpenAI ImageGen generated from descriptive anatomy, no NOAA image copied. NOAA species pages consulted. Life game kinds are generic common names, Atlantic reference for northern-European ecology; not universal exact species, especially East Asia mackerel. Reference sheet only; no real 3D model, rigging, or gameplay. Keep raw original alpha owner Library. Technical export: remove disconnected very weak alpha noise max8/255 only; preserve successful main component alpha/RGB before uniform Lanczos scaling; center on 2000x1000 RGB200 matte; all zero alpha pixels exact #C8C8C8. No crop of subject or artistic modification. Mouth closed and fins naturally extended in lateral view visually reviewed.",
+  "assets": {
+    "cod": {
+      "taxon": "Gadus morhua",
+      "source_url": "https://www.fisheries.noaa.gov/species/atlantic-cod",
+      "original_imagegen_png_git": "a86469307f9594f70e2e31c6b59240437193f33e",
+      "raw_dimensions": [
+        1983,
+        793
+      ],
+      "raw_mode": "RGBA",
+      "discarded_disconnected_alpha_speck_pixels": 1048,
+      "discarded_max_alpha": 7,
+      "single_main_component_unchanged_before_resize": true,
+      "scaled_size": [
+        1800,
+        654
+      ],
+      "composite_bbox": [
+        100,
+        173,
+        1900,
+        827
+      ],
+      "alpha_zero_pixel_count": 1398642,
+      "all_alpha_zero_exact_rgb_200": true,
+      "final_git": "60e87ee9315ef313d75d1d9ca469472d917af41a",
+      "final_sha256": "f76eaa914771e98e79080e43ca06b02b00f0112ab01bd55aca9b55b1f7bb36cb",
+      "bytes": 1245361
+    },
+    "herring": {
+      "taxon": "Clupea harengus",
+      "source_url": "https://www.fisheries.noaa.gov/species/atlantic-herring",
+      "original_imagegen_png_git": "a1c70c9da7acaec583267521ad90a7d010c973d7",
+      "raw_dimensions": [
+        1774,
+        887
+      ],
+      "raw_mode": "RGBA",
+      "discarded_disconnected_alpha_speck_pixels": 11604,
+      "discarded_max_alpha": 4,
+      "single_main_component_unchanged_before_resize": true,
+      "scaled_size": [
+        1800,
+        569
+      ],
+      "composite_bbox": [
+        100,
+        215,
+        1900,
+        784
+      ],
+      "alpha_zero_pixel_count": 1519824,
+      "all_alpha_zero_exact_rgb_200": true,
+      "final_git": "3b46da0ad4be007f530343f6e97624d819efb21d",
+      "final_sha256": "3fde3268f917f458f7a50d971dd22a86f412e5b517ad78d9165b6d7ace46b7a9",
+      "bytes": 996785
+    },
+    "mackerel": {
+      "taxon": "Scomber scombrus",
+      "source_url": "https://www.fisheries.noaa.gov/species/atlantic-mackerel",
+      "original_imagegen_png_git": "e615a27ea7058640af35298bd67b6a8075d909e7",
+      "raw_dimensions": [
+        1774,
+        887
+      ],
+      "raw_mode": "RGBA",
+      "discarded_disconnected_alpha_speck_pixels": 1802,
+      "discarded_max_alpha": 4,
+      "single_main_component_unchanged_before_resize": true,
+      "scaled_size": [
+        1800,
+        611
+      ],
+      "composite_bbox": [
+        100,
+        194,
+        1900,
+        805
+      ],
+      "alpha_zero_pixel_count": 1529396,
+      "all_alpha_zero_exact_rgb_200": true,
+      "final_git": "9bc9a798bbcb01acb21130b544fdb9a3bccf1bc3",
+      "final_sha256": "fe74f9a7f029d0f7277ead099e19187a6e8b6aa21b97b12ee2aab128eb20b1da",
+      "bytes": 980884
+    },
+    "salmon": {
+      "taxon": "Salmo salar",
+      "source_url": "https://www.fisheries.noaa.gov/species/atlantic-salmon",
+      "original_imagegen_png_git": "07f7fd40254ea10637ae93ebfe862d7b849496ab",
+      "raw_dimensions": [
+        1774,
+        887
+      ],
+      "raw_mode": "RGBA",
+      "discarded_disconnected_alpha_speck_pixels": 9007,
+      "discarded_max_alpha": 8,
+      "single_main_component_unchanged_before_resize": true,
+      "scaled_size": [
+        1800,
+        647
+      ],
+      "composite_bbox": [
+        100,
+        176,
+        1900,
+        823
+      ],
+      "alpha_zero_pixel_count": 1448340,
+      "all_alpha_zero_exact_rgb_200": true,
+      "final_git": "29379361a72ca4952f3d4213f63a175a8a40a7d4",
+      "final_sha256": "900bd62a8e33377b278e38bdcbae9d18a0ca9da1e749e97d4e1da701b59da83d",
+      "bytes": 1190246
+    }
+  }
+}
