@@ -443,7 +443,7 @@ func _card(head: String, body: String, buttons: Array, art: Texture2D = null, st
 		for bt in buttons:
 			if nar:
 				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				(bt as Button).custom_minimum_size.y = 40
+				(bt as Button).custom_minimum_size.y = 52 if tab == "life" else 40
 			br.add_child(bt)
 		row.add_child(br)
 	list.add_child(bg)
@@ -1931,7 +1931,7 @@ func _flow(items: Array) -> void:
 	list.add_child(f)
 	for it in items:
 		var b := _btn(str(it[0]), "ink" if it[1] else "paper", true, it[2], 90)
-		b.custom_minimum_size.y = 40 if _narrow() else 46
+		b.custom_minimum_size.y = (52 if tab == "life" else 40) if _narrow() else 46
 		UISkin.flat_skin(b, "ink" if it[1] else "paper")
 		f.add_child(b)
 
