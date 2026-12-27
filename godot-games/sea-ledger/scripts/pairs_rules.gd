@@ -1,24 +1,33 @@
 extends RefCounted
-## 조개 맞추기 규칙(가이아와세의 짝 맞추기 + 화투식 '더 갈까'를 섞은 창작 규칙). 화면 없음.
-## 열두 분류 × 네 장 = 48. 손 10 · 바닥 8 · 더미 20. 같은 분류끼리 짝지어 가져온다.
-## 마당 여섯 = 분류 두 개씩. 두 분류에서 두 장씩 모으면 3점, 여섯 장이면 5점, 여덟 장이면 8점.
-const GROUPS := ["Zoology", "Geography", "Botany", "Art", "Mineral", "Language", "Site", "Relic", "Astronomy", "Navigation", "Myth", "Weather"]
-const KAN := ["forest", "garden", "treasure", "pharaoh", "night_sea", "ryugu"]   # 마당 i = 분류 2i, 2i+1
+## 그림 짝 맞추기 규칙(창작 규칙). 화면 없음.
+## 분류 열둘 가운데 판마다 장면 넷(= 분류 여덟)을 뽑는다. 여덟 × 네 장 = 32. 손 6 · 바닥 6 · 더미 14. 같은 분류끼리 짝지어 가져온다.
+## 장면 = 분류 두 개. 두 분류에서 두 장씩 모으면 3점, 여섯 장이면 5점, 여덟 장이면 8점.
+const GROUPS := ["Zoology", "Geography", "Botany", "Medicine", "Mineral", "Goods", "Site", "Relic", "Astronomy", "Navigation", "Weather", "Philosophy"]
+const KAN := ["land", "herb", "treasure", "lost", "star", "sky"]   # 장면 i = 분류 2i, 2i+1
 
-const ENOUGH := 8     # 이만큼 모여야 멈출 수 있다
+const ENOUGH := 6     # 이만큼 모여야 멈출 수 있다
 
 static func group(c: int) -> int: return c / 4
 
 static func deal(rng: RandomNumberGenerator) -> Dictionary:
 	while true:
-		var d := range(48)
-		for i in range(47, 0, -1):
+		var ks := range(6)
+		for i in range(5, 0, -1):
+			var j := rng.randi_range(0, i)
+			var x: int = ks[i]
+			ks[i] = ks[j]
+			ks[j] = x
+		ks = ks.slice(0, 4)
+		ks.sort()
+		var d: Array = []
+		for k in ks: d.append_array(range(k * 8, k * 8 + 8))
+		for i in range(31, 0, -1):
 			var j := rng.randi_range(0, i)
 			var x: int = d[i]
 			d[i] = d[j]
 			d[j] = x
-		var st := {"hand": [d.slice(0, 10), d.slice(10, 20)], "floor": d.slice(20, 28), "pile": d.slice(28), "got": [[], []], "go": [0, 0], "last": [0, 0]}
-		if range(12).all(func(g): return same(st.floor, g * 4).size() < 4): return st
+		var st := {"kan": ks, "hand": [d.slice(0, 6), d.slice(6, 12)], "floor": d.slice(12, 18), "pile": d.slice(18), "got": [[], []], "go": [0, 0], "last": [0, 0]}
+		if range(12).all(func(g): return same(st.floor, g * 4).size() < 3): return st
 	return {}
 
 static func same(floor_: Array, c: int) -> Array:
@@ -80,9 +89,9 @@ static func think(st: Dictionary, who: int, rng: RandomNumberGenerator, wit := 1
 	return best
 
 static func goes_on(st: Dictionary, who: int, rng: RandomNumberGenerator) -> bool:
-	if st.hand[who].size() < 3 or points(st.got[1 - who]) > 0: return false
+	if st.hand[who].size() < 2 or points(st.got[1 - who]) > 0: return false
 	var near := 0   # 상대가 한 걸음 앞둔 마당 수
-	for k in 6:
+	for k in st.kan:
 		var a := count(st.got[1 - who], k * 2)
 		var b := count(st.got[1 - who], k * 2 + 1)
 		if (a >= 2) != (b >= 2): near += 1

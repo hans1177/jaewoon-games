@@ -16,6 +16,9 @@ var _glide: Tween
 var selected := ""
 var info: Label
 var sail_btn: Button
+var fast_btn: Button          # 자동 항해 빨리 감기: 1 → 3 → 8배(고른 빠르기는 다음 항해에도 남는다)
+static var fast := 1
+var read_t := 0.0             # 사건이 생기면 읽을 동안 제 빠르기로 늦춘다
 var close_btn: Button
 var log_label: Label
 var fog: ColorRect
@@ -64,6 +67,12 @@ func _ready() -> void:
 	sail_btn = UISkin.button("", "gold", Vector2(200, 64))
 	sail_btn.pressed.connect(_start_voyage)
 	col.add_child(sail_btn)
+	fast_btn = UISkin.button("", "ink", Vector2(200, 64))
+	fast_btn.visible = false
+	fast_btn.pressed.connect(func():
+		fast = {1: 3, 3: 8, 8: 1}[fast]
+		_fast_text())
+	col.add_child(fast_btn)
 	log_label = Label.new()
 	log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	log_label.add_theme_font_size_override("font_size", 16)
@@ -509,7 +518,15 @@ func _start_voyage() -> void:
 		log_label.text += L.t(m[0], m[1]) + "\n"
 	sail_btn.visible = false
 
+func _fast_text() -> void:
+	fast_btn.text = L.t("MAP_FAST", {"n": fast})
+	UISkin.restyle(fast_btn, "gold" if fast > 1 else "ink")
+
 func _process(delta: float) -> void:
+	var sailing := visible and not voyage.is_empty() and not voyage.has("paused")
+	if fast_btn.visible != sailing:
+		fast_btn.visible = sailing
+		_fast_text()
 	if voyage.is_empty() or not visible or voyage.has("paused"):
 		return
 	# A resolved last-day battle must arrive without adding another voyage day.
@@ -519,7 +536,9 @@ func _process(delta: float) -> void:
 		return
 	# 하루 = 0.6초. 느린 프레임의 여러 날도 사건/입항 경계를 지킨다.
 	var before := int(voyage.day_f)
-	var target := float(voyage.day_f) + maxf(delta, 0.0) / 0.6
+	read_t = maxf(0.0, read_t - delta)
+	var k := 1.0 if read_t > 0.0 else (8.0 if Input.is_key_pressed(KEY_SPACE) else float(fast))
+	var target := float(voyage.day_f) + maxf(delta, 0.0) / 0.6 * k
 	var capped := minf(target, float(voyage.days))
 	if not voyage.applied and int(capped) >= int(voyage.event_day):
 		# Apply the existing event exactly once, on its own day before moving ahead.
@@ -527,6 +546,7 @@ func _process(delta: float) -> void:
 		GameState.day += maxi(0, int(event_at) - before)
 		voyage.day_f = event_at
 		voyage.applied = true
+		if str(voyage.event.kind) != "calm": read_t = 1.6
 		_apply_event(voyage.event)
 		if voyage.has("paused"):
 			queue_redraw()
