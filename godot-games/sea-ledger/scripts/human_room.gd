@@ -4,6 +4,7 @@ extends Control
 signal done(look: Dictionary)
 signal closed
 const Human = preload("res://scripts/human.gd")
+const PreviewIdle = preload("res://scripts/preview_idle.gd")
 const TABS := ["nation", "face", "detail", "hair", "body", "cloth", "extra", "job"]
 const GOLD := Color(0.86, 0.68, 0.36)
 const GROUPS := {"contour": ["face_wide", "face_long", "forehead", "forehead_round", "cheek", "cheek_full", "jaw", "jaw_line", "chin", "ear"],
@@ -115,10 +116,32 @@ func _stage() -> void:
 	man = Human.new()
 	vp.add_child(man)
 	man.build(look)
+	_preview_idle()
 	cam = Camera3D.new()
 	vp.add_child(cam)
 	_aim(1.0)
 
+
+## Only the directly reviewed unarmed male Voyager preview. Every other
+## combination falls back to the original idle, including wide garments.
+func _preview_idle_eligible() -> bool:
+	return str(look.sex) == "m" and str(look.outfit) == "voyager" and str(look.arms) == "" \
+		and str(look.hat) in ["", "bandana"] and str(look.shoes) == "boots_tall" \
+		and str(look.type) == "med" and str(look.shape) == "oval" and look.morph.is_empty() \
+		and look.acc.is_empty() and is_equal_approx(float(look.height), 1.0) \
+		and is_equal_approx(float(look.get("frame", 1.0)), 1.0) \
+		and is_zero_approx(float(look.build)) and is_zero_approx(float(look.strong)) \
+		and is_zero_approx(float(look.age))
+
+func _preview_idle() -> void:
+	if man == null or man.anim == null: return
+	if _preview_idle_eligible():
+		var clip := PreviewIdle.make(man.anim)
+		if clip != "":
+			if man._state != "idle": man.play("idle")
+			if man.anim.current_animation != clip: man.anim.play(clip, 0.35)
+			return
+	man.play("idle")
 
 func _aim(k: float) -> void:
 	zoom = lerpf(zoom, zoom_to, k)
@@ -290,8 +313,10 @@ func _frame() -> void:
 	foot.add_child(_btn(L.t("HR_OK"), true, func(): done.emit(look.duplicate(true)), 84 if nar else 120))
 	for a in ["idle", "walk", "run"]:
 		mid.add_child(_btn(L.t("HR_" + a.to_upper()), false, func():
-			man.play(a)
-			if a != "idle": zoom_to = 0.0))
+			if a == "idle": _preview_idle()
+			else:
+				man.play(a)
+				zoom_to = 0.0))
 	mid.add_child(_btn(L.t("HR_ZOOM"), false, func(): zoom_to = 0.0 if zoom_to > 0.5 else 1.0))
 	if nar:
 		for row in [mid, foot]:
@@ -323,10 +348,13 @@ func _put(k: String, v: Variant, sub: String) -> void:
 		look.dye = {}
 
 func _show() -> void:
-	if man.parts.is_empty() or str(man.look.sex) != str(look.sex): man.build(look)
+	var rebuilt: bool = man.parts.is_empty() or str(man.look.sex) != str(look.sex)
+	var was_idle: bool = man._state == "idle"
+	if rebuilt: man.build(look)
 	else:
 		man.look = look.duplicate(true)
 		man.apply()
+	if rebuilt or was_idle: _preview_idle()
 	_refresh()
 
 func undo() -> void:
@@ -549,7 +577,9 @@ func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: fl
 		if sub != "": look[key][sub] = x
 		else: look[key] = x
 		man.look = look.duplicate(true)
-		man.apply_shape())
+		man.apply_shape()
+		if man.anim.current_animation == "preview/relaxed_idle" and not _preview_idle_eligible():
+			man.play("idle"))
 	s.drag_ended.connect(func(ch: bool):
 		if ch:
 			past.append(drag_from)
