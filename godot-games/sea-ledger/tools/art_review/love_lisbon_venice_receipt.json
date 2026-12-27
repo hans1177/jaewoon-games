@@ -1,0 +1,324 @@
+{
+  "board_order": 8108780288,
+  "source": "Original fictional fully adult character concept art and edited expression alternatives, ChatGPT ImageGen, 2026-12-27; AI-generated assets, disclose accordingly. Plausible art interpretation circa1517.",
+  "characters": {
+    "lisbon_singer": "Adult age32, original calm base, follow-up same character expression edits; early lute, dark hair/coif, repaired modest burgundy wool and linen.",
+    "venice_mask": "Adult age36, original calm base, follow-up same character expression edits; simple unfinished mask, rust cap, worn apron and blue wool."
+  },
+  "conversion": "Shared fixed 828×1104 Lanczos resize into 900×1200 RGBA at x36,y48; no crop or independent per-expression normalization. WebP q94 method6 alpha_quality100; alpha decoded byte-identical to rendered resized input. All original PNGs separately retained.",
+  "limitations": "Visually same identities/poses/props, expressions clearly distinguished. AI edit regenerates small skin/cloth texture and outline shifts; not pixel-identical non-face areas. Alignment metrics below are diagnostics, not proof of exact identity or live transition. No game testing/merge.",
+  "files": [
+    {
+      "id": "lisbon_singer_calm",
+      "path": "godot-games/sea-ledger/assets/love/lisbon_singer_calm.webp",
+      "source_git_blob": "995d9e07a20a04731e4ae4f44a6146d5ec6afb90",
+      "source_sha256": "2327c6215cb766107575c098bc1ad7e30211d4650799986e503b83bd2f8cf3eb",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 2168861,
+      "original_alpha_bbox": [
+        0,
+        14,
+        1070,
+        1436
+      ],
+      "output_git_blob": "920877019fa100bbcdbe040676f5f7205ea19e00",
+      "output_sha256": "e710811c7b9a4bfc1d91ca3199a1703248e3abb93561cd6f526f4d8bf71da039",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 279294,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        59,
+        852,
+        1143
+      ],
+      "fully_transparent_fraction": 0.490851,
+      "fully_opaque_fraction": 0.001052,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 1.0,
+        "face_region_mean_abs_rgb_delta": 0.0,
+        "body_region_mean_abs_rgb_delta": 0.0
+      }
+    },
+    {
+      "id": "lisbon_singer_smile",
+      "path": "godot-games/sea-ledger/assets/love/lisbon_singer_smile.webp",
+      "source_git_blob": "54c3a8ff61a40900cb5048143a750da311537511",
+      "source_sha256": "4dd656cf24d38cf4add160bfafbbf2eec77799ebd7a18bd16380f052e34ede30",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 2052432,
+      "original_alpha_bbox": [
+        0,
+        13,
+        1057,
+        1448
+      ],
+      "output_git_blob": "51e9e2e008b9321718aaaf84133bef2dffbc9e1e",
+      "output_sha256": "47203cc278953fe719ae5e36417fcedc9ec7280a7c89ab86cac7e3d066b6d598",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 245280,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        58,
+        842,
+        1152
+      ],
+      "fully_transparent_fraction": 0.48892,
+      "fully_opaque_fraction": 0.001677,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 0.98469,
+        "face_region_mean_abs_rgb_delta": 10.889,
+        "body_region_mean_abs_rgb_delta": 9.902
+      }
+    },
+    {
+      "id": "lisbon_singer_shy",
+      "path": "godot-games/sea-ledger/assets/love/lisbon_singer_shy.webp",
+      "source_git_blob": "8739ebe66875e31b10655334a1d734618b8a33fe",
+      "source_sha256": "ab383bfeb6394ef425fecfd32e35ee351430621ed7faf6aca342787647ea9271",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 1936948,
+      "original_alpha_bbox": [
+        0,
+        0,
+        1058,
+        1448
+      ],
+      "output_git_blob": "00818a0ad7f92f18e94017f6f1bff8dd1a0b3e26",
+      "output_sha256": "c1bd994aa56b7a1f087278f6686f639d3db7349f3319945011d744f71d29cae6",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 221076,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        48,
+        843,
+        1152
+      ],
+      "fully_transparent_fraction": 0.480854,
+      "fully_opaque_fraction": 0.001058,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 0.97502,
+        "face_region_mean_abs_rgb_delta": 21.432,
+        "body_region_mean_abs_rgb_delta": 15.464
+      }
+    },
+    {
+      "id": "lisbon_singer_sad",
+      "path": "godot-games/sea-ledger/assets/love/lisbon_singer_sad.webp",
+      "source_git_blob": "e5c6bf857c1b6fca8a92bbc165f4e34b63ec60d9",
+      "source_sha256": "04b9a227a55120fe2c5f97625829c955fe8fb38f90a46a40488925367c7a3522",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 2012297,
+      "original_alpha_bbox": [
+        0,
+        10,
+        1066,
+        1448
+      ],
+      "output_git_blob": "be0166e7d8c32c93a387be78e48182d04c346e78",
+      "output_sha256": "d1b0264c7adf0b6852fb776aa24796b70b4a5b78042772479cb747dff051b969",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 238978,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        56,
+        849,
+        1152
+      ],
+      "fully_transparent_fraction": 0.486409,
+      "fully_opaque_fraction": 0.001619,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 0.98023,
+        "face_region_mean_abs_rgb_delta": 12.517,
+        "body_region_mean_abs_rgb_delta": 10.428
+      }
+    },
+    {
+      "id": "venice_mask_calm",
+      "path": "godot-games/sea-ledger/assets/love/venice_mask_calm.webp",
+      "source_git_blob": "81ca7a02dcb9f3b2945134315243484954edd40c",
+      "source_sha256": "deb58e184b234a4062e16c5c006f7c4566e0d965c6f01326ecf44d788638da61",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 2161460,
+      "original_alpha_bbox": [
+        0,
+        11,
+        1071,
+        1448
+      ],
+      "output_git_blob": "a6424aaf96bc26c1a66081f316f5bfe5042e7c0b",
+      "output_sha256": "9d4cb1809d83ea72a7e12304f4e69caafa6e54f4e29c8c3d1d79cb0927cd41fe",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 270624,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        56,
+        853,
+        1152
+      ],
+      "fully_transparent_fraction": 0.463938,
+      "fully_opaque_fraction": 0.000747,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 1.0,
+        "face_region_mean_abs_rgb_delta": 0.0,
+        "body_region_mean_abs_rgb_delta": 0.0
+      }
+    },
+    {
+      "id": "venice_mask_smile",
+      "path": "godot-games/sea-ledger/assets/love/venice_mask_smile.webp",
+      "source_git_blob": "bf8b3d1e831d613b2d48725a9f37c1d060b53a3e",
+      "source_sha256": "8dacb23b216583d100c13b3269c25dd17f36ceef37838e77223cd1fd6d2b4ea0",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 2040783,
+      "original_alpha_bbox": [
+        0,
+        11,
+        1072,
+        1448
+      ],
+      "output_git_blob": "40546ce90c3ea77a7146503405fa674c4961d692",
+      "output_sha256": "5fb05ea82f87a9c4470f44742f15038234944cc396a853817484aa0e2225d30b",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 211678,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        56,
+        854,
+        1152
+      ],
+      "fully_transparent_fraction": 0.464155,
+      "fully_opaque_fraction": 0.000746,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 0.99082,
+        "face_region_mean_abs_rgb_delta": 10.701,
+        "body_region_mean_abs_rgb_delta": 7.647
+      }
+    },
+    {
+      "id": "venice_mask_shy",
+      "path": "godot-games/sea-ledger/assets/love/venice_mask_shy.webp",
+      "source_git_blob": "efbb860c2e0524f10c41ab119637ea8ed02be496",
+      "source_sha256": "77ab80c2a02f0c6b55877c523d0d077d0212dff065ddb7cb3aa8be72e012c271",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 1917370,
+      "original_alpha_bbox": [
+        0,
+        10,
+        1075,
+        1448
+      ],
+      "output_git_blob": "eee0a576172c2ec9099c40353908152b6bcc5dd9",
+      "output_sha256": "577f07a6511c574029782be90dc3db31e278106879d8eadabbeb8db1c810459d",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 195582,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        55,
+        856,
+        1152
+      ],
+      "fully_transparent_fraction": 0.463588,
+      "fully_opaque_fraction": 0.000812,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 0.98856,
+        "face_region_mean_abs_rgb_delta": 17.986,
+        "body_region_mean_abs_rgb_delta": 9.853
+      }
+    },
+    {
+      "id": "venice_mask_sad",
+      "path": "godot-games/sea-ledger/assets/love/venice_mask_sad.webp",
+      "source_git_blob": "3ba26f9ad75611ea92762840c29d37ffdc291d7b",
+      "source_sha256": "fdac9aba7df58ede385d2488ee1a836fbe6f7d1552a91149d3ac8cd88efba080",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_bytes": 2041421,
+      "original_alpha_bbox": [
+        0,
+        5,
+        1074,
+        1448
+      ],
+      "output_git_blob": "48a396eec053237fa1757f46614b866c1c2c3cbb",
+      "output_sha256": "58d282f3c7a94044084aac00004c10a8c3c15027da449e5915a7342cf25af1f0",
+      "output_dimensions": [
+        900,
+        1200
+      ],
+      "output_bytes": 219564,
+      "output_mode": "RGBA",
+      "alpha_bbox": [
+        36,
+        52,
+        854,
+        1152
+      ],
+      "fully_transparent_fraction": 0.459937,
+      "fully_opaque_fraction": 0.001139,
+      "post_resize_alpha_exact": true,
+      "alignment_diagnostic": {
+        "alpha_iou_vs_calm": 0.98729,
+        "face_region_mean_abs_rgb_delta": 13.255,
+        "body_region_mean_abs_rgb_delta": 9.923
+      }
+    }
+  ]
+}
