@@ -1,0 +1,345 @@
+{
+  "status": "PRIVATE_REVIEW_ONLY_NO_RUNTIME_NO_MERGE",
+  "source_main": "41bb240962fa5e22fd16eec94d1b4b772897c6c0",
+  "shader_git_blob": "5e24579e7087f822aee5be49239f56aac06abad7",
+  "source_manifest": "1d2310211cfe35038bd2e36695904a024bdecf25",
+  "notes": [
+    "Exact source GLBs have POSITION-only named cloth primitives; no original COLOR_0, TEXCOORD or material is overwritten. Original binary bytes and JSON except added mask are preserved.",
+    "Galleon/Manila use source rig vertex proximity; three others use exact point-to-rig triangle distance, with all cloth vertices within .16 of actual rig triangles fixed. Treasure 4 battened components, 502 source vertices within threshold fixed and 301 movable; boundaries also fixed.",
+    "Previously executed separate generators restored verbatim from persisted artifacts after environment reset. No unified generator or rerun is claimed. No CI, production runtime, full collision sweep, mobile FPS or release approval."
+  ],
+  "vessels": {
+    "galleon": {
+      "source_git_blob": "480f0530d2bb12c213070ddee10181ce5b8576f3",
+      "candidate_sha256": "94266878098d92771f4321fa18d82e92f63e4b497fe2f024f389587d827a683c",
+      "source_bin_bytes_exact": 1190880,
+      "original_json_except_append_mask_exact": true,
+      "native_node_count": 44,
+      "native_triangles_exact": 61894,
+      "nodes": [
+        {
+          "node": "galleon_sails_sail",
+          "source_vertices": 2004,
+          "source_zero": 1047,
+          "native_vertices": 4999,
+          "native_zero": 3046,
+          "max_position_match_distance": 6.805006046193967e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 9,
+          "max_source_weight_quantized_to_zero": 0.0038783205673098564
+        },
+        {
+          "node": "galleon_sails_sailbright",
+          "source_vertices": 210,
+          "source_zero": 57,
+          "native_vertices": 216,
+          "native_zero": 63,
+          "max_position_match_distance": 6.667885246187279e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 0,
+          "max_source_weight_quantized_to_zero": 0
+        }
+      ],
+      "render_changed_pixels": {
+        "fresh_calm__aged_calm": 61485,
+        "aged_calm__aged_wind_a": 54913,
+        "aged_wind_a__aged_wind_b": 53331,
+        "aged_wind_b__aged_reverse": 56408,
+        "aged_calm__aged_reduced": 0,
+        "fixed_0__fixed_1": 0
+      },
+      "native_Godot": "4.3.stable.official.77dcf97d8",
+      "shader_git_blob": "5e24579e7087f822aee5be49239f56aac06abad7",
+      "status": "PRIVATE REVIEW ONLY; source shape and historic quality remain HOLD; no collision sweep or live game changes"
+    },
+    "manila_galleon": {
+      "source_git_blob": "78abeedcad0d35b5526ba452dd0a0a1fa783c39d",
+      "candidate_sha256": "a4f2956142721f024d57ac926a4034923d19002b10ef62bebb59f235bb0fd2e0",
+      "source_bin_bytes_exact": 1157472,
+      "original_json_except_append_mask_exact": true,
+      "native_node_count": 42,
+      "native_triangles_exact": 60126,
+      "nodes": [
+        {
+          "node": "manila_galleon_sails_sail",
+          "source_vertices": 2004,
+          "source_zero": 1042,
+          "native_vertices": 5097,
+          "native_zero": 3078,
+          "max_position_match_distance": 6.925264743746421e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 6,
+          "max_source_weight_quantized_to_zero": 0.003041574964299798
+        },
+        {
+          "node": "manila_galleon_sails_sailbright",
+          "source_vertices": 210,
+          "source_zero": 57,
+          "native_vertices": 210,
+          "native_zero": 57,
+          "max_position_match_distance": 6.789774024304191e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 0,
+          "max_source_weight_quantized_to_zero": 0
+        }
+      ],
+      "render_changed_pixels": {
+        "fresh_calm__aged_calm": 74882,
+        "aged_calm__aged_wind_a": 67401,
+        "aged_wind_a__aged_wind_b": 65611,
+        "aged_wind_b__aged_reverse": 68931,
+        "aged_calm__aged_reduced": 0,
+        "fixed_0__fixed_1": 0
+      },
+      "native_Godot": "4.3.stable.official.77dcf97d8",
+      "shader_git_blob": "5e24579e7087f822aee5be49239f56aac06abad7",
+      "status": "PRIVATE REVIEW ONLY; source shape and historic quality remain HOLD; no collision sweep or live game changes"
+    },
+    "chola_warship": {
+      "source_git_blob": "eb78f48b75837010be72f64c03e4c515d9eccb81",
+      "candidate_sha256": "7ba9cc27af5de690044239692def06f7e329548964319538d392bbcc6d194a34",
+      "source_bin_bytes_exact": 858972,
+      "original_json_except_append_mask_exact": true,
+      "native_node_count": 39,
+      "native_triangles_exact": 44829,
+      "nodes": [
+        {
+          "node": "chola_warship_sails_sail",
+          "source_vertices": 808,
+          "source_zero": 415,
+          "native_vertices": 1934,
+          "native_zero": 1155,
+          "max_position_match_distance": 6.801962370611318e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 18,
+          "max_source_weight_quantized_to_zero": 0.002962078433483839
+        }
+      ],
+      "render_changed_pixels": {
+        "fresh_calm__aged_calm": 55094,
+        "aged_calm__aged_wind_a": 48173,
+        "aged_wind_a__aged_wind_b": 47427,
+        "aged_wind_b__aged_reverse": 48769,
+        "aged_calm__aged_reduced": 0,
+        "fixed_0__fixed_1": 0
+      },
+      "native_Godot": "4.3.stable.official.77dcf97d8",
+      "shader_git_blob": "5e24579e7087f822aee5be49239f56aac06abad7",
+      "status": "PRIVATE REVIEW ONLY; source shape and historic quality remain HOLD; no collision sweep or live game changes",
+      "component_mask_report": [
+        {
+          "node": "chola_warship_sails_sail",
+          "component": 0,
+          "style": "square",
+          "vertices": 299,
+          "boundary": 68,
+          "movable": 123,
+          "max_weight": 0.9315584309392028,
+          "rig_surface_near": 118,
+          "rig_surface_min": 0.00007400283332786445,
+          "rig_surface_max": 1.0835373313308965,
+          "n": [
+            0.9999980330467224,
+            -0.0019817170687019825
+          ]
+        },
+        {
+          "node": "chola_warship_sails_sail",
+          "component": 1,
+          "style": "square",
+          "vertices": 299,
+          "boundary": 68,
+          "movable": 121,
+          "max_weight": 0.9546912262792039,
+          "rig_surface_near": 122,
+          "rig_surface_min": 0.00008054345234182004,
+          "rig_surface_max": 1.1064665765654633,
+          "n": [
+            0.999996542930603,
+            -0.0026198963169008493
+          ]
+        },
+        {
+          "node": "chola_warship_sails_sail",
+          "component": 2,
+          "style": "lateen",
+          "vertices": 210,
+          "boundary": 57,
+          "movable": 149,
+          "max_weight": 1,
+          "rig_surface_near": 39,
+          "rig_surface_min": 1.0902865020497236e-8,
+          "rig_surface_max": 4.256399974249484,
+          "n": [
+            0.14622056484222412,
+            0.9892520308494568
+          ]
+        }
+      ]
+    },
+    "pattamar": {
+      "source_git_blob": "78519d0080a7591d00681f27d33306d6f591906e",
+      "candidate_sha256": "59307b4ef5b8e279057874425bb40c11d6864b2065f42d409d16ab5e534345e9",
+      "source_bin_bytes_exact": 740688,
+      "original_json_except_append_mask_exact": true,
+      "native_node_count": 28,
+      "native_triangles_exact": 38606,
+      "nodes": [
+        {
+          "node": "pattamar_sails_sail",
+          "source_vertices": 420,
+          "source_zero": 121,
+          "native_vertices": 431,
+          "native_zero": 130,
+          "max_position_match_distance": 6.537017304231511e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 1,
+          "max_source_weight_quantized_to_zero": 0.002309744246304035
+        }
+      ],
+      "render_changed_pixels": {
+        "fresh_calm__aged_calm": 48760,
+        "aged_calm__aged_wind_a": 43681,
+        "aged_wind_a__aged_wind_b": 42414,
+        "aged_wind_b__aged_reverse": 44658,
+        "aged_calm__aged_reduced": 0,
+        "fixed_0__fixed_1": 0
+      },
+      "native_Godot": "4.3.stable.official.77dcf97d8",
+      "shader_git_blob": "5e24579e7087f822aee5be49239f56aac06abad7",
+      "status": "PRIVATE REVIEW ONLY; source shape and historic quality remain HOLD; no collision sweep or live game changes",
+      "component_mask_report": [
+        {
+          "node": "pattamar_sails_sail",
+          "component": 0,
+          "style": "lateen",
+          "vertices": 210,
+          "boundary": 57,
+          "movable": 150,
+          "max_weight": 1,
+          "rig_surface_near": 44,
+          "rig_surface_min": 1.4787610381006432e-17,
+          "rig_surface_max": 3.1923001036129466,
+          "n": [
+            -0.13530704379081726,
+            0.9908037185668945
+          ]
+        },
+        {
+          "node": "pattamar_sails_sail",
+          "component": 1,
+          "style": "lateen",
+          "vertices": 210,
+          "boundary": 57,
+          "movable": 149,
+          "max_weight": 1,
+          "rig_surface_near": 45,
+          "rig_surface_min": 6.4293957279179475e-18,
+          "rig_surface_max": 3.192300103618537,
+          "n": [
+            0.13530704379081726,
+            0.9908037185668945
+          ]
+        }
+      ]
+    },
+    "treasure_ship": {
+      "source_git_blob": "c5eaae54de085d3e1797b5dd71c2feaca7bb4acd",
+      "candidate_sha256": "f2cfc381461629a0093aff2e6ff0ea2a5e74aac25309b300f3b7fc98d99158a9",
+      "source_bin_bytes_exact": 1064568,
+      "original_json_except_append_mask_exact": true,
+      "native_node_count": 39,
+      "native_triangles_exact": 55540,
+      "nodes": [
+        {
+          "node": "treasure_ship_sails_ivory",
+          "source_vertices": 836,
+          "source_zero": 535,
+          "native_vertices": 1172,
+          "native_zero": 848,
+          "max_position_match_distance": 7.045360197234e-14,
+          "native_required_anchor_became_movable": 0,
+          "extra_fixed_native_quantization": 67,
+          "max_source_weight_quantized_to_zero": 0.002540443791076541
+        }
+      ],
+      "render_changed_pixels": {
+        "fresh_calm__aged_calm": 78880,
+        "aged_calm__aged_wind_a": 59031,
+        "aged_wind_a__aged_wind_b": 60352,
+        "aged_wind_b__aged_reverse": 61860,
+        "aged_calm__aged_reduced": 0,
+        "fixed_0__fixed_1": 0
+      },
+      "native_Godot": "4.3.stable.official.77dcf97d8",
+      "shader_git_blob": "5e24579e7087f822aee5be49239f56aac06abad7",
+      "status": "PRIVATE REVIEW ONLY; source shape and historic quality remain HOLD; no collision sweep or live game changes",
+      "component_mask_report": [
+        {
+          "node": "treasure_ship_sails_ivory",
+          "component": 0,
+          "style": "battened",
+          "vertices": 209,
+          "boundary": 56,
+          "movable": 75,
+          "max_weight": 1,
+          "rig_surface_near": 125,
+          "rig_surface_min": 0.0008527763747409822,
+          "rig_surface_max": 1.5769750094817043,
+          "n": [
+            -0.019944513216614723,
+            0.9998010993003845
+          ]
+        },
+        {
+          "node": "treasure_ship_sails_ivory",
+          "component": 1,
+          "style": "battened",
+          "vertices": 209,
+          "boundary": 56,
+          "movable": 78,
+          "max_weight": 1,
+          "rig_surface_near": 123,
+          "rig_surface_min": 0.0008528836108745841,
+          "rig_surface_max": 1.5126083157733068,
+          "n": [
+            -0.01994451694190502,
+            0.9998010993003845
+          ]
+        },
+        {
+          "node": "treasure_ship_sails_ivory",
+          "component": 2,
+          "style": "battened",
+          "vertices": 209,
+          "boundary": 56,
+          "movable": 75,
+          "max_weight": 1,
+          "rig_surface_near": 127,
+          "rig_surface_min": 0.0006297508800079207,
+          "rig_surface_max": 1.4661498868537397,
+          "n": [
+            -0.019944515079259872,
+            0.9998010993003845
+          ]
+        },
+        {
+          "node": "treasure_ship_sails_ivory",
+          "component": 3,
+          "style": "battened",
+          "vertices": 209,
+          "boundary": 56,
+          "movable": 73,
+          "max_weight": 1,
+          "rig_surface_near": 127,
+          "rig_surface_min": 0.0008527798642884379,
+          "rig_surface_max": 1.5476051196664709,
+          "n": [
+            -0.019944511353969574,
+            0.9998010993003845
+          ]
+        }
+      ]
+    }
+  }
+}
