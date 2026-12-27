@@ -821,6 +821,11 @@ func _smoke_life() -> Array:
 	F.shop_go()
 	G.port_id = "london"
 	var mk: Array = F.shop_make("r_cloth_wool", 2)
+	var snd: Array = Sfx.want()
+	var no_file: Array = ["title", "battle", "home", "tavern", "sea", "storm", "wild", "sad", "win", "lose", "amb_sea", "amb_port", "amb_storm", "amb_tavern", "amb_forest", "amb_fire"].filter(func(n): return not ResourceLoader.exists("res://assets/audio/%s.ogg" % n))
+	for g in Sfx.LAND.values() + ["iberia"]:
+		if not ResourceLoader.exists("res://assets/audio/port_%s.ogg" % g): no_file.append(g)
+	check.call("music", no_file.is_empty() and str(snd[0]) != "" and Sfx.streams.has("anvil") and Sfx.streams.has("cannon"), "%s %s" % [snd, no_file])
 	check.call("workshop", packed and mk[0] == "WS_MADE" and int(G.cargo.get("p_cloth_wool", 0)) == 2 and not G.cargo.has("wool") and G.coins == 92 and absf(float(G.basis.p_cloth_wool) - 24.0) < 1e-6 and F.count("craft") == 2, [packed, mk, G.cargo, G.coins, G.basis])
 	# 농사: 부산 논 — 보기·보고·연구·실습(심기→돌보기→거두기→보고)·내 논
 	G.new_game("korea")
@@ -838,6 +843,36 @@ func _smoke_life() -> Array:
 		if steps.count("harvest") == 2: break
 	check.call("farm", steps == ["observe", "report", "study", "permit", "plant", "tend", "harvest", "submit", "open", "plant", "tend", "harvest"] and int(G.cargo.get("rice", 0)) == 2 and F.count("harvest", "rice") == 2, [steps, G.cargo])
 	var back: Dictionary = S.restore(JSON.parse_string(JSON.stringify(G.saga)))
+	# 화면 가운데를 눌러 넘어가는 장면이 정말 넘어가는지(폰에서 의뢰 완료가 막혔던 것)
+	for mode in ["start", "end"]:
+		var qs: Control = load("res://scripts/quest_scene.gd").new()
+		var ql := CanvasLayer.new()
+		ql.layer = 90
+		add_child(ql)
+		ql.add_child(qs)
+		qs.play(Quests.all()[0], mode, [["Q_DONE_MSG", {"name": "x", "r": ""}]] if mode == "end" else [])
+		var eat: Array = qs.find_children("*", "Control", true, false).filter(func(c): return not c is BaseButton and c.mouse_filter != Control.MOUSE_FILTER_IGNORE)
+		check.call("tap through quest " + mode, eat.is_empty() and qs.find_children("*", "Button", true, false).size() == 1, eat)
+		ql.free()
+	# 내 집(원본 Perk.BuyHome·InstallHomeFacility·ToggleHomeDecor)
+	var HM = G.Homes
+	var hk := [G.coins, G.fame, G.discovered.duplicate(), G.saga.get("homes", {}).duplicate(true)]
+	var hp: String = G.start_port(G.nation_id)
+	G.saga["homes"] = {}
+	G.coins = 20000
+	G.fame = 100
+	var h0: bool = str(HM.here(hp).type) == "father" and HM.install_block(hp, "kitchen")[0] == "HM_SLOTS"
+	var h1: Array = HM.buy(hp, "cottage")
+	var h2: Array = HM.buy(hp, "stone_house")   # 8000 - 1500
+	var h3: Array = HM.install(hp, "beehive")
+	var h4: bool = HM.install(hp, "beehive")[0] == "HM_CARDS" and is_equal_approx(HM.perk("sellBonus"), 0.002)
+	G.discovered = {"zoo_elk": true}
+	var h5: bool = HM.toggle(hp, "antler_head")[0] == "HM_ON" and HM.toggle(hp, "kraken_specimen")[0] == "HM_LOCKED" and HM.toggle(hp, "antler_head")[0] == "HM_OFF"
+	check.call("homes", h0 and h1[0] == "HM_BOUGHT" and h2[1].n == 6500 and h3[0] == "HM_BUILT" and h4 and h5 and G.coins == 20000 - 3000 - 6500 - 700, [h0, h1, h2, h3, h4, h5, G.coins])
+	G.coins = hk[0]
+	G.fame = hk[1]
+	G.discovered = hk[2]
+	G.saga["homes"] = hk[3]
 	check.call("life save", int(back.life.harvest["*"]) == 2 and back.farm.parcels.has("busan_rice") and S.restore({"farm": 3, "workshop": {"stage": "licensed"}}).workshop.is_empty(), back.farm)
 	# 입문 의뢰: 동료 영입 → 첫 의뢰 완료 → 다음 단계 열림
 	S.recruit("n_korea")
@@ -1212,6 +1247,14 @@ func _refresh_port_growth(pid: String) -> void:
 	for c in port_growth_root.get_children():   # 짐 상자: 분홍 장난감 색 대신 나무결
 		if str(c.name).begins_with("GrowthCargo"):
 			for m in c.find_children("*", "MeshInstance3D", true, false): m.material_override = load("res://scripts/port_folk.gd").wood()
+		elif str(c.name).begins_with("GrowthBuoy"):   # 1517년에는 쇠 부표가 없다: 물에 뜬 나무 통으로
+			for m in c.find_children("*", "MeshInstance3D", true, false): m.visible = false
+			var F = load("res://scripts/port_folk.gd")
+			var cask := MeshInstance3D.new()
+			cask.mesh = F._thing("cask", "brick")
+			cask.material_override = F._stuff_mat("cask")
+			c.add_child(cask)
+			cask.global_transform = Transform3D(Basis.from_euler(Vector3(0.9, 0.6, 0.35)).scaled(Vector3.ONE * 1.5), c.global_position + Vector3(0, -0.3, 0))
 	rendered_port_level = level
 
 # ---------- 배 ----------
@@ -1512,6 +1555,14 @@ func _toggle_dock() -> void:
 func _open_map() -> void:
 	if is_instance_valid(quay_pilot) and quay_pilot.active:return
 	if market.visible:
+		return
+	# 마을 수업 중에 지도부터 열면 다른 항구에서 고향 이야기가 시작된다.
+	# 기존의 '마을은 여기까지, 바로 출항' 선택으로 수업을 먼저 마친다.
+	if load("res://scripts/village.gd").live():
+		if not docked:
+			_toggle_dock()
+		else:
+			market.open(GameState.port_id)
 		return
 	map_ui.visible = true
 	map_ui.open_map()
@@ -1958,11 +2009,23 @@ func _shot_ui(what: String) -> void:
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
 		return
+	elif what.begins_with("cine_"):   # 촬영: cine_<무대>
+		for hn in [hud_panel, hud_prompt, map_btn, touch, ledger_ui] + hud_face:
+			if hn: hn.visible = false
+		set_physics_process(true)
+		cine(what.trim_prefix("cine_"))
+		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 150
 	elif what.begins_with("room_"):   # 촬영: room_home · room_tavern[_pick]
 		for q: String in GameState.data.Ports:
 			if what.ends_with("_" + q): GameState.port_id = q
 		if not docked: _toggle_dock()
 		var rv: Control = market.open_room(what.get_slice("_", 1))   # room_tavern_<항구>
+		if what.contains("menu"): rv._menu()
+		if what.contains("edit") or what.contains("big"):
+			for c in GameState.Homes.data().decor.slice(0, 14): GameState.Homes.here(GameState.port_id).decor.append(str(c.id))
+			if what.contains("big"): GameState.Homes.here(GameState.port_id).merge({"type": "timber_house", "facilities": {"kitchen": 2, "garden": 2, "map_table": 2, "display_case": 2, "workbench": 1, "beehive": 3}}, true)
+			rv._rebuild()
+		if what.contains("edit"): rv._edit()
 		if what.contains("pick"): rv.pick(["TB_PAIRS", "TB_DUEL", "TB_LINEUP"], func(_i): pass)
 	elif what.begins_with("folk"):   # 촬영: 부두 주민(folk · folk_work · folk_port_<항구> · 끝에 _long 이면 영상)
 		if what.contains("_lv"):
@@ -2144,7 +2207,7 @@ func _shot_ui(what: String) -> void:
 		market.open(GameState.port_id)
 		var wk := what.split("_")
 		GameState.saga["look"] = load("res://scripts/captain_look.gd").pack(load("res://scripts/persona.gd").look("hero/%s_0%d.webp" % [GameState.nation_id, 5 if wk[1] in ["craft", "tend"] else 1]))
-		market._work({"kind": wk[1], "good": wk[2], "from": "timber", "ings": ["fish", "salt", "olive_oil"], "title": "%s · %s" % [L.t("LF_SHOP") if wk[1] == "craft" else L.t("LF_COOK") if wk[1] == "cook" else L.t("FM_" + wk[1].to_upper().replace("ORCHARD", "HARVEST")), GameState.good_name(wk[2])], "life": "harvest", "done": func(): return ["", {}]})
+		market._work({"kind": wk[1], "good": wk[2].replace("-", "_"), "from": "timber", "ings": ["fish", "salt", "olive_oil"], "title": "%s · %s" % [L.t("LF_SHOP") if wk[1] == "craft" else L.t("LF_COOK") if wk[1] == "cook" else L.t("FM_" + wk[1].to_upper().replace("ORCHARD", "HARVEST")), GameState.good_name(wk[2])], "life": "harvest", "done": func(): return ["", {}]})
 		market.get_child(market.get_child_count() - 1).auto = true
 		wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 75
 	elif what.begins_with("site_"):   # 촬영: site_나라_진행(%) — 나라 사업 공사장
@@ -2332,6 +2395,7 @@ func _shot_ui(what: String) -> void:
 		v.open(GameState.Life.fish_start(1) if fishing else GameState.Life.hunt_start(7))
 		for i in 12:
 			await get_tree().process_frame
+		if OS.has_environment("NOCOACH"): v.coach.skip()
 		if what.begins_with("fish_"):
 			v.net.throw(v._hand(), v._sea(v.schools[0].p))
 			v.phase = "fly"
@@ -2349,11 +2413,11 @@ func _shot_ui(what: String) -> void:
 				v._finish()
 				wait = 26
 		elif what == "hunt":
-			v.beasts[0].n.position = Vector3(v.ex.path_x(-4.0) + 2.0, 0, -4.0)
+			v.beasts[0].n.position = Vector3(v.px + 1.5, 0, v.z - 13.0)
 			v.beasts[0].t = 99.0
 			wait = 6
 		elif what == "hunt_kill":
-			v.beasts[0].n.position = Vector3(v.ex.path_x(-6.0) + 2.0, 0, -6.0)
+			v.beasts[0].n.position = Vector3(v.px + 2.0, 0, v.z - 14.0)
 			v._hit(v.beasts[0], true)
 			v.kcam.t = 0.4
 			v.stamp_t = -0.05

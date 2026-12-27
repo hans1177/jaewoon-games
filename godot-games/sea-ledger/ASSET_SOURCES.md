@@ -7,6 +7,8 @@
 | assets/ships/carrack-v5.glb | roblox-games/mare-essentia/assets/naval/carrack-v5.glb | PROJECT_ORIGINAL_ART (절차형 원본 형상) | 아니오 |
 | assets/ships/ship-pirate-small.glb | roblox-games/mare-essentia/assets/naval/ship-pirate-small.glb | 원본 license.json 참조 | 확인 필요 |
 | assets/town/*.glb | roblox-games/mare-essentia/assets/town·naval/ | CC0-1.0 Kenney 기반 가공 등(각 원본 license.json) | 아니오 |
+| assets/audio/*.ogg, assets/sfx/*.ogg | docs/AUDIO.md 표 참조 | CC0-1.0 (곡마다 쪽·지은이 기록) | 아니오 |
+| assets/audio/amb_sea·port·forest·fire.ogg, assets/sfx/*.wav | tools/ambience_gen.py·sfx_gen.py 수식 합성 | 프로젝트 원본 | 아니오 |
 | shaders/ocean.gdshader | 자체 작성 | 프로젝트 원본 | 아니오 |
 | assets/ui/*.png, strip_trade.jpg | roblox-games/mare-essentia/assets/cardart/ui_*.png | PROJECT_ORIGINAL_ART (오너 원본, 드롭박스 입고) | 확인 필요(원본 기록 참조) |
 | assets/ui/chart/chart_anchor.png | roblox-games/mare-essentia/assets/icons/chart_anchor.png (원본 blob 76c3c42b6741c9c9d0c21f634193a45bede8a06b, 승인 SHA256 600e95872531d13d3a57126903d9e985d55479fce34ebc9634a824eff2392338) | PROJECT_ORIGINAL_ART (기존 지도 인터페이스 스프라이트, SOURCES.md c043d022) | 확인 필요(원본 생성 방식 미기록) |

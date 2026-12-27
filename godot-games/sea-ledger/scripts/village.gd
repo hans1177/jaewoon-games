@@ -75,6 +75,7 @@ static func farewell() -> Dictionary:
 	var e: Dictionary = data().end
 	var s := scene({"before": e.pages, "who": ["", "", ""], "title": e.title, "place": "", "mood": e.mood}, false)
 	s["cine"] = "farewell"
+	s["chapter"] = L.t("VL_DAWN")
 	s["last"] = L.t("OP_SAIL")
 	return s
 
@@ -92,15 +93,15 @@ static func job(id: String) -> Array:
 				if l.is_empty() and Lf.data().species.has(q) and Lf.has_beast(q): l = [q]
 			return ["hunt_view", {"ground": Lf.here().ground, "spawns": range(5).map(func(i): return l[i % l.size()]), "duration": 90.0, "lesson": true}]
 		"cook":
-			return ["work_view", {"kind": "cook", "good": "", "ings": ["fish", "salt"], "title": ui("book"), "life": "cook", "lesson": 5, "done": none}]
+			return ["work_view", {"kind": "cook", "good": "", "ings": ["fish", "salt"], "title": L.t("VL_J_COOK"), "life": "cook", "lesson": 5, "done": none}]
 		"farm":
 			var g := "potato"
 			for f in Lf.farm_sites():
 				if str(f.good) != "apple": g = str(f.good)
-			return ["work_view", {"kind": "plant", "good": g, "title": ui("book"), "life": "harvest", "lesson": 5, "done": none}]
+			return ["work_view", {"kind": "plant", "good": g, "title": L.t("VL_J_FARM"), "life": "harvest", "lesson": 5, "done": none}]
 		"orchard":
-			return ["work_view", {"kind": "orchard", "good": "apple", "title": ui("book"), "life": "harvest", "lesson": 5, "done": none}]
+			return ["work_view", {"kind": "orchard", "good": "apple", "title": L.t("VL_J_ORCHARD"), "life": "harvest", "lesson": 5, "done": none}]
 		"craft":
-			return ["work_view", {"kind": "craft", "good": "iron", "from": "iron", "title": ui("book"), "life": "craft", "lesson": 6, "done": none}]
+			return ["work_view", {"kind": "craft", "good": "iron", "from": "iron", "title": L.t("VL_J_CRAFT"), "life": "craft", "lesson": 6, "done": none}]
 		"herd": return ["herd_view", {}]
 	return ["table_duel", {}]

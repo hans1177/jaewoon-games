@@ -409,12 +409,19 @@ static func face_gap(a: Dictionary, b: Dictionary) -> float:
 	return s
 
 
+## 얼굴이 일그러지지 않는 테두리(오너 2026-12-27 17:51): 인종·얼굴형·얼굴본·막대를 다 더한 뒤에 부드럽게 눌러 이 안에 머문다. 없는 것은 0.5
+const LIMIT := {"face_wide": 0.26, "face_long": 0.26, "chin": 0.26, "jaw": 0.32, "jaw_line": 0.35, "forehead": 0.26, "forehead_round": 0.3, "cheek": 0.35, "cheek_full": 0.30, "ear": 0.35, "eye_size": 0.32, "eye_gap": 0.30, "eye_deep": 0.4, "nose_long": 0.40, "nose_wide": 0.42, "asian": 9.0, "african": 9.0}
+static func _hold_in(k: String, v: float) -> float:
+	var b: float = LIMIT.get(k, 0.5)
+	return v * 0.85 if b > 5.0 else b * tanh(v / b)
+
 func _weights() -> Dictionary:
 	var t: Dictionary = TYPES[look.type]
 	var w := {}
 	for src in [t.m, SHAPES[look.shape], look.morph]:
 		for k in src:
 			w[k] = float(w.get(k, 0.0)) + float(src[k])
+	for k in w: w[k] = _hold_in(k, w[k])
 	w["age"] = float(look.age)
 	w["strong"] = float(look.strong)
 	w["thin"] = maxf(0.0, -float(look.build))

@@ -177,8 +177,13 @@ func move(v: float) -> void:
 	play(g, 0.22)
 	pace = clampf(v / (float(clips[g].speed) * scale.x), 0.6, 1.7)
 
+var plain := false   # 폰의 배경 가축. 사냥감·적·곁의 개는 늘 온전히
 func _process(d: float) -> void:
 	if anim == null or d <= 0.0: return
+	if plain:   # 녹화 동작만(관절 풀이가 폰에서 한 마리에 5ms 를 먹던 것)
+		anim.speed_scale = pace
+		_glide()
+		return
 	anim.speed_scale = pace
 	if not _wind.is_empty():
 		_wind[1] -= d

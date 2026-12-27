@@ -141,12 +141,19 @@ func play(q: Dictionary, mode: String, rewards: Array = []) -> void:
 			nx.add_theme_font_size_override("font_size", 14 if nar else 18)
 			nx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			col.add_child(nx)
+	var go := UISkin.button(L.t("QS_GO"), "gold", Vector2(170, 52 if nar else 56))   # 눈에 보이는 단추도 하나(폰에서 진행이 막히던 것, 오너 2026-12-27 17:51)
+	go.size_flags_horizontal = Control.SIZE_SHRINK_END
+	go.pressed.connect(_tap)
 	var hint := Label.new()
 	hint.text = L.t("QS_TAP")
 	hint.add_theme_color_override("font_color", Color(0.8, 0.75, 0.65, 0.8))
 	hint.add_theme_font_size_override("font_size", 12 if nar else 15)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.visible = false
 	col.add_child(hint)
+	col.add_child(go)
+	for c in find_children("*", "Control", true, false):   # 덮개·판이 누름을 먹지 않게: 어디를 눌러도 넘어간다
+		if not c is BaseButton: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Sfx.play("paper" if mode == "start" else "win", -3.0)
 
 
@@ -162,14 +169,17 @@ func _process(d: float) -> void:
 		full = true
 
 
-func _gui_input(ev: InputEvent) -> void:
-	if (ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed):
-		if not full:
-			full = true
-			body.visible_characters = -1
-		else:
-			queue_free()
+func _gui_input(ev: InputEvent) -> void:   # 손가락도 마우스 누름으로 들어온다(둘 다 받으면 한 번 눌러 두 번 넘어간다)
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		_tap()
 		accept_event()
+
+
+func _tap() -> void:
+	if not full:
+		full = true
+		body.visible_characters = -1
+	else: queue_free()
 
 
 ## 테스트·촬영용: 글자 다 보이게

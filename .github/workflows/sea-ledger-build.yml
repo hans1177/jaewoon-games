@@ -153,7 +153,7 @@ jobs:
       - name: Glyph check (no tofu boxes)
         run: python3 -m pip install -q --break-system-packages fonttools==4.55.3 && python3 "$PROJ/tools/glyph_check.py" | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Resource, study, craft, building links (no orphan content)
-        run: cd "$PROJ" && (python3 tools/link_check.py && python3 tools/catalog.py && python3 tools/building_stages.py && python3 tools/faith.py && python3 tools/countries.py && python3 tools/port_plots.py) | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
+        run: cd "$PROJ" && (python3 tools/link_check.py && python3 tools/catalog.py && python3 tools/building_stages.py && python3 tools/faith.py && python3 tools/countries.py && python3 tools/tavern_menu.py && python3 tools/port_plots.py) | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Voyage event smoke test (33 kinds)
         run: timeout 120 "$GD" --headless --path "$PROJ" -- --test-events 2>&1 | grep -E 'SMOKE|SCRIPT ERROR|^BAD|^BROKEN' | tee -a "$GITHUB_STEP_SUMMARY"; test "${PIPESTATUS[0]}" = 0
       - name: Playtest bot (prologue per nation, report only)

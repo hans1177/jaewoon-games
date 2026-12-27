@@ -6,6 +6,20 @@ signal finished(result: Dictionary)
 const Net = preload("res://scripts/net_cloth.gd")
 const MODEL := {"청어": "zoo_herring", "정어리": "zoo_herring", "대구": "zoo_cod", "고등어": "zoo_mackerel", "연어": "zoo_salmon", "참치": "zoo_tuna", "가다랑어": "zoo_tuna", "만새기": "zoo_mahi", "도미": "zoo_mackerel", "농어": "zoo_cod", "조기": "zoo_mackerel"}
 const HAUL := 3.3
+const Pad = preload("res://scripts/play_pad.gd")
+const Coach = preload("res://scripts/coach.gd")
+var pad: Pad
+var coach: Coach
+var casts := 0
+var pulled := 0.0
+
+## 어종마다 다른 떼(오너 2026-12-27 18:28). 잡히는 수와 보상은 원판 그대로, 그림자의 크기·수·깊이·빠르기·버릇만 다르다.
+##  [몸길이, 그림자 배수, 떼 너비, 빠르기, 물속 깊이(옅음), 꺾는 정도, 튀어오름, 물낯 빛]
+const WAY := {"정어리": [0.55, 9, 1.25, 2.6, 0.0, 2.0, 0.5, "4d7d96"], "청어": [0.65, 8, 1.3, 2.2, 0.0, 1.5, 0.4, "4d7d96"], "고등어": [0.8, 6, 1.2, 3.6, 0.0, 1.1, 0.5, "2f6f78"], "조기": [0.75, 5, 1.0, 1.7, 0.25, 0.8, 0.15, "8a7a4a"],
+	"대구": [1.35, 3, 1.1, 1.2, 0.45, 0.5, 0.0, ""], "도미": [0.95, 4, 0.9, 1.4, 0.2, 0.7, 0.1, "8d4a48"], "농어": [1.15, 3, 1.0, 2.0, 0.1, 0.9, 0.3, ""], "연어": [1.2, 4, 0.8, 3.0, 0.0, 0.35, 1.5, "7d5a5a"],
+	"참치": [2.1, 2, 1.5, 4.8, 0.1, 0.25, 0.35, "20405e"], "가다랑어": [1.3, 4, 1.3, 4.4, 0.0, 0.45, 0.6, "20405e"], "만새기": [1.6, 2, 1.0, 3.4, 0.0, 1.0, 0.9, "3f8a5a"]}
+static func way(k: String) -> Array: return WAY.get(k, [1.0, 5, 1.0, 2.5, 0.0, 0.9, 0.35, ""])
+
 
 var run: Dictionary
 var main: Node3D
@@ -42,6 +56,7 @@ func open(r: Dictionary) -> void:
 	main = get_tree().current_scene
 	main.cine("fish")
 	main.cinema.director = _camera
+	load("res://scripts/quiet.gd").hush(self, get_tree().root, true)   # 휴대폰에서 끊기지 않게
 	stage = Node3D.new()
 	main.add_child(stage)
 	net = Net.new()
@@ -68,6 +83,53 @@ func open(r: Dictionary) -> void:
 	add_child(quit)
 	ptr = get_viewport_rect().size * 0.5
 	_say(str(r.sea))
+	pad = Pad.new()
+	pad.stick = false
+	pad.look_drag = false
+	pad.keys = [{"id": "act", "label": "PP_THROW", "icon": "throw", "at": Vector2(170 if nar else 150, 96), "r": 54, "joy": JOY_BUTTON_A, "key": KEY_SPACE}]
+	pad.down.connect(func(_id):
+		pulling = true
+		if phase == "aim": _throw())
+	pad.up.connect(func(_id): pulling = false)
+	add_child(pad)
+	coach = Coach.new()
+	add_child(coach)
+	var ask := UISkin.button("?", "paper", Vector2(52, 52))
+	ask.anchor_left = 1.0
+	ask.anchor_right = 1.0
+	ask.offset_left = -186
+	ask.offset_right = -134
+	ask.offset_top = 12
+	ask.pressed.connect(_teach)
+	add_child(ask)
+	if not Coach.seen("fish") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
+
+
+## 한 수 배우기: 떼 위에 던지기 → 가라앉기 기다리기 → 눈금 맞춰 당기기
+func _teach() -> void:
+	if phase == "deck" or coach.active(): return
+	var o := {"c": casts, "p": pulled}
+	coach.start("fish", [
+		{"say": "CF_THROW", "at": _near_school, "done": func(): return casts > o.c},
+		{"say": "CF_PULL", "glow": "act", "done": func(): return pulled - o.p > 1.2 or phase == "aim" and casts > o.c and pulled > o.p},
+		{"say": "CF_GREEN", "info": true},
+		{"say": "CF_BIG", "info": true}], L.t("CO_FISHER"), load("res://scripts/hunt_view.gd")._coach_face("fisher"), pad)
+
+
+func _near_school() -> Vector2:   # 가장 가까운 물고기 떼의 화면 자리
+	var cam: Camera3D = main.cam
+	var best := size * Vector2(0.5, 0.55)
+	var bd := 1e9
+	for s in schools:
+		if not s.live or s.done: continue
+		var p := _sea(s.p)
+		if cam.is_position_behind(p): continue
+		var q := cam.unproject_position(p) * size / Vector2(get_viewport().get_visible_rect().size)
+		var dd := q.distance_to(size * 0.5)
+		if dd < bd and Rect2(Vector2.ZERO, size).grow(-30).has_point(q):
+			bd = dd
+			best = q
+	return best
 
 
 func _water(x: float, z: float) -> float:
@@ -104,12 +166,14 @@ func _enter(s: Dictionary) -> void:
 	s.live = true
 	s.born = t
 	s.p = Vector2(randf_range(11, 25), randf_range(-13, 13))
-	s.v = randf_range(1.6, 3.4)
+	var w := way(str(s.kind))
+	s.v = float(w[3]) * randf_range(0.85, 1.15)
 	var dark := StandardMaterial3D.new()
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dark.albedo_color = Color(0.02, 0.07, 0.11, 0.62)
-	for k in int(s.n) * 5:
+	dark.albedo_color = Color(0.02, 0.07, 0.11, 0.66 - 0.55 * float(w[4]))
+	if str(w[7]) != "": dark.albedo_color = Color(dark.albedo_color.lerp(Color(str(w[7])), 0.35), dark.albedo_color.a)
+	for k in int(s.n) * int(w[1]):
 		var m := MeshInstance3D.new()
 		var q := SphereMesh.new()
 		q.radius = 0.5
@@ -118,15 +182,16 @@ func _enter(s: Dictionary) -> void:
 		q.rings = 4
 		m.mesh = q
 		m.material_override = dark
-		m.scale = Vector3(0.26, 0.03, randf_range(0.8, 1.15))
+		m.scale = Vector3(0.26, 0.03 / float(w[0]), randf_range(0.85, 1.12)) * float(w[0])
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		stage.add_child(m)
-		s.fish.append([m, randf() * TAU, randf_range(0.4, 2.3), randf_range(0.6, 1.4)])
+		s.fish.append([m, randf() * TAU, randf_range(0.4, 2.3) * float(w[2]), randf_range(0.6, 1.4)])
 
 
 func _swim(s: Dictionary, d: float) -> void:
 	s.fear = maxf(0.0, s.fear - d * 0.35)
-	s.a += (sin(t * 0.6 + s.i * 2.1) * 0.9 + 0.25) * d
+	var w0 := way(str(s.kind))
+	s.a += (sin(t * 0.6 + s.i * 2.1) * 0.9 + 0.25) * float(w0[5]) * d
 	var v: Vector2 = Vector2.from_angle(s.a) * float(s.v) * (1.0 + s.fear * 2.2)
 	s.p += v * d
 	if s.p.x < 9.0 or s.p.x > 29.0 or absf(s.p.y) > 17.0:   # 어장 가운데로 되돌아옴
@@ -138,9 +203,13 @@ func _swim(s: Dictionary, d: float) -> void:
 		var w := _sea(s.p + off)
 		var m: MeshInstance3D = f[0]
 		m.position = w + Vector3(0, 0.10, 0)
-		m.rotation.y = -(f[1] + PI * 0.5) - main.ship_heading + sin(t * 9.0 + f[1]) * 0.25
+		if float(w0[3]) >= 2.9:   # 빨리 헤엄치는 종은 떼가 한 방향으로 달린다
+			off = Vector2(cos(f[2] * 7.0 + f[3] * 9.0), sin(f[2] * 5.0 + f[3] * 11.0)) * f[2] * (1.0 + s.fear * 0.7) + Vector2.from_angle(s.a) * sin(f[1] * 0.7) * 0.5
+			m.position = _sea(s.p + off) + Vector3(0, 0.10, 0)
+			m.rotation.y = s.a - PI * 0.5 - main.ship_heading + sin(t * (9.0 + 4.0 / float(w0[0])) + f[1]) * 0.18
+		else: m.rotation.y = -(f[1] + PI * 0.5) - main.ship_heading + sin(t * 9.0 / sqrt(float(w0[0])) + f[1]) * 0.25
 		m.transparency = 1.0 - fade
-	if randf() < d * 0.35:   # 떼가 있는 곳에서 한 마리가 튀어오름
+	if randf() < d * float(w0[6]):   # 떼가 있는 곳에서 한 마리가 튀어오름
 		_leap(_sea(s.p + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5))), str(s.kind))
 
 
@@ -164,7 +233,7 @@ func _model(kind: String, long: float) -> Node3D:
 func _leap(at: Vector3, kind: String) -> void:
 	if jumps.size() > 5:
 		return
-	var n := _model(kind, 1.1)
+	var n := _model(kind, clampf(float(way(kind)[0]) * 1.1, 0.75, 1.9))
 	stage.add_child(n)
 	var a := randf() * TAU
 	jumps.append({"n": n, "o": at, "v": Vector3(cos(a) * 2.2, 5.2, sin(a) * 2.2), "t": 0.0, "a": a})
@@ -213,6 +282,7 @@ func _throw() -> void:
 	p.y = _water(p.x, p.z)
 	net.throw(from, p)
 	phase = "fly"
+	casts += 1
 	cur = {}
 	Sfx.play("whoosh")
 
@@ -245,7 +315,7 @@ func _land() -> void:
 			(f[0] as Node3D).queue_free()
 		cur.fish = []
 		for k in int(cur.n):
-			var n := _model(str(cur.kind), 1.15)
+			var n := _model(str(cur.kind), clampf(float(way(str(cur.kind))[0]) * 1.1, 0.8, 1.9))
 			stage.add_child(n)
 			bag.append([n, randf() * TAU, randf_range(0.5, 1.5)])
 	phase = "haul"
@@ -313,8 +383,12 @@ func _process(d: float) -> void:
 	shake = maxf(0.0, shake - d * 1.5)
 	if phase == "deck":
 		return
-	left -= d
+	if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
 	spent += d
+	if phase == "haul" and pulling: pulled += d
+	pad.keys[0].label = "PP_PULL" if phase == "haul" else "PP_THROW"
+	pad.keys[0].icon = "pull" if phase == "haul" else "throw"
+	if pad.move.length() > 0.05: ptr = (ptr + pad.move * Vector2(1, -1) * size.y * 0.75 * d).clamp(Vector2(20, size.y * 0.2), size - Vector2(20, 20))   # 패드·글쇠로 겨누기
 	net.hand = _hand()
 	for s in schools:
 		if s.live and not s.done:
@@ -356,14 +430,14 @@ func _draw_hud() -> void:
 		hud.draw_arc(Vector2.ZERO, 20 * pulse, 0, TAU, 30, Color(1, 0.80, 0.40, 0.9), 2.0, true)
 		hud.draw_set_transform(Vector2.ZERO)
 	elif phase == "haul" and not cur.is_empty():   # 밧줄 힘 눈금(세로)
-		var r := Rect2(s.x * 0.90, s.y * 0.26, 26, s.y * 0.48)
+		var r := Rect2(s.x * 0.94, s.y * 0.26, 26, s.y * 0.48)
 		hud.draw_rect(r.grow(4), Color(0.12, 0.07, 0.03, 0.85))
 		hud.draw_rect(r, Color(0.42, 0.20, 0.12))
 		var zc := r.end.y - _zone() * r.size.y
 		hud.draw_rect(Rect2(r.position.x, zc - 0.17 * r.size.y, r.size.x, 0.34 * r.size.y), Color(0.36, 0.62, 0.30))
 		var y := r.end.y - tension * r.size.y
 		hud.draw_rect(Rect2(r.position.x - 9, y - 4, r.size.x + 18, 8), Color(1, 0.90, 0.60))
-		_text(L.t("FV_PULL"), Vector2(s.x * 0.90 - 6, r.position.y - 14), ts - 7, Color(1, 0.94, 0.80), true)
+		_text(L.t("FV_PULL"), Vector2(s.x * 0.94 - 6, r.position.y - 14), ts - 7, Color(1, 0.94, 0.80), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
 	if msg_t > 0.0:
@@ -379,6 +453,7 @@ func _text(tx: String, p: Vector2, n: int, c: Color, mid := false) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and pad.held("act"): return   # 단추를 누른 손가락은 바다를 누른 것이 아니다
 	if e is InputEventMouseMotion:
 		ptr = e.position
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -394,6 +469,8 @@ func _finish() -> void:
 	if phase == "deck":
 		return
 	phase = "deck"
+	pad.visible = false
+	coach.visible = false
 	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not run.get("lesson", false) else {"n": hauls.size(), "goods": {}, "lost": 0}   # 배우는 판은 물건이 생기지 않는다
 	var count := 0
 	for h in hauls:

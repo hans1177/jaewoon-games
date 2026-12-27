@@ -173,7 +173,8 @@ static func world(parent: Control) -> SubViewport:
 	var box := SubViewportContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.stretch = true
-	box.stretch_shrink = 2 if nar else 1
+	box.stretch_shrink = 1
+	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # 폰에서 네모 점으로 깨져 보이던 것
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(box)
 	var vp := SubViewport.new()
@@ -218,4 +219,5 @@ static func world(parent: Control) -> SubViewport:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 70.0
 	vp.add_child(sun)
+	load("res://scripts/quiet.gd").hush(parent, vp)
 	return vp

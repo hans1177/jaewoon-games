@@ -128,12 +128,37 @@ func play(s: Dictionary) -> void:
 	hint = _label("", 13 if nar else 15, Color(0.90, 0.80, 0.60))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(hint)
+	for c in [frame, panel] + frame.find_children("*", "Control", true, false) + panel.find_children("*", "Control", true, false):   # 글판·초상을 눌러도 넘어간다
+		if not c is BaseButton: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	auto = bool(L._load_settings().get("auto_story", false))
+	auto_b = UISkin.button("", "paper", Vector2(112, 46 if nar else 50))
+	auto_b.anchor_left = 1.0
+	auto_b.anchor_right = 1.0
+	auto_b.offset_left = -vs.x * 0.05 - 112
+	auto_b.offset_right = -vs.x * 0.05
+	auto_b.offset_top = bar + (4 if nar else 12)
+	auto_b.pressed.connect(func():
+		auto = not auto
+		rest = 0.0
+		L._save_settings({"auto_story": auto})
+		_auto_face())
+	add_child(auto_b)
+	_auto_face()
 	frame.modulate.a = 0.0
 	panel.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(self, "bars", 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): _show(0))
 	tw.tween_property(panel, "modulate:a", 1.0, 0.35)
+
+
+## 자동 넘기기(오너 2026-12-27 18:11): 글 길이만큼 기다렸다 넘어간다. 고르기와 마지막 쪽에서는 멈춘다. 켠 것은 다음 이야기에도 남는다
+var auto := false
+var auto_b: Button
+var rest := 0.0
+func _auto_face() -> void:
+	auto_b.text = L.t("ST_AUTO_ON" if auto else "ST_AUTO")
+	auto_b.modulate = Color(1.0, 0.92, 0.6) if auto else Color(1, 1, 1, 0.8)
 
 
 func _label(s: String, size_px: int, c: Color, head := false, outline := 0) -> Label:
@@ -201,6 +226,7 @@ func _show(i: int) -> void:
 	body.visible_characters = 0
 	shown = 0.0
 	typing = true
+	rest = 0.0
 	for c in opts.get_children():
 		c.queue_free()
 	hint.text = ""
@@ -284,7 +310,10 @@ func _card(id: String) -> void:
 		"icon": ex.art(id), "why": ex.why(id, GameState.card_origins.get(id, {})), "coins": 0, "fame": 0, "xp": 0})
 
 
+var _shut := false
 func _close() -> void:
+	if _shut: return
+	_shut = true
 	var m := get_tree().current_scene
 	if m and m.has_method("cine"):
 		m.cine("")
@@ -302,6 +331,9 @@ func _process(d: float) -> void:
 		body.visible_characters = int(shown)
 		if shown >= body.get_total_character_count():
 			_finish_line()
+	elif auto and at < pages.size() - 1 and body:
+		rest += d
+		if rest > clampf(1.2 + body.get_total_character_count() * (0.055 if L.lang in ["ko", "ja", "zh_CN"] else 0.030), 1.8, 7.5): _next()
 	if frame:   # 숨 쉬듯 아주 조금
 		face.pivot_offset = face.size * Vector2(0.5, 1.0)
 		face.scale = Vector2.ONE * (1.0 + 0.008 * sin(t * 1.4))
@@ -353,13 +385,19 @@ func _draw_fx() -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		accept_event()
 		if typing:
 			_finish_line()
-		elif at < pages.size() - 1:
-			_show(at + 1)
-			Sfx.play("click")
+		else: _next()
+
+
+func _next() -> void:
+	rest = 0.0
+	if at < pages.size() - 1:
+		_show(at + 1)
+		Sfx.play("click")
+	elif picked >= 0 or (spec.get("choices", []) as Array).is_empty(): _close()   # 고를 것이 없는 마지막 쪽은 아무 데나 눌러 닫는다
 
 
 # ---------- 만들어 쓰는 틀 ----------

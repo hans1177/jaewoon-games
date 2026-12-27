@@ -65,6 +65,11 @@ func _album(w: int) -> void:
 	var who := text(L.t("TB_ME" if w == 0 else "TB_FOE"), 17, Color(1.0, 0.86, 0.5), true)
 	who.position = pt(Vector2(20 if w == 0 else 1084, 146))
 	add_child(who)
+	if w == 0:   # 몇 장이면 몇 점인지 늘 보이게
+		var how := text(L.t("TR_SCORE"), 15, Color(1.0, 0.90, 0.66))
+		how.position = pt(Vector2(18, 172 + 4 * 118 + 2))
+		how.size.x = 196 * u
+		add_child(how)
 
 func _score() -> void:
 	for w in 2:

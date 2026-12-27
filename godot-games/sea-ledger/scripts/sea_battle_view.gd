@@ -594,7 +594,7 @@ func _balls(d: float) -> void:
 				b.a = (b.gun.n.get_parent() as Node3D).to_global(b.gun.mouth)   # 배가 움직인 만큼 포구도 옮겨 간다
 				b.gun.kick = 1.0
 			fx.muzzle(b.a, ((b.dir as Vector3) + up).normalized(), 1.0, b.gk)
-			Sfx.play("shot", (-5.0 if b.mine else -9.0) - (4.0 if b.gk == "swivel" else 0.0), randf_range(0.95, 1.05) * {"swivel": 0.95, "culverin": 0.62, "mortar": 0.38, "carronade": 0.46, "steam_gun": 1.2}.get(b.gk, 0.54))
+			Sfx.play("cannon", (-5.0 if b.mine else -9.0) - (4.0 if b.gk == "swivel" else 0.0), randf_range(0.95, 1.05) * {"swivel": 0.95, "culverin": 0.62, "mortar": 0.38, "carronade": 0.46, "steam_gun": 1.2}.get(b.gk, 0.54))
 			if b.mine:
 				shake = maxf(shake, 0.35)
 				main.ship.rotation.z += 0.010 * (1.0 if main.ship.global_basis.x.dot(b.dir) > 0.0 else -1.0)
@@ -658,7 +658,7 @@ func _land(b: Dictionary, p: Vector3) -> void:
 		var ax := Vector3(-out.z, 0, out.x)
 		var rel := flat(p - tgt.position)
 		fx.hit(tgt.position + ax * rel.dot(ax) + out * hb * 0.48 + Vector3(0, ln * randf_range(0.04, 0.10), 0), out, tgt)
-		Sfx.play("flop", 0.0, randf_range(0.45, 0.62))
+		Sfx.play("hull_hit", 0.0, randf_range(0.85, 1.1))
 		if not b.mine:
 			hud.hurt = maxf(hud.hurt, 0.7)
 			shake = maxf(shake, 1.0)
@@ -667,7 +667,7 @@ func _land(b: Dictionary, p: Vector3) -> void:
 	else:
 		_shot_water(p, b.mine)
 		fx.splash(p, 0.5 if b.kind == "grapeshot" else float(b.big))
-		Sfx.play("splash", -8.0, randf_range(0.8, 1.1))
+		Sfx.play("sea_splash", -8.0, randf_range(0.85, 1.1))
 	acc.left -= 1
 	if acc.left <= 0:   # 마지막 한 발까지 떨어진 뒤 합계를 한 번에
 		bag.erase(b.v.no)
@@ -935,7 +935,7 @@ func _salvo(at: Vector3, r: float) -> void:
 			if phase != "duel" or not is_instance_valid(fx): return
 			fx.muzzle(o, (out.normalized() + Vector3(0, 0.1, 0)).normalized(), 1.0, foe_kind)
 			gp.kick = 1.0
-			Sfx.play("shot", -9.0, randf_range(0.5, 0.6)))
+			Sfx.play("cannon", -11.0, randf_range(0.7, 0.8)))
 
 
 func _recoil(d: float) -> void:
