@@ -130,6 +130,8 @@
 | data/chart.bin, data/chart_names.json, assets/ui/chart/chart_field.png, chart_zone.png | Natural Earth 10m/50m (퍼블릭 도메인, naturalearthdata.com) → tools/chart_vector.py | 해안선·강·바다 이름·산맥·사막 자리. 해역 구분은 원판 SeaAreas |
 | assets/ui/chart/chart_glyphs.png | tools/chart_glyphs.py 가 그린 자체 제작 | 산·숲·모래 언덕 그림 |
 - **발견 연출 원화 22쌍**(`assets/reveal/*_bg.webp·*_fg.webp`): ChatGPT 직접 제작(#22286 · #22299 · #22300 · #22303 · #22304), 움직임 = `scripts/reveal_fx.gd`. **Steam AI 공개 대상.**
-- **놀이판**(`shaders/table_felt.gdshader` 등): 자체 제작 셰이더. 카드 그림 = 지식카드 원화. `assets/tablegame/` 은 GPT 원화가 들어올 자리.
+- **놀이판**(`shaders/table_felt.gdshader` 등): 자체 제작 셰이더. 카드 그림 = 지식카드 원화. 
 - **동물 머리 원화**(`assets/beasts/*_head.jpg`, `tools/beasts/ref/*_head.png`): ChatGPT 직접 제작(#22266 · #22268 · #22269 · #22270). **Steam AI 공개 대상.**
 - **말 갈래 낱말**(`data/tongues.json`): 널리 쓰는 기본 낱말을 로마자로 적은 것(저작물 아님).
+- **대륙 카드 뒷면 7장**(`assets/tablegame/back_*.webp`): 오너 직접 제작 원화(PROJECT_ORIGINAL_ART, 로블록스판 `cardart/ui_cardback_*`). 크기·모서리만 다듬음.
+- **살아난 그림**(`assets/live/wx_great_storm`): 지식카드 원화(ChatGPT 직접 제작)를 `tools/live/` 로 층만 나눈 것. 움직임 = `shaders/live_storm.gdshader`(자체 제작). **Steam AI 공개 대상.**

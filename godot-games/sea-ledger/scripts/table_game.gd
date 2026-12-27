@@ -3,6 +3,7 @@ extends Control
 signal closed
 signal won
 const ART := "res://assets/tablegame/%s"   # GPT 원화가 들어오면 저절로 쓴다
+const Album = preload("res://scripts/album.gd")
 const CREAM := Color(1.0, 0.95, 0.83)
 var u := 1.0                 # 화면 배율(1280×720 = 1)
 var felt: ColorRect
@@ -11,9 +12,14 @@ var say_l: Label
 var over := false
 var rng := RandomNumberGenerator.new()
 var top: Control             # 띠·판이 놓이는 맨 앞
+## 상대의 성격 = 촛불 빛. 겁 · 허풍 · 셈 · 종잡을 수 없음. [불빛, 배짱, 실력]
+const TEMPER := {"timid": [Color(0.45, 0.72, 1.0), 0.05, 0.70], "bluff": [Color(1.0, 0.42, 0.24), 0.95, 0.72], "cool": [Color(0.96, 0.96, 0.90), 0.35, 0.92], "wild": [Color(0.78, 0.50, 1.0), 0.70, 0.60]}
+var temper := "cool"
+var used := {}               # 이 판에서 내가 쓴 원화 → 이기면 별이 붙는다
 
-func stage() -> void:
+func stage(game := true) -> void:
 	rng.randomize()
+	temper = TEMPER.keys()[rng.randi() % 4]
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size = get_viewport_rect().size
@@ -26,14 +32,19 @@ func stage() -> void:
 		felt.material = ShaderMaterial.new()
 		felt.material.shader = load("res://shaders/table_felt.gdshader")
 		felt.material.set_shader_parameter("aspect", size.x / size.y)
+		var cl: Color = Album.CLOTH[Album.back()]
+		felt.material.set_shader_parameter("cloth_c", Vector3(cl.r, cl.g, cl.b))
 		felt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(felt)
-	candle = Control.new()
-	candle.size = Vector2(90, 120) * u
-	candle.position = pt(Vector2(100, 34)) if size.x / size.y < 2.0 else Vector2(size.x * 0.10, 6)
+	candle = ColorRect.new()
+	candle.size = Vector2(184, 184) * u
+	candle.position = pt(Vector2(52, -14))
 	candle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	candle.draw.connect(_draw_candle)
+	candle.material = ShaderMaterial.new()
+	(candle.material as ShaderMaterial).shader = load("res://shaders/table_candle.gdshader")
+	(candle.material as ShaderMaterial).set_shader_parameter("fire", TEMPER[temper][0])
 	add_child(candle)
+	candle.visible = game
 	say_l = text("", 19, CREAM)
 	say_l.add_theme_stylebox_override("normal", plate(Color(0.06, 0.05, 0.05, 0.86)))
 	say_l.visible = false
@@ -48,6 +59,59 @@ func stage() -> void:
 	x.position = Vector2(size.x - x.custom_minimum_size.x - 12, 10)
 	x.pressed.connect(func(): closed.emit())
 	top.add_child(x)
+	var n := streak() if game else 0
+	if n >= 2:
+		heat(minf(0.8, n * 0.14))
+		var s := text(L.t("TB_STREAK", {"n": n}), 20, Color(1.0, 0.84, 0.36), true)
+		s.position = pt(Vector2(1010, 20))
+		top.add_child(s)
+
+static func streak() -> int: return int(GameState.saga.get("table", {}).get("streak", 0))
+static func stars(id: String) -> int:   # 이긴 판에 쓴 횟수 1 · 3 · 6 → 별 하나 · 둘 · 셋
+	var n := int(GameState.saga.get("table", {}).get("stars", {}).get(id, 0))
+	return 3 if n >= 6 else (2 if n >= 3 else (1 if n >= 1 else 0))
+
+func hello(s: String, p: Vector2) -> void: say(L.t("TB_T_" + temper.to_upper()) + "  " + s, p)
+
+## 숨죽이는 순간: 둘레가 어두워지고 심장이 두 번 뛴다
+func hush(secs := 1.1) -> void:
+	var d := ColorRect.new()
+	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/hush.gdshader")
+	d.material = m
+	add_child(d)
+	move_child(top, -1)
+	var tw := create_tween()
+	tw.tween_method(func(q: float): m.set_shader_parameter("k", q), 0.0, 1.0, 0.3)
+	tw.tween_interval(secs)
+	tw.tween_method(func(q: float): m.set_shader_parameter("k", q), 1.0, 0.0, 0.5)
+	tw.tween_callback(d.queue_free)
+	var n := get_node_or_null("/root/Sfx")
+	for i in 2:
+		if n: n.play("flop", 2.0, 0.42)
+		await pause(0.17)
+		if n: n.play("flop", -3.0, 0.34)
+		await pause(maxf(0.1, secs * 0.5 - 0.17))
+
+## 크게 튀어 오르는 한마디: 연속! 싹쓸이!
+func shout(s: String, p: Vector2, c := Color(1.0, 0.84, 0.34)) -> void:
+	var l := text(s, 46, c, true)
+	l.add_theme_constant_override("outline_size", 12)
+	top.add_child(l)
+	l.reset_size()
+	l.pivot_offset = l.size * 0.5
+	l.position = pt(p) - l.size * 0.5
+	l.rotation = -0.06
+	l.scale = Vector2.ONE * 0.2
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE * 1.12, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector2.ONE, 0.1)
+	tw.tween_interval(0.55)
+	tw.tween_property(l, "position:y", l.position.y - 46 * u, 0.3)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(l.queue_free)
 
 func heat(v: float) -> void:   # 더 갈수록 판 가장자리가 달아오른다
 	if felt: create_tween().tween_method(func(q: float): felt.material.set_shader_parameter("heat", q), float(felt.material.get_shader_parameter("heat") if felt.material.get_shader_parameter("heat") != null else 0.0), v, 0.5)
@@ -62,29 +126,9 @@ func mood(m: String) -> void:   # calm 고요 · smile 활활 · tense 파르르
 func _process(d: float) -> void:
 	ct += d
 	flick = lerpf(flick, {"calm": 0.0, "smile": 1.0, "tense": -1.0}[mind], 1.0 - exp(-3.0 * d))
-	if candle: candle.queue_redraw()
-
-func _draw_candle() -> void:
-	var c := candle.size
-	var up := maxf(0.0, flick)
-	var lo := maxf(0.0, -flick)
-	var base := Vector2(c.x * 0.5, c.y * 0.62)
-	if ResourceLoader.exists(ART % "candle.png"): candle.draw_texture_rect(load(ART % "candle.png"), Rect2(Vector2.ZERO, c), false)
-	else:
-		candle.draw_circle(Vector2(c.x * 0.5, c.y * 0.94), c.x * 0.34, Color(0.44, 0.31, 0.12))
-		candle.draw_circle(Vector2(c.x * 0.5, c.y * 0.925), c.x * 0.29, Color(0.66, 0.49, 0.20))
-		candle.draw_rect(Rect2(c.x * 0.41, c.y * 0.62, c.x * 0.18, c.y * 0.30), Color(0.93, 0.88, 0.74))
-		candle.draw_rect(Rect2(c.x * 0.41, c.y * 0.62, c.x * 0.06, c.y * 0.30), Color(1.0, 0.97, 0.88))
-	var hi := c.y * (0.34 + 0.20 * up - 0.14 * lo) * (1.0 + 0.05 * sin(ct * 11.0) + 0.16 * lo * sin(ct * 31.0))
-	var sway := c.x * (0.03 * sin(ct * 2.3) + 0.11 * lo * sin(ct * 23.0) + 0.05 * up * sin(ct * 13.0))
-	for k in 4: candle.draw_circle(base - Vector2(-sway * 0.4, hi * 0.45), hi * (0.55 + 0.34 * k), Color(1.0, 0.62, 0.22, 0.10 + 0.04 * up - 0.03 * lo))
-	for q in [[1.0, Color(1.0, 0.50, 0.12, 0.92)], [0.72, Color(1.0, 0.78, 0.30)], [0.42, Color(1.0, 0.97, 0.80)]]:
-		var p := PackedVector2Array()
-		for i in 15:
-			var v := i / 14.0 * 2.0 - 1.0
-			var y := absf(v)
-			p.append(base + Vector2(signf(v) * c.x * 0.13 * float(q[0]) * sin(minf(1.0, (1.0 - y) * 1.35) * PI * 0.5) * (1.0 if y < 1.0 else 0.0) + sway * y * y, -hi * float(q[0]) * y))
-		candle.draw_colored_polygon(p, q[1])
+	if candle:
+		(candle.material as ShaderMaterial).set_shader_parameter("up", maxf(0.0, flick))
+		(candle.material as ShaderMaterial).set_shader_parameter("lo", maxf(0.0, -flick))
 
 # ---------- 카드: 지식카드 원화 그대로 ----------
 ## opt = {corner 글, tint 색, name 이름, foot 아래 글}
@@ -98,40 +142,54 @@ func card(id: String, sz: Vector2, opt := {}) -> Control:
 	t.custom_minimum_size = t.size
 	t.pivot_offset = t.size * 0.5
 	var tint: Color = opt.get("tint", Color("6d5a3a"))
-	var mine: bool = GameState.discovered.has(id)
+	var mine: bool = Album.known(id) if not opt.has("gold") else bool(opt.gold)   # 금테 = 이해한 카드
 	var sh := _panel(t.size, Color(0, 0, 0, 0.0), Color.TRANSPARENT, 0)
 	(sh.get_theme_stylebox("panel") as StyleBoxFlat).shadow_color = Color(0, 0, 0, 0.5)
 	(sh.get_theme_stylebox("panel") as StyleBoxFlat).shadow_size = int(7 * u) + 2
 	(sh.get_theme_stylebox("panel") as StyleBoxFlat).shadow_offset = Vector2(2, 4) * u
 	t.add_child(sh)
-	var back := _panel(t.size, Color("16243c"), Color("c9a04a"), 2)
+	var back := _pic(load(ART % ("back_%s.webp" % Album.back())), Rect2(Vector2.ZERO, t.size), TextureRect.STRETCH_SCALE)
 	back.name = "Back"
+	back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	t.add_child(back)
-	if ResourceLoader.exists(ART % "card_back.png"): back.add_child(_pic(load(ART % "card_back.png"), Rect2(Vector2.ZERO, t.size), TextureRect.STRETCH_SCALE))
-	else: back.draw.connect(func(): _draw_back(back))
-	var face := _panel(t.size, Color("f4e9cf"), Color("e8b83c") if mine else tint.darkened(0.1), 3 if mine else 2)   # 내가 찾은 카드는 금테
+	# 앞면: 카드·원화·뒷면이 모두 0.7 비율이라 잘리거나 남는 곳이 없다
+	var tx: Texture2D = GameState.Explore.art(id) if id != "" else null
+	var face := ColorRect.new()
 	face.name = "Face"
+	face.size = t.size
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/card_face.gdshader")
+	fm.set_shader_parameter("has_art", 1.0 if tx else 0.0)
+	if tx:
+		fm.set_shader_parameter("art", tx)
+		fm.set_shader_parameter("art_ratio", float(tx.get_width()) / tx.get_height())
+	fm.set_shader_parameter("tint", tint)
+	fm.set_shader_parameter("grow", float(opt.get("grow", 2.0)))
+	fm.set_shader_parameter("gold", 1.0 if mine else 0.0)
+	fm.set_shader_parameter("seed", randf())
+	var foot := t.size.y * 0.125 if str(opt.get("name", "")) != "" else 0.0
+	fm.set_shader_parameter("plate", 0.125 if foot > 0.0 else 0.0)
+	face.material = fm
 	t.add_child(face)
-	var m := 5.0 * u + 1.0
-	var foot := 24.0 * maxf(u, 0.62) if str(opt.get("name", "")) != "" else 0.0
-	var clip := Control.new()
-	clip.clip_contents = false   # 기울어져도 테두리가 매끈하게
-	clip.position = Vector2(m, m)
-	clip.size = t.size - Vector2(m * 2, m * 2 + foot)
-	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.add_child(clip)
-	if id != "": clip.add_child(_pic(GameState.Explore.art(id), Rect2(Vector2.ZERO, clip.size), TextureRect.STRETCH_KEEP_ASPECT_COVERED))
-	var fr := ART % ("card_frame_gold.png" if mine else "card_frame.png")
-	if ResourceLoader.exists(fr): face.add_child(_pic(load(fr), Rect2(Vector2.ZERO, t.size), TextureRect.STRETCH_SCALE))
+	var m := t.size.x * 0.05
 	if foot > 0.0:
-		var nm := text(str(opt.name), 14, Color(0.20, 0.11, 0.04), true)
-		nm.add_theme_constant_override("outline_size", 0)
-		nm.position = Vector2(m, t.size.y - foot - 1)
-		nm.size = Vector2(t.size.x - m * 2, foot)
-		nm.clip_text = true
+		var nm := text(str(opt.name), 16, Color(1.0, 0.94, 0.80), true)
+		nm.add_theme_constant_override("outline_size", 3)
+		var fs := nm.get_theme_font_size("font_size")   # 긴 이름은 글씨를 줄여 띠 안에 맞춘다
+		var fw := nm.get_theme_font("font").get_string_size(str(opt.name), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if fw > t.size.x * 0.80: nm.add_theme_font_size_override("font_size", maxi(9, int(fs * t.size.x * 0.80 / fw)))
+		nm.position = Vector2(m, t.size.y - foot - t.size.x * 0.008)
+		nm.size = Vector2(t.size.x - m * 2, foot - t.size.x * 0.03)
 		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nm.name = "Name"
 		face.add_child(nm)
+	if stars(id) > 0:
+		var st_ := text("★".repeat(stars(id)), 15, Color(1.0, 0.82, 0.26), true)
+		st_.name = "Stars"
+		st_.position = Vector2(m + 4, t.size.y - foot - 24 * maxf(u, 0.66))
+		face.add_child(st_)
 	if str(opt.get("corner", "")) != "":
 		var c := text(str(opt.corner), int(opt.get("corner_px", 15)), Color.WHITE, true)
 		c.name = "Corner"
@@ -141,7 +199,7 @@ func card(id: String, sz: Vector2, opt := {}) -> Control:
 		sb.content_margin_top = 0
 		sb.content_margin_bottom = 0
 		c.add_theme_stylebox_override("normal", sb)
-		c.position = Vector2(-3, -3) * u
+		c.position = Vector2(-5, -5) * u
 		face.add_child(c)
 	var g := _panel(t.size, Color(1, 0.85, 0.4, 0.0), Color(1.0, 0.86, 0.42), 4)   # 고를 수 있을 때 둘레가 빛난다
 	g.name = "Glow"
@@ -197,21 +255,6 @@ func _panel(sz: Vector2, bg: Color, edge: Color, w: int) -> Panel:
 	p.add_theme_stylebox_override("panel", s)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
-
-func _draw_back(p: Control) -> void:   # 뒷면: 금빛 나침반
-	var c := p.size * 0.5
-	var r := minf(c.x, c.y) * 0.62
-	var g := Color("c9a04a")
-	p.draw_rect(Rect2(Vector2.ONE * 6 * u, p.size - Vector2.ONE * 12 * u), Color(g, 0.7), false, 1.0)
-	p.draw_arc(c, r, 0, TAU, 40, g, 1.4, true)
-	p.draw_arc(c, r * 0.82, 0, TAU, 40, Color(g, 0.6), 1.0, true)
-	for i in 8:
-		var a := TAU * i / 8.0
-		var l := r * (1.18 if i % 2 == 0 else 0.7)
-		var d := Vector2.from_angle(a)
-		var n := d.orthogonal() * r * 0.13
-		p.draw_colored_polygon(PackedVector2Array([c + d * l, c + n + d * r * 0.16, c]), g)
-		p.draw_colored_polygon(PackedVector2Array([c + d * l, c - n + d * r * 0.16, c]), g.darkened(0.35))
 
 func show_face(t: Control, up: bool) -> void:
 	(t.get_node("Face") as Control).visible = up
@@ -350,7 +393,7 @@ func banner(ids: Array, title: String, sub := "", c := Color(1.0, 0.80, 0.34), p
 	var n := ids.size()
 	var cards: Array = []
 	for i in n:
-		var t := card(str(ids[i]), Vector2(150, 208) if n <= 4 else Vector2(118, 164), {"name": GameState.card_name(str(ids[i]))})
+		var t := card(str(ids[i]), Vector2(154, 220) if n <= 4 else Vector2(118, 168.6), {"name": GameState.card_name(str(ids[i]))})
 		box.add_child(t)
 		t.position = mid + Vector2(0, size.y * 0.6)
 		t.scale = Vector2.ONE * 0.4
@@ -432,7 +475,7 @@ func ask(title: String, body: String, labels: Array, pic: Texture2D = null) -> i
 
 var auto := false            # 촬영·시험: 스스로 둔다
 
-static func record(game: String, won: int, pts: int) -> void:   # won: 1 이김 · 0 비김 · -1 짐
+static func record(game: String, won: int, pts: int, cards: Array = []) -> void:   # won: 1 이김 · 0 비김 · -1 짐
 	var s: Dictionary = GameState.saga.get("table", {})
 	var r: Dictionary = s.get(game, {}) if s.get(game) is Dictionary else {}
 	var k: String = "w" if won > 0 else ("l" if won < 0 else "d")
@@ -441,11 +484,55 @@ static func record(game: String, won: int, pts: int) -> void:   # won: 1 이김 
 		r["pts"] = int(r.get("pts", 0)) + pts
 		r["best"] = maxi(int(r.get("best", 0)), pts)
 	s[game] = r
+	s["streak"] = int(s.get("streak", 0)) + 1 if won > 0 else (0 if won < 0 else int(s.get("streak", 0)))
+	if won > 0:
+		var st: Dictionary = s.get("stars", {})
+		for id in cards:
+			if str(id) != "": st[str(id)] = mini(6, int(st.get(str(id), 0)) + 1)
+		s["stars"] = st
 	if int(s.get("day", -1)) != GameState.day:   # 하루 한 판은 말동무가 된다
 		s["day"] = GameState.day
 		GameState.Tongues.gain(GameState.Tongues.of_port(GameState.port_id), 2)
 	GameState.saga["table"] = s
 	GameState.save_game()
+
+## 이기면 이 대륙에서 아직 모르는 카드의 밑그림 한 장과 있는 곳의 귀띔
+func gift() -> void:
+	var id: String = Album.sketch(GameState.port_id, rng)
+	if id == "": return
+	GameState.save_game()
+	var sh := ColorRect.new()
+	sh.color = Color(0.02, 0.02, 0.04, 0.72)
+	sh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	top.add_child(sh)
+	var c := card(id, Vector2(280, 400), {"name": GameState.card_name(id), "grow": 0.0, "gold": false})
+	c.position = pt(Vector2(640, 300)) - c.size * 0.5
+	sh.add_child(c)
+	var l := text(L.t("AL_SKETCH"), 28, Color(1.0, 0.88, 0.52), true)
+	var h := text(Album.hint(id), 21, CREAM)
+	for q in [[l, 536.0], [h, 582.0]]:
+		sh.add_child(q[0])
+		q[0].position = Vector2(0, pt(Vector2(0, q[1])).y)
+		q[0].size = Vector2(size.x, 40 * u)
+		q[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	h.modulate.a = 0.0
+	var tw := create_tween()   # 그림자에서 연필 선이 돋아난다
+	tw.tween_interval(0.5)
+	tw.tween_callback(func(): sfx("paper"))
+	tw.tween_method(func(v: float): c.get_node("Face").material.set_shader_parameter("grow", v), 0.0, 1.0, 1.4)
+	tw.tween_callback(func():
+		sfx("bell")
+		burst(c.position + c.size * 0.5, 20))
+	tw.tween_property(h, "modulate:a", 1.0, 0.3)
+	await tw.finished
+	var b := UISkin.button(L.t("OK"), "gold", Vector2(170, 54) * maxf(u, 0.76))
+	b.position = Vector2((size.x - b.custom_minimum_size.x) * 0.5, pt(Vector2(0, 636)).y)
+	sh.add_child(b)
+	var done := [auto]
+	b.pressed.connect(func(): done[0] = true)
+	while not done[0]: await get_tree().process_frame
+	if auto: await pause(1.2)
+	sh.queue_free()
 
 func again(file: String) -> void:   # 한 판 더
 	var fresh: Control = load("res://scripts/%s.gd" % file).new()

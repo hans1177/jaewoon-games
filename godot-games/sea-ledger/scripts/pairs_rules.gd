@@ -26,7 +26,7 @@ static func deal(rng: RandomNumberGenerator) -> Dictionary:
 			var x: int = d[i]
 			d[i] = d[j]
 			d[j] = x
-		var st := {"kan": ks, "hand": [d.slice(0, 6), d.slice(6, 12)], "floor": d.slice(12, 18), "pile": d.slice(18), "got": [[], []], "go": [0, 0], "last": [0, 0]}
+		var st := {"kan": ks, "hand": [d.slice(0, 6), d.slice(6, 12)], "floor": d.slice(12, 18), "pile": d.slice(18), "got": [[], []], "go": [0, 0], "extra": [0, 0], "last": [0, 0]}
 		if range(12).all(func(g): return same(st.floor, g * 4).size() < 3): return st
 	return {}
 
@@ -63,7 +63,7 @@ static func points(got: Array) -> int:
 
 ## 멈췄을 때 받는 점수: 더 간 만큼 곱하고, 상대가 더 갔다가 졌으면 두 배
 static func final(st: Dictionary, who: int) -> int:
-	return points(st.got[who]) * (1 + int(st.go[who])) * (2 if int(st.go[1 - who]) > 0 else 1)
+	return (points(st.got[who]) + int(st.extra[who])) * (1 + int(st.go[who])) * (2 if int(st.go[1 - who]) > 0 else 1)
 
 # ---------- 상대 머리 ----------
 static func _want(st: Dictionary, who: int, g: int) -> float:   # 이 분류가 나에게 얼마나 값진가
@@ -96,3 +96,11 @@ static func goes_on(st: Dictionary, who: int, rng: RandomNumberGenerator) -> boo
 		var b := count(st.got[1 - who], k * 2 + 1)
 		if (a >= 2) != (b >= 2): near += 1
 	return rng.randf() < 0.75 - 0.22 * near
+
+
+## 한 장만 더 있으면 완성되는 장면들
+static func nearly(got: Array, ks: Array) -> Array:
+	return ks.filter(func(k):
+		var a := count(got, k * 2)
+		var b := count(got, k * 2 + 1)
+		return (a >= 2 and b == 1) or (a == 1 and b >= 2))

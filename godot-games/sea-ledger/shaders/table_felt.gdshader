@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // 위에서 내려다본 놀이판: 호두나무 테두리 + 짙은 천 + 옅은 나침반 + 촛불 빛. 나라·사람을 가리키는 것은 없다.
 uniform float aspect = 1.7778;
+uniform vec3 cloth_c : source_color = vec3(0.043, 0.2, 0.25);
 uniform float heat = 0.0;        // 더 갈수록 가장자리가 금빛으로 달아오른다
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -11,7 +12,7 @@ void fragment() {
 	float d = min(e.x, e.y);
 	// 천: 가는 올과 얼룩
 	float weave = 0.5 + 0.25 * sin(UV.x * 1500.0 * aspect) * sin(UV.y * 1500.0) + 0.25 * h(floor(UV * vec2(900.0 * aspect, 900.0)));
-	vec3 cloth = mix(vec3(0.028, 0.135, 0.150), vec3(0.050, 0.200, 0.205), n(q * 5.0) * 0.6 + weave * 0.22);
+	vec3 cloth = mix(cloth_c * 0.72 + 0.012, cloth_c * 1.30 + 0.024, n(q * 5.0) * 0.6 + weave * 0.22);
 	// 나침반
 	float r = length(q), a = atan(q.y, q.x);
 	float star = smoothstep(0.012, 0.0, r - 0.30 * pow(abs(cos(a * 4.0)), 8.0) - 0.05) * 0.5 + smoothstep(0.010, 0.0, r - 0.19 * pow(abs(cos(a * 4.0 + 1.5708)), 10.0) - 0.04) * 0.4;

@@ -1,7 +1,7 @@
 extends "res://scripts/table_game.gd"
 ## 줄 세우기 화면. 규칙·상대 머리 = lineup_rules.gd. 놓는 순간 진짜 값이 드러난다.
 const R = preload("res://scripts/lineup_rules.gd")
-const SZ := Vector2(160, 218)
+const SZ := Vector2(154, 220)
 const TINT := {"year": Color("8a5a2a"), "size": Color("4f7f3e"), "lat": Color("2f6f8f")}
 const LINE_Y := 330.0
 static var last_theme := ""
@@ -12,6 +12,9 @@ var gap := -1
 var gaps: Array = []         # 틈 단추
 var turn := 0
 var tip: Label
+var combo := 0
+var solo := false            # 이긴 뒤 계속 잇기: 한 번 틀리면 끝
+const FULL := 13
 
 func _ready() -> void:
 	stage()
@@ -149,12 +152,20 @@ func _put(who: int, id: String, g: int) -> void:
 	_tag(id)
 	var had: Array = st.hand[who].duplicate()
 	if R.put(st, who, id, g):
+		if who == 0:
+			combo += 1
+			used[id] = true
+			if combo >= 2: shout(L.t("TB_COMBO", {"n": combo}), Vector2(640, 176))
+			heat(minf(1.0, combo * 0.2))
 		sfx("stamp")
 		burst(t.position + t.size * 0.5)
 		mood("tense" if who == 0 else "smile")
 		_lay()
 		await pause(0.8)
 	else:
+		if who == 0:
+			combo = 0
+			heat(0.0)
 		sfx("deny")
 		mood("smile" if who == 0 else "tense")
 		var x0 := t.position.x
@@ -189,32 +200,73 @@ func _play() -> void:
 		await pause(0.08)
 	await pause(0.3)
 	_tag(st.line[0])
-	say(L.t("TB_L_HELLO"), Vector2(190, 54))
+	hello(L.t("TB_L_HELLO"), Vector2(190, 54))
 	while true:
 		if turn == 0:
-			gap = -1
-			tip.text = L.t("TB_L_PICK")
-			var t0 := ct
-			while gap < 0:
-				if auto and ct - t0 > 1.0:
-					if picked == "": _click(R.think(st, 0, rng)[0])
-					elif ct - t0 > 2.0: gap = R.spot(st, picked) if rng.randf() < 0.75 else (R.spot(st, picked) + 1) % (st.line.size() + 1)
-				await get_tree().process_frame
-			turn = 1
-			await _put(0, picked, gap)
+			await _mine()
 			if st.hand[0].is_empty(): break
+			turn = 1
 		else:
 			await pause(0.9)
-			var th := R.think(st, 1, rng)
+			var th := R.think(st, 1, rng, float(TEMPER[temper][2]) - 0.08)
 			await _put(1, th[0], th[1])
 			turn = 0
 			if st.hand[1].is_empty(): break
-	over = true
 	var win: bool = st.hand[0].is_empty()
 	sfx("win" if win else "lose")
-	record("lineup", 1 if win else -1, st.hand[1].size() + 1)
+	record("lineup", 1 if win else -1, (st.hand[1].size() + 1) * maxi(1, combo), used.keys())
 	if win: won.emit()
-	await banner([st.line[0], st.line[st.line.size() / 2], st.line[-1]], L.t("TB_WIN" if win else "TB_LOSE"), "  →  ".join([st.line[0], st.line[st.line.size() / 2], st.line[-1]].map(_word)))
+	await _show_line(L.t("TB_WIN" if win else "TB_LOSE"))
+	if win and st.pile.size() > 3 and (auto or await ask(L.t("TB_L_MORE"), L.t("TB_L_MORE_D", {"n": _best()}), [L.t("TB_L_GO"), L.t("TB_STOP")]) == 0): await _solo()
+	over = true
+	if win: await gift()
 	if auto: return
-	if await ask(L.t("TB_WIN" if win else "TB_LOSE"), L.t("TB_L_END"), [L.t("TB_AGAIN"), L.t("CLOSE")]) == 1: closed.emit()
+	if await ask(L.t("TB_L_LEN", {"n": st.line.size()}) if solo else L.t("TB_WIN" if win else "TB_LOSE"), L.t("TB_L_END"), [L.t("TB_AGAIN"), L.t("CLOSE")]) == 1: closed.emit()
 	else: again("table_lineup")
+
+func _best() -> int: return int(GameState.saga.get("table", {}).get("line", 0))
+
+func _show_line(title: String) -> void:
+	var l: Array = [st.line[0], st.line[st.line.size() / 2], st.line[-1]]
+	await banner(l, title, "  →  ".join(l.map(_word)))
+
+func _mine() -> void:
+	gap = -1
+	tip.text = L.t("TB_L_PICK")
+	var t0 := ct
+	while gap < 0:
+		if auto and ct - t0 > 1.0:
+			if picked == "": _click(R.think(st, 0, rng)[0])
+			elif ct - t0 > 2.0: gap = R.spot(st, picked) if rng.randf() < 0.8 else (R.spot(st, picked) + 1) % (st.line.size() + 1)
+		await get_tree().process_frame
+	await _put(0, picked, gap)
+
+## 계속 잇기: 더미에서 한 장씩. 틀리는 순간 끝, 줄 길이가 기록이 된다
+func _solo() -> void:
+	solo = true
+	turn = 0
+	for x in st.hand[1]:
+		create_tween().tween_property(tiles[x], "position:y", -300.0 * u, 0.3)
+	st.hand[1].clear()
+	while st.line.size() < FULL and not st.pile.is_empty():
+		var id: String = st.pile.pop_back()
+		st.hand[0] = [id]
+		_tile(id, true).position = Vector2(size.x, size.y * 0.7)
+		_lay()
+		await pause(0.3)
+		var n: int = st.line.size()
+		if n >= 6: await hush(0.5)
+		var keep: Array = st.pile
+		st.pile = []   # 틀려도 새 카드는 없다
+		await _mine()
+		st.pile = keep
+		if st.line.size() == n: break
+	var len_: int = st.line.size()
+	var rec := len_ > _best()
+	if rec:
+		var tb: Dictionary = GameState.saga.get("table", {})
+		tb["line"] = len_
+		GameState.saga["table"] = tb
+		GameState.save_game()
+	sfx("win" if rec else "paper")
+	await _show_line(L.t("TB_L_REC" if rec else "TB_L_LEN", {"n": len_}))

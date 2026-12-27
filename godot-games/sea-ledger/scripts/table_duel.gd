@@ -2,7 +2,7 @@ extends "res://scripts/table_game.gd"
 ## 두 장 승부 화면. 규칙·상대 머리 = duel_rules.gd. 스무 장이 저마다 다른 원화. 상대의 촛불에 속마음이 비친다(가끔은 거짓말).
 const R = preload("res://scripts/duel_rules.gd")
 const TINT := [Color("2f6f8f"), Color("4a7f9f"), Color("85492a"), Color("3f7f78"), Color("5f7f3e"), Color("7a5aa8"), Color("3f7f3c"), Color("3f5aa0"), Color("8f6a28"), Color("96713a")]
-const SZ := Vector2(214, 292)
+const SZ := Vector2(209, 298.6)
 const STORY := ["wind", "route", "cargo", "discovery", "city", "gold"]
 const HANDS := 8
 const START := 20
@@ -19,7 +19,7 @@ var pressed := ""
 
 func _ready() -> void:
 	stage()
-	nerve = rng.randf()
+	nerve = float(TEMPER[temper][1])
 	for i in 2:
 		var l := text("", 20, Color(1.0, 0.88, 0.55), true)
 		l.add_theme_stylebox_override("normal", plate(Color(0.10, 0.06, 0.04, 0.82)))
@@ -63,20 +63,107 @@ func _deal(c: int, who: int, i: int) -> Control:
 	sfx("paper", -3.0)
 	return t
 
+## 쪼기: 카드를 아래에서 위로 밀어 천천히 연다. 원화가 먼저, 숫자는 맨 끝에 보인다. 톡 누르면 저절로 열린다
+func _peel(t: Control) -> void:
+	var ghost: Control = t.get_node("Face").duplicate(0)
+	for q in ["Name", "Stars"]:   # 이름은 다 열릴 때까지 숨긴다
+		var h := ghost.get_node_or_null(q)
+		if h: h.visible = false
+	ghost.visible = true
+	var sz := t.size
+	t.rotation = 0.0
+	var clip := Control.new()
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.add_child(ghost)
+	t.add_child(clip)
+	var fold := TextureRect.new()   # 말려 올라간 자락
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.colors = PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.45), Color(0.98, 0.92, 0.76), Color(0.72, 0.62, 0.44), Color(0, 0, 0, 0.0)])
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.42, 0.45, 0.80, 0.82])
+	g.fill_to = Vector2(0, 1)
+	g.width = 4
+	g.height = 64
+	fold.texture = g
+	fold.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.add_child(fold)
+	var k := [0.0]
+	var put := func(v: float) -> void:
+		k[0] = v
+		clip.position = Vector2(0, sz.y * (1.0 - v))
+		clip.size = Vector2(sz.x, sz.y * v)
+		ghost.position = Vector2(0, -clip.position.y)
+		fold.position = Vector2(0, clip.position.y - 30 * u)
+		fold.size = Vector2(sz.x, 44 * u)
+		fold.visible = v > 0.01 and v < 0.99
+	put.call(0.0)
+	var st := {"on": false, "from": 0.0, "at": 0.0, "auto": auto}
+	var pad := Control.new()
+	pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pad.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(pad)
+	move_child(top, -1)
+	pad.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				st.on = true
+				st.from = e.position.y
+				st.at = k[0]
+			else:
+				if absf(e.position.y - float(st.from)) < 6.0: st.auto = true
+				st.on = false
+		elif e is InputEventMouseMotion and st.on:
+			var v := clampf(float(st.at) + (float(st.from) - e.position.y) / (sz.y * 1.15), 0.0, 1.0)
+			if int(v * 9) != int(k[0] * 9): sfx("paper", -16.0)
+			put.call(v))
+	var tip := text(L.t("TB_PEEL"), 20, Color(1.0, 0.90, 0.60), true)
+	add_child(tip)
+	tip.reset_size()
+	tip.position = Vector2(t.position.x + sz.x + 22 * u, t.position.y + sz.y * 0.72)
+	glow(t, true)
+	var wait_ := 0.0
+	while k[0] < 0.86:
+		await get_tree().process_frame
+		var d := get_process_delta_time()
+		wait_ += d
+		if st.auto: put.call(minf(1.0, k[0] + d * (0.75 if k[0] < 0.55 else 0.42)))
+		elif not st.on:
+			put.call(maxf(0.0, k[0] - d * 0.35))   # 손을 떼면 살며시 덮인다
+			if wait_ > 9.0: st.auto = true
+	tip.queue_free()
+	pad.queue_free()
+	var tw := create_tween()
+	tw.tween_method(put, float(k[0]), 1.0, 0.10)
+	await tw.finished
+	glow(t, false)
+	clip.queue_free()
+	fold.queue_free()
+	show_face(t, true)
+	sfx("stamp", -4.0)
+	burst(t.position + sz * 0.5, 14)
+	create_tween().tween_property(t, "rotation", 0.06, 0.15)
+
 func _pay(who: int, n: int) -> int:
 	n = mini(n, chips[who])
 	chips[who] -= n
 	pot += n
 	_show()
 	for i in mini(n, 6):   # 놀이 말이 판으로 굴러간다
-		var d := Panel.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.86, 0.66, 0.30) if who == 0 else Color(0.62, 0.24, 0.16)
-		sb.border_color = Color(0.36, 0.22, 0.08)
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(int(12 * u))
-		d.add_theme_stylebox_override("panel", sb)
-		d.size = Vector2.ONE * 24 * u
+		var d := Control.new()
+		d.size = Vector2.ONE * 34 * u
+		var cc := Color("d9a441") if who == 0 else Color("a8382a")
+		d.draw.connect(func():   # 놀이 말: 두께 있는 동전 단추
+			var c := d.size * 0.5
+			var q := d.size.x * 0.5
+			d.draw_circle(c + Vector2(2, 4) * u, q, Color(0, 0, 0, 0.35))
+			d.draw_circle(c + Vector2(0, 2.5) * u, q, cc.darkened(0.55))
+			d.draw_circle(c, q, cc.darkened(0.15))
+			for z in 8: d.draw_arc(c, q * 0.86, TAU * z / 8.0, TAU * z / 8.0 + 0.36, 6, cc.lightened(0.55), q * 0.22, true)
+			d.draw_circle(c, q * 0.66, cc.lightened(0.12))
+			d.draw_arc(c, q * 0.62, 0, TAU, 28, cc.darkened(0.35), 1.4, true)
+			d.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -q * 0.42), c + Vector2(q * 0.14, 0), c + Vector2(0, q * 0.42), c + Vector2(-q * 0.14, 0)]), cc.darkened(0.45)))
 		d.position = pt(Vector2(150, 620) if who == 0 else Vector2(300, 90))
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(d)
@@ -138,7 +225,7 @@ func _bets(first: int, a: Array, b: Array, second: bool) -> int:
 	return -1
 
 func _play() -> void:
-	say(L.t("TB_ST_HELLO"), Vector2(200, 160))
+	hello(L.t("TB_ST_HELLO"), Vector2(200, 160))
 	_show()
 	await pause(1.2)
 	for h in HANDS:
@@ -173,11 +260,13 @@ func _play() -> void:
 			a2 = _deal(me[1], 0, 1)
 			b2 = _deal(he[1], 1, 1)
 			await pause(0.4)
-			await flip(a2, true)
+			await _peel(a2)
 			_name(R.rank(me[0], me[1]), pt(Vector2(250, 540)))
 			out = await _bets(h % 2, me, he, true)
 		var win := 1 - out
+		for c in me: used[str(art[c])] = true
 		if out < 0:
+			if pot >= 8: await hush(1.0)
 			await flip(b1, true, 1.4)
 			await flip(b2, true, 1.8)
 			var ra := R.rank(me[0], me[1])
@@ -200,7 +289,8 @@ func _play() -> void:
 		await pause(1.2)
 	over = true
 	var w := signi(chips[0] - chips[1])
-	record("duel", w, chips[0])
+	record("duel", w, chips[0], used.keys())
+	if w > 0: await gift()
 	if w > 0: won.emit()
 	if auto: return
 	var r := await ask(L.t("TB_WIN") if w > 0 else (L.t("TB_LOSE") if w < 0 else L.t("TB_DRAW")), L.t("TB_ST_RESULT", {"n": chips[0]}), [L.t("TB_AGAIN"), L.t("CLOSE")])

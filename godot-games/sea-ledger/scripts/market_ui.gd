@@ -1466,6 +1466,14 @@ func _talk_tab() -> void:
 		_quiz_at = 0
 		_quiz_right = 0
 		return ["", {}], 230))
+	var AB = load("res://scripts/album.gd")
+	var an := [0, 0]
+	for l in AB.LANDS:
+		var q: Array = AB.count(l)
+		an = [an[0] + q[0], an[1] + q[1]]
+	_card(L.t("AL_TITLE"), L.t("AL_SUM", {"n": an[0], "all": an[1]}) + "\n" + L.t("AL_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
+		_open_album()
+		return ["", {}])], load("res://assets/tablegame/back_%s.webp" % AB.land_of(port_id)))
 	# 주점의 놀이판: 걸린 것은 놀이 점수뿐(돈·물건과 바꿀 수 없다)
 	var tb: Dictionary = GameState.saga.get("table", {})
 	var games: Array = [["pairs", "TB_PAIRS"], ["duel", "TB_DUEL"], ["lineup", "TB_LINEUP"]]
@@ -1486,6 +1494,14 @@ func _talk_tab() -> void:
 		if TG.level(k) > 0: known.append("%s %s" % [TG.label(k), "★".repeat(TG.level(k)) + "·".repeat(5 - TG.level(k))])
 	var kl := _label(L.t("TG_KNOWN") + "\n" + "\n".join(known), 15, INK_SOFT)
 	list.add_child(kl)
+
+func _open_album() -> Control:
+	var v: Control = load("res://scripts/album_ui.gd").new()
+	add_child(v)
+	v.closed.connect(func():
+		v.queue_free()
+		refresh())
+	return v
 
 func _open_table(game: String) -> Control:
 	var v: Control = load("res://scripts/table_%s.gd" % game).new()
