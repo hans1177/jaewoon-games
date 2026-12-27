@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/boston_stall_p_whale_oil",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 142096,
+  "triangles": 443,
+  "sourceSha256": "fd57c19c407c0cc6a48672816a6b0e5e07220831296c32b427de651ea6d2e4b8",
+  "sha256": "fd57c19c407c0cc6a48672816a6b0e5e07220831296c32b427de651ea6d2e4b8",
+  "sourceGitBlobSha1": "3856d5e8ebad7415a9cad8b83c0b8e53f46ca5b0",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "efabbb94348eeea8b2b600ea976372b082fdeda2",
+  "workflowRun": "52069514012",
+  "params": {
+    "port": "boston",
+    "style": "north",
+    "good": "p_whale_oil"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 443,
+    "bytes": 142096
+  }
+}

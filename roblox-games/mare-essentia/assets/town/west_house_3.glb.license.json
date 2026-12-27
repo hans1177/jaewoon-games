@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_house_3",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 210864,
+  "triangles": 1288,
+  "sourceSha256": "ef3713e2acaa0033d93eff88c49d166e400878530733496a717b8aa6b01039ae",
+  "sha256": "ef3713e2acaa0033d93eff88c49d166e400878530733496a717b8aa6b01039ae",
+  "sourceGitBlobSha1": "878f1401492a38ff920c2e48ae1e6779a52215e8",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "efabbb94348eeea8b2b600ea976372b082fdeda2",
+  "workflowRun": "52069514012",
+  "params": {
+    "port": "west",
+    "style": "west",
+    "kind": "house_3"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1288,
+    "bytes": 210864
+  }
+}

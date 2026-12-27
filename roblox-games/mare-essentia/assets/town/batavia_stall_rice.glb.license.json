@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/batavia_stall_rice",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 151868,
+  "triangles": 951,
+  "sourceSha256": "838e734831b4eb90b8179e7e78c11bd6789dfe4ae5bfd0e0ac2fc372f561c157",
+  "sha256": "838e734831b4eb90b8179e7e78c11bd6789dfe4ae5bfd0e0ac2fc372f561c157",
+  "sourceGitBlobSha1": "7797fd434c449ccb210907834b23ea100b267d2b",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "efabbb94348eeea8b2b600ea976372b082fdeda2",
+  "workflowRun": "52069514012",
+  "params": {
+    "port": "batavia",
+    "style": "thatch",
+    "good": "rice"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 951,
+    "bytes": 151868
+  }
+}

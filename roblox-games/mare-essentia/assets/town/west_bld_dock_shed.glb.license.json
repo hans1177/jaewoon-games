@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_bld_dock_shed",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 143892,
+  "triangles": 208,
+  "sourceSha256": "ba39771f3dccc3f7c9c9083769b77c3f79685583cb081977264b077d2986d83b",
+  "sha256": "ba39771f3dccc3f7c9c9083769b77c3f79685583cb081977264b077d2986d83b",
+  "sourceGitBlobSha1": "7d167eae9b2cdf6bb51106fb697480c8bc99718c",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "efabbb94348eeea8b2b600ea976372b082fdeda2",
+  "workflowRun": "52069514012",
+  "params": {
+    "port": "west",
+    "style": "west",
+    "kind": "bld_dock_shed"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 208,
+    "bytes": 143892
+  }
+}
