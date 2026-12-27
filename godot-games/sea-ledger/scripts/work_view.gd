@@ -48,6 +48,11 @@ var cam_look := Vector3.ZERO
 var shake := 0.0
 var rng := RandomNumberGenerator.new()
 var small := false
+const Play = preload("res://scripts/work_play.gd")
+var play: Play             # 과수원·공방: 손으로 하는 놀이(work_play.gd)
+var hang: Array = []       # 나무에 달린 열매
+var tree_node: Node3D
+var tree_at := Vector3.ZERO
 var auto := false          # 촬영·시험: 스스로 한다
 static var _mats := {}
 
@@ -109,10 +114,12 @@ func _beats() -> void:
 			for i in 8: beats.append({"kind": "ring", "at": _spot(i) + Vector3(0, 0.1 if k == "plant" else 0.55, 0), "i": i, "anim": "farm_seed" if k == "plant" else ("dig" if str(job.good) == "potato" else "farm_harvest")})
 		"tend":
 			for i in 8: beats.append({"kind": "hold", "at": _spot(i) + Vector3(0, 0.35, 0), "i": i, "anim": "farm_water"})
-		"orchard":
-			for i in 8: beats.append({"kind": "ring", "at": (plants[i] as Node3D).global_position, "i": i, "anim": "farm_harvest" if i % 3 == 2 else "give"})
-		"craft":
-			for i in 10: beats.append({"kind": "ring", "at": origin + Vector3(-0.05 + 0.16 * sin(i * 2.4), 1.0, -0.62), "i": i, "anim": "hammer"})
+		"orchard", "craft":
+			at = 0
+			play = Play.new()
+			play.setup(self, "fruit" if k == "orchard" else Play.kind_of(str(job.good)), str(job.good), int(job.get("lesson", 0)) > 0)
+			for i in play.rounds: beats.append({"kind": "play", "at": origin, "i": 0, "anim": ""})
+			return
 		"cook":
 			for i in 8: beats.append({"kind": "stir" if i in [0, 4] else "ring", "at": origin + Vector3(0, 1.0, -0.72), "i": i, "anim": "cook"})
 	if int(job.get("lesson", 0)) > 0: beats = beats.slice(0, int(job.lesson))   # 배우는 판은 짧게
@@ -151,8 +158,36 @@ func _next() -> void:
 	fill = 0.0
 	turned = 0.0
 	held = false
-	speed = 1.0 / (lerpf(1.25, 0.72, at / float(beats.size())) if job.kind == "craft" else lerpf(1.35, 0.95, at / float(beats.size())))
+	speed = 1.0 / lerpf(1.35, 0.95, at / float(beats.size()))
 	if at > 0: _stand(int(b.i))
+
+## 놀이(work_play)가 부르는 것들: 한 판 점수 · 이어서 n번 · 말 · 소리 나는 조각
+func mark(q: float) -> void:
+	score += q
+	say("WV_PERFECT" if q >= 0.93 else ("WV_GOOD" if q >= 0.6 else "WV_MISS"), q)
+	at += 1
+	if at >= beats.size(): _finish()
+
+func streak(q: float) -> void:
+	combo = combo + 1 if q >= 0.6 else 0
+	best = maxi(best, combo)
+	var pr := Detail.praise(combo)
+	if pr != "" and combo in [4, 8, 12, 16]:
+		flash = pr
+		flash_c = Color(1.0, 0.86, 0.42)
+		flash_t = 0.9
+
+func say(key: String, q: float) -> void:
+	flash = L.t(key)
+	flash_c = Color(1.0, 0.86, 0.42) if q >= 0.93 else (Color(0.86, 0.93, 0.80) if q >= 0.6 else Color(0.85, 0.60, 0.48))
+	flash_t = 0.9
+
+func leaves(p: Vector3) -> void: _leaves(p)
+func dust(p: Vector3, c: Color) -> void: _dust(p, c)
+func splash(p: Vector3, c: Color) -> void: _splash(p, c)
+func sparks(p: Vector3, q: float) -> void: _sparks(p, q)
+func slab(tex: String, c: Color, k: float) -> StandardMaterial3D: return _slab_mat(tex, c, k)
+func lamp(p: Vector3, c: Color, e: float, r: float) -> OmniLight3D: return _lamp(p, c, e, r)
 
 func _judge(q: float) -> void:
 	if wait > 0.0 or over: return
@@ -171,7 +206,7 @@ func _judge(q: float) -> void:
 	if str(b.anim).begins_with("farm") or b.anim == "give": man.pace = 1.7
 	var hit := {"farm_seed": 0.62, "farm_harvest": 0.55, "give": 0.42, "plant": 0.40, "dig": 0.42, "pickup": 0.34, "chop": 0.36, "hammer": 0.20, "cook": 0.15}.get(str(b.anim), 0.3) as float
 	get_tree().create_timer(hit).timeout.connect(_effect.bind(at, q))
-	wait = {"craft": 0.42, "cook": 0.6, "orchard": 1.3}.get(str(job.kind), 1.5)
+	wait = {"cook": 0.6}.get(str(job.kind), 1.5)
 
 ## 손이 닿는 순간 벌어지는 일
 func _effect(n: int, q: float) -> void:
@@ -202,21 +237,6 @@ func _effect(n: int, q: float) -> void:
 			tw.parallel().tween_property(c, "scale", c.scale * 0.35, 0.25)
 			tw.tween_callback(c.queue_free)
 			for k in (2 if q < 1.0 else 3): _fly(_yield_mesh(), _spot(i) + Vector3(0, 0.3, 0), k * 0.07)
-		"orchard":
-			var a: Node3D = plants[i]
-			var y: float = ex.ground(a.global_position.x, a.global_position.z) + 0.05
-			Sfx.play("flop", -6.0, 1.2)
-			var tw := a.create_tween()
-			tw.tween_property(a, "position:y", y, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.tween_property(a, "position:y", y + 0.22 * q, 0.14).set_ease(Tween.EASE_OUT)
-			tw.tween_property(a, "position:y", y, 0.14).set_ease(Tween.EASE_IN)
-			tw.tween_property(a, "position", basket.position + Vector3(rng.randf_range(-0.16, 0.16), 0.36, rng.randf_range(-0.16, 0.16)), 0.45).set_trans(Tween.TRANS_SINE)
-			_leaves(b.at)
-		"craft":
-			Sfx.play("reel_hit" if q >= 0.6 else "reel_miss", -4.0, 0.7 + 0.06 * combo)
-			_sparks(origin + Vector3(0, 1.0, -0.62), q)
-			shake = 0.025 * (0.5 + q)
-			if product: product.create_tween().tween_property(product, "scale", product.get_meta("full") * lerpf(0.35, 1.0, (n + 1.0) / beats.size()) * Vector3.ONE, 0.15).set_trans(Tween.TRANS_BACK)
 		"cook":
 			if b.kind == "ring":
 				Sfx.play("splash", -10.0, 1.3)
@@ -227,6 +247,11 @@ func _finish() -> void:
 	if over: return
 	over = true
 	man.play("idle", 0.3)
+	if play and product:
+		play.node.visible = false
+		product.visible = true
+		product.scale = Vector3.ONE * 0.2
+		product.create_tween().tween_property(product, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var before: Dictionary = (GameState.Life.log_().get(str(job.life), {}) as Dictionary).duplicate()
 	var r: Array = (job.done as Callable).call()
 	var ok := score / beats.size()
@@ -278,6 +303,9 @@ func _process(d: float) -> void:
 	hud.queue_redraw()
 	if pour: pour.emitting = held and at >= 0 and at < beats.size() and beats[at].kind == "hold"
 	if over: return
+	if play:
+		play.step(minf(d, 0.05))
+		return
 	if wait > 0.0:
 		wait -= d
 		if wait <= 0.0: _next()
@@ -318,6 +346,13 @@ func _release() -> void:
 	_judge(1.0 if fill >= 0.70 and fill <= 0.94 else (0.6 if fill >= 0.5 and fill < 1.06 else 0.2))
 
 func _gui_input(e: InputEvent) -> void:
+	if play:
+		if over: return
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed: play.press(e.position)
+			else: play.release()
+		elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT: play.drag(e.position, e.relative)
+		return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_press()
@@ -329,6 +364,14 @@ func _gui_input(e: InputEvent) -> void:
 		last_a = a
 
 func _unhandled_key_input(e: InputEvent) -> void:
+	if play:
+		if over: return
+		if e.keycode == KEY_SPACE and not e.is_echo():
+			get_viewport().set_input_as_handled()
+			if e.pressed: play.press(play.aim())
+			else: play.release()
+		elif e.pressed and e.keycode in [KEY_LEFT, KEY_RIGHT] and play.k == "fruit": play.drag(play.finger, Vector2(size.x * 0.12 * (1 if e.keycode == KEY_RIGHT else -1), 0))
+		return
 	if e.keycode == KEY_SPACE and not e.is_echo():
 		get_viewport().set_input_as_handled()
 		if e.pressed:
@@ -358,6 +401,10 @@ func _draw_hud() -> void:
 	if flash_t > 0.0:
 		var a := clampf(flash_t * 2.5, 0.0, 1.0)
 		say.call(flash, size.y * 0.30 - (0.9 - flash_t) * 26.0, int(fs * 1.15), Color(flash_c, a))
+	if play:
+		play.draw(hud)
+		if play.tip != "": say.call(L.t(play.tip), size.y - (18.0 if small else 34.0), 15 if small else 21, Color(0.96, 0.92, 0.84))
+		return
 	if wait > 0.0 or at < 0: return
 	var b: Dictionary = beats[at]
 	var p := _screen_at()
@@ -770,6 +817,7 @@ func _tree(o: Vector3, sz: float, seed_: int, fruit: int) -> Array:
 	mi.material_override = m
 	mi.position = o
 	stage.add_child(mi)
+	tree_node = mi
 	var got: Array = []
 	for i in fruit:
 		var e: Vector3 = ends[i % ends.size()]
@@ -784,15 +832,20 @@ func _tree(o: Vector3, sz: float, seed_: int, fruit: int) -> Array:
 func _orchard() -> void:
 	var o := origin + Vector3(0.9, 0, 0.9)
 	o.y = ex.ground(o.x, o.z)
-	var all := _tree(o, 1.15, 5, 46)
-	all = all.filter(func(a): return a.position.z < o.z - 0.35 and a.position.y < o.y + 3.0)
-	all.sort_custom(func(a, b): return a.position.x < b.position.x)
-	for i in 8:   # 카메라 쪽에 달린 것 가운데 고르게 여덟 개
-		plants.append(all[int(i * (all.size() - 1) / 7.0)])
+	var all := _tree(o, 1.15, 5, 70)
+	tree_at = o
+	for a in all:   # 열매가 가지와 함께 흔들리게 나무에 매단다
+		var g: Vector3 = a.position
+		stage.remove_child(a)
+		tree_node.add_child(a)
+		a.position = g - o
+	hang = all
+	var mine := tree_node
 	for q in [[-4.6, 5.2, 1.0, 9], [5.6, 4.6, 1.05, 14], [0.4, 8.4, 1.1, 21], [-8.4, 9.6, 1.0, 33], [8.8, 10.0, 1.1, 41]]:
 		var p := origin + Vector3(q[0], 0, q[1])
 		p.y = ex.ground(p.x, p.z)
 		_tree(p, q[2], q[3], 26)
+	tree_node = mine
 	for i in 9:   # 떨어진 열매
 		var a := _apple()
 		stage.add_child(a)
@@ -951,10 +1004,8 @@ func _workshop() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.52, 0.40, 0.26)
 	_goods(str(job.get("from", "timber")), Vector3(-0.68, 0.91, -0.55), 0.26, 0.6)
-	product = _goods(str(job.good), Vector3(0.0, 0.91, -0.62), 0.34, 0.5)
-	if product:
-		product.set_meta("full", 1.0)
-		product.scale = Vector3.ONE * 0.35
+	product = _goods(str(job.good), Vector3(0.0, 0.93, -0.62), 0.36, 0.5)   # 다 만들면 나타난다
+	if product: product.visible = false
 	cam_to = Vector3(-0.75, 1.75, -4.0)
 	cam_look = Vector3(0.05, 1.12, 0.2)
 

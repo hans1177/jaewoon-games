@@ -24,7 +24,7 @@ func stage(game := true) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	size = get_viewport_rect().size
-	get_viewport().disable_3d = true   # 화면을 다 덮으니 뒤의 바다는 그리지 않는다
+	load("res://scripts/quiet.gd").hush(self)   # 화면을 다 덮으니 뒤의 바다는 그리지 않는다
 	u = minf(size.x / 1280.0, size.y / 720.0)
 	if ResourceLoader.exists(ART % "table.webp"): add_child(_pic(load(ART % "table.webp"), Rect2(Vector2.ZERO, size), TextureRect.STRETCH_KEEP_ASPECT_COVERED))
 	else:
@@ -33,6 +33,7 @@ func stage(game := true) -> void:
 		felt.material = ShaderMaterial.new()
 		felt.material.shader = load("res://shaders/table_felt.gdshader")
 		felt.material.set_shader_parameter("aspect", size.x / size.y)
+		felt.material.set_shader_parameter("oak", load("res://assets/env/one_wood.webp"))
 		var cl: Color = Album.CLOTH[Album.back()]
 		felt.material.set_shader_parameter("cloth_c", Vector3(cl.r, cl.g, cl.b))
 		felt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,6 +61,12 @@ func stage(game := true) -> void:
 	x.position = Vector2(size.x - x.custom_minimum_size.x - 12, 10)
 	x.pressed.connect(func(): closed.emit())
 	top.add_child(x)
+	if game and load("res://scripts/table_rules.gd").PAGE.has(game_kind()):
+		var ask_b := UISkin.button("?", "paper", Vector2(54, 48) * maxf(u, 0.72))
+		ask_b.position = Vector2(x.position.x - ask_b.custom_minimum_size.x - 8, 10)
+		ask_b.pressed.connect(show_rules)
+		top.add_child(ask_b)
+		if not load("res://scripts/table_rules.gd").seen(game_kind()) and DisplayServer.get_name() != "headless": show_rules.call_deferred()
 	var n := streak() if game else 0
 	if n >= 2:
 		heat(minf(0.8, n * 0.14))
@@ -307,7 +314,7 @@ func burst(p: Vector2, n := 16, c := Color(1.0, 0.86, 0.45)) -> void:   # 짝이
 	tw.tween_callback(r.queue_free)
 
 func _exit_tree() -> void:
-	get_viewport().disable_3d = false
+	pass
 
 ## 1280×720 으로 적은 자리 → 실제 화면(가운데 맞춤)
 func at(r: Rect2) -> Rect2:
@@ -365,7 +372,19 @@ func say(s: String, p: Vector2) -> void:   # 상대의 한마디
 	tw.tween_property(say_l, "modulate:a", 0.0, 0.4)
 
 func pause(s: float) -> void:
+	while is_instance_valid(rules): await get_tree().process_frame   # 놀이 방법을 읽는 동안 기다린다
 	await get_tree().create_timer(s).timeout
+
+## 놀이 방법 한 장
+var rules: Control
+func show_rules() -> void:
+	if is_instance_valid(rules): return
+	rules = load("res://scripts/table_rules.gd").new()
+	top.add_child(rules)
+	rules.open(game_kind())
+
+func game_kind() -> String:
+	return str(get_script().resource_path.get_file().get_basename()).trim_prefix("table_")
 
 ## 묶음·승부의 순간: 그 카드들이 가운데로 날아와 부채꼴로 펼쳐지고 빛줄기가 돈다
 func banner(ids: Array, title: String, sub := "", c := Color(1.0, 0.80, 0.34), plate_ := "") -> void:

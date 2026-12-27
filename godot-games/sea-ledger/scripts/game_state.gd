@@ -1,6 +1,7 @@
 extends Node
 signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
+const Homes = preload("res://scripts/homes.gd")
 const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")

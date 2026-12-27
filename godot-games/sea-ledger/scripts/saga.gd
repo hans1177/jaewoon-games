@@ -120,7 +120,7 @@ static func perk(key: String, field := "", fields_key := "") -> float:
 		if p.get(key) == null or (field != "" and not (p.get(fields_key) is Array and p[fields_key].has(field))):
 			continue
 		t += float(p[key]) * strength(str(id))
-	return t
+	return t + load("res://scripts/homes.gd").perk(key, field, fields_key)   # 집 시설(원본 Perk.list)
 
 static func _vacant(station: String) -> float:
 	return -0.02 if int(GameState.ship_def().get("class", 1)) >= 2 and not GameState.saga.stations.has(station) else 0.0

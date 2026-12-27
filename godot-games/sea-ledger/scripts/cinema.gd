@@ -26,10 +26,14 @@ const LOOK := {
 	"fire": {"top": Color(0.02, 0.03, 0.08), "hor": Color(0.07, 0.08, 0.14), "cover": 0.8, "dark": 0.9, "sun_c": Color(0.45, 0.56, 0.85), "sun": 0.10, "rot": Vector3(-38, 150, 0), "fog": Color(0.05, 0.05, 0.08), "fd": 0.0022, "energy": 0.10, "amb": 0.22},
 	"wreck": {"top": Color(0.05, 0.07, 0.13), "hor": Color(0.20, 0.22, 0.28), "cover": 0.85, "dark": 0.7, "sun_c": Color(0.55, 0.64, 0.85), "sun": 0.24, "rot": Vector3(-24, 150, 0), "fog": Color(0.15, 0.18, 0.23), "fd": 0.006, "energy": 0.24, "amb": 0.4},
 	"seize": {"top": Color(0.36, 0.42, 0.50), "hor": Color(0.66, 0.66, 0.64), "cover": 0.86, "dark": 0.4, "sun_c": Color(0.90, 0.88, 0.84), "sun": 0.8, "rot": Vector3(-30, 66, 0), "fog": Color(0.60, 0.61, 0.62), "fd": 0.0022, "energy": 0.8, "amb": 1.0},
-	"dawn": {"top": Color(0.24, 0.36, 0.60), "hor": Color(1.0, 0.72, 0.48), "cover": 0.42, "dark": 0.0, "sun_c": Color(1.0, 0.74, 0.50), "sun": 1.5, "rot": Vector3(-11, 205, 0), "fog": Color(0.92, 0.72, 0.58), "fd": 0.0011, "energy": 0.95, "amb": 0.9},
+	"dawn": {"top": Color(0.30, 0.44, 0.68), "hor": Color(1.0, 0.76, 0.52), "cover": 0.36, "dark": 0.0, "sun_c": Color(1.0, 0.80, 0.58), "sun": 1.6, "rot": Vector3(-13, 24, 0), "fog": Color(0.96, 0.80, 0.66), "fd": 0.0005, "energy": 1.05, "amb": 1.1},
 	"farewell": {"top": Color(0.24, 0.36, 0.60), "hor": Color(1.0, 0.72, 0.48), "cover": 0.42, "dark": 0.0, "sun_c": Color(1.0, 0.74, 0.50), "sun": 1.5, "rot": Vector3(-15, 34, 0), "fog": Color(0.92, 0.72, 0.58), "fd": 0.0011, "energy": 0.95, "amb": 0.9},
 	"storm": {"top": Color(0.10, 0.14, 0.20), "hor": Color(0.26, 0.30, 0.35), "cover": 0.95, "dark": 0.95, "sun_c": Color(0.62, 0.70, 0.82), "sun": 0.35, "rot": Vector3(-40, 80, 0), "fog": Color(0.24, 0.28, 0.33), "fd": 0.003, "energy": 0.5, "amb": 0.7},
 }
+
+
+func _exit_tree() -> void:
+	if main and main.bow_spray: main.bow_spray.visible = true
 
 
 func active() -> bool:
@@ -50,6 +54,7 @@ func start(k: String) -> void:
 	shake = 0.0
 	_light(LOOK[k])
 	main.ship.visible = k != "wreck"
+	if main.bow_spray: main.bow_spray.visible = k in ["storm", "port"]   # 가까이서 보면 뭉친 솜처럼 보인다
 	main.ship_speed = 0.0
 	match k:
 		"eve":
@@ -126,6 +131,7 @@ func _light(k: Dictionary) -> void:
 
 
 func _stop() -> void:
+	if main.bow_spray: main.bow_spray.visible = true
 	if kind == "":
 		return
 	_clear()
@@ -298,11 +304,12 @@ func drive(d: float) -> void:
 			pos = Vector3(-34, 6.4, -231).lerp(Vector3(-20, 6.0, -240), e)
 			look = Vector3(-4, 8.0, -300)
 			fov = 46.0
-		"dawn":   # 수면 가까이에서 배가 지나가기를 기다림
-			pos = Vector3(20, 2.6, -112)
-			look = s + Vector3(0, 8.5, 0)
-			fov = lerpf(56.0, 44.0, clampf(t / 12.0, 0.0, 1.0))
-			main.ship_speed = move_toward(main.ship_speed, 8.0, d * 0.8)
+		"dawn":   # 배 뒤에서 함께 해 뜨는 먼바다로 나아간다(옆에서 보던 것은 뿌연 언덕만 남았다: 오너 2026-12-27 17:51)
+			var u := 1.0 - exp(-t * 0.12)
+			pos = s + Vector3(lerpf(-24.0, -20.0, u), lerpf(5.0, 11.0, u), lerpf(-44.0, -64.0, u))
+			look = s + Vector3(lerpf(0.0, 5.0, u), 12.0, 20.0)
+			fov = lerpf(50.0, 46.0, u)
+			main.ship_speed = move_toward(main.ship_speed, 7.0, d * 0.8)
 		"farewell":   # 멀어지는 배 위에서 부두를 돌아본다
 			_neighbor()
 			var q: Vector3 = main.port_root.get_node("PortFolk").global_position if main.port_root and main.port_root.has_node("PortFolk") else Vector3(0, 2.5, -260)

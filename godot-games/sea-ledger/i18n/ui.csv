@@ -1478,7 +1478,7 @@ TB_FOLD,접는다,Fold,降りる,弃牌
 TB_CALL,받는다,Call,受ける,跟注
 TB_CHECK,지켜본다,Check,様子を見る,看牌
 TB_RAISE,올린다 +{n},Raise +{n},上げる +{n},加注 +{n}
-TB_CHIPS,놀이 말 {n},Counters {n},駒 {n},筹码 {n}
+TB_CHIPS,놀이 말 {n},Counters {n},駒 {n},筹子 {n}
 TB_POT,판 {n},Pot {n},場 {n},底池 {n}
 TB_ROUND,{n}번째 판 / {m},Hand {n} / {m},{n}局目 / {m},第{n}局 / {m}
 TB_F_FOLD,이번엔 접을게요.,I fold this time.,今回は降ります。,这把我弃了。
@@ -1487,7 +1487,7 @@ TB_F_RAISE,더 얹을게요!,I raise!,上乗せします！,我加注！
 TB_K_LEGEND,하늘의 열쇠,Key to the heavens,天空の鍵,天空之钥
 TB_K_PAIR,{f} 한 쌍,Pair: {f},{f}のペア,{f}一对
 TB_K_MATCH,짝꿍,Lucky match,相棒,搭档
-TB_K_END,{n} 끗,{n} points,{n}の目,{n}点
+TB_K_END,{n}점,{n} points,{n}の目,{n}点
 TB_K_BUST,빈손,Empty-handed,空手,两手空空
 TB_ST_RESULT,놀이 말 {n}개로 끝났어요 (놀이 점수라 돈으로 바꿀 수 없어요),Finished with {n} counters (for play only; cannot be exchanged),駒{n}個で終了（遊びの点なので換金不可）,以{n}个筹码结束（仅供游戏，不可兑换）
 TB_NOTE,새로 지은 규칙이에요. 돈은 걸지 않아요.,Our own rules. No money is staked.,オリジナルのルールです。お金は賭けません。,原创规则。不赌钱。
@@ -1842,3 +1842,102 @@ RM_GO_HOME,아버지가 남긴 집. 편지와 화첩이 여기 있다,The house 
 RM_GO_TAVERN,난로가 타고 카드 섞는 소리가 난다,A warm hearth and the sound of shuffled cards,暖炉の火と札を切る音,炉火正旺，传来洗牌声
 RM_ENTER,들어가기,Go in,入る,进去
 RM_WHICH,무엇을 할까?,Which game?,どれで遊ぶ？,玩哪一种？
+RM_MENU,상차림,Menu,お品書き,菜单
+RM_TASTES,맛 수첩 {n}/{all},Taste notes {n}/{all},味の手帳 {n}/{all},美味手册 {n}/{all}
+RM_TASTE,맛보기,Taste it,味見する,尝一尝
+RM_TASTED,또 먹기,Again,もう一度,再来一份
+HM_FATHER,아버지가 남긴 집,Father's old house,父の残した家,父亲留下的房子
+HM_EDIT,꾸미기,Decorate,模様替え,布置
+HM_DONE,다 됐다,Done,できた,好了
+HM_T_HOUSE,집,House,家,房子
+HM_T_FACILITY,시설,Rooms,設備,设施
+HM_T_WALL,벽,Wall,壁,墙面
+HM_T_SHELF,선반,Shelf,棚,架子
+HM_T_TABLE,탁자,Table,卓,桌面
+HM_COUNT,진열 {n}/{all} · 시설 {f}/{fs},Shown {n}/{all} · Rooms {f}/{fs},飾り {n}/{all} · 設備 {f}/{fs},陈列 {n}/{all} · 设施 {f}/{fs}
+HM_NONE,아직 할 수 없다,Not possible yet,まだできない,现在还不行
+HM_HAVE,이미 이만한 집이 있다,You already have a house this good,同じくらいの家がもうある,已经有这样的房子了
+HM_FAME,명성 {n} 이상이어야 판다,Needs fame {n},名声 {n} が必要,需要名声 {n}
+HM_COINS,{n} 두카트가 있어야 한다,Needs {n} ducats,{n} ドゥカートが必要,需要 {n} 杜卡特
+HM_BOUGHT,새 집을 마련했다 (-{n}),A new home (-{n}),新しい家を手に入れた (-{n}),置办了新家 (-{n})
+HM_MAX,더 키울 데가 없다,Fully built,これ以上は無理,已经最好了
+HM_SLOTS,시설 자리 {n}칸이 다 찼다,All {n} room slots are full,設備の場所 {n} が満杯,{n} 个设施位已满
+HM_CARDS,카드 {n}장을 직접 찾아야 한다 (지금 {have}),Find {n} cards yourself (now {have}),札を {n} 枚見つける (今 {have}),需亲自找到 {n} 张卡 (现有 {have})
+HM_BUILT,{name}를 들였다 (-{n}),Added {name} (-{n}),{name}を置いた (-{n}),添置了{name} (-{n})
+HM_ON,{name}를 놓았다,Placed {name},{name}を飾った,摆上了{name}
+HM_OFF,{name}를 치웠다,Put away {name},{name}を片付けた,收起了{name}
+HM_LOCKED,직접 얻은 기록이 있어야 놓는다,Earn it on your voyages first,自分で手に入れてから飾れる,要亲自得到才能摆
+HM_FULL,진열 자리 {n}칸이 다 찼다,All {n} spots are full,飾る場所 {n} が満杯,{n} 个陈列位已满
+HM_N_FIELD,{f} 카드 {n}장 찾기 (지금 {have}),Find {n} {f} cards (now {have}),{f}の札 {n} 枚 (今 {have}),找到 {n} 张{f}卡 (现有 {have})
+HM_N_BOSS,바다 괴물이나 이름난 해적을 물리치기,Defeat its sea legend,海の怪物か名高い海賊を倒す,击败海怪或著名海盗
+HM_N_QUEST,예술가 후원 이야기를 끝까지 마치기,Finish the artist's patron story,芸術家の後援物語を終える,完成艺术家赞助故事
+HM_N_CARD,그 카드를 직접 찾기,Find that card yourself,その札を自分で見つける,亲自找到那张卡
+QS_GO,계속,Continue,続ける,继续
+VL_DAWN,떠나는 새벽,The morning you sail,船出の朝,启航的清晨
+VL_J_COOK,국 끓이기,Soup making,汁づくり,煮汤
+VL_J_FARM,밭 일구기,Planting,畑仕事,种地
+VL_J_ORCHARD,과일 따기,Fruit picking,果物もぎ,摘果子
+VL_J_CRAFT,쇠 두드리기,At the forge,鍛冶仕事,打铁
+ST_AUTO,자동,Auto,自動,自动
+ST_AUTO_ON,자동 켬,Auto on,自動中,自动中
+WP_SHAKE,나무를 좌우로 흔들어,Drag side to side to shake the tree,左右にゆすって木を揺らす,左右拖动摇树
+WP_CATCH,바구니를 끌어 익은 것만 받아,Drag the basket. Catch only ripe fruit,かごを動かして熟した実だけ受ける,拖动篮子只接熟果
+WP_GREEN,풋열매야,Not ripe yet,まだ青い,还没熟
+WP_SHUTTLE,북을 반대편까지 밀어,Slide the shuttle across,杼を向こう側まで滑らせる,把梭子推到另一边
+WP_BELLOWS,꾹 눌러 달구고 초록 칸에서 떼,Hold to heat. Release in the green,長押しで熱し 緑で離す,按住加热 到绿格松开
+WP_STRIKE,식기 전에 고리를 두드려,Strike the ring before it cools,冷める前に輪を打つ,趁热敲打圆环
+WP_BURNT,너무 달궜어,Too hot,熱しすぎた,烧过头了
+WP_SHAPE,유리를 밀어 흰 선에 맞춰,Push the glass to match the white line,ガラスを押して白い線に合わせる,推玻璃贴合白线
+WP_SAW,금을 따라 톱질해,Saw along the line,線に沿ってのこぎりを引く,沿线锯开
+WP_CARVE,금을 따라 새겨,Carve along the line,線に沿って彫る,沿线雕刻
+WP_SEW,금을 따라 꿰매,Stitch along the line,線に沿って縫う,沿线缝合
+WP_POUR,꾹 눌러 노란 금까지 부어,Hold to pour up to the gold line,長押しで金の線まで注ぐ,按住倒到金线
+WP_STIR,둥글게 고르게 저어,Stir in steady circles,円を描いて均一に混ぜる,匀速画圈搅拌
+PP_SHOOT,쏘기,Shoot,撃つ,射击
+PP_CROUCH,숙이기,Crouch,しゃがむ,蹲下
+PP_THROW,던지기,Cast,投げる,撒网
+PP_PULL,당기기,Pull,引く,拉绳
+CO_GOOD,잘했어!,Well done!,上手だ!,做得好!
+CO_HUNTER,마을 사냥꾼,Village hunter,村の狩人,村中猎人
+CO_FISHER,마을 어부,Village fisher,村の漁師,村中渔夫
+CH_WALK_T,왼손으로 밀면 걸어가. 저 앞 풀숲까지 가 보자,Push with your left thumb to walk. Head for the grass ahead,左手で押すと歩く。あの草むらまで行こう,左手推动行走 去前面的草丛
+CH_WALK_P,왼쪽 스틱으로 걸어. 저 앞 풀숲까지 가 보자,Walk with the left stick. Head for the grass ahead,左スティックで歩く。あの草むらまで行こう,左摇杆行走 去前面的草丛
+CH_WALK_M,W A S D 로 걸어. 저 앞 풀숲까지 가 보자,Walk with W A S D. Head for the grass ahead,W A S D で歩く。あの草むらまで行こう,用 W A S D 行走 去前面的草丛
+CH_CROUCH_T,숙이기를 눌러. 느려도 발소리가 작아져,Tap Crouch. Slower but much quieter,しゃがむを押す。遅いが足音が小さい,点蹲下 慢但脚步更轻
+CH_CROUCH_P,B 를 눌러 숙여. 느려도 발소리가 작아져,Press B to crouch. Slower but much quieter,B でしゃがむ。遅いが足音が小さい,按 B 蹲下 慢但脚步更轻
+CH_CROUCH_M,C 를 눌러 숙여. 느려도 발소리가 작아져,Press C to crouch. Slower but much quieter,C でしゃがむ。遅いが足音が小さい,按 C 蹲下 慢但脚步更轻
+CH_LOOK_T,오른쪽을 끌면 고개를 돌려. 둘러봐,Drag the right side to look around,右側をなぞると見回せる,拖动右侧环顾四周
+CH_LOOK_P,오른쪽 스틱으로 둘러봐,Look around with the right stick,右スティックで見回す,用右摇杆环顾四周
+CH_LOOK_M,화면 끝으로 마우스를 밀면 고개가 돌아가,Move the mouse to the edge to turn,画面の端へ動かすと向きが変わる,鼠标移到边缘可转头
+CH_AIM_T,쏘기를 꾹 눌러 겨눠. 숨을 고르면 떨림이 멎어,Hold Shoot to aim. Steady your breath and the sway stops,撃つを長押しで狙う。息を整えると揺れが止まる,按住射击瞄准 屏息后不再晃动
+CH_AIM_P,RT 를 꾹 눌러 겨눠. 숨을 고르면 떨림이 멎어,Hold RT to aim. Steady your breath and the sway stops,RT を長押しで狙う。息を整えると揺れが止まる,按住 RT 瞄准 屏息后不再晃动
+CH_AIM_M,마우스를 꾹 눌러 겨눠. 숨을 고르면 떨림이 멎어,Hold the mouse to aim. Steady your breath and the sway stops,マウスを長押しで狙う。息を整えると揺れが止まる,按住鼠标瞄准 屏息后不再晃动
+CH_FIRE,이제 손을 떼. 그때 총알이 나가,Now let go. That fires the shot,手を離すと弾が出る,松手即开枪
+CH_HEAD,머리를 맞히면 한 방에 끝나. 다시 재는 동안은 못 쏴,A head shot ends it at once. You cannot fire while reloading,頭に当てれば一発だ。装填中は撃てない,命中头部一枪毙命 装填时不能射击
+CH_BEAST,맹수가 노려보면 총을 내리고 가만히 서. 그럼 돌아가기도 해,If a predator stares you down lower the gun and stand still. It may leave,猛獣がにらんだら銃を下ろして動くな。去ることもある,猛兽盯着你时放下枪站住 它可能会离开
+CF_THROW_T,물고기 그림자 위를 눌러 그물을 던져,Tap on the shadow of the fish to cast,魚の影の上を押して網を投げる,点鱼影撒网
+CF_THROW_P,왼쪽 스틱으로 물고기 그림자를 겨누고 A 로 던져,Aim at the fish shadow with the left stick and cast with A,左スティックで魚の影を狙い A で投げる,左摇杆瞄准鱼影 按 A 撒网
+CF_THROW_M,물고기 그림자 위를 눌러 그물을 던져,Click on the shadow of the fish to cast,魚の影の上をクリックして網を投げる,点击鱼影撒网
+CF_PULL,꾹 누르면 밧줄이 당겨지고 떼면 풀려,Hold to pull the rope. Release to slacken,長押しで綱を引き 離すとゆるむ,按住拉绳 松开放松
+CF_GREEN,눈금을 초록 칸에 오래 두면 그물이 안 찢어져,Keep the marker in the green and the net will not tear,目盛りを緑に保てば網は破れない,指针保持在绿格 网就不会破
+CF_BIG,떼가 놀라 흩어지기 전에 조용히 가운데를 노려,Aim for the middle before the school scatters,群れが散る前に真ん中を狙え,趁鱼群散开前瞄准中央
+SET_MUSIC,음악 크기,Music volume,音楽の音量,音乐音量
+SET_SFX,효과음 크기,Sound volume,効果音の音量,音效音量
+TR_TITLE,놀이 방법,How to play,遊び方,玩法
+TR_OK,알겠어요,Got it,わかりました,明白了
+TR_PAIR,한 쌍,Pair,ペア,一对
+TR_END,점수,Points (last digit),目（末尾）,点数（尾数）
+TR_DUEL_1,두 장을 받아 겨뤄요. 같은 분야 두 장이면 한 쌍이에요.,You get two cards. Two of the same field make a pair.,二枚で勝負。同じ分野が二枚ならペアです。,各得两张牌比大小。同领域两张即为一对。
+TR_DUEL_2,위에 있을수록 세요. 아무것도 아니면 두 수를 더한 끝자리로 겨뤄요.,Higher rows win. With nothing special the last digit of the sum decides.,上ほど強いです。役がなければ二つの和の末尾で比べます。,越靠上越强。没有牌型时比两数之和的尾数。
+TR_DUEL_3,자신 있으면 올리고 아니면 접어요. 셈말이 많은 쪽이 이겨요. 돈은 걸지 않아요.,Raise if you are sure or fold if not. Most counters wins. No money is staked.,自信があれば上げ なければ降ります。駒が多い方の勝ち。お金は賭けません。,有把握就加注 否则弃牌。筹子多者胜。不赌钱。
+TR_DUEL_4,촛불에 상대 속마음이 비쳐요. 가끔은 거짓말이에요.,The candle shows what the rival feels. Sometimes it lies.,ろうそくに相手の本心が映ります。たまに嘘です。,烛火映出对手的心思。有时是假的。
+TR_PAIRS_1,손에 든 그림을 바닥의 같은 분야 그림과 짝지어 가져와요.,Match a picture in hand with one of the same field on the table and take both.,手札を場の同じ分野の絵と合わせて取ります。,用手牌配桌上同领域的图画 一起拿走。
+TR_PAIRS_2,두 분야를 두 장씩 모으면 장면이 돼요. 더 모을수록 점수가 커요.,Two each of two fields make a scene. More cards score more.,二つの分野を二枚ずつ集めると場面になります。多いほど高得点です。,两个领域各收两张即成一景。越多分越高。
+TR_PAIRS_3,여섯 점이 되면 멈출 수 있어요. 더 가서 이기면 점수가 불지만 지면 크게 져요.,At six points you may stop. Go on for more but losing costs more.,六点で止められます。続けて勝てば増えますが負けると大きいです。,满六分可停手。继续赢得更多 但输也更惨。
+TR_PAIRS_4,한 판에 한 번 그림 이름을 맞히면 상대 손을 엿볼 수 있어요.,Once per game name a picture to peek at the rival's hand.,一局に一度 絵の名を当てると相手の手札をのぞけます。,每局一次 说对图画名称即可偷看对手手牌。
+TR_LINEUP_1,가운데 줄은 왼쪽이 작고 오른쪽이 커요. 무엇을 견주는지는 위에 적혀 있어요.,The line runs small on the left to large on the right. What to compare is written above.,列は左が小さく右が大きいです。何を比べるかは上に書いてあります。,中间一行左小右大。比较什么写在上方。
+TR_LINEUP_2,손에서 한 장을 고르고 들어갈 틈을 눌러요.,Pick a card and tap the gap where it belongs.,手札を選び 入るすき間を押します。,选一张手牌 点它该放的空隙。
+TR_LINEUP_3,맞으면 줄에 남아요. 틀리면 버려지고 새로 한 장 받아요.,Right and it stays. Wrong and it is discarded and you draw another.,合えば残ります。違えば捨てて一枚引きます。,放对留下。放错弃掉并再抽一张。
+TR_LINEUP_4,손을 먼저 비우면 이겨요.,First to empty the hand wins.,先に手札をなくせば勝ちです。,先出完手牌者胜。
+TR_LAST,점수 (끝자리),Last digit,和の末尾,和的尾数
+TR_SCORE,2+2장 3점 6장 5점 8장 8점,2+2 cards 3 · 6 cards 5 · 8 cards 8,2+2枚 3点 6枚 5点 8枚 8点,2+2张 3分 6张 5分 8张 8分

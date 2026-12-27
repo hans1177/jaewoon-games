@@ -22,7 +22,8 @@
 | 시설 32가지 다섯 단계(농사·물·길·관청·법·육군·해군·은행·병원·학교·믿음·예술·조경 …) | `data/catalog/시설_단계.txt` → `docs/FACILITIES.md` | `tools/catalog.py` |
 | 발전도별 건축물 한 장 | `docs/BUILDINGS_BY_STAGE.md` | `tools/building_stages.py` |
 | 믿음 23(1517년, 항구 181곳, 이웃 믿음) | `data/catalog/믿음.txt` → `docs/FAITH.md` | `tools/faith.py` |
-| 나라 76(다스림·벼슬·육군·해군·돈) | `data/catalog/나라.txt` → `docs/COUNTRIES.md` | `tools/countries.py` |
+| 고장 주점 상차림 48(열두 꼴, 네 언어) | `data/catalog/주점.txt` | `tools/tavern_menu.py` |
+| 나라 81(다스림·벼슬·육군·해군·돈) | `data/catalog/나라.txt` → `docs/COUNTRIES.md` | `tools/countries.py` |
 | 건축 217 · 정치 152 · 문화 232 백과 분류 | `docs/encyclopedia/*.md` | `tools/catalog.py` |
 | 모든 것이 이어졌는지 세기 | `data/link_map.json` | `tools/link_check.py` |
 | 항구 181 구역·자원 길 | `data/port_growth.json` | `tools/port_growth.py` |

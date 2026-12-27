@@ -13,7 +13,7 @@ var sway_c := 0.0
 var sway_t := 0.0
 
 
-func show_model(path: String, px: int) -> bool:
+func show_model(path: String, px: int, fit_round_popup := false) -> bool:
 	# 교역품 3D 제작부 모델은 원화 정면이 +x → 처음에 정면이 카메라(+z)를 보게 돌려 둔다
 	if path.contains("goods3d_glb"):
 		sway = true
@@ -101,6 +101,15 @@ func show_model(path: String, px: int) -> bool:
 	vp.add_child(cam)
 	# 아직 트리 밖이라 look_at 대신 변환을 직접 만든다(look_at 은 트리 안에서만 동작)
 	cam.transform = Transform3D(Basis(), Vector3(0, r * 0.75, r * 2.95)).looking_at(Vector3(0, -r * 0.08, 0), Vector3.UP)
+	if fit_round_popup:
+		# Move the camera in its up plane only; distance/FOV/stand stay unchanged.
+		var inv := cam.transform.affine_inverse()
+		var limit := tan(deg_to_rad(cam.fov * 0.5)) * 0.94
+		var offset := 0.0
+		for part in [[rad, 0.10 * r], [rad * 1.03, 0.135 * r]]:
+			var front := inv * Vector3(0, -box.size.y * 0.5 - float(part[1]), float(part[0]))
+			offset = minf(offset, front.y - front.z * limit)
+		cam.v_offset = offset
 	return true
 
 

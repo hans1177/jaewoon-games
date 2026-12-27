@@ -55,8 +55,8 @@ func _album(w: int) -> void:
 		for q in 2:   # 두 분류의 빈 칸 네 개씩
 			for z in 4:
 				var e := _panel(Vector2(18, 24) * u, Color(TINT[k * 2 + q], 0.20 if z >= 2 else 0.42), Color(TINT[k * 2 + q].lightened(0.3), 0.6), 1)
-				e.position = Vector2(8 + q * 86 + z * 20, 0) * u + Vector2(0, r.size.y - 0) - Vector2(0, 84) * u
-				e.size = Vector2(19, 56) * u
+				e.position = Vector2(8 + q * 86 + z * 20, 0) * u + Vector2(0, r.size.y - 0) - Vector2(0, 84 if u > 0.7 else 74) * u
+				e.size = Vector2(19, 56 if u > 0.7 else 46) * u
 				p.add_child(e)
 			var t := text(L.t("FIELD_" + str(R.GROUPS[k * 2 + q]).to_upper()), 12, Color(0.92, 0.88, 0.78))
 			t.position = Vector2(8 + q * 86, 86) * u
@@ -65,6 +65,13 @@ func _album(w: int) -> void:
 	var who := text(L.t("TB_ME" if w == 0 else "TB_FOE"), 17, Color(1.0, 0.86, 0.5), true)
 	who.position = pt(Vector2(20 if w == 0 else 1084, 146))
 	add_child(who)
+	if w == 0:   # 몇 장이면 몇 점인지 늘 보이게
+		var how := text(L.t("TR_SCORE"), 15, Color(1.0, 0.90, 0.66))
+		how.position = pt(Vector2(18, 172 + 4 * 118 + 2))
+		how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		how.size.x = 186 * u if u > 0.7 else 158 * u
+		how.add_theme_constant_override("line_spacing", -3)
+		add_child(how)
 
 func _score() -> void:
 	for w in 2:

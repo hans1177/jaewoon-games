@@ -6,11 +6,8 @@ signal closed
 const Human = preload("res://scripts/human.gd")
 const TABS := ["nation", "face", "detail", "hair", "body", "cloth", "extra", "job"]
 const GOLD := Color(0.86, 0.68, 0.36)
-const GROUPS := {"contour": ["face_wide", "face_long", "forehead", "forehead_round", "cheek", "cheek_full", "jaw", "jaw_line", "chin", "ear"],
-	"eye": ["eye_size", "eye_open", "eye_gap", "eye_tilt", "eye_fold", "eye_lid", "eye_deep", "eye_bag", "brow", "brow_angle"],
-	"nose": ["nose_wide", "nose_long", "nose_bridge", "nose_root", "nose_tip", "nostril"],
-	"mouth": ["mouth_wide", "lips", "mouth_corner"]}
-const DETAIL := ["face_wide", "face_long", "forehead", "cheek", "cheek_full", "jaw", "jaw_line", "chin", "eye_size", "eye_gap", "eye_tilt", "eye_lid", "brow", "nose_wide", "nose_long", "nose_bridge", "nose_tip", "nostril", "mouth_wide", "lips"]
+const GROUPS := {"eye": ["eye_size", "eye_gap", "eye_tilt", "brow"], "nose": ["nose_long", "nose_wide", "nose_tip"], "mouth": ["mouth_wide", "lips", "mouth_corner"]}   # 뼈대를 바꾸는 막대(얼굴 폭·턱·이마)는 뺐다: 겹치면 일그러져서(오너 2026-12-27 17:51)
+const DETAIL := ["eye_size", "eye_gap", "eye_tilt", "brow", "nose_wide", "nose_long", "nose_tip", "mouth_wide", "lips"]
 const DYES := [Color(0.13, 0.19, 0.30), Color(0.34, 0.05, 0.05), Color(0.09, 0.20, 0.13), Color(0.40, 0.27, 0.09), Color(0.27, 0.14, 0.07), Color(0.05, 0.05, 0.055), Color(0.60, 0.55, 0.45), Color(0.23, 0.10, 0.25)]
 const DYE_ON := [["doublet", "pirate_shirt", "gambeson"], ["jerkin", "jerkin_skirt", "coat", "coat_skirt", "caftan", "caftan_skirt"], ["hose", "wide"], ["sash", "hat_beret", "hat_knit", "hat_bandana", "hat_turban"]]
 var look := {}
@@ -54,6 +51,7 @@ func _stage() -> void:
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_2X if nar else Viewport.MSAA_4X
 	c.add_child(vp)
+	load("res://scripts/quiet.gd").hush(self, vp)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR

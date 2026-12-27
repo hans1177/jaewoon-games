@@ -27,6 +27,7 @@ func add(id: String, at: Vector2, layers := -1, z := 1.0) -> Node3D:
 	if ground.is_valid(): b.body.ground = func(x: float, z: float) -> float: return to_global(Vector3(0, ground.call(to_local(Vector3(x, 0, z)).x, to_local(Vector3(x, 0, z)).z), 0)).y
 	var a := {"b": b, "id": id, "t": rng.randf_range(1.0, 6.0), "v": 0.0, "to": Vector3.INF, "look": 0.0}
 	herd.append(a)
+	b.plain = UISkin.small()
 	b.play(str(HABIT[id][0][0]), 0.0)
 	b.anim.seek(rng.randf() * 3.0, true)
 	return b

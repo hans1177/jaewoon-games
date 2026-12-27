@@ -13,6 +13,7 @@ var btn_new: Button
 var btn_cont: Button
 var btn_set: Button
 var settings: PanelContainer
+var vol_lbls := {}
 var col: VBoxContainer
 var menu_scroll: ScrollContainer
 var menu_center: CenterContainer
@@ -592,6 +593,20 @@ func _build_settings() -> void:
 			_refresh_settings())
 		quality_grid.add_child(b)
 		q_btns[q] = b
+	for k in ["vol_music", "vol_sfx"]:   # 음악·효과음 크기
+		var l := _label(18, Color(0.25, 0.14, 0.06), 0)
+		v.add_child(l)
+		vol_lbls[k] = l
+		var sl := HSlider.new()
+		sl.max_value = 1.0
+		sl.step = 0.05
+		sl.value = Sfx.vol_music if k == "vol_music" else Sfx.vol_sfx
+		sl.custom_minimum_size = Vector2(0, 48)
+		sl.value_changed.connect(func(x: float):
+			Sfx.set(k, x)
+			L._save_settings({k: x})
+			if k == "vol_sfx": Sfx.play("coin"))
+		v.add_child(sl)
 
 
 func _refresh_settings() -> void:
@@ -601,6 +616,8 @@ func _refresh_settings() -> void:
 	btn_set_close.text = L.t("CLOSE")
 	lang_lbl.text = L.t("SET_LANGUAGE")
 	q_lbl.text = L.t("SET_QUALITY")
+	vol_lbls.vol_music.text = L.t("SET_MUSIC")
+	vol_lbls.vol_sfx.text = L.t("SET_SFX")
 	q_btns["high"].text = L.t("SET_Q_HIGH")
 	q_btns["low"].text = L.t("SET_Q_LOW")
 	var cur_q: String = L._load_settings().get("quality", "high")

@@ -19,7 +19,17 @@ var run: Dictionary
 var vp: SubViewport
 var ex: Node3D
 var cam: Camera3D
-var z := 8.0
+const Pad = preload("res://scripts/play_pad.gd")
+const Coach = preload("res://scripts/coach.gd")
+const FAR := 62.0          # 옆으로 걸어 다닐 수 있는 끝(땅은 90)
+const DEEP := -112.0       # 안쪽 끝(땅은 -150). 전에는 22m 만 걸을 수 있었다
+var z := 16.0              # 사냥터 어귀에서 시작해 안으로 들어간다
+var px := 0.0
+var vel := Vector2.ZERO
+var walked := 0.0
+var pad: Pad
+var coach: Coach
+var fired := 0
 var yaw := 0.0
 var pitch := -0.02
 var ptr := Vector2.ZERO
@@ -30,6 +40,8 @@ var left := 75.0
 var spent := 0.0
 var t := 0.0
 var shake := 0.0
+var stoop := 0.0
+var bob := 0.0
 var flash := 0.0
 var hurt := 0.0
 var creep := 0.0
@@ -46,7 +58,6 @@ var msg_t := 0.0
 var stamp := ""
 var stamp_t := 0.0
 var over := false
-var fwd_btn: Button
 var hunted0: Dictionary
 
 
@@ -83,18 +94,51 @@ func open(r: Dictionary) -> void:
 	quit.offset_top = 12
 	quit.pressed.connect(_end)
 	add_child(quit)
-	fwd_btn = UISkin.button(L.t("LF_CREEP"), "ink", Vector2(110, 56))
-	fwd_btn.anchor_top = 0.5
-	fwd_btn.anchor_bottom = 0.5
-	fwd_btn.offset_left = 14
-	fwd_btn.offset_right = 130
-	fwd_btn.offset_top = -28
-	fwd_btn.offset_bottom = 28
-	add_child(fwd_btn)
+	pad = Pad.new()
+	pad.keys = [{"id": "shoot", "label": "PP_SHOOT", "icon": "shoot", "at": Vector2(92, 104), "r": 56, "axis": JOY_AXIS_TRIGGER_RIGHT},
+		{"id": "crouch", "label": "PP_CROUCH", "icon": "crouch", "at": Vector2(214, 72), "r": 38, "joy": JOY_BUTTON_B, "key": KEY_C, "toggle": true}]
+	pad.down.connect(func(id): if id == "shoot": aiming = true)
+	pad.up.connect(func(id):
+		if id == "shoot" and aiming:
+			aiming = false
+			_fire())
+	add_child(pad)
+	coach = Coach.new()
+	add_child(coach)
+	var ask := UISkin.button("?", "paper", Vector2(52, 52))
+	ask.anchor_left = 1.0
+	ask.anchor_right = 1.0
+	ask.offset_left = -186
+	ask.offset_right = -134
+	ask.offset_top = 12
+	ask.pressed.connect(_teach)
+	add_child(ask)
+	px = ex.path_x(z)
 	ptr = get_viewport_rect().size * Vector2(0.5, 0.45)
 	for i in 3:
 		_spawn()
 	_say(str(r.ground))
+	if not Coach.seen("hunt") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
+
+
+## 한 수 배우기: 걷기 → 숙이기 → 둘러보기 → 겨누고 숨 고르기 → 쏘기 → 맹수
+func _teach() -> void:
+	if over or coach.active(): return
+	var o := {"w": walked, "f": fired, "y": yaw}
+	coach.start("hunt", [
+		{"say": "CH_WALK", "glow": "stick", "drag": Vector2(0, -46), "done": func(): return walked - o.w > 3.0},
+		{"say": "CH_CROUCH", "glow": "crouch", "done": func(): return pad.held("crouch")},
+		{"say": "CH_LOOK", "at": func(): return size * Vector2(0.62, 0.52), "drag": Vector2(90, 0), "done": func(): return absf(angle_difference(yaw, o.y)) > 0.25},
+		{"say": "CH_AIM", "glow": "shoot", "done": func(): return aiming and hold > 0.9},
+		{"say": "CH_FIRE", "glow": "shoot", "done": func(): return fired > o.f},
+		{"say": "CH_HEAD", "info": true},
+		{"say": "CH_BEAST", "info": true}], L.t("CO_HUNTER"), _coach_face("hunter"), pad)
+
+
+static func _coach_face(id: String) -> Texture2D:
+	for p in ["res://assets/portraits/coach/%s.webp" % id]:
+		if ResourceLoader.exists(p): return load(p)
+	return load("res://scripts/village.gd").face({"hunter": "hunt", "fisher": "catch"}[id])
 
 
 ## 머스킷: 오른쪽 아래에 총열만 보인다
@@ -184,9 +228,14 @@ func _spawn() -> void:
 		k = h / maxf(0.01, bb.size.y)
 	n.scale = Vector3.ONE * k
 	n.position.y = -bb.position.y * k
-	var side := -1.0 if randf() < 0.5 else 1.0
-	var bz := z - randf_range(20.0, 46.0)
-	var p := Vector3(ex.path_x(bz) + side * randf_range(3.0, 15.0), 0, bz)
+	var p := Vector3.ZERO
+	for k2 in 12:   # 앞쪽 부채꼴 안, 땅 끝에서 떨어진 곳
+		var aa := yaw + randf_range(-0.75, 0.75)
+		var far := randf_range(20.0, 46.0)
+		p = Vector3(px - sin(aa) * far, 0, z - cos(aa) * far)
+		if absf(p.x) < 76.0 and p.z > -140.0 and p.z < 24.0: break
+	p.x = clampf(p.x, -76.0, 76.0)
+	p.z = clampf(p.z, -140.0, 24.0)
 	p.y = ex.ground(p.x, p.z)
 	holder.position = p
 	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": sp.get("flap") != null or id in ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey"], "up": 0.0, "near": false, "beast": beast, "v": 0.0}
@@ -298,8 +347,22 @@ func _think(b: Dictionary, d: float) -> void:
 				_state(b, "charge")
 				_say(L.t("HV_CHARGE", {"name": str(b.sp.name)}))
 		"charge":
-			b.dir = atan2(to.x, to.z)
+			var toward := atan2(to.x, to.z)
 			speed = float(b.sp.speed) * M * 1.25
+			b["ran"] = float(b.get("ran", 0.0)) + d
+			if way(b.id, "circle") and b.ran < 5.0 and dist < 16.0:   # 무리 짐승은 둘레를 돌며 틈을 본다
+				b.dir = toward + (1.35 if int(b.i) % 2 else -1.35)
+				speed *= 0.62
+			elif way(b.id, "low") and dist > 9.0:   # 큰 고양이는 낮게 기어 오다가 가까이서 덮친다. 겨누고 있으면 옆으로 비켜 온다
+				b.dir = toward + sin(t * 0.8 + b.i) * (0.75 if aiming else 0.35)
+				speed *= 0.42
+				if b.beast: b.beast.body.low = 0.8
+			elif way(b.id, "over"):   # 멧돼지·들소는 곧장 달려와 못 멈추고 지나친다
+				b.dir = rotate_toward(b.dir, toward, d * (2.6 if dist > 7.0 else 0.35))
+				speed *= 1.12
+				if dist > 9.0 and absf(angle_difference(b.dir, toward)) > 1.5: b.dir = rotate_toward(b.dir, toward, d * 3.0)
+			else: b.dir = toward
+			if b.beast and dist <= 9.0: b.beast.body.low = 0.0
 			b.near = dist < 6.0
 			if dist < 2.0:
 				hurt = 1.0
@@ -310,15 +373,30 @@ func _think(b: Dictionary, d: float) -> void:
 				_run(b)
 		"flee":
 			speed = float(b.sp.speed) * M * 1.5
-			b.dir += sin(t * (1.7 if b.h > 0.6 else 5.0) + b.i) * d * (0.5 if b.h > 0.6 else 2.2)   # 작은 짐승은 갈지자로 뛴다
-			if b.id == "fox" and not b.get("looked", false) and dist > 30.0:   # 여우는 멈춰서 한 번 돌아본다
+			b["ran"] = float(b.get("ran", 0.0)) + d
+			var zig := way(b.id, "zig")
+			b.dir += sin(t * (5.0 if zig else 1.7) + b.i) * d * (2.4 if zig else (2.2 if b.h < 0.6 else 0.5))
+			if way(b.id, "tire") and b.ran > 5.0:   # 빠른 짐승은 오래 못 뛴다: 숨을 고르며 걷는다
+				speed *= 0.30
+				if b.ran > 8.0: b.ran = 0.0
+			if way(b.id, "bound") and not b.fly:   # 껑충껑충
+				b.up = maxf(0.0, sin(b.ran * 7.5)) * 0.42
+			if (b.id == "fox" or way(b.id, "turn")) and not b.get("looked", false) and dist > 30.0:   # 멈춰서 한 번 돌아본다
 				b["looked"] = true
 				b.dir = atan2(to.x, to.z)
 				_state(b, "alert", 1.3)
 				return
-			if b.fly:
-				b.up += float(b.sp.get("climb", 6.0) if b.sp.get("climb") != null else 6.0) * M * d
-			if dist > 78.0 or absf(n.position.x) > 80.0:
+			if b.fly and way(b.id, "foot"):   # 달리다가 급하면 낮게 푸드덕
+				b.up = maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2 if dist < 22.0 else maxf(0.0, b.up - d * 2.0)
+			elif b.fly and way(b.id, "short") and b.ran > 3.2:   # 짧게 날고 풀숲에 내려앉는다
+				b.up = maxf(0.0, b.up - d * 2.6)
+				if b.up <= 0.0 and dist > 14.0:
+					_state(b, "graze", randf_range(3.0, 6.0))
+					return
+			elif b.fly:
+				var lift := 2.0 if way(b.id, "burst") and b.ran < 0.8 else (0.45 if way(b.id, "skim") and b.ran < 2.4 else 1.0)
+				b.up += lift * float(b.sp.get("climb", 6.0) if b.sp.get("climb") != null else 6.0) * M * d
+			if dist > 78.0 or absf(n.position.x) > 84.0 or n.position.z < -146.0 or n.position.z > 28.0:
 				b.st = "gone"
 				n.queue_free()
 				return
@@ -331,17 +409,27 @@ func _think(b: Dictionary, d: float) -> void:
 		b.beast.move(float(b.v))
 		speed = b.v
 	elif b.beast: b.v = 0.0
+	if b.st in ["graze", "walk", "alert"] and not b.fly: b.up = maxf(0.0, b.up - d * 3.0)
 	n.position += Vector3(sin(b.dir), 0, cos(b.dir)) * speed * d
 	n.position.y = ex.ground(n.position.x, n.position.z) + b.up
 	n.rotation.y = lerp_angle(n.rotation.y, b.dir, clampf(d * 7.0, 0, 1))
 
 
+## 종마다 다른 버릇(오너 2026-12-27 18:28). 빠르기·체력·보상은 원판 숫자 그대로, 움직이는 길만 다르다.
+##  zig 갈지자 · bound 껑충 · herd 떼로 · tire 오래 못 뛴다(초) · hide 달아나다 숨는다 · low 몸을 낮춰 다가온다 · circle 둘레를 돈다 · over 지나쳐 돌아선다 · short 짧게 날고 내려앉는다 · burst 바로 솟구친다 · skim 낮게 뜬다 · foot 날지 않고 뛴다 · turn 달아나다 뒤돌아본다
+const WAY := {"deer": ["bound", "herd", "turn"], "reindeer": ["herd"], "moose": ["turn"], "fox": ["zig"], "cheetah": ["tire"], "ostrich": ["zig", "tire"],
+	"bear": [], "boar": ["over"], "bison": ["herd", "over"], "buffalo": ["herd", "over"], "wolf": ["circle"], "hyena": ["circle"], "lion": ["low"], "tiger": ["low"], "leopard": ["low"], "jaguar": ["low"],
+	"pheasant": ["burst"], "quail": ["short", "herd"], "guineafowl": ["foot", "herd", "zig"], "peafowl": ["foot"], "turkey": ["foot"], "goose": ["skim", "herd"], "duck": ["skim"], "wildduck": ["burst", "herd"], "pigeon": ["burst", "herd"], "pelican": ["skim"], "flamingo": ["skim", "herd"], "cflamingo": ["skim", "herd"], "seaeagle": ["burst"], "macaw": ["zig"], "toucan": ["short"]}
+static func way(id: String, w: String) -> bool: return w in WAY.get(id, [])
+
+
 func _run(b: Dictionary) -> void:
+	b["ran"] = 0.0
 	var away: Vector3 = b.n.position - cam.position
 	b.dir = atan2(away.x, away.z) + randf_range(-0.7, 0.7)
 	_state(b, "flee")
 	for o in beasts:   # 무리는 한 마리가 뛰면 같은 쪽으로 함께 뛴다
-		if o != b and o.id == b.id and o.st in ["graze", "walk", "alert"] and (o.n.position - b.n.position).length() < 22.0:
+		if o != b and o.id == b.id and (way(b.id, "herd") or randf() < 0.5) and o.st in ["graze", "walk", "alert"] and (o.n.position - b.n.position).length() < 22.0:
 			_state(o, "flee")
 			o.dir = b.dir + randf_range(-0.25, 0.25)
 
@@ -356,6 +444,7 @@ func _fire() -> void:
 	if load_t > 0.0 or over or not kcam.is_empty():
 		return
 	load_t = RELOAD
+	fired += 1
 	flash = 1.0
 	shake = 0.55
 	smoke.restart()
@@ -445,12 +534,12 @@ func _process(d: float) -> void:
 			stamp = ""
 	spent += d
 	if kcam.is_empty():
-		left -= d
+		if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
 		load_t = maxf(0.0, load_t - d)
 		hold = hold + d if aiming else 0.0
 		_move(d)
 		for b in beasts:
-			if b.st != "gone":
+			if b.st != "gone" and not (coach.active() and b.st in ["alert", "threat", "charge"]):
 				_think(b, d)
 		next_t -= d
 		var alive := beasts.filter(func(b): return not b.st in ["dead", "gone"]).size()
@@ -462,6 +551,7 @@ func _process(d: float) -> void:
 			return
 	else:
 		_kill_cam(d)
+	pad.visible = kcam.is_empty()
 	hud.queue_redraw()
 	if ex and ex.wild:   # 나와 짐승이 풀을 헤친다
 		ex.wild.part(0, cam.global_position, 1.4, 0.9)
@@ -472,16 +562,39 @@ func _process(d: float) -> void:
 
 func _move(d: float) -> void:
 	var vs := size
-	var e := (ptr / vs - Vector2(0.5, 0.5)) * 2.0
-	var pan := Vector2(signf(e.x) * maxf(0.0, absf(e.x) - 0.45), signf(e.y) * maxf(0.0, absf(e.y) - 0.55)) * (0.5 if aiming else 1.4)
-	yaw = clampf(yaw - pan.x * d * 1.5, -1.15, 1.15)
-	pitch = clampf(pitch - pan.y * d * 1.1, -0.35, 0.42)
-	var walk := 1.0 if (fwd_btn.button_pressed or Input.is_action_pressed("throttle_up")) and z > -14.0 else 0.0
-	creep = move_toward(creep, walk, d * 2.0)
-	z -= creep * d * 1.6
-	var x: float = ex.path_x(z)
+	if pad.dev == "mouse":
+		var e := (ptr / vs - Vector2(0.5, 0.5)) * 2.0
+		var pan := Vector2(signf(e.x) * maxf(0.0, absf(e.x) - 0.45), signf(e.y) * maxf(0.0, absf(e.y) - 0.55)) * (0.5 if aiming else 1.4)
+		yaw -= pan.x * d * 1.5
+		pitch -= pan.y * d * 1.1
+		pad.look = Vector2.ZERO
+	else:   # 조준점은 가운데, 끌거나 오른쪽 스틱으로 고개를 돌린다
+		ptr = ptr.lerp(vs * Vector2(0.5, 0.46), 1.0 - exp(-12.0 * d))
+		var l := pad.take_look() * (0.45 if aiming else 1.0) / vs.y * 2.4
+		yaw -= l.x
+		pitch -= l.y * 0.8
+	yaw = wrapf(yaw, -PI, PI)
+	pitch = clampf(pitch, -0.35, 0.42)
+	# 걷기: 숙이면 느리지만 발소리가 작다. 겨누는 동안은 거의 선다
+	var mv := pad.move
+	if Input.is_action_pressed("throttle_up"): mv.y = maxf(mv.y, 1.0)
+	var low: bool = pad.held("crouch")
+	var top := (1.5 if low else 3.6) * (0.25 if aiming else 1.0)
+	var want := (Vector2(-sin(yaw), -cos(yaw)) * mv.y + Vector2(cos(yaw), -sin(yaw)) * mv.x).limit_length(1.0) * top
+	vel = vel.lerp(want, 1.0 - exp(-7.0 * d))
+	var was := Vector2(px, z)
+	px = clampf(px + vel.x * d, -FAR, FAR)
+	z = clampf(z + vel.y * d, DEEP, 18.0)
+	if ex.has_stream() and absf(px - ex.stream_x(z)) < 1.7: px = ex.stream_x(z) + 1.7 * signf(was.x - ex.stream_x(was.y))   # 개울은 건너지 않는다
+	walked += was.distance_to(Vector2(px, z))
+	creep = move_toward(creep, clampf(vel.length() / 3.6, 0.0, 1.0) * (0.45 if low else 1.0), d * 2.0)
+	stoop = lerpf(stoop, 0.55 if low else 0.0, 1.0 - exp(-7.0 * d))
+	var b0 := bob
+	bob += vel.length() * d * 2.6
+	if floori(bob / PI) != floori(b0 / PI): Sfx.play("rustle", (-22.0 if low else -11.0), randf_range(0.8, 1.15))
+	var x := px
 	var y: float = maxf(ex.ground(x, z), ex.ground(x, z - 1.0))
-	cam.position = Vector3(x, y + 1.35 + sin(t * 6.0) * 0.03 * creep, z)   # 몸을 낮춘 눈높이
+	cam.position = Vector3(x, y + 1.58 - stoop + sin(bob) * 0.035 * creep, z)
 	cam.rotation = Vector3(pitch + flash * 0.03 + randf_range(-1, 1) * shake * 0.012, yaw + randf_range(-1, 1) * shake * 0.012, sin(t * 0.8) * 0.004)
 	cam.fov = lerpf(cam.fov, 34.0 if aiming else 62.0, clampf(d * 7.0, 0, 1))
 	gun.visible = true
@@ -572,6 +685,9 @@ func _draw_hud() -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if pad.dev == "touch":   # 손가락은 조작판이 맡는다
+		accept_event()
+		return
 	if e is InputEventMouseMotion:
 		ptr = e.position
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -588,6 +704,8 @@ func _end() -> void:
 	if over:
 		return
 	over = true
+	pad.visible = false
+	coach.visible = false
 	var out: Dictionary = GameState.Life.hunt_finish(run, kills, spent) if not run.get("lesson", false) else {"n": kills.size(), "goods": {}, "food": 0, "lost": 0}
 	var lines: Array = []
 	for k in kills:

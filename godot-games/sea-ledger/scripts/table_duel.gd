@@ -31,8 +31,9 @@ func _ready() -> void:
 	pot_l.position = pt(Vector2(880, 336))
 	add_child(pot_l)
 	round_l = text("", 16, CREAM)
-	round_l.position = pt(Vector2(200, 104))
+	round_l.position = pt(Vector2(200, 60)) + Vector2(0, 46 * maxf(u, 0.62))
 	add_child(round_l)
+	_build_ladder()
 	bar = HBoxContainer.new()
 	bar.add_theme_constant_override("separation", int(12 * u))
 	top.add_child(bar)
@@ -153,18 +154,10 @@ func _pay(who: int, n: int) -> int:
 	_show()
 	for i in mini(n, 6):   # 놀이 말이 판으로 굴러간다
 		var d := Control.new()
-		d.size = Vector2.ONE * 34 * u
-		var cc := Color("d9a441") if who == 0 else Color("a8382a")
-		d.draw.connect(func():   # 놀이 말: 두께 있는 동전 단추
-			var c := d.size * 0.5
-			var q := d.size.x * 0.5
-			d.draw_circle(c + Vector2(2, 4) * u, q, Color(0, 0, 0, 0.35))
-			d.draw_circle(c + Vector2(0, 2.5) * u, q, cc.darkened(0.55))
-			d.draw_circle(c, q, cc.darkened(0.15))
-			for z in 8: d.draw_arc(c, q * 0.86, TAU * z / 8.0, TAU * z / 8.0 + 0.36, 6, cc.lightened(0.55), q * 0.22, true)
-			d.draw_circle(c, q * 0.66, cc.lightened(0.12))
-			d.draw_arc(c, q * 0.62, 0, TAU, 28, cc.darkened(0.35), 1.4, true)
-			d.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -q * 0.42), c + Vector2(q * 0.14, 0), c + Vector2(0, q * 0.42), c + Vector2(-q * 0.14, 0)]), cc.darkened(0.45)))
+		d.size = Vector2.ONE * 36 * maxf(u, 0.72)
+		d.draw.connect(_counter.bind(d, who, i))   # 1517년 주점의 셈말
+		d.pivot_offset = d.size * 0.5
+		d.rotation = rng.randf() * TAU
 		d.position = pt(Vector2(150, 620) if who == 0 else Vector2(300, 90))
 		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(d)
@@ -173,6 +166,65 @@ func _pay(who: int, n: int) -> int:
 		create_tween().tween_property(d, "position", pt(Vector2(890 + rng.randf() * 130, 392 + rng.randf() * 60)), 0.30 + 0.05 * i).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if n > 0: sfx("coin", -4.0)
 	return n
+
+## 카지노 칩 대신 그 시절 셈말(오너 2026-12-27 18:33): 유럽 구리 셈돌 · 아프리카와 인도양 조개 · 동아시아 산가지 · 그 밖 말린 콩
+static func counter_kind(pid: String) -> String:
+	var r: String = str(JSON.parse_string(FileAccess.get_file_as_string("res://data/port_regions.json")).get(pid, ""))
+	return {"east_asia": "stick", "southeast_asia": "shell", "south_asia": "shell", "east_africa": "shell", "west_africa": "shell", "americas": "bean"}.get(r, "jeton")
+
+var _kind := ""
+func _counter(d: Control, who: int, i: int) -> void:
+	if _kind == "": _kind = counter_kind(GameState.port_id)
+	var c := d.size * 0.5
+	var q := d.size.x * 0.5
+	var dark := Color(0.12, 0.07, 0.03)
+	match _kind:
+		"stick":
+			var m := Color("c9a066") if who == 0 else Color("8a5a34")
+			d.draw_line(c + Vector2(-q * 1.5, 4), c + Vector2(q * 1.5, 4), Color(0, 0, 0, 0.35), q * 0.36)
+			d.draw_line(c - Vector2(q * 1.5, 0), c + Vector2(q * 1.5, 0), m.darkened(0.35), q * 0.36, true)
+			d.draw_line(c - Vector2(q * 1.45, q * 0.05), c + Vector2(q * 1.45, -q * 0.05), m, q * 0.22, true)
+			for s in [-1.0, 1.0]: d.draw_line(c + Vector2(q * 1.18 * s, 0), c + Vector2(q * 1.45 * s, 0), Color("9c2f22") if who == 0 else Color("2b2a2c"), q * 0.34, true)
+		"shell":
+			var m := Color("efe3c8") if who == 0 else Color("c8a27a")
+			var o := func(k: float, y: float) -> PackedVector2Array:
+				var p := PackedVector2Array()
+				for z in 26:
+					var a := TAU * z / 26.0
+					p.append(c + Vector2(cos(a) * q * 0.98 * k, sin(a) * q * (0.70 + 0.07 * cos(a)) * k + y))
+				return p
+			d.draw_colored_polygon(o.call(1.0, 4.0), Color(0, 0, 0, 0.32))
+			d.draw_colored_polygon(o.call(1.0, 0.0), m.darkened(0.30))
+			d.draw_colored_polygon(o.call(0.90, -1.0), m)
+			d.draw_colored_polygon(o.call(0.55, -q * 0.10), m.lightened(0.35))
+			d.draw_line(c - Vector2(q * 0.66, 0), c + Vector2(q * 0.66, 0), dark, q * 0.13, true)
+			for z in 9:
+				var x := (z - 4) * q * 0.15
+				d.draw_line(c + Vector2(x, -q * 0.17), c + Vector2(x, q * 0.17), m.darkened(0.45), 1.2, true)
+		"bean":
+			var m := Color("7a3b22") if who == 0 else Color("d8c39a")
+			for z in [[Vector2(-0.28, 0.0), 0.52], [Vector2(0.28, 0.0), 0.52], [Vector2(0.0, -0.10), 0.50]]: d.draw_circle(c + z[0] * q + Vector2(0, 3), z[1] * q, Color(0, 0, 0, 0.28))
+			for z in [[Vector2(-0.28, 0.0), 0.52], [Vector2(0.28, 0.0), 0.52], [Vector2(0.0, -0.10), 0.50]]: d.draw_circle(c + z[0] * q, z[1] * q, m)
+			d.draw_circle(c + Vector2(-0.22, -0.20) * q, q * 0.18, m.lightened(0.45))
+			d.draw_line(c + Vector2(-0.12, 0.30) * q, c + Vector2(0.12, 0.30) * q, m.lightened(0.6), 2.0, true)
+		_:   # 구리 셈돌: 얇고 가장자리가 고르지 않은 두드린 구리, 십자와 둥근 테
+			var m := Color("b87a3e") if who == 0 else Color("7d7468")
+			var e := PackedVector2Array()
+			var h := PackedVector2Array()
+			for z in 28:
+				var k := 1.0 + 0.035 * sin(z * 2.3 + i) + 0.03 * sin(z * 5.1 + i * 2.0)
+				var v := Vector2.from_angle(TAU * z / 28.0) * q * 0.92 * k
+				e.append(c + v)
+				h.append(c + v + Vector2(1.5, 3.5))
+			d.draw_colored_polygon(h, Color(0, 0, 0, 0.35))
+			d.draw_colored_polygon(e, m)
+			d.draw_arc(c, q * 0.90, PI * 0.95, PI * 1.75, 20, m.lightened(0.45), 1.6, true)
+			d.draw_arc(c, q * 0.70, 0, TAU, 28, m.darkened(0.42), 1.5, true)
+			for z in 16: d.draw_circle(c + Vector2.from_angle(TAU * z / 16.0) * q * 0.80, 0.9, m.darkened(0.45))
+			for z in 4:
+				var v := Vector2.from_angle(TAU * z / 4.0 + 0.3)
+				d.draw_line(c, c + v * q * 0.52, m.darkened(0.45), 2.4, true)
+				d.draw_circle(c + v * q * 0.52, q * 0.10, m.darkened(0.45))
 
 func _act(owe: int, can_raise: bool) -> String:
 	for b in bar.get_children(): b.queue_free()
@@ -234,6 +286,8 @@ func _play() -> void:
 		for x in on: x.queue_free()
 		on.clear()
 		pot = 0
+		hand = []
+		ladder.queue_redraw()
 		round_l.text = L.t("TB_ROUND", {"n": h + 1, "m": HANDS})
 		mood("calm")
 		heat(0.0)
@@ -254,6 +308,8 @@ func _play() -> void:
 		var b1 := _deal(he[0], 1, 0)
 		await pause(0.4)
 		await flip(a1, true)
+		hand = [me[0]]
+		ladder.queue_redraw()
 		var out: int = await _bets(h % 2, me, he, false)
 		var a2: Control
 		var b2: Control
@@ -262,6 +318,8 @@ func _play() -> void:
 			b2 = _deal(he[1], 1, 1)
 			await pause(0.4)
 			await _peel(a2)
+			hand = me
+			ladder.queue_redraw()
 			_name(R.rank(me[0], me[1]), pt(Vector2(250, 540)))
 			out = await _bets(h % 2, me, he, true)
 		var win := 1 - out
@@ -301,6 +359,47 @@ func _play() -> void:
 	var r := await ask(L.t("TB_WIN") if w > 0 else (L.t("TB_LOSE") if w < 0 else L.t("TB_DRAW")), L.t("TB_ST_RESULT", {"n": chips[0]}), [L.t("TB_AGAIN"), L.t("CLOSE")])
 	if r == 1: closed.emit()
 	else: again("table_duel")
+
+## 옆에 늘 떠 있는 족보(오너 2026-12-27 18:40): 지금 내 패의 줄이 켜지고, 첫 장만 봤을 때는 노려볼 줄이 은은하다
+var ladder: Control
+var hand: Array = []
+func _rows() -> Array:
+	var l: Array = [["3·8", "TB_K_LEGEND"], ["=", "TR_PAIR"]]
+	for i in R.MATCH.size(): l.append(["%d·%d" % R.MATCH[i], "TB_C_" + str(STORY[i]).to_upper()])
+	return l + [["+", "TR_LAST"], ["10", "TB_K_BUST"]]
+
+func _lit(i: int) -> float:   # 1 = 지금 이것 · 0.4 = 될 수 있다 · 0 = 아니다
+	if hand.is_empty(): return 0.0
+	var a := R.num(hand[0])
+	if hand.size() > 1:
+		var r := R.rank(hand[0], hand[1])
+		return 1.0 if i == {"legend": 0, "pair": 1, "match": 2 + int(r.n), "end": 8, "bust": 9}[r.k] else 0.0
+	if i == 0: return 0.4 if a in [3, 8] else 0.0
+	if i == 1: return 0.4
+	return 0.4 if i < 8 and a in R.MATCH[i - 2] else 0.0
+
+func _build_ladder() -> void:
+	ladder = Control.new()
+	ladder.position = pt(Vector2(1058, 96))
+	ladder.size = Vector2(210, 500) * u
+	ladder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ladder)
+	ladder.draw.connect(func():
+		var f: Font = L.title_font if L.title_font else ThemeDB.fallback_font
+		var l := _rows()
+		var rh := ladder.size.y / l.size()
+		var fs := maxi(12, int(18 * u))
+		ladder.draw_rect(Rect2(Vector2.ZERO, ladder.size), Color(0.07, 0.045, 0.03, 0.78))
+		ladder.draw_rect(Rect2(Vector2.ZERO, ladder.size), Color(0.72, 0.55, 0.26, 0.7), false, 1.5)
+		for i in l.size():
+			var r := Rect2(0, i * rh, ladder.size.x, rh)
+			var k := _lit(i)
+			if k > 0.0: ladder.draw_rect(r.grow(-1.5), Color(0.95, 0.70, 0.22, 0.88 if k >= 1.0 else 0.20))
+			if i > 0: ladder.draw_line(r.position, Vector2(r.end.x, r.position.y), Color(0.72, 0.55, 0.26, 0.25), 1.0)
+			var c := Color(0.16, 0.08, 0.02) if k >= 1.0 else Color(0.97, 0.91, 0.78, 1.0 if k > 0.0 or hand.is_empty() else 0.62)
+			ladder.draw_string(f, Vector2(7 * u + 2, r.position.y + rh * 0.5 + fs * 0.36), str(l[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("8a3a10") if k >= 1.0 else Color(1.0, 0.82, 0.42))
+			var x := 58 * u + 4
+			ladder.draw_string(f, Vector2(x, r.position.y + rh * 0.5 + fs * 0.36), L.t(l[i][1]), HORIZONTAL_ALIGNMENT_LEFT, ladder.size.x - x - 3, fs, c))
 
 func _word(r: Dictionary) -> String:
 	if r.k == "match": return L.t("TB_C_" + str(STORY[r.n]).to_upper())

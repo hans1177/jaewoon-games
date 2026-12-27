@@ -397,7 +397,8 @@ static func build(city: Node3D, hf: Callable, arch: String, pid: String, lv: int
 		if open: Land.multi(city, open_lot(f, lv, arch), xf, tint, mat); continue
 		if has_body(f, lv): Land.multi(city, Arch.facility("fort" if f == "지키는 곳" else "warehouse", arch), body, tint, mat)
 		if f == "지키는 곳" and lv >= 3: continue
-		if f == "공방": _signs(city, xf, pid)
+		if f == "공방": _signs(city, xf, _shops(pid))
+		elif PLAQUE.has(f): _signs(city, xf, [PLAQUE[f]])
 		Land.multi(city, mark(f, lv, arch), xf, tint, mat, true, f in ["공방", "창고와 곳간", "먹고 자는 곳"] and low)
 	var wx: Array = []
 	var wt: Array = []
@@ -413,7 +414,8 @@ static func build(city: Node3D, hf: Callable, arch: String, pid: String, lv: int
 
 ## 공방 간판(지피티 원화 12장): 그 항구가 실제로 하는 일부터 건다
 const SIGN := {"industry_38": "smith", "industry_39": "smith", "industry_40": "glass", "c_28": "glass", "industry_41": "pottery", "industry_45": "printing", "cloth_22": "dye_workshop", "cloth_23": "weaving", "cloth_24": "weaving", "cloth_25": "weaving", "cloth_26": "weaving", "cloth_27": "weaving", "food_07": "wine_cellar", "food_08": "brewery", "food_10": "bakery", "c_15": "apothecary", "c_25": "spices", "c_30": "wine_cellar"}
-static func _signs(city: Node3D, xf: Array, pid: String) -> void:
+const PLAQUE := {"나라 관청": "government", "돈과 은행": "bank", "세관과 항만청": "customs", "법과 치안": "fire_service", "육군": "army", "해군": "navy", "병원과 돌봄": "hospital", "배움터": "school", "우편과 소식": "post", "공연과 놀이마당": "theater"}
+static func _shops(pid: String) -> Array:
 	var l: Array = []
 	var g: Dictionary = load("res://scripts/port_city.gd").growth(pid).get("b", {})
 	for z in g:
@@ -422,6 +424,10 @@ static func _signs(city: Node3D, xf: Array, pid: String) -> void:
 			if k != "" and not l.has(k): l.append(k)
 	for k in ["smith", "bakery", "weaving", "pottery", "apothecary", "spices", "jewelry"]:
 		if not l.has(k): l.append(k)
+	return l
+
+
+static func _signs(city: Node3D, xf: Array, l: Array) -> void:
 	for i in mini(xf.size(), 12):
 		var n := MeshInstance3D.new()
 		var q := QuadMesh.new()

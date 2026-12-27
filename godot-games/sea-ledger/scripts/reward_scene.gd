@@ -240,7 +240,7 @@ func _draw() -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed):
+	if (e is InputEventMouseButton and e.pressed):
 		if not done and tw and tw.is_running():
 			tw.custom_step(30.0)
 			done = true
