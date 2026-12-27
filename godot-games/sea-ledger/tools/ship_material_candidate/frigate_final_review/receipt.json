@@ -1,0 +1,960 @@
+{
+  "status": "PRIVATE REVIEW / NOT PRODUCTION / NO BINARY IN PUBLIC REPOSITORY",
+  "historical_scope": "Generic late-18th-century artistic frigate reconstruction, not 1517, not exact archival measurements; not an active vessel or default visual.",
+  "source_provenance": {
+    "original_project_art_reference": {
+      "path": "roblox-games/mare-essentia/assets/naval/frigate.glb",
+      "git_blob": "819c51a1935f0dbffeb386e314540bfc2c49cb8f",
+      "license_sidecar_blob": "d5c675911e61b67f14cef8f188387952d86f83d4",
+      "license": "PROJECT_ORIGINAL_ART",
+      "usage": "Reference source station arrangement, not copied final mesh"
+    },
+    "cc0_project_texture_blobs": {
+      "one_wood_webp": "fcc2f9a854fc6a697a7a4b1d4a2b2c8936c0c184",
+      "one_wood_n_webp": "cf45d19b593d48c832c2b1e639a2fab8b247ee61",
+      "one_cloth_webp": "d49e68e76892299474e563f7592e6ca50d3e66c7",
+      "one_cloth_n_webp": "df7e48b0cc5c5f5c43a37585e91e1531dcb6d57c"
+    },
+    "historical_reference_methodology": [
+      "RMG ZAZ2157 (1796-04-25), body/she er/half-breadth method, https://www.rmg.co.uk/collections/objects/rmgc-object-81948",
+      "RMG ZAZ3184 (1796-10), quarterdeck/forecastle organization, https://www.rmg.co.uk/collections/objects/rmgc-object-82975"
+    ],
+    "private_source_required_sha256": "899b2b2cdb040b7640e3a86913eb966fa75777ae11342d18fd46271a830f6249",
+    "public_source_map_pin": "d4f31776f3f93f4837dae0060dd11475be4c87c8"
+  },
+  "final_asset_hash_and_material_receipt": {
+    "status": "PRIVATE FINAL MATERIAL WEATHERING CANDIDATE; no runtime, geometry, weapon, alpha, UV or anchor changes",
+    "source_sha256": "899b2b2cdb040b7640e3a86913eb966fa75777ae11342d18fd46271a830f6249",
+    "candidate_sha256": "70c3ce32e6c36330680d99ef43643961c81c116d912ace5a3c7dee5009b7e52c",
+    "candidate_bytes": 8422236,
+    "source_bytes": 9070336,
+    "source_geometry_nodes": 39,
+    "original_nonmodified_buffer_views_exact": 269,
+    "changed_image_views": 24,
+    "image_stats": {
+      "real_hull_oak": {
+        "source_mean_rgb": [
+          86.88,
+          73.88,
+          56.88
+        ],
+        "finish_mean_rgb": [
+          86.431,
+          73.431,
+          56.431
+        ],
+        "mean_abs_rgb_delta": 1.3053779602050781,
+        "changed_pixels": 200302
+      },
+      "rough_hull_oak": {
+        "source_mean_rgb": [
+          255,
+          197.851,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          201.869,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.33941650390625,
+        "changed_pixels": 262006,
+        "roughness_source_mean": 0.7758867151596966,
+        "roughness_finish_mean": 0.7916445563821232
+      },
+      "real_hull_oak_2": {
+        "source_mean_rgb": [
+          95.924,
+          81.924,
+          63.924
+        ],
+        "finish_mean_rgb": [
+          95.373,
+          81.373,
+          63.373
+        ],
+        "mean_abs_rgb_delta": 1.371490478515625,
+        "changed_pixels": 203920
+      },
+      "rough_hull_oak_2": {
+        "source_mean_rgb": [
+          255,
+          193.473,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          197.435,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3204790751139324,
+        "changed_pixels": 262088,
+        "roughness_source_mean": 0.7587194854137944,
+        "roughness_finish_mean": 0.7742545333563112
+      },
+      "real_hull_oak_3": {
+        "source_mean_rgb": [
+          77.455,
+          69.455,
+          54.455
+        ],
+        "finish_mean_rgb": [
+          77,
+          69,
+          54
+        ],
+        "mean_abs_rgb_delta": 1.2851600646972656,
+        "changed_pixels": 199534
+      },
+      "rough_hull_oak_3": {
+        "source_mean_rgb": [
+          255,
+          206.7,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          210.713,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3376502990722656,
+        "changed_pixels": 262095,
+        "roughness_source_mean": 0.8105889713062959,
+        "roughness_finish_mean": 0.8263260336483226
+      },
+      "real_painted_rail": {
+        "source_mean_rgb": [
+          53.145,
+          50.145,
+          43.145
+        ],
+        "finish_mean_rgb": [
+          52.532,
+          49.532,
+          42.532
+        ],
+        "mean_abs_rgb_delta": 1.2426033020019531,
+        "changed_pixels": 197982
+      },
+      "rough_painted_rail": {
+        "source_mean_rgb": [
+          255,
+          211.236,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          215.203,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3224093119303386,
+        "changed_pixels": 262125,
+        "roughness_source_mean": 0.8283761716356465,
+        "roughness_finish_mean": 0.8439339282465916
+      },
+      "real_deck_worn": {
+        "source_mean_rgb": [
+          145.102,
+          133.102,
+          113.102
+        ],
+        "finish_mean_rgb": [
+          144.57,
+          132.57,
+          112.57
+        ],
+        "mean_abs_rgb_delta": 1.4007110595703125,
+        "changed_pixels": 204234
+      },
+      "rough_deck_worn": {
+        "source_mean_rgb": [
+          255,
+          219.105,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          223.077,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3238360087076824,
+        "changed_pixels": 262115,
+        "roughness_source_mean": 0.8592372071509268,
+        "roughness_finish_mean": 0.8748117484298407
+      },
+      "real_deck_worn_2": {
+        "source_mean_rgb": [
+          132.811,
+          122.811,
+          104.811
+        ],
+        "finish_mean_rgb": [
+          132.251,
+          122.251,
+          104.251
+        ],
+        "mean_abs_rgb_delta": 1.3864326477050781,
+        "changed_pixels": 204400
+      },
+      "rough_deck_worn_2": {
+        "source_mean_rgb": [
+          255,
+          221.502,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          225.525,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3408826192220051,
+        "changed_pixels": 262091,
+        "roughness_source_mean": 0.8686371597589231,
+        "roughness_finish_mean": 0.884412249396829
+      },
+      "real_deck_worn_3": {
+        "source_mean_rgb": [
+          153.175,
+          140.175,
+          119.175
+        ],
+        "finish_mean_rgb": [
+          152.8,
+          139.8,
+          118.8
+        ],
+        "mean_abs_rgb_delta": 1.3805351257324219,
+        "changed_pixels": 204262
+      },
+      "rough_deck_worn_3": {
+        "source_mean_rgb": [
+          255,
+          216.192,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          220.173,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3267618815104167,
+        "changed_pixels": 261885,
+        "roughness_source_mean": 0.8478137147192861,
+        "roughness_finish_mean": 0.8634226780311735
+      },
+      "real_stern_oak": {
+        "source_mean_rgb": [
+          83.217,
+          70.217,
+          54.217
+        ],
+        "finish_mean_rgb": [
+          82.733,
+          69.733,
+          53.733
+        ],
+        "mean_abs_rgb_delta": 1.3260955810546875,
+        "changed_pixels": 201931
+      },
+      "rough_stern_oak": {
+        "source_mean_rgb": [
+          255,
+          193.825,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          197.815,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3299357096354167,
+        "changed_pixels": 262024,
+        "roughness_source_mean": 0.7600993137733609,
+        "roughness_finish_mean": 0.7757456162396599
+      },
+      "real_trim_old_gold": {
+        "source_mean_rgb": [
+          112.77,
+          96.77,
+          67.77
+        ],
+        "finish_mean_rgb": [
+          112.229,
+          96.229,
+          67.229
+        ],
+        "mean_abs_rgb_delta": 1.2906112670898438,
+        "changed_pixels": 199932
+      },
+      "rough_trim_old_gold": {
+        "source_mean_rgb": [
+          255,
+          200.974,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          204.989,
+          255
+        ],
+        "mean_abs_rgb_delta": 1.3380851745605469,
+        "changed_pixels": 262112,
+        "roughness_source_mean": 0.7881344664330576,
+        "roughness_finish_mean": 0.8038766449572994
+      },
+      "real_seafaring_0": {
+        "source_mean_rgb": [
+          181.143,
+          175.143,
+          159.143
+        ],
+        "finish_mean_rgb": [
+          182.012,
+          176.012,
+          160.012
+        ],
+        "mean_abs_rgb_delta": 1.337129380967882,
+        "changed_pixels": 386484,
+        "optical_hem_fiber_strokes": 176
+      },
+      "rough_seafaring_0": {
+        "source_mean_rgb": [
+          255,
+          231.511,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          233.61,
+          255
+        ],
+        "mean_abs_rgb_delta": 0.6997940628616898,
+        "changed_pixels": 589824,
+        "roughness_source_mean": 0.9078843592558551,
+        "roughness_finish_mean": 0.9161172305836397
+      },
+      "real_seafaring_1": {
+        "source_mean_rgb": [
+          179.232,
+          173.232,
+          158.232
+        ],
+        "finish_mean_rgb": [
+          180.533,
+          174.533,
+          159.533
+        ],
+        "mean_abs_rgb_delta": 1.6097819010416667,
+        "changed_pixels": 395666,
+        "optical_hem_fiber_strokes": 196
+      },
+      "rough_seafaring_1": {
+        "source_mean_rgb": [
+          255,
+          231.499,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          233.604,
+          255
+        ],
+        "mean_abs_rgb_delta": 0.7015584309895834,
+        "changed_pixels": 589824,
+        "roughness_source_mean": 0.9078396666283701,
+        "roughness_finish_mean": 0.9160932952282476
+      },
+      "real_seafaring_2": {
+        "source_mean_rgb": [
+          176.89,
+          170.89,
+          156.89
+        ],
+        "finish_mean_rgb": [
+          178.423,
+          172.423,
+          158.423
+        ],
+        "mean_abs_rgb_delta": 1.8010321723090277,
+        "changed_pixels": 414685,
+        "optical_hem_fiber_strokes": 216
+      },
+      "rough_seafaring_2": {
+        "source_mean_rgb": [
+          255,
+          231.483,
+          255
+        ],
+        "finish_mean_rgb": [
+          255,
+          233.57,
+          255
+        ],
+        "mean_abs_rgb_delta": 0.6955199065031828,
+        "changed_pixels": 589824,
+        "roughness_source_mean": 0.9077778535730698,
+        "roughness_finish_mean": 0.9159604407084014
+      }
+    },
+    "normal_scale_changes": {
+      "hull_oak": [
+        0.36000001430511475,
+        0.405
+      ],
+      "hull_oak_2": [
+        0.36000001430511475,
+        0.405
+      ],
+      "hull_oak_3": [
+        0.36000001430511475,
+        0.405
+      ],
+      "painted_rail": [
+        0.36000001430511475,
+        0.405
+      ],
+      "deck_worn": [
+        0.4099999964237213,
+        0.455
+      ],
+      "deck_worn_2": [
+        0.4099999964237213,
+        0.455
+      ],
+      "deck_worn_3": [
+        0.4099999964237213,
+        0.455
+      ],
+      "stern_oak": [
+        0.36000001430511475,
+        0.405
+      ],
+      "trim_old_gold": [
+        0.36000001430511475,
+        0.405
+      ],
+      "seafaring_RIG_square_sail_cloth_0": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_1": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_2": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_3": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_4": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_5": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_6": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_square_sail_cloth_7": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_fore_staysail_cloth_0": [
+        0.36000001430511475,
+        0.395
+      ],
+      "seafaring_RIG_mizzen_spanker_cloth_0": [
+        0.36000001430511475,
+        0.395
+      ]
+    },
+    "source_nodes_meshes_accessors_uv_material_refs_exact": true,
+    "alpha_or_hole_changes": 0,
+    "material_only": "rougher timber grains and microscopic scuffs; optical hem fibers and localized UV-safe faded areas without actual cutout geometry",
+    "independent_export_triangle_count": 85965,
+    "independent_unchanged_geometry_accessor_views": 263,
+    "independent_changed_image_names": [
+      "real_hull_oak",
+      "rough_hull_oak",
+      "real_hull_oak_2",
+      "rough_hull_oak_2",
+      "real_hull_oak_3",
+      "rough_hull_oak_3",
+      "real_painted_rail",
+      "rough_painted_rail",
+      "real_deck_worn",
+      "rough_deck_worn",
+      "real_deck_worn_2",
+      "rough_deck_worn_2",
+      "real_deck_worn_3",
+      "rough_deck_worn_3",
+      "real_stern_oak",
+      "rough_stern_oak",
+      "real_trim_old_gold",
+      "rough_trim_old_gold",
+      "real_seafaring_0",
+      "rough_seafaring_0",
+      "real_seafaring_1",
+      "rough_seafaring_1",
+      "real_seafaring_2",
+      "rough_seafaring_2"
+    ],
+    "independent_normal_map_bytes_exact": true,
+    "unchanged_geometry_and_nonimage_byte_views": 269,
+    "candidate_material_count": 29
+  },
+  "native_import": {
+    "albedo_textured_surfaces": 54,
+    "changed_geometry_surfaces": 0,
+    "changed_texture_size_surfaces": 0,
+    "changed_transforms": 0,
+    "nodes": 39,
+    "normal_textured_surfaces": 54,
+    "roughness_textured_surfaces": 54,
+    "surfaces": 68,
+    "triangles": 85965
+  },
+  "filter_baseline": {
+    "native_raw_runtime_import_image_mipmap": false,
+    "texture_filter_enum": 3
+  },
+  "filter_fixture": {
+    "asset": "exact unchanged final GLB",
+    "materials": 29,
+    "msaa": 2,
+    "records": [
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372002058828000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": true,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372002109159000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372002008496000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001958164000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001907833000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001857501000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001807170000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001756838000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001706506000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001656175000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001605843000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001555511000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001505180000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001454848000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001404516000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001354185000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001303853000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001253521000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001203190000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001152858000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001102526000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001052195000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": false,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372001001863000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 2359290,
+        "normal_renorm": false,
+        "size": [
+          768,
+          768
+        ],
+        "source_id": -9223372000901200000,
+        "source_image_bytes": 1769472
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 1048575,
+        "normal_renorm": true,
+        "size": [
+          512,
+          512
+        ],
+        "source_id": -9223372000951532000,
+        "source_image_bytes": 786432
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 2359290,
+        "normal_renorm": false,
+        "size": [
+          768,
+          768
+        ],
+        "source_id": -9223372000850868000,
+        "source_image_bytes": 1769472
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 2359290,
+        "normal_renorm": false,
+        "size": [
+          768,
+          768
+        ],
+        "source_id": -9223372000800537000,
+        "source_image_bytes": 1769472
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 2359290,
+        "normal_renorm": false,
+        "size": [
+          768,
+          768
+        ],
+        "source_id": -9223372000750205000,
+        "source_image_bytes": 1769472
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 2359290,
+        "normal_renorm": false,
+        "size": [
+          768,
+          768
+        ],
+        "source_id": -9223372000699873000,
+        "source_image_bytes": 1769472
+      },
+      {
+        "after": true,
+        "before": false,
+        "levels": 9,
+        "mipmapped_image_bytes": 2359290,
+        "normal_renorm": false,
+        "size": [
+          768,
+          768
+        ],
+        "source_id": -9223372000649542000,
+        "source_image_bytes": 1769472
+      }
+    ],
+    "unique_textures": 30,
+    "texture_image_data_bytes_before": 29491200,
+    "texture_image_data_bytes_after": 39321540,
+    "delta_bytes": 9830340,
+    "normal_renormalization_count": 2,
+    "all_images_mipmapped": true,
+    "note": "Raw Image data byte size, not measured GPU VRAM; no device FPS; combined anisotropic mipmaps + 4x MSAA + tighter near/far in standalone fixture, no active runtime or asset changes.",
+    "fixed_crop_high_frequency_luminance_laplacian": {
+      "deck": {
+        "before": 66.21428571428571,
+        "after": 35.38095238095238,
+        "delta_percent": -46.56598345918734
+      },
+      "hull": {
+        "before": 23.11,
+        "after": 11.3402,
+        "delta_percent": -50.929467762873216
+      },
+      "canvas": {
+        "before": 8.028512110726643,
+        "after": 4.272664359861592,
+        "delta_percent": -46.78136744474709
+      }
+    },
+    "render_sha256": {
+      "native_final_whole.png": "ad45f5af68004e07beba3d6e0fa1cf74a2cb586b25008df2199ebe0f0172189f",
+      "native_final_close.png": "0f1de3ef4a5f524c6c77181122316ee9a787f035b11fcf4e350b24f894a28102",
+      "native_mipmapped_whole.png": "9ab8b07fdd8b29afb4e43aa32be5c456f19e738e0c9d994fb2807a6162753236",
+      "native_mipmapped_close.png": "910cc7f9b1a8b6e2041ce2d7276ee4d7a41084375dfa5dc2b8d2eecad2176073"
+    }
+  },
+  "notes": [
+    "All private binary assets retained separately through authorized transfer. No publicly accessible private links or binary asset included.",
+    "Native Godot4.3 raw import all original geometry arrays exact; visual aliasing materially reduced with fixture-only combined mipmaps/anisotropic/MSAA/tighter near-far. No device FPS or VRAM measurement.",
+    "Stern/deck top joint remains visible: HOLD. Full collision sweep, ship runtime/rig integration, date gating and actual mobile gameplay are not verified.",
+    "No active game assets, combat functionality, physics, navigation, CI or release/deployment changes."
+  ]
+}
