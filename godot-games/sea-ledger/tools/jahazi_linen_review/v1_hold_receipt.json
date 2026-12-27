@@ -1,0 +1,21 @@
+{
+  "status": "HOLD",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "reason": "Both baseline and candidate overexposed; candidate severe speckled diagonal band. No shader success claim. Correct same-camera lighting before/after and stabilize/remove unstable normal derivative.",
+  "shader_sha256": "e05de884c1bc98defbdd9de8170d4233209579134d3b9bd4fe4f7e04affe94b1",
+  "images": {
+    "jahazi_before_front_detail.png": "5a1b5fac96b08e8ad94b646cdfb7d585841fff7cec72161602029ea171523b79",
+    "jahazi_before_front_full.png": "44fb6c499134b1397ade24cb1f54e797b844792672c7e5e6522672c3d4e7c436",
+    "jahazi_after_front_close.png": "3da25339fe9029699bc46ec1a0671154249dd8f11be955f38b9dda3c77cc11a2",
+    "jahazi_after_front_full.png": "d8c5e1d1c4ffe195513e6c08177eb58e4898e6a3ed1dae4fbb98854e70228554",
+    "jahazi_after_front_detail.png": "eee2440daf099a8ee838b53f44d3ab02a2edb14f143c17fa2396c09d2530bb6a",
+    "jahazi_before_front_close.png": "d956e2d8b090b601bbafc7f01465053d3bd5bcc8851f5f1ec91b8321e269b5d1"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "status": "HOLD visual quality; partial optical panel improvement",
+  "engine": "Godot 4.3 official 77dcf97d8 Compatibility llvmpipe",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "source_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "shader_sha256": "0044d7d13b0374f96ff3f88adfd4f25a0bf971442b940d4df6bfce2bd9e6d8d6",
+  "adapter_sha256": "410c7b19814e9c60302d4d50f898538b849ad89ea5e54bcd74d53d6c7b76bd6a",
+  "fixture_sha256": "b9b7301366eb72eb0df2ed7ea3fd8b245e1a25fa57d1e30a8d8097af39738b36",
+  "source_geometry_receipt_sha256": "84ed4e5e71a8053162c011a9a263af525ee60d946bcdd5c308fa0845fe1a12a8",
+  "V1": "HOLD blown highlights and new diagonal speckle; retained separately",
+  "V2_changes": "Identical before/after light calibration ambient .34 sun .64, shadows enabled bias .15 normal bias .7; removed unstable derivative normal rather than imply relief, retain actual AO and roughness / optical seams, hem/fade/repair. Geometry unchanged.",
+  "native_geometry": {
+    "mesh_count": 18,
+    "triangle_count": 33397,
+    "selected_triangles": 961,
+    "changed_surface_count_before": 0,
+    "changed_surface_count_after": 1,
+    "all_surface_arrays_transforms_mesh_refs_exact": true
+  },
+  "images": {
+    "jahazi_v2_before_front_detail.png": "10c0188fa52d3242b798e850f33e6c6b5249fc8f128e9cd16ebaa6411159bd64",
+    "jahazi_v2_after_front_close.png": "13f0c5e2e9860def4c82cf221140533e901b8e6062172f08b238df643e1bd9f5",
+    "jahazi_v2_before_front_close.png": "34e29fec684037f556d3d71c1e826a5b4d94c5cddc505a6e57b874bdcbee7965",
+    "jahazi_v2_after_front_detail.png": "c90b0d20be6e502b886ce3df5cfbb02a429f1e0972ee1af0c1cc2fc1cf4f025f",
+    "jahazi_v2_before_front_full.png": "0cd561fe5e4c059fff1fc1a63643e37ecd4b82f30832537a5385971034e8de82",
+    "jahazi_v2_after_front_full.png": "c93e4f7f387188dde8300a5d9d8a75a4b7f2317e1636a56afb54bf32b0c20f98"
+  },
+  "pairs": {
+    "full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 38283,
+      "changed_pixels_over8": 24808,
+      "max_delta": 81,
+      "bbox_over8_exclusive": [
+        303,
+        81,
+        612,
+        454
+      ],
+      "baseline_bright_pixels": 41854,
+      "same_pixels_after_bright": 22731
+    },
+    "close": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 74309,
+      "changed_pixels_over8": 48675,
+      "max_delta": 89,
+      "bbox_over8_exclusive": [
+        235,
+        76,
+        686,
+        587
+      ],
+      "baseline_bright_pixels": 88586,
+      "same_pixels_after_bright": 50349
+    },
+    "detail": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 197293,
+      "changed_pixels_over8": 102983,
+      "max_delta": 75,
+      "bbox_over8_exclusive": [
+        0,
+        0,
+        900,
+        600
+      ],
+      "baseline_bright_pixels": 416728,
+      "same_pixels_after_bright": 356536
+    }
+  },
+  "conclusion": "V2 fixes V1 speckle and adds visible cloth construction seams and tiny repair, but material remains too near-white and weak wear, including full view; do not adopt as final. User quality HOLD, not live game/device/commercial. Source material/other geometry untouched. No third render."
+}
