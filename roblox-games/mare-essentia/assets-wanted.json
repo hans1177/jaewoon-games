@@ -8940,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8b058a99dcb233b01f3af3045d27eb5d2874dc18f315df5d8439d334b4eea2bf",
+       "sha256": "fc44d041724a2e7984bfe66fa71de5598756e759b42c296712701c7e2e3983fe",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "8e848df9c546e8d7dc7db0f54ed3e110e5d03dfce5a4d97113c1d4a630bc1e30",
+       "sha256": "95a08ec29d77772a11f36aee1c5f36afe119da6340c351270e8854f35fae39aa",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "0bf76965ebb1e6b64176bab7ed0f7cceed208fcc0bba39867ce80ece25697f48",
+       "sha256": "54c9fc1132d8694d900794f9599e1316fca62e1c567cfe6f295ac7d5af61fc0e",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "52065849474",
+     "runId": "52066846804",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8966,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "52065849474",
+     "runId": "52066846804",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -9002,44 +9002,7 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "triangles": 494,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "fc44d041724a2e7984bfe66fa71de5598756e759b42c296712701c7e2e3983fe",
-       "bytes": 285114
-      },
-      {
-       "name": "rear.png",
-       "sha256": "95a08ec29d77772a11f36aee1c5f36afe119da6340c351270e8854f35fae39aa",
-       "bytes": 274928
-      },
-      {
-       "name": "side.png",
-       "sha256": "54c9fc1132d8694d900794f9599e1316fca62e1c567cfe6f295ac7d5af61fc0e",
-       "bytes": 277258
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
-     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "zoo_puffin",
@@ -9150,7 +9113,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -130951,15 +130914,7 @@
     }
    ]
   },
-  "buildingSourceFocus": true,
-  "studioSourcePriority": {
-   "runId": "52017026560",
-   "sourceRevision": "5642d08844e4ab9a525fe3536ee605fa54287299",
-   "missingLandmarkKeys": [],
-   "missingAssetKeys": [],
-   "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
-   "nativeRuntimeVerified": false
-  },
+  "buildingSourceFocus": false,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -137149,7 +137104,6 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
