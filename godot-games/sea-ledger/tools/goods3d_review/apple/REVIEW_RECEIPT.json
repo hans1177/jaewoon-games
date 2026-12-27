@@ -1,0 +1,43 @@
+{
+  "status": "HOLD_DIRECTOR_REVIEW_ONLY",
+  "good": "apple",
+  "source_art": {
+    "pr": 22407,
+    "commit": "4507069ec585afaa8c92b839e574f2c7b2e6017f",
+    "git_blob": "5301a0ec766bd40b5f6df54f9ed78d9f5cd567c3",
+    "sha256": "f3ea50f48ba39cb014dea784ca07e549f3e881df8ed393d4a36a33c7129fedcb"
+  },
+  "legacy": {
+    "git_blob": "ca37b42743688c2f12b5af8032002836ef8b3f68",
+    "sha256": "80617eb699d267f4bc377415aff8e5397de4184b88d43974501b11bc3b5f33a1",
+    "triangles": 136
+  },
+  "candidate": {
+    "sha256": "a08c344f36745bb0fe4acb360a7fc5b158202b68d0c09607c24794bc7c70e867",
+    "git_blob": "f5deb9fc76821a9d4458805701c2ddc1dfdd1d2e",
+    "bytes": 861464,
+    "triangles": 11004,
+    "meshes": 6,
+    "embedded_images": 8,
+    "degenerate_faces": 0,
+    "nonfinite_normals": 0,
+    "zero_normals": 0,
+    "ground_min_z": -3.725290298461914e-9,
+    "creator": "GPT Blender original authored geometry with exact source-art UV patch maps; no TripoSR"
+  },
+  "qa": {
+    "godot": "4.3.stable.official.77dcf97d8",
+    "model_view_git": "f33dda79500bb4258b14af21fefa9e5d5ec6ba75",
+    "native_frames": 8,
+    "legacy_new_views": [
+      "front",
+      "quarter",
+      "side",
+      "back"
+    ],
+    "scope": "isolated exact model_view; no full game release verification",
+    "visual": "mixed apple crate with wood grain, stems, loose fruit, grounded. Brighter fruit than source, director visual review required."
+  },
+  "no_adoption": true,
+  "no_runtime_change": true
+}
