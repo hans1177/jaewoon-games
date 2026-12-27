@@ -1,0 +1,18 @@
+# Frigate final weathered private review / supervisor handoff
+
+**Review only. Generic later-18th-century reconstruction, NOT 1517.** No active game replacement, live merge, deployment, gameplay/weapon functionality, ship statistics, navigation, or CI changes. Stern/deck top joint remains visual HOLD. Do not use as a production vessel until supervisor signoff.
+
+## Source and material provenance
+- Reference original project-owned frigate: `roblox-games/mare-essentia/assets/naval/frigate.glb`, Git blob `819c51a1935f0dbffeb386e314540bfc2c49cb8f`; original-art license sidecar `d5c675911e61b67f14cef8f188387952d86f83d4`. Private geometry is independently reconstructed; original source station placement used only as artistic reference.
+- Existing approved project CC0 timber/canvas maps in `godot-games/sea-ledger/assets/env`; exact blob pins in receipt. RMG late-18th-century plan references are methodological, not a copied historic vessel or archival measurements.
+- Required private V3 source GLB SHA256 `899b2b2cdb040b7640e3a86913eb966fa75777ae11342d18fd46271a830f6249`. Exact final weathered GLB SHA256 `70c3ce32e6c36330680d99ef43643961c81c116d912ace5a3c7dee5009b7e52c`, 8422236 bytes. Binary intentionally NOT committed to the public repository; transfer through owner-approved private route.
+- Final material-only derivative: 85,965 triangles, 39 nodes, 68 primitives; all geometry/UV/accessor/texture-reference data exact, 269 unchanged source bufferViews byte-identical; 24 image buffers replaced, 19 normal strengths adjusted, no alpha holes or real fabric geometry fray.
+
+## Reproduce only in isolated private scratch
+1. Obtain the exact V3 private source GLB through an authorized private handoff; place it beside `final_weathering_maps.py` as `frigate_geometry_v3_private.glb`. The script refuses any source SHA mismatch. Run Python with NumPy/Pillow. Verify final SHA256 above before further use. Keep it in scratch.
+2. Copy `project.godot.txt`, `review.tscn.txt`, `review_mipmap.tscn.txt` into scratch with the trailing .txt removed, and the supplied .gd scripts alongside the two GLBs. Use Godot 4.3 stable in isolated scratch, not the production game project.
+3. Exact import check: `godot --headless --path . --script native_verify.gd`. Native filter check: `godot --headless --path . --script inspect_native_filter.gd`. Baseline renderer: `godot --path . --rendering-method gl_compatibility --resolution 960x720 res://review.tscn`. Review-only mipmapped renderer: same command with `res://review_mipmap.tscn`.
+4. Native baseline raw GLTFDocument import: 39 nodes, 68 surfaces, 85,965 triangles, all glTF source/final arrays/transform comparisons exact, 54 textured surfaces with actual source-sized albedo/normal/roughness textures. Raw ImageTextures lack mipmaps.
+5. Review-only filter fixture reuses shared texture resources, generates mipmaps for 30 unique images (renormalizes 2 normal maps), sets anisotropic filtering across 29 materials, 4× MSAA, tighter camera near/far. Same asset, 960×720 native screenshots confirmed visible alias reduction. Raw image data +9,830,340 bytes (+33.33%); not measured GPU VRAM or mobile FPS. Combined intervention, no isolated causality claims. See the receipt metrics and hashes. Do not change the active game's renderer from this review-only fixture.
+
+No binary, private artifact access URL, CI or production integration is in this draft.
