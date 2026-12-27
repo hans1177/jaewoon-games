@@ -1,0 +1,12 @@
+config_version=5
+[application]
+config/name="Carved lion native review"
+run/main_scene="res://fixture.tscn"
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=640
+window/size/window_width_override=640
+window/size/window_height_override=640
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.10,0.09,0.08,1)
