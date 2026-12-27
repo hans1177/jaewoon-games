@@ -1,0 +1,67 @@
+{
+  "full": {
+    "changed_gt8": 461,
+    "bbox_xyxy": [
+      561,
+      507,
+      610,
+      535
+    ],
+    "new_background_pixels": 0,
+    "hashes": [
+      "0cf4e8fa9bd2ecfbd06c4ac338eb9d1280ac7e8c97c584520b03871ada864e4f",
+      "45254446e4f24cf5568cafff13c8697701e491d7130f3aad2a135a46e3be21e2"
+    ]
+  },
+  "close": {
+    "changed_gt8": 5199,
+    "bbox_xyxy": [
+      309,
+      431,
+      459,
+      529
+    ],
+    "new_background_pixels": 0,
+    "hashes": [
+      "de8efd279dbbc1199325e8fa0b99574b88d2e10a13bb26bd23cd94799ae2d635",
+      "49921bc18f352e411c96cc931078bc255cb22afe7e9a77dee48853543b6da307"
+    ]
+  },
+  "opposite": {
+    "changed_gt8": 5716,
+    "bbox_xyxy": [
+      418,
+      431,
+      611,
+      529
+    ],
+    "new_background_pixels": 0,
+    "hashes": [
+      "3376358715eaaf9311c126fd370c5bf8e3371c5dc6e951ee4b95fcc05bed0e40",
+      "f65c946386875c523d44e9e5061d61d7b2118b6a5aecd463f31ea453a8dab6c8"
+    ]
+  },
+  "deck": {
+    "changed_gt8": 1284,
+    "bbox_xyxy": [
+      0,
+      83,
+      582,
+      418
+    ],
+    "new_background_pixels": 0,
+    "hashes": [
+      "6dd9abb7203c3396de5ba79c3a3957847f6af15ec396fa78a9fb3f9a41b393a4",
+      "8643ef0d360a14b49caca2fcb899a526d5ab1f4edaef265112ad269c7961b98c"
+    ]
+  },
+  "opaque_control": {
+    "changed_gt8": 402,
+    "changed_any": 1952,
+    "max_channel_difference": 116,
+    "sha256": "653a22af218c4479c3801caf72a2e9536c758478d7f43686a12aecab1356e398"
+  },
+  "native_exit": 0,
+  "native_frames": 9,
+  "verdict": "HOLD final. Main overlapping teal patch visibly removed both sides, residual cyan specks and below-shell form remain. No new background pixels in four captured views, but opaque alpha-scissor control changes 402 pixels >8 and max116; deck changes wider than intended region. Exact appearance preservation unproven, not a production candidate. Native raw PNG warning and ALSA fallback. No game/device verification."
+}
