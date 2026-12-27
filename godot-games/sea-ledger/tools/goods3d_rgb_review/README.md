@@ -1,0 +1,14 @@
+# Optional RGB-white source adapter — review only
+
+The old producer consumes already-transparent input and maps beer/sake/wine/rum to legacy oak_cask aliases. The new original first-eight art sources (#22401) are direct ID RGB PNGs. A naive RGBA conversion treats the white field as foreground and can create a floor plate. Do not change existing pipeline defaults.
+
+## Preview, then review
+1. From Sea Ledger, run `python3 tools/goods3d_source.py assets/goods/src/beer.png /tmp/beer_matte_preview.png`. This only creates a **preview** and emits a HOLD receipt template with source and exact RGBA pixel hash. It removes only near-white pixels 4-connected to outer edge. No largest-component filtering, no guessed shadow removal, no silent acceptance.
+2. Inspect the object edge, contact shadow, gaps and detached ingredients against contrasting background. All first-eight previews still contain a visible white/gray cast-shadow plate: **HOLD 8/8**, do not run inference on them. For pale goods or disconnected near-white exterior details, automatic border cut may remove actual object pixels; use a manually reviewed matte instead.
+3. For a manually traced/verified mask, place a same-size grayscale L PNG beside the source, not itself an original image. Generate a new preview with `--manual-mask assets/goods/src/beer.alpha.png`. The receipt records original SHA256, exact mask file SHA256, prepared RGBA pixel SHA256. RGB source values are never recolored. Only after independent visual acceptance should the reviewer explicitly set decision to accept and reviewer to their name in a JSON keyed by exact goods ID. No approved receipts ship here.
+4. Explicitly opt in with `GOODS3D_SOURCE_MODE=rgb_white GOODS3D_MATTE_REVIEW=/path/to/review.json python3 tools/goods3d_gen.py /path/to/TripoSR assets/goods/src /tmp/goods-review beer`. Use isolated output, not active game assets. Missing/mismatched receipt causes GOODS3D_MATTE_HOLD before model initialization; the default legacy path stays unchanged.
+5. RGB mode uses the exact same prepared RGBA and resize function for inference and baking (checks float RGBA data hash for selected candidate), no legacy prior, and never calls old largest-part destructive backdrop stripping. Actual 3D output needs further inspection; this does not guarantee structural reconstruction or floor removal.
+
+## Optional independent local check (not CI)
+
+Use the old producer source from pinned main base (Git blob e3e11beda7879f2232d60e958b9f6e4d523c3988), candidate producer from this branch, and exact eight source PNGs from PR #22401. Then `python3 tools/goods3d_rgb_review/checks.py /tmp/original_goods3d_gen.py tools/goods3d_gen.py /path/to/exact-first-eight`. CPU PIL/NumPy/SciPy, model sentinel and deterministic stub resize only; this proves preprocessing/guard/parity at stated scope, not actual TripoSR output. Actual previews all HOLD. No mandatory CI.

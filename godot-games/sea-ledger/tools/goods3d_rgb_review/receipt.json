@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "source_producer_git_blob": "e3e11beda7879f2232d60e958b9f6e4d523c3988",
+  "candidate_producer_git_blob": "d6d489d83dd37366640eccba3e7603bc588427c2",
+  "adapter_git_blob": "92d100ee1cd5c134b7893cbe181a6c842192c886",
+  "source_art_pr": 22401,
+  "source_art_commit": "93ada413f6838a89d0b6485a5606974bcf226332",
+  "main_base": "5b18a15bc5c646bd9763f029e65b0acf6f40b8f3",
+  "method": "border_near_white_4conn_v1 min245 max spread8, exact RGB unchanged",
+  "test_scope": "Native CPU Python3/PIL/numpy/scipy, 59 checks PASS, exact old producer source hash, 13 legacy aliases and original alpha input unchanged under deterministic resize witness. Actual 8 direct sources HOLD before model loading; separate synthetic manually reviewed white mask reaches model loader sentinel, not actual model. No model inference/mesh output, no game changes. Optional manual test only.",
+  "actual_preflight": {
+    "goods": 8,
+    "hold": 8,
+    "model_loads": 0,
+    "GLB_outputs": 0,
+    "checks_passed": 59
+  },
+  "files": {
+    "beer": {
+      "source_sha256": "35c42ab4bb277a2544aee4134af82593d5c84cb879c42a33ba7cca882474e4c5",
+      "rgba_pixel_sha256": "04b29d4dcca3a79ded8b5907f8f5baad49f5e9ac0b852726aa6f7dfd28997706",
+      "foreground_px": 416510,
+      "background_px": 632066,
+      "foreground_components": 47,
+      "components_over_16px": 1,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "9c222515a2519fe26f8d9ff870e878cf59815f43",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "wine": {
+      "source_sha256": "fcbb82197351dcb08a565fa1d3a5005f76f51e480c5d1ff6fc26337d9e05e7cb",
+      "rgba_pixel_sha256": "2a4d288551df520c1a83fecb0c94b1feafb509c73b08e5dbd64946af2bd602b7",
+      "foreground_px": 384559,
+      "background_px": 664017,
+      "foreground_components": 17,
+      "components_over_16px": 1,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "546d1812d5e8db34c2fa96cc0cf0b7e863016e68",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "cinnamon": {
+      "source_sha256": "426e0071de9e8190f1b7f901f5ef444879b6778cde40aecc704afa046bf748a6",
+      "rgba_pixel_sha256": "445c66901ccf7d9c80b24cca45b6e542746f390e706c0dcb2bbcbf99c3116575",
+      "foreground_px": 481270,
+      "background_px": 567306,
+      "foreground_components": 38,
+      "components_over_16px": 4,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "fa3303fdd962b8c36fb9b4b92fea605605b0a22e",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "sake": {
+      "source_sha256": "8ffa0bdb6591a0738e841c4b02eac35c3a1156d90cb6c1af31f074fe9c91b9fe",
+      "rgba_pixel_sha256": "544b4f708e8fb01c32fdfce5f1223cee141be235188d5d1080542ddc412023bc",
+      "foreground_px": 398429,
+      "background_px": 650147,
+      "foreground_components": 16,
+      "components_over_16px": 3,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "b338bb14fde6618c840f554ffc94d30cf2997f87",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "rum": {
+      "source_sha256": "41803ffff4d7067e19c12dfef234bd4b19c9ff5909ead72f2ec5256c5ef00580",
+      "rgba_pixel_sha256": "2614a9f9ee78bd460b902454a31138ea6a7695a6ae5f970027990abc9c709a5d",
+      "foreground_px": 391378,
+      "background_px": 657198,
+      "foreground_components": 22,
+      "components_over_16px": 1,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "2b7a36247a1c598b5e555ee0982f809ab79746df",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "cloves": {
+      "source_sha256": "f741ef573dffd77d16919a3912975bdd9f91f15513eb33df0af0e5b1eda89a70",
+      "rgba_pixel_sha256": "612716303e848573982e6bf90f5b0425455628c8528352d28b085d0c0f9aaf46",
+      "foreground_px": 382967,
+      "background_px": 665609,
+      "foreground_components": 68,
+      "components_over_16px": 4,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "3cfd38dab5a98385b71dace3bdac2cee19a08d61",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "nutmeg": {
+      "source_sha256": "ab86ccf091a0eede67ee4f65713fcb555a7a8757129a3306547609ab31b5a8e5",
+      "rgba_pixel_sha256": "bac71062b0f8c1cd66b5122894ab381da84f008c10d8390fed17413d35af4e26",
+      "foreground_px": 401025,
+      "background_px": 647551,
+      "foreground_components": 72,
+      "components_over_16px": 1,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "5c04a9fcbfab9f8f1ed7fc8959f2e138c0e70ca7",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    },
+    "vanilla": {
+      "source_sha256": "84844d824d09cc666e4fb2b4b63bce56fbf2c8598409c8b878fa412361c7e2c5",
+      "rgba_pixel_sha256": "ebb09da269558a00cdb87b8465d093c9e7b0c9ba86c3547ddab54adbfc9b7ada",
+      "foreground_px": 504299,
+      "background_px": 544277,
+      "foreground_components": 41,
+      "components_over_16px": 1,
+      "rgb_equal": true,
+      "decision": "HOLD_UNREVIEWED",
+      "source_git_blob": "d25daffb41116a97c5f1fcb9bbe89cac45651f5b",
+      "visual_result": "HOLD: visible white/gray contact-shadow plate and light fringe; no auto segmentation approval"
+    }
+  }
+}
