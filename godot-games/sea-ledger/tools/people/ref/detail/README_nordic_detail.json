@@ -1,0 +1,35 @@
+{
+  "order": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8110692233",
+  "project_style_source": "godot-games/sea-ledger/data/character_style_guidance_1517.json (git blob 44299659b62fdf09542488599925d7eead27498e) common laborer Denmark+Sweden uses short male hair and low round felt cap, low bun female and plain linen coif. Shared Scandinavian medieval/early Renaissance traditions; no exact national uniforms claimed.",
+  "method": "Two separate original built-in OpenAI ImageGen PNGs, exact bytes preserved, no art retouch or resize. Reference only, not model, fit, rig, orthographic geometry or live game. Side views clear, front shoes toe-facing slightly elevated to show closure; not strict measured CAD orthographic. No historical portrait claimed.",
+  "denmark": "Copenhagen port resident examples: brown short hair, charcoal close cap, plain cream coif, low-bun, brown lace shoe and low strap buckle shoe, belt, pouch, linen tie, plain ring. Danish National Museum medieval fashion context spans 1000-1536 and notes European changing cut/color and wool production, buckles/belts/buttons as material culture. Individual combinations, hairstyle, leather closure and colors are artistic reference design not exact 1517 archaeology.",
+  "sweden": "West Swedish coastal resident examples (not modern city-specific 1517 claim): sandy short hair and beard, low brown felt cap, simple braided low bun under coif, ankle-height lace shoes, belt, drawstring purse, linen band, circular clasp. Swedish History Museum medieval leather laced shoe reference demonstrates common late-medieval lacing but generalizations and exact shape artistic inference; no copied external image data. Denmark/Sweden similar shared costume, distinction via plausible individual choices only.",
+  "primary_sources": [
+    "https://natmus.dk/historisk-viden/danmark/middelalder-1000-1536/toej-og-mode/",
+    "https://natmus.dk/historisk-viden/danmark/middelalder-1000-1536/",
+    "https://historiska.se/en/explore-history/history-hub/3d-a-medieval-shoe/",
+    "https://historiska.se/en/explore-history/history-hub/karl-knutsson-bonde-and-the-engelbrekt_rebellion/"
+  ],
+  "assets": {
+    "denmark": {
+      "actual_source_png_git": "17df29f8ee2ad93e8e851825e66602dea4e7f964",
+      "sha256": "d914acdac32d38a51a7f259b02af7352d531b3ec23725d85344f9c8f782437f3",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 2242307
+    },
+    "sweden": {
+      "actual_source_png_git": "c51bf2136997e358cb90bcca14106c186a9895a2",
+      "sha256": "02bf5746410600b53e417fba393b1bd6ca10f6540a84124c29be85ce949a963e",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 2438202
+    }
+  }
+}
