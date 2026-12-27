@@ -1104,7 +1104,7 @@ LB_HIT,공격,Attack,攻撃,攻击
 LB_DODGE,회피,Dodge,回避,闪避
 LB_GUARD,막기,Guard,防御,格挡
 LB_ULT,필살기,Finisher,必殺技,必杀技
-LB_KEYS,F 공격(누르고 있으면 연속) · R 회피 · G 막기 · Q 필살기,F attack (hold to chain) · R dodge · G guard · Q finisher,F 攻撃(長押しで連続)・R 回避・G 防御・Q 必殺技,F 攻击(按住连击) · R 闪避 · G 格挡 · Q 必杀技
+LB_KEYS,F 공격(누르고 있으면 연속) · R 회피 · G 막기 · E 무기 바꾸기 · Q 필살기,F attack (hold to chain) · R dodge · G guard · E swap weapon · Q finisher,F 攻撃(長押しで連続)・R 回避・G 防御・E 持ち替え・Q 必殺技,F 攻击(按住连击) · R 闪避 · G 格挡 · E 换武器 · Q 必杀技
 LB_START,무리가 길을 막았다!,A band blocks the road!,一味が道をふさいだ！,一伙人挡住了去路！
 LB_WIN,길을 열었다!,The road is clear!,道が開けた！,道路打通了！
 LB_LOSE,물러난다…,Falling back…,退く…,暂且撤退…
@@ -1587,3 +1587,219 @@ AL_OPEN,화첩 펼치기,Open the albums,画帖をひらく,翻开画册
 HD_COUNT,우리 안 {n} / {all},In the pen {n} / {all},囲いの中 {n} / {all},圈内 {n} / {all}
 HD_TIP,누르고 있는 곳으로 개가 달려가요. 가축 뒤에서 문 쪽으로 살살 밀어요.,Hold where the dog should run. Push the herd gently from behind toward the gate.,押した場所へ犬が走ります。後ろから門へそっと追いましょう。,按住处即为狗跑去的地方。从后面把牲畜慢慢赶向门口。
 HD_DONE,모두 들어왔어요!,All safely in!,みんな入りました！,全都进来了！
+TITLE_LAST,{port} · {n}일째,{port} · day {n},{port} · {n}日目,{port} · 第{n}天
+CAT_TRADE,장사,Trade,商い,买卖
+CAT_STORY,이야기,Stories,物語,故事
+CAT_ADVENTURE,모험,Adventure,冒険,冒险
+CAT_LIFE,생활,Daily Life,暮らし,生活
+CAT_SHIP,배,Ships,船,船只
+CAT_PORT,항구,Harbor,港,港口
+CAT_BOOK,책장,Bookshelf,本棚,书架
+SUB_TRADE,사고팔기,Buy & Sell,売買,买卖货物
+SUB_MAIL,우편함,Mailbox,郵便箱,信箱
+SUB_ALBUM,대륙 화첩,Continent Album,大陸画帖,大陆画册
+SUB_RACE,나라와 기술,Nations & Crafts,国と技術,各国技术
+RACE_HEAD,나라들의 기술 겨루기,The Race of Crafts,国々の技くらべ,各国技术竞赛
+RACE_F_ALL,모두,All,すべて,全部
+RACE_F_AGRI,농업,Farming,農業,农业
+RACE_F_CRAFT,공예,Crafts,工芸,工艺
+RACE_F_COMMERCE,상업,Commerce,商業,商业
+RACE_F_SEA,바다,Sea,海,海洋
+RACE_F_MEDICINE,의술,Medicine,医術,医术
+RACE_F_POLITICS,정치,Politics,政治,政治
+RACE_F_ART,예술,Art,芸術,艺术
+RACE_F_CULTURE,문화,Culture,文化,文化
+RACE_F_LEARNING,학문,Learning,学問,学问
+RACE_N,기술 {n},{n} crafts,技術 {n},技术 {n}
+RACE_FIRSTS,맨 먼저 {n},First {n},一番乗り {n},率先 {n}
+RACE_NOW,"지금 익히는 기술: {tech} · 약 {n}일 뒤","Now studying: {tech} · about {n} days","研究中：{tech}・あと約{n}日","正在钻研：{tech}·约{n}天后"
+RACE_DONE,모든 기술을 익혔다,Every craft is known,すべての技術を会得した,已掌握所有技术
+RACE_KNOWS,아는 기술,Known,会得済み,已掌握
+RACE_CAN,이제 익힐 수 있는 기술,Within reach,会得できる,可以钻研
+RACE_FAR,앞선 기술이 먼저 필요,Needs an earlier craft first,先に別の技術が必要,需先掌握前置技术
+RACE_DISC,바탕 학문,Studies behind it,もとになる学問,基础学问
+RACE_AFTER,앞선 기술,Built on,前の技術,前置技术
+RACE_BLD,세울 수 있는 건물,Buildings it allows,建てられる建物,可建造的建筑
+RACE_GOODS,만들 수 있는 교역품,Goods it allows,作れる交易品,可制作的货物
+RACE_WHO,아는 나라,Nations that know it,知っている国,掌握的国家
+RACE_AIM,우리 나라에 이 기술을 권하기,Urge our nation to study this,自国にこの技術を勧める,建议本国钻研此技术
+RACE_AIM_ON,권한 기술 (다시 누르면 거두기),Urged (press again to undo),勧めた技術（もう一度押すと取り消し）,已建议（再按取消）
+RACE_LEARN,이 항구에서 배워 두기,Learn it at this port,この港で学んでおく,在此港学习
+RACE_GIVE,"이 항구에 「{tech}」 전하기","Teach “{tech}” to this port","この港に「{tech}」を伝える","向此港传授「{tech}」"
+RACE_BOOK,"수첩에 적은 기술: {tech}","In your notebook: {tech}","手帳に書いた技術：{tech}","笔记里的技术：{tech}"
+RACE_NO_HERE,이 항구 사람들은 이 기술을 모른다,Nobody at this port knows it,この港の人々はこの技術を知らない,此港无人掌握这项技术
+RACE_HAVE,이미 수첩에 적어 두었다,Already in your notebook,すでに手帳に書いてある,已记在笔记里
+RACE_NEED,"알아들으려면 이 학문의 지식 카드 한 장, 또는 술집 말만큼의 말솜씨가 필요하다: {d}","To follow it you need one knowledge card in, or tavern-level speech here: {d}","理解するには次の学問の知識カード1枚か、酒場で話せる語学力が必要：{d}","要听懂它，需要一张这门学问的知识卡，或酒馆水平的当地话：{d}"
+RACE_NO_BOOK,수첩에 적어 둔 기술이 없다,Your notebook is empty,手帳に書いた技術がない,笔记里没有技术
+RACE_KNOWN,이 나라는 이미 아는 기술이다,This nation already knows it,この国はすでに知っている,这个国家已掌握
+RACE_LEARNED,"「{tech}」의 그림과 셈을 수첩에 옮겨 적었다. 다른 나라 항구에 전할 수 있다.","You copied the drawings and sums of “{tech}”. You can teach it at another nation's port.","「{tech}」の図と計算を手帳に写した。別の国の港で伝えられる。","你把「{tech}」的图样和算法抄进笔记，可以传给别国港口。"
+RACE_GAVE,"{nation} 사람들에게 「{tech}」 기술을 전했다.","You passed “{tech}” on to {nation}.","{nation}に「{tech}」の技術を伝えた。","你把「{tech}」技术传给了{nation}。"
+RACE_SEED,앞선 기술을 익히는 대로 곧바로 쓸 것이다.,They will use it as soon as they master the earlier craft.,前の技術を会得すればすぐに使われる。,一旦掌握前置技术就会立刻派上用场。
+RACE_GOT,"기술 소식: {nation} · {tech}","Craft news: {nation} · {tech}","技術の知らせ：{nation}・{tech}","技术消息：{nation}·{tech}"
+RACE_FIRST,"세상에서 가장 먼저! {nation} · {tech}","First in the world! {nation} · {tech}","世界で一番乗り！{nation}・{tech}","世界首创！{nation}·{tech}"
+RACE_NEWS,요즘 소식,Lately,近ごろの知らせ,近来消息
+RACE_DAY,{n}일 전,{n} days ago,{n}日前,{n}天前
+RACE_TODAY,오늘,Today,今日,今天
+RACE_POWER,나라 힘 {n},Strength {n},国力 {n},国力 {n}
+RACE_POWER_TIP,항구의 활력과 발전도가 나라 힘이 된다. 항구에 투자하면 그 나라의 연구가 빨라진다.,Lively and well-built ports make a nation strong. Investing in a port speeds that nation's studies.,港の活力と発展度が国力になる。港に投資するとその国の研究が速くなる。,港口的活力与发展度化为国力。投资港口会加快该国的钻研。
+RACE_HERE,이 항구의 건물,Buildings at this port,この港の建物,此港的建筑
+RACE_NX_LEVEL,항구를 더 키우면,with a larger harbor,港が育てば,港口再发展后
+RACE_NX_TECH,"{tech} 기술을 익히면","once {tech} is known","{tech}を会得すれば","掌握{tech}后"
+DISC_agronomy,농학,Agronomy,農学,农学
+DISC_mechanics,역학,Mechanics,力学,力学
+DISC_chemistry,화학,Chemistry,化学,化学
+DISC_cooking,요리,Cookery,料理,烹饪
+DISC_zoology,동물학,Zoology,動物学,动物学
+DISC_brewing,양조,Brewing,醸造,酿造
+DISC_botany,식물학,Botany,植物学,植物学
+DISC_trade_craft,교역술,Trading,交易術,贸易术
+DISC_textiles,직물,Textiles,織物,纺织
+DISC_biology,생물학,Biology,生物学,生物学
+DISC_architecture,건축학,Architecture,建築学,建筑学
+DISC_civil_engineering,토목공학,Civil Engineering,土木工学,土木工程
+DISC_mineralogy,광물학,Mineralogy,鉱物学,矿物学
+DISC_geometry,기하학,Geometry,幾何学,几何学
+DISC_sculpture,조각,Sculpture,彫刻,雕塑
+DISC_forestry,임학,Forestry,林学,林学
+DISC_crafts,공예,Crafts,工芸,工艺
+DISC_shipbuilding,조선학,Shipbuilding,造船学,造船学
+DISC_navigation,항해술,Navigation,航海術,航海术
+DISC_optics,광학,Optics,光学,光学
+DISC_metallurgy,야금학,Metallurgy,冶金学,冶金学
+DISC_mining,광업학,Mining,鉱業学,采矿学
+DISC_gunnery,포술,Gunnery,砲術,炮术
+DISC_medicinal_botany,약용식물학,Medicinal Botany,薬用植物学,药用植物学
+DISC_pharmacology,약학,Pharmacology,薬学,药学
+DISC_medicine,의학,Medicine,医学,医学
+DISC_public_health,보건학,Public Health,保健学,公共卫生
+DISC_sailing_craft,뱃일,Seamanship,船乗りの技,船艺
+DISC_linguistics,언어학,Linguistics,言語学,语言学
+DISC_philology,문헌학,Philology,文献学,文献学
+DISC_commerce,상업,Commerce,商業,商业
+DISC_mathematics,수학,Mathematics,数学,数学
+DISC_law,법학,Law,法学,法学
+DISC_political_science,정치학,Politics,政治学,政治学
+DISC_trigonometry,삼각법,Trigonometry,三角法,三角学
+DISC_cartography,지도학,Cartography,地図学,制图学
+DISC_naval_warfare,해전술,Naval Warfare,海戦術,海战术
+RACE_RULER,지금 통치자,The present ruler,今の統治者,现任统治者
+RACE_REIGN,"{nation}의 새 통치자: {name}. {f} 쪽에 힘을 싣는다.","{nation} has a new ruler: {name}, who favors {f}.","{nation}の新しい統治者：{name}。{f}に力を入れる。","{nation}的新统治者：{name}，着力于{f}。"
+RACE_LEAN,"{f} 쪽에 힘을 싣는다",favors {f},{f}に力を入れる,着力于{f}
+RACE_S_TOTAL,종합,Overall,総合,综合
+RACE_S_POLITICS,정치,Politics,政治,政治
+RACE_S_ECONOMY,경제,Economy,経済,经济
+RACE_S_ARMY,군사,Military,軍事,军事
+RACE_S_CULTURE,문화,Culture,文化,文化
+RACE_S_ART,예술,Arts,芸術,艺术
+RACE_S_TECH,기술,Crafts,技術,技术
+RACE_JOBS,이 항구의 일꾼,Working people here,この港の働き手,此港的劳动者
+RACE_TREE,기술 나무,Tree of crafts,技術の木,技术树
+RACE_EVENT,"큰일이 났다 — {t}. {x}","Great news: {t}. {x}","大事件：{t}。{x}","大事件：{t}。{x}"
+RACE_EVENT_ALT,"역사가 달라졌다 — {t}. {x}","History turns: {t}. {x}","歴史が変わった：{t}。{x}","历史改变了：{t}。{x}"
+RACE_BOND,우의 {n},Friendship {n},友誼 {n},友谊 {n}
+RACE_BAD,"나쁜 소식: {t}","Ill tidings: {t}","悪い知らせ：{t}","坏消息：{t}"
+RACE_GOOD,"좋은 소식: {t}","Good tidings: {t}","良い知らせ：{t}","好消息：{t}"
+LAND_EUROPE,유럽,Europe,ヨーロッパ,欧洲
+LAND_FAR_EAST,동아시아,East Asia,東アジア,东亚
+LAND_INDIAN,인도양,the Indian Ocean,インド洋,印度洋
+LAND_NEW_WORLD,신대륙,the New World,新大陸,新大陆
+AC_HEAD,학회,Learned Society,学会,学会
+AC_NEED_LIB,이 항구에는 아직 서재가 없다. 항구를 더 키우면 학자가 자리를 잡는다.,No study here yet; scholars settle as the port grows.,この港にはまだ書斎がない。港が育てば学者が住みつく。,此港尚无书斋，港口发展后学者会来定居。
+AC_SCHOLAR,"{name} · {d}","{name} · {d}","{name}・{d}","{name}·{d}"
+AC_LOCAL,이 고장 학자,A local scholar,この土地の学者,本地学者
+AC_JOINT,"함께 발표하기: {d}","Present together: {d}","共同発表：{d}","共同发表：{d}"
+AC_NEED_CARD,"{d} 지식을 하나 이상 이해해야 한다","You must first understand one card of {d}","{d}の知識を一つ以上理解していること","须先理解至少一张{d}知识"
+AC_WAIT,"다음 발표까지 {n}일","Next in {n} days","次の発表まで{n}日","距下次发表{n}天"
+AC_DONE,"{name}와 함께 {d} 논문을 발표했다. 명성 +{fame}, 연구 지원금 +{coins}","You and {name} presented a paper on {d}. Fame +{fame}, grant +{coins}","{name}と{d}の論文を発表した。名声+{fame}、研究支援金+{coins}","你与{name}发表了{d}论文。声望+{fame}，研究资助+{coins}"
+AC_GAVE,"견본으로 건넨 물건: {l}","Samples given: {l}","見本として渡した品：{l}","交付的样品：{l}"
+AC_POINTS,"{port}의 {d} 학문 +{n} ({lv}단계)","{d} at {port} +{n} (level {lv})","{port}の{d} +{n}（{lv}段階）","{port}的{d}+{n}（{lv}级）"
+AC_TECH,"논문이 쓸모를 찾았다. 장인들이 「{tech}」 기술로 옮겨 만들었다.","The paper found its use: craftsmen turned it into “{tech}”.","論文が役に立った。職人たちが「{tech}」の技術に仕上げた。","论文派上了用场，工匠把它变成了「{tech}」技术。"
+AC_SEED,"「{tech}」의 실마리가 남았다. 앞선 기술을 익히면 곧바로 쓰인다.","It leaves the key to “{tech}”, ready once the earlier craft is known.","「{tech}」の手がかりが残った。前の技術を会得すればすぐ使われる。","留下了「{tech}」的线索，掌握前置技术后即可使用。"
+AC_PAPERS,발표한 논문 {n}편,{n} papers presented,発表した論文 {n}本,已发表论文{n}篇
+DP_OWN,우리 나라,Our nation,自国,本国
+DP_WAR,전쟁 중,At war,戦争中,交战中
+DP_ALLY,동맹,Ally,同盟,同盟
+DP_FRIEND,우호,Friendly,友好,友好
+DP_HOSTILE,껄끄러움,Cold,険悪,冷淡
+DP_NEUTRAL,보통,Neutral,普通,一般
+DP_REP,호감 {n},Regard {n},好感 {n},好感 {n}
+DP_GIFT,"관리에게 선물하기 ({n} 두카트)","Send a gift ({n} ducats)","役人に贈り物（{n}ドゥカート）","赠礼给官员（{n}杜卡特）"
+DP_PASS,"통행 증서 사기 ({n} 두카트 · {d}일)","Buy a safe-conduct ({n} ducats · {d} days)","通行証を買う（{n}ドゥカート・{d}日）","购买通行证（{n}杜卡特·{d}天）"
+DP_COINS,"{n} 두카트가 필요하다","You need {n} ducats","{n}ドゥカート必要","需要{n}杜卡特"
+DP_GIFT_OK,"{nation} 관리에게 선물을 건넸다. 호감 +12 (지금 {n})","A gift to the officials of {nation}. Regard +12 (now {n})","{nation}の役人に贈り物をした。好感+12（現在{n}）","向{nation}官员赠礼，好感+12（现为{n}）"
+DP_PASS_OK,"통행 증서를 샀다. {d}일 동안 적국 항구의 입항세를 내지 않는다.","Safe-conduct bought: no enemy port toll for {d} days.","通行証を買った。{d}日間、敵国の港の入港税が免除される。","买下通行证，{d}天内免缴敌国港口的入港税。"
+DP_PASS_HAS,통행 증서가 아직 넉넉하다,Your safe-conduct is still good,通行証はまだ十分ある,通行证还有富余
+DP_NO_GIFT,지금은 선물을 받지 않는다,They will not take a gift now,今は贈り物を受け取らない,现在不收礼物
+DP_TOLL,"{nation}와 전쟁 중이라 입항세 {n} 두카트를 물었다","At war with {nation}: a toll of {n} ducats","{nation}と戦争中のため入港税{n}ドゥカートを払った","与{nation}交战，缴纳入港税{n}杜卡特"
+DP_PASSED,통행 증서 덕에 적국 항구에 무사히 들어왔다,Your safe-conduct lets you into the enemy port,通行証のおかげで敵国の港に無事入れた,凭通行证平安进入敌国港口
+DP_HONOR,"{nation}에서 명예 시민으로 불렸다. 명성 +20","{nation} names you an honorary citizen. Fame +20","{nation}で名誉市民と呼ばれた。名声+20","被{nation}尊为荣誉市民，声望+20"
+DP_HANSE,한자 도시,The Hanse,ハンザ都市,汉萨城市
+LB_SWAP,무기,Swap,持ち替え,换武器
+LB_AIMED,숨 멈춘 한 발,Held Breath,息を止めた一矢,屏息一击
+LB_STRAY,빗나감,Miss,外れ,未中
+SUB_TREE,발전 나무,Tree of Growth,発展の木,发展之树
+GT_TITLE,발전 나무,Tree of Growth,発展の木,发展之树
+GT_ST,{n}단계,Stage {n},{n}段階,第{n}阶
+GT_LATER,앞으로 자랄 가지,A branch yet to grow,これから伸びる枝,尚未长出的枝
+GT_HELP,왼쪽 뿌리는 학문이고 오른쪽으로 기술이 자란다. 금빛은 우리 나라가 아는 기술이다. 기술을 눌러 이어진 길을 보자.,Roots at the left are studies; crafts grow to the right. Gold marks what our nation knows. Press a craft to see its path.,左の根は学問、右へ技術が育つ。金色は自国が知っている技術。技術を押すとつながりが見える。,左边的根是学问，技术向右生长。金色是本国已掌握的技术。点按技术查看其脉络。
+GT_KNOWN,아는 기술,Known,会得済み,已掌握
+GT_NOW,"지금 익히는 중 · 약 {n}일 뒤","Studying now · about {n} days","研究中・あと約{n}日","正在钻研·约{n}天后"
+GT_OPEN,이제 익힐 수 있다,Within reach,会得できる,可以钻研
+GT_FAR,"먼저 필요한 기술: {l}","Needs first: {l}","先に必要：{l}","需先掌握：{l}"
+GT_ROOT,뿌리가 되는 학문,Studies at its root,根になる学問,根基学问
+GT_BUILD,세울 수 있는 건물,Buildings it allows,建てられる建物,可建造的建筑
+GT_JOB,새로 생기는 일꾼,New working people,新しい働き手,新的劳动者
+GT_GOOD,열매 (교역품),Fruits (goods),実り（交易品）,果实（货物）
+GT_WHO,이 기술을 아는 나라,Nations that know it,この技術を知る国,掌握此技术的国家
+GT_NOBODY,아직 아무 나라도 모른다,No nation knows it yet,まだどの国も知らない,尚无国家掌握
+RACE_MADE,"새 물건: {port} 공방에서 「{good}」을(를) 만들어 팔기 시작했다","New goods: workshops at {port} now make “{good}”","新しい品：{port}の工房が「{good}」を作り始めた","新货物：{port}的工坊开始制作「{good}」"
+GT_RES,자원,Resources,資源,资源
+GT_RES_HELP,자원을 누르면 학문에서 특산 명품까지 이어진 길이 보인다.,Press a resource to see its path from study to masterwork.,資源を押すと、学問から名品までの道が見える。,点按资源，查看从学问到名品的脉络。
+GT_FROM,나는 곳,Where it comes from,とれる所,产地
+GT_WAY,얻는 법,How it is won,とり方,取得方法
+GT_LAB,연구 (이 항구 학자와 논문 발표),Research (present with a scholar here),研究（この港の学者と論文発表）,研究（与此港学者发表论文）
+GT_LAB_NO,이 학문을 다루는 학자가 있는 항구를 찾아야 한다,Find a port with a scholar of these studies,この学問の学者がいる港を探そう,需找到有此学问学者的港口
+GT_TECH,기술,Craft,技術,技术
+GT_BRAND,특산 명품,Masterwork,特産の名品,特产名品
+GT_USES,쓰는 자원,Resources it uses,使う資源,使用的资源
+GT_GO,나무에서 보기,See it on the tree,木で見る,在树上查看
+GT_MAKE,이 항구가 새로 만들 수 있는 것,What this port could make next,この港が新しく作れる物,此港今后能制作的货物
+GT_MAKE_ON,만드는 중,Being made,製造中,制作中
+GT_MAKE_LV,"발전 {n}단계부터","From stage {n}","発展{n}段階から","发展第{n}阶起"
+GT_MAKE_T,"「{t}」 기술이 필요","Needs “{t}”","「{t}」が必要","需要「{t}」"
+GT_G1,밭,Fields,畑,田地
+GT_G2,열매,Orchards,果実,果实
+GT_G3,숲,Forest,森,森林
+GT_G4,짐승,Animals,動物,动物
+GT_G5,바다,Sea,海,海洋
+GT_G6,땅속,Underground,地下,地下
+GT_G7,흙과 돌,Clay and stone,土と石,土与石
+GT_G8,약초와 물감,Herbs and dyes,薬草と染料,草药与染料
+GT_RACE,나라 겨루기,Nations,国くらべ,各国竞争
+GT_RIVAL,"맞수: {n} ({a} 대 {b}). 뒤진 기술부터 따라잡으려 한다","Rival: {n} ({a} to {b}). They chase what they lack","好敵手：{n}（{a}対{b}）。遅れた技術から追いつこうとする","对手：{n}（{a}比{b}），正追赶落后的技术"
+RACE_WAR,"전쟁이 터졌다: {a} 대 {b}","War breaks out: {a} against {b}","戦争勃発：{a}対{b}","战争爆发：{a}对{b}"
+RACE_ALLY,"동맹을 맺었다: {a}와(과) {b}","An alliance: {a} and {b}","同盟成立：{a}と{b}","结为同盟：{a}与{b}"
+RACE_PACT,"교역 약조를 맺었다: {a}와(과) {b}","A trade pact: {a} and {b}","交易の約定：{a}と{b}","缔结贸易约定：{a}与{b}"
+RACE_BREAK,"약속이 깨졌다: {a}와(과) {b}","A pact is broken: {a} and {b}","約定が破れた：{a}と{b}","约定破裂：{a}与{b}"
+RACE_WON,"싸움이 끝났다. {a}이(가) {b}을(를) 눌렀다","The war ends: {a} prevails over {b}","戦争終結。{a}が{b}に勝った","战争结束，{a}胜过{b}"
+RACE_DRAW,"승부 없이 강화했다: {a}와(과) {b}","A peace without a victor: {a} and {b}","勝敗なく講和：{a}と{b}","不分胜负而议和：{a}与{b}"
+GT_ALLIES,동맹: {l},Allies: {l},同盟：{l},同盟：{l}
+GT_PACTS,교역 약조: {l},Trade pacts: {l},交易の約定：{l},贸易约定：{l}
+GT_WARS,전쟁 중: {l},At war with: {l},交戦中：{l},交战中：{l}
+GT_US,"우리와의 사이: {s} · 호감 {n}","With us: {s} · regard {n}","自国との仲：{s}・好感{n}","与我国关系：{s}·好感{n}"
+AC_HELP,학자와 함께 논문을 발표하면 이 나라의 기술이 앞당겨진다. 관련 물건을 싣고 오면 견본으로 함께 낸다.,Presenting a paper with a scholar speeds this nation's crafts. Related goods in your hold are shown as samples.,学者と論文を発表すると、この国の技術が早まる。関係する品を積んでくれば見本として出す。,与学者发表论文会加快该国的技术。货舱里的相关物品会作为样品一并提交。
+EX2_HEAD,박람회,Exposition,博覧会,博览会
+EX2_HELP,찾아낸 짐승·식물·광물·유물을 내놓고 심사를 받는다. 처음 내놓는 것은 점수가 더 높다. 25점 동메달 · 60점 은메달 · 120점 금메달,"Show the animals, plants, minerals and relics you have found. First showings score higher. Bronze 25 · silver 60 · gold 120",見つけた動物・植物・鉱物・遺物を出品して審査を受ける。初出品は高得点。銅25・銀60・金120,展出你发现的动物、植物、矿物与遗物并接受评审。首次展出得分更高。铜25·银60·金120
+EX2_LEVEL,항구가 2단계는 되어야 박람회가 열린다,The port must reach stage 2 to hold one,港が2段階になると開かれる,港口达到第2阶才会举办
+EX2_WAIT,"다음 박람회까지 {n}일","Next one in {n} days","次の博覧会まで{n}日","距下次博览会{n}天"
+EX2_NONE,내놓을 것이 없다. 먼저 탐험에서 찾아야 한다.,Nothing to show yet; go exploring first.,出品するものがない。まず探検で見つけよう。,没有可展出的东西，先去探险吧。
+EX2_F_SPECIMEN,표본으로 ({s}점),As specimens ({s}),標本で（{s}点）,以标本展出（{s}分）
+EX2_F_TAXIDERMY,박제로 ({s}점 · 손질 {fee}),Mounted ({s} · cost {fee}),剥製で（{s}点・費用{fee}）,以剥制展出（{s}分·费用{fee}）
+EX2_F_LIVE,살아 있는 채로 ({s}점 · 우리 {fee}),Living ({s} · cost {fee}),生きたまま（{s}点・費用{fee}）,活体展出（{s}分·费用{fee}）
+EX2_OPEN,"{port} 박람회가 열렸다. 내놓은 것: {l}","The {port} exposition opens. On show: {l}","{port}博覧会が開幕。出品：{l}","{port}博览会开幕。展品：{l}"
+EX2_MEDAL,"심사 {s}점 — {m}!","{s} points — {m}!","審査{s}点：{m}！","评审{s}分：{m}！"
+EX2_SCORE,"심사 {s}점. 메달에는 조금 모자랐다","{s} points, just short of a medal","審査{s}点。メダルには少し届かなかった","评审{s}分，离奖牌还差一点"
+EX2_GOLD,금메달,Gold medal,金メダル,金牌
+EX2_SILVER,은메달,Silver medal,銀メダル,银牌
+EX2_BRONZE,동메달,Bronze medal,銅メダル,铜牌
+EX2_GOT,"상금 +{coins} · 명성 +{fame} · 준비 비용 -{fee}","Prize +{coins} · fame +{fame} · costs -{fee}","賞金+{coins}・名声+{fame}・費用-{fee}","奖金+{coins}·声望+{fame}·费用-{fee}"

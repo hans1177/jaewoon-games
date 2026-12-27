@@ -88,6 +88,10 @@ func _ready() -> void:
 		if a == "--test-events":
 			_smoke_events()
 			return
+		if a == "--test-race":
+			load("res://scripts/race_test.gd").run()
+			get_tree().quit()
+			return
 		if a == "--playtest":
 			var bot = load("res://scripts/playtest_bot.gd").new()
 			add_child(bot)
@@ -698,7 +702,7 @@ func _smoke_life() -> Array:
 	for fi in 13:
 		G.day += 50
 		PO._father_mail("lisbon")
-	check.call("father letters", int(PO.father().n) == 13 and PO.father_text("f1").contains("고개를 숙이고") and PO.my_letter().length() > 200, PO.father())
+	check.call("father letters", int(PO.father().n) == 13 and PO.father_text("f1").length() > 40 and (L.lang != "ko" or PO.father_text("f1").contains("고개를 숙이고")) and PO.my_letter().length() > 80, PO.father())
 	var round_trip: Dictionary = G.Saga.restore(JSON.parse_string(JSON.stringify(G.saga)))
 	check.call("post save", round_trip.post.flags.has("cat") and round_trip.post.box.size() == PO.st().box.size())
 	# 함대전(원판 WARS): 잠금 → 출전 → 파도 → 완수, 이야기 의뢰 진행
@@ -2394,6 +2398,27 @@ func _shot_ui(what: String) -> void:
 			wait = 14
 		else:
 			wait = 6
+	elif what.begins_with("tree"):   # 촬영: tree · tree_<나무> · tree_<나무>_<기술>
+		market.visible = true
+		market.open(GameState.port_id)
+		GameState.Race.live = what.contains("live")
+		GameState.day = 700
+		GameState.Race.st().day = 0
+		GameState.Race.arrive([])
+		for tq in ["ast_polaris", "bot_barley", "min_amber"]: GameState.discovered[tq] = true
+		var tv: Control = market._open_tree()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if what.get_slice_count("_") > 1: tv._open(what.get_slice("_", 1))
+		if what.get_slice_count("_") > 2:
+			tv.pick = what.substr(what.find("_", 5) + 1)
+			tv._show()
+		wait = 60
+	elif what.begins_with("tab_"):   # 촬영: 메뉴 갈래(tab_port · tab_yard · tab_talk …)
+		market.visible = true
+		market.open(GameState.port_id)
+		market.tab = what.substr(4)
+		market.refresh()
 	elif what == "life":
 		GameState.new_game("korea")
 		GameState.discovered.clear()

@@ -38,12 +38,14 @@ func show_model(path: String, px: int) -> bool:
 	e.background_mode = Environment.BG_CLEAR_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.85, 0.82, 0.78)
-	e.ambient_light_energy = 0.75
+	e.ambient_light_energy = 0.42
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC   # 흰 소금·설탕이 날아가지 않게
+	e.tonemap_white = 4.0
 	env.environment = e
 	vp.add_child(env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-58, -28, 0)
-	sun.light_energy = 0.85
+	sun.light_energy = 0.62
 	sun.shadow_enabled = true
 	vp.add_child(sun)
 	var fill := DirectionalLight3D.new()

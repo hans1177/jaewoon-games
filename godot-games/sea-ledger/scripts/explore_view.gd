@@ -19,6 +19,8 @@ var t := 0.0
 var busy := false
 var fought := false
 var war: Control
+var lair: Node3D
+const FIGHT := {"site": "looter", "min": "mine", "zoo": "wolves", "bot": "bandit", "relic": "looter"}   # 발견 종류 → 길목의 적
 const Life = preload("res://scripts/explore_life.gd")
 var life: Node3D            # 함께 걷는 주인공·개·동료와 그 땅의 짐승
 const BACK := 4.6          # 카메라가 주인공 뒤로 물러난 거리
@@ -39,6 +41,10 @@ func open(r: Dictionary) -> void:
 	cam = Camera3D.new()
 	cam.fov = 60.0
 	vp.add_child(cam)
+	if int(run.site.get("minLevel", 1)) >= 1:   # 길목을 차지한 적의 자리가 멀리서부터 보인다
+		lair = load("res://scripts/lair.gd").new()
+		ex.add_child(lair)
+		lair.build(ex, Vector3(ex.path_x(ze), 0, ze), FIGHT.get(ex.theme, "giant"), nar)
 	life = Life.new()
 	ex.add_child(life)
 	life.setup(ex, z - BACK, nar, str(run.site.port))
@@ -142,7 +148,7 @@ func _fight() -> void:
 	war = load("res://scripts/land_battle.gd").new()
 	war.beast = str(run.get("beast", ""))
 	add_child(war)
-	war.open(ex, cam, Vector3(ex.path_x(zc), 0, zc), int(run.site.get("minLevel", 1)), str(run.site.port), {"site": "looter", "min": "mine", "zoo": "wolves", "bot": "bandit", "relic": "looter"}.get(ex.theme, "giant"))
+	war.open(ex, cam, Vector3(ex.path_x(zc), 0, zc), int(run.site.get("minLevel", 1)), str(run.site.port), FIGHT.get(ex.theme, "giant"))
 	war.start_from(from)
 	war.ended.connect(func(win: bool):
 		life.back_from(war)

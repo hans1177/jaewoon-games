@@ -37,6 +37,9 @@ var wardrobe_portrait: TextureRect
 var wardrobe_portrait_label: Label
 var _starting := false
 var t0 := 0.0
+var gulls: Control
+var page: Control            # 장부 한 쪽(메뉴가 적힌 종이)
+var note_cont: Label        # 이어 하기 옆의 지난 기록
 
 
 func _ready() -> void:
@@ -47,7 +50,21 @@ func _ready() -> void:
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var am := ShaderMaterial.new()   # 파도·돛·깃발·구름이 움직이고 실제 시각에 따라 빛이 바뀐다
+	am.shader = load("res://shaders/title_alive.gdshader")
+	am.set_shader_parameter("mask", load("res://assets/ui/title/mask.png"))
+	var clock := Time.get_time_dict_from_system()
+	var hr := float(clock.hour) + float(clock.minute) / 60.0
+	if OS.has_environment("HOUR"): hr = float(OS.get_environment("HOUR"))
+	am.set_shader_parameter("hour", hr)
+	bg.material = am
 	add_child(bg)
+	gulls = Control.new()
+	gulls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gulls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gulls.draw.connect(_draw_gulls)
+	gulls.visible = hr > 5.0 and hr < 20.5
+	add_child(gulls)
 	# 왼쪽을 어둡게(글자 가독성), 아래 가장자리 살짝 어둡게
 	var shade := ColorRect.new()
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -56,7 +73,7 @@ func _ready() -> void:
 	sm.shader = Shader.new()
 	sm.shader.code = """shader_type canvas_item;
 void fragment(){
-	float l = (1.0 - smoothstep(0.0, 0.62, UV.x)) * 0.78;
+	float l = (1.0 - smoothstep(0.0, 0.50, UV.x)) * 0.52;
 	float v = smoothstep(0.55, 1.0, distance(UV, vec2(0.5)) * 1.25) * 0.55;
 	COLOR = vec4(0.03, 0.02, 0.015, clamp(l + v, 0.0, 0.9));
 }"""
@@ -96,6 +113,13 @@ void fragment(){
 	btn_new = UISkin.button("", "gold", Vector2(300, 64))
 	btn_cont = UISkin.button("", "ink", Vector2(300, 64))
 	btn_set = UISkin.button("", "paper", Vector2(300, 64))
+	page = ColorRect.new()   # 펼친 장부의 한 쪽: 메뉴는 손으로 적은 항목처럼 보인다
+	var pm := ShaderMaterial.new()
+	pm.shader = load("res://shaders/title_page.gdshader")
+	page.material = pm
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.show_behind_parent = true
+	btn_new.add_child(page)
 	for b in [btn_new, btn_cont, btn_set]:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.add_theme_font_size_override("font_size", 22)
@@ -122,6 +146,10 @@ void fragment(){
 	wardrobe_portrait_label.hide()
 	col.add_child(wardrobe_portrait_label)
 	col.move_child(wardrobe_portrait_label,wardrobe_portrait.get_index()+1)
+	for q in [[btn_new, true], [btn_cont, false], [btn_set, false], [wardrobe_btn, false]]: _entry(q[0], q[1])
+	note_cont = _label(14, Color(0.42, 0.28, 0.14), 0)
+	note_cont.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn_cont.add_child(note_cont)
 	btn_new.pressed.connect(_on_new)
 	btn_cont.pressed.connect(_on_continue)
 	btn_set.pressed.connect(_toggle_settings)
@@ -199,11 +227,12 @@ func _layout() -> void:
 	sub.add_theme_font_size_override("font_size", sub_size)
 	sub.text = _tagline_for_width(col.custom_minimum_size.x, sub_size)
 	rule.custom_minimum_size.y = 18.0
-	menu_gap.custom_minimum_size.y = 6.0
+	menu_gap.custom_minimum_size.y = 12.0 if compact else 26.0
 	for b in [btn_new, btn_cont, btn_set, wardrobe_btn]:
 		b.custom_minimum_size = Vector2(minf(270.0 if compact else 300.0, col.custom_minimum_size.x), 64.0)
 		b.add_theme_font_size_override("font_size", 20 if compact else 22)
 
+	_page_fit.call_deferred(compact)
 	var panel_width := minf(530.0, safe.size.x)
 	var panel_height := minf(440.0, safe.size.y)
 	var panel_left := safe.get_center().x - panel_width * 0.5 if compact else size.x * 0.5 - 60.0
@@ -251,6 +280,16 @@ func _tagline_for_width(width: float, font_size: int) -> String:
 	return "\n".join(lines)
 
 
+func _page_fit(compact: bool) -> void:   # 종이는 메뉴 항목 전체를 감싼다
+	if page == null or not is_inside_tree(): return
+	var last: Control = btn_set
+	var m := Vector2(18, 14) if compact else Vector2(30, 24)
+	page.position = -m
+	page.size = Vector2(btn_new.size.x, last.global_position.y + last.size.y - btn_new.global_position.y) + m * 2.0
+	(page.material as ShaderMaterial).set_shader_parameter("px", page.size)
+	note_cont.text = _last_note()
+	note_cont.position = Vector2(44, btn_cont.size.y - 21)
+
 func _toggle_settings() -> void:
 	settings.visible = not settings.visible
 	_layout()
@@ -259,10 +298,58 @@ func _toggle_settings() -> void:
 		btn_set_close.grab_focus()
 
 
+## 장부에 적힌 항목: 줄친 종이 위 손글씨, 올리면 붉은 갈피가 나오고 글이 진해진다
+func _entry(b: Button, first: bool) -> void:
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var f := StyleBoxFlat.new()
+		f.bg_color = Color(0.62, 0.36, 0.10, {"hover": 0.16, "pressed": 0.28, "focus": 0.10}.get(st, 0.0))
+		f.border_color = Color(0.45, 0.28, 0.12, 0.45)
+		f.border_width_bottom = 1
+		f.content_margin_left = 44
+		f.content_margin_right = 12
+		b.add_theme_stylebox_override(st, f)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if L.title_font: b.add_theme_font_override("font", L.title_font)
+	for q in [["font_color", Color(0.24, 0.12, 0.04)], ["font_hover_color", Color(0.52, 0.10, 0.06)], ["font_pressed_color", Color(0.40, 0.06, 0.04)], ["font_focus_color", Color(0.24, 0.12, 0.04)], ["font_disabled_color", Color(0.36, 0.26, 0.16, 0.55)]]: b.add_theme_color_override(q[0], q[1])
+	b.add_theme_constant_override("outline_size", 0)
+	var mark := Control.new()
+	mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.draw.connect(func():   # 붉은 갈피(고른 항목) 또는 금빛 점
+		var y := b.size.y * 0.5
+		if (b.is_hovered() or b.has_focus() or first) and not b.disabled:
+			var w := 30.0 if b.is_hovered() else 24.0
+			mark.draw_colored_polygon(PackedVector2Array([Vector2(-6, y - 11), Vector2(w, y - 11), Vector2(w - 8, y), Vector2(w, y + 11), Vector2(-6, y + 11)]), Color(0.58, 0.10, 0.07))
+			mark.draw_line(Vector2(-6, y - 7), Vector2(w - 6, y - 7), Color(0.92, 0.70, 0.34, 0.8), 1.0)
+			mark.draw_line(Vector2(-6, y + 7), Vector2(w - 6, y + 7), Color(0.92, 0.70, 0.34, 0.8), 1.0)
+		else: mark.draw_circle(Vector2(18, y), 3.2, Color(0.55, 0.36, 0.14, 0.7)))
+	b.add_child(mark)
+	for sg in [b.mouse_entered, b.mouse_exited, b.focus_entered, b.focus_exited]: sg.connect(mark.queue_redraw)
+
+## 이어 하기에 적을 지난 기록(나라 · 항구 · 날수). 저장을 읽기만 한다
+func _last_note() -> String:
+	if not FileAccess.file_exists(GameState.SAVE_PATH): return ""
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	if not d is Dictionary or not d.has("port") or not d.has("day"): return ""
+	if not (GameState.data.Ports as Dictionary).has(str(d.port)): return ""
+	return L.t("TITLE_LAST", {"port": GameState.port_name(str(d.port)), "n": int(d.day)})
+
+func _draw_gulls() -> void:   # 먼 갈매기 몇 마리
+	for i in 5:
+		var sp := 0.010 + 0.004 * i
+		var x := fposmod(0.13 * i * 1.7 + t0 * sp, 1.2) - 0.1
+		var y := 0.20 + 0.07 * i + 0.018 * sin(t0 * 0.6 + i * 2.0)
+		var p := Vector2(x, y) * size
+		var w := (7.0 + 3.0 * (i % 3)) * size.y / 720.0
+		var fl := sin(t0 * (5.0 + i * 0.6) + i) * 0.7 * (0.35 + 0.65 * maxf(0.0, sin(t0 * 0.5 + i)))
+		var c := Color(0.16, 0.12, 0.13, 0.62)
+		gulls.draw_polyline(PackedVector2Array([p + Vector2(-w, -w * fl), p + Vector2(-w * 0.45, -w * (0.32 + fl * 0.4)), p, p + Vector2(w * 0.45, -w * (0.32 + fl * 0.4)), p + Vector2(w, -w * fl)]), c, maxf(1.0, w * 0.14), true)
+
 func _process(d: float) -> void:
 	# 아주 느린 밀어 넣기(켄 번스) — 정지 화면이 살아 보이게
 	t0 += d
 	var s := 1.0 + 0.04 * (0.5 - 0.5 * cos(t0 * 0.08))
+	if gulls and gulls.visible: gulls.queue_redraw()
 	bg.pivot_offset = bg.size * Vector2(0.7, 0.5)
 	bg.scale = Vector2(s, s)
 

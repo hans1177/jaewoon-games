@@ -27,12 +27,13 @@ func play(d: Dictionary) -> void:
 	var nar := vs.y < 420.0
 	col = RAR.get(str(d.get("rarity", "")), Color(1.0, 0.78, 0.36))
 	rank = maxi(0, RANK.find(str(d.get("rarity", "Common"))))
-	var cs := Vector2(150, 205) if nar else Vector2(260, 356)
+	var cs := Vector2(150, 214) if nar else Vector2(266, 380)
 	center = Vector2(vs.x * (0.27 if nar else 0.30), vs.y * 0.52)
 	var title := _text(str(d.title), 20 if nar else 34, Color(1.0, 0.88, 0.58), true)
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	title.offset_top = 4 if nar else 34
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.offset_left = vs.x * (0.48 if d.get("name", "") != "" and str(d.get("why", "")) != "" else 0.24)   # 카드에 가리지 않게 글 쪽에
 	add_child(title)
 	var with_card: bool = d.get("name", "") != "" and str(d.get("why", "")) != ""
 	card = Control.new()
@@ -40,43 +41,58 @@ func play(d: Dictionary) -> void:
 	card.pivot_offset = cs * 0.5
 	card.position = center - cs * 0.5
 	add_child(card)
-	back = _panel(cs, Color(0.20, 0.13, 0.09), col.darkened(0.2))
+	back = _shadow(cs)   # 뒷면: 지금 있는 대륙의 카드 뒷면
 	var seal := TextureRect.new()
-	seal.texture = UISkin.icon("compass")
+	seal.texture = load("res://assets/tablegame/back_%s.webp" % load("res://scripts/album.gd").back())
 	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	seal.size = Vector2.ONE * cs.x * 0.5
-	seal.position = (cs - seal.size) * 0.5
-	seal.modulate = Color(1, 1, 1, 0.9)
+	seal.size = cs
+	seal.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	back.add_child(seal)
 	card.add_child(back)
-	face = _panel(cs, Color(0.97, 0.91, 0.78), col)
-	var ic := TextureRect.new()
-	ic.texture = d.get("icon")
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var full: bool = ic.texture != null and ic.texture.resource_path.contains("/cards/")   # 원화는 카드 위쪽을 꽉 채운다
-	ic.position = Vector2(cs.x * 0.05, cs.y * 0.035) if full else Vector2(cs.x * 0.16, cs.y * 0.08)
-	ic.size = Vector2(cs.x * 0.90, cs.y * 0.63) if full else Vector2(cs.x * 0.68, cs.y * 0.48)
+	face = _shadow(cs)   # 앞면: 원화가 카드를 꽉 채우고 귀한 정도에 맞는 조각 테를 두른다
+	var plate := 0.19
+	var tx: Texture2D = d.get("icon")
+	var art := ColorRect.new()
+	art.size = cs
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/card_face.gdshader")
+	var full: bool = tx != null and tx.resource_path.contains("/cards/")
+	fm.set_shader_parameter("has_art", 1.0 if full else 0.0)
 	if full:
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	face.add_child(ic)
-	var nm := _text(str(d.get("name", "")), 16 if nar else 25, Color(0.20, 0.11, 0.04), true)
-	nm.position = Vector2(8, cs.y * (0.675 if full else 0.60))
-	nm.size = Vector2(cs.x - 16, cs.y * 0.2)
+		fm.set_shader_parameter("art", tx)
+		fm.set_shader_parameter("art_ratio", float(tx.get_width()) / tx.get_height())
+	fm.set_shader_parameter("tint", col.darkened(0.15))
+	fm.set_shader_parameter("tier", float(rank))
+	fm.set_shader_parameter("plate", plate)
+	art.material = fm
+	face.add_child(art)
+	if not full and tx:   # 원화가 아직 없는 카드: 그림을 가운데 놓는다
+		var ic := TextureRect.new()
+		ic.texture = tx
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.position = Vector2(cs.x * 0.18, cs.y * 0.14)
+		ic.size = Vector2(cs.x * 0.64, cs.y * 0.54)
+		face.add_child(ic)
+	var nm := _text(str(d.get("name", "")), 16 if nar else 25, Color(1.0, 0.94, 0.80), true)
+	var fs := nm.get_theme_font_size("font_size")
+	var fw := nm.get_theme_font("font").get_string_size(nm.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if fw > cs.x * 0.74: nm.add_theme_font_size_override("font_size", maxi(10, int(fs * cs.x * 0.74 / fw)))
+	nm.position = Vector2(cs.x * 0.12, cs.y * (1.0 - plate + 0.012))
+	nm.size = Vector2(cs.x * 0.76, cs.y * 0.085)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	nm.add_theme_constant_override("outline_size", 3)
+	nm.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.02))
 	face.add_child(nm)
-	var ribbon := ColorRect.new()
-	ribbon.color = col.darkened(0.28)
-	ribbon.position = Vector2(6, cs.y * 0.86)
-	ribbon.size = Vector2(cs.x - 12, cs.y * 0.10)
-	face.add_child(ribbon)
-	var rr := _text("★".repeat(rank + 1) + "  " + str(d.get("rarity_name", "")), 13 if nar else 19, Color(1, 0.97, 0.88), true)
-	rr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var rr := _text("★".repeat(rank + 1) + "  " + str(d.get("rarity_name", "")), 11 if nar else 16, col.lightened(0.35), true)
+	rr.position = Vector2(cs.x * 0.12, cs.y * (1.0 - plate + 0.095))
+	rr.size = Vector2(cs.x * 0.76, cs.y * 0.05)
 	rr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ribbon.add_child(rr)
+	face.add_child(rr)
 	face.visible = false
 	card.add_child(face)
 	card.visible = with_card
@@ -163,16 +179,16 @@ func play(d: Dictionary) -> void:
 	tw.tween_callback(func(): done = true)
 
 
-func _panel(cs: Vector2, bg: Color, edge: Color) -> Panel:
+func _shadow(cs: Vector2) -> Panel:   # 카드 밑 그림자만 있는 빈 판(카드 비율 0.7)
 	var p := Panel.new()
 	p.size = cs
 	var f := StyleBoxFlat.new()
-	f.bg_color = bg
-	f.border_color = edge
-	f.set_border_width_all(6)
-	f.set_corner_radius_all(14)
-	f.shadow_color = Color(0, 0, 0, 0.5)
-	f.shadow_size = 14
+	f.bg_color = Color(0, 0, 0, 0)
+	f.draw_center = false
+	f.set_corner_radius_all(int(cs.x * 0.055))
+	f.shadow_color = Color(0, 0, 0, 0.55)
+	f.shadow_size = 16
+	f.shadow_offset = Vector2(3, 7)
 	p.add_theme_stylebox_override("panel", f)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p

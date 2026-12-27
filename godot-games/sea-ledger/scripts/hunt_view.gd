@@ -99,19 +99,22 @@ func open(r: Dictionary) -> void:
 
 ## 머스킷: 오른쪽 아래에 총열만 보인다
 var gun: Node3D
+func _match_mat() -> Material:   # 화승: 꼰 삼끈
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.34, 0.28, 0.19)
+	m.roughness = 1.0
+	return m
 func _gun() -> void:
 	gun = Node3D.new()
 	cam.add_child(gun)
-	var m0: Node3D = (load("res://assets/props/musket.glb") as PackedScene).instantiate()
+	var m0: Node3D = (load("res://assets/people/arm_matchlock_musket.glb") as PackedScene).instantiate()
+	for n in m0.find_children("*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).material_override = load("res://scripts/human.gd").worn(str(n.name), "matchlock_musket") if str(n.name) != "rope" else _match_mat()
 	gun.add_child(m0)
 	var bb := _bounds_of(m0)
 	var ax := bb.size.max_axis_index()
 	var k := 1.5 / maxf(0.01, bb.size[ax])
-	m0.scale = Vector3.ONE * k
-	if ax == Vector3.AXIS_X:   # 총구가 앞(-Z)을 보게
-		m0.rotation.y = PI * 0.5
-	elif ax == Vector3.AXIS_Y:
-		m0.rotation.x = -PI * 0.5
+	m0.basis = Basis(Vector3(0, 1, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0)) * Basis.from_scale(Vector3.ONE * k)   # 총구가 앞, 개머리가 아래, 발화 장치가 왼쪽에서 보인다
 	m0.position = -(m0.basis * bb.get_center()) + Vector3(0, -0.02, -0.35)
 	for n in m0.find_children("*", "MeshInstance3D", true, false):
 		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
