@@ -156,7 +156,7 @@ static func _coach_face(id: String) -> Texture2D:
 var gun: Node3D
 ## 무기 셋(오너 2026-12-27 19:02): 활은 조용하지만 화살이 휘어 떨어지고, 석궁은 흔들리지 않지만 느리고, 화승총은 곧고 멀지만 다 달아난다.
 ## 잡는 힘(급소 한 방·몸통 한 칸)과 보상은 셋이 같다. 여는 때: 활 처음부터 · 석궁 여덟 마리 · 화승총 숙련(원판 등급 20)
-const ARM := {"bow": {"load": 1.2, "noise": 7.0, "v": 44.0, "drop": 7.5}, "crossbow": {"load": 3.4, "noise": 16.0, "v": 66.0, "drop": 6.0}, "gun": {"load": 2.3, "noise": 48.0, "v": 0.0, "drop": 0.0}}
+const ARM := {"bow": {"load": 1.2, "noise": 7.0, "v": 44.0, "drop": 7.5}, "crossbow": {"load": 2.8, "noise": 16.0, "v": 66.0, "drop": 6.0}, "gun": {"load": 4.2, "noise": 48.0, "v": 0.0, "drop": 0.0}}
 var arm := "bow"
 var arrows: Array = []     # 날아가는 화살 {n, p, v, t}
 var cord: MeshInstance3D   # 당기는 활시위
