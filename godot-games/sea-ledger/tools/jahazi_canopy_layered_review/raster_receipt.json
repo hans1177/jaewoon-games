@@ -1,0 +1,30 @@
+{
+  "views": [
+    {
+      "view": "full",
+      "baseline_byte_exact_across_v1_v2": true,
+      "rgb_changed_pixels": 3269,
+      "rgb_gt4_pixels": 3229,
+      "silhouette_xor_pixels": 15,
+      "note": "Flat background RGB mask approximate, includes shadows/antialias."
+    },
+    {
+      "view": "close",
+      "baseline_byte_exact_across_v1_v2": true,
+      "rgb_changed_pixels": 55794,
+      "rgb_gt4_pixels": 55439,
+      "silhouette_xor_pixels": 118,
+      "note": "Flat background RGB mask approximate, includes shadows/antialias."
+    },
+    {
+      "view": "top",
+      "baseline_byte_exact_across_v1_v2": true,
+      "rgb_changed_pixels": 126274,
+      "rgb_gt4_pixels": 126043,
+      "silhouette_xor_pixels": 0,
+      "note": "Flat background RGB mask approximate, includes shadows/antialias."
+    }
+  ],
+  "same_camera": true,
+  "actual_game": false
+}
