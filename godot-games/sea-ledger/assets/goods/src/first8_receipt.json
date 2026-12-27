@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "scope": "New original art source only; 3D reconstruction and actual game integration are separate and not claimed.",
+  "supervisor_issue": 20742,
+  "supervisor_comment": 8112340540,
+  "base_commit": "5b18a15bc5c646bd9763f029e65b0acf6f40b8f3",
+  "raw_source_transport_commit": "37e173d613e0a74f346336ab816ac7c89357ea84",
+  "generator": "OpenAI ImageGen original generated source, common barrel/spice reference direction",
+  "rules": "1024x1024 RGB PNG, white outer field, upper-left warm illumination, ~30-degree exposed front top, coherent barrels and readable distinguishers. Contact shadows deliberately retained. Visual design historically inspired, not exact artifact documentation; rum later era; vanilla availability not inferred.",
+  "files": {
+    "beer": {
+      "raw_blob": "7757fc2dbeb9fa33f418e80992c9ce6e66e9da79",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "9c222515a2519fe26f8d9ff870e878cf59815f43",
+      "export_sha256": "35c42ab4bb277a2544aee4134af82593d5c84cb879c42a33ba7cca882474e4c5",
+      "export_bytes": 1071134,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Ale/beer oak cask; barley, hops, foamed clay tankard."
+    },
+    "sake": {
+      "raw_blob": "d3e49298da689b0b75d8a88d02744468b015f645",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "b338bb14fde6618c840f554ffc94d30cf2997f87",
+      "export_sha256": "8ffa0bdb6591a0738e841c4b02eac35c3a1156d90cb6c1af31f074fe9c91b9fe",
+      "export_bytes": 990461,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Pale cedar cask, braided fiber bands, rice and ceramic sake flask/cup; designed as period-inspired rather than documented artifact."
+    },
+    "wine": {
+      "raw_blob": "0ecd398d53d6603fa093726fac1e390c3e222064",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "546d1812d5e8db34c2fa96cc0cf0b7e863016e68",
+      "export_sha256": "fcbb82197351dcb08a565fa1d3a5005f76f51e480c5d1ff6fc26337d9e05e7cb",
+      "export_bytes": 957877,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Oak wine cask, red cloth stopper seal, grapes and plain green handblown wine cup."
+    },
+    "rum": {
+      "raw_blob": "0001bb81239fcb180d9f3ab97196d2b8ecb82b75",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "2b7a36247a1c598b5e555ee0982f809ab79746df",
+      "export_sha256": "41803ffff4d7067e19c12dfef234bd4b19c9ff5909ead72f2ec5256c5ef00580",
+      "export_bytes": 990876,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Later-era concept only, not 1517-era commodity eligibility; darker cask, sugarcane/raw sugar, amber rum vessel."
+    },
+    "cloves": {
+      "raw_blob": "2ff5df2972a76d82fcaa037b16b7b6d72f2b5b46",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "3cfd38dab5a98385b71dace3bdac2cee19a08d61",
+      "export_sha256": "f741ef573dffd77d16919a3912975bdd9f91f15513eb33df0af0e5b1eda89a70",
+      "export_bytes": 1030123,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Open hemp sack and whole dried clove buds (Syzygium aromaticum)."
+    },
+    "nutmeg": {
+      "raw_blob": "e687d560159ea944ae5686db93ae2b88e9ef21fd",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "5c04a9fcbfab9f8f1ed7fc8959f2e138c0e70ca7",
+      "export_sha256": "ab86ccf091a0eede67ee4f65713fcb555a7a8757129a3306547609ab31b5a8e5",
+      "export_bytes": 1078435,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Open hemp sack with whole nutmeg, cut marbled kernel, dried mace aril (Myristica fragrans)."
+    },
+    "vanilla": {
+      "raw_blob": "a31fd0f81790bd56242814cd6e0e5804019f0254",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "d25daffb41116a97c5f1fcb9bbe89cac45651f5b",
+      "export_sha256": "84844d824d09cc666e4fb2b4b63bce56fbf2c8598409c8b878fa412361c7e2c5",
+      "export_bytes": 1173169,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Woven tray with bundles of cured vanilla pods and visible seed interior; local Mesoamerican commodity context, not assertion of 1517 European trade availability."
+    },
+    "cinnamon": {
+      "raw_blob": "a40f2dff7ae7057ca9c9137c87ec9cff606f2ffa",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "export_blob": "fa3303fdd962b8c36fb9b4b92fea605605b0a22e",
+      "export_sha256": "426e0071de9e8190f1b7f901f5ef444879b6778cde40aecc704afa046bf748a6",
+      "export_bytes": 1220265,
+      "format": "PNG RGB 1024x1024",
+      "export_method": "Lanczos 1254 square to840 square, center on exact white 1024 canvas; no crop or semantic retouch. Inner generated background near-white and shadows retained.",
+      "visual_note": "Three tied bundles of fine hollow rolled cinnamon quills, delicate layered curled bark, worn hemp and bark flakes; not solid timber."
+    }
+  }
+}
