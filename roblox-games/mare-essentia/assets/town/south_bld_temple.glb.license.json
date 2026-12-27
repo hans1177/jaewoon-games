@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_bld_temple",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 160028,
+  "triangles": 256,
+  "sourceSha256": "09b9803e4d75bc676e08f1ab385004b71d063412c5332bd996bcd6cf38fa930d",
+  "sha256": "09b9803e4d75bc676e08f1ab385004b71d063412c5332bd996bcd6cf38fa930d",
+  "sourceGitBlobSha1": "ea45a118dfc36453f69733d6ae21fcc171425dae",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "4f2a0311d44413d154c1a911704b0b58d08a2ce6",
+  "workflowRun": "52186135003",
+  "params": {
+    "port": "south",
+    "style": "south",
+    "kind": "bld_temple"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 256,
+    "bytes": 160028
+  }
+}
