@@ -5,7 +5,8 @@ extends Control
 ## decodes to 960x544 (Theora macroblock padding). Clip the final four rows.
 signal video_state_changed(category: String, active: bool, reason: String)
 const IDS := ["relic", "mineral", "zoology", "botany", "site", "geography", "military",
-	"astronomy", "navigation", "weather", "myth", "art", "language", "lost"]
+	"astronomy", "navigation", "weather", "myth", "art", "language", "lost",
+	"medicine", "mystery", "philosophy", "physics", "chemistry", "shipbuilding", "goods", "architecture"]
 const CANVAS := Vector2(1920, 1080)
 const CODED_DISPLAY := Vector2(1920, 1088)
 const START_TIMEOUT := 2.0
