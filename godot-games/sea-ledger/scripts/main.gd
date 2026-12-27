@@ -675,9 +675,35 @@ func _smoke_life() -> Array:
 		G.cargo = {g[0]: g[1]}
 		PO.work_give("portugal", 99)
 	check.call("post work", is_equal_approx(PO.work_part("portugal"), 1.0) and int(PO.work("portugal").done) >= 0 and PO.st().flags.has("work") and PO.work_at("lisbon") == "portugal", PO.work("portugal"))
+	G.saga.family = ""
+	PO.choose_family("fisher")
+	G.cargo = {"fish": 9}
+	check.call("house open", int(PO.house_st().i) == 0 and not PO.house_ready() and PO.st().box[0].k == "h")
+	F.record("catch", "fish", 5)
+	check.call("house close", PO.house_ready() and not PO.house_close().is_empty() and PO.house_close().is_empty())
+	G.day += 3
+	PO._house_mail("lisbon")
+	check.call("house give", int(PO.house_st().i) == 1 and PO.house_give() == 4 and int(G.cargo.fish) == 5 and PO.house_ready())
+	var kinds := {}
+	for hk in PO.houses().houses:   # 서른 장의 목표가 모두 셀 수 있는 것인지
+		for hi in 5:
+			G.saga.family = hk
+			PO._house_open(hi)
+			for hg in PO.house_goals():
+				kinds[hg.k] = true
+				if L.t("PO_G_" + str(hg.k).to_upper()).begins_with("PO_G_"): check.call("house words", false, hg.k)
+	check.call("house goals", kinds.size() >= 12, kinds.keys())
+	G.saga.drama = {"paid": false}
+	PO.father().n = 0
+	for fi in 13:
+		G.day += 50
+		PO._father_mail("lisbon")
+	check.call("father letters", int(PO.father().n) == 13 and PO.father_text("f1").contains("고개를 숙이고") and PO.my_letter().length() > 200, PO.father())
 	var round_trip: Dictionary = G.Saga.restore(JSON.parse_string(JSON.stringify(G.saga)))
 	check.call("post save", round_trip.post.flags.has("cat") and round_trip.post.box.size() == PO.st().box.size())
 	G.saga["post"] = {}
+	G.saga.family = ""
+	G.saga.drama = {}
 	G.port_id = keep[0]
 	G.coins = keep[1]
 	G.day = keep[2]
@@ -2012,6 +2038,37 @@ func _shot_ui(what: String) -> void:
 		wc.position = wp + Vector3(20, 13, 44)
 		wc.look_at(wp + Vector3(0, 7, 0))
 		wait = 50
+	elif what.begins_with("father_"):   # 촬영: father_family(어린 시절) · father_편지번호 · father_mine
+		GameState.new_game("korea")
+		if what.begins_with("father_house"):   # father_house_집안_장
+			GameState.saga.family = what.get_slice("_", 2)
+			GameState.Post._house_open(int(what.get_slice("_", 3)))
+			GameState.cargo = {"fish": 2}
+		elif what != "father_family": GameState.saga["family"] = "craft"
+		if what == "father_family":
+			layer.queue_free()
+			set_physics_process(true)
+			var fs := preload("res://scripts/story_scene.gd").new()
+			market.get_parent().add_child(fs)
+			fs.play(load("res://scripts/opening_ui.gd").family_spec())
+			fs.at = 1
+			fs._show(1)
+			fs._finish_line()
+			wait = 60
+		else:
+			var PF = GameState.Post
+			for l in PF.home().letters:
+				if not l.replies.is_empty() and (what == "father_mine" or l.id != what.trim_prefix("father_")): PF.father().word[l.id] = 0
+			for i in range(1, 11): PF._put("f", "f%d" % i, GameState.port_id, 1)
+			if what == "father_mine": PF._put("m", "mine", GameState.port_id, 1)
+			market.visible = true
+			market.open(GameState.port_id)
+			map_btn.visible = false
+			ledger_ui.visible = false
+			market.open_post()
+			var fu: Control = market.get_child(market.get_child_count() - 1)
+			for b in PF.st().box:
+				if b.id == what.trim_prefix("father_") or (what.begins_with("father_house") and b.k == "h"): fu.open(b)
 	elif what.begins_with("post"):   # 촬영: post(이웃) · post_work · post_end(고른 뒤)
 		GameState.new_game("korea" if what == "post_work" else "portugal")
 		for i in 4: GameState.quests_done["pr_%s_%d" % [GameState.nation_id, i + 1]] = true

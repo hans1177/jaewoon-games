@@ -602,6 +602,7 @@ func _arrive() -> void:
 	var heard: Array = []
 	GameState.Tongues.arrive(to, heard)   # 그 나라 말이 귀에 익는다
 	var mail: int = GameState.Post.arrive(to)   # 의뢰가 먼저 찾아온다
+	if GameState.Post.house_ready(): heard.append(["PO_H_READY", {}])
 	if mail > 0: heard.append(["PO_NEW", {"n": mail}])
 	for m in heard:
 		log_label.text += "\n" + L.t(m[0], m[1])

@@ -129,7 +129,7 @@
 - 3D 초상(`tools/people/booth.gd`): 도구만 넣었고 아직 켜지 않음. 지금 대화창 얼굴은 기존 그림.
 | data/chart.bin, data/chart_names.json, assets/ui/chart/chart_field.png, chart_zone.png | Natural Earth 10m/50m (퍼블릭 도메인, naturalearthdata.com) → tools/chart_vector.py | 해안선·강·바다 이름·산맥·사막 자리. 해역 구분은 원판 SeaAreas |
 | assets/ui/chart/chart_glyphs.png | tools/chart_glyphs.py 가 그린 자체 제작 | 산·숲·모래 언덕 그림 |
-- **발견 연출 원화 14쌍**(`assets/reveal/*_bg.webp·*_fg.webp`): ChatGPT 직접 제작(#22286 · #22299 · #22300), 움직임 = `scripts/reveal_fx.gd`. **Steam AI 공개 대상.**
+- **발견 연출 원화 22쌍**(`assets/reveal/*_bg.webp·*_fg.webp`): ChatGPT 직접 제작(#22286 · #22299 · #22300 · #22303 · #22304), 움직임 = `scripts/reveal_fx.gd`. **Steam AI 공개 대상.**
 - **놀이판 원화**(`assets/tablegame/shell·tujeon`): ChatGPT 직접 제작(#22296 · #22297 · #22298). **Steam AI 공개 대상.**
 - **동물 머리 원화**(`assets/beasts/*_head.jpg`, `tools/beasts/ref/*_head.png`): ChatGPT 직접 제작(#22266 · #22268 · #22269 · #22270). **Steam AI 공개 대상.**
 - **말 갈래 낱말**(`data/tongues.json`): 널리 쓰는 기본 낱말을 로마자로 적은 것(저작물 아님).
