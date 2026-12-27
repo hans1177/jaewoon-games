@@ -1,0 +1,87 @@
+{
+  "icon": {
+    "size": [
+      192,
+      192
+    ],
+    "foreground_pixels": 8618,
+    "changed_rgb_fg": 6293,
+    "gt4_fg": 301,
+    "mean_rgb_delta_fg": 1.3025837394600448,
+    "max_fg": 20,
+    "alpha_changed_pixels": 0,
+    "silhouette_xor": 0
+  },
+  "front_close": {
+    "size": [
+      768,
+      768
+    ],
+    "foreground_pixels": 137755,
+    "changed_rgb_fg": 100700,
+    "gt4_fg": 4578,
+    "mean_rgb_delta_fg": 1.3014772603535263,
+    "max_fg": 36,
+    "alpha_changed_pixels": 0,
+    "silhouette_xor": 0
+  },
+  "back_close": {
+    "size": [
+      768,
+      768
+    ],
+    "foreground_pixels": 115008,
+    "changed_rgb_fg": 49523,
+    "gt4_fg": 2160,
+    "mean_rgb_delta_fg": 0.5899386709330365,
+    "max_fg": 17,
+    "alpha_changed_pixels": 0,
+    "silhouette_xor": 0
+  },
+  "current_icon_vs_native_baseline": {
+    "current_size": [
+      192,
+      192
+    ],
+    "native_size": [
+      192,
+      192
+    ],
+    "current_alpha_bbox": [
+      4,
+      10,
+      188,
+      182
+    ],
+    "native_alpha_bbox": [
+      35,
+      44,
+      153,
+      155
+    ],
+    "same_bytes": false
+  },
+  "cropped_native_icon": {
+    "foreground_pixels": 19685,
+    "changed_rgb_fg": 15262,
+    "gt4_fg": 657,
+    "mean_rgb_delta_fg": 1.30498687664042,
+    "silhouette_xor": 0,
+    "alpha_changed_pixels": 0
+  },
+  "current_icon_vs_cropped_baseline": {
+    "native_alpha_bbox": [
+      2,
+      9,
+      188,
+      183
+    ],
+    "current_alpha_bbox": [
+      4,
+      10,
+      188,
+      182
+    ],
+    "equal": false
+  }
+}
