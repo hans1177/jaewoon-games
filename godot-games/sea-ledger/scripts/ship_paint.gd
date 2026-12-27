@@ -9,6 +9,10 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 	if _sh == null:
 		_sh = load("res://shaders/ship_skin.gdshader")
 	var inv := ship.global_transform.orthonormalized().affine_inverse()
+	var tall := 0.0   # 배 높이로 갑판·돛 자리를 어림한다
+	for m in ship.find_children("*", "MeshInstance3D", true, false): tall = maxf(tall, (inv * (m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()).end.y)
+	var mats := false
+	for k in ["junk", "treasure_ship", "javanese_jong", "prau", "coracora"]: mats = mats or ship.scene_file_path.contains("/%s." % k)
 	for m in ship.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		if mi.mesh == null or mi.is_in_group("dress"):
@@ -16,7 +20,7 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 		var to := inv * mi.global_transform
 		for i in mi.mesh.get_surface_count():
 			var old: Material = mi.get_active_material(i)
-			if not old is StandardMaterial3D or (old as StandardMaterial3D).metallic > 0.5 or (old as StandardMaterial3D).emission_enabled:
+			if not old is StandardMaterial3D or (old as StandardMaterial3D).metallic > 0.5 and (old as StandardMaterial3D).metallic_texture == null or (old as StandardMaterial3D).emission_enabled:
 				continue
 			var o := old as StandardMaterial3D
 			var n := ShaderMaterial.new()
@@ -31,6 +35,8 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 				n.set_shader_parameter(k + "_n", load("res://assets/env/one_%s_n.webp" % k))
 			n.set_shader_parameter("to_ship", Projection(to))
 			n.set_shader_parameter("worn", worn)
+			n.set_shader_parameter("mat_sail", 1.0 if mats else 0.0)
+			n.set_shader_parameter("high", Vector2(tall * 0.27, tall))
 			n.set_shader_parameter("sail_dye", dye)
 			mi.set_surface_override_material(i, n)
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""나라별 기술 자료(data/nation_tech.json). science_tree.json 의 기술 65개에 나라 15곳의 출발점(1517년)·이웃·건물이 서는 곳·네 언어 이름을 붙인다.
+"""나라별 기술 자료(data/nation_tech.json). science_tree.json 의 기술 86개에 나라 15곳의 출발점(1517년)·이웃·건물이 서는 곳·네 언어 이름을 붙인다.
 출발점은 큰 줄기만 맞춘 고증 추정이다(베네치아 유리, 조선 금속활자, 오스만 이즈니크 가마 따위). 돈 숫자는 없다."""
 import json, os
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(P + '/data/science_tree.json')); G = json.load(open(P + '/data/ports.json'))
-FIELD = {'agri': 'watermill granary manure press curing ferment brew distill salt sugar polder', 'craft': 'loom sericulture dye tanning frame masonry cabinet furnace forge refine glass lens kiln',
- 'commerce': 'spice leafcure ledger port_law crane perfume', 'sea': 'carvel sawmill beacon oil_lamp star_nav projection powder squadron', 'medicine': 'apothecary anatomy hygiene waterwork', 'politics': 'village_pact council city_ledger embassy charter', 'art': 'song pigment carving perspective jewel engraving stagecraft', 'culture': 'rites feast dome collection exposition', 'learning': 'letters academy translation printing experiment society'}
+FIELD = {'agri': 'husbandry grafting hunting watermill granary manure press curing ferment brew distill salt sugar polder', 'craft': 'mining papermaking clockwork logging loom sericulture dye tanning frame masonry cabinet furnace forge refine glass lens kiln',
+ 'commerce': 'caravan insurance spice leafcure ledger port_law crane perfume', 'sea': 'fishing rigging cannon diving carvel sawmill beacon oil_lamp star_nav projection powder squadron', 'medicine': 'midwifery seahealth herbgarden apothecary anatomy hygiene waterwork', 'politics': 'watch fortress village_pact council city_ledger embassy charter', 'art': 'instrument song pigment carving perspective jewel engraving stagecraft', 'culture': 'costume rites feast dome collection exposition', 'learning': 'calendar letters academy translation printing experiment society'}
 NAME = {l.split('|')[0]: l.split('|')[1:] for l in '''watermill|Water mills|水車製粉|水力磨坊
 granary|Granaries|穀倉|谷仓
 manure|Manuring|施肥|施肥
@@ -70,13 +70,34 @@ exposition|Expositions|博覧会|博览会
 letters|Letters and numbers|読み書きそろばん|识字与算术
 translation|Translation and copying|翻訳と筆写|翻译与抄写
 experiment|Experiment and observation|実験と観察|实验与观察
-society|Learned society|学術院|学术院'''.split('\n')}
-BASE = 'village_pact song pigment rites feast letters granary curing ferment brew salt frame masonry loom forge tanning apothecary ledger waterwork'
-EU = 'watermill press dome carving furnace refine powder printing academy port_law council carvel crane'
+society|Learned society|学術院|学术院
+husbandry|Animal breeding|牧畜と品種|畜牧与育种
+grafting|Grafting and greenhouses|接ぎ木と温室|嫁接与温室
+mining|Mine galleries|坑道採掘|坑道采掘
+papermaking|Papermaking|紙すき|造纸
+clockwork|Clockwork|時計とぜんまい|钟表与发条
+caravan|Roads and way stations|道と宿駅|道路与驿站
+insurance|Marine insurance and banks|海上保険と銀行|海上保险与银行
+fishing|Nets and longlines|網と延縄|渔网与延绳钓
+rigging|Ropes and sails|綱と帆|绳索与船帆
+cannon|Cannon founding|大砲鋳造|铸炮
+diving|Diving and salvage|潜水と引き揚げ|潜水与打捞
+midwifery|Midwifery|産婆と育児|接生与育婴
+seahealth|Health at sea|船乗りの健康|水手保健
+watch|Night watch and fire brigade|夜回りと火消し|巡夜与消防
+fortress|Fortification|築城|筑城
+instrument|Instrument making|楽器づくり|乐器制作
+costume|Regional dress|土地の装い|地方服饰
+calendar|Calendar and observatory|暦と天文台|历法与天文台
+hunting|Hunting and traps|狩りと罠|狩猎与陷阱
+logging|Felling and forestry|伐採と育林|伐木与育林
+herbgarden|Physic gardens|薬草園|药草园'''.split('\n')}
+BASE = 'husbandry fishing rigging hunting logging herbgarden mining papermaking midwifery watch costume caravan village_pact song pigment rites feast letters granary curing ferment brew salt frame masonry loom forge tanning apothecary ledger waterwork'
+EU = 'fortress cannon watermill press dome carving furnace refine powder printing academy port_law council carvel crane'
 START = {'portugal': EU + ' star_nav beacon sugar', 'spain': EU + ' star_nav sugar', 'england': EU + ' translation', 'france': EU + ' glass translation perspective', 'netherlands': EU + ' polder dye', 'denmark': 'watermill dome furnace refine powder council beacon carvel',
- 'sweden': 'watermill dome furnace refine powder council carvel', 'venice': EU + ' glass beacon jewel spice dye hygiene perspective translation embassy city_ledger', 'ottoman': 'watermill press dome carving furnace refine powder dye spice hygiene academy jewel kiln glass perfume port_law translation city_ledger embassy',
- 'china': 'watermill press dome carving furnace refine powder printing academy port_law council crane kiln sericulture dye leafcure cabinet sawmill jewel translation city_ledger embassy collection', 'korea': 'watermill press dome carving furnace refine powder printing academy council kiln sericulture dye leafcure translation city_ledger embassy',
- 'japan': 'watermill dome carving furnace refine sericulture dye leafcure kiln council port_law hygiene', 'malabar': 'press dome carving furnace refine jewel spice dye port_law', 'swahili': 'dome carving spice furnace refine jewel star_nav', 'new_spain': 'dome carving dye council port_law furnace refine jewel'}
+ 'sweden': 'watermill dome furnace refine powder council carvel', 'venice': EU + ' glass beacon jewel spice dye hygiene insurance perspective translation embassy city_ledger', 'ottoman': 'watermill press dome carving furnace refine powder dye spice hygiene fortress cannon calendar academy jewel kiln glass perfume port_law translation city_ledger embassy',
+ 'china': 'watermill press dome carving furnace refine powder printing academy port_law council crane kiln sericulture dye leafcure cabinet sawmill jewel translation city_ledger embassy collection', 'korea': 'watermill press dome carving furnace refine powder printing academy council kiln sericulture dye leafcure cabinet instrument calendar fortress translation city_ledger embassy',
+ 'japan': 'watermill dome carving furnace refine sericulture dye leafcure kiln council port_law hygiene', 'malabar': 'calendar press dome carving furnace refine jewel spice dye port_law', 'swahili': 'dome carving spice furnace refine jewel star_nav', 'new_spain': 'calendar dome carving dye council port_law furnace refine jewel'}
 LEAN = {'portugal': 'sea', 'spain': 'sea', 'england': 'sea', 'france': 'craft', 'netherlands': 'commerce', 'denmark': 'sea', 'sweden': 'craft', 'venice': 'commerce', 'ottoman': 'medicine', 'china': 'craft', 'korea': 'learning', 'japan': 'craft', 'malabar': 'commerce', 'swahili': 'commerce', 'new_spain': 'agri'}
 W = 'portugal spain england france netherlands denmark sweden venice'; E = 'china korea japan'; ALL = W + ' ottoman ' + E + ' malabar swahili new_spain'
 WHERE = {'유럽': W, '네덜란드': 'netherlands', '전 지역': ALL, '동아시아': E, '북유럽·북해': 'denmark sweden england netherlands', '북유럽': 'denmark sweden', '지중해·프랑스': 'france spain venice portugal', '북유럽·독일': 'denmark sweden netherlands', '지중해': 'spain venice ottoman portugal',
@@ -165,7 +186,7 @@ new_spain|1550|부왕 루이스 데 벨라스코|Viceroy Luis de Velasco|agri'''
 END = {'japan': 1565, 'venice': 1553, 'sweden': 1592, 'new_spain': 1564}
 for n in START: out['nations'][n]['rulers'] = [[int(q[1]), q[2], q[3], q[4]] for q in (l.split('|') for l in R.split('\n')) if q[0] == n] + ([[END.get(n, 1610), '', '', LEAN[n]]] if n not in ('malabar', 'swahili') else [])
 # 주민 직업 56가지(원본 resident_job_profiles)에 그 일을 열어 주는 기술을 잇는다. 빈 칸 = 처음부터 있는 일
-JT = dict(q.split(':') for q in 'teacher:letters healer:anatomy apothecary:apothecary scholar:translation painter:pigment musician:song priest:rites clerk:village_pact carpenter:frame smith:forge potter:kiln weaver:loom cooper:brew tailor:loom cobbler:tanning glass:glass printer:printing clock:lens miller:watermill beekeeper:ferment vintner:brew gardener:apothecary netmaker:loom salter:curing gatekeeper:council musketeer:powder officer:powder water:waterwork mason:masonry carter:crane lamplighter:oil_lamp baker:ferment butcher:curing innkeeper:brew spice:spice cloth:loom banker:ledger jeweler:jewel tax:port_law harbor:port_law notary:port_law judge:council ropemaker:loom shipwright:frame navigator:star_nav sailmaker:loom cartographer:projection'.split())
+JT = dict(q.split(':') for q in 'shepherd:husbandry fisher:fishing oyster:diving watchman:watch washer:hygiene teacher:letters healer:anatomy apothecary:apothecary scholar:translation painter:pigment musician:song priest:rites clerk:village_pact carpenter:frame smith:forge potter:kiln weaver:loom cooper:brew tailor:costume cobbler:tanning glass:glass printer:printing clock:clockwork miller:watermill beekeeper:ferment vintner:brew gardener:herbgarden netmaker:fishing salter:curing gatekeeper:watch musketeer:powder officer:fortress water:waterwork mason:masonry carter:caravan lamplighter:watch baker:ferment butcher:curing innkeeper:brew spice:spice cloth:loom banker:insurance jeweler:jewel tax:port_law harbor:port_law notary:port_law judge:council ropemaker:rigging shipwright:frame navigator:star_nav sailmaker:rigging cartographer:projection'.split())
 EN = dict(q.split(':') for q in 'glass:Glassblower|water:Water seller|spice:Spice merchant|cloth:Cloth merchant|clock:Clockmaker|tax:Tax collector|harbor:Harbor officer|oyster:Oyster gatherer|salter:Fish salter|healer:Physician|cooper:Cooper|officer:Garrison officer|washer:Launderer'.split('|'))
 JB = json.load(open(P + '/data/resident_job_profiles.json'))['jobs']
 out['jobs'] = {j['id']: {'name': {'ko': j['name'], 'en': EN.get(j['id'], j['id'].capitalize())}, 'stage': j['stage'], 'group': g, 'tech': JT.get(j['id'], ''), 'dye': j['appearance']['dye'], 'acts': [a for p in j['phases'] for a in p[1]]} for g, l in JB.items() for j in l}

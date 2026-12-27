@@ -5,6 +5,11 @@ extends Control
 signal down(id: String)
 signal up(id: String)
 
+## 둥근 단추 새 그림(GPT #22400): 바탕 base_<main|sub|seal>_<on|down|off> 위에 놋쇠 부조 icon/<이름>.
+## 한 화면의 단추 부조가 모두 있을 때만 새 그림으로 바꾼다(섞이면 어수선하다). 부조 이름 = 단추 id.
+const KIT := "res://assets/ui/frame/"
+const RELIEF := {"hit": "attack", "fire": "naval_shot"}
+var kit_on := false
 const ART := "res://assets/ui/battle/%s.png"
 var stick := Vector2.ZERO
 var buttons: Dictionary = {}     # id → {slot, art, name, key, cd, cd_max, on, num, held, glow, pop}
@@ -33,7 +38,15 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+static func _relief(id: String) -> String: return KIT + "icon/%s.png" % str(RELIEF.get(id, id))
+
 func put(id: String, slot: int, art: String, title: String, key: int) -> void:
+	_add(id, slot, art, title, key)
+	kit_on = buttons.keys().all(func(k): return ResourceLoader.exists(_relief(k)))
+	for k in buttons:
+		if kit_on: buttons[k].relief = load(_relief(k))
+
+func _add(id: String, slot: int, art: String, title: String, key: int) -> void:
 	buttons[id] = {"slot": slot, "art": load(ART % art), "name": title, "key": key, "cd": 0.0, "cd_max": 1.0, "on": true, "show": true, "held": false, "num": "",
 		"s": 1.0, "v": 0.0, "no": 0.0, "glint": 9.0, "heat": 0.0, "rings": [], "sparks": [], "tone": Color(1.0, 0.80, 0.42)}   # s·v = 용수철 크기, no = 도리도리, glint = 훑는 빛, heat = 달아오름
 
@@ -266,7 +279,11 @@ func _button(b: Dictionary, nar: bool) -> void:
 	var dim := Color.WHITE if live else Color(0.52, 0.54, 0.60, 0.95)
 	if live:
 		dim = dim.lerp(Color(1.25, 1.18, 1.05), float(b.heat) * 0.6)
-	draw_texture_rect(b.art, Rect2(c - Vector2(r, r) * 1.12, Vector2(r, r) * 2.24), false, dim)
+	if kit_on:
+		var base := "round/base_%s_%s.png" % ["main" if b.slot == 0 else ("seal" if b.get("seal", false) else "sub"), "off" if not live else ("down" if b.held else "on")]
+		draw_texture_rect(load(KIT + base), Rect2(c - Vector2(r, r) * 1.18, Vector2(r, r) * 2.36), false, Color.WHITE.lerp(dim, 0.4))
+		draw_texture_rect(b.relief, Rect2(c - Vector2(r, r) * 0.74, Vector2(r, r) * 1.48), false, dim)
+	else: draw_texture_rect(b.art, Rect2(c - Vector2(r, r) * 1.12, Vector2(r, r) * 2.24), false, dim)
 	for w in b.rings:   # 누른 자리에서 퍼지는 빛 물결
 		var k1: float = float(w[1]) / 0.45
 		var e2 := 1.0 - (1.0 - k1) * (1.0 - k1)

@@ -17,13 +17,8 @@ cnt = collections.Counter(n['disc'] for n in K['nodes'] if n['id'] in have)
 for i, l in K['belongs'].items():
     if i in have: cnt.update(l)
 D = {d['id']: d for d in S['disciplines']}
-def tree(d, seen=()):
-    c = collections.Counter(T[t]['field'] for t in D[d]['techs'])
-    if c: return c.most_common(1)[0][0]
-    if d in L['disc_tech']: return T[L['disc_tech'][d]]['field']
-    for x in D.values():
-        if d in (x['parent'], x['with']) and x['id'] not in seen: return tree(x['id'], seen + (d,))
-    return 'learning'
+IN = {l.split('|')[1]: l.split('|')[0] for l in open(P + '/data/catalog/학문.txt') if l[0] != '#'}   # 학문이 어느 나무인지는 세부 분류표가 정한다
+tree = lambda d: next(f for f in F if FN[f] == IN[D[d]['name']])
 C = {f: {k: [] for k in ('disc', 'res', 'tech', 'build', 'job', 'good')} for f in F}
 for d in D: C[tree(d)]['disc'].append([D[d]['name'], 2 if cnt[d] >= 8 else 1 if cnt[d] else 0])
 for g, t in L['good_tech'].items():
