@@ -1,0 +1,157 @@
+{
+  "source": {
+    "asset": "Lion Head",
+    "primary": "https://polyhaven.com/a/lion_head",
+    "author": "Tina",
+    "license": "CC0 1.0 https://polyhaven.com/license",
+    "source_license_note": "Vintage decorative wood scan, not exact 1517 maritime item. Offline downloaded asset, not site renders.",
+    "files": [
+      {
+        "file": "lion_head_1k.gltf",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/lion_head/lion_head_1k.gltf",
+        "bytes": 2746,
+        "official_md5": "28b0ea6cfa4e154b4559ce2eb01acff7",
+        "local_md5": "28b0ea6cfa4e154b4559ce2eb01acff7",
+        "sha256": "979bd8c7668c02dc26dafb137f8e9e49ecba9eb74ad8bf79c045e9f48fb40cd8"
+      },
+      {
+        "file": "textures/lion_head_nor_gl_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lion_head/lion_head_nor_gl_1k.jpg",
+        "bytes": 807928,
+        "official_md5": "6eb95ab97478e3a2e255fe467776467c",
+        "local_md5": "6eb95ab97478e3a2e255fe467776467c",
+        "sha256": "8ae7aebe71bfaec856367c3f8e5ceabed99316507ff823d04f932518d994f561"
+      },
+      {
+        "file": "textures/lion_head_diff_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lion_head/lion_head_diff_1k.jpg",
+        "bytes": 619974,
+        "official_md5": "0bda22feecb680bfbd20c5beae60cba1",
+        "local_md5": "0bda22feecb680bfbd20c5beae60cba1",
+        "sha256": "6f04773c186dedc6a8b6737091fb9c41dc0699cd72dcbcad0168a943d4e2e177"
+      },
+      {
+        "file": "textures/lion_head_arm_1k.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lion_head/lion_head_arm_1k.jpg",
+        "bytes": 674331,
+        "official_md5": "6da26ff6ba20dac9abccf4f56701f48d",
+        "local_md5": "6da26ff6ba20dac9abccf4f56701f48d",
+        "sha256": "9c19d88c7348c852c59195064296a7dfe4f8b43029b03cc3519046349b3538c0"
+      },
+      {
+        "file": "lion_head.bin",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/lion_head/lion_head.bin",
+        "bytes": 1095444,
+        "official_md5": "b6e09d69c51220b0b0305ac5f29ca030",
+        "local_md5": "b6e09d69c51220b0b0305ac5f29ca030",
+        "sha256": "5ed0d6324198711ad30e506789f25e570ee82babbd74f1f09abe459e3c0f9ca3"
+      }
+    ],
+    "api_metadata": {
+      "info.json": "b38dfe4527f5909a12f35d521d0db2003ee09c24f82a6e13e1f37252506bed02",
+      "files.json": "4f50699e255b53ce4f670dc97570369618ec2d4c94dfdad0744dc72e86d23857"
+    }
+  },
+  "original_archive_sha256": "8015b625d0c0696eaf398ea57642f2a4fca4b941d834986d2bd30df8dc923453",
+  "geometry": {
+    "source_connected_components_exact_position_round6": [
+      23442,
+      169
+    ],
+    "removed_only_plinth_welded_vertices": 169,
+    "removed_source_corner_vertices": 233,
+    "triangles_without_plinth": 46880,
+    "triangles_decimated": 10999,
+    "errors_meters_original_scan": {
+      "source_to_candidate": {
+        "mean": 0.00013074833779997807,
+        "p95": 0.00035623928706627315,
+        "max": 0.0011145074386149645
+      },
+      "candidate_to_source": {
+        "mean": 0.00012140576079378509,
+        "p95": 0.00034331957285758106,
+        "max": 0.0009375729132443666
+      }
+    },
+    "mount_candidate_transform": {
+      "rotation_blender_z": 90,
+      "scale": 8.4,
+      "position_blender": [
+        20.049999237060547,
+        0.0,
+        2.3637611865997314
+      ],
+      "source_base_z": 0.03288558,
+      "base_height_raw": 2.64
+    },
+    "visual_only": true
+  },
+  "v2_transform": {
+    "old_node": {
+      "mesh": 0,
+      "name": "lion_head",
+      "translation": [
+        20.049999237060547,
+        2.3637611865997314,
+        0
+      ]
+    },
+    "new_node": {
+      "mesh": 0,
+      "name": "lion_head",
+      "translation": [
+        20.049999237060547,
+        3.0037611865997316,
+        0
+      ],
+      "rotation": [
+        0,
+        0.7071067811865476,
+        0,
+        0.7071067811865476
+      ]
+    },
+    "binary_chunk_sha256_unchanged": "aeca34c5efadd649123989fbca169bd7a7d6ea57712612a10eb96604af9e3aa0",
+    "v2_sha256": "bf8d305cd9d16c5b07b6f0f6851eee87d5b5c15aaf6085313712854c6226b594",
+    "note": "Only node transform changed. Original triangles/normals/UVs/materials/images and binary payload identical."
+  },
+  "source_glb_export_sha256": "3857715c40cd380f84d73ba03d31349c453f5f34d355a735ae85ec0890ee1106",
+  "v1_sha256": "3f9fba8b05815ce5a07860da0591a0a861c369f6bc20700b8b64372930d3d66c",
+  "v2_sha256": "bf8d305cd9d16c5b07b6f0f6851eee87d5b5c15aaf6085313712854c6226b594",
+  "v2_size_bytes": 2380060,
+  "embedded_three_jpgs_original_hashes_exact": true,
+  "native_engine": "4.3.stable.official.77dcf97d8",
+  "native_9_plus_3_exit0": {
+    "caravel_polyhaven_whole.png": "d7d42980e351efa0ffc9dcc0fc0aa8572dee284ccc439f90db36edf68411d082",
+    "caravel_polyhaven_opposite.png": "d9cdd0a433989ac6b5909bc922eeb13cf07389cf0d015e3890557e7071e59580",
+    "caravel_polyhaven_close.png": "24afea2692e1e858ce463322e155d336eadb1327edb5738d82d8d27478f7c425",
+    "caravel_lion_direct_mount_close.png": "9c478a3f18a3961cad87f59dc5fe91e1a1d047043363bc608c71d7e2eb8ea240",
+    "caravel_stock_close.png": "e76b758f73d0fd2e01ecebc9cf1592be218fba2ee1b87e517fc4e2645e396a18",
+    "lion_polyhaven_decorative_candidate_face.png": "68eb2f6a933431afd10516a6b6d950c8ace74b68f8a8124c35d484dd9a5cfe5c",
+    "lion_polyhaven_decorative_candidate.png": "684b5268ad39b83e6c6af49c390ecbc8334853ccc99f6aea345793ee30e20fb1",
+    "lion_source_exact_face.png": "f9e6688a4322cf4baade1746217400261c70a54b883f7125458515f4249466d1",
+    "lion_source_exact.png": "52ff428f00e879731836a8b0a34b481e77120374cd8a9448aafc14d3a25c86e7",
+    "caravel_polyhaven_v2_whole.png": "9133e2cf5655ce792694f0d964d74fb2310b9250427b14bf51e3ca285ce5dc54",
+    "caravel_polyhaven_v2_opposite.png": "9cfd2f29acc29a7cd63b66b57f632fb989bd2f3f2a378fa147d6abe9c5c4349e",
+    "caravel_polyhaven_v2_close.png": "f0986d3740da2dd158d5b84d5c0ca9bfe73f27e0eab0cdcdb18be867e38ff812"
+  },
+  "stock_caravel_sha256": "5b5191ad6336e6bf5dd80412a6601bdbc5287f271969398b6502211545edfcb4",
+  "validation": {
+    "source_and_v2_geometry_degenerate": 0,
+    "source_and_v2_uv_degenerate": 0,
+    "normals_all_finite": true,
+    "normal_unit_error_max": 1.1920929e-07,
+    "stock_visual_hull_intersections": {
+      "v1": 420,
+      "v2": 93,
+      "v2_center_vertical_range": [
+        3.46315646,
+        3.74148822
+      ],
+      "v2_min_vertex_surface_distance": 0.0010130347,
+      "note": "BVH visual hull source only; not collision-free, base intersects lower mane, no physical gameplay certification."
+    }
+  },
+  "verdict": "Source sculptural quality much improved, native normal/diffuse/rough preserves real relief. V2 correctly forward-facing and face unoccluded; material reads very dark weathered metallic wood, stock stem shelf-like and mount looks slightly perched. HOLD integrated adoption and fit, source candidate for director review; 2.38MB one material mesh, not mobile performance validated."
+}
