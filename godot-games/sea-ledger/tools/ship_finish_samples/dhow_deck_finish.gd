@@ -6,7 +6,7 @@ const SHADER = preload("res://tools/ship_finish_samples/dhow_deck_finish.gdshade
 const WOOD = preload("res://assets/env/one_wood.webp")
 const WOOD_NORMAL = preload("res://assets/env/one_wood_n.webp")
 
-static func apply(ship: Node3D) -> Dictionary:
+static func apply(ship: Node3D, wear_amount := 0.0) -> Dictionary:
     var matches: Array[MeshInstance3D] = []
     for node in ship.find_children("*", "MeshInstance3D", true, false):
         if node.name == DECK_NAME:
@@ -34,8 +34,9 @@ static func apply(ship: Node3D) -> Dictionary:
     n.set_shader_parameter("source_roughness", src.roughness)
     n.set_shader_parameter("source_metallic", src.metallic)
     n.set_shader_parameter("source_specular", src.metallic_specular)
+    n.set_shader_parameter("wear_amount", clampf(wear_amount, 0.0, 1.0))
     n.set_shader_parameter("wood_map", WOOD)
     n.set_shader_parameter("wood_normal", WOOD_NORMAL)
     mi.set_surface_override_material(0, n)
     return {"ok": true, "mesh": String(mi.name), "surface": 0, "vertices": verts.size(), "index_count": ix.size(), "bounds": str(sz),
-        "source_tint": str(src.albedo_color), "roughness": src.roughness, "metallic": src.metallic, "specular": src.metallic_specular}
+        "source_tint": str(src.albedo_color), "roughness": src.roughness, "metallic": src.metallic, "specular": src.metallic_specular, "wear_amount": clampf(wear_amount, 0.0, 1.0)}
