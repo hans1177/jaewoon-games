@@ -391,7 +391,7 @@ func _tavern() -> void:
 	spots = [
 		{"k": "cards", "p": Vector3(-0.35, 0, 1.0), "at": Vector3(-1.55, 1.35, 0.5), "face": -1.9, "i": "gem"},
 		{"k": "keeper", "p": Vector3(1.1, 0, -1.25), "at": Vector3(1.1, 2.1, -2.5), "face": PI, "i": "talk"},
-		{"k": "crew", "p": Vector3(2.0, 0, 1.45), "at": Vector3(3.35, 2.05, 0.1), "face": 2.2, "i": "crew"},
+		{"k": "crew", "p": Vector3(1.8, 0, 1.62), "at": Vector3(3.35, 2.05, 0.1), "face": 2.2, "i": "crew"},
 		{"k": "board", "p": Vector3(-3.6, 0, -0.5), "at": Vector3(-4.2, 2.3, -0.2), "face": -PI / 2, "i": "quest"}]
 
 
@@ -443,9 +443,7 @@ func _frame() -> void:
 
 
 func _to_spot(s: Dictionary) -> void:
-	goal = s.p
-	after = str(s.k)
-	if man.position.distance_to(goal) < 0.25: _arrive()
+	_walk_to(s.p, str(s.k))
 
 
 func _arrive() -> void:
@@ -512,8 +510,7 @@ func _gui_input(e: InputEvent) -> void:
 	var n := cam.project_ray_normal(e.position * k)
 	if n.y > -0.05: return
 	var p := o + n * (-o.y / n.y)
-	goal = _clear(Vector3(clampf(p.x, -HALF.x + 0.3, HALF.x - 0.3), 0, clampf(p.z, -HALF.y + 0.3, HALF.y - 0.2)))
-	after = ""
+	_walk_to(_clear(Vector3(clampf(p.x, -HALF.x + 0.3, HALF.x - 0.3), 0, clampf(p.z, -HALF.y + 0.3, HALF.y - 0.2))), "")
 
 
 func _clear(p: Vector3) -> Vector3:   # 가구에 겹치면 가장 가까운 바깥으로
@@ -530,7 +527,97 @@ func _clear(p: Vector3) -> Vector3:   # 가구에 겹치면 가장 가까운 바
 	return p
 
 
-var _stuck := 0.0
+const ROUTE_CELL := 0.14
+const ROUTE_ORIGIN := Vector2(-4.0, -2.8)
+const ROUTE_REGION := Rect2i(0, 0, 58, 41)
+var waypoints: Array[Vector3] = []
+
+func _walk_point_clear(p: Vector3, margin := 0.26) -> bool:
+	if absf(p.x) > HALF.x - 0.3 or p.z < -HALF.y + 0.3 or p.z > HALF.y - 0.2:
+		return false
+	for r: Rect2 in solid:
+		if r.grow(margin).has_point(Vector2(p.x, p.z)): return false
+	return true
+
+func _walk_segment_clear(a: Vector3, b: Vector3, margin := 0.28) -> bool:
+	if not _walk_point_clear(a) or not _walk_point_clear(b): return false
+	var p := Vector2(a.x, a.z)
+	var d := Vector2(b.x, b.z) - p
+	for r: Rect2 in solid:
+		var g := r.grow(margin)
+		var enter := 0.0
+		var leave := 1.0
+		for axis in 2:
+			if absf(d[axis]) < 0.000001:
+				if p[axis] < g.position[axis] or p[axis] > g.end[axis]:
+					enter = 2.0
+					break
+			else:
+				var t0 := (g.position[axis] - p[axis]) / d[axis]
+				var t1 := (g.end[axis] - p[axis]) / d[axis]
+				enter = maxf(enter, minf(t0, t1))
+				leave = minf(leave, maxf(t0, t1))
+		if enter <= leave: return false
+	return true
+
+func _walk_grid_point(id: Vector2i) -> Vector3:
+	var p := ROUTE_ORIGIN + Vector2(id) * ROUTE_CELL
+	return Vector3(p.x, 0, p.y)
+
+func _walk_grid_nearest(grid: AStarGrid2D, p: Vector3) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var distance := 1e9
+	var local := (Vector2(p.x, p.z) - ROUTE_ORIGIN) / ROUTE_CELL
+	var center := Vector2i(roundi(local.x), roundi(local.y))
+	for y in range(center.y - 5, center.y + 6):
+		for x in range(center.x - 5, center.x + 6):
+			var id := Vector2i(x, y)
+			if not ROUTE_REGION.has_point(id) or grid.is_point_solid(id): continue
+			var q := _walk_grid_point(id)
+			var d := p.distance_squared_to(q)
+			if d < distance and _walk_segment_clear(p, q):
+				distance = d
+				best = id
+	return best
+
+func _walk_route(from: Vector3, target: Vector3) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if not _walk_point_clear(from) or not _walk_point_clear(target): return result
+	if _walk_segment_clear(from, target):
+		result.append(target)
+		return result
+	var grid := AStarGrid2D.new()
+	grid.region = ROUTE_REGION
+	grid.cell_size = Vector2.ONE * ROUTE_CELL
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for y in ROUTE_REGION.size.y:
+		for x in ROUTE_REGION.size.x:
+			var id := Vector2i(x, y)
+			if not _walk_point_clear(_walk_grid_point(id), 0.30): grid.set_point_solid(id, true)
+	var start := _walk_grid_nearest(grid, from)
+	var end := _walk_grid_nearest(grid, target)
+	if start.x < 0 or end.x < 0: return result
+	var ids := grid.get_id_path(start, end)
+	if ids.is_empty(): return result
+	var raw: Array[Vector3] = [from]
+	for id: Vector2i in ids: raw.append(_walk_grid_point(id))
+	raw.append(target)
+	# Simplify only through geometrically clear segments; never jump.
+	var i := 0
+	while i < raw.size() - 1:
+		var j := raw.size() - 1
+		while j > i and not _walk_segment_clear(raw[i], raw[j]): j -= 1
+		if j == i: return []
+		result.append(raw[j])
+		i = j
+	return result
+
+func _walk_to(target: Vector3, action: String) -> void:
+	waypoints = _walk_route(man.position, target)
+	after = action if not waypoints.is_empty() else ""
+	goal = waypoints.pop_front() if not waypoints.is_empty() else man.position
+
 func _process(d: float) -> void:
 	if man == null: return
 	t += d
@@ -546,23 +633,26 @@ func _process(d: float) -> void:
 	var to: Vector3 = goal - man.position
 	to.y = 0
 	var dist := to.length()
-	if dist > 0.12:
+	if dist > 0.001:
 		var yaw := atan2(to.x, to.z)
 		man.rotation.y = lerp_angle(man.rotation.y, yaw, 1.0 - exp(-d * 9.0))
 		speed = move_toward(speed, minf(1.5, 0.45 + dist * 1.4), d * 4.0)
-		var old: Vector3 = man.position
-		var nx: Vector3 = old + to.normalized() * speed * d
-		var ok := _clear(nx)
-		if ok.distance_to(nx) > 0.001 and ok.distance_to(old) < speed * d * 0.5:   # 가구 모서리는 옆으로 돌아간다
-			var side := Vector3(-to.z, 0, to.x).normalized()
-			ok = _clear(old + side * speed * d * (1.0 if fmod(_stuck, 4.0) < 2.0 else -1.0))
-			_stuck += d
-		man.position = ok
-		man.move(speed)
-		if _stuck > 6.0: man.position = goal; _stuck = 0.0
+		var next: Vector3 = man.position + to.normalized() * minf(speed * d, dist)
+		if _walk_segment_clear(man.position, next, 0.26):
+			man.position = next
+			man.move(speed)
+		else:
+			# Unexpected blockage is not a successful arrival.
+			waypoints.clear()
+			after = ""
+			goal = man.position
+			speed = 0.0
+			man.play("idle", 0.3)
+			man.anim.speed_scale = 1.0
+	elif not waypoints.is_empty():
+		goal = waypoints.pop_front()
 	elif speed > 0.0 or after != "":
 		speed = 0.0
-		_stuck = 0.0
 		man.play("idle", 0.3)
 		man.anim.speed_scale = 1.0
 		_arrive()
