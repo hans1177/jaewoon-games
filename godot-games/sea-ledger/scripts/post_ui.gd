@@ -1,6 +1,7 @@
 extends Control
 ## 우편함 화면: 왼쪽 봉투 더미, 오른쪽 펼친 편지. 봉투 크기·봉인이 일의 무게를 말해 준다. 규칙은 post.gd.
 signal closed
+signal scene(spec: Dictionary)        # 집안 이야기 한 장을 맺는 장면
 signal go_quests                     # 의뢰판으로
 const Post = preload("res://scripts/post.gd")
 const WAX: Array[Color] = [Color(0.55, 0.42, 0.28), Color(0.62, 0.42, 0.24), Color(0.68, 0.12, 0.10), Color(0.80, 0.58, 0.16), Color(0.16, 0.26, 0.50)]
@@ -94,6 +95,11 @@ func _info(b: Dictionary) -> Array:   # [보낸 이, 제목]
 		"n":
 			var l := Post.letter(str(b.id))
 			return [Post.tr_(str(l.who)), Post.tr_(str(l.title))]
+		"f": return [L.t("PO_FATHER"), Post.tr_(str(Post.father_letter(str(b.id)).title))]
+		"h":
+			var hc: Dictionary = Post.my_house().get("chapters", [{}, {}, {}, {}, {}])[clampi(int(str(b.id)), 0, 4)]
+			return [Post.tr_(str(hc.get("who", ""))), Post.tr_(str(hc.get("title", "")))]
+		"m": return [GameState.captain_name(), Post.tr_(str(Post.home().mine.title))]
 		"w": return [L.t("PO_COURT", {"nation": GameState.nation_name(str(b.id))}), Post.tr_(str(Post.data().works[str(b.id)].title))]
 	var q: Dictionary = GameState.Quests.by_id(str(b.id))
 	return [L.t("PO_GUILD" if int(b.tier) == 3 else "PO_FROM", {"port": GameState.port_name(str(b.port))}), str(q.get("name", ""))]
@@ -108,11 +114,21 @@ func _refresh() -> void:
 	paper.add_theme_stylebox_override("panel", _paper(int(sel.get("tier", 1)), nar))
 	if sel.is_empty(): return
 	var i := _info(sel)
-	sheet.add_child(_lab(L.t("PO_TIER_%d" % int(sel.tier)) + " · " + GameState.port_name(str(sel.port)), 13 if nar else 16, Color(0.55, 0.30, 0.12)))
+	var top: String = L.t("PO_TIER_%d" % int(sel.tier)) + " · " + GameState.port_name(str(sel.port))
+	match str(sel.k):
+		"f": top = L.t("PO_UNSENT") + " · " + Post.tr_(str(Post.father_letter(str(sel.id)).sea))
+		"m": top = L.t("PO_UNSENT")
+		"h": top = Post.tr_(str(Post.family().name)) + " · " + Post.tr_(str(Post.my_house().get("title", ""))) + "  %d / 5" % (int(str(sel.id)) + 1)
+	sheet.add_child(_lab(top, 13 if nar else 16, Color(0.55, 0.30, 0.12)))
 	sheet.add_child(_wrap(str(i[1]), 20 if nar else 30, INK, true))
 	match str(sel.k):
 		"n": _note(nar)
 		"w": _work(nar)
+		"f": _father(nar)
+		"h": _chapter(nar)
+		"m":
+			sheet.add_child(_wrap(Post.my_letter(), 15 if nar else 21, INK))
+			sel.st = 2
 		_: _quest(nar)
 	var sign_ := _lab("— " + str(i[0]), 14 if nar else 19, Color(0.42, 0.26, 0.12), true)
 	sign_.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -202,12 +218,73 @@ func _btn(s: String, on: bool, f: Callable, kind := "gold") -> Button:
 	sheet.add_child(b)
 	return b
 
+func _chapter(nar: bool) -> void:   # 집안 이야기 한 장: 편지 → 해 볼 일 → 맺기
+	var h := Post.my_house()
+	if h.is_empty(): return
+	var c: Dictionary = h.chapters[clampi(int(str(sel.id)), 0, 4)]
+	sheet.add_child(_wrap(Post.tr_(str(c.text)), 15 if nar else 21, INK))
+	sheet.add_child(HSeparator.new())
+	var q := Post.house_st()
+	if int(str(sel.id)) != int(q.i) or not q.open:
+		sel.st = 2
+		sheet.add_child(_wrap(Post.tr_(str(c.end)), 14 if nar else 19, Color(0.36, 0.20, 0.06)))
+		return
+	for g in Post.house_goals():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		sheet.add_child(row)
+		var good := GameState.good_name(str(g.get("good", ""))) if g.has("good") else ""
+		var ok: bool = int(g.n) >= int(g.m)
+		var l := _lab(L.t("PO_G_" + str(g.k).to_upper(), {"good": good, "km": int(g.get("km", 0)), "m": int(g.m)}), 14 if nar else 19, Color(0.28, 0.42, 0.14) if ok else INK, true)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		row.add_child(_lab("★" if ok else "%d / %d" % [int(g.n), int(g.m)], 14 if nar else 19, Color(0.70, 0.48, 0.10) if ok else Color(0.5, 0.34, 0.18), true))
+		if g.has("good") and not ok:
+			var have := int(GameState.cargo.get(str(g.good), 0))
+			_btn(L.t("PO_G_SHARE", {"good": good, "n": have}), have > 0, func():
+				Post.house_give()
+				var s := get_node_or_null("/root/Sfx")
+				if s: s.play("coin")
+				_refresh(), "ink")
+	_btn(L.t("PO_H_END"), Post.house_ready(), func(): scene.emit(Post.house_close()))
+
+func _father(nar: bool) -> void:   # 아버지의 편지: 읽고, 고비마다 한 줄로 답한다
+	var l := Post.father_letter(str(sel.id))
+	var sk := "res://assets/letters/%s.webp" % str(l.id)   # 편지 머리의 옅은 수채
+	if ResourceLoader.exists(sk):
+		var tr := TextureRect.new()
+		tr.texture = load(sk)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(0, 80 if nar else 190)
+		sheet.add_child(tr)
+	if str(l.id) == "f1":
+		sheet.add_child(_wrap(GameState.Saga.fill(Post.tr_(str(Post.home().found))), 13 if nar else 17, Color(0.50, 0.32, 0.16)))
+		sheet.add_child(HSeparator.new())
+	sheet.add_child(_wrap(Post.father_text(str(l.id)), 15 if nar else 21, INK))
+	if l.replies.is_empty():
+		sel.st = 2
+		return
+	sheet.add_child(HSeparator.new())
+	var w: Dictionary = Post.father().word
+	if w.has(l.id):
+		sel.st = 2
+		sheet.add_child(_wrap("“" + Post.tr_(str(l.replies[int(w[l.id])].word)) + "”", 15 if nar else 20, Color(0.36, 0.20, 0.06), true))
+		return
+	sheet.add_child(_wrap(L.t("PO_REPLY"), 13 if nar else 16, Color(0.55, 0.30, 0.12)))
+	for i in l.replies.size():
+		_btn(Post.tr_(str(l.replies[i].label)), true, func():
+			Post.father_reply(str(l.id), i)
+			var s := get_node_or_null("/root/Sfx")
+			if s: s.play("paper")
+			_refresh())
+
 func _note(nar: bool) -> void:
 	var l := Post.letter(str(sel.id))
 	sheet.add_child(_wrap(Post.tr_(str(l.text)), 15 if nar else 21, INK))
 	if int(sel.st) == 2:
 		sheet.add_child(HSeparator.new())
-		sheet.add_child(_wrap(Post.tr_(str(l.options[int(sel.pick)].result)), 15 if nar else 21, Color(0.36, 0.20, 0.06)))
+		sheet.add_child(_wrap(Post.tr_(str(Post.options(l)[mini(int(sel.pick), Post.options(l).size() - 1)].result)), 15 if nar else 21, Color(0.36, 0.20, 0.06)))
 		return
 	if int(sel.st) == 3:
 		sheet.add_child(_wrap(L.t("PO_REFUSED"), 15 if nar else 18, Color(0.5, 0.3, 0.2)))
@@ -215,15 +292,16 @@ func _note(nar: bool) -> void:
 	if str(sel.port) != GameState.port_id:
 		sheet.add_child(_wrap(L.t("PO_AWAY", {"port": GameState.port_name(str(sel.port))}), 15 if nar else 18, Color(0.60, 0.22, 0.12)))
 		return
-	for i in l.options.size():
-		var o: Dictionary = l.options[i]
+	var opts := Post.options(l)
+	for i in opts.size():
+		var o: Dictionary = opts[i]
 		var no := Post.lack(o.need)
 		var c := Post.price(o.need)
 		_btn(Post.tr_(str(o.label)) + ("  (%s)" % c if c != "" else ""), no.is_empty(), func():
 			if Post.choose(sel, i) != "":
 				var s := get_node_or_null("/root/Sfx")
 				if s: s.play("win")
-				_refresh())
+				_refresh(), "ink" if o.get("own", false) else "gold")
 		if not no.is_empty(): sheet.add_child(_wrap("   " + L.t(no[0], no[1]), 12 if nar else 15, Color(0.58, 0.24, 0.14)))
 	_btn(L.t("PO_REFUSE"), true, func():
 		Post.refuse(sel)

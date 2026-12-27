@@ -4,17 +4,17 @@ extends Control
 
 ## 분류 → [원화, 물러나는 방식, 바탕빛, 첫 소리, 절정 소리]
 const KIND := {
-	"Site": ["site", "sink", Color(1.0, 0.78, 0.46), "whoosh", "bell"], "Architecture": ["site", "sink", Color(0.62, 0.78, 1.0), "whoosh", "bell"],
+	"Site": ["site", "sink", Color(1.0, 0.78, 0.46), "whoosh", "bell"], "Architecture": ["architecture", "lay", Color(0.62, 0.78, 1.0), "whoosh", "bell"],
 	"Geography": ["geography", "rise", Color(1.0, 0.66, 0.50), "whoosh", "paper"], "Weather": ["weather", "wave", Color(0.70, 0.80, 1.0), "whoosh", "shot"],
 	"Navigation": ["navigation", "lay", Color(1.0, 0.76, 0.42), "paper", "bell"], "Zoology": ["zoology", "part", Color(0.72, 0.92, 0.60), "whoosh", "paper"],
-	"Botany": ["botany", "part", Color(0.86, 1.0, 0.60), "paper", "coin"], "Medicine": ["botany", "part", Color(0.70, 1.0, 0.80), "paper", "coin"],
+	"Botany": ["botany", "part", Color(0.86, 1.0, 0.60), "paper", "coin"], "Medicine": ["medicine", "lay", Color(0.70, 1.0, 0.80), "paper", "coin"],
 	"Relic": ["relic", "break", Color(1.0, 0.72, 0.40), "paper", "coin"], "Lost": ["lost", "lay", Color(1.0, 0.70, 0.56), "whoosh", "bell"],
 	"Mineral": ["mineral", "break", Color(1.0, 0.70, 0.42), "reel_hit", "coin"], "Astronomy": ["astronomy", "lay", Color(0.70, 0.80, 1.0), "whoosh", "bell"],
-	"Myth": ["myth", "lay", Color(1.0, 0.80, 0.50), "whoosh", "bell"], "Mystery": ["myth", "lay", Color(0.60, 1.0, 0.86), "whoosh", "bell"],
+	"Myth": ["myth", "lay", Color(1.0, 0.80, 0.50), "whoosh", "bell"], "Mystery": ["mystery", "lay", Color(0.60, 1.0, 0.86), "whoosh", "bell"],
 	"Military": ["military", "clash", Color(1.0, 0.62, 0.36), "whoosh", "shot"], "Art": ["art", "lay", Color(1.0, 0.76, 0.50), "paper", "coin"],
-	"Language": ["language", "lay", Color(1.0, 0.84, 0.58), "paper", "stamp"], "Philosophy": ["language", "lay", Color(1.0, 0.78, 0.46), "paper", "bell"],
-	"Physics": ["astronomy", "lay", Color(0.76, 0.88, 1.0), "bell", "bell"], "Chemistry": ["art", "lay", Color(0.62, 1.0, 0.70), "paper", "coin"],
-	"Shipbuilding": ["navigation", "lay", Color(1.0, 0.78, 0.50), "rope", "bell"], "Goods": ["navigation", "lay", Color(1.0, 0.74, 0.44), "paper", "coin"]}
+	"Language": ["language", "lay", Color(1.0, 0.84, 0.58), "paper", "stamp"], "Philosophy": ["philosophy", "lay", Color(1.0, 0.78, 0.46), "paper", "bell"],
+	"Physics": ["physics", "lay", Color(0.76, 0.88, 1.0), "bell", "bell"], "Chemistry": ["chemistry", "lay", Color(0.62, 1.0, 0.70), "paper", "coin"],
+	"Shipbuilding": ["shipbuilding", "lay", Color(1.0, 0.78, 0.50), "rope", "bell"], "Goods": ["goods", "lay", Color(1.0, 0.74, 0.44), "paper", "coin"]}
 const SECONDS := 2.3
 const AT := 0.70   # 앞의 것이 물러나기 시작하는 때(연출 길이의 비율)
 static var _g: GradientTexture2D

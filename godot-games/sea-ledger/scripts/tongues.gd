@@ -129,6 +129,8 @@ static func tips(pid: String) -> Array:
 	var p: Dictionary = GameState.port(pid)
 	var pn: String = GameState.port_name(pid)
 	var out: Array = [{"who": "TG_WHO_CHILD", "text": L.t("TG_SAY_HELLO", {"port": pn})}]
+	if pid == GameState.start_port(GameState.nation_id) and str(GameState.saga.get("family", "")) != "":
+		out.append({"who": "TG_WHO_SAILOR", "text": L.t("TG_SAY_FAMILY", {"f": GameState.Post.tr_(str(GameState.Post.family().name)), "thing": GameState.Post.tr_(str(GameState.Post.family().thing))})})
 	var dm: Array = p.get("demands", [])
 	if not dm.is_empty(): out.append({"who": "TG_WHO_PORTER", "text": L.t("TG_SAY_WANT", {"good": GameState.good_name(str(dm[GameState.day % dm.size()]))})})
 	var pr: Array = p.get("produces", [])

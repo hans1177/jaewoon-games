@@ -19,6 +19,199 @@ static func tr_(ko: String) -> String:   # 번역은 한국어 원문을 열쇠�
 	data()
 	return str(_i18n.get(ko, {}).get(L.lang, ko)) if L.lang != "ko" else ko
 
+# ---------- 부치지 못한 편지(아버지) · 여섯 집안: data/letters.json ----------
+static var _home := {}
+static func home() -> Dictionary:
+	if _home.is_empty(): _home = JSON.parse_string(FileAccess.get_file_as_string("res://data/letters.json"))
+	return _home
+
+static func family() -> Dictionary:   # 고른 집안. 옛 저장은 선장 집안으로 본다
+	return home().families.get(str(GameState.saga.get("family", "")), home().families.captain)
+
+static func father() -> Dictionary:
+	var s := st()
+	var q: Dictionary = s.get("father", {}) if s.get("father") is Dictionary else {}
+	for k in {"n": 0, "last": -99, "home": GameState.day, "word": {}, "mine": 0}:
+		if not q.has(k): q[k] = {"n": 0, "last": -99, "home": GameState.day, "word": {}, "mine": 0}[k]
+	if not q.word is Dictionary: q.word = {}
+	s["father"] = q
+	return q
+
+## 아버지의 편지는 내가 같은 일을 겪을 때 온다. 너무 오래 안 겪으면(45일) 그냥 온다.
+static func _father_mail(pid: String) -> void:
+	var q := father()
+	var at_home: bool = pid == GameState.start_port(GameState.nation_id)
+	var l: Array = home().letters
+	if int(q.n) < l.size():
+		var w: Dictionary = l[int(q.n)].when
+		var d: int = GameState.day - int(q.last)
+		if int(q.n) == 0:
+			var dr: Dictionary = GameState.saga.drama
+			if str(GameState.saga.get("family", "")) != "": 
+				q["paid"] = dr.is_empty() or dr.paid == true
+				_father_put(q, l[0])
+		elif d >= 6 and (d >= 45 or _met(w, pid, at_home, q)): _father_put(q, l[int(q.n)])
+	elif int(q.mine) == 0 and at_home and GameState.day - int(q.last) >= 6:
+		q.mine = 1
+		_put("m", "mine", pid, 1)
+	if at_home: q.home = GameState.day
+
+static func _father_put(q: Dictionary, l: Dictionary) -> void:
+	q.n = int(q.n) + 1
+	q.last = GameState.day
+	_put("f", str(l.id), GameState.port_id, 1)
+
+static func _met(w: Dictionary, pid: String, at_home: bool, q: Dictionary) -> bool:
+	for k in w:
+		var v := float(w[k])
+		match str(k):
+			"away": return GameState.day - int(q.home) >= v
+			"poor": return GameState.coins <= v
+			"mates": return GameState.saga.companions.size() >= v
+			"far": return _far(pid) >= v
+			"hurt": return GameState.hull < float(GameState.ship_def().get("hull", 100)) * v
+			"home": return at_home
+			"visited": return GameState.visited.size() >= v
+			"known": return GameState.reported.size() >= v
+			"day": return GameState.day >= v
+	return true
+
+static func _far(pid: String) -> float:
+	var a: Dictionary = GameState.port(pid)
+	var b: Dictionary = GameState.port(GameState.start_port(GameState.nation_id))
+	return Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
+
+static func father_letter(id: String) -> Dictionary:
+	for l in home().letters:
+		if l.id == id: return l
+	return {}
+
+static func father_text(id: String) -> String:
+	var l := father_letter(id)
+	var out := tr_(str(l.text["paid" if father().get("paid", true) else "unpaid"])) if l.text is Dictionary else tr_(str(l.text))
+	if int(l.fam) >= 0: out += "\n\n" + tr_(str(family().lines[int(l.fam)]))
+	return out
+
+static func father_reply(id: String, i: int) -> void:
+	father().word[id] = i
+	GameState.save_game()
+
+## 마지막: 아버지에게 답하며 얻은 말들로 내가 다음 사람에게 쓰는 편지
+static func my_letter() -> String:
+	var m: Dictionary = home().mine
+	var f := family()
+	var out := tr_(str(m.open)).format({"family": tr_(str(f.name)), "ports": GameState.visited.size(), "question": tr_(str(f.question))})
+	for l in home().letters:
+		if father().word.has(l.id): out += "\n\n" + tr_(str(l.replies[int(father().word[l.id])].word))
+	return out + "\n\n" + tr_(str(f.end)) + "\n\n" + tr_(str(m.close))
+
+# ---------- 집안 이야기(중막 본편): data/house.json — 아버지의 편지와는 따로 흐른다 ----------
+static var _house := {}
+static func houses() -> Dictionary:
+	if _house.is_empty(): _house = JSON.parse_string(FileAccess.get_file_as_string("res://data/house.json"))
+	return _house
+
+static func choose_family(id: String) -> void:
+	if str(GameState.saga.family) != "" or not home().families.has(id): return
+	GameState.saga.family = id
+	_house_open(0)
+	GameState.save_game()
+
+static func my_house() -> Dictionary:
+	return houses().houses.get(str(GameState.saga.get("family", "")), {})
+
+static func house_st() -> Dictionary:
+	var s := st()
+	var q: Dictionary = s.get("house", {}) if s.get("house") is Dictionary else {}
+	for k in {"i": -1, "open": false, "day": 0, "base": {}, "given": 0, "far": 0.0}:
+		if not q.has(k): q[k] = {"i": -1, "open": false, "day": 0, "base": {}, "given": 0, "far": 0.0}[k]
+	if not q.base is Dictionary: q.base = {}
+	s["house"] = q
+	return q
+
+static func _house_open(i: int) -> void:
+	var q := house_st()
+	q.i = i
+	q.open = true
+	q.day = GameState.day
+	q.given = 0
+	q.far = 0.0
+	q.base = {}
+	for k in ["ports", "win", "profit", "catch", "cook", "craft", "harvest", "found", "report", "fame", "bond"]: q.base[k] = _tally(k)
+	_put("h", str(i), GameState.port_id, 2)
+
+static func _tally(k: String) -> int:
+	match k:
+		"ports": return GameState.visited.size()
+		"win": return GameState.battles_won
+		"profit": return GameState.total_profit()
+		"catch", "cook", "craft", "harvest": return GameState.Life.count(k)
+		"found": return GameState.discovered.size()
+		"report": return GameState.reported.size()
+		"fame": return GameState.fame
+		"bond": return int(st().get("helped", 0))
+	return 0
+
+## 목표들: [{k, n(지금), m(모두), good}]
+static func house_goals() -> Array:
+	var q := house_st()
+	var out: Array = []
+	if int(q.i) < 0 or my_house().is_empty(): return out
+	var g: Dictionary = my_house().chapters[int(q.i)].goal
+	for k in g:
+		match str(k):
+			"give": out.append({"k": k, "n": int(q.given), "m": int(g[k][1]), "good": str(g[k][0])})
+			"far": out.append({"k": k, "n": 1 if float(q.far) >= float(g[k]) else 0, "m": 1, "km": int(g[k])})
+			"mates": out.append({"k": k, "n": GameState.saga.companions.size(), "m": int(g[k])})
+			"tongue": out.append({"k": k, "n": GameState.Tongues.data().tongues.keys().filter(func(t): return t != GameState.Tongues.native()).map(func(t): return GameState.Tongues.level(t)).max(), "m": int(g[k])})
+			"home": out.append({"k": k, "n": 1 if GameState.port_id == GameState.start_port(GameState.nation_id) and GameState.day > int(q.day) else 0, "m": 1})
+			_: out.append({"k": k, "n": maxi(0, _tally(str(k)) - int(q.base.get(k, 0))), "m": int(g[k])})
+	return out
+
+static func house_ready() -> bool:
+	return bool(house_st().open) and house_goals().all(func(x): return int(x.n) >= int(x.m))
+
+static func house_give() -> int:   # 물건을 나눈다(값을 받지 않는다)
+	var q := house_st()
+	for x in house_goals():
+		if str(x.k) != "give": continue
+		var n := mini(int(GameState.cargo.get(x.good, 0)), int(x.m) - int(x.n))
+		if n <= 0: return 0
+		var left := int(GameState.cargo[x.good]) - n
+		if left > 0: GameState.cargo[x.good] = left
+		else:
+			GameState.cargo.erase(x.good)
+			GameState.basis.erase(x.good)
+		q.given = int(q.given) + n
+		GameState.save_game()
+		return n
+	return 0
+
+static func house_close() -> Dictionary:   # 장을 맺고 장면을 돌려준다
+	if not house_ready(): return {}
+	var q := house_st()
+	var c: Dictionary = my_house().chapters[int(q.i)]
+	q.open = false
+	q.day = GameState.day
+	for b in st().box:
+		if b.k == "h" and str(b.id) == str(int(q.i)): b.st = 2
+	GameState.save_game()
+	return {"title": tr_(str(c.title)), "chapter": tr_(str(my_house().title)) + "  %d / 5" % (int(q.i) + 1), "mood": "dawn" if int(q.i) == 4 else "warm", "cine": "port",
+		"pages": Array(tr_(str(c.end)).split("\n\n")).map(func(p): return {"who": "", "face": null, "art": "res://assets/house/%s_%d.webp" % [GameState.saga.family, int(q.i)], "text": p}), "choices": [], "last": L.t("PO_H_KEEP")}
+
+static func _house_mail(pid: String) -> void:
+	var q := house_st()
+	if int(q.i) < 0: return
+	q.far = maxf(float(q.far), _far(pid))
+	if not q.open and int(q.i) < 4 and GameState.day - int(q.day) >= 3: _house_open(int(q.i) + 1)
+
+## 고를 수 있는 방법: 늘 셋 + 내 집안만 아는 하나
+static func options(l: Dictionary) -> Array:
+	var out: Array = l.options.duplicate()
+	var k: Dictionary = home().know.get(str(GameState.saga.get("family", "")), {})
+	if not k.is_empty() and k.letter == l.id: out.append({"label": k.label, "need": {}, "result": k.result, "flag": l.options[0].flag, "own": true})
+	return out
+
 static func st() -> Dictionary:
 	var s: Dictionary = GameState.saga.get("post", {})
 	for k in {"box": [], "flags": {}, "bond": {}, "works": {}, "sent": {}}:
@@ -55,6 +248,8 @@ static func arrive(pid: String) -> int:
 	var s := st()
 	var before := fresh_count()
 	_grow_works()
+	_father_mail(pid)
+	_house_mail(pid)
 	var last := -99
 	for k in s.sent:
 		if str(k).begins_with("n:"): last = maxi(last, int(s.sent[k]))
@@ -138,7 +333,7 @@ static func fields(f: String) -> int:
 static func choose(box: Dictionary, i: int) -> String:
 	var l := letter(str(box.id))
 	if l.is_empty() or int(box.st) >= 2 or str(box.port) != GameState.port_id: return ""
-	var o: Dictionary = l.options[i]
+	var o: Dictionary = options(l)[i]
 	if not lack(o.need).is_empty(): return ""
 	for k in o.need:
 		var v: Variant = o.need[k]
@@ -156,6 +351,7 @@ static func choose(box: Dictionary, i: int) -> String:
 	box.st = 2
 	box["pick"] = i
 	s.flags[str(o.flag)] = GameState.day
+	s["helped"] = int(s.get("helped", 0)) + 1
 	s.bond[str(box.port)] = int(s.bond.get(str(box.port), 0)) + int(l.tier)
 	GameState.Tongues.gain(GameState.Tongues.of_port(str(box.port)), 1 + int(l.tier))
 	GameState.save_game()

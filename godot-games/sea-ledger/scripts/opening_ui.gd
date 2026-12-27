@@ -251,6 +251,18 @@ func _commit_start()->void:
 			finished.emit())
 
 
+const HOUSE := "res://assets/house/%s.webp"   # GPT 원화가 들어오면 저절로 쓴다
+static func family_spec() -> Dictionary:
+	var P = GameState.Post
+	var H: Dictionary = P.home()
+	return {"title": P.tr_(str(H.scene.title)), "chapter": GameState.port_name(GameState.port_id), "mood": "night", "cine": "dawn", "cols": 2,
+		"pages": [{"who": "", "face": null, "art": HOUSE % "dawn", "text": P.tr_(str(H.scene.page))}, {"who": "", "face": null, "art": HOUSE % "dawn", "text": L.t("OP_HAND")}],
+		"choices": H.order.map(func(k): return {"label": P.tr_(str(H.families[k].thing)), "hint": "", "icon": HOUSE % ("hold_" + str(k))}),
+		"choose": func(i):
+			P.choose_family(str(H.order[i]))
+			var f: Dictionary = H.families[H.order[i]]
+			return {"ok": true, "result": P.tr_(str(f.memory)), "msgs": [], "then": [{"who": "", "face": null, "mood": "dawn", "art": HOUSE % "dawn", "text": P.tr_(str(f.root))}, {"who": "", "face": null, "mood": "dawn", "text": P.tr_(str(H.scene.last))}]}}
+
 ## 원판 순서: 약속 → 폭풍 전야 → 그날 밤 → 남은 것 → 압류 → 라이벌(선택) → 낡은 배
 static func drama_spec() -> Dictionary:
 	var S = GameState.Saga

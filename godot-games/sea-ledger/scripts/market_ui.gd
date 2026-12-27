@@ -650,6 +650,9 @@ func open_post() -> void:
 	p.closed.connect(func():
 		p.queue_free()
 		refresh())
+	p.scene.connect(func(sp):
+		p.queue_free()
+		_play(sp, open_post))
 	p.go_quests.connect(func():
 		p.queue_free()
 		tab = "quest"
@@ -1299,6 +1302,9 @@ func _story_queue() -> void:
 		var id := str(d.pending.pop_front())
 		GameState.save_game()
 		_play(StoryScene.of_debt(id), _story_queue)
+		return
+	if GameState.Post.prologue_done() and str(GameState.saga.family) == "":   # 서막이 끝나면: 어린 시절 한 장면에서 집안을 고르고 본편이 열린다
+		_play(load("res://scripts/opening_ui.gd").family_spec(), refresh)
 		return
 	if str(GameState.saga.auto_port) == port_id:
 		return

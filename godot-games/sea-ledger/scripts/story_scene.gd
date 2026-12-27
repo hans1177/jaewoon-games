@@ -31,6 +31,7 @@ var hint: Label
 var panel: PanelContainer
 var tint: ColorRect
 var fx: Control
+var plate: TextureRect            # 장면 그림(쪽의 art). 있으면 3D 무대 대신 보인다
 
 
 ## s = {title, chapter, mood, cine, pages:[{who, role, face, text, mood?, cine?, sfx?}], choices:[{label, hint, lock}], choose:Callable(i)->Dictionary{ok,result,msgs,card,why}, last:단추 글}
@@ -41,6 +42,13 @@ func play(s: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var vs := get_viewport_rect().size
 	nar = vs.y < 480.0
+	plate = TextureRect.new()
+	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.modulate.a = 0.0
+	add_child(plate)
 	tint = ColorRect.new()
 	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -157,6 +165,16 @@ func _show(i: int) -> void:
 		m.cine(cine)
 	if p.has("sfx"):
 		Sfx.play(str(p.sfx))
+	var pic := str(p.get("art", ""))
+	var had := plate.texture
+	plate.texture = load(pic) if pic != "" and ResourceLoader.exists(pic) else null
+	if plate.texture != had or i == 0:
+		plate.modulate.a = 0.0
+		if plate.texture: create_tween().tween_property(plate, "modulate:a", 1.0, 0.8)
+		plate.pivot_offset = size * Vector2(0.5, 0.4)
+		plate.scale = Vector2.ONE * 1.02
+		create_tween().tween_property(plate, "scale", Vector2.ONE * 1.10, 14.0)
+	tint.visible = plate.texture == null   # 그림에는 무대 색을 덧씌우지 않는다
 	var f: Texture2D = p.get("face")
 	if f != face.texture or i == 0:
 		face.texture = f
@@ -193,6 +211,11 @@ func _finish_line() -> void:
 		hint.text = L.t("QS_TAP_NEXT") + "  %d / %d" % [at + 1, pages.size()]
 		return
 	if picked < 0 and not (spec.get("choices", []) as Array).is_empty():
+		var into: Container = opts
+		if int(spec.get("cols", 1)) > 1:   # 고를 것이 많으면 여러 칸으로
+			into = GridContainer.new()
+			(into as GridContainer).columns = int(spec.cols)
+			opts.add_child(into)
 		var i := 0
 		for c in spec.choices:
 			var idx := i
@@ -206,8 +229,13 @@ func _finish_line() -> void:
 			elif str(c.get("hint", "")) != "":
 				b.text += "   ( " + str(c.hint) + " )"
 			b.clip_text = true
+			if ResourceLoader.exists(str(c.get("icon", ""))):
+				b.icon = load(str(c.icon))
+				b.add_theme_constant_override("icon_max_width", 40 if nar else 72)
+				b.custom_minimum_size.y = 44 if nar else 78
 			b.pressed.connect(func(): _choose(idx))
-			opts.add_child(b)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			into.add_child(b)
 			b.modulate.a = 0.0
 			create_tween().tween_property(b, "modulate:a", 1.0, 0.25).set_delay(0.12 * i)
 			i += 1
