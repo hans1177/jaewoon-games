@@ -18,3 +18,15 @@ static func classify(node_name: String, material_name: String) -> int:
 		return Role.HULL_PLANK
 	if m in ["darkwood", "wood", "pale"]: return Role.TAR_TRIM
 	return Role.LEGACY
+
+## Legacy paths preserve the previous shader contract. For explicit roles a
+## texture introduced by _grain is not a source UV texture: use projected maps
+## unless the original material actually has a texture AND mesh UV data.
+static func uses_source_skin(role: int, surface_format: int, original_has_texture: bool) -> bool:
+	return true if role == Role.LEGACY else ((surface_format & Mesh.ARRAY_FORMAT_TEX_UV) != 0 and original_has_texture)
+
+static func uses_source_normals(role: int, surface_format: int) -> bool:
+	return true if role == Role.LEGACY else (surface_format & Mesh.ARRAY_FORMAT_NORMAL) != 0
+
+static func source_tint(role: int, sample_skin: bool, original: Color, processed: Color) -> Color:
+	return processed if role == Role.LEGACY or sample_skin else original.srgb_to_linear()
