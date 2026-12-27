@@ -58,7 +58,8 @@ func _ready() -> void:
 		b.add_theme_constant_override("icon_max_width", 48 if nar else 84)
 		b.add_theme_font_size_override("font_size", 13 if nar else 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.clip_text = true
+		if b.text.length() > 6: b.add_theme_font_size_override("font_size", 11 if nar else 15)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # 긴 나라 이름은 두 줄로(잘리던 것)
 		b.pressed.connect(func(): _select(nid))
 		b.set_meta("nid", nid)
 		grid.add_child(b)

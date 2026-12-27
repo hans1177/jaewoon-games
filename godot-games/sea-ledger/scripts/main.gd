@@ -2489,7 +2489,7 @@ func _shot_ui(what: String) -> void:
 		elif what == "hunt":
 			v.beasts[0].n.position = Vector3(v.px + 1.5, 0, v.z - 13.0)
 			v.beasts[0].t = 99.0
-			wait = 6
+			wait = int(OS.get_environment("PAGE")) if OS.has_environment("PAGE") else 6
 		elif what == "hunt_kill":
 			v.beasts[0].n.position = Vector3(v.px + 2.0, 0, v.z - 14.0)
 			v._hit(v.beasts[0], true)
