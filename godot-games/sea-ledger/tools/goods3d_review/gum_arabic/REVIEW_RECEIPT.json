@@ -1,12 +1,12 @@
 {
   "id": "gum_arabic",
-  "triangles": 5602,
+  "triangles": 8412,
   "meshes": 7,
   "materials": 7,
   "images": 12,
-  "bytes": 1080864,
-  "sha256": "707b24cb76a8ff61c6d937084d01c15246f1143c1357a74d00a0f5d9418aee77",
-  "git_blob": "843d085810d6ca85bb915f540a6bcef1b4687c52",
+  "bytes": 1165736,
+  "sha256": "fe3fad97557ed2948b232cc8b85454ffa2d265487f9b19a9edf9e6e6eb715d0b",
+  "git_blob": "c5ee94d54da4b29d82c7a18b36309fcbc714f1af",
   "front_axis": "+X",
   "degenerate_raw_triangles": 0,
   "invalid_normals": 0,
@@ -14,9 +14,10 @@
   "native_raster": {
     "engine": "4.3.stable.official.77dcf97d8",
     "views": [
-      "front",
-      "side",
-      "back"
+      "before quarter",
+      "after front",
+      "after quarter",
+      "after side"
     ],
     "size": [
       512,
@@ -24,11 +25,12 @@
     ],
     "exit_code": 0,
     "isolated_exact_source_modelview": true,
-    "comparison": "prior V3 versus V4 reviewed actual raster, private evidence available to reviewer",
+    "comparison": "Actual native captures; 150px popup-scale comparisons are explicitly downsampled, not native device screenshots.",
     "visual_corrections": [
-      "node transform baked for true model bounds; height .720399 to .444231 m",
-      "cloth texture finer, resin tears inward and no visible breakthrough",
-      "sack and scoop grounded, no visible floating"
+      "User requested lower opaque sack rim and contents visible",
+      "Nominal cuff height .420→.291m; mouth inner diameter ~.42→.50m, front lowered; supported nodule bed inside widened sack",
+      "Amber tears clearly visible in native front/quarter and downsampled 150px; no visual floating or protrusion; scoop retained",
+      "Milk file and receipt unchanged"
     ]
   },
   "adoption": "HOLD - director review only, inactive candidate path",
@@ -44,6 +46,7 @@
   "notes": [
     "Actual authored meshes with embedded PBR texture maps, seven surfaces/materials. No runtime registration, product metadata, economic changes, game save or additional CI.",
     "A prior Godot derived LOD warning was observed; exact raw triangle area and raw/imported normals all valid. Raw counts unchanged. Native V4 exact ModelView raster EXIT0; software raster, no mobile device performance claim.",
-    "Stylized 3D candidate only, not photoreal or commercial-final. Director adoption required."
+    "Stylized 3D candidate only, not photoreal or commercial-final. Director adoption required.",
+    "V5 user feedback after V4; exact source candidate only, 8412 tris <12000; derived Godot LOD warning persists, no raw degenerate/invalid normals. Actual isolated V5 proof EXIT0. Not runtime-linked."
   ]
 }
