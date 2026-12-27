@@ -1,0 +1,39 @@
+{
+  "source_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "candidate_sha256": "1bdfd280f74aec2db21d69f8cee312363cad45e5e0563201c6ab7ad3821d6b39",
+  "original_rowboat_vertices": 13048,
+  "original_rowboat_triangles": 16968,
+  "changed_vertices": 478,
+  "affected_triangles": 668,
+  "world_bounds_changed": [
+    [
+      2.610721150636673,
+      0.23719992503523823,
+      -0.7356820034980774
+    ],
+    [
+      3.258641084432602,
+      0.6446440653502941,
+      0.7356822991371155
+    ]
+  ],
+  "maximum_inward_displacement_m": 0.09337278604507443,
+  "before": {
+    "samples": 30060,
+    "covered": 30060,
+    "outside_over_1mm": 19149,
+    "maximum_outside_m": 0.09037279818648947
+  },
+  "after": {
+    "samples": 30060,
+    "covered": 29980,
+    "outside_over_1mm": 0,
+    "maximum_outside_m": 0.000409243804824877
+  },
+  "new_degenerate_triangles": 64,
+  "triangle_normal_direction_flips": 50,
+  "original_topology_UV_normals_indices_material_images_nodes_preserved": true,
+  "all_other_17_meshes_exact": true,
+  "source_not_overwritten": true,
+  "scope": "appearance-only review copy; no physical or live changes; sampled coverage not analytic guarantee."
+}
