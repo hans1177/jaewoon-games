@@ -664,8 +664,40 @@
   "meanLastRun": 63.5
  },
  "ENVIRONMENT": {
-  "runs": 520,
+  "runs": 521,
   "top": [
+   {
+    "score": 86,
+    "params": {
+     "elevation": 10,
+     "azimuth": 357,
+     "kelvin": 4038.48,
+     "sun_strength": 4.94,
+     "softness": 3.62,
+     "ambient_kelvin": 6615.21,
+     "ambient_strength": 0.15
+    },
+    "roblox": {
+     "ClockTime": 17.3,
+     "Brightness": 3.95,
+     "ColorShift_Top": [
+      255,
+      207,
+      168
+     ],
+     "Ambient": [
+      38,
+      38,
+      38
+     ],
+     "OutdoorAmbient": [
+      44,
+      43,
+      44
+     ],
+     "ShadowSoftness": 0.3
+    }
+   },
    {
     "score": 85.7,
     "params": {
@@ -696,6 +728,38 @@
       44
      ],
      "ShadowSoftness": 0.35
+    }
+   },
+   {
+    "score": 85.3,
+    "params": {
+     "elevation": 13,
+     "azimuth": 349,
+     "kelvin": 4666.59,
+     "sun_strength": 5,
+     "softness": 4.87,
+     "ambient_kelvin": 6232.32,
+     "ambient_strength": 0.15
+    },
+    "roblox": {
+     "ClockTime": 17.1,
+     "Brightness": 4,
+     "ColorShift_Top": [
+      255,
+      221,
+      194
+     ],
+     "Ambient": [
+      38,
+      37,
+      36
+     ],
+     "OutdoorAmbient": [
+      44,
+      43,
+      42
+     ],
+     "ShadowSoftness": 0.41
     }
    },
    {
@@ -761,72 +825,8 @@
      ],
      "ShadowSoftness": 0.41
     }
-   },
-   {
-    "score": 85.1,
-    "params": {
-     "elevation": 8,
-     "azimuth": 342,
-     "kelvin": 6330.24,
-     "sun_strength": 5,
-     "softness": 4.64,
-     "ambient_kelvin": 8015.49,
-     "ambient_strength": 0.15
-    },
-    "roblox": {
-     "ClockTime": 17.5,
-     "Brightness": 4,
-     "ColorShift_Top": [
-      255,
-      251,
-      246
-     ],
-     "Ambient": [
-      33,
-      34,
-      38
-     ],
-     "OutdoorAmbient": [
-      38,
-      40,
-      44
-     ],
-     "ShadowSoftness": 0.39
-    }
-   },
-   {
-    "score": 85.1,
-    "params": {
-     "elevation": 8,
-     "azimuth": 348,
-     "kelvin": 6064.86,
-     "sun_strength": 5,
-     "softness": 4.77,
-     "ambient_kelvin": 7934.82,
-     "ambient_strength": 0.15
-    },
-    "roblox": {
-     "ClockTime": 17.5,
-     "Brightness": 4,
-     "ColorShift_Top": [
-      255,
-      247,
-      239
-     ],
-     "Ambient": [
-      33,
-      35,
-      38
-     ],
-     "OutdoorAmbient": [
-      38,
-      40,
-      44
-     ],
-     "ShadowSoftness": 0.4
-    }
    }
   ],
-  "meanLastRun": 63.2
+  "meanLastRun": 72.1
  }
 }
