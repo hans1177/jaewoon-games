@@ -16,3 +16,21 @@ For native exact verification Godot4.3 import with meshes/force_disable_compress
 Library proof: caravel crop contact libfile_16e26d06f5188191952d6c552e707569; carrack crop libfile_12bb3288d2088191b7fb29e76264b6a9; full caravel libfile_ec969fe8158c81919108983e71ead86c; full carrack libfile_25fb1195122c81919acc1794648636ed.
 
 No assets replaced, no merge, no workflow/CI, no game rules, no gameplay claim. Candidate shader does not simulate ropes or alter hull/mast. Supervisor review required.
+
+## Extension: five additional exact-source candidates
+The original two-vessel receipt above describes first revision. Revision 2 explicitly extends only the five rows below, and all 7 exact generated candidate SHA256s are recorded in profiles.json. Current generator verifies source blob + SHA256, per-component exact vertex/boundary count, output SHA256 and rejects unknown IDs. Optional arguments specify one or more exact known IDs; default generates all seven. Copy all seven source GLBs to a temporary directory (or copy only a known named one and request that ID). Reproduced 7/7 exact output bytes on the same Python dependencies. Source bytes remain unchanged. Per-shape terms describe observed mesh topology, not authentic historical classification, nation/period availability or unlock status.
+
+| model | proven candidate cloth only | fixed/movable raw vertices | peak source units, 49 phase mirror | native meshes/triangles exact |
+|---|---|---:|---:|---:|
+| nau | single named "nau mizzen lateen cloth" (mixed body and its sails remain static) | 72/253 | .676774 | 7/21174 |
+| bermuda_sloop | 1 fore/aft panel +1 triangle | 180/225 | .609875 | 32/41437 |
+| new_england_ketch | 2 fore/aft panels +1 triangle | 304/296 | .538239 | 39/46237 |
+| atlantic_brigantine | 2 square grids +1 fore/aft panel +1 triangle | 511/492 | .705854 | 34/46305 |
+| chesapeake_schooner | 2 fore/aft panels +1 triangle | 304/296 | .537319 | 29/43121 |
+
+All above raw GLB original buffer prefix/accessors/bufferViews/nodes/materials exact; supplementary COLOR_0 only on exact 1/2/2/2/2 verified cloth primitives. All anchor masks zero, calm0, direction-reversal CPU mirror sum0. Godot4.3 exact native triangle/transform/material-name mismatches0 with temporary import compression disabled. All five native GPU rendering EXIT0. Pixel differences: Nau age/wind/reverse 8378/7467/7999, Bermuda 32274/26747/27974, Ketch 41357/33111/35030, Brigantine 57751/47856/50153, Schooner 60961/48713/51628. All reduced-motion vs calm0 and non-sail-only0. No physical rig/rope simulation; source canvas may retain seam geometry/static folds. Nau is partial; its combined body and unnamed sails are HOLD. Other canonical IDs and same-blob alias are not verified by this draft and must remain HOLD. No change to period gates or model substitutions.
+
+Library contact proof: Nau libfile_d69c82af6c48819195ddb561412d9454; Bermuda libfile_6e49c3329ecc81919884e74a06484b35; Ketch libfile_ac71c47ac5708191a1b4ec780e520bab; Brigantine libfile_27b34683494881918d7c08d515ab683a; Schooner libfile_d83e7ee4e4bc8191a490a60e302bb792.
+
+## Optional integration example (not live)
+review_adapter.gd is a source-hash guarded helper. It requires the actual raw source and separately generated exact masked GLB paths, the reviewed profiles.json and shader. Call prepare; empty Dictionary means use original vessel; do not bypass HOLD. It only overrides exact mapped cloth MeshInstance3D materials; all other nodes unchanged. For approved isolated review, add returned node to scene and pass wind (normalized horizontal direction, strength 0..1), visual condition (0 fresh..1 weathered), simulation seconds and reduced_motion to set_weather. Only after review adopt integration into normal game materials/render pipeline; the candidate helper is NOT connected to saved ship condition, game weather or public build. Exported PCK may not retain raw GLB bytes; if FileAccess cannot hash them, helper intentionally fails closed; do not bypass by name. Supervisor may design a trusted build receipt after approval. Seven exact candidates accepted; wrong candidate, unknown identity and missing raw source rejected in actual Godot4.3 headless test. Dummy renderer emits known mesh_storage null cleanup diagnostics; not a broad zero-error claim. Actual visual fixture proof is independent above.

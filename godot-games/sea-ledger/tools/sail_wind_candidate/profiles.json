@@ -11,11 +11,54 @@
           "mesh": 24,
           "primitive": 0,
           "material": "sail",
-          "status": "EXACT_MASK_CANDIDATE"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "caravel_sails_sail",
+              "component": 0,
+              "style": "lateen",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 150,
+              "max_weight": 1.0,
+              "n": [
+                -0.14686809480190277,
+                0.9891560673713684
+              ]
+            },
+            {
+              "node": "caravel_sails_sail",
+              "component": 1,
+              "style": "lateen",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 151,
+              "max_weight": 1.0,
+              "n": [
+                0.14686810970306396,
+                0.9891560673713684
+              ]
+            },
+            {
+              "node": "caravel_sails_sail",
+              "component": 2,
+              "style": "lateen",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 150,
+              "max_weight": 1.0,
+              "n": [
+                -0.14686810970306396,
+                0.9891560673713684
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
-      "mixed": []
+      "mixed": [],
+      "source_sha256": "0be21269c18d81b7de740acc4fc95d3e541dfaa7d596732a75a369a3cdf8506e",
+      "masked_sha256": "d1231062114b716ecf2e45eb40ce7cbafc9218a38b88719325f975173f2ad940"
     },
     "carrack": {
       "path": "assets/ships/carrack.glb",
@@ -26,18 +69,102 @@
           "mesh": 31,
           "primitive": 0,
           "material": "sail",
-          "status": "EXACT_MASK_CANDIDATE"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "carrack_sails_sail",
+              "component": 0,
+              "style": "square",
+              "vertices": 299,
+              "boundary": 68,
+              "movable": 134,
+              "max_weight": 1.0,
+              "n": [
+                0.9999980330467224,
+                0.001981711480766535
+              ]
+            },
+            {
+              "node": "carrack_sails_sail",
+              "component": 1,
+              "style": "square",
+              "vertices": 299,
+              "boundary": 68,
+              "movable": 134,
+              "max_weight": 0.9737468911111692,
+              "n": [
+                0.999996542930603,
+                0.002619889099150896
+              ]
+            },
+            {
+              "node": "carrack_sails_sail",
+              "component": 2,
+              "style": "square",
+              "vertices": 299,
+              "boundary": 68,
+              "movable": 134,
+              "max_weight": 1.0,
+              "n": [
+                0.9999974370002747,
+                -0.0022695097140967846
+              ]
+            },
+            {
+              "node": "carrack_sails_sail",
+              "component": 3,
+              "style": "square",
+              "vertices": 299,
+              "boundary": 68,
+              "movable": 134,
+              "max_weight": 1.0,
+              "n": [
+                0.9999953508377075,
+                -0.0030587560031563044
+              ]
+            },
+            {
+              "node": "carrack_sails_sail",
+              "component": 4,
+              "style": "lateen",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 152,
+              "max_weight": 1.0,
+              "n": [
+                -0.1577400416135788,
+                0.9874807000160217
+              ]
+            }
+          ]
         },
         {
           "node": "carrack_sails_sailbright",
           "mesh": 36,
           "primitive": 0,
           "material": "sailbright",
-          "status": "EXACT_MASK_CANDIDATE"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "carrack_sails_sailbright",
+              "component": 0,
+              "style": "lateen",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 153,
+              "max_weight": 1.0,
+              "n": [
+                0.1577400416135788,
+                0.9874807000160217
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
-      "mixed": []
+      "mixed": [],
+      "source_sha256": "54334e879450822c7b329638ecc855db2534810dc4e10e3aa782797d0761985d",
+      "masked_sha256": "e1177592a9715f830c0a97e1e8e30fa5cb64ea6788277f73cdf345ca2e71e923"
     },
     "cog": {
       "path": "assets/ships/cog.glb",
@@ -92,13 +219,30 @@
           "mesh": 4,
           "primitive": 0,
           "material": "Portuguese nau lateen linen",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "nau mizzen lateen cloth",
+              "component": 0,
+              "style": "lateen",
+              "vertices": 325,
+              "boundary": 72,
+              "movable": 253,
+              "max_weight": 1.0,
+              "n": [
+                0.9991154670715332,
+                0.04205150902271271
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
       "mixed": [
         "galleon_body"
-      ]
+      ],
+      "source_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+      "masked_sha256": "b4be67f3b360e3bbe76c6057257f4d04be00455cc555c5a9cded03b34b80460d"
     },
     "fluyt": {
       "path": "assets/ships/fluyt.glb",
@@ -116,18 +260,63 @@
           "mesh": 31,
           "primitive": 0,
           "material": "sail",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "new_england_ketch_sails_sail",
+              "component": 0,
+              "style": "fore_aft_panel",
+              "vertices": 195,
+              "boundary": 52,
+              "movable": 72,
+              "max_weight": 1.0,
+              "n": [
+                1.3602883086605289e-07,
+                1.0
+              ]
+            },
+            {
+              "node": "new_england_ketch_sails_sail",
+              "component": 1,
+              "style": "fore_aft_panel",
+              "vertices": 195,
+              "boundary": 52,
+              "movable": 72,
+              "max_weight": 1.0,
+              "n": [
+                -6.660513207634722e-08,
+                1.0
+              ]
+            }
+          ]
         },
         {
           "node": "new_england_ketch_sails_sailbright",
           "mesh": 35,
           "primitive": 0,
           "material": "sailbright",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "new_england_ketch_sails_sailbright",
+              "component": 0,
+              "style": "fore_aft_triangle",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 152,
+              "max_weight": 1.0,
+              "n": [
+                0.14969849586486816,
+                0.9887316823005676
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
-      "mixed": []
+      "mixed": [],
+      "source_sha256": "36e7284e0c56b12f37c7d43544bd7c0413627925d280e1ba5fae65b54833615d",
+      "masked_sha256": "4b1dbaac4ec9c6edde5bf3ad19d2235abb1ad5c3d655dba9798ad9ffc5867550"
     },
     "bermuda_sloop": {
       "path": "assets/ships/bermuda_sloop.glb",
@@ -138,18 +327,50 @@
           "mesh": 24,
           "primitive": 0,
           "material": "sail",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "bermuda_sloop_sails_sail",
+              "component": 0,
+              "style": "fore_aft_panel",
+              "vertices": 195,
+              "boundary": 52,
+              "movable": 72,
+              "max_weight": 1.0,
+              "n": [
+                -2.9589599659374244e-09,
+                1.0
+              ]
+            }
+          ]
         },
         {
           "node": "bermuda_sloop_sails_sailbright",
           "mesh": 28,
           "primitive": 0,
           "material": "sailbright",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "bermuda_sloop_sails_sailbright",
+              "component": 0,
+              "style": "fore_aft_triangle",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 153,
+              "max_weight": 1.0,
+              "n": [
+                0.1474667489528656,
+                0.989067018032074
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
-      "mixed": []
+      "mixed": [],
+      "source_sha256": "92b0d474dd61b0b98251ace59f16c611f2a54105d2c11e797897decd42c3c2de",
+      "masked_sha256": "3eb543cbb1908d78286ae911d7c8657973be250fe72e0f181643c8cd703b8b38"
     },
     "atlantic_brigantine": {
       "path": "assets/ships/atlantic_brigantine.glb",
@@ -160,18 +381,76 @@
           "mesh": 24,
           "primitive": 0,
           "material": "sail",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "atlantic_brigantine_sails_sail",
+              "component": 0,
+              "style": "square_grid",
+              "vertices": 299,
+              "boundary": 68,
+              "movable": 134,
+              "max_weight": 1.0,
+              "n": [
+                0.9999980330467224,
+                0.0019824944902211428
+              ]
+            },
+            {
+              "node": "atlantic_brigantine_sails_sail",
+              "component": 1,
+              "style": "square_grid",
+              "vertices": 299,
+              "boundary": 68,
+              "movable": 134,
+              "max_weight": 1.0,
+              "n": [
+                0.999996542930603,
+                0.0026206548791378736
+              ]
+            },
+            {
+              "node": "atlantic_brigantine_sails_sail",
+              "component": 2,
+              "style": "fore_aft_panel",
+              "vertices": 195,
+              "boundary": 52,
+              "movable": 72,
+              "max_weight": 1.0,
+              "n": [
+                -1.7241704597381613e-07,
+                1.0
+              ]
+            }
+          ]
         },
         {
           "node": "atlantic_brigantine_sails_sailbright",
           "mesh": 28,
           "primitive": 0,
           "material": "sailbright",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "atlantic_brigantine_sails_sailbright",
+              "component": 0,
+              "style": "fore_aft_triangle",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 152,
+              "max_weight": 1.0,
+              "n": [
+                0.13799495995044708,
+                0.9904329180717468
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
-      "mixed": []
+      "mixed": [],
+      "source_sha256": "07845aa8fc960990b4b88e41889679f0885b1f97db7db72c281e942adbc11ce3",
+      "masked_sha256": "0d7a13c800f17b5d56687b98ead8c3495f1ef115e368bd7aa7274088e1113ee6"
     },
     "chesapeake_schooner": {
       "path": "assets/ships/chesapeake_schooner.glb",
@@ -182,18 +461,63 @@
           "mesh": 21,
           "primitive": 0,
           "material": "sail",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "chesapeake_schooner_sails_sail",
+              "component": 0,
+              "style": "fore_aft_panel",
+              "vertices": 195,
+              "boundary": 52,
+              "movable": 72,
+              "max_weight": 1.0,
+              "n": [
+                8.815846541665451e-08,
+                1.0
+              ]
+            },
+            {
+              "node": "chesapeake_schooner_sails_sail",
+              "component": 1,
+              "style": "fore_aft_panel",
+              "vertices": 195,
+              "boundary": 52,
+              "movable": 72,
+              "max_weight": 1.0,
+              "n": [
+                2.889097849845257e-09,
+                1.0
+              ]
+            }
+          ]
         },
         {
           "node": "chesapeake_schooner_sails_sailbright",
           "mesh": 25,
           "primitive": 0,
           "material": "sailbright",
-          "status": "HOLD_ANCHOR_UNVERIFIED"
+          "status": "EXACT_MASK_CANDIDATE",
+          "components": [
+            {
+              "node": "chesapeake_schooner_sails_sailbright",
+              "component": 0,
+              "style": "fore_aft_triangle",
+              "vertices": 210,
+              "boundary": 57,
+              "movable": 152,
+              "max_weight": 1.0,
+              "n": [
+                0.13009420037269592,
+                0.9915016293525696
+              ]
+            }
+          ]
         }
       ],
       "default": "HOLD_NEVER_DEFORM",
-      "mixed": []
+      "mixed": [],
+      "source_sha256": "85038905ec043d98b054c47223cc4eb0d4bd785f174fe49475063ce72e3713d1",
+      "masked_sha256": "0597f26e3fc488f4a5641ebd6f5356045b738893ea23329f5db3634086d05428"
     },
     "manila_galleon": {
       "path": "assets/ships/manila_galleon.glb",
@@ -386,5 +710,15 @@
       "requested_asset_git_blob": null,
       "identity_equivalent": false
     }
-  ]
+  ],
+  "verified_native_fixture_ids": [
+    "caravel",
+    "carrack",
+    "nau",
+    "bermuda_sloop",
+    "new_england_ketch",
+    "atlantic_brigantine",
+    "chesapeake_schooner"
+  ],
+  "unverified_policy": "Other IDs and same-byte alias not independently native-tested; HOLD. Nau only named standalone cloth. All unknowns and combined surfaces HOLD."
 }
