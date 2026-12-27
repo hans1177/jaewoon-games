@@ -8940,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "7b414cf3e7cf9e9981450ccb1cd241abc948d44e02a7debabbe90e64ab058dfc",
-       "bytes": 285089
+       "sha256": "ae7bfc6fb13098ba2dd38d3cbed7892a0e201dba8f81df2aa071905ce8e08863",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "43dbfaac8ac03a45cddb5ae332ba4970d1fc06fbd1312dc5966c8fe4ec99adeb",
-       "bytes": 274869
+       "sha256": "c1991987d7792913d9d3784f303b1b72d07bdd55ca609f3e079ff9bc6c9db45c",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "15f7297675a42d5a4a249eb179b70801f03c2f6982818c89723146a666b36bdd",
-       "bytes": 277192
+       "sha256": "44489c4c752e77d5e5617a5f230b59ab1eb579e3e6c85037b87c4615dd741387",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "52143713838",
+     "runId": "52144716434",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8966,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "52143713838",
+     "runId": "52144716434",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8974,7 +8974,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "ad5f520ff8d191b6bc1e7df1accbaa0e9577d166",
+     "sourceRevision": "cd7755d5a2212493401b064ac6b34eed8d94d261",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8983,17 +8983,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "ae7bfc6fb13098ba2dd38d3cbed7892a0e201dba8f81df2aa071905ce8e08863",
-       "c1991987d7792913d9d3784f303b1b72d07bdd55ca609f3e079ff9bc6c9db45c",
-       "44489c4c752e77d5e5617a5f230b59ab1eb579e3e6c85037b87c4615dd741387"
+       "131d70da4ce352be8f55f6f502ae3c8c72a67296f7033b1405c48969897cef6e",
+       "71fc572be3341cbc5a4036965521f0077fb588d41263d4b3dd677603fe47132f",
+       "655d5e5ae636ca56f99cb0017135315f6a29998908824d8cad9c334b58bae02d"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "ae7bfc6fb13098ba2dd38d3cbed7892a0e201dba8f81df2aa071905ce8e08863",
-      "c1991987d7792913d9d3784f303b1b72d07bdd55ca609f3e079ff9bc6c9db45c",
-      "44489c4c752e77d5e5617a5f230b59ab1eb579e3e6c85037b87c4615dd741387"
+      "131d70da4ce352be8f55f6f502ae3c8c72a67296f7033b1405c48969897cef6e",
+      "71fc572be3341cbc5a4036965521f0077fb588d41263d4b3dd677603fe47132f",
+      "655d5e5ae636ca56f99cb0017135315f6a29998908824d8cad9c334b58bae02d"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9011,17 +9011,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ae7bfc6fb13098ba2dd38d3cbed7892a0e201dba8f81df2aa071905ce8e08863",
+       "sha256": "131d70da4ce352be8f55f6f502ae3c8c72a67296f7033b1405c48969897cef6e",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "c1991987d7792913d9d3784f303b1b72d07bdd55ca609f3e079ff9bc6c9db45c",
+       "sha256": "71fc572be3341cbc5a4036965521f0077fb588d41263d4b3dd677603fe47132f",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "44489c4c752e77d5e5617a5f230b59ab1eb579e3e6c85037b87c4615dd741387",
+       "sha256": "655d5e5ae636ca56f99cb0017135315f6a29998908824d8cad9c334b58bae02d",
        "bytes": 277258
       }
      ],
@@ -137119,7 +137119,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "52144716434",
+   "runId": "52145809203",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": {
     "runId": "52017026560",
