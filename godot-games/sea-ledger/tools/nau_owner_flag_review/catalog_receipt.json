@@ -44,5 +44,30 @@
   },
   "qa_log_sha256": "e07f7c9c1ceeea21ec6c953fa4be8302c74edd04a83ab14b5117527928897fb2",
   "dummy_renderer_shutdown_diagnostic": "Parameter m is null after freeing mesh; headless exit0, actual routing PASS; not clean zero-error runtime claim",
-  "limits": "Synthetic state uses exact source Nation ID set; no user save or live GameState accessed. Actual packed-game exported-file loader not tested. Common catalog is review-only pinned regional/port symbols, not official historical ensigns. No source model, mast anchor, geometry, physics, navigation, runtime, CI, merge changes."
+  "limits": "Synthetic state uses exact source Nation ID set; no user save or live GameState accessed. Actual packed-game exported-file loader not tested. Common catalog is review-only pinned regional/port symbols, not official historical ensigns. No source model, mast anchor, geometry, physics, navigation, runtime, CI, merge changes.",
+  "korean_symbol_native_sample": [
+    {
+      "label": "PC",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "sha256": "5ba2cdb473e68da5509fc11e1f6b522d594692da687de90c13ebe34e045aa0d2",
+      "native_exit_code": 0,
+      "all15_owner_checks_repeated": true,
+      "negative_guard_checks_repeated": 48
+    },
+    {
+      "label": "narrow_phone_viewport",
+      "dimensions": [
+        800,
+        360
+      ],
+      "sha256": "b731fc57e46e5e7953c1871cac16edcbda9ab387bcd102ad71b2d823aa1f3d39",
+      "native_exit_code": 0,
+      "all15_owner_checks_repeated": true,
+      "negative_guard_checks_repeated": 48
+    }
+  ],
+  "native_sample_visual_review": "Current provisional Korean coastal regional motif visible and seated on unchanged mast in both desktop and narrow viewport. Source stock mast cap gap unchanged. This is a Godot compatibility fixture, not mobile device/game play proof."
 }
