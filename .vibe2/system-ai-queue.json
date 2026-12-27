@@ -440237,6 +440237,74 @@
       },
       "createdAt": "2026-12-26T23:58:56.747Z",
       "updatedAt": "2026-12-27T00:28:31.484Z"
+    },
+    {
+      "id": "sys-qa-source-sync-4f3947d14628228c70e7ee69",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/beast.gd",
+        "godot-games/sea-ledger/scripts/explore.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/haggle_ui.gd",
+        "godot-games/sea-ledger/scripts/hunt_view.gd",
+        "godot-games/sea-ledger/scripts/life.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/map_ui.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/playtest_bot.gd",
+        "godot-games/sea-ledger/scripts/reveal_fx.gd",
+        "godot-games/sea-ledger/scripts/reward_scene.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/scripts/tongues.gd",
+        "godot-games/sea-ledger/tools/beasts/beast.py",
+        "godot-games/sea-ledger/tools/beasts/heads.py",
+        "godot-games/sea-ledger/tools/beasts/shot.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a861c6a9a0b9e9e6947a810f367432a09c3c1d06",
+        "qa-auto-source-head:e3b703d6ebcbf86dd7334cc9b42211521b4d018a",
+        "qa-auto-source-blob:09e09c3b8f73d2d41be5a37bb0690a1e731dbeb7:godot-games/sea-ledger/scripts/beast.gd",
+        "qa-auto-source-blob:d91c7afe3a35fb1d7e387b1ebbb25137f3ce1ed0:godot-games/sea-ledger/scripts/explore.gd",
+        "qa-auto-source-blob:b8598ad38c5454c0fa52bc16610ac9666ba69559:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:ba91bd504c742a0abbcc4d5780d5fd8f96b47506:godot-games/sea-ledger/scripts/haggle_ui.gd",
+        "qa-auto-source-blob:12ac8405c4aa6ee99bc40c7c595e08366c2f03a2:godot-games/sea-ledger/scripts/hunt_view.gd",
+        "qa-auto-source-blob:4665b193cf88c3972ceddf995e7d70b3f057eeeb:godot-games/sea-ledger/scripts/life.gd",
+        "qa-auto-source-blob:5393774707c353a7b65b49a5f0cc4909085b21c2:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:bfd13ebfb12bcfabeb865400dd674ca7c6d3a46d:godot-games/sea-ledger/scripts/map_ui.gd",
+        "qa-auto-source-blob:710babe87a3854b6cb965f46a6941cbd79244c22:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:336168ae4fad1d456fdb4fcea2fdec4816f8e9b6:godot-games/sea-ledger/scripts/playtest_bot.gd",
+        "qa-auto-source-blob:8b1a94e2515e6933c9a27538ea5754e2523cdfdc:godot-games/sea-ledger/scripts/reveal_fx.gd",
+        "qa-auto-source-blob:00bc54b26ac9ff342795eca81177cab7069886f2:godot-games/sea-ledger/scripts/reward_scene.gd",
+        "qa-auto-source-blob:3c0de6a54851a54cefc5b9103b6ba40f228c1d81:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:194cfa5ab1d1b0d4da16766e2cc2dc7d93fb0362:godot-games/sea-ledger/scripts/tongues.gd",
+        "qa-auto-source-blob:8d363eb6d1832ce292eb3e948463121e5ab65d6d:godot-games/sea-ledger/tools/beasts/beast.py",
+        "qa-auto-source-blob:37198e1221df62aeca03d5921347b2a13c09049a:godot-games/sea-ledger/tools/beasts/heads.py",
+        "qa-auto-source-blob:3f74f57f8c7b88b03248d95ab518f56d43f80c9a:godot-games/sea-ledger/tools/beasts/shot.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -442591,6 +442659,11 @@
       "createdAt": "2026-12-24T06:33:15.000Z"
     },
     {
+      "runId": "51527593062",
+      "head": "eb508ea70585d74921daf9f5e68439d1861be418",
+      "createdAt": "2026-12-24T06:33:18.000Z"
+    },
+    {
       "runId": "51528941264",
       "head": "2e70c2b1493031cc2d0f567bb749615eed7c7a92",
       "createdAt": "2026-12-24T06:42:09.000Z"
@@ -443704,6 +443777,11 @@
       "runId": "52026375862",
       "head": "6ff2cff6f7c9c612a5c4d872639ac00dbf2c4bb8",
       "createdAt": "2026-12-26T23:40:58.000Z"
+    },
+    {
+      "runId": "52037432594",
+      "head": "e3b703d6ebcbf86dd7334cc9b42211521b4d018a",
+      "createdAt": "2026-12-27T01:21:59.000Z"
     }
   ]
 }
