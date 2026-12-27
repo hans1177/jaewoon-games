@@ -1,0 +1,143 @@
+{
+  "reviewed_main": "d4f31776f3f93f4837dae0060dd11475be4c87c8",
+  "engine": "Godot 4.3.stable.official.77dcf97d8",
+  "source_paths": {
+    "project": "8e5ed42969db5566d01b0275c87e409e2f728588",
+    "main": "2d8d1b7750995e2bd92e49076d51b8482bebf4dc",
+    "ship_feel": "a3e6e0b7410eebb742bc0e36756973458c1a3b73",
+    "ship_paint": "f821c239b27a8e5a6ca01dd8132f19a3874ca142",
+    "ship_skin": "aa300199949cab24f454eeb5d9fd9e8f6c069a7d",
+    "sea_battle_view": "8e359f4d679a6037d77e20f74959f7e9fd526035",
+    "caravel": "ca48d571ed495fccd2f5fe4b936987d7ee3b256f",
+    "caravel_import": "8b856185a836e03a4d96800d27332d35923aa264"
+  },
+  "maps": [
+    {
+      "path": "assets/env/one_wood_n.webp",
+      "source_blob": "cf45d19b593d48c832c2b1e639a2fab8b247ee61",
+      "import_blob": "75473dc88941e7599e69f682626b9926b79de0c1",
+      "proposed_changes": {
+        "mipmaps/generate": [
+          false,
+          true
+        ],
+        "compress/normal_map": [
+          0,
+          1
+        ]
+      },
+      "native": {
+        "size": [
+          512,
+          512
+        ],
+        "format": "RGB8",
+        "class": "CompressedTexture2D",
+        "mips": [
+          0,
+          9
+        ],
+        "decoded_bytes": [
+          786432,
+          1048575
+        ]
+      }
+    },
+    {
+      "path": "assets/env/one_cloth.webp",
+      "source_blob": "d49e68e76892299474e563f7592e6ca50d3e66c7",
+      "import_blob": "7828fb8b6c4adf56303f1b406ae316b805edb077",
+      "proposed_changes": {
+        "mipmaps/generate": [
+          false,
+          true
+        ]
+      },
+      "native": {
+        "size": [
+          512,
+          512
+        ],
+        "format": "RGB8",
+        "class": "CompressedTexture2D",
+        "mips": [
+          0,
+          9
+        ],
+        "decoded_bytes": [
+          786432,
+          1048575
+        ]
+      }
+    },
+    {
+      "path": "assets/env/one_cloth_n.webp",
+      "source_blob": "df7e48b0cc5c5f5c43a37585e91e1531dcb6d57c",
+      "import_blob": "277ab5ba22033202fe7aa1405b148faf560e612a",
+      "proposed_changes": {
+        "mipmaps/generate": [
+          false,
+          true
+        ],
+        "compress/normal_map": [
+          0,
+          1
+        ]
+      },
+      "native": {
+        "size": [
+          512,
+          512
+        ],
+        "format": "RGB8",
+        "class": "CompressedTexture2D",
+        "mips": [
+          0,
+          9
+        ],
+        "decoded_bytes": [
+          786432,
+          1048575
+        ]
+      }
+    },
+    {
+      "path": "assets/env/one_wood.webp",
+      "source_blob": "fcc2f9a854fc6a697a7a4b1d4a2b2c8936c0c184",
+      "import_blob": "6c3460d2c8f01cd8d8d224fb302e2338e89bcd5e",
+      "proposed_changes": {
+        "mipmaps/generate": [
+          false,
+          true
+        ]
+      },
+      "native": {
+        "size": [
+          512,
+          512
+        ],
+        "format": "RGB8",
+        "class": "CompressedTexture2D",
+        "mips": [
+          0,
+          9
+        ],
+        "decoded_bytes": [
+          786432,
+          1048575
+        ]
+      }
+    }
+  ],
+  "total_decoded_bytes": {
+    "before": 3145728,
+    "after": 4194300,
+    "delta": 1048572
+  },
+  "caravel_import_surfaces": {
+    "before": 31,
+    "after": 31,
+    "pbr_normal_roughness": 0
+  },
+  "scope": "Isolated true Godot 4.3 import and native resource inspection; no source binary changed; no live game, mobile, visual high/low result or GPU memory measurement."
+}
