@@ -366,7 +366,7 @@ var facts: Control
 func _facts() -> void:   # 위 가운데: 몇 번째 무리 / 남은 적 / 이번 목표
 	if is_instance_valid(facts): facts.queue_free()
 	var alive := foes.filter(func(e): return not e.ac.dead).size()
-	var a: String = {"speed": "≤%ds" % int(aim.limit), "untouched": "≥70%", "weak": "%d/5" % int(aim.weak), "boss": "1st"}[aim.kind]
+	var a: String = {"speed": "%ds" % int(aim.limit), "untouched": "70%+", "weak": "%d/5" % int(aim.weak), "boss": "1st"}[aim.kind]
 	facts = UISkin.facts([["swords", "%d/%d" % [wave, waves]], ["mask", "×%d" % alive], ["star", ""], [{"speed": "day", "untouched": "hull", "weak": "find", "boss": "flag"}[aim.kind], a]], true)
 	facts.alignment = FlowContainer.ALIGNMENT_CENTER
 	add_child(facts)
