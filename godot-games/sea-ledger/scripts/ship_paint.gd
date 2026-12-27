@@ -27,7 +27,13 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 			n.shader = _sh
 			n.set_shader_parameter("tint", o.albedo_color)
 			if o.albedo_texture:
-				n.set_shader_parameter("skin", o.albedo_texture)
+				# _fix_roblox_colors adds triplanar texture to untextured source meshes.
+				# Our skin shader already uses object-space grain; do not sample this generated map with missing UV.
+				var source := mi.mesh.surface_get_material(i)
+				var missing_uv := mi.mesh is ArrayMesh and ((mi.mesh as ArrayMesh).surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV) == 0
+				var injected := source is StandardMaterial3D and source != o and (source as StandardMaterial3D).albedo_texture == null and o.uv1_triplanar and missing_uv and o.albedo_texture.resource_path in ["res://assets/env/one_wood.webp", "res://assets/env/one_cloth.webp", "res://assets/env/one_stone.webp", "res://assets/env/one_plaster.webp"]
+				if not injected:
+					n.set_shader_parameter("skin", o.albedo_texture)
 			n.set_shader_parameter("vcol", o.vertex_color_use_as_albedo)
 			n.set_shader_parameter("srgb_v", o.vertex_color_is_srgb)
 			for k in ["wood", "cloth"]:
