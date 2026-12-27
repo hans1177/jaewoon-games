@@ -97,7 +97,7 @@
 
 ## 인물 초상·깃발 (2026-12-26)
 - `assets/portraits/hero·crew·npc/*.webp` 376장: 로블록스판 원본 초상(PROJECT_ORIGINAL_ART, 오너 제공)을 `tools/portraits.py` 가 크기만 줄여 옮김. 원본 옆 license.json 이 출처 정본. **AI 도움으로 만든 그림이 섞여 있어 Steam AI 공개 대상.**
-- `assets/ui/flags/*.png` 15장: `tools/flag_kit.py` 가 직접 그림. 외부 그림·AI 생성 아님. 1517년 근거가 없는 나라는 민무늬.
+- `assets/ui/flags/*.png` 15장: `tools/flag_kit.py`가 직접 제작. 외부 그림·AI 생성 아님. 1517년 정식 국기 근거가 부족했던 6곳(오스만·스와힐리·말라바르·명나라·조선·누에바 에스파냐 ID)은 창작 항구/문화 표식으로 구분(공식 국가기 복원 아님). 기존 나머지 9장 유지. 근거·검토는 `tools/flag_regional_seals_receipt.md`.
 
 ## 동물·무기·배·도감 그림 (2026-12-26)
 - `assets/animals/zoo_*.glb` 물고기 6종: 로블록스판 원본(PROJECT_ORIGINAL_ART 또는 CC0)을 `tools/animals.py` 가 그림 크기만 줄여 옮김. 원본 옆 license.json 이 정본. 뭍짐승·괴물은 품질 불합격으로 싣지 않음.
