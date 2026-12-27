@@ -585,6 +585,7 @@ func _port_tab() -> void:
 			eb.append(_btn(L.t("EX2_F_" + fk.to_upper(), {"s": qt.score, "fee": qt.fee}), "gold" if fk == "specimen" else "ink", AX.expo_block(port_id, fk).is_empty(), func(): return AX.expo(fk), 200))
 		var why: Array = AX.expo_block(port_id)
 		_card(L.t("EX2_HEAD"), L.t("EX2_HELP") + ("\n" + L.t(why[0], why[1]) if not why.is_empty() else ""), eb, UISkin.icon("flag"))
+	if GS.Race.live: _world_cards()
 	# 길드 허가증
 	var q: Dictionary = GS.permit_quest(port_id)
 	if not q.is_empty():
@@ -1581,6 +1582,7 @@ func _people_tab() -> void:
 		_card("%d · %s" % [int(he.year), str(he.title)], str(he.text), [_btn(L.t("ST_MEET"), "gold", true, func(): _play(StoryScene.of_history(he)); return ["", {}])], UISkin.icon("book"), Color(0.20, 0.33, 0.52))
 	for e in Saga.stories_here():
 		_card(str(e.title), str(e.npc) + (" · " + str(e.chapter) if e.get("chapter") != null else ""), [_btn(L.t("ST_MEET"), "gold", true, func(): _play(StoryScene.of_story(e)); return ["", {}])], Faces.npc(str(e.npc), port_id, " ".join(e.lines)), Color(0.86, 0.60, 0.16))
+	_voyager_cards()
 	# 동료
 	list.add_child(_label(L.t("CR_HEAD", {"n": GS.saga.companions.size(), "max": Saga.slots()}), 18, INK_SOFT))
 	if not GS.saga.companions.is_empty():
@@ -2000,6 +2002,32 @@ func _flow(items: Array) -> void:
 		b.custom_minimum_size.y = (52 if tab == "life" else 40) if _narrow() else 46
 		UISkin.flat_skin(b, "ink" if it[1] else "paper")
 		f.add_child(b)
+
+## 재해 구호와 큰 건물(박물관·천문대·연구소·미술관·학술원)
+func _world_cards() -> void:
+	var W = GameState.World
+	for a in W.active():
+		if W.region() != str(a.reg): continue
+		var e: Dictionary = W.event(str(a.id))
+		var id := int(a.wid)
+		var body := (str(e.text).replace("{r}", W.reg_name(str(a.reg))) + "\n" if L.lang == "ko" else "") + L.t("WL_LEFT", {"n": int(a.end) - GameState.day}) + " · " + L.t("WL_GOODS_UP" if float(e.mult) > 1.0 else "WL_GOODS_DOWN", {"l": ", ".join((e.goods as Array).map(func(g): return GameState.good_name(str(g))))})
+		_card(W.title(e, str(a.reg)), body, [_btn(L.t("WL_AID", {"n": W.AID}), "gold", GameState.coins >= W.AID, func(): return W.aid(id), 170)] if W.can_aid(a) else [], UISkin.icon("flag"), Color(0.70, 0.20, 0.14) if a.bad else Color(0.62, 0.48, 0.16))
+	var A = GameState.Academy
+	if GameState.harbor_level(port_id) < 2: return
+	for q in A.BIG:
+		var bid := str(q[0])
+		var why: Array = A.big_block(port_id, q)
+		var has: bool = A.built(port_id, bid)
+		_card(L.t("BG_" + bid.to_upper()), L.t("BG_T_" + bid.to_upper()) + ("" if why.is_empty() else "\n" + L.t(why[0], why[1])),
+			[] if has else [_btn(L.t("BG_BUILD", {"n": _commas(int(q[1]))}), "gold", why.is_empty(), func(): return A.build(bid), 170)], UISkin.icon("book"), Color(0.62, 0.48, 0.16) if has else Color(0, 0, 0, 0))
+
+## 이 항구에 머무는 항해자들
+func _voyager_cards() -> void:
+	var W = GameState.World
+	for v in W.here():
+		var id := str(v.id)
+		var flag := "res://assets/ui/flags/%s.png" % str(v.power)
+		_card(W.v_name(v) + " · " + W.role(v), L.t("WL_KNOWN" if W.met(v) else "WL_STRANGER"), [_btn(L.t("WL_GREET"), "gold", true, func(): return W.greet(id), 130)], load(flag) if ResourceLoader.exists(flag) else UISkin.icon("crew"), Color(0.70, 0.20, 0.14) if v.get("rival", false) else Color(0.20, 0.33, 0.52))
 
 func _academy_card() -> void:
 	var AC = GameState.Academy

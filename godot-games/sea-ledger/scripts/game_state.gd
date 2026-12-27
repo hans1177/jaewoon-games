@@ -14,6 +14,7 @@ const Refit = preload("res://scripts/refit.gd")
 const Tongues = preload("res://scripts/tongues.gd")
 const Race = preload("res://scripts/nation_race.gd")
 const Ties = preload("res://scripts/nation_ties.gd")
+const World = preload("res://scripts/world_life.gd")
 const Academy = preload("res://scripts/academy.gd")
 const Diplo = preload("res://scripts/diplomacy.gd")
 const Post = preload("res://scripts/post.gd")
@@ -168,11 +169,11 @@ func stock_mult(pid: String, gid: String) -> float:
 	return float(stock.get(pid + ":" + gid, 1.0))
 
 func buy_price(pid: String, gid: String) -> int:
-	return TradeMath.get_price(pid, gid, stock_mult(pid, gid), Saga.price_mult(pid, gid))
+	return TradeMath.get_price(pid, gid, stock_mult(pid, gid), Saga.price_mult(pid, gid) * World.war_mult(pid, gid) * Academy.supply_mult(pid, gid))
 
 func sell_price(pid: String, gid: String) -> int:
 	var bonus := float(data.get("Nations", {}).get(nation_id, {}).get("sellBonus", 0.0)) + title_bonus() + harbor_sell_bonus(pid) + rep_bonus(pid) + Careers.sell_bonus(int(careers.trade.level)) + order_sell_bonus(pid) + Saga.perk("sellBonus")
-	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus), Saga.price_mult(pid, gid) * Saga.people_goods(gid))
+	return TradeMath.sell_price(pid, gid, stock_mult(pid, gid), TradeMath.sell_rate(bonus), Saga.price_mult(pid, gid) * World.war_mult(pid, gid) * Saga.people_goods(gid))
 
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
 

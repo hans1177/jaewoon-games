@@ -91,6 +91,13 @@ done = 0
 counts = {'failed': 0, 'timeout': 0, 'skip_image': 0, 'skip_budget': 0}
 budget = float(os.environ.get('AI_TEAM_BUDGET_SEC', '1800'))
 t0 = time.monotonic()
+# [글쓰기부] 돌 때마다 차례로 몇 건씩: 나라 × 할 일. 말풍선 초안일 뿐, 고르는 건 총괄·대행
+w = team.get('writing')
+if w:
+    jobs = [(k, n) for k in w['kinds'] for n in w['nations']]
+    k0 = int(os.environ.get('GITHUB_RUN_NUMBER', '0') or 0) * w['per_run']
+    team['departments'] = [{'id': 'write', 'name': f"글쓰기부 · {n[0]} · {k['name']}", 'image': w['image'], 'max': 700, 'prompt': k['prompt'].replace('{나라}', n[0]).replace('{항구}', n[1]) + w['rules']}
+                           for k, n in (jobs[(k0 + i) % len(jobs)] for i in range(w['per_run']))] + team['departments']
 for d in team['departments']:
     img = os.path.join(shots, d['image'])
     if not os.path.isfile(img):
@@ -109,7 +116,7 @@ for d in team['departments']:
     ask = d['prompt'] + past_lessons(d)
     try:
         r = subprocess.run([cli, '-m', os.path.join(mdir, 'model.gguf'), '--mmproj', os.path.join(mdir, 'mmproj.gguf'),
-                            '--image', img, '-p', ask, '-n', '320', '-t', str(os.cpu_count() or 2), '--temp', '0.3'],
+                            '--image', img, '-p', ask, '-n', str(d.get('max', 320)), '-t', str(os.cpu_count() or 2), '--temp', '0.3'],
                            capture_output=True, text=True, errors='replace', timeout=timeout, env=env)
         if r.returncode == 0:
             text = answer_text(r.stdout, ask)
