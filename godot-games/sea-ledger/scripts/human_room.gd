@@ -128,6 +128,21 @@ func _aim(k: float) -> void:
 	cam.position = Vector3(0, lerpf(1.12, 1.64 * h, z), lerpf(4.1 if not nar else 4.0, 1.62, z))
 	cam.look_at(Vector3(0, lerpf(0.90 * h, 1.60 * h, z), 0))
 	cam.h_offset = lerpf(0.12, 0.045, z)
+	cam.v_offset = 0.0
+	if nar and z < 1.0:
+		# Bottom row consumes touch_min + 8 logical px; keep a further 8 px
+		# of clear space above it. Perspective framing only, not model scale.
+		var view_h := get_viewport_rect().size.y
+		if view_h > 0.0:
+			var reserve := minf(touch_min + 16.0, view_h * 0.4)
+			var safe_ratio := (view_h - reserve) / view_h
+			var fit := lerpf(1.0, safe_ratio / maxf(1.0, h), 1.0 - z)
+			var half_tan := tan(deg_to_rad(cam.fov * 0.5)) / fit
+			cam.fov = rad_to_deg(2.0 * atan(half_tan))
+			# Shift the projected center up by half the reserved UI height;
+			# the full-body perspective radius is measured at the target plane.
+			var target := Vector3(0, lerpf(0.90 * h, 1.60 * h, z), 0)
+			cam.v_offset = -cam.position.distance_to(target) * half_tan * reserve / view_h * (1.0 - z)
 	man.rotation.y = yaw
 
 
