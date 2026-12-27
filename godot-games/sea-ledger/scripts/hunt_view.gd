@@ -422,8 +422,50 @@ func _loose(o: Vector3, dir: Vector3) -> void:   # 화살을 놓는다
 	var u := clampf(hold / 0.85, 0.35, 1.0) if arm == "bow" else 1.0
 	var n := _arrow_mesh(0.62 if arm == "bow" else 0.36)
 	ex.add_child(n)
+	n.scale = Vector3.ONE * 2.4   # 날아가는 화살이 눈에 보이게
+	var tail := MeshInstance3D.new()   # 뒤로 남는 바람 자국
+	var tm := StandardMaterial3D.new()
+	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tm.vertex_color_use_as_albedo = true
+	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	tail.mesh = ImmediateMesh.new()
+	tail.material_override = tm
+	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tail.custom_aabb = AABB(Vector3.ONE * -300.0, Vector3.ONE * 600.0)
+	ex.add_child(tail)
+	n.set_meta("tail", tail)
+	# 눈에서가 아니라 활에서 떠난 것처럼: 활 아래에서 시작해 겨눈 줄로 모인다(맞는 셈은 그대로)
+	var iv: Basis = ex.global_basis.inverse()
+	n.set_meta("off", iv * (cam.global_basis.x * -0.06 - cam.global_basis.y * 0.42))
+	n.set_meta("path", [o + dir * 0.6 + n.get_meta("off")])
+	Sfx.play("loose", 2.0)
 	arrows.append({"n": n, "p": o + dir * 0.6 + Vector3(0, -0.04, 0), "v": dir * float(a.v) * u, "t": 0.0, "g": float(a.drop)})
 
+
+func _tail(n: Node3D, p: Vector3) -> void:
+	var l: Array = n.get_meta("path")
+	l.append(p)
+	if l.size() > 14: l.pop_front()
+	var im: ImmediateMesh = n.get_meta("tail").mesh
+	im.clear_surfaces()
+	if l.size() < 2: return
+	var eye: Vector3 = ex.to_local(cam.global_position)
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in l.size():
+		var k := float(i) / (l.size() - 1)
+		var dir: Vector3 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized()
+		var sd := dir.cross((eye - l[i]).normalized()).normalized() * (0.022 + 0.0050 * eye.distance_to(l[i])) * k
+		for q in [sd, -sd]:
+			im.surface_set_color(Color(1.0, 0.96, 0.84, 0.80 * k))
+			im.surface_add_vertex(l[i] + q)
+	im.surface_end()
+
+func _tail_end(n: Node3D) -> void:
+	var tl: MeshInstance3D = n.get_meta("tail")
+	var tw := tl.create_tween()
+	tw.tween_property(tl, "transparency", 1.0, 0.35)
+	tw.tween_callback(tl.queue_free)
 
 func _fly(d: float) -> void:
 	for w in arrows.duplicate():
@@ -432,15 +474,20 @@ func _fly(d: float) -> void:
 		w.p += w.v * d
 		w.t += d
 		var seg: Vector3 = w.p - p0
-		w.n.position = w.p
+		var seen: Vector3 = w.p + (w.n.get_meta("off") as Vector3) * (1.0 - smoothstep(0.0, 0.55, float(w.t)))
+		w.n.position = seen
+		_tail(w.n, seen)
 		w.n.look_at(ex.to_global(w.p + w.v), Vector3.UP if absf(w.v.normalized().y) < 0.95 else Vector3.RIGHT)
 		var hit := _aimed(ex.to_global(p0), seg.normalized(), seg.length())
 		if not hit.is_empty():
 			arrows.erase(w)
-			w.n.queue_free()
+			_tail_end(w.n)
+			w.n.global_position = ex.to_global(p0 + seg.normalized() * float(hit.d if hit.has("d") else seg.length()))
+			w.n.reparent(hit.b.n)   # 맞은 자리에 꽂혀 함께 움직인다
 			_hit(hit.b, hit.head)
 		elif w.p.y < ex.ground(w.p.x, w.p.z) or w.t > 4.0:   # 땅에 꽂혀 남는다. 가까이 떨어지면 짐승이 고개를 든다
 			arrows.erase(w)
+			_tail_end(w.n)
 			_say(L.t("HV_MISS"))
 			Sfx.play("drop", -10.0, 1.4)
 			for b in beasts:

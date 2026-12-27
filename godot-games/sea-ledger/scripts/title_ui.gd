@@ -13,6 +13,7 @@ var btn_new: Button
 var btn_cont: Button
 var btn_set: Button
 var settings: PanelContainer
+var gf_btn: Button
 var vol_lbls := {}
 var col: VBoxContainer
 var menu_scroll: ScrollContainer
@@ -593,6 +594,10 @@ func _build_settings() -> void:
 			_refresh_settings())
 		quality_grid.add_child(b)
 		q_btns[q] = b
+	gf_btn = UISkin.button("", "gold", Vector2(0, 60))
+	gf_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gf_btn.pressed.connect(func(): add_child(load("res://scripts/gfx_panel.gd").new()))
+	v.add_child(gf_btn)
 	for k in ["vol_music", "vol_sfx"]:   # 음악·효과음 크기
 		var l := _label(18, Color(0.25, 0.14, 0.06), 0)
 		v.add_child(l)
@@ -618,6 +623,7 @@ func _refresh_settings() -> void:
 	q_lbl.text = L.t("SET_QUALITY")
 	vol_lbls.vol_music.text = L.t("SET_MUSIC")
 	vol_lbls.vol_sfx.text = L.t("SET_SFX")
+	gf_btn.text = L.t("GF_HEAD")
 	q_btns["high"].text = L.t("SET_Q_HIGH")
 	q_btns["low"].text = L.t("SET_Q_LOW")
 	var cur_q: String = L._load_settings().get("quality", "high")
