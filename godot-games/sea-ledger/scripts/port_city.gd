@@ -9,7 +9,8 @@ const Arch = preload("res://scripts/port_arch.gd")
 const Land = preload("res://scripts/port_land.gd")
 
 
-static func build(root: Node3D, pid: String, country: String, region: String, center: Vector3, low: bool) -> void:
+static var force := 0   # 촬영용 발전 단계
+static func build(root: Node3D, pid: String, country: String, region: String, center: Vector3, low: bool, level := 0) -> void:
 	var sp: Dictionary = Land.spec(pid)
 	var flat: bool = sp.form in ["flat", "dune"]
 	var arch: String = Arch.style_of(pid, country, region)
@@ -22,7 +23,18 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 	var peak := rng.randf_range(26.0, 62.0) if not flat else rng.randf_range(5.0, 9.0)
 	var rough := 16.0 if not flat else 3.0
 	var skew := rng.randf_range(-140.0, 140.0)
+	var real := Land.relief(pid)
 	var hf := func(x: float, z: float) -> float:   # z: 부두 뒤로 갈수록 +
+		if not real.is_empty():   # 실제 지형: 부두 둘레만 고르고, 옆과 뒤는 잰 대로
+			var up2 := smoothstep(4.0, 78.0, z)
+			var mid := smoothstep(205.0, 150.0, absf(x))
+			var e: float = Land.lift(real, x, z)
+			var small := nz.get_noise_2d(x * 2.0, z * 2.0) * 2.2 * up2
+			var town := 2.2 + maxf(e, 0.0) * lerpf(0.55, 1.0, smoothstep(120.0, 260.0, z)) * smoothstep(4.0, 130.0, z) + small
+			var wild := e + 1.6 + small if e > 0.0 else e
+			var h2 := lerpf(wild, town, maxf(mid, 0.0) if e < 1.0 else maxf(mid, 1.0 - smoothstep(-20.0, 30.0, z)))
+			h2 = lerpf(-7.0, h2, smoothstep(-26.0, 2.0, z + nz.get_noise_2d(x * 3.0, 7.0) * 12.0))
+			return h2 if absf(x) < 400.0 else lerpf(h2, minf(h2, 6.0), smoothstep(400.0, 440.0, absf(x)))
 		var side := smoothstep(430.0, 150.0, absf(x))
 		var up := smoothstep(0.0, 230.0, z)
 		var hill := exp(-pow((x - skew) / 210.0, 2.0)) * peak + peak * 0.35
@@ -37,8 +49,9 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 	leaves.shader = load("res://shaders/foliage.gdshader")
 	leaves.set_shader_parameter("leaves", load("res://assets/env/leaves.png"))
 	var ground := Land.terrain_mat(sp)
-	_terrain(city, hf, Land.VEG[sp.veg], nz, low, ground)
-	_houses(city, hf, arch, rng, low)
+	var now := clampi(force if force > 0 else (GameState.harbor_level(pid) if level < 1 else level), 1, 5)
+	_terrain(city, hf, Land.VEG[sp.veg], nz, low, ground, plots(pid, now), now)
+	_houses(city, hf, arch, rng, low, pid, now)
 	Land.plants(city, hf, sp, rng, low, leaves)
 	Land.rocks(city, sp, rng, low, ground)
 	_icon(city, hf, arch, skew)
@@ -65,6 +78,17 @@ static func _photo(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("nrm", load("res://assets/env/mat_normal.webp"))
 
 
+## 5단계 광장 무늬(shaders/stone_blocks.gdshader motif)와 고장 흙빛
+const MOTIF := {"iberia": 0, "hansa": 1, "venice": 1, "timber": 1, "korea": 2, "japan": 2, "china": 2, "lingnan": 2, "minnan": 2, "annam": 2, "ottoman": 3, "levant": 3, "maghreb": 3, "yemen": 3, "gulf": 3, "haveli": 3, "swahili": 4, "malay": 4, "kerala": 4, "siam": 4, "hut": 4, "taino": 4, "colonial": 0}
+static func ground_motif(pid: String, country: String, region: String) -> int:
+	return int(MOTIF.get(Arch.style_of(pid, country, region), 5))
+static func earth_of(country: String, region: String) -> Color:   # 붉은 땅·모래땅·검은 땅
+	if region in ["west_africa", "south_asia", "southeast_asia"] or country in ["malabar"]: return Color(0.48, 0.27, 0.17)
+	if region in ["red_sea", "east_africa"]: return Color(0.58, 0.47, 0.33)
+	if region == "north_sea": return Color(0.30, 0.25, 0.20)
+	return Color(0.42, 0.33, 0.24)
+
+
 static func _mat(rough := 0.92) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
@@ -74,7 +98,12 @@ static func _mat(rough := 0.92) -> StandardMaterial3D:
 	return m
 
 
-static func _terrain(city: Node3D, hf: Callable, st: Dictionary, nz: FastNoiseLite, low: bool, tm: ShaderMaterial) -> void:
+static func _terrain(city: Node3D, hf: Callable, st: Dictionary, nz: FastNoiseLite, low: bool, tm: ShaderMaterial, lots := [], lv := 3) -> void:
+	var pave: float = [0.0, 0.0, 0.22, 0.55, 0.8, 1.0][lv]   # 돌길은 자란 만큼, 집 앞에만
+	var near := {}
+	for q: Array in lots:
+		for a in range(-2, 3):
+			for b in range(-1, 3): near[Vector2i(int(floor(float(q[0]) / 8.0)) + a, int(floor(float(q[1]) / 8.0)) + b)] = true
 	var nx := 74 if low else 170
 	var ny := 32 if low else 72
 	var s := SurfaceTool.new()
@@ -90,6 +119,7 @@ static func _terrain(city: Node3D, hf: Callable, st: Dictionary, nz: FastNoiseLi
 			# 집 줄 사이는 돌길(알파)
 			var road := smoothstep(4.5, 7.5, absf(fposmod(z - bend(x) - 4.0, 21.0) - 10.5))
 			c.a = clampf((1.0 - road * 0.75) * smoothstep(230.0, 150.0, absf(x) + z * 0.35) * smoothstep(225.0, 190.0, z), 0.0, 1.0)
+			if not lots.is_empty(): c.a *= pave if near.has(Vector2i(int(floor(x / 8.0)), int(floor(z / 8.0)))) else 0.0
 			s.set_color(c)
 			s.add_vertex(Vector3(x, h, -z))
 	for j in ny:
@@ -156,7 +186,20 @@ static func _multi(parent: Node3D, mesh: Mesh, xf: Array, tint: Array, mat: Mate
 	parent.add_child(n)
 
 
-static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool) -> void:
+## 항구 필지(data/port_plots.json). 발전 단계까지 선 것만
+static var _plots := {}
+static func plots(pid: String, level: int) -> Array:
+	if _plots.is_empty() and FileAccess.file_exists("res://data/port_plots.json"): _plots = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_plots.json"))
+	if not _plots.get("ports", {}).has(pid): return []
+	return (_plots.ports[pid].lots as Array).filter(func(q): return int(q[4]) <= level)
+
+## 건물 → 이미 있는 꼴(없으면 "" = 그 고장 집). 새 꼴이 생기면 여기에 잇는다
+const KIND := {"industry_43": "shipyard", "industry_44": "shipyard", "public_59": "fort", "food_03": "warehouse", "food_11": "warehouse", "c_27": "warehouse", "c_25": "warehouse", "c_31": "warehouse", "industry_47": "warehouse", "c_16": "icon", "c_17": "icon", "c_18": "icon", "c_19": "icon", "c_20": "icon", "c_21": "icon", "food_01": "windmill", "c_29": "windmill"}
+static func spot_kind(b: int) -> String:
+	return str(KIND.get(str(_plots.buildings[b]), "")) if b >= 0 else ""
+
+
+static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool, pid := "", level := 3) -> void:
 	var kinds := 5 if low else 9
 	var meshes: Array = []
 	var xf: Array = []
@@ -165,22 +208,35 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 		meshes.append(Arch.house(arch, rng))
 		xf.append([])
 		tint.append([])
-	for r in 10:
-		var z0 := 4.0 + r * 21.0
-		var z := z0
-		var x := -190.0 + rng.randf() * 12.0 + r * 4.0
-		while x < 190.0 - r * 6.0:
-			x += rng.randf_range(14.5, 18.5) + (9.0 if rng.randf() < 0.16 else 0.0)   # 가끔 골목
-			z = z0 + bend(x)
-			var h: float = hf.call(x, z)
-			var keep := 0.96 - absf(x) / 330.0 - r * 0.045
-			if h < 2.0 or rng.randf() > keep or (r < 2 and x > 72.0 and x < 124.0):   # 상징 건물 자리는 비움
-				continue
-			var k := rng.randi() % kinds
-			var b := Basis(Vector3.UP, deg_to_rad(rng.randf_range(-7, 7)) - atan(cos(x * 0.021) * 0.126 + cos(x * 0.047 + 1.3) * 0.141) * -1.0) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.85, 1.12))
-			xf[k].append(Transform3D(b, Vector3(x, h + 0.2, -z)))
-			var t := rng.randf_range(0.86, 1.0)
-			tint[k].append(Color(t, t * rng.randf_range(0.97, 1.0), t * rng.randf_range(0.93, 1.0)))
+	var lots := plots(pid, level)
+	for q: Array in lots:   # 필지 설계(tools/port_plots.py): [x, 깊이, 너비, 구역, 단계, 건물, 돌림]
+		if spot_kind(int(q[5])) != "" or int(q[1]) < 3: continue   # 창고·조선소·사원은 _facilities·_icon 이 세운다
+		var px := float(q[0])
+		var pz := float(q[1])
+		var py: float = hf.call(px, pz)
+		if py < 1.5: continue
+		var kk := rng.randi() % kinds
+		var sc := clampf(float(q[2]) / 14.0, 0.72, 1.35) * (1.12 if int(q[5]) >= 0 else 1.0)
+		xf[kk].append(Transform3D(Basis(Vector3.UP, deg_to_rad(-float(q[6]) + rng.randf_range(-2, 2))) * Basis.from_scale(Vector3(sc, lerpf(sc, 1.0, 0.4), minf(sc, 1.05))), Vector3(px, py + 0.2, -pz - 5.0)))
+		var tt := rng.randf_range(0.86, 1.0)
+		tint[kk].append(Color(tt, tt * rng.randf_range(0.97, 1.0), tt * rng.randf_range(0.93, 1.0)))
+	if lots.is_empty():
+		for r in 10:
+			var z0 := 4.0 + r * 21.0
+			var z := z0
+			var x := -190.0 + rng.randf() * 12.0 + r * 4.0
+			while x < 190.0 - r * 6.0:
+				x += rng.randf_range(14.5, 18.5) + (9.0 if rng.randf() < 0.16 else 0.0)   # 가끔 골목
+				z = z0 + bend(x)
+				var h: float = hf.call(x, z)
+				var keep := 0.96 - absf(x) / 330.0 - r * 0.045
+				if h < 2.0 or rng.randf() > keep or (r < 2 and x > 72.0 and x < 124.0):   # 상징 건물 자리는 비움
+					continue
+				var k := rng.randi() % kinds
+				var b := Basis(Vector3.UP, deg_to_rad(rng.randf_range(-7, 7)) - atan(cos(x * 0.021) * 0.126 + cos(x * 0.047 + 1.3) * 0.141) * -1.0) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.85, 1.12))
+				xf[k].append(Transform3D(b, Vector3(x, h + 0.2, -z)))
+				var t := rng.randf_range(0.86, 1.0)
+				tint[k].append(Color(t, t * rng.randf_range(0.97, 1.0), t * rng.randf_range(0.93, 1.0)))
 	for k in kinds:
 		_multi(city, meshes[k], xf[k], tint[k], _arch_mat())
 	# 집 앞 생활 소품(골목에 사는 흔적)

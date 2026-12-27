@@ -11,9 +11,15 @@
 | 기초 자원 76 → 손질한 재료 → 완성품 → 명품 (얻는 법·제철·이름난 항구) | `data/base_resources.json` | `tools/base_resources.py` |
 | 자원 104 (있는 것 74 + 제안 30) | `data/resource_table.json` | `tools/resource_table.py` |
 | 발전 표: 나무 아홉 × 다섯 단계 | `data/growth_table.json` | `tools/growth_table.py` |
-| 학문 59 → 기술 65 → 건물 96 → 가공품 33 | `data/science_tree.json` | `tools/science_tree.py` |
+| 학문 59 → 기술 86 → 건물 96 → 가공품 33 | `data/science_tree.json` | `tools/science_tree.py` |
 | 현황판(됨·일부·아직) | `docs/STATUS_BOARD.md` | `tools/status_board.py` |
-| 세부 분류(자원 303 · 학문 주제 251 · 기술 기법 240). **새 콘텐츠는 여기에 이름 하나 더 적는 것부터** | `data/catalog/*.txt` → `docs/CATALOG.md` | `tools/catalog.py` |
+| 세부 분류(자원 303 · 학문 주제 251 · 기술 기법 327, 기술마다 쓰는 자원까지). **새 콘텐츠는 여기에 이름 하나 더 적는 것부터** | `data/catalog/*.txt` → `docs/CATALOG.md` | `tools/catalog.py` |
+| 자원 장부 303(하나마다 한 줄) · 볼륨 묶음 12 | `docs/RESOURCES.md` · `data/catalog/묶음.txt` | `tools/catalog.py` |
+| 학문의 물결 59(학문이 자라면 기술·자원·문화·예술·거리가 바뀜) | `docs/STUDY_WAVES.md` · `data/catalog/학문_영향.txt` | `tools/catalog.py` |
+| 항구 필지 30,269(181곳 × 5단계, 규칙 검사) | `data/port_plots.json` | `tools/port_plots.py` |
+| 항구 진짜 지형 161곳(고도 자료) | `data/port_relief.json` | `tools/port_relief.py` |
+| 항구 특산 후보(자원 × 공방) | `docs/SPECIALTIES.md` · `data/catalog/특산_꼴.txt` | `tools/port_specialty.py` |
+| 건축 217 · 정치 152 · 문화 232 백과 분류 | `docs/encyclopedia/*.md` | `tools/catalog.py` |
 | 모든 것이 이어졌는지 세기 | `data/link_map.json` | `tools/link_check.py` |
 | 항구 181 구역·자원 길 | `data/port_growth.json` | `tools/port_growth.py` |
 | 나라 15 기술·통치자·일꾼 / 큰 사건 20 | `data/nation_tech.json` · `nation_events.json` | `tools/nation_tech.py` · `nation_events.py` |
@@ -39,7 +45,7 @@
 
 | 칸 | 자료·규칙 | 상태 |
 |---|---|---|
-| 학문 59(전문 38) → 기술 65 → 건물 96 → 가공품 33 | `data/science_tree.json` (`tools/science_tree.py` 가 빠진 고리를 막음) | 자료 끝 |
+| 학문 59(전문 38) → 기술 86 → 건물 96 → 가공품 33 | `data/science_tree.json` (`tools/science_tree.py` 가 빠진 고리를 막음) | 자료 끝 |
 | 나라 15곳 출발 기술·이웃·통치자, 주민 직업 56 ↔ 기술 | `data/nation_tech.json` (`tools/nation_tech.py`) | 자료 끝 |
 | 정치·경제·군사·문화·예술·기술 점수, 연구, 퍼짐, 배워서 전하기, 권하기 | `scripts/nation_race.gd` | 규칙 끝, 안 켬 |
 | 큰 사건 20 (역사대로 / 조건이 맞으면 다른 결말) | `data/nation_events.json` (`tools/nation_events.py`) | 자료·규칙 끝, 안 켬 |

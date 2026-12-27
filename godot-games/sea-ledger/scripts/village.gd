@@ -66,14 +66,15 @@ static func scene(step: Dictionary, after: bool) -> Dictionary:
 		elif str(p.who) != "":
 			q.who = str(n.get(p.who, ""))
 			q.face = F.cast(str(p.who))
-		if p.has("sfx"): q["sfx"] = p.sfx
+		for k in ["sfx", "cine"]:
+			if p.has(k): q[k] = p[k]
 		pages.append(q)
 	return {"title": say(str(step.title)), "chapter": ui("book"), "mood": str(step.get("mood", "calm")), "cine": "port", "pages": pages, "choices": [], "last": ui("go") if not after else L.t("OK")}
 
 static func farewell() -> Dictionary:
 	var e: Dictionary = data().end
 	var s := scene({"before": e.pages, "who": ["", "", ""], "title": e.title, "place": "", "mood": e.mood}, false)
-	s["cine"] = "dawn"
+	s["cine"] = "farewell"
 	s["last"] = L.t("OP_SAIL")
 	return s
 

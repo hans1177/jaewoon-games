@@ -29,6 +29,9 @@ const ZONE := {"atlantic_europe": "portugal", "mediterranean": "venice", "north_
 const JOBS := [["sweep", 13, 1, -40], ["talk", -3, 5, 62], ["talk", -1.7, 5.7, -118], ["carry", -14, 8, 0], ["fish", 9, 14.6, 0], ["walk", -20, 10.8, 0], ["hammer", 24, 4, 200], ["guard", 17, 11.5, 0], ["rope", -9, 13.0, -45], ["saw", 30, 2.5, 160], ["walk", 26, 9.0, 0], ["talk", 21, -9, 150], ["talk", 20.2, -10.4, -20], ["carry", 34, 8, 0], ["fish", -24, 14.6, 8], ["walk", 4, -31, 0], ["drink", -18, 1, 30], ["sweep", -34, -28, 90]]
 ## 부두 살림: [무엇, x, z, 돌림]. 배 줄 말뚝·통·수레·독·그물·널·자루
 const STUFF := [["cask", 5.5, 4.5, 20], ["cart", -8.5, 1.0, 25], ["jar", 28, -6, 0], ["net", 5.5, 12.6, 30], ["plank", 34.5, 2.0, 80], ["sack", -13.4, 6.2, 0], ["cask", 38, 9.5, 200], ["net", -28, 12.4, -20], ["sack", 3.2, 6.6, 50], ["cask", -21.5, 3.4, 110], ["coil", -6.5, 13.4, 0], ["coil", 13.0, 13.6, 0], ["cart", 45, -2, -60], ["plank", -52, 4, 10], ["jar", -36, -7, 0]]
+## 가판대(stall_row.gd) 뒤의 상인과 앞의 손님
+const SHOP := [["sell", 19.6, -15.95, 0], ["talk", 19.9, -13.0, 180], ["sell", -19.6, -15.95, 0], ["talk", -20.0, -13.1, 172], ["sell", 25.7, -16.2, -6]]
+static var jobs: Array = JOBS.slice(0, 4) + SHOP.slice(0, 4) + JOBS.slice(4) + SHOP.slice(4)
 var pid := ""
 var kin := "portugal"
 var low := false
@@ -43,7 +46,7 @@ func setup(p: String, country: String, region: String, low_: bool, tier := 0) ->
 	process_priority = 30   # 걷는 동작이 정해진 뒤에 팔을 얹는다
 	low = low_
 	kin = country if Human.NATION.has(country) else str(KIN.get(country, ZONE.get(region, "portugal")))
-	want = 6 if low else (10 if tier >= 3 else JOBS.size())
+	want = 6 if low else (10 if tier >= 3 else jobs.size())
 	rng.seed = hash(p + "folk")
 	_stuff(country, region)
 
@@ -256,7 +259,7 @@ func look(i: int, job: String) -> Dictionary:
 	var east: bool = nid in ["korea", "japan", "china"]
 	var w: Dictionary = WEAR.get(kin, WEAR[WEAR_AS.get(nid, "portugal")])
 	var kit: Array = w[sex]
-	if job == "talk" and w.has("rich_" + sex): kit = w["rich_" + sex]
+	if (job == "talk" or job == "sell" and rng.randf() < 0.5) and w.has("rich_" + sex): kit = w["rich_" + sex]
 	if sex == "m" and w.get("jobs", {}).has(job): kit = [w.jobs[job]]
 	if job == "guard": kit = [w.guard]
 	var q: Array = kit[rng.randi() % kit.size()]   # [옷, 모자들, 신발]
@@ -329,11 +332,13 @@ func look(i: int, job: String) -> Dictionary:
 	for k in ["pirate_shirt", "doublet", "hose", "wide"]:
 		if not l.dye.has(k) and Human.CLOTH[l.outfit].has(k):
 			l.dye[k] = (Human.CLOTH[l.outfit][k][1] as Color).lerp([Color(0.34, 0.22, 0.12), Color(0.16, 0.20, 0.24), Color(0.42, 0.38, 0.30), Color(0.20, 0.22, 0.12), Color(0.30, 0.10, 0.07)][rng.randi() % 5], rng.randf_range(0.2, 0.75))
+	if sex == "f" and l.dye.has("doublet") and l.outfit in ["wife", "fishwife"]:   # 살빛으로 물든 윗옷은 맨등처럼 보인다 → 바랜 아마빛으로
+		l.dye.doublet = (l.dye.doublet as Color).lerp(Color(0.36, 0.38, 0.38), 0.7)
 	return l
 
 
 func _add(i: int) -> void:
-	var j: Array = JOBS[i]
+	var j: Array = jobs[i]
 	var m = Human.new()
 	add_child(m)
 	m.build(look(i, j[0]))
@@ -342,15 +347,15 @@ func _add(i: int) -> void:
 	m.scale *= 1.12   # 건물·노점이 실물보다 커서 조금 키운다
 	var f := {"m": m, "job": str(j[0]), "home": m.position, "yaw": deg_to_rad(j[3]), "t": rng.randf_range(0.0, 3.0), "step": 0, "goal": m.position, "v": 0.0}
 	folk.append(f)
-	if f.job == "talk":   # 마주 선 이가 말 상대
+	if f.job in ["talk", "sell"]:   # 마주 선 이가 말 상대
 		for o in folk:
-			if o != f and o.job == "talk" and o.m.position.distance_to(m.position) < 3.0:
+			if o != f and o.job in ["talk", "sell"] and o.m.position.distance_to(m.position) < 3.0:
 				f.pal = o
 				o.pal = f
 	match f.job:
 		"sweep", "hammer", "saw", "rope": m.play(f.job, 0.0)
 		"fish": m.play("fish_reel", 0.0)
-		"talk": m.play(["talk", "idle_b"][i % 2], 0.0)
+		"talk", "sell": m.play(["talk", "idle_b"][i % 2], 0.0)
 		"guard": m.play("idle", 0.0)
 		_: m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.0)
 	m.alive(Callable(), true)
@@ -438,7 +443,7 @@ func _live(f: Dictionary, d: float) -> void:
 	f.t -= d
 	if f.has("pal"): m.body.friend = f.pal.m
 	match f.job:
-		"talk":   # 말하고, 듣고, 팔짱 끼고. 번갈아 가며
+		"talk", "sell":   # 말하고, 듣고, 팔짱 끼고. 번갈아 가며
 			if f.t <= 0.0:
 				m.play(["talk", "talk", "idle_b", "idle_fold"][rng.randi() % 4], 0.8)
 				f.t = rng.randf_range(4.0, 9.0)

@@ -137,3 +137,11 @@
 - **살아난 그림**(`assets/live/wx_great_storm`): 지식카드 원화(ChatGPT 직접 제작)를 `tools/live/` 로 층만 나눈 것. 움직임 = `shaders/live_storm.gdshader`(자체 제작). **Steam AI 공개 대상.**
 - `assets/portraits/village/*.webp` 32장(서막 이웃), `assets/post/*`, `assets/letters/paper.webp`: GPT 가 이 게임을 위해 새로 만든 원화(PR #22362·#22364·#22369·#22370·#22371·#22323·#22335, 각 receipt 참고). **AI 생성 → 스팀 AI 사용 공개 대상.**
 - `scripts/motion_core.gd` 등 움직임 엔진·일 동작·짐승 짓: 이 프로젝트에서 직접 짠 코드(외부 동작 자료 없음).
+
+## 항구 지형 고도(data/port_relief.json) — 2026-12-27
+- **Terrain Tiles**(Mapzen, AWS 공개 자료): https://registry.opendata.aws/terrain-tiles/ · 받은 곳 `elevation-tiles-prod/terrarium`
+- 바탕 자료와 표기: SRTM·GMTED2010·3DEP(USGS, 공공 영역), ETOPO1(NOAA, 공공 영역), Digital Terrain Model(Land Information New Zealand, CC BY), EU-DEM(produced using Copernicus data and information funded by the European Union), ArcticDEM(Polar Geospatial Center), CDEM(Natural Resources Canada, OGL-Canada), data.gov.uk LIDAR(OGL), Geoscience Australia DEM(CC BY 4.0), Kartverket(CC BY 4.0), INEGI
+- 우리가 한 일: 항구 둘레 5.2×4km 를 41×25 칸으로 줄이고, 바다 쪽을 찾아 돌리고, 높은 산을 눌러 담았다(`tools/port_relief.py`). 측량용이 아니다.
+
+## 세부 분류 참고자료(data/catalog/refs.json) — 2026-12-27
+- 영어·한국어 위키백과(CC BY-SA 4.0). 문장은 옮기지 않고 사실만 확인했다. 제목·주소·판 번호만 저장한다.

@@ -1106,10 +1106,15 @@ func _build_port(pid: String) -> void:
 	stone.shader = load("res://shaders/stone_blocks.gdshader")
 	PortCity._photo(stone)
 	quay.material_override = stone
+	quay_ground = stone
+	stone.set_shader_parameter("mid", port_center)
+	stone.set_shader_parameter("motif", PortCity.ground_motif(pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe"))))
+	stone.set_shader_parameter("earth", PortCity.earth_of(str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe"))))
 	quay.position = port_center + Vector3(0, 0.5, -24)
 	quay.name = "Quay"
 	port_root.add_child(quay)
 	var top := port_center.y + 2.5
+	port_root.set_meta("lv", clampi(GameState.harbor_level(pid), 1, 5))
 	PortCity.build(port_root, pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), port_center, quality == "low")
 	var wc: Array = PortCity.Land.water(PortCity.Land.spec(pid))
 	if ocean_mat:
@@ -1122,15 +1127,11 @@ func _build_port(pid: String) -> void:
 	folk.position = port_center + Vector3(0, top, 0)
 	port_root.add_child(folk)
 	var T := "res://assets/shared/town/%s.glb"
-	# 가운데 광장, 양옆 노점
+	# 가운데 광장(노점은 발전도에 맞춰 _refresh_port_growth 에서)
 	if kit.get("plaza"):
 		var plaza:=_place(T % kit.plaza, port_center + Vector3(0, top, -14), 0.0, 26.0)
 		if plaza==null:quay_geometry_ready=false
-	var stalls: Array = kit.get("stalls", [])
-	for i in stalls.size():
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var stall:=_place(T % stalls[i], port_center + Vector3(side * (26 + (i / 2) * 15), top, -18), 180.0 if side < 0 else 180.0, 10.0)
-		if stall==null:quay_geometry_ready=false
+		else: plaza.visible = false   # 로블록스 기둥 광장은 자리만 남기고 stall_row.gd 의 우물·분수를 보인다
 	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
 	if kit.get("landmark"):
 		var landmark:=_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
@@ -1171,6 +1172,7 @@ func _refresh_work_site(pid: String) -> void:
 	port_root.add_child(site)
 	site.build(wn, pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), work_seen)
 
+var quay_ground: ShaderMaterial
 func _refresh_port_growth(pid: String) -> void:
 	if not is_instance_valid(port_root) or rendered_port_id != pid:
 		return
@@ -1179,6 +1181,9 @@ func _refresh_port_growth(pid: String) -> void:
 		return
 	if is_instance_valid(quay_pilot) and quay_pilot.active:
 		quay_pilot.leave(false)
+	if int(port_root.get_meta("lv", level)) != level:   # 항구가 자라면 새 필지까지 다시 짓는다
+		_build_port.call_deferred(pid)
+		return
 	quay_growth_ready=pid=="lisbon"
 	if is_instance_valid(port_growth_root):
 		port_root.remove_child(port_growth_root)
@@ -1188,6 +1193,12 @@ func _refresh_port_growth(pid: String) -> void:
 	port_root.add_child(port_growth_root)
 	var center: Vector3 = PORTS[0].center
 	var ground := center + Vector3(0,2.5,0)
+	if quay_ground: quay_ground.set_shader_parameter("level", float(level))   # 땅도 발전도만큼 바뀐다
+	var row: Node3D = load("res://scripts/stall_row.gd").new()   # 시장 가판대: 발전도만큼 칸이 는다
+	row.name = "Stalls"
+	port_growth_root.add_child(row)
+	row.position = ground
+	row.build(pid, level, quality == "low")
 	var p := PortVisualGrowth.plan(level)
 	for i in int(p.cargo):
 		var crate := _place("res://assets/shared/naval/crate.glb",ground+PortVisualGrowth.cargo_offset(i),float(i)*23.0,1.5,port_growth_root)
@@ -1859,7 +1870,7 @@ func _shot_ui(what: String) -> void:
 	if what=="wardrobe":
 		_shot_wardrobe()
 		return
-	set_physics_process(what in ["drama", "story"])
+	set_physics_process(what in ["drama", "story", "village_end"])
 	var ids: Array = Explore.data().cards.keys()
 	for i in 260:   # 도감이 어느 정도 찬 상태로
 		var id := str(ids[(i * 37) % ids.size()])
@@ -1947,6 +1958,9 @@ func _shot_ui(what: String) -> void:
 		get_tree().quit()
 		return
 	elif what.begins_with("folk"):   # 촬영: 부두 주민(folk · folk_work · folk_port_<항구> · 끝에 _long 이면 영상)
+		if what.contains("_lv"):
+			PortCity.force = int(what.get_slice("_lv", 1).left(1))
+			_build_port(GameState.port_id)
 		for c in get_children():
 			if c is CanvasLayer and c.name != "Grade": c.visible = false
 		for p in ["korea", "malabar", "china", "ottoman", "japan", "swahili", "england"]:
@@ -1963,6 +1977,15 @@ func _shot_ui(what: String) -> void:
 		var at := Vector3(0, 2.5, -260)
 		var path := [at + Vector3(-16, 3.2, 21), at + Vector3(-2, 1.0, 4), at + Vector3(2, 3.0, 20), at + Vector3(6, 1.0, 4)]
 		if what.contains("work"): path = [at + Vector3(20, 2.2, 13), at + Vector3(27, 0.9, 3), at + Vector3(24, 2.0, 10), at + Vector3(28, 0.9, 3)]
+		if what.contains("_lv"):   # 촬영: 발전도
+			var lv := int(what.get_slice("_lv", 1).left(1))
+			quay_ground.set_shader_parameter("level", float(lv))
+			var old: Node = port_growth_root.get_node("Stalls")
+			for q in old.get_children(): q.free()
+			old.build(GameState.port_id, lv, false)
+		if what.contains("far"): path = [at + Vector3(-70, 40, 95), at + Vector3(6, 4, -70), at + Vector3(-70, 40, 95), at + Vector3(6, 4, -70)]
+		if what.contains("wide"): path = [at + Vector3(-34, 13, 30), at + Vector3(2, 0, -8), at + Vector3(-34, 13, 30), at + Vector3(2, 0, -8)]
+		if what.contains("shop"): path = [at + Vector3(16.8, 2.3, -8.6), at + Vector3(21.2, 1.0, -15.5), at + Vector3(16.8, 2.3, -8.6), at + Vector3(21.2, 1.0, -15.5)]
 		if what.contains("carry"): path = [at + Vector3(-15, 1.7, 14), at + Vector3(-12.5, 1.0, 8), at + Vector3(-5, 1.7, 15), at + Vector3(-2, 1.0, 9)]
 		var n := 420 if what.contains("_long") else (150 if what.contains("carry") else 60)
 		for f in port_root.get_children():

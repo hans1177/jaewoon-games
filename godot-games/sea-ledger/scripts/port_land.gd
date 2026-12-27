@@ -19,6 +19,33 @@ const VEG := {
 static var _forms: Dictionary = {}
 
 
+## 진짜 언덕(data/port_relief.json, tools/port_relief.py): 항구 둘레의 실제 고도 자료. 없으면 빈 배열 → 예전처럼 만든 언덕
+static var _relief: Dictionary = {}
+static func relief(pid: String) -> PackedFloat32Array:
+	if _relief.is_empty() and FileAccess.file_exists("res://data/port_relief.json"):
+		_relief = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_relief.json"))
+	var out := PackedFloat32Array()
+	if not _relief.get("ports", {}).has(pid): return out
+	var raw := Marshalls.base64_to_raw(str(_relief.ports[pid].g))
+	for b in raw: out.append(-9.0 if b == 0 else 68.0 * (1.0 - exp(-pow((b - 1) / 4.0, 2.0) / 150.0)))   # 칸 값 = 4√미터 + 1, 0 = 물
+	return out
+
+## 도시 자리(x, 부두 뒤로 z)의 높이. 먼 땅을 줄여 담으므로 높은 산은 완만히 눌러 준다. 물이면 음수
+static func lift(g: PackedFloat32Array, x: float, z: float) -> float:
+	var nx := int(_relief.nx)
+	var nz := int(_relief.nz)
+	var u := clampf((x / 330.0 * 0.5 + 0.5) * (nx - 1), 0.0, nx - 1.001)
+	var v := clampf((0.08 + 0.92 * maxf(z, -28.0) / 330.0) * (nz - 1), 0.0, nz - 1.001)
+	var i := int(u)
+	var j := int(v)
+	var f := u - i
+	var k := v - j
+	f = f * f * (3.0 - 2.0 * f)
+	k = k * k * (3.0 - 2.0 * k)
+	var a := j * nx + i
+	return lerpf(lerpf(g[a], g[a + 1], f), lerpf(g[a + nx], g[a + nx + 1], f), k)
+
+
 static func spec(pid: String) -> Dictionary:
 	if _forms.is_empty():
 		var f := FileAccess.open("res://data/landforms.json", FileAccess.READ)

@@ -11,6 +11,8 @@ uniform sampler2D cloth : source_color, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D cloth_n : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform mat4 to_ship;
 uniform float worn = 0.0;      // 해적선처럼 낡은 정도
+uniform float mat_sail = 0.0;   // 정크·판옥선 돛: 돗자리와 대나무 활대
+uniform vec2 high = vec2(4.0, 20.0);   // 갑판 높이, 돛대 높이(배 기준)
 uniform vec3 sail_dye : source_color = vec3(1.0);   // 돛 물들이기(해적: 검붉음)
 varying vec3 lp; varying vec3 ln; varying vec3 vc;
 float n1(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 k = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(k.x, k.y, f.x), mix(k.z, k.w, f.x), f.y); }
@@ -23,8 +25,11 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = texture(skin, UV).rgb * tint.rgb * vc;
-	float sail = is_sail(c, lp.y);
 	vec3 a = abs(ln);
+	float mat = mat_sail * smoothstep(high.x, high.x * 1.15, lp.y) * step(a.y, 0.6);
+	float sail = max(is_sail(c, lp.y), mat);
+	// 희게 칠해진 나무는 햇볕에 바랜 참나무 빛으로 낮춘다
+	float hl = max(c.r, max(c.g, c.b)); vec3 cw = hl > 0.30 ? mix(c * (0.30 + (hl - 0.30) * 0.25) / hl, vec3(0.36, 0.26, 0.165) * (0.8 + 0.5 * hl), 0.55 * smoothstep(0.30, 0.75, hl)) : c;
 	// 널빤지: 옆면은 위아래로 쌓고, 갑판은 앞뒤로 깐다
 	bool deck = a.y > 0.62;
 	vec2 q = deck ? vec2(lp.z, lp.x) : (a.x > a.z ? vec2(lp.z, lp.y) : vec2(lp.x, lp.y));
@@ -35,20 +40,40 @@ void fragment() {
 	float gap = max(smoothstep(0.90 - fw, 0.98, e.y), smoothstep(0.988, 0.997, e.x)) * clamp(1.0 - fw * 1.2, 0.0, 1.0);
 	vec2 wuv = vec2(q.x * 0.33 + id * 3.0, q.y * 0.9 + id * 7.0);
 	vec3 wt = texture(wood, wuv).rgb; float wl = dot(wt, vec3(0.33)) * 2.3;
-	vec3 wd = c * mix(0.42, 1.02, clamp(wl, 0.0, 1.0)) * mix(0.80, 1.10, id) * mix(1.0, 0.34, gap);
+	vec3 wd = cw * mix(0.42, 1.02, clamp(wl, 0.0, 1.0)) * mix(0.80, 1.10, id) * mix(1.0, 0.34, gap);
 	float nail = smoothstep(0.035, 0.02, length(vec2((e.x - 0.95) * 2.1, (abs(fract(q.y / w) - 0.5) - 0.22) * w))) * clamp(1.0 - fw * 3.0, 0.0, 1.0);
 	wd *= 1.0 - 0.6 * nail;
 	wd = mix(wd, wd * vec3(0.55, 0.50, 0.46), worn * smoothstep(0.35, 0.75, n1(vec2(q.x * 1.8, lp.y * 0.35))));
+	// 뱃전의 세월: 널마다 다른 빛, 이음매에서 번진 역청, 못에서 흐른 녹물, 볕에 바랜 윗난간
+	float hull = (1.0 - step(0.62, a.y)) * (1.0 - smoothstep(high.x, high.x * 1.3, lp.y));
+	wd = mix(wd, wd * vec3(0.45, 0.40, 0.36), hull * 0.55 * smoothstep(0.62, 0.95, e.y) * n1(vec2(q.x * 1.3, row)));
+	float drip = smoothstep(0.62, 0.86, n1(vec2(q.x * 3.1, q.y * 0.22 + 9.0))) * hull; wd = mix(wd, vec3(0.15, 0.075, 0.035), drip * 0.42);
+	float bleach = smoothstep(0.55, 1.0, lp.y / max(high.x, 0.1)) * n1(vec2(q.x * 0.8, q.y * 2.0) + 3.0); wd = mix(wd, vec3(dot(wd, vec3(0.4))) * vec3(1.22, 1.12, 0.98) + 0.02, bleach * 0.45);
+	wd *= mix(0.86, 1.06, n1(q * vec2(5.0, 22.0)));
 	// 젖은 띠와 물이끼
 	float tide = lp.y + (n1(vec2(lp.z * 0.8, 1.0)) - 0.5) * 0.7;
 	float wet = smoothstep(0.95, 0.25, tide);
-	wd = mix(wd, wd * vec3(0.42, 0.44, 0.44), wet); wd = mix(wd, vec3(0.05, 0.08, 0.035), smoothstep(0.45, -0.25, tide) * (0.45 + 0.35 * n1(lp.zy * 3.0)));
+	wd = mix(wd, wd * vec3(0.55, 0.56, 0.55), wet); wd = mix(wd, vec3(0.085, 0.105, 0.055), smoothstep(0.45, -0.25, tide) * (0.45 + 0.35 * n1(lp.zy * 3.0)));
+	float salt = smoothstep(0.55, 0.95, tide) * smoothstep(1.9, 1.1, tide) * smoothstep(0.35, 0.75, n1(vec2(q.x * 2.2, q.y * 5.0))); wd = mix(wd, vec3(0.52, 0.51, 0.47), salt * 0.40);   // 마른 소금
 	// 돛천
 	vec2 sq = vec2(a.z > a.x ? lp.x : lp.z, lp.y);
-	float seam = smoothstep(0.965, 0.99, abs(fract(sq.x / 0.85) - 0.5) * 2.0) * clamp(1.0 - fwidth(sq.x) * 3.0, 0.0, 1.0);
-	float reef = smoothstep(0.97, 0.995, abs(fract(sq.y / 2.6) - 0.5) * 2.0);
+	float aa = clamp(1.0 - fwidth(sq.x) * 3.0, 0.0, 1.0);
+	float seam = smoothstep(0.955, 0.985, abs(fract(sq.x / 0.62) - 0.5) * 2.0) * aa;   // 좁은 천을 이은 솔기
+	float reef = smoothstep(0.975, 0.995, abs(fract(sq.y / 2.6) - 0.5) * 2.0);
+	float tie = step(0.86, fract(sq.x / 0.31)) * smoothstep(0.30, 0.0, abs(fract(sq.y / 2.6) - 0.42) * 2.6) * aa;   // 돛 줄이는 끈
 	float stain = n1(sq * 0.45) * 0.6 + n1(sq * 1.7 + 4.0) * 0.4;
-	vec3 sc = c * mix(0.70, 0.92, dot(texture(cloth, sq * 0.8).rgb, vec3(0.33)) * 1.6) * mix(vec3(0.80, 0.72, 0.58), vec3(1.02), smoothstep(0.22, 0.62, stain)) * (1.0 - 0.20 * seam - 0.12 * reef);
+	float run = n1(vec2(sq.x * 1.9, sq.y * 0.18)) * 0.6 + n1(vec2(sq.x * 5.2, sq.y * 0.3)) * 0.4;   // 빗물 자국
+	float cl = max(c.r, max(c.g, c.b)); vec3 cs = c / max(cl, 0.01) * min(cl, 0.62);
+	vec3 aged = mix(cs, vec3(0.50, 0.435, 0.325), 0.45 * step(dot(abs(sail_dye - 1.0), vec3(1.0)), 0.2) * (1.0 - smoothstep(0.35, 0.6, (max(cs.r, max(cs.g, cs.b)) - min(cs.r, min(cs.g, cs.b))) / max(cl, 0.01))));
+	float weave = dot(texture(cloth, sq * 0.8).rgb, vec3(0.33)) * 1.6;
+	vec3 sc = aged * mix(0.72, 1.02, weave) * mix(vec3(0.85, 0.79, 0.68), vec3(1.02), smoothstep(0.10, 0.62, stain)) * mix(0.88, 1.04, smoothstep(0.25, 0.65, run)) * (1.0 - 0.34 * seam - 0.22 * reef - 0.30 * tie);
+	sc *= mix(0.72, 1.0, smoothstep(high.x * 0.7, high.x * 1.6, lp.y + run));   // 물보라에 젖던 아랫단
+	vec2 pc = floor(sq / vec2(1.9, 1.5)), pf = fract(sq / vec2(1.9, 1.5)); float pr = fract(sin(dot(pc, vec2(41.3, 289.1))) * 43758.5);   // 기운 자국
+	vec2 pd = abs(pf - 0.5) - vec2(0.13 + 0.10 * fract(pr * 7.0), 0.13 + 0.09 * fract(pr * 13.0)); float pin = step(max(pd.x, pd.y), 0.0) * step(0.80 - worn * 0.25, pr);
+	sc = mix(sc, sc * mix(vec3(0.78, 0.70, 0.58), vec3(1.14, 1.10, 1.0), fract(pr * 31.0)), pin); sc *= 1.0 - 0.45 * pin * step(-0.018, max(pd.x, pd.y)) * step(0.4, fract((sq.x + sq.y) * 9.0));
+	vec3 mc = vec3(0.36, 0.265, 0.15) * mix(0.75, 1.1, n1(vec2(sq.x * 26.0, sq.y * 2.0))) * mix(0.82, 1.08, step(0.5, fract(sq.x * 3.0 + floor(sq.y * 6.0) * 0.5))) * mix(vec3(0.72, 0.64, 0.52), vec3(1.05), smoothstep(0.2, 0.6, stain));
+	mc *= 1.0 - 0.5 * smoothstep(0.86, 0.95, abs(fract(sq.y / 1.35) - 0.5) * 2.0);   // 대나무 활대
+	sc = mix(sc, mc * mix(vec3(1.0), clamp(c / max(cl, 0.01) * 1.1, 0.0, 1.3), 0.14), mat);
 	sc = mix(sc, sc * vec3(0.62, 0.55, 0.48), worn * smoothstep(0.45, 0.7, stain)) * sail_dye;
 	ALBEDO = mix(wd, sc, sail);
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;

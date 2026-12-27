@@ -70,6 +70,7 @@ F = {"europe": "jobs_europe_12 event_europe_15 event_europe_05 event_europe_med_
  "africa": "jobs_africa_17 jobs_africa_12 event_africa_09 jobs_africa_04 jobs_africa_13 jobs_africa_07 event_africa_02 event_africa_12",
  "east_asia": "jobs_east_asia_17 jobs_east_asia_18 event_east_asia_04 jobs_east_asia_04 jobs_east_asia_12 event_east_asia_14 event_east_asia_02 event_east_asia_12",
  "new_world": "jobs_new_world_12 jobs_new_world_13 jobs_new_world_19 jobs_new_world_14 jobs_new_world_17 jobs_new_world_02 event_new_world_bg_04 event_new_world_bg_12"}
+END["pages"][-1]["cine"] = "dawn"   # 마지막 말은 배가 나가는 그림 위에서
 import os
 F = {c: dict(zip([x["id"] for x in S], v.split())) for c, v in F.items()}
 for c in F.values():

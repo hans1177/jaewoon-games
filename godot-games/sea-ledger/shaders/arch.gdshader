@@ -10,8 +10,13 @@ varying vec3 base;
 varying vec3 ax;
 varying vec3 ay;
 varying vec3 az;
+varying float own;   // 집마다 다른 나이(0 갓 고친 집 ~ 1 오래 버려둔 집)
+uniform float age = 0.62;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i + 0.17), h21(i + vec2(1.17, 0.17)), f.x), mix(h21(i + vec2(0.17, 1.17)), h21(i + 1.17), f.x), f.y); }
 void vertex() {
+	own = clamp(age + (fract(sin(dot(floor(MODEL_MATRIX[3].xz * 2.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.7, 0.0, 1.0);
+	VERTEX += vec3(sin(VERTEX.y * 0.9 + VERTEX.z * 0.7), sin(VERTEX.x * 0.55 + VERTEX.z * 0.4) * 0.8, sin(VERTEX.y * 0.8 + VERTEX.x * 0.6)) * 0.07 * own;   // 반듯하지 않은 벽과 처진 지붕
 	lp = VERTEX; ln = NORMAL; mid = COLOR.a * 10.0;
 	base = pow(COLOR.rgb, vec3(2.2));
 	mat3 m = mat3(MODELVIEW_MATRIX);
@@ -57,6 +62,27 @@ void fragment() {
 		c *= mix(0.78, 1.08, smoothstep(0.35, 0.75, st)) * mix(0.72, 1.0, smoothstep(0.3, 2.8, lp.y + w * 1.2));
 		c = mix(c, c * vec3(0.62, 0.72, 0.42), (1.0 - smoothstep(0.2, 1.8, lp.y)) * smoothstep(0.55, 0.75, w) * 0.7);
 	}
+	// 세월(오너 16:10): 벗겨진 회벽, 창 밑 물자국, 바랜 나무, 지붕 이끼
+	float g1 = vn(q * 0.42 + own * 37.0), g2 = vn(q * 1.7 + 11.0), g3 = vn(q * 6.3);
+	if (m == 10) {
+		float low = 1.0 - smoothstep(0.4, 5.0, lp.y);
+		float pk = g1 * 0.62 + g2 * 0.28 + g3 * 0.10 + low * 0.13; float th = mix(0.90, 0.655, own);
+		float peel = smoothstep(th, th + 0.015, pk), lip = smoothstep(th - 0.045, th, pk) * (1.0 - peel);
+		float raw = base.b > base.r * 0.80 ? 6.0 : 1.0;   // 흰 벽 속은 막돌, 누런 벽 속은 벽돌
+		vec2 rt = q * (raw > 3.0 ? 0.30 : 0.36); vec3 rs = pow(texture(tex, vec3(rt, raw)).rgb, vec3(2.2)) * 2.0; vec3 rn = texture(nrm, vec3(rt, raw)).rgb;
+		vec3 under = (raw > 3.0 ? vec3(0.40, 0.355, 0.29) : vec3(0.30, 0.16, 0.105)) * rs;
+		c = mix(c * (1.0 + 0.10 * lip), under, peel); n = mix(n, (rn.rg * 2.0 - 1.0) * 1.2, peel); c *= 1.0 - 0.30 * smoothstep(0.985, 1.0, 1.0 - abs(vn(q * 0.9 + 5.0) - 0.5) * 2.0) * own;   // 실금
+		float run = vn(vec2(u * 2.6, v * 0.10)) * 0.6 + vn(vec2(u * 7.0, v * 0.22)) * 0.4; c = mix(c, c * vec3(0.62, 0.58, 0.50), smoothstep(0.42, 0.72, run) * 0.9 * own * (1.0 - peel));
+		c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.12, 1.03, 0.90), 0.14 + 0.26 * own);   // 볕에 바랜 칠
+	} else if (m == 9) { c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.25, 0.98, 0.86), 0.22 + 0.25 * own); c = mix(c, vec3(0.50, 0.46, 0.40), smoothstep(0.62, 0.85, g1 * 0.6 + g2 * 0.4) * 0.35 * own); c *= mix(1.0, 0.72, step(0.90, h21(floor(q * vec2(3.2, 9.0)))) * own); }
+	else if (m == 8 || m == 2 || m == 4) { if (max(base.r, max(base.g, base.b)) > 0.035) { float gr = own * (0.35 + 0.5 * g1); c = mix(c, vec3(dot(c, vec3(0.35, 0.40, 0.25))) * vec3(1.08, 1.05, 1.0) * 1.12, gr * 0.75); c *= mix(1.0, 0.62, (1.0 - smoothstep(0.1, 1.6, lp.y)) * own) * mix(0.86, 1.08, g3); } }
+	else if (m == 1 || m == 7) {
+		vec2 tl = floor(q * vec2(2.2, 2.6)); c *= mix(1.0, mix(0.68, 1.26, h21(tl)), 0.55 * own);
+		c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.30, 1.02, 0.80), 0.26 + 0.34 * own);
+		float li = smoothstep(0.60, 0.80, g1 * 0.55 + g2 * 0.45); c = mix(c, vec3(0.17, 0.18, 0.075) * mix(0.7, 1.3, g3), li * 0.62 * own); rough = mix(rough, 0.95, li);
+		c = mix(c, vec3(0.42, 0.40, 0.26), smoothstep(0.80, 0.90, g3) * smoothstep(0.45, 0.7, g2) * 0.45 * own);
+	} else if (m == 6) { c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(1.05, 1.0, 0.92), 0.55 * own); c = mix(c, vec3(0.12, 0.15, 0.05), smoothstep(0.62, 0.85, g1 * 0.6 + g2 * 0.4) * 0.6 * own); }
+	else if (m == 5) { c = mix(c, vec3(0.30, 0.31, 0.22), smoothstep(0.62, 0.82, g2 * 0.6 + g3 * 0.4) * 0.4 * own); }
 	// 처마 밑·모서리 때: 집 전체 색이 한 가지로 안 보이게 큰 얼룩
 	c *= mix(0.80, 1.12, texture(tex, vec3(q * 0.021 + 0.4, 8.0)).g);
 	NORMAL = normalize(NORMAL + normalize(vu) * n.x * 0.8 + normalize(vv) * n.y * 0.8);

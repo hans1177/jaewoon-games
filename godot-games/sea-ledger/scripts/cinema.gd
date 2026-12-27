@@ -1,6 +1,6 @@
 extends Node3D
 ## 3D 무대 연출: 이야기 장면 동안 카메라·빛·배를 넘겨받는다. 게임 값은 하나도 바꾸지 않고, 끝나면 배 자리·날씨 빛을 그대로 돌려놓는다.
-## eve 폭풍 전야 · fire 불타는 배 · wreck 잔해 · seize 부두 눈높이 · dawn 출항 · port 항구 훑기 · storm 폭풍 바다
+## eve 폭풍 전야 · fire 불타는 배 · wreck 잔해 · seize 부두 눈높이 · dawn 출항 · farewell 이웃들의 배웅 · port 항구 훑기 · storm 폭풍 바다
 
 var main: Node3D
 var kind := ""
@@ -27,6 +27,7 @@ const LOOK := {
 	"wreck": {"top": Color(0.05, 0.07, 0.13), "hor": Color(0.20, 0.22, 0.28), "cover": 0.85, "dark": 0.7, "sun_c": Color(0.55, 0.64, 0.85), "sun": 0.24, "rot": Vector3(-24, 150, 0), "fog": Color(0.15, 0.18, 0.23), "fd": 0.006, "energy": 0.24, "amb": 0.4},
 	"seize": {"top": Color(0.36, 0.42, 0.50), "hor": Color(0.66, 0.66, 0.64), "cover": 0.86, "dark": 0.4, "sun_c": Color(0.90, 0.88, 0.84), "sun": 0.8, "rot": Vector3(-30, 66, 0), "fog": Color(0.60, 0.61, 0.62), "fd": 0.0022, "energy": 0.8, "amb": 1.0},
 	"dawn": {"top": Color(0.24, 0.36, 0.60), "hor": Color(1.0, 0.72, 0.48), "cover": 0.42, "dark": 0.0, "sun_c": Color(1.0, 0.74, 0.50), "sun": 1.5, "rot": Vector3(-11, 205, 0), "fog": Color(0.92, 0.72, 0.58), "fd": 0.0011, "energy": 0.95, "amb": 0.9},
+	"farewell": {"top": Color(0.24, 0.36, 0.60), "hor": Color(1.0, 0.72, 0.48), "cover": 0.42, "dark": 0.0, "sun_c": Color(1.0, 0.74, 0.50), "sun": 1.5, "rot": Vector3(-15, 34, 0), "fog": Color(0.92, 0.72, 0.58), "fd": 0.0011, "energy": 0.95, "amb": 0.9},
 	"storm": {"top": Color(0.10, 0.14, 0.20), "hor": Color(0.26, 0.30, 0.35), "cover": 0.95, "dark": 0.95, "sun_c": Color(0.62, 0.70, 0.82), "sun": 0.35, "rot": Vector3(-40, 80, 0), "fog": Color(0.24, 0.28, 0.33), "fd": 0.003, "energy": 0.5, "amb": 0.7},
 }
 
@@ -69,10 +70,30 @@ func start(k: String) -> void:
 		"dawn":
 			_ship(Vector3(-4, 0, -186), PI)
 			main.ship_speed = 5.0
+		"farewell":
+			_ship(Vector3(70, 0, -120), PI)
 		"storm":
 			_ship(Vector3(0, 0, 120), 0.4)
 			main.sea_state = 1.9
 			main.ocean_mat.set_shader_parameter("sea_state", 1.9)
+
+
+## 배웅 나온 이웃 여섯: 한 화면 틀에 한 명씩 만들어 끊기지 않게 한다. 차림은 부두 주민과 같은 규칙(port_folk.look)
+const BYE := [["wave", -4.4, 13.4, 6], ["clap", -2.6, 12.5, -4], ["wave", -0.9, 13.6, 0], ["idle", 0.9, 12.7, -10], ["wave", 2.5, 13.5, -14], ["idle_b", -6.2, 12.6, 14]]
+func _neighbor() -> void:
+	var folk: Node3D = main.port_root.get_node_or_null("PortFolk") if main.port_root else null
+	var n := acts.size()
+	if folk == null or n >= (4 if folk.low else BYE.size()): return
+	var b: Array = BYE[n]
+	var m = load("res://scripts/human.gd").new()
+	add_child(m)
+	acts.append(m)
+	m.build(folk.look(n, "walk"))
+	m.scale *= 1.12
+	m.global_position = folk.global_position + Vector3(b[1], 0, b[2])
+	m.rotation_degrees.y = b[3]
+	m.alive(Callable(), true)
+	m.play(b[0], 0.0)
 
 
 func _ship(p: Vector3, h: float) -> void:
@@ -282,6 +303,12 @@ func drive(d: float) -> void:
 			look = s + Vector3(0, 8.5, 0)
 			fov = lerpf(56.0, 44.0, clampf(t / 12.0, 0.0, 1.0))
 			main.ship_speed = move_toward(main.ship_speed, 8.0, d * 0.8)
+		"farewell":   # 멀어지는 배 위에서 부두를 돌아본다
+			_neighbor()
+			var q: Vector3 = main.port_root.get_node("PortFolk").global_position if main.port_root and main.port_root.has_node("PortFolk") else Vector3(0, 2.5, -260)
+			pos = q + Vector3(-0.6, 1.5, 21.5).lerp(Vector3(-2.4, 2.6, 27.0), 1.0 - exp(-t * 0.10))
+			look = q + Vector3(-2.6, 0.1, 12.5)
+			fov = 40.0
 		"storm":
 			var a2 := 2.4 + t * 0.03
 			pos = s + Vector3(cos(a2) * 44.0, 7.0, sin(a2) * 44.0)
