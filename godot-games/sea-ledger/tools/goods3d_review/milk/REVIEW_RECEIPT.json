@@ -1,0 +1,47 @@
+{
+  "id": "milk",
+  "triangles": 5528,
+  "meshes": 7,
+  "materials": 7,
+  "images": 10,
+  "bytes": 722796,
+  "sha256": "14e324e2fecfad0275d3266ae5dc5041b4839ffa775a7b751cce490a751c8df2",
+  "git_blob": "bdea06923dfad88ee8928e9338916355d208869d",
+  "front_axis": "+X",
+  "degenerate_raw_triangles": 0,
+  "invalid_normals": 0,
+  "native_show_model_headless": true,
+  "native_raster": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "views": [
+      "front",
+      "side",
+      "back"
+    ],
+    "size": [
+      512,
+      512
+    ],
+    "exit_code": 0,
+    "isolated_exact_source_modelview": true,
+    "comparison": "prior V3 versus V4 reviewed actual raster, private evidence available to reviewer",
+    "visual_corrections": [
+      "lower iron hoop exposed",
+      "aged muted wood",
+      "visible milk surface and handle, grounded"
+    ]
+  },
+  "adoption": "HOLD - director review only, inactive candidate path",
+  "exact_source_catalog_blob": "167b054635911adc9929a2fa4864b3f43a6f3064",
+  "source_reference": {
+    "legacy_icon_blob": "7dd103683f5234dcee14383ed9aea641d79b8ccd",
+    "legacy_glb_blob": "f350858081b559cfdb8b756bbb087c4c074447cd",
+    "description": "Wood stave bucket with visible milk, dark iron hoops and arched handle; source identity preserved."
+  },
+  "source_modelview_blob": "f33dda79500bb4258b14af21fefa9e5d5ec6ba75",
+  "notes": [
+    "Actual authored meshes with embedded PBR texture maps, seven surfaces/materials. No runtime registration, product metadata, economic changes, game save or additional CI.",
+    "A prior Godot derived LOD warning was observed; exact raw triangle area and raw/imported normals all valid. Raw counts unchanged. Native V4 exact ModelView raster EXIT0; software raster, no mobile device performance claim.",
+    "Stylized 3D candidate only, not photoreal or commercial-final. Director adoption required."
+  ]
+}
