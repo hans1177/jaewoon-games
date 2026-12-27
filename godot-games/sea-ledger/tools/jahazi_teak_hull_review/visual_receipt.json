@@ -1,0 +1,82 @@
+{
+  "status": "HOLD visual quality; limited tonal change only",
+  "engine": "Godot4.3 official 77dcf97d8 compatibility llvmpipe",
+  "native_capture_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "original_sha256": "174efc63159c113aa1b646f29690dd8d7cc4358666c990c2d88c014c90265934",
+  "shader_sha256": "39a4527d7ba002ce698a31a2ecb2f2163af8b0b48f41c8c3ec55e375cac34ece",
+  "adapter_sha256": "69ba677f4702461ea03588636c497358f79da9ee12416fe6c3b305dba26500b6",
+  "fixture_sha256": "ada4b6fe5adb48edd95bfc00c892e2aae9202dbb242b0629c45d57cca4e24293",
+  "source_receipt_sha256": "739e424dcedb57792859f0f2dd1e793423aa2a80c56e876522a75d5798b8c20d",
+  "native_geometry": {
+    "mesh_count": 18,
+    "triangle_count": 33397,
+    "selected_triangles": 624,
+    "surface_overrides_before": 0,
+    "surface_overrides_after": 1,
+    "all_source_arrays_mesh_refs_transforms_exact": true
+  },
+  "same_camera_lighting": "Identical ambient .34 sun .64 shadow enabled bias .15 normal bias .7 per matched pair",
+  "images": {
+    "jahazi_hull_after_front_full.png": "53d38e71d84d6a4f3331c06819b2e288a76d82bb4facd81aa28ecc5553e29fe9",
+    "jahazi_hull_after_front_detail.png": "5ffdfc749aca368fdd8d20df6e60413c50ed902bab1a7b014783b2138551d5ee",
+    "jahazi_hull_after_front_close.png": "276df6d0d2f6e64d5a9cbfa24e46ddde6a50f74ad11330f729b5f171e9ab7587",
+    "jahazi_hull_before_front_close.png": "87d66fddd24cd69c8cedd2f1a944a4427dac2ccd664232aa6238af2aa935b6c2",
+    "jahazi_hull_before_front_detail.png": "e721f29ada3ef4c3ba302c99893aa4d7273c31b0ca0a237eafcb9d6f4796e026",
+    "jahazi_hull_before_front_full.png": "0cd561fe5e4c059fff1fc1a63643e37ecd4b82f30832537a5385971034e8de82"
+  },
+  "pairs": {
+    "full": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 14625,
+      "changed_pixels_over8": 7780,
+      "max_delta": 34,
+      "bbox_delta_over8_exclusive": [
+        280,
+        431,
+        637,
+        558
+      ]
+    },
+    "close": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 129078,
+      "changed_pixels_over8": 66367,
+      "max_delta": 31,
+      "bbox_delta_over8_exclusive": [
+        0,
+        222,
+        900,
+        570
+      ]
+    },
+    "detail": {
+      "size": [
+        900,
+        600
+      ],
+      "changed_pixels": 173102,
+      "changed_pixels_over8": 61264,
+      "max_delta": 29,
+      "bbox_delta_over8_exclusive": [
+        0,
+        177,
+        900,
+        600
+      ]
+    }
+  },
+  "visual_conclusion": "Targeted outer plank panels changed slightly in tone (especially lower edge), but genuine grain and wear too weak to read and pale unchanged separate wales/ribs still stylized. No visible convincing realistic worn wood. Reject as final, preserve exact negative and source-only recipe for supervisor. No third-party asset extraction; existing CC0 maps. No game/mobile/commercial proof or source edits."
+}
