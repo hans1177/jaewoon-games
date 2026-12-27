@@ -1,0 +1,243 @@
+{
+  "source_git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+  "source_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+  "candidate_sha256": "7c4532ce9c75d25a842f61dcfefac9f0efce72fa309009b9964e81d52e7e4e91",
+  "source_bytes": 1208860,
+  "candidate_bytes": 2075628,
+  "original_body_triangles": 18978,
+  "original_connected_components": 294,
+  "partitioned_triangles": 4260,
+  "remaining_mixed_triangles": 14718,
+  "source_meshes": 7,
+  "candidate_meshes": 14,
+  "texture_binary_prefix_exact": true,
+  "material_and_image_json_exact": true,
+  "original_corner_positions_normals_uv_exact": true,
+  "source_face_partition_exact": true,
+  "unchanged_original_other_meshes_and_nodes": true,
+  "groups": [
+    {
+      "group": "sail_panels",
+      "components": [
+        12,
+        13,
+        15,
+        16,
+        21,
+        22,
+        23
+      ],
+      "triangles": 1443,
+      "vertices": 973,
+      "source_face_indices_sha256": "5bc511ac81a5981b3a480cdd20ceb1b55f80303b2a23d0b5a898ebc920f17c2f",
+      "p_bounds": [
+        [
+          -5.800000190734863,
+          10.201385498046875,
+          -7.949999809265137
+        ],
+        [
+          5.800000190734863,
+          25.506296157836914,
+          7.8201751708984375
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "vertical_mast_spars",
+      "components": [
+        64,
+        65,
+        66
+      ],
+      "triangles": 156,
+      "vertices": 147,
+      "source_face_indices_sha256": "4704e1a82f2d85775c16aa44e0ee8a7d4857e2072406b0ab98911320d6504680",
+      "p_bounds": [
+        [
+          -0.2990105450153351,
+          5.6061506271362305,
+          -8.699010848999023
+        ],
+        [
+          0.29901123046875,
+          27.126171112060547,
+          6.498374938964844
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "horizontal_sail_yards",
+      "components": [
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "triangles": 448,
+      "vertices": 588,
+      "source_face_indices_sha256": "62e46a755efe781c8ff21a400267dae07ad347995ed31174223bde2d28bad8f0",
+      "p_bounds": [
+        [
+          -6.099999904632568,
+          14.341490745544434,
+          -8.239999771118164
+        ],
+        [
+          6.099999904632568,
+          25.866168975830078,
+          6.679999828338623
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "long_hull_band_components",
+      "components": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "triangles": 1523,
+      "vertices": 1535,
+      "source_face_indices_sha256": "a8f18453fcd1cfdbd67b31fc3d2ce41d53686188ddbf1c62ac95a6f60eda6933",
+      "p_bounds": [
+        [
+          -3.994006395339966,
+          3.8079850673675537,
+          -11.040972709655762
+        ],
+        [
+          3.994006395339966,
+          7.206861972808838,
+          10.441974639892578
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "lower_centerline_keel_component",
+      "components": [
+        3
+      ],
+      "triangles": 331,
+      "vertices": 279,
+      "source_face_indices_sha256": "bb41868aa2863139f5fa7c121d42b7db75c720914b035e581f2a481a1f72e329",
+      "p_bounds": [
+        [
+          -0.16902439296245575,
+          0.0,
+          -10.300000190734863
+        ],
+        [
+          0.16000615060329437,
+          2.4550013542175293,
+          9.199999809265137
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "aft_rudder_plate",
+      "components": [
+        44
+      ],
+      "triangles": 96,
+      "vertices": 102,
+      "source_face_indices_sha256": "5b66bad619ca2c4a4837b49523d22cfc05b0d652fb84d760d266090d4bf8d852",
+      "p_bounds": [
+        [
+          -0.1124158650636673,
+          0.3493066132068634,
+          -12.436717987060547
+        ],
+        [
+          0.11202727258205414,
+          6.149306774139404,
+          -11.134066581726074
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "remaining_mixed_hold",
+      "components": "unclassified remainder of 294 weld groups after selected 25 plus partial deck subtraction",
+      "triangles": 14718,
+      "vertices": 19440,
+      "source_face_indices_sha256": "d02b7cb9d7d1e433371d84eec314fc040ebee330368701935d2494898f0a05bb",
+      "p_bounds": [
+        [
+          -5.327404975891113,
+          0.4559466242790222,
+          -11.815999984741211
+        ],
+        [
+          5.323156356811523,
+          27.356170654296875,
+          17.417667388916016
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true
+    },
+    {
+      "group": "deck_surface_uv_islands",
+      "components": [],
+      "triangles": 263,
+      "vertices": 207,
+      "source_face_indices_sha256": "726204e3bc8abf8e421f5f8080b3165b97b70273c37d2fe677e408a3c1aa1ab7",
+      "p_bounds": [
+        [
+          -3.48956036567688,
+          5.704226970672607,
+          -11.0
+        ],
+        [
+          3.48956036567688,
+          8.5993070602417,
+          11.000493049621582
+        ]
+      ],
+      "material": 0,
+      "original_corner_positions_normals_uv_exact": true,
+      "source_original_index_islands": [
+        5,
+        92,
+        124
+      ]
+    }
+  ],
+  "note": "Private candidate only. Source CC0 provenance retained. Weld rounding 1e-5 for grouping only; no geometry positions changed. Only reviewed 263 deck UV faces separated; remaining connected body/deck/detail unresolved. Forward triangular edge and spar candidates intentionally left HOLD. Candidate holds original binary views unused, not optimized.",
+  "actual_blender_same_camera_pixel_receipt": {
+    "differing_pixels": 0,
+    "mean_absolute_channel_difference": 0.0,
+    "max_absolute_channel_difference": 0,
+    "pixel_resolution": [
+      900,
+      600
+    ]
+  },
+  "provenance": {
+    "original_repository": "hans1177/jaewoon-games",
+    "original_path": "godot-games/sea-ledger/assets/ships/nau.glb",
+    "original_git_blob": "60137f66a714cf94f1c4724e96ee169bc8d81cae",
+    "source_CC0_declared_in_original_gltf_extras": true,
+    "source_declared_generator": "Created by grab3d; grab3d.com",
+    "adaptation": "No new external assets, no new geometry or textures; private structural selection only"
+  },
+  "scope": "No source overwrite, new independent candidate only. Candidate uses source exact existing materials. It is not evidence of historical accuracy or actual-game integration. Remaining mixed 14,718 body triangles HOLD. Runtime performance and mobile visuals not verified."
+}
