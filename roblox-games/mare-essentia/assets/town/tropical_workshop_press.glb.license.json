@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/tropical_workshop_press",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 156060,
+  "triangles": 448,
+  "sourceSha256": "a12e913a50984c98186148e57e947c95da9df3ff1dfbbc87ec497ca3c460e00f",
+  "sha256": "a12e913a50984c98186148e57e947c95da9df3ff1dfbbc87ec497ca3c460e00f",
+  "sourceGitBlobSha1": "45d5b5cc397f0de2978d2dddd4a528bd73be8300",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "9e10fb005132a8a69066306adf63c6e61f9c9c7d",
+  "workflowRun": "52408600382",
+  "params": {
+    "port": "tropical",
+    "style": "tropical",
+    "kind": "workshop_press"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 448,
+    "bytes": 156060
+  }
+}
