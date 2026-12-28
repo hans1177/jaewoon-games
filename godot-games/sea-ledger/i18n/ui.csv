@@ -618,9 +618,12 @@ DR_PAY,빚 갚기,Pay,返済,还债
 DR_PAY_PORT,{port}의 빚쟁이에게 갚아야 해요,Must be paid in {port},{port}で返す必要があります,需在{port}偿还
 DR_PAY_COIN,두카트 {n} 필요,Needs {n} ducats,{n}ダカット必要,需要{n}杜卡特
 DR_PAID,빚을 갚았다! 빚쟁이의 얼굴이 굳는다. 장부 끝에 붉은 닻이 보였다.,Debt repaid! The creditor's face stiffens. A red anchor marks the ledger's last page.,借金を返した！債権者の顔がこわばる。帳簿の端に赤い錨が見えた。,债还清了！债主脸色一僵。账本末尾有一只红锚。
-DR_LATE,늦게나마 빚을 갚았다. 하지만 집은 이미 넘어갔다.,You repaid the debt late. The house is already gone.,遅れて借金を返した。だが家はすでに人手に渡った。,虽迟但还清了债，可房子已经易主。
+DR_LATE,늦게나마 빚을 갚았다. 기한을 넘긴 상환으로 기록되었다.,You repaid the debt late. The ledger records the missed deadline.,遅れて借金を返した。期限を過ぎた返済として記録された。,虽迟但还清了债。账簿记载了逾期还款。
+DR_RECEIPT,완납 영수증,Receipt of repayment,完済の領収書,还清凭据
+DR_RECEIPT_OK,금화 {n}을 모두 받았소. 약정한 빚은 이걸로 끝이오. 영수증을 챙기시오.,I have received all {n} gold. The agreed debt is settled. Take your receipt.,金貨{n}をすべて受け取った。約定の借金はこれで完済だ。領収書を受け取れ。,金币{n}已全部收到。约定债务就此清偿。请收好凭据。
+DR_RECEIPT_LATE,기한은 넘겼지만 금화 {n}을 모두 받았소. 완납으로 처리하되 늦은 상환은 장부에 남기겠소.,"The deadline has passed, but all {n} gold has been received. The debt is settled; the late payment will be noted.",期限は過ぎたが、金貨{n}をすべて受け取った。完済とするが、遅れた返済は帳簿に記録する。,虽已逾期，但金币{n}已全部收到。债务结清，逾期还款会记入账簿。
 DR_STAGE,작은 승리! {what} — {who}의 옛 선원들이 {n} 두카트를 보탰다.,A small victory! {what} — {who}'s old crew chipped in {n} ducats.,小さな勝利！{what} — {who}の昔の船員たちが{n}ダカットを足してくれた。,小小的胜利！{what} — {who}的老船员们凑了{n}杜卡特。
-DR_FAILED,"기한이 지났다. {who}이(가) 집을 압류했다. 빚은 남았고, 붉은 닻을 쫓는 길이 열렸다.","Time is up. {who} seized the house. The debt remains, and the trail of the red anchor opens.",期限が過ぎた。{who}が家を差し押さえた。借金は残り、赤い錨を追う道が開いた。,期限已过。{who}查封了房子。债务仍在，追寻红锚的路已打开。
+DR_FAILED,"기한이 지났다. {who}이(가) 담보 회수를 경고했다. 빚은 남았고, 붉은 닻을 쫓는 길이 열렸다.","Time is up. {who} warns that the collateral may be seized. The debt remains, and the trail of the red anchor opens.",期限が過ぎた。{who}が担保の回収を警告した。借金は残り、赤い錨を追う道が開いた。,期限已过。{who}警告将收回抵押品。债务仍在，追寻红锚的路已打开。
 HI_NEED,{name} 지식을 이해해야 해요,Needs knowledge: {name},知識「{name}」が必要,需理解知识: {name}
 HI_BOND,{name}와(과)의 인연으로 보상이 25% 커졌다,Your tie with {name} raised the reward 25%,{name}との縁で報酬が25%増えた,因与{name}的缘分奖励增加25%
 HI_WIN,성공했다,It paid off,成功した,成功了
