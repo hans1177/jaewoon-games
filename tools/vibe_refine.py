@@ -19,6 +19,7 @@ import io
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -125,6 +126,64 @@ def no_derivatives(proof):
     return proof.get("derivativesAllowed") is False or proof.get("derived_forbidden") is True or re.search(r"\bND\b|NoDeriv", lic, re.I)
 
 
+def existing_exclusions():
+    """Reuse recorded visual holds and permanent/central asset exclusions; never re-label a hold PASS."""
+    quality = json.loads((GAME / "asset-quality-review.json").read_text())
+    permanent = json.loads((GAME / "permanent-blocklist.json").read_text())
+    platform = json.loads(Path("company-learning/platform-release-roadmap.json").read_text())
+    keys = set(quality["reject"])
+    for group in quality["fix"].values():
+        keys.update(group)
+    hashes, ids = set(), set()
+    for row in permanent["assets"]:
+        keys.add(row["key"])
+        hashes.add(str(row.get("sha256", "")).lower())
+        ids.add(str(row.get("oldAssetId", "")))
+    blocked = platform["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]["blockedAssets"]
+    for row in blocked:
+        if row.get("gameId") == "mare-essentia":
+            ids.update(str(x) for x in row.get("assetIds", []))
+            hashes.update(str(x).lower() for x in row.get("sha256", []))
+    return keys, hashes - {""}, ids - {""}
+
+
+def registered_lineage(reg, key, path, proof, raw, exclusions, commit):
+    """Current committed source path and recorded registration are the existing authorization.
+    Legacy entries may lack sourceSha256; record the exact committed blob/sha rather than invent a license.
+    """
+    keys, hashes, ids = exclusions
+    entry = reg.get(key, {})
+    sha = hashlib.sha256(raw).hexdigest()
+    blob = hashlib.sha1(b"blob %d\x00" % len(raw) + raw).hexdigest()
+    if key in keys or sha in hashes or any(str(entry.get(f, "")) in ids for f in ("assetId", "previousAccountAssetId")):
+        return None, "existing_visual_hold_or_block"
+    if entry.get("assetType") != "Model" or entry.get("usePermissionGranted") is not True or not entry.get("assetId"):
+        return None, "registration_identity"
+    if entry.get("source") != path.as_posix():
+        return None, "registration_path"
+    license_name = entry.get("license")
+    if not license_name or no_derivatives(entry) or no_derivatives(proof) or proof.get("commercialUseAllowed") is False:
+        return None, "registration_rights"
+    if proof.get("license") and proof["license"] != license_name:
+        return None, "license_mismatch"
+    if entry.get("sourceSha256") and entry["sourceSha256"].lower() != sha:
+        return None, "registered_sha_mismatch"
+    # Check that the exact local bytes are the tracked checkout, including unhashed legacy entries.
+    try:
+        tracked_blob = subprocess.check_output(["git", "rev-parse", f"{commit}:{path.as_posix()}"], text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None, "untracked_source"
+    if tracked_blob != blob:
+        return None, "checkout_blob_mismatch"
+    author = proof.get("author") or entry.get("author")
+    attribution = proof.get("attribution") or entry.get("attribution") or author
+    if re.search(r"CC[- ]BY", str(license_name), re.I) and not attribution:
+        return None, "missing_required_attribution"
+    return {"assetId": str(entry["assetId"]), "source": path.as_posix(), "license": license_name,
+            "usePermissionGranted": True, "sourceGitBlobSha1": blob, "sourceSha256": sha,
+            "registryCommit": commit, "author": author, "attribution": attribution}, None
+
+
 def candidates(dirs, reg):
     for d in dirs:
         root = GAME / "assets" / d
@@ -148,6 +207,8 @@ def main():
     ap.add_argument("--run", default="local")
     a = ap.parse_args()
     reg = registry()
+    exclusions = existing_exclusions()
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     done, skipped = [], []
     for d, stem, n, path in candidates([x for x in a.dirs.split(",") if x in MODEL_DIRS], reg):
         if len(done) >= a.limit:
@@ -165,6 +226,15 @@ def main():
         if n >= 9:
             continue
         raw = path.read_bytes()
+        key = f"{MODEL_DIRS[d]}/{stem}"
+        if key in exclusions[0]:
+            skipped.append(f"{d}/{stem}:existing_visual_hold_or_block")
+            continue
+        source_key = key if n == 1 else f"{key}_r{n}"
+        lineage, reason = registered_lineage(reg, source_key, path, proof, raw, exclusions, commit)
+        if lineage is None:
+            skipped.append(f"{d}/{stem}:{reason}")
+            continue
         if raw[:4] != b"glTF" or len(raw) > MAX_BYTES:
             continue
         try:
@@ -186,14 +256,21 @@ def main():
         name = f"{stem}_r{n + 1}"
         sha = hashlib.sha256(data).hexdigest()
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        if sha in exclusions[1]:
+            skipped.append(f"{d}/{stem}:blocked_output_hash")
+            continue
         out = GAME / "assets" / d / f"{name}.glb"
         if out.exists():
             continue
         orig_sha = hashlib.sha256(raw).hexdigest()
         new_proof = {"source": "vibe-refine", "ownerDirective": "2026-12-22-vibe-refine-all", "refineVersion": REFINE_VERSION,
-                     "license": proof.get("license") or "PROJECT_ORIGINAL_ART", "author": proof.get("author"),
-                     "attribution": proof.get("attribution") or proof.get("author"), "original": {k: proof.get(k) for k in
-                     ("source", "license", "author", "url", "sourceUrl", "attribution") if proof.get(k)},
+                     "license": lineage["license"], "author": lineage["author"],
+                     "attribution": lineage["attribution"], "original": {**{k: proof.get(k) for k in
+                     ("author", "url", "sourceUrl", "attribution") if proof.get(k)}, "source": proof.get("source") or lineage["source"],
+                     "registeredSource": lineage["source"],
+                     "license": lineage["license"], "registeredAssetId": lineage["assetId"],
+                     "registeredUsePermissionGranted": True, "sourceGitBlobSha1": lineage["sourceGitBlobSha1"],
+                     "sourceSha256": lineage["sourceSha256"]}, "originalRegistration": lineage,
                      "revisionOf": f"{MODEL_DIRS[d]}/{stem}", "refinedFrom": path.name, "originalSha256": orig_sha,
                      "operations": ops, "projectOriginal": proof.get("projectOriginal", False), "derived": True,
                      "commercialUseAllowed": proof.get("commercialUseAllowed", True), "bytes": len(data), "sourceSha256": sha,
