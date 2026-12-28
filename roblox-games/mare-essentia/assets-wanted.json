@@ -8940,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "91b23d18d3598d71e560ff9576c5ad4b51364fba97194bfd6ef2693548468df6",
+       "sha256": "57704dce23953fee9a35b34519787b6773d153f1bb2f209cfb5f49225abc74f3",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "41405e3bea12de764484c16672bb704de9a75e2c7ebce52baf04d8bea153e475",
+       "sha256": "dbea7b0ce27ae18418b4cc96f7d223ba5bb808c7cd085544c2c4ceaaa58cde62",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "f19eaad502ad5f7eea207970a59527bba9f7594134a5a9e834f1fa8b58efe27c",
+       "sha256": "fd2e7073280cda30659d55c55b24d23f3292a12d648c49c0156d9aa631fd7e6c",
        "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "52194834439",
+     "runId": "52195894080",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8966,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "52194834439",
+     "runId": "52195894080",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8974,7 +8974,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "4ddc1a6cb678c1910ee0698750eaa4abb2a08932",
+     "sourceRevision": "d880bc63a27e04c93a33991edd2f65863ef0f75d",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8983,17 +8983,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "57704dce23953fee9a35b34519787b6773d153f1bb2f209cfb5f49225abc74f3",
-       "dbea7b0ce27ae18418b4cc96f7d223ba5bb808c7cd085544c2c4ceaaa58cde62",
-       "fd2e7073280cda30659d55c55b24d23f3292a12d648c49c0156d9aa631fd7e6c"
+       "d768d8a559f4b1ff333b6e50d1c075f52daad2c7a9e7639f0c1f8184508ac6b5",
+       "8f52b4c38a877c669f9a393cba1d3267758c73c7da49377d3c2f2d1b6cb68291",
+       "042df3c0fd8d1469dd1b1f7a241b3557af5a81ea19830f952ca7aeac6ab0bb18"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "57704dce23953fee9a35b34519787b6773d153f1bb2f209cfb5f49225abc74f3",
-      "dbea7b0ce27ae18418b4cc96f7d223ba5bb808c7cd085544c2c4ceaaa58cde62",
-      "fd2e7073280cda30659d55c55b24d23f3292a12d648c49c0156d9aa631fd7e6c"
+      "d768d8a559f4b1ff333b6e50d1c075f52daad2c7a9e7639f0c1f8184508ac6b5",
+      "8f52b4c38a877c669f9a393cba1d3267758c73c7da49377d3c2f2d1b6cb68291",
+      "042df3c0fd8d1469dd1b1f7a241b3557af5a81ea19830f952ca7aeac6ab0bb18"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9011,17 +9011,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "57704dce23953fee9a35b34519787b6773d153f1bb2f209cfb5f49225abc74f3",
+       "sha256": "d768d8a559f4b1ff333b6e50d1c075f52daad2c7a9e7639f0c1f8184508ac6b5",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "dbea7b0ce27ae18418b4cc96f7d223ba5bb808c7cd085544c2c4ceaaa58cde62",
+       "sha256": "8f52b4c38a877c669f9a393cba1d3267758c73c7da49377d3c2f2d1b6cb68291",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "fd2e7073280cda30659d55c55b24d23f3292a12d648c49c0156d9aa631fd7e6c",
+       "sha256": "042df3c0fd8d1469dd1b1f7a241b3557af5a81ea19830f952ca7aeac6ab0bb18",
        "bytes": 277258
       }
      ],
@@ -137111,7 +137111,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "52195894080",
+   "runId": "52196892376",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
