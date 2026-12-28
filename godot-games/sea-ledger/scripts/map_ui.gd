@@ -445,6 +445,19 @@ func _pick(at: Vector2) -> void:
 	queue_redraw()
 
 # 항구만 고른다. 보급 구매와 출항은 기존 확인 단추에서 한다.
+## 길잡이가 이미 알려진 실제 목적지만 해도에 선택한다. 출항/비용 처리는 건드리지 않는다.
+func select_guide_port(pid: String) -> void:
+	if not is_visible_in_tree() or not voyage.is_empty() or pid == GameState.port_id or not GameState.data.get("Ports", {}).has(pid): return
+	if GameState.knowledge(pid) not in ["visited", "known"] or not GameState.Saga.is_open(pid, GameState.year()): return
+	selected = pid
+	zone = -1
+	zone_box.visible = false
+	log_label.text = ""
+	_go(_port_frac(selected), minf(view_span, 26.0))
+	_refresh_text()
+	queue_redraw()
+
+
 func _next_port() -> void:
 	if not voyage.is_empty(): return
 	var choices := suggestions
@@ -474,27 +487,7 @@ func _next_port() -> void:
 	queue_redraw()
 
 func _plan_to(pid: String) -> Dictionary:
-	var a := GameState.port(GameState.port_id)
-	var b := GameState.port(pid)
-	# 로블록스판 Sailing.luau 와 같이 원판 항로 길이(SeaRoutes.lengthKm, GPT #21850 디코더)를 쓴다. 항로가 없으면 직선×1.25.
-	var dist := SeaRoutes.length_km(GameState.port_id, pid, GameState.data.get("Ports", {}))
-	if dist <= 0.0:
-		dist = Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
-	var w := Voyage.weather(GameState.day, GameState.port_id)
-	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
-	var sd := GameState.ship_def()
-	# 원판 Sailing: 배 속도 × 나라 보정 × 동료 보정
-	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
-	speed *= 1.0 + GameState.Academy.speed()   # 천문대
-	var p: Dictionary
-	# Rowed wind clamp and steam fuel are later parity stages; retain their existing plan.
-	if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
-		p = Voyage.plan(speed, GameState.crew + GameState.Fleet.crew(), dist, float(w.wind) * band)
-	else:
-		p = Voyage.ship_plan(speed, GameState.crew + GameState.Fleet.crew(), dist, float(w.wind), band, sd.get("trait", {}))
-	p["weather"] = w
-	p["band"] = band
-	return p
+	return GameState.Saga.route_plan(pid)
 
 var facts: VBoxContainer
 var helm_btn: Button
@@ -581,9 +574,12 @@ func _start_voyage() -> void:
 		GameState.resupply_to(int(p.supplies))
 	if GameState.supplies < int(p.supplies):
 		return
-	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
+	# 현재 길잡이가 첫 해전 단계를 안내할 때, 직접 항해하는 이번 시도만 기존 해적 사건으로 연결한다.
+	# 승패·보상·재시도 조건은 기존 전투/서막 상태가 결정한다. 그 외 항해는 원래 난수 그대로.
+	var guided_battle: bool = by_hand and str(GameState.Saga.guide().get("intro_stage", "")) == "battle"
+	var ev := {"kind": "pirates", "amount": 0} if guided_battle else Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
 	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
-		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
+		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies), "guided_battle": guided_battle, "distance_km": float(p.distance), "weather_id": str(p.weather.id)}
 	log_label.text = ""
 	var dep: Array = []
 	Sfx.play("bell")
@@ -603,12 +599,18 @@ func _take_helm() -> void:   # 직접 몰기: 다섯 부표를 모두 지나면 
 	visible = false
 	var h = load("res://scripts/helm_view.gd").new()
 	get_parent().add_child(h)
-	h.open()
+	h.open(bool(voyage.get("guided_battle", false)), float(voyage.get("distance_km", 0.0)), str(voyage.get("weather_id", "clear")))
 	h.finished.connect(func(all: bool):
 		visible = true
 		if all: voyage.days = maxi(1, int(voyage.days) - 1)
 		voyage.event_day = mini(int(voyage.event_day), int(voyage.days))
+		var guided: bool = bool(voyage.get("guided_battle", false))
+		if guided and not h.guided_engaged:
+			# 조우는 보았지만 싸우지 않았다. 승리·보상 없이 기존 항해를 마친다.
+			voyage.event = {"kind": "none", "amount": 0}
+			voyage["guided_battle"] = false
 		log_label.text = L.t("HM2_ALL" if all else "HM2_LOG")
+		if guided: log_label.text += "\n" + L.t("HM2_PIRATE_FIGHT" if h.guided_engaged else ("HM2_PIRATE_AVOID" if h.guided_preview_ready else "HM2_PIRATE_RETRY"))
 		voyage.erase("paused"))
 
 func _fast_text() -> void:
@@ -667,7 +669,7 @@ func _apply_event(ev: Dictionary) -> void:
 		"pirates":
 			# 원판 Sailing.luau: 해적 사건 → 기존 해전(Battle.encounter). 항해를 멈추고 해전 화면을 띄운다.
 			var ev_: float = GameState.trait_of("evade")   # 원판: 소형 기동선은 해적을 먼저 보고 피한다
-			if ev_ > 0.0 and rng.randf() < ev_:
+			if not bool(voyage.get("guided_battle", false)) and ev_ > 0.0 and rng.randf() < ev_:
 				log_label.text = L.t("VE_PIRATES_EVADED")
 				return
 			voyage["paused"] = true

@@ -19,6 +19,7 @@ uniform vec4 waves[6];          // dir.xy, steepness, wavelength (GDScript와 �
 uniform vec3 ship_pos = vec3(0.0, 0.0, 0.0);
 uniform vec2 ship_fwd = vec2(0.0, -1.0);
 uniform float ship_speed = 0.0;
+uniform float manual_wake = 0.0; // visual only, enabled in manual sailing
 uniform float ship_len = 30.0;
 uniform float ship_beam = 8.0;
 uniform vec4 whirl = vec4(0.0);     // 카리브디스 소용돌이: x, z, 반지름, 세기
@@ -81,7 +82,8 @@ float hull_foam(vec2 q) {
 	float ring = smoothstep(1.35, 1.0, r) * smoothstep(0.85, 1.0, r);
 	float bow = smoothstep(ship_len * 0.62, ship_len * 0.42, abs(l.y - ship_len * 0.5)) * step(0.0, l.y) * smoothstep(ship_beam * 1.2, 0.0, abs(l.x));
 	float sp = clamp(ship_speed / 8.0, 0.0, 1.0);
-	return clamp(ring * (0.55 + 0.45 * sp) + bow * sp * 0.9, 0.0, 1.0);
+	float lift = 1.0 + manual_wake * 0.08 * smoothstep(6.0, 14.0, ship_speed);
+	return clamp((ring * (0.55 + 0.45 * sp) + bow * sp * 0.9) * lift, 0.0, 1.0);
 }
 
 float wake_foam(vec2 q) {
@@ -101,9 +103,10 @@ float wake_foam(vec2 q) {
 		// 켈빈 항적: 갈라지는 두 선이 약 19.5°로 벌어진다(폭 = 나이 × 속도 × tan19.5°).
 		float width = ship_beam * 0.45 + age * spd * 0.35;
 		float core = smoothstep(ship_beam * 0.55 + age * 0.6, 0.0, dist) * inside;
-		float edge = smoothstep(1.2 + age * 0.25, 0.0, abs(dist - width)) * inside;
+		float fast = manual_wake * smoothstep(6.0, 14.0, spd);
+		float edge = smoothstep(1.2 + age * 0.25 + 0.12 * fast, 0.0, abs(dist - width)) * inside;
 		float fade = exp(-age * 0.28) * clamp(spd / 6.0, 0.0, 1.0);
-		f = max(f, (core * 0.6 + edge * 0.55) * fade);
+		f = max(f, (core * 0.6 + edge * 0.55) * fade * (1.0 + 0.10 * fast));
 	}
 	return f;
 }
@@ -133,8 +136,11 @@ void fragment() {
 	float cap = smoothstep(0.16, 0.42, steep) * smoothstep(0.55, 0.95, crest) * smoothstep(0.55, 1.1, sc) * smoothstep(0.35, 0.6, f2.g);
 	float lap = sin(TIME * 0.8 + q.x * 0.06) * 1.6 + n1.x * 3.0;
 	float quay = smoothstep(7.0, 0.5, abs(q.y - shore_z - 1.0 + lap * 0.4)) * smoothstep(128.0, 118.0, abs(q.x - port_pos.x));
-	float amount = clamp(max(max(cap, quay * 0.75), max(hull_foam(q), wake_foam(q))), 0.0, 1.0);
+	float ship_amount = max(hull_foam(q), wake_foam(q));
+	float amount = clamp(max(max(cap, quay * 0.75), ship_amount), 0.0, 1.0);
 	float foam = smoothstep(1.0 - amount * 1.05, 1.0 - amount * 0.55 + 0.12, lace + amount * 0.45) * step(0.02, amount);
+	// Whitewater is aerated but not a solid white sheet; preserve the water under manual wake.
+	foam *= 1.0 - 0.26 * manual_wake * smoothstep(0.25, 0.78, ship_amount);
 	if (whirl.w > 0.0) {   // 소용돌이 팔: 안으로 감겨 도는 거품 결
 		vec2 k = q - whirl.xy; float r = length(k) / whirl.z;
 		if (r < 1.0) {

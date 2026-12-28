@@ -24,8 +24,6 @@ for gid, v in sorted(score.items()):
     if not os.path.isfile(meta_p):
         continue
     meta = json.load(open(meta_p))
-    if meta.get('chosen'):
-        params[gid] = meta['chosen']
     if v['verdict'] != '채택':
         kept.append(gid); continue
     shutil.copy(os.path.join(src, gid + '.glb'), os.path.join(proj, 'assets/goods3d_glb', gid + '.glb'))
@@ -42,6 +40,9 @@ for gid, v in sorted(score.items()):
             x0, y0, x1, y1 = bb; side = int(max(x1 - x0, y1 - y0) * 1.08); cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
             c = Image.new('RGBA', (side, side)); c.paste(im.crop((cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side)), (0, 0))
             c.resize((192, 192), Image.LANCZOS).save(os.path.join(proj, 'assets/goods3d_ai', gid + '.png'))
+    # 생성기 재사용 설정은 실제 채택 완료 후보에만 기록한다. 기존 유지·HOLD는 이전 설정을 보존한다.
+    if meta.get('chosen'):
+        params[gid] = meta['chosen']
     adopted.append(gid)
 json.dump(dict(sorted(params.items())), open(pp, 'w'), ensure_ascii=False, indent=1)
 print(f'GOODS3D_ADOPT adopted={len(adopted)} kept={len(kept)} params={len(params)}')
