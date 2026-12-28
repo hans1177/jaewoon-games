@@ -117,6 +117,11 @@ func _select(id: String) -> void:
 		_close())
 	body.add_child(edit)
 
+func go_back() -> void:
+	_close()
+
 func _close() -> void:
-	closed.emit()
+	if is_queued_for_deletion(): return
+	hide()
 	queue_free()
+	closed.emit()
