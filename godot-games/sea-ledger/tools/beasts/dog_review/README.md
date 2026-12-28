@@ -1,0 +1,6 @@
+# Reference dog V4 — review HOLD
+
+Original own multi-view reference SHA256 faf1308e39363b6173b9e4ef509010afa7cdbbef30ed829bbaa2d465fe5cbd57. The existing SDF/rig producer is extended only when the dog reference opts in. Same 39 original joint names plus independent neck_base; all 22 own clips. Front silhouette constraint, neck-axis weight transfer, independent neck hinge, reduced fur and 4 support-foot IK retained. Side/body IoU .949 and head .935, 66 neck weights corrected, sum error 3.33e-16. Sniff V4 max root drop .045m, nose minimum .081091m, max torso pitch 4.3804°. Native isolated 351/351; helper returns .801→0 after actual .8s running walk transition. Reference candidate not an approved commercial asset: remaining head/fur detail and tracking pose require visual review. Native isolated capture (not full game, not APK). Existing sit-name and LOD importer warnings remain. No external/Roblox geometry, no new asset placement, no merge.
+
+To reproduce: python tools/beasts/bake_reference_dog.py --output /tmp/reference_dog_candidate
+The recipe stages the original producer and cropped references in an isolated temp directory, preserving existing refs. Runtime candidate uses the same canonical dog id; unchanged dog gameplay from existing candidate.

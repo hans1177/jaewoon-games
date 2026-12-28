@@ -93,6 +93,14 @@ def rig(s):
         S=s['scale']; d=J['nose']-J['head']; s['muzzle']=np.linalg.norm(d)/(S*s['head']*.267); s['hp']=np.arctan2(-d[1],d[2])-np.arctan2(.052,.262); J['jaw']=J['head']+rx(s['hp'])@(V(0,-.045,.045)*S*s['head'])
         for q in('nose','pelvis','spine1','spine2','chest','neck1','neck2','head','tail1','tail2','tail3','tail4','tail5','jaw'): J[q][0]=0
         s['uv']=[x0/1000,1/(1000*r['m']),r['g']/500,1/(500*r['m'])]
+    if s.get("_dog_neck_base"):
+        # Dog-only anatomical hinge: same original joints plus helper at chest.
+        P["neck1"]="neck_base";P["neck_base"]="chest"
+        new={}
+        for name,value in J.items():
+            if name=="neck1":new["neck_base"]=J["chest"].copy()
+            new[name]=value
+        J=new
     return J,P,list(J)
 
 REF={
@@ -267,8 +275,16 @@ def build(s):
     if s.get('slice'):   # 원화 윤곽 밖으로 나간 살은 깎는다(꼬리는 그대로)
         from scipy import ndimage as nd
         r=REF[s['ref']]; _,sd_=silhouette(s['ref']); x0_=(r['chest'][0]+r['pelvis'][0])/2; tx=r['tail1'][0]; fur_=.012*s['fur']*S
+        front=s.get('_dog_front_sdf')
         def clip(p,F):
-            X=x0_-p[:,2]/r['m']; Y=r['g']-p[:,1]/r['m']; d=nd.map_coordinates(sd_,[Y,X],order=1,mode='nearest')*r['m']; low=np.clip((Y-r['elb'][1]-10)/20,0,1); return smax(F,d+fur_*(1-low)*.6-.010*S*low-9.*sm(tx-2,tx+8,X),.012*S)
+            X=x0_-p[:,2]/r['m']; Y=r['g']-p[:,1]/r['m']; d=nd.map_coordinates(sd_,[Y,X],order=1,mode='nearest')*r['m']; low=np.clip((Y-r['elb'][1]-10)/20,0,1); result=smax(F,d+fur_*(1-low)*.6-.010*S*low-9.*sm(tx-2,tx+8,X),.012*S)
+            if front is not None:
+                field,center,ground,metre=front
+                fx=center+p[:,0]/metre; fy=ground-p[:,1]/metre
+                dfront=nd.map_coordinates(field,[fy,fx],order=1,mode='nearest')*metre
+                gate=sm(J['spine2'][2]-.06,J['chest'][2]-.03,p[:,2])
+                result=result*(1-gate)+smax(result,dfront+fur_*.15,.007*S)*gate
+            return result
     A_=np.array(list(J.values())); lo=np.array([-.30*S,-.01,A_[:,2].min()-.14*S]); hi=np.array([.30*S,A_[:,1].max()+.22*S,A_[:,2].max()+.12*S]); 
     if s.get('_sl'): Q_=np.array([[z[0][1]+z[2],z[0][2],z[3]] for z in s['_sl']]); hi[1]=max(hi[1],Q_[:,0].max()+.05*S); hi[2]=max(hi[2],Q_[:,1].max()+.12*S); lo[2]=min(lo[2],Q_[:,1].min()-.12*S); mx_=max(.30*S,Q_[:,2].max()*1.15); lo[0]=-mx_; hi[0]=mx_
     st=.0072*S; dim=np.ceil((hi-lo)/st).astype(int); g=np.stack(np.meshgrid(*[lo[i]+np.arange(dim[i])*st for i in range(3)],indexing='ij'),-1).reshape(-1,3)
@@ -438,7 +454,10 @@ class Rig:
         for a,b in(('pelvis','spine1'),('spine1','spine2'),('spine2','chest')): rel[b]=rel[a]+G[a]@(J[b]-J[a])
         c=(rel['pelvis']+rel['chest'])/2; o=mid+ro-c
         for n in rel: X[n]=o+rel[n]
-        nk=g('neck'); hd=g('head'); Nk=lambda f:G['chest']@ry(nk[1]*f)@rx(-nk[0]*f); G['neck1']=Nk(.55); G['neck2']=Nk(1.); base=Bd if lie>.5 else ry(by[1]); G['head']=(G['neck2'] if lie>.5 else ry(by[1])@ry(nk[1])@rx(-nk[0]*.35-by[0]*.4))@ry(hd[1])@rx(-hd[0])@rz(hd[2])
+        if "neck_base" in J:
+            X["neck_base"]=X["chest"].copy()
+            G["neck_base"]=G["chest"]@rx(float(np.asarray(k.get("_dog_neck_tilt",[0.]))[0]))
+        nk=g('neck'); hd=g('head'); Nk=lambda f:G.get('neck_base',G['chest'])@ry(nk[1]*f)@rx(-nk[0]*f); G['neck1']=Nk(.55); G['neck2']=Nk(1.); base=Bd if lie>.5 else ry(by[1]); G['head']=(G['neck2'] if lie>.5 else ry(by[1])@ry(nk[1])@rx(-nk[0]*.35-by[0]*.4))@ry(hd[1])@rx(-hd[0])@rz(hd[2])
         G['jaw']=G['head']@rx(g('jaw')[0]); G['nose']=G['head']; tl=g('tail'); q=G['pelvis']
         for i in range(1,6): q=q@ry(tl[1]*.30)@rx(tl[0]*(.6 if i==1 else .10)+tl[2]*.22); G['tail%d'%i]=q
         for sd,x in(('l',1),('r',-1)): G['ear_'+sd]=G['head']@rx(-g('ear')[0])@rz(-x*g('ear')[0]*.35)
@@ -513,7 +532,7 @@ def clips(sp):
     K('get_up',[(0,{}),(.30,dict(neck=(.05,.55),head=(.1,.3,0),body=(0,0,1.15),root=(.24,-.56,-.16),fl=(.02,.16,.14,.4),fr=(.02,.18,.08,.4))),(.60,dict(lie=(0,),body=(.12,0,.12),root=(.18,-.36,-.16),fl=(.20,0,.06,0),fr=(.14,0,-.02,0),hl=(.20,.0,-.06,0),hr=(.12,.0,-.02,0),neck=(-.1,.1),head=(0,0,0),flex=(.25,))),(.88,dict(root=(.08,-.12,-.08),body=(0,0,0),fl=(.12,0,.04,0),fr=(.06,0,-.04,0),hl=(.12,0,-.04,0),hr=(.06,0,0,0))),(1.2,dict(STALK))],dict(STALK,**dict(SIDE,root=(.28,-.60,-.18))))
     K('die',[(0,{}),(.16,dict(root=(.02,-.04,-.05),neck=(.10,.3),jaw=(.5,),ear=(1.,),head=(.3,0,.1))),(.55,dict(root=(.02,-.30,-.02),body=(-.16,0,.10),neck=(-.35,.1),head=(-.2,0,.1),fl=(.06,0,.10,.3),fr=(-.02,0,-.04,.4),flex=(.12,),jaw=(.3,))),(.95,dict(SIDE,root=(.18,-.57,0))),(1.10,dict(root=(.19,-.565,0),neck=(-.18,.2))),(1.35,dict(SIDE,root=(.19,-.60,0))),(1.9,dict(SIDE,root=(.19,-.605,0),jaw=(.16,)))])
     K('sit',[(0,{}),(.7,dict(body=(.62,0,0),root=(0,-.19,-.08),hl=(.045,0,.17,-.0),hr=(-.045,0,.17,-.0),neck=(-.42,0),head=(-.05,0,0),tail=(-.35,.3,-.4),flex=(.22,))),(1.0,dict(neck=(-.38,0)))])
-    if sp['name']=='dog':
+    if sp['name']=='dog' and not sp.get('_dog_neck_base'):
         from repair_dog_neck import dog_sniff_keys
         K('sniff',dog_sniff_keys(K0))
     else:
@@ -587,7 +606,7 @@ def write(s,out):
         for x in Q: ch(x,'rotation',Q[x],'VEC4')
         ch('pelvis','translation',ro-J['root'],'VEC3'); j['animations'].append(an); info[nm]={'length':round(L,3),'loop':bool(lp),'speed':round(sp*S,3)}
     os.makedirs(out,exist_ok=True); model_path=f"{out}/{s['name']}.glb"; g.save(model_path)
-    if s['name']=='dog':
+    if s['name']=='dog' and not s.get('_dog_neck_base'):
         from repair_dog_neck import repair
         print('dog neck fit', repair(model_path, model_path))
     jf=out+'/beasts.json'; d=json.load(open(jf)) if os.path.exists(jf) else {}; mean=skin(s['ref'],out) if s.get('ref') else None; hu=[]

@@ -75,7 +75,7 @@ static func signal_motion(b: Node3D, role: String) -> void:
 	b.body.act_n = ""
 	match role:
 		"POINT":
-			b.play("guard", 0.30)
+			b.play("idle", 0.30)
 			b.body.act("point")
 		"SIGHT", "GUARD":
 			b.play("guard", 0.28)
