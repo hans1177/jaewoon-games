@@ -19,7 +19,7 @@ cli.add_argument('--species',choices=['wildduck','duck'],required=True)
 cli.add_argument('--lod',choices=['pc','mobile'],default='pc')
 cli.add_argument('--repair-pass',type=int,choices=[0,1,2],default=0)
 cli.add_argument('--repair-reason',default='initial')
-args=cli.parse_args();photo=args.reference.resolve();out=args.output.resolve();MOBILE=args.lod=='mobile';REPAIR=args.repair_pass;METRICS={'repair_pass':REPAIR,'repair_reason':args.repair_reason}
+args=cli.parse_args();photo=args.reference.resolve();out=args.output.resolve();MOBILE=args.lod=='mobile';REPAIR=args.repair_pass;BILL_REPAIR=bool(REPAIR and ('bill' in args.repair_reason or 'head' in args.repair_reason));CORE_REPAIR=bool(REPAIR and ('core silhouette' in args.repair_reason or 'head retention' in args.repair_reason));METRICS={'repair_pass':REPAIR,'repair_reason':args.repair_reason}
 # Species-specific derived shape proportions and original motion timings, documented game-authoring approximations.
 SPEC={'wildduck':{'name':'Mallard','wing_scale':1.,'walk':.82,'run':.50,'flap':.43,'stance':.61,'stride':.22,'caruncle':False,'bill_max_length':.166},'duck':{'name':'Wild Muscovy','wing_scale':1.03,'walk':.94,'run':.57,'flap':.53,'stance':.64,'stride':.23,'caruncle':True,'bill_max_length':.194}}[args.species]
 
@@ -111,7 +111,7 @@ if SPEC['caruncle']:
  bill_mask=side_fg&(sx<171)&(sy<321)&(sy>182+(171-sx)*.44)&(~red)
 else:
  rgb=side
- bill_mask=side_fg&(sx<205)&(sy<315)&(sy>175)&(rgb[:,:,0]>(105 if REPAIR else 120))&(rgb[:,:,1]>(92 if REPAIR else 105))&(rgb[:,:,1]-rgb[:,:,2]>25)&(rgb[:,:,0]-rgb[:,:,1]>-8)
+ bill_mask=side_fg&(sx<205)&(sy<315)&(sy>175)&(rgb[:,:,0]>(105 if BILL_REPAIR else 120))&(rgb[:,:,1]>(92 if BILL_REPAIR else 105))&(rgb[:,:,1]-rgb[:,:,2]>25)&(rgb[:,:,0]-rgb[:,:,1]>-8)
  bill_mask=nd.binary_fill_holes(nd.binary_closing(bill_mask,iterations=4));bill_mask|=side_fg&(sx<80)&(sy>225)&(sy<315)
 lab,k=nd.label(bill_mask)
 if not k:raise SystemExit('HOLD: bill region could not be segmented')
@@ -127,7 +127,7 @@ head_roi=(Y<322)&(X<360)&(X>35)
 head_ref=side_fg&head_roi&(~bill_mask)
 
 d=nd.gaussian_filter(nd.distance_transform_edt(core)-nd.distance_transform_edt(~core),2)
-L=(.011 if REPAIR==2 else .012) if MOBILE else (.008 if REPAIR==2 else .009);lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73]);dims=np.ceil((hi-lo)/L).astype(int)+1
+L=(.011 if CORE_REPAIR else .012) if MOBILE else (.008 if CORE_REPAIR else .009);lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73]);dims=np.ceil((hi-lo)/L).astype(int)+1
 x,y,z=np.meshgrid(*(lo[i]+np.arange(dims[i])*L for i in range(3)),indexing='ij');s=45+(z+.783)*811/1.481;q=840-(y-.023)*718
 dd=nd.map_coordinates(d,[q.ravel()-side_o[1],s.ravel()-side_o[0]],order=1,mode='constant',cval=-50).reshape(dims)
 fr=nd.gaussian_filter1d(np.array([np.count_nonzero(row) for row in front_fg],float),4);fy=np.clip(480-(y-.023)*464,0,len(fr)-1)
@@ -164,12 +164,12 @@ def rings(centers,rx,rz,bn,tag,sides=16,which=0,axis='z'):
 # Front bill width measured from same keratin hue or dark silhouette central region; not inferred from the whole head.
 frgb=front;fy,fx=np.mgrid[0:front_fg.shape[0],0:front_fg.shape[1]];fx+=front_o[0];fy+=front_o[1]
 if SPEC['caruncle']:front_bill=front_fg&(fy>55)&(fy<126)&(abs(fx-1160)<35)
-else:front_bill=front_fg&(fy>52)&(fy<161)&(abs(fx-1160)<55)&(frgb[:,:,0]>(105 if REPAIR else 120))&(frgb[:,:,1]>(92 if REPAIR else 105))&(frgb[:,:,1]-frgb[:,:,2]>25)
+else:front_bill=front_fg&(fy>52)&(fy<161)&(abs(fx-1160)<55)&(frgb[:,:,0]>(105 if BILL_REPAIR else 120))&(frgb[:,:,1]>(92 if BILL_REPAIR else 105))&(frgb[:,:,1]-frgb[:,:,2]>25)
 fw=np.quantile(np.count_nonzero(front_bill,axis=1)[np.count_nonzero(front_bill,axis=1)>3],.85)
 bill_width=np.clip(fw*.52/263/2,.031,.055)
 cent=[];rxx=[];ryy=[];yc=[]
 # Root reaches beneath continuous head surface and rounded distal spatula finishes as capsule, never a blade.
-for k,u in enumerate(np.linspace(0,1,17 if REPAIR else 13)):
+for k,u in enumerate(np.linspace(0,1,17 if BILL_REPAIR else 13)):
  xx=int(round(bill_x1-(bill_x1-bill_x0)*u))-side_o[0]
  yy=np.flatnonzero(bill_mask[:,np.clip(xx,0,bill_mask.shape[1]-1)])
  if len(yy)<2:yy=np.flatnonzero(bill_mask[:,np.clip(xx+(2 if u>.6 else -2),0,bill_mask.shape[1]-1)])
@@ -191,6 +191,20 @@ raw_center_y=cent[:,1].copy();root_y=np.clip(cent[0,1],.847,.878);u_axis=np.lins
 drop=.027 if not SPEC['caruncle'] else .037
 cent[:,1]=root_y-drop*(.60*u_axis+.40*u_axis*u_axis)-.004*np.sin(np.pi*u_axis)
 corrected_y=cent[:,1].copy()
+# Resolve actual root attachment against the continuous head SDF rather than a guessed seam.
+# Only the hidden proximal rings shift; exposed spoon length/centerline remains unchanged.
+def sdf_at(a):return float(nd.map_coordinates(field,((np.asarray(a)-lo)/L).reshape(3,1),order=1,mode='constant',cval=-1)[0])
+base_root=cent[0].copy();search=[]
+for dz in np.linspace(0,.08 if 'bill attachment' in args.repair_reason else .055,15):
+ for dy in np.linspace(-.042,.042,19):
+  target=base_root+np.array([0,dy,dz]);depth=sdf_at(target)
+  if depth>.006:search.append((float(np.hypot(dy,dz)),target,depth))
+if search:
+ _,attached,depth=min(search,key=lambda x:x[0]);shift=attached-base_root
+ for k in range(len(cent)):cent[k]+=shift*max(0,1-k/max(2,len(cent)//4))
+else:depth=sdf_at(base_root);shift=np.zeros(3)
+METRICS['bill_root_sdf_depth']=float(depth);METRICS['bill_root_attachment_shift']=float(np.linalg.norm(shift))
+
 
 # tip radius is intentionally not a pointed triangle; curved short rounded end.
 rxx[-1]=max(.004,bill_width*.12);ryy[-1]=max(.004,ryy[-1])
@@ -204,7 +218,7 @@ bverts[:,2]=cent[0,2]+(bverts[:,2]-cent[0,2])/bill_axis_scale
 METRICS['bill_profile_centerline_drop']=float(corrected_y[0]-corrected_y[-1])
 METRICS['bill_side_iou_measured_frame']=silhouette_iou(bverts,bfaces,bill_mask)
 METRICS['bill_length_before_cap']=raw_bill_length
-METRICS['bill_length_after_cap']=float(abs(cent[0,2]-cent[-1,2]))
+METRICS['bill_length_after_cap']=float(raw_bill_length*bill_axis_scale);METRICS['bill_total_length_with_hidden_attachment']=float(abs(cent[0,2]-cent[-1,2]))
 METRICS['bill_width_half']=float(bill_width)
 
 bill_zroot=float(cent[0,2]);bill_ztip=float(cent[-1,2]);bill_length=abs(bill_zroot-bill_ztip)
@@ -230,9 +244,11 @@ def uv_ball(c,r,bn,tag,sides=18,lats=10):
 # anatomical toe/foot web mesh, actual joint independent
 for s,ch in [(-1,'L'),(1,'R')]:
  cx=s*.105
- rings([[cx,.285,-.10],[cx,.225,-.08],[cx,.17,-.035]],[.034,.026,.024],[.036,.027,.021],'Hip_'+ch,2,12,axis='y')
- rings([[cx,.183,-.035],[cx,.132,-.05],[cx,.076,-.081]],[.020,.017,.018],[.021,.017,.018],'Knee_'+ch,2,14,axis='y')
- rings([[cx,.093,-.08],[cx,.057,-.105],[cx,.044,-.12]],[.022,.022,.023],[.021,.024,.027],'Ankle_'+ch,2,14,axis='y')
+ leg_centers=[[cx,.285,-.10],[cx,.225,-.08],[cx,.183,-.035],[cx,.165,-.037],[cx,.132,-.05],[cx,.093,-.08],[cx,.076,-.081],[cx,.057,-.105],[cx,.044,-.12]]
+ leg_weights=[(1,0,0),(1,0,0),(.55,.45,0),(.15,.85,0),(0,1,0),(0,.70,.30),(0,.30,.70),(0,0,1),(0,0,1)]
+ sided=16 if not MOBILE else 8
+ ji=np.tile([I['Hip_'+ch],I['Knee_'+ch],I['Ankle_'+ch],0],(len(leg_centers)*sided,1));ww=np.repeat(np.column_stack((leg_weights,np.zeros(len(leg_weights)))),sided,axis=0)
+ rings(leg_centers,[.034,.026,.023,.022,.018,.019,.020,.022,.023],[.036,.027,.022,.021,.018,.019,.021,.024,.027],(ji,ww),2,16,axis='y')
  # actual web membrane with three raised digit edges, not cylinder paddles
  p=np.array([[cx,.046,-.095],[cx-.044,.032,-.18],[cx-.034,.026,-.245],[cx,.027,-.265],[cx+.034,.026,-.245],[cx+.047,.032,-.18],[cx,.042,-.18],[cx,.025,-.095],[cx-.044,.021,-.18],[cx-.034,.019,-.245],[cx,.019,-.265],[cx+.034,.019,-.245],[cx+.047,.021,-.18],[cx,.022,-.18]])
  tt=[]
@@ -312,7 +328,7 @@ for s,ch in [(-1,'L'),(1,'R')]:
 def color(p,n,tags,wing=False):
  sc=side_coords(p);fc=np.column_stack((1160+p[:,0]*510,480-(p[:,1]-.023)*464));dc=np.column_stack((1155+p[:,0]*280,516+(p[:,2]+.783)*490/1.481))
  cs=samp(side,side_o,sc);cf=samp(front,front_o,fc);cb=samp(back,back_o,dc)
- wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.35+.35*smooth((p[:,1]-.62)/.28) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.55)/.45,0,1)**2*.06;wb*=np.clip((.72-p[:,1])/.2,0,1);wf*=1-wb
+ wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.07+.60*smooth((p[:,1]-.57)/.30) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.55)/.45,0,1)**2*.06;wb*=np.clip((.72-p[:,1])/.2,0,1);wf*=1-wb
  c=cs*(1-wf-wb)[:,None]+cf*wf[:,None]+cb*wb[:,None]
  if wing:
   # dorsal spread source alignment: shoulder x=.18 ↔ 1090, wingtip x=1.11 ↔ 750; leading z=-.22 ↔ 666
@@ -491,6 +507,7 @@ issues=[]
 if METRICS['core_side_iou']<.83:issues.append('core silhouette')
 if METRICS['head_retention_iou']<.84:issues.append('head retention')
 if METRICS['bill_side_iou_measured_frame']<.52:issues.append('bill silhouette')
+if METRICS['bill_root_sdf_depth']<.004:issues.append('bill attachment')
 if METRICS['fold_nonroot_penetration_vertices']>max(3,.008*METRICS['fold_nonroot_vertex_count']):issues.append('fold clearance')
 if METRICS['fold_span_units']>.42*METRICS['spread_span_units']:issues.append('fold span')
 if max(METRICS['uv_0']['overlap_fraction_of_atlas'],METRICS['uv_1']['overlap_fraction_of_atlas'])>.015:issues.append('uv overlap')
