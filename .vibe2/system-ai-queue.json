@@ -451646,14 +451646,153 @@
       "impactComponents": null,
       "createdAt": "2026-12-28T09:06:16.696Z",
       "updatedAt": "2026-12-28T09:06:16.696Z"
+    },
+    {
+      "id": "sys-qa-source-sync-e990556456de979d5c56368d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/port_visual_growth.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:716d15be0759694e4cdad7dbe8e272e9d4553930",
+        "qa-auto-source-head:f93b85325e8cddff2b70afbc05733fe7264ec2c4",
+        "qa-auto-source-blob:fd65d9269bec99c50123f8984afe46cc0dcd12f6:godot-games/sea-ledger/scripts/port_visual_growth.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-ec435f194da37507b6ab2284",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/goods3d_coach.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:730ea993c6f5dbd8d4c9400f5ca85be94e204cbd",
+        "qa-auto-source-head:e460417fc48828802061f4f797a3c136bc0ce7c7",
+        "qa-auto-source-blob:c2bea85a604213bedecb9f78d9472b192bbe797b:godot-games/sea-ledger/tools/goods3d_coach.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-3c244cde05dde6ca86384e12",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe2-code-pattern-ingest.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-training-sample.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe2-code-pattern-ingest.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:730ea993c6f5dbd8d4c9400f5ca85be94e204cbd",
+        "qa-auto-source-head:e460417fc48828802061f4f797a3c136bc0ce7c7",
+        "qa-auto-source-blob:62af10f48419fabe8e5d4db98610cdddb2f4d9b9:tools/vibe2-training-sample.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe2-code-pattern-ingest.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-6f9f54d5e38039e31c4c7e68",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe3-trajectory-ingest.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe3-trajectory-ingest.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe3-trajectory-ingest.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:730ea993c6f5dbd8d4c9400f5ca85be94e204cbd",
+        "qa-auto-source-head:e460417fc48828802061f4f797a3c136bc0ce7c7",
+        "qa-auto-source-blob:d41ce70aab0f78cc802bd4efa42a5574db8d5717:tools/vibe3-trajectory-ingest.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe3-trajectory-ingest.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50774263387",
-      "head": "3befff09cb65f0bee566a29346be134d8be8c6f1",
-      "createdAt": "2026-12-21T09:52:15.000Z"
-    },
     {
       "runId": "50779360231",
       "head": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
@@ -455030,6 +455169,11 @@
       "createdAt": "2026-12-25T18:06:10.000Z"
     },
     {
+      "runId": "51826680373",
+      "head": "f93b85325e8cddff2b70afbc05733fe7264ec2c4",
+      "createdAt": "2026-12-25T18:07:20.000Z"
+    },
+    {
       "runId": "51827712100",
       "head": "010f8c202cc30d385559c9204a29d4bacaaf9bd9",
       "createdAt": "2026-12-25T18:15:44.000Z"
@@ -455168,6 +455312,11 @@
       "runId": "51861240625",
       "head": "730ea993c6f5dbd8d4c9400f5ca85be94e204cbd",
       "createdAt": "2026-12-25T23:01:36.000Z"
+    },
+    {
+      "runId": "51861481413",
+      "head": "e460417fc48828802061f4f797a3c136bc0ce7c7",
+      "createdAt": "2026-12-25T23:03:40.000Z"
     },
     {
       "runId": "51864454804",
