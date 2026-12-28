@@ -30,6 +30,12 @@
   "finTexture": "1024x418 nearest-filled side projection",
   "normalTexture": "512x256 band-limited source scale detail",
   "status": "REVIEW_ONLY",
+  "numericRepair": {
+    "degenerate_faces_removed": 0,
+    "nonunit_weight_rows_normalized": 0,
+    "zero_weight_joint_indices_cleaned": 0,
+    "invalid_normals_recomputed": 0
+  },
   "glbSha256": "b514ee42f5031199be00ddfde671b046a9ff7d5c3ac7b8968fd9d2389b9fd250",
   "bytes": 697240
 }

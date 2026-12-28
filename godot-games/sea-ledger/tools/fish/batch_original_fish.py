@@ -10,6 +10,7 @@ from pathlib import Path
 import argparse, hashlib, json, subprocess, sys
 
 RECIPES = {
+ "mackerel": ("4d941f1c3c5a2077cf2c9f08c5329ff30e30e277739dc586e243546718c4c88c", "77d3a9d8f5f05a539a00b6904be157f87c73e99e430d8c64a8748f0abc92d350"),
  "herring": ("45d45805e353bd40bd7ee924379520970f52aa80e4f95361b3bf9f4957ec8d2c", "b514ee42f5031199be00ddfde671b046a9ff7d5c3ac7b8968fd9d2389b9fd250"),
  "cod": ("1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28", "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d"),
 }

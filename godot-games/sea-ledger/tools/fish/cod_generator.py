@@ -169,6 +169,8 @@ def eye(side):
   if np.mean(n[:,0])*side<0:t=t[:,::-1];n=normals(p,t)
   meshes.append(("eye_"+str(side),p,t,n,np.array(ue),np.tile([B["head"],0,0,0],(len(p),1)),np.tile([1,0,0,0],(len(p),1)),2))
 eye(1);eye(-1)
+from mesh_repair import repair_parts
+meshes, mesh_repair_receipt=repair_parts(meshes,len(bones))
 # Write exact standalone glTF binary + native animations.
 class GLB:
  def __init__(self):
@@ -239,6 +241,7 @@ for name,(dur,cycles,amp,turn,pitch,loop) in clips.items():
  j["animations"].append(an)
 g.save(D+"/zoo_cod_original.glb")
 receipt={"species":"Gadus morhua (Atlantic cod)","sourceReferenceSha256":hashlib.sha256(raw_ref).hexdigest(),"sourceReferenceLibrary":"libfile_3d26799c0ff4819186d8d2e6d398e276","created":"Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions","license":"PROJECT_ORIGINAL_ART","aiDisclosure":"Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required","noRobloxSource":True,"triangles":sum(len(m[2]) for m in meshes),"meshes":1,"materialSurfaces":3,"sourceMeshParts":len(meshes),"bones":len(bones),"clips":list(clips),"bodyTexture":"1024x512 circumferential side/top bake","finTexture":"1024x418 nearest-filled side projection","normalTexture":"512x256 band-limited source scale detail","status":"REVIEW_ONLY"}
+receipt["numericRepair"]=mesh_repair_receipt
 receipt["glbSha256"]=hashlib.sha256(open(D+"/zoo_cod_original.glb","rb").read()).hexdigest();receipt["bytes"]=os.path.getsize(D+"/zoo_cod_original.glb")
 json.dump(receipt,open(D+"/cod_receipt.json","w"),indent=2);print(json.dumps(receipt,ensure_ascii=False))
 
