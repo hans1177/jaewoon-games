@@ -1,0 +1,4748 @@
+{
+  "sourceCommit": "2f5d6562a3ac2e9175fd206f022bc021e595af5c",
+  "scope": "Godot source mapping and committed paths only; no live game capture or quality approval",
+  "sourceBlobs": {
+    "life": "2b4278ba412f0e78767351ac15f424a71b6eefdb",
+    "explore": "ef02d06d3d7763ecdbbcecf363f926d90175ea24",
+    "seaCards": "f35b2a324e47e8b222740549429ecaa247cd9038",
+    "story": "ed900d04d8bdc2b6be59e14dfdfc5fbb3445b109",
+    "quests": "095f19d06f620a140596550e57b36aaaa9b273f5",
+    "lifeScript": "48997c59b03ccb19168d868eb2f906f22e4d4296",
+    "fishScript": "93af046590e5c0ce4629c79f88b36b05c53f00fa",
+    "huntScript": "372b63395539018950ef1109aa64991f3c8478f5"
+  },
+  "cards": {
+    "canonicalCount": 891,
+    "present": 323,
+    "missingCount": 568,
+    "zoologyMissing": 23,
+    "missing": [
+      {
+        "id": "relic_icon",
+        "name": "정교회 성화",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 6
+      },
+      {
+        "id": "relic_amphora",
+        "name": "고대 암포라",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 5
+      },
+      {
+        "id": "bot_acacia",
+        "name": "아카시아",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 4
+      },
+      {
+        "id": "bot_grape",
+        "name": "포도",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 4
+      },
+      {
+        "id": "bot_kola",
+        "name": "콜라 열매",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 4
+      },
+      {
+        "id": "geo_mozambique_channel",
+        "name": "모잠비크 해협",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 4
+      },
+      {
+        "id": "geo_strait_gibraltar",
+        "name": "헤라클레스의 기둥",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 4
+      },
+      {
+        "id": "min_copper_ore",
+        "name": "구리 광석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 4
+      },
+      {
+        "id": "relic_astrolabe_arab",
+        "name": "아랍 천체관측의",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 4
+      },
+      {
+        "id": "relic_cutlass",
+        "name": "커틀러스",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 4
+      },
+      {
+        "id": "relic_dhow_model",
+        "name": "다우선 모형",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 4
+      },
+      {
+        "id": "relic_mosaic",
+        "name": "모자이크 조각",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 4
+      },
+      {
+        "id": "bot_bamboo",
+        "name": "대나무",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 3
+      },
+      {
+        "id": "bot_dragon_tree",
+        "name": "용혈수",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "geo_south_china_sea",
+        "name": "남중국해",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 3
+      },
+      {
+        "id": "geo_tidal_flat",
+        "name": "갯벌",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 3
+      },
+      {
+        "id": "geo_trade_winds",
+        "name": "무역풍",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 3
+      },
+      {
+        "id": "relic_buddha_head",
+        "name": "불상 머리",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "relic_ming_vase",
+        "name": "명대 자기",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "relic_prayer_beads",
+        "name": "염주",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 3
+      },
+      {
+        "id": "relic_rune_stone",
+        "name": "룬 문자 비석",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "relic_samurai_helm",
+        "name": "무사의 투구",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "relic_sundial",
+        "name": "아랍식 해시계",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "site_great_wall",
+        "name": "만리장성",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "site_port_royal",
+        "name": "포트로열",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "zoo_orangutan",
+        "name": "오랑우탄",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "zoo_squid_giant",
+        "name": "대왕오징어",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 3
+      },
+      {
+        "id": "am_amber_dominican",
+        "name": "도미니카 호박",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "am_brazilwood_tree",
+        "name": "브라질나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "am_colonial_deed",
+        "name": "식민지 토지 문서",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "am_logwood_tree",
+        "name": "로그우드",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "am_pearl_carib",
+        "name": "카리브 진주",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "am_pirate_code",
+        "name": "해적 계약서",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "am_rubber_tree",
+        "name": "고무나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "am_tomato",
+        "name": "토마토",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "ast_polaris",
+        "name": "북극성",
+        "field": "Astronomy",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "bot_cedar_lebanon",
+        "name": "레바논 삼나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "bot_date_palm",
+        "name": "대추야자",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "bot_indigo_plant",
+        "name": "인디고 풀",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "bot_mulberry",
+        "name": "뽕나무",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "bot_papyrus",
+        "name": "파피루스",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "bot_pine_resin",
+        "name": "소나무 송진",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "chem_distillation",
+        "name": "증류",
+        "field": "Chemistry",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_doldrums",
+        "name": "적도 무풍대",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_estuary",
+        "name": "강 하구",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_ganges_delta",
+        "name": "갠지스 삼각주",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_great_barrier",
+        "name": "거대 산호초 지대",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_humboldt",
+        "name": "훔볼트 해류",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_inside_passage",
+        "name": "내부 항로",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_labrador_current",
+        "name": "래브라도 해류",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_mississippi",
+        "name": "미시시피 강",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_niger_delta",
+        "name": "니제르 삼각주",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_rio_plata",
+        "name": "라플라타 강",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "geo_sugarloaf",
+        "name": "슈거로프 산",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "lost_terra_incognita",
+        "name": "미지의 땅",
+        "field": "Lost",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "med_herb_garden",
+        "name": "약초원",
+        "field": "Medicine",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "med_lime_scurvy",
+        "name": "괴혈병과 라임",
+        "field": "Medicine",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "med_plague_quarantine",
+        "name": "검역",
+        "field": "Medicine",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "min_lead",
+        "name": "납",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "min_rock_salt",
+        "name": "암염",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "min_saltpeter",
+        "name": "초석",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "myth_brendan",
+        "name": "성 브렌던의 항해",
+        "field": "Myth",
+        "rarity": "Epic",
+        "questUsage": 2
+      },
+      {
+        "id": "myth_dutchman",
+        "name": "떠도는 유령선",
+        "field": "Myth",
+        "rarity": "Epic",
+        "questUsage": 2
+      },
+      {
+        "id": "myth_ghost_light",
+        "name": "바다의 도깨비불",
+        "field": "Myth",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "pac_bounty_nail",
+        "name": "바운티호 쇠못",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "pac_coral_white",
+        "name": "흰 산호",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "pac_eucalyptus",
+        "name": "유칼립투스",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "pac_sandalwood_hawaii",
+        "name": "하와이 백단나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_amber_room",
+        "name": "호박 조각 상자",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_greek_vase",
+        "name": "그리스 도기",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_hourglass",
+        "name": "모래시계",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_kente",
+        "name": "켄테 직물",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_lostchart",
+        "name": "잃어버린 해도",
+        "field": "Relic",
+        "rarity": "Legendary",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_lostchart_1",
+        "name": "잃어버린 해도 조각 (첫째)",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_lostchart_2",
+        "name": "잃어버린 해도 조각 (둘째)",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_lostchart_3",
+        "name": "잃어버린 해도 조각 (셋째)",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_mask",
+        "name": "나무 가면",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_ogham_stone",
+        "name": "오검 문자 돌",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "relic_royal_charter",
+        "name": "학회 후원 증서",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "ship_galleon_design",
+        "name": "갈레온의 설계",
+        "field": "Shipbuilding",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_acapulco_fort",
+        "name": "아카풀코 요새",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_batavia_canal",
+        "name": "바타비아 운하",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_bazaar_grand",
+        "name": "대시장",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "site_cartagena_walls",
+        "name": "카르타헤나 성벽",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "site_casablanca_mosque",
+        "name": "하산 모스크",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_castillo_havana",
+        "name": "아바나 항구 요새",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_castle_ruin",
+        "name": "무너진 성",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "site_customs_house",
+        "name": "세관",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "site_dry_dock",
+        "name": "건선거",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_fortress_morro",
+        "name": "엘모로 요새",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "site_goa_church",
+        "name": "봄 예수 성당",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_golden_gate",
+        "name": "골든게이트",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_independence_hall",
+        "name": "독립 회관",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_old_north_church",
+        "name": "올드 노스 교회",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "site_panama_viejo",
+        "name": "옛 파나마",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "site_sitka_church",
+        "name": "싯카 러시아 교회",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "site_sugar_mill",
+        "name": "제당소",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 2
+      },
+      {
+        "id": "site_valletta_walls",
+        "name": "발레타 대성채",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 2
+      },
+      {
+        "id": "zoo_sperm_whale",
+        "name": "향유고래",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "zoo_whale",
+        "name": "고래",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 2
+      },
+      {
+        "id": "am_spanish_galleon_chest",
+        "name": "갈레온 보물상자",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "arch_windmill",
+        "name": "풍차",
+        "field": "Architecture",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "art_theater",
+        "name": "극장",
+        "field": "Art",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "bot_binomial",
+        "name": "이명법",
+        "field": "Botany",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "bot_fig",
+        "name": "무화과",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "bot_lavender",
+        "name": "라벤더",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "bot_plant_anatomy",
+        "name": "식물 해부도",
+        "field": "Botany",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "che_air_pump",
+        "name": "공기 펌프 실험",
+        "field": "Chemistry",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "chem_acid_base",
+        "name": "산과 염기",
+        "field": "Chemistry",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "chem_gunpowder_refine",
+        "name": "화약 정제법",
+        "field": "Chemistry",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "geo_polder",
+        "name": "운하와 간척지",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "lang_dictionary",
+        "name": "사전 편찬",
+        "field": "Language",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "lang_translation",
+        "name": "번역서",
+        "field": "Language",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "lost_antillia",
+        "name": "안티아일리아 섬",
+        "field": "Lost",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "lost_blessed_isles",
+        "name": "축복받은 섬",
+        "field": "Lost",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "lost_edge_dragons",
+        "name": "여기에 용이 있다",
+        "field": "Lost",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "lost_hy_brasil",
+        "name": "하이 브라실",
+        "field": "Lost",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "med_anatomy",
+        "name": "해부학",
+        "field": "Medicine",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "med_inoculation",
+        "name": "천연두 접종",
+        "field": "Medicine",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "med_ship_surgeon",
+        "name": "선상 의사",
+        "field": "Medicine",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "min_basalt",
+        "name": "현무암",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "min_chalk",
+        "name": "백악 절벽",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "min_gold_nugget",
+        "name": "금 알갱이",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_antikythera",
+        "name": "안티키테라의 기계",
+        "field": "Mystery",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_green_children",
+        "name": "울피트의 초록 아이들",
+        "field": "Mystery",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_greenland_norse",
+        "name": "사라진 그린란드 정착민",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_mary_celeste",
+        "name": "마리 셀레스트호의 비밀",
+        "field": "Mystery",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_oak_island",
+        "name": "오크 아일랜드의 구덩이",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_piri_reis",
+        "name": "피리 레이스의 지도",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "mys_stone_circle",
+        "name": "거석 원의 수수께끼",
+        "field": "Mystery",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_charybdis",
+        "name": "카리브디스",
+        "field": "Myth",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_leviathan",
+        "name": "리바이어던",
+        "field": "Myth",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_lyonesse",
+        "name": "잃어버린 땅 라이어네스",
+        "field": "Myth",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_sea_monk",
+        "name": "바다 수도사",
+        "field": "Myth",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_sea_serpent",
+        "name": "바다뱀",
+        "field": "Myth",
+        "rarity": "Legendary",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_st_elmo",
+        "name": "성 엘모의 불",
+        "field": "Myth",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "myth_ys",
+        "name": "가라앉은 도시 이스",
+        "field": "Myth",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "nav_compass_rose",
+        "name": "나침반 장미",
+        "field": "Navigation",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "phi_scientific_method",
+        "name": "과학적 방법",
+        "field": "Philosophy",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_amsterdam",
+        "name": "치즈 우유 수프 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_busan",
+        "name": "생선 쌀죽 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_calicut",
+        "name": "후추 생선 커리 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_canton",
+        "name": "생선 찜과 쌀밥 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_copenhagen",
+        "name": "소금 절인 청어 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_gothenburg",
+        "name": "소금 절인 생선 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_istanbul",
+        "name": "사프란 쌀밥 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_lisbon",
+        "name": "올리브유 소금 생선 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_london",
+        "name": "우유 생선 스튜 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_nagasaki",
+        "name": "소금 생선 주먹밥 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_rouen",
+        "name": "포도주 생선 냄비 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_seville",
+        "name": "올리브 포도주 생선 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_venice",
+        "name": "석호 생선 국물 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_veracruz",
+        "name": "옥수수 타말과 카카오 음료 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "recipe_tavern_zanzibar",
+        "name": "생선 쌀밥 조리법",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_cuneiform",
+        "name": "쐐기문자 점토판",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_doubloon",
+        "name": "스페인 금화",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_hansa_cog",
+        "name": "한자 코그선 모형",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_inca_gold",
+        "name": "잉카의 금붙이",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_mughal_miniature",
+        "name": "무굴 세밀화",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_pewter_plate",
+        "name": "백랍 접시",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_roman_coin",
+        "name": "로마 동전",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_scrimshaw",
+        "name": "고래뼈 조각",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "relic_treasure_map",
+        "name": "보물 지도",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "ship_copper_sheathing",
+        "name": "구리 피복",
+        "field": "Shipbuilding",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "ship_dry_dock",
+        "name": "건선거",
+        "field": "Shipbuilding",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "ship_fluyt_design",
+        "name": "플루트선의 설계",
+        "field": "Shipbuilding",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "ship_lateen",
+        "name": "삼각돛",
+        "field": "Shipbuilding",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "ship_steam_engine",
+        "name": "선박용 증기기관",
+        "field": "Shipbuilding",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "site_arles_arena",
+        "name": "아를 원형경기장",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "site_bordeaux_quay",
+        "name": "보르도 포도주 부두",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "site_herculaneum",
+        "name": "헤르쿨라네움",
+        "field": "Site",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "site_mont_saint_michel",
+        "name": "몽생미셸",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "site_paestum",
+        "name": "파이스툼의 신전",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "site_tower_london",
+        "name": "런던탑",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "site_uppsala_mounds",
+        "name": "웁살라 왕릉 언덕",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 1
+      },
+      {
+        "id": "wx_halo",
+        "name": "달무리",
+        "field": "Weather",
+        "rarity": "Uncommon",
+        "questUsage": 1
+      },
+      {
+        "id": "wx_sea_breeze",
+        "name": "해륙풍",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 1
+      },
+      {
+        "id": "zoo_surinam_insects",
+        "name": "수리남의 곤충 도감",
+        "field": "Zoology",
+        "rarity": "Epic",
+        "questUsage": 1
+      },
+      {
+        "id": "am_agave",
+        "name": "용설란",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_bald_eagle",
+        "name": "흰머리수리",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_blackbeard_flag",
+        "name": "검은 수염의 깃발",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_buccaneer_grill",
+        "name": "부카니에 훈제틀",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_ceiba",
+        "name": "세이바나무",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_chili",
+        "name": "고추",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_cinchona",
+        "name": "기나나무",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_coca",
+        "name": "코카",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_cranberry_bog",
+        "name": "늪 크랜베리",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_dreamcatcher",
+        "name": "드림캐처",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_emerald_colombia",
+        "name": "콜롬비아 에메랄드",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_feather_cloak",
+        "name": "깃털 망토",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_gold_nugget_am",
+        "name": "아메리카 금덩이",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_jade_maya",
+        "name": "마야 옥",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_maize_plant",
+        "name": "옥수수",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_mangrove_red",
+        "name": "붉은 맹그로브",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_maple",
+        "name": "단풍나무",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_pineapple",
+        "name": "파인애플",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_potato",
+        "name": "감자",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_pottery_native",
+        "name": "원주민 토기",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_saltpeter_chile",
+        "name": "칠레 초석",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "am_ship_bell",
+        "name": "배 종",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_totem",
+        "name": "토템 기둥",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_victoria_lily",
+        "name": "거대 수련",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "am_wampum",
+        "name": "왐펌 띠",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "am_white_pine",
+        "name": "백송",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_baroque",
+        "name": "바로크 건축",
+        "field": "Architecture",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_canal_house",
+        "name": "운하 주택",
+        "field": "Architecture",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_castle",
+        "name": "중세 성",
+        "field": "Architecture",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_cathedral",
+        "name": "대성당",
+        "field": "Architecture",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_dome",
+        "name": "돔 지붕",
+        "field": "Architecture",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_dutch_gable",
+        "name": "네덜란드 박공",
+        "field": "Architecture",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_garden_palace",
+        "name": "궁전 정원",
+        "field": "Architecture",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_gothic_arch",
+        "name": "고딕 아치",
+        "field": "Architecture",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_star_fort",
+        "name": "별 모양 요새",
+        "field": "Architecture",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_stave_church",
+        "name": "스타브 교회",
+        "field": "Architecture",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_stone_bridge",
+        "name": "석조 다리",
+        "field": "Architecture",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "arch_town_hall",
+        "name": "시청사",
+        "field": "Architecture",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "art_baroque_music",
+        "name": "바로크 음악",
+        "field": "Art",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "art_delft_tile",
+        "name": "델프트 타일",
+        "field": "Art",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "art_engraving",
+        "name": "동판화",
+        "field": "Art",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "art_landscape",
+        "name": "풍경화",
+        "field": "Art",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "art_map_painting",
+        "name": "그림 지도",
+        "field": "Art",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "art_marine_painting",
+        "name": "바다 그림",
+        "field": "Art",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "art_oil_painting",
+        "name": "유화",
+        "field": "Art",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "art_organ",
+        "name": "파이프 오르간",
+        "field": "Art",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "art_portrait",
+        "name": "초상화",
+        "field": "Art",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "art_still_life",
+        "name": "정물화",
+        "field": "Art",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "art_tapestry",
+        "name": "태피스트리",
+        "field": "Art",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "art_violin",
+        "name": "바이올린",
+        "field": "Art",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "art_woodcut",
+        "name": "목판화",
+        "field": "Art",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "ast_mars_opposition",
+        "name": "화성의 충",
+        "field": "Astronomy",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "ast_milky_way",
+        "name": "은하수",
+        "field": "Astronomy",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "ast_moon_phases",
+        "name": "달의 위상",
+        "field": "Astronomy",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_almond",
+        "name": "아몬드",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_aloe",
+        "name": "알로에",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_apple",
+        "name": "노르망디 사과",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_baobab",
+        "name": "바오바브",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_barley",
+        "name": "보리",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_busan_paddy_cultivation",
+        "name": "부산 논의 직파와 물길",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_cactus",
+        "name": "선인장",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_charleston_rice_specimen",
+        "name": "찰스턴 쌀밭 관찰기",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_cherry",
+        "name": "벚나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_cinnamon_tree",
+        "name": "계피나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_cocoa",
+        "name": "카카오",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_cotton_plant",
+        "name": "목화",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_cranberry",
+        "name": "크랜베리",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_dune_grass",
+        "name": "해안사구 풀",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_ebony_tree",
+        "name": "흑단나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_giant_kelp",
+        "name": "거대 켈프",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_heather",
+        "name": "히스",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_hops",
+        "name": "홉",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_kelp",
+        "name": "켈프",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_lemon",
+        "name": "레몬",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_mahogany",
+        "name": "마호가니",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_mango",
+        "name": "망고",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_oil_palm",
+        "name": "기름야자",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_olive",
+        "name": "올리브 나무",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_orange",
+        "name": "오렌지",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_pacific_plants",
+        "name": "남태평양 식물 채집",
+        "field": "Botany",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_pomegranate",
+        "name": "석류",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_poppy",
+        "name": "양귀비",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_rafflesia",
+        "name": "라플레시아",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_rosemary",
+        "name": "로즈메리",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_rye",
+        "name": "호밀",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_samphire",
+        "name": "함초",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_sandalwood_tree",
+        "name": "백단나무",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_sugarcane",
+        "name": "사탕수수",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_teak",
+        "name": "티크",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_thyme",
+        "name": "타임",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "bot_vanilla",
+        "name": "바닐라",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "chem_alcohol",
+        "name": "독한 술",
+        "field": "Chemistry",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "chem_dye",
+        "name": "천연 염료",
+        "field": "Chemistry",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "chem_phosphorus",
+        "name": "인의 발견",
+        "field": "Chemistry",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "chem_saltpeter",
+        "name": "초석",
+        "field": "Chemistry",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "chem_vitriol",
+        "name": "황산염",
+        "field": "Chemistry",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_baltic_ice",
+        "name": "발트해의 결빙",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_cape",
+        "name": "곶",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_caribbean_sea",
+        "name": "카리브 해",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_chesapeake",
+        "name": "체서피크 만",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_cold_current",
+        "name": "한류",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_coromandel_coast",
+        "name": "코로만델 해안",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_doldrums_pacific",
+        "name": "태평양 무풍대",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_etna",
+        "name": "에트나 화산",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_fiord_nz",
+        "name": "뉴질랜드 피오르",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_florida_strait",
+        "name": "플로리다 해협",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_great_lakes",
+        "name": "오대호",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_guinea_gulf",
+        "name": "기니 만",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_gulf_stream",
+        "name": "멕시코 만류",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_gulfstream",
+        "name": "멕시코 만류",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_headland",
+        "name": "갑",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_hurricane",
+        "name": "허리케인",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_kilauea",
+        "name": "킬라우에아",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_kuroshio",
+        "name": "쿠로시오 해류",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_maelstrom",
+        "name": "말스트룀",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_maldives_atoll",
+        "name": "몰디브 환초",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_med_currents",
+        "name": "지중해의 해류",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_midnight_sun",
+        "name": "백야",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_niagara",
+        "name": "거대한 폭포",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_north_sea_swell",
+        "name": "북해의 너울",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_orinoco_delta",
+        "name": "오리노코 삼각주",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_pacific_vast",
+        "name": "태평양",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_roaring_forties",
+        "name": "울부짖는 40도",
+        "field": "Geography",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_south_pacific_gyre",
+        "name": "남태평양 환류",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_st_elmo",
+        "name": "성 엘모의 불",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_tasman_sea",
+        "name": "태즈먼 해",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_tidal_flats",
+        "name": "갯벌",
+        "field": "Geography",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_torres_strait",
+        "name": "토레스 해협",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_trade_wind_route",
+        "name": "무역풍 항로",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "geo_white_cliffs",
+        "name": "하얀 절벽",
+        "field": "Geography",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "good_amber_trade",
+        "name": "호박 무역",
+        "field": "Goods",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "good_beer",
+        "name": "맥주",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "good_cinnamon",
+        "name": "계피",
+        "field": "Goods",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "good_cocoa",
+        "name": "카카오",
+        "field": "Goods",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "good_fur",
+        "name": "모피",
+        "field": "Goods",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "good_herring",
+        "name": "청어 절임",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "good_silk",
+        "name": "비단",
+        "field": "Goods",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "good_sugar",
+        "name": "설탕",
+        "field": "Goods",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "goods_whale_oil",
+        "name": "고래기름 램프",
+        "field": "Goods",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_cipher",
+        "name": "암호문",
+        "field": "Language",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_gaelic",
+        "name": "게일어",
+        "field": "Language",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_hanse_trade",
+        "name": "한자 상업어",
+        "field": "Language",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_hieroglyph",
+        "name": "이집트 상형문자",
+        "field": "Language",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_latin",
+        "name": "라틴어",
+        "field": "Language",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_lingua_franca",
+        "name": "지중해 공용어",
+        "field": "Language",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_ogham",
+        "name": "오검 문자",
+        "field": "Language",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_old_norse",
+        "name": "고대 노르드어",
+        "field": "Language",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_printing_press",
+        "name": "활판 인쇄",
+        "field": "Language",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "lang_sea_slang",
+        "name": "뱃사람 은어",
+        "field": "Language",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_astheria_heart",
+        "name": "일곱 번째 대륙의 해도 (가상)",
+        "field": "Lost",
+        "rarity": "Legendary",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_astheria_ruins",
+        "name": "아스테리아의 옛 도시 (가상)",
+        "field": "Lost",
+        "rarity": "Legendary",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_astheria_shore",
+        "name": "아스테리아 해안 (가상)",
+        "field": "Lost",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_cibola",
+        "name": "시볼라의 일곱 도시",
+        "field": "Lost",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_el_dorado",
+        "name": "엘도라도",
+        "field": "Lost",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_hyperborea",
+        "name": "히페르보레아",
+        "field": "Lost",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_lemuria",
+        "name": "레무리아 가설",
+        "field": "Lost",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_prester_john",
+        "name": "프레스터 존의 왕국",
+        "field": "Lost",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_terra_australis",
+        "name": "남방 대륙의 가설",
+        "field": "Lost",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "lost_thule",
+        "name": "툴레",
+        "field": "Lost",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "med_bloodletting",
+        "name": "사혈",
+        "field": "Medicine",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "med_circulation",
+        "name": "혈액 순환",
+        "field": "Medicine",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "med_diet",
+        "name": "식이요법",
+        "field": "Medicine",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "med_hospital",
+        "name": "항구 병원",
+        "field": "Medicine",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "med_pharmacy",
+        "name": "약방",
+        "field": "Medicine",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "med_surgery",
+        "name": "외과 수술",
+        "field": "Medicine",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_army_surgeon",
+        "name": "군의관",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_ashanti_musket",
+        "name": "아산테 머스킷병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_ashigaru",
+        "name": "아시가루",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_atlatl",
+        "name": "아틀라틀 투창병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_ballista",
+        "name": "노포",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_battering_ram",
+        "name": "통나무 파성퇴",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_berber_raider",
+        "name": "베르베르 약탈대",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_camel_rider",
+        "name": "낙타 기병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_choi_cannon",
+        "name": "고려 화포",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_conquistador",
+        "name": "정복자 총병",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_crossbowman",
+        "name": "석궁병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_eagle_warrior",
+        "name": "독수리 전사",
+        "field": "Military",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_ethiopian_spear",
+        "name": "에티오피아 창병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_fire_lance",
+        "name": "화창병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_great_bombard",
+        "name": "오스만 대형 포",
+        "field": "Military",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_greek_fire",
+        "name": "그리스의 불",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_han_crossbow",
+        "name": "한나라 쇠뇌병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_hannibal_elephants",
+        "name": "한니발의 전투 코끼리",
+        "field": "Military",
+        "rarity": "Legendary",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_hoplite",
+        "name": "중장보병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_hwacha",
+        "name": "화차",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_inca_sling",
+        "name": "잉카 투석병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_iroquois",
+        "name": "이로쿼이 전사",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_jaguar_warrior",
+        "name": "재규어 전사",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_janissary",
+        "name": "예니체리",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_joseon_archer",
+        "name": "조선 궁병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_kheshig",
+        "name": "몽골 케식",
+        "field": "Military",
+        "rarity": "Legendary",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_knight",
+        "name": "중세 기사",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_legionary",
+        "name": "로마 군단병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_longbowman",
+        "name": "장궁병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_macedonian_phalanx",
+        "name": "마케도니아 팔랑크스",
+        "field": "Military",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_macuahuitl",
+        "name": "마쿠아우이틀 전사",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_mali_horse",
+        "name": "말리 제국 기병",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_mamluk",
+        "name": "맘루크 기병",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_manjaniq",
+        "name": "만자니크",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_marine",
+        "name": "해병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_ming_musket",
+        "name": "명 조총병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_mongol_archer",
+        "name": "몽골 궁기병",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_naval_gunner",
+        "name": "해군 포수",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_nubian_archer",
+        "name": "누비아 궁병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_saladin_guard",
+        "name": "살라딘의 친위대",
+        "field": "Military",
+        "rarity": "Legendary",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_samurai_bushi",
+        "name": "사무라이 무사",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_saracen_archer",
+        "name": "사라센 궁병",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_scout_party",
+        "name": "척후대",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_siege_tower",
+        "name": "공성탑",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_songhai_cavalry",
+        "name": "송가이 기병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_stone_thrower",
+        "name": "대형 투석 장치",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_swiss_pike",
+        "name": "스위스 창병",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_tercio",
+        "name": "스페인 테르시오",
+        "field": "Military",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_trebuchet",
+        "name": "투석기",
+        "field": "Military",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "mil_viking_raider",
+        "name": "바이킹 전사",
+        "field": "Military",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_alabaster",
+        "name": "설화석고",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_alum",
+        "name": "명반",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_amber_insect",
+        "name": "벌레 든 호박",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_basalt_column",
+        "name": "현무암 기둥",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_cinnabar",
+        "name": "진사",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_coal_seam",
+        "name": "탄층",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_coral_red",
+        "name": "붉은 산호",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_diamond_cut",
+        "name": "세공 다이아몬드",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_diamond_raw",
+        "name": "원석 다이아몬드",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_emerald",
+        "name": "에메랄드",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_flint",
+        "name": "부싯돌",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_flint_arrow",
+        "name": "부싯돌 화살촉",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_granite",
+        "name": "화강암",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_gypsum",
+        "name": "석고",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_iron_ore",
+        "name": "철광석",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_jade_raw",
+        "name": "원석 옥",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_jet",
+        "name": "흑옥",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_kaolin",
+        "name": "고령토",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_lapis",
+        "name": "청금석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_laterite",
+        "name": "붉은 라테라이트",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_lead_ore",
+        "name": "납 광석",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_lodestone",
+        "name": "자철석",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_malachite",
+        "name": "공작석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_mercury",
+        "name": "수은",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_meteorite",
+        "name": "운석",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_obsidian",
+        "name": "흑요석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_obsidian_blade",
+        "name": "흑요석 칼날",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_pearl_raw",
+        "name": "천연 진주",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_peat",
+        "name": "이탄",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_pumice",
+        "name": "부석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_ruby",
+        "name": "루비",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "min_salt_crystal",
+        "name": "암염 결정",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_sandstone",
+        "name": "사암",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "min_sulfur",
+        "name": "유황",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_tin",
+        "name": "주석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_tin_ore",
+        "name": "주석 광석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "min_turquoise",
+        "name": "터키석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "mys_flannan",
+        "name": "플래넌 제도 등대지기 실종",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mys_franklin",
+        "name": "프랭클린 탐험대의 실종",
+        "field": "Mystery",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "mys_gevaudan",
+        "name": "제보당의 짐승",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mys_roanoke",
+        "name": "사라진 로어노크 식민지",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mys_rongorongo",
+        "name": "롱고롱고 문자",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "mys_voynich",
+        "name": "보이니치 필사본",
+        "field": "Mystery",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "myth_atlantis",
+        "name": "가라앉은 대륙의 전설",
+        "field": "Myth",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "myth_mermaid",
+        "name": "인어",
+        "field": "Myth",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "myth_selkie",
+        "name": "물개 처녀 셀키",
+        "field": "Myth",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "nav_buoy",
+        "name": "부표",
+        "field": "Navigation",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "nav_lead_line",
+        "name": "측심줄",
+        "field": "Navigation",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "nav_pilot_book",
+        "name": "수로 안내서",
+        "field": "Navigation",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_black_pearl",
+        "name": "검은 진주",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_boomerang",
+        "name": "부메랑",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_breadfruit",
+        "name": "빵나무 열매",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_coconut_palm",
+        "name": "야자나무",
+        "field": "Botany",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_conch_horn",
+        "name": "소라 나팔",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_cook_chart",
+        "name": "쿡 선장의 해도",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_fur_trade_pelt",
+        "name": "해달 가죽",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_gold_ballarat",
+        "name": "호주 금덩이",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_greenstone",
+        "name": "녹옥",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_guano_lump",
+        "name": "구아노 덩이",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_kelp_forest",
+        "name": "해중림",
+        "field": "Botany",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_lava_glass",
+        "name": "용암 유리",
+        "field": "Mineral",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_maori_cloak",
+        "name": "마오리 깃털 망토",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_moai",
+        "name": "모아이",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_navigation_stick",
+        "name": "마셜 제도 해도",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_obsidian_easter",
+        "name": "이스터 섬 흑요석",
+        "field": "Mineral",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_opal",
+        "name": "오팔",
+        "field": "Mineral",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_outrigger_model",
+        "name": "아웃리거 카누 모형",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_redwood",
+        "name": "거대 삼나무",
+        "field": "Botany",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_tiki",
+        "name": "티키 조각상",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "pac_totem_pole",
+        "name": "토템 폴",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "phi_atomism",
+        "name": "원자론",
+        "field": "Philosophy",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "phi_empiricism",
+        "name": "경험론",
+        "field": "Philosophy",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "phi_mechanical",
+        "name": "기계적 세계관",
+        "field": "Philosophy",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "phi_monadology",
+        "name": "단자론",
+        "field": "Philosophy",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "phy_barometer",
+        "name": "기압계",
+        "field": "Physics",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "phy_lever",
+        "name": "지레와 도르래",
+        "field": "Physics",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "phy_savery_pump",
+        "name": "세이버리의 증기 펌프",
+        "field": "Physics",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_aeolipile",
+        "name": "헤론의 증기구 (기록)",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_cannon_old",
+        "name": "옛 대포",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_chinese_vase",
+        "name": "청화 항아리",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_chronometer",
+        "name": "해상 시계",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_compass_old",
+        "name": "옛 나침반",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_egypt_scarab",
+        "name": "스카라베",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_figurehead",
+        "name": "뱃머리 조각상",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_flintlock",
+        "name": "부싯돌 권총",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_hanse_cog",
+        "name": "한자 코그선 모형",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_hanseatic_seal",
+        "name": "한자 도시 인장",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_jolly_roger",
+        "name": "해적 깃발",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_logbook",
+        "name": "낡은 항해일지",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_message_bottle",
+        "name": "유리병 편지",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_quadrant",
+        "name": "사분의",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_runestone_small",
+        "name": "작은 룬석",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_ship_in_bottle",
+        "name": "병 속의 배",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_slave_fort_key",
+        "name": "요새 열쇠",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_stained_glass",
+        "name": "스테인드글라스 조각",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_telescope_brass",
+        "name": "놋쇠 망원경",
+        "field": "Relic",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_thor_hammer",
+        "name": "토르의 망치 부적",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_viking_ship_nail",
+        "name": "바이킹 배 못",
+        "field": "Relic",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_world_globe",
+        "name": "지구의",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "relic_world_map_old",
+        "name": "옛 세계 지도",
+        "field": "Relic",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_anchor",
+        "name": "닻",
+        "field": "Shipbuilding",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_caulking",
+        "name": "코킹",
+        "field": "Shipbuilding",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_figurehead",
+        "name": "선수상",
+        "field": "Shipbuilding",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_keel",
+        "name": "용골",
+        "field": "Shipbuilding",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_longship",
+        "name": "바이킹 롱십",
+        "field": "Shipbuilding",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_mast",
+        "name": "돛대",
+        "field": "Shipbuilding",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_rudder",
+        "name": "키",
+        "field": "Shipbuilding",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "ship_square_sail",
+        "name": "가로돛",
+        "field": "Shipbuilding",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "site_alhambra",
+        "name": "알함브라",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_amsterdam_canals",
+        "name": "암스테르담 운하 고리",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_antwerp_cathedral",
+        "name": "안트베르펀 대성당",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_bergen_wharf",
+        "name": "베르겐 브뤼겐 부두",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_canal_house",
+        "name": "운하 가옥",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_colosseum",
+        "name": "원형경기장",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_copacabana",
+        "name": "코파카바나 해안",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "site_easter_island",
+        "name": "이스터 섬",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_edinburgh_castle",
+        "name": "에든버러 성",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_floating_market",
+        "name": "수상 시장",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_fort_jesus",
+        "name": "예수 요새",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_gdansk_crane",
+        "name": "그단스크 항구 크레인",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_giralda",
+        "name": "히랄다 탑",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_hamburg_speicher",
+        "name": "함부르크 창고 거리",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_kronborg",
+        "name": "크론보르 성",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_lighthouse_eddy",
+        "name": "에디스톤 등대",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_louisbourg",
+        "name": "루이스버그 요새",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_minaret",
+        "name": "첨탑",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_muscat_forts",
+        "name": "무스카트 쌍성",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_nazca",
+        "name": "나스카 선",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_opera_cove",
+        "name": "시드니 코브",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_pagoda",
+        "name": "불탑",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_pitcairn",
+        "name": "핏케언 섬",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_potosi_mine",
+        "name": "부유한 산",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_quebec_citadel",
+        "name": "퀘벡 성채",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_riga_guild",
+        "name": "리가 길드 회관",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_roman_aqueduct",
+        "name": "로마 수도교",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_roman_baths",
+        "name": "로마 목욕장",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_salt_pans",
+        "name": "염전",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "site_spice_market",
+        "name": "향신료 시장",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_st_peter_fortress",
+        "name": "페트로파블롭스크 요새",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_stave_church",
+        "name": "목조 교회",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_stilt_house",
+        "name": "수상 가옥",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "site_torii",
+        "name": "바다 위 도리이",
+        "field": "Site",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "site_uluru",
+        "name": "붉은 바위",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_visby_walls",
+        "name": "비스뷔 성벽",
+        "field": "Site",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "site_windmill",
+        "name": "풍차",
+        "field": "Site",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "study_amsterdam_milk_cheese_local",
+        "name": "암스테르담 유가공 기록 대조",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "study_london_wool_cloth_1517",
+        "name": "런던 양모 직조 기록 대조",
+        "field": "Goods",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_cirrus",
+        "name": "새털구름",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_cumulus",
+        "name": "뭉게구름",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_doldrums",
+        "name": "무풍대",
+        "field": "Weather",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_fog",
+        "name": "바다 안개",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_frost",
+        "name": "서리",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_gale",
+        "name": "강풍",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_hurricane",
+        "name": "대서양 폭풍",
+        "field": "Weather",
+        "rarity": "Epic",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_monsoon",
+        "name": "계절풍",
+        "field": "Weather",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_rainbow",
+        "name": "무지개",
+        "field": "Weather",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_storm_glass",
+        "name": "폭풍 유리",
+        "field": "Weather",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "wx_waterspout",
+        "name": "용오름",
+        "field": "Weather",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_barbary_ape",
+        "name": "바버리 원숭이",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_beaver",
+        "name": "비버",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_dolphin",
+        "name": "돌고래",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_dugong",
+        "name": "듀공",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_flying_fish",
+        "name": "날치",
+        "field": "Zoology",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_gannet",
+        "name": "가넷",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_giant_panda",
+        "name": "대왕판다",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_gull",
+        "name": "갈매기",
+        "field": "Zoology",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_lobster",
+        "name": "바닷가재",
+        "field": "Zoology",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_macaque",
+        "name": "붉은 원숭이",
+        "field": "Zoology",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_orca",
+        "name": "범고래",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_oryx",
+        "name": "오릭스",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_oyster",
+        "name": "굴",
+        "field": "Zoology",
+        "rarity": "Common",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_polar_bear",
+        "name": "북극곰",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_sea_eagle",
+        "name": "흰꼬리수리",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_stingray",
+        "name": "노랑가오리",
+        "field": "Zoology",
+        "rarity": "Uncommon",
+        "questUsage": 0
+      },
+      {
+        "id": "zoo_walrus",
+        "name": "바다코끼리",
+        "field": "Zoology",
+        "rarity": "Rare",
+        "questUsage": 0
+      }
+    ]
+  },
+  "fish": [
+    {
+      "kind": "참치",
+      "ports": 120,
+      "modelPath": "assets/animals/zoo_tuna_original.glb",
+      "exactIndependentOriginal": true,
+      "originalRef": "tools/fish/references/tuna_reference.png"
+    },
+    {
+      "kind": "도미",
+      "ports": 101,
+      "modelPath": "assets/animals/zoo_mackerel.glb",
+      "exactIndependentOriginal": false,
+      "originalRef": null
+    },
+    {
+      "kind": "만새기",
+      "ports": 73,
+      "modelPath": "assets/animals/zoo_mahi_original.glb",
+      "exactIndependentOriginal": true,
+      "originalRef": "tools/fish/references/mahi_reference.png"
+    },
+    {
+      "kind": "정어리",
+      "ports": 64,
+      "modelPath": "assets/animals/zoo_herring.glb",
+      "exactIndependentOriginal": false,
+      "originalRef": null
+    },
+    {
+      "kind": "대구",
+      "ports": 48,
+      "modelPath": "assets/animals/zoo_cod_original.glb",
+      "exactIndependentOriginal": true,
+      "originalRef": "tools/fish/references/cod_reference.png"
+    },
+    {
+      "kind": "고등어",
+      "ports": 47,
+      "modelPath": "assets/animals/zoo_mackerel_original.glb",
+      "exactIndependentOriginal": true,
+      "originalRef": "tools/fish/references/mackerel_reference.png"
+    },
+    {
+      "kind": "청어",
+      "ports": 31,
+      "modelPath": "assets/animals/zoo_herring_original.glb",
+      "exactIndependentOriginal": true,
+      "originalRef": "tools/fish/references/herring_reference.png"
+    },
+    {
+      "kind": "농어",
+      "ports": 19,
+      "modelPath": "assets/animals/zoo_cod.glb",
+      "exactIndependentOriginal": false,
+      "originalRef": null
+    },
+    {
+      "kind": "연어",
+      "ports": 14,
+      "modelPath": "assets/animals/zoo_salmon_original.glb",
+      "exactIndependentOriginal": true,
+      "originalRef": "tools/fish/references/salmon_reference.png"
+    },
+    {
+      "kind": "조기",
+      "ports": 13,
+      "modelPath": "assets/animals/zoo_mackerel.glb",
+      "exactIndependentOriginal": false,
+      "originalRef": null
+    },
+    {
+      "kind": "가다랑어",
+      "ports": 13,
+      "modelPath": "assets/animals/zoo_tuna.glb",
+      "exactIndependentOriginal": false,
+      "originalRef": null
+    }
+  ],
+  "hunt": [
+    {
+      "id": "boar",
+      "name": "멧돼지",
+      "commonPorts": 154,
+      "rarePorts": 1,
+      "ports": 155,
+      "modelPath": "assets/beasts/boar.glb",
+      "originalRef": "tools/beasts/ref/boar.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "deer",
+      "name": "사슴",
+      "commonPorts": 124,
+      "rarePorts": 0,
+      "ports": 124,
+      "modelPath": "assets/beasts/deer.glb",
+      "originalRef": "tools/beasts/ref/deer.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "wolf",
+      "name": "늑대",
+      "commonPorts": 0,
+      "rarePorts": 89,
+      "ports": 89,
+      "modelPath": "assets/beasts/wolf.glb",
+      "originalRef": "tools/beasts/ref/wolf.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "wildduck",
+      "name": "청둥오리",
+      "commonPorts": 65,
+      "rarePorts": 0,
+      "ports": 65,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": true,
+      "missing": true
+    },
+    {
+      "id": "pheasant",
+      "name": "꿩",
+      "commonPorts": 61,
+      "rarePorts": 0,
+      "ports": 61,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": true,
+      "missing": true
+    },
+    {
+      "id": "tiger",
+      "name": "호랑이",
+      "commonPorts": 0,
+      "rarePorts": 46,
+      "ports": 46,
+      "modelPath": "assets/beasts/tiger.glb",
+      "originalRef": "tools/beasts/ref/tiger.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "bear",
+      "name": "불곰",
+      "commonPorts": 0,
+      "rarePorts": 43,
+      "ports": 43,
+      "modelPath": "assets/beasts/bear.glb",
+      "originalRef": "tools/beasts/ref/bear.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "duck",
+      "name": "머스코비오리",
+      "commonPorts": 37,
+      "rarePorts": 0,
+      "ports": 37,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": true,
+      "missing": true
+    },
+    {
+      "id": "turkey",
+      "name": "칠면조",
+      "commonPorts": 37,
+      "rarePorts": 0,
+      "ports": 37,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "leopard",
+      "name": "표범",
+      "commonPorts": 0,
+      "rarePorts": 35,
+      "ports": 35,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "buffalo",
+      "name": "물소",
+      "commonPorts": 31,
+      "rarePorts": 0,
+      "ports": 31,
+      "modelPath": "assets/beasts/buffalo.glb",
+      "originalRef": "tools/beasts/ref/buffalo.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "pigeon",
+      "name": "산비둘기",
+      "commonPorts": 27,
+      "rarePorts": 0,
+      "ports": 27,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": true,
+      "missing": true
+    },
+    {
+      "id": "jaguar",
+      "name": "재규어",
+      "commonPorts": 0,
+      "rarePorts": 25,
+      "ports": 25,
+      "modelPath": "assets/beasts/jaguar.glb",
+      "originalRef": "tools/beasts/ref/jaguar.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie",
+        "sit_loop",
+        "lick"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "macaw",
+      "name": "금강앵무",
+      "commonPorts": 0,
+      "rarePorts": 25,
+      "ports": 25,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "toucan",
+      "name": "큰부리새",
+      "commonPorts": 0,
+      "rarePorts": 25,
+      "ports": 25,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "guineafowl",
+      "name": "뿔닭",
+      "commonPorts": 18,
+      "rarePorts": 0,
+      "ports": 18,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": true,
+      "missing": true
+    },
+    {
+      "id": "hyena",
+      "name": "하이에나",
+      "commonPorts": 0,
+      "rarePorts": 17,
+      "ports": 17,
+      "modelPath": "assets/beasts/hyena.glb",
+      "originalRef": "tools/beasts/ref/hyena.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie",
+        "sit_loop",
+        "lick"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "lion",
+      "name": "사자",
+      "commonPorts": 0,
+      "rarePorts": 17,
+      "ports": 17,
+      "modelPath": "assets/beasts/lion.glb",
+      "originalRef": "tools/beasts/ref/lion.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "ostrich",
+      "name": "타조",
+      "commonPorts": 0,
+      "rarePorts": 17,
+      "ports": 17,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "cheetah",
+      "name": "치타",
+      "commonPorts": 0,
+      "rarePorts": 15,
+      "ports": 15,
+      "modelPath": "assets/beasts/cheetah.glb",
+      "originalRef": "tools/beasts/ref/cheetah.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie",
+        "sit_loop",
+        "lick"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "goose",
+      "name": "기러기",
+      "commonPorts": 13,
+      "rarePorts": 0,
+      "ports": 13,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": true,
+      "missing": true
+    },
+    {
+      "id": "moose",
+      "name": "말코손바닥사슴",
+      "commonPorts": 0,
+      "rarePorts": 13,
+      "ports": 13,
+      "modelPath": "assets/beasts/moose.glb",
+      "originalRef": "tools/beasts/ref/moose.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "bison",
+      "name": "아메리카들소",
+      "commonPorts": 0,
+      "rarePorts": 12,
+      "ports": 12,
+      "modelPath": "assets/beasts/bison.glb",
+      "originalRef": "tools/beasts/ref/bison.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "seaeagle",
+      "name": "흰꼬리수리",
+      "commonPorts": 0,
+      "rarePorts": 6,
+      "ports": 6,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "flamingo",
+      "name": "홍학",
+      "commonPorts": 0,
+      "rarePorts": 4,
+      "ports": 4,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "quail",
+      "name": "자고새",
+      "commonPorts": 4,
+      "rarePorts": 0,
+      "ports": 4,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "pelican",
+      "name": "사다새",
+      "commonPorts": 0,
+      "rarePorts": 2,
+      "ports": 2,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "cflamingo",
+      "name": "카리브 홍학",
+      "commonPorts": 0,
+      "rarePorts": 1,
+      "ports": 1,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "peafowl",
+      "name": "공작",
+      "commonPorts": 1,
+      "rarePorts": 0,
+      "ports": 1,
+      "modelPath": null,
+      "originalRef": null,
+      "motion": [],
+      "pendingReferencePreviouslyReported": false,
+      "missing": true
+    },
+    {
+      "id": "fox",
+      "name": "여우",
+      "commonPorts": 0,
+      "rarePorts": 0,
+      "ports": 0,
+      "modelPath": "assets/beasts/fox.glb",
+      "originalRef": "tools/beasts/ref/fox.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    },
+    {
+      "id": "reindeer",
+      "name": "순록",
+      "commonPorts": 0,
+      "rarePorts": 0,
+      "ports": 0,
+      "modelPath": "assets/beasts/reindeer.glb",
+      "originalRef": "tools/beasts/ref/reindeer.png",
+      "motion": [
+        "idle",
+        "walk",
+        "trot",
+        "run",
+        "guard",
+        "bite",
+        "snap",
+        "claw",
+        "pounce",
+        "howl",
+        "growl",
+        "hit",
+        "stagger",
+        "knock_down",
+        "get_up",
+        "die",
+        "sit",
+        "sniff",
+        "graze",
+        "lie"
+      ],
+      "pendingReferencePreviouslyReported": false,
+      "missing": false
+    }
+  ],
+  "portsWithoutAvailableCommonSource": [
+    "venice",
+    "zanzibar"
+  ],
+  "notes": [
+    "Current canonical missing counts are not old ART_REQUESTS.json static list (571).",
+    "Pending wildlife references previously reported in team review, not active and not independently re-approved here. No automatic duplication.",
+    "Fish alias entries are existing gameplay kinds, not new placement."
+  ]
+}
