@@ -47,7 +47,7 @@ func open(r: Dictionary) -> void:
 		lair.build(ex, Vector3(ex.path_x(ze), 0, ze), FIGHT.get(ex.theme, "giant"), nar)
 	life = Life.new()
 	ex.add_child(life)
-	life.setup(ex, z - BACK, nar, str(run.site.port))
+	life.setup(ex, z - BACK, nar, str(run.site.port), run.site, str(run.card))
 	_place()
 	var plate := PanelContainer.new()
 	plate.add_theme_stylebox_override("panel", UISkin.plate(nar))

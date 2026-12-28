@@ -1570,18 +1570,19 @@ func _build_hud() -> void:
 	vb.add_child(hud_title)
 	for row in [["speed", "compass", "port"], ["coin", "crate"]]:
 		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 14)
+		hb.add_theme_constant_override("separation", 5)
 		for k in row:
-			var p := UISkin.pair(k, 15)
+			var p := UISkin.header_counter(k, "", UISkin.small())
 			if k in ["coin", "crate"]:   # 누르면 내 돈·화물칸으로(오너 2026-12-28 01:12)
 				p.mouse_filter = Control.MOUSE_FILTER_STOP
 				for c in p.get_children(): if c is Control: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				p.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _hud_info(k))
-			hud_val[k] = p.get_node("V")
+			hud_val[k] = p.get_node("Row/V")
 			hb.add_child(p)
 		if row.has("coin"):
 			var settings := UISkin.button(L.t("TITLE_SETTINGS"), "gold", Vector2(76, 44))
-			settings.add_theme_font_size_override("font_size", 14)
+			UISkin.header_button(settings, UISkin.small())
+			settings.custom_minimum_size.x = 96 if not UISkin.small() else 82
 			settings.pressed.connect(open_graphics)
 			hb.add_child(settings)
 		vb.add_child(hb)
@@ -1633,14 +1634,15 @@ func _build_hud() -> void:
 	choice_ui = load("res://scripts/choice_ui.gd").new()
 	layer.add_child(choice_ui)
 	choice_ui.finished.connect(func(): map_ui.voyage.erase("paused"))
-	map_btn = UISkin.button("", "paper", Vector2(130, 64))
+	map_btn = UISkin.button("", "paper", Vector2(130, UISkin.HEADER_HEIGHT))
 	map_btn.icon = UISkin.icon("map")
+	UISkin.header_button(map_btn, UISkin.small())
 	map_btn.anchor_left = 1.0
 	map_btn.anchor_right = 1.0
 	map_btn.offset_left = -290
 	map_btn.offset_right = -156
 	map_btn.offset_top = 14
-	map_btn.offset_bottom = 78
+	map_btn.offset_bottom = 14 + UISkin.HEADER_HEIGHT
 	map_btn.pressed.connect(_open_map)
 	layer.add_child(map_btn)
 	hud_prompt = Label.new()

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "scope": "sea-ledger-godot-native",
+  "note": "Godot-native only; current reviewed candidates are HOLD. Existing Roblox registered bridge remains separate. Native approval requires committed exact source/lineage + existing visible binding + independent prepared-output Godot4.3 PC/mobile visual proof. No new placement or registration.",
+  "activeUsageRule": "Run sync_shared_assets.py <repo-root> --godot-native-active; only current visible runtime mappings, never broad shelf.",
+  "entries": {
+    "town/amsterdam_house_2": {
+      "status": "HOLD",
+      "license": "CC0-1.0",
+      "sourceCommit": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb",
+      "originalPath": "roblox-games/mare-essentia/assets/town/amsterdam_house_2.glb",
+      "originalSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+      "candidatePath": "roblox-games/mare-essentia/assets/town/amsterdam_house_2_r2.glb",
+      "candidateSha256": "af0c7de91dbca2be6a5ecb5aeda1d34d91492e1400999002aa7216bf8383009e",
+      "candidateGitBlobSha1": "aed6a2c436f088029cb34b04098e1ac9abbf6e3a",
+      "candidateBytes": 123956,
+      "reason": "Shared model is not a visible town binding in current main/PortCity; procedural houses are used. Do not add a placement.",
+      "productionAllowed": false
+    },
+    "town/britain_plaza_center": {
+      "status": "HOLD",
+      "license": "CC0-1.0",
+      "sourceCommit": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb",
+      "originalPath": "roblox-games/mare-essentia/assets/town/britain_plaza_center.glb",
+      "originalSha256": "cb8fb8228afc3a1df366c9463337d15836cb3fb114c47511c1c33b8df0cd8196",
+      "candidatePath": "roblox-games/mare-essentia/assets/town/britain_plaza_center_r2.glb",
+      "candidateSha256": "baa717a46bdaa896c2c22af28d0ef49a122ad1017c535649542ec993d71703ae",
+      "candidateGitBlobSha1": "9cc4fc43af2ea42e44176a11d9c7cf53fb87b558",
+      "candidateBytes": 503596,
+      "reason": "Current _build_port sets legacy plaza.visible=false; stall row is the visible replacement. Do not add a placement.",
+      "productionAllowed": false
+    },
+    "town/britain_street_lamp": {
+      "status": "HOLD",
+      "license": "CC0-1.0",
+      "sourceCommit": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb",
+      "originalPath": "roblox-games/mare-essentia/assets/town/britain_street_lamp.glb",
+      "originalSha256": "6623646aea54d5b9b9a385de5948a119aae1e095513c0d370d3b3219de58a37e",
+      "candidatePath": "roblox-games/mare-essentia/assets/town/britain_street_lamp_r2.glb",
+      "candidateSha256": "dd119dc02f926348968bd611b998e954a811141965f96b5ad415d28bf10ce736",
+      "candidateGitBlobSha1": "deea8536db0921de9a31e3bc21e369418d65bbb8",
+      "candidateBytes": 300844,
+      "reason": "Original proof explicitly describes Georgian oil-lantern style, incompatible with default 1517; no current visible binding established.",
+      "productionAllowed": false
+    },
+    "town/busan_landmark_full": {
+      "status": "HOLD",
+      "license": "CC0-1.0",
+      "sourceCommit": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb",
+      "originalPath": "roblox-games/mare-essentia/assets/town/busan_landmark_full.glb",
+      "originalSha256": "0542a879d8950bd6753246eed8d033296c5440bc33d9864e1cc7ab70e8661afa",
+      "candidatePath": "roblox-games/mare-essentia/assets/town/busan_landmark_full_r2.glb",
+      "candidateSha256": "b4874abdc954449384f111595f4a55f930b67e9ec5f31e09fa513adbf4fef1a1",
+      "candidateGitBlobSha1": "8fbb557a267bb39409ae7f20842f4738388223ef",
+      "candidateBytes": 243184,
+      "reason": "Current visible landmark; exact Godot4.3 native placement matches but 37/37 grain+normal surfaces regress to 8×8 flat colors with no normals/triplanar. Preserve original.",
+      "activeUsage": "Busan kit landmark visible via main._build_port; no new placement",
+      "evidencePath": "godot-games/sea-ledger/data/native_vibe_review/busan_landmark_full_r2.json",
+      "productionAllowed": true
+    },
+    "town/copenhagen_landmark_full": {
+      "status": "HOLD",
+      "license": "CC0-1.0",
+      "sourceCommit": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb",
+      "originalPath": "roblox-games/mare-essentia/assets/town/copenhagen_landmark_full.glb",
+      "originalSha256": "173fb7e32c62aa2dca92d8e157ad1cd35a443820856d4c5e21f819f671903049",
+      "candidatePath": "roblox-games/mare-essentia/assets/town/copenhagen_landmark_full_r2.glb",
+      "candidateSha256": "b704c2a041eeee0640affe2d89d9271793968d6f1ee35ba6a89e62faa33b95ac",
+      "candidateGitBlobSha1": "6dca0dea9144da91dc480e00b8e38d9c471b6583",
+      "candidateBytes": 1124132,
+      "reason": "Original proof explicitly late-17th-century Rundetaarn; incompatible with default 1517 (existing original unchanged).",
+      "productionAllowed": false
+    }
+  }
+}

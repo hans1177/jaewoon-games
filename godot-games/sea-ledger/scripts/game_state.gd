@@ -137,6 +137,7 @@ func new_game(nid: String, origin_id := "") -> void:
 	last_tariff = 0
 	last_rep_up = false
 	last_level_up = []
+	load("res://scripts/personal_equipment.gd").initialize()
 	Race.st()
 	Race.wake()
 	Race.sync()
@@ -496,6 +497,8 @@ func load_game() -> bool:
 	for qid in staged.quests_done:
 		if not Quests.by_id(str(qid)).is_empty() and staged.quests_done[qid] == true:
 			quests_done[str(qid)] = true
+	# Recover exact legacy combat loadout and completed-story rewards without charging coins.
+	load("res://scripts/personal_equipment.gd").initialize()
 	order = staged.order
 	order_patrols = int(staged.order_patrols)
 	careers = {}
@@ -1658,6 +1661,7 @@ func _starter_progress(k: String, q: Dictionary) -> int:
 		"starter_fame": return fame
 		"starter_title": return title
 		"starter_event": return 1 if saga.tour.get("haggle") == true else 0
+		"starter_gear": return 1 if load("res://scripts/personal_equipment.gd").equipped_gear_count() > 0 else 0
 	return 0
 
 func _found_at(q: Dictionary) -> bool:
@@ -1755,6 +1759,9 @@ func quest_claim(qid: String) -> Array:
 		msgs.append(["Q_PERMIT", {"port": port_name(pid)}])
 	if q.get("rewardCardId") != null:
 		grant_card(str(q.rewardCardId), "quest", msgs, "", str(q.name))
+	if q.get("rewardGearId") != null:
+		var gear_msg: Array = load("res://scripts/personal_equipment.gd").reward(qid, str(q.rewardGearId))
+		if not gear_msg.is_empty(): msgs.append(gear_msg)
 	if q.get("result") != null:
 		msgs.append(["Q_RESULT", {"text": str(q.result)}])
 	save_game()

@@ -148,6 +148,71 @@ static func plate(thin := false) -> StyleBoxTexture:
 static func card(thin := false) -> StyleBoxTexture:
 	return kit("card", thin, 12, 8)
 
+## 상태/행동 공용 윗줄: 같은 금속 테두리·그림 크기·수직 정렬을 사용한다.
+const HEADER_HEIGHT := 52.0
+static func header_icon_size(nar: bool) -> float: return 26.0 if nar else 30.0
+
+static func header_box(nar: bool, warn := false, state := "normal") -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	var bg := Color(0.42, 0.11, 0.08) if warn else Color(0.12, 0.20, 0.31)
+	s.bg_color = bg.lightened(0.09) if state == "hover" else (bg.darkened(0.18) if state == "pressed" else bg)
+	s.border_color = Color(0.83, 0.64, 0.31)
+	s.set_border_width_all(1)
+	s.border_width_bottom = 3
+	s.set_corner_radius_all(7)
+	s.content_margin_left = 7 if nar else 10
+	s.content_margin_right = s.content_margin_left
+	s.content_margin_top = 4
+	s.content_margin_bottom = 6
+	return s
+
+static func header_button(b: Button, nar: bool, warn := false) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, header_box(nar, warn, state))
+	b.add_theme_font_size_override("font_size", 14 if nar else 17)
+	b.add_theme_constant_override("icon_max_width", int(header_icon_size(nar)))
+	b.add_theme_constant_override("h_separation", 5)
+	b.add_theme_constant_override("outline_size", 0)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, Color(1.0, 0.95, 0.84))
+	b.add_theme_color_override("font_disabled_color", Color(0.64, 0.66, 0.70))
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.expand_icon = true
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.custom_minimum_size.y = HEADER_HEIGHT
+
+static func header_counter(k: String, value: String, nar: bool, warn := false) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", header_box(nar, warn))
+	pc.custom_minimum_size = Vector2(76 if nar else 94, HEADER_HEIGHT)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.name = "Row"
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 5)
+	pc.add_child(h)
+	var ic := TextureRect.new()
+	ic.name = "Icon"
+	ic.texture = icon(k)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.custom_minimum_size = Vector2.ONE * header_icon_size(nar)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(ic)
+	var v := Label.new()
+	v.name = "V"
+	v.text = value
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_theme_font_size_override("font_size", 14 if nar else 17)
+	v.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	return pc
+
 ## 아이콘 + 글자 한 쌍
 static func pair(icon_name: String, size: int) -> HBoxContainer:
 	var h := HBoxContainer.new()

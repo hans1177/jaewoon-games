@@ -95,7 +95,7 @@ func _ready() -> void:
 	header.visible = false
 	col.add_child(header)
 	chips = HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 4 if _narrow() else 8)
+	chips.add_theme_constant_override("separation", 5)
 	col.add_child(chips)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
@@ -169,7 +169,7 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	for state in ["grabber", "grabber_highlight", "grabber_pressed"]: bar.add_theme_stylebox_override(state, grip)
 	bar.custom_minimum_size.y = 7.0
 	status_scroll.add_child(chips)
-	chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chips.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	crew_menu = UISkin.button("", "ink", Vector2(58, 44))
 	crew_menu.name = "CompanionMenu"
 	crew_menu.icon = UISkin.icon("crew")
@@ -249,33 +249,42 @@ func _layout_global_header() -> void:
 	title.size = Vector2(300, 38)
 	title.add_theme_font_size_override("font_size", 20 if nar else 26)
 	close_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var cb := Vector2(84, 44) if nar else Vector2(96, 44)
+	# 카운터와 고정 단추가 같은 줄에 있고, 스크롤 손잡이만 그 아래로 간다.
+	var header_h: float = fr.top.size.y
+	var h: float = UISkin.HEADER_HEIGHT
+	var y := maxf(0.0, (header_h - h - 8.0) * 0.5)
+	for bt in [close_btn, settings_menu, item_menu, crew_menu]:
+		UISkin.header_button(bt, nar, bool(bt.get_meta("warn", false)))
+	close_btn.icon = UISkin.icon("close")
+	var cb := Vector2(96 if nar else 108, h)
 	close_btn.custom_minimum_size = cb
 	close_btn.size = cb
-	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), (fr.top.size.y - close_btn.size.y) * 0.5)
-	# Each pinned control keeps a dedicated hit area; only the five status counters may overflow by scrolling.
-	var header_h: float = fr.top.size.y
-	var h := minf(52.0, header_h) if nar else 44.0
-	var y := (header_h - h) * 0.5
+	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), y)
 	settings_menu.text = L.t("TITLE_SETTINGS")
-	settings_menu.custom_minimum_size = Vector2(68 if nar else 80, h)
+	settings_menu.custom_minimum_size = Vector2(82 if nar else 96, h)
 	settings_menu.size = settings_menu.custom_minimum_size
-	settings_menu.position = Vector2(close_btn.position.x - settings_menu.size.x - 6, y)
+	settings_menu.position = Vector2(close_btn.position.x - settings_menu.size.x - 5, y)
 	item_menu.text = L.t("PI_MENU")
 	item_menu.tooltip_text = L.t("PI_TITLE")
-	item_menu.custom_minimum_size = Vector2(102 if nar else 140, h)
+	item_menu.custom_minimum_size = Vector2(104 if nar else 128, h)
 	item_menu.size = item_menu.custom_minimum_size
-	item_menu.position = Vector2(settings_menu.position.x - item_menu.size.x - 6, y)
+	item_menu.position = Vector2(settings_menu.position.x - item_menu.size.x - 5, y)
 	crew_menu.tooltip_text = L.t("CI_CREW")
-	crew_menu.custom_minimum_size = Vector2(80 if nar else 92, h)
+	crew_menu.custom_minimum_size = Vector2(80 if nar else 94, h)
 	crew_menu.size = crew_menu.custom_minimum_size
-	crew_menu.position = Vector2(item_menu.position.x - crew_menu.size.x - 6, y)
-	var status_left := 140.0 if nar else 260.0
+	crew_menu.position = Vector2(item_menu.position.x - crew_menu.size.x - 5, y)
+	var status_left := 140.0 if nar else 210.0
+	if not nar:
+		fr.place.clip_text = true
+		fr.place.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		fr.place.tooltip_text = fr.place.text
+		fr.place.size.x = status_left - fr.place.position.x - 4.0
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.size.x = status_left - title.position.x - 4.0
 	status_scroll.position = Vector2(status_left, y)
-	status_scroll.size = Vector2(maxf(1.0, crew_menu.position.x - status_left - 6.0), header_h - y)
+	status_scroll.size = Vector2(maxf(1.0, crew_menu.position.x - status_left - 5.0), header_h - y)
+
 
 func _side_fill(it: Dictionary) -> void:
 	var nar := _narrow()
@@ -1258,40 +1267,18 @@ func _chips(items: Array) -> void:
 		if it[0] == "crew" and is_instance_valid(crew_menu):
 			crew_menu.text = str(it[1])
 			crew_menu.tooltip_text = L.t("CI_CREW")
-			crew_menu.modulate = Color(1.0, 0.72, 0.65) if warn else Color.WHITE
+			crew_menu.set_meta("warn", warn)
+			UISkin.header_button(crew_menu, nar, warn)
+			crew_menu.modulate = Color.WHITE
 			continue
-		var pc := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.52, 0.13, 0.08) if warn else Color(0.27, 0.17, 0.09)
-		sb.border_color = Color(0.80, 0.60, 0.28)
-		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(14)
-		sb.content_margin_left = 4 if nar else 9
-		sb.content_margin_right = 4 if nar else 12
-		sb.content_margin_top = 2 if nar else 4
-		sb.content_margin_bottom = 2 if nar else 4
-		pc.add_theme_stylebox_override("panel", sb)
-		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 2 if nar else 6)
-		pc.add_child(h)
-		var ic := TextureRect.new()
-		ic.texture = UISkin.icon(it[0])
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.custom_minimum_size = Vector2(20, 20) if nar else Vector2(28, 28)
-		ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		h.add_child(ic)
-		var vl := _label(str(it[1]), 14 if nar else 18, Color(1.0, 0.95, 0.84))
-		h.add_child(vl)
+		var pc := UISkin.header_counter(str(it[0]), str(it[1]), nar, warn)
+		var vl: Label = pc.get_node("Row/V")
+
 		if it[0] == "coin":
 			if was_coins >= 0 and was_coins != GameState.coins: load("res://scripts/coin_fx.gd").change.call_deferred(vl, was_coins, GameState.coins, _commas, self)
 			was_coins = GameState.coins
 		pc.mouse_filter = Control.MOUSE_FILTER_STOP   # 누르면 그 정보나 자리로 간다(오너 2026-12-28 01:12)
 		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		vl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var key: String = it[0]
 		pc.tooltip_text = L.t("CI_" + key.to_upper())
 		pc.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: chip_info(key))
@@ -1313,9 +1300,11 @@ func _chips(items: Array) -> void:
 		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
 
-func _personal_items(character_mode := false) -> Control:
+func _personal_items(character_mode := false, start_tab := "gear") -> Control:
 	var v: Control = load("res://scripts/personal_items.gd").new()
 	v.character_mode = character_mode
+	v.start_tab = start_tab
+	v.shop_access = wardrobe_docked
 	sub_view = v
 	add_child(v)
 	v.captain_look.connect(func(): captain_look.emit())
@@ -1332,56 +1321,85 @@ func _open_character_stations(id: String) -> void:
 	if id != "" and GameState.saga.companions.has(id): board.chosen = id
 
 var was_coins := -1
-## 위쪽 칸: 사람은 인물 창, 보급은 소지품, 선체는 배 정비.
+## 위쪽은 내 정보/직접 행동, 왼쪽은 게임 콘텐츠. 각각 다른 일을 한다.
 func chip_info(k: String) -> void:
 	Sfx.play("confirm", -4.0)
 	msg.text = ""
 	if k == "crew":
-		_personal_items(true)
-		return
-	if k == "food":
-		_personal_items()
+		if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _board()
 		return
 	var GS = GameState
-	if k == "crate" and tab != "goods" and GS.cargo_used() > 0:
-		_go_tab("goods")
-		return
 	var sd: Dictionary = GS.ship_def()
 	var d: Dictionary = Saga.drama()
 	var fa: Array = []
 	var body := ""
 	var btns: Array = []
-	var go := func(txt: String, to: String) -> void: btns.append(_btn(L.t(txt), "gold", true, func():
-		_go_tab(to)
-		return ["", {}]))
 	match k:
 		"coin":
 			fa = [["coin", _commas(GS.coins)]]
-			if not d.is_empty() and not d.paid:
-				fa += [["quest", L.t("CI_DEBT") + " " + _commas(int(d.debt))], ["day", "D-%d" % maxi(0, int(d.deadline) - GS.day), int(d.deadline) - GS.day < 7]]
-			if not d.is_empty() and not d.paid:
-				for st in Saga.stages(): fa.append(["star" if st.done else "quest", str(st.text) + ("" if st.done else "  +%d" % int(st.reward))])
-			var plan := Saga.best_trade()
-			body = str(plan.text) + "  (+%d)" % int(plan.gain) if not plan.is_empty() else L.t("CI_NOTRADE")
-			go.call("CI_GO_TRADE", "goods")
-			go.call("CI_GO_QUEST", "quest")
+			body = L.t("CI_WALLET")
+			# 지갑의 장비 상점과 상단 소지품은 별도 진입점이다.
+			var personal := UISkin.button(L.t("EQ_SHOP_GEAR"), "gold", Vector2(110, 58))
+			personal.icon = UISkin.icon("personal_items")
+			personal.pressed.connect(func():
+				if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _personal_items(false, "shop_gear"))
+			btns.append(personal)
 		"crate":
 			fa = [["crate", "%d / %d" % [GS.cargo_used(), GS.cargo_cap()]]]
-			for g in GS.cargo: if int(GS.cargo[g]) > 0: fa.append([GoodIcon.texture3d(str(g), port_id, false), "%s ×%d" % [GS.good_name(str(g)), int(GS.cargo[g])]])
-			body = "" if GS.cargo_used() > 0 else L.t("CARGO_EMPTY")
-			go.call("CI_GO_TRADE", "goods")
+			var carried: Array = []
+			for g in GS.cargo:
+				if int(GS.cargo[g]) <= 0: continue
+				carried.append(str(g))
+				fa.append([GoodIcon.texture3d(str(g), port_id, false), "%s ×%d" % [GS.good_name(str(g)), int(GS.cargo[g])]])
+			body = L.t("CARGO_EMPTY") if carried.is_empty() else L.t("CI_CARGO_SELL")
+			if not carried.is_empty():
+				var sell := UISkin.button(L.t("CI_CARGO_SELL"), "gold", Vector2(120, 58))
+				sell.pressed.connect(func():
+					tab = "goods"
+					sel_gid = str(carried[0])
+					qty = int(GS.cargo.get(sel_gid, 1))
+					page["goods"] = 0
+					refresh()
+					if _narrow() and fr: fr.show_pop(true))
+				btns.append(sell)
+		"food":
+			fa = [["food", "%d / %d" % [GS.supplies, GS.MAX_SUPPLIES], GS.supplies < 20], ["coin", _commas(GS.coins)]]
+			body = L.t("CI_SUPPLY_UNIT", {"cost": GS.svc_cost(GS.SUPPLY_COST)})
+			var unit: int = GS.svc_cost(GS.SUPPLY_COST)
+			var missing: int = GS.MAX_SUPPLIES - GS.supplies
+			var affordable := mini(mini(30, missing), int(floor(GS.coins / float(unit))))
+			btns.append(_chip_action("food", L.t("CI_SUPPLY_BUY", {"n": affordable, "cost": affordable * unit}), "gold", affordable > 0, func(): return GS.resupply_to(GS.supplies + affordable)))
+			btns.append(_chip_action("food", L.t("SVC_BTN_SUPMAX", {"cost": missing * unit}), "paper", missing > 0 and GS.coins >= missing * unit, func(): return GS.resupply("supplies")))
 		"day":
 			fa = [["day", L.t("DAY_N", {"day": GS.day + 1})]]
-			if not d.is_empty() and not d.paid: fa.append(["coin", "D-%d" % maxi(0, int(d.deadline) - GS.day)])
+			if not d.is_empty() and not d.paid:
+				fa += [["coin", L.t("CI_DEBT") + " " + _commas(int(d.debt))], ["day", "D-%d" % maxi(0, int(d.deadline) - GS.day)]]
 			var fest = load("res://scripts/festival.gd")
 			var nx: Array = fest.next(port_id)
-			if not nx.is_empty(): body = str(fest.title(port_id, nx[1])) + "  D-%d" % int(nx[0])
-			go.call("CI_GO_QUEST", "quest")
-		_:
+			body = str(fest.title(port_id, nx[1])) + "  D-%d" % int(nx[0]) if not nx.is_empty() else L.t("CI_DAY_NONE")
+		"hull":
 			fa = [["hull", "%d / %d" % [GS.hull, int(sd.get("hull", 100))], GS.hull * 10 < int(sd.get("hull", 100)) * 4], ["crew", "%d / %d" % [GS.crew, int(sd.get("crew", 20))], GS.crew * 2 < int(sd.get("crew", 20))], ["food", "%d / %d" % [GS.supplies, GS.MAX_SUPPLIES], GS.supplies < 20]]
-			body = L.t("CI_SHIP")
-			go.call("CI_GO_YARD", "yard")
+			body = L.t("CI_SHIP") + ("" if bool(GS.port(port_id).get("shipyard", false)) else "\n" + L.t("CARD_FIELD_REPAIR"))
+			var can_repair: bool = GS.hull < int(sd.get("hull", 100)) or GS.Fleet.st().ships.any(func(f): return int(f.hull) < int(GS.Fleet.ships()[f.id].hull))
+			btns.append(_chip_action("hull", L.t("SVC_BTN_REPAIR"), "gold", can_repair, func(): return GS.repair()))
+		_:
+			return
 	_side({"head": L.t("CI_" + k.to_upper()), "facts": fa, "body": body, "buttons": btns, "art": UISkin.icon(k)})
+
+## 기존 정비 명령을 한 번만 실행하고 그 상태창에서 결과와 현재 값을 보여 준다.
+func _chip_action(k: String, label: String, style: String, enabled: bool, action: Callable) -> Button:
+	var b := UISkin.button(label, style, Vector2(120, 58))
+	b.disabled = not enabled
+	b.pressed.connect(func():
+		if b.disabled: return
+		b.disabled = true
+		var lines: Array = action.call()
+		var result: Array = lines if not lines.is_empty() and lines[0] is Array else [lines]
+		refresh()
+		chip_info(k)
+		msg.text = "\n".join(result.filter(func(x): return x is Array and x.size() >= 2).map(func(x): return L.t(x[0], x[1]))))
+	return b
+
 
 ## 오른쪽 판(전화기는 팝업)에 아무 내용이나 펼친다
 func _side(it: Dictionary) -> void:

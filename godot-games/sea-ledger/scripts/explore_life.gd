@@ -23,13 +23,28 @@ var dog_to := Vector3.ZERO
 var rng := RandomNumberGenerator.new()
 var low := false
 var here := {}
+var _knowledge_far := ""
+# 실제 지식 카드·탐험지·항구의 희귀종 자료가 모두 같은 기존 네발짐승만 연결한다.
+const KNOWLEDGE_FAR := {
+	"am_jaguar": ["paramaribo_jungle", "paramaribo", "jaguar"],
+	"am_moose": ["quebec_wilds", "quebec", "moose"],
+	"zoo_bengal_tiger": ["calcutta_delta", "calcutta", "tiger"],
+}
 
-func setup(scene: Node3D, z: float, is_low: bool, port: String) -> void:
+static func knowledge_far_target(card: String, site: Dictionary, port: String, rare: Array) -> String:
+	var route: Array = KNOWLEDGE_FAR.get(card, [])
+	if route.is_empty() or str(site.get("id", "")) != route[0] or port != route[1] or str(site.get("port", "")) != port:
+		return ""
+	if not (site.get("pool", []) as Array).has(card) or not rare.has(route[2]): return ""
+	return str(route[2])
+
+func setup(scene: Node3D, z: float, is_low: bool, port: String, site: Dictionary = {}, card := "") -> void:
 	ex = scene
 	low = is_low
 	rng.randomize()
 	goal = z
 	here = (GameState.Life.data().ports as Dictionary).get(port, {})
+	_knowledge_far = knowledge_far_target(str(card), site, port, here.get("rare", [])) if not low else ""
 	var l: Dictionary = Look.clean(GameState.saga.get("look", {}))
 	if l.is_empty(): l = Human.for_nation(GameState.nation_id)
 	l.arms = ""
@@ -261,7 +276,11 @@ func _far(d: float) -> void:   # 가끔 멀리서 큰 짐승이 숲 사이를 �
 		var big: Array = (here.get("rare", []) as Array).filter(func(k): return Beast.has(str(k)))
 		if big.is_empty(): big = ["fox"] if Beast.has("fox") else []
 		if big.is_empty(): return
-		far_one = _beast(str(big[rng.randi() % big.size()]), Vector3(ex.path_x(hero.position.z - 24.0) - 15.0, 0, hero.position.z - 24.0), 6)
+		# 기존 추첨 난수는 그대로 소비하고, 첫 희귀종 자리만 선택한 지식 대상에 맞춘다.
+		var chosen := str(big[rng.randi() % big.size()])
+		if _knowledge_far != "" and big.has(_knowledge_far): chosen = _knowledge_far
+		_knowledge_far = ""
+		far_one = _beast(chosen, Vector3(ex.path_x(hero.position.z - 24.0) - 15.0, 0, hero.position.z - 24.0), 6)
 		far_one.rotation.y = PI * 0.5
 		return
 	var stop: bool = far_one.body.act_n != ""
