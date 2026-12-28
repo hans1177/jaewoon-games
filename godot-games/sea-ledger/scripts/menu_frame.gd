@@ -47,7 +47,7 @@ func _ready() -> void:
 	vg.material = vm
 	add_child(vg)
 	rail = VBoxContainer.new()
-	rail.add_theme_constant_override("separation", 2)
+	rail.add_theme_constant_override("separation", 1 if nar else 2)
 	var rb := _plate(Color(0.095, 0.050, 0.026, 0.95), EDGE, [0, 0, 2, 0])
 	var rp := PanelContainer.new()
 	rp.name = "Rail"
@@ -148,17 +148,17 @@ func place_all() -> void:
 	if nar:
 		var r := 62.0
 		top.position = Vector2.ZERO
-		top.size = Vector2(W, 42)
+		top.size = Vector2(W, 44)
 		crest.position = Vector2(12, 5)
 		crest.size = Vector2(32, 32)
 		place.visible = false
 		var rp0: Control = rail.get_parent()
-		rp0.position = Vector2(0, 42)
-		rp0.size = Vector2(r, H - 42)
+		rp0.position = Vector2(0, 44)
+		rp0.size = Vector2(r, H - 44)
 		var lw0 := list_w(W)
-		subs.position = Vector2(r + 8, 45)
-		book.position = Vector2(r + 8, 74)
-		book.size = Vector2(lw0, H - 80)
+		subs.position = Vector2(r + 8, 44)
+		book.position = Vector2(r + 8, 88)
+		book.size = Vector2(lw0, H - 94)
 		var pw := minf(520.0, W * 0.66)
 		var ph := minf(330.0, H - 34.0)
 		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
@@ -225,7 +225,7 @@ static func list_w(W: float) -> float: return W - 78.0 if UISkin.small() else cl
 
 func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(60, 40) if nar else Vector2(104, 84)
+	b.custom_minimum_size = Vector2(60, 44) if nar else Vector2(104, 84)
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	b.focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
@@ -248,11 +248,19 @@ func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 		if ic: b.draw_texture_rect(ic, Rect2(o - Vector2.ONE * r * 0.6, Vector2.ONE * r * 1.2), false)
 		var f: Font = L.title_font if L.title_font else b.get_theme_font("font")
 		b.draw_string(f, Vector2(0, b.size.y * 0.5 + (20.0 if nar else 34.0)), L.t(c[2]), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 11 if nar else 16, GOLD if hot else Color(0.79, 0.69, 0.52)))
+	if c[0] == "story":
+		b.draw.connect(func():
+			if unread:
+				var dot := Vector2(b.size.x - 10, 9)
+				b.draw_circle(dot, 6, GOLD)
+				b.draw_circle(dot, 4.5, Color(0.85, 0.18, 0.08)))
 	b.mouse_entered.connect(b.queue_redraw)
 	b.mouse_exited.connect(b.queue_redraw)
 	b.pressed.connect(func(): cat.emit(c[0]))
 	rail.add_child(b)
 	cat_btn[c[0]] = b
+
+var unread := false
 
 func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름표, 글, 새 소식 수]…]
 	now_cat = id
@@ -263,6 +271,7 @@ func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름�
 	for c in subs.get_children(): c.queue_free()
 	for q in tabs:
 		var b := Button.new()
+		if nar: b.custom_minimum_size = Vector2(44, 44)
 		var hot: bool = q[0] == on
 		b.text = q[1] + ("  %d" % int(q[2]) if int(q[2]) > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE
@@ -363,7 +372,7 @@ func pages(at: int, all: int) -> void:
 
 func _arrow(by: int, on: bool) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(74, 28) if nar else Vector2(96, 36)
+	b.custom_minimum_size = Vector2(74, 44) if nar else Vector2(96, 36)
 	b.focus_mode = Control.FOCUS_NONE
 	b.disabled = not on
 	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
