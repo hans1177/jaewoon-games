@@ -2517,7 +2517,27 @@ func _life_tab() -> void:
 	# 공방
 	var ws: Dictionary = Life.shop_step()
 	if not ws.is_empty():
-		_card(L.t("LF_SHOP"), L.t(str(ws.key) + "_DESC", {"port": GS.port_name(str(ws.port))}), [_btn(L.t(str(ws.key)), "gold", ws.ok, func(): return Life.shop_go() if str(ws.key) != "WS_WEAVE" else _work({"kind": "craft", "good": "p_cloth_wool", "from": "wool", "title": L.t("WS_WEAVE"), "life": "craft", "lesson": 7, "done": func(): return Life.shop_go()}))] if GS.port_id == str(ws.port) else [], UISkin.icon("crate"))
+		var args: Dictionary = ws.get("args", {"port": GS.port_name(str(ws.port))})
+		var blurb := L.t(str(ws.key) + "_DESC", args)
+		if str(ws.get("note", "")) != "": blurb += "\n" + str(ws.note)
+		var actions: Array = []
+		if GS.port_id == str(ws.port):
+			actions.append(_btn(L.t(str(ws.key)), "gold", ws.ok, func():
+				if str(ws.key) == "WS_WEAVE":
+					return _work({"kind": "craft", "good": "p_cloth_wool", "from": "wool", "title": L.t("WS_WEAVE"), "life": "craft", "lesson": 7, "done": func(): return Life.shop_go()})
+				if bool(ws.get("trial", false)):
+					var p: Dictionary = ws.plan
+					return _work({"kind": "craft", "good": str(p.output), "from": str(p.raw), "title": L.t("WS_LOCAL_MAKE"), "life": "craft", "lesson": 7, "done": func(): return Life.shop_go()})
+				return Life.shop_go()))
+		_card(L.t("LF_SHOP"), blurb, actions, UISkin.icon("crate"))
+		if not Life._shop_legacy() and str(Life.shop().get("stage", "")) == "":
+			for p in Life.shop_local_options():
+				var txt := L.t("WS_LOCAL_MATERIALS", Life.shop_local_args(p)) + "\n" + Life.shop_local_note(p)
+				if str(p.extra) != "": txt += "\n" + L.t("WS_LOCAL_EXTRA", Life.shop_local_args(p))
+				var btns: Array = []
+				if bool(p.ok) and GS.port_id == str(p.home) and GS.has_scholar(str(p.home)) and str(p.recipe) != str(ws.get("plan", {}).get("recipe", "")):
+					btns.append(_btn(L.t("WS_LOCAL_STUDY"), "gold", true, func(): return Life.shop_go(str(p.recipe))))
+				_card(GS.good_name(str(p.output)), txt, btns, GoodIcon.texture3d(str(p.output), port_id, false))
 	else:
 		_card(L.t("LF_SHOP") + " · " + L.t("WS_SLOTS", {"n": (Life.shop().ports as Array).size(), "max": Life.shop_slots()}), _rank_text("craft"),
 			[_btn(L.t("WS_OPEN"), "gold", true, func(): return Life.shop_open())] if not Life.shop_here() and (Life.shop().studies as Dictionary).has(port_id) else [], UISkin.icon("crate"))
