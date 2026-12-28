@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -1995,7 +1995,7 @@
       "failureSignature": "FAIL",
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 97,
-      "previousReservationId": "system-ai:52294806548:1",
+      "previousReservationId": "system-ai:52352122124:1",
       "blastRadius": "single-task",
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:52352122124:1",
-      "reservedAt": "2026-12-28T18:05:22.973Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "source-mutation-required-before-revalidation",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -4779,7 +4779,8 @@
         "model-output-sha256:98c847844faf573c7013af2387e4a3138c80edbd66d6c1e9b9393c0519043022",
         "system-ai-handoff-to-reservation:system-ai:52294806548:1",
         "system-ai-handoff-from-reservation:system-ai:52294806548:1",
-        "system-ai-handoff-to-reservation:system-ai:52352122124:1"
+        "system-ai-handoff-to-reservation:system-ai:52352122124:1",
+        "actions-run:52352122124"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -4795,7 +4796,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-28T18:05:22.973Z"
+      "updatedAt": "2026-12-28T18:19:18.760Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -118432,7 +118433,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -118467,7 +118468,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 131,
-      "previousReservationId": "system-ai:52191528725:1",
+      "previousReservationId": "system-ai:52352122124:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -118475,12 +118476,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:52352122124:1",
-      "reservedAt": "2026-12-28T18:05:22.973Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-implementation-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -126517,7 +126518,8 @@
         "system-ai-handoff-to-reservation:system-ai:52191528725:1",
         "system-ai-handoff-from-reservation:system-ai:52191528725:1",
         "system-ai-blocked-task-count:255",
-        "system-ai-handoff-to-reservation:system-ai:52352122124:1"
+        "system-ai-handoff-to-reservation:system-ai:52352122124:1",
+        "actions-run:52352122124"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 2142,
@@ -126533,7 +126535,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-28T18:05:22.973Z"
+      "updatedAt": "2026-12-28T18:19:18.760Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
@@ -162579,7 +162581,7 @@
     },
     {
       "id": "marketing-seed-roblox-story-rpg-adventur-blox-fruits-pre-release-v1",
-      "status": "running",
+      "status": "queued",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -162613,7 +162615,7 @@
       "failureSignature": null,
       "failureClass": "RESERVATION_OR_LOCK_CONTENTION",
       "handoffCount": 6,
-      "previousReservationId": "system-ai:46930527701:1",
+      "previousReservationId": "system-ai:52352122124:1",
       "blastRadius": null,
       "knownGoodRevision": null,
       "repairRisk": 1,
@@ -162621,12 +162623,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": "system-ai:52352122124:1",
-      "reservedAt": "2026-12-28T18:05:22.973Z",
+      "reservationId": null,
+      "reservedAt": null,
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": null,
+      "blocker": "system-ai-verification-failed",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -162912,7 +162914,15 @@
         "actions-run:46930527701",
         "system-ai-impact-score:1890",
         "system-ai-blocked-task-count:41",
-        "system-ai-handoff-to-reservation:system-ai:52352122124:1"
+        "system-ai-handoff-to-reservation:system-ai:52352122124:1",
+        "actions-run:52352122124",
+        "external-ai-raw-output-sha256:45bc0ccca8f548c2b8f484b501656afe3ab013fafe81e6a18c5ef6813e0b5e11",
+        "selected-strategy:opt-author-prerelease-marketing-package",
+        "system-ai-critic-decision-sha256:d48ea8d281e54d198bc731b954bca91ddd70bec884fa8ea920a3092960744c27",
+        "system-ai-applied-answer-sha256:38dc85adcb64751a6a4fd5338fc8b0588e2aafedb4932f808847218ea7ca46ad",
+        "repair-strategy-fingerprint:28fd1b02bf631680c7315420f471063867964bbc73d515c600a5bb415df2e62d",
+        "failed-strategy-fingerprint:28fd1b02bf631680c7315420f471063867964bbc73d515c600a5bb415df2e62d",
+        "model-output-sha256:45bc0ccca8f548c2b8f484b501656afe3ab013fafe81e6a18c5ef6813e0b5e11"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1890,
@@ -162928,7 +162938,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-30T04:50:41.834Z",
-      "updatedAt": "2026-12-28T18:05:22.973Z"
+      "updatedAt": "2026-12-28T18:19:18.760Z"
     },
     {
       "id": "marketing-seed-roblox-survival-horror-es-doors-pre-release-v1",
