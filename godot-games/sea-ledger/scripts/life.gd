@@ -164,12 +164,57 @@ static func hunt_first_wave(rolled: Array, rare: Array, port_id: String) -> Arra
 		seen[out[i]] = true
 	return out
 
+## 조류는 기존 오너 승인 목록을 통과한 실제 모델만 사냥에 들어온다.
+const FLYING_BIRDS := ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey", "pigeon", "seaeagle", "flamingo", "cflamingo", "pelican", "macaw", "toucan"]
+
+static func approved_hunt_birds() -> Array:
+	var f := FileAccess.open("res://data/animal_ready.json", FileAccess.READ)
+	var approved: Variant = JSON.parse_string(f.get_as_text()) if f else []
+	if not approved is Array: return []
+	return approved.filter(func(id): return FLYING_BIRDS.has(id) and ResourceLoader.exists("res://assets/animals/%s.glb" % id))
+
+## Roll stays at 6 and rare results stay intact. Only an approved common bird can fill a common slot.
+static func hunt_bird_first_wave(rolled: Array, common: Array, rare: Array, ready: Array, seed_n: int) -> Array:
+	var out := rolled.duplicate()
+	if out.is_empty() or ready.is_empty(): return out
+	var common_birds := common.filter(func(id): return FLYING_BIRDS.has(id) and ready.has(id))
+	var valid := common_birds + rare.filter(func(id): return FLYING_BIRDS.has(id) and ready.has(id))
+	var rare_at := -1
+	for i in out.size():
+		if rare.has(out[i]) and not common.has(out[i]): rare_at = i
+	var bird_at := -1
+	for i in out.size():
+		if valid.has(out[i]):
+			bird_at = i
+			break
+	if bird_at < 0 and not common_birds.is_empty():
+		for i in out.size():
+			if i != rare_at and common.has(out[i]) and out.count(out[i]) > 1:
+				bird_at = i
+				break
+		if bird_at < 0:
+			for i in out.size():
+				if i != rare_at and common.has(out[i]):
+					bird_at = i
+					break
+		if bird_at >= 0: out[bird_at] = common_birds[posmod(seed_n, common_birds.size())]
+	if bird_at >= 3:
+		var slot := 1 if rare_at != 1 else 0
+		var old = out[slot]
+		out[slot] = out[bird_at]
+		out[bird_at] = old
+	return out
+
 ## 모델이 있는 짐승만 나온다(assets/beasts = 원화로 만든 네발짐승, assets/animals = 그 밖). 하나도 없으면 사냥은 닫힌다.
 static func has_beast(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/animals/%s.glb" % id) or ResourceLoader.exists("res://assets/beasts/%s.glb" % id)
 
+static func _hunt_has_beast(id: String, ready: Array) -> bool:
+	return ready.has(id) if FLYING_BIRDS.has(id) else has_beast(id)
+
 static func hunt_open() -> bool:
-	return here().common.any(has_beast)
+	var ready := approved_hunt_birds()
+	return here().common.any(func(id): return _hunt_has_beast(str(id), ready))
 
 static func hunt_start(seed_n: int) -> Dictionary:
 	if not hunt_open():
@@ -177,8 +222,11 @@ static func hunt_start(seed_n: int) -> Dictionary:
 	if not _day_use("hunt", int(data().hunt.per_day)):
 		return {}
 	GameState.save_game()
-	var rare: Array = here().rare.filter(has_beast)
-	return {"ground": here().ground, "spawns": hunt_first_wave(spawns(seed_n, here().common.filter(has_beast), rare), rare, GameState.port_id), "duration": float(data().hunt.duration)}
+	var ready := approved_hunt_birds()
+	var common: Array = here().common.filter(func(id): return _hunt_has_beast(str(id), ready))
+	var rare: Array = here().rare.filter(func(id): return _hunt_has_beast(str(id), ready))
+	var rolled := hunt_first_wave(spawns(seed_n, common, rare), rare, GameState.port_id)
+	return {"ground": here().ground, "spawns": hunt_bird_first_wave(rolled, common, rare, ready, seed_n), "duration": float(data().hunt.duration)}
 
 ## kills = [{i, head}]
 static func hunt_finish(run: Dictionary, kills: Array, elapsed: float) -> Dictionary:
