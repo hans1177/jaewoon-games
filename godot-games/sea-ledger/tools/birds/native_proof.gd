@@ -62,7 +62,7 @@ func run():
 	var tris:=0
 	for m in model.find_children("*","MeshInstance3D",true,false):
 		for si in m.mesh.get_surface_count():tris+=m.mesh.surface_get_arrays(si)[Mesh.ARRAY_INDEX].size()/3
-	model.scale=Vector3.ONE*(.468 if files.size()>1 and files[1]=="duck" else .432)
+	model.scale=Vector3.ONE*(.64 if files.size()>1 and files[1]=="goose" else (.468 if files.size()>1 and files[1]=="duck" else .432))
 	hold.position=Vector3(0,1.88,-7.2);hold.rotation.y=PI/2
 	pose(ap,sk,"Idle",.2)
 	var idle:=measure(model,sk,cam)
@@ -91,7 +91,7 @@ func run():
 	var stance_hi:=-99.
 	var swing_hi:=-99.
 	var duration:=ap.get_animation("Walk").length
-	var stance:=0.64 if files.size()>1 and files[1]=="duck" else 0.61
+	var stance:=0.66 if files.size()>1 and files[1]=="goose" else (0.64 if files.size()>1 and files[1]=="duck" else 0.61)
 	for i in range(32):
 		var u:=float(i)/32
 		pose(ap,sk,"Walk",u*duration)
