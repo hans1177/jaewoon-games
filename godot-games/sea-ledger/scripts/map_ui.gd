@@ -561,9 +561,12 @@ func _start_voyage() -> void:
 		GameState.resupply_to(int(p.supplies))
 	if GameState.supplies < int(p.supplies):
 		return
-	var ev := Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
+	# 현재 길잡이가 첫 해전 단계를 안내할 때, 직접 항해하는 이번 시도만 기존 해적 사건으로 연결한다.
+	# 승패·보상·재시도 조건은 기존 전투/서막 상태가 결정한다. 그 외 항해는 원래 난수 그대로.
+	var guided_battle: bool = by_hand and str(GameState.Saga.guide().get("intro_stage", "")) == "battle"
+	var ev := {"kind": "pirates", "amount": 0} if guided_battle else Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
 	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
-		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies)}
+		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies), "guided_battle": guided_battle}
 	log_label.text = ""
 	var dep: Array = []
 	Sfx.play("bell")
@@ -647,7 +650,7 @@ func _apply_event(ev: Dictionary) -> void:
 		"pirates":
 			# 원판 Sailing.luau: 해적 사건 → 기존 해전(Battle.encounter). 항해를 멈추고 해전 화면을 띄운다.
 			var ev_: float = GameState.trait_of("evade")   # 원판: 소형 기동선은 해적을 먼저 보고 피한다
-			if ev_ > 0.0 and rng.randf() < ev_:
+			if not bool(voyage.get("guided_battle", false)) and ev_ > 0.0 and rng.randf() < ev_:
 				log_label.text = L.t("VE_PIRATES_EVADED")
 				return
 			voyage["paused"] = true
