@@ -50,7 +50,7 @@ var _c := 0
 
 
 ## 3D 화면을 UI 배율과 상관없이 제 해상도로 그린다(폰 세로 720, PC 세로 1080 까지)
-static func sharp(box: SubViewportContainer) -> void:
+static func sharp(box: SubViewportContainer, scaled_view := false) -> void:
 	var fit := func():
 		if not is_instance_valid(box) or not box.is_inside_tree(): return
 		var par := box.get_parent_control()
@@ -58,6 +58,10 @@ static func sharp(box: SubViewportContainer) -> void:
 		if s.x < 2.0: return
 		var want := minf(float(DisplayServer.window_get_size().y), GFX[gfx()][0] if UISkin.small() else {"minimum": 480.0, "smooth": 720.0, "balance": 900.0, "sharp": 1080.0}[gfx()])
 		var k := clampf(want / box.get_viewport_rect().size.y, 1.0, 3.0)
+		# 최저 화질에서는 UI 논리 해상도보다 작은 3D 화면도 허용한다.
+		# 기존 3D 배율(STEPS)까지 고려해 실제 3D 높이가 설정 목표를 초과하지 않도록.
+		if scaled_view and gfx() == "minimum":
+			k = minf(k, clampf(want / maxf(1.0, s.y * float(STEPS[GFX["minimum"][1]])), 0.5, 3.0))
 		box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		box.position = Vector2.ZERO
 		box.size = s * k

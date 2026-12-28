@@ -10,6 +10,7 @@ const MOOD := {"win": "war", "order_patrol": "war", "discover": "scholar", "deli
 const INK := Color(0.96, 0.91, 0.80)
 const GOLD := Color(0.95, 0.78, 0.36)
 
+signal continued
 var body: RichTextLabel
 var shown := 0.0
 var full := false
@@ -179,7 +180,7 @@ func _process(d: float) -> void:
 	if body == null: return
 	if full:   # 다 읽을 만큼 기다렸다가 스스로 넘어간다
 		_rest += d
-		if _rest > clampf(2.0 + body.get_total_character_count() * 0.055, 3.0, 10.0) and bool(L._load_settings().get("auto_talk", true)): queue_free()
+		if _rest > clampf(2.0 + body.get_total_character_count() * 0.055, 3.0, 10.0) and bool(L._load_settings().get("auto_talk", true)): _continue()
 		return
 	shown += speed * d
 	body.visible_characters = int(shown)
@@ -197,7 +198,12 @@ func _tap() -> void:
 	if not full:
 		full = true
 		body.visible_characters = -1
-	else: queue_free()
+	else: _continue()
+
+func _continue() -> void:
+	if is_queued_for_deletion(): return
+	continued.emit()
+	queue_free()
 
 
 ## 테스트·촬영용: 글자 다 보이게
