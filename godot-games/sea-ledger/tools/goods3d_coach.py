@@ -8,7 +8,7 @@ python3 goods3d_coach.py <풀어 놓은 결과 폴더> <Godot 실행 파일> <�
   exactSource : 채택분 메타의 원화 sha256 == 지금 원판 원화 파일 sha256
   protected   : git 변경이 assets/goods3d_glb·assets/goods3d_ai·data/goods3d_params.json 밖을 건드리지 않음(경제·저장·규칙 보존)
   regression  : 반영된 프로젝트로 고도 스모크(--test-events) 실제 실행 → bad=0
-통과하면 company-learning/vibe3-trajectories/sea-ledger-goods3d-<sha>.json (기존 Vibe3 수집 경로, 실패 후보는 정답 승격 안 됨)."""
+통과하면 company-learning/vibe3-trajectories/sea-ledger-goods3d-<sha>-<receipt_sha256>.json (기존 Vibe3 수집 경로, 실패 후보는 정답 승격 안 됨)."""
 import hashlib, json, os, re, subprocess, sys
 
 src, godot, art_dir = sys.argv[1:4]
@@ -92,7 +92,41 @@ traj = {'version': 1, 'authority': 'verified-development-trajectory', 'outcome':
                           'exactRevision': not src_bad, 'protectedStatePreserved': not outside,
                           'runtime': 'PASS', 'independentQa': 'PASS', 'browserQa': 'NOT_APPLICABLE',
                           'measured': {'smoke': mm.group(0), 'godotChecked': len(rows), 'adopted': len(adopted)}}}
+# Content-address the actual verified run, not merely the worktree SHA.
+# Timings and prior-use flags do not identify a different asset/recipe.
+def attach_trajectory_identity(trajectory, adopted, score, source_dir):
+    inputs = {}
+    for gid in sorted(adopted):
+        with open(os.path.join(source_dir, gid + '.json'), encoding='utf-8') as f:
+            meta = json.load(f)
+        with open(os.path.join(source_dir, gid + '.glb'), 'rb') as f:
+            glb_sha256 = hashlib.sha256(f.read()).hexdigest()
+        inputs[gid] = {
+            'art_sha256': meta['art_sha256'], 'glb_sha256': glb_sha256,
+            'model': meta.get('model'), 'mc_resolution': meta.get('mc_resolution'),
+            'smooth': meta.get('smooth'), 'texture': meta.get('texture'),
+            'roughness': meta.get('roughness'), 'tris': meta.get('tris'),
+            'chosen': meta.get('chosen'), 'candidates': meta.get('candidates', []),
+            'measured_score': score[gid],
+        }
+    trajectory['metadata']['resultReceiptInputs'] = inputs
+    encoded = json.dumps(trajectory, sort_keys=True, ensure_ascii=False,
+                         separators=(',', ':'), allow_nan=False).encode('utf-8')
+    receipt_sha = hashlib.sha256(encoded).hexdigest()
+    trajectory['metadata']['resultReceiptSha256'] = receipt_sha
+    trajectory['trajectoryId'] = ('sea-ledger-goods3d-' +
+                                  trajectory['metadata']['sourceRevision'][:12] + '-' + receipt_sha)
+    return trajectory['trajectoryId']
+
+trajectory_id = attach_trajectory_identity(traj, adopted, score, src)
 td = os.path.join(repo, 'company-learning/vibe3-trajectories'); os.makedirs(td, exist_ok=True)
-out = os.path.join(td, f'sea-ledger-goods3d-{sha[:12]}.json')
-json.dump(traj, open(out, 'w'), ensure_ascii=False, indent=1)
+out = os.path.join(td, trajectory_id + '.json')
+# Preserve earlier evidence and make an identical rerun a no-op.
+if os.path.exists(out):
+    with open(out, encoding='utf-8') as f:
+        if json.load(f) != traj:
+            raise RuntimeError('trajectory receipt identity conflict: ' + trajectory_id)
+else:
+    with open(out, 'x', encoding='utf-8') as f:
+        json.dump(traj, f, ensure_ascii=False, indent=1)
 print('COACH_PASS', os.path.relpath(out, repo))
