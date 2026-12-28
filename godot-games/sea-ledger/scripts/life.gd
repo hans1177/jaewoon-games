@@ -384,28 +384,69 @@ static func _shop_distance(a: String, b: String) -> float:
 	var pb := GameState.port(b)
 	return Voyage.distance_km(float(pa.lat), float(pa.lon), float(pb.lat), float(pb.lon))
 
+## 같은 항해 계획으로 현 위치의 안전한 보급 범위만 계산한다(지도 해금/자동 출항 없음).
+static func _shop_need(origin: String, target: String, km: float) -> int:
+	var sd := GameState.ship_def()
+	var a := GameState.port(origin)
+	var b := GameState.port(target)
+	var w := Voyage.weather(GameState.day, origin)
+	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
+	speed *= 1.0 + GameState.Academy.speed()
+	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
+	var p: Dictionary
+	if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
+		p = Voyage.plan(speed, GameState.crew + GameState.Fleet.crew(), km, float(w.wind) * band)
+	else:
+		p = Voyage.ship_plan(speed, GameState.crew + GameState.Fleet.crew(), km, float(w.wind), band, sd.get("trait", {}))
+	return int(p.supplies)
+
+## 알려진 항구를 통해 실제 발견처 또는 수요처 방향으로 나아가는 첫 항로만 힌트로 준다.
+static func _shop_next_hop(target: String) -> String:
+	var origin: String = GameState.port_id
+	if target == "" or target == origin or not GameState.data.get("Ports", {}).has(target): return ""
+	if not SeaRoutes.has_native_route(origin, target): return ""
+	var remaining := SeaRoutes.length_km(origin, target, GameState.data.Ports)
+	var nearby: Array = []
+	for pid in GameState.data.get("Ports", {}):
+		if pid == origin or not GameState.Saga.is_open(pid, GameState.year()) or GameState.knowledge(pid) not in ["visited", "known"]: continue
+		if not SeaRoutes.has_native_route(origin, str(pid)): continue
+		var km := SeaRoutes.length_km(origin, str(pid), GameState.data.Ports)
+		var need := _shop_need(origin, str(pid), km)
+		var bill: int = maxi(0, need - GameState.supplies) * GameState.svc_cost(GameState.SUPPLY_COST)
+		if need > GameState.MAX_SUPPLIES or bill > GameState.coins: continue
+		if pid == target: return str(pid)
+		# 대권 직선이 아니라 실제 바닷길이 가까워지는 항구만 후보로 삼는다.
+		# 먼 육지 가로지르기·극지름길처럼 보이는 오도는 피한다.
+		if not SeaRoutes.has_native_route(str(pid), target) or SeaRoutes.length_km(str(pid), target, GameState.data.Ports) >= remaining - 20.0: continue
+		nearby.append({"port": str(pid), "distance": km})
+	nearby.sort_custom(func(x, y): return x.distance < y.distance)
+	return str(nearby[0].port) if not nearby.is_empty() else ""
+
+## 미래 주문처는 실제 수요 데이터에서만 찾는다. 모르는 항구는 주문 완료처가 아니라 탐색 단서일 뿐.
+static func _shop_future_market(home: String, output: String) -> String:
+	var best := ""
+	var bd := INF
+	for pid in GameState.data.get("Ports", {}):
+		if pid == home or not GameState.Saga.is_open(pid, GameState.year()): continue
+		var p := GameState.port(pid)
+		if not (p.get("demands", []) as Array).has(output): continue
+		var km := _shop_distance(home, str(pid))
+		if km < bd:
+			best = str(pid)
+			bd = km
+	return best
+
 ## 주문처는 현재 알려진, 실제로 그 상품을 수요하는 항구. 선박의 보급 한도를 넘는 추천은 제외.
 static func _shop_market(home: String, output: String) -> String:
 	var best := ""
 	var bd := INF
-	var sd := GameState.ship_def()
-	var a := GameState.port(home)
-	var w := Voyage.weather(GameState.day, home)
-	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
-	speed *= 1.0 + GameState.Academy.speed()
 	for pid in GameState.data.get("Ports", {}):
 		if pid == home or not GameState.Saga.is_open(pid, GameState.year()) or GameState.knowledge(pid) not in ["visited", "known"]: continue
 		var b := GameState.port(pid)
 		if not (b.get("demands", []) as Array).has(output): continue
 		var km := _shop_distance(home, str(pid))
 		if km >= bd: continue
-		var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
-		var p: Dictionary
-		if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
-			p = Voyage.plan(speed, GameState.crew + GameState.Fleet.crew(), km, float(w.wind) * band)
-		else:
-			p = Voyage.ship_plan(speed, GameState.crew + GameState.Fleet.crew(), km, float(w.wind), band, sd.get("trait", {}))
-		if int(p.supplies) > GameState.MAX_SUPPLIES: continue
+		if _shop_need(home, str(pid), km) > GameState.MAX_SUPPLIES: continue
 		best = str(pid)
 		bd = km
 	return best
@@ -419,7 +460,7 @@ static func _shop_card_site(home: String, card: String) -> Dictionary:
 		if site.get("fromYear") != null and GameState.year() < int(site.fromYear): continue
 		var km := 0.0 if pid == home else _shop_distance(home, pid)
 		if km < bd:
-			best = {"port": pid, "km": km}
+			best = {"port": pid, "km": km, "level": int(site.minLevel)}
 			bd = km
 	return best
 
@@ -453,12 +494,23 @@ static func shop_local_options() -> Array:
 		elif not GameState.buy_lock(home, raw).is_empty() and int(GameState.cargo.get(raw, 0)) < need: why = "WS_LOCAL_NEED_RAW"
 		elif r.get("extra") is Array and extra == "": why = "WS_LOCAL_NEED_EXTRA"
 		elif dst == "": why = "WS_LOCAL_NEED_MARKET"
-		out.append({"recipe": str(r.id), "home": home, "market": dst, "raw": raw, "extra": extra, "need": need, "output": str(r.output), "card": str(r.cardId), "site": str(site.get("port", "")), "site_km": float(site.get("km", INF)), "extra_options": (r.get("extra", []) as Array).duplicate(), "why": why, "ok": why == ""})
+		out.append({"recipe": str(r.id), "home": home, "market": dst, "raw": raw, "extra": extra, "need": need, "output": str(r.output), "card": str(r.cardId), "site": str(site.get("port", "")), "site_km": float(site.get("km", INF)), "site_level": int(site.get("level", 0)), "extra_options": (r.get("extra", []) as Array).duplicate(), "why": why, "ok": why == ""})
 	out.sort_custom(func(a, b):
 		if a.ok != b.ok: return a.ok
 		if a.why != b.why and (a.why == "WS_LOCAL_NEED_CARD" or b.why == "WS_LOCAL_NEED_CARD"): return a.why != "WS_LOCAL_NEED_CARD"
 		if a.site_km != b.site_km: return a.site_km < b.site_km
 		return str(a.recipe) < str(b.recipe))
+	# 가장 우선으로 안내할 막힌 항목에만 실제 경유 힌트를 계산한다(나머지 목록의 비용은 늘리지 않는다).
+	if not out.is_empty():
+		var p: Dictionary = out[0]
+		var target := ""
+		if p.why == "WS_LOCAL_NEED_CARD": target = str(p.site)
+		elif p.why == "WS_LOCAL_NEED_MARKET":
+			target = _shop_future_market(home, str(p.output))
+			p["future_market"] = target
+		if target != "" and target != GameState.port_id:
+			p["next_hop"] = _shop_next_hop(target)
+			p["no_hop"] = str(p.next_hop) == ""
 	return out
 
 static func shop_local_args(p: Dictionary) -> Dictionary:
@@ -466,14 +518,21 @@ static func shop_local_args(p: Dictionary) -> Dictionary:
 		"market": GameState.port_name(str(p.get("market", ""))), "raw": GameState.good_name(str(p.get("raw", ""))),
 		"good": GameState.good_name(str(p.get("output", ""))), "n": int(p.get("need", 0)),
 		"name": GameState.card_name(str(p.get("card", ""))), "site": GameState.port_name(str(p.get("site", ""))),
-		"extra": GameState.good_name(str(p.get("extra", ""))), "extras": " / ".join((p.get("extra_options", []) as Array).map(func(g): return GameState.good_name(str(g))))}
+		"extra": GameState.good_name(str(p.get("extra", ""))), "extras": " / ".join((p.get("extra_options", []) as Array).map(func(g): return GameState.good_name(str(g)))), "lv": int(p.get("site_level", 0)), "next": GameState.port_name(str(p.get("next_hop", ""))), "future": GameState.port_name(str(p.get("future_market", "")))}
 
 static func shop_local_note(p: Dictionary) -> String:
 	var args := shop_local_args(p)
+	var note := ""
 	if str(p.get("why", "")) == "WS_LOCAL_NEED_CARD" and str(p.get("site", "")) == "":
-		return L.t("WS_NEED_CARD", args)
-	if str(p.get("why", "")) != "": return L.t(str(p.why), args)
-	return L.t("WS_LOCAL_ROUTE", args)
+		note = L.t("WS_NEED_CARD", args)
+	elif str(p.get("why", "")) != "": note = L.t(str(p.why), args)
+	else: note = L.t("WS_LOCAL_ROUTE", args)
+	if str(p.get("why", "")) == "WS_LOCAL_NEED_CARD" and int(p.get("site_level", 0)) > int(GameState.careers.adventure.level):
+		note += " " + L.t("WS_LOCAL_LEVEL", args)
+	if str(p.get("future_market", "")) != "": note += " " + L.t("WS_LOCAL_FUTURE_MARKET", args)
+	if str(p.get("next_hop", "")) != "": note += " " + L.t("WS_LOCAL_NEXT", args)
+	elif bool(p.get("no_hop", false)): note += " " + L.t("WS_LOCAL_NO_HOP")
+	return note
 
 static func _shop_local_plan(recipe := "") -> Dictionary:
 	var s := shop()
