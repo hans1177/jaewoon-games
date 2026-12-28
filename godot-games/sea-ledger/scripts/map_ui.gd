@@ -474,27 +474,7 @@ func _next_port() -> void:
 	queue_redraw()
 
 func _plan_to(pid: String) -> Dictionary:
-	var a := GameState.port(GameState.port_id)
-	var b := GameState.port(pid)
-	# 로블록스판 Sailing.luau 와 같이 원판 항로 길이(SeaRoutes.lengthKm, GPT #21850 디코더)를 쓴다. 항로가 없으면 직선×1.25.
-	var dist := SeaRoutes.length_km(GameState.port_id, pid, GameState.data.get("Ports", {}))
-	if dist <= 0.0:
-		dist = Voyage.distance_km(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
-	var w := Voyage.weather(GameState.day, GameState.port_id)
-	var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
-	var sd := GameState.ship_def()
-	# 원판 Sailing: 배 속도 × 나라 보정 × 동료 보정
-	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
-	speed *= 1.0 + GameState.Academy.speed()   # 천문대
-	var p: Dictionary
-	# Rowed wind clamp and steam fuel are later parity stages; retain their existing plan.
-	if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
-		p = Voyage.plan(speed, GameState.crew + GameState.Fleet.crew(), dist, float(w.wind) * band)
-	else:
-		p = Voyage.ship_plan(speed, GameState.crew + GameState.Fleet.crew(), dist, float(w.wind), band, sd.get("trait", {}))
-	p["weather"] = w
-	p["band"] = band
-	return p
+	return GameState.Saga.route_plan(pid)
 
 var facts: VBoxContainer
 var helm_btn: Button
