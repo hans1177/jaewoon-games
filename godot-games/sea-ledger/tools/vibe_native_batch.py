@@ -22,7 +22,7 @@ GAME=native.GAME
 ROOT=native.ROOT
 QUEUE_SCHEMA="sea-ledger-godot-vibe-queue-v1"
 EVENT_SCHEMA="sea-ledger-godot-vibe-history-v1"
-FISH={"cod","herring","mackerel"}
+FISH={"cod","herring","mackerel","salmon","tuna","mahi"}
 KNOWN_REPAIR_REASONS={"core silhouette","head retention","bill silhouette","bill attachment","fold clearance","fold span",
                       "uv overlap","uv coverage","triangle budget","foot contact","clip continuity"}
 MAX_WORKERS=4
@@ -47,7 +47,8 @@ def active_fish_identity(job,jobpath,source_commit):
     if len(rows)!=1:raise ValueError("active fish not observed exactly once")
     rel,path,raw,scope=active.slot_scope(rows[0])
     if runtime!="res://assets/animals/zoo_"+spec+"_original.glb":raise ValueError("not exact active original fish path")
-    files=["tools/fish/vibe_adapter.py","tools/fish/batch_original_fish.py","tools/fish/"+spec+"_generator.py","tools/fish/mesh_repair.py","scripts/fishing_view.gd"]
+    files=["tools/fish/vibe_adapter.py","tools/fish/batch_original_fish.py","tools/fish/"+spec+"_generator.py","tools/fish/mesh_repair.py",
+           "tools/fish/fish_gltf.py","tools/fish/swim_motion.py","tools/fish/body_master_check.py","tools/fish/multiview_infer.py","scripts/fishing_view.gd"]
     hashes={}
     for name in files:
         p=GAME/name
@@ -97,7 +98,8 @@ def job_key(job,jobpath,source_commit):
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
         if species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
         elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
-        elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+species+"_generator.py"),repair=source_sha("fish/mesh_repair.py"))
+        elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+species+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
+                                        gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
     return h(encoded(key)),key
 
