@@ -1231,9 +1231,12 @@ func _chips(items: Array) -> void:
 
 func _personal_items() -> Control:
 	var v: Control = load("res://scripts/personal_items.gd").new()
+	sub_view = v
 	add_child(v)
 	v.captain_look.connect(func(): captain_look.emit())
-	v.closed.connect(func(): refresh.call_deferred())
+	v.closed.connect(func():
+		if sub_view == v: sub_view = null
+		refresh.call_deferred())
 	return v
 
 var was_coins := -1
@@ -2520,8 +2523,11 @@ func _talk_tab() -> void:
 
 func _board() -> Control:
 	var b: Control = load("res://scripts/crew_board.gd").new()
+	sub_view = b
 	add_child(b)
-	b.closed.connect(func(): refresh.call_deferred())
+	b.closed.connect(func():
+		if sub_view == b: sub_view = null
+		refresh.call_deferred())
 	return b
 
 func _puppy() -> Control:
