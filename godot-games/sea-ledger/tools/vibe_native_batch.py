@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+"""Bounded Godot-only original-asset job pool with append-only measured recipe memory.
+No game placement, production activation, model retraining, paid APIs, or Roblox resources.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import struct
+import time
+import uuid
+
+import vibe_native_job as native
+
+GAME=native.GAME
+ROOT=native.ROOT
+QUEUE_SCHEMA="sea-ledger-godot-vibe-queue-v1"
+EVENT_SCHEMA="sea-ledger-godot-vibe-history-v1"
+FISH={"cod","herring","mackerel"}
+KNOWN_REPAIR_REASONS={"core silhouette","head retention","bill silhouette","bill attachment","fold clearance","fold span",
+                      "uv overlap","uv coverage","triangle budget","foot contact","clip continuity"}
+MAX_WORKERS=4
+MAX_JOBS=64
+
+def h(data):return hashlib.sha256(data).hexdigest()
+def encoded(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+def source_sha(rel):
+    p=GAME/"tools"/rel
+    return native.digest(p) if p.is_file() else None
+
+def job_key(job,jobpath,source_commit):
+    """Deduplicate exact content/procedure identity, not filenames or user-supplied labels."""
+    if job.get("schema")!=native.SCHEMA or job.get("platform")!="godot":raise ValueError("Godot-only job schema required")
+    kind=job.get("kind");species=str(job.get("species",""))
+    key={"kind":kind,"species":species,"dispatcher":native.digest(Path(native.__file__)),"batch_version":native.digest(Path(__file__))}
+    if kind=="active_materials":
+        r=(jobpath.parent/str(job["active_receipt"])).resolve()
+        actual=native.digest(r)
+        if actual!=job.get("active_receipt_sha256"):raise ValueError("active receipt SHA mismatch")
+        key.update(active_receipt_sha256=actual,source_commit=source_commit,soft_normal_review=bool(job.get("soft_normal_review")),
+                   stage=source_sha("vibe_active_stage.py"))
+    elif kind=="missing_knowledge":
+        r=native.validate_reference(job,jobpath)
+        key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
+        if species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
+        elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
+        elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+species+"_generator.py"),repair=source_sha("fish/mesh_repair.py"))
+    else:raise ValueError("unsupported job kind")
+    return h(encoded(key)),key
+
+def history_read(path):
+    if not path.exists():return []
+    rows=[];prev="0"*64
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():raise ValueError("history blank/corrupt line, preserve ledger")
+            a=json.loads(line);digest=a.get("event_sha256")
+            b={k:v for k,v in a.items() if k!="event_sha256"}
+            if a.get("schema")!=EVENT_SCHEMA or a.get("previous_sha256")!=prev or a.get("sequence")!=len(rows)+1 or digest!=h(encoded(b)):
+                raise ValueError("history chain broken; do not overwrite or auto repair")
+            rows.append(a);prev=digest
+    return rows
+
+def history_append(path,rows,event):
+    b={"schema":EVENT_SCHEMA,"sequence":len(rows)+1,"previous_sha256":rows[-1]["event_sha256"] if rows else "0"*64,**event}
+    b["event_sha256"]=h(encoded(b))
+    # Main thread only. Exclusive queue lock prevents concurrent ledger writers.
+    with path.open("a",encoding="utf-8") as f:
+        f.write(encoded(b).decode()+"\n");f.flush()
+        import os
+        os.fsync(f.fileno())
+    rows.append(b)
+
+def resolved_file(base,name):
+    return native.within(base,name)
+
+def event_receipt(base,event):
+    p=resolved_file(base,event["job_receipt"])
+    if native.digest(p)!=event["job_receipt_sha256"]:raise ValueError("history receipt changed")
+    r=native.read_json(p)
+    if r.get("production_activation") is not False or r.get("visual_approval") is not False:raise ValueError("invalid review-only receipt")
+    return p.parent,r
+
+def candidate_records(stage,receipt):
+    out=[]
+    for row in receipt.get("outputs",[]):
+        if row.get("candidate"):out.append((row["candidate"],row["sha256"]))
+    if receipt.get("stage_manifest"):
+        p=resolved_file(stage,receipt["stage_manifest"])
+        if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
+        if receipt.get("recipe","").endswith("vibe_active_stage.py"):
+            for row in native.read_json(p).get("rows",[]):
+                if row.get("candidate"):out.append(((p.parent/row["candidate"]).relative_to(stage).as_posix(),row["output_sha256"]))
+    return out
+
+def reusable_artifacts(stage,receipt):
+    records=candidate_records(stage,receipt)
+    if not records:return False
+    if "original_reference_copy" in receipt:
+        p=resolved_file(stage,receipt["original_reference_copy"])
+        if native.digest(p)!=receipt["reference_sha256"]:raise ValueError("retained reference changed")
+    for rel,sha in records:
+        try:
+            if native.digest(resolved_file(stage,rel))!=sha:return False
+        except (OSError,ValueError):return False
+    return True
+
+def learned_profile(stage,receipt,key):
+    """Learn only actual successful repair settings justified by earlier measured failures.
+    Never cross recipe/source versions or apply a model-specific profile to another image.
+    """
+    if receipt.get("status")!="READY_FOR_NATIVE_VISUAL_REVIEW" or receipt.get("implementation_sha256")!=key.get("implementation"):return None
+    profiles=[]
+    for row in receipt.get("outputs",[]):
+        if row.get("lod") not in ("pc","mobile") or row.get("measured_issues") or row.get("producer_issues"):return None
+        counts=row.get("attempt_receipts",[])
+        if not counts:return None
+        previous=set();winner=None;failed=[]
+        for d in sorted(counts,key=lambda r:r["attempt"]):
+            p=resolved_file(stage,d["receipt"])
+            if native.digest(p)!=d["sha256"]:return None
+            r=native.read_json(p);m=r.get("quality_metrics",{});issues=r.get("measured_retry_reasons",[])
+            if (r.get("producer_sha256")!=key["implementation"] or r.get("source_reference_sha256")!=key["reference_sha256"]
+                or r.get("species")!=key["species"] or r.get("lod")!=row["lod"] or r.get("core_master_sha256")):return None
+            i=m.get("repair_pass");reason=m.get("repair_reason")
+            if i!=d["attempt"] or i not in (0,1,2) or any(x not in KNOWN_REPAIR_REASONS for x in issues):return None
+            expected="initial" if i==0 else "; ".join(sorted(previous))
+            if reason!=expected:return None
+            if issues:
+                previous.update(issues);failed.append({"repair_pass":i,"repair_reason":reason,"measured_issues":issues,"receipt_sha256":d["sha256"]})
+            else:
+                if r.get("sha256")!=row["sha256"]:return None
+                winner={"lod":row["lod"],"repair_pass":i,"repair_reason":reason,"expected_sha256":r["sha256"],
+                        "source_attempt_receipt_sha256":d["sha256"],"failed_profiles":failed}
+                break
+        if not winner:return None
+        profiles.append(winner)
+    return profiles if sorted(p["lod"] for p in profiles)==["mobile","pc"] and any(p["failed_profiles"] for p in profiles) else None
+
+def replay(job,jobpath,out,report,key,profile,timeout):
+    """Run actual producer once per LOD using learned exact settings; fully recheck output."""
+    ref=native.validate_reference(job,jobpath);copy=out/("original_reference"+ref.suffix.lower())
+    shutil.copyfile(ref,copy)
+    if native.digest(copy)!=key["reference_sha256"]:raise ValueError("reference changed during copy")
+    script=GAME/"tools/birds/native_avian.py"
+    if native.digest(script)!=key["implementation"]:raise ValueError("learned implementation changed")
+    report.update(species=key["species"],reference_sha256=key["reference_sha256"],reference_origin=job["reference_origin"],
+                  reference_proof=job["reference_proof"],reference_review=job["reference_review"],original_reference_copy=copy.name,
+                  implementation_sha256=key["implementation"],learned_profile_replay=True,learned_parameters=profile,reference_views_verified=[],
+                  hidden_surface_status="NOT_VERIFIED",high_detail_master_geometry="NOT_PRODUCED_BY_CURRENT_RECIPE",
+                  additional_reference_request=["rear view","underside/ventral view"])
+    results=[];deadline=time.monotonic()+timeout
+    for p in profile:
+        stage=out/p["lod"];stage.mkdir()
+        target=stage/(key["species"]+"_"+p["lod"]+"_learned_HOLD.glb")
+        args=["--reference",copy,"--output",target,"--species",key["species"],"--lod",p["lod"],"--repair-pass",p["repair_pass"],"--repair-reason",p["repair_reason"]]
+        remaining=int(deadline-time.monotonic())
+        if remaining<1:raise ValueError("shared learned replay timeout exhausted")
+        if native.call(script,args,stage,remaining,report)!=0:raise ValueError("learned profile producer failed; keep HOLD, do not rerun known failure")
+        receipt=target.with_suffix(".receipt.json");e=native.read_json(receipt)
+        if (e.get("producer_sha256")!=key["implementation"] or e.get("source_reference_sha256")!=key["reference_sha256"]
+            or e.get("species")!=key["species"] or e.get("lod")!=p["lod"] or e.get("core_master_sha256")):raise ValueError("learned replay receipt identity mismatch")
+        metrics=e.get("quality_metrics",{})
+        if not all(k in e.get("panels",{}) for k in ("side","front","dorsal")):raise ValueError("learned replay source view receipt incomplete")
+        if metrics.get("repair_pass")!=p["repair_pass"] or metrics.get("repair_reason")!=p["repair_reason"]:raise ValueError("learned settings not used")
+        actual=native.check_bird_file(target,e["sha256"],p["lod"])
+        issues=e.get("measured_retry_reasons",[])
+        exact=actual["sha256"]==p["expected_sha256"]
+        results.append({**actual,"candidate":target.relative_to(out).as_posix(),"producer_issues":issues,"producer_metrics":metrics,
+                        "learned_exact_hash_match":exact,"replayed_receipt":receipt.relative_to(out).as_posix(),
+                        "replayed_receipt_sha256":native.digest(receipt),"previous_failed_profiles_avoided":len(p["failed_profiles"])})
+    good=all(x["learned_exact_hash_match"] and not x["measured_issues"] and not x["producer_issues"] for x in results)
+    report.update(outputs=results,status="READY_FOR_NATIVE_VISUAL_REVIEW" if good else "REVIEW_HOLD",
+                  reference_views_verified=["side","front","dorsal"],reason="Exact learned settings replayed and remeasured; no visual approval")
+
+def fish(job,jobpath,out,report,key,timeout):
+    """Exact reviewed original fish profiles only, no automatic application to another species."""
+    spec=key["species"]
+    if job.get("requested_quality","game_candidate")!="game_candidate":
+        report.update(reason="Fish static master recipe not installed; request additional measured source views")
+        return
+    ref=native.validate_reference(job,jobpath);refs=out/"references";refs.mkdir()
+    copy=refs/(spec+"_reference.png");shutil.copyfile(ref,copy)
+    if native.digest(copy)!=key["reference_sha256"]:raise ValueError("fish original reference changed")
+    stage=out/"fish_stage"
+    report.update(species=spec,reference_sha256=key["reference_sha256"],reference_origin=job["reference_origin"],
+                  reference_proof=job["reference_proof"],reference_review=job["reference_review"],original_reference_copy=copy.relative_to(out).as_posix(),
+                  implementation_sha256=key["implementation"],repair_source_sha256=key["repair"],hidden_surface_status="NOT_VERIFIED",
+                  high_detail_master_geometry="NOT_PRODUCED_BY_CURRENT_RECIPE")
+    code=native.call(GAME/"tools/fish/batch_original_fish.py",["--references",refs,"--output",stage,"--jobs",1,"--species",spec],out,timeout,report)
+    m=resolved_file(stage,"original_fish_batch_receipt.json")
+    rows=json.loads(m.read_text(encoding="utf-8"))
+    if len(rows)!=1:raise ValueError("unexpected fish producer receipt count")
+    row=rows[0];p=resolved_file(stage,spec+"/zoo_"+spec+"_original.glb")
+    a=native.actual_glb(p)
+    if row.get("species")!=spec or row.get("referenceSha256")!=key["reference_sha256"] or row.get("glbSha256")!=a["sha256"] or row.get("triangles")!=a["triangles"]:raise ValueError("fish producer result identity mismatch")
+    report.update(outputs=[{**a,"candidate":p.relative_to(out).as_posix(),"matches_reviewed_bytes":row.get("matchesReviewedBytes") is True}],
+                  stage_manifest=m.relative_to(out).as_posix(),stage_manifest_sha256=native.digest(m),
+                  status="READY_FOR_NATIVE_VISUAL_REVIEW" if code==0 and row.get("matchesReviewedBytes") is True else "REVIEW_HOLD")
+
+def worker(item,source_commit,timeout):
+    job,jobpath,out,key,profile=item["job"],item["jobpath"],item["out"],item["key"],item.get("profile")
+    out.mkdir(parents=True)
+    report={"schema":"sea-ledger-godot-vibe-job-receipt-v1","status":"HOLD","production_activation":False,
+            "visual_approval":False,"native_render_verified":False,"source_commit":source_commit,"job_sha256":item["job_sha256"]}
+    begun=time.time()
+    try:
+        if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact recipe changed after scheduling")
+        if profile:
+            report["learned_from"]=item["learned_from"]
+            replay(job,jobpath,out,report,key,profile,timeout)
+        elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
+        else:native.run(job,jobpath,out,report,timeout)
+        if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
+    except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError,struct.error,AssertionError) as e:
+        report.update(status="HOLD",reason=str(e)[:500])
+    finally:
+        report["began_unix"]=begun;report["finished_unix"]=time.time()
+        (out/"job_receipt.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    return report
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--queue",type=Path,required=True);p.add_argument("--history-dir",type=Path,required=True)
+    p.add_argument("--workers",type=int,default=2);p.add_argument("--timeout",type=int,default=900)
+    a=p.parse_args();q=a.queue.resolve();base=a.history_dir.resolve()
+    if base.is_relative_to(ROOT.resolve()):raise SystemExit("external history/staging directory required")
+    if not 1<=a.workers<=MAX_WORKERS or not 1<=a.timeout<=900:raise SystemExit("bounded workers 1..4 and timeout 1..900 required")
+    queue=native.read_json(q);jobs=queue.get("jobs",[])
+    if queue.get("schema")!=QUEUE_SCHEMA or not 1<=len(jobs)<=MAX_JOBS:raise SystemExit("queue schema / 1..64 explicit jobs required")
+    base.mkdir(parents=True,exist_ok=True);lock=base/"queue.lock"
+    try:lock.mkdir()
+    except FileExistsError:raise SystemExit("queue already running or interrupted; preserve lock/history for review")
+    try:
+        path=base/"history.jsonl";history=history_read(path);latest={};training={}
+        for event in history:
+            if event.get("event")=="completed":
+                latest[event.get("key")]=event
+                if not event.get("learning_replay") and event.get("status")=="READY_FOR_NATIVE_VISUAL_REVIEW":training[event.get("key")]=event
+        source_commit=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()
+        run_id=uuid.uuid4().hex;run=base/"runs"/run_id;run.mkdir(parents=True);results=[];items=[];seen={}
+        for index,entry in enumerate(jobs):
+            try:
+                jp=(q.parent/str(entry["job"])).resolve();job=native.read_json(jp);k,key=job_key(job,jp,source_commit)
+                previous=latest.get(k);profile=None;learned_from=None
+                if k in seen:
+                    event={"event":"duplicate_in_queue","run":run_id,"index":index,"key":k,"same_as_index":seen[k],"status":"DUPLICATE_WAIT_FOR_SAME_RUN"}
+                    results.append(event);history_append(path,history,event);continue
+                seen[k]=index
+                if previous:
+                    stage,r=event_receipt(base,previous)
+                    artifact_ok=reusable_artifacts(stage,r)
+                    if artifact_ok and not entry.get("replay_learned"):
+                        event={"event":"duplicate_verified","run":run_id,"index":index,"key":k,"prior_receipt":previous["job_receipt"],"status":"DUPLICATE_VERIFIED_REVIEW_ONLY"}
+                        results.append(event);history_append(path,history,event);continue
+                    if key["species"] in native.BIRDS and key["kind"]=="missing_knowledge":
+                        teacher=training.get(k)
+                        if teacher:
+                            ts,tr=event_receipt(base,teacher);profile=learned_profile(ts,tr,key)
+                            if profile:learned_from={"history_event_sha256":teacher["event_sha256"],"job_receipt":teacher["job_receipt"],"job_receipt_sha256":teacher["job_receipt_sha256"]}
+                    if entry.get("replay_learned") and not profile:
+                        raise ValueError("no exact prior measured repair-success profile; do not invent tuning")
+                item={"index":index,"key_hash":k,"key":key,"job":job,"jobpath":jp,"out":run/f"job_{index:03d}","profile":profile,"learned_from":learned_from,"job_sha256":native.digest(jp)}
+                items.append(item)
+                history_append(path,history,{"event":"scheduled","run":run_id,"index":index,"key":k,"recipe_identity":key,"job_sha256":native.digest(jp),"learning_replay":bool(profile)})
+            except (ValueError,KeyError,TypeError,OSError) as e:
+                event={"event":"input_hold","run":run_id,"index":index,"status":"HOLD","reason":str(e)[:500]}
+                results.append(event);history_append(path,history,event)
+        with ThreadPoolExecutor(max_workers=a.workers) as ex:
+            futures=[(item,ex.submit(worker,item,source_commit,a.timeout)) for item in items]
+            for item,future in futures:
+                r=future.result();receipt=item["out"]/"job_receipt.json"
+                event={"event":"completed","run":run_id,"index":item["index"],"key":item["key_hash"],"status":r["status"],
+                       "job_receipt":receipt.relative_to(base).as_posix(),"job_receipt_sha256":native.digest(receipt),
+                       "outputs":[{"sha256":x.get("sha256"),"candidate":x.get("candidate")} for x in r.get("outputs",[])],
+                       "learning_replay":bool(item["profile"]),"began_unix":r["began_unix"],"finished_unix":r["finished_unix"]}
+                results.append(event);history_append(path,history,event)
+        # Same-run duplicate is not left as an unresolved wait after the producer finishes.
+        by_index={x["index"]:x for x in results}
+        for waiting in list(results):
+            if waiting["event"]!="duplicate_in_queue":continue
+            first=by_index[waiting["same_as_index"]];verified=first["event"]=="duplicate_verified"
+            if first.get("job_receipt"):
+                try:
+                    stage,rec=event_receipt(base,first);verified=reusable_artifacts(stage,rec)
+                except (ValueError,OSError,KeyError,TypeError):verified=False
+            resolved={"event":"duplicate_in_queue_resolved","run":run_id,"index":waiting["index"],"key":waiting["key"],
+                      "same_as_index":waiting["same_as_index"],"status":"DUPLICATE_VERIFIED_SAME_RUN_REVIEW_ONLY" if verified else "DUPLICATE_HELD_SAME_RUN"}
+            results[results.index(waiting)]=resolved;history_append(path,history,resolved)
+        summary={"schema":"sea-ledger-godot-vibe-batch-receipt-v1","run":run_id,"workers":a.workers,
+                 "production_activation":False,"visual_approval":False,"results":sorted(results,key=lambda x:x["index"])}
+        (run/"batch_receipt.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        print(json.dumps(summary,indent=2,ensure_ascii=False))
+    finally:lock.rmdir()
+
+if __name__=="__main__":main()
