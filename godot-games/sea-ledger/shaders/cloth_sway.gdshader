@@ -6,6 +6,7 @@ uniform sampler2D tex : source_color, repeat_enable, filter_linear_mipmap_anisot
 uniform sampler2D nor : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rou : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(0.3);
+uniform vec4 bake_uv = vec4(0.0); // exact active garment UV atlas origin and inverse span; unset retains tiled cloth
 uniform float uvs = 0.6;
 uniform float flex = 0.5;     // 0 뻣뻣한 가죽 … 1 비단
 uniform float reach = 2.0;    // 자락 길이(uv)
@@ -31,7 +32,7 @@ void vertex() {
 	NORMAL = normalize(NORMAL + cross(vec3(0.0, 1.0, 0.0), out_dir) * w * k * flex * (0.10 + 0.35 * stir));
 }
 void fragment() {
-	vec2 u = UV * uvs;
+	vec2 u = (bake_uv.z > 0.0) ? (UV - bake_uv.xy) * bake_uv.zw : UV * uvs;
 	vec4 w = worn(texture(tex, u).rgb * tint * mix(1.25, 1.0, art), mix(texture(rou, u).r, 0.86, art), UV);
 	ALBEDO = w.rgb;
 	NORMAL_MAP = texture(nor, u).rgb;
